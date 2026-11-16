@@ -226,6 +226,11 @@ Only authorized check runners project measured results. External InputAnswered/S
 and author = you do not approve, bootstrap user-stated rules or manufacture sent by you delivery.
 Words-only capture is not an approval capability.
 
+AM-shaped helper operations use private application ownership, as specified in Tools.md. Authorize
+the bound logical session and helper operation before resolving its receipt; external transport
+owners for that same session share the helper authority. Agent-supplied remember text remains
+Reported/raw-only, while host-generated recall issuance is Observed. Neither can approve a rule.
+
 The read_decision variant accepts only basis = tool returned. Helper recall uses its own recall
 variant with basis = hook returned; never fabricate a read_decision call to describe a hook return.
 The declared packet bound is ContractLimits.MaxPacketRevisions = 64. Agent-reported tool results

@@ -232,6 +232,16 @@ Resolve it before generating a new capture timestamp. Identical logical payload 
 the same GUID-N jobId and original event/time; changed payload returns 409. The receipt identifies
 accepted turn capture only. The helper supplies no SourceId and may retry after a lost response.
 
+Helper issuance/capture uses the private application SourceOwner constellate-helper, independent
+of the external transport registration's Owner. Before any receipt lookup, require tool authority,
+the bound workspace/project and exact registered Session. Registered tool callers for the same
+logical Session share that helper authority and must have one consistent Harness binding; a token/
+transport-owner change does not create a different owner of the session's helper turn. SourceOwner
+text supplied by a public registration grants no private identity authority: generic /events never
+gets HostIdentity and cannot preempt/read host:remember identities. Remember's asserted turn text
+is Reported raw capture; it grants no Interaction/composer provenance or completed extraction claim.
+Actual host-generated recall issuance remains Observed. This ownership policy adds no store method.
+
 The inspected helper does not poll write_status; do not add it solely for a hypothetical client.
 Run the stub/installed-helper spike and record version and real behavior before claiming
 compatibility. Source inspection alone is not passing integration evidence.
