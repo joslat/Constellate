@@ -6,53 +6,37 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**Active work package: H9 backend acceptance, inside the live-Copilot phase.**
-Tracks A-H name owners, not alphabetical phases. Use the [delivery/dependency map](dependencies.md)
-and [visual dashboard](progress.html) for predecessors, required gates and explicit blocker reasons.
-D5's backend APIs are a verified component; public workflow UI is now separately D10 and remains
-planned. No D10 preparation or implementation starts before H9 passes. The goal stays active.
+**H9 backend acceptance is complete. Active work package: D10 public live workflow.**
+[Acceptance evidence](reviews/2026-11-16-backend-acceptance.md) records all four required conditions:
+closed correctness/design reviews, integrated1257/0/0, current29d5b59 Windows/macOS/Linux
+1257/0/0 each with freshness, and verified authored replay on identical runtime inputs.
+No actual-source, whole-track, native/manual or whole live-phase completion is inferred.
 
-Backend exit requires all four conditions:
+The backend gate passes before D10 preparation/implementation starts. Use the
+[delivery/dependency map](dependencies.md) and [visual dashboard](progress.html): tracks name
+owners, while phases and technical predecessors determine eligible work. One implementation
+package stays active, with coordinator integration and independent correctness/design reviews.
 
-1. Required correctness/design findings are closed: the bounded publication repair passes both.
-2. Required integrated tests pass:3563ce8 full run35923 exits0,1257 passed/0 failed/0 skipped.
-3. Platform checks on the repaired accepted revision are terminal and passing: c40be8e
-   macOS/Linux pass1257/0/0, but Windows finishes1256/1/0 with one recorder test handshake failure.
-4. Replay verifies the accepted result:3563ce8 authored replay exits0 with21 applied events,
-   only chat1 stale, correct passing provenance and UI uninitialized. Owned process10940 is absent.
-
-The gate is **open/not passed** pending fresh platform acceptance of the reviewed recorder
-fixture repair. Candidatebb130b9 passes19 focused/564 full and independent19; both final reviews
-close. It changes one test file, preserves production/deadlines and does not prove original cause.
-See [handshake evidence](reviews/2026-11-16-recorder-handshake-fixture.md). A green
-component or merged increment alone cannot close it. Independent eligible work stays inside the
-active phase; user-requested documentation/dashboard work does not start public application UI.
-
-- Authority: [execution rules](execution-rules.md) and [standing build authority](build-authority.md)
-  govern the persistent goal. P1-P9 are approved/applied/reviewed. The user additionally approves
-  joslat/Constellate main and future reviewed build pushes; do not reopen those permissions.
-- Integrated repair:a9bd448 merges as3563ce8. Three real-file requirements first fail on old
-  Commit, then13 focused/61 full fixture tests pass; correctness independently repeats13.
-  The exact Windows80070005 publication loop reuses the flushed pending file, has5 attempts/
-  25ms waits/250ms scheduling guard, retains the first error at exhaustion and propagates other
-  errors immediately. No whole-check retry, timeout/assertion weakening or settings change.
-  Original denial actor/cause remains unknown. [Command/review evidence](reviews/2026-11-16-platform-scheduling-regressions.md).
-- Full verification: `dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger "console;verbosity=minimal"`
-  on3563ce8 exits0,1257/0/0 across11 suites: Contracts123, Store64, Mind6, Host84, AHP564,
-  Hooks4, App260, Checks31, Fixture61, Budget59, Memory1. Memory remains a scaffold.
-- Platform baseline: ec8a87a CI43912825769 passes all11 suites/1254 tests and freshness on
-  Windows133458993612, Linux133458993068 and macOS133458993934. It predates the publication
-  repair and cannot establish repaired-source acceptance. The older0fe6cc6 Windows job remains independently observed, not restarted.
-- Actual model source: C7 remains blocked by observed QuotaExceeded/HTTP402 before MCP/source;
-  a later quota-only read still finds a finite exhausted usage-denied window. Changed usable
-  quota and an owned actual-source qualification are needed; no unchanged inference retry.
-  [Five original attempts](reviews/2026-11-16-source-generation-probe.md) remain retained.
-- Track-map refinement:68 milestones now separate A7 memory/A9 snapshot, D5 backend/D10 UI,
-  D8 search/D11 Presence and explicit H9 backend acceptance. No product scope or fixed date moves.
-  C4 is deferred/superseded by the owned SDK route; it is not an active SDK-path blocker.
-- Deferred: public workflow UI, actual human/model acceptance, saved actual story and later
-  ordered additions. No agent supplies or approves the person's sentence. No computer use,
-  browser automation or native UI launch is authorized or running.
+- Tested baseline:29d5b59, CI43920188049, all11 suites1257/0/0 on macOS133485066657,
+  Linux133485068359 and Windows133485067146. Memory1 remains a scaffold. CI runs the full
+  solution with -m:1,5minute per-test dump-free hang diagnostics and a30minute Test-step bound.
+- Local/replay proof:3563ce8 full original35923 terminates1257/0/0. Authored replay21Applied,
+  onlychat1stale,correctpassingprovenance,UiInitialized=false;ownedprocess10940absent. Runtime/
+  build/replay inputs remain identical through29d5b59; only recorder test/tracking inputs differ.
+- Reviewed repairs: publicationa9bd448 and recorder-fixturebb130b9 both close independent final
+  reviews and causal/focused/component checks. Production deadlines and strict bindings remain.
+  Original publication actor, native incident cause and remote scheduling cause remain unknown.
+- D10 scope: owned public window actions for task start, source inspection/explicit local check,
+  proposal, existing human composer, original Fixer, corrected-source check and provenance.
+  No autosend/approval/execution on open/refresh, model selector, arbitrary path/word input,
+  generic workflow framework or invented human sentence. Use controlled headless tests/renders;
+  do not launch a native window or use browser/computer automation.
+- C7 remains blocked by observed QuotaExceeded/HTTP402 before MCP/source. Changed usable quota
+  and an owned actual-source qualification are needed. Five original attempts stay retained;
+  controlled test source does not close actual model qualification. C4 stays deferred/superseded.
+- Actual human/model live acceptance, observed Copilot gauge, saved story and later ordered
+  additions remain open. No date, product scope or cut order moves. Standing build/contract and
+  reviewedprivate-main push authority remain in [build-authority.md](build-authority.md).
 
 ## Earlier checkpoint notes
 
@@ -214,15 +198,12 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Finish H9: publish the reviewed recorder-fixture repair and require fresh all-platform passes.
-   Runtime inputs/replay remain unchanged; current CI supplies full integrated verification.
-   Preserve deadlines/assertions and all original evidence. Public UI stays planned.
-2. After H9 acceptance, begin D10 public workflow actions using the existing human composer and
-   explicit source acknowledgement. No implementation/preparation before the gate.
-3. Qualify actual source after changed usable quota; complete the joint live evidence cohort
-   and observed Copilot gauge. Do not count controlled test source as actual model output.
-4. Proceed through sub-agents, worktrees, second harness, later budgets/hand-over, memory and
-   Presence in order, with explicit cuts only at fixed gates. Then finish frozen release work.
+1. Implement D10's existing fixed workflow through the owned live window, with meaningful
+   headless regressions, exact source/approval/receipt facts and original task/drain ownership.
+2. Close independent correctness/design reviews, integration checks and current screen comparisons
+   for that package. Do not count controlled renders as native screenshots or actual model runs.
+3. Qualify actual source after changed usable quota and finish the joint live evidence cohort
+   plus observed Copilot gauge. Later additions wait for live acceptance or explicit fixed-gate cuts.
 
 All eight track briefs now exist, including [C](tracks/C-recorder.md),
 [F](tracks/F-budget-and-handover.md), [G](tracks/G-memory.md) and

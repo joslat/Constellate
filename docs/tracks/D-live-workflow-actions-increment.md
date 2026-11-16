@@ -1,8 +1,8 @@
 # Public live checkpoint actions
 
-Deferred UI increment: implementation and active preparation wait for the backend exit gate in
-execution-plan.md, including required integrated tests and platform checks. Both component reviews
-alone are insufficient. Read-only planning was stopped at the user's sequencing correction. The
+Active D10 increment after recorded H9 backend acceptance:29d5b59 passes full1257 tests on
+Windows/macOS/Linux, reviews and replay criteria are closed (see execution-plan.md). Earlier
+read-only planning stopped at the user's sequencing correction; implementation starts only now. The
 owned --live window must make the existing fixed backend workflow usable. Opening a window,
 refreshing a view or rendering a test must send no model task or approve/execute source.
 Implement and verify through repository code and Avalonia headless tests; no desktop/browser

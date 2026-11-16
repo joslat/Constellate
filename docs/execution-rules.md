@@ -46,10 +46,10 @@ planned; they are not active work. A green component suite or merged increment d
 the phase while required integration tests, reviews, replay or platform checks are failing or
 pending. The coordinator records evidence-based acceptance without asking for routine permission.
 
-On16 November the user reinforced this sequencing rule. Current work is backend verification
-and stabilization within the live-Copilot phase. Public workflow UI planning/implementation is
-deferred until the backend exit gate in execution-plan.md passes. Fix current failures first;
-do not hide them by advancing the next work package or by relabelling partial work complete.
+On16 November the user reinforced this sequencing rule. Public workflow UI preparation and
+implementation require the recorded backend exit gate in execution-plan.md to pass first.
+Keep current phase status in that tracker. Fix current failures before advancing a dependent
+package; do not relabel partial work complete.
 
 The user authorizes implementation agents and separate reviewer agents through this execution
 process. Give each a bounded assignment. Reference repositories remain read only: no writes,

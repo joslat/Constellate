@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "ffef2f1d69a0c952b1d7478a219693230e988b1ace8e42239253879f309c705d",
-  "updatedAt": "2026-11-16T17:36:35.8515851+00:00",
+  "sourceFingerprint": "fe592534011ba79184dd0c8644575d6b9226109a61c94a86cb012ae39bf8c6ed",
+  "updatedAt": "2026-11-16T17:49:08.4807728+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Recorder fixture repair is reviewed and integrated.",
-  "summary": "H9 stays active. The one-file recorder fixture repair passes19 focused and564 full tests, with independent19 and both final reviews closed. Production code and deadlines are unchanged. Fresh current-source platform CI is next; public UI remains planned and actual model source awaits quota.",
+  "headline": "Backend accepted. Public live workflow starts next.",
+  "summary": "H9 passes:29d5b59 has1,257 tests passing on Windows,macOS andLinux, closed independent reviews and authored replay proof. D10 is the sole active implementation package: explicit public workflow controls with headless verification. Actual model source still awaits changed usable quota; the whole live phase and tracks remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -109,15 +109,15 @@
     ]
   },
   "ci": {
-    "revision": "ec8a87a",
-    "passed": 1254,
+    "revision": "29d5b59",
+    "passed": 1257,
     "platforms": [
       "Windows",
       "macOS",
       "Linux"
     ],
-    "url": "https://github.com/joslat/Constellate/actions/runs/43912825769",
-    "note": "Last all-platform green:ec8a87a/1254. Current repaired c40be8e CI43916757476:macOS133472863310 and Linux133472864091 pass11 suites1257/0/0; Windows133472864054 finishes1256/1/0 with one AHP initialization cancellation. All freshness checks pass. Publication fixture61 passes on Windows. H9 remains open. Old0fe6cc6 Windows is terminal cancelled as superseded, with no full result/hang attribution."
+    "url": "https://github.com/joslat/Constellate/actions/runs/43920188049",
+    "note": "All3 jobs complete success:11suites1257/0/0 and freshness each (Windows133485067146,macOS133485066657,Linux133485068359). Both reviewed repairs are included. H9 is accepted; original incident causes remain unknown. Actual model/source/nativeUI acceptance is not claimed."
   },
   "gates": [
     {
@@ -151,19 +151,14 @@
   ],
   "next": [
     {
-      "task": "H9",
-      "title": "Finish backend platform acceptance",
-      "reason": "Fix and independently review the observed recorder-fixture handshake failure, then require current integrated/platform/replay acceptance. Windows1256/1 keeps H9 open despite local/macOS/Linux1257 passing. Public UI preparation does not start."
-    },
-    {
       "task": "D10",
-      "title": "After that gate, expose the public live workflow",
-      "reason": "Backend APIs are verified separately as D5. Public UI preparation/implementation waits for H9 acceptance; keep the existing human composer and explicit source acknowledgement."
+      "title": "Implement the explicit public live workflow",
+      "reason": "Backend H9 is accepted. Bind existing fixed owner actions to the public window; preserve human words, deliberate source acknowledgement and retained tasks/drain. Verify headlessly and close both reviews."
     },
     {
       "task": "C7",
-      "title": "Qualify actual source once quota availability changes",
-      "reason": "Actual inference is blocked by HTTP402/QuotaExceeded before MCP/source. Preserve five original attempts; require changed usable quota and one owned source run, with no unchanged inference retry."
+      "title": "Qualify actual source after changed usable quota",
+      "reason": "ObservedHTTP402/QuotaExceeded remains. Preserve the original five attempts; require supported usable availability and owned actual-source proof. Controlled tests do not qualify model source."
     }
   ],
   "tracks": [
@@ -716,8 +711,8 @@
         {
           "id": "D10",
           "title": "Expose the reviewed live workflow in the app",
-          "status": "planned",
-          "detail": "Explicit task actions and source review through the existing composer. Preparation and implementation wait for backend acceptance H9.",
+          "status": "active",
+          "detail": "H9accepted before start. Expose existing fixed task/source-review/check/proposal/composer/Fixer/provenance actions through the owned window. Headless controlled verification only; no autosend/approval/sourceexecution on open or refresh.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
@@ -1099,8 +1094,8 @@
         {
           "id": "H9",
           "title": "Accept the integrated backend before public UI work",
-          "status": "active",
-          "detail": "Windows failure has a reviewed one-file recorder-fixture repair:19 focused/564 full and independent19 pass. Production deadlines/assertions are unchanged. New full platform CI is required before H9 acceptance; D10 remains planned.",
+          "status": "done",
+          "detail": "Accepted29d5b59:closedcorrectness/design,local1257/currentWindows/macOS/Linux1257/0/0 each,freshnessand authoredreplay on matching runtime inputs. This does not close actual live/whole-track acceptance.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
@@ -1113,6 +1108,22 @@
     }
   ],
   "activity": [
+    {
+      "title": "H9accepted before opening D10",
+      "detail": "Windows133485067146 now completes1257/0/0; Mac/Linuxsame withfreshness. AllH9review/integration/platform/replaycriteria are verified on29d5b59/matchingruntimeinputs. H9done; D10issoleactivepackage. Wholelivephase/model/nativeacceptance remainopen; quota blocker remains explicit."
+    },
+    {
+      "title": "Recorder repair passes Linux as well",
+      "detail": "29d5b59 macOS133485066657 and Linux133485068359 each passall11 suites1257/0/0 and freshness. Windows133485067146 is the only remaining check; no H9 acceptance or D10start is inferred yet."
+    },
+    {
+      "title": "Reviewed recorder repair passes macOS CI",
+      "detail": "29d5b59 macOS133485066657 passesall11 suites1257/0/0 and freshness. Windows/Linux remain in Test. Component19/564 plusindependent19 are separate evidence; H9 staysactive and D10staysplanned."
+    },
+    {
+      "title": "Fresh recorder-repair platform CI starts",
+      "detail": "Reviewedbb130b9 merges33a36ab; evidence29d5b59 pushes successfully. New full-platform workflow43920188049 is authoritatively in progress, no result yet. Only one recorder test file changed; strict deadlines/assertions and production runtime stay unchanged. H9 remains active; D10 remains planned."
+    },
     {
       "title": "Recorder handshake fixture closes both final reviews",
       "detail": "Exactone-filebb130b9 repairs prearmed/retained fake-peer startup and joins both originals before disposal. Owner19focused/564full and independent19 pass; both immutable reviews close. Production/budgets unchanged. Root integrates the same frozenhash and will require fresh all-platform acceptance; original remote cause is not claimed."
@@ -1988,9 +1999,9 @@
     {
       "id": "backend",
       "title": "Backend acceptance",
-      "state": "active",
+      "state": "verified",
       "tracks": "A / B / C / D / E / H",
-      "reason": "Current work: reviewed publication repair, full integration, current platform checks and replay. H9 owns this exit gate.",
+      "reason": "H9accepted:reviews,local1257,currentall-platform1257 and authoredreplay on identical runtime inputs. Publicworkflow may now start.",
       "dependsOn": [
         "recorded"
       ]
@@ -1998,9 +2009,9 @@
     {
       "id": "live",
       "title": "Live Copilot loop",
-      "state": "planned",
+      "state": "active",
       "tracks": "A / B / C / D / E / F / H",
-      "reason": "After backend acceptance: public workflow, actual source/tools, human composer, persisted four-chat story and observed Copilot gauge. Same-run acceptance tasks close together.",
+      "reason": "Currentphase:D10 publicworkflow,actualquota-permitted source/user loop,saved evidence and observedCopilotgauge. Actual model source remains blocked by quota.",
       "dependsOn": [
         "backend"
       ]
