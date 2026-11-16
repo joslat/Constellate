@@ -7,8 +7,111 @@ using Xunit;
 namespace CheckpointLab.Tests;
 
 /// <summary>Controlled source bytes authored in this repository. These are not model/harness observations.</summary>
+[Collection("Source recovery environment")]
 public sealed class SourceRecoveryTests
 {
+    [Fact]
+    public async Task ExplicitDotnetHostRunsBuildAndEveryWorkerWithoutReadingOrMutatingAmbientHostSelection()
+    {
+        var dotnet = InstalledDotnet();
+        var hostCheck = "if (!string.Equals(Environment.ProcessPath, " + JsonSerializer.Serialize(dotnet) +
+            ", OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)) throw new InvalidOperationException();";
+        var files = await InputsAsync(Importer(true, hostCheck), Exporter(hostCheck + CorrectExporterBody));
+        var originalImporter = await File.ReadAllBytesAsync(files.Importer.Path); var originalExporter = await File.ReadAllBytesAsync(files.Exporter.Path);
+        var priorHost = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH"); var priorPath = Environment.GetEnvironmentVariable("PATH");
+        var poison = Path.Combine(files.Work, "ambient-host-must-not-run", DotnetName);
+        var emptyPath = Path.Combine(files.Work, "empty-search-path"); Directory.CreateDirectory(emptyPath);
+        try
+        {
+            Environment.SetEnvironmentVariable("DOTNET_HOST_PATH", poison); Environment.SetEnvironmentVariable("PATH", emptyPath);
+            var result = await SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work, dotnetPath: dotnet);
+            Assert.True(result.Recovery.Measurement.Passed); Assert.Equal(24, result.Recovery.Measurement.RowCount);
+            Assert.Equal("rows=24; first=1; last=24", result.ControlSummary);
+            Assert.Equal(files.Importer.Id, result.Recovery.Measurement.Artifact.Id); Assert.Equal(files.Importer.Digest, result.Recovery.Measurement.Artifact.Digest);
+            Assert.Equal(files.Exporter.Id, result.Recovery.Exporter.Id); Assert.Equal(files.Exporter.Digest, result.Recovery.Exporter.Digest);
+            Assert.Equal(originalImporter, await File.ReadAllBytesAsync(result.Recovery.Measurement.Artifact.Path));
+            Assert.Equal(originalExporter, await File.ReadAllBytesAsync(result.Recovery.Exporter.Path));
+            Assert.Equal(poison, Environment.GetEnvironmentVariable("DOTNET_HOST_PATH")); Assert.Equal(emptyPath, Environment.GetEnvironmentVariable("PATH"));
+            Assert.False(IsRunning(result.InterruptedProcessId)); Assert.False(IsRunning(result.ResumedProcessId));
+        }
+        finally { Environment.SetEnvironmentVariable("DOTNET_HOST_PATH", priorHost); Environment.SetEnvironmentVariable("PATH", priorPath); }
+    }
+
+    [Theory]
+    [InlineData("null")] [InlineData("empty")] [InlineData("relative")] [InlineData("missing")]
+    [InlineData("wrong-name")] [InlineData("directory")]
+    public async Task ExplicitDotnetHostRejectsInvalidInputsBeforeCreatingARun(string invalid)
+    {
+        var files = await InputsAsync(Importer(true)); var host = Path.Combine(files.Work, DotnetName);
+        if (invalid == "directory") Directory.CreateDirectory(host);
+        if (invalid == "wrong-name") { host = Path.Combine(files.Work, "unapproved-host"); await File.WriteAllTextAsync(host, "controlled synthetic file"); }
+        host = invalid switch { "null" => null!, "empty" => "", "relative" => DotnetName, _ => host };
+        var prior = Directory.EnumerateDirectories(files.Work).ToArray();
+        await Assert.ThrowsAnyAsync<ArgumentException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work, dotnetPath: host));
+        Assert.Equal(prior, Directory.EnumerateDirectories(files.Work));
+    }
+
+    [Fact]
+    public async Task ExplicitDotnetHostRejectsRedirectedHostLocations()
+    {
+        var files = await InputsAsync(Importer(true));
+        var target = Path.Combine(files.Work, "owned-host-target"); Directory.CreateDirectory(target);
+        var targetHost = Path.Combine(target, DotnetName); await File.WriteAllTextAsync(targetHost, "controlled synthetic host");
+        var directoryLink = Path.Combine(files.Work, "redirected-host-root");
+        var fileLink = Path.Combine(files.Work, DotnetName);
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                // Junction creation needs no symbolic-link privilege. Values travel only in the child environment.
+                var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"))
+                { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+                start.ArgumentList.Add("-NoProfile"); start.ArgumentList.Add("-NonInteractive"); start.ArgumentList.Add("-Command");
+                start.ArgumentList.Add("New-Item -ItemType Junction -Path $env:CONSTELLATE_TEST_JUNCTION -Value $env:CONSTELLATE_TEST_TARGET -ErrorAction Stop | Out-Null");
+                start.Environment["CONSTELLATE_TEST_JUNCTION"] = directoryLink; start.Environment["CONSTELLATE_TEST_TARGET"] = target;
+                using var process = Process.Start(start)!; var stdout = process.StandardOutput.ReadToEndAsync(); var stderr = process.StandardError.ReadToEndAsync();
+                using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                try { await process.WaitForExitAsync(deadline.Token); Assert.Equal(0, process.ExitCode); }
+                finally { if (!process.HasExited) { process.Kill(entireProcessTree: true); await process.WaitForExitAsync(); } await Task.WhenAll(stdout, stderr); }
+            }
+            else Directory.CreateSymbolicLink(directoryLink, target);
+            await Assert.ThrowsAsync<IOException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work,
+                dotnetPath: Path.Combine(directoryLink, DotnetName)));
+            if (!OperatingSystem.IsWindows())
+            {
+                File.CreateSymbolicLink(fileLink, targetHost);
+                await Assert.ThrowsAsync<IOException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work, dotnetPath: fileLink));
+            }
+            Assert.Empty(Directory.EnumerateDirectories(files.Work, "source-recovery-*"));
+        }
+        finally
+        {
+            // Only these generated links are removed, never either target or any recursive tree.
+            if (new DirectoryInfo(directoryLink).LinkTarget is not null) Directory.Delete(directoryLink);
+            if (new FileInfo(fileLink).LinkTarget is not null) File.Delete(fileLink);
+        }
+        Assert.True(File.Exists(targetHost));
+    }
+
+    [Fact]
+    public async Task ExplicitDotnetHostFailureNeverFallsBackToTheWorkingAmbientHostOrCreatesAMeasurement()
+    {
+        var files = await InputsAsync(Importer(true)); var host = Path.Combine(files.Work, DotnetName);
+        await File.WriteAllTextAsync(host, "controlled synthetic file, not a runtime");
+        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(host, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        var error = await Record.ExceptionAsync(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work, dotnetPath: host));
+        Assert.NotNull(error); Assert.Empty(Directory.EnumerateFiles(files.Work, "fault.json", SearchOption.AllDirectories));
+        Assert.Empty(Directory.EnumerateFiles(files.Work, "resumed.json", SearchOption.AllDirectories));
+    }
+
+    private static string DotnetName => OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet";
+    private static string InstalledDotnet()
+    {
+        var host = Path.GetFullPath(Path.Combine(System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", "..", DotnetName));
+        var file = new FileInfo(host); Assert.True(file.Exists);
+        return file.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? file.FullName;
+    }
+
     [Theory]
     [InlineData(false, WriteBoundary.Before, 23)]
     [InlineData(true, WriteBoundary.Before, 24)]
@@ -235,12 +338,15 @@ public sealed class SourceRecoveryTests
         Assert.Equal(new[] { 3 }, result.Recovery.IncorrectPayloads);
     }
 
-    [Fact]
-    public async Task WorkerDeadlineKillsItsOwnedProcessAndProducesNoMeasurement()
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public async Task WorkerDeadlineKillsItsOwnedProcessAndProducesNoMeasurement(bool explicitHost)
     {
         var files = await InputsAsync(LoopingImporter);
-        var error = await Assert.ThrowsAsync<TimeoutException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work,
-            limits: new() { WorkerTimeout = TimeSpan.FromSeconds(2) }));
+        var limits = new SourceRecoveryLimits { WorkerTimeout = TimeSpan.FromSeconds(2) };
+        var error = await Assert.ThrowsAsync<TimeoutException>(() => explicitHost
+            ? SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work, dotnetPath: InstalledDotnet(), limits: limits)
+            : SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work, limits: limits));
         var directory = Assert.IsType<string>(error.Data["SourceRecoveryRunDirectory"]);
         var pid = int.Parse(await File.ReadAllTextAsync(Path.Combine(directory, "worker-pid.txt")), System.Globalization.CultureInfo.InvariantCulture);
         Assert.False(IsRunning(pid));
@@ -405,3 +511,6 @@ public sealed class SourceRecoveryTests
         catch (ArgumentException) { return false; }
     }
 }
+
+[CollectionDefinition("Source recovery environment", DisableParallelization = true)]
+public sealed class SourceRecoveryEnvironmentCollection { }
