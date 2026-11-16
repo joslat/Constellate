@@ -1,7 +1,7 @@
 # SDK binding rule: evidence and proposed refinement
 
-Status: direction accepted by independent correctness and design reviews under delegated build
-authority; implementation and code re-review remain pending. This is C's private acceptance boundary,
+Status: implemented, independently reviewed and verified on one actual newly owned empty SDK session.
+The earlier proposal/evidence below records the reasoning under delegated build authority. This is C's private acceptance boundary,
 not a protected contract amendment.
 
 ## Measured evidence
@@ -74,4 +74,27 @@ reviewed implementation and another controlled actual observation are still need
 Correctness reviewer contract_tool_review and design reviewer lifecycle_design_review independently
 accepted this route with the explicit presence, blank-root rejection, mandatory start, historical
 observation and no-diagnostic-authority conditions above. They performed source/proposal review only,
-not a live binding check. The C owner is implementing the guarded matrix before final code reviews.
+not a live binding check. The implementation and actual result follow.
+
+## Implementation, code reviews and actual proof
+
+Implementationf3b829f is integrated in28a248c. Both reviewers closed the final seven-path code
+without material findings. Explicit adapter metadata presence, inconsistent-absence rejection,
+present partial/conflicting metadata, null-only optional roots and mandatory start/cardinality/
+prior-use requirements satisfy the reviewed policy. The first45-case matrix ran22failed/23passed
+before implementation. The final52-case matrix and existing coverage give196 AHP tests; Hooks4
+also pass. Root's full solution run on28a248c exits0 with525 passed,0 failed,0 skipped.
+
+The coordinator then ran exactly one third newly owned empty SDK session through the same ignored
+probe command. Actual diagnostic output reports1event/1start/0other, exact start identity/workspace/
+producer matches, MetadataReported=false, metadata/Git checks NotReported, AlreadyInUse=false and
+ModelProviderReported=false. StrictBindingAccepted=true; the separate ObserveBindingAsync returned
+the owned binding and set BindingVerified=true. Final phase complete, Failure=null, own local
+attachment disposed, own deletion acknowledged, shutdown returned, WasUncertain=false;0.92seconds,
+exit0. A separate process check found0 children at the owned probe/recorder executable paths.
+
+No prompt, model/tool call, supplied credential, authentication flow, existing session or UI ran.
+This proves the minimum observed identity/workspace route on this Windows pinned runtime. It is a
+historical attestation of that empty session, which is now closed, not continuing liveness, a
+reported Git/model-provider value, private MCP attachment, live recorder or whole C completion.
+The next scoped component attaches the fixed private bridge to another still-owned verified session.
