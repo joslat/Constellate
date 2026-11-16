@@ -3,10 +3,11 @@
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
 Status: Workspace, Timeline, ledger Memory and the controlled live feed/composer are reviewed
-and integrated, with68 App tests including the reviewed owned startup. A fresh actual7.36second
+and integrated, with92 App tests including the reviewed owned startup and public entry paths. A fresh actual7.36second
 SDK/HTTP/Relate startup check verifies52 persisted observations without a model or native UI.
-The current app is an Avalonia executable with authored replay; live workflow/CLI/UI connection
-and the actual human story remain open. See [the startup increment](D-live-startup-increment.md).
+The public --verify-live-startup command also verifies52 events and owned cleanup without a model/UI.
+The current app supports authored replay, explicit live startup and headless verification; production
+workflow and the actual human story remain open. See [the startup increment](D-live-startup-increment.md).
 Follow [execution-rules.md](../execution-rules.md), including independent correctness/design review,
 and use [track-increments.md](../track-increments.md) to bound the active milestone slice.
 
@@ -15,7 +16,7 @@ and use [track-increments.md](../track-increments.md) to bound the active milest
 Own src/Constellate.App/ and tests/Constellate.App.Tests/. Add Avalonia 12 and build the frame,
 then Workspace now, Timeline, Memory and Presence, each on the authored recorded story first.
 The existing executable supports authored replay and automated headless rendering. Native/manual
-acceptance and actual live startup remain separate from those verified components.
+acceptance remains separate from those verified headless components.
 
 Follow application.md: fixed scope bar, view rail, stage, side panel with pinned composer, time
 strip and attention lane. Start with one harness and sessions in order. Rules sit above sessions;

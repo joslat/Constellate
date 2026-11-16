@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "sourceFingerprint": "5357e527bc9ff45b10c0c2ba66829f46bc79f9514f7f185ac227d4b7fcfce00b",
-  "updatedAt": "2026-11-16T12:46:03.0031327+00:00",
+  "sourceFingerprint": "6343441421cab87dbd4a991a2725fd994921a63540630da154446492f1060793",
+  "updatedAt": "2026-11-16T13:18:49.5071867+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Real HTTP and message correlation pass; MCP permission is next.",
-  "summary": "879 integrated tests pass. A fresh actual run accepts three HTTP requests and correlates its message/response/idle, then denies a proposal-tool permission. No files are written; all original sessions and receipts close. Permission-field evidence is being investigated before another new run.",
+  "headline": "Fourth model attempt reports a native error before MCP or source.",
+  "summary": "939 local tests and authored replay pass. The latest fresh attempt confirms cleanup but produces no source; bounded error diagnostics are in development. Public headless startup is verified without UI/model work. The separate recurrent Windows native Relate crash remains open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -17,13 +17,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "a947896",
+    "revision": "df7f4eb",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet",
-    "passed": 879,
+    "passed": 939,
     "failed": 0,
     "skipped": 0,
-    "note": "Latest combined Windows run includes the reviewed optional HTTP actor refinement. Memory still has one scaffold test. Authored replay remains correct with UI uninitialized. Actual refined-generation compatibility and new-source CI remain separate/unverified.",
+    "note": "Latest combined local run includes exact verified MCP permission matching and public entry paths. Memory still has one scaffold test. Authored replay/probe build pass; the fourth fresh model attempt errors before MCP/source. Native Windows CI879 crash remains open and is not hidden by local green results.",
     "suites": [
       [
         "Contracts",
@@ -43,7 +43,7 @@
       ],
       [
         "AHP recorder",
-        449
+        485
       ],
       [
         "Hook helper",
@@ -51,7 +51,7 @@
       ],
       [
         "App",
-        68
+        92
       ],
       [
         "Checks",
@@ -80,7 +80,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/43866542530",
-    "note": "All 11 suites pass 861 tests with zero failures/skips and current dashboard on Windows, macOS and Linux. This verifies execution/startup source tests, not successful model generation. Optional actor refinement and its actual compatibility remain separate. Earlier native Relate incident remains unexplained."
+    "note": "Verified baseline: 861 tests pass all three platforms. Actor run43869560195 passes879 tests on macOS/Linux, but Windows fails the recurrent native Relate Markdown readback access violation after emitting5rows (878pass/1fail). Freshness passes all3; A investigates without retry-to-pass. Actual model/MCP permission diagnosis remains separate."
   },
   "gates": [
     {
@@ -115,13 +115,13 @@
   "next": [
     {
       "task": "C7",
-      "title": "Diagnose the actual MCP permission denial",
-      "reason": "The refined HTTP gate and exact message correlations pass on a fresh real run. Capture or verify actual permission-field meaning before any authority change; native tool names alone do not prove permission names."
+      "title": "Diagnose the native error with bounded fixed facts",
+      "reason": "Fourth fresh run reports session.error before MCP, with2HTTP requests and0denials. Its cause is unknown. Add only fixed HTTP status/fault and sanitized typed SDK error diagnostics, tests and both reviews; preserve permission/failure decisions."
     },
     {
       "task": "C7",
-      "title": "Exercise reviewed execution with actual source tools",
-      "reason": "After both independent reviews pass, run fresh owned contexts and retain their actual source snapshots. No model execution has run yet."
+      "title": "Exercise actual source tools after diagnosis",
+      "reason": "After diagnostic tests and both reviews, use a new owned attempt to obtain causal facts and source if successful. Preserve all four failed runs; no blind retry or adoption."
     },
     {
       "task": "E6",
@@ -297,7 +297,7 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Four-context readiness and actual SDK/HTTP/Relate recording are verified without a model. Bounded execution and actual coding are next.",
+      "summary": "Four-context readiness/recording and bounded execution are reviewed. Four actual model attempts produce no source; fixed error diagnostics are next.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "bounded execution accepted after fixes",
@@ -365,7 +365,7 @@
           "id": "C7",
           "title": "Turns, tools, stops and exact file capture",
           "status": "active",
-          "detail": "431 recorder and 861 integrated tests pass. Bounded execution is reviewed; actual production startup verifies 52 events, receipts, cleanup and pure app state without a model. Source-generation probe builds. Actual model/source-tool compatibility, latency and the complete source loop remain open.",
+          "detail": "485 recorder and939 integrated tests pass. Exact prepared permission names are reviewed. Fourth actual run errors before MCP/source:2HTTP/0denials,73committed receipts, all owned cleanup confirmed,0remaining processes/descriptors. Cause unknown; bounded diagnostics in development. Actual source tools, latency and full story remain open.",
           "phase": "live",
           "evidence": []
         },
@@ -458,7 +458,7 @@
           "id": "D5",
           "title": "Live application startup and connector wiring",
           "status": "active",
-          "detail": "Reviewed owner passes68App tests and actual7.36second no-model SDK/HTTP/Relate startup/persistence checks, with52 events and no remaining owned processes/descriptors. Workflow and public CLI/UI connection remain open; no native UI or human interaction ran.",
+          "detail": "92App tests pass. Reviewed startup and public --verify-live-startup verify4actual SDK contexts,52events and cleanup with0remaining processes/descriptors. Production workflow and human story remain open; no native UI or human interaction ran.",
           "phase": "live",
           "evidence": []
         },
@@ -750,6 +750,66 @@
     }
   ],
   "activity": [
+    {
+      "title": "Fourth owned attempt errors before MCP; diagnosis continues",
+      "detail": "Fresh8second run exits1: Send/message correlation true,2HTTP/0denials,0MCP/file callbacks; native session.error precedes idle.73committed receipts and all4owned cleanup confirm;0remaining processes/descriptors. No source execution/human/UI. Cause unknown; diagnostics-only increment assigned."
+    },
+    {
+      "title": "Native readback probes pass without establishing a fix",
+      "detail": "Focused alias test and separate fresh five-key default/telemetry-off probes pass; the Windows CI access violation remains unresolved. Nonzero child exit still fails even with complete-looking stdout. No binary repin or retry-to-pass."
+    },
+    {
+      "title": "Exact permission identity integration passes 939 tests",
+      "detail": "a3bacdc merged in df7f4eb; all 11 local suites pass with zero failures/skips, including 485 AHP and 92 App. Both final reviews and independent 143 focused tests pass. Replay/probe build succeed; all other guards remain. Fresh generation is next."
+    },
+    {
+      "title": "Public headless command succeeds with actual SDK ownership",
+      "detail": "Checked-in --verify-live-startup exits0:4contexts,48observationsready/52afterclose,0pending/uncertainty/overflow, runtime/drain/receiptsconfirmed.0remainingprocesses/descriptors. UI/model/approval notrun; native desktop stillunrun."
+    },
+    {
+      "title": "Entry integration passes 912 tests and authored replay",
+      "detail": "db0cbb1 passes all11 local suites0failures/skips, including92App/458AHP. Replay21events preserves stale/provenance, UIuninitialized/childstopped. Public startup has independent actual evidence; nativeWindowsCIissue remainsseparate."
+    },
+    {
+      "title": "Prepared-name identity amendment reproduces missing behavior",
+      "detail": "Actual raw0/prepared1 permission evidence supports only the verified four-name route. Owner13red/22green selection precedes a shared exact union predicate; every other guard and original wire identity remains unchanged. Both code reviews follow before another run."
+    },
+    {
+      "title": "Reviewed public entry paths integrated for verification",
+      "detail": "cabb8a0 mergeddb0cbb1 after both desktop lifecycle fixes and24focused/92App green. Combined solution runs on original14792; public headless/native UI compatibility remains unrun, no model/approval flags added."
+    },
+    {
+      "title": "Third owned run proves the permission-name mismatch",
+      "detail": "Fresh12.97second run: ToolMismatch,RawMatches0/VerifiedPreparedMatches1, exactsession/server, programallowed, managednull and validcall.0files, Controlnotstarted;102receipts/all4cleanup confirm and0processes/descriptors remain. Exactname amendment is proposed separately."
+    },
+    {
+      "title": "Diagnostics integration passes 888 solution tests",
+      "detail": "cdffe79 merged6d22b7f; all11 local suites pass0failures/skips. Both source reviews and independent91focused pass. Authored replay/probe build succeed. Permission decisions unchanged; fresh native diagnostic task follows."
+    },
+    {
+      "title": "Windows CI reproduces the native Relate readback crash",
+      "detail": "Actor run879 passes macOS/Linux; Windows878/1 fails the known Markdown names readback with0xC0000005 after5rows, stderrempty. Nativefailure remains failure. Bounded A investigation starts independently of C permission work; no automatic rerun masks it."
+    },
+    {
+      "title": "Public live entry paths pass 86 App tests and enter review",
+      "detail": "Explicitlive/headlesslaunch7-file candidate preserves replay/composer.18focused/86fullpass; silentuncertainclose exit-code defect fixed and testisolation corrected. Both code reviews run; no actual SDK/model/native UI launched."
+    },
+    {
+      "title": "Permission diagnostics pass 458 recorder tests and enter review",
+      "detail": "Seven C-owned paths frozen,91focused/458full green and zero failures/skips. Approval predicate unchanged; model-name matches remain diagnostic. Both independent code reviews run before integration or another fresh native attempt."
+    },
+    {
+      "title": "Permission diagnostics reproduce and pass 17 requirements",
+      "detail": "Owner reports17red→17green with approval predicate unchanged. Verified model-name/custom-source comparisons still deny and remain diagnostic only. Privacy/copy checks, full suite and independent code reviews follow; no native attempt ran."
+    },
+    {
+      "title": "Public live and headless entry paths assigned",
+      "detail": "D wires explicit launch modes and the existing human composer to the accepted owner, preserving replay and rejecting conflicts before resources. Controlled tests only; no model/approval flags, worker SDK or native UI launch."
+    },
+    {
+      "title": "Actor refinement passes 879 tests on macOS CI",
+      "detail": "Run43869560195 job133306803635 has all11 suites, zero failures/skips and current dashboard. Windows/Linux are still running; no result is inferred for them."
+    },
     {
       "title": "Permission diagnostics approved without policy relaxation",
       "detail": "Pinned dispatch does not establish permission-name normalization. Add only fixed denial reasons and private comparisons to actual validated metadata, preserving every guard and allow/deny decision. Tests and both reviews precede a new owned task attempt."

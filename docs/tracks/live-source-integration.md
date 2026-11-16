@@ -1,7 +1,8 @@
 # First actual source integration
 
 Planned coordinator acceptance after C phase2b's frozen correctness/design reviews. This is a
-two-role coding proof, not the full four-chat live loop. No model has executed these instructions.
+two-role coding proof, not the full four-chat live loop. Four later fresh importer attempts reached
+no source write; the control remains unstarted. See [actual attempt evidence](../reviews/2026-11-16-source-generation-probe.md).
 Use fresh owned private state, real host/MCP/Relate and the existing logged-in SDK configuration.
 Prepare all four fixed contexts and commit all four starts before executing importer then control.
 Do not run native UI or use desktop/browser automation.

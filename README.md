@@ -207,21 +207,31 @@ To run the actual process recovery checks, host/ledger integration and applicati
 dotnet test Constellate.slnx -c Release
 ```
 
-The latest integrated Windows run passed 879 tests with no failures or skips. It includes actual interrupted/
+The latest integrated Windows run passed 939 tests with no failures or skips. It includes actual interrupted/
 resumed fixture processes (R1:23/24, missing17; R2:24/24), HTTP/MCP, real Relate, exact-artifact behavior
 receipts and headless app rendering. Memory still has one scaffold test; it does not establish that feature.
-CI at 73d8ec7 also passes 861 tests on Windows/macOS/Linux. The reviewed MCP negotiation/fixture repair
-passes fresh Windows CI after the earlier protocol-metadata comparison failure. An earlier native Relate
-readback crash remains unexplained after a successful rerun and10 further focused passes; bounded
-diagnostics now preserve future failures.
+CI at 73d8ec7 passes 861 tests on Windows/macOS/Linux. Newer CI at e3e517f passes879 tests on
+macOS/Linux, but Windows fails one test when native Relate readback exits with an access violation
+after emitting its rows. The recurrent crash remains unresolved; local passing results do not establish
+a fix. [The incident report](docs/reviews/2026-11-16-relate-native-readback.md) preserves the evidence.
 Native desktop visual acceptance remains unrun. Packaged builds will remove the SDK prerequisite.
 
-A fresh headless no-model SDK run through the owned App startup also commits52 observations into Relate:
-four starts, four acknowledged ends and44 raw-only events. Accepted receipts, native cleanup and the
-app's pure read model verify. A reviewed actor-compatibility refinement clears actual HTTP routing
-and exact message/response correlation in a new run; a proposal-tool permission then denies before
-source generation. Source-tool execution and the full live loop remain unverified; both failed
-owned attempts closed with confirmed cleanup.
+A public headless startup check uses the existing Copilot login and starts four fresh private SDK
+contexts without a model task or window. On Windows, after building, run:
+
+```powershell
+dotnet run --project src/Constellate.App -c Release --no-build -- --verify-live-startup --dotnet 'C:\Program Files\dotnet\dotnet.exe' --relate-binary './tools/relate/bin/relate-windows-amd64.exe'
+```
+
+Use your absolute dotnet executable path and the pinned binary for your platform. The actual Windows
+command with absolute paths exits0:52 committed observations (four starts, four acknowledged ends and
+44 raw-only events), confirmed receipts/drain/cleanup and0 remaining owned processes/descriptors.
+The app's pure read model and persisted-ledger reopen are also verified. Native UI remains unrun.
+
+Actual model attempts have not produced source. Reviewed HTTP actor and exact MCP-name compatibility
+changes preserve the scoped guards. The fourth fresh attempt reports a native session error before
+MCP; its cause is unknown. All four failed runs retain their evidence and confirm owned cleanup.
+Fixed error diagnostics are next; source execution and the full human composer loop remain open.
 
 ## How we build it
 
@@ -247,11 +257,11 @@ review state and next task. It is regenerated after material updates and checked
 | Part | State |
 |---|---|
 | Design | Done: twelve documents in [`docs/design`](docs/design), 28 mock-ups, one visual language |
-| Recorded loop | Store, host, process/behavior checks and authored replay integrated; latest solution879 Windows tests pass |
-| Live Copilot | Owned startup and52-event recording/cleanup verified without model; bounded execution reviewed/integrated, actual coding remains next |
-| App | Workspace, Timeline, ledger Memory and controlled live feed/composer implemented; actual harness/startup wiring remains open |
+| Recorded loop | Store, host, process/behavior checks and authored replay integrated; latest solution939 Windows tests pass |
+| Live Copilot | Public headless startup and52-event recording/cleanup verified; fourth model attempt errors before MCP/source, diagnosis continues |
+| App | Workspace, Timeline, ledger Memory, live feed/composer and public entry paths implemented; production workflow and human story remain open |
 | Additions and release | Strict quota source verified; usable gauge, memory layer, other harnesses, packages, snapshot and video remain open |
-| Other platforms | CI at 73d8ec7 passes 861 tests on Windows/macOS/Linux, with no failures or skips |
+| Other platforms | CI861 baseline passes all three; newer CI879 passes macOS/Linux, with recurrent native Relate crash on Windows |
 
 ## What is in this repository
 

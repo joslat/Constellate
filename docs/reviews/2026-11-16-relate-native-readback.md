@@ -38,3 +38,18 @@ wall time44.953seconds. Attempt logs, fixture paths and all10 synthetic .mind/.c
 remain under the owned store worktree's ignored .relate/native-readback-investigation directory.
 No source/build/restore/download or setting changed, and no process remains. The original native
 access violation did not reproduce; this does not establish a fix or its cause.
+# Recurrence during 879-test CI
+
+Run43869560195 at e3e517f completes879 tests with0 failures/skips on macOS133306803635 and
+Linux133306804131, but Windows133306803983 reports878 passed/1 failed. Dashboard freshness passes
+all three. StoreBehaviorTests.MarkdownNamesDoNotCollideForCaseOrSanitizationAliases fails at
+ReadMind254/264, caller220, with the same native Relate exit -1073741819 (0xC0000005).
+The pinned Windows1.0.1 CLI emits all five expected-looking JSON rows, then exits abnormally;
+stderr is empty. The query reads Decision HEAD/DERIVED_FROM identities from the generated .mind
+store. Complete-looking stdout is not a successful process and the test correctly fails.
+
+This establishes recurrence of the earlier unexplained incident, not a new C permission or MCP
+protocol regression. No automatic rerun/retry or successful-output substitution is applied. A
+bounded A investigation is assigned in its existing store worktree, using new owned fixtures,
+official/pinned semantics and no native UI/model. Source/pin changes require evidence and reviews;
+the earlier green rerun and ten local passes remain historical, not a native fix.

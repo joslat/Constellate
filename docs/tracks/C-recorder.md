@@ -4,7 +4,7 @@ Build authority: P1-P9 is approved and autonomous build decisions are delegated;
 
 Status: read-only AHP feasibility, hook-helper compatibility, owned SDK identity and private four-tool
 catalogue are verified. The [reviewed coding foundation](../reviews/2026-11-16-coding-foundation.md)
-and reviewed execution/recorder pass449 AHP tests and Hooks4; full integration passes879. A fresh
+and reviewed execution/recorder pass485 AHP tests and Hooks4; full integration passes939. A fresh
 [actual four-context preflight](../reviews/2026-11-16-four-context-preflight.md) verifies binding
 and authentication for all four contexts, initial/final exact-six tool sets, every bridge/session/
 runtime cleanup acknowledgement and0remaining processes/descriptors in5.19seconds. No model ran.
@@ -12,10 +12,11 @@ The [reviewed recorder/outbox](../reviews/2026-11-16-coding-recorder.md) also pa
 6.22second no-model SDK/HTTP/Relate run:52 committed observations, four starts, four acknowledged
 ends,44 raw-only events, clean receipts/drain/cleanup and correct pure app state. Owned App startup
 also verifies this through the production owner in7.36seconds, including a persisted-ledger reopen.
-No source callbacks, model prompt or native UI; native-tail completeness stays not reported.
+Those readiness probes use no source callbacks, model prompt or native UI; native-tail completeness stays not reported.
 Bounded execution/abort/drain and scoped native permission/inference gates are reviewed/integrated.
-Actual model coding and source
-tool execution, latency and the complete live story remain open.
+Four later fresh model attempts produce no source; the latest reports a native error before MCP.
+Exact prepared MCP-name compatibility is reviewed but was not exercised by that latest attempt.
+Bounded error diagnostics are next; actual source-tool execution, latency and the complete live story remain open.
 Next follow [the production coding increment](C-live-coding-increment.md). Use a separate track/recorder worktree. Follow [track-increments.md](../track-increments.md)
 and the two independent review rounds in [execution-rules.md](../execution-rules.md).
 
@@ -82,8 +83,8 @@ dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Te
 
 They now cover the measured AHP/hook and owned-SDK components; see current root execution/review
 records for scoped results. The public command-line recorder startup is still the read-only AHP
-spike; the reviewed coding facade now supports recording without a prompt. Its controlled model
-execution and production startup composition remain to implement. Supply exact live-capture commands
+spike; the reviewed coding facade now supports recording and bounded model execution, and public
+App headless startup is verified. Actual generated source and production workflow remain open. Supply exact live-capture commands
 when implemented. Report commands and full
 output, what did not run, and the active route to the coordinator and end-of-day README session.
 
