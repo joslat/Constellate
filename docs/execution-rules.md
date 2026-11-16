@@ -34,6 +34,11 @@ plan. Use one worktree per track. Implementation agents may work independently o
 their assigned source and test folders. The coordinating agent owns shared wiring and
 integration, and handles changes that cross track boundaries explicitly.
 
+Tracks A-H name owners, not alphabetical execution phases. Use the explicit
+[delivery/dependency map](dependencies.md) and dashboard predecessors/gates to choose eligible work.
+Keep one active implementation package, with integration and two independent reviews; allow
+independent work only within that package/phase.
+
 Finish the active delivery phase before starting the next one. Within a phase, independent
 tracks may work in parallel, but a dependent work package must not start implementation or
 active preparation until its prerequisite gate passes. Future briefs may remain recorded as

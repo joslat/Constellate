@@ -16,6 +16,8 @@
     @media(max-width:500px){.top{align-items:flex-start}.top-right{font-size:10px}.stats,.gates,.side{grid-template-columns:1fr 1fr}.stat{padding:14px}.gate{padding:13px}.gate .gate-top{display:block}.gate .badge{margin-top:8px}.toolbar{grid-template-columns:1fr}.side-panel{grid-column:1/-1}.brand strong{font-size:13px}.brand img{width:29px;height:29px}.task-top{display:block}.task-top .badge{margin-top:7px}.top-right{display:block}.refresh{margin-top:6px}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
     @media print{.shell{max-width:none}.toolbar,.filters,.refresh,#expand-all{display:none}.layout{display:block}.side{margin-top:20px;grid-template-columns:1fr 1fr}.tracks{grid-template-columns:1fr 1fr}.track{break-inside:avoid}.footer{display:block}}
+      .delivery{margin:28px 0}.delivery>p{color:var(--muted);font-size:13px;line-height:1.65;max-width:1000px}.delivery-flow{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 24px}.delivery-flow li{flex:1 1 180px;border-top:2px solid var(--line);padding:12px 8px}.delivery-flow li.active{border-color:var(--blue)}.delivery-flow li.done{border-color:var(--green)}.delivery-flow h3{font-size:13px;margin:9px 0}.delivery-flow p{font-size:12px;line-height:1.6;color:var(--muted);margin:6px 0}.dependency-picker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 12px}.dependency-picker label{font-size:13px}.dependency-picker select{max-width:100%;min-width:240px}.dependency-graph{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr);gap:12px;align-items:center}.dependency-column{min-width:0;align-self:stretch}.dependency-column h3{font-size:12px;color:var(--muted);font-weight:500}.dependency-column ul{list-style:none;padding:0;display:grid;gap:8px}.dependency-node{display:block;width:100%;text-align:left;padding:12px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;white-space:normal;overflow-wrap:anywhere;line-height:1.6}.dependency-node strong{font-size:12px}.dependency-node small{display:block;color:var(--muted);font-size:11px}.dependency-arrow{color:var(--muted);text-align:center;font-size:22px}.dependency-state{font-size:12px;line-height:1.7;color:var(--muted);margin:12px 0}.dependency-state p{margin:6px 0}.blocker{border-left:3px solid var(--amber);padding-left:10px;color:var(--ink)}.task .prerequisites{margin-top:9px}.task a,.dependency-state a{color:var(--blue)}.dependency-note{font-size:12px;color:var(--muted);line-height:1.65}.dependency-state strong{color:var(--ink)}
+    @media(max-width:650px){.dependency-graph{grid-template-columns:1fr}.dependency-arrow{transform:rotate(90deg)}.dependency-picker select{width:100%;min-width:0}.delivery-flow li{flex-basis:100%}}
   </style>
 </head>
 <body>
@@ -25,6 +27,7 @@
     <section class="hero" aria-labelledby="headline"><div class="eyebrow">One plan · Eight tracks · Evidence before completion</div><h1 id="headline"></h1><p id="summary"></p><p class="stamp" id="updated"></p></section>
     <section class="stats" id="stats" aria-label="Progress totals"></section>
     <section class="gates" id="gates" aria-label="Delivery gates"></section>
+    <section class="delivery" aria-labelledby="delivery-heading"><h2 id="delivery-heading">Delivery order, across the tracks</h2><p id="dependency-note"></p><ol class="delivery-flow" id="delivery-flow" aria-label="Phase dependency chain"></ol><div class="dependency-picker"><label for="dependency-task">Explore a task's direct dependencies</label><select id="dependency-task"></select></div><div class="dependency-graph" id="dependency-graph" aria-label="Direct task prerequisite graph"></div><div class="dependency-state" id="dependency-state" aria-live="polite"></div></section>
     <div class="layout"><section aria-labelledby="track-heading"><div class="section-head"><div><h2 id="track-heading">Tracks and milestones</h2><p>Verified increments are counted equally. These counts do not estimate effort.</p></div><button id="expand-all" type="button">Expand all</button></div><div class="toolbar"><input id="search" type="search" placeholder="Find a track, task or evidence…" aria-label="Search tracks and tasks"><select id="track-filter" aria-label="Filter by track"><option value="all">All tracks</option></select></div><div class="filters" id="filters" aria-label="Filter task status"></div><div class="legend" id="legend"></div><div class="tracks" id="tracks"></div></section>
     <aside class="side" aria-label="Next work and verification"><section class="side-panel"><div class="eyebrow" style="margin-bottom:8px">Critical path</div><h2>What comes next</h2><ol class="next" id="next"></ol></section><section class="side-panel evidence"><h2>Last full verification</h2><p id="test-summary"></p><code id="test-command"></code><div id="suites"></div><p id="test-note"></p></section><section class="side-panel evidence"><h2>Cross-platform checkpoint</h2><div class="ci-tags" id="ci-platforms"></div><p id="ci-summary"></p><a id="ci-link" target="_blank" rel="noopener noreferrer">Open CI evidence ↗</a><div class="constraints" id="constraints"></div></section></aside></div>
     <section class="activity" aria-labelledby="activity-heading"><h2 id="activity-heading">Latest evidence and decisions</h2><div class="activity-grid" id="activity"></div></section>
@@ -36,12 +39,55 @@
 (() => {
   'use strict';
   const data = JSON.parse(document.getElementById('progress-data').textContent);
-  const labels = {done:'Verified',active:'In progress',review:'In review',blocked:'Uncertain / blocked',planned:'Planned',deferred:'Deferred'};
+  const labels = {done:'Verified',active:'In progress',review:'In review',blocked:'Blocked',planned:'Planned',deferred:'Deferred'};
   const phases = {recorded:'Recorded loop',live:'Live Copilot',collaboration:'Ordered additions',release:'Release'};
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const badge = status => `<span class="badge ${status}"><span class="dot"></span>${labels[status]}</span>`;
   const safeHref = href => /^(?:\.\.\/|[a-zA-Z0-9_-])[^:\\]*$/.test(href) || href.startsWith('https://github.com/joslat/Constellate/') ? href : '#';
   const tasks = data.tracks.flatMap(track => track.tasks);
+  const taskById = new Map(tasks.map(task=>[task.id,task]));
+  const gateById = new Map(data.deliveryFlow.map(gate=>[gate.id,gate]));
+  const cuttableGates = new Set(['subagents','worktrees','second-harness','handover','memory','presence']);
+  const gatePassed = (id,seen=new Set()) => {
+    const gate=gateById.get(id);
+    if(!gate || seen.has(id) || !['verified','cut'].includes(gate.state)) return false;
+    if(gate.state==='cut' && (!cuttableGates.has(id) || !gate.cutReason || !Array.isArray(gate.cutEvidence) || !gate.cutEvidence.length)) return false;
+    const prior=new Set(seen);prior.add(id);
+    return gate.dependsOn.every(value=>gatePassed(value,prior));
+  };
+  const dependencyLinks = task => task.dependsOn.length ? task.dependsOn.map(id=>`<a href="#task-${id}" data-next="${id}">${esc(id)}</a>`).join(', ') : 'None; approved contracts are the common foundation.';
+  function readiness(task) {
+    const waiting = task.dependsOn.filter(id=>taskById.get(id)?.status!=='done');
+    const gate = gateById.get(task.requiresGate);
+    const reasons = [];
+    if(waiting.length) reasons.push(`Unfinished predecessors: ${waiting.join(', ')}.`);
+    if(gate && !gatePassed(gate.id)) reasons.push(`Phase gate still open: ${gate.title}.`);
+    if(task.blocker) reasons.push(task.blocker.reason);
+    if(task.status==='done') return 'Verified within the stated milestone scope; this does not sign off its whole track.';
+    if(task.status==='deferred') return task.deferralReason || task.blocker?.reason || 'Deferred by the recorded scope decision.';
+    return reasons.join(' ') || (task.status==='active' || task.status==='review' ? 'This task is active; completion still requires its recorded evidence and reviews.' : 'Prerequisites are recorded as satisfied; ready to schedule within the active work package, not automatically started.');
+  }
+  function blockerDetails(task) {
+    if(!task.blocker) return task.deferralReason ? `<p><strong>Why deferred:</strong> ${esc(task.deferralReason)}</p>` : '';
+    return `<div class="blocker"><p><strong>${task.status==='deferred'?'Why deferred':'Why blocked'}:</strong> ${esc(task.blocker.reason)}</p><p><strong>What changes this:</strong> ${esc(task.blocker.unblocksWhen)}</p><p>${task.blocker.evidence.map(href=>`<a href="${esc(safeHref(href))}">Evidence</a>`).join(' / ')}</p></div>`;
+  }
+  document.getElementById('dependency-note').textContent=data.dependencyNote;
+  document.getElementById('delivery-flow').innerHTML=data.deliveryFlow.map((gate,index)=>`<li id="gate-${esc(gate.id)}" class="${gate.state==='verified'?'done':gate.state==='active'?'active':'planned'}"><div class="eyebrow">${index+1} ${index?'after previous stage':''}</div><h3>${esc(gate.title)}</h3><span class="badge ${gate.state==='verified'?'done':gate.state==='active'?'active':'planned'}">${gate.state==='verified'?'Verified proof':gate.state==='active'?'Current gate':gate.state==='cut'?'Cut (recorded)':'Waits for predecessor'}</span><p>${esc(gate.tracks)}</p><p>${esc(gate.reason)}</p>${gate.state==='cut'?`<p><strong>Cut:</strong> ${esc(gate.cutReason)}</p>`:""}</li>`).join('');
+  const dependencySelect=document.getElementById('dependency-task');
+  dependencySelect.innerHTML=tasks.map(task=>`<option value="${task.id}">${task.id} / ${esc(task.title)}</option>`).join('');
+  dependencySelect.value='C7';
+  function renderDependencies() {
+    const selected=taskById.get(dependencySelect.value);
+    const successors=tasks.filter(task=>task.dependsOn.includes(selected.id));
+    const node=task=>`<li><button type="button" class="dependency-node" data-dependency="${task.id}" aria-label="Explore ${task.id}: ${esc(task.title)}"><strong>${task.id} / ${esc(task.title)}</strong><small>${esc(labels[task.status])} / ${esc(phases[task.phase])}</small></button></li>`;
+    const column=(label,nodes)=>`<div class="dependency-column"><h3>${label}</h3><ul>${nodes.length?nodes.map(node).join(''):'<li class="fine">No direct task dependency</li>'}</ul></div>`;
+    document.getElementById('dependency-graph').innerHTML=column('Technical predecessors',selected.dependsOn.map(id=>taskById.get(id)))+'<span class="dependency-arrow" aria-hidden="true">&rarr;</span>'+column('Selected task',[selected])+'<span class="dependency-arrow" aria-hidden="true">&rarr;</span>'+column('Direct successors',successors);
+    const gate=gateById.get(selected.requiresGate);
+    document.getElementById('dependency-state').innerHTML=`<p><strong>${selected.id} / ${esc(selected.title)}</strong></p><p>${esc(readiness(selected))}</p>${gate?`<p><strong>Required phase gate:</strong> <a href="#gate-${esc(gate.id)}">${esc(gate.title)}</a> (${gatePassed(gate.id)?'passed':'not passed'}).</p>`:''}${blockerDetails(selected)}<p><a href="#task-${selected.id}" data-next="${selected.id}">Open task details</a></p>`;
+  }
+  dependencySelect.addEventListener('change',renderDependencies);
+  document.getElementById('dependency-graph').addEventListener('click',event=>{const button=event.target.closest('[data-dependency]');if(button){dependencySelect.value=button.dataset.dependency;renderDependencies();}});
+  renderDependencies();
   const total = status => tasks.filter(task => task.status === status).length;
   let saved = {};
   try {
@@ -65,7 +111,7 @@
   document.getElementById('stats').innerHTML = stats.map(([number,label,sub,style]) => `<div class="stat ${style}"><div class="number">${esc(number)}</div><div class="label">${esc(label)}</div><div class="sub">${esc(sub)}</div></div>`).join('');
   document.getElementById('gates').innerHTML = data.gates.map(gate => `<article class="gate ${gate.state}"><div class="date">${new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(gate.date+'T12:00:00Z'))} 2026</div><div class="gate-top"><h3>${esc(gate.title)}</h3><span class="badge ${gate.state === 'verified'?'done':gate.state === 'open'?'active':'planned'}">${gate.state === 'verified'?'Recorded proof':gate.state === 'open'?'Current focus':'Ahead'}</span></div><p>${esc(gate.note)}</p></article>`).join('');
   document.getElementById('legend').innerHTML = Object.keys(labels).map(status => `<span class="${status}"><span class="dot"></span>${labels[status]}</span>`).join('');
-  const filterList = [['all','Everything'],['open','Open work'],['done','Verified'],['review','In review'],['blocked','Uncertain']];
+  const filterList = [['all','Everything'],['open','Open work'],['done','Verified'],['review','In review'],['blocked','Blocked']];
   document.getElementById('filters').innerHTML = filterList.map(([value,label]) => `<button type="button" data-filter="${value}" aria-pressed="${value === mode}">${label}</button>`).join('');
   document.getElementById('track-filter').insertAdjacentHTML('beforeend', data.tracks.map(track=>`<option value="${track.id}">${track.id} · ${esc(track.name)}</option>`).join(''));
   const search = document.getElementById('search'), select = document.getElementById('track-filter');
@@ -87,7 +133,7 @@
       if (!visible.length) return '';
       const done = track.tasks.filter(task=>task.status==='done').length;
       const segments = Object.keys(labels).map(status=>({status,count:track.tasks.filter(task=>task.status===status).length})).filter(item=>item.count);
-      const rows = visible.map(task=>`<article class="task" id="task-${task.id}"><div class="task-top"><div class="task-name"><span class="task-id">${task.id}</span>${esc(task.title)}</div>${badge(task.status)}</div><p>${esc(task.detail)}</p><span class="phase">${phases[task.phase]}</span></article>`).join('');
+      const rows = visible.map(task=>`<article class="task" id="task-${task.id}"><div class="task-top"><div class="task-name"><span class="task-id">${task.id}</span>${esc(task.title)}</div>${badge(task.status)}</div><p>${esc(task.detail)}</p>${blockerDetails(task)}${task.status!=="done"?`<p><strong>Readiness:</strong> ${esc(readiness(task))}</p>`:""}<p class="prerequisites"><strong>Predecessors:</strong> ${dependencyLinks(task)}</p>${task.requiresGate?`<p><strong>Phase gate:</strong> ${esc(gateById.get(task.requiresGate)?.title)}</p>`:""}<span class="phase">${phases[task.phase]}</span></article>`).join('');
       return `<details class="track" id="track-${track.id}" data-track="${track.id}" ${expanded.has(track.id)||query||select.value!=='all'?'open':''}><summary><span class="letter">${track.id}</span><div><div class="name">${esc(track.name)}</div><div class="track-summary">${esc(track.summary)}</div><div class="meter" role="img" aria-label="${done} of ${track.tasks.length} tracked milestones verified">${segments.map(item=>`<i class="${item.status}" style="width:${100*item.count/track.tasks.length}%" title="${item.count} ${labels[item.status]}"></i>`).join('')}</div><div class="counts">${done} / ${track.tasks.length} verified · whole-track acceptance ${track.wholeTrackComplete?'complete':'still open'}</div></div><span class="chevron" aria-hidden="true">›</span></summary><div class="task-list">${rows}</div><div class="review-row"><div>Latest increment reviews<br>Correctness: ${esc(track.reviews.correctness)} · Design: ${esc(track.reviews.design)}</div><a href="${esc(safeHref(track.reviews.report))}">Evidence →</a></div></details>`;
     }).join('');
     document.getElementById('tracks').innerHTML = cards || '<div class="empty">No milestones match these filters.</div>';
@@ -100,7 +146,7 @@
   document.getElementById('expand-all').addEventListener('click',()=>{const nodes=[...document.querySelectorAll('.track')];const open=nodes.some(node=>!node.open);nodes.forEach(node=>{node.open=open;open?expanded.add(node.dataset.track):expanded.delete(node.dataset.track);});document.getElementById('expand-all').textContent=open?'Collapse all':'Expand all';remember();});
   document.getElementById('auto-refresh').addEventListener('change',remember);
   document.getElementById('next').innerHTML = data.next.map(item=>`<li><a href="#task-${item.task}" data-next="${item.task}">${esc(item.title)}</a><p>${esc(item.reason)}</p></li>`).join('');
-  document.querySelectorAll('[data-next]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();mode='all';search.value='';select.value='all';const id=link.dataset.next;expanded.add(id[0]);document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.filter==='all')));render();document.getElementById('task-'+id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});}));
+  document.addEventListener('click',event=>{const link=event.target.closest('[data-next]');if(!link)return;event.preventDefault();mode='all';search.value='';select.value='all';const id=link.dataset.next;expanded.add(id[0]);document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.filter==='all')));render();document.getElementById('task-'+id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});});
   document.getElementById('test-summary').textContent = `${data.checkpoint.passed} passed · ${data.checkpoint.failed} failed · ${data.checkpoint.skipped} skipped. ${data.checkpoint.revision}.`;
   document.getElementById('test-command').textContent = data.checkpoint.command;
   document.getElementById('suites').innerHTML = data.checkpoint.suites.map(([name,count])=>`<div class="suite"><span>${esc(name)}</span><span>${count}</span></div>`).join('');

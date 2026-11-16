@@ -15,9 +15,9 @@ if ($Stamp) {
     $raw = $matcher.Replace($raw, ('${1}' + [DateTimeOffset]::UtcNow.ToString('o') + '${2},'), 1)
 }
 $data = ConvertFrom-Json -InputObject $raw
-if ($data.schemaVersion -ne 1 -or $data.tracks.Count -ne 8) { throw 'Expected schema1 and eight tracks.' }
+if ($data.schemaVersion -ne 2 -or $data.tracks.Count -ne 8) { throw 'Expected schema2 and eight tracks.' }
 $sourcePaths = @('src', 'tests', 'fixture', 'demo', 'tools/relate', 'tools/progress', 'docs/reviews', 'docs/tracks',
-    'docs/execution-plan.md', 'docs/execution-rules.md', 'docs/build-authority.md', 'docs/reuse.md',
+    'docs/execution-plan.md', 'docs/execution-rules.md', 'docs/dependencies.md', 'docs/build-authority.md', 'docs/reuse.md',
     'docs/design/build-plan.md', 'AGENTS.md', 'README.md', 'Directory.Build.props', 'global.json',
     'Constellate.slnx', '.github/workflows/ci.yml')
 [string[]]$files = @(& git -C $repo ls-files --cached --others --exclude-standard -- $sourcePaths)
@@ -55,11 +55,72 @@ foreach ($track in $data.tracks) {
     }
     if ($track.wholeTrackComplete -and @($track.tasks | Where-Object { $_.status -ne 'done' }).Count) { throw "Incomplete tasks in accepted track $($track.id)." }
 }
+function Assert-StringArray([object]$value, [string]$field, [switch]$NonEmpty) {
+    if ($value -isnot [Array] -or ($NonEmpty -and $value.Count -eq 0)) { throw "Expected array: $field" }
+    foreach ($entry in $value) {
+        if ($entry -isnot [string] -or [string]::IsNullOrWhiteSpace($entry)) { throw "Expected nonempty string in $field" }
+    }
+}
+# Technical predecessors and phase eligibility are deliberately separate.
+$taskMap = @{}
+foreach ($track in $data.tracks) { foreach ($task in $track.tasks) { $taskMap[$task.id] = $task } }
+$gateMap = @{}
+foreach ($gate in $data.deliveryFlow) {
+    if ($gate.id -notmatch '^[a-z][a-z-]*$' -or $gateMap.ContainsKey($gate.id)) { throw 'Invalid/duplicate delivery gate.' }
+    if (@('verified','active','planned','cut') -notcontains $gate.state -or -not $gate.title -or -not $gate.reason) { throw "Invalid delivery gate: $($gate.id)" }
+    Assert-StringArray $gate.dependsOn "gate $($gate.id) predecessors"
+    $gateMap[$gate.id] = $gate
+}
+if (-not $gateMap.Count) { throw 'Missing delivery order.' }
+function Assert-DependencyGraph($map) {
+    $state = @{}
+    function Visit-DependencyNode([string]$id, $nodes, $visited) {
+        if ($visited[$id] -eq 1) { throw "Dependency cycle at $id" }
+        if ($visited[$id] -eq 2) { return }
+        $visited[$id] = 1
+        $seen = New-Object 'Collections.Generic.HashSet[string]'
+        foreach ($prior in $nodes[$id].dependsOn) {
+            if (-not $nodes.ContainsKey($prior) -or $prior -eq $id -or -not $seen.Add($prior)) { throw "Invalid predecessor $prior for $id" }
+            Visit-DependencyNode $prior $nodes $visited
+        }
+        $visited[$id] = 2
+    }
+    foreach ($key in $map.Keys) { Visit-DependencyNode $key $map $state }
+}
+foreach ($task in $taskMap.Values) {
+    Assert-StringArray $task.dependsOn "task $($task.id) predecessors"
+    if ($task.requiresGate -and -not $gateMap.ContainsKey($task.requiresGate)) { throw "Unknown phase gate: $($task.id)" }
+    if ($task.status -eq 'blocked' -and -not $task.blocker) { throw "Blocked task needs a blocker record: $($task.id)" }
+    if ($task.blocker) {
+        if ($task.blocker.reason -isnot [string] -or $task.blocker.unblocksWhen -isnot [string] -or [string]::IsNullOrWhiteSpace($task.blocker.reason) -or [string]::IsNullOrWhiteSpace($task.blocker.unblocksWhen)) { throw "Blocked task needs reason and unblock condition: $($task.id)" }
+        Assert-StringArray $task.blocker.evidence "task $($task.id) blocker evidence" -NonEmpty
+    }
+}
+Assert-DependencyGraph $taskMap
+Assert-DependencyGraph $gateMap
+function Assert-DeliveryGateState($map) {
+    $cuttable = @('subagents','worktrees','second-harness','handover','memory','presence')
+    foreach ($gate in $map.Values) {
+        if ($gate.state -eq 'cut') {
+            if ($cuttable -notcontains $gate.id -or [string]::IsNullOrWhiteSpace($gate.cutReason)) { throw "Required gate cannot be cut or cut reason missing: $($gate.id)" }
+            Assert-StringArray $gate.cutEvidence "gate $($gate.id) cut evidence" -NonEmpty
+        }
+        if (@('verified','active','cut') -contains $gate.state) {
+            foreach ($prior in $gate.dependsOn) {
+                if (@('verified','cut') -notcontains $map[$prior].state) { throw "Gate $($gate.id) precedes unaccepted $prior" }
+            }
+        }
+    }
+}
+Assert-DeliveryGateState $gateMap
+
 foreach ($next in $data.next) { if (-not $ids.Contains($next.task)) { throw "Unknown next-task id: $($next.task)" } }
 $testSum = 0
 foreach ($suite in $data.checkpoint.suites) { $testSum += $suite[1] }
 if ($testSum -ne $data.checkpoint.passed) { throw 'Test suite totals do not match the recorded pass count.' }
 $links = @($data.links | ForEach-Object { $_.href }) + @($data.tracks | ForEach-Object { $_.reviews.report })
+$links += @($gateMap.Values | Where-Object { $_.state -eq 'cut' } | ForEach-Object { $_.cutEvidence })
+$links += @($taskMap.Values | Where-Object { $_.blocker } | ForEach-Object { $_.blocker.evidence })
 $prefix = $repo.TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
 $comparison = if ([IO.Path]::DirectorySeparatorChar -eq '\') { [StringComparison]::OrdinalIgnoreCase } else { [StringComparison]::Ordinal }
 foreach ($link in $links) {

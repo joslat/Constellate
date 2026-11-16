@@ -6,53 +6,49 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**Active work package: backend verification and stabilization, inside the live-Copilot phase.**
-UI planning and implementation are stopped. Its brief remains future-only. The overall goal
-remains active; continue current backend diagnosis, repairs and verification autonomously.
+**Active work package: H9 backend acceptance, inside the live-Copilot phase.**
+Tracks A-H name owners, not alphabetical phases. Use the [delivery/dependency map](dependencies.md)
+and [visual dashboard](progress.html) for predecessors, required gates and explicit blocker reasons.
+D5's backend APIs are a verified component; public workflow UI is now separately D10 and remains
+planned. No D10 preparation or implementation starts before H9 passes. The goal stays active.
 
 Backend exit requires all four conditions:
 
-1. Required correctness and design findings are closed.
-2. The publication failures are resolved with evidence and all required integrated tests pass.
-3. Platform checks on the accepted integrated revision are terminal and passing.
-4. Replay is verified on that accepted integrated result.
+1. Required correctness/design findings are closed: the bounded publication repair passes both.
+2. Required integrated tests pass:3563ce8 full run35923 exits0,1257 passed/0 failed/0 skipped.
+3. Platform checks on the repaired accepted revision are terminal and passing: still pending.
+4. Replay verifies the accepted result:3563ce8 authored replay exits0 with21 applied events,
+   only chat1 stale, correct passing provenance and UI uninitialized. Owned process10940 is absent.
 
-The gate is **open/not passed**. A green component or merged increment alone cannot close it.
-Only after recording acceptance does the public UI work package start. Independent eligible
-tracks may work in parallel inside the active phase. Native/model limitations remain explicit;
-this backend gate does not declare the whole live loop complete.
+The gate is **open/not passed** while current-source platform acceptance is pending. A green
+component or merged increment alone cannot close it. Independent eligible work stays inside the
+active phase; user-requested documentation/dashboard work does not start public application UI.
 
 - Authority: [execution rules](execution-rules.md) and [standing build authority](build-authority.md)
-  govern the active persistent goal. P1-P9 are approved/applied/reviewed; do not reopen that gate.
-- Integrated source:2114cd5. [Original Fixer generation](reviews/2026-11-16-fixed-source-generation.md)
-  and [explicit final inspection/check](reviews/2026-11-16-fixed-source-recovery.md) have closed
-  correctness/design reviews. Final-check coverage is59 focused tests, independently repeated;
-  full App coverage is260 passing tests. The controlled public workflow measures R1 at23/24
-  and inspected R2 at24/24 with original exporter and exact test-composer provenance. This is
-  controlled test-authored source, not model-generated source or live-loop acceptance.
-- Latest full local verification: original71471 on2114cd5 terminates exit1 with **1252 passed,
-  2 failed,0 skipped**, all11 suites. Contracts123, Store64, Mind6, Host84, AHP564, Hooks4,
-  App260, Checks31, Fixture56 passed/2 failed, Budget59, Memory1. Memory remains a scaffold.
-  Command: `dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger "console;verbosity=minimal"`.
-- Current failures: two source-recovery fixture cases fail at File.Move publication with access
-  denied (80070005). Operation diagnostics locate the failure; denial origin remains unknown.
-  Investigate only the owned target at failure time. An unchanged retry or speculative persistence
-  change does not establish repair. [Incident evidence](reviews/2026-11-16-platform-scheduling-regressions.md).
-- Platform state: last all-platform green is3fdb1aa/1174 tests. New0fe6cc6 CI43905546063 passes
-  1214 tests on macOS/Linux; Windows133433257584 remains in Test. It predates the final-check
-  increment. These results do not satisfy the current integrated revision's platform gate.
-- Last green local verification/replay: d6798c4 has1174/0/0 across11 suites. Authored replay
-  verifies21 events, only chat1 stale and correct passing provenance; UI uninitialized. The
-  public no-model startup verifies four original contexts,42 observations ready/46 closed,
-  receipts/drain/shutdown and0 remaining scoped processes/descriptors. These remain earlier
-  evidence, not verification of2114cd5 or a resolution of the publication/native incidents.
-- Actual model source: [five original attempts](reviews/2026-11-16-source-generation-probe.md)
-  remain retained. The fifth reports QuotaExceeded/HTTP402 before MCP/source with owned cleanup.
-  A later quota-only read finds one finite exhausted usage-denied window. Account scope/reset
-  and model readiness remain unreported. No unchanged inference retry is justified.
-- Deferred: [public live UI actions](tracks/D-live-workflow-actions-increment.md), actual model/
-  human acceptance, saved actual story and later ordered additions. No agent supplies or approves
-  the person's sentence. No computer use/native UI launch is authorized or running.
+  govern the persistent goal. P1-P9 are approved/applied/reviewed. The user additionally approves
+  joslat/Constellate main and future reviewed build pushes; do not reopen those permissions.
+- Integrated repair:a9bd448 merges as3563ce8. Three real-file requirements first fail on old
+  Commit, then13 focused/61 full fixture tests pass; correctness independently repeats13.
+  The exact Windows80070005 publication loop reuses the flushed pending file, has5 attempts/
+  25ms waits/250ms scheduling guard, retains the first error at exhaustion and propagates other
+  errors immediately. No whole-check retry, timeout/assertion weakening or settings change.
+  Original denial actor/cause remains unknown. [Command/review evidence](reviews/2026-11-16-platform-scheduling-regressions.md).
+- Full verification: `dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger "console;verbosity=minimal"`
+  on3563ce8 exits0,1257/0/0 across11 suites: Contracts123, Store64, Mind6, Host84, AHP564,
+  Hooks4, App260, Checks31, Fixture61, Budget59, Memory1. Memory remains a scaffold.
+- Platform baseline: ec8a87a CI43912825769 passes all11 suites/1254 tests and freshness on
+  Windows133458993612, Linux133458993068 and macOS133458993934. It predates the publication
+  repair and cannot establish repaired-source acceptance. The older0fe6cc6 Windows job remains independently observed, not restarted.
+- Actual model source: C7 remains blocked by observed QuotaExceeded/HTTP402 before MCP/source;
+  a later quota-only read still finds a finite exhausted usage-denied window. Changed usable
+  quota and an owned actual-source qualification are needed; no unchanged inference retry.
+  [Five original attempts](reviews/2026-11-16-source-generation-probe.md) remain retained.
+- Track-map refinement:68 milestones now separate A7 memory/A9 snapshot, D5 backend/D10 UI,
+  D8 search/D11 Presence and explicit H9 backend acceptance. No product scope or fixed date moves.
+  C4 is deferred/superseded by the owned SDK route; it is not an active SDK-path blocker.
+- Deferred: public workflow UI, actual human/model acceptance, saved actual story and later
+  ordered additions. No agent supplies or approves the person's sentence. No computer use,
+  browser automation or native UI launch is authorized or running.
 
 ## Earlier checkpoint notes
 
@@ -188,7 +184,7 @@ record the 15 November run. These are historical results, not checks rerun on 16
 | B Mind host | Reviewed/integrated;84 Host+6 Mind tests; scoped bridge and response-built evidence | Actual model tool use and recorder/startup composition | Real chats using the four tools; composer remains human-only |
 | C Recorder | Integrated564 AHP+4 helper tests; fixed diagnostics identify actual QuotaExceeded/HTTP402 before MCP/source | Changed quota availability, actual source tools and file capture | Real Copilot events within a second, with calls/stops and exact file identities |
 | D App | Reviewed/integrated260 tests; baseline/Proposer/Fixer/final-check APIs and controlled provenance | Backend exit gate before deferred UI; actual model/human interaction | Actual live interaction, remaining views and native/manual acceptance |
-| E Fixture/checks | Fixture56 pass/2 fail in latest full run;31 Checks pass; exact source/receipts | Resolve publication failures; actual session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
+| E Fixture/checks | Reviewed repair; Fixture61+Checks31 pass in latest1257/0/0 integration | Current repaired-source platform gate; actual session-produced source after quota | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | Reviewed strict source/policy59 tests; one actual quota-only probe | Account/reset semantics and source comparison; later ordered additions | Copilot gauge agrees with source; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
 | H Demo/submission | Initial one-command authored replay integrated/tested | Live recording; freeze for final packaging | New-user run, inspectable snapshot, platform builds and submission artifacts |
@@ -214,16 +210,14 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Resolve the current fixture publication failures using bounded failure-time evidence for the
-   exact owned target. Review any diagnostic/fix increment independently; retain the original
-   failure and unknown attribution until supported evidence changes that conclusion.
-2. Observe the existing Windows CI job to a terminal result. Adopt the separately reviewed future
-   CI bounds without claiming they diagnose or alter this running job.
-3. Close the backend exit checklist above: fixes, reviews, integrated tests, current platform
-   checks and replay. Update the visual dashboard after each material result.
-4. After that gate passes, start the public UI work package. Actual Copilot source execution
-   additionally requires changed quota availability; preserve all original attempts and exact
-   human composer semantics. Later additions remain in build-plan order.
+1. Finish H9: publish the reviewed repaired source and require terminal current-platform passes.
+   Local full integration and current authored replay already pass. Keep all original evidence.
+2. After H9 acceptance, begin D10 public workflow actions using the existing human composer and
+   explicit source acknowledgement. No implementation/preparation before the gate.
+3. Qualify actual source after changed usable quota; complete the joint live evidence cohort
+   and observed Copilot gauge. Do not count controlled test source as actual model output.
+4. Proceed through sub-agents, worktrees, second harness, later budgets/hand-over, memory and
+   Presence in order, with explicit cuts only at fixed gates. Then finish frozen release work.
 
 All eight track briefs now exist, including [C](tracks/C-recorder.md),
 [F](tracks/F-budget-and-handover.md), [G](tracks/G-memory.md) and

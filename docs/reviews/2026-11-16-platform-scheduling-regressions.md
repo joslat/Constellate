@@ -1,7 +1,8 @@
 # Platform scheduling regressions
 
-Status: earlier fixture repairs are reviewed/integrated. Current backend gate remains open:
-latest combined verification has1252 passed/2 publication failures; Windows CI is pending.
+Status: bounded publication resilience is reviewed/integrated as3563ce8. Latest full Windows
+verification passes1257/0/0 and authored replay passes. Backend gate remains open pending
+current repaired-source platform acceptance; original denial actor/cause remains unknown.
 See the final section for current evidence. No retry-to-pass or production acceptance weakening.
 
 ## Original regression evidence
@@ -370,3 +371,90 @@ This proves accepted options/ordinary execution, not hang termination behavior. 
 job133433257584 is unchanged and still running. Failure-time attribution for only the owned
 publication target is the current bounded investigation; global settings and publication behavior
 remain unchanged. UI preparation is stopped by the backend exit gate.
+
+
+## Current replay and remote-publication limitation
+
+On ec8a87a, `./demo/replay.ps1 -Verify -Moment Passing` terminates exit0, original59472.
+It applies21 authored events, reports only chat1 stale and one correct passing provenance row,
+with UiInitialized=false. Exact scoped process50428 is absent afterward. The initial sandboxed
+CIM read is denied; the authorized exact-PID read succeeds with0 remaining processes. This replay
+executes neither a harness nor a recovery check. No failed fixture case is retried.
+
+The reviewed current commits remain local. `git push origin main` is rejected by automatic
+approval review. Read-only checks establish origin=https://github.com/joslat/Constellate.git,
+authenticated owner joslat, private visibility and admin/push rights; outgoing paths are only
+reviewed App source/tests, docs and CI, with no tracked .relate/ or references.local.md. A second
+review still requires explicit user authorization for exporting to that remote/default branch.
+The narrow approval question is pending. No alternate transport or indirect push is attempted.
+Current-platform verification therefore awaits authorized publication; local incident work proceeds.
+
+
+## Scoped resilience replan inside the backend phase
+
+The local controlled target-handle probe reproduces the exact access80070005 publication
+failure, and the owned-handle audit finds no retained target/pending handle. This establishes
+a compatible Windows denial class, not the original actor or whether each original failure was
+transient. The [.NET10 implementation](https://raw.githubusercontent.com/dotnet/runtime/v10.0.0/src/libraries/System.Private.CoreLib/src/System/IO/FileSystem.Windows.cs)
+forwards the underlying MoveFile failure. A separate [runtime report](https://github.com/dotnet/runtime/issues/114230)
+describes a similar held-target overwrite failure; its environment is not evidence of ours.
+
+Under delegated replanning authority, Root adopts the design review's pragmatic recommendation:
+a small Windows-only publication retry for the exact observed80070005 condition, preserving
+one already-flushed pending file and the same atomic replacement operation. A fixed small bound
+and delay must fit within the unchanged outer worker deadline; no whole worker/check/test retry,
+copy/delete gap, serialization retry, global setting, public knob or framework is introduced.
+Exhaustion retains old durable/pending state and the first publication exception/stack/HResult;
+other failures remain immediate. Controlled release and permanent hold must prove both outcomes,
+then both independent reviews, full integration and current platform verification are required.
+This is a resilience increment in progress, not a fix/result claim or original-cause attribution.
+
+A standalone ignored Restart Manager qualification candidate was prepared and independently
+source-reviewed, but is retired UNRUN: no build, native call or fixture wiring. It could identify
+current resource users, not which actor caused the denial. Avoiding that production infrastructure
+keeps this repair focused. One future-use review note remains with the deferred candidate:
+Needed must be nullable on unqueried/skipped paths before any revival. No native qualification
+or cleanup result is claimed from source review.
+
+
+The user then explicitly approves this destination and future reviewed build pushes to
+joslat/Constellate main. The same `git push origin main` succeeds, exit0:0fe6cc6..ec8a87a.
+No alternate transport is used. Current-source CI43912825769 is authoritatively in progress;
+it includes final-check App260 and the reviewed bounded Test step. Old43905546063 remains
+independently live. No new result or qualification is inferred from workflow creation.
+
+
+The owner reproduces3 failed/0 passed new real-file requirements on old Commit (72ms).
+A test-only current-thread FirstChanceException observer releases/switches the exact owned
+handle only after an actual native80070005, captures the exact first error, and is unsubscribed
+in finally. No timing guess or production seam is introduced. The private candidate uses at
+most5 Move attempts,25ms waits and a250ms elapsed guard, with unchanged serialization/flush/
+disposal and outer deadline. Focused original48330 is retained; no green result is inferred yet.
+
+
+Focused original48330 then terminates exit0:13 passed/0 failed/0 skipped,24seconds.
+The filter includes DurableStateFileTests, DurableCommitFaultReports, UnrecognizedDurableCommitTags,
+OwnedWorkerFaultDiagnostics and FailureContextKeepsBounded. Full fixture original14817 is retained
+live; two independent reviews begin source-only while it runs. No full-suite result is inferred.
+
+
+Owner full fixture original14817 terminates exit0:61 passed/0 failed/0 skipped,2minutes2seconds
+(58 baseline plus3 new cases). The exact3-path candidate is freezing for final independent
+reviews; no integrated gate is inferred. Separately ec8a87a macOS job133458993934 terminates
+success: all11 suites1254/0/0 and freshness. Windows/Linux jobs are still active. This CI source
+predates the publication repair; it is not final resilience/platform acceptance.
+
+
+## Accepted repair and integrated verification
+
+Candidatea9bd448883f9aa309054476545ab5981150e7b5c closes both final reviews with no required
+findings at the exact3-path clean/hash-verified freeze. Correctness independently repeats the
+same focused filter with --no-build --no-restore:13/0/0,exit0,23seconds,original89050terminal.
+Design is source/hash/scope-only. Root integrates3563ce8 and runs the full solution command
+with --no-restore/-m:1/console-minimal; original35923 terminates exit0:11 suites1257/0/0,
+including Fixture61 and App260. No unchanged-source retry occurs. The original actor stays unknown.
+
+On3563ce8, `./demo/replay.ps1 -Verify -Moment Passing` also exits0:21 applied authored events,
+only chat1 stale, one correct passing provenance row, UiInitialized=false. Exact owned process
+10940 is absent afterward. The command runs neither a harness nor a recovery check. Repaired
+source platform checks remain required before H9 acceptance; public UI remains deferred.

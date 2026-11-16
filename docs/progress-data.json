@@ -1,10 +1,10 @@
 {
-  "schemaVersion": 1,
-  "sourceFingerprint": "cb6cd6055a86530955f8afba8bb657836831644a30f086ccc7bda478ad1a6ab0",
-  "updatedAt": "2026-11-16T16:47:33.0164158+00:00",
+  "schemaVersion": 2,
+  "sourceFingerprint": "0f2498fa07be023f8575f62f06b0e595dadcb2f1d2288c1e0706aeee2bec91d3",
+  "updatedAt": "2026-11-16T17:17:02.6989712+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Process-fixture failures recur in combined verification.",
-  "summary": "Active work: finish backend verification and stabilization. The integrated solution finishes1,252 passed/2 fixture publication failures; App260 and all other suites pass. Denial origin remains unknown and Windows CI is still active. The backend exit gate has not passed. UI work is stopped. Actual model source awaits quota. No computer use is running.",
+  "headline": "Backend repair passes integrated verification.",
+  "summary": "Current phase: H9 backend acceptance. Reviewed publication resilience integrates3563ce8; the full Windows solution passes1,257 tests with0 failures/skips and authored replay passes. Repaired-source platform checks remain required. Public workflow UI remains deferred. Actual model source is blocked by observed Copilot quota exhaustion.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -18,13 +18,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "2114cd5",
+    "revision": "3563ce8",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger \"console;verbosity=minimal\"",
-    "passed": 1252,
-    "failed": 2,
+    "passed": 1257,
+    "failed": 0,
     "skipped": 0,
-    "note": "Latest full run on2114cd5 exits1: all11 suites1252 passed/2 failed/0 skipped, original71471 terminal. Both fixture interruption cases report import/access/80070005/publish; denial origin is unknown. App260 and every other suite pass. Memory1 remains scaffold. Last green local d6798c4/1174 and its authored replay/no-model startup remain earlier evidence. Backend exit gate is open; UI work is deferred. Actual Copilot source awaits quota.",
+    "note": "Full repaired integrated run35923 exits0 across11 suites:1257 passed/0 failed/0 skipped. Fixture61 and App260 pass. Memory1 remains scaffold. Bounded publication resilience is independently reviewed; original denial actor/cause remains unknown. Phase exit still requires current-source platform/replay evidence. Actual model source remains quota-blocked. Repaired-source authored replay exits0:21 applied events, only chat1 stale, correct provenance, UI uninitialized and owned process10940 absent.",
     "suites": [
       [
         "Contracts",
@@ -60,7 +60,7 @@
       ],
       [
         "Fixture",
-        56
+        61
       ],
       [
         "Budget",
@@ -73,15 +73,15 @@
     ]
   },
   "ci": {
-    "revision": "3fdb1aa",
-    "passed": 1174,
+    "revision": "ec8a87a",
+    "passed": 1254,
     "platforms": [
       "Windows",
       "macOS",
       "Linux"
     ],
-    "url": "https://github.com/joslat/Constellate/actions/runs/43901635521",
-    "note": "Last all-platform green:3fdb1aa/1174. New0fe6cc6 CI43905546063 includes the reviewed Fixer and passes all11 suites/1214 tests on macOS/Linux; Windows133433257584 remains in Test. Earlier Windows confirms CDB attached/no second-chance AV. Prior publication/native/CI causes remain unestablished."
+    "url": "https://github.com/joslat/Constellate/actions/runs/43912825769",
+    "note": "All3 jobs terminate success:11 suites1254/0/0 and freshness on Windows133458993612, Linux133458993068 and macOS133458993934. This predates the publication repair3563ce8/local1257; separate repaired-source platform acceptance remains required. Older0fe6cc6 Windows133433257584 remains independently in Test, not restarted."
   },
   "gates": [
     {
@@ -115,19 +115,19 @@
   ],
   "next": [
     {
-      "task": "E6",
-      "title": "Resolve the backend file-publication failures",
-      "reason": "Two required fixture cases fail at File.Move publication with access denied. Correlate bounded failure-time evidence for the owned target and fix the demonstrated cause. A compatible held-target experiment is not attribution; no unchanged retry or speculative test weakening closes this issue."
+      "task": "H9",
+      "title": "Finish backend platform acceptance",
+      "reason": "The reviewed repair passes all1257 integrated tests and the required authored replay. Publish the accepted source and require current Windows/macOS/Linux terminal results before opening the next package."
     },
     {
-      "task": "D5",
-      "title": "Close the backend acceptance gate",
-      "reason": "Keep this work package active until the publication failures are resolved, required integrated tests and platform checks pass, reviews close and replay verifies the accepted result. App260 passing alone is insufficient. UI planning and implementation are deferred."
+      "task": "D10",
+      "title": "After that gate, expose the public live workflow",
+      "reason": "Backend APIs are verified separately as D5. Public UI preparation/implementation waits for H9 acceptance; keep the existing human composer and explicit source acknowledgement."
     },
     {
       "task": "C7",
-      "title": "Resume actual source tools after quota availability changes",
-      "reason": "Fifth fresh run reports QuotaExceeded/HTTP402 before MCP/source. Preserve all five failed runs; no blind retry, authentication/permission bypass, adoption or source substitution. Account/reset details are not reported."
+      "title": "Qualify actual source once quota availability changes",
+      "reason": "Actual inference is blocked by HTTP402/QuotaExceeded before MCP/source. Preserve five original attempts; require changed usable quota and one owned source run, with no unchanged inference retry."
     }
   ],
   "tracks": [
@@ -148,7 +148,8 @@
           "status": "done",
           "detail": "Pinned binary, authentication, schema guards and reliable owned shutdown.",
           "phase": "recorded",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": []
         },
         {
           "id": "A2",
@@ -156,7 +157,10 @@
           "status": "done",
           "detail": "Canonical append, retries, immutable history and trusted projection authority.",
           "phase": "recorded",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "A1"
+          ]
         },
         {
           "id": "A3",
@@ -164,7 +168,10 @@
           "status": "done",
           "detail": "Full revision history, recipients and exact path to the user's words.",
           "phase": "recorded",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "A2"
+          ]
         },
         {
           "id": "A4",
@@ -172,7 +179,10 @@
           "status": "done",
           "detail": "Portable identities, exact text, conflict checks and staged recovery.",
           "phase": "recorded",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "A2"
+          ]
         },
         {
           "id": "A5",
@@ -180,7 +190,12 @@
           "status": "done",
           "detail": "31 real Relate tests; authored graph identities and replay metadata preserved.",
           "phase": "recorded",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "A3",
+            "A4",
+            "B4"
+          ]
         },
         {
           "id": "A6",
@@ -188,15 +203,27 @@
           "status": "planned",
           "detail": "Requires the actual session and approval/capture path.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "A5",
+            "C7",
+            "D4",
+            "E5"
+          ],
+          "requiresGate": "backend"
         },
         {
           "id": "A7",
-          "title": "Support same-store memory and release snapshot",
+          "title": "Verify memory integration on the same Relate store",
           "status": "planned",
-          "detail": "Integrate G and H without another production database.",
+          "detail": "Later memory-stage acceptance with G; the release snapshot is separately tracked as A9.",
           "phase": "collaboration",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "G1",
+            "G2"
+          ],
+          "requiresGate": "handover"
         },
         {
           "id": "A8",
@@ -204,7 +231,23 @@
           "status": "done",
           "detail": "Reviewed startup facts integrateb31e5b9; Root and Windows CI Store64 pass. Nine XML projection cases pass. CI504e433 actually confirms CDB attached with no second-chance AV observed; startup exit is not reported. Native incident cause remains unresolved; this completes bounded diagnostics only.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "A1",
+            "A3"
+          ]
+        },
+        {
+          "id": "A9",
+          "title": "Support the release snapshot on the pinned store",
+          "status": "planned",
+          "detail": "Release-stage snapshot creation/validation capability for H4; this is not a prerequisite for core host implementation.",
+          "phase": "release",
+          "evidence": [],
+          "dependsOn": [
+            "A5"
+          ],
+          "requiresGate": "freeze"
         }
       ]
     },
@@ -225,7 +268,8 @@
           "status": "done",
           "detail": "No agent approval tool; fixed scope and parameterized ledger writes.",
           "phase": "recorded",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": []
         },
         {
           "id": "B2",
@@ -233,7 +277,10 @@
           "status": "done",
           "detail": "Human words stay exact, with conflict/retry behavior and original evidence.",
           "phase": "recorded",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "B1"
+          ]
         },
         {
           "id": "B3",
@@ -241,7 +288,10 @@
           "status": "done",
           "detail": "Whole-rule budgets, durable receipts and explicit native capability limits.",
           "phase": "recorded",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "B1"
+          ]
         },
         {
           "id": "B4",
@@ -249,7 +299,10 @@
           "status": "done",
           "detail": "Authored and canonical replay preserve origin and raw-only disposition.",
           "phase": "recorded",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "B1"
+          ]
         },
         {
           "id": "B5",
@@ -257,7 +310,10 @@
           "status": "done",
           "detail": "14 actual child-process cases; 66 host tests in the integrated run.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "B1"
+          ]
         },
         {
           "id": "B6",
@@ -265,7 +321,12 @@
           "status": "done",
           "detail": "Actual A/B/C catalogue probe passes: one owned SDK session, fixed private registration, exactly4tools and0ledger changes. Model tool availability/use unrun.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "B5",
+            "C5",
+            "A1"
+          ]
         },
         {
           "id": "B7",
@@ -273,15 +334,29 @@
           "status": "planned",
           "detail": "Preserve unrelated entries and keep all credentials private.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "B5",
+            "C2",
+            "C13"
+          ],
+          "requiresGate": "backend"
         },
         {
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
-          "status": "active",
-          "detail": "Host response-built facts, strict native evidence proof, Proposer, original-Fixer generation and explicit final checking are reviewed/integrated. App260 passes; latest solution1252/2 remains blocked by fixture publication failures. Actual model/human workflow and durable saved story remain open; in-memory facts do not establish model understanding or durable history.",
+          "status": "planned",
+          "detail": "Backend workflow APIs and controlled provenance are reviewed/integrated; full repaired solution1257/0/0 passes. Actual four-chat workflow and durable story still require backend exit, D10 public actions and quota-permitted actual source. They share the live-run evidence cohort.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "B6",
+            "C7",
+            "D4",
+            "E5",
+            "D10"
+          ],
+          "requiresGate": "backend"
         },
         {
           "id": "B9",
@@ -289,7 +364,12 @@
           "status": "planned",
           "detail": "Only after the earlier ordered additions work.",
           "phase": "collaboration",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "C12",
+            "B8"
+          ],
+          "requiresGate": "second-harness"
         }
       ]
     },
@@ -310,7 +390,8 @@
           "status": "done",
           "detail": "Observed installed VS Code's catalogue and retained turns; idle observation is not live latency proof.",
           "phase": "recorded",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": []
         },
         {
           "id": "C2",
@@ -318,7 +399,10 @@
           "status": "done",
           "detail": "Four real package/host/store cases; Copilot automatic remember is unsupported.",
           "phase": "recorded",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "B3"
+          ]
         },
         {
           "id": "C3",
@@ -326,15 +410,29 @@
           "status": "done",
           "detail": "Actual correlated-response barrier preserves strict rejection; repaired CI passes443 tests on Windows/macOS/Linux, including114 recorder tests.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "C1"
+          ]
         },
         {
           "id": "C4",
           "title": "External Agent Host creation proof",
-          "status": "blocked",
-          "detail": "Two bounded attempts remained uncertain. No ownership was adopted; those resources will not be retried.",
+          "status": "deferred",
+          "detail": "Uncertain external Agent Host route, superseded by the SDK-owned route. It is not a prerequisite or active blocker for that route.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "blocker": {
+            "reason": "Two external creation attempts did not return enough correlated evidence to establish ownership. Their ownership and cleanup remain uncertain.",
+            "unblocksWhen": "Only positively correlated ownership and safe cleanup could revive this route. Do not retry or adopt the uncertain resources. The active SDK route bypasses this deferred route.",
+            "evidence": [
+              "execution-plan.md"
+            ]
+          },
+          "dependsOn": [
+            "C1",
+            "C3"
+          ]
         },
         {
           "id": "C5",
@@ -342,7 +440,8 @@
           "status": "done",
           "detail": "Integrated in2a5c628; both reviews closed isolation/cleanup fixes;113 recorder tests and442 solution tests pass locally.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": []
         },
         {
           "id": "C6",
@@ -350,7 +449,11 @@
           "status": "done",
           "detail": "Actual private SDK/Mind composition passed in2.67sec:4tools,0ledger changes, confirmed owned stop/delete/shutdown,0remaining processes/descriptors. No model/UI.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "C5",
+            "B5"
+          ]
         },
         {
           "id": "C13",
@@ -358,7 +461,11 @@
           "status": "done",
           "detail": "Reviewed339-recorder/696-solution build; actual5.19sec no-model run verifies all4 contexts/auth/initial+final6tools and every deletion/bridge/runtime ACK.0ledger/source changes,0remaining processes/descriptors. Model use remains unrun.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "C6",
+            "B6"
+          ]
         },
         {
           "id": "C7",
@@ -366,7 +473,19 @@
           "status": "blocked",
           "detail": "Recorder564/solution1174 pass on Windows/macOS/Linux. Fifth actual inference reports HTTP402 and SDK Quota/QuotaExceeded before MCP/source, with73 receipts and owned cleanup confirmed. A fresh quota-only read still reports a finite exhausted window denying usage; account scope/model readiness are unreported. No new inference runs; actual source/latency/full story remain open.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "blocker": {
+            "reason": "The fifth actual inference returned HTTP402 and SDK Quota/QuotaExceeded before any MCP call or source file. A later quota-only read still found a finite exhausted window denying usage.",
+            "unblocksWhen": "Changed usable quota availability, followed by one owned actual-source run after backend readiness. Preserve the five original runs; do not repeat unchanged inference attempts.",
+            "evidence": [
+              "reviews/2026-11-16-source-generation-probe.md"
+            ]
+          },
+          "dependsOn": [
+            "C13",
+            "D5"
+          ],
+          "requiresGate": "backend"
         },
         {
           "id": "C8",
@@ -374,7 +493,13 @@
           "status": "planned",
           "detail": "Capture four real chats; retain honest origin and source versions.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "C7",
+            "D10",
+            "E5"
+          ],
+          "requiresGate": "backend"
         },
         {
           "id": "C9",
@@ -382,7 +507,12 @@
           "status": "planned",
           "detail": "Turn verified compatibility into supported lifecycle/file adapters.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "C2",
+            "B7"
+          ],
+          "requiresGate": "backend"
         },
         {
           "id": "C10",
@@ -390,7 +520,11 @@
           "status": "planned",
           "detail": "First ordered addition after the live gate.",
           "phase": "collaboration",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "C7"
+          ],
+          "requiresGate": "live"
         },
         {
           "id": "C11",
@@ -398,7 +532,11 @@
           "status": "planned",
           "detail": "Then prove stale bands and delivery at the next stop.",
           "phase": "collaboration",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "C7"
+          ],
+          "requiresGate": "subagents"
         },
         {
           "id": "C12",
@@ -406,7 +544,11 @@
           "status": "planned",
           "detail": "Second harness first, then Codex's tools-level path.",
           "phase": "collaboration",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "C9"
+          ],
+          "requiresGate": "worktrees"
         }
       ]
     },
@@ -427,7 +569,8 @@
           "status": "done",
           "detail": "Actual headless app renders compared with current designs; authored data is labelled.",
           "phase": "recorded",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": []
         },
         {
           "id": "D2",
@@ -435,7 +578,12 @@
           "status": "done",
           "detail": "No-key replay owns one Relate child; mutations stay disabled.",
           "phase": "recorded",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "D1",
+            "A5",
+            "B4"
+          ]
         },
         {
           "id": "D3",
@@ -443,7 +591,10 @@
           "status": "done",
           "detail": "Shared scope, time and selection; author attribution and lane collisions fixed.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "D1"
+          ]
         },
         {
           "id": "D4",
@@ -451,15 +602,25 @@
           "status": "done",
           "detail": "53 app tests, including real-store controlled input, conflict, stable retry and shutdown.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "D1",
+            "B2"
+          ]
         },
         {
           "id": "D5",
-          "title": "Live application startup and connector wiring",
-          "status": "active",
-          "detail": "Generation, baseline inspection/check, Proposer, original-Fixer and explicit final-check APIs are reviewed/integrated; App260 passes. Latest solution1252/2 leaves the backend exit gate open. Public workflow UI preparation/implementation are deferred until that gate passes. The actual model/human story and native acceptance remain open.",
+          "title": "Backend live-task ownership and workflow APIs",
+          "status": "done",
+          "detail": "Reviewed backend composition and baseline/Proposer/Fixer/inspection/check APIs pass260 controlled App tests. Whole backend acceptance is H9; public UI is D10. Actual model/human acceptance remains separate.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "C13",
+            "D4",
+            "E5"
+          ],
+          "requiresGate": "recorded"
         },
         {
           "id": "D6",
@@ -467,23 +628,40 @@
           "status": "planned",
           "detail": "Use the running capture path; controlled input tests are not a human/harness recording.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "D4",
+            "D10",
+            "C7"
+          ],
+          "requiresGate": "backend"
         },
         {
           "id": "D7",
-          "title": "Budget gauge and sheet",
+          "title": "Expanded budget and hand-over sheet",
           "status": "planned",
-          "detail": "Depends on F's supported source readings.",
-          "phase": "live",
-          "evidence": []
+          "detail": "Later multi-harness sheet with F5/B9/F6. The first observed Copilot gauge is jointly accepted under F4 and does not wait for this sheet.",
+          "phase": "collaboration",
+          "evidence": [],
+          "dependsOn": [
+            "F5",
+            "B9"
+          ],
+          "requiresGate": "second-harness"
         },
         {
           "id": "D8",
-          "title": "Ask-the-mind search and Presence",
+          "title": "Ask-the-mind search in the app",
           "status": "planned",
-          "detail": "Search depends on G; Presence follows the ordered additions.",
+          "detail": "Memory-stage search against G on Relate. Ledger Memory views in D3 are a different capability; Presence is D11.",
           "phase": "collaboration",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "G3",
+            "B1",
+            "D3"
+          ],
+          "requiresGate": "handover"
         },
         {
           "id": "D9",
@@ -491,7 +669,37 @@
           "status": "deferred",
           "detail": "No computer use was requested. Headless comparisons remain the current evidence.",
           "phase": "release",
-          "evidence": []
+          "evidence": [],
+          "deferralReason": "The user did not request computer use or native UI launches. Headless comparisons remain the current evidence; no manual/native acceptance is claimed.",
+          "dependsOn": [
+            "D1",
+            "D3"
+          ],
+          "requiresGate": "freeze"
+        },
+        {
+          "id": "D10",
+          "title": "Expose the reviewed live workflow in the app",
+          "status": "planned",
+          "detail": "Explicit task actions and source review through the existing composer. Preparation and implementation wait for backend acceptance H9.",
+          "phase": "live",
+          "evidence": [],
+          "dependsOn": [
+            "D5"
+          ],
+          "requiresGate": "backend"
+        },
+        {
+          "id": "D11",
+          "title": "Presence cards and workspace list",
+          "status": "planned",
+          "detail": "Last ordered addition, after memory has been verified or explicitly cut at a fixed gate.",
+          "phase": "collaboration",
+          "evidence": [],
+          "dependsOn": [
+            "D1"
+          ],
+          "requiresGate": "memory"
         }
       ]
     },
@@ -501,9 +709,9 @@
       "summary": "Actual recovery and behavior receipts pass through the host and Relate.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "source runner accepted",
+        "correctness": "publication resilience accepted",
         "design": "accepted",
-        "report": "reviews/2026-11-16-observed-source-runner.md"
+        "report": "reviews/2026-11-16-platform-scheduling-regressions.md"
       },
       "tasks": [
         {
@@ -512,7 +720,8 @@
           "status": "done",
           "detail": "R1 produces 23/24, missing row17; R2 produces 24/24 with no duplicates.",
           "phase": "recorded",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": []
         },
         {
           "id": "E2",
@@ -520,7 +729,11 @@
           "status": "done",
           "detail": "Digest rehash, explicit applied receipts and no invented file writes.",
           "phase": "recorded",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "E1",
+            "B1"
+          ]
         },
         {
           "id": "E3",
@@ -528,7 +741,10 @@
           "status": "done",
           "detail": "Required host issuance before an observed write; unknown evidence stays unknown.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "E2"
+          ]
         },
         {
           "id": "E4",
@@ -536,7 +752,10 @@
           "status": "done",
           "detail": "31 Checks tests. No fabricated recovery row/fault fields.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "E3"
+          ]
         },
         {
           "id": "E5",
@@ -544,15 +763,26 @@
           "status": "done",
           "detail": "Focused HTTP/MCP/Relate/process test passes with both behavior receipts and null row counts.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "E4",
+            "A5",
+            "B2"
+          ]
         },
         {
           "id": "E6",
           "title": "Check the actual live session-produced source",
-          "status": "active",
-          "detail": "Latest full run has Fixture56 passed/2 failed at File.Move publication with access denied; denial origin remains unknown. Earlier Fixture58/solution1174 all-platform green is historical. A controlled held target reproduces the code but does not attribute the incident. Current work is bounded failure-time evidence for the owned target. Actual model-source checks await quota.",
+          "status": "planned",
+          "detail": "Actual model-source qualification awaits C7 quota availability. The separate publication-resilience repair is reviewed/integrated; Fixture61 and full solution1257/0/0 pass. Original denial actor remains unknown. Controlled source tests do not close this actual-model milestone.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "E5",
+            "C7",
+            "D5"
+          ],
+          "requiresGate": "backend"
         }
       ]
     },
@@ -573,7 +803,8 @@
           "status": "done",
           "detail": "Unknown/stale readings and exact integer counts; no session or model creation.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": []
         },
         {
           "id": "F2",
@@ -581,7 +812,10 @@
           "status": "done",
           "detail": "59 tests plus one owned-runtime probe: three verified windows; child confirmed stopped.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "F1"
+          ]
         },
         {
           "id": "F3",
@@ -589,7 +823,11 @@
           "status": "planned",
           "detail": "Account continuity, reset meaning and comparison with Copilot's own output remain unverified.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "F2"
+          ],
+          "requiresGate": "backend"
         },
         {
           "id": "F4",
@@ -597,7 +835,12 @@
           "status": "planned",
           "detail": "No number from missing/defaulted fields, and no invented session share.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "F3",
+            "D4"
+          ],
+          "requiresGate": "backend"
         },
         {
           "id": "F5",
@@ -605,7 +848,12 @@
           "status": "planned",
           "detail": "After earlier additions; unknown/manual resets remain distinct.",
           "phase": "collaboration",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "C12",
+            "F2"
+          ],
+          "requiresGate": "second-harness"
         },
         {
           "id": "F6",
@@ -613,7 +861,12 @@
           "status": "planned",
           "detail": "Carry task/rules and verify the fresh session reads the mind; preserve clean-branch rules.",
           "phase": "collaboration",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "F5",
+            "B9"
+          ],
+          "requiresGate": "second-harness"
         },
         {
           "id": "F7",
@@ -621,7 +874,11 @@
           "status": "planned",
           "detail": "First cut if a gate requires it; never spend a reset automatically.",
           "phase": "collaboration",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "F5"
+          ],
+          "requiresGate": "second-harness"
         }
       ]
     },
@@ -642,7 +899,12 @@
           "status": "planned",
           "detail": "Reuse the existing compatibility evidence; mind host remains the writer.",
           "phase": "collaboration",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "A1",
+            "B3"
+          ],
+          "requiresGate": "handover"
         },
         {
           "id": "G2",
@@ -650,7 +912,11 @@
           "status": "planned",
           "detail": "Select a workable source under delegated build authority.",
           "phase": "collaboration",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "G1"
+          ],
+          "requiresGate": "handover"
         },
         {
           "id": "G3",
@@ -658,7 +924,13 @@
           "status": "planned",
           "detail": "Keep original words and source scope; never commit private transcripts.",
           "phase": "collaboration",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "G2",
+            "A7",
+            "B2"
+          ],
+          "requiresGate": "handover"
         },
         {
           "id": "G4",
@@ -666,7 +938,12 @@
           "status": "planned",
           "detail": "Ask the mind must return the actual source turn.",
           "phase": "collaboration",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "G2",
+            "G3"
+          ],
+          "requiresGate": "handover"
         }
       ]
     },
@@ -676,9 +953,9 @@
       "summary": "The initial replay is runnable. Release, recording and submission work remains.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "dashboard accepted",
-        "design": "dashboard accepted",
-        "report": "reviews/2026-11-16-progress-dashboard.md"
+        "correctness": "dependency map accepted",
+        "design": "accepted",
+        "report": "reviews/2026-11-16-progress-dependencies.md"
       },
       "tasks": [
         {
@@ -687,7 +964,11 @@
           "status": "done",
           "detail": "demo/replay.ps1 verified against an isolated real store.",
           "phase": "recorded",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "A5",
+            "D2"
+          ]
         },
         {
           "id": "H2",
@@ -695,7 +976,8 @@
           "status": "done",
           "detail": "Offline HTML and filters verified without UI; independent reviews closed; regeneration rule and CI freshness check enforced.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": []
         },
         {
           "id": "H3",
@@ -703,7 +985,12 @@
           "status": "planned",
           "detail": "Actual source/version provenance; preserve the authored fixture separately.",
           "phase": "live",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "C8",
+            "D6"
+          ],
+          "requiresGate": "backend"
         },
         {
           "id": "H4",
@@ -711,7 +998,12 @@
           "status": "planned",
           "detail": "Package and verify the release snapshot.",
           "phase": "release",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "A9",
+            "H3"
+          ],
+          "requiresGate": "freeze"
         },
         {
           "id": "H5",
@@ -719,7 +1011,12 @@
           "status": "planned",
           "detail": "Pinned native binaries, checksums and all required notices.",
           "phase": "release",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "A1",
+            "D2"
+          ],
+          "requiresGate": "freeze"
         },
         {
           "id": "H6",
@@ -727,7 +1024,13 @@
           "status": "planned",
           "detail": "Record the actual environment and result; do not claim a person ran it without evidence.",
           "phase": "release",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "H4",
+            "H5",
+            "B7"
+          ],
+          "requiresGate": "freeze"
         },
         {
           "id": "H7",
@@ -735,7 +1038,12 @@
           "status": "planned",
           "detail": "Use deterministic replay and label every supported claim.",
           "phase": "release",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "H3",
+            "H6"
+          ],
+          "requiresGate": "freeze"
         },
         {
           "id": "H8",
@@ -743,12 +1051,72 @@
           "status": "planned",
           "detail": "Prepare concrete artifacts and follow actual publication/communication authority.",
           "phase": "release",
-          "evidence": []
+          "evidence": [],
+          "dependsOn": [
+            "H4",
+            "H5",
+            "H6",
+            "H7"
+          ],
+          "requiresGate": "freeze"
+        },
+        {
+          "id": "H9",
+          "title": "Accept the integrated backend before public UI work",
+          "status": "active",
+          "detail": "Reviewed repair3563ce8 passes all1257 integrated tests and authored replay21 events with owned cleanup. Current-source platform acceptance remains pending; public UI is deferred.",
+          "phase": "live",
+          "evidence": [],
+          "dependsOn": [
+            "D5",
+            "A8"
+          ],
+          "requiresGate": "recorded"
         }
       ]
     }
   ],
   "activity": [
+    {
+      "title": "Dependency dashboard closes both independent reviews",
+      "detail": "68-task predecessor/phase/blocker model and offline graph accepted after strict-array, cut-gate, directional-label and stale-status fixes. Independent14case validation/NodeVM runtime checks pass; RootStampCheck passes68/1257. H9 is the sole active implementation package; public UI remains deferred. No browser/native UI ran."
+    },
+    {
+      "title": "Earlier backend revision passes all three platforms",
+      "detail": "ec8a87a CI43912825769 terminates success on Windows/macOS/Linux:all11 suites1254 passed/0 failed/0 skipped and freshness. Repaired3563ce8 has1257 local passes and authored replay proof; it still requires its own platform acceptance. Backend gate stays open."
+    },
+    {
+      "title": "Full integrated repaired backend passes1257 tests",
+      "detail": "Original35923 on3563ce8 terminates exit0:11 suites1257 passed/0 failed/0 skipped, including Fixture61 and App260. Both final repair reviews close; correctness independently passes13 focused. Current platform/replay acceptance remains separate; original denial actor is unknown and actual model quota remains blocked."
+    },
+    {
+      "title": "Phase order and task dependencies made explicit",
+      "detail": "The dashboard now separates ownership tracks from delivery stages. A7/A9 split memory from release snapshot; D5/D10 split verified backend APIs from deferred public UI; D8/D11 split search from Presence. H9 explicitly tracks integrated backend acceptance. C7 has a concrete quota blocker/unblock condition; uncertain alternate C4 is deferred, not on the active SDK path."
+    },
+    {
+      "title": "Full fixture candidate passes 61 tests",
+      "detail": "Original14817 exits0:61 passed/0 failed/0 skipped,2m2s. Exact3paths are freezing for final reviews/independent focused verification. Current ec8a87a macOS CI133458993934 also passes all11 suites/1254 tests and freshness; Linux/Windows remain active. It predates the publication repair, so backend exit stays open."
+    },
+    {
+      "title": "Publication repair passes focused coverage",
+      "detail": "Original48330 terminates13 passed/0 failed/0 skipped,24seconds, including all3 real-file regressions. Fullfixture original14817 is live and both independent source reviews have begun; no full/integrated acceptance is claimed. Current-source CI43912825769 is active on all3 platforms."
+    },
+    {
+      "title": "Three real-file regressions fail before the repair",
+      "detail": "Old Commit fails3/3 new controlled Windows cases: release after actual denial, bounded permanent hold, and immediate propagation of a different error. No timing guess or production test seam. Private publication repair uses at most5 attempts/25ms waits/250ms elapsed guard; focused verification is running once. RM remains unrun."
+    },
+    {
+      "title": "Approved backend push starts current-source CI",
+      "detail": "User explicitly approves joslat/Constellate main and future reviewed build pushes. Same git push succeeds0fe6cc6..ec8a87a, exit0. Current-source CI43912825769 is in progress with reviewed30minute step/5minute per-test dump-free bounds; older43905546063 remains independently live. No new test result is inferred."
+    },
+    {
+      "title": "Backend repair scope stays small",
+      "detail": "Design review supports a bounded Windows-only atomic-publication retry for the exact controlled denial condition, preserving the flushed pending file, first exception at exhaustion and unchanged worker deadline. Author starts meaningful behavioral coverage. The ignored Restart Manager probe is source-reviewed but retired unrun; no native API qualification or original actor attribution is claimed."
+    },
+    {
+      "title": "Current authored replay passes; backend gate stays open",
+      "detail": "On ec8a87a, original59472 exits0 with21 authored events, only chat1 stale, correct passing provenance and UI uninitialized; exact owned process50428 is absent. No harness/check runs and no fixture case is retried. Remote push is rejected by automatic approval review pending explicit destination/branch authorization; local owned-target diagnosis continues."
+    },
     {
       "title": "Combined run finishes 1,252 passed and two fixture failures",
       "detail": "Original71471 is terminal1252/2/0 across11 suites. Both failures have fixed import/access80070005/publish evidence, valid state and no reached interruption; actor/cause remains unknown. Current work is owned-target failure-time attribution. Future dump-free CI hang flags pass both source reviews and a6-test option check. UI remains stopped."
@@ -1528,6 +1896,10 @@
       "href": "execution-plan.md"
     },
     {
+      "title": "Delivery and dependency map",
+      "href": "dependencies.md"
+    },
+    {
       "title": "Execution rules",
       "href": "execution-rules.md"
     },
@@ -1543,5 +1915,116 @@
       "title": "Reuse disclosure",
       "href": "reuse.md"
     }
-  ]
+  ],
+  "deliveryFlow": [
+    {
+      "id": "recorded",
+      "title": "Recorded loop",
+      "state": "verified",
+      "tracks": "A / B / D / E / H",
+      "reason": "Core store, tools, authored replay and deterministic checks have recorded proof.",
+      "dependsOn": []
+    },
+    {
+      "id": "backend",
+      "title": "Backend acceptance",
+      "state": "active",
+      "tracks": "A / B / C / D / E / H",
+      "reason": "Current work: reviewed publication repair, full integration, current platform checks and replay. H9 owns this exit gate.",
+      "dependsOn": [
+        "recorded"
+      ]
+    },
+    {
+      "id": "live",
+      "title": "Live Copilot loop",
+      "state": "planned",
+      "tracks": "A / B / C / D / E / F / H",
+      "reason": "After backend acceptance: public workflow, actual source/tools, human composer, persisted four-chat story and observed Copilot gauge. Same-run acceptance tasks close together.",
+      "dependsOn": [
+        "backend"
+      ]
+    },
+    {
+      "id": "subagents",
+      "title": "Sub-agents / runs",
+      "state": "planned",
+      "tracks": "C / D",
+      "reason": "Only after the live loop gate.",
+      "dependsOn": [
+        "live"
+      ]
+    },
+    {
+      "id": "worktrees",
+      "title": "Parallel worktrees",
+      "state": "planned",
+      "tracks": "C / D",
+      "reason": "Only after sub-agents / runs work.",
+      "dependsOn": [
+        "subagents"
+      ]
+    },
+    {
+      "id": "second-harness",
+      "title": "Second harness",
+      "state": "planned",
+      "tracks": "B / C / D",
+      "reason": "Only after parallel sessions work.",
+      "dependsOn": [
+        "worktrees"
+      ]
+    },
+    {
+      "id": "handover",
+      "title": "Budgets / hand-over",
+      "state": "planned",
+      "tracks": "B / D / F",
+      "reason": "Only after the second harness. Optional reset/hearts follow the fixed cut order.",
+      "dependsOn": [
+        "second-harness"
+      ]
+    },
+    {
+      "id": "memory",
+      "title": "Memory layer",
+      "state": "planned",
+      "tracks": "A / D / G",
+      "reason": "Only after earlier additions; use the same Relate store.",
+      "dependsOn": [
+        "handover"
+      ]
+    },
+    {
+      "id": "presence",
+      "title": "Presence",
+      "state": "planned",
+      "tracks": "D",
+      "reason": "Last ordered addition, after memory is verified or explicitly cut.",
+      "dependsOn": [
+        "memory"
+      ]
+    },
+    {
+      "id": "freeze",
+      "title": "Feature freeze",
+      "state": "planned",
+      "tracks": "All tracks",
+      "reason": "4 December: stop new features; cut scope at the fixed gate.",
+      "dependsOn": [
+        "presence"
+      ]
+    },
+    {
+      "id": "release",
+      "title": "Release / submission",
+      "state": "planned",
+      "tracks": "A / D / H",
+      "reason": "Frozen recordings, snapshot, packages, clean-user replay, video and submission by10 December.",
+      "dependsOn": [
+        "freeze"
+      ]
+    }
+  ],
+  "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate."
 }

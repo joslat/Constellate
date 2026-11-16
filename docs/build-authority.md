@@ -50,3 +50,16 @@ The user then clarified:
 Computer use is stopped. Do not initiate desktop/browser UI automation or native UI launches
 without an explicit later request. This does not cancel the autonomous repository build or its
 automated tests. Native/manual acceptance stays honestly unrun; it is not an approval request.
+
+
+## Reviewed build publication
+
+On16 November, the user explicitly approved the destination
+`https://github.com/joslat/Constellate`, branch `main`, and selected:
+
+> Approve this destination and future reviewed build pushes
+
+This authorizes publishing reviewed Constellate build commits to that established private
+repository for integration and cross-platform CI without repeated destination questions.
+Preserve the existing secret/transcript/local-artifact exclusions and review requirements.
+It does not authorize publishing to another destination or sending messages to other people.

@@ -21,3 +21,10 @@ Update the data from actual evidence before stamping. Edit the template, not gen
 While open, the page optionally reloads the local snapshot every60seconds when visible and search
 is not focused. Filters and expanded tracks are retained when browser file-origin storage allows
 it. Regeneration is required for new data; the page does not monitor the repository or run tests.
+
+
+Schema2 separates direct task predecessors, required delivery gates and external blockers.
+The offline dependency explorer shows immediate predecessors/successors and concrete readiness
+reasons. C7's actual quota blocker is separate from the deferred alternate C4 route. The generator
+validates task and gate DAGs plus blocked reason/unblock/evidence fields. See
+[the delivery map](../../docs/dependencies.md) for phase policy and joint acceptance cohorts.
