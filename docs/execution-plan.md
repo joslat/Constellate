@@ -26,11 +26,13 @@ is active with independent reviews/integration before dependent work advances.
   It exposes existing fixed owner actions through deliberate controls, retaining exact human
   composer semantics. Controlled source and renders remain labelled as such; native/model/human
   acceptance is separate. [D10 evidence](reviews/2026-11-16-public-live-workflow.md).
-- F4 now starts its bounded source/lifetime plan for an observed gauge in the owned live scope
-  chip. Use supported acquisition; preserve missing account binding, reset and session-share
-  evidence, deliberate refresh and retained cancellation/drain. Actual same-account/window
-  comparison with a supported Copilot display remains required and unrun. No computer use or
-  native UI is authorized. F4 has not yet implemented or verified a numeric app gauge.
+- F4 finalff56b2e closes both independent reviews and integrates71b092c. Owner App297/0/0
+  and independent repaired96/0/0 pass, including ordinary-await shutdown without UI pumping.
+  The pane retains relevant unknowns without engineering warnings. Dependency restore and
+  App input identity pass; full-solution80753 terminates11suites1307/0/0. Current replay11436 also exits0:21Applied,onlychat1stale,expectedtrace,UIuninitialized,
+  ownedPID61728absent. New platform checks and actual account-display agreement remain pending. Supported reference REST
+  GETs are unavailable (HTTP404); no plan/usage cause is inferred.
+  [Allowance evidence](reviews/2026-11-16-observed-allowance.md). No native UI is authorized.
 - C7 remains blocked after the default-routed request returned HTTP402/QuotaExceeded before
   MCP/source. Fresh strict quota-only evidence still has2unlimited windows and1 exhausted,
   usage-denied finite window, no positive finite window and no account scope/model mapping.
@@ -173,7 +175,7 @@ record the 15 November run. These are historical results, not checks rerun on 16
 | A Store | Reviewed/integrated;64 tests; actual Windows CDB attachment observed | Current integrated platform verification; later live configuration | Live persistence/recovery and later shared-store integrations |
 | B Mind host | Reviewed/integrated;84 Host+6 Mind tests; scoped bridge and response-built evidence | Actual model tool use and recorder/startup composition | Real chats using the four tools; composer remains human-only |
 | C Recorder | Integrated564 AHP+4 helper tests; fixed diagnostics identify actual QuotaExceeded/HTTP402 before MCP/source | Changed quota availability, actual source tools and file capture | Real Copilot events within a second, with calls/stops and exact file identities |
-| D App | D10 accepted;275 App tests, independent74, full1272 and all3 platforms pass | Actual model/human interaction and later ordered additions | Actual live interaction, remaining views and native/manual acceptance |
+| D App | D10 accepted; F4 reviewed/integrated71b092c with App297 and local full1307/replay pass | Current F4 platform/actual observation and account-display proof; later model/human interaction | Actual live interaction, remaining views and native/manual acceptance |
 | E Fixture/checks | Reviewed repair; Fixture61+Checks31 pass in accepted1257/0/0 backend gate | Actual session-produced source after supported usable availability | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | F3 accepted;72 Budget tests and all3 platform1285 pass; F4 active | Observed app gauge and actual account-display comparison; later hand-over additions | Copilot gauge agrees with source; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
@@ -200,8 +202,8 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Implement F4 observed gauge after its bounded source/lifetime plan, with headless tests and
-   independent reviews. Preserve unknown account/reset/session facts and actual owned cleanup.
+1. Complete current integrated solution/replay/platform verification for F4. Both source reviews
+   close; preserve unknown account/reset/session facts and original-task cleanup ownership.
 2. Keep actual source-display comparison and native/model/human acceptance explicitly open;
    controlled tests do not close them. No later collaboration phase starts.
 3. Qualify actual source after changed usable quota and finish the joint live evidence cohort

@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "0c1dd3653368245a7aded68c49a9308ce656bf0f94e4c5d65b7fd16ff67ff973",
-  "updatedAt": "2026-11-16T19:21:29.5234562+00:00",
+  "sourceFingerprint": "2dc14a53815e137beeccc3402e35a6fffba4cc2bbd16a8667d10878a3c886843",
+  "updatedAt": "2026-11-16T19:57:16.3032720+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Observed allowance package has a concrete implementation scope.",
-  "summary": "F3 is accepted at7dc553f: both reviews close, integrated Budget72/0/0 and solution build pass, and currentCI43935109933 verifies11suites1285/0/0 on Windows/macOS/Linux. F4 observed gauge is the next active package within the same live phase. Actual account-display agreement, model source and full live acceptance remain open.",
+  "headline": "Integrated allowance passes all 1,307 solution tests.",
+  "summary": "Reviewed allowanceff56b2e integrates71b092c and passes whole solution1307/0/0. Current authored replay also passes21applied,onlychat1stale,expectedprovenance,UIuninitialized and ownedcleanup. New platform CI is next. Private actual-observation harness is source-only preparation; supported account-display agreement and whole live acceptance remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -54,13 +54,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "7dc553f",
-    "platform": "Windows / macOS / Linux CI",
-    "command": "dotnet test Constellate.slnx --configuration Release --no-build -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=ci\"",
-    "passed": 1285,
+    "revision": "71b092c",
+    "platform": "Windows",
+    "command": "dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger \"console;verbosity=minimal\"",
+    "passed": 1307,
     "failed": 0,
     "skipped": 0,
-    "note": "Latest complete current-source CI43935109933: all3 original jobs each11suites1285/0/0 plus build/freshness. F3 integrated84b8b79 local full build0warnings/errors and Budget72/0/0; prior local whole solution44d2aae1272 remains separate. App/replay runtime inputs unchanged; no extra local whole-suite/replay repeat. Memory1 remains scaffold; actual model/native/display acceptance is not claimed.",
+    "note": "Original full integrated80753 exits0:11suites1307/0/0. Both final reviews close. Authored replay11436 exits0:21Applied,onlychat1stale,1expectedpassingtrace,UiInitialized=false,ownedPID61728absent. Current platform checks remain pending; Memory1 is scaffold. Controlled/native/independent-display evidence remain distinct.",
     "suites": [
       [
         "Contracts",
@@ -88,7 +88,7 @@
       ],
       [
         "App",
-        275
+        297
       ],
       [
         "Checks",
@@ -153,7 +153,7 @@
     {
       "task": "F4",
       "title": "Expose supported observed allowance in the live app",
-      "reason": "F3 accepted. App owner has a bounded explicit-read/lifetime plan and controlled test scope; Root supplies only the App-to-Budget reference. Implement and review the owned-live gauge without invented session attribution or source-display agreement."
+      "reason": "Both final reviews, whole integrated1307/0/0 and current authored replay pass. Publish current reviewed integration for platform CI; supporting actual observation requires a separately reviewed private headless harness. Do not close actual account-display agreement from these checks."
     },
     {
       "task": "C7",
@@ -829,7 +829,7 @@
       "reviews": {
         "correctness": "accepted",
         "design": "accepted",
-        "report": "reviews/2026-11-16-quota-semantics.md"
+        "report": "reviews/2026-11-16-observed-allowance.md"
       },
       "tasks": [
         {
@@ -871,7 +871,7 @@
           "id": "F4",
           "title": "Observed Copilot gauge in the app",
           "status": "active",
-          "detail": "Bounded source/lifetime plan recorded: explicit strict owned read, compact unsplit account-total chip/all-window details, unknown account match/reset/session share, five-minute age policy and retained close/drain. Root adds App-to-Budget reference; App-only implementation/tests are next. Actual supported account-display comparison remains required/unrun.",
+          "detail": "Reviewedff56b2e integrates71b092c; full1307/0/0 and current authored replay21Applied/expectedtrace/ownedcleanup pass. New platform CI is next. Supporting private actual-observation harness remains unbuilt/unrun pending source reviews/release. Actual supported same-account/display agreement is unproved.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-16-observed-allowance.md"
@@ -1117,6 +1117,62 @@
     }
   ],
   "activity": [
+    {
+      "title": "Integrated authored replay and owned Relate exit verified",
+      "detail": "Original11436 exits0 on71b092c:21of21 applied,onlychat1stale,oneexpectedpassingtrace,UiInitializedfalse; exactownedPID61728absent. No harness/recoverycheck/model ran in this replay. Reviewed integration is ready for current platform CI."
+    },
+    {
+      "title": "Integrated allowance passes all 1,307 tests",
+      "detail": "Original80753 terminates exit0 with all11suites1307/0/0, including App297/Budget72. No unchanged retry or altered deadline. Current authored replay11436 runs; private actual-observation harness preparation is supporting F4 evidence only, with no build/native execution released yet."
+    },
+    {
+      "title": "Both allowance reviews close; exact candidate is integrated",
+      "detail": "Finalff56b2e closes both findings with no remaining material issues. Independent repaired98039 terminates96/0/0,1.0519min; owner297 full separately. Merge71b092c and dependency restore succeed; App/ref inputs match frozen source. Original full-solution80753 now runs; no new actual quota/model/UI acceptance is claimed."
+    },
+    {
+      "title": "Repaired allowance component passes the complete App suite",
+      "detail": "Original47231 terminates exit0:297passed/0failed/0skipped,1.4736min. Final affected16200 has96/0/0. Four-path repair remains narrow; updated controlled account/reading/unavailable renders are inspected. Final immutable follow-up and both rechecks are next; no native quota/model/UI action ran."
+    },
+    {
+      "title": "Supported usage-reference read remains unavailable",
+      "detail": "Official billing usage GET routes require Plan read. Connector does not support these URLs; existing CLI identity matches repository owner, but current-month premium-request and AI-credit GETs each returnHTTP404. No usage amounts, entitlement, billing regime or native account match is inferred; no credentials/permissions/account/billing changes."
+    },
+    {
+      "title": "Captured-context shutdown repair reaches 96 passing cases",
+      "detail": "Original85356 exits1 with5pass/3fail, including unchanged10s stalled-drain assertion and2 copy assertions; finally drains originals. Corrected16200 exits0:96/0/0,1.0333min; held-reader close now settles without dispatcher pumping. Original full47231 is live; no new source/test changes planned."
+    },
+    {
+      "title": "Final reviews identify a captured-context shutdown gap",
+      "detail": "Correctness flags actual strict-reader awaits capturing the UI context; outer ConfigureAwait(false) does not prevent callee capture. Independent95 passes but does not cover it. Design requires a small pane-copy cleanup. Original40159 is terminal95/0/0, outputs free; owner starts bounded combined repair, with no new API/framework/native query."
+    },
+    {
+      "title": "Frozen allowance candidate enters final reviews",
+      "detail": "c04c437 matches clean8-path App review scope. Owner7paths, final95/296pass, four controlled renders inspected. Independent correctness95 original40159 is live; design reviews code/layout, including Root concern about routine pane engineering-disclaimer text. No native quota/model/UI execution or actual comparison is inferred."
+    },
+    {
+      "title": "Full App suite passes with the allowance component",
+      "detail": "Original6244 terminates exit0:296passed/0failed/0skipped,1.4303min. Final affected95 already passes; source/tests unchanged afterward. Candidate documentation/scope/hash freeze and independent code reviews are next. These are controlled headless tests, not actual Copilot display or native acceptance."
+    },
+    {
+      "title": "F4 final affected suite reaches 95 passing cases",
+      "detail": "Original59398 exits0:95passed/0failed/0skipped,1.0051min. It includes time-validity/focus/feed controls and prior live workflow suites. Original fullApp6244 is now running; no additional source/test changes are planned. Final candidate/renders/reviews are not yet claimed."
+    },
+    {
+      "title": "Clock regressions reproduce two transition failures",
+      "detail": "Original2364 focused91/0/0 passes. New99001 exits1:2 transition failures/1 unchanged-focus pass,5.6584s. The earlier once/sec draft was already changed before that test; no runtime focus failure is claimed. Repaired presentation tuple includes actual action/feed/time state; final-focused59398 retained live."
+    },
+    {
+      "title": "First 17 controlled allowance cases pass",
+      "detail": "Original78964 terminates exit0:17passed/0failed/0skipped,18.869s. Cases cover literal data, unknown/stale/100percent, explicit-only reads, history isolation, coalescing and held close/drain. A prior borrowed-connection fixture failure is retained separately. Timer/control focus stability is being checked before final focused/full suites and freeze."
+    },
+    {
+      "title": "Built App dependency graph contains the pinned Budget source",
+      "detail": "Read-only artifact inspection finds one Budget1.0.0 and one GitHub.Copilot.SDK1.0.31 entry in the built App manifest, plus the Windows RID runtime file. This confirms wiring/presence only; no extra build, quota/native execution or publish acceptance is claimed. F4 implementation remains active."
+    },
+    {
+      "title": "F4 public missing-control regression fails meaningfully",
+      "detail": "Original35839 exits1:1failed/0passed/0skipped,3.6635s tests. Restore/build succeeded; Assert.Single finds no AllowanceChip after controlled four-context startup. Early design scope review has no required findings. No quota/SDK/model/native UI query ran; implementation is now in the bounded App owner/window partials."
+    },
     {
       "title": "F4 source and lifetime scope recorded",
       "detail": "Read-only App planning chooses the existing strict reader and an unsplit default-account report, with explicit refresh, age/failure handling and retained cancellation/drain. Root adds only App-to-Budget wiring. Native runtime-close ACK and actual account-display agreement remain unreported; no new source query or UI launch has run."
