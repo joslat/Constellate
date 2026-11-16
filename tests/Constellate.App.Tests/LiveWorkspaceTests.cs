@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Constellate.App.Tests;
 
-public sealed class LiveWorkspaceTests
+public sealed class LiveWorkspaceTests(ITestOutputHelper output)
 {
     [Fact]
     public async Task ThrowingReadCancellationStillSettlesTheOriginalCloseAndKeepsBorrowedResourcesAlive()
@@ -43,8 +43,16 @@ public sealed class LiveWorkspaceTests
     {
         using var paths = new Paths();
         ControlledCoding? coding = null;
-        await using var live = await LiveWorkspaceSession.OpenAsync(paths.Options, action => action(),
-            inputs => coding = new(inputs), TestContext.Current.CancellationToken);
+        async Task<LiveWorkspaceSession> Open()
+        {
+            try
+            {
+                return await LiveWorkspaceSession.OpenAsync(paths.Options, action => action(),
+                    inputs => coding = new(inputs), TestContext.Current.CancellationToken);
+            }
+            catch { output.WriteLine(coding?.ReceiptDiagnostics ?? "controlled-receipts not reported"); throw; }
+        }
+        await using var live = await Open();
         Assert.NotNull(coding);
         Assert.Equal(new[] { "create", "record", "prepare" }, coding.Calls);
         Assert.Equal(4, coding.Inputs.Scopes.Count);
@@ -84,10 +92,60 @@ public sealed class LiveWorkspaceTests
         Assert.False(live.Status.Ready);
         Assert.Equal(1, coding.Closes);
         Assert.Equal(4, coding.CloseReceipts.Count);
+        Assert.Equal(4, coding.StartAttempts); Assert.Equal(4, coding.StartAcknowledged);
+        Assert.Equal(4, coding.EndAttempts); Assert.Equal(4, coding.EndAcknowledged);
+        Assert.Equal(SinkFault.NotReported, coding.FirstSinkFault); Assert.Null(coding.FirstHttpStatus);
         Assert.All(coding.CloseReceipts, receipt => Assert.Equal(SceneKind.SessionEnded, receipt.Event.Kind));
         AssertExited(live.ProcessId);
         Assert.True(Directory.Exists(live.DataDirectory));
     }
+
+    [Theory]
+    [InlineData(false, SinkFault.Http)]
+    [InlineData(true, SinkFault.Http)]
+    [InlineData(false, SinkFault.Cancelled)]
+    [InlineData(true, SinkFault.Cancelled)]
+    [InlineData(false, SinkFault.Io)]
+    [InlineData(true, SinkFault.Io)]
+    [InlineData(false, SinkFault.InvalidData)]
+    [InlineData(true, SinkFault.InvalidData)]
+    public async Task ControlledReceiptDiagnosticsPreserveReturnedAcknowledgementsAndNeverPrintRawFaults(bool failEnd, SinkFault fault)
+    {
+        const string privateValue = "private-path-token-identity-provider-message";
+        Exception error = fault switch
+        {
+            SinkFault.Http => new HttpRequestException(privateValue, null, System.Net.HttpStatusCode.ServiceUnavailable),
+            SinkFault.Cancelled => new OperationCanceledException(privateValue),
+            SinkFault.InvalidData => new InvalidDataException(privateValue), _ => new IOException(privateValue)
+        };
+        var starts = 0; var ends = 0; long sequence = 0;
+        Task<RecordedEvent> Sink(CodingRole role, SceneEvent observed, CancellationToken ct)
+        {
+            var end = observed.Kind == SceneKind.SessionEnded;
+            var number = end ? ++ends : ++starts;
+            if (end == failEnd && number == 2) return Task.FromException<RecordedEvent>(error);
+            var seq = ++sequence;
+            return Task.FromResult(new RecordedEvent(observed with { Seq = seq }, new("receipt:" + seq, observed.Workspace, observed.SourceId, seq),
+                new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false)));
+        }
+        var scopes = Enum.GetValues<CodingRole>().ToDictionary(role => role,
+            role => new LiveCodingScope(role, "session:" + role, "grant:" + role, privateValue + role));
+        var coding = new ControlledCoding(new("unused-owned-test-directory", "workspace", "task", scopes, "unused-dotnet", "unused-host",
+            new("http://127.0.0.1:1/"), Sink, (_, _) => throw new NotSupportedException()));
+        if (failEnd) await coding.StartRecordingAsync(TestContext.Current.CancellationToken);
+        var thrown = await Assert.ThrowsAnyAsync<Exception>(() => failEnd ? coding.DisposeAsync().AsTask() : coding.StartRecordingAsync(TestContext.Current.CancellationToken));
+        Assert.Same(error, thrown);
+        Assert.Equal(failEnd ? 4 : 2, coding.StartAttempts); Assert.Equal(failEnd ? 4 : 1, coding.StartAcknowledged);
+        Assert.Equal(failEnd ? 2 : 0, coding.EndAttempts); Assert.Equal(failEnd ? 1 : 0, coding.EndAcknowledged);
+        Assert.Equal(fault, coding.FirstSinkFault);
+        Assert.Equal(fault == SinkFault.Http ? 503 : (int?)null, coding.FirstHttpStatus);
+        Assert.True(coding.HasRetainedSinkFault);
+        Assert.DoesNotContain(privateValue, coding.ReceiptDiagnostics, StringComparison.Ordinal);
+        Assert.DoesNotContain("session:", coding.ReceiptDiagnostics, StringComparison.Ordinal);
+        Assert.DoesNotContain("unused-", coding.ReceiptDiagnostics, StringComparison.Ordinal);
+    }
+
+    public enum SinkFault { NotReported, Http, Cancelled, InvalidData, Io, Other }
 
     [Theory]
     [InlineData("create", false)]
@@ -305,6 +363,15 @@ public sealed class LiveWorkspaceTests
         public bool OmitPrepared { get; init; }
         public Action? BeforeClose { get; set; }
         public int Closes { get; private set; }
+        internal int StartAttempts { get; private set; }
+        internal int StartAcknowledged { get; private set; }
+        internal int EndAttempts { get; private set; }
+        internal int EndAcknowledged { get; private set; }
+        internal SinkFault FirstSinkFault { get; private set; }
+        internal int? FirstHttpStatus { get; private set; }
+        private Exception? firstSinkError;
+        internal bool HasRetainedSinkFault => firstSinkError is not null;
+        internal string ReceiptDiagnostics => $"controlled-receipts start-attempted={StartAttempts} start-ack={StartAcknowledged} end-attempted={EndAttempts} end-ack={EndAcknowledged} fault={FirstSinkFault} http={FirstHttpStatus?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "not reported"}";
         private bool recorded;
         public bool Prepared { get; private set; }
         public CodingExecutionFacts? ImporterExecution => null;
@@ -320,7 +387,7 @@ public sealed class LiveWorkspaceTests
         public async Task StartRecordingAsync(CancellationToken ct)
         {
             Stage("record", ct);
-            foreach (var role in Enum.GetValues<CodingRole>()) await Inputs.EventSink(role, Start(role), ct);
+            foreach (var role in Enum.GetValues<CodingRole>()) await ObserveReceiptAsync(false, role, Start(role), ct);
             recorded = true;
         }
         public Task PrepareAsync(CancellationToken ct)
@@ -341,7 +408,7 @@ public sealed class LiveWorkspaceTests
         {
             Closes++; BeforeClose?.Invoke();
             foreach (var role in Enum.GetValues<CodingRole>())
-                CloseReceipts.Add(await Inputs.EventSink(role, Start(role) with
+                CloseReceipts.Add(await ObserveReceiptAsync(true, role, Start(role) with
                 {
                     SourceId = "controlled-end-" + role,
                     Kind = recorded ? SceneKind.SessionEnded : SceneKind.HarnessObserved,
@@ -349,6 +416,31 @@ public sealed class LiveWorkspaceTests
                     { Native = new { eventId = Guid.NewGuid(), nativeSessionId = "controlled-test-native", kind = "unsupported" } })
                 }, CancellationToken.None));
             if (FailClose) throw new IOException("Controlled close fault");
+        }
+
+        private async Task<RecordedEvent> ObserveReceiptAsync(bool end, CodingRole role, SceneEvent observed, CancellationToken ct)
+        {
+            if (end) EndAttempts++; else StartAttempts++;
+            try
+            {
+                var receipt = await Inputs.EventSink(role, observed, ct);
+                if (end) EndAcknowledged++; else StartAcknowledged++;
+                return receipt;
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                if (firstSinkError is null)
+                {
+                    firstSinkError = error;
+                    FirstSinkFault = error switch
+                    {
+                        HttpRequestException => SinkFault.Http, OperationCanceledException => SinkFault.Cancelled,
+                        InvalidDataException => SinkFault.InvalidData, IOException => SinkFault.Io, _ => SinkFault.Other
+                    };
+                    FirstHttpStatus = error is HttpRequestException { StatusCode: { } status } ? (int)status : null;
+                }
+                throw;
+            }
         }
     }
 }
