@@ -33,8 +33,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 1,
-  "sourceFingerprint": "3f385a47251fe56fd96cbd87b06d9c7db101eff5c7dfa75f353b931baf17079a",
-  "updatedAt": "2026-11-16T12:26:04.1388417+00:00",
+  "sourceFingerprint": "181c6d1dd6df010d5c0fef398099ebc284f1804c268bf193d116d56882198fac",
+  "updatedAt": "2026-11-16T12:29:54.7307151+00:00",
   "timezone": "Europe/Zurich",
   "headline": "First real send exposes an HTTP actor compatibility gap.",
   "summary": "861 integrated tests and actual owned startup pass. The first importer send is acknowledged, then its HTTP request is denied because no valid actor identity is reported. No source is generated; all original sessions and receipts close cleanly. A source-backed refinement is being investigated before a new run.",
@@ -148,8 +148,8 @@
   "next": [
     {
       "task": "C7",
-      "title": "Review bounded model execution and native permission gates",
-      "reason": "Recording is verified. Implement the accepted HTTP-only execution lease, exact MCP permissions, one send per owned role and retained Send/Abort/drain before actual coding."
+      "title": "Verify optional HTTP actor compatibility",
+      "reason": "Pinned SDK actor fields can be absent for non-agent session requests. Implement and review the narrow exact-session refinement, preserve unreported attribution and all ownership/correlation guards, then use a new owned run."
     },
     {
       "task": "C7",
@@ -783,6 +783,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Pinned SDK semantics support a narrow actor refinement",
+      "detail": "Nullable HTTP actor fields may describe scoped auxiliary requests, not root attestation. Coordinator accepts typed-null only within existing active exact-session/fixed-capability route, with invalid/child/conflicting values denied. Implementation, tests and both final reviews precede a new run."
+    },
     {
       "title": "First importer send stops at strict HTTP actor gate",
       "detail": "Fresh5.39second attempt: exactownedSession matches, no validHTTPactor identityreported;1requestdenied,0sourcecallbacks, Controlnotstarted. Abort/receipts/all4delete/bridges/runtimeconfirm;61committed observations,0remainingprocesses/descriptors. No provider-forward/source/model-output/UI claim."
