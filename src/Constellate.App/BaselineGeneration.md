@@ -57,9 +57,9 @@ inspection state.
 Closure cancels the original workflow, asks C's original owner to drain/close while receipt clients,
 host and store remain live, and awaits the retained workflow before releasing those dependencies.
 It retains the existing disposal task and never interprets a wait deadline as completed work.
-Awaiting inspection does not authorize source execution: a later increment must obtain explicit
-source-inspection acknowledgement, rehash the exact artifacts again, use E's trusted runner and
-submit only measured checks. Proposer, exact composer approval, task-only fixer and full live-loop
+Awaiting inspection does not authorize source execution. The separate [inspection/check API](BaselineRecovery.md)
+requires explicit local acknowledgement, rehashes the exact artifacts again, uses E's trusted runner
+and submits only measured checks. Proposer, exact composer approval, task-only fixer and full live-loop
 acceptance remain separate work.
 
 Worker tests use controlled coding and controlled source bytes, real Relate/host/authenticated HTTP,
