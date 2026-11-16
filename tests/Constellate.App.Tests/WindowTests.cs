@@ -163,7 +163,7 @@ public sealed class WindowTests
             var labels = Labels(window);
             Assert.DoesNotContain(labels, text => text.Contains("Chat 2 received", StringComparison.Ordinal));
             Assert.DoesNotContain(labels, text => text.Contains("chat-2 was given", StringComparison.Ordinal));
-            Assert.Contains(labels, text => text.Contains("no summary.format delivery at this replay moment", StringComparison.Ordinal));
+            Assert.Contains(labels, text => text.Contains("no summary.format delivery at this clock position", StringComparison.Ordinal));
             controller.Seek(8);
             Assert.Contains(Labels(window), text => text.Contains("chat-2 was given", StringComparison.Ordinal));
         }

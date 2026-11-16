@@ -1,0 +1,381 @@
+using System.Text.Json;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.Threading;
+using Constellate.Contracts;
+using Constellate.Mind.Host;
+using Constellate.Store.Relate;
+using Xunit;
+
+namespace Constellate.App.Tests;
+
+public sealed class LiveLedgerTests
+{
+    [AvaloniaFact]
+    public async Task TypedSendPreservesExactWordsThroughActualHostAndStoreAndReplayCannotApprove()
+    {
+        await using var fixture = await ConnectedFixture.OpenAsync();
+        await using var live = await fixture.ConnectAsync(action => Dispatcher.UIThread.Post(action));
+        var controller = live.Controller;
+        controller.Select(fixture.Pending.Id, InspectorTab.Conversation);
+        var window = App.CreateConnectedWindow(live);
+        window.Show(); Settle();
+        var input = Find<TextBox>(window, "ComposerInput");
+        var send = Find<Button>(window, "SendButton");
+        try
+        {
+            Assert.True(input.IsEnabled);
+            const string words = "  Save each row + checkpoint together.\r\n雪 🛰️ e\u0301  ";
+            input.Focus(); window.KeyTextInput(words); Settle();
+            Assert.Equal(words, input.Text);
+            Assert.Empty(controller.Scene.Words);
+            Assert.Equal(fixture.Initial.Id, Assert.Single(await fixture.Store.ListDecisionsAsync(null, CancellationToken.None)).Head.Id);
+            SaveRender(window, "live-pending-controlled.png");
+            Assert.Contains(window.GetLogicalDescendants().OfType<TextBlock>(), block => block.Text?.Contains("Controlled test · no harness attached", StringComparison.Ordinal) == true);
+            var before = DateTimeOffset.UtcNow;
+            send.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await UntilAsync(() => controller.ComposerStatus == "Your exact sentence was saved.");
+            var after = DateTimeOffset.UtcNow;
+            Assert.Equal("", input.Text);
+            var head = Assert.Single(await fixture.Store.ListDecisionsAsync(null, CancellationToken.None)).Head;
+            Assert.Equal(words, head.Text);
+            Assert.Equal(head.Id, controller.Scene.Heads["import.checkpoint"]);
+            var captured = Assert.Single(controller.Scene.Words.Values);
+            Assert.Equal(words, captured.Text);
+            Assert.Equal("you", captured.Author);
+            Assert.StartsWith("interaction:", captured.Id);
+            Assert.InRange(captured.At, before, after);
+            var count = controller.Document.Records.Count;
+            controller.Seek(2); Settle();
+            Assert.False(input.IsEnabled);
+            Assert.False(send.IsEnabled);
+            Assert.False((await live.SendAsync("No replay approval", TestContext.Current.CancellationToken)).Saved);
+            Assert.Equal(count, (await ReplaySession.ReadCanonicalAsync(fixture.Store)).Count);
+            controller.ReturnToLive();
+            SaveRender(window, "live-approved-controlled.png");
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+        // The connection borrowed these lifetimes. Closing the window did not dispose them.
+        Assert.Single(await fixture.Store.ListDecisionsAsync(null, CancellationToken.None));
+        using var client = new HttpClient();
+        Assert.Equal(System.Net.HttpStatusCode.Unauthorized, (await client.GetAsync(fixture.Host.Address)).StatusCode);
+    }
+
+    [AvaloniaFact]
+    public async Task CompetingApprovalKeepsDraftAndShowsOnlyCanonicalWinner()
+    {
+        await using var fixture = await ConnectedFixture.OpenAsync();
+        await using var live = await fixture.ConnectAsync(action => Dispatcher.UIThread.Post(action));
+        live.Controller.Select(fixture.Pending.Id, InspectorTab.Conversation);
+        var window = App.CreateConnectedWindow(live); window.Show(); Settle();
+        try
+        {
+            var input = Find<TextBox>(window, "ComposerInput");
+            input.Focus(); window.KeyTextInput("My unchanged draft"); Settle();
+            var competing = await fixture.Store.ProposeRevisionAsync(new(ConnectedFixture.Workspace, "chat-1"), "import.checkpoint", "Competing proposal", [new("controlled-check")], CancellationToken.None);
+            var winner = await fixture.Host.Composer.ApproveAsync(competing.Id, "other-human-interaction", "Actual winning sentence", DateTimeOffset.UtcNow);
+            Find<Button>(window, "SendButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await UntilAsync(() => live.Controller.ComposerStatus?.StartsWith("The rule changed", StringComparison.Ordinal) == true);
+            Assert.Equal("My unchanged draft", input.Text);
+            Assert.Equal(winner.Id, live.Controller.Scene.Heads["import.checkpoint"]);
+            Assert.Equal("Actual winning sentence", Assert.Single(await fixture.Store.ListDecisionsAsync(null, CancellationToken.None)).Head.Text);
+            Assert.DoesNotContain(live.Controller.Scene.Rules.Values, rule => rule.Basis == "user-stated" && rule.Text == "My unchanged draft");
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+    }
+
+    [Fact]
+    public async Task LiveTailRetainsPausedClockSelectionAndViewAndRawEventsWithoutProjectingThem()
+    {
+        await using var fixture = await ConnectedFixture.OpenAsync();
+        await using var live = await fixture.ConnectAsync(action => action());
+        var controller = live.Controller;
+        controller.SetView(ReplayView.Memory); controller.Select(fixture.Pending.Id); controller.Seek(2);
+        var at = controller.Scene.At;
+        var session = controller.Scene.Sessions["chat-1"];
+        var raw = await fixture.RecordRawAsync();
+        Assert.True(await live.RefreshAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(2, controller.Scene.Seq);
+        Assert.Equal(at, controller.Scene.At);
+        Assert.Equal(fixture.Pending.Id, controller.Selection);
+        Assert.Equal(ReplayView.Memory, controller.View);
+        Assert.Equal(session, controller.Scene.Sessions["chat-1"]);
+        Assert.False(controller.CanCompose);
+        Assert.Equal(raw.Receipt, controller.Document.Records[^1].Receipt);
+        controller.ReturnToLive();
+        Assert.Equal(raw.Event.Seq, controller.Scene.Seq);
+        Assert.Equal(raw.Event.At, controller.Scene.At);
+        Assert.Equal(ProjectionDisposition.RawOnly, controller.Document.Records[^1].Metadata.Projection);
+        Assert.Empty(controller.Scene.Words);
+        Assert.Equal(fixture.Pending.Id, controller.Selection);
+        Assert.True(controller.CanCompose);
+    }
+
+    [Fact]
+    public async Task MetadataOnlyRefreshUpdatesExportWithoutChangingClockOrSelection()
+    {
+        var item = SampleRecords()[0];
+        var probe = new ReadProbe([item with { Metadata = item.Metadata with { Export = ExportStatus.Pending } }]);
+        await using var live = await ConnectProbe(probe);
+        live.Controller.Select("selected");
+        var clock = live.Controller.Scene.At;
+        probe.Items = [item with { Metadata = item.Metadata with { Export = ExportStatus.Succeeded } }];
+        Assert.True(await live.RefreshAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(ExportStatus.Succeeded, live.Controller.Document.Records[0].Metadata.Export);
+        Assert.Equal(clock, live.Controller.Scene.At);
+        Assert.Equal("selected", live.Controller.Selection);
+        Assert.Equal(0, probe.Writes);
+    }
+
+    [Fact]
+    public async Task UncertainApprovalRetryUsesTheSameActualComposerCaptureAndDoesNotDuplicateWords()
+    {
+        await using var fixture = await ConnectedFixture.OpenAsync();
+        var boundary = new ComposerFault(fixture.Store);
+        await using var live = await LiveLedgerSession.ConnectAsync(fixture.Store, new ComposerService(boundary, ConnectedFixture.Workspace),
+            ConnectedFixture.Workspace, action => action(), ct: TestContext.Current.CancellationToken);
+        live.Controller.Select(fixture.Pending.Id);
+        const string words = "  Literal retry\r\n雪 🛰️  ";
+        var first = await live.SendAsync(words, TestContext.Current.CancellationToken);
+        Assert.False(first.Saved);
+        Assert.DoesNotContain("provider-secret", first.Message, StringComparison.Ordinal);
+        Assert.True(live.Controller.CanCompose);
+        Assert.Equal(fixture.Initial.Id, live.Controller.Scene.Heads["import.checkpoint"]);
+        var captured = Assert.Single(live.Controller.Scene.Words.Values);
+        Assert.Equal(words, captured.Text); // Capture is durable even when approval could not be confirmed.
+        Assert.True((await live.SendAsync(words, TestContext.Current.CancellationToken)).Saved);
+        var final = Assert.Single(live.Controller.Scene.Words.Values);
+        Assert.Equal(captured, final);
+        Assert.Equal(2, boundary.Captures.Count);
+        Assert.Equal(SceneEventJson.Serialize(boundary.Captures[0]), SceneEventJson.Serialize(boundary.Captures[1]));
+        Assert.Equal(words, Assert.Single(await fixture.Store.ListDecisionsAsync(null, TestContext.Current.CancellationToken)).Head.Text);
+    }
+
+    [Fact]
+    public async Task PagedCanonicalReadsKeepEveryReceiptInSequenceAndHonorPreCancellation()
+    {
+        var records = SampleRecords();
+        var probe = new ReadProbe(records) { PageLength = 1 };
+        await using var live = await ConnectProbe(probe);
+        Assert.Equal(records.Select(item => item.Receipt), live.Controller.Document.Records.Select(item => item.Receipt));
+        Assert.Equal(new long[] { 0, 1, 2 }, probe.Cursors);
+        using var cancelled = new CancellationTokenSource(); cancelled.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => LiveLedgerSession.ConnectAsync(probe,
+            new ComposerService(probe, "checkpoint-lab"), "checkpoint-lab", action => action(), ct: cancelled.Token));
+        Assert.Equal(3, probe.Cursors.Count);
+    }
+
+    [Theory]
+    [InlineData("reordered")]
+    [InlineData("receipt")]
+    [InlineData("rewritten")]
+    [InlineData("projection")]
+    [InlineData("removed")]
+    public async Task CorruptedOrRewrittenPrefixKeepsLastVerifiedFrameAndDisablesComposer(string damage)
+    {
+        var original = SampleRecords();
+        var probe = new ReadProbe(original);
+        await using var live = await ConnectProbe(probe);
+        var document = live.Controller.Document;
+        probe.Items = damage switch
+        {
+            "reordered" => original.Reverse().ToArray(),
+            "receipt" => [original[0] with { Receipt = original[0].Receipt with { SourceId = "wrong-source" } }, .. original.Skip(1)],
+            "rewritten" => [original[0] with { Event = original[0].Event with { How = Observed.Reported } }, .. original.Skip(1)],
+            "projection" => [original[0] with { Metadata = original[0].Metadata with { Projection = ProjectionDisposition.RawOnly } }, .. original.Skip(1)],
+            _ => original.Take(1).ToArray()
+        };
+        Assert.False(await live.RefreshAsync(TestContext.Current.CancellationToken));
+        Assert.Same(document, live.Controller.Document);
+        Assert.False(live.Controller.FeedAvailable);
+        Assert.False(live.Controller.CanCompose);
+        probe.Items = original;
+        Assert.True(await live.RefreshAsync(TestContext.Current.CancellationToken));
+        Assert.True(live.Controller.FeedAvailable);
+        Assert.Equal(0, probe.Writes);
+    }
+
+    [Fact]
+    public async Task ClosingCancelsOwnedReadAndSuppressesQueuedUiUpdatesWithoutDisposingBorrowedStore()
+    {
+        var probe = new ReadProbe(SampleRecords());
+        var queued = new List<Action>();
+        await using var live = await LiveLedgerSession.ConnectAsync(probe, new ComposerService(probe, "checkpoint-lab"), "checkpoint-lab", queued.Add, ct: TestContext.Current.CancellationToken);
+        Assert.True(await live.RefreshAsync(TestContext.Current.CancellationToken));
+        var document = live.Controller.Document;
+        probe.Block = true;
+        live.Start(TimeSpan.FromMilliseconds(10));
+        await probe.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
+        await live.DisposeAsync();
+        foreach (var action in queued) action();
+        Assert.Same(document, live.Controller.Document);
+        Assert.True(probe.Cancelled);
+        Assert.False(live.Controller.FeedAvailable);
+        Assert.False(probe.Disposed);
+        Assert.Equal(0, probe.Writes);
+        Assert.Throws<ObjectDisposedException>(() => live.Start());
+    }
+
+    [AvaloniaFact]
+    public async Task ConnectedEmptyLedgerShowsNoInventedWorkspaceTaskOrProposal()
+    {
+        var probe = new ReadProbe([]);
+        await using var live = await ConnectProbe(probe);
+        var window = App.CreateConnectedWindow(live); window.Show(); Settle();
+        try
+        {
+            Assert.Equal(0, live.Controller.Scene.Seq);
+            Assert.Null(live.Controller.Scene.At);
+            Assert.Empty(live.Controller.Scene.Rules);
+            Assert.Null(live.Controller.Scene.Task);
+            Assert.Equal("checkpoint-lab", live.Controller.Scene.WorkspaceName);
+            Assert.False(Find<Button>(window, "SendButton").IsEnabled);
+            live.Controller.SetView(ReplayView.Timeline); Settle();
+            live.Controller.SetView(ReplayView.Memory); Settle();
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+    }
+
+    private static Task<LiveLedgerSession> ConnectProbe(ReadProbe probe) => LiveLedgerSession.ConnectAsync(probe,
+        new ComposerService(probe, "checkpoint-lab"), "checkpoint-lab", action => action(), ct: TestContext.Current.CancellationToken);
+    private static RecordedEvent[] SampleRecords() => ReplayTests.Story().Events.Take(3).Select(item => new RecordedEvent(item,
+        new("event:" + item.SourceId, item.Workspace, item.SourceId, item.Seq), new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false))).ToArray();
+    private static T Find<T>(Window window, string name) where T : Control => window.GetLogicalDescendants().OfType<T>().Single(control => control.Name == name);
+    private static void Settle() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
+    private static async Task UntilAsync(Func<bool> predicate)
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(12));
+        while (!predicate()) { Settle(); await Task.Delay(15, deadline.Token); }
+        Settle();
+    }
+    private static void SaveRender(Window window, string name)
+    {
+        Settle(); using var frame = window.CaptureRenderedFrame(); Assert.NotNull(frame);
+        var folder = Path.Combine(AppContext.BaseDirectory, "Rendered"); Directory.CreateDirectory(folder);
+        frame.Save(Path.Combine(folder, name), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+    }
+
+    // Narrow read-page fault probe, not a second ledger: every domain operation fails.
+    private sealed class ReadProbe(RecordedEvent[] items) : IMindStore, IAsyncDisposable
+    {
+        public RecordedEvent[] Items { get; set; } = items;
+        public bool Block { get; set; }
+        public bool Cancelled { get; private set; }
+        public bool Disposed { get; private set; }
+        public int Writes { get; private set; }
+        public int PageLength { get; init; }
+        public List<long> Cursors { get; } = [];
+        public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public async Task<EventPage> ReadEventsAsync(long afterSeq, int pageSize, CancellationToken ct)
+        {
+            Cursors.Add(afterSeq);
+            if (Block)
+            {
+                Entered.TrySetResult();
+                try { await Task.Delay(Timeout.InfiniteTimeSpan, ct); }
+                catch (OperationCanceledException) { Cancelled = true; throw; }
+            }
+            // Intentionally do not repair order/identity: the reader must reject corrupt pages.
+            if (PageLength > 0)
+            {
+                var remaining = Items.Where(item => item.Event.Seq > afterSeq).ToArray();
+                var page = remaining.Take(PageLength).ToArray();
+                return new(page, remaining.Length > page.Length ? page[^1].Event.Seq : null);
+            }
+            return new(Items, null);
+        }
+        private Task<T> NoWrite<T>() { Writes++; throw new InvalidOperationException("This probe cannot write."); }
+        public Task<Packet> ReadDecisionAsync(SessionRef session, string key, CancellationToken ct) => NoWrite<Packet>();
+        public Task<Revision> ProposeRevisionAsync(SessionRef by, string key, string text, EvidenceRef[] evidence, CancellationToken ct) => NoWrite<Revision>();
+        public Task<Revision> ApproveRevisionAsync(string revisionId, InteractionRef yourWords, CancellationToken ct) => NoWrite<Revision>();
+        public Task<RecordedEvent> RecordAsync(SceneEvent observed, EventContext context, CancellationToken ct) => NoWrite<RecordedEvent>();
+        public Task<IReadOnlyList<StaleHolder>> FindStaleAsync(string key, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<Provenance>> TraceAsync(string checkId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<DecisionSummary>> ListDecisionsAsync(string? taskId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<Evidence> ReadEvidenceAsync(string checkId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<RevisionRecipient>> FindRecipientsAsync(string revisionId, CancellationToken ct) => throw new NotSupportedException();
+        public ValueTask DisposeAsync() { Disposed = true; return ValueTask.CompletedTask; }
+    }
+
+    // Injects one delivery failure between real durable capture and real approval; contains no ledger state.
+    private sealed class ComposerFault(IMindStore store) : IMindStore
+    {
+        public List<SceneEvent> Captures { get; } = [];
+        private bool fail = true;
+        public Task<RecordedEvent> RecordAsync(SceneEvent observed, EventContext context, CancellationToken ct)
+        { Captures.Add(observed); return store.RecordAsync(observed, context, ct); }
+        public Task<Revision> ApproveRevisionAsync(string revisionId, InteractionRef yourWords, CancellationToken ct)
+        {
+            if (fail) { fail = false; throw new MindStoreException(MindStoreError.StoreUnavailable, "provider-secret"); }
+            return store.ApproveRevisionAsync(revisionId, yourWords, ct);
+        }
+        public Task<Packet> ReadDecisionAsync(SessionRef session, string key, CancellationToken ct) => throw new NotSupportedException();
+        public Task<Revision> ProposeRevisionAsync(SessionRef by, string key, string text, EvidenceRef[] evidence, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<StaleHolder>> FindStaleAsync(string key, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<Provenance>> TraceAsync(string checkId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<DecisionSummary>> ListDecisionsAsync(string? taskId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<Evidence> ReadEvidenceAsync(string checkId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<RevisionRecipient>> FindRecipientsAsync(string revisionId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<EventPage> ReadEventsAsync(long afterSeq, int pageSize, CancellationToken ct) => throw new NotSupportedException();
+    }
+
+    private sealed class ConnectedFixture(RelateProcess process, RelateMindStore store, MindHost host, Revision initial, Revision pending) : IAsyncDisposable
+    {
+        public const string Workspace = "checkpoint-lab";
+        public RelateMindStore Store { get; } = store;
+        public MindHost Host { get; } = host;
+        public Revision Initial { get; } = initial;
+        public Revision Pending { get; } = pending;
+        public Task<LiveLedgerSession> ConnectAsync(Action<Action> dispatch) => LiveLedgerSession.ConnectAsync(Store, Host.Composer, Workspace,
+            dispatch, "Controlled test · no harness attached", TestContext.Current.CancellationToken);
+        public static async Task<ConnectedFixture> OpenAsync()
+        {
+            var ct = TestContext.Current.CancellationToken;
+            var directory = Path.Combine(AppContext.BaseDirectory, "ReplayRuns", "live-" + Guid.NewGuid().ToString("N"));
+            var child = await RelateProcess.StartAsync(new(ReplayBinary.Resolve(null), directory), ct);
+            RelateMindStore? store = null; MindHost? host = null;
+            try
+            {
+                store = await RelateMindStore.OpenAsync(child.Driver, new(Workspace, Bootstrap: new("Controlled live test",
+                    [new("resume-import", "Recover all rows")], [new(HarnessId.Copilot, "GitHub Copilot")])), ct);
+                var sample = ReplayTests.Story().Events[2] with { Seq = 0, SourceId = "controlled-session", At = DateTimeOffset.UtcNow, How = Observed.Inferred };
+                await store.RecordAsync(sample, new(Workspace, "chat-1", HarnessId.Copilot, "controlled-test", Observed.Inferred, EventCapabilities.Lifecycle), ct);
+                var initial = await store.ProposeRevisionAsync(new(Workspace, "chat-1"), "import.checkpoint", "Save the cursor, then write the row.", [], ct);
+                await store.ReadDecisionAsync(new(Workspace, "chat-1"), "import.checkpoint", ct);
+                // Controlled input observations exercise the app boundary; no real recovery run is claimed here.
+                var file = new SceneEvent(0, "controlled-file", DateTimeOffset.UtcNow, Workspace, "chat-1", HarnessId.Copilot,
+                    SceneKind.FileWritten, Observed.Inferred, JsonSerializer.SerializeToElement(new
+                    { Artifact = new { id = "controlled-import", path = "src/ImportBatch.cs", digest = "controlled-test-version" } }));
+                await store.RecordAsync(file, new(Workspace, "chat-1", HarnessId.Copilot, "controlled-test", Observed.Inferred, EventCapabilities.Files), ct);
+                var at = DateTimeOffset.UtcNow;
+                var check = new SceneEvent(0, "controlled-check-event", at, Workspace, null, HarnessId.Copilot,
+                    SceneKind.CheckRecorded, Observed.Inferred, JsonSerializer.SerializeToElement(new
+                    { Check = new { id = "controlled-check", passed = false, at }, Artifact = new { id = "controlled-import" } }));
+                await store.RecordAsync(check, new(Workspace, null, HarnessId.Copilot, "controlled-check-recorder", Observed.Inferred, EventCapabilities.Checks), ct);
+                var pending = await store.ProposeRevisionAsync(new(Workspace, "chat-1"), "import.checkpoint", "Save each row with its checkpoint.", [new("controlled-check")], ct);
+                host = await MindHost.StartAsync(store, new(Workspace, [new(Guid.NewGuid().ToString("N"), "controlled-agent", "chat-1", HarnessId.Copilot, canUseTools: true)]), ct);
+                return new(child, store, host, initial, pending);
+            }
+            catch
+            {
+                if (host is not null) await host.DisposeAsync();
+                if (store is not null) await store.DisposeAsync();
+                await child.DisposeAsync(); throw;
+            }
+        }
+        public Task<RecordedEvent> RecordRawAsync()
+        {
+            var item = new SceneEvent(0, "controlled-raw", DateTimeOffset.UtcNow, Workspace, "chat-1", HarnessId.Copilot,
+                SceneKind.UsageRead, Observed.Reported, JsonSerializer.SerializeToElement(new { note = "usage not available" }));
+            return Store.RecordAsync(item, new(Workspace, "chat-1", HarnessId.Copilot, "controlled-test", Observed.Reported, EventCapabilities.None), CancellationToken.None);
+        }
+        public async ValueTask DisposeAsync()
+        {
+            try { await Host.DisposeAsync(); }
+            finally { try { await Store.DisposeAsync(); } finally { await process.DisposeAsync(); } }
+        }
+    }
+}

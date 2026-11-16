@@ -232,7 +232,7 @@ public sealed class RecordedViewsTests
             Assert.Contains(Labels(window), text => text.Contains("File marks use authored staging anchors", StringComparison.Ordinal));
             Capture(window, "memory-waiting.png");
             controller.Seek(0);
-            Assert.Contains(Labels(window), text => text == "No decision observations at this replay moment.");
+            Assert.Contains(Labels(window), text => text == "No decision observations at this clock position.");
         }
         finally { window.Close(); }
     }

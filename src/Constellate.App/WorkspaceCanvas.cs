@@ -24,7 +24,7 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
         using var scale = context.PushTransform(Matrix.CreateScale(Bounds.Width / SceneWidth, Bounds.Height / SceneHeight));
         var scene = controller.Scene;
         if (scene.Rules.Count == 0 && scene.Sessions.Count == 0)
-        { Text(context, "No rule or session observations at this replay moment.", 70, 110, 14, Night.Muted); return; }
+        { Text(context, "No rule or session observations at this clock position.", 70, 110, 14, Night.Muted); return; }
         var rules = scene.Rules.Values.Where(rule => rule.Key == "import.checkpoint").ToArray();
         var previous = rules.FirstOrDefault();
         var current = rules.LastOrDefault();
