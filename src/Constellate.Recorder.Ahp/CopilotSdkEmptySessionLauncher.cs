@@ -28,6 +28,8 @@ public sealed partial class CopilotSdkEmptySessionLauncher : IAsyncDisposable
     private readonly string privateParent;
     private readonly Func<CopilotClientOptions, IEmptyCopilotRuntime> factory;
     private readonly CopilotEmptySessionLimits limits;
+    private readonly CopilotSdkSandbox? preparedOwnedFiles;
+    private readonly bool ownsRuntime;
     private readonly string sessionId = Guid.NewGuid().ToString("D");
     private readonly SemaphoreSlim operations = new(1, 1);
     private readonly CancellationTokenSource stopWaits = new();
@@ -45,12 +47,14 @@ public sealed partial class CopilotSdkEmptySessionLauncher : IAsyncDisposable
         : this(privateParent, options => new SdkEmptyCopilotRuntime(options), limits) { }
 
     internal CopilotSdkEmptySessionLauncher(string privateParent, Func<CopilotClientOptions, IEmptyCopilotRuntime> factory,
-        CopilotEmptySessionLimits? limits = null)
+        CopilotEmptySessionLimits? limits = null, CopilotSdkSandbox? preparedOwnedFiles = null, bool ownsRuntime = true)
     {
         if (!Path.IsPathFullyQualified(privateParent) || !Directory.Exists(privateParent))
             throw new ArgumentException("An existing absolute private parent directory is required.", nameof(privateParent));
         this.privateParent = Path.TrimEndingDirectorySeparator(Path.GetFullPath(privateParent));
         this.factory = factory;
+        this.preparedOwnedFiles = preparedOwnedFiles;
+        this.ownsRuntime = ownsRuntime;
         this.limits = limits ?? new(); this.limits.Validate();
     }
 
@@ -78,7 +82,7 @@ public sealed partial class CopilotSdkEmptySessionLauncher : IAsyncDisposable
             reserved = true;
             try
             {
-                var files = await CopilotSdkSandbox.CreateAsync(privateParent, deadline.Token);
+                var files = preparedOwnedFiles ?? await CopilotSdkSandbox.CreateAsync(privateParent, deadline.Token);
                 workspace = files.Workspace;
                 stateDirectory = files.State;
                 runtime = factory(SdkEmptyCopilotRuntime.ClientOptions(files));
@@ -133,7 +137,11 @@ public sealed partial class CopilotSdkEmptySessionLauncher : IAsyncDisposable
             catch (OperationCanceledException) when (deadline.IsCancellationRequested) { throw; }
             catch (Exception error) when (error is not OutOfMemoryException)
             { throw new IOException("The owned SDK session observation was unavailable."); }
-            return project(facts);
+            lock (state)
+            {
+                deadline.Token.ThrowIfCancellationRequested(); ThrowIfStopping();
+                return project(facts);
+            }
         }
         finally { operations.Release(); }
     }
@@ -223,7 +231,7 @@ public sealed partial class CopilotSdkEmptySessionLauncher : IAsyncDisposable
         {
             try
             {
-                if (runtime is not null)
+                if (runtime is not null && ownsRuntime)
                     await runtime.StopAsync(deadline.Token);
             }
             catch (Exception error) when (error is not OutOfMemoryException)

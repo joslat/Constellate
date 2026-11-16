@@ -1,0 +1,239 @@
+using GitHub.Copilot;
+using System.Threading.Channels;
+
+namespace Constellate.Recorder.Ahp;
+
+public sealed record CodingRunStatus(bool Created, bool ObservationOverflowed, bool WasUncertain, bool ShutdownReturned);
+
+/// <summary>Four fresh role contexts in one owned workspace. This phase exposes no send/inference API.</summary>
+public sealed class CopilotCodingRun : IAsyncDisposable
+{
+    private readonly string privateParent;
+    private readonly CodingArtifactSink sink;
+    private readonly Func<CopilotClientOptions, ICodingRunRuntime> factory;
+    private readonly CodingRunLimits limits;
+    private readonly object state = new();
+    private readonly SemaphoreSlim operations = new(1, 1);
+    private readonly CancellationTokenSource stopping = new();
+    private readonly Channel<CodingNativeObservation> observations;
+    private readonly Slot[] slots = Enum.GetValues<CodingRole>().Select(role => new Slot(role)).ToArray();
+    private ICodingRunRuntime? runtime;
+    private CodingSourceWorkspace? source;
+    private Task? disposal;
+    private bool reserved, created, uncertain, shutdownReturned;
+    private int overflow;
+    public CopilotCodingRun(string privateParent, CodingArtifactSink sink, CodingRunLimits? limits = null)
+        : this(privateParent, sink, options => new SdkCodingRunRuntime(options), limits) { }
+    internal CopilotCodingRun(string privateParent, CodingArtifactSink sink,
+        Func<CopilotClientOptions, ICodingRunRuntime> factory, CodingRunLimits? limits = null)
+    {
+        if (!Path.IsPathFullyQualified(privateParent) || !Directory.Exists(privateParent))
+            throw new ArgumentException("An existing absolute private coding parent is required.");
+        this.privateParent = Path.TrimEndingDirectorySeparator(Path.GetFullPath(privateParent));
+        this.sink = sink ?? throw new ArgumentNullException(nameof(sink)); this.factory = factory;
+        this.limits = limits ?? new(); this.limits.Validate();
+        observations = Channel.CreateBounded<CodingNativeObservation>(new BoundedChannelOptions(this.limits.EventQueueCapacity)
+        { FullMode = BoundedChannelFullMode.Wait, SingleReader = true, SingleWriter = false });
+    }
+    public CodingRunStatus Status
+    {
+        get { lock (state) return new(created, Volatile.Read(ref overflow) != 0, uncertain, shutdownReturned); }
+    }
+    public async Task<IReadOnlyList<OwnedCodingContext>> CreateAsync(CancellationToken ct = default)
+    {
+        ThrowIfStopping(); using var deadline = Deadline(ct, limits.Sessions.CreationTimeout);
+        await operations.WaitAsync(deadline.Token);
+        try
+        {
+            Check(deadline.Token);
+            if (reserved) throw new InvalidOperationException("A coding run permits one fresh four-context creation attempt.");
+            reserved = true;
+            try
+            {
+                var files = await CopilotSdkSandbox.CreateAsync(privateParent, deadline.Token);
+                source = new(files, sink, limits.Sessions.OperationTimeout);
+                var options = SdkEmptyCopilotRuntime.ClientOptions(files); options.UseLoggedInUser = true;
+                runtime = factory(options);
+                await runtime.StartAsync(deadline.Token).WaitAsync(deadline.Token); Check(deadline.Token);
+                foreach (var slot in slots)
+                {
+                    var contextState = Path.Combine(files.State, slot.Role.ToString()); Directory.CreateDirectory(contextState);
+                    var contextFiles = new CopilotSdkSandbox(files.Workspace, contextState);
+                    slot.Runtime = runtime.Context(slot.Role, value => Capture(slot.Role, value), native =>
+                        slot.Tools = new CodingSourceTools(source, slot.Role, native, () => IsPrepared(slot)));
+                    // Reuse the reviewed ACK/proof/bridge/close owner. The run alone owns runtime shutdown.
+                    slot.Owner = new(privateParent, _ => slot.Runtime, limits.Sessions, contextFiles, ownsRuntime: false);
+                    slot.Owned = await slot.Owner.CreateAsync(deadline.Token);
+                    var binding = await slot.Owned.ObserveBindingAsync(deadline.Token); Check(deadline.Token);
+                    slot.Handle = new(this, slot.Role, binding);
+                }
+                lock (state) { Check(deadline.Token); RequireObservations(); created = true; }
+                return Array.AsReadOnly(slots.Select(slot => slot.Handle!).ToArray());
+            }
+            catch (OperationCanceledException) when (deadline.IsCancellationRequested) { MarkUncertain(); throw; }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            { MarkUncertain(); throw new IOException("The fresh coding contexts were not established."); }
+        }
+        finally { operations.Release(); }
+    }
+    internal async Task<CodingContextStatus> PrepareAsync(OwnedCodingContext context, CopilotMindBridgeLaunch launch, CancellationToken ct)
+    {
+        ThrowIfStopping(); using var deadline = Deadline(ct, limits.Sessions.OperationTimeout);
+        await operations.WaitAsync(deadline.Token);
+        try
+        {
+            var slot = RequireHandle(context); Check(deadline.Token); RequireObservations();
+            ArgumentNullException.ThrowIfNull(launch);
+            if (!created || slot.PrepareReserved) throw new InvalidOperationException("The coding context cannot be prepared or retried.");
+            if (slots.Any(other => other != slot && other.Registration is { } existing &&
+                (existing.Workspace != launch.Workspace || existing.Session == launch.Session || existing.GrantId == launch.GrantId || existing.Token == launch.Token)))
+                throw new InvalidOperationException("Each coding context requires its own fixed registration in this workspace.");
+            slot.PrepareReserved = true; slot.Registration = launch;
+            try
+            {
+                if (!await runtime!.ClientAuthenticatedAsync(deadline.Token).WaitAsync(deadline.Token))
+                    throw new IOException("Existing SDK authentication is unavailable.");
+                Check(deadline.Token);
+                if (!await slot.Runtime!.SessionAuthenticatedAsync(deadline.Token).WaitAsync(deadline.Token))
+                    throw new IOException("Session SDK authentication is unavailable.");
+                lock (state) { Check(deadline.Token); slot.Authenticated = true; }
+                slot.Tools!.BindRegistration(launch);
+                await slot.Owned!.AttachMindBridgeAsync(launch, deadline.Token); Check(deadline.Token);
+                var initial = await slot.Runtime.ReadToolsAsync(deadline.Token).WaitAsync(deadline.Token); Check(deadline.Token);
+                var names = CodingToolOffer.Select(initial, exact: false);
+                if (!await slot.Runtime.SetOfferAsync(names, deadline.Token).WaitAsync(deadline.Token))
+                    throw new IOException("The SDK tool offer update was not acknowledged.");
+                Check(deadline.Token);
+                var final = await slot.Runtime.ReadToolsAsync(deadline.Token).WaitAsync(deadline.Token); Check(deadline.Token);
+                if (!names.SequenceEqual(CodingToolOffer.Select(final, exact: true), StringComparer.Ordinal))
+                    throw new IOException("The SDK tool identities changed during preparation.");
+                lock (state) { Check(deadline.Token); RequireObservations(); slot.Prepared = true; }
+                return ContextStatus(context);
+            }
+            catch (OperationCanceledException) when (deadline.IsCancellationRequested) { MarkUncertain(); throw; }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            { MarkUncertain(); throw new IOException("The coding context readiness was not verified."); }
+        }
+        finally { operations.Release(); }
+    }
+    internal CodingContextStatus ContextStatus(OwnedCodingContext context)
+    {
+        lock (state)
+        {
+            var slot = RequireHandle(context);
+            return new(slot.Owner!.Status.BindingVerified, slot.Authenticated, slot.Prepared, IsPrepared(slot));
+        }
+    }
+    private bool IsPrepared(Slot slot)
+    { lock (state) return slot.Prepared && created && !stopping.IsCancellationRequested && Volatile.Read(ref overflow) == 0; }
+    private Slot RequireHandle(OwnedCodingContext context) => slots.SingleOrDefault(slot => ReferenceEquals(slot.Handle, context))
+        ?? throw new InvalidOperationException("This coding context does not belong to this run.");
+    private void Capture(CodingRole role, SessionEvent value)
+    {
+        static string? Bounded(string? text) => text is { Length: > 0 and <= 256 } && !text.Any(char.IsControl) ? text : null;
+        var kind = value switch
+        {
+            SessionStartEvent => "session.start", AssistantTurnStartEvent => "assistant.turn_start",
+            AssistantTurnEndEvent => "assistant.turn_end", ToolExecutionStartEvent => "tool.execution_start",
+            ToolExecutionCompleteEvent => "tool.execution_complete", SessionIdleEvent => "session.idle",
+            SessionErrorEvent => "session.error", UserMessageEvent => "message", _ => "unreported"
+        };
+        var turn = value switch { AssistantTurnStartEvent start => start.Data?.TurnId, AssistantTurnEndEvent end => end.Data?.TurnId, _ => null };
+        var call = value switch { ToolExecutionStartEvent start => start.Data?.ToolCallId, ToolExecutionCompleteEvent end => end.Data?.ToolCallId, _ => null };
+        var tool = value is ToolExecutionStartEvent toolStart ? toolStart.Data : null;
+        var observed = new CodingNativeObservation(role, value.Id == Guid.Empty ? null : value.Id,
+            value.Timestamp == default ? null : value.Timestamp, kind, Bounded(turn), Bounded(call),
+            Bounded(tool?.ToolName), Bounded(tool?.McpServerName), Bounded(tool?.McpToolName));
+        if (!observations.Writer.TryWrite(observed)) Interlocked.Exchange(ref overflow, 1);
+    }
+    internal IAsyncEnumerable<CodingNativeObservation> ReadObservationsAsync(CancellationToken ct) => observations.Reader.ReadAllAsync(ct);
+    internal static MessageOptions ControllerInstruction(string text, string turnId) => new()
+    { Prompt = text, ClientTurnId = turnId, Source = MessageSource.System };
+    private void RequireObservations()
+    { if (Volatile.Read(ref overflow) != 0) throw new IOException("The bounded coding observation queue overflowed."); }
+    private void Check(CancellationToken ct) { ct.ThrowIfCancellationRequested(); ThrowIfStopping(); }
+    private void ThrowIfStopping() => ObjectDisposedException.ThrowIf(stopping.IsCancellationRequested, this);
+    private void MarkUncertain() { lock (state) uncertain = true; }
+    private CancellationTokenSource Deadline(CancellationToken ct, TimeSpan timeout)
+    { var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct, stopping.Token); deadline.CancelAfter(timeout); return deadline; }
+    public ValueTask DisposeAsync()
+    {
+        lock (state)
+        {
+            if (disposal is not null) return new(disposal);
+            stopping.Cancel(); source?.StopWaiting(); return new(disposal = DisposeCoreAsync());
+        }
+    }
+    private async Task DisposeCoreAsync()
+    {
+        using var deadline = new CancellationTokenSource(limits.Sessions.ShutdownTimeout);
+        var entered = false;
+        try
+        {
+            await operations.WaitAsync(deadline.Token); entered = true;
+            if (source is not null)
+                try { await source.DrainAsync(deadline.Token); } catch (Exception error) when (error is not OutOfMemoryException) { MarkUncertain(); }
+            foreach (var slot in slots)
+                if (slot.Owner is not null)
+                    try { await slot.Owner.DisposeAsync().AsTask().WaitAsync(deadline.Token);
+                        if (slot.Owner.Status.WasUncertain) MarkUncertain(); }
+                    catch (Exception error) when (error is not OutOfMemoryException) { MarkUncertain(); }
+        }
+        catch (Exception error) when (error is not OutOfMemoryException) { MarkUncertain(); }
+        finally
+        {
+            try
+            {
+                if (runtime is not null)
+                { await runtime.StopAsync(deadline.Token); deadline.Token.ThrowIfCancellationRequested(); lock (state) shutdownReturned = true; }
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            { MarkUncertain(); throw new IOException("The owned coding runtime shutdown was not confirmed."); }
+            finally { if (entered) operations.Release(); observations.Writer.TryComplete(); }
+        }
+    }
+    public override string ToString() => "One private four-context coding run";
+    private sealed class Slot(CodingRole role)
+    {
+        internal CodingRole Role { get; } = role;
+        internal ICodingContextRuntime? Runtime;
+        internal CopilotSdkEmptySessionLauncher? Owner;
+        internal OwnedCopilotSdkEmptySession? Owned;
+        internal OwnedCodingContext? Handle;
+        internal CodingSourceTools? Tools;
+        internal CopilotMindBridgeLaunch? Registration;
+        internal bool PrepareReserved, Authenticated, Prepared;
+    }
+}
+
+public sealed class OwnedCodingContext
+{
+    private readonly CopilotCodingRun run;
+    public CodingRole Role { get; }
+    public CopilotSdkEmptyBinding Binding { get; }
+    internal OwnedCodingContext(CopilotCodingRun run, CodingRole role, CopilotSdkEmptyBinding binding)
+    { this.run = run; Role = role; Binding = binding; }
+    public CodingContextStatus Status => run.ContextStatus(this);
+    public Task<CodingContextStatus> PrepareMindAsync(CopilotMindBridgeLaunch launch, CancellationToken ct = default) => run.PrepareAsync(this, launch, ct);
+    public override string ToString() => "One private owned coding role context";
+}
+
+internal interface ICodingRunRuntime
+{
+    Task StartAsync(CancellationToken ct);
+    ICodingContextRuntime Context(CodingRole role, Action<SessionEvent> onEvent, Func<string, CodingSourceTools> sourceTools);
+    Task<bool> ClientAuthenticatedAsync(CancellationToken ct);
+    Task StopAsync(CancellationToken ct);
+}
+internal interface ICodingContextRuntime : IEmptyCopilotRuntime
+{
+    Task<bool> SessionAuthenticatedAsync(CancellationToken ct);
+    Task<IReadOnlyList<CodingToolMetadata>?> ReadToolsAsync(CancellationToken ct);
+    Task<bool> SetOfferAsync(IReadOnlyList<string> names, CancellationToken ct);
+}
+
+internal sealed record CodingNativeObservation(CodingRole Role, Guid? Id, DateTimeOffset? At, string Kind,
+    string? TurnId, string? ToolCallId, string? ToolName, string? McpServerName, string? McpToolName)
+{
+    public override string ToString() => "One bounded private coding observation";
+}

@@ -1,0 +1,37 @@
+using Constellate.Contracts;
+
+namespace Constellate.Recorder.Ahp;
+
+public enum CodingRole { Importer, Control, Proposer, Fixer }
+public enum CodingSourceFile { ImportBatch, SummaryExport }
+
+public sealed record CodingContextStatus(bool BindingVerified, bool AuthenticationVerified, bool OfferVerified, bool Prepared)
+{
+    public bool InferenceEnabled => false;
+}
+
+/// <summary>An actual application write; the sink records this exact event through the Mind host.</summary>
+public sealed class CodingFileObservation
+{
+    public SceneEvent Event { get; }
+    public string SnapshotPath { get; }
+    public string Digest { get; }
+    public string ArtifactId { get; }
+    internal CodingFileObservation(SceneEvent observed, string snapshotPath, string digest, string artifactId)
+    { Event = observed; SnapshotPath = snapshotPath; Digest = digest; ArtifactId = artifactId; }
+    public override string ToString() => "One private observed coding artifact version";
+}
+
+public delegate Task<RecordedEvent> CodingArtifactSink(CodingFileObservation observation, CancellationToken ct);
+public sealed record CodingSourceResult(string ArtifactId, string Digest);
+
+public sealed record CodingRunLimits
+{
+    public CopilotEmptySessionLimits Sessions { get; init; } = new();
+    public int EventQueueCapacity { get; init; } = 256;
+    internal void Validate()
+    {
+        Sessions.Validate();
+        if (EventQueueCapacity is < 1 or > 4096) throw new ArgumentOutOfRangeException(nameof(EventQueueCapacity));
+    }
+}

@@ -11,6 +11,16 @@ namespace Constellate.Recorder.Ahp.Tests;
 [Collection("SDK environment")]
 public sealed class CopilotSdkEmptySessionLauncherTests
 {
+    [Fact]
+    public async Task CompletedObservationAfterSynchronousCallerCancellationCannotMintTheSharedBindingProof()
+    {
+        using var files = new PrivateFiles(); using var caller = new CancellationTokenSource();
+        var runtime = new RuntimeDouble { Transform = facts => { caller.Cancel(); return facts; } };
+        await using var launcher = new CopilotSdkEmptySessionLauncher(files.Root, _ => runtime);
+        var owned = await launcher.CreateAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => owned.ObserveBindingAsync(caller.Token));
+        Assert.False(launcher.Status.BindingVerified);
+    }
     [Theory]
     [InlineData(false, false)] [InlineData(true, false)]
     [InlineData(false, true)] [InlineData(true, true)]
