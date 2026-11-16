@@ -34,10 +34,14 @@ package remains active with separate reviews and integration.
   harness before proposing one materially configured experiment, with provider enforcement and
   account/billing settings unchanged. No alternative entitlement/free use or new inference is
   claimed. [Route audit scope](reviews/2026-11-16-copilot-route-qualification.md).
-  The read-only audit is complete; private metadata/parser source preparation is active next.
-  No build, metadata query, production routing change or new generation is released by that
-  preparation. C7's dashboard blocker records the still-unproved live-source acceptance separately
-  from the active investigation. Finish this live phase before starting the later additions.
+  The reviewed private helper builds and its pure parser passes4/4. One actual metadata read
+  completes with the candidate enabled but ToolCalls unreported; the proposed positive-capability
+  prerequisite therefore fails (exit2), with original read/shutdown settled and0 exact-scope native
+  processes remaining. The SDK audit confirms that positive optional metadata was our local
+  rule; both plan reviews accept a fixed opt-in route with matching reported model readback.
+  That bounded implementation and its tests/reviews are next. No query retry or new generation
+  is released. The dashboard retains blocked live-source acceptance separately from this active
+  work. Finish the live phase before later additions.
 - Actual four-chat/model/human acceptance and saved story remain open. C4 stays deferred/
   superseded. No date, cut order, core requirement or external gate moves. Standing authority is
   recorded in [build-authority.md](build-authority.md).

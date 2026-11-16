@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "e58557b0f2676044f775369b416785a419e9b2a039fc42ae11788d2d707e5a34",
-  "updatedAt": "2026-11-16T20:22:09.0897229+00:00",
+  "sourceFingerprint": "3272c861598a10d891cd23109cd6745810209cf5a1bba900f68b7d0770c7cd1e",
+  "updatedAt": "2026-11-16T20:30:48.9438163+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Recorded loop verified; finish the actual live Copilot loop next.",
   "summary": "The store, host, recorded replay and controlled workflow are verified. The current build passes 1,307 tests on Windows, macOS and Linux. The live phase is still open: actual source generation and the four-chat story remain unproved. The allowance implementation and actual headless acquisition are verified; F8 retains the required independent account-display comparison.",
@@ -116,8 +116,8 @@
   "next": [
     {
       "task": "C7",
-      "title": "Qualify the source-generation prerequisite",
-      "reason": "First prepare and review the candidate-only metadata/parser check. Then decide from its evidence whether a separately reviewed generation experiment is justified. Finish the actual four-chat story before starting later additions."
+      "title": "Implement and review the fixed route/readback seam",
+      "reason": "Both plan reviews accept replacing the overly strict optional-metadata prerequisite. Preserve default routing, validate one fixed opt-in and reject missing/mismatched model readback before readiness. Source tests and both reviews precede a separately reviewed single-Importer qualification."
     },
     {
       "task": "F8",
@@ -466,7 +466,7 @@
           "id": "C7",
           "title": "Turns, tools, stops and exact file capture",
           "status": "active",
-          "detail": "Active investigation: prepare a private, metadata-only check for one candidate model and verify how the pinned SDK represents missing tool capability. Live-source acceptance is still blocked by the original HTTP 402 / QuotaExceeded rejection before tools or source capture. No new generation has run; candidate metadata alone cannot establish access.",
+          "detail": "The private helper build and pure parser 4/4 checks pass. One metadata read finds the candidate enabled but optional tool capability unreported. Both plan reviews accept a fixed opt-in route plus matching reported model readback; that bounded source/test package is next. Default behavior and all existing runtime guards remain required. No new generation has run; actual live-source acceptance stays blocked.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-16-source-generation-probe.md",
@@ -479,7 +479,7 @@
           ],
           "requiresGate": "backend",
           "blocker": {
-            "reason": "The actual default-routed Copilot source request returned HTTP 402 / QuotaExceeded before any MCP tool call or file capture. The selected model was not reported. An alternative candidate is being investigated, but its tool capability and actual admission are unproved.",
+            "reason": "The default-routed source request returned HTTP 402 / QuotaExceeded before tools/file capture. The single alternative candidate is currently enabled, but its optional catalogue tool capability is unreported and actual admission/source capture remain unproved. The proposed positive-metadata prerequisite did not pass.",
             "unblocksWhen": "A separately reviewed, bounded request through ordinary Copilot enforcement produces correlated source, an applied artifact receipt, verified immutable bytes and settled owned cleanup. Metadata or unit tests alone do not clear this blocker.",
             "evidence": [
               "reviews/2026-11-16-source-generation-probe.md",
@@ -1107,6 +1107,26 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both C7 replan reviews close",
+      "detail": "Correctness and design reviews accept a fixed opt-in route/readback seam while retaining unreported tool capability and every existing runtime guard. The source/test implementation is next; no metadata retry, new candidate or generation is released."
+    },
+    {
+      "title": "SDK audit identifies an overly strict local prerequisite",
+      "detail": "Pinned schema makes toolCalls optional; session creation does not require catalogue capability first. The proposed replacement preserves unknown metadata and tests actual configured-route behavior under unchanged guards. Correctness/design plan review is next; no generation is released."
+    },
+    {
+      "title": "One C7 metadata read completes; tool capability remains unreported",
+      "detail": "Original process exits 2: one model read, candidate found/enabled, capability not reported and prerequisite false. No read/cleanup error, both original operations settle; separate exact-scope process check finds zero. This changes the next step to a read-only semantics audit; no generation ran."
+    },
+    {
+      "title": "C7 parser prerequisite passes",
+      "detail": "Reviewed helper builds with 0 warnings/errors. Pure managed DTO mode exits 0: all four cases pass, missing/null cannot become positive capability. No client, native startup or metadata request ran in the pure mode. Candidate metadata and actual source remain unproved."
+    },
+    {
+      "title": "C7 metadata/parser source frozen for review",
+      "detail": "Only ignored helper Program.cs and Plan.md changed; the project and prior observations are preserved. Two read-only reviews precede build, pure DTO verification and a separate metadata invocation. No generation or production configuration change has run."
+    },
     {
       "title": "Made phase order and active blockers explicit",
       "detail": "A-H remain ownership tracks. The dashboard separates completed components from whole-track acceptance and shows task predecessors, phase gates, blocker reasons and unblock conditions. C7 is an active investigation with blocked live-source acceptance; later additions remain planned."

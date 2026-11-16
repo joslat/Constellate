@@ -52,7 +52,7 @@ flowchart TD
     Backend --> Gauge[F3/F4: observed Copilot gauge]
     Gauge --> Comparison[F8: independent account-display comparison]
     Backend --> Actual[Actual Copilot source and four-chat run]
-    Quota[C7: usable quota availability] --> Actual
+    Quota[C7: source-route qualification] --> Actual
     UI --> Actual
     Actual --> Cohort[A6/B8/C7/C8/D6/E6: joint live evidence]
     Cohort --> Live[Live gate: 27 November]
@@ -88,11 +88,14 @@ see its direct predecessors and successors. Each task also shows its required ph
 - **Blocked:** a concrete missing input, with a reason, unblock condition and evidence.
 - **Deferred:** an explicit policy/scope choice or superseded route, not an active critical-path blocker.
 
-C7 is active for a bounded source-route audit. Its original default-routed request returned
+C7 is active for bounded source-route qualification. Its original default-routed request returned
 HTTP402 / QuotaExceeded before MCP/source; that route's rejection remains recorded. The selected
 model and billing regime were unreported, and quota/catalogue metadata proves neither all-model
 rejection nor an admitted alternative. A concrete materially configured standard-route experiment
-must be reviewed before release; no inference is authorized merely by a catalogue list. See
+must be reviewed before release; no inference is authorized merely by a catalogue list. The
+single candidate metadata read finds Enabled policy and unreported optional tool capability.
+Both plan reviews accept a fixed opt-in configuration/readback seam before any separate empirical
+qualification; no new generation has run. See
 [availability](reviews/2026-11-16-copilot-model-availability.md) and
 [the bounded audit](reviews/2026-11-16-copilot-route-qualification.md).
 F8 is blocked because independent supported same-account/window display evidence is unavailable.

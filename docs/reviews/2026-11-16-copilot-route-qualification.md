@@ -1,5 +1,12 @@
 # C7 bounded source-route qualification audit
 
+Current checkpoint: both helper reviews, build and pure4/4 checks pass. One actual metadata read
+completes with Enabled policy and ToolCallsNotReported; original read/shutdown settle and exact
+probe-process count is0. Both independent plan reviews accept replacing our optional-metadata
+selection rule with a fixed opt-in route and matching reported model readback. Production
+implementation is next; no new generation has run. Chronological entries below preserve the
+original prerequisite and its failed outcome, then the evidence and reason for changing it.
+
 Active within the unfinished live Copilot phase after verified D10/F3/F4 implementation.
 F8 retains the required independent account-display comparison; this audit does not cut it.
 
@@ -66,3 +73,104 @@ initially suggested recorder-worktree path. Preserve it and all five original fa
 The first authorized preparation is metadata/private-parser source only; no production change,
 build, SDK query or new inference ran in this audit. Ordinary provider access, billing and quota
 enforcement remain unchanged throughout; a catalogue entry alone releases no inference.
+
+## Metadata/parser candidate prepared for review
+
+The author prepared the existing ignored recorder-worktree helper only: Program.cs and Plan.md;
+the pinned csproj and all previous private observations remain unchanged. The managed mode parses
+four synthetic responses through the public pinned ModelList DTO and shared projection: missing,
+null, false and true toolCalls. No client or native runtime is constructed by that branch. The
+actual metadata mode must pass those checks before startup, then calls Models.ListAsync once and
+retains only the fixed candidate policy/tool state. Price-unit reads are removed.
+
+Frozen SHA256: Program DDE906D1B71AB14425B9448579E22551B4E111FF93A77BB8BE2D890DF545434F;
+project 6C5687D8372BB9F74F36BB2ED0CA62C39D9A7ED4BC23DE119AA79E9468DA03DF;
+Plan 2C93B1C1A98C83B129939DF9DEC1494CE366F7C618C0653D09D9EE0B1563842D.
+Both independent read-only source reviews are pending. No build, pure parser check, metadata query,
+production route change or new generation has run. Positive metadata would still not prove admission.
+
+## Source reviews, build and pure parser result
+
+Correctness (contract_tool_review) and design (lifecycle_design_review) independently close the
+frozen source with no material findings. Both confirm shared synthetic/actual projection, no
+session/Send/price API, fail-closed startup, retained original cleanup and truthful unknowns.
+
+From the recorder worktree:
+`dotnet build .relate/model-catalogue-preflight/model-catalogue-preflight.csproj -c Release --no-restore --verbosity minimal`
+exits0: build succeeded,0 warnings,0 errors,2.85seconds.
+
+`& 'C:\Program Files\dotnet\dotnet.exe' .relate/model-catalogue-preflight/bin/Release/net10.0/model-catalogue-preflight.dll --verify-tool-capability-dto`
+exits0: CasesRequired4,Passed4,FirstFailedCase null,Failure null,
+DefaultsCannotCreatePositiveEvidence=true. NoClientConstructed,NoNativeRuntimeStarted,
+NoFilesystemWrites and NoMetadataCalls are all true code-boundary facts.
+
+Missing/null map to NotReported, false to False and true to True through the pinned DTO/shared
+mapper. This clears the managed parser prerequisite only. Root may now release the separately
+reviewed one metadata invocation. No current candidate capability or new generation result exists yet.
+
+## One actual metadata result: capability remains unreported
+
+After the two source reviews, successful build, pure4/4 check and source-hash recheck, Root ran
+exactly once from the recorder worktree:
+`& 'C:\Program Files\dotnet\dotnet.exe' .relate/model-catalogue-preflight/bin/Release/net10.0/model-catalogue-preflight.dll --read-candidate-tool-capability`
+The original process terminates exit2 in2.51seconds. StageCompleted; Failure/CleanupFailure null;
+ModelCalls1; SdkMappedModels24; DtoDefaultsVerified true; CandidateFound true;
+CandidatePolicy Enabled; CandidateToolCalls NotReported; MetadataPrerequisitesSatisfied false;
+PrivateProjectionSaved true; both wait-exceeded flags false; ShutdownReturned/OriginalReadSettled
+true; CleanupUncertain false. NoSessionApiCalls/NoSendApiCalls true describe code boundaries;
+native internal inference activity, raw field presence, account/billing/entitlement stay unreported.
+
+The metadata request completes successfully, but the proposed positive-capability prerequisite
+DOES NOT pass. Missing optional capability is neither false nor positive support. No production
+route change or fresh generation is released. Separate exact-owned-native-directory CIM inspection
+finds0 remaining processes; reviewed source/project/Plan hashes remain unchanged and the tracked
+recorder tree is clean. No unchanged query retry or another candidate is started.
+
+Next is a read-only semantics audit: determine whether explicit positive catalogue ToolCalls is a
+real SDK/provider prerequisite or a self-imposed readiness rule, and whether the existing observed
+exact-tool offer/binding gates could instead support a bounded empirical qualification with the
+capability still labelled unreported. Any changed plan requires evidence and independent review;
+the completed negative prerequisite and all prior results stay retained.
+
+## Evidence-based replan: optional metadata is not a hard SDK requirement
+
+The read-only follow-up finds the positive ToolCalls requirement was our experiment-selection
+rule, not a required pinned SDK precondition. In the owned pinned1.0.109 schema and generated
+rpc.d.ts (15461/15486), capabilities.supports and supports.toolCalls are optional. SDK1.0.31
+[Client.CreateSessionAsync](https://raw.githubusercontent.com/github/copilot-sdk/v1.0.31/dotnet/src/Client.cs)
+passes configured Model, tool definitions and filters to session.create without a preceding
+catalogue capability check (lines1149-1348). This permits attempting configuration; it does not
+prove native/provider acceptance. The completed metadata exit2 was our rule failing on unknown
+metadata, not observed native incompatibility or a new provider quota rejection.
+
+Replacement accepted by independent correctness/design plan review:
+
+- Retain current Enabled policy and ToolCallsNotReported exactly. Do not query again merely to
+  seek an optional field, choose another candidate or supply ModelCapabilities=true overrides.
+- Add the smallest bounded opt-in route to CodingRunLimits: default unchanged, plus fixed
+  Gpt6Luna. Validate the enum before startup and map privately to SessionConfig.Model. No arbitrary
+  model string, public UI selector, shared Empty-launcher change or automatic fallback.
+- For the explicit route, require a matching session.Rpc.Model.GetCurrentAsync ModelId readback
+  before readiness succeeds. Default routing must preserve existing behavior and make no new
+  model-readback call. A readback is a reported configuration fact, not provider/token provenance.
+- Keep existing fixed binding, authentication, exact-six tool offer, HTTP/permission leases,
+  source/recording and original-operation cleanup unchanged. Test default preservation, opt-in
+  mapping/readback success, mismatch/missing/cancellation and rejection before inference.
+- After source/tests, both reviews and integration checks pass, separately prepare/review a fresh
+  private qualification for ONE Importer SDK send only. Other roles remain unexecuted. Require
+  actual correlated Mind-tool work, Applied file receipt, verified immutable bytes/full digest,
+  confirmed recording drain and exact owned closure. Offer/readback alone cannot prove usability.
+- Any denial, missing artifact, mismatched route or uncertainty ends that experiment without
+  retry/fallback/another candidate. Do not compile/execute the generated source in this probe.
+  Keep all five original failures and this incomplete metadata prerequisite. No account, billing,
+  overage, credential or provider-enforcement setting changes; no agent approves a product rule.
+
+This changes a local readiness rule in response to new evidence; it removes no product requirement,
+review, human-approval semantic, fixed date or live acceptance. Actual C7/four-chat story and F8
+remain open. No production source change or new generation has yet run.
+
+Correctness reviewer contract_tool_review and design reviewer lifecycle_design_review both close
+this replan with no material findings. They distinguish the completed local-prerequisite failure
+from provider rejection, retain unknown capability and require default preservation, exact readback,
+unchanged runtime guards, source/test reviews and the separately reviewed later empirical experiment.
+Their work is read-only plan review, not build, SDK compatibility or actual source acceptance.

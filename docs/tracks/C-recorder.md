@@ -2,7 +2,7 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: C7 bounded source-route qualification audit is active; no new inference is released.
+Status: C7 bounded source-route qualification is active; no new inference is released.
 Current reviewed recorder has564 AHP+4 Hooks tests, included in published878d609 all-platform
 11suites1307/0/0. Earlier identity/auth/exact-tool and production-owner startup probes remain
 linked in [the execution tracker](../execution-plan.md) and
@@ -15,9 +15,16 @@ concrete supported configuration before any separate experiment release, with or
 account and billing enforcement unchanged. No new entitlement/free-use or model source is claimed.
 Actual turns/tools/files/latency and the complete four-chat/user/check story remain unverified.
 
-Follow [the production coding increment](C-live-coding-increment.md), the current audit and
-[execution rules](../execution-rules.md). Use the separate track/recorder worktree for any
-later authorized source change; this stage is read-only investigation, with no build/runtime.
+The private helper's two source reviews, build and pure4/4 DTO check pass. One metadata read
+finds the candidate enabled but optional tool capability unreported; no native/provider denial
+is inferred from that local prerequisite failure. Both plan reviews accept the next bounded
+package: default-preserving fixed opt-in route and matching reported model readback before
+readiness, with all existing guards unchanged. Source/tests and both reviews precede any
+separately reviewed empirical qualification. No new generation has run.
+
+Follow [the production coding increment](C-live-coding-increment.md), the current qualification
+report and [execution rules](../execution-rules.md). Use the separate track/recorder worktree
+for this bounded source/test package; do not start later additions.
 
 ## Goal and ownership
 
