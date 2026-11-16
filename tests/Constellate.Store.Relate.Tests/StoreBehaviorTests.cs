@@ -191,6 +191,73 @@ public sealed class StoreBehaviorTests
     }
 
     [Fact]
+    public async Task MarkdownReadbackPreservesOriginalIdentityAndExactApprovedWhitespaceAndNewlines()
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
+        await StartSession(fixture);
+        var candidate = await fixture.Store.ProposeRevisionAsync(new("checkpoint-lab", "live-1"), "rule", "Assumed", [], default);
+        const string words = "  Exact sentence: é 🌟.\r\nSecond line\n\nTrailing spaces.  ";
+        var approved = await Approve(fixture, candidate.Id, "literal-markdown", words);
+        var rows = await ReadMind(fixture, "MATCH (r:Revision {id:$id}) RETURN r.id AS id,r.text AS text;", new() { ["id"] = approved.Id });
+        var row = Assert.Single(rows);
+        Assert.Equal(approved.Id, row.GetProperty("id").GetString());
+        Assert.Equal(words, row.GetProperty("text").GetString());
+    }
+
+    [Fact]
+    public async Task MarkdownNamesDoNotCollideForCaseOrSanitizationAliases()
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
+        await StartSession(fixture);
+        string[] keys = ["a:b", "a_b", "Rule", "rule", "résumé:🌟"];
+        string[] words = ["Words", "words", "words:1", "words_1", "paroles:🌟"];
+        var revisions = new List<string>();
+        for (var index = 0; index < keys.Length; index++)
+        {
+            var candidate = await fixture.Store.ProposeRevisionAsync(new("checkpoint-lab", "live-1"), keys[index], "Assumed", [], default);
+            revisions.Add((await Approve(fixture, candidate.Id, words[index], "Exact text for " + keys[index])).Id);
+        }
+        var rows = await ReadMind(fixture, "MATCH (d:Decision)-[:HEAD]->(r:Revision)-[:DERIVED_FROM]->(i:Interaction) RETURN d.key AS key,r.id AS revision,i.id AS words;");
+        Assert.Equal(keys.Order(StringComparer.Ordinal), rows.Select(row => row.GetProperty("key").GetString()!).Order(StringComparer.Ordinal));
+        Assert.Equal(revisions.Order(StringComparer.Ordinal), rows.Select(row => row.GetProperty("revision").GetString()!).Order(StringComparer.Ordinal));
+        Assert.Equal(words.Order(StringComparer.Ordinal), rows.Select(row => row.GetProperty("words").GetString()!).Order(StringComparer.Ordinal));
+    }
+
+    private static async Task<JsonElement[]> ReadMind(TestStore fixture, string query, Dictionary<string, string>? parameters = null)
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        var start = new ProcessStartInfo(fixture.BinaryPath)
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
+            RedirectStandardOutput = true, RedirectStandardError = true,
+            StandardOutputEncoding = System.Text.Encoding.UTF8, StandardErrorEncoding = System.Text.Encoding.UTF8
+        };
+        foreach (var arg in new[] { "query", "--database", Path.Combine(fixture.Directory, ".mind"), "--read-only", "--jsonl", "--no-agent-mode" }) start.ArgumentList.Add(arg);
+        foreach (var parameter in parameters ?? [])
+        {
+            start.ArgumentList.Add("--param");
+            start.ArgumentList.Add(parameter.Key + "=" + JsonSerializer.Serialize(parameter.Value));
+        }
+        using var child = Process.Start(start)!;
+        var stdout = child.StandardOutput.ReadToEndAsync();
+        var stderr = child.StandardError.ReadToEndAsync();
+        try
+        {
+            await child.StandardInput.WriteLineAsync(query);
+            child.StandardInput.Close();
+            await child.WaitForExitAsync(deadline.Token);
+            Assert.Equal(0, child.ExitCode);
+            await stderr;
+            return (await stdout).Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line =>
+            {
+                using var document = JsonDocument.Parse(line);
+                return document.RootElement.Clone();
+            }).ToArray();
+        }
+        finally { if (!child.HasExited) { child.Kill(entireProcessTree: true); await child.WaitForExitAsync(); } }
+    }
+
+    [Fact]
     public async Task FullHistoryFindsHolderBeyondFiveRevisionsAndDetectsCycle()
     {
         await using var fixture = await TestStore.StartAsync(bootstrap: true);

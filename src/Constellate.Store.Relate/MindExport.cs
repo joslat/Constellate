@@ -89,8 +89,13 @@ public sealed partial class RelateMindStore
         var interactions = await Rows(tx, "MATCH (:Revision)-[:DERIVED_FROM]->(i:Interaction) RETURN DISTINCT i.id AS id,i.author AS author,i.text AS text,toString(i.at) AS at ORDER BY id");
         var supersedes = await Rows(tx, "MATCH (r:Revision)-[:SUPERSEDES]->(old:Revision) RETURN r.id AS newer,old.id AS older");
         var derives = await Rows(tx, "MATCH (r:Revision)-[:DERIVED_FROM]->(i:Interaction) RETURN r.id AS revision,i.id AS interaction");
-        object[] Values(IEnumerable<IRecord> rows) => rows.Select(row => (object)row.Values).ToArray();
-        return new { revisions = Values(revisions), decisions = Values(decisions), interactions = Values(interactions), supersedes = Values(supersedes), derives = Values(derives) };
+        object[] Values(IEnumerable<IRecord> rows, string? identity = null) => rows.Select(row =>
+        {
+            var value = row.Values.ToDictionary(pair => pair.Key, pair => pair.Value);
+            if (identity is not null) value["name"] = NoteName(row[identity].As<string>());
+            return (object)value;
+        }).ToArray();
+        return new { revisions = Values(revisions, "id"), decisions = Values(decisions, "key"), interactions = Values(interactions, "id"), supersedes = Values(supersedes), derives = Values(derives) };
     }, ct);
 
     private async Task<bool> WriteMarkdownAsync(string stage, object data, CancellationToken ct)
@@ -113,12 +118,12 @@ public sealed partial class RelateMindStore
             {
                 // Fixed executable text; exact user words and identifiers travel only as fetched parameters.
                 await child.StandardInput.WriteAsync("""
-                    UNWIND $data.revisions AS row CREATE (:Revision {name:row.id,text:row.text,basis:row.basis,state:row.state,at:datetime(row.at)});
-                    UNWIND $data.interactions AS row CREATE (:Interaction {name:row.id,author:row.author,text:row.text,at:datetime(row.at)});
-                    UNWIND $data.decisions AS row CREATE (:Decision {name:row.key,scope:row.scope});
-                    UNWIND $data.decisions AS row MATCH (d:Decision {name:row.key}), (r:Revision {name:row.head}) CREATE (d)-[:HEAD]->(r);
-                    UNWIND $data.supersedes AS row MATCH (r:Revision {name:row.newer}), (old:Revision {name:row.older}) CREATE (r)-[:SUPERSEDES]->(old);
-                    UNWIND $data.derives AS row MATCH (r:Revision {name:row.revision}), (i:Interaction {name:row.interaction}) CREATE (r)-[:DERIVED_FROM]->(i);
+                    UNWIND $data.revisions AS row CREATE (:Revision {name:row.name,id:row.id,text:row.text,basis:row.basis,state:row.state,at:datetime(row.at)});
+                    UNWIND $data.interactions AS row CREATE (:Interaction {name:row.name,id:row.id,author:row.author,text:row.text,at:datetime(row.at)});
+                    UNWIND $data.decisions AS row CREATE (:Decision {name:row.name,key:row.key,scope:row.scope});
+                    UNWIND $data.decisions AS row MATCH (d:Decision {key:row.key}), (r:Revision {id:row.head}) CREATE (d)-[:HEAD]->(r);
+                    UNWIND $data.supersedes AS row MATCH (r:Revision {id:row.newer}), (old:Revision {id:row.older}) CREATE (r)-[:SUPERSEDES]->(old);
+                    UNWIND $data.derives AS row MATCH (r:Revision {id:row.revision}), (i:Interaction {id:row.interaction}) CREATE (r)-[:DERIVED_FROM]->(i);
                     """);
                 child.StandardInput.Close();
                 await child.WaitForExitAsync(ct);
@@ -145,6 +150,14 @@ public sealed partial class RelateMindStore
 
     private static bool IsInside(string path, string parent) =>
         Path.GetFullPath(path).StartsWith(Path.GetFullPath(parent) + Path.DirectorySeparatorChar, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+    private static string NoteName(string identity)
+    {
+        var readable = new string(identity.Take(24).Select(character => char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-'
+            ? char.ToLowerInvariant(character) : '_').ToArray());
+        // name controls a portable filename; id/key retains the exact logical identity. The full hash
+        // distinguishes Windows case/sanitization aliases without relying on Relate's filename rewrite.
+        return "n-" + readable + "-" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(identity)));
+    }
     private static IEnumerable<string> VaultFiles(string directory)
     {
         if (!Directory.Exists(directory)) yield break;
