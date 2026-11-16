@@ -37,6 +37,18 @@ public sealed class StoreBehaviorTests
     }
 
     [Fact]
+    public async Task UnverifiedBinaryIsRejectedBeforeStartingOrCreatingStore()
+    {
+        var directory = Path.Combine(AppContext.BaseDirectory, "unverified-" + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(directory);
+        var binary = Path.Combine(directory, "not-a-relate-binary");
+        await File.WriteAllTextAsync(binary, "This must never execute.");
+        var database = Path.Combine(directory, "store");
+        await Assert.ThrowsAsync<InvalidOperationException>(() => RelateProcess.StartAsync(new(binary, database)));
+        Assert.False(System.IO.Directory.Exists(database));
+    }
+
+    [Fact]
     public async Task LiveFactoryCreatesMetadataOnlyAndRejectsConflictingConfiguration()
     {
         await using var fixture = await TestStore.StartAsync(bootstrap: true);

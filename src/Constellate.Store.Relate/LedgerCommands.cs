@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Constellate.Contracts;
+using Constellate.Mind;
 using Neo4j.Driver;
 
 namespace Constellate.Store.Relate;
@@ -30,6 +31,7 @@ public sealed partial class RelateMindStore
     {
         ValidateSessionRef(by);
         SceneEventValidation.Identifier(key);
+        MindPolicy.ValidateText(text);
         if (evidence is null || evidence.Length > ContractLimits.MaxEvidenceReferences)
             throw Error(MindStoreError.InvalidInput, "Invalid evidence bounds.");
         return await WriteAsync(async tx =>
@@ -64,7 +66,7 @@ public sealed partial class RelateMindStore
             if (proposal.Count != 1) throw Error(MindStoreError.NotFound, "Candidate proposal does not exist.");
             var issued = await Rows(tx, "MATCH (:Packet)-[:INCLUDES]->(r:Revision {id:$id}) RETURN count(r) AS count", new { id = revisionId });
             var usedHead = await Rows(tx, "MATCH (r:Revision {id:$id}) WHERE EXISTS { (:Decision)-[:HEAD]->(r) } OR EXISTS { (:Revision)-[:SUPERSEDES]->(r) } RETURN r", new { id = revisionId });
-            var resultId = issued.Single()["count"].As<long>() > 0 || usedHead.Count > 0 ? NewId("revision:") : revisionId;
+            var resultId = MindPolicy.ShouldCreateApprovalRevision(usedHead.Count > 0, issued.Single()["count"].As<long>() > 0) ? NewId("revision:") : revisionId;
             var interaction = new { id = yourWords.Id, author = "you", text = words["text"].As<string>(), at = Date(words["at"]) };
             var at = DateTimeOffset.UtcNow;
             var source = "host:approval:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(revisionId + "\0" + yourWords.Id))).ToLowerInvariant();

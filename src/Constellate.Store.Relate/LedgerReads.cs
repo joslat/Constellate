@@ -1,4 +1,5 @@
 using Constellate.Contracts;
+using Constellate.Mind;
 using Neo4j.Driver;
 
 namespace Constellate.Store.Relate;
@@ -28,12 +29,7 @@ public sealed partial class RelateMindStore
         return rows.Select(row =>
         {
             var revision = RevisionFrom(row["r"].As<INode>(), true);
-            var end = revision.Text.IndexOfAny(['\r', '\n']);
-            var line = end < 0 ? revision.Text : revision.Text[..end];
-            const int summaryLength = 160;
-            var length = Math.Min(line.Length, summaryLength);
-            if (length < line.Length && char.IsHighSurrogate(line[length - 1])) length--;
-            return new DecisionSummary(row["key"].As<string>(), revision, line[..length], length != revision.Text.Length);
+            return MindPolicy.Summarize(row["key"].As<string>(), revision);
         }).ToArray();
     }
 

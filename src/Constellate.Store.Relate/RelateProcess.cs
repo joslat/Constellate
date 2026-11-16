@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
+using System.Text.Json;
 using Neo4j.Driver;
 
 namespace Constellate.Store.Relate;
@@ -88,19 +89,17 @@ public sealed class RelateProcess : IAsyncDisposable
 
     public static async Task VerifyBinaryAsync(string path, CancellationToken ct = default)
     {
-        var architecture = System.Runtime.InteropServices.RuntimeInformation.OSArchitecture;
-        var expected = (OperatingSystem.IsWindows(), OperatingSystem.IsMacOS(), architecture) switch
-        {
-            (true, _, System.Runtime.InteropServices.Architecture.X64) => "08F3E1BA00737C4600B73605AD8FA576B5EEE7706BB03DD33E05D9276836AE4A",
-            (false, true, System.Runtime.InteropServices.Architecture.X64) => "71B161136572A32DB175C4EF61F7F9299868A30B7EC356A57D006841CCD84137",
-            (false, true, System.Runtime.InteropServices.Architecture.Arm64) => "31C02DEB4C577B84E060E3EA51E0C96A54EF8E94DCB05559DC126432E6BC864C",
-            (false, false, System.Runtime.InteropServices.Architecture.X64) => "2CA69BD6440D25B78C1677D11C0E3F2F5722601A4984475B331ABC0A4F9FED2A",
-            (false, false, System.Runtime.InteropServices.Architecture.Arm64) => "6D8D37530070F238AC5578C1A6C69C737D7BD919B89E43CE2B631B612E8F9303",
-            _ => throw new PlatformNotSupportedException("No pinned Relate 1.0.1 binary for this platform.")
-        };
+        var os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : OperatingSystem.IsLinux() ? "linux" : "unsupported";
+        var platform = os + "-" + System.Runtime.InteropServices.RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant();
+        using var resource = typeof(RelateProcess).Assembly.GetManifestResourceStream("Constellate.Store.Relate.releases.json")
+            ?? throw new InvalidOperationException("Missing pinned Relate release manifest.");
+        using var manifest = await JsonDocument.ParseAsync(resource, cancellationToken: ct);
+        if (!manifest.RootElement.GetProperty("platforms").TryGetProperty(platform, out var release))
+            throw new PlatformNotSupportedException("No pinned Relate binary for this platform.");
+        var expected = release.GetProperty("sha256").GetString()!;
         await using var file = File.OpenRead(path);
         var hash = Convert.ToHexString(await SHA256.HashDataAsync(file, ct));
-        if (hash != expected) throw new InvalidOperationException("Relate binary does not match the pinned 1.0.1 release checksum.");
+        if (!hash.Equals(expected, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Relate binary does not match the pinned release checksum.");
     }
 
     public async ValueTask DisposeAsync()

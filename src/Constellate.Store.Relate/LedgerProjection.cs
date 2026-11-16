@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Constellate.Contracts;
+using Constellate.Mind;
 using Neo4j.Driver;
 
 namespace Constellate.Store.Relate;
@@ -151,7 +152,7 @@ public sealed partial class RelateMindStore
         await Absent(tx, "MATCH (r:Revision {id:$id}) RETURN r", id);
         var head = await HeadAsync(tx, key);
         var evidence = EvidenceIds(p);
-        if (head is not null && evidence.Length == 0) throw Error(MindStoreError.InvalidInput, "Replacing an existing rule requires check evidence.");
+        MindPolicy.ValidateProposal(head is not null, evidence.Length);
         foreach (var check in evidence) await Require(tx, "MATCH (c:Check {id:$id}) RETURN c", check);
         if (head is null)
         {
@@ -203,7 +204,7 @@ public sealed partial class RelateMindStore
             throw Error(MindStoreError.Conflict, "Approval supersession does not match expected head.");
         var issued = await Rows(tx, "MATCH (:Packet)-[:INCLUDES]->(r:Revision {id:$id}) RETURN count(r) AS count", new { id = candidateId });
         var everHead = head.Id == candidateId || (await Rows(tx, "MATCH (:Revision)-[:SUPERSEDES]->(r:Revision {id:$id}) RETURN count(r) AS count", new { id = candidateId })).Single()["count"].As<long>() > 0;
-        var fresh = everHead || issued.Single()["count"].As<long>() > 0;
+        var fresh = MindPolicy.ShouldCreateApprovalRevision(everHead, issued.Single()["count"].As<long>() > 0);
         if (fresh != (id != candidateId))
             throw Error(MindStoreError.Conflict, "Approval result identity does not preserve issued revision history.");
         if (fresh)

@@ -2,6 +2,8 @@
   <ItemGroup>
     <PackageReference Include="Neo4j.Driver" Version="6.3.0" />
     <ProjectReference Include="../Constellate.Contracts/Constellate.Contracts.csproj" />
+    <ProjectReference Include="../Constellate.Mind/Constellate.Mind.csproj" />
     <EmbeddedResource Include="../Constellate.Contracts/schema.cypher" Link="schema.cypher" />
+    <EmbeddedResource Include="../../tools/relate/releases.json" Link="releases.json" />
   </ItemGroup>
 </Project>
