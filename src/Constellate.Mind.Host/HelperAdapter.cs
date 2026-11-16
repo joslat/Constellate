@@ -8,6 +8,9 @@ namespace Constellate.Mind.Host;
 /// <summary>The inspected three-call helper subset. No extraction, approval or second persistence layer.</summary>
 internal sealed class HelperAdapter(IMindStore store, MindDispatcher dispatcher, string workspace)
 {
+    // AgentMemory.McpHost 2.3.1's measured default leaves 5904 UTF-16 characters for inner JSON.
+    // Bounding the full compact default-STJ response is conservative, including its extra outer keys.
+    private const int DefaultHelperResponseCharacters = 5904;
     private readonly SemaphoreSlim _remember = new(1, 1);
 
     public async Task<object> ProfileAsync(string project, JsonElement input, CancellationToken ct)
@@ -123,7 +126,8 @@ internal sealed class HelperAdapter(IMindStore store, MindDispatcher dispatcher,
             if (revisions.Count == ContractLimits.MaxPacketRevisions) break;
             var item = $"[{rule.Key} | {rule.Head.Id} | {rule.Head.Basis}]\n{rule.Head.Text}\n";
             var candidate = text.ToString() + item;
-            if (JsonSerializer.SerializeToUtf8Bytes(response(candidate)).Length > ContractLimits.MaxIngressBytes) break;
+            var json = JsonSerializer.Serialize(response(candidate));
+            if (json.Length > DefaultHelperResponseCharacters || Encoding.UTF8.GetByteCount(json) > ContractLimits.MaxIngressBytes) continue;
             text.Append(item); revisions.Add(rule.Head);
         }
         return (text.ToString(), revisions);
