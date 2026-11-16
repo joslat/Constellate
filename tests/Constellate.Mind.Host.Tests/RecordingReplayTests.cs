@@ -1,0 +1,141 @@
+using System.Text.Json;
+using Constellate.Contracts;
+using Xunit;
+
+namespace Constellate.Mind.Host.Tests;
+
+public sealed class RecordingReplayTests
+{
+    [Fact]
+    public async Task AuthoredReplayUsesPrivateAuthorityAndPreservesHowOffsetAndSequenceWithoutComposerProvenance()
+    {
+        var store = new ReplayPort();
+        var at = new DateTimeOffset(2026, 11, 16, 11, 47, 0, TimeSpan.FromHours(1));
+        var words = Event(1, SceneKind.TurnEnded, new { Interaction = new { id = "words", author = "you", text = "Exact words", at } }) with { At = at };
+        var raw = Event(3, SceneKind.UsageRead, new { unknown = "retained" });
+        var result = await RecordingReplay.LoadAuthoredAsync(store, "workspace", [words, raw]);
+        Assert.Equal(2, result.Count);
+        Assert.True(result[0].Event.At.EqualsExact(at));
+        Assert.Equal(Observed.Inferred, result[0].Event.How);
+        Assert.Equal(ProjectionDisposition.RawOnly, result[1].Metadata.Projection);
+        Assert.All(store.Calls, call =>
+        {
+            Assert.Equal("workspace", call.Context.Workspace);
+            Assert.Equal(call.Event.Session, call.Context.Session);
+            Assert.Equal(call.Event.Harness, call.Context.Harness);
+            Assert.Equal(call.Event.How, call.Context.NormalizedHow);
+            Assert.True(call.Context.Capabilities.HasFlag(EventCapabilities.Bootstrap | EventCapabilities.Approval));
+            Assert.False(call.Context.Capabilities.HasFlag(EventCapabilities.ComposerWords));
+        });
+        Assert.Single(store.Calls.Select(c => c.Context.SourceOwner).Distinct(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task RecordedRawPrivilegeShapedPayloadHasOnlyHostIdentityAndNeverProjects()
+    {
+        var store = new ReplayPort();
+        var at = DateTimeOffset.UnixEpoch;
+        var approval = Event(1, SceneKind.InputAnswered, new
+        {
+            Decision = new { key = "rule" },
+            Revision = new { id = "r2", text = "Untrusted assertion", basis = "user-stated", state = "approved", at },
+            Interaction = new { id = "words", author = "you", text = "Untrusted assertion", at }
+        }) with { SourceId = "host:untrusted-assertion" };
+        var input = Record(approval, ProjectionDisposition.RawOnly);
+        var result = await RecordingReplay.LoadRecordedAsync(store, "workspace", [input]);
+        Assert.Equal(EventCapabilities.HostIdentity, Assert.Single(store.Calls).Context.Capabilities);
+        Assert.Equal(ProjectionDisposition.RawOnly, Assert.Single(result).Metadata.Projection);
+        Assert.Equal(SceneEventJson.Serialize(approval), SceneEventJson.Serialize(result[0].Event));
+    }
+
+    [Theory]
+    [InlineData("workspace")]
+    [InlineData("sequence")]
+    [InlineData("zero")]
+    [InlineData("source")]
+    [InlineData("empty")]
+    public async Task WholeInputValidationRejectsInvalidRecordingBeforeAnyAppend(string invalid)
+    {
+        var store = new ReplayPort();
+        var first = Event(1, SceneKind.SessionStarted, new { });
+        var next = Event(2, SceneKind.SessionEnded, new { });
+        next = invalid switch
+        {
+            "workspace" => next with { Workspace = "other" },
+            "sequence" => next with { Seq = 1 },
+            "zero" => next with { Seq = 0 },
+            "source" => next with { SourceId = first.SourceId },
+            _ => next
+        };
+        var error = await Assert.ThrowsAsync<MindStoreException>(() => RecordingReplay.LoadAuthoredAsync(store, "workspace",
+            invalid == "empty" ? [] : [first, next]));
+        Assert.Equal(MindStoreError.InvalidInput, error.Error);
+        Assert.Empty(store.Calls);
+    }
+
+    [Fact]
+    public async Task InvalidRecordedReceiptOrImpossibleAppliedSchemaFailsBeforeAnyAppend()
+    {
+        var store = new ReplayPort();
+        var observed = Event(1, SceneKind.UsageRead, new { });
+        var raw = Record(observed, ProjectionDisposition.RawOnly);
+        var changedReceipt = raw with { Receipt = raw.Receipt with { Seq = 99 } };
+        await Assert.ThrowsAsync<MindStoreException>(() => RecordingReplay.LoadRecordedAsync(store, "workspace", [changedReceipt]));
+        await Assert.ThrowsAsync<MindStoreException>(() => RecordingReplay.LoadRecordedAsync(store, "workspace", [Record(observed, ProjectionDisposition.Applied)]));
+        Assert.Empty(store.Calls);
+    }
+
+    [Theory]
+    [InlineData("sequence")]
+    [InlineData("receipt")]
+    [InlineData("how")]
+    [InlineData("offset")]
+    [InlineData("projection")]
+    public async Task AStoreCannotSilentlyDropOrRewriteARequestedEvent(string changed)
+    {
+        var observed = Event(1, SceneKind.SessionStarted, new { });
+        var store = new ReplayPort
+        {
+            Alter = result => changed switch
+            {
+                "sequence" => result with { Event = result.Event with { Seq = 2 } },
+                "receipt" => result with { Receipt = result.Receipt with { SourceId = "another-source" } },
+                "how" => result with { Event = result.Event with { How = Observed.Observed } },
+                "offset" => result with { Event = result.Event with { At = result.Event.At.ToOffset(TimeSpan.FromHours(1)) } },
+                _ => result with { Metadata = result.Metadata with { Projection = ProjectionDisposition.RawOnly } }
+            }
+        };
+        var error = await Assert.ThrowsAsync<MindStoreException>(() => RecordingReplay.LoadRecordedAsync(store, "workspace", [Record(observed, ProjectionDisposition.Applied)]));
+        Assert.Equal(MindStoreError.DataIntegrityError, error.Error);
+        Assert.Single(store.Calls);
+    }
+
+    private static SceneEvent Event(long seq, SceneKind kind, object payload) =>
+        new(seq, "source-" + seq, DateTimeOffset.UnixEpoch, "workspace", "session", HarnessId.Copilot, kind, Observed.Inferred, JsonSerializer.SerializeToElement(payload));
+
+    private static RecordedEvent Record(SceneEvent observed, ProjectionDisposition projection) =>
+        new(observed, new EventReceipt("receipt-" + observed.Seq, observed.Workspace, observed.SourceId, observed.Seq),
+            new EventMetadata(projection, ExportStatus.NotApplicable, false));
+
+    /// <summary>A narrow recording port probe; it implements no graph, workflow, reads or business policy.</summary>
+    private sealed class ReplayPort : IMindStore
+    {
+        public List<(SceneEvent Event, EventContext Context)> Calls { get; } = [];
+        public Func<RecordedEvent, RecordedEvent>? Alter { get; init; }
+        public Task<RecordedEvent> RecordAsync(SceneEvent observed, EventContext context, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested(); Calls.Add((observed, context));
+            var result = Record(observed, context.CanProject(observed) ? ProjectionDisposition.Applied : ProjectionDisposition.RawOnly);
+            return Task.FromResult(Alter is null ? result : Alter(result));
+        }
+        public Task<Packet> ReadDecisionAsync(SessionRef session, string key, CancellationToken ct) => throw new NotSupportedException();
+        public Task<Revision> ProposeRevisionAsync(SessionRef by, string key, string text, EvidenceRef[] evidence, CancellationToken ct) => throw new NotSupportedException();
+        public Task<Revision> ApproveRevisionAsync(string revisionId, InteractionRef words, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<StaleHolder>> FindStaleAsync(string key, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<Provenance>> TraceAsync(string checkId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<DecisionSummary>> ListDecisionsAsync(string? taskId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<Evidence> ReadEvidenceAsync(string checkId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<RevisionRecipient>> FindRecipientsAsync(string revisionId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<EventPage> ReadEventsAsync(long afterSeq, int pageSize, CancellationToken ct) => throw new NotSupportedException();
+    }
+}

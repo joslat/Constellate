@@ -22,6 +22,34 @@ public sealed class RealLedgerFlowTests(ITestOutputHelper output)
     private const string ExactWords = "The importer must save each row and its checkpoint together.";
 
     [Fact]
+    public async Task ApplicationReplayImporterRestoresAuthoredStoryAndPreservesRecordedRawDisposition()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        var ct = deadline.Token;
+        var root = RepositoryRoot(); var binary = FindBinary(root);
+        var run = Path.Combine(root, ".relate", "integration", "replay-" + Guid.NewGuid().ToString("N"));
+        var story = (await File.ReadAllLinesAsync(Path.Combine(root, "demo", "checkpoint-story.events.jsonl"), ct))
+            .Select(SceneEventJson.Deserialize).ToArray();
+        await using var authoredProcess = await RelateProcess.StartAsync(new(binary, Path.Combine(run, "authored")), ct);
+        await using var authoredStore = await RelateMindStore.OpenAsync(authoredProcess.Driver, new(Workspace, Replay: true), ct);
+        var authored = await RecordingReplay.LoadAuthoredAsync(authoredStore, Workspace, story, ct);
+        Assert.Equal(story.Length, authored.Count);
+        Assert.All(authored, record => Assert.Equal(ProjectionDisposition.Applied, record.Metadata.Projection));
+        Assert.Equal("chat-1", Assert.Single(await authoredStore.FindStaleAsync("import.checkpoint", ct)).Session);
+        Assert.Equal(ExactWords, Assert.Single(await authoredStore.TraceAsync("r2-17-before", ct)).Words);
+        var records = authored.Select(record => record.Event.Kind == SceneKind.ToolReturned && record.Event.Session == "chat-4"
+            ? record with { Metadata = record.Metadata with { Projection = ProjectionDisposition.RawOnly } } : record).ToArray();
+        await using var recordedProcess = await RelateProcess.StartAsync(new(binary, Path.Combine(run, "recorded")), ct);
+        await using var recordedStore = await RelateMindStore.OpenAsync(recordedProcess.Driver, new(Workspace, Replay: true), ct);
+        var replayed = await RecordingReplay.LoadRecordedAsync(recordedStore, Workspace, records, ct);
+        Assert.Equal(records.Select(r => SceneEventJson.Serialize(r.Event)), replayed.Select(r => SceneEventJson.Serialize(r.Event)));
+        Assert.Equal(records.Select(r => r.Metadata.Projection), replayed.Select(r => r.Metadata.Projection));
+        Assert.Empty(await recordedStore.TraceAsync("r2-17-before", ct));
+        Assert.Equal(ExactWords, Assert.Single(await recordedStore.ListDecisionsAsync(null, ct), d => d.Key == "import.checkpoint").Head.Text);
+        output.WriteLine($"Application-only real Relate replay: {authored.Count} authored events; {replayed.Count} recorded events with raw disposition preserved.");
+    }
+
+    [Fact]
     public async Task RealStoreHttpMcpAndRecoveryProcessesCompleteTheCheckpointLoopAndDurableHelperRetry()
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(90));
