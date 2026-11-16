@@ -34,14 +34,15 @@ public sealed class ReplayDocument
     }
 
     /// <summary>Store composition retains raw observations but renders domain effects only when applied.</summary>
-    public static ReplayDocument FromRecordedEvents(IEnumerable<RecordedEvent> records)
+    public static ReplayDocument FromRecordedEvents(IEnumerable<RecordedEvent> records, ReplayOrigin origin = ReplayOrigin.StoreRecording)
     {
-        return new ReplayDocument(records.ToArray());
+        if (!Enum.IsDefined(origin)) throw new ArgumentOutOfRangeException(nameof(origin));
+        return new ReplayDocument(records.ToArray(), origin);
     }
 
-    private ReplayDocument(RecordedEvent[] records) : this(records.Select(item => item.Event))
+    private ReplayDocument(RecordedEvent[] records, ReplayOrigin origin) : this(records.Select(item => item.Event))
     {
-        Origin = ReplayOrigin.StoreRecording;
+        Origin = origin;
         Records = Array.AsReadOnly(records);
         _projectedSources = records.Where(item => item.Metadata.Projection == ProjectionDisposition.Applied)
             .Select(item => item.Event.SourceId).ToHashSet(StringComparer.Ordinal);
@@ -75,7 +76,7 @@ public sealed class ReplayDocument
 
     public string? MetadataSummary(long throughSeq)
     {
-        if (Origin != ReplayOrigin.StoreRecording) return null;
+        if (Records.Count == 0) return null;
         var items = Records.Where(item => item.Event.Seq <= throughSeq).ToArray();
         return $"Current metadata: {items.Count(item => item.Metadata.Projection == ProjectionDisposition.RawOnly)} raw-only · " +
             $"{items.Count(item => item.Metadata.Late)} late · {items.Count(item => item.Metadata.Export == ExportStatus.Pending)} export pending · " +
