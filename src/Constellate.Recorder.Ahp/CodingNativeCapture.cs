@@ -41,6 +41,7 @@ internal static class CodingNativeCapture
             value.ParentId == Guid.Empty ? null : value.ParentId, Id(value.AgentId), Id(message), Id(origin),
             Id((value as UserMessageEvent)?.Data?.ClientTurnId), Id(parentCall), Id((value as SessionStartEvent)?.Data?.SessionId))
         {
+            Evidence = CodingEvidenceRead.Capture(value, turn, call, parentCall),
             Error = value is SessionErrorEvent error ? CodingFailureDiagnostics.SessionError(error.Data is not null,
                 error.Data?.ErrorType, error.Data?.ErrorCode, error.Data?.StatusCode) : null
         };

@@ -733,3 +733,91 @@ dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.
 The source-only candidate awaits two independent code reviews. No actual SDK/runtime/auth/session/
 MCP/host/model/source-tool/UI, solution-wide, cross-platform or failed-run reuse action was run here.
 No native denial/fault diagnosis or fresh ordinary-task compatibility is claimed.
+## Proposer evidence result observations
+
+`BindProposerEvidence(originalContext, checkId, artifactId)` is a trusted application association
+for the untouched original Proposer. The application must obtain those IDs from its confirmed
+failed baseline Check and original importer Artifact. C does not look them up, register a new
+session, send a prompt or grant any readiness/permission. Identical binding before the attempt is
+harmless; changed IDs, foreign/non-Proposer handles, binding after an admitted attempt, deletion
+or disposal are rejected. The existing slot/state lock makes binding atomic with attempt admission.
+
+`CodingExecutionFacts.EvidenceRead` is null until bound. Its fixed states are NotReported,
+AwaitingCompletion, AwaitingProposal, ConfirmedBeforeProposal and Unavailable. No expected or
+reported identity, argument, evidence body, text, path, error or SDK object enters these public facts.
+The binding and sanitized identifiers remain private to the original owned run. This observation
+does not change execution, HTTP/MCP permission, failure-latch, cleanup or source-write policy.
+
+The pinned SDK callback extracts only bounded identifier/boolean facts. A read start must identify
+the fixed bridge and raw `read_evidence`, carry valid native call/turn identities and have an object
+argument containing exactly one lowercase `check`. Completion must match that original call and
+native turn, report Success=true and no Error, and contain an object Result.StructuredContent with
+PascalCase Check.Id, Check.Passed=false and Artifact.Id matching the private binding. Known optional
+Evidence fields may occur but are not retained. Unknown/duplicate property names, wrong case,
+missing/invalid identity/verdict or a JSON string cannot provide proof. Content, DetailedContent,
+MCP metadata and truncated text are never fallback parsers. No arguments or result bodies survive
+sanitization. Typed null is required for native AgentId, parent-tool and program-tool attribution;
+empty, malformed and reported ancestry cannot turn into absence after identifier sanitization.
+
+Proof is evaluated over the existing bounded attempt observation order after the original Send ACK
+supplies its submitted-message ID. It requires the matching root user MessageId and generated
+ClientTurnId before evidence work. The read start/completion must share the reported native turn;
+a later root turn in that same original send may propose. Completion must precede the first native
+`propose_revision` start. It is not a timestamp-proximity join or a join to B's unrelated local
+observation ordinal. Identical replay is harmless; conflicting sanitized event facts or reused call
+identities make proof unavailable. Observation-window/queue overflow cannot retain successful proof.
+Neither an early proposal nor later correct-looking facts repair a rejected chain.
+
+The existing `CodingNativeCapture.Event` projection is unchanged. These private proof facts add
+no field to SceneEvent, ledger or durable outbox. They remain historical after owned disposal;
+process restart loses them. ConfirmedBeforeProposal describes an SDK-observed exact failed-check
+result, not model understanding/use, durable replay proof or an independent client transport ACK.
+The App must separately join the authenticated host's response-built facts and canonical proposal,
+rule and source associations. Actual SDK structured-content availability is still unmeasured for
+this feature; absence must remain unconfirmed rather than enabling a fallback or model retry.
+
+This seven-path source/test/document candidate starts at e060e97 and awaits two independent code
+reviews. Tests use pinned SessionEvent.FromJson and the existing controlled runtime/owned Git
+fixtures, without an actual SDK client/runtime/auth/model, generated source, native UI or reference
+execution. The initial36 requirement cases failed before implementation, then all36 passed. Extra
+original-user/clientTurn coverage initially also removed the execution's own valid correlation;
+that setup-invalid run was interrupted rather than weakening the protected quiescence guard. Its
+retained testhost caused one subsequent build-lock failure and was stopped only after verifying
+its exact owned test-output path. Those setup/interruption failures are not product regression
+evidence. The corrected fixture restores execution correlation later while leaving evidence out
+of that scope, which must still be rejected. The separate CI lifecycle-fixture investigation is
+not changed by this feature.
+
+Final focused result:39 passed,0 failed/skipped, exit0,14seconds test duration; the extra cases
+cover original-user/clientTurn scope and valid metadata/text that must not become a fallback.
+Full AHP result:552 passed,0 failed/skipped, exit0,59seconds test duration (513 baseline plus39).
+Both original test handles were polled to terminal completion. No actual compatibility is claimed.
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~Evidence --logger "console;verbosity=minimal"
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+```
+
+### Required chronology corrections after candidate review
+
+The initial proof candidate af5ed45 was committed for review, not accepted. Both independent source
+reviews identified two required conservative-proof corrections: an unidentified/malformed native
+start could hide the first proposal, and a completion without an original start could be ignored,
+allowing later reuse of that call ID to look valid. Seven deterministic parsed-native cases
+reproduced false ConfirmedBeforeProposal results (7 failed/43 passed). The correction distinguishes
+unidentified starts from the known four Mind and two custom source identities, and refuses malformed
+scope/identity, orphan completions, repeated completion/call identities and tool history before the
+original matching user. The complete retained order stays rejected; later facts cannot repair it.
+Known read_decision/list_decisions and custom source start/completion pairs remain supported. These
+are proof-only decisions inside the existing helper, with no authority, failure-latch or Event change.
+The final focused suite passes50/0/0, exit0,27seconds. Full AHP passes564/0/0, exit0,1minute7seconds
+(553 after the separate fixture repair plus11 added chronology/known-tool cases). Both original
+processes were polled to terminal completion. This correction awaits both independent final
+re-reviews; it claims no actual SDK result availability or native/model compatibility.
+
+The unrelated synthetic AHP lifecycle fixture is a separate test-only commit591e3f3. It proves a
+fake reply failure cannot abandon the original client initialization, prearms and joins both init
+tasks, and triggers the cleanup-claim case by closing the peer only after receiving the exact
+original disposeSession request. Its1 red regression,2 targeted green,52 class green and553 full
+green results do not identify the original Windows CI transport failure's cause. The deadline test
+and all production timeouts/ownership guards remain unchanged. It is excluded from this proof patch.

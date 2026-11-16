@@ -7,6 +7,22 @@ public sealed partial class CopilotCodingRun
     private readonly CodingHttpInferenceGate inference = new();
     private Attempt? activeAttempt;
     private bool executionPoisoned;
+    /// <summary>Trusted application association only. Grants no authority, performs no send and cannot change an admitted attempt.</summary>
+    public void BindProposerEvidence(OwnedCodingContext context, string checkId, string artifactId)
+    {
+        lock (state)
+        {
+            ThrowIfStopping(); var slot = RequireHandle(context);
+            if (slot.Role != CodingRole.Proposer || slot.Execution is not null || slot.Owner!.Status.Deleted)
+                throw new InvalidOperationException("Only the untouched original Proposer can bind its evidence.");
+            if (!CodingEvidenceRead.Identifier(checkId) || !CodingEvidenceRead.Identifier(artifactId))
+                throw new ArgumentException("Bounded nonblank evidence identities are required.");
+            var binding = new CodingEvidenceBinding(checkId, artifactId);
+            if (slot.EvidenceBinding is not null && slot.EvidenceBinding != binding)
+                throw new InvalidOperationException("The original evidence association cannot change.");
+            slot.EvidenceBinding = binding;
+        }
+    }
     public async Task<CodingExecutionFacts> ExecuteOnceAsync(OwnedCodingContext context, string instruction, CancellationToken ct = default)
     {
         ThrowIfStopping(); using var deadline = Deadline(ct, limits.ExecutionTimeout);
@@ -19,7 +35,7 @@ public sealed partial class CopilotCodingRun
             {
                 if (slot.Execution is not null || activeAttempt is not null || executionPoisoned)
                     throw new InvalidOperationException("One original execution attempt per role is permitted.");
-                attempt = new(slot.Role, deadline.Token); slot.Execution = reserved = attempt;
+                attempt = new(slot.Role, deadline.Token, slot.EvidenceBinding); slot.Execution = reserved = attempt;
                 if (!IsPrepared(slot) || slot.Owner!.Status.Deleted || string.IsNullOrWhiteSpace(instruction) || instruction.Length > ContractLimits.MaxRevisionTextLength)
                 { attempt.Fail(); executionPoisoned = true; throw new InvalidOperationException("The original context is not ready for execution."); }
                 Check(deadline.Token); activeAttempt = attempt;
@@ -64,7 +80,16 @@ public sealed partial class CopilotCodingRun
         finally { attempt.Revoke(); attempt.StopObservingCancellation(); inference.Set(null); lock (state) { if (attempt.Uncertain) executionPoisoned = true; activeAttempt = null; } operations.Release(); }
     }
     internal CodingExecutionFacts ExecutionFacts(OwnedCodingContext context)
-    { lock (state) return RequireHandle(context).Execution?.Facts ?? new(CodingExecutionState.NotStarted, false, false, false, false, false, false, false, false, false); }
+    {
+        lock (state)
+        {
+            var slot = RequireHandle(context);
+            var facts = slot.Execution?.Facts ?? new(CodingExecutionState.NotStarted, false, false, false, false, false, false, false, false, false)
+                { EvidenceRead = slot.EvidenceBinding is null ? null : CodingEvidenceReadState.NotReported };
+            return slot.EvidenceBinding is not null && Volatile.Read(ref overflow) != 0
+                ? facts with { EvidenceRead = CodingEvidenceReadState.Unavailable } : facts;
+        }
+    }
     private bool CanUseSource(Slot slot)
     { lock (state) return IsPrepared(slot) && !slot.Owner!.Status.Deleted && ReferenceEquals(activeAttempt, slot.Execution) && slot.Execution?.Admitting == true; }
     private async Task AbortDrainCloseAsync(Slot slot, Attempt attempt)
@@ -98,7 +123,10 @@ public sealed partial class CopilotCodingRun
         private int nativeErrorCount;
         private CodingNativeObservation? firstNativeError;
         private bool revoked, uncertain;
-        internal Attempt(CodingRole role, CancellationToken token) { this.role = role; this.token = token; cancelled = token.Register(Fail); }
+        private readonly CodingEvidenceBinding? evidenceBinding;
+        private bool evidenceUnavailable;
+        internal Attempt(CodingRole role, CancellationToken token, CodingEvidenceBinding? evidenceBinding)
+        { this.role = role; this.token = token; this.evidenceBinding = evidenceBinding; cancelled = token.Register(Fail); }
         internal void BeginSend() { lock (sync) { token.ThrowIfCancellationRequested(); started = DateTimeOffset.UtcNow; } }
         internal void StopObservingCancellation() => cancelled.Dispose();
         internal string ClientTurnId { get; } = Guid.NewGuid().ToString("N");
@@ -113,7 +141,8 @@ public sealed partial class CopilotCodingRun
             submitted is not null, correlation.Message, correlation.Response, correlation.Idle, AbortAcknowledged, SourceDrained, RecordingConfirmed, SessionDeleted, uncertain)
             { Inference = Lease?.Facts ?? new(0, 0, 0, null, null, null, null), NativeErrorCount = nativeErrorCount,
                 FirstNativeError = firstNativeError?.Error is { } error ? error with
-                { SubmittedMessageMatches = submitted is null || firstNativeError.OriginatingMessageId is null ? null : firstNativeError.OriginatingMessageId == submitted } : null }; } } }
+                { SubmittedMessageMatches = submitted is null || firstNativeError.OriginatingMessageId is null ? null : firstNativeError.OriginatingMessageId == submitted } : null,
+                EvidenceRead = evidenceBinding is null ? null : CodingEvidenceRead.Evaluate(evidenceBinding, observed, submitted, ClientTurnId, evidenceUnavailable) }; } } }
         internal void Acknowledge(string value)
         {
             lock (sync)
@@ -130,11 +159,15 @@ public sealed partial class CopilotCodingRun
             {
                 if (value.Role != role || value.Kind == "owned-delete-ack" || value.At < started) return;
                 Lease?.Observe(value);
-                if (value.Id is null || value.At is null) uncertain = true;
+                if (value.Id is null || value.At is null) { uncertain = true; evidenceUnavailable = true; }
                 else
                 {
-                    if (ids.Contains(value.Id.Value)) return;
-                    if (observed.Count >= 4096) uncertain = true;
+                    if (ids.Contains(value.Id.Value))
+                    {
+                        if (evidenceBinding is not null && observed.First(item => item.Id == value.Id) != value) evidenceUnavailable = true;
+                        return;
+                    }
+                    if (observed.Count >= 4096) { uncertain = true; evidenceUnavailable = true; }
                     else
                     {
                         ids.Add(value.Id.Value); observed.Add(value);
