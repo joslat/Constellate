@@ -33,8 +33,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 1,
-  "sourceFingerprint": "6051f0cfc62c7d9bc44b9aa6cf08587f34910ae1d377338b821ae58d180e79e2",
-  "updatedAt": "2026-11-16T10:44:26.3358238+00:00",
+  "sourceFingerprint": "f6199a84eeaa4b1187c53b20205331302f29e534b8abe2f77b1d8b10c7d61db0",
+  "updatedAt": "2026-11-16T10:51:23.5617627+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Four Copilot contexts now verify exact tool access and clean up successfully.",
   "summary": "696 local tests pass. A fresh5.19sec no-model preflight verifies all four contexts, existing auth, exactly four Mind plus two source tools and every deletion/bridge/runtime acknowledgement.0ledger/source changes and0remaining processes/descriptors. Recorder and actual coding come next.",
@@ -50,17 +50,17 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "9b62050",
+    "revision": "e084a55",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet",
-    "passed": 696,
+    "passed": 754,
     "failed": 0,
     "skipped": 0,
     "note": "Latest complete local solution run. Memory still has one scaffold test, not implemented feature evidence. Fresh four-context auth/exact-six/cleanup proof also passes without model or source-tool execution.",
     "suites": [
       [
         "Contracts",
-        68
+        123
       ],
       [
         "Store",
@@ -72,7 +72,7 @@
       ],
       [
         "Host",
-        66
+        69
       ],
       [
         "AHP recorder",
@@ -113,7 +113,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/43844837156",
-    "note": "Last all-platform proof:670 tests. Newer696 run passes macOS/Linux but Windows fails one stdio protocol-metadata comparison; repair underway. Dashboard freshness passes all. Native SDK observations are separate; the earlier Relate access violation remains unexplained."
+    "note": "Last all-platform proof:670. Newer696 passes macOS/Linux but Windows fails a protocol-metadata comparison. Reviewed repair and native contract now pass754 locally; freshCI pending. Earlier native Relate incident is separate."
   },
   "gates": [
     {
@@ -398,7 +398,7 @@
           "id": "C7",
           "title": "Turns, tools, stops and exact file capture",
           "status": "active",
-          "detail": "Four-context proof is C13. Native recorder contract accepted by both reviews:123 contract checks,1 real HTTP/Relate case andfullbuild pass. Save contract then implement no-send recorder/outbox; full verification follows separate reviewed MCP repair. Model coding remains unrun.",
+          "detail": "Four-context proof is C13. Reviewed native contract/MCP repair pass754 solution tests, including123 Contracts and69 Host. No-send recorder/outbox implementation is underway with13 initial failing requirements recorded. Actual model coding remains unrun.",
           "phase": "live",
           "evidence": []
         },
@@ -783,6 +783,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "Recorded replay reverified after the contract and bridge changes",
+      "detail": "Terminal Verify exits0:21authored Applied events, onlychat1 stale, correct provenance, UiInitialized=false; owned child43448 is absent. This still does not execute a harness or recovery check."
+    },
+    {
+      "title": "Combined contract/MCP integration passes754 tests",
+      "detail": "All11 Windows suites pass0failures/skips, including123Contracts/69Host. Both increments passed independent correctness/design reviews. Recorder/outbox development is separate; fresh platformCI follows."
+    },
+    {
+      "title": "MCP negotiation correction integrated after both reviews",
+      "detail": "Deterministic mixed-version tests expose envelope differences and a real legacy-upstream forwarding fault. Only4SDK-owned connection keys are regenerated; all application/result data stays intact.16independent focused checks pass; combined verification running."
+    },
     {
       "title": "Windows CI exposes a protocol-metadata comparison failure",
       "detail": "696-test macOS/Linux jobs pass. Windows fails one stdio comparison with optional MCP metadata differing; a source-backed mixed-protocol regression/fixture fix is underway. Last all-platform proof remains670; no blind rerun."

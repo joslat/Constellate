@@ -207,11 +207,12 @@ To run the actual process recovery checks, host/ledger integration and applicati
 dotnet test Constellate.slnx -c Release
 ```
 
-The latest integrated Windows run passed 696 tests with no failures or skips. It includes actual interrupted/
+The latest integrated Windows run passed 754 tests with no failures or skips. It includes actual interrupted/
 resumed fixture processes (R1:23/24, missing17; R2:24/24), HTTP/MCP, real Relate, exact-artifact behavior
 receipts and headless app rendering. Memory still has one scaffold test; it does not establish that feature.
-CIfea5ff3 passes670 tests on Windows/macOS/Linux; platform verification of the newer696-test checkpoint
-is pending. An earlier native Relate
+CIfea5ff3 passes670 tests on Windows/macOS/Linux. A newer696 run passes macOS/Linux but fails one
+Windows MCP protocol-metadata comparison. The reviewed negotiation repair passes locally; fresh CI
+for the754-test checkpoint is pending. An earlier native Relate
 readback crash remains unexplained after a successful rerun and10 further focused passes; bounded
 diagnostics now preserve future failures.
 Native desktop visual acceptance remains unrun. Packaged builds will remove the SDK prerequisite.
@@ -240,11 +241,11 @@ review state and next task. It is regenerated after material updates and checked
 | Part | State |
 |---|---|
 | Design | Done: twelve documents in [`docs/design`](docs/design), 28 mock-ups, one visual language |
-| Recorded loop | Store, host, process/behavior checks and authored replay integrated; latest solution696 Windows tests pass |
+| Recorded loop | Store, host, process/behavior checks and authored replay integrated; latest solution754 Windows tests pass |
 | Live Copilot | Actual four-context authentication/exact-six tools/cleanup verified without model; recorder, coding and live capture remain open |
 | App | Workspace, Timeline, ledger Memory and controlled live feed/composer implemented; actual harness/startup wiring remains open |
 | Additions and release | Strict quota source verified; usable gauge, memory layer, other harnesses, packages, snapshot and video remain open |
-| Other platforms | CIfea5ff3 passes670 tests on Windows/macOS/Linux,0 failures/skips; newer checkpoint pending |
+| Other platforms | Last all-platform proof670; newer696 Windows protocol comparison repaired locally; fresh754 verification pending |
 
 ## What is in this repository
 

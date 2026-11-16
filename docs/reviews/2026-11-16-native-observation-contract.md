@@ -56,3 +56,9 @@ The full solution also builds successfully with0 warnings/errors:
 `dotnet build Constellate.slnx -c Release --no-restore --verbosity quiet`, exit0.
 The reviewed contract can now be saved for recorder implementation; complete solution tests/CI
 remain separate from this bounded contract acceptance and follow the B repair.
+
+Saved as fb96938. After reviewed B repair0ef9e4c was merged in e084a55, coordinator ran
+`dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet`: exit0,754 passed/
+0 failed/0 skipped across all11 suites, including123 Contracts and69 Host. C recorder/outbox
+implementation has started against the accepted contract; no actual native recording/model/UI
+has yet verified that new implementation. Fresh platform CI is pending.
