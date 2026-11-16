@@ -1,0 +1,113 @@
+# Optional Windows readback crash capture
+
+This is test-only instrumentation for the unresolved Relate 1.0.1 Windows access violation.
+It does not establish a cause or a fix. Production Store code and the binary pin are unchanged.
+
+Only `MarkdownNamesDoNotCollideForCaseOrSanitizationAliases` opts its final synthetic Markdown
+readback into this helper. It never attaches to a server, exporter, process name, other test or
+child-process tree. The original readback `Process`, streams, twenty-second deadline, zero-exit
+assertion, JSON parsing and identity assertions remain authoritative. There is no retry.
+
+## Enablement and trust
+
+Absent `CONSTELLATE_TEST_CDB_PATH`, the helper creates no debugger, scratch directory or report.
+An explicitly supplied value must identify an existing, fully qualified local `cdb.exe`; relative,
+empty, missing and UNC paths do not execute. Unsupported platforms return a fixed not-reported
+reason. The coordinator must supply a trusted debugger path from the Windows runner image and
+verify availability there. The environment variable is an explicit executable trust boundary;
+the filename check does not authenticate a binary. CI wiring is outside this component.
+
+GitHub's current [Windows image builder](https://github.com/actions/runner-images/blob/main/images/windows/scripts/build/Install-VisualStudio.ps1)
+installs Windows Desktop Debuggers on Windows Server 2025 x64. Actual job availability and
+compatibility have not yet been exercised for this helper.
+
+## Capture and filtering
+
+The helper attaches to the exact owned readback PID before the caller writes or closes its query
+stdin. It waits at most five seconds for the fixed readiness marker. A failed attempt reports a
+fixed reason, settles its debugger and returns so the caller still executes the original query.
+The original cancellation token is retained. Attachment and cleanup consume part of the original
+deadline; they do not extend the readback's acceptance timeout.
+
+CDB runs without a window or shell, with privately redirected stdin/stdout/stderr, `-pd`, `-G`,
+`-noshell`, `-nosqm`, `-sins`, `-netsyms no`, and an empty local symbol directory. Inherited symbol
+and source paths are removed. Its working directory contains only its fixed command file and
+empty symbol directory. No dump, registry setting, symbol download or debugger extension command
+is requested. The command file is:
+
+```text
+sxd -c2 ".echo CONSTELLATE_AV_BEGIN; .lastevent; .exr -1; kcnL 20; .echo CONSTELLATE_AV_END; gn" av
+.echo CONSTELLATE_DEBUG_READY
+g
+```
+
+The second-chance command captures an unhandled access violation and resumes it with `gn`, which
+does not mark it handled. The original child exit is checked; the debugger exit never substitutes
+for it. `kcnL 20` requests at most 32 numbered, clean frames with source lines hidden. The live
+capture does not use `.ecxr`, which is documented for minidump analysis.
+
+Both debugger streams are drained with fixed 1 KiB read buffers. The parser accepts at most
+64 KiB of combined input, holds at most one 512-character ASCII line and 32 parsed frames, and
+publishes no more than 8 KiB. Exceeding the input budget invalidates capture and stops parsing;
+the pumps continue draining/discarding both streams until cleanup so full pipes cannot block exit.
+
+Successful readiness is explicit: `Native crash capture: attached; no second-chance access violation observed.`
+A captured crash starts `Native crash capture: attached; exception 0xC0000005` and adds sanitized
+frames. Configuring a path alone cannot produce the attached state. Failures start
+`Native crash capture: not reported (REASON).` The absent opt-in emits no report.
+
+Published text consists only of fixed status/reason strings, exception code `0xC0000005`, and
+consecutive frame indices with validated module basenames, conservative ASCII symbol names and
+optional hexadecimal offsets. Frame limits and field lengths bound the report. Unknown lines,
+raw addresses, paths, source lines, registers, arguments, debug strings, startup chatter and
+exception messages are excluded. Missing, truncated or unusable evidence says not reported.
+No raw debugger stream or memory dump is written or uploaded. The test's existing bounded Relate
+stdout/stderr failure message is unchanged apart from the added sanitized diagnostic.
+
+## Ownership and cleanup
+
+The debugger receives `qd` during cleanup, with a 250 ms settlement allowance. If necessary the
+helper terminates that exact owned debugger only, never a process tree, and allows two seconds
+for observed debugger exit. Microsoft documents `-pd` as detaching the target when the session
+ends for any reason. The helper does not substitute that documented intent for observed exit:
+unconfirmed debugger cleanup is reported explicitly. Pump draining/cancellation is bounded, and
+only the known command file and empty owned directories are removed, without recursive deletion.
+The original caller retains its own readback-process cleanup.
+
+Debugger setup/read/disposal failures do not replace the original Store outcome. They yield fixed
+not-reported reasons, including cleanup-unconfirmed when applicable. The sanitized report appears
+in test output when explicitly enabled, including on a passing original readback; a passing test
+still does not establish an incident fix.
+
+## Evidence and limitations
+
+Controlled tests exercise parsing, incomplete capture, arbitrary text rejection, limits, split
+input, readiness ordering, path refusal, start/read/disposal failure, cancellation, timeout,
+continued draining after overflow and exact owned debugger settlement. These use synthetic text
+and fake process handles; they execute no debugger or native access violation.
+
+Before the parser implementation, ten regressions reported five failed and five passed against
+an empty capture stub. The implemented parser and lifecycle checks report 25 passed, zero failed
+and zero skipped. The focused alias test with CDB absent reports one passed (4.65 seconds). With
+an explicitly missing absolute debugger path it again reports one passed (3.86 seconds) and emits
+only the fixed `not reported (invalid-debugger-path)` diagnostic, establishing that refusal still
+executes the original query and identity assertions. The complete real-Relate Store project with
+CDB absent reports 56 passed, zero failed and zero skipped (22 seconds):
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore
+```
+
+Real CDB attachment and crash capture remain unrun until independent reviews and coordinator-owned
+Windows CI verification. No full-solution, model/auth, UI, new binary version or remote rerun ran.
+
+Attaching changes timing and creates a debugger break-in thread. It can suppress a recurrence;
+a green instrumented run proves no fix. A crash before attachment cannot supply this stack. The
+pinned Relate release has no supplied private symbols here, so module offsets or incomplete
+unwinding may be all that is reported. No actual native cleanup fact is inferred from the fakes.
+
+Primary references: [CDB options](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/cdb-command-line-options),
+[second-chance commands](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/sx--sxd--sxe--sxi--sxn--sxr--sx---set-exceptions-),
+[stack formatting](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/k--kb--kc--kd--kp--kp--kv--display-stack-backtrace-),
+[unhandled continuation](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/gn--gn--go-with-exception-not-handled-),
+[detach semantics](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/ending-a-debugging-session-in-cdb).
