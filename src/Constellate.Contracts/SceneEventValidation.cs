@@ -25,6 +25,31 @@ public static class SceneEventValidation
     {
         ValidateEnvelope(observed);
         var payload = observed.Payload;
+        // Native observations never select the legacy tool-delivery or composer-word grammar.
+        if (payload.TryGetProperty("Native", out var native))
+        {
+            RequireSession(observed);
+            if (observed.At == default) Invalid("A native observation requires its actual timestamp.");
+            string[] kinds = observed.Kind switch
+            {
+                SceneKind.SessionStarted => ["session.start"],
+                SceneKind.TurnStarted => ["assistant.turn_start"],
+                SceneKind.TurnEnded => ["assistant.turn_end"],
+                SceneKind.ToolCalled => ["tool.execution_start"],
+                SceneKind.ToolReturned => ["tool.execution_complete"],
+                SceneKind.HarnessObserved => ["user.message", "assistant.message", "session.idle", "session.error", "abort", "session.shutdown", "unsupported"],
+                _ => []
+            };
+            if (kinds.Length == 0) Invalid("Native references are not defined for this scene kind.");
+            NativeReference(native, kinds);
+            if (observed.Kind != SceneKind.SessionStarted)
+            {
+                Object(payload, ["Native"]);
+                return false;
+            }
+        }
+        else if (observed.Kind == SceneKind.HarnessObserved)
+            Invalid("A harness observation requires its native reference.");
         switch (observed.Kind)
         {
             case SceneKind.SettingsChanged when HasAny(payload, "Workspace", "Task", "Harness", "Decision", "Revision"):
@@ -60,7 +85,7 @@ public static class SceneEventValidation
 
             case SceneKind.SessionStarted:
                 RequireSession(observed);
-                Object(payload, [], ["role", "Task"]);
+                Object(payload, [], ["role", "Task", "Native"]);
                 if (payload.TryGetProperty("role", out var role) && role.ValueKind != JsonValueKind.Null)
                     Identifier(payload, "role");
                 if (payload.TryGetProperty("Task", out var sessionTask)) IdObject(sessionTask);
@@ -68,7 +93,12 @@ public static class SceneEventValidation
 
             case SceneKind.SessionEnded:
                 RequireSession(observed);
-                Object(payload, []);
+                Object(payload, [], ["origin"]);
+                if (payload.TryGetProperty("origin", out _))
+                {
+                    OneOf(payload, "origin", "owned-delete-ack");
+                    if (observed.At == default) Invalid("A deletion acknowledgement requires its observed timestamp.");
+                }
                 return true;
 
             case SceneKind.ToolReturned when IsString(payload, "tool", "read_decision"):
@@ -177,6 +207,28 @@ public static class SceneEventValidation
     private static void RequireSession(SceneEvent observed)
     {
         if (observed.Session is null) Invalid("This event payload requires a session.");
+    }
+
+    private static void NativeReference(JsonElement value, string[] kinds)
+    {
+        string[] correlations = ["agentId", "messageId", "originatingMessageId", "clientTurnId", "nativeTurnId",
+            "toolCallId", "parentToolCallId", "toolName", "mcpServerName", "mcpToolName"];
+        Object(value, ["eventId", "nativeSessionId", "kind"], ["previousEventId", .. correlations]);
+        GuidReference(value, "eventId");
+        Identifier(value, "nativeSessionId");
+        OneOf(value, "kind", kinds);
+        if (value.TryGetProperty("previousEventId", out var previous) && previous.ValueKind != JsonValueKind.Null)
+            GuidReference(value, "previousEventId");
+        foreach (var name in correlations)
+            if (value.TryGetProperty(name, out var field) && field.ValueKind != JsonValueKind.Null)
+                Identifier(value, name);
+    }
+
+    private static void GuidReference(JsonElement value, string name)
+    {
+        Identifier(value, name);
+        if (!Guid.TryParse(value.GetProperty(name).GetString(), out var id) || id == Guid.Empty)
+            Invalid("A native event reference requires a nonempty GUID.");
     }
 
     private static void Decision(JsonElement value)

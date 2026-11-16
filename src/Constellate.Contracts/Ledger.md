@@ -198,8 +198,8 @@ Check and Artifact properties remain nullable where observations are absent.
 | Kind / variant | Required payload | Optional payload | Effects and source |
 |---|---|---|---|
 | SettingsChanged bootstrap | at least one recognized bootstrap object; Decision and Revision must appear together | Workspace, Task, Harness bootstrap objects; paired Decision and Revision | trusted replay only: hydrate workspace/task/harness/decision and initial HEAD |
-| SessionStarted | empty object | role: nonblank string or null; Task id reference | trusted recorder/replay: Session at envelope At, RUN_ON, explicit WORKS_ON; absent/null role remains not reported |
-| SessionEnded | empty object | none | trusted recorder/replay: ended = envelope At |
+| SessionStarted | empty object | role: nonblank string or null; Task id reference; closed Native reference | trusted recorder/replay: Session at envelope At, RUN_ON, explicit WORKS_ON; absent/null role remains not reported |
+| SessionEnded | empty object | origin = owned-delete-ack | trusted recorder/replay: ended = envelope At; supplied origin identifies the observed deletion acknowledgement |
 | ToolReturned decision delivery | tool = read_decision, key, Packet id reference, Revision id reference, basis = tool returned | none | authorized delivery source/replay: Packet, INCLUDES, RECEIVED |
 | ToolReturned helper recall delivery | tool = recall, Packet id reference, Revision array of 1..64 id references, basis = hook returned | none | trusted host/replay with required envelope Session: Packet, INCLUDES each revision, RECEIVED |
 | FileWritten | Artifact version or an array of versions | SUPERSEDES old Artifact id only with one new version | trusted file observer/replay: PRODUCED and optional artifact SUPERSEDES |
@@ -208,6 +208,43 @@ Check and Artifact properties remain nullable where observations are absent.
 | InputAnswered approval | Decision key reference, full user-stated approved Revision, Interaction | Candidate id reference; SUPERSEDES old Revision id, PROPOSED_BY Session id, SUPPORTED_BY Check id or bounded Check-id array | internal composer/replay: exact words and approved HEAD transition atomically |
 | InputAnswered composer delivery | Packet id reference, Revision id reference, basis = sent by you | none | internal composer/replay: separate packet delivery, no second approval |
 | TurnEnded words-only | Interaction | none | trusted composer/recorder: record words, never HEAD/approval/delivery |
+
+### Native observations
+
+Added under the user's standing build authority for the owned recorder. A recognized `Native`
+marker is validated before delivery/Interaction grammar. It cannot be mixed with legacy markers
+or arbitrary fields. Existing authored fixture and legacy payloads remain valid.
+The first producer is the owned pinned Copilot SDK stream. Other adapters must not fabricate GUIDs
+or translate unknown semantics to fit this grammar; extend it from actual evidence when needed.
+
+| Scene kind | Payload | Native.kind | Effect |
+|---|---|---|---|
+| SessionStarted | existing optional role/Task plus optional Native | session.start | existing lifecycle authority only |
+| TurnStarted | Native only | assistant.turn_start | raw-only |
+| TurnEnded | Native only | assistant.turn_end | raw-only; no words |
+| ToolCalled | Native only | tool.execution_start | raw-only |
+| ToolReturned | Native only | tool.execution_complete | raw-only; no packet/delivery |
+| HarnessObserved | Native only, required | user.message, assistant.message, session.idle, session.error, abort, session.shutdown or unsupported | always raw-only, even with all capabilities |
+
+Each native variant requires envelope Session and a non-default At preserving the native timestamp.
+Native is a closed object: required eventId (nonempty GUID string), nativeSessionId (identifier)
+and kind (the fixed value above). Optional fields accept absent/null observations:
+previousEventId (nonempty GUID string), agentId, messageId, originatingMessageId, clientTurnId,
+nativeTurnId, toolCallId, parentToolCallId, toolName, mcpServerName and mcpToolName. Other correlation
+values use the existing nonblank/256-character identifier bound. No Native timestamp is duplicated.
+previousEventId identifies event chronology, not an agent-parent relationship. Client and native
+turn IDs are distinct. Tool completion does not establish success, delivery or rule use.
+
+Text, arguments, results, errors, stacks, usage, success and readOnly are outside this grammar.
+Native messages never capture Interaction words. Unknown native types normalize to unsupported,
+without copying arbitrary type/error text. Domain Session and nativeSessionId may differ; the
+owned observer verifies that binding. Payload strings grant no authority. Missing required native
+identity/time prevents the recorder from emitting a fabricated observation.
+
+Native shutdown stays raw. The recorder's canonical SessionEnded route is the exact owned deletion
+acknowledgement, with origin=owned-delete-ack and its non-default actual observation At captured
+once. Local disposal, idle, turn end, abort or runtime shutdown cannot manufacture that route.
+Legacy empty SessionEnded remains valid. SessionEnded does not accept Native.
 
 The InputAnswered forms are disjoint. Approval Revision.text must equal Interaction.text exactly;
 basis is user-stated and state is approved. Validate supplied relationship hints against the stored
@@ -241,7 +278,7 @@ the fixed projection markers remains raw-only. Once a payload selects a recogniz
 reject invalid fields instead of weakening validation or guessing its meaning. Malformed direct
 contract input consistently reports invalid_input; request-size violations retain payload_too_large.
 
-Other declared SceneKind values accept bounded raw object payloads with raw-only disposition.
+Other declared variants without a defined grammar accept bounded raw object payloads with raw-only disposition.
 Do not invent their domain effects or display unknown observations. Add a reviewed contract
 supplement before projecting Run, continuation/hand-over, budget or other later feature payloads.
 Unknown kinds are invalid.

@@ -10,6 +10,7 @@ using Constellate.Contracts;
 using Constellate.Store.Relate;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
+using Neo4j.Driver;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -21,6 +22,59 @@ public sealed class RealLedgerFlowTests(ITestOutputHelper output)
     private const string Workspace = "checkpoint-lab";
     private const string TaskId = "resume-import";
     private const string ExactWords = "The importer must save each row and its checkpoint together.";
+
+    [Fact]
+    public async Task NativeReferenceContractPreservesRawFactsWithoutDeliveryWordsOrPrematureEnd()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var ct = deadline.Token; var root = RepositoryRoot();
+        await using var process = await RelateProcess.StartAsync(new(FindBinary(root),
+            Path.Combine(root, ".relate", "integration", "native-contract-" + Guid.NewGuid().ToString("N"))), ct);
+        await using var store = await RelateMindStore.OpenAsync(process.Driver, new(Workspace,
+            Bootstrap: new("Native contract integration", [new(TaskId, "Recover rows")], [new(HarnessId.Copilot, "GitHub Copilot")])), ct);
+        await using var host = await MindHost.StartAsync(store, Options(), ct);
+        using var recorder = Client(host.Address, "recorder-1");
+        var start = Event("native:start", "chat-1", SceneKind.SessionStarted, Native("session.start"));
+        Assert.Equal(ProjectionDisposition.Applied, (await PostAsync<RecordedEvent>(recorder, "events", start, ct)).Metadata.Projection);
+        var raw = Event("native:tool", "chat-1", SceneKind.ToolReturned, Native("tool.execution_complete", "read_decision"));
+        var recorded = await PostAsync<RecordedEvent>(recorder, "events", raw, ct);
+        Assert.Equal(ProjectionDisposition.RawOnly, recorded.Metadata.Projection);
+        Assert.Equal(Observed.Observed, recorded.Event.How);
+        Assert.Equal(SceneEventJson.CanonicalContent(raw, raw.How), SceneEventJson.CanonicalContent(recorded.Event, recorded.Event.How));
+        Assert.Equal(recorded.Receipt, (await PostAsync<RecordedEvent>(recorder, "events", raw, ct)).Receipt);
+        using (var conflict = await recorder.PostAsJsonAsync("events", raw with { At = raw.At.AddSeconds(1) }, SceneEventJson.Options, ct))
+            Assert.Equal(HttpStatusCode.Conflict, conflict.StatusCode);
+
+        foreach (var (kind, nativeKind) in new[] { (SceneKind.TurnEnded, "assistant.turn_end"), (SceneKind.HarnessObserved, "user.message") })
+            Assert.Equal(ProjectionDisposition.RawOnly, (await PostAsync<RecordedEvent>(recorder, "events",
+                Event("native:" + nativeKind, "chat-1", kind, Native(nativeKind)), ct)).Metadata.Projection);
+
+        var shutdown = Event("native:shutdown", "chat-1", SceneKind.HarnessObserved, Native("session.shutdown"));
+        Assert.Equal(ProjectionDisposition.RawOnly, (await PostAsync<RecordedEvent>(recorder, "events", shutdown, ct)).Metadata.Projection);
+        var (sessions, _, _) = await process.Driver.ExecutableQuery("MATCH (s:Session {id:'chat-1'}) RETURN s.ended AS ended").ExecuteAsync();
+        Assert.Null(Assert.Single(sessions)["ended"]);
+        var (effects, _, _) = await process.Driver.ExecutableQuery("MATCH (n) WHERE n:Packet OR n:Interaction RETURN count(n) AS count").ExecuteAsync();
+        Assert.Equal(0L, Assert.Single(effects)["count"].As<long>());
+        var before = await AllEventsAsync(store, ct);
+        var malformed = Event("native:bad", "chat-1", SceneKind.HarnessObserved, new { Native = new { eventId = Guid.Empty.ToString(), nativeSessionId = "native-1", kind = "session.idle" } });
+        using (var rejected = await recorder.PostAsJsonAsync("events", malformed, SceneEventJson.Options, ct))
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+            Assert.Contains("invalid_input", await rejected.Content.ReadAsStringAsync(ct), StringComparison.Ordinal);
+        }
+        Assert.Equal(before.Count, (await AllEventsAsync(store, ct)).Count);
+
+        var end = Event("native:deleted", "chat-1", SceneKind.SessionEnded, new { origin = "owned-delete-ack" });
+        var ended = await PostAsync<RecordedEvent>(recorder, "events", end, ct);
+        Assert.Equal(before[^1].Receipt.Seq + 1, ended.Receipt.Seq);
+        Assert.Equal(ProjectionDisposition.Applied, ended.Metadata.Projection);
+        var (closed, _, _) = await process.Driver.ExecutableQuery("MATCH (s:Session {id:'chat-1'}) WHERE s.ended IS NOT NULL RETURN s").ExecuteAsync();
+        Assert.Single(closed);
+        Assert.Empty(await store.ListDecisionsAsync(TaskId, ct));
+
+        static object Native(string kind, string? toolName = null) => new
+        { Native = new { eventId = Guid.NewGuid().ToString(), nativeSessionId = "native-1", kind, toolName } };
+    }
 
     [Fact]
     public async Task ApplicationReplayImporterRestoresAuthoredStoryAndPreservesRecordedRawDisposition()

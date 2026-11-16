@@ -119,6 +119,11 @@ exact strings and numeric token spelling. Exclude transport ids, live Seq = 0, r
 metadata. Preserve original event time and expose Late for late observations.
 
 A declared kind without an approved projection is raw-only durable recording, not verification.
+The closed Native variants and required HarnessObserved grammar are defined in
+[Ledger.md](Ledger.md#native-observations). Native references contain bounded identity/correlation
+facts only. A native tool result never creates a packet, a native message never creates human
+words, and native idle/abort/shutdown never supplies the owned-delete-ack SessionEnded route.
+Malformed or mixed Native markers reject as invalid_input before append/sequence allocation.
 Agent ToolReturned assertions cannot create delivery edges. Only an authorized check runner
 projects measured Check results. InputAnswered, SettingsChanged or author = you cannot approve,
 bootstrap user-stated rules or manufacture sent by you through generic ingress. Invalid known
