@@ -155,3 +155,12 @@ All five managed hashes still match the earlier snapshot, AGENTS remains7-inheri
 unprotected, one private recovery run remains, and a separate sandbox hash read succeeds. This
 is a no-op/configuration check, not attachment or store restoration. Local integrated verification
 is complete; a reviewed push for fresh platform evidence follows. Full B7 remains open.
+
+Root records complete local evidence at7c539ed3606cafc6ad5a008ad27cdb43a151ef3b. A read-only
+GitHub branch check confirms expected prior mainbe3c6b1; `git push origin main` terminates0 to
+the already-approved private destination, publishing be3c6b1..7c539ed without force. The diff
+contains public source/tests/configuration/docs/tooling only; private helper/recovery is excluded.
+[Original CI43980860058](https://github.com/joslat/Constellate/actions/runs/43980860058), attempt1,
+is observed live at exact pushed SHA: Windows133696634301, macOS133696634364 and Linux133696633957.
+Retain these original jobs. No current-platform result or full B7 completion is claimed. All
+Root local test/replay/init processes are terminal; verification continues on those CI handles.

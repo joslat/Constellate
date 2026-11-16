@@ -42,8 +42,10 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   restriction is documented; installed later C remains intact. Root mergescb91c73 and original77427
   finishes11suites1,380/0/0. Replay74357 finishes0 with21Applied/onlychat1stale/expectedtrace/
   UIfalse, child36160 absent. Corrected actual Root init remains no-op, preserving all5 managed
-  hashes,7-inherited/0-explicit access and one private recovery run. Fresh reviewed platform push
-  follows before further B7 work.
+  hashes,7-inherited/0-explicit access and one private recovery run. Reviewed checkpoint7c539ed
+  is pushed; original [CI43980860058](https://github.com/joslat/Constellate/actions/runs/43980860058)
+  attempt1 is live: Windows133696634301/macOS133696634364/Linux133696633957. Retain original
+  jobs and inspect completed logs before acceptance/further B7 work.
   [Current permission review](reviews/2026-11-17-inherited-permissions.md),
   [earlier configuration/CI chronology](reviews/2026-11-16-workspace-initialization.md).
   Full B7 still requires `.mind` restoration and stable App store reopening after this repair.

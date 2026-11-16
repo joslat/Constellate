@@ -121,8 +121,9 @@ but this exercise exposes a separate Windows inherited-permission regression. So
 now closes both reviews with52 affected/136 Host green. A separately reviewed, fixed-file refresh
 restores actual Root readability and current parent inheritance without changing any managed
 bytes. Root integrates atcb91c73; original77427 passes1,380/0/0 across all11 suites, replay74357
-passes with owned-child absence and corrected actual init preserves all hashes/access. Fresh
-platforms remain before `.mind` restoration/stable App startup.
+passes with owned-child absence and corrected actual init preserves all hashes/access. Reviewed
+checkpoint7c539ed is pushed and original CI43980860058 is live on all three platforms. Current
+platform acceptance remains before `.mind` restoration/stable App startup.
 The first sandbox Git ownership decline was a separate identity restriction. No global trust
 change, broad grant, recursive reset or historical-ACL reconstruction is used. See the
 [current permission review](reviews/2026-11-17-inherited-permissions.md) and

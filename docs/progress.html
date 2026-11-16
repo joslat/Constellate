@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "7a61d5cccefffc871bbba44fd0b06190382b523feb10d17bd46634ff94a7f75c",
-  "updatedAt": "2026-11-16T23:36:24.8070669+00:00",
+  "sourceFingerprint": "eb8cabe2088c28a9941c288d0139dea611cc3158778ed87612b1a887c2c84d47",
+  "updatedAt": "2026-11-16T23:39:05.6928801+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Current phase: live Copilot. B7 passes1,380 local checks and replay.",
-  "summary": "Reviewed repairf308771 is integrated atcb91c73. Original Root77427 finishes11suites1,380/0/0; authored replay74357 passes and child36160 is absent. Corrected actual Root init is byte-idempotent and preserves restored readability. Fresh reviewed platform push is next; last all-platform CI remains1,373. C7/F8 blockers and full B7 restore/reopen remain open.",
+  "headline": "Current phase: live Copilot. B7 permission-repair platform CI is running.",
+  "summary": "Reviewed checkpoint7c539ed is pushed; original CI43980860058 is live on Windows/macOS/Linux. Local Root77427 passes11suites1,380/0/0, replay74357 passes with child36160 absent, and corrected actual init preserves bytes/restored access. Last accepted all-platform CI remains1,373 until current jobs finish. C7/F8 blockers and full B7 restore/reopen remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -60,7 +60,7 @@
     "passed": 1380,
     "failed": 0,
     "skipped": 0,
-    "note": "Original Root77427 terminates0:11suites1380/0/0, Host136; all3 integrated paths match reviewedf308771. Authored replay74357 exits0:21Applied/onlychat1stale/expectedtrace/UIfalse, exact child36160 absent. Corrected actual init exits0/configured_unbound with0/5 hashes changed,7 inherited/0 explicit/unprotected and one recovery run; sandbox read remains restored. Fresh platform CI is next. Memory1 is scaffold; actual Copilot source/full B7 remain open.",
+    "note": "Original Root77427 terminates0:11suites1380/0/0, Host136; all3 integrated paths match reviewedf308771. Authored replay74357 exits0:21Applied/onlychat1stale/expectedtrace/UIfalse, exact child36160 absent. Corrected actual init preserves0/5 hashes,7 inherited/0 explicit/unprotected and one recovery run; sandbox read stays restored. Original CI43980860058 at7c539ed is live. Memory1 is scaffold; actual Copilot source/full B7 remain open.",
     "suites": [
       [
         "Contracts",
@@ -117,7 +117,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/43972294710",
-    "note": "Original43972294710 attempt1 completes success atbe3c6b1. Windows133667286510/macOS133667287084/Linux133667287094 each have decoded11suites1373/0/0 plus build/freshness. Later inherited-permission source repairf308771 and actual Root refresh are reviewed, but their fresh integrated/platform evidence is pending. Prior failures stay retained; full B7/actual source remain open."
+    "note": "Last accepted all-platform43972294710 atbe3c6b1 proves each OS11suites1373/0/0 plus build/freshness. Permission-repair checkpoint7c539ed starts original43980860058 attempt1 on all3 OS; no new platform result is accepted yet. Local1380/replay/actual-Root checks pass. Prior failures stay retained; full B7/actual source remain open."
   },
   "gates": [
     {
@@ -152,8 +152,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Push reviewed permission repair for fresh cross-platform CI",
-      "reason": "Integrated Windows1380/0/0, authored replay and corrected actual init all pass. Both source/helper reviews are closed; actual Root read/access and managed hashes are preserved. Push reviewed source/config/docs to the previously approved private main, then retain its original jobs. Full B7 restore/reopen follows this acceptance."
+      "title": "Verify original permission-repair CI43980860058",
+      "reason": "Reviewed7c539ed is pushed to approved private main. Original Windows133696634301/macOS133696634364/Linux133696633957 are live. Retain the original jobs and inspect terminal outcomes/logs; do not restart on observation timeouts. Full B7 restore/reopen follows configuration acceptance."
     },
     {
       "task": "C7",
@@ -368,7 +368,7 @@
           "id": "B7",
           "title": "Non-destructive init and connector configuration",
           "status": "active",
-          "detail": "Reviewed repairf308771 is integrated atcb91c73. Root77427 finishes1380/0/0 across all11 suites; replay74357 passes with child36160 absent. Corrected actual init remains no-op with all5 hashes and restored7-inherited/0-explicit access preserved. Fresh platform push is next. Temporary legacy File.Move sharing behavior is documented; full B7 restore/reopen remains open.",
+          "detail": "Reviewed source/config checkpoint7c539ed is pushed; original CI43980860058 is live on all3 OS. Root77427 passes1380/0/0, replay74357 passes and corrected actual init preserves all5 hashes/restored7-inherited/0-explicit access. Actual Root sandbox read works. Temporary legacy File.Move sharing behavior is documented. Current platforms and full B7 restore/reopen remain open.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1153,6 +1153,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Reviewed checkpoint7c539ed starts original three-platform CI",
+      "detail": "Approved private-main push succeeds. Original43980860058 attempt1 is observed live with Windows133696634301/macOS133696634364/Linux133696633957. Source/config/tooling reviews and local1380/replay/actual-Root checks are complete; current platform outcomes remain unproved and prior failures stay retained."
+    },
     {
       "title": "Integrated1,380 checks, replay and corrected actual init pass",
       "detail": "Original77427 finishes0 with11suites1380/0/0. Replay74357 finishes0 with21Applied/onlychat1stale/expectedtrace/UIfalse; child36160 absent. Corrected actual init returns configured_unbound and preserves all5 hashes,7 inherited/0 explicit rules and one recovery run. Fresh reviewed platform push follows."
