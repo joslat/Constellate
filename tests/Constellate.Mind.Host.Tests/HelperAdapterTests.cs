@@ -46,6 +46,79 @@ public sealed class HelperAdapterTests
         Assert.Equal(ProjectionDisposition.Applied, observed.Metadata.Projection);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OversizedWholeRuleIsSkippedAndALaterExactRuleStillFitsTheMeasuredHelperBudget(bool escaped)
+    {
+        await using var fixture = await HostFixture.StartAsync();
+        await fixture.StartSessionAsync(1);
+        var oversized = escaped ? string.Concat(Enumerable.Repeat("é🌟", 400)) : new string('x', 6000);
+        var large = await ApproveRuleAsync(fixture, "a.oversized", oversized);
+        const string exactSmall = "  Keep the later rule whole.\r\nIts exact words remain unchanged.  ";
+        var small = await ApproveRuleAsync(fixture, "b.small", exactSmall);
+        using var client = fixture.Client("agent-1");
+        var profile = await BoundedResponseAsync(client, "profile", new { });
+        var profileText = profile.GetProperty("profile").GetProperty("text").GetString()!;
+        Assert.Contains(exactSmall, profileText, StringComparison.Ordinal);
+        Assert.DoesNotContain(large.Id, profileText, StringComparison.Ordinal);
+        Assert.DoesNotContain(oversized, profileText, StringComparison.Ordinal);
+        Assert.Empty(fixture.Store.Deliveries);
+        var recall = await BoundedResponseAsync(client, "recall", new { session = "chat-1", query = "rules" });
+        var context = recall.GetProperty("context").GetProperty("workingMemory").GetString()!;
+        Assert.Contains(exactSmall, context, StringComparison.Ordinal);
+        Assert.DoesNotContain(large.Id, context, StringComparison.Ordinal);
+        Assert.Equal(small.Id, Assert.Single(Assert.Single(fixture.Store.Deliveries).Packet.Includes).Id);
+        // The unchanged helper reserializes recall as this default-STJ inner object before rendering.
+        Assert.InRange(JsonSerializer.Serialize(new { text = context }).Length, 1, 5904);
+    }
+
+    [Fact]
+    public async Task CombinedRulesStayWithinTheMeasuredBudgetAndDeliveryContainsOnlyWholeReturnedRules()
+    {
+        await using var fixture = await HostFixture.StartAsync();
+        await fixture.StartSessionAsync(1);
+        var firstText = "First exact rule: " + new string('a', 3500);
+        var secondText = "Second exact rule: " + new string('b', 3500);
+        var first = await ApproveRuleAsync(fixture, "a.first", firstText);
+        var second = await ApproveRuleAsync(fixture, "b.second", secondText);
+        var small = await ApproveRuleAsync(fixture, "c.small", "A later whole sentence.");
+        using var client = fixture.Client("agent-1");
+        var profile = await BoundedResponseAsync(client, "profile", new { });
+        var profileText = profile.GetProperty("profile").GetProperty("text").GetString()!;
+        Assert.Contains(firstText, profileText, StringComparison.Ordinal);
+        Assert.DoesNotContain(second.Id, profileText, StringComparison.Ordinal);
+        Assert.Contains(small.Id, profileText, StringComparison.Ordinal);
+        var recall = await BoundedResponseAsync(client, "recall", new { session = "chat-1", query = "rules" });
+        var context = recall.GetProperty("context").GetProperty("workingMemory").GetString()!;
+        Assert.Contains(firstText, context, StringComparison.Ordinal);
+        Assert.DoesNotContain(secondText, context, StringComparison.Ordinal);
+        Assert.Equal(new[] { first.Id, small.Id }, Assert.Single(fixture.Store.Deliveries).Packet.Includes.Select(r => r.Id));
+    }
+
+    private static async Task<Revision> ApproveRuleAsync(HostFixture fixture, string key, string exactWords)
+    {
+        var candidate = await fixture.ToolAsync<Revision>(1, "propose_revision", new { key, text = "Initial assumption.", evidence = Array.Empty<object>() });
+        return await fixture.Host.Composer.ApproveAsync(candidate.Id, "words-" + key, exactWords, DateTimeOffset.UtcNow);
+    }
+
+    private static async Task<JsonElement> BoundedResponseAsync(HttpClient client, string operation, object input)
+    {
+        using var response = await client.PostAsJsonAsync("projects/checkpoint-lab/" + operation, input);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var json = await response.Content.ReadAsStringAsync();
+        Assert.InRange(json.Length, 1, 5904); // Measured packaged-helper default, conservatively applied to the full response.
+        Assert.InRange(System.Text.Encoding.UTF8.GetByteCount(json), 1, ContractLimits.MaxIngressBytes);
+        var parsed = JsonSerializer.Deserialize<JsonElement>(json);
+        // ASP.NET's wire encoder may escape less than the unchanged helper's default-STJ renderer.
+        var defaultJson = operation == "profile"
+            ? JsonSerializer.Serialize(new { profile = new { text = parsed.GetProperty("profile").GetProperty("text").GetString() } })
+            : JsonSerializer.Serialize(new { context = new { workingMemory = parsed.GetProperty("context").GetProperty("workingMemory").GetString() } });
+        Assert.InRange(defaultJson.Length, 1, 5904);
+        Assert.InRange(System.Text.Encoding.UTF8.GetByteCount(defaultJson), 1, ContractLimits.MaxIngressBytes);
+        return parsed;
+    }
+
     [Fact]
     public async Task RememberIsDurableAcrossHostRestartAndConflictsOnChangedWords()
     {
