@@ -549,3 +549,62 @@ correctness/design reviews accept this exact source-only correction with no requ
 Correctness independently reran108focused cases:0failed/skipped,exit0,13seconds.
 No actual SDK/runtime/session/auth/MCP/host/model/source-tool/UI or new cross-platform compatibility
 run, failed-run mutation, solution-wide test or reference execution occurred in this increment.
+
+## Permission denial diagnostics without policy changes
+
+Source-only candidate on1c8805f. The coordinator's subsequent fresh attempt passed HTTP routing and
+exact message/response/idle correlation, then failed closed with one MCP denial and no source
+callbacks. Native ToolCalled showed both model-facing and raw MCP identities, but no native
+permission payload was retained. That evidence does not establish the callback ToolName, managed
+marker or cause of denial. The failed run and all files remain untouched; this increment runs no
+native SDK/client/auth/host/model/tool/UI action and introduces no permission-name alias.
+
+Pinned installed XML and [MCP request fields](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/Generated/SessionEvents.cs#L13571)
+describe ToolName as internal, separately from server identity/display name. They do not define an
+equality to prepared metadata.Name versus McpToolName. [Permission dispatch](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/Session.cs#L1181)
+deserializes/passes the typed request; broadcast dispatch supplies separate session/program/prompt
+context. No mapping or constructed prefix follows from that boundary. The raw typed
+ManagedApprovalRequired marker remains authoritative for this MCP policy; true requires human
+response and cannot be cleared by ReadOnly, advice, a title, Assisted assessment or derived prompt.
+
+The existing permission allow predicate and immutable call-admission rules are unchanged.
+CodingInferenceFacts adds McpRequests/McpAllowed and nullable LastMcpPermission. The closed reason
+enum reports the first failed existing guard: inactive, managed approval, wrong kind/session,
+program ownership, server/tool mismatch, invalid call id, changed/completed call identity or capacity.
+None denotes an allowed evaluation. Independent fixed checks retain the historical admission/kind/
+session/program/server facts, nullable raw typed managed marker, call-id value state and exact name
+match counts. The snapshot is an observation at evaluation, not current permission or capability.
+
+Only the four actual validated prepared MCP model-facing Names are copied privately after both
+exact-six metadata checks agree; the two custom source names are excluded. The slot keeps one
+read-only per-preparation association, and its original attempt takes an independent four-name copy.
+Associations without exactly four distinct diagnostic names reject; later caller-array mutation cannot alter
+the retained copy. No alias, NamespacedName, prefix construction or new metadata lookup is used.
+RawToolMatches compares the existing raw allowlist, and PreparedModelNameMatches compares those
+actual prepared names, ordinally. A model-name-only match still returns false and revokes the
+attempt. The names themselves never enter the public facts, ToString, JSON, ledger or outbox.
+
+All scoped counts/checks/reason publication occurs under the existing lease monitor. Callbacks,
+revocation and cancellation registration remain outside it. No request object, args, prompt,
+recommendation, title, raw kind, server/tool/call/session identity, path, payload or error text is
+retained by diagnostics. A missing LastMcpPermission means no evaluation was reported. An entirely
+inactive gate records only Run.Status.UnscopedPermissionDenials; it cannot assign that callback to
+the previous role. Original execution facts and aggregate run count remain readable after disposal.
+No store writer, public SDK/RPC/configuration authority, dependency or approval path is added.
+
+Initial selected diagnostic requirements ran17failed/0passed,exit1, then17passed. Existing permission
+tests now also check their denial facts without changing expected decisions. Added cases establish
+pending retry versus completed identity/capacity, metadata-only/custom-name rejection through the
+real run facade, unscoped counters, immutable copying and malicious scalar-only serialization.
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~CodingHttpInferenceTests|FullyQualifiedName~CopilotCodingRunTests.Execution" --logger "console;verbosity=minimal"
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+```
+
+The final focused command passes91tests,0failed/skipped,exit0,6seconds. Full AHP verification passes
+458tests,0failed/skipped,exit0,36seconds:449baseline plus9new cases. Both final independent
+correctness/design reviews accept this exact source-only increment with no required findings.
+Correctness independently reran91focused cases:0failed/skipped,exit0,6seconds.
+Actual denial diagnosis and any further permission-mapping amendment require separately
+reviewed fresh-run evidence; no previous run is retried or adopted.

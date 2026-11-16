@@ -6,7 +6,10 @@ using System.Threading.Channels;
 
 namespace Constellate.Recorder.Ahp;
 
-public sealed record CodingRunStatus(bool Created, bool ObservationOverflowed, bool WasUncertain, bool ShutdownReturned);
+public sealed record CodingRunStatus(bool Created, bool ObservationOverflowed, bool WasUncertain, bool ShutdownReturned)
+{
+    public int UnscopedPermissionDenials { get; init; }
+}
 
 /// <summary>Four fresh role contexts in one owned workspace. This phase exposes no send/inference API.</summary>
 public sealed partial class CopilotCodingRun : IAsyncDisposable
@@ -97,7 +100,8 @@ public sealed partial class CopilotCodingRun : IAsyncDisposable
     }
     public CodingRunStatus Status
     {
-        get { lock (state) return new(created, Volatile.Read(ref overflow) != 0, uncertain, shutdownReturned); }
+        get { lock (state) return new(created, Volatile.Read(ref overflow) != 0, uncertain, shutdownReturned)
+            { UnscopedPermissionDenials = inference.UnscopedPermissionDenials }; }
     }
     public async Task<IReadOnlyList<OwnedCodingContext>> CreateAsync(CancellationToken ct = default)
     {
@@ -188,6 +192,7 @@ public sealed partial class CopilotCodingRun : IAsyncDisposable
                 lock (state)
                 {
                     Check(deadline.Token); RequireObservations(); if (!recordingReady || recorder?.Healthy != true) throw new IOException("Recording is unavailable."); slot.Prepared = true;
+                    slot.PreparedMcpModelNames = Array.AsReadOnly(names.Take(MindBridgeProtocol.Tools.Length).ToArray());
                     slot.Stage = CodingReadinessStage.Complete; slot.Outcome = CodingReadinessOutcome.Succeeded;
                 }
                 return ContextStatus(context);
@@ -329,6 +334,7 @@ public sealed partial class CopilotCodingRun : IAsyncDisposable
         internal CopilotMindBridgeLaunch? Registration;
         internal CodingRecordingBinding? Recording;
         internal Attempt? Execution;
+        internal IReadOnlyList<string>? PreparedMcpModelNames;
         internal bool PrepareReserved, Authenticated, Prepared;
         internal CodingReadinessStage Stage = CodingReadinessStage.NotStarted;
         internal CodingReadinessOutcome Outcome = CodingReadinessOutcome.NotStarted;

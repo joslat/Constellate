@@ -2,6 +2,16 @@ namespace Constellate.Recorder.Ahp;
 
 public enum CodingExecutionState { NotStarted, Running, Closed, Unconfirmed }
 public enum CodingRoutingValueState { NotReported, Valid, Invalid }
+public enum CodingMcpDenialReason
+{
+    None, Inactive, WrongKind, ManagedApproval, SessionMismatch, ProgramOwnership, ServerMismatch,
+    ToolMismatch, InvalidToolCallId, CallIdentityConflict, CallAlreadyCompleted, Capacity
+}
+
+/// <summary>Fixed observations of the last permission evaluation; no request values or additional authority.</summary>
+public sealed record CodingMcpPermissionFacts(CodingMcpDenialReason Reason, bool ActiveAdmission, bool RequestIsMcp,
+    bool SessionMatches, bool ProgramScopeAllowed, bool? ManagedApprovalRequired, bool? ServerMatches,
+    int? RawToolMatches, int? PreparedModelNameMatches, CodingRoutingValueState ToolCallIdValue);
 
 /// <summary>Independent observations of one retained attempt; never a claim of request completion.</summary>
 public sealed record CodingExecutionFacts(CodingExecutionState State, bool SendAcknowledged, bool MessageCorrelated,
@@ -17,4 +27,7 @@ public sealed record CodingInferenceFacts(int HttpRequests, int HttpDenied, int 
 {
     public CodingRoutingValueState AgentIdValue { get; init; }
     public CodingRoutingValueState ParentAgentIdValue { get; init; }
+    public int McpRequests { get; init; }
+    public int McpAllowed { get; init; }
+    public CodingMcpPermissionFacts? LastMcpPermission { get; init; }
 }

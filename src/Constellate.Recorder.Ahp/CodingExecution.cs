@@ -23,7 +23,7 @@ public sealed partial class CopilotCodingRun
                 if (!IsPrepared(slot) || slot.Owner!.Status.Deleted || string.IsNullOrWhiteSpace(instruction) || instruction.Length > ContractLimits.MaxRevisionTextLength)
                 { attempt.Fail(); executionPoisoned = true; throw new InvalidOperationException("The original context is not ready for execution."); }
                 Check(deadline.Token); activeAttempt = attempt;
-                attempt.Lease = new(context.Binding.SessionId, () => CanUseSource(slot), attempt.Fail);
+                attempt.Lease = new(context.Binding.SessionId, () => CanUseSource(slot), attempt.Fail, slot.PreparedMcpModelNames);
                 inference.Set(attempt.Lease);
             }
         }
