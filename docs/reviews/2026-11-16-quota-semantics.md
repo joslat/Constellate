@@ -42,7 +42,15 @@ acceptance. No invented prompt/CLI flag, credential getter, roster or UI query i
   acquisition, adapter/UI/contract changes, model calls or billing/routing changes in this increment.
 
 Correctness and design reviews, focused/component verification and integration remain required.
-No implementation or test result is claimed yet.
+Author verification reports meaningful runtime RED:2 failed,0 passed,0 skipped,exit1.
+After the bounded correction:27 focused and72 full Budget tests pass,0 failures/skips,exit0.
+The four-path candidate is frozen as3d21fc54d1c232d10da762ada1b9430496daa9fb, based on47a8b4f.
+At that freeze, independent correctness/design reviews and integration were pending; current
+results appear below. The240a9fd-to-3d21fc5
+follow-up changes only inline historical documentation; Root source/test identity, clean scope
+and whitespace guards pass. Reviewers use the final commit; tested binaries remain unchanged.
+Exact commands/outputs are retained in the candidate component QuotaReader.md. No SDK/runtime/
+model/UI query ran in these tests.
 
 ## Planning clarification
 
@@ -51,3 +59,39 @@ same-account/observation-window comparison with a supported Copilot account disp
 comparison remains unrun; current computer-use restrictions are preserved. Missing reset and
 session-share evidence must be shown as not reported, not replaced with an example number.
 The live gate still requires the observed gauge and actual story; this clarification moves no gate.
+
+
+## Final independent reviews and integration
+
+Both reviews close at3d21fc54d1c232d10da762ada1b9430496daa9fb with no required findings.
+Correctness: contract_tool_review verifies actual-reader defaults, separate confidence/percentage,
+unknown/stale/unlimited guards, source/account/period comparability and exact Int64 deltas. One
+independent documented focused command, adding --no-build --no-restore, passes27/0/0, exit0,
+61ms tests/1.6595s command. Design: lifecycle_design_review accepts the two minimal init properties,
+pure policy boundary and truthful current/history wording; source-only, no test execution. Both
+verify exact four-path scope, clean frozen tree, whitespace and doc-only final follow-up.
+
+Root merges the exact candidate as84b8b79. Complete solution build:
+
+```powershell
+dotnet build Constellate.slnx -c Release --no-restore -m:1
+```
+
+Original35207 terminates exit0:0warnings,0errors,13.81s. Integrated Budget verification:
+
+```powershell
+dotnet test tests/Constellate.Budget.Tests/Constellate.Budget.Tests.csproj -c Release --no-build --no-restore --logger "console;verbosity=minimal"
+```
+
+Direct terminal exit0:72passed,0failed,0skipped,800ms tests/2.513s command. Integrated Budget
+inputs exactly match the reviewed candidate. App has no Budget project reference; no other
+production project references Budget at this point. App/replay runtime inputs, fixture/story,
+pinned Relate, shared build inputs and CI configuration remain byte-identical to verifieda9b27ac
+(path-scoped git diff --quiet exits0). Accordingly no unchanged local whole-suite or authored
+replay repeat is run; both reviewers' verification scopes are preserved. Normal current-source
+platform CI remains required before accepting this package. The full platform baseline is still
+a9b27ac1272/0/0; do not substitute72 component passes for a new full-solution total.
+
+No actual SDK/quota/model/auth/native UI or reference execution accompanies the fix/tests.
+Reset/account attestation, independent account-display agreement, F4 and whole live-phase/track
+acceptance remain open. Legacy and typed readers continue to report confidencefalse/accountnull.

@@ -11,7 +11,7 @@ The current delivery phase is still the live Copilot loop. Later additions have 
 Use the [dependency map](dependencies.md) and [dashboard](progress.html): ownership tracks
 span multiple phases; eligible work follows predecessors and explicit exit gates.
 
-- Current tested checkpoint: `a9b27ac`, [CI43930514941](https://github.com/joslat/Constellate/actions/runs/43930514941).
+- Latest complete platform checkpoint: `a9b27ac`, [CI43930514941](https://github.com/joslat/Constellate/actions/runs/43930514941).
   All three original jobs finish successfully: Windows133521351404, macOS133521351430 and
   Linux133521350826. Each decoded log contains11 suites,1272 passed,0 failed,0 skipped;
   all three build and dashboard freshness steps pass. Memory1 remains scaffold.
@@ -23,12 +23,14 @@ span multiple phases; eligible work follows predecessors and explicit exit gates
 - D10 exposes existing fixed owner actions through deliberate controls and preserves the existing
   human composer. It does not autosend, approve or run source on open/refresh. Controlled source
   and headless renders are labelled as such; actual model, human and native acceptance are separate.
-- F3 primary-source audit is complete. The bounded Budget correction will preserve a validated
-  acquired percentage independently of missing/elapsed/unverified reset metadata, while gating
-  countdowns and period deltas on explicit supported semantics. Legacy account/reset confidence
-  stays unreported. [Audit and scope](reviews/2026-11-16-quota-semantics.md). F4 owns actual gauge
-  and supported account-display comparison; that acceptance remains unrun. No new runtime,
-  model, credential, billing/routing or UI call is added. One implementation package remains active.
+- F3 candidate3d21fc5 closes both independent reviews and integrates as84b8b79. The full solution
+  builds0warnings/errors; Root Budget72/0/0 and independent focused27/0/0 pass. The policy preserves
+  reported percentage independently of reset confidence, with no usable reset/delta from
+  unverified periods. Actual readers retain confidencefalse/accountnull.
+  [Audit, commands and review scope](reviews/2026-11-16-quota-semantics.md). Current platform CI
+  remains before package acceptance. App/replay inputs are unchanged, so no unchanged local
+  full-suite/replay repeat is run. F4 actual gauge/account-display comparison remains planned.
+  One package is active; no new runtime/model/credential/billing/routing/UI call was added.
 - C7 stays blocked after the actual default-routed request returned HTTP402/QuotaExceeded before
   MCP/source. A fresh strict quota-only read still reports2 unlimited windows and1 exhausted,
   usage-denied finite window, no positive finite window and no account scope/model mapping.
@@ -174,7 +176,7 @@ record the 15 November run. These are historical results, not checks rerun on 16
 | C Recorder | Integrated564 AHP+4 helper tests; fixed diagnostics identify actual QuotaExceeded/HTTP402 before MCP/source | Changed quota availability, actual source tools and file capture | Real Copilot events within a second, with calls/stops and exact file identities |
 | D App | D10 accepted;275 App tests, independent74, full1272 and all3 platforms pass | Actual model/human interaction and later ordered additions | Actual live interaction, remaining views and native/manual acceptance |
 | E Fixture/checks | Reviewed repair; Fixture61+Checks31 pass in accepted1257/0/0 backend gate | Actual session-produced source after supported usable availability | Actual live R1 failure and R2 pass, both reaching the store |
-| F Budget/hand-over | Reviewed strict source/policy59 tests; fresh quota-only read; F3 semantics audit active | Supported unit/account/reset semantics and source comparison before F4; later hand-over additions | Copilot gauge agrees with source; hand-over session reads the mind |
+| F Budget/hand-over | Reviewed F3 integrated84b8b79;72 Budget tests and full solution build pass; platform CI next | F3 platform acceptance before F4; actual gauge/display comparison and later hand-over remain | Copilot gauge agrees with source; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
 | H Demo/submission | Initial one-command authored replay integrated/tested | Live recording; freeze for final packaging | New-user run, inspectable snapshot, platform builds and submission artifacts |
 
@@ -199,8 +201,8 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Complete F3 quota semantics/source comparison audit and independently review any changes.
-   Preserve unknown units, resets, account continuity and per-session attribution honestly.
+1. Complete current-source platform verification for integrated F3. Both reviews, solution build
+   and integrated Budget72/0/0 pass. Preserve unknown reset/account/session claims.
 2. Implement F4 observed Copilot gauge only after its F3 prerequisite; keep the live phase open.
    D10 acceptance and controlled source/renders do not establish actual model or native acceptance.
 3. Qualify actual source after changed usable quota and finish the joint live evidence cohort

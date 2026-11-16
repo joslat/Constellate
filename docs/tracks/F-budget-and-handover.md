@@ -2,12 +2,13 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: F3 quota-semantics audit is active after accepted D10. The reviewed strict source/policy
-suite has59 tests, included in current all-platform1272/0/0. A fresh quota-only read verifies
-original field presence for three windows, with account scope unreported. Account continuity,
-reset/unit semantics, gauge/source comparison, other harnesses and hand-over remain open; typed
-defaults cannot supply missing values. The audit uses primary pinned sources and supported
-noncredential comparisons, with no model/account/billing/routing/native UI action. Use the existing track/budget worktree. Follow [track-increments.md](../track-increments.md)
+Status: F3 policy candidate3d21fc5 is independently reviewed and integrated as84b8b79.
+The complete solution builds with0warnings/errors; integrated Budget72/0/0 and independent
+focused27/0/0 pass. Current-source platform CI is next before package acceptance. The latest
+complete platform baselinea9b27ac1272/0/0 includes the earlier59-test Budget slice. A fresh quota-
+only read verifies original fields for three windows, with account scope and reset confidence
+unreported. Actual gauge/source-display comparison, other harnesses and hand-over remain open;
+no model/account/billing/routing/native UI action accompanies this policy increment. Use the existing track/budget worktree. Follow [track-increments.md](../track-increments.md)
 and the two independent review rounds in [execution-rules.md](../execution-rules.md).
 
 ## Goal and ownership
