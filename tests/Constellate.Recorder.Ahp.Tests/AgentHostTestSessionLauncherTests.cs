@@ -9,6 +9,34 @@ namespace Constellate.Recorder.Ahp.Tests;
 public sealed class AgentHostTestSessionLauncherTests
 {
     [Fact]
+    public async Task FailedInitializationReplyStillJoinsTheOriginalClientBeforeThePeerCloses()
+    {
+        await using var pair = await Pair.CreateAsync(new());
+        var receiving = ReceiveAsync(pair.Server);
+        var clientInitialization = pair.Launcher.InitializeAsync(pair.Timeout.Token);
+        var request = await receiving;
+        Assert.Equal("initialize", Method(request));
+        // A failed fake reply is not a settled client RPC: only the later controlled peer close settles it.
+        var failedReply = Task.FromException(new IOException("controlled initialization reply failure"));
+        var initializing = InitializeClientAsync(pair, failedReply, clientInitialization);
+        try
+        {
+            Assert.Same(clientInitialization, pair.ClientInitialization);
+            Assert.Same(failedReply, pair.ServerInitialization);
+            Assert.False(clientInitialization.IsCompleted);
+            Assert.False(initializing.IsCompleted);
+        }
+        finally
+        {
+            pair.Server.Abort();
+            Assert.NotNull(await Record.ExceptionAsync(() => initializing.WaitAsync(pair.Timeout.Token)));
+            Assert.NotNull(await Record.ExceptionAsync(() => clientInitialization.WaitAsync(pair.Timeout.Token)));
+            Assert.True(pair.ServerInitialization!.IsCompleted); Assert.True(pair.ClientInitialization!.IsCompleted);
+        }
+        Assert.False(pair.Launcher.CreationAttempted);
+    }
+
+    [Fact]
     public async Task CreatesOneFreshSessionAndValidatesItsAdvertisedChatBeforePreparingPrivateBinding()
     {
         await using var pair = await Pair.CreateAsync();
@@ -331,18 +359,37 @@ public sealed class AgentHostTestSessionLauncherTests
     [Fact]
     public async Task ShutdownWithAnUnconfirmedCloseReleasesOnlyTheOriginalTicketsCleanupClaim()
     {
-        await using var original = await Pair.CreateAsync(new()
-        { CreationTimeout = TimeSpan.FromSeconds(1), OperationTimeout = TimeSpan.FromSeconds(1), ShutdownTimeout = TimeSpan.FromMilliseconds(75) });
+        await using var original = await Pair.CreateAsync(new()); // Successful setup uses ordinary limits, not the fault-triggering timer.
         await InitializeClientAsync(original);
+        Assert.True(original.ClientInitialization!.IsCompletedSuccessfully);
+        Assert.True(original.ServerInitialization!.IsCompletedSuccessfully);
+        var receivingCreate = ReceiveAsync(original.Server);
         var creating = original.Launcher.CreateAsync(original.Workspace);
-        var create = await ReceiveAsync(original.Server);
+        var create = await receivingCreate;
+        Assert.Equal("createSession", Method(create));
         var resource = create.GetProperty("params").GetProperty("channel").GetString()!;
         await ReplyAsync(original.Server, create, null);
         await creating;
-        var disposing = original.Launcher.DisposeAsync().AsTask();
-        Assert.Equal("disposeSession", Method(await ReceiveAsync(original.Server)));
-        await disposing.WaitAsync(TimeSpan.FromSeconds(2));
         var ticket = original.Launcher.Attempt!;
+        Assert.True(ticket.Status.Acknowledged);
+        Assert.True(ticket.Status.CleanupAuthorityClaimed);
+        var receivingClose = ReceiveAsync(original.Server);
+        var disposing = original.Launcher.DisposeAsync().AsTask();
+        Exception? failure;
+        try
+        {
+            var close = await receivingClose;
+            Assert.Equal("disposeSession", Method(close));
+            Assert.Equal(resource, close.GetProperty("params").GetProperty("channel").GetString());
+            // Lose this original response only after its exact request has been observed.
+        }
+        finally
+        {
+            original.Server.Abort();
+            failure = await Record.ExceptionAsync(() => disposing); // Await the original cleanup, not merely a caller's deadline.
+            original.ExpectedDisposalFailure = failure;
+        }
+        Assert.True(failure is IOException or WebSocketException, "The controlled peer close must settle the original cleanup with a transport failure.");
         Assert.True(ticket.Status.Acknowledged);
         Assert.True(ticket.Status.WasUncertain);
         Assert.False(ticket.Status.Closed);
@@ -359,6 +406,7 @@ public sealed class AgentHostTestSessionLauncherTests
         Assert.NotNull(recovered);
         await recovered.CloseAsync(next.Timeout.Token);
         await server;
+        Assert.True(ticket.Status.Closed);
     }
 
     [Fact]
@@ -451,11 +499,13 @@ public sealed class AgentHostTestSessionLauncherTests
         Assert.True(pair.Launcher.Attempt!.Status.Closed);
     }
 
-    private static async Task InitializeClientAsync(Pair pair)
+    private static async Task InitializeClientAsync(Pair pair, Task? serverInitialization = null, Task? clientInitialization = null)
     {
-        var initializing = pair.Launcher.InitializeAsync(pair.Timeout.Token);
-        await InitializeAsync(pair);
-        await initializing;
+        var responding = serverInitialization ?? InitializeAsync(pair);
+        pair.ServerInitialization = responding;
+        var initializing = clientInitialization ?? pair.Launcher.InitializeAsync(pair.Timeout.Token);
+        pair.ClientInitialization = initializing;
+        await Task.WhenAll(responding, initializing); // Observe both original tasks even if the fake reply fails first.
     }
 
     private static async Task InitializeAsync(Pair pair, string provider = "copilotcli", bool modern = true)
@@ -546,6 +596,9 @@ public sealed class AgentHostTestSessionLauncherTests
         public string Workspace { get; } = workspace;
         public string WorkspaceUri => new Uri(Workspace + Path.DirectorySeparatorChar).AbsoluteUri.TrimEnd('/');
         public CancellationTokenSource Timeout { get; } = new(TimeSpan.FromSeconds(10));
+        public Task? ClientInitialization { get; set; }
+        public Task? ServerInitialization { get; set; }
+        public Exception? ExpectedDisposalFailure { get; set; }
         public static async Task<Pair> CreateAsync(AgentHostTestSessionLimits? limits = null, AgentHostEndpoint? endpoint = null)
         {
             var id = Guid.NewGuid().ToString("N");
@@ -564,6 +617,7 @@ public sealed class AgentHostTestSessionLauncherTests
         public async ValueTask DisposeAsync()
         {
             try { await Launcher.DisposeAsync(); }
+            catch (Exception error) when (ReferenceEquals(error, ExpectedDisposalFailure)) { } // Already asserted from this exact retained cleanup task.
             finally
             {
                 Server.Dispose(); Timeout.Dispose();
