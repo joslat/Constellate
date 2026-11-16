@@ -86,7 +86,7 @@ public sealed partial class CopilotCodingRun : IAsyncDisposable
     private bool reserved, created, uncertain, shutdownReturned;
     private int overflow;
     public CopilotCodingRun(string privateParent, CodingArtifactSink sink, CodingRunLimits? limits = null)
-        : this(privateParent, sink, options => new SdkCodingRunRuntime(options), limits) { }
+        : this(privateParent, sink, options => new SdkCodingRunRuntime(options, limits?.ModelRoute ?? CodingModelRoute.Default), limits) { }
     internal CopilotCodingRun(string privateParent, CodingArtifactSink sink,
         Func<CopilotClientOptions, ICodingRunRuntime> factory, CodingRunLimits? limits = null)
     {
@@ -167,6 +167,14 @@ public sealed partial class CopilotCodingRun : IAsyncDisposable
                 if (!await slot.Runtime!.SessionAuthenticatedAsync(deadline.Token).WaitAsync(deadline.Token))
                     throw new IOException("Session SDK authentication is unavailable.");
                 lock (state) { Check(deadline.Token); slot.Authenticated = true; }
+                if (CodingRunLimits.ModelIdentifier(limits.ModelRoute) is { } expectedModel)
+                {
+                    EnterStage(slot, CodingReadinessStage.ModelReadback);
+                    var reportedModel = await slot.Runtime.ReadModelAsync(deadline.Token).WaitAsync(deadline.Token);
+                    Check(deadline.Token); RequireObservations();
+                    if (!string.Equals(reportedModel, expectedModel, StringComparison.Ordinal))
+                        throw new IOException("The configured coding model was not confirmed.");
+                }
                 slot.Tools!.BindRegistration(launch);
                 EnterStage(slot, CodingReadinessStage.BridgeAttachment);
                 await slot.Owned!.AttachMindBridgeAsync(launch, deadline.Token); Check(deadline.Token);
@@ -368,6 +376,7 @@ internal interface ICodingRunRuntime
 internal interface ICodingContextRuntime : IEmptyCopilotRuntime
 {
     Task<bool> SessionAuthenticatedAsync(CancellationToken ct);
+    Task<string?> ReadModelAsync(CancellationToken ct);
     Task<IReadOnlyList<CodingToolMetadata>?> ReadToolsAsync(CancellationToken ct);
     Task<bool> SetOfferAsync(IReadOnlyList<string> names, CancellationToken ct);
     Task<IReadOnlyList<CodingNativeObservation>> ReadObservationSnapshotAsync(CancellationToken ct);

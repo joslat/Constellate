@@ -6,7 +6,7 @@ namespace Constellate.Recorder.Ahp;
 public enum CodingReadinessStage
 {
     NotStarted, ClientAuthentication, SessionAuthentication, BridgeAttachment,
-    InitialMetadata, OfferUpdate, FinalMetadata, Complete, DiscoveryOfferUpdate
+    InitialMetadata, OfferUpdate, FinalMetadata, Complete, DiscoveryOfferUpdate, ModelReadback
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<CodingReadinessOutcome>))]
