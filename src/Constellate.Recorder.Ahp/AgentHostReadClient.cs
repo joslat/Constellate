@@ -8,6 +8,7 @@ public sealed class AgentHostReadClient : IAsyncDisposable
 {
     public const int MaxMessageBytes = AgentHostRpcConnection.MaxMessageBytes;
     private readonly AgentHostRpcConnection connection;
+    public AgentHostReverseRequestCounts ReverseRequests => connection.ReverseRequests;
 
     public AgentHostReadClient(WebSocket socket, IDisposable? transportOwner = null)
         : this(new AgentHostRpcConnection(socket, transportOwner)) { }

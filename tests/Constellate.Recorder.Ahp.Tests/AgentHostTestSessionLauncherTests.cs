@@ -116,6 +116,8 @@ public sealed class AgentHostTestSessionLauncherTests
         Assert.Equal(-32003, error.Code);
         Assert.DoesNotContain("private-existing", error.Message, StringComparison.Ordinal);
         await Assert.ThrowsAsync<InvalidOperationException>(() => pair.Launcher.CreateAsync(pair.Workspace, pair.Timeout.Token));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => pair.Launcher.RecoverAsync(pair.Launcher.Attempt!, pair.Timeout.Token));
+        Assert.True(pair.Launcher.Attempt!.Status.Rejected);
         await server;
         // Disposal has no owned handle and therefore cannot send disposeSession.
     }
@@ -132,6 +134,257 @@ public sealed class AgentHostTestSessionLauncherTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => creating);
         Assert.True(pair.Launcher.CreationAttempted);
         await Assert.ThrowsAsync<InvalidOperationException>(() => pair.Launcher.CreateAsync(pair.Workspace, pair.Timeout.Token));
+        await SendAsync(pair.Server, new { jsonrpc = "2.0", id = 2, error = new { code = -32003, message = "synthetic refusal" } });
+    }
+
+    [Fact]
+    public async Task OriginalTicketPrecedesTheWriteAndRecoversOnlyItsPositivelyObservedEmptySession()
+    {
+        await using var pair = await Pair.CreateAsync();
+        var (ticket, create, resource) = await UncertainAsync(pair);
+        Assert.NotEqual(Guid.Empty, ticket.TicketId);
+        Assert.Empty(typeof(AgentHostCreationAttempt).GetConstructors());
+        Assert.DoesNotContain(resource, ticket.ToString(), StringComparison.Ordinal);
+        Assert.True(ticket.Status.Attempted);
+        Assert.True(ticket.Status.WasUncertain);
+        Assert.False(ticket.Status.CleanupAuthorityClaimed);
+        // The original RPC still has its own correlation after the caller stopped waiting.
+        await ReplyAsync(pair.Server, create, null);
+        var server = Task.Run(async () =>
+        {
+            await CatalogueAsync(pair, resource);
+            await AdvertiseAsync(pair, resource, "valid");
+            await CloseAsync(pair, resource);
+        });
+        var recovered = await pair.Launcher.RecoverAsync(ticket, pair.Timeout.Token);
+        Assert.NotNull(recovered);
+        Assert.True(ticket.Status.Acknowledged);
+        Assert.True(ticket.Status.CleanupAuthorityClaimed);
+        Assert.True(ticket.Status.WasUncertain);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => pair.Launcher.RecoverAsync(ticket, pair.Timeout.Token));
+        await recovered.CloseAsync(pair.Timeout.Token);
+        Assert.True(ticket.Status.Closed);
+        await server;
+    }
+
+    [Fact]
+    public async Task MissingOriginalResourceKeepsUncertaintyAndNeverPermitsCreationRetry()
+    {
+        await using var pair = await Pair.CreateAsync();
+        var (ticket, create, _) = await UncertainAsync(pair);
+        var recovering = pair.Launcher.RecoverAsync(ticket, pair.Timeout.Token);
+        var list = await ReceiveAsync(pair.Server);
+        Assert.Equal("listSessions", Method(list));
+        await ReplyAsync(pair.Server, list, new { items = Array.Empty<object>() });
+        Assert.Null(await recovering);
+        Assert.True(ticket.Status.WasUncertain);
+        Assert.False(ticket.Status.CleanupAuthorityClaimed);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => pair.Launcher.CreateAsync(pair.Workspace, pair.Timeout.Token));
+        await RefuseCreateAsync(pair, create);
+    }
+
+    [Theory]
+    [InlineData("provider")]
+    [InlineData("workspace")]
+    [InlineData("history-cursor")]
+    [InlineData("active-turn")]
+    [InlineData("invalid-cursor")]
+    [InlineData("duplicate")]
+    [InlineData("catalogue-chat")]
+    public async Task RecoveryCannotMintCleanupForContradictoryOrNonemptyOriginalState(string mismatch)
+    {
+        await using var pair = await Pair.CreateAsync();
+        var (ticket, create, resource) = await UncertainAsync(pair);
+        var server = Task.Run(async () =>
+        {
+            await CatalogueAsync(pair, resource, mismatch);
+            if (mismatch is not ("provider" or "workspace" or "invalid-cursor" or "duplicate")) await AdvertiseAsync(pair, resource, mismatch);
+            await RefuseCreateAsync(pair, create);
+        });
+        await Assert.ThrowsAsync<InvalidDataException>(() => pair.Launcher.RecoverAsync(ticket, pair.Timeout.Token));
+        Assert.False(ticket.Status.CleanupAuthorityClaimed);
+        await server;
+    }
+
+    [Theory]
+    [InlineData("instance")]
+    [InlineData("path")]
+    [InlineData("token")]
+    public async Task AnotherAuthenticatedEndpointCannotUseTheOriginalTicket(string changed)
+    {
+        await using var original = await Pair.CreateAsync();
+        var (ticket, create, _) = await UncertainAsync(original);
+        var endpoint = new AgentHostEndpoint("editor", 123, changed == "instance" ? "other-instance" : "test-instance",
+            "1.1.0", changed == "path" ? @"\\.\pipe\other" : @"\\.\pipe\synthetic",
+            changed == "token" ? "another-private-token" : "synthetic-secret");
+        await using var other = await Pair.CreateAsync(endpoint: endpoint);
+        await InitializeClientAsync(other);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => other.Launcher.RecoverAsync(ticket, other.Timeout.Token));
+        Assert.False(other.Launcher.CreationAttempted);
+        Assert.False(ticket.Status.CleanupAuthorityClaimed);
+        await RefuseCreateAsync(original, create);
+    }
+
+    [Fact]
+    public async Task SameEndpointReconnectCanUseTheOriginalTicketWithoutSendingAnotherCreate()
+    {
+        await using var original = await Pair.CreateAsync(new()
+        { CreationTimeout = TimeSpan.FromSeconds(1), OperationTimeout = TimeSpan.FromSeconds(1), ShutdownTimeout = TimeSpan.FromMilliseconds(75) });
+        var (ticket, _, resource) = await UncertainAsync(original);
+        await original.Launcher.DisposeAsync();
+        await using var reconnected = await Pair.CreateAsync();
+        await InitializeClientAsync(reconnected);
+        var server = Task.Run(async () =>
+        {
+            await CatalogueAsync(reconnected, resource, workspaceUri: original.WorkspaceUri);
+            await AdvertiseAsync(reconnected, resource, "valid", original.WorkspaceUri);
+            await CloseAsync(reconnected, resource);
+        });
+        var recovered = await reconnected.Launcher.RecoverAsync(ticket, reconnected.Timeout.Token);
+        Assert.NotNull(recovered);
+        await recovered.CloseAsync(reconnected.Timeout.Token);
+        await original.Launcher.DisposeAsync(); // No second handle or dispose can be minted.
+        await server;
+    }
+
+    [Fact]
+    public async Task AnUnsettledOriginalRpcCannotGrantCleanupBeforeALateCollisionRejection()
+    {
+        await using var pair = await Pair.CreateAsync();
+        var (ticket, create, resource) = await UncertainAsync(pair);
+        var server = Task.Run(async () =>
+        {
+            await CatalogueAsync(pair, resource);
+            await AdvertiseAsync(pair, resource, "valid");
+        });
+        var recovered = await pair.Launcher.RecoverAsync(ticket, pair.Timeout.Token);
+        await server;
+        await RefuseCreateAsync(pair, create);
+        Assert.Null(recovered);
+        Assert.False(ticket.Status.CleanupAuthorityClaimed);
+    }
+
+    [Fact]
+    public async Task DefaultTokenCreationHasAnInternalDeadlineAndShutdownRemainsBoundedWithoutAnAcknowledgement()
+    {
+        await using var pair = await Pair.CreateAsync(new()
+        { CreationTimeout = TimeSpan.FromMilliseconds(75), OperationTimeout = TimeSpan.FromSeconds(1), ShutdownTimeout = TimeSpan.FromMilliseconds(75) });
+        await InitializeClientAsync(pair);
+        var creating = pair.Launcher.CreateAsync(pair.Workspace);
+        Assert.Equal("createSession", Method(await ReceiveAsync(pair.Server)));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => creating.WaitAsync(TimeSpan.FromSeconds(2)));
+        var ticket = pair.Launcher.Attempt!;
+        await pair.Launcher.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(2));
+        Assert.True(ticket.Status.WasUncertain);
+        Assert.False(ticket.Status.Acknowledged);
+        Assert.False(ticket.Status.Closed);
+        Assert.False(ticket.Status.CleanupAuthorityClaimed);
+    }
+
+    [Fact]
+    public async Task ShutdownWithAnUnconfirmedCloseReleasesOnlyTheOriginalTicketsCleanupClaim()
+    {
+        await using var original = await Pair.CreateAsync(new()
+        { CreationTimeout = TimeSpan.FromSeconds(1), OperationTimeout = TimeSpan.FromSeconds(1), ShutdownTimeout = TimeSpan.FromMilliseconds(75) });
+        await InitializeClientAsync(original);
+        var creating = original.Launcher.CreateAsync(original.Workspace);
+        var create = await ReceiveAsync(original.Server);
+        var resource = create.GetProperty("params").GetProperty("channel").GetString()!;
+        await ReplyAsync(original.Server, create, null);
+        await creating;
+        var disposing = original.Launcher.DisposeAsync().AsTask();
+        Assert.Equal("disposeSession", Method(await ReceiveAsync(original.Server)));
+        await disposing.WaitAsync(TimeSpan.FromSeconds(2));
+        var ticket = original.Launcher.Attempt!;
+        Assert.True(ticket.Status.Acknowledged);
+        Assert.True(ticket.Status.WasUncertain);
+        Assert.False(ticket.Status.Closed);
+        Assert.False(ticket.Status.CleanupAuthorityClaimed);
+        await using var next = await Pair.CreateAsync();
+        await InitializeClientAsync(next);
+        var server = Task.Run(async () =>
+        {
+            await CatalogueAsync(next, resource, workspaceUri: original.WorkspaceUri);
+            await AdvertiseAsync(next, resource, "valid", original.WorkspaceUri);
+            await CloseAsync(next, resource);
+        });
+        var recovered = await next.Launcher.RecoverAsync(ticket, next.Timeout.Token);
+        Assert.NotNull(recovered);
+        await recovered.CloseAsync(next.Timeout.Token);
+        await server;
+    }
+
+    [Fact]
+    public async Task ReverseRequestsAreCountedBySafeCategoryAndNeverApprovedOrEchoed()
+    {
+        await using var pair = await Pair.CreateAsync();
+        await InitializeClientAsync(pair);
+        foreach (var method in new[] { "resourceRead", "resourceWrite", "requestPermission", "requestAuthentication", "secret-bearing-native-method" })
+        {
+            await SendAsync(pair.Server, new { jsonrpc = "2.0", id = 900, method, @params = new { secret = "never-print-this" } });
+            var refusal = await ReceiveAsync(pair.Server);
+            Assert.Equal(-32601, refusal.GetProperty("error").GetProperty("code").GetInt32());
+        }
+        var counters = pair.Launcher.ReverseRequests;
+        Assert.Equal(new AgentHostReverseRequestCounts(5, 1, 1, 1, 1, 1), counters);
+        Assert.DoesNotContain("secret", JsonSerializer.Serialize(counters), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static async Task<(AgentHostCreationAttempt Ticket, JsonElement Request, string Resource)> UncertainAsync(Pair pair)
+    {
+        await InitializeClientAsync(pair);
+        using var cancellation = new CancellationTokenSource();
+        var creating = pair.Launcher.CreateAsync(pair.Workspace, cancellation.Token);
+        var create = await ReceiveAsync(pair.Server);
+        Assert.Equal("createSession", Method(create));
+        var ticket = pair.Launcher.Attempt;
+        Assert.NotNull(ticket); // The ticket already exists when the server first sees the write.
+        cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => creating);
+        return (ticket, create, create.GetProperty("params").GetProperty("channel").GetString()!);
+    }
+
+    private static async Task CatalogueAsync(Pair pair, string resource, string mismatch = "valid", string? workspaceUri = null)
+    {
+        var list = await ReceiveAsync(pair.Server);
+        Assert.Equal("listSessions", Method(list));
+        var chat = mismatch == "catalogue-chat" ? "ahp-chat:/different-catalogue-chat" : "ahp-chat:/opaque-host-chat";
+        var item = new
+        {
+            resource, provider = mismatch == "provider" ? "claude" : "copilotcli",
+            workingDirectories = new[] { mismatch == "workspace" ? "file:///another-workspace" : workspaceUri ?? pair.WorkspaceUri },
+            defaultChat = chat, chats = new[] { new { resource = chat } }
+        };
+        var catalogue = new Dictionary<string, object?> { ["items"] = mismatch == "duplicate" ? new[] { item, item } : [item] };
+        if (mismatch == "invalid-cursor") catalogue["nextCursor"] = 42;
+        await ReplyAsync(pair.Server, list, catalogue);
+    }
+
+    private static Task RefuseCreateAsync(Pair pair, JsonElement create) => SendAsync(pair.Server,
+        new { jsonrpc = "2.0", id = create.GetProperty("id").GetInt64(), error = new { code = -32003, message = "synthetic refusal" } });
+
+    [Fact]
+    public async Task ShutdownCancelsADefaultTokenCreationWaitAndStillCleansUpItsLateAcknowledgement()
+    {
+        await using var pair = await Pair.CreateAsync();
+        await InitializeClientAsync(pair);
+        var creating = pair.Launcher.CreateAsync(pair.Workspace);
+        var request = await ReceiveAsync(pair.Server);
+        var resource = request.GetProperty("params").GetProperty("channel").GetString()!;
+        var disposing = pair.Launcher.DisposeAsync().AsTask();
+        try
+        {
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => creating.WaitAsync(TimeSpan.FromMilliseconds(300)));
+            await ReplyAsync(pair.Server, request, null);
+            await CloseAsync(pair, resource);
+            await disposing.WaitAsync(TimeSpan.FromSeconds(2));
+        }
+        finally
+        {
+            if (!disposing.IsCompleted) pair.Server.Abort();
+            try { await creating; } catch (Exception) { }
+            try { await disposing; } catch (Exception) { }
+        }
     }
 
     [Fact]
@@ -144,13 +397,11 @@ public sealed class AgentHostTestSessionLauncherTests
         var resource = create.GetProperty("params").GetProperty("channel").GetString()!;
         var disposing = pair.Launcher.DisposeAsync().AsTask();
         var secondDisposal = pair.Launcher.DisposeAsync().AsTask();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => creating);
         await ReplyAsync(pair.Server, create, null);
-        var owned = await creating;
-        var closing = owned.CloseAsync(pair.Timeout.Token);
         await CloseAsync(pair, resource);
-        await Task.WhenAll(disposing, secondDisposal, closing);
-        Assert.True(owned.IsClosed);
-        await owned.CloseAsync(pair.Timeout.Token);
+        await Task.WhenAll(disposing, secondDisposal);
+        Assert.True(pair.Launcher.Attempt!.Status.Closed);
     }
 
     private static async Task InitializeClientAsync(Pair pair)
@@ -172,13 +423,13 @@ public sealed class AgentHostTestSessionLauncherTests
         });
     }
 
-    private static async Task AdvertiseAsync(Pair pair, string resource, string mismatch)
+    private static async Task AdvertiseAsync(Pair pair, string resource, string mismatch, string? workspaceUri = null)
     {
         const string chat = "ahp-chat:/opaque-host-chat";
         var state = new Dictionary<string, object?>
         {
             ["provider"] = mismatch == "provider" ? "claude" : "copilotcli", ["lifecycle"] = "ready",
-            ["workingDirectories"] = new[] { mismatch == "workspace" ? "file:///unrelated-workspace" : pair.WorkspaceUri },
+            ["workingDirectories"] = new[] { mismatch == "workspace" ? "file:///unrelated-workspace" : workspaceUri ?? pair.WorkspaceUri },
             ["defaultChat"] = mismatch == "wrong-default" ? "ahp-chat:/another" : chat,
             ["chats"] = mismatch == "peer-chat" ? new[] { new { resource = chat }, new { resource = "ahp-chat:/peer" } }
                 : [new { resource = chat }]
@@ -246,7 +497,7 @@ public sealed class AgentHostTestSessionLauncherTests
         public string Workspace { get; } = workspace;
         public string WorkspaceUri => new Uri(Workspace + Path.DirectorySeparatorChar).AbsoluteUri.TrimEnd('/');
         public CancellationTokenSource Timeout { get; } = new(TimeSpan.FromSeconds(10));
-        public static async Task<Pair> CreateAsync()
+        public static async Task<Pair> CreateAsync(AgentHostTestSessionLimits? limits = null, AgentHostEndpoint? endpoint = null)
         {
             var id = Guid.NewGuid().ToString("N");
             var workspace = Path.Combine(Path.GetTempPath(), "constellate-owned-ahp-tests-" + id);
@@ -256,8 +507,9 @@ public sealed class AgentHostTestSessionLauncherTests
                 PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
             var clientPipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
             await Task.WhenAll(serverPipe.WaitForConnectionAsync(), clientPipe.ConnectAsync());
-            var endpoint = new AgentHostEndpoint("editor", 123, "test-instance", "1.1.0", @"\\.\pipe\synthetic", "synthetic-secret");
-            return new(new AgentHostTestSessionLauncher(WebSocket.CreateFromStream(clientPipe, false, null, System.Threading.Timeout.InfiniteTimeSpan), endpoint),
+            endpoint ??= new AgentHostEndpoint("editor", 123, "test-instance", "1.1.0", @"\\.\pipe\synthetic", "synthetic-secret");
+            limits ??= new() { CreationTimeout = TimeSpan.FromSeconds(2), OperationTimeout = TimeSpan.FromSeconds(2), ShutdownTimeout = TimeSpan.FromMilliseconds(500) };
+            return new(new AgentHostTestSessionLauncher(WebSocket.CreateFromStream(clientPipe, false, null, System.Threading.Timeout.InfiniteTimeSpan), endpoint, limits: limits),
                 WebSocket.CreateFromStream(serverPipe, true, null, System.Threading.Timeout.InfiniteTimeSpan), workspace);
         }
         public async ValueTask DisposeAsync()

@@ -1,0 +1,90 @@
+# Original-attempt recovery boundary
+
+16 November 2026. Synthetic implementation/tests only. No live creation, recovery, disposal,
+quota, model prompt or tool action ran in this increment. The earlier live request remains
+uncertain; it had no retained ticket and is not retroactively adopted by this code.
+
+## Ticket and authority
+
+`AgentHostTestSessionLauncher.Attempt` publishes an `AgentHostCreationAttempt` before the create
+write is attempted. The launcher mints its ticket id, fresh native resource and opaque ledger
+Session, preserving the original provider, canonical workspace and endpoint fingerprint. That
+fingerprint includes endpoint type/PID/instance, exact published path and connection-secret hash.
+No secret, resource or workspace is exposed by the ticket's public properties or `ToString`.
+
+The public ticket has no constructor, deserializer or import-by-id API. Possession of its original
+object is an in-process capability; knowing its diagnostic TicketId is insufficient. It survives
+caller cancellation and can be passed to a newly authenticated connection to the same endpoint.
+It is not persisted across application-process restarts. A future durable ticket would need an
+application-private authenticated persistence design; this increment adds no alternate database
+or unsigned ticket import.
+
+Status retains separate monotonic facts: attempted, acknowledged, rejected, ever uncertain,
+cleanup authority claimed and closed. A caller deadline is not a create rejection. The original
+RPC keeps its response correlation until response or transport shutdown, so a late acknowledgement
+can still be observed. A protocol rejection, including SessionAlreadyExists, cannot become cleanup
+authority. Malformed acknowledgements remain uncertain.
+
+## Recovery and closure
+
+`RecoverAsync(originalTicket)` sends no create request and accepts no caller-chosen resource,
+provider or workspace. It requires the original ticket and the same initialized authenticated
+endpoint. The bounded catalogue search must positively contain exactly that original resource,
+provider, workspace and one advertised default chat. Session and chat snapshots must confirm the
+same chat, ready provider, effective workspace and empty state. Wrong scope, duplicate resources,
+invalid continuation cursors, history cursors, active/completed turns or pending messages fail
+closed. An absent resource or incomplete bounded catalogue keeps uncertainty and returns no
+handle; neither enables a create retry.
+
+An original RPC that is still pending can later report a collision. Even positive snapshots do
+not grant cleanup while that request remains unsettled. Once it has settled without rejection
+or its transport has ended, exact positive recovery can claim one owned cleanup handle. The
+ticket coordinates that exclusive claim across reconnects. No external-resource adoption or
+arbitrary dispose API exists.
+
+Create, observation, recovery and closure share the launcher's lifecycle gate. Dispose is one
+shared awaitable operation: it cancels outstanding caller waits, briefly drains the original
+response within its total shutdown budget, closes only an acknowledged owned session, and ends
+the transport. A late success cannot strand an uncloseable handle. Close responses also retain
+correlation; cancelled waits do not blindly resend the same close. If shutdown cannot confirm
+closure, it retains uncertainty and releases that launcher's claim only after transport shutdown.
+The original ticket can then support a fresh, positively validated recovery. It never reports
+Closed without a correlated successful close acknowledgement.
+
+Default bounds are 60 seconds for creation, 8 seconds for connect/other operations and 8 seconds
+for total shutdown. Caller cancellation is also honored. Test limits must be positive and at
+most two minutes. These are request/lifecycle bounds, not proof that a remote uncertain operation
+rolled back. The public read client remains read-only.
+
+## Safe reverse-request evidence
+
+Both clients expose immutable count snapshots for reverse JSON-RPC requests: total, resource
+read, resource write, permission, authentication and other. Categories come from a fixed
+allowlist. Unknown or secret-bearing method names are counted only as Other. No method string,
+payload, challenge, token or text enters these diagnostic records. Counts describe requests
+refused with -32601; they do not imply permission or authentication was approved. Notifications
+are not classified as reverse requests. No counts are invented for the earlier live attempt.
+
+## Verification
+
+The default-token shutdown, pending-RPC late-collision and unconfirmed-close regressions each
+failed before its corresponding fix, exit 1. Their exact filtered commands were the command below
+with `--filter FullyQualifiedName~ShutdownCancelsADefaultTokenCreationWait`,
+`--filter FullyQualifiedName~AnUnsettledOriginalRpc`, and
+`--filter FullyQualifiedName~ShutdownWithAnUnconfirmedClose`, respectively.
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+```
+
+Final result: **71 passed, 0 failed, 0 skipped, exit 0** (622 ms reported test duration).
+Coverage includes ticket-before-write, no public import, positive recovery, absence, scope and
+history rejection, different instance/path/secret, same-endpoint reconnect after shutdown, late
+success, late collision, single cleanup claim, bounded default creation/disposal, recovery after
+an unconfirmed close, and sanitized reverse counts. The existing read-only protocol tests also
+pass. Every test uses synthetic local socket peers; no native endpoint is touched.
+
+Not rerun: the unchanged packaged helper, solution-wide checks, macOS/Linux CI, or any live
+creation/binding/recovery. Independent review and a new explicitly scoped controlled live attempt
+remain next steps. B registration/proxy linkage and native hook/MCP identity attestation are not
+claimed by this component. No shared contracts, host APIs, configuration or user sessions changed.

@@ -8,7 +8,10 @@ using System.Threading.Channels;
 
 namespace Constellate.Recorder.Ahp;
 
-public sealed class AgentHostRpcException(int code) : IOException($"Agent Host rejected the read request (RPC code {code}).")
+public sealed record AgentHostReverseRequestCounts(int Total, int ResourceRead, int ResourceWrite,
+    int Permission, int Authentication, int Other);
+
+public sealed class AgentHostRpcException(int code) : IOException($"Agent Host rejected the request (RPC code {code}).")
 {
     public int Code { get; } = code;
 }
@@ -26,6 +29,18 @@ internal sealed class AgentHostRpcConnection : IAsyncDisposable
     private readonly Channel<JsonElement> notifications = Channel.CreateBounded<JsonElement>(256);
     private readonly Task reader;
     private long nextId;
+    private int reverseRead, reverseWrite, reversePermission, reverseAuthentication, reverseOther;
+
+    public AgentHostReverseRequestCounts ReverseRequests
+    {
+        get
+        {
+            var read = Volatile.Read(ref reverseRead); var write = Volatile.Read(ref reverseWrite);
+            var permission = Volatile.Read(ref reversePermission); var authentication = Volatile.Read(ref reverseAuthentication);
+            var other = Volatile.Read(ref reverseOther);
+            return new(read + write + permission + authentication + other, read, write, permission, authentication, other);
+        }
+    }
 
     /// <summary>Accepts an already connected WebSocket; useful for deterministic transport tests.</summary>
     public AgentHostRpcConnection(WebSocket socket, IDisposable? transportOwner = null)
@@ -137,11 +152,21 @@ internal sealed class AgentHostRpcConnection : IAsyncDisposable
                 } while (!received.EndOfMessage);
                 using var document = JsonDocument.Parse(bytes.ToArray());
                 var message = document.RootElement;
-                if (message.TryGetProperty("id", out var id) && message.TryGetProperty("method", out _))
+                if (message.TryGetProperty("id", out var id) && message.TryGetProperty("method", out var reverseMethod))
+                {
+                    switch (reverseMethod.ValueKind == JsonValueKind.String ? reverseMethod.GetString() : null)
+                    {
+                        case "resourceRead": Interlocked.Increment(ref reverseRead); break;
+                        case "resourceWrite": Interlocked.Increment(ref reverseWrite); break;
+                        case "requestPermission": Interlocked.Increment(ref reversePermission); break;
+                        case "requestAuthentication": case "authenticate": Interlocked.Increment(ref reverseAuthentication); break;
+                        default: Interlocked.Increment(ref reverseOther); break;
+                    }
                     await SendAsync(JsonSerializer.SerializeToUtf8Bytes(new
                     {
-                        jsonrpc = "2.0", id = id.Clone(), error = new { code = -32601, message = "Read-only observer has no callable capabilities." }
+                        jsonrpc = "2.0", id = id.Clone(), error = new { code = -32601, message = "Client has no callable capabilities." }
                     }), lifetime.Token);
+                }
                 else if (id.ValueKind == JsonValueKind.Number && id.TryGetInt64(out var requestId) && pending.TryRemove(requestId, out var completion))
                 {
                     if (message.TryGetProperty("error", out var error))
