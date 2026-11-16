@@ -24,8 +24,9 @@ deletes only its exact acknowledged session. The run alone invokes the shared re
 late completions, marks uncertainty and never creates a replacement or adopts another identity.
 
 The Git sandbox uses the prior replacement environment, empty template/global/system configuration
-and exact real `.git` verification. Four contexts share that one workspace, with separate state
-directories and descriptors. Production keeps generated files for private inspection; it does not
+and exact real `.git` verification. Four contexts share that one workspace and SDK state root, with
+separate private role directories for bridge descriptors. Every session ConfigDirectory equals the
+owned client's BaseDirectory; native session ids remain distinct. Production keeps generated files for private inspection; it does not
 recursively delete caller directories. Tests clean only verified generated temporary children.
 
 ## Readiness before any future inference
@@ -49,15 +50,28 @@ native SDK id. The strings do not register or attest anything: the application c
 registrations for these verified handles. The shared fixed bridge wire/descriptor helper is reused.
 No caller metadata, `vscode.conversationId`, arbitrary command, server name or environment is added.
 
-After bridge catalogue verification, typed SDK tool initialization/metadata supplies actual
-McpServerName/McpToolName and model-facing Name/NamespacedName. Selection requires the four known
-Mind tools from the constant bridge plus exactly `read_source` and `write_source` as local tools.
-It uses reported model-facing Name values, never a constructed namespace prefix. Options.Update
-sets that exact allowlist with excluded-wins precedence and still-disabled native facilities.
-A second initialized metadata snapshot must match all six identities exactly, without extra,
-missing, duplicate or ambiguous names, and the update must report success. Null/uninitialized or
-filtered-away metadata fails closed; no wildcard/unfiltered fallback is used to force readiness.
-The actual runtime's pre-filter metadata and filter-name behavior remain compatibility work.
+AvailableTools stays empty until binding, both authentication checks and the fixed four-tool bridge
+catalogue are verified. A single explicit no-model discovery update then uses SDK ToolSet.AddMcp("*")
+plus AddCustom("read_source") and AddCustom("write_source"). Source classification belongs to the
+runtime; this includes no built-in source class. Configuration discovery remains disabled, only the
+fixed bridge is configured, inference remains denied, and source callbacks remain unprepared.
+DiscoveryOfferUpdate is a fixed diagnostic stage. This bounded discovery stage is the sole exception
+to the prior wildcard prohibition; it is never the final prepared/model filter or a retry fallback.
+
+Initialized discovery metadata must contain exactly the four known Mind identities from the constant
+bridge plus exactly the two local source identities, with unique valid model-facing names and no
+extra rows. Missing, duplicate, ambiguous, wrong-server, invalid or wildcard names fail closed.
+Names must satisfy the SDK canonical-name alphabet, ASCII letters/digits/underscore/hyphen, and the
+existing 256-character bound. The reported Name is the candidate for ToolSet.AddMcp(Name), while the
+source entries use exact AddCustom values. No raw MCP name, constructed prefix or NamespacedName
+alias is substituted. The SDK documents Name as model-facing, not a guarantee that it is a usable
+canonical filter name; acceptance therefore requires a second initialized snapshot after narrowing.
+
+Options.Update must acknowledge that source-qualified exact-six allowlist with excluded-wins
+precedence and still-disabled native facilities. Final metadata must have exactly the same six
+approved identities and model-facing names; no wildcard survives the final filter. Unknown update,
+empty/uninitialized metadata, cancellation, disposal or overflow cannot publish readiness or authorize
+a retry. The actual runtime's discovery, filter-name and offered-set compatibility remain untested here.
 
 Cancellation/stopping checks follow every auth/options/metadata await, including completed-task
 shortcuts; final readiness publication shares the run's disposal lock. Only that private gated state
@@ -176,3 +190,55 @@ passes **12/12, 0 skipped, exit 0**. The final full AHP command passes **299 tes
 No source/API capability was added for either review correction, and no actual client/runtime/auth/
 MCP/host/model/UI action ran. Both independent final reviews accept this exact source-only foundation;
 native four-context/session-auth/offered-tool/source-IO compatibility and the actual model loop remain open.
+
+## Bounded discovery and shared-state correction
+
+The coordinator's separate no-model diagnostic probe reported an empty initial tool snapshot with
+AvailableTools=[]; bridge start/catalogue/stop succeeded, but all four session deletions remained
+unconfirmed despite shared runtime shutdown. This increment does not reproduce or rerun that probe.
+
+Pinned SDK facts support the correction without proving either native root cause. SessionConfig's
+ConfigDirectory overrides the config and state location, while ClientOptions.BaseDirectory sets
+COPILOT_HOME. Public DeleteSessionAsync sends only the session id; it sends no per-session config
+root. Read-only structure inspection found session directories under the old per-role roots and
+none at the shared client root. Using one owned SDK root aligns creation with that public deletion
+boundary. The existing owner still deletes only its acknowledged id and removes its exclusively
+created descriptor only after deletion succeeds. No cleanup API/order, old-run adoption, internal RPC,
+path-based deletion, config discovery, authentication storage or permission policy is introduced.
+Public EmptyLauncher keeps its existing default state and descriptor placement and no-prompt surface.
+
+Primary pinned sources: [tool filters](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/ToolSet.cs),
+[metadata/RPC](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/Generated/Rpc.cs),
+[client filter/create/delete/environment](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/Client.cs),
+and [configuration types](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/Types.cs).
+These sources were read, not copied or executed. No new package or SDK surface is exposed publicly.
+
+The initial synthetic requirements used this filter and ran **19 failed, 0 passed, exit 1** before
+production changes, then **19 passed, exit 0**:
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~SourceQualifiedDiscovery|FullyQualifiedName~SharedSdkStateRoot" --logger "console;verbosity=minimal"
+```
+
+The fake runtime models an initially empty allowlist and source-qualified filtering. Separate
+synthetic mutations establish rejection of unexpected final metadata and changed names; the model
+does not claim to duplicate the native filtering implementation. A temporary-directory fixture stores
+four generated session-id directories at SessionConfig.ConfigDirectory and resolves deletion at the
+captured client BaseDirectory. It establishes composition/root equality and retained cleanup behavior,
+not native deletion compatibility. Tests also keep descriptor directories distinct, callbacks blocked
+through discovery/final reads, and cancellation/overflow/disposal unable to publish Prepared.
+
+Final affected verification passed **45 tests, 0 failed, 0 skipped, exit 0**:
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~SourceQualifiedDiscovery|FullyQualifiedName~SharedSdkStateRoot|FullyQualifiedName~SafeDiagnostics|FullyQualifiedName~CompletedAuthOrMetadata" --logger "console;verbosity=minimal"
+```
+
+The full AHP command above passed **339 tests, 0 failed, 0 skipped, exit 0**, 19 seconds reported
+duration. This preserves the 313-test baseline and adds 26 cases. All tests use synthetic SDK seams
+or owned temporary Git/file fixtures. No actual SDK client/runtime/auth/session/MCP/host/model/UI,
+old-run repair, solution-wide suite or new cross-platform run was performed. Independent correctness
+and design reviews accept the six-path source increment with no remaining required findings. The
+correctness reviewer also independently reran the 45 affected cases: all passed, 0 failed/skipped,
+exit 0, 8 seconds. Native offered-tool and deletion compatibility remain coordinator-scoped
+prerequisites, not established outcomes.

@@ -1,3 +1,5 @@
+using GitHub.Copilot;
+
 namespace Constellate.Recorder.Ahp;
 
 internal sealed record CodingToolMetadata(string Name, string? NamespacedName, string? McpServerName, string? McpToolName);
@@ -5,7 +7,20 @@ internal sealed record CodingToolMetadata(string Name, string? NamespacedName, s
 internal static class CodingToolOffer
 {
     internal static readonly string[] SourceNames = ["read_source", "write_source"];
-    internal static string[] Select(IReadOnlyList<CodingToolMetadata>? metadata, bool exact)
+    internal static string[] DiscoveryFilter()
+    {
+        var result = new ToolSet().AddMcp("*");
+        foreach (var name in SourceNames) result.AddCustom(name);
+        return result.ToArray();
+    }
+    internal static string[] NarrowFilter(IReadOnlyList<string> names)
+    {
+        var result = new ToolSet();
+        foreach (var name in names.Take(MindBridgeProtocol.Tools.Length)) result.AddMcp(name);
+        foreach (var name in SourceNames) result.AddCustom(name);
+        return result.ToArray();
+    }
+    internal static string[] Select(IReadOnlyList<CodingToolMetadata>? metadata)
     {
         if (metadata is null) throw new IOException("The coding tool metadata was not reported.");
         var selected = new List<CodingToolMetadata>();
@@ -13,7 +28,7 @@ internal static class CodingToolOffer
             selected.Add(One(metadata.Where(tool => IsMind(tool, name))));
         foreach (var name in SourceNames)
             selected.Add(One(metadata.Where(tool => IsSource(tool, name))));
-        if (!UniqueNames(selected) || (exact && metadata.Count != 6))
+        if (!UniqueNames(selected) || metadata.Count != 6)
             throw new IOException("The coding tool offer did not match the approved set.");
         return selected.Select(tool => tool.Name).ToArray();
     }
@@ -30,7 +45,7 @@ internal static class CodingToolOffer
     private static bool IsMind(CodingToolMetadata tool, string name) => tool.McpServerName == MindBridgeProtocol.ServerName && tool.McpToolName == name;
     private static bool IsSource(CodingToolMetadata tool, string name) => tool.Name == name && tool.McpServerName is null && tool.McpToolName is null;
     private static bool UniqueNames(IReadOnlyList<CodingToolMetadata> selected) => selected.Count == 6 &&
-        selected.All(tool => !string.IsNullOrWhiteSpace(tool.Name) && tool.Name.Length <= 256 && !tool.Name.Any(char.IsControl)) &&
+        selected.All(tool => tool.Name is { Length: > 0 and <= 256 } && tool.Name.All(character => char.IsAsciiLetterOrDigit(character) || character is '_' or '-')) &&
         selected.Select(tool => tool.Name).Distinct(StringComparer.Ordinal).Count() == 6;
     private static CodingToolMetadata One(IEnumerable<CodingToolMetadata> matches)
     {

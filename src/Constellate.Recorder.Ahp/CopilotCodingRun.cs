@@ -58,11 +58,11 @@ public sealed class CopilotCodingRun : IAsyncDisposable
                 foreach (var slot in slots)
                 {
                     var contextState = Path.Combine(files.State, slot.Role.ToString()); Directory.CreateDirectory(contextState);
-                    var contextFiles = new CopilotSdkSandbox(files.Workspace, contextState);
                     slot.Runtime = runtime.Context(slot.Role, value => Capture(slot.Role, value), native =>
                         slot.Tools = new CodingSourceTools(source, slot.Role, native, () => IsPrepared(slot)));
                     // Reuse the reviewed ACK/proof/bridge/close owner. The run alone owns runtime shutdown.
-                    slot.Owner = new(privateParent, _ => slot.Runtime, limits.Sessions, contextFiles, ownsRuntime: false);
+                    slot.Owner = new(privateParent, _ => slot.Runtime, limits.Sessions, files, ownsRuntime: false,
+                        bridgeStateDirectory: contextState);
                     slot.Owned = await slot.Owner.CreateAsync(deadline.Token);
                     var binding = await slot.Owned.ObserveBindingAsync(deadline.Token); Check(deadline.Token);
                     slot.Handle = new(this, slot.Role, binding);
@@ -102,20 +102,24 @@ public sealed class CopilotCodingRun : IAsyncDisposable
                 slot.Tools!.BindRegistration(launch);
                 EnterStage(slot, CodingReadinessStage.BridgeAttachment);
                 await slot.Owned!.AttachMindBridgeAsync(launch, deadline.Token); Check(deadline.Token);
+                EnterStage(slot, CodingReadinessStage.DiscoveryOfferUpdate);
+                if (!await slot.Runtime.SetOfferAsync(CodingToolOffer.DiscoveryFilter(), deadline.Token).WaitAsync(deadline.Token))
+                    throw new IOException("The SDK discovery tool offer update was not acknowledged.");
+                Check(deadline.Token); RequireObservations();
                 EnterStage(slot, CodingReadinessStage.InitialMetadata);
                 var initial = await slot.Runtime.ReadToolsAsync(deadline.Token).WaitAsync(deadline.Token);
                 lock (state) slot.InitialMetadata = CodingToolOffer.Describe(initial);
-                Check(deadline.Token);
-                var names = CodingToolOffer.Select(initial, exact: false);
+                Check(deadline.Token); RequireObservations();
+                var names = CodingToolOffer.Select(initial);
                 EnterStage(slot, CodingReadinessStage.OfferUpdate);
-                if (!await slot.Runtime.SetOfferAsync(names, deadline.Token).WaitAsync(deadline.Token))
+                if (!await slot.Runtime.SetOfferAsync(CodingToolOffer.NarrowFilter(names), deadline.Token).WaitAsync(deadline.Token))
                     throw new IOException("The SDK tool offer update was not acknowledged.");
-                Check(deadline.Token);
+                Check(deadline.Token); RequireObservations();
                 EnterStage(slot, CodingReadinessStage.FinalMetadata);
                 var final = await slot.Runtime.ReadToolsAsync(deadline.Token).WaitAsync(deadline.Token);
                 lock (state) slot.FinalMetadata = CodingToolOffer.Describe(final);
                 Check(deadline.Token);
-                if (!names.SequenceEqual(CodingToolOffer.Select(final, exact: true), StringComparer.Ordinal))
+                if (!names.SequenceEqual(CodingToolOffer.Select(final), StringComparer.Ordinal))
                     throw new IOException("The SDK tool identities changed during preparation.");
                 lock (state)
                 {

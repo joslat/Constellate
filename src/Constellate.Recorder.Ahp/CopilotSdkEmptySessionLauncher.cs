@@ -29,6 +29,7 @@ public sealed partial class CopilotSdkEmptySessionLauncher : IAsyncDisposable
     private readonly Func<CopilotClientOptions, IEmptyCopilotRuntime> factory;
     private readonly CopilotEmptySessionLimits limits;
     private readonly CopilotSdkSandbox? preparedOwnedFiles;
+    private readonly string? bridgeStateDirectory;
     private readonly bool ownsRuntime;
     private readonly string sessionId = Guid.NewGuid().ToString("D");
     private readonly SemaphoreSlim operations = new(1, 1);
@@ -47,13 +48,15 @@ public sealed partial class CopilotSdkEmptySessionLauncher : IAsyncDisposable
         : this(privateParent, options => new SdkEmptyCopilotRuntime(options), limits) { }
 
     internal CopilotSdkEmptySessionLauncher(string privateParent, Func<CopilotClientOptions, IEmptyCopilotRuntime> factory,
-        CopilotEmptySessionLimits? limits = null, CopilotSdkSandbox? preparedOwnedFiles = null, bool ownsRuntime = true)
+        CopilotEmptySessionLimits? limits = null, CopilotSdkSandbox? preparedOwnedFiles = null, bool ownsRuntime = true,
+        string? bridgeStateDirectory = null)
     {
         if (!Path.IsPathFullyQualified(privateParent) || !Directory.Exists(privateParent))
             throw new ArgumentException("An existing absolute private parent directory is required.", nameof(privateParent));
         this.privateParent = Path.TrimEndingDirectorySeparator(Path.GetFullPath(privateParent));
         this.factory = factory;
         this.preparedOwnedFiles = preparedOwnedFiles;
+        this.bridgeStateDirectory = bridgeStateDirectory;
         this.ownsRuntime = ownsRuntime;
         this.limits = limits ?? new(); this.limits.Validate();
     }
@@ -84,7 +87,7 @@ public sealed partial class CopilotSdkEmptySessionLauncher : IAsyncDisposable
             {
                 var files = preparedOwnedFiles ?? await CopilotSdkSandbox.CreateAsync(privateParent, deadline.Token);
                 workspace = files.Workspace;
-                stateDirectory = files.State;
+                stateDirectory = bridgeStateDirectory ?? files.State;
                 runtime = factory(SdkEmptyCopilotRuntime.ClientOptions(files));
                 await runtime.StartAsync(deadline.Token).WaitAsync(deadline.Token);
                 var config = SdkEmptyCopilotRuntime.SessionOptions(sessionId, files);
