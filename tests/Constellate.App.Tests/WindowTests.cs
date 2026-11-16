@@ -190,7 +190,7 @@ public sealed class WindowTests
     }
 
     [AvaloniaFact]
-    public void StartupShowsAnUnavailableWindowForInvalidRecordingsAndUndefinedMoments()
+    public async Task StartupShowsAnUnavailableWindowForInvalidRecordingsAndUndefinedMoments()
     {
         var story = ReplayTests.Story().Events;
         var directory = Path.Combine(AppContext.BaseDirectory, "InvalidRecordings");
@@ -204,12 +204,14 @@ public sealed class WindowTests
         {
             var path = Path.Combine(directory, name + ".jsonl");
             File.WriteAllLines(path, lines);
-            var window = App.CreateStartupWindow(["--events", path]);
+            var error = await Assert.ThrowsAsync<InvalidDataException>(() => ReplaySession.OpenAsync(ReplayOptions.Parse(["--events", path])));
+            var window = App.CreateUnavailableWindow(error.Message);
             window.Show();
             try { Assert.Equal("Constellate — recording unavailable", window.Title); }
             finally { window.Close(); }
         }
-        var invalidMoment = App.CreateStartupWindow(["--moment", "99"]);
+        var invalidMomentError = Assert.Throws<ArgumentException>(() => ReplayOptions.Parse(["--moment", "99"]));
+        var invalidMoment = App.CreateUnavailableWindow(invalidMomentError.Message);
         invalidMoment.Show();
         try
         {

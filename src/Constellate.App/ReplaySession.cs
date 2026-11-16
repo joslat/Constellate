@@ -1,0 +1,83 @@
+using Constellate.Contracts;
+using Constellate.Mind.Host;
+using Constellate.Store.Relate;
+
+namespace Constellate.App;
+
+/// <summary>Owns one isolated presentation replay and its local child; it starts no tools, listeners or models.</summary>
+public sealed class ReplaySession : IAsyncDisposable
+{
+    private readonly RelateProcess process;
+    private readonly RelateMindStore store;
+    private int disposed;
+    public IMindStore Store => store;
+    public ReplayDocument Document { get; }
+    public ReplayController Controller { get; }
+    public string RunDirectory { get; }
+    public string DataDirectory { get; }
+    public int ProcessId { get; }
+
+    private ReplaySession(RelateProcess process, RelateMindStore store, ReplayDocument document, string runDirectory, string dataDirectory, StoryMoment moment)
+    {
+        this.process = process;
+        this.store = store;
+        Document = document;
+        Controller = new ReplayController(document);
+        Controller.ShowMoment(moment);
+        RunDirectory = runDirectory;
+        DataDirectory = dataDirectory;
+        ProcessId = process.ProcessId;
+    }
+
+    public static async Task<ReplaySession> OpenAsync(ReplayOptions options, CancellationToken ct = default)
+    {
+        if (!Enum.IsDefined(options.Moment)) throw new ArgumentException("Unknown replay moment.");
+        ct.ThrowIfCancellationRequested();
+        var authored = ReplayDocument.LoadAuthoredFixture(options.EventsPath);
+        var binary = ReplayBinary.Resolve(options.RelateBinaryPath);
+        var root = Path.GetFullPath(options.ReplayRoot ?? Path.Combine(Path.GetTempPath(), "Constellate", "replays"));
+        var run = Path.Combine(root, "run-" + Guid.NewGuid().ToString("N"));
+        var data = Path.Combine(run, "store");
+        RelateProcess? process = null;
+        RelateMindStore? store = null;
+        try
+        {
+            process = await RelateProcess.StartAsync(new(binary, data), ct);
+            // No .mind path or export binary is supplied. Replay never opens a user's shared mind/live store.
+            store = await RelateMindStore.OpenAsync(process.Driver, new(authored.Workspace, Replay: true), ct);
+            await RecordingReplay.LoadAuthoredAsync(store, authored.Workspace, authored.Events, ct);
+            var records = await ReadCanonicalAsync(store, ct);
+            if (records.Count != authored.Events.Count) throw new InvalidDataException("Replay did not retain every imported observation.");
+            return new ReplaySession(process, store, ReplayDocument.FromRecordedEvents(records, ReplayOrigin.AuthoredFixture), run, data, options.Moment);
+        }
+        catch (Exception error)
+        {
+            error.Data["ReplayDataDirectory"] = data;
+            if (process is not null) error.Data["ReplayProcessId"] = process.ProcessId;
+            try { if (store is not null) await store.DisposeAsync(); }
+            finally { if (process is not null) await process.DisposeAsync(); }
+            throw;
+        }
+    }
+
+    public static async Task<IReadOnlyList<RecordedEvent>> ReadCanonicalAsync(IMindStore store, CancellationToken ct = default)
+    {
+        var result = new List<RecordedEvent>();
+        long after = 0;
+        while (true)
+        {
+            var page = await store.ReadEventsAsync(after, ContractLimits.DefaultEventPageSize, ct);
+            result.AddRange(page.Items);
+            if (page.NextAfterSeq is not { } next) return result.AsReadOnly();
+            if (page.Items.Count == 0 || next <= after) throw new InvalidDataException("Store returned an invalid replay cursor.");
+            after = next;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (Interlocked.Exchange(ref disposed, 1) != 0) return;
+        try { await store.DisposeAsync(); }
+        finally { await process.DisposeAsync(); }
+    }
+}
