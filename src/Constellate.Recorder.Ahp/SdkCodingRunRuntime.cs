@@ -10,20 +10,31 @@ internal sealed class SdkCodingRunRuntime : ICodingRunRuntime
     private readonly CopilotClient client;
     private readonly OwnedSdkShutdown shutdown;
     private readonly CodingHttpInferenceGate inference;
-    internal SdkCodingRunRuntime(CopilotClientOptions options)
-    { inference = options.RequestHandler as CodingHttpInferenceGate ?? throw new ArgumentException("A coding inference gate is required."); client = new(options); shutdown = new(client.ForceStopAsync, () => client.DisposeAsync().AsTask()); }
+    private readonly CodingModelRoute modelRoute;
+    internal SdkCodingRunRuntime(CopilotClientOptions options, CodingModelRoute modelRoute = CodingModelRoute.Default)
+    {
+        _ = CodingRunLimits.ModelIdentifier(modelRoute); this.modelRoute = modelRoute;
+        inference = options.RequestHandler as CodingHttpInferenceGate ?? throw new ArgumentException("A coding inference gate is required.");
+        client = new(options); shutdown = new(client.ForceStopAsync, () => client.DisposeAsync().AsTask());
+    }
     public Task StartAsync(CancellationToken ct) => client.StartAsync(ct);
     public async Task<bool> ClientAuthenticatedAsync(CancellationToken ct) => (await client.GetAuthStatusAsync(ct)).IsAuthenticated;
     public Task StopAsync(CancellationToken ct) => shutdown.WaitAsync(ct);
+    internal static void ConfigureModel(SessionConfig config, CodingModelRoute route)
+    {
+        if (CodingRunLimits.ModelIdentifier(route) is { } model) config.Model = model;
+    }
     public ICodingContextRuntime Context(CodingRole role, Action<SessionEvent> onEvent, Func<string, CodingSourceTools> sourceTools) =>
-        new Session(client, inference, role, onEvent, sourceTools);
+        new Session(client, inference, role, onEvent, sourceTools, modelRoute);
 
-    private sealed class Session(CopilotClient client, CodingHttpInferenceGate inference, CodingRole role, Action<SessionEvent> onEvent, Func<string, CodingSourceTools> sourceTools) : ICodingContextRuntime
+    private sealed class Session(CopilotClient client, CodingHttpInferenceGate inference, CodingRole role, Action<SessionEvent> onEvent,
+        Func<string, CodingSourceTools> sourceTools, CodingModelRoute modelRoute) : ICodingContextRuntime
     {
         private CopilotSession? session;
         public Task StartAsync(CancellationToken ct) => Task.CompletedTask; // The run already owns/starts the one client.
         public async Task<string> CreateAsync(SessionConfig config, CancellationToken ct)
         {
+            ConfigureModel(config, modelRoute);
             config.OnEvent = onEvent;
             config.OnPermissionRequest = (request, invocation) => Task.FromResult(inference.Permit(request, invocation) ? PermissionDecision.ApproveOnce() : PermissionDecision.UserNotAvailable());
             config.Tools = [.. sourceTools(config.SessionId!).Definitions];
@@ -53,6 +64,7 @@ internal sealed class SdkCodingRunRuntime : ICodingRunRuntime
         }
         public Task StopMindBridgeAsync(CancellationToken ct) => session!.Rpc.Mcp.StopServerAsync(MindBridgeProtocol.ServerName, ct);
         public async Task<bool> SessionAuthenticatedAsync(CancellationToken ct) => (await session!.Rpc.GitHubAuth.GetStatusAsync(ct)).IsAuthenticated;
+        public async Task<string?> ReadModelAsync(CancellationToken ct) => (await session!.Rpc.Model.GetCurrentAsync(ct)).ModelId;
         public async Task<IReadOnlyList<CodingToolMetadata>?> ReadToolsAsync(CancellationToken ct)
         {
             await session!.Rpc.Tools.InitializeAndValidateAsync(ct);

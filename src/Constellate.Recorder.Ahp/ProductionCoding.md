@@ -821,3 +821,82 @@ tasks, and triggers the cleanup-claim case by closing the peer only after receiv
 original disposeSession request. Its1 red regression,2 targeted green,52 class green and553 full
 green results do not identify the original Windows CI transport failure's cause. The deadline test
 and all production timeouts/ownership guards remain unchanged. It is excluded from this proof patch.
+
+## C7 fixed coding route and reported readback
+
+This bounded source increment follows the accepted route-qualification replan recorded in
+`docs/reviews/2026-11-16-copilot-route-qualification.md`. The completed catalogue query reports
+the single candidate Enabled while canonical ToolCalls remains NotReported. Requiring that
+optional field to be true was our selection rule, not a discovered SDK precondition. Keep the
+unknown unchanged; neither catalogue eligibility nor this configuration proves entitlement,
+free use, model/tool compatibility or which provider serves later tokens.
+
+Trusted application input can opt in with `CodingRunLimits.ModelRoute = CodingModelRoute.Gpt6Luna`.
+Default remains Default. Undefined enum values are rejected by the run constructor before owned
+directories, runtime factory invocation or startup. The fixed mapping is internal and contains
+only the literal `gpt-6-luna`; no arbitrary model string, picker, provider/account selection,
+capability override, model switch, catalogue read or retry/fallback chain is exposed.
+
+The private SDK session adapter maps the opt-in into SessionConfig.Model when creating each
+fresh coding context. The shared EmptyLauncher/session factory is unchanged. Default coding
+behavior leaves the model configuration alone and makes NO new model-readback call. For the
+explicit route only, Prepare reads that original session's public pinned
+`session.Rpc.Model.GetCurrentAsync().ModelId` after both existing authentication checks and
+before bridge/offer preparation. It must equal the configured literal ordinally. Null, blank,
+different/case-variant values and read faults reject generically at the fixed ModelReadback
+diagnostic stage; no observed model ID or native error enters the public diagnostics.
+
+The same owned operation gate and deadline cover the read. Cancellation, disposal and observation
+overflow are checked after the awaited result, including synchronous cancellation/disposal inside
+an already-completed fake result, before bridge work can advance. A failed/cancelled preparation
+cannot be retried or admit execution. Existing original ownership, exact-ID cleanup, four committed
+starts, exact-six offers, inference/permission leases and file/recording receipts are preserved.
+Readback is a reported session-selection fact, not provider/token provenance or readiness to bill.
+
+No private qualification harness is changed here. A later separately reviewed experiment may use
+one fresh Importer send, with actual correlated tools, Applied source receipt, immutable bytes/full
+hash and confirmed cleanup. It must stop on rejection or uncertainty without trying another route.
+Other roles, source execution, human approval and the complete story remain separate acceptance.
+
+### Source verification and limits
+
+Tests use the existing controlled runtime, synthetic owned Git workspace/outbox and pure pinned
+configuration helpers. No actual CopilotClient/runtime/session/auth/model/metadata, generated source
+execution, native UI or reference project runs. The fixed mapping/configuration helper tests do
+not claim the native runtime accepted the opt-in. This increment starts at main cda0381.
+
+Meaningful behavioral RED, after the tests/scaffolding compile successfully:
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~CodingModelRoute" --logger "console;verbosity=minimal"
+```
+
+Terminal exit1:13 failed,2 passed,0 skipped,3seconds test duration/8.819seconds command. Assertions
+expose missing opt-in mapping/readback, undefined enums accepted and missing/mismatched/faulted/
+cancelled reads incorrectly preparing. Both already-preserved default cases pass. No compilation
+failure is counted as RED. This was direct terminal output, chunk7b9317, with no yielded handle.
+
+Corrected affected checks:
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~CodingModelRoute|FullyQualifiedName~SourceQualifiedDiscovery|FullyQualifiedName~ProductionOptionsKeepInferenceDenied|FullyQualifiedName~OwnsOneFreshGitWorkspaceAndStateAndCreatesOnlyAnExplicitlyEmptySession" --logger "console;verbosity=minimal"
+```
+
+Original65861 polled terminal, exit0:48 passed,0 failed,0 skipped,13seconds tests. This includes
+21 route cases covering default/configuration mapping, invalid enum, reported match/mismatch,
+pending/completed cancellation/disposal, private failure and existing auth/bridge/offer guards.
+It also reruns relevant pre-existing discovery/auth/EmptyLauncher regressions. No production
+source or test changes follow that green result.
+
+Full AHP command (original64674 retained to terminal):
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+```
+
+Original64674 terminates exit0:585 passed,0 failed,0 skipped,1minute12seconds tests (564 baseline
+plus21 new route cases). No original test handle remains running. The seven-path source/test/doc
+candidate is frozen for independent correctness/design reviews; neither closure nor native
+compatibility is claimed yet. Only this component report changes after the final green results;
+no unchanged test is restarted for an observation timeout or documentation edit. Integrated/native
+qualification remains required; source green is not admission.

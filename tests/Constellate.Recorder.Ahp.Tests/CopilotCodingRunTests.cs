@@ -472,6 +472,8 @@ public sealed partial class CopilotCodingRunTests
         internal string? Failure;
         internal bool EnforceFilter, EmulateSessionPersistence;
         internal string? BaseDirectory;
+        internal string? ReportedModel = "gpt-6-luna";
+        internal Func<CancellationToken, Task<string?>>? ReadingModel;
         internal Action<string>? Returning;
         internal Func<Context, string, string, Task<string>>? Sending;
         internal TaskCompletionSource<string>? PendingCreate;
@@ -491,7 +493,7 @@ public sealed partial class CopilotCodingRunTests
         private SessionConfig? config;
         internal SessionConfig? Config => config;
         internal int Deleted, BorrowedRuntimeStops;
-        internal int Sends, Aborts;
+        internal int Sends, Aborts, ModelReads;
         internal string[]? Offered;
         internal List<string[]> Offers { get; } = [];
         internal List<string> PreparationCalls { get; } = [];
@@ -543,6 +545,11 @@ public sealed partial class CopilotCodingRunTests
         }
         public Task<bool> SessionAuthenticatedAsync(CancellationToken ct)
         { parent.Returning?.Invoke("session"); return Task.FromResult(parent.Failure != "session-auth"); }
+        public Task<string?> ReadModelAsync(CancellationToken ct)
+        {
+            ModelReads++; PreparationCalls.Add("model"); parent.Returning?.Invoke("model");
+            return parent.ReadingModel?.Invoke(ct) ?? Task.FromResult(parent.ReportedModel);
+        }
         public Task<IReadOnlyList<CodingToolMetadata>?> ReadToolsAsync(CancellationToken ct)
         {
             var discovery = Offered?.Contains("mcp:*", StringComparer.Ordinal) == true;
