@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceFingerprint": "72e9fee25a5b60795f89ab4bca333eac3b7280b57038feaec5c4f82c6485a8fd",
-  "updatedAt": "2026-11-16T11:35:51.0751591+00:00",
+  "sourceFingerprint": "9cd0ed35dd49a71e9fd59943ff6db10670f801d02abb13aa82544a2845b1b808",
+  "updatedAt": "2026-11-16T11:43:30.3252202+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Real SDK observations now reach Relate and the app read model.",
   "summary": "782 tests pass locally and in CI on Windows, macOS and Linux. A fresh 6.22-second recording run without a model commits 52 observations with verified receipts, cleanup and pure app state. Bounded execution is in implementation; actual coding and model latency remain next.",
@@ -750,6 +750,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "Source-generation helper passes both source reviews",
+      "detail": "Required early-failure reporting fix now keeps unobserved event/source counts and unrun presentation unknown. Original failures and actual returned receipts are preserved. Helper remains unbuilt/unrun until C code reviews and integration; no model or source execution occurred."
+    },
+    {
+      "title": "First execution cases pass on the synthetic boundary",
+      "detail": "Owner reports 12 required cases reproduced failing, then passing: HTTP-only transport, streamed cancellation, exact identity/permissions and early message correlation. Broader cancellation/source/next-role checks and full AHP verification continue. Main remains the verified 782-test checkpoint."
+    },
+    {
+      "title": "Fresh source-generation probe prepared without execution",
+      "detail": "Private coordinator helper implements the reviewed importer/control instructions, actual host receipts, immutable source capture and canonical-order checks. It stops before source compilation and has not been built or run; C code review and integration are prerequisites."
+    },
     {
       "title": "First source integration plan passes both rechecks",
       "detail": "Independent correctness and design reviews accept the corrected importer/control instructions and evidence limits. Phase2b implementation and frozen-code reviews remain separate; no model has run."
