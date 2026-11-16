@@ -16,11 +16,15 @@ Backend exit requires all four conditions:
 
 1. Required correctness/design findings are closed: the bounded publication repair passes both.
 2. Required integrated tests pass:3563ce8 full run35923 exits0,1257 passed/0 failed/0 skipped.
-3. Platform checks on the repaired accepted revision are terminal and passing: still pending.
+3. Platform checks on the repaired accepted revision are terminal and passing: c40be8e
+   macOS/Linux pass1257/0/0, but Windows finishes1256/1/0 with one recorder test handshake failure.
 4. Replay verifies the accepted result:3563ce8 authored replay exits0 with21 applied events,
    only chat1 stale, correct passing provenance and UI uninitialized. Owned process10940 is absent.
 
-The gate is **open/not passed** while current-source platform acceptance is pending. A green
+The gate is **open/not passed** pending fresh platform acceptance of the reviewed recorder
+fixture repair. Candidatebb130b9 passes19 focused/564 full and independent19; both final reviews
+close. It changes one test file, preserves production/deadlines and does not prove original cause.
+See [handshake evidence](reviews/2026-11-16-recorder-handshake-fixture.md). A green
 component or merged increment alone cannot close it. Independent eligible work stays inside the
 active phase; user-requested documentation/dashboard work does not start public application UI.
 
@@ -210,8 +214,9 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Finish H9: publish the reviewed repaired source and require terminal current-platform passes.
-   Local full integration and current authored replay already pass. Keep all original evidence.
+1. Finish H9: publish the reviewed recorder-fixture repair and require fresh all-platform passes.
+   Runtime inputs/replay remain unchanged; current CI supplies full integrated verification.
+   Preserve deadlines/assertions and all original evidence. Public UI stays planned.
 2. After H9 acceptance, begin D10 public workflow actions using the existing human composer and
    explicit source acknowledgement. No implementation/preparation before the gate.
 3. Qualify actual source after changed usable quota; complete the joint live evidence cohort

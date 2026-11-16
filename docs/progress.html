@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "0f2498fa07be023f8575f62f06b0e595dadcb2f1d2288c1e0706aeee2bec91d3",
-  "updatedAt": "2026-11-16T17:17:02.6989712+00:00",
+  "sourceFingerprint": "ffef2f1d69a0c952b1d7478a219693230e988b1ace8e42239253879f309c705d",
+  "updatedAt": "2026-11-16T17:36:35.8515851+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Backend repair passes integrated verification.",
-  "summary": "Current phase: H9 backend acceptance. Reviewed publication resilience integrates3563ce8; the full Windows solution passes1,257 tests with0 failures/skips and authored replay passes. Repaired-source platform checks remain required. Public workflow UI remains deferred. Actual model source is blocked by observed Copilot quota exhaustion.",
+  "headline": "Recorder fixture repair is reviewed and integrated.",
+  "summary": "H9 stays active. The one-file recorder fixture repair passes19 focused and564 full tests, with independent19 and both final reviews closed. Production code and deadlines are unchanged. Fresh current-source platform CI is next; public UI remains planned and actual model source awaits quota.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -117,7 +117,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/43912825769",
-    "note": "All3 jobs terminate success:11 suites1254/0/0 and freshness on Windows133458993612, Linux133458993068 and macOS133458993934. This predates the publication repair3563ce8/local1257; separate repaired-source platform acceptance remains required. Older0fe6cc6 Windows133433257584 remains independently in Test, not restarted."
+    "note": "Last all-platform green:ec8a87a/1254. Current repaired c40be8e CI43916757476:macOS133472863310 and Linux133472864091 pass11 suites1257/0/0; Windows133472864054 finishes1256/1/0 with one AHP initialization cancellation. All freshness checks pass. Publication fixture61 passes on Windows. H9 remains open. Old0fe6cc6 Windows is terminal cancelled as superseded, with no full result/hang attribution."
   },
   "gates": [
     {
@@ -153,7 +153,7 @@
     {
       "task": "H9",
       "title": "Finish backend platform acceptance",
-      "reason": "The reviewed repair passes all1257 integrated tests and the required authored replay. Publish the accepted source and require current Windows/macOS/Linux terminal results before opening the next package."
+      "reason": "Fix and independently review the observed recorder-fixture handshake failure, then require current integrated/platform/replay acceptance. Windows1256/1 keeps H9 open despite local/macOS/Linux1257 passing. Public UI preparation does not start."
     },
     {
       "task": "D10",
@@ -415,9 +415,9 @@
       "summary": "Readiness, recording, execution and fixed fault diagnostics are reviewed. Fifth actual attempt reports QuotaExceeded/HTTP402; source generation awaits changed availability.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "bounded execution accepted after fixes",
+        "correctness": "handshake fixture accepted",
         "design": "accepted",
-        "report": "reviews/2026-11-16-coding-execution.md"
+        "report": "reviews/2026-11-16-recorder-handshake-fixture.md"
       },
       "tasks": [
         {
@@ -1100,7 +1100,7 @@
           "id": "H9",
           "title": "Accept the integrated backend before public UI work",
           "status": "active",
-          "detail": "Reviewed repair3563ce8 passes all1257 integrated tests and authored replay21 events with owned cleanup. Current-source platform acceptance remains pending; public UI is deferred.",
+          "detail": "Windows failure has a reviewed one-file recorder-fixture repair:19 focused/564 full and independent19 pass. Production deadlines/assertions are unchanged. New full platform CI is required before H9 acceptance; D10 remains planned.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
@@ -1113,6 +1113,30 @@
     }
   ],
   "activity": [
+    {
+      "title": "Recorder handshake fixture closes both final reviews",
+      "detail": "Exactone-filebb130b9 repairs prearmed/retained fake-peer startup and joins both originals before disposal. Owner19focused/564full and independent19 pass; both immutable reviews close. Production/budgets unchanged. Root integrates the same frozenhash and will require fresh all-platform acceptance; original remote cause is not claimed."
+    },
+    {
+      "title": "Windows finds one recorder test handshake failure",
+      "detail": "Current c40be8e WindowsCI terminates1256/1/0 across11 suites. Invalid-chat-provider theory cancels in its initial2s initialize send before binding assertions. Fixture61 passes. Recorder owner audits peer-start/retained-task coordination; no unchanged-source rerun, deadline/assertion weakening or UI work. Mac/Linux1257 and local/replay evidence remain separate."
+    },
+    {
+      "title": "Linux also passes repaired-source verification",
+      "detail": "c40be8e Linux133472864091 and macOS133472863310 each pass all11 suites1257/0/0 and freshness. Windows133472864054 is the only remaining platform check. No backend acceptance or public UI start is inferred early."
+    },
+    {
+      "title": "Repaired revision passes macOS",
+      "detail": "c40be8e job133472863310 terminates success:all11 suites1257 passed/0 failed/0 skipped and progress freshness. Windows/Linux remain in Test; H9 stays open and D10 stays planned."
+    },
+    {
+      "title": "Current platform tests run; obsolete run is closed",
+      "detail": "All3 c40be8e jobs are authoritatively in Test. Runtime/test/build/workflow inputs match the locally verified3563ce8. gh run cancel43905546063 exits0; oldWindowsjob then confirms cancelled, superseded by ec8a87a all-platform success. Only58 completed fixture passes precede App start in its log; it is not counted green and cause remains unknown."
+    },
+    {
+      "title": "Reviewed repair and task map published",
+      "detail": "git push exits0,ec8a87a..c40be8e, under the explicit destination/future-build authority. Current-source CI43916757476 is queued. Local1257/0/0 and authored replay pass; H9 remains active until current platform results pass. Public UI remains planned."
+    },
     {
       "title": "Dependency dashboard closes both independent reviews",
       "detail": "68-task predecessor/phase/blocker model and offline graph accepted after strict-array, cut-gate, directional-label and stale-status fixes. Independent14case validation/NodeVM runtime checks pass; RootStampCheck passes68/1257. H9 is the sole active implementation package; public UI remains deferred. No browser/native UI ran."

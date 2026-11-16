@@ -458,3 +458,43 @@ On3563ce8, `./demo/replay.ps1 -Verify -Moment Passing` also exits0:21 applied au
 only chat1 stale, one correct passing provenance row, UiInitialized=false. Exact owned process
 10940 is absent afterward. The command runs neither a harness nor a recovery check. Repaired
 source platform checks remain required before H9 acceptance; public UI remains deferred.
+
+
+## Current platform verification and superseded-run settlement
+
+On continuation, c40be8e CI43916757476 is authoritatively in Test on macOS133472863310,
+Windows133472864054 and Linux133472864091. `git diff --quiet 3563ce8..c40be8e -- src tests
+fixture demo tools/relate Directory.Build.props global.json Constellate.slnx .github/workflows/ci.yml`
+exits0: runtime/test/build/workflow inputs match the local1257 and replay-verified source. The
+intervening change is the reviewed tracking documentation/tooling. No additional C#test/replay
+is repeated solely for metadata. Required current platform terminal results remain pending.
+
+Old43905546063 is superseded by terminal ec8a87a all-platform success plus the current repaired
+workflow. `gh run cancel 43905546063 --repo joslat/Constellate` exits0 and requests cancellation;
+the same authoritative old job133433257584 subsequently becomes completed/cancelled. It is
+never counted as a pass or restarted. Its now-available log contains one completed suite,
+Fixture58/0/0, then App test-project start and cancellation acknowledgement. There is no full
+solution/App result or original hang attribution. This is settlement of an obsolete owned run,
+not cancellation merely because observation was quiet. New accepted-source checks remain the gate.
+
+
+## c40be8e terminal platform results and new recorder-fixture failure
+
+CI43916757476 terminates: macOS133472863310 and Linux133472864091 each pass all11 suites,
+1257/0/0 and freshness. Windows133472864054 finishes all11 suites1256/1/0 with freshness.
+Its fixture61 passes, establishing the controlled Windows publication-resilience branches.
+No testhost abort/hang-timeout occurs; Blame reports all tests finished and no sequence file.
+
+The sole failure is AgentHostTestSessionLauncherTests.
+UnprovenOrNonemptyChatCannotBecomeABindingButOnlyItsOwnedSessionIsCleanedUp, parameter
+invalid-chat-provider,2seconds. OperationCanceledException originates at PipeStream /
+ManagedWebSocket.SendFrameFallbackAsync, through AgentHostRpcConnection.SendAsync137 /
+RequestAsync128 / InitializeAsync108 / AgentHostTestSessionLauncher.InitializeAsync57 /
+test112. This is initial handshake, before the mismatched-provider binding assertion. AHP has
+563 pass/1 fail; other suites pass. The failure is not attributed to a real harness or the
+publication change. The test queues its fake peer through Task.Run; the existing
+InitializeClientAsync helper starts the receive first and retains/joins original tasks.
+The C owner audits that concrete coordination/retention gap while preserving2s operation/
+creation,500ms shutdown and10s fixture limits and strict binding assertions. No unchanged
+rerun or product UI preparation occurs. H9 remains open until the reviewed repair and current
+verification pass. Initial diagnosis is a hypothesis; original scheduling cause is not proven.
