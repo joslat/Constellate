@@ -42,3 +42,25 @@ No reference project was written to, built, run or had Git state changed.
 
 The same reviewer subsequently inspected CodingAnchors.cs and Client/CodingHookAnchors.cs to
 verify optional recall anchors and their bounds; this remained read-only source inspection.
+
+## 16 November: implemented package and protocol use
+
+- Neo4j.Driver6.3.0 and official ModelContextProtocol.AspNetCore2.4.0 are package dependencies;
+  Constellate's ledger/dispatcher code is fresh. The fixed checkpoint queries originate in this
+  repository's design/lab, not an imported reference implementation.
+- The published AgentMemory.McpHost2.3.1 package (MIT AND Apache-2.0 package licence) is downloaded
+  unchanged as test infrastructure and executed in isolated helper tests. Coding hook client,
+  renderer/config/session normalization and native hook samples were consulted read-only; no
+  reference checkout was built/run/copied. Measured compatibility and limits are documented in
+  src/Constellate.Recorder.Hooks/AgentMemoryCompatibility.md.
+- VS Code local endpoint discovery, state protocol and browser client documentation/implementation
+  were read-only references for a fresh BCL C# read client. Official AHP lifecycle/subscription
+  specifications supplied protocol names. No VS Code file was imported or executed.
+- DemoBrain's custom-control, replay and headless-test patterns were inspected for the fresh
+  Avalonia app. No private reference code or asset was copied.
+
+Third-party font asset: JetBrainsMono-Regular.ttf v2.304 was downloaded from official JetBrains
+upstream, with SIL Open Font License1.1 in src/Constellate.App/Assets/Fonts/OFL.txt. The font is
+embedded unchanged; licence words are retained, with one trailing-space formatting cleanup.
+Avalonia12.1.6 and its Inter font package are NuGet dependencies. No reference-project file is
+proposed under Taken, and no project references an external source folder.

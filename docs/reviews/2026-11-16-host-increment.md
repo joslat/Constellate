@@ -35,3 +35,19 @@ Coordinator ran dotnet build Constellate.slnx -c Release on integrated50354a2:
 Build succeeded,0 warnings,0 errors. Not run at that point: real host/Relate eight-step integration,
 installed AgentMemory helper, native app lifetime composition, live harness, macOS/Linux execution,
 init/config generation or release packaging. Those remain required; no whole-track completion claim.
+
+## Measured helper and replay follow-ups
+
+The unchanged published helper actually dropped oversized context although the host had issued its
+revisions. Three host requirement tests failed before9880cd3. The reviewed fix budgets full default-
+STJ response5904 UTF16 characters plus64KiB, retains whole rules and continues after oversized items.
+Host suite then passed38. Four actual packaged-helper tests now confirm exact retained text/ids,
+including Unicode/CRLF and skip-large/continue; both independent reviews closed and small fresh-
+delivery/cleanup test improvements were applied. Source870aa0f is integrated.
+
+Reviewed0380671 adds application-only RecordingReplay authored/recorded import. It structurally
+validates the complete input before per-event commits, preserves sequence/content/offset/disposition,
+and excludes ComposerWords authority. No new tool/route/store operation exists. Focused14 tests
+passed, including real Relate21-event authored and recorded/raw-delivery replay; full Host52passed.
+This restores a presentation replay, not operational owner/composer authority; use H's clone workflow
+for the latter. Both reviewers accepted. App lifetime integration remains separately under review.

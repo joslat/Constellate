@@ -74,3 +74,16 @@ acquisition script. A new test rejects an unverified executable before process s
 creation. Focused verification passed2 tests; the full real-store suite then passed28,0 failed,
 0 skipped. The independent design reviewer accepted these changes and closed the remaining
 integration condition. A and B are now integrated; their actual cross-process loop is next.
+
+## Portable Markdown identity follow-up
+
+Real Windows readback showed name/filename sanitization changed revision:uuid to revision_uuid.
+The initial lookup returned no row; an explicit original-id regression failed before the fix.
+Reviewed6811e5e exports exact id/key properties independently of safe deterministic filename names
+and uses logical properties for links. Filenames contain a readable ASCII prefix and full identity
+SHA256 to avoid case/punctuation aliases. The Ledger records this correction to illustrative names.
+Two real readback tests cover spaces, mixed CRLF/LF, Unicode/emoji identities/text and case/colon/
+underscore aliases. The added Unicode case first exposed the test CLI reader's Windows OEM
+decoding; explicit UTF8 readback fixed that test harness issue. Both cases passed; full store suite
+passed31. Independent correctness/design reviews accepted the projection change. Not run: native
+macOS/Linux filesystem execution. Runtime storage remains parameterized Relate only.
