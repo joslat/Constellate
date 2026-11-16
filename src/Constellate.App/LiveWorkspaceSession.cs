@@ -17,7 +17,11 @@ public sealed class LiveWorkspaceStartupException(LiveWorkspaceStage stage)
     public LiveWorkspaceStage Stage { get; } = stage;
 }
 
-public sealed record LiveWorkspaceStatus(bool Ready, string Message, CodingRunStatus Coding, CodingRecordingStatus Recording);
+public sealed record LiveWorkspaceStatus(bool Ready, string Message, CodingRunStatus Coding, CodingRecordingStatus Recording)
+{
+    internal bool CloseConfirmed(bool disposalReturned) => disposalReturned && Coding.ShutdownReturned && !Coding.WasUncertain &&
+        !Coding.ObservationOverflowed && Recording.AcceptedObservationsDrained && Recording.ReceiptsConfirmed;
+}
 
 /// <summary>
 /// Owns a fresh private workspace, its host and four original coding contexts. It performs no model send.
@@ -40,6 +44,8 @@ public sealed class LiveWorkspaceSession : IAsyncDisposable
     public string TaskId => "resume-import";
     public int ProcessId { get; private set; }
     public ReplayController Controller => ledger!.Controller;
+    // The window borrows only the reader/composer connection; Program retains this whole owner.
+    internal LiveLedgerSession Ledger => ledger!;
     public LiveWorkspaceStatus Status
     {
         get

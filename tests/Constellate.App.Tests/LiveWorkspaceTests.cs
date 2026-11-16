@@ -274,7 +274,7 @@ public sealed class LiveWorkspaceTests
         public ValueTask DisposeAsync() { Disposed = true; return ValueTask.CompletedTask; }
     }
 
-    private sealed class Paths : IDisposable
+    internal sealed class Paths : IDisposable
     {
         public string Root { get; } = Path.Combine(AppContext.BaseDirectory, "LiveWorkspaceRuns", Guid.NewGuid().ToString("N"));
         public LiveWorkspaceOptions Options { get; }
@@ -287,7 +287,7 @@ public sealed class LiveWorkspaceTests
         public void Dispose() { Directory.Delete(Root, true); }
     }
 
-    private sealed class ControlledCoding(LiveCodingInputs inputs) : ILiveCodingRun
+    internal sealed class ControlledCoding(LiveCodingInputs inputs) : ILiveCodingRun
     {
         public LiveCodingInputs Inputs { get; } = inputs;
         public List<string> Calls { get; } = [];
@@ -296,13 +296,17 @@ public sealed class LiveWorkspaceTests
         public CancellationTokenSource? Cancel { get; init; }
         public CancellationTokenSource? CancelAfterPrepare { get; init; }
         public bool FailClose { get; init; }
+        public bool UncertainClose { get; init; }
+        public bool MissingShutdown { get; init; }
+        public bool MissingCloseReceipts { get; init; }
         public bool OmitPrepared { get; init; }
         public Action? BeforeClose { get; set; }
         public int Closes { get; private set; }
         private bool recorded;
         public bool Prepared { get; private set; }
-        public CodingRunStatus Status => new(true, false, false, Closes > 0);
-        public CodingRecordingStatus RecordingStatus => new(true, 4, 0, 4 + CloseReceipts.Count, false, true, true);
+        public CodingRunStatus Status => new(true, false, UncertainClose && Closes > 0, Closes > 0 && !MissingShutdown);
+        public CodingRecordingStatus RecordingStatus => new(true, 4, 0, 4 + CloseReceipts.Count, false,
+            !(MissingCloseReceipts && Closes > 0), !(MissingCloseReceipts && Closes > 0));
         public Task CreateAsync(CancellationToken ct) { Stage("create", ct); return Task.CompletedTask; }
         public async Task StartRecordingAsync(CancellationToken ct)
         {
