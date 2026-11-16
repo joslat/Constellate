@@ -3,8 +3,12 @@
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
 Status: read-only AHP feasibility, hook-helper compatibility, owned SDK identity and private four-tool
-catalogue are verified. Core C235 tests and Hooks4 pass locally; actual model coding/turns/files/stops
-remain open. Next follow [the production coding increment](C-live-coding-increment.md). Use a separate track/recorder worktree. Follow [track-increments.md](../track-increments.md)
+catalogue are verified. The [reviewed coding foundation](../reviews/2026-11-16-coding-foundation.md)
+passes299 AHP tests and Hooks4; full integration passes644. One
+[actual four-context preflight](../reviews/2026-11-16-four-context-preflight.md) verifies binding
+and first-session auth, but readiness and per-context cleanup remain unconfirmed. Add bounded
+diagnostics before another fresh no-model check. Actual model coding/turns/files/stops remain open.
+Next follow [the production coding increment](C-live-coding-increment.md). Use a separate track/recorder worktree. Follow [track-increments.md](../track-increments.md)
 and the two independent review rounds in [execution-rules.md](../execution-rules.md).
 
 ## Goal and ownership

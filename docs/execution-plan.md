@@ -11,15 +11,21 @@ not approve contracts or change product scope.
 - Goal: amended to include that full authority and verified active through native goal readback.
 - Contracts: P1-P9 applied, independent correctness/design review accepted, and all six findings fixed with failing-before/passing-after regression evidence.
 - Current work: the requested [visual progress dashboard](progress.html) is verified and reviewed;
-  design the production coding/controller and actual event/file capture after verified private MCP attachment. The
+  the C production foundation is independently reviewed/integrated: four owned
+  contexts, exact tool-offer gate and role-scoped source tools,299 synthetic-boundary tests passing.
+  One [actual four-context no-model preflight](reviews/2026-11-16-four-context-preflight.md) verifies
+  all four bindings and the first context's authentication, then fails readiness before offer
+  verification. Ledger changes/source callbacks are0; owned shutdown returned and process count is0.
+  One private descriptor remains, so per-context cleanup is unconfirmed despite runtime shutdown.
+  Add reviewed bounded diagnostics before another fresh compatibility check. The
   session-bound MCP bridge, recorded Timeline/Memory and live composer components are integrated.
 - Recorded-loop evidence: real A/B/E process/HTTP/MCP/Relate loop, canonical app parity and the
   isolated D/H launcher pass. The launcher imports authored events; it does not execute a harness.
   Native desktop visual acceptance remains outstanding; headless comparisons cover the three
   Workspace moments. This is Gate1 implementation readiness, not whole-track or live-loop completion.
-- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet` on25eb6d9:
-  exit0, 580 passed, 0 failed, 0 skipped.
-  Contracts68, A31, Mind6, Host66, C235+4, D53, E31+26, F59, G1. G's one scaffold test is
+- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet` on a083416:
+  exit0,644 passed,0 failed,0 skipped.
+  Contracts68, A31, Mind6, Host66, C299+4, D53, E31+26, F59, G1. G's one scaffold test is
   explicitly not implemented memory evidence. The H launcher is integrated in421dc3c; its
   root-checkout verification exits0 and its owned child was confirmed stopped.
 - Readiness review: [independent findings](reviews/2026-11-16-plan-readiness.md); milestone slices and shared ownership recorded in [track-increments.md](track-increments.md).
@@ -29,7 +35,8 @@ not approve contracts or change product scope.
 - Event authority: [reviewed amendment](reviews/2026-11-16-event-authority-amendment.md) adds an
   explicit trusted EventContext argument; network event shape and ten operations remain unchanged.
 - CI43835028862 at70d6dee passes580 tests on each of Windows/macOS/Linux on its first attempt,
-  0 failures/skips. An earlier473-test Windows run had one native Relate readback access violation;
+  0 failures/skips. The docs-only follow-up43836175044 atdc42c68 also passes all11 suites/580
+  tests with0 failures/skips on each platform and passes dashboard freshness. An earlier473-test Windows run had one native Relate readback access violation;
   its unchanged-source rerun and10 further focused local attempts passed.
   [The incident remains unresolved](reviews/2026-11-16-relate-native-readback.md), with reviewed
   bounded failure diagnostics integrated. This is observed green execution, not a claimed native fix.
@@ -46,6 +53,11 @@ not approve contracts or change product scope.
   shutdown acknowledgements,0 remaining processes/descriptors,2.67seconds. No prompt, model/tool
   execution, supplied external credential, authentication flow or UI ran. Public offered tools,
   actual coding/file capture and the full live story remain open.
+- A separate [status-only existing-login probe](reviews/2026-11-16-sdk-existing-login.md) passed
+  in1.51seconds with0 inference attempts and confirmed owned shutdown. It did not create a session
+  or prove session authorization, entitlement or tool access. The reviewed
+  [initial-assumption strategy](reviews/2026-11-16-live-initial-assumptions.md) uses actual model/MCP
+  first proposals and reads; it introduces no bootstrap bypass or controller-created delivery.
 - F strict quota-field acquisition42eec0e is reviewed/integrated (59 tests). One actual quota-only
   probe reports Available=true, FieldPresenceVerified=true and three windows; no account identity
   or usable gauge is established. Account continuity, reset semantics, UI and remaining F scope
@@ -105,7 +117,7 @@ record the 15 November run. These are historical results, not checks rerun on 16
 |---|---|---|---|
 | A Store | Reviewed/integrated;31 real tests, host loop and portable Markdown identity pass | Later live configuration | Live persistence/recovery and later shared-store integrations |
 | B Mind host | Reviewed/integrated;66+6 tests; private one-session stdio bridge | Positive live session binding | Real chats using the four tools; composer remains human-only |
-| C Recorder | Integrated235 AHP+4 helper tests; actual owned SDK binding/private catalogue/cleanup verified | Production coding and live event/file capture | Real Copilot events within a second, with calls/stops and exact file identities |
+| C Recorder | Integrated299 AHP+4 helper tests; coding foundation reviewed; actual one-session catalogue/cleanup verified | Actual four-context tool-offer check, coding and live event/file capture | Real Copilot events within a second, with calls/stops and exact file identities |
 | D App | Reviewed/integrated53 tests; Workspace, Timeline, ledger Memory, feed/composer | Live startup and connector wiring | Actual live interaction, remaining views and native/manual acceptance |
 | E Fixture/checks | Reviewed/integrated26+31 tests; exact-source runner, process checks, AgentEval and receipts | Actual session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | Reviewed strict source/policy59 tests; one actual quota-only probe | Account/reset semantics and source comparison; later ordered additions | Copilot gauge agrees with source; hand-over session reads the mind |
