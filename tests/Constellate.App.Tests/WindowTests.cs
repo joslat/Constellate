@@ -1,0 +1,290 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.LogicalTree;
+using Avalonia.Threading;
+using Constellate.Contracts;
+using Xunit;
+
+[assembly: AvaloniaTestApplication(typeof(Constellate.App.Tests.HeadlessApp))]
+
+namespace Constellate.App.Tests;
+
+public static class HeadlessApp
+{
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().WithInterFont().UseSkia()
+        .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+}
+
+public sealed class WindowTests
+{
+    [AvaloniaFact]
+    public void InstalledAssumptionHasNeutralStrokeWhileWaitingReplacementHasAmberStroke()
+    {
+        var controller = new ReplayController(ReplayTests.AssumptionAndPendingReplacement());
+        controller.Seek(3);
+        controller.Select("checkpoint-r1");
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            Settle();
+            Assert.Equal(0, AmberPixelsAtRule(160));
+            controller.ShowMoment(StoryMoment.Waiting);
+            Settle();
+            Assert.True(AmberPixelsAtRule(570) > 0, "The actual waiting replacement must retain its amber stroke.");
+        }
+        finally { window.Close(); }
+
+        int AmberPixelsAtRule(double sceneX)
+        {
+            var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
+            var center = canvas.TranslatePoint(new Point(canvas.Bounds.Width * sceneX / 1000, canvas.Bounds.Height * 105 / 550), window)!.Value;
+            using var frame = window.CaptureRenderedFrame()!;
+            using var stream = new MemoryStream();
+            frame.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            using var bitmap = SkiaSharp.SKBitmap.Decode(stream.ToArray());
+            var scale = frame.PixelSize.Width / window.ClientSize.Width;
+            var count = 0;
+            for (var y = (int)((center.Y - 18) * scale); y <= (int)((center.Y + 18) * scale); y++)
+            for (var x = (int)((center.X - 18) * scale); x <= (int)((center.X + 18) * scale); x++)
+            {
+                var pixel = bitmap.GetPixel(x, y);
+                if (pixel.Red > 230 && pixel.Green is > 130 and < 205 && pixel.Blue < 60) count++;
+            }
+            return count;
+        }
+    }
+
+    [AvaloniaFact]
+    public void PassingCheckWithoutAppliedDeliveryDoesNotClaimAFreshSessionGotTheRule()
+    {
+        var records = RecordedStory(rawDeliveries: true);
+        var controller = new ReplayController(ReplayDocument.FromRecordedEvents(records));
+        controller.ShowMoment(StoryMoment.Passing);
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            Settle();
+            using var frame = window.CaptureRenderedFrame();
+            Assert.NotNull(frame);
+            var labels = Labels(window);
+            Assert.DoesNotContain(labels, text => text.Contains("fresh session", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(labels, text => text == "The recovery check passes · a unique recorded path is unavailable");
+            Assert.Equal("A unique recorded path to your words is unavailable for this check.", Find<WorkspaceCanvas>(window, "WorkspaceCanvas").PathGuidance);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void AmbiguousAppliedPathsDoNotDenyTheDeliveriesOrPromiseAHighlight()
+    {
+        var records = RecordedStory(rawDeliveries: false).ToList();
+        var original = records.Single(item => item.Event.Seq == 19).Event;
+        var payload = System.Text.Json.Nodes.JsonNode.Parse(original.Payload.GetRawText())!;
+        payload["Packet"]!["id"] = "second-valid-packet";
+        var another = original with { Seq = 22, SourceId = "test:another-delivery", Payload = System.Text.Json.JsonSerializer.SerializeToElement(payload) };
+        records.Add(new RecordedEvent(another, new EventReceipt("receipt-22", another.Workspace, another.SourceId, another.Seq),
+            new EventMetadata(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false)));
+        var controller = new ReplayController(ReplayDocument.FromRecordedEvents(records));
+        controller.Seek(22);
+        controller.Select("ImportBatch.cs@2");
+        Assert.Equal(2, controller.Scene.Deliveries.Count(delivery => delivery.Session == "chat-4"));
+        Assert.Empty(controller.Scene.Trace("r2-17-before"));
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            Settle();
+            using var frame = window.CaptureRenderedFrame();
+            Assert.NotNull(frame);
+            var labels = Labels(window);
+            Assert.Contains(labels, text => text == "The recovery check passes · a unique recorded path is unavailable");
+            Assert.DoesNotContain(labels, text => text.Contains("rule delivery is not reported", StringComparison.Ordinal));
+            Assert.Equal("A unique recorded path to your words is unavailable for this check.", Find<WorkspaceCanvas>(window, "WorkspaceCanvas").PathGuidance);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void PassingCheckOffersHighlightOnlyWhenUniqueAndNotAlreadySelected()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
+            Assert.Null(canvas.PathGuidance);
+            controller.Select("ImportBatch.cs@2");
+            Assert.Equal("Select the passing check to light the recorded path back to your words.", canvas.PathGuidance);
+            controller.Select("r2-17-before");
+            Assert.Null(canvas.PathGuidance);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void CanonicalRecordingKeepsItsOriginAndRecoveryMetadataInTheRenderedWindow()
+    {
+        var controller = new ReplayController(ReplayDocument.FromRecordedEvents(RecordedStory(rawDeliveries: true)));
+        controller.ShowMoment(StoryMoment.Passing);
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            Settle();
+            var labels = Labels(window);
+            Assert.DoesNotContain(labels, text => text.Contains("authored", StringComparison.OrdinalIgnoreCase));
+            Assert.DoesNotContain("design preview", window.Title, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains(labels, text => text.Contains("STORE RECORDING", StringComparison.Ordinal));
+            Assert.Contains(labels, text => text.Contains("raw-only", StringComparison.Ordinal));
+            Assert.Contains(labels, text => text.Contains("export pending", StringComparison.Ordinal));
+            Assert.Contains(labels, text => text.Contains("late", StringComparison.Ordinal));
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void EarlierReplayMomentsCannotClaimTheControlDeliveryThatHasNotHappened()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.Seek(4);
+        controller.Select("checkpoint-r1", InspectorTab.Inspector);
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            Settle();
+            var labels = Labels(window);
+            Assert.DoesNotContain(labels, text => text.Contains("Chat 2 received", StringComparison.Ordinal));
+            Assert.DoesNotContain(labels, text => text.Contains("chat-2 was given", StringComparison.Ordinal));
+            Assert.Contains(labels, text => text.Contains("no summary.format delivery at this replay moment", StringComparison.Ordinal));
+            controller.Seek(8);
+            Assert.Contains(Labels(window), text => text.Contains("chat-2 was given", StringComparison.Ordinal));
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void OffsetObservationsAreConvertedBeforeLabellingTheirTimesUtc()
+    {
+        var document = ReplayDocument.FromAuthoredEvents(ReplayTests.Story().Events.Select(item => item with { At = item.At.ToOffset(TimeSpan.FromHours(1)) }));
+        var controller = new ReplayController(document);
+        controller.ShowMoment(StoryMoment.Passing);
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            Settle();
+            Assert.Contains("10:58:00 UTC", Labels(window));
+            Assert.DoesNotContain("11:58:00 UTC", Labels(window));
+            controller.Select("chat-4");
+            Assert.Contains("Started 10:49 UTC", Labels(window));
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void StartupShowsAnUnavailableWindowForInvalidRecordingsAndUndefinedMoments()
+    {
+        var story = ReplayTests.Story().Events;
+        var directory = Path.Combine(AppContext.BaseDirectory, "InvalidRecordings");
+        Directory.CreateDirectory(directory);
+        var cases = new Dictionary<string, string[]>
+        {
+            ["malformed"] = ["{bad"], ["empty"] = [],
+            ["reordered"] = story.Reverse().Select(SceneEventJson.Serialize).ToArray()
+        };
+        foreach (var (name, lines) in cases)
+        {
+            var path = Path.Combine(directory, name + ".jsonl");
+            File.WriteAllLines(path, lines);
+            var window = App.CreateStartupWindow(["--events", path]);
+            window.Show();
+            try { Assert.Equal("Constellate — recording unavailable", window.Title); }
+            finally { window.Close(); }
+        }
+        var invalidMoment = App.CreateStartupWindow(["--moment", "99"]);
+        invalidMoment.Show();
+        try
+        {
+            Assert.Equal("Constellate — recording unavailable", invalidMoment.Title);
+            Assert.Contains(Labels(invalidMoment), text => text.Contains("--moment requires Waiting, Impact or Passing", StringComparison.Ordinal));
+        }
+        finally { invalidMoment.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void RenderTheActualWindowAtEachCheckpointMoment()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            foreach (var moment in Enum.GetValues<StoryMoment>())
+            {
+                controller.ShowMoment(moment);
+                Settle();
+                Assert.False(Find<TextBox>(window, "ComposerInput").IsEnabled);
+                Assert.False(Find<Button>(window, "SendButton").IsEnabled);
+                Assert.NotNull(window.CaptureRenderedFrame());
+                var folder = Path.Combine(AppContext.BaseDirectory, "Rendered");
+                Directory.CreateDirectory(folder);
+                using var frame = window.CaptureRenderedFrame()!;
+                Assert.True(frame.PixelSize.Width >= 1400);
+                Assert.True(frame.PixelSize.Height >= 800);
+                frame.Save(Path.Combine(folder, moment.ToString().ToLowerInvariant() + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+                var labels = window.GetLogicalDescendants().OfType<TextBlock>().Select(label => label.Text).Where(text => text is not null).ToArray();
+                Assert.Contains(labels, text => text!.Contains("not reported", StringComparison.Ordinal));
+                Assert.Contains(labels, text => text!.Contains("AUTHORED DESIGN PREVIEW", StringComparison.Ordinal));
+            }
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void PointerSelectsArtifactAndNativeTabsAndScrubberRetainItsSelection()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            Settle();
+            var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
+            var point = canvas.TranslatePoint(new Point(canvas.Bounds.Width * .14, canvas.Bounds.Height * 427 / 550), window)!.Value;
+            window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+            window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+            Assert.Equal("ImportBatch.cs@1", controller.Selection);
+            var memory = Find<Button>(window, "MemoryTab");
+            var tabPoint = memory.TranslatePoint(new Point(memory.Bounds.Width / 2, memory.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(tabPoint, MouseButton.Left, RawInputModifiers.None);
+            window.MouseUp(tabPoint, MouseButton.Left, RawInputModifiers.None);
+            Assert.Equal(InspectorTab.Memory, controller.Tab);
+            Find<Slider>(window, "ReplayScrubber").Value = 21;
+            Assert.Equal(21, controller.Scene.Seq);
+            Assert.Equal("ImportBatch.cs@1", controller.Selection);
+            Assert.False(Find<TextBox>(window, "ComposerInput").IsEnabled);
+        }
+        finally { window.Close(); }
+    }
+
+    private static T Find<T>(Window window, string name) where T : Control => window.GetLogicalDescendants().OfType<T>().Single(control => control.Name == name);
+    private static string[] Labels(Window window) => window.GetLogicalDescendants().OfType<TextBlock>()
+        .Select(label => label.Text).OfType<string>().ToArray();
+    private static RecordedEvent[] RecordedStory(bool rawDeliveries) => ReplayTests.Story().Events.Select(item =>
+        new RecordedEvent(item with { How = Observed.Observed },
+            new EventReceipt("receipt-" + item.Seq, item.Workspace, item.SourceId, item.Seq),
+            new EventMetadata(rawDeliveries && item.Kind == SceneKind.ToolReturned ? ProjectionDisposition.RawOnly : ProjectionDisposition.Applied,
+                item.Seq == 15 ? ExportStatus.Pending : ExportStatus.NotApplicable, item.Seq == 21))).ToArray();
+    private static void Settle()
+    {
+        for (var i = 0; i < 3; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
+    }
+}

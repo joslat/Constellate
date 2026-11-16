@@ -1,0 +1,295 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+
+namespace Constellate.App;
+
+public sealed class MainWindow : Window
+{
+    private readonly ReplayController _controller;
+    private readonly WorkspaceCanvas _canvas;
+    private readonly StackPanel _details = new() { Spacing = 14, Margin = new Thickness(20) };
+    private readonly TextBlock _heading = new() { FontSize = 20, FontWeight = FontWeight.SemiBold };
+    private readonly TextBlock _viewLabel = new() { FontSize = 11, Foreground = Night.Muted };
+    private readonly TextBlock _subtitle = new() { Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _clock = new() { FontFamily = Night.Mono, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _breadcrumb = new() { VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _attentionText = new() { VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _source = new() { Foreground = Night.Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _control = new() { Foreground = Night.Secondary, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+    private readonly Grid _center;
+    private readonly Border _attention;
+    private readonly Slider _scrubber;
+    private readonly Dictionary<InspectorTab, Button> _tabs = [];
+    private bool _updating;
+
+    public MainWindow(ReplayController controller)
+    {
+        _controller = controller;
+        _canvas = new WorkspaceCanvas(controller) { Name = "WorkspaceCanvas" };
+        Width = 1440;
+        Height = 900;
+        MinWidth = 1100;
+        MinHeight = 760;
+        ExtendClientAreaToDecorationsHint = true;
+        ExtendClientAreaTitleBarHeightHint = 40;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+
+        var root = new Grid { RowDefinitions = new RowDefinitions("40,*") };
+        var scope = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), Margin = new Thickness(12,0), ColumnSpacing = 20 };
+        scope.Children.Add(Label("◇", 22));
+        Grid.SetColumn(_breadcrumb, 1); scope.Children.Add(_breadcrumb);
+        var harness = Label("CP  GitHub Copilot   ·   usage not reported", 12); Grid.SetColumn(harness, 2); scope.Children.Add(harness);
+        var replay = Label("◷ Replay", 13); replay.Margin = new Thickness(10,0,130,0); Grid.SetColumn(replay, 3); scope.Children.Add(replay);
+        root.Children.Add(Surface(scope, Night.Panel, new Thickness(0,0,0,1)));
+
+        var body = new Grid { ColumnDefinitions = new ColumnDefinitions("48,*,360") };
+        Grid.SetRow(body, 1); root.Children.Add(body);
+        var rail = new StackPanel { Spacing = 14, Margin = new Thickness(4,18) };
+        rail.Children.Add(RailButton("▦", "Presence is planned after the core loop", false));
+        rail.Children.Add(RailButton("⬡", "Workspace now", true));
+        rail.Children.Add(RailButton("☰", "Timeline arrives at Gate 2", false));
+        rail.Children.Add(RailButton("◇", "Memory arrives at Gate 2", false));
+        body.Children.Add(Surface(rail, Night.Panel, new Thickness(0,0,1,0)));
+
+        var center = _center = new Grid { RowDefinitions = new RowDefinitions("*,64,40") };
+        Grid.SetColumn(center, 1); body.Children.Add(center);
+        var stage = new Grid { RowDefinitions = new RowDefinitions("122,*,86") };
+        var header = new StackPanel { Margin = new Thickness(24,18,24,0), Spacing = 7 };
+        header.Children.Add(_viewLabel);
+        header.Children.Add(_heading); header.Children.Add(_subtitle); header.Children.Add(_source);
+        stage.Children.Add(header);
+        Grid.SetRow(_canvas, 1); stage.Children.Add(_canvas);
+        var footer = new StackPanel { Margin = new Thickness(36,8,24,0), Spacing = 9 };
+        footer.Children.Add(_control);
+        footer.Children.Add(Label("Above: what a session was given. Below: what it made. Issuance is not proof of model use.", 11, Night.Muted));
+        Grid.SetRow(footer, 2); stage.Children.Add(footer); center.Children.Add(stage);
+
+        var time = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(16,4), ColumnSpacing = 16 };
+        _clock.Width = 92; time.Children.Add(_clock);
+        _scrubber = new Slider { Name = "ReplayScrubber", Minimum = 0, Maximum = controller.Document.Events[^1].Seq,
+            TickFrequency = 1, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center };
+        _scrubber.ValueChanged += (_, _) => { if (!_updating) controller.Seek((long)Math.Round(_scrubber.Value)); };
+        Grid.SetColumn(_scrubber, 1); time.Children.Add(_scrubber);
+        var moments = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
+        foreach (var moment in Enum.GetValues<StoryMoment>())
+        {
+            var button = ActionButton(moment.ToString(), () => controller.ShowMoment(moment));
+            button.Name = moment + "Moment"; moments.Children.Add(button);
+        }
+        Grid.SetColumn(moments, 2); time.Children.Add(moments);
+        var timeBorder = Surface(time, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(timeBorder, 1); center.Children.Add(timeBorder);
+        var attentionContent = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(18,0) };
+        attentionContent.Children.Add(_attentionText);
+        var inspect = ActionButton("Inspect proposal", () => controller.Select(Pending()?.Id, InspectorTab.Conversation));
+        inspect.Classes.Add("quiet"); Grid.SetColumn(inspect, 1); attentionContent.Children.Add(inspect);
+        _attention = Surface(attentionContent, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(_attention, 2); center.Children.Add(_attention);
+
+        var side = new Grid { RowDefinitions = new RowDefinitions("40,*,176") };
+        var tabs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(8,0) };
+        foreach (var tab in Enum.GetValues<InspectorTab>())
+        {
+            var button = ActionButton(tab.ToString(), () => controller.SetTab(tab));
+            button.Name = tab + "Tab"; button.Classes.Add("quiet"); _tabs[tab] = button; tabs.Children.Add(button);
+        }
+        side.Children.Add(Surface(tabs, Night.Panel, new Thickness(0,0,0,1)));
+        var scroll = new ScrollViewer { Content = _details, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        Grid.SetRow(scroll, 1); side.Children.Add(scroll);
+        var composer = new StackPanel { Margin = new Thickness(16,10), Spacing = 8 };
+        composer.Children.Add(Label("COMPOSER · REPLAY", 11, Night.Muted));
+        var input = new TextBox { Name = "ComposerInput", IsEnabled = false, IsReadOnly = true,
+            PlaceholderText = "Your sentence becomes the rule, word for word", AcceptsReturn = true, MinHeight = 64, TextWrapping = TextWrapping.Wrap };
+        ToolTip.SetTip(input, controller.ComposerReason); composer.Children.Add(input);
+        var composerFoot = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 6 };
+        composerFoot.Children.Add(new TextBlock { Text = "Replay is read-only", FontSize = 11, Foreground = Night.Muted, VerticalAlignment = VerticalAlignment.Center });
+        var mic = new Button { Content = "◉", IsEnabled = false, Name = "DictationButton" }; Grid.SetColumn(mic, 1); composerFoot.Children.Add(mic);
+        var send = new Button { Content = "↑", IsEnabled = false, Name = "SendButton" }; Grid.SetColumn(send, 2); composerFoot.Children.Add(send);
+        composer.Children.Add(composerFoot);
+        var composerBorder = Surface(composer, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(composerBorder, 2); side.Children.Add(composerBorder);
+        var panel = Surface(side, Night.Panel, new Thickness(1,0,0,0)); Grid.SetColumn(panel, 2); body.Children.Add(panel);
+        Content = root;
+        controller.Changed += Refresh;
+        Closed += (_, _) => controller.Changed -= Refresh;
+        KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Left) controller.Seek(controller.Scene.Seq - 1);
+            if (e.Key == Key.Right) controller.Seek(controller.Scene.Seq + 1);
+        };
+        Refresh(this, EventArgs.Empty);
+    }
+
+    private RuleNode? Pending() => _controller.Scene.PendingProposals.LastOrDefault();
+
+    private void Refresh(object? sender, EventArgs args)
+    {
+        var scene = _controller.Scene;
+        var pending = Pending();
+        var narrative = ReplayNarrative.For(scene);
+        Title = "Constellate — " + scene.WorkspaceName + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + " replay";
+        _viewLabel.Text = "WORKSPACE NOW · " + _controller.Document.OriginLabel.ToUpperInvariant();
+        _heading.Text = scene.Task ?? scene.WorkspaceName;
+        _breadcrumb.Text = "Constellate  ›  " + scene.WorkspaceName + (scene.Task is null ? "" : "  ›  " + scene.Task);
+        _subtitle.Text = narrative.Summary;
+        _source.Text = "Source: " + string.Join(", ", scene.Bases) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + " · timing shown in UTC";
+        if (_controller.Document.MetadataSummary(scene.Seq) is { } metadata) _source.Text += "\n" + metadata;
+        _clock.Text = ReplayTime.Format(scene.At, seconds: true);
+        _updating = true; _scrubber.Value = scene.Seq; _updating = false;
+        _attention.IsVisible = pending is not null;
+        _center.RowDefinitions[2].Height = new GridLength(pending is null ? 0 : 40);
+        _attentionText.Text = pending is null ? "" : "◇  Waiting on you · " + pending.Proposer + " proposes " + pending.Key;
+        _control.Text = narrative.ControlSummary;
+        foreach (var (tab, button) in _tabs)
+        {
+            button.FontWeight = tab == _controller.Tab ? FontWeight.SemiBold : FontWeight.Normal;
+            button.BorderThickness = tab == _controller.Tab ? new Thickness(0,0,0,2) : new Thickness(0);
+            button.BorderBrush = Night.Text;
+        }
+        RenderDetails();
+        _canvas.InvalidateVisual();
+    }
+
+    private void RenderDetails()
+    {
+        _details.Children.Clear();
+        var scene = _controller.Scene;
+        var id = _controller.Selection;
+        if (id is null) { Detail("Select a rule, session, file or check."); return; }
+        Section(_controller.Tab.ToString().ToUpperInvariant());
+        if (scene.Rules.TryGetValue(id, out var rule)) RenderRule(rule);
+        else if (scene.Checks.TryGetValue(id, out var check)) RenderCheck(check);
+        else if (scene.Sessions.TryGetValue(id, out var session)) RenderSession(session);
+        else if (scene.Artifacts.TryGetValue(id, out var artifact))
+        {
+            DetailTitle(artifact.Id); Detail(artifact.Path, true); Detail("Digest: " + artifact.Digest, true);
+            Detail("Commit: " + (artifact.Commit ?? "not reported"));
+            Link("Produced by " + artifact.Session, artifact.Session);
+            foreach (var result in scene.Checks.Values.Where(result => result.Artifact == id)) Link((result.Passed ? "✓ " : "× ") + result.Id, result.Id);
+        }
+        else if (scene.Words.TryGetValue(id, out var words))
+        { DetailTitle("Your recorded words"); Detail(words.Text); Detail(words.Id, true); Detail(ReplayTime.Format(words.At)); }
+        else if (scene.Deliveries.FirstOrDefault(delivery => delivery.Packet == id) is { } delivery)
+        {
+            DetailTitle(delivery.Packet); Detail(delivery.Basis + " · " + ReplayTime.Format(delivery.At, seconds: true));
+            Link("Given to " + delivery.Session, delivery.Session); Link(delivery.Revision, delivery.Revision);
+            Detail("Host-side issuance is not transport acknowledgement or proof of model use.");
+        }
+        else { DetailTitle(id); Detail("This selection is not available at the current replay moment."); }
+        Divider(); Section("OBSERVATION"); Detail(_controller.Document.OriginLabel + " · " + string.Join(", ", scene.Bases));
+        Detail("Budget, model, effort and request telemetry: not reported.");
+    }
+
+    private void RenderRule(RuleNode rule)
+    {
+        var scene = _controller.Scene;
+        Section("◇  DECISION · " + rule.Key);
+        DetailTitle(rule.Text ?? "Proposal wording not reported");
+        Detail(rule.Id, true);
+        Detail(rule.Basis == "user-stated" ? "Said by you · " + ReplayTime.Format(rule.At)
+            : rule.Basis == "agent-inferred" ? "An assumption" : "Basis: " + (rule.Basis ?? "not reported"));
+        if (_controller.Tab == InspectorTab.Conversation && scene.PendingProposals.Any(candidate => candidate.Id == rule.Id))
+        {
+            Detail("Proposed by " + (rule.Proposer ?? "not reported") + ". The existing rule remains in place.");
+            Detail(_controller.Document.Origin == ReplayOrigin.AuthoredFixture
+                ? "Proposal time and duration: not reported. The fixture stages this gate at the approval anchor."
+                : "Proposal time: " + ReplayTime.Format(rule.At) + ". Duration: not reported.");
+            if (rule.Evidence is not null) Link("Evidence · " + rule.Evidence, rule.Evidence);
+            Detail("Only your answer in the live composer can approve. Replay cannot change the rule.");
+            return;
+        }
+        if (rule.WordsId is not null) Link("Your exact recorded sentence", rule.WordsId);
+        if (rule.Proposer is not null) Link("Proposed by " + rule.Proposer, rule.Proposer);
+        if (rule.Evidence is not null) Link("Supported by " + rule.Evidence, rule.Evidence);
+        Divider();
+        var stale = scene.StaleHolders(rule.Key);
+        Section("WORKED FROM THE EARLIER RULE · " + stale.Count);
+        foreach (var holder in stale)
+        {
+            Link(holder.Id + " · " + (holder.Role ?? "role not reported"), holder.Id);
+            foreach (var file in scene.Artifacts.Values.Where(file => file.Session == holder.Id)) Link(file.Id, file.Id);
+        }
+        if (scene.Heads.TryGetValue(rule.Key, out var head))
+        {
+            Section("GIVEN THE CURRENT REVISION");
+            foreach (var delivery in scene.Deliveries.Where(delivery => delivery.Revision == head))
+                Link(delivery.Session + " · " + delivery.Basis, delivery.Packet);
+        }
+        Section("CONTROL"); Detail(ReplayNarrative.For(scene).ControlSummary);
+    }
+
+    private void RenderCheck(CheckNode check)
+    {
+        DetailTitle((check.Passed ? "✓ Passed" : "× Failed") + (check.Rows is null ? " · row count not reported" : $": {check.Rows} rows"));
+        Detail(check.Id, true);
+        Detail(check.FaultRow is null ? "Fault location: not reported" : $"Stopped at row {check.FaultRow}, {check.Boundary ?? "boundary not reported"} its write.");
+        Detail(check.Missing is null ? "Missing rows: not reported" : "Missing rows: " + (check.Missing.Count == 0 ? "none" : string.Join(", ", check.Missing)));
+        Divider(); Section("RECORDED PATH TO YOUR WORDS");
+        var path = _controller.Scene.Trace(check.Id);
+        if (path.Count == 0) { Detail("A unique path to human words is not reported for this check."); Link("Artifact · " + check.Artifact, check.Artifact); }
+        else foreach (var step in path) Link("○  " + step, step);
+        if (path.Count > 0 && _controller.Scene.Words.TryGetValue(path[^1], out var words))
+            _details.Children.Add(new Border { Background = Night.Raised, BorderBrush = Night.Strong, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(12),
+                Child = new TextBlock { Text = words.Text, TextWrapping = TextWrapping.Wrap } });
+        Detail("This path shows recorded associations and issuance, not model causality.");
+        Detail("AgentEval ordering check: not reported. Task-id-only startup: not reported.");
+    }
+
+    private void RenderSession(SessionNode session)
+    {
+        DetailTitle(session.Id + " · " + (session.Role ?? "role not reported"));
+        Detail(session.Harness.ToString());
+        Detail("Started " + ReplayTime.Format(session.Started));
+        Detail("Ended: " + ReplayTime.Format(session.Ended));
+        Detail("Explicit task: " + (session.Task ?? "not reported"));
+        Section("GIVEN");
+        foreach (var delivery in _controller.Scene.Deliveries.Where(delivery => delivery.Session == session.Id)) Link(delivery.Packet + " · " + delivery.Basis, delivery.Packet);
+        Section("PRODUCED");
+        foreach (var artifact in _controller.Scene.Artifacts.Values.Where(artifact => artifact.Session == session.Id)) Link(artifact.Id, artifact.Id);
+        Detail("Transcript and running settings: not reported.");
+    }
+
+    private void Section(string text) => _details.Children.Add(new TextBlock { Text = text, FontSize = 11, Foreground = Night.Muted, TextWrapping = TextWrapping.Wrap });
+    private void DetailTitle(string text) => _details.Children.Add(new TextBlock { Text = text, FontSize = 15, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+    private void Detail(string text, bool literal = false) => _details.Children.Add(new TextBlock { Text = text, Foreground = Night.Secondary, FontFamily = literal ? Night.Mono : Night.Inter, TextWrapping = TextWrapping.Wrap, LineHeight = 20 });
+    private void Divider() => _details.Children.Add(new Border { Height = 1, Background = Night.Line, Margin = new Thickness(0,8) });
+    private void Link(string text, string target)
+    {
+        var button = ActionButton(text, () => _controller.Select(target, InspectorTab.Inspector));
+        button.HorizontalAlignment = HorizontalAlignment.Stretch;
+        button.HorizontalContentAlignment = HorizontalAlignment.Left;
+        button.Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
+        button.Classes.Add("quiet"); _details.Children.Add(button);
+    }
+    private static TextBlock Label(string text, double size = 13, IBrush? brush = null) => new() { Text = text, FontSize = size, Foreground = brush ?? Night.Text, VerticalAlignment = VerticalAlignment.Center };
+    private static Border Surface(Control child, IBrush brush, Thickness border) => new() { Background = brush, BorderBrush = Night.Line, BorderThickness = border, Child = child };
+    private static Button ActionButton(string text, Action action)
+    { var button = new Button { Content = text }; button.Click += (_, _) => action(); return button; }
+    private static Button RailButton(string icon, string tip, bool enabled)
+    {
+        var button = new Button { Content = icon, FontSize = 22, Padding = new Thickness(4), IsEnabled = enabled, Height = 40, Width = 40 };
+        button.Classes.Add("quiet"); ToolTip.SetTip(button, tip); return button;
+    }
+}
+
+internal static class Night
+{
+    public static IBrush Ground => Resource("GroundBrush");
+    public static IBrush Panel => Resource("PanelBrush");
+    public static IBrush Raised => Resource("RaisedBrush");
+    public static IBrush Line => Resource("LineBrush");
+    public static IBrush Strong => Resource("StrongLineBrush");
+    public static IBrush Text => Resource("TextBrush");
+    public static IBrush Secondary => Resource("SecondaryBrush");
+    public static IBrush Muted => Resource("MutedBrush");
+    public static IBrush Copilot => Resource("CopilotBrush");
+    public static IBrush Amber => Resource("AmberBrush");
+    public static IBrush Red => Resource("RedBrush");
+    public static IBrush Green => Resource("GreenBrush");
+    public static readonly FontFamily Inter = new("avares://Avalonia.Fonts.Inter/Assets#Inter");
+    public static readonly FontFamily Mono = new("avares://Constellate.App/Assets/Fonts#JetBrains Mono");
+    private static IBrush Resource(string key) => Application.Current!.Resources.TryGetResource(key,
+        Application.Current.ActualThemeVariant, out var value) && value is IBrush brush ? brush
+        : throw new InvalidOperationException("Missing Night chart resource: " + key);
+}

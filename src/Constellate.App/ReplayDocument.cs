@@ -1,0 +1,236 @@
+using System.Text.Json;
+using Constellate.Contracts;
+
+namespace Constellate.App;
+
+public enum ReplayOrigin { AuthoredFixture, StoreRecording }
+
+/// <summary>A presentation read model of canonical observations, never a store or a ledger writer.</summary>
+public sealed class ReplayDocument
+{
+    public IReadOnlyList<SceneEvent> Events { get; }
+    public string Workspace { get; }
+    public ReplayOrigin Origin { get; } = ReplayOrigin.AuthoredFixture;
+    public IReadOnlyList<RecordedEvent> Records { get; } = Array.Empty<RecordedEvent>();
+    private readonly IReadOnlySet<string>? _projectedSources;
+
+    private ReplayDocument(IEnumerable<SceneEvent> events)
+    {
+        var items = events.ToArray();
+        if (items.Length == 0) throw new InvalidDataException("The recording is empty.");
+        long previous = 0;
+        var sources = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in items)
+        {
+            SceneEventValidation.ValidatePayload(item);
+            if (item.Seq <= previous || !sources.Add(item.SourceId))
+                throw new InvalidDataException("Recording order or source identity is invalid.");
+            if (item.Workspace != items[0].Workspace)
+                throw new InvalidDataException("A replay must contain one workspace.");
+            previous = item.Seq;
+        }
+        Events = Array.AsReadOnly(items);
+        Workspace = items[0].Workspace;
+    }
+
+    /// <summary>Store composition retains raw observations but renders domain effects only when applied.</summary>
+    public static ReplayDocument FromRecordedEvents(IEnumerable<RecordedEvent> records)
+    {
+        return new ReplayDocument(records.ToArray());
+    }
+
+    private ReplayDocument(RecordedEvent[] records) : this(records.Select(item => item.Event))
+    {
+        Origin = ReplayOrigin.StoreRecording;
+        Records = Array.AsReadOnly(records);
+        _projectedSources = records.Where(item => item.Metadata.Projection == ProjectionDisposition.Applied)
+            .Select(item => item.Event.SourceId).ToHashSet(StringComparer.Ordinal);
+    }
+
+    public static ReplayDocument FromAuthoredEvents(IEnumerable<SceneEvent> events) => new(events);
+    public static ReplayDocument LoadAuthoredFixture(string path) => FromAuthoredLines(File.ReadLines(path));
+
+    public static ReplayDocument FromAuthoredLines(IEnumerable<string> lines)
+    {
+        var result = new List<SceneEvent>();
+        var lineNumber = 0;
+        foreach (var line in lines)
+        {
+            lineNumber++;
+            try { result.Add(SceneEventJson.Deserialize(line)); }
+            catch (Exception error) when (error is MindStoreException or JsonException)
+            {
+                throw new InvalidDataException($"Recording line {lineNumber} is invalid; replay stopped.", error);
+            }
+        }
+        return new ReplayDocument(result);
+    }
+
+    public IEnumerable<SceneEvent> ProjectedEvents => Events.Where(HasAppliedProjection);
+
+    public bool HasAppliedProjection(SceneEvent item) =>
+        (_projectedSources is null || _projectedSources.Contains(item.SourceId)) && SceneEventValidation.ValidatePayload(item);
+
+    public string OriginLabel => Origin == ReplayOrigin.AuthoredFixture ? "Authored design preview" : "Store recording";
+
+    public string? MetadataSummary(long throughSeq)
+    {
+        if (Origin != ReplayOrigin.StoreRecording) return null;
+        var items = Records.Where(item => item.Event.Seq <= throughSeq).ToArray();
+        return $"Current metadata: {items.Count(item => item.Metadata.Projection == ProjectionDisposition.RawOnly)} raw-only · " +
+            $"{items.Count(item => item.Metadata.Late)} late · {items.Count(item => item.Metadata.Export == ExportStatus.Pending)} export pending · " +
+            $"{items.Count(item => item.Metadata.Export == ExportStatus.Conflict)} export conflict";
+    }
+
+    public ReplayScene At(long seq)
+    {
+        var scene = new ReplayScene(Workspace);
+        foreach (var item in Events.TakeWhile(item => item.Seq <= seq))
+            scene.Apply(item, _projectedSources is null || _projectedSources.Contains(item.SourceId));
+        return scene;
+    }
+}
+
+public sealed record RuleNode(string Id, string Key, string? Text, string? Basis, string State,
+    DateTimeOffset? At, string? Proposer = null, string? Evidence = null, string? WordsId = null,
+    string? Supersedes = null);
+public sealed record SessionNode(string Id, string? Role, HarnessId Harness, DateTimeOffset Started,
+    DateTimeOffset? Ended = null, string? Task = null);
+public sealed record DeliveryNode(string Packet, string Session, string Revision, string Basis, DateTimeOffset At);
+public sealed record ArtifactNode(string Id, string Path, string Digest, string Session, string? Commit);
+public sealed record CheckNode(string Id, string Artifact, bool Passed, long? Rows, IReadOnlyList<int>? Missing,
+    int? FaultRow, string? Boundary, DateTimeOffset At);
+public sealed record WordsNode(string Id, string Text, string Author, DateTimeOffset At);
+
+public sealed class ReplayScene(string workspace)
+{
+    public string Workspace { get; } = workspace;
+    public string WorkspaceName { get; private set; } = workspace;
+    public string? Task { get; private set; }
+    public string? Goal { get; private set; }
+    public long Seq { get; private set; }
+    public DateTimeOffset? At { get; private set; }
+    public IReadOnlyList<Observed> Bases => _bases.Order().ToArray();
+    public Dictionary<string, RuleNode> Rules { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, string> Heads { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, SessionNode> Sessions { get; } = new(StringComparer.Ordinal);
+    public List<DeliveryNode> Deliveries { get; } = [];
+    public Dictionary<string, ArtifactNode> Artifacts { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, CheckNode> Checks { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, WordsNode> Words { get; } = new(StringComparer.Ordinal);
+    public HashSet<string> ResolvedCandidates { get; } = new(StringComparer.Ordinal);
+    public IEnumerable<RuleNode> PendingProposals => Rules.Values.Where(rule => rule.State == "proposed" &&
+        rule.Proposer is not null && Heads.GetValueOrDefault(rule.Key) != rule.Id && !ResolvedCandidates.Contains(rule.Id));
+    private readonly HashSet<Observed> _bases = [];
+
+    public IReadOnlyList<SessionNode> StaleHolders(string key)
+    {
+        if (!Heads.TryGetValue(key, out var head)) return [];
+        var history = new HashSet<string>(StringComparer.Ordinal);
+        var next = Rules.GetValueOrDefault(head)?.Supersedes;
+        while (next is not null && history.Add(next)) next = Rules.GetValueOrDefault(next)?.Supersedes;
+        return Sessions.Values.Where(session =>
+            Deliveries.Any(delivery => delivery.Session == session.Id && history.Contains(delivery.Revision)) &&
+            !Deliveries.Any(delivery => delivery.Session == session.Id && delivery.Revision == head)).ToArray();
+    }
+
+    public IReadOnlyList<string> Trace(string checkId)
+    {
+        if (!Checks.TryGetValue(checkId, out var check) || !Artifacts.TryGetValue(check.Artifact, out var artifact)) return [];
+        // These are recorded associations, not a claim that the model used the rule.
+        var paths = Deliveries.Where(item => item.Session == artifact.Session &&
+                Rules.TryGetValue(item.Revision, out var rule) && rule.WordsId is not null)
+            .Select(item => new[] { check.Id, artifact.Id, artifact.Session, item.Packet, item.Revision, Rules[item.Revision].WordsId! })
+            .ToArray();
+        // The checkpoint UI highlights a unique path; ambiguous associations must not select one arbitrarily.
+        return paths.Length == 1 ? paths[0] : [];
+    }
+
+    internal void Apply(SceneEvent item, bool project)
+    {
+        Seq = item.Seq;
+        At = item.At;
+        _bases.Add(item.How);
+        if (!project || !SceneEventValidation.ValidatePayload(item)) return;
+        var p = item.Payload;
+        switch (item.Kind)
+        {
+            case SceneKind.SettingsChanged:
+                if (p.TryGetProperty("Workspace", out var workspace)) WorkspaceName = Required(workspace, "name");
+                if (p.TryGetProperty("Task", out var task)) { Task = Required(task, "id"); Goal = Required(task, "goal"); }
+                if (p.TryGetProperty("Revision", out var initial) && p.TryGetProperty("Decision", out var decision))
+                {
+                    var node = Rule(initial, Required(decision, "key"));
+                    Rules[node.Id] = node;
+                    Heads[node.Key] = node.Id;
+                }
+                break;
+            case SceneKind.SessionStarted when item.Session is not null:
+                Sessions[item.Session] = new SessionNode(item.Session, Optional(p, "role"), item.Harness, item.At,
+                    Task: p.TryGetProperty("Task", out var sessionTask) ? Required(sessionTask, "id") : null);
+                break;
+            case SceneKind.SessionEnded when item.Session is not null && Sessions.TryGetValue(item.Session, out var ended):
+                Sessions[item.Session] = ended with { Ended = item.At };
+                break;
+            case SceneKind.ToolReturned when p.TryGetProperty("Packet", out var packet) && item.Session is not null:
+                var refs = p.GetProperty("Revision");
+                foreach (var revision in refs.ValueKind == JsonValueKind.Array ? refs.EnumerateArray().ToArray() : [refs])
+                    Deliveries.Add(new DeliveryNode(Required(packet, "id"), item.Session, Required(revision, "id"), Required(p, "basis"), item.At));
+                break;
+            case SceneKind.FileWritten when item.Session is not null:
+                var files = p.GetProperty("Artifact");
+                foreach (var file in files.ValueKind == JsonValueKind.Array ? files.EnumerateArray().ToArray() : [files])
+                {
+                    var node = new ArtifactNode(Required(file, "id"), Required(file, "path"), Required(file, "digest"), item.Session, Optional(file, "commit"));
+                    Artifacts[node.Id] = node;
+                }
+                break;
+            case SceneKind.CheckRecorded:
+                var check = p.GetProperty("Check");
+                var checkNode = new CheckNode(Required(check, "id"), Required(p.GetProperty("Artifact"), "id"), check.GetProperty("passed").GetBoolean(),
+                    check.TryGetProperty("rowCount", out var rows) ? rows.GetInt64() : null,
+                    check.TryGetProperty("missing", out var missing) ? missing.EnumerateArray().Select(row => row.GetInt32()).ToArray() : null,
+                    check.TryGetProperty("faultRow", out var fault) ? fault.GetInt32() : null, Optional(check, "boundary"), check.GetProperty("at").GetDateTimeOffset());
+                Checks[checkNode.Id] = checkNode;
+                break;
+            case SceneKind.InputNeeded when p.TryGetProperty("Revision", out var candidate):
+                var proposed = Rule(candidate, Required(p.GetProperty("Decision"), "key")) with
+                { Proposer = Optional(p, "PROPOSED_BY"), Evidence = EvidenceId(p) };
+                Rules[proposed.Id] = proposed;
+                // An applied first proposal is the installed assumption; later proposals leave HEAD alone.
+                Heads.TryAdd(proposed.Key, proposed.Id);
+                break;
+            case SceneKind.InputAnswered when p.TryGetProperty("Decision", out var approvedDecision):
+                var approved = Rule(p.GetProperty("Revision"), Required(approvedDecision, "key"));
+                var words = ReadWords(p.GetProperty("Interaction"));
+                Words[words.Id] = words;
+                var candidateId = p.TryGetProperty("Candidate", out var candidateRef) ? Required(candidateRef, "id") : approved.Id;
+                var oldProposal = Rules.GetValueOrDefault(candidateId);
+                var previousHead = Heads.GetValueOrDefault(approved.Key);
+                approved = approved with { WordsId = words.Id, Supersedes = previousHead != approved.Id ? previousHead : Optional(p, "SUPERSEDES"),
+                    Proposer = Optional(p, "PROPOSED_BY") ?? oldProposal?.Proposer, Evidence = EvidenceId(p) ?? oldProposal?.Evidence };
+                ResolvedCandidates.Add(candidateId);
+                if (approved.Supersedes is not null && Rules.TryGetValue(approved.Supersedes, out var old))
+                    Rules[old.Id] = old with { State = "superseded" };
+                Rules[approved.Id] = approved;
+                Heads[approved.Key] = approved.Id;
+                break;
+            case SceneKind.InputAnswered when p.TryGetProperty("Packet", out var sent) && item.Session is not null:
+                Deliveries.Add(new DeliveryNode(Required(sent, "id"), item.Session, Required(p.GetProperty("Revision"), "id"), Required(p, "basis"), item.At));
+                break;
+            case SceneKind.TurnEnded when p.TryGetProperty("Interaction", out var captured):
+                var capturedWords = ReadWords(captured);
+                Words[capturedWords.Id] = capturedWords;
+                break;
+        }
+    }
+
+    private static RuleNode Rule(JsonElement value, string key) => new(Required(value, "id"), key,
+        Optional(value, "text"), Optional(value, "basis"), Optional(value, "state") ?? "proposed",
+        value.TryGetProperty("at", out var at) ? at.GetDateTimeOffset() : null);
+    private static WordsNode ReadWords(JsonElement value) => new(Required(value, "id"), Required(value, "text"), Required(value, "author"), value.GetProperty("at").GetDateTimeOffset());
+    private static string? EvidenceId(JsonElement value) => value.TryGetProperty("SUPPORTED_BY", out var evidence)
+        ? evidence.ValueKind == JsonValueKind.String ? evidence.GetString() : evidence.EnumerateArray().FirstOrDefault().ValueKind == JsonValueKind.String ? evidence[0].GetString() : null : null;
+    private static string Required(JsonElement value, string name) => value.GetProperty(name).GetString()!;
+    private static string? Optional(JsonElement value, string name) => value.TryGetProperty(name, out var item) && item.ValueKind == JsonValueKind.String ? item.GetString() : null;
+}
