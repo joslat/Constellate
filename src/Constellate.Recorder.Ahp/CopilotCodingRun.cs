@@ -91,28 +91,43 @@ public sealed class CopilotCodingRun : IAsyncDisposable
             slot.PrepareReserved = true; slot.Registration = launch;
             try
             {
+                EnterStage(slot, CodingReadinessStage.ClientAuthentication);
                 if (!await runtime!.ClientAuthenticatedAsync(deadline.Token).WaitAsync(deadline.Token))
                     throw new IOException("Existing SDK authentication is unavailable.");
                 Check(deadline.Token);
+                EnterStage(slot, CodingReadinessStage.SessionAuthentication);
                 if (!await slot.Runtime!.SessionAuthenticatedAsync(deadline.Token).WaitAsync(deadline.Token))
                     throw new IOException("Session SDK authentication is unavailable.");
                 lock (state) { Check(deadline.Token); slot.Authenticated = true; }
                 slot.Tools!.BindRegistration(launch);
+                EnterStage(slot, CodingReadinessStage.BridgeAttachment);
                 await slot.Owned!.AttachMindBridgeAsync(launch, deadline.Token); Check(deadline.Token);
-                var initial = await slot.Runtime.ReadToolsAsync(deadline.Token).WaitAsync(deadline.Token); Check(deadline.Token);
+                EnterStage(slot, CodingReadinessStage.InitialMetadata);
+                var initial = await slot.Runtime.ReadToolsAsync(deadline.Token).WaitAsync(deadline.Token);
+                lock (state) slot.InitialMetadata = CodingToolOffer.Describe(initial);
+                Check(deadline.Token);
                 var names = CodingToolOffer.Select(initial, exact: false);
+                EnterStage(slot, CodingReadinessStage.OfferUpdate);
                 if (!await slot.Runtime.SetOfferAsync(names, deadline.Token).WaitAsync(deadline.Token))
                     throw new IOException("The SDK tool offer update was not acknowledged.");
                 Check(deadline.Token);
-                var final = await slot.Runtime.ReadToolsAsync(deadline.Token).WaitAsync(deadline.Token); Check(deadline.Token);
+                EnterStage(slot, CodingReadinessStage.FinalMetadata);
+                var final = await slot.Runtime.ReadToolsAsync(deadline.Token).WaitAsync(deadline.Token);
+                lock (state) slot.FinalMetadata = CodingToolOffer.Describe(final);
+                Check(deadline.Token);
                 if (!names.SequenceEqual(CodingToolOffer.Select(final, exact: true), StringComparer.Ordinal))
                     throw new IOException("The SDK tool identities changed during preparation.");
-                lock (state) { Check(deadline.Token); RequireObservations(); slot.Prepared = true; }
+                lock (state)
+                {
+                    Check(deadline.Token); RequireObservations(); slot.Prepared = true;
+                    slot.Stage = CodingReadinessStage.Complete; slot.Outcome = CodingReadinessOutcome.Succeeded;
+                }
                 return ContextStatus(context);
             }
-            catch (OperationCanceledException) when (deadline.IsCancellationRequested) { MarkUncertain(); throw; }
+            catch (OperationCanceledException) when (deadline.IsCancellationRequested)
+            { lock (state) slot.Outcome = CodingReadinessOutcome.Cancelled; MarkUncertain(); throw; }
             catch (Exception error) when (error is not OutOfMemoryException)
-            { MarkUncertain(); throw new IOException("The coding context readiness was not verified."); }
+            { lock (state) slot.Outcome = CodingReadinessOutcome.Failed; MarkUncertain(); throw new IOException("The coding context readiness was not verified."); }
         }
         finally { operations.Release(); }
     }
@@ -124,6 +139,17 @@ public sealed class CopilotCodingRun : IAsyncDisposable
             return new(slot.Owner!.Status.BindingVerified, slot.Authenticated, slot.Prepared, IsPrepared(slot));
         }
     }
+    internal CodingReadinessDiagnostics ContextDiagnostics(OwnedCodingContext context)
+    {
+        lock (state)
+        {
+            var slot = RequireHandle(context);
+            return new(slot.Stage, slot.Outcome, slot.InitialMetadata, slot.FinalMetadata,
+                slot.Owner!.Status, slot.Owned!.BridgeStatus);
+        }
+    }
+    private void EnterStage(Slot slot, CodingReadinessStage stage)
+    { lock (state) { slot.Stage = stage; slot.Outcome = CodingReadinessOutcome.InProgress; } }
     private bool IsPrepared(Slot slot)
     { lock (state) return slot.Prepared && created && !stopping.IsCancellationRequested && Volatile.Read(ref overflow) == 0; }
     private Slot RequireHandle(OwnedCodingContext context) => slots.SingleOrDefault(slot => ReferenceEquals(slot.Handle, context))
@@ -203,6 +229,10 @@ public sealed class CopilotCodingRun : IAsyncDisposable
         internal CodingSourceTools? Tools;
         internal CopilotMindBridgeLaunch? Registration;
         internal bool PrepareReserved, Authenticated, Prepared;
+        internal CodingReadinessStage Stage = CodingReadinessStage.NotStarted;
+        internal CodingReadinessOutcome Outcome = CodingReadinessOutcome.NotStarted;
+        internal CodingMetadataDiagnostics InitialMetadata = CodingMetadataDiagnostics.NotReported;
+        internal CodingMetadataDiagnostics FinalMetadata = CodingMetadataDiagnostics.NotReported;
     }
 }
 
@@ -214,6 +244,7 @@ public sealed class OwnedCodingContext
     internal OwnedCodingContext(CopilotCodingRun run, CodingRole role, CopilotSdkEmptyBinding binding)
     { this.run = run; Role = role; Binding = binding; }
     public CodingContextStatus Status => run.ContextStatus(this);
+    public CodingReadinessDiagnostics Diagnostics => run.ContextDiagnostics(this);
     public Task<CodingContextStatus> PrepareMindAsync(CopilotMindBridgeLaunch launch, CancellationToken ct = default) => run.PrepareAsync(this, launch, ct);
     public override string ToString() => "One private owned coding role context";
 }

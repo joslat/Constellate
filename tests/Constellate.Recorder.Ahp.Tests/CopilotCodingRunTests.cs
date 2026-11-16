@@ -80,6 +80,116 @@ public sealed class CopilotCodingRunTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => context.PrepareMindAsync(Launch(files)));
     }
 
+    [Theory]
+    [InlineData("client-auth", CodingReadinessStage.ClientAuthentication)]
+    [InlineData("session-auth", CodingReadinessStage.SessionAuthentication)]
+    [InlineData("bridge-start", CodingReadinessStage.BridgeAttachment)]
+    [InlineData("metadata-missing", CodingReadinessStage.InitialMetadata)]
+    [InlineData("metadata-error", CodingReadinessStage.InitialMetadata)]
+    [InlineData("missing-mind", CodingReadinessStage.InitialMetadata)]
+    [InlineData("wrong-server", CodingReadinessStage.InitialMetadata)]
+    [InlineData("update-failed", CodingReadinessStage.OfferUpdate)]
+    [InlineData("extra-offered", CodingReadinessStage.FinalMetadata)]
+    public async Task SafeDiagnosticsRetainTheLastEnteredReadinessStageAfterFailureAndDisposal(string failure, CodingReadinessStage stage)
+    {
+        using var files = new CodingTestFiles(); var runtime = new Runtime { Failure = failure };
+        var run = Run(files, runtime); var context = (await run.CreateAsync())[0];
+        await Assert.ThrowsAsync<IOException>(() => context.PrepareMindAsync(Launch(files)));
+        await run.DisposeAsync();
+        var diagnostic = context.Diagnostics;
+        Assert.Equal(stage, diagnostic.Stage); Assert.Equal(CodingReadinessOutcome.Failed, diagnostic.Outcome);
+        Assert.True(diagnostic.Lifetime.Acknowledged); Assert.True(diagnostic.Lifetime.Deleted);
+        Assert.True(diagnostic.Lifetime.LocalAttachmentDisposed); Assert.False(context.Status.Prepared);
+        Assert.Equal(stage >= CodingReadinessStage.BridgeAttachment, diagnostic.Bridge.Attempted);
+        Assert.False(context.Status.InferenceEnabled);
+    }
+
+    [Fact]
+    public async Task SafeDiagnosticsDistinguishAbsentMetadataFromReportedIncompleteAndExtraSets()
+    {
+        using var files = new CodingTestFiles();
+        foreach (var failure in new[] { "metadata-missing", "metadata-empty", "missing-mind", "extra-offered" })
+        {
+            await using var run = Run(files, new Runtime { Failure = failure });
+            var context = (await run.CreateAsync())[0];
+            await Assert.ThrowsAsync<IOException>(() => context.PrepareMindAsync(Launch(files)));
+            var diagnostic = context.Diagnostics;
+            Assert.Equal(failure != "metadata-missing", diagnostic.InitialMetadata.Reported);
+            Assert.Equal(failure switch { "metadata-missing" => (int?)null, "metadata-empty" => 0, "missing-mind" => 5, _ => 6 }, diagnostic.InitialMetadata.Count);
+            if (failure == "missing-mind")
+            { Assert.Equal(3, diagnostic.InitialMetadata.MindIdentities); Assert.Equal(2, diagnostic.InitialMetadata.SourceIdentities); }
+            if (failure == "extra-offered")
+            { Assert.Equal(7, diagnostic.FinalMetadata.Count); Assert.False(diagnostic.FinalMetadata.ExactApprovedSet); }
+        }
+    }
+
+    [Fact]
+    public void SafeDiagnosticsNameTheSixRowRequirementForFiveValidDistinctKnownNames()
+    {
+        var tools = MindBridgeProtocol.Tools.Select((name, index) => new CodingToolMetadata("native:" + index, null,
+            MindBridgeProtocol.ServerName, name)).Concat(CodingToolOffer.SourceNames.Select(name =>
+                new CodingToolMetadata(name, null, null, null))).ToArray();
+        var five = tools.Skip(1).ToArray();
+        Assert.Equal(5, five.Select(tool => tool.Name).Distinct(StringComparer.Ordinal).Count());
+        var diagnostic = CodingToolOffer.Describe(five);
+        Assert.Equal(5, diagnostic.KnownRows); Assert.False(diagnostic.ExactApprovedSet);
+        var reported = JsonSerializer.SerializeToElement(diagnostic);
+        Assert.True(reported.TryGetProperty("SixUniqueValidKnownModelNames", out var sixNames));
+        Assert.False(sixNames.GetBoolean());
+        Assert.False(reported.TryGetProperty("UniqueKnownModelNames", out _));
+        Assert.True(JsonSerializer.SerializeToElement(CodingToolOffer.Describe(tools))
+            .GetProperty("SixUniqueValidKnownModelNames").GetBoolean());
+    }
+
+    [Fact]
+    public async Task SafeDiagnosticsCannotPrepareAnUnattemptedContextAndRetainSuccessfulHistoryAfterDisposal()
+    {
+        using var files = new CodingTestFiles(); var runtime = new Runtime(); var run = Run(files, runtime);
+        var contexts = await run.CreateAsync(); var context = contexts[0];
+        Assert.Equal(CodingReadinessStage.NotStarted, context.Diagnostics.Stage);
+        Assert.Equal(CodingReadinessOutcome.NotStarted, context.Diagnostics.Outcome);
+        Assert.Null(context.Diagnostics.InitialMetadata.Count); Assert.False(context.Status.Prepared);
+        await context.PrepareMindAsync(Launch(files)); await run.DisposeAsync();
+        var diagnostic = context.Diagnostics;
+        Assert.Equal(CodingReadinessStage.Complete, diagnostic.Stage); Assert.Equal(CodingReadinessOutcome.Succeeded, diagnostic.Outcome);
+        Assert.True(diagnostic.InitialMetadata.ExactApprovedSet); Assert.True(diagnostic.FinalMetadata.ExactApprovedSet);
+        Assert.Equal((4, 2, 6), (diagnostic.FinalMetadata.MindIdentities, diagnostic.FinalMetadata.SourceIdentities, diagnostic.FinalMetadata.KnownRows));
+        Assert.True(diagnostic.Bridge.StartAcknowledged); Assert.True(diagnostic.Bridge.CatalogueVerified); Assert.True(diagnostic.Bridge.StopAcknowledged);
+        Assert.True(diagnostic.Lifetime.Deleted); Assert.False(context.Status.Prepared); Assert.False(context.Status.InferenceEnabled);
+        Assert.Equal(CodingReadinessStage.NotStarted, contexts[1].Diagnostics.Stage);
+    }
+
+    [Fact]
+    public async Task SafeDiagnosticsDoNotEquateRuntimeShutdownWithOwnedDeletionOrDescriptorRemoval()
+    {
+        using var files = new CodingTestFiles(); var runtime = new Runtime { Failure = "delete-importer" }; var run = Run(files, runtime);
+        var context = (await run.CreateAsync())[0]; await context.PrepareMindAsync(Launch(files));
+        var descriptor = runtime.Contexts[0].Descriptor!; await run.DisposeAsync();
+        Assert.True(run.Status.ShutdownReturned); Assert.False(context.Diagnostics.Lifetime.Deleted);
+        Assert.True(context.Diagnostics.Lifetime.LocalAttachmentDisposed); Assert.True(context.Diagnostics.Lifetime.WasUncertain);
+        Assert.True(context.Diagnostics.Bridge.StopAcknowledged); Assert.True(File.Exists(descriptor));
+        Assert.False(context.Status.Prepared);
+    }
+
+    [Fact]
+    public async Task SafeDiagnosticsSerializeOnlyFixedScalarsEvenWhenNativeMetadataContainsSecretStrings()
+    {
+        using var files = new CodingTestFiles(); var run = Run(files, new Runtime { Failure = "malicious-metadata" });
+        var context = (await run.CreateAsync())[0];
+        await Assert.ThrowsAsync<IOException>(() => context.PrepareMindAsync(Launch(files))); await run.DisposeAsync();
+        var diagnostic = context.Diagnostics; var json = JsonSerializer.Serialize(diagnostic);
+        Assert.DoesNotContain("private-secret", json, StringComparison.Ordinal); Assert.DoesNotContain(files.Root, json, StringComparison.Ordinal);
+        Assert.DoesNotContain("private-secret", diagnostic.ToString(), StringComparison.Ordinal);
+        void Scalars(JsonElement element)
+        {
+            if (element.ValueKind == JsonValueKind.Object) foreach (var property in element.EnumerateObject()) Scalars(property.Value);
+            else if (element.ValueKind == JsonValueKind.String)
+                Assert.Contains(element.GetString(), Enum.GetNames<CodingReadinessStage>().Concat(Enum.GetNames<CodingReadinessOutcome>()));
+            else Assert.Contains(element.ValueKind, new[] { JsonValueKind.True, JsonValueKind.False, JsonValueKind.Number, JsonValueKind.Null });
+        }
+        Scalars(JsonSerializer.SerializeToElement(diagnostic));
+    }
+
     [Fact]
     public async Task NativeModelFacingNamesAreUsedWithoutGuessingPrefixesAndNoSendSurfaceExists()
     {
@@ -176,6 +286,9 @@ public sealed class CopilotCodingRunTests
         await using var run = Run(files, runtime); var context = (await run.CreateAsync())[0];
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => context.PrepareMindAsync(Launch(files), caller.Token));
         Assert.False(context.Status.Prepared);
+        Assert.Equal(CodingReadinessOutcome.Cancelled, context.Diagnostics.Outcome);
+        await run.DisposeAsync(); Assert.Equal(CodingReadinessOutcome.Cancelled, context.Diagnostics.Outcome);
+        Assert.False(context.Status.Prepared);
     }
 
     private static CopilotCodingRun Run(CodingTestFiles files, Runtime runtime) => new(files.Root, Sink, _ => runtime);
@@ -208,6 +321,7 @@ public sealed class CopilotCodingRunTests
         internal SessionConfig? Config => config;
         internal int Deleted, BorrowedRuntimeStops;
         internal string[]? Offered;
+        internal string? Descriptor;
         internal void Emit(SessionEvent value) => onEvent(value);
         public Task StartAsync(CancellationToken ct) => Task.CompletedTask;
         public Task<string> CreateAsync(SessionConfig value, CancellationToken ct)
@@ -223,9 +337,14 @@ public sealed class CopilotCodingRunTests
             null, null, null, null, sessionId, config!.WorkingDirectory, null,
             parent.Failure == "proof-control" && role == CodingRole.Control ? "wrong-producer" : "copilot-agent", null, null, 1, 1, false));
         public Task DetachAsync(CancellationToken ct) => Task.CompletedTask;
-        public Task DeleteAsync(string sessionId, CancellationToken ct) { Assert.Equal(config!.SessionId, sessionId); Deleted++; return Task.CompletedTask; }
+        public Task DeleteAsync(string sessionId, CancellationToken ct)
+        { Assert.Equal(config!.SessionId, sessionId);
+            if (role == CodingRole.Importer && parent.Failure == "delete-importer") return Task.FromException(new IOException("private-secret-native-delete-error"));
+            Deleted++; return Task.CompletedTask; }
         public Task StopAsync(CancellationToken ct) { BorrowedRuntimeStops++; throw new InvalidOperationException("A borrowed session cannot stop its runtime."); }
-        public Task StartMindBridgeAsync(McpStdioServerConfig value, CancellationToken ct) => Task.CompletedTask;
+        public Task StartMindBridgeAsync(McpStdioServerConfig value, CancellationToken ct)
+        { Descriptor = value.Args![3]; return parent.Failure == "bridge-start"
+            ? Task.FromException(new IOException("private-secret-native-bridge-error")) : Task.CompletedTask; }
         public Task<(bool Running, string[] Tools)> ReadMindBridgeAsync(CancellationToken ct) => Task.FromResult((true, MindBridgeProtocol.Tools));
         public Task StopMindBridgeAsync(CancellationToken ct) => Task.CompletedTask;
         public Task<bool> SessionAuthenticatedAsync(CancellationToken ct)
@@ -233,8 +352,10 @@ public sealed class CopilotCodingRunTests
         public Task<IReadOnlyList<CodingToolMetadata>?> ReadToolsAsync(CancellationToken ct)
         {
             parent.Returning?.Invoke(Offered is null ? "initial" : "final");
+            if (parent.Failure == "metadata-error") return Task.FromException<IReadOnlyList<CodingToolMetadata>?>(new IOException("private-secret-native-metadata-error"));
             if (parent.Failure == "metadata-missing") return Task.FromResult<IReadOnlyList<CodingToolMetadata>?>(null);
-            var tools = MindBridgeProtocol.Tools.Select((name, index) => new CodingToolMetadata("native:" + index, "reported-alias:" + index,
+            if (parent.Failure == "metadata-empty") return Task.FromResult<IReadOnlyList<CodingToolMetadata>?>([]);
+            var tools = MindBridgeProtocol.Tools.Select((name, index) => new CodingToolMetadata(parent.Failure == "malicious-metadata" ? "private-secret-token-prompt-path" : "native:" + index, "reported-alias:" + index,
                 parent.Failure == "wrong-server" ? "wrong" : MindBridgeProtocol.ServerName, name)).ToList();
             tools.AddRange(CodingToolOffer.SourceNames.Select(name => new CodingToolMetadata(name, null, null, null)));
             if (parent.Failure == "missing-mind") tools.RemoveAt(0);
