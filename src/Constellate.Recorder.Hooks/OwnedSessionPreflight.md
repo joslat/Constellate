@@ -123,6 +123,11 @@ original ticket and positive authenticated catalogue/snapshot proof, including e
 workspace/provider/chat membership and empty state. Do not add an arbitrary-resource adoption or
 disposal API. Recovery design and implementation remain proposed, not implemented here.
 
+The subsequent synthetic-only implementation is recorded in
+[CreationRecovery.md](../Constellate.Recorder.Ahp/CreationRecovery.md). It retains a new original
+ticket and safe counters, but does not recover this earlier unrecorded attempt or establish an
+actual live binding.
+
 Real acknowledgement, actual-session binding, private B grant issuance, proxy/harness linkage,
 native hook/AHP identity pairing and live MCP metadata remain unverified. Copilot Stop still
 does not automatically remember in the tested helper. No B/contracts/shared configuration,

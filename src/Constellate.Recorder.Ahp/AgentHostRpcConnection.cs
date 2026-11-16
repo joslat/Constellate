@@ -8,7 +8,10 @@ using System.Threading.Channels;
 
 namespace Constellate.Recorder.Ahp;
 
-public sealed class AgentHostRpcException(int code) : IOException($"Agent Host rejected the read request (RPC code {code}).")
+public sealed record AgentHostReverseRequestCounts(int Total, int ResourceRead, int ResourceWrite,
+    int Permission, int Authentication, int Other);
+
+public sealed class AgentHostRpcException(int code) : IOException($"Agent Host rejected the request (RPC code {code}).")
 {
     public int Code { get; } = code;
 }
@@ -16,6 +19,12 @@ public sealed class AgentHostRpcException(int code) : IOException($"Agent Host r
 /// <summary>Private transport shared by the read observer and the separately scoped test launcher.</summary>
 internal sealed class AgentHostRpcConnection : IAsyncDisposable
 {
+    // Preserve the explicit remote-error classification even when its code is malformed.
+    // The outer exception remains a protocol-data failure for read-only callers.
+    private sealed class RemoteRejectionMarker() : Exception("Agent Host returned an explicit RPC error envelope.");
+    internal static bool IsRemoteRejection(Exception? error) => error is AgentHostRpcException ||
+        error is InvalidDataException { InnerException: RemoteRejectionMarker };
+
     public const int MaxMessageBytes = 4 * 1024 * 1024;
     private static readonly string[] ProtocolVersions = ["1.1.0", "1.0.0", "0.9.0", "0.10.0"];
     private readonly WebSocket socket;
@@ -26,6 +35,18 @@ internal sealed class AgentHostRpcConnection : IAsyncDisposable
     private readonly Channel<JsonElement> notifications = Channel.CreateBounded<JsonElement>(256);
     private readonly Task reader;
     private long nextId;
+    private int reverseRead, reverseWrite, reversePermission, reverseAuthentication, reverseOther;
+
+    public AgentHostReverseRequestCounts ReverseRequests
+    {
+        get
+        {
+            var read = Volatile.Read(ref reverseRead); var write = Volatile.Read(ref reverseWrite);
+            var permission = Volatile.Read(ref reversePermission); var authentication = Volatile.Read(ref reverseAuthentication);
+            var other = Volatile.Read(ref reverseOther);
+            return new(read + write + permission + authentication + other, read, write, permission, authentication, other);
+        }
+    }
 
     /// <summary>Accepts an already connected WebSocket; useful for deterministic transport tests.</summary>
     public AgentHostRpcConnection(WebSocket socket, IDisposable? transportOwner = null)
@@ -137,18 +158,28 @@ internal sealed class AgentHostRpcConnection : IAsyncDisposable
                 } while (!received.EndOfMessage);
                 using var document = JsonDocument.Parse(bytes.ToArray());
                 var message = document.RootElement;
-                if (message.TryGetProperty("id", out var id) && message.TryGetProperty("method", out _))
+                if (message.TryGetProperty("id", out var id) && message.TryGetProperty("method", out var reverseMethod))
+                {
+                    switch (reverseMethod.ValueKind == JsonValueKind.String ? reverseMethod.GetString() : null)
+                    {
+                        case "resourceRead": Interlocked.Increment(ref reverseRead); break;
+                        case "resourceWrite": Interlocked.Increment(ref reverseWrite); break;
+                        case "requestPermission": Interlocked.Increment(ref reversePermission); break;
+                        case "requestAuthentication": case "authenticate": Interlocked.Increment(ref reverseAuthentication); break;
+                        default: Interlocked.Increment(ref reverseOther); break;
+                    }
                     await SendAsync(JsonSerializer.SerializeToUtf8Bytes(new
                     {
-                        jsonrpc = "2.0", id = id.Clone(), error = new { code = -32601, message = "Read-only observer has no callable capabilities." }
+                        jsonrpc = "2.0", id = id.Clone(), error = new { code = -32601, message = "Client has no callable capabilities." }
                     }), lifetime.Token);
+                }
                 else if (id.ValueKind == JsonValueKind.Number && id.TryGetInt64(out var requestId) && pending.TryRemove(requestId, out var completion))
                 {
                     if (message.TryGetProperty("error", out var error))
                     {
                         completion.TrySetException(error.ValueKind == JsonValueKind.Object && error.TryGetProperty("code", out var code) &&
                             code.ValueKind == JsonValueKind.Number && code.TryGetInt32(out var number)
-                            ? new AgentHostRpcException(number) : new InvalidDataException("Agent Host returned a malformed RPC error."));
+                            ? new AgentHostRpcException(number) : new InvalidDataException("Agent Host returned a malformed RPC error.", new RemoteRejectionMarker()));
                     }
                     else if (message.TryGetProperty("result", out var result)) completion.TrySetResult(result.Clone());
                     else completion.TrySetException(new InvalidDataException("Agent Host response has no result."));
