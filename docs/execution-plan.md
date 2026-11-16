@@ -17,7 +17,10 @@ package remains active with separate reviews and integration.
   original74386 terminates0:11suites1328 passed/0 failed/0 skipped, including585 AHP tests.
   `./demo/replay.ps1 -Verify -Moment Passing` exits0 with21 applied authored events, onlychat1
   stale, the expected passing trace andUiInitializedfalse; exactownedPID35404 is absent.
-  New platform verification is next; the completed878d609 platform checkpoint below is historical
+  Reviewed buildb3caf23 is pushed under standing authority; current
+  [CI43953575912](https://github.com/joslat/Constellate/actions/runs/43953575912) is in progress:
+  Linux133602128541,Windows133602129015,macOS133602129076. No platform pass is claimed yet.
+  The completed878d609 platform checkpoint below is historical
   for these new source inputs. Actual route admission, source, full live story andF8 remain open.
 - Current complete platform checkpoint878d609, [CI43944704897](https://github.com/joslat/Constellate/actions/runs/43944704897):
   Windows133571133677,macOS133571133151,Linux133571133542 each finish11suites1307/0/0 with

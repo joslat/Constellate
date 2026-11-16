@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "0d49c5ecff99cb96ec1ea1d17e5130c5f32d6483f64a204bdd4d0e282abd0b86",
-  "updatedAt": "2026-11-16T20:48:15.8330642+00:00",
+  "sourceFingerprint": "3a07728392761d4863371f704d6a84e1db3d8107814f603423292e1c1225403d",
+  "updatedAt": "2026-11-16T20:49:36.8522321+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Recorder configuration integrated; actual live source remains unproved.",
-  "summary": "The reviewed fixed-route/readback source is integrated at 2aadb89. All 1,328 local solution tests and the authored replay pass. Fresh Windows/macOS/Linux CI is next; the last completed platform checkpoint predates this increment. Actual source generation, the four-chat story and F8 independent account-display comparison remain open.",
+  "summary": "Reviewed build b3caf23 is pushed. The integrated source passes all 1,328 local tests and the authored replay. Current CI 43953575912 is running on Windows, macOS and Linux; no new platform pass is claimed yet. Actual source generation, the four-chat story and F8 independent account-display comparison remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -117,7 +117,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/43944704897",
-    "note": "Last completed platform checkpoint878d609: all3 original jobs11suites1307/0/0 plusbuild/freshness. It predates reviewed route/readback source2aadb89, which now passes1328 locally and authored replay. A fresh reviewed source push/CI is next; actual source and full live acceptance remain open."
+    "note": "Last completed platform checkpoint878d609: all3 original jobs11suites1307/0/0. Current reviewed buildb3caf23 has1328 local passes and authored replay; its CI43953575912 is in_progress on all3 platforms. Current results remain unproved. Follow the C7 evidence report for the live run link."
   },
   "gates": [
     {
@@ -152,8 +152,8 @@
   "next": [
     {
       "task": "C7",
-      "title": "Verify the reviewed source on all three platforms",
-      "reason": "Push the reviewed build to the approved private main destination and inspect current CI. Only after source acceptance, prepare/review one original Importer qualification with the fixed route and unchanged guards. Actual source remains unproved."
+      "title": "Wait for current platform source acceptance",
+      "reason": "Inspect original CI43953575912 at b3caf23: Linux133602128541, Windows133602129015 and macOS133602129076 are live. Retain this run. After source acceptance, prepare/review one original Importer qualification through unchanged guards; actual source remains unproved."
     },
     {
       "task": "F8",
@@ -502,7 +502,7 @@
           "id": "C7",
           "title": "Turns, tools, stops and exact file capture",
           "status": "review",
-          "detail": "Reviewed e5bf6f6 is integrated at 2aadb89. Both code reviews, owner focused48/full585, Root full solution1328 and authored replay pass. Fresh platform CI is pending. No new generation has run; actual route admission/source capture and live-source acceptance stay unproved.",
+          "detail": "Reviewed route/readback source is published at b3caf23. Both code reviews, owner focused48/full585, Root full solution1328 and authored replay pass. Current original CI43953575912 is in progress on all three platforms. No new generation has run; actual route admission/source capture and live-source acceptance stay unproved.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-16-source-generation-probe.md",
@@ -1143,6 +1143,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Reviewed build pushed; three-platform CI is running",
+      "detail": "Approved private main advances878d609 to b3caf23. CurrentCI43953575912 and its three original jobs are in progress. Local1328 and authored replay pass; no current platform total, model admission or actual source result is inferred."
+    },
     {
       "title": "Integrated C7 build passes all local checks",
       "detail": "Root original74386 terminates0:11suites1328/0/0. Authored replay exits0 with21Applied, onlychat1stale, expectedtrace and no UI initialization; exactownedPID35404 absent. Fresh platform CI is next. No actual source generation or human approval ran."

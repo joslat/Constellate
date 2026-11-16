@@ -221,3 +221,16 @@ labelled. No native window, actual source generation or human approval ran.
 The reviewed build is ready for the already-authorized main push and fresh platform checks.
 Actual route/source admission, the complete live story, F8 and all whole-track acceptance remain
 open. No unchanged test/replay is repeated for these documentation-only evidence updates.
+
+## Reviewed source published; current platform run is live
+
+`git push origin main` exits0 and advances the approved private joslat/Constellate main from
+878d609 to b3caf23. This uses the user's standing authority for future reviewed build pushes.
+Source/test/build inputs are unchanged from the locally verified2aadb89 merge; the publication
+commit adds only current integration/replay documentation and generated progress.
+
+[CI43953575912](https://github.com/joslat/Constellate/actions/runs/43953575912) is authoritatively
+in_progress at exactb3caf23259884a737bbca9e3cdae2b56662a7f58. Original jobs Linux133602128541,
+Windows133602129015 andmacOS133602129076 are all in_progress. No current platform test total or
+pass is inferred from startup. Retain this run; do not restart because observation expires.
+No dependent qualification preparation begins before this source acceptance finishes.
