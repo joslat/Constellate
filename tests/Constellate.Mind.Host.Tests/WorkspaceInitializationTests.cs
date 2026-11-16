@@ -1,0 +1,573 @@
+using System.Diagnostics;
+using System.Text.Json;
+using System.Text;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using Xunit;
+
+namespace Constellate.Mind.Host.Tests;
+
+public sealed class WorkspaceInitializationTests
+{
+    [Fact]
+    public async Task InitCliCreatesOnlyUnboundConfigurationAndSecondInitIsByteIdentical()
+    {
+        await using var repo = await Repository.CreateAsync();
+        var first = await repo.CliAsync("init", "--workspace", repo.Workspace);
+        Assert.Equal(0, first.Exit);
+        Assert.Equal("configured_unbound", first.Output.Trim());
+        Assert.Empty(first.Error);
+        var paths = new[] { ".relate/.gitignore", ".mind/.gitignore", "AGENTS.md", "CLAUDE.md", ".mcp.json" };
+        var bytes = paths.ToDictionary(path => path, path => File.ReadAllBytes(repo.PathFor(path)));
+        using var json = JsonDocument.Parse(bytes[".mcp.json"]);
+        var entry = json.RootElement.GetProperty("mcpServers").GetProperty("constellate");
+        Assert.Equal("dotnet", entry.GetProperty("command").GetString());
+        Assert.Equal(new[] { "${CONSTELLATE_MIND_HOST_DLL}", "bridge", "--connection-env", "CONSTELLATE_MIND_CONNECTION" },
+            entry.GetProperty("args").EnumerateArray().Select(value => value.GetString()));
+        Assert.Equal(new[] { "list_decisions", "propose_revision", "read_decision", "read_evidence" },
+            entry.GetProperty("tools").EnumerateArray().Select(value => value.GetString()).Order(StringComparer.Ordinal));
+        Assert.Equal("*\n", File.ReadAllText(repo.PathFor(".relate/.gitignore")));
+        Assert.False(File.Exists(repo.PathFor(".gitignore")));
+        Assert.Equal(new[] { ".gitignore" }, Directory.GetFiles(repo.PathFor(".mind")).Select(Path.GetFileName));
+        var second = await repo.CliAsync("init", "--workspace", repo.Workspace);
+        Assert.Equal(0, second.Exit);
+        foreach (var (path, expected) in bytes) Assert.Equal(expected, File.ReadAllBytes(repo.PathFor(path)));
+        Assert.False(Directory.Exists(repo.PathFor(".github")));
+    }
+
+    [Fact]
+    public async Task MissingEnvironmentHandoffFailsWithoutPrintingItsValueOrSelectingASession()
+    {
+        await using var repo = await Repository.CreateAsync();
+        var result = await repo.CliAsync("bridge", "--connection-env", "CONSTELLATE_TEST_ABSENT_HANDOFF");
+        Assert.Equal(1, result.Exit);
+        Assert.Empty(result.Output);
+        Assert.Equal("bridge_start_failed", result.Error.Trim());
+    }
+
+    [Fact]
+    public async Task ExistingConfigurationInstructionsAndHookBytesArePreserved()
+    {
+        await using var repo = await Repository.CreateAsync();
+        const string json = "{\r\n  \"otherSetting\": [1, true],\r\n  \"mcpServers\": {\"other\": {\"command\": \"keep-me\", \"secret\": \"synthetic-private-value\"}}\r\n}\r\n";
+        await File.WriteAllBytesAsync(repo.PathFor(".mcp.json"), [.. Encoding.UTF8.Preamble, .. Encoding.UTF8.GetBytes(json)]);
+        await File.WriteAllTextAsync(repo.PathFor("AGENTS.md"), "Keep my instructions exactly.\r\n");
+        await File.WriteAllTextAsync(repo.PathFor("CLAUDE.md"), "Personal text.\r\n@AGENTS.md\r\n");
+        Directory.CreateDirectory(repo.PathFor(".github/hooks"));
+        await File.WriteAllTextAsync(repo.PathFor(".github/hooks/custom.json"), "unparsed-existing-hooks\r\n");
+        Directory.CreateDirectory(repo.PathFor(".mind"));
+        await File.WriteAllTextAsync(repo.PathFor(".mind/.gitignore"), "# user comment\r\nother\r\n");
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        Assert.Equal(4, await plan.ApplyAsync());
+        var actual = await File.ReadAllBytesAsync(repo.PathFor(".mcp.json"));
+        Assert.True(actual.AsSpan().StartsWith(Encoding.UTF8.Preamble));
+        var text = Encoding.UTF8.GetString(actual.AsSpan(3));
+        Assert.Contains("\"otherSetting\": [1, true]", text);
+        Assert.Contains("\"other\": {\"command\": \"keep-me\", \"secret\": \"synthetic-private-value\"}", text);
+        Assert.StartsWith("Keep my instructions exactly.\r\n", File.ReadAllText(repo.PathFor("AGENTS.md")));
+        Assert.Equal("Personal text.\r\n@AGENTS.md\r\n", File.ReadAllText(repo.PathFor("CLAUDE.md")));
+        Assert.Equal("unparsed-existing-hooks\r\n", File.ReadAllText(repo.PathFor(".github/hooks/custom.json")));
+        Assert.Equal("# user comment\r\nother\r\n.cypherlite/\r\n*.lock\r\n", File.ReadAllText(repo.PathFor(".mind/.gitignore")));
+        Assert.Equal(0, await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync());
+        Assert.Equal(actual, File.ReadAllBytes(repo.PathFor(".mcp.json")));
+    }
+
+    [Fact]
+    public async Task JsonInsertionTargetsOnlyMcpServersEvenWhenAnotherObjectFollowsIt()
+    {
+        await using var repo = await Repository.CreateAsync();
+        await File.WriteAllTextAsync(repo.PathFor(".mcp.json"), "{\"mcpServers\":{},\"after\":{\"keep\":true}}");
+        await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync();
+        using var json = JsonDocument.Parse(File.ReadAllBytes(repo.PathFor(".mcp.json")));
+        Assert.True(json.RootElement.GetProperty("mcpServers").TryGetProperty("constellate", out _));
+        Assert.Equal("{\"keep\":true}", json.RootElement.GetProperty("after").GetRawText());
+    }
+
+    [Fact]
+    public async Task LinkedWorktreeUsesHomeWorkingDataButItsOwnMindAndInstructions()
+    {
+        await using var repo = await Repository.CreateAsync();
+        await repo.GitAsync("-c", "user.name=Fixture", "-c", "user.email=fixture@invalid", "commit", "--allow-empty", "-m", "Synthetic fixture");
+        var linked = Path.Combine(repo.Root, "linked checkout");
+        await repo.GitAsync("worktree", "add", "-b", "fixture-linked", linked);
+        await (await WorkspaceInitialization.PlanAsync(linked)).ApplyAsync();
+        Assert.Equal("*\n", File.ReadAllText(repo.PathFor(".relate/.gitignore")));
+        Assert.False(Directory.Exists(Path.Combine(linked, ".relate")));
+        Assert.False(File.Exists(repo.PathFor("AGENTS.md")));
+        Assert.False(Directory.Exists(repo.PathFor(".mind")));
+        Assert.True(File.Exists(Path.Combine(linked, ".mind", ".gitignore")));
+        Assert.True(File.Exists(Path.Combine(linked, "AGENTS.md")));
+        Assert.Equal(0, await (await WorkspaceInitialization.PlanAsync(linked)).ApplyAsync());
+    }
+
+    [Theory]
+    [InlineData("{")]
+    [InlineData("[]")]
+    [InlineData("{\"mcpServers\":null}")]
+    [InlineData("{\"mcpServers\":{},\"mcpServers\":{}}")]
+    [InlineData("{\"unrelated\":{\"key\":1,\"key\":2}}")]
+    [InlineData("{\"mcpServers\":{\"constellate\":{\"command\":\"somebody-else\"}}}")]
+    public async Task MalformedDuplicateAndConflictingJsonIsRefusedBeforeAnyManagedWrite(string json)
+    {
+        await using var repo = await Repository.CreateAsync();
+        await File.WriteAllTextAsync(repo.PathFor(".mcp.json"), json);
+        await Assert.ThrowsAnyAsync<Exception>(() => WorkspaceInitialization.PlanAsync(repo.Workspace));
+        Assert.Equal(json, File.ReadAllText(repo.PathFor(".mcp.json")));
+        Assert.False(Directory.Exists(repo.PathFor(".relate")));
+        Assert.False(Directory.Exists(repo.PathFor(".mind")));
+        Assert.False(File.Exists(repo.PathFor("AGENTS.md")));
+    }
+
+    [Theory]
+    [InlineData("<!-- constellate:begin -->")]
+    [InlineData("<!-- constellate:end -->")]
+    [InlineData("<!-- constellate:begin -->changed<!-- constellate:end -->")]
+    public async Task ExistingConflictingManagedInstructionsAreNeverReplaced(string text)
+    {
+        await using var repo = await Repository.CreateAsync();
+        await File.WriteAllTextAsync(repo.PathFor("AGENTS.md"), text);
+        await Assert.ThrowsAsync<InvalidDataException>(() => WorkspaceInitialization.PlanAsync(repo.Workspace));
+        Assert.Equal(text, File.ReadAllText(repo.PathFor("AGENTS.md")));
+        Assert.False(Directory.Exists(repo.PathFor(".relate")));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task InvalidEncodingOrExcessiveInputIsRefusedBeforeWrites(bool tooLarge)
+    {
+        await using var repo = await Repository.CreateAsync();
+        await File.WriteAllBytesAsync(repo.PathFor("CLAUDE.md"), tooLarge ? new byte[256 * 1024 + 1] : [0xff, 0xfe, 0x61]);
+        await Assert.ThrowsAnyAsync<Exception>(() => WorkspaceInitialization.PlanAsync(repo.Workspace));
+        Assert.False(Directory.Exists(repo.PathFor(".relate")));
+    }
+
+    [Fact]
+    public async Task ChangedTargetAfterPlanningPreservesNewerBytesAndWritesNothing()
+    {
+        await using var repo = await Repository.CreateAsync();
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        await File.WriteAllTextAsync(repo.PathFor("CLAUDE.md"), "Newer human instructions.");
+        await Assert.ThrowsAsync<InvalidDataException>(() => plan.ApplyAsync());
+        Assert.Equal("Newer human instructions.", File.ReadAllText(repo.PathFor("CLAUDE.md")));
+        Assert.False(Directory.Exists(repo.PathFor(".relate")));
+    }
+
+    [Fact]
+    public async Task CancellationBeforeApplyWritesNothing()
+    {
+        await using var repo = await Repository.CreateAsync();
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => plan.ApplyAsync(cancellation.Token));
+        Assert.False(Directory.Exists(repo.PathFor(".relate")));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task InterruptedPrefixRetainsRecoveryEvidenceAndFreshPlanConvergesWithoutLosingNewerEdits(bool cancel)
+    {
+        await using var repo = await Repository.CreateAsync();
+        await File.WriteAllTextAsync(repo.PathFor("AGENTS.md"), "Original instructions.\n");
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        using var cancellation = new CancellationTokenSource();
+        async Task Apply() => await plan.ApplyAsync(cancellation.Token, (id, boundary) =>
+        {
+            if (id != 2 || boundary != WorkspaceInitializationPlan.Boundary.BeforeRecheck) return;
+            if (cancel) cancellation.Cancel();
+            else File.WriteAllText(repo.PathFor("AGENTS.md"), "Newer instructions.\n");
+        });
+        if (cancel) await Assert.ThrowsAnyAsync<OperationCanceledException>(Apply);
+        else await Assert.ThrowsAsync<InvalidDataException>(Apply);
+        Assert.True(File.Exists(repo.PathFor(".relate/.gitignore")));
+        Assert.True(File.Exists(repo.PathFor(".mind/.gitignore")));
+        Assert.Equal(cancel ? "Original instructions.\n" : "Newer instructions.\n", File.ReadAllText(repo.PathFor("AGENTS.md")));
+        var recovery = Assert.Single(Directory.GetDirectories(repo.PathFor(".relate/init")));
+        Assert.True(File.Exists(Path.Combine(recovery, "incomplete")));
+        Assert.Equal("Original instructions.\n", File.ReadAllText(Path.Combine(recovery, "2.original")));
+        Assert.True(File.Exists(Path.Combine(recovery, "2.desired")));
+        await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync();
+        Assert.StartsWith(cancel ? "Original instructions.\n" : "Newer instructions.\n", File.ReadAllText(repo.PathFor("AGENTS.md")));
+        Assert.Equal(0, await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync());
+    }
+
+    [Fact]
+    public async Task FinalExistingFileRaceRetainsTheActualDisplacedNewerBytesAndStops()
+    {
+        await using var repo = await Repository.CreateAsync();
+        await File.WriteAllTextAsync(repo.PathFor("AGENTS.md"), "Expected A.\n");
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        await Assert.ThrowsAsync<InvalidDataException>(() => plan.ApplyAsync(CancellationToken.None, (id, boundary) =>
+        {
+            if (id == 2 && boundary == WorkspaceInitializationPlan.Boundary.BeforePublish)
+                File.WriteAllText(repo.PathFor("AGENTS.md"), "Newer B.\n");
+            if (id == 2 && boundary == WorkspaceInitializationPlan.Boundary.AfterReplace)
+                File.WriteAllText(repo.PathFor("AGENTS.md"), "Still newer C.\n");
+        }));
+        var recovery = Assert.Single(Directory.GetDirectories(repo.PathFor(".relate/init")));
+        Assert.Equal("Newer B.\n", File.ReadAllText(DisplacedPath(recovery, 2)));
+        Assert.Equal("Expected A.\n", File.ReadAllText(Path.Combine(recovery, "2.original")));
+        Assert.True(File.Exists(Path.Combine(recovery, "2.desired")), "The desired recovery version must survive publication.");
+        Assert.StartsWith("Expected A.\n", File.ReadAllText(Path.Combine(recovery, "2.desired")));
+        Assert.Equal("Still newer C.\n", File.ReadAllText(repo.PathFor("AGENTS.md")));
+        Assert.True(File.Exists(Path.Combine(recovery, "incomplete")));
+        Assert.False(File.Exists(repo.PathFor("CLAUDE.md")));
+    }
+
+    [Fact]
+    public async Task FinalMissingFileCreationRaceNeverOverwritesTheNewUserFile()
+    {
+        await using var repo = await Repository.CreateAsync();
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        await Assert.ThrowsAsync<IOException>(() => plan.ApplyAsync(CancellationToken.None, (id, boundary) =>
+        {
+            if (id == 2 && boundary == WorkspaceInitializationPlan.Boundary.BeforePublish)
+                File.WriteAllText(repo.PathFor("AGENTS.md"), "Created by user.\n");
+        }));
+        Assert.Equal("Created by user.\n", File.ReadAllText(repo.PathFor("AGENTS.md")));
+        Assert.False(File.Exists(repo.PathFor("CLAUDE.md")));
+        var recovery = Assert.Single(Directory.GetDirectories(repo.PathFor(".relate/init")));
+        Assert.True(File.Exists(Path.Combine(recovery, "incomplete")));
+    }
+
+    [Fact]
+    public async Task RedirectedManagedDirectoryIsRefusedWithoutTouchingItsOwnedDecoy()
+    {
+        await using var repo = await Repository.CreateAsync();
+        var decoy = Path.Combine(repo.Root, "decoy");
+        Directory.CreateDirectory(decoy);
+        await File.WriteAllTextAsync(Path.Combine(decoy, "keep"), "unchanged");
+        var link = repo.PathFor(".mind");
+        if (OperatingSystem.IsWindows()) await repo.JunctionAsync(link, decoy);
+        else Directory.CreateSymbolicLink(link, decoy);
+        try
+        {
+            await Assert.ThrowsAsync<InvalidDataException>(() => WorkspaceInitialization.PlanAsync(repo.Workspace));
+            Assert.Equal("unchanged", File.ReadAllText(Path.Combine(decoy, "keep")));
+            Assert.False(File.Exists(Path.Combine(decoy, ".gitignore")));
+            Assert.False(Directory.Exists(repo.PathFor(".relate")));
+        }
+        finally { Directory.Delete(link); } // Remove only the known link, never recursively follow it.
+    }
+
+    [Fact]
+    public async Task CliFailureReportsOnlyClosedStatusWithoutConfigurationSecrets()
+    {
+        await using var repo = await Repository.CreateAsync();
+        await File.WriteAllTextAsync(repo.PathFor(".mcp.json"), "{\"secret\":\"synthetic-private-token\",");
+        var result = await repo.CliAsync("init", "--workspace", repo.Workspace);
+        Assert.Equal(1, result.Exit);
+        Assert.Empty(result.Output);
+        Assert.Equal("init_failed", result.Error.Trim());
+    }
+
+    [Theory]
+    [InlineData("The string @AGENTS.md is an example.\n")]
+    [InlineData("```text\n@AGENTS.md\n```\n")]
+    [InlineData("<!--\n@AGENTS.md\n-->\n")]
+    [InlineData("````text\n```\n@AGENTS.md\n```\n````\n")]
+    [InlineData("````text\n<!--\n```\n@AGENTS.md\n```\n````\n")]
+    public async Task ExamplesAndCommentedImportsDoNotReplaceARealStandaloneClaudeImport(string text)
+    {
+        await using var repo = await Repository.CreateAsync();
+        await File.WriteAllTextAsync(repo.PathFor("CLAUDE.md"), text);
+        await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync();
+        Assert.Equal(text + "@AGENTS.md\n", File.ReadAllText(repo.PathFor("CLAUDE.md")));
+        Assert.Equal(0, await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync());
+    }
+
+    [Fact]
+    public async Task DuplicateManagedMarkersAndUnsafeEngineUnignoreAreConflicts()
+    {
+        await using var repo = await Repository.CreateAsync();
+        await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync();
+        var agents = File.ReadAllText(repo.PathFor("AGENTS.md"));
+        await File.AppendAllTextAsync(repo.PathFor("AGENTS.md"), agents);
+        await Assert.ThrowsAsync<InvalidDataException>(() => WorkspaceInitialization.PlanAsync(repo.Workspace));
+        await File.WriteAllTextAsync(repo.PathFor("AGENTS.md"), agents);
+        await File.AppendAllTextAsync(repo.PathFor(".mind/.gitignore"), "!*.lock\n");
+        await Assert.ThrowsAsync<InvalidDataException>(() => WorkspaceInitialization.PlanAsync(repo.Workspace));
+        Assert.EndsWith("!*.lock\n", File.ReadAllText(repo.PathFor(".mind/.gitignore")));
+    }
+
+    [Fact]
+    public async Task AmbientGitOverridesCannotRedirectInitToAnOwnedDecoyRepository()
+    {
+        await using var repo = await Repository.CreateAsync();
+        await using var decoy = await Repository.CreateAsync();
+        var result = await repo.CliWithEnvironmentAsync(new Dictionary<string, string>
+        {
+            ["GIT_DIR"] = decoy.PathFor(".git"), ["GIT_WORK_TREE"] = decoy.Workspace,
+            ["GIT_CONFIG_COUNT"] = "1", ["GIT_CONFIG_KEY_0"] = "core.worktree", ["GIT_CONFIG_VALUE_0"] = decoy.Workspace
+        }, "init", "--workspace", repo.Workspace);
+        Assert.Equal(0, result.Exit);
+        Assert.True(File.Exists(repo.PathFor(".mcp.json")));
+        Assert.False(File.Exists(decoy.PathFor(".mcp.json")));
+        Assert.False(Directory.Exists(decoy.PathFor(".relate")));
+    }
+
+    [Fact]
+    public async Task ARepositoryConfigThatRedirectsTheRequestedWorktreeIsRefused()
+    {
+        await using var repo = await Repository.CreateAsync();
+        var decoy = Path.Combine(repo.Root, "decoy");
+        Directory.CreateDirectory(decoy);
+        await repo.GitAsync("config", "core.worktree", decoy);
+        await Assert.ThrowsAsync<InvalidDataException>(() => WorkspaceInitialization.PlanAsync(repo.Workspace));
+        Assert.False(Directory.Exists(repo.PathFor(".relate")));
+        Assert.False(File.Exists(Path.Combine(decoy, "AGENTS.md")));
+    }
+
+    [Fact]
+    public async Task AnAncestorWorktreeRedirectCannotWriteOutsideTheActualRepository()
+    {
+        await using var repo = await Repository.CreateAsync();
+        await repo.GitAsync("config", "core.worktree", repo.Root);
+        await Assert.ThrowsAsync<InvalidDataException>(async () =>
+            await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync());
+        foreach (var name in new[] { "AGENTS.md", "CLAUDE.md", ".mcp.json", ".mind" })
+        {
+            Assert.False(File.Exists(Path.Combine(repo.Root, name)));
+            Assert.False(Directory.Exists(Path.Combine(repo.Root, name)));
+        }
+        Assert.False(Directory.Exists(repo.PathFor(".relate")));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task DisplacedWindowsBackupHasPrivateAclWhileOriginalTargetAclIsPreserved(bool failAfterReplace)
+    {
+        if (!OperatingSystem.IsWindows()) return; // The ACL requirement is Windows-specific.
+        await using var repo = await Repository.CreateAsync();
+        var path = repo.PathFor("AGENTS.md");
+        await File.WriteAllTextAsync(path, "Synthetic original content.\n");
+        var currentUser = WindowsIdentity.GetCurrent().User!;
+        var broad = new FileSecurity();
+        broad.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        broad.AddAccessRule(new FileSystemAccessRule(currentUser, FileSystemRights.FullControl, AccessControlType.Allow));
+        broad.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.WorldSid, null), FileSystemRights.Read, AccessControlType.Allow));
+        new FileInfo(path).SetAccessControl(broad);
+        var originalAcl = new FileInfo(path).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        if (failAfterReplace)
+            await Assert.ThrowsAsync<IOException>(() => plan.ApplyAsync(CancellationToken.None, (id, boundary) =>
+            {
+                if (id == 2 && boundary == WorkspaceInitializationPlan.Boundary.AfterReplace) throw new IOException("controlled_failure");
+            }));
+        else await plan.ApplyAsync();
+        Assert.True(originalAcl == new FileInfo(path).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access),
+            "Original target access rules changed.");
+        var recovery = Assert.Single(Directory.GetDirectories(repo.PathFor(".relate/init")));
+        var backup = Path.Combine(recovery, "2.replaced");
+        Assert.Equal("Synthetic original content.\n", File.ReadAllText(backup));
+        var backupAcl = new FileInfo(backup).GetAccessControl();
+        Assert.True(backupAcl.AreAccessRulesProtected);
+        var rules = backupAcl.GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<FileSystemAccessRule>().ToArray();
+        Assert.True(rules.Length == 1, "Private backup has unexpected access entries.");
+        var rule = rules[0];
+        Assert.True(currentUser == rule.IdentityReference, "Private backup access is not restricted to its owner.");
+        Assert.Equal(AccessControlType.Allow, rule.AccessControlType);
+        Assert.Equal(FileSystemRights.FullControl, rule.FileSystemRights);
+    }
+
+    [Fact]
+    public async Task UnixExistingInitializationPreservesRestrictiveModeAndAllRecoveryVersions()
+    {
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) return;
+        await using var repo = await Repository.CreateAsync();
+        var target = repo.PathFor("AGENTS.md");
+        const UnixFileMode mode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        await File.WriteAllTextAsync(target, "Original A.\n");
+        File.SetUnixFileMode(target, mode);
+        await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync();
+        Assert.Equal(mode, File.GetUnixFileMode(target));
+        var recovery = Assert.Single(Directory.GetDirectories(repo.PathFor(".relate/init")));
+        Assert.Equal("Original A.\n", File.ReadAllText(Path.Combine(recovery, "2.original")));
+        Assert.Equal("Original A.\n", File.ReadAllText(DisplacedPath(recovery, 2)));
+        Assert.Equal(File.ReadAllBytes(target), File.ReadAllBytes(Path.Combine(recovery, "2.desired")));
+        Assert.True(File.Exists(Path.Combine(recovery, "2.exchanged")));
+        Assert.Equal(0, await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync());
+    }
+
+    [Fact]
+    public async Task UnixAtomicSaveRaceRetainsActualDisplacedBAndDoesNotRollBackOverC()
+    {
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) return;
+        await using var repo = await Repository.CreateAsync();
+        var target = repo.PathFor("AGENTS.md");
+        const UnixFileMode mode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        await File.WriteAllTextAsync(target, "Original A.\n");
+        File.SetUnixFileMode(target, mode);
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        await Assert.ThrowsAsync<InvalidDataException>(() => plan.ApplyAsync(CancellationToken.None, (id, boundary) =>
+        {
+            if (id != 2) return;
+            var replacement = boundary switch
+            {
+                WorkspaceInitializationPlan.Boundary.BeforePublish => "Atomic B.\n",
+                WorkspaceInitializationPlan.Boundary.AfterReplace => "Later atomic C.\n",
+                _ => null
+            };
+            if (replacement is null) return;
+            if (OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("unix_test_only");
+            var save = repo.PathFor("owned-save-" + Guid.NewGuid().ToString("N"));
+            File.WriteAllText(save, replacement);
+            File.SetUnixFileMode(save, mode);
+            File.Move(save, target, overwrite: true); // Same-directory atomic user save; no cross-volume fallback.
+        }));
+        var recovery = Assert.Single(Directory.GetDirectories(repo.PathFor(".relate/init")));
+        Assert.Equal("Original A.\n", File.ReadAllText(Path.Combine(recovery, "2.original")));
+        Assert.StartsWith("Original A.\n", File.ReadAllText(Path.Combine(recovery, "2.desired")));
+        Assert.Equal("Atomic B.\n", File.ReadAllText(DisplacedPath(recovery, 2)));
+        Assert.Equal("Later atomic C.\n", File.ReadAllText(target));
+        Assert.Equal(mode, File.GetUnixFileMode(target));
+        Assert.True(File.Exists(Path.Combine(recovery, "incomplete")));
+    }
+
+    [Fact]
+    public async Task UnixModeOnlyConcurrentEditIsAConflictBeforeManagedWrites()
+    {
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) return;
+        await using var repo = await Repository.CreateAsync();
+        var target = repo.PathFor("AGENTS.md");
+        const UnixFileMode original = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        const UnixFileMode changed = original | UnixFileMode.GroupRead;
+        await File.WriteAllTextAsync(target, "Unchanged bytes.\n");
+        File.SetUnixFileMode(target, original);
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        File.SetUnixFileMode(target, changed);
+        await Assert.ThrowsAsync<InvalidDataException>(() => plan.ApplyAsync());
+        Assert.Equal("Unchanged bytes.\n", File.ReadAllText(target));
+        Assert.Equal(changed, File.GetUnixFileMode(target));
+        Assert.False(Directory.Exists(repo.PathFor(".relate")));
+    }
+
+    [Fact]
+    public async Task UnixExchangeFailureLeavesCurrentBytesAndModeUntouched()
+    {
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) return;
+        await using var repo = await Repository.CreateAsync();
+        var target = repo.PathFor("AGENTS.md");
+        const UnixFileMode mode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead;
+        await File.WriteAllTextAsync(target, "Keep current bytes.\n");
+        File.SetUnixFileMode(target, mode);
+        Assert.Throws<IOException>(() => UnixFileExchange.Exchange(repo.PathFor("missing-publication"), target));
+        Assert.Equal("Keep current bytes.\n", File.ReadAllText(target));
+        Assert.Equal(mode, File.GetUnixFileMode(target));
+        Assert.False(File.Exists(repo.PathFor("missing-publication")));
+    }
+
+    [Fact]
+    public async Task UnixNativeExchangeSwapsBothExistingSlotsWithTheirModes()
+    {
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) return;
+        await using var repo = await Repository.CreateAsync();
+        var left = repo.PathFor("left");
+        var right = repo.PathFor("right");
+        const UnixFileMode leftMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        const UnixFileMode rightMode = leftMode | UnixFileMode.GroupRead;
+        await File.WriteAllTextAsync(left, "Left original.");
+        await File.WriteAllTextAsync(right, "Right original.");
+        File.SetUnixFileMode(left, leftMode);
+        File.SetUnixFileMode(right, rightMode);
+        UnixFileExchange.Exchange(left, right);
+        Assert.Equal("Right original.", File.ReadAllText(left));
+        Assert.Equal("Left original.", File.ReadAllText(right));
+        Assert.Equal(rightMode, File.GetUnixFileMode(left));
+        Assert.Equal(leftMode, File.GetUnixFileMode(right));
+    }
+
+    private static string DisplacedPath(string recovery, int id) => Path.Combine(recovery,
+        id + (OperatingSystem.IsWindows() ? ".replaced" : ".publish"));
+
+    [Theory]
+    [InlineData("invalid-name")]
+    [InlineData("name=value")]
+    [InlineData("with space")]
+    public async Task InvalidEnvironmentVariableNamesFailWithOnlyTheClosedBridgeError(string variable)
+    {
+        await using var repo = await Repository.CreateAsync();
+        var result = await repo.CliAsync("bridge", "--connection-env", variable);
+        Assert.Equal(1, result.Exit);
+        Assert.Empty(result.Output);
+        Assert.Equal("bridge_start_failed", result.Error.Trim());
+    }
+
+    internal sealed class Repository(string root, string workspace) : IAsyncDisposable
+    {
+        public string Root { get; } = root;
+        public string Workspace { get; } = workspace;
+        public string PathFor(string relative) => Path.Combine(Workspace, relative.Replace('/', Path.DirectorySeparatorChar));
+        public static async Task<Repository> CreateAsync()
+        {
+            var root = Path.Combine(Path.GetTempPath(), "constellate-init-" + Guid.NewGuid().ToString("N"));
+            var workspace = Path.Combine(root, "main checkout");
+            Directory.CreateDirectory(workspace);
+            var repo = new Repository(root, workspace);
+            try { await repo.GitAsync("init", "--template=", workspace); return repo; }
+            catch { await repo.DisposeAsync(); throw; }
+        }
+        public async Task GitAsync(params string[] arguments)
+        {
+            var start = new ProcessStartInfo("git") { WorkingDirectory = Workspace };
+            foreach (var key in start.Environment.Keys.Where(key => key.StartsWith("GIT_", StringComparison.OrdinalIgnoreCase)).ToArray()) start.Environment.Remove(key);
+            start.Environment["GIT_CONFIG_NOSYSTEM"] = "1";
+            start.Environment["GIT_CONFIG_GLOBAL"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
+            foreach (var argument in arguments) start.ArgumentList.Add(argument);
+            var result = await RunAsync(start);
+            Assert.True(result.Exit == 0, "Synthetic Git fixture setup failed.");
+        }
+        public Task<(int Exit, string Output, string Error)> CliAsync(params string[] arguments) => CliWithEnvironmentAsync(new Dictionary<string, string>(), arguments);
+        public Task<(int Exit, string Output, string Error)> CliWithEnvironmentAsync(IReadOnlyDictionary<string, string> environment, params string[] arguments)
+        {
+            var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet") { WorkingDirectory = Workspace };
+            start.ArgumentList.Add(typeof(MindHost).Assembly.Location);
+            foreach (var argument in arguments) start.ArgumentList.Add(argument);
+            start.Environment.Remove("CONSTELLATE_TEST_ABSENT_HANDOFF");
+            foreach (var (key, value) in environment) start.Environment[key] = value;
+            return RunAsync(start);
+        }
+        public async Task JunctionAsync(string link, string target)
+        {
+            var start = new ProcessStartInfo("cmd.exe");
+            foreach (var arg in new[] { "/d", "/c", "mklink", "/J", link, target }) start.ArgumentList.Add(arg);
+            var result = await RunAsync(start);
+            Assert.True(result.Exit == 0, "Synthetic owned junction setup failed.");
+        }
+        private static async Task<(int Exit, string Output, string Error)> RunAsync(ProcessStartInfo start)
+        {
+            start.UseShellExecute = false; start.CreateNoWindow = true;
+            start.RedirectStandardOutput = true; start.RedirectStandardError = true;
+            using var process = Process.Start(start)!;
+            var output = process.StandardOutput.ReadToEndAsync();
+            var error = process.StandardError.ReadToEndAsync();
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            try { await process.WaitForExitAsync(timeout.Token); }
+            finally
+            {
+                if (!process.HasExited) process.Kill(entireProcessTree: true);
+                await process.WaitForExitAsync();
+                await Task.WhenAll(output, error);
+            }
+            return (process.ExitCode, await output, await error);
+        }
+        public ValueTask DisposeAsync()
+        {
+            var root = Path.GetFullPath(Root);
+            var prefix = Path.Combine(Path.GetFullPath(Path.GetTempPath()), "constellate-init-");
+            if (!root.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Invalid fixture cleanup scope.");
+            // Git marks owned fixture objects read-only on Windows. Never traverse a redirected entry.
+            foreach (var file in Directory.EnumerateFiles(root, "*", new EnumerationOptions
+                         { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint }))
+            {
+                var attributes = File.GetAttributes(file);
+                if ((attributes & FileAttributes.ReadOnly) != 0) File.SetAttributes(file, attributes & ~FileAttributes.ReadOnly);
+            }
+            Directory.Delete(root, recursive: true);
+            return ValueTask.CompletedTask;
+        }
+    }
+}
