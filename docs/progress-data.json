@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceFingerprint": "f6199a84eeaa4b1187c53b20205331302f29e534b8abe2f77b1d8b10c7d61db0",
-  "updatedAt": "2026-11-16T10:51:23.5617627+00:00",
+  "sourceFingerprint": "636242acd06981930bf5e0c78d8b645713d7998a20273acaf1ac48cdecb7548c",
+  "updatedAt": "2026-11-16T10:59:11.1737731+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Four Copilot contexts now verify exact tool access and clean up successfully.",
   "summary": "696 local tests pass. A fresh5.19sec no-model preflight verifies all four contexts, existing auth, exactly four Mind plus two source tools and every deletion/bridge/runtime acknowledgement.0ledger/source changes and0remaining processes/descriptors. Recorder and actual coding come next.",
@@ -72,15 +72,15 @@
     ]
   },
   "ci": {
-    "revision": "fea5ff3",
-    "passed": 670,
+    "revision": "bbe884d",
+    "passed": 754,
     "platforms": [
       "Windows",
       "macOS",
       "Linux"
     ],
-    "url": "https://github.com/joslat/Constellate/actions/runs/43844837156",
-    "note": "Last all-platform proof:670. Newer696 passes macOS/Linux but Windows fails a protocol-metadata comparison. Reviewed repair and native contract now pass754 locally; freshCI pending. Earlier native Relate incident is separate."
+    "url": "https://github.com/joslat/Constellate/actions/runs/43852609553",
+    "note": "754 tests in all11 suites pass on Windows/macOS/Linux, including dashboard freshness. New-source protocol repair passes fresh Windows CI; the original truncated metadata key remains unknown. Earlier native Relate incident remains separate/unexplained."
   },
   "gates": [
     {
@@ -750,6 +750,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "754 tests pass on all three platforms",
+      "detail": "Fresh CI43852609553 passes all11 suites on Windows/macOS/Linux with0failures/skips and current dashboard. The repaired protocol fixtures pass Windows; recorder implementation remains separate in its worktree."
+    },
     {
       "title": "Recorded replay reverified after the contract and bridge changes",
       "detail": "Terminal Verify exits0:21authored Applied events, onlychat1 stale, correct provenance, UiInitialized=false; owned child43448 is absent. This still does not execute a harness or recovery check."

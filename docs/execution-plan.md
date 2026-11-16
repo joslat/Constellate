@@ -51,7 +51,9 @@ not approve contracts or change product scope.
   Windows/macOS/Linux. Newer696 CI43847326248 passes all11 suites on macOS/Linux but Windows fails
   one stdio protocol-metadata comparison. The [reviewed correction](reviews/2026-11-16-mcp-connection-metadata.md)
   and [reviewed native observation contract](reviews/2026-11-16-native-observation-contract.md)
-  are integrated and pass754 locally; fresh CI is pending. The native Relate incident is separate.
+  are integrated and pass754 locally. Fresh CI43852609553 atbbe884d passes all11 suites/754 tests
+  with0 failures/skips and dashboard freshness on Windows/macOS/Linux. Original truncated Windows
+  metadata key remains unknown; new-source protocol regression cases pass. The native Relate incident is separate.
 - C original-ticket recovery, deterministic test synchronization and SDK diagnostics are reviewed/integrated.
   Two distinct controlled AHP creations remained uncertain, with no acknowledged ownership,
   binding or cleanup claim. Do not retry/adopt those resources. Two separately owned SDK empty

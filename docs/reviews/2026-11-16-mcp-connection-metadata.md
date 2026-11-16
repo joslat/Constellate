@@ -52,6 +52,12 @@ Commit0ef9e4c is integrated alongside the reviewed native contract in e084a55. T
 the Windows incident resolved. Earlier native
 Relate access violation remains a separate unexplained incident.
 
+Fresh CI43852609553 atbbe884d now passes all11 suites/754 tests,0 failures/skips, on
+Windows133248730465, macOS133248730784 and Linux133248731029. Dashboard freshness also passes.
+This is a new-source three-platform pass after the reviewed forwarding/fixture correction, not
+a blind rerun. It does not recover the original CI's truncated metadata key or prove that exact
+negotiation path; the deterministic regressions remain the evidence for the corrected mechanism.
+
 Primary pinned policy: [McpSessionHandler.cs](https://github.com/modelcontextprotocol/csharp-sdk/blob/4cbf42ef107763f0bc75c358af8cb2dfe47a769a/src/ModelContextProtocol.Core/McpSessionHandler.cs#L506),
 [server result stamping](https://github.com/modelcontextprotocol/csharp-sdk/blob/4cbf42ef107763f0bc75c358af8cb2dfe47a769a/src/ModelContextProtocol.Core/Server/McpServerImpl.cs),
 [client negotiation](https://github.com/modelcontextprotocol/csharp-sdk/blob/4cbf42ef107763f0bc75c358af8cb2dfe47a769a/src/ModelContextProtocol.Core/Client/McpClientImpl.cs).

@@ -62,3 +62,7 @@ Saved as fb96938. After reviewed B repair0ef9e4c was merged in e084a55, coordina
 0 failed/0 skipped across all11 suites, including123 Contracts and69 Host. C recorder/outbox
 implementation has started against the accepted contract; no actual native recording/model/UI
 has yet verified that new implementation. Fresh platform CI is pending.
+
+Fresh CI43852609553 atbbe884d subsequently passes754 tests in all11 suites on each of
+Windows/macOS/Linux with0 failures/skips, including the contract and real HTTP/Relate case.
+Recorder/outbox native acceptance remains separate and unrun.
