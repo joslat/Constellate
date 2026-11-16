@@ -23,7 +23,7 @@ public sealed record CopilotEmptySessionLimits
 }
 
 /// <summary>One fresh SDK-owned empty session. No prompt, tool, authentication or resume API.</summary>
-public sealed class CopilotSdkEmptySessionLauncher : IAsyncDisposable
+public sealed partial class CopilotSdkEmptySessionLauncher : IAsyncDisposable
 {
     private readonly string privateParent;
     private readonly Func<CopilotClientOptions, IEmptyCopilotRuntime> factory;
@@ -37,6 +37,7 @@ public sealed class CopilotSdkEmptySessionLauncher : IAsyncDisposable
     private Task? closeResponse, disposal;
     private OwnedCopilotSdkEmptySession? owned;
     private string? workspace;
+    private string? stateDirectory;
     private bool reserved, attempted, acknowledged, bindingVerified, localDisposed, deleted, uncertain;
     private int stopping;
 
@@ -79,6 +80,7 @@ public sealed class CopilotSdkEmptySessionLauncher : IAsyncDisposable
             {
                 var files = await CopilotSdkSandbox.CreateAsync(privateParent, deadline.Token);
                 workspace = files.Workspace;
+                stateDirectory = files.State;
                 runtime = factory(SdkEmptyCopilotRuntime.ClientOptions(files));
                 await runtime.StartAsync(deadline.Token).WaitAsync(deadline.Token);
                 var config = SdkEmptyCopilotRuntime.SessionOptions(sessionId, files);
@@ -157,17 +159,19 @@ public sealed class CopilotSdkEmptySessionLauncher : IAsyncDisposable
         closeResponse ??= CloseOnceAsync();
         try { await closeResponse.WaitAsync(ct); }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
-        { lock (state) uncertain = true; throw; }
+        { lock (state) uncertain = true; if (bridgeAttempted) MarkBridgeUncertain(); throw; }
     }
 
     private async Task CloseOnceAsync()
     {
         try
         {
+            await StopMindBridgeCoreAsync();
             await runtime!.DetachAsync(CancellationToken.None);
             lock (state) localDisposed = true; // SDK Dispose is best-effort local release, not a remote acknowledgement.
             await runtime.DeleteAsync(sessionId, CancellationToken.None);
             lock (state) deleted = true; // Public DeleteSessionAsync requires a successful response.
+            DeleteMindBridgeDescriptor();
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
@@ -245,6 +249,8 @@ public sealed class OwnedCopilotSdkEmptySession
     internal OwnedCopilotSdkEmptySession(CopilotSdkEmptySessionLauncher launcher) => this.launcher = launcher;
     public Task<CopilotSdkEmptyBinding> ObserveBindingAsync(CancellationToken ct = default) => launcher.ObserveAsync(this, ct);
     public Task<CopilotEmptyObservationDiagnostics> ObserveDiagnosticsAsync(CancellationToken ct = default) => launcher.DiagnoseAsync(this, ct);
+    public Task<CopilotMindBridgeFacts> AttachMindBridgeAsync(CopilotMindBridgeLaunch launch, CancellationToken ct = default) => launcher.AttachMindBridgeAsync(this, launch, ct);
+    public CopilotMindBridgeStatus BridgeStatus => launcher.BridgeStatus;
     public Task CloseAsync(CancellationToken ct = default) => launcher.CloseAsync(this, ct);
     public override string ToString() => "Owned empty Copilot SDK session (private identity)";
 }
@@ -268,6 +274,9 @@ internal interface IEmptyCopilotRuntime
     Task DetachAsync(CancellationToken ct);
     Task DeleteAsync(string sessionId, CancellationToken ct);
     Task StopAsync(CancellationToken ct);
+    Task StartMindBridgeAsync(McpStdioServerConfig config, CancellationToken ct);
+    Task<(bool Running, string[] Tools)> ReadMindBridgeAsync(CancellationToken ct);
+    Task StopMindBridgeAsync(CancellationToken ct);
 }
 
 internal sealed record EmptyCopilotFacts(string? MetadataSessionId, string? MetadataWorkspace, string? MetadataGitRoot,

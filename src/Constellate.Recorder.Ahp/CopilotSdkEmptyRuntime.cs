@@ -42,6 +42,16 @@ internal sealed class SdkEmptyCopilotRuntime : IEmptyCopilotRuntime
     public async Task DetachAsync(CancellationToken ct) => await session!.DisposeAsync().AsTask().WaitAsync(ct);
     public Task DeleteAsync(string sessionId, CancellationToken ct) => client.DeleteSessionAsync(sessionId, ct);
     public Task StopAsync(CancellationToken ct) => shutdown.WaitAsync(ct);
+    public Task StartMindBridgeAsync(McpStdioServerConfig config, CancellationToken ct) =>
+        session!.Rpc.Mcp.StartServerAsync(MindBridgeProtocol.ServerName, MindBridgeProtocol.WireConfig(config), ct);
+    public async Task<(bool Running, string[] Tools)> ReadMindBridgeAsync(CancellationToken ct)
+    {
+        var running = await session!.Rpc.Mcp.IsServerRunningAsync(MindBridgeProtocol.ServerName, ct);
+        if (!running.Running) return (false, []);
+        var catalogue = await session.Rpc.Mcp.ListToolsAsync(MindBridgeProtocol.ServerName, ct);
+        return (true, catalogue.Tools.Select(tool => tool.Name).ToArray());
+    }
+    public Task StopMindBridgeAsync(CancellationToken ct) => session!.Rpc.Mcp.StopServerAsync(MindBridgeProtocol.ServerName, ct);
 
     internal static CopilotClientOptions ClientOptions(CopilotSdkSandbox files)
     {
