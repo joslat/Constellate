@@ -2,7 +2,7 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: C7 bounded source-route qualification is active; no new inference is released.
+Status: C7 actual source is quota-blocked. One fixed-route qualification ended; no retry follows.
 Current integrated recorder has585 AHP+4 Hooks tests. Candidate e5bf6f6 passes both reviews;
 Root merge2aadb89 passes local11suites1328/0/0 and authored replay. Publishedb3caf23 current
 CI43953575912 passes11suites1328/0/0 plusfreshness on Windows,macOS,Linux; source accepted. Earlier
@@ -22,8 +22,12 @@ finds the candidate enabled but optional tool capability unreported; no native/p
 is inferred from that local prerequisite failure. Both plan reviews accept the next bounded
 package: default-preserving fixed opt-in route and matching reported model readback before
 readiness, with all existing guards unchanged. That source/test package passes both code reviews
-and local/platform integration. Prepare/freeze/review the separate private empirical qualification
-next; no new generation has run.
+and local/platform integration. The separately reviewed helper builds and passes9 pure cases.
+Its single actual fixed-route Importer attempt prepares4 contexts and acknowledges the send,
+then receives matchedHTTP402/QuotaExceeded before model MCP calls or file capture. Original
+operations and owned closure settle; no source is captured and execution remainsUnconfirmed.
+Keep every observation and stop this experiment; no new candidate or account/billing change.
+The coordinator continues eligible B7 work in the same live phase; later additions stay planned.
 
 Follow [the production coding increment](C-live-coding-increment.md), the current qualification
 report and [execution rules](../execution-rules.md). Use the separate track/recorder worktree

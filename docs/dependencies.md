@@ -34,13 +34,15 @@ integrates and verifies it. A finished component does not close an unfinished li
 
 Parallelization is a permitted implementation technique inside the active package; it is not
 the reason for starting later features. Do not keep unrelated features active to make every
-track appear busy. Current priority is actual live-source qualification and the complete live
-story. Bound external-access investigations, preserve failed evidence and avoid repeating an
-unchanged rejected request. The required independent gauge comparison remains separately open.
+track appear busy. The complete live story remains the phase priority. Its bounded source
+experiment has ended in provider quota rejection; B7 initialization is now the single active
+eligible package within this same phase. Preserve failed evidence and do not repeat an unchanged
+rejected request. The required independent gauge comparison remains separately open.
 
-An active investigation can still have blocked acceptance. C7 therefore records both its current
-metadata-preparation work and the provider rejection preventing live-source acceptance. Its
-blocker clears only with observed source/capture evidence, not a catalogue entry or a green test.
+C7 is task-blocked by the observed quota rejection. Its blocker clears only with actual source/
+capture evidence under changed supported availability, not a catalogue entry or a green test.
+B7 has verified B5/C2/C13 predecessors and the passed backend gate; it does not depend on C7.
+Working on B7 therefore advances this phase without starting a later addition or hiding C7.
 
 ## Delivery graph
 
@@ -88,14 +90,15 @@ see its direct predecessors and successors. Each task also shows its required ph
 - **Blocked:** a concrete missing input, with a reason, unblock condition and evidence.
 - **Deferred:** an explicit policy/scope choice or superseded route, not an active critical-path blocker.
 
-C7 is active for bounded source-route qualification. Its original default-routed request returned
+C7 is blocked after bounded source-route qualification. Its original default-routed request returned
 HTTP402 / QuotaExceeded before MCP/source; that route's rejection remains recorded. The selected
 model and billing regime were unreported, and quota/catalogue metadata proves neither all-model
 rejection nor an admitted alternative. A concrete materially configured standard-route experiment
 must be reviewed before release; no inference is authorized merely by a catalogue list. The
 single candidate metadata read finds Enabled policy and unreported optional tool capability.
-Both plan reviews accept a fixed opt-in configuration/readback seam before any separate empirical
-qualification; no new generation has run. See
+The fixed opt-in/readback code passes all platform checks. One separately reviewed actual attempt
+then prepares four contexts but receives HTTP402/QuotaExceeded before model Mind calls or source.
+It is terminal with original operations/owned closure settled; no retry or new candidate follows. See
 [availability](reviews/2026-11-16-copilot-model-availability.md) and
 [the bounded audit](reviews/2026-11-16-copilot-route-qualification.md).
 F8 is blocked because independent supported same-account/window display evidence is unavailable.
@@ -130,10 +133,10 @@ without a reason, unblock condition and evidence. Keep this map current with eac
 implementation or replanning decision.
 
 
-F4 implementation and actual public-App acquisition are now verified. F8 retains the original
-required independent same-account/window comparison, currently blocked by unavailable supported
-reference output. This split changes no product requirement or live gate; it distinguishes code/
-source acquisition from an unproved comparison. C7 now audits a materially configured standard
-route rather than equating a default-route rejection with all-model exhaustion. No new inference
-is authorized merely by listing a model; release requires a concrete bounded reviewed experiment
-under unchanged account/billing/provider enforcement.
+F4 implementation and actual public-App acquisition are verified. F8 retains the original required
+independent same-account/window comparison, blocked by unavailable supported reference output.
+This changes no product requirement or live gate. C7's default and explicitly configured route
+rejections do not prove all-model exhaustion. Its single reviewed fixed-route experiment has
+ended, with all observations retained. B7 initialization/configuration audit is now active under
+its existing verified dependencies. Account/billing/provider enforcement and every later gate
+remain unchanged.

@@ -7,8 +7,11 @@ selection rule with a fixed opt-in route and matching reported model readback. P
 candidate e5bf6f6 passes48 focused/585 full recorder tests and both code reviews. Root merge
 2aadb89 passes all11 suites1328/0/0 and authored replay. Current CI43953575912 completes
 success at publishedb3caf23: each of Windows/macOS/Linux verifies11suites1328/0/0 plusfreshness.
-The source package is accepted; private one-Importer qualification preparation is next.
-No new generation has run. Chronological entries below preserve the
+The source package and corrected helper checks pass. One actual fixed-route qualification is
+now terminal: HTTP402/QuotaExceeded before model Mind-tool calls or file capture. Original
+execution and cleanup settle; scoped processes are absent. No source is captured and the
+execution remains Unconfirmed. This experiment stops; C7 is externally blocked. B7 is the next
+eligible package in the same live phase. Chronological entries below preserve the
 original prerequisite and its failed outcome, then the evidence and reason for changing it.
 
 Active within the unfinished live Copilot phase after verified D10/F3/F4 implementation.
@@ -267,3 +270,126 @@ new ignored private helper using the accepted fixed route for one Importer SDK s
 all original probes/observations untouched, existing safeguards and original-task cleanup, no
 retry/other candidate/fallback, no human approval and no generated-source compilation/execution.
 No inference is released until that concrete helper's two reviews and separate build/run checks.
+
+## Private one-Importer qualification source frozen
+
+A new ignored Root `.relate/sdk-route-preflight` contains exactly Program.cs, its csproj and Plan.md;
+the directory was absent before creation. No original probe, previous observation or tracked source
+changes. SHA256 Program5A4980B229A1A923F875E6E8B3907AE0D5D1B02C3DA81B7A58C3252BB1AE73AD;
+projectD9C27484360C11EB3883407118862B2CECB26CF68D011671BFCE280326F8EE7F;
+Plan10F16A034840E3BD0D3A9852F69904CDD0B446911D485302FDDBCEB0FAF93F6E.
+Root independently confirms all three hashes and reads the candidate. Both independent source
+reviews are active. No build, actual SDK/native invocation, metadata query or new inference ran.
+
+The helper uses accepted public ownership/preparation/recording APIs with the fixed route and
+one Importer execution only. It retains the original execution/disposal and receipt dependencies,
+requires returned/canonical Applied file receipt and full immutable hash, actual host issuance
+before write plus a separate correlated native read start/completion pair. These are distinct
+observations, not model understanding or a direct packet/native-call-ID join. All other roles
+remain unexecuted. It never approves a rule or compiles/executes generated source. The existing
+2minute execution/15second drain/8minute caller budget and all existing runtime guards remain.
+
+## Required private-source review finding: ambiguous read-pair proof
+
+Correctness reviewer contract_tool_review finds that ReadPairBeforeWrite chooses a convenient
+suffix: a read_decision start with callX, another tool start with callX, then one unnamed
+completion can pass. An earlier orphan completion or reused identity is likewise ignored.
+This is a reasoned source counterexample, not an executed RED. It could overstate correlation,
+so acceptance is withheld. No build or actual invocation has run.
+
+Owner correction must require exactly one relevant start and one completion for the original
+native session/call identity across observed pre-write history, with start<completion<write;
+reject ambiguous/reused/orphan histories. Keep canonical host issuance separate, and retain no
+result-body/transport-join/understanding claim. A small pure managed regression mode must use the
+same predicate before native/state setup; actual mode fails closed if those checks fail. No
+framework, new file, product source change or broader scope is needed. Both final source
+rechecks, build and pure check precede any actual qualification release.
+
+Initial correctness review finishes with the one required Medium pairing finding and no further
+material findings. Design independently corroborates it and finds a second required Medium:
+the helper project's default Compile glob would include future generated .cs files beneath its
+private run directory on a later rebuild, violating the explicit source-inspection boundary.
+Fix with EnableDefaultCompileItems=false and exact Compile Include=Program.cs; retain evidence
+and all original probes. Also reject contradictory nativeTurnId values if both are reported,
+without requiring absent optional turn metadata. Owner is fixing both findings and adding pure
+cases for the shared proof predicate. Both final source rechecks remain required; no build,
+managed test or native/inference action has run. Product source/tests remain unchanged.
+
+## Corrected private helper frozen for final rechecks
+
+ProgramB7B56F4CF809509F58C3667AB66EA8E5AF8A5426C5EC20D2DFE0F0626AD07EFF;
+projectB124FAA8FE6D27A43ECD3AC274A93D0ABA33520C9D50DC4D6E07197C66C76992;
+Plan21287CF9F3E6AF6160F1D3E6418B4DC4DDC5FE90E46BCF3010732A00D8650A85.
+Root verifies all hashes and reads the corrected predicate, pure mode and project whitelist.
+Exactly three ignored files remain, with no build/output or original-probe change.
+
+The repair counts all tool names/ancestries in the original session/call's pre-write history,
+requires one start and one completion with valid order, rejects contradictory reported turns,
+and allows absent optional turns. Nine in-memory cases exercise the same predicate: unique,
+missing completion, duplicate other-tool start, earlier orphan, duplicate completion, wrong
+order, turn conflict, null optional turn and missing optional turns. The pure flag precedes
+any grant/client/state/native setup; actual mode refuses setup unless all nine pass. Cases are
+UNRUN; no RED/GREEN is claimed. Default Compile items are disabled and only Program.cs is
+explicitly included, keeping future private generated source out of helper compilation.
+
+Both independent final source rechecks are active. Build, pure verification and the separately
+released actual qualification remain outstanding. No product source or test changes are needed.
+
+## Corrected source reviews, build and pure verification pass
+
+Correctness contract_tool_review and design lifecycle_design_review independently close both
+Medium findings at ProgramB7B56F4C/projectB124FAA8/Plan21287CF9 with no remaining material
+findings. They recheck exact scope/hashes, full-history uniqueness/order/turn behavior, pure
+pre-setup gating, compile whitelist and unchanged original lifetime/authority/proof/privacy guards.
+Neither reviewer builds or runs tests/native code.
+
+Root runs `dotnet build .relate/sdk-route-preflight/sdk-route-preflight.csproj -c Release -m:1 --verbosity minimal`.
+It exits0: build succeeded,0 warnings,0 errors,7.43seconds. No helper runtime is invoked by this
+command. The explicit source whitelist preserves the generated-source inspection boundary.
+
+Root separately runs
+`& 'C:\Program Files\dotnet\dotnet.exe' .relate/sdk-route-preflight/bin/Release/net10.0/sdk-route-preflight.dll --verify-read-pair-proof`.
+It exits0: CasesRequired9,Passed9,FailedCases empty,Failure null,ProofChecksPassed true,
+NoGrantClientStateOrNativeSetup true (code-boundary fact). No RED result was fabricated; this is
+the first actual execution of the corrected pure vectors. No Copilot/native/session/query/
+generation or generated-source execution has run. Root may now recheck frozen hashes and
+release exactly one reviewed actual qualification; catalogue capability remains unreported.
+
+## One actual fixed-route qualification: provider quota rejection
+
+After both final source closures, successful build, pure9/9 and all three frozen hash checks,
+Root runs exactly once:
+`& 'C:\Program Files\dotnet\dotnet.exe' .relate/sdk-route-preflight/bin/Release/net10.0/sdk-route-preflight.dll --qualify-gpt6-luna-importer-20261116`.
+Original process55491 is retained and polled to terminal exit2. No observation timeout causes a
+restart. The configured/readback-gated route prepares all four contexts; one Importer send is
+acknowledged and message-correlated. The attempt reports two forwarded HTTP requests and two
+responses, last status402. One native error is Quota/QuotaExceeded/402, matched to the submitted
+message. HTTP gate denials0, model MCP requests0, file callbacks0 and returned source receipts0.
+This is one SDK send, not two inferred generation attempts or an all-model rejection.
+
+Execution remains Unconfirmed: no correlated response or idle observation. Abort is acknowledged,
+source/recording drain is confirmed, original execution settles, all four owned session deletions
+and bridge stops are acknowledged, runtime shutdown returns, and host/store/Relate close. The run's
+WasUncertain=true is retained; do not turn successful cleanup into a successful source result.
+Native tail completeness, actual served model/provider and billing regime remain unreported.
+
+Separate Root CIM checks find0 processes under the exact helper native executable directory and
+0 private-run-scoped dotnet bridge/Relate processes. Helper source/project/Plan hashes remain
+unchanged. Read-only private-proof inspection finds exactly one retained run/proof,78 canonical
+rows, no returned source receipts or verified-source entries, original execution/disposal settled,
+other roles unexecuted and all host/store/Relate close flags true. Actual bytes/source checks did
+not run because no source was captured. No source was compiled/executed, no human approval or UI
+ran, and all five original attempts plus metadata observations remain untouched.
+
+This experiment is ended: no unchanged retry, another candidate, automatic fallback, account/
+billing/overage/credential or provider-enforcement change. C7 is task-blocked until a changed
+supported availability condition allows actual evidence under a newly reviewed plan. The goal
+is still active because useful current-phase work remains. B7's direct prerequisites B5/C2/C13
+are verified and its backend gate passed; it does not depend on C7. Its read-only initialization/
+connector-configuration scope audit is now the single active package WITHIN the unfinished live
+phase. C9 and later additions remain planned; F8 remains independently blocked and required.
+
+Both independent outcome audits close with no material findings. They read current docs/data and
+only the retained proof's safe Summary scalars: quota-rejected Unconfirmed execution is distinct
+from confirmed owned cleanup; unknown served model/tail/account remain unknown; C7/F8 stay blocked
+and B7 is eligible in this same live phase. No additional tests, queries or runtime actions ran.

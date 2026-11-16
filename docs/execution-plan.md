@@ -6,53 +6,39 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**H9, D10, F3 and F4 implementation are verified. Active package: C7 source-route qualification.**
-The live Copilot phase is still open. F8 explicitly retains the required independent account-display
-comparison as blocked; no scope is cut. Later additions have not started. Use the
-[dependency map](dependencies.md) and [dashboard](progress.html); one implementation/evidence
-package remains active with separate reviews and integration.
+**Active package: B7 non-destructive initialization and connector configuration (scope audit).**
+C7 actual source is blocked by an observed provider quota rejection. The live Copilot phase is
+still open; later additions remain planned. Follow the [dependency map](dependencies.md) and
+[dashboard](progress.html). No whole track or actual live loop is accepted as complete.
 
-- C7 route/readback source candidate e5bf6f6 closes both reviews and is merged at2aadb89.
-  Root `dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger "console;verbosity=minimal"`
-  original74386 terminates0:11suites1328 passed/0 failed/0 skipped, including585 AHP tests.
-  `./demo/replay.ps1 -Verify -Moment Passing` exits0 with21 applied authored events, onlychat1
-  stale, the expected passing trace andUiInitializedfalse; exactownedPID35404 is absent.
-  Reviewed buildb3caf23 is pushed under standing authority; current
-  [CI43953575912](https://github.com/joslat/Constellate/actions/runs/43953575912) is complete:
-  Overall run and original Windows133602129015,macOS133602129076,Linux133602128541 complete
-  success. Each decoded log verifies11suites1328/0/0 plusbuild/freshness. Source package accepted;
-  private one-Importer qualification source preparation is active before review. Actual route admission,
-  source, full live story andF8 remain open. Memory1 remains scaffold.
-- F4 finalff56b2e closes both source reviews after the captured-context shutdown/pane-copy fixes.
-  One separately source-reviewed/built private public-App invocation68267 exits0:4actual owned
-  empty contexts, pending-to-reported allowance,3displayed windows with original fields verified,
-  reset confidencefalse, unchanged public-feed count at two observation points, private labelled
-  PNG and original window/owner joins. No explicit generation/prompt/approval/source action ran.
-  Native internal inference/account match/backend freshness/session attribution stay unreported.
-  Separate scoped process inspection finds0native and0private Relate/bridge processes; this is
-  not a native quota-close ACK. [Evidence](reviews/2026-11-16-observed-allowance.md).
-- F8 preserves actual supported same-account/window display comparison. It remains blocked:
-  connector routes unsupported; existing CLI premium/AI-credit GETs return404 with cause unknown.
-  No native UI/computer use is authorized. The App observation alone does not close it.
-- C7's original default-routed request returnedHTTP402/QuotaExceeded before MCP/source. Preserve
-  five original attempts. This does not prove rejection of every model. The completed bounded
-  audit supports one explicitly configured empirical qualification through the existing guards,
-  with provider enforcement and account/billing settings unchanged. No alternative entitlement,
-  free use or new inference result is claimed.
-  [Route audit and current evidence](reviews/2026-11-16-copilot-route-qualification.md).
-  The reviewed private helper builds and its pure parser passes4/4. One actual metadata read
-  completes with the candidate enabled but ToolCalls unreported; the proposed positive-capability
-  prerequisite therefore fails (exit2), with original read/shutdown settled and0 exact-scope native
-  processes remaining. The SDK audit confirms that positive optional metadata was our local
-  rule; both plan reviews accept a fixed opt-in route with matching reported model readback.
-  That bounded implementation passes owner48focused/585full and both frozen-code reviews; Root
-  integration passes1328 and authored replay; current platforms each verify1328/0/0. Source is
-  accepted, enabling preparation/review of the separate one-Importer qualification. No query retry
-  or new generation is released. The dashboard retains blocked live-source acceptance separately from this active
-  work. Finish the live phase before later additions.
-- Actual four-chat/model/human acceptance and saved story remain open. C4 stays deferred/
-  superseded. No date, cut order, core requirement or external gate moves. Standing authority is
-  recorded in [build-authority.md](build-authority.md).
+- Source checkpoint b3caf23: [CI43953575912](https://github.com/joslat/Constellate/actions/runs/43953575912)
+  and original Windows133602129015, macOS133602129076, Linux133602128541 finish successfully.
+  Each decoded log verifies 11 suites, 1,328 passed, 0 failed/skipped, plus build/freshness.
+  The route/readback source e5bf6f6 has both reviews closed. Root merge2aadb89 also passes
+  `dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger "console;verbosity=minimal"`:
+  original74386 terminal0, 1,328/0/0. Memory's one test remains scaffold coverage.
+- `./demo/replay.ps1 -Verify -Moment Passing` exits0 with21 Applied authored events, only chat1
+  stale, the expected provenance trace and UiInitialized=false. Exact owned PID35404 is absent.
+  This is authored replay evidence, not an actual harness or recovery-check execution.
+- The corrected private qualification helper closes both reviews, builds with0 warnings/errors
+  and passes nine pure cases. One actual invocation (original55491, terminal2) prepares four
+  contexts and acknowledges the Importer send, then reports matched HTTP402/QuotaExceeded before
+  model Mind-tool calls or file capture. There are two forwarded HTTP requests/responses, not
+  two inferred generation attempts. Execution remains Unconfirmed. Original execution/drain and
+  all owned close paths settle; separate scoped native and bridge/Relate process counts are0.
+  All prior probes remain preserved. No unchanged retry, fallback, new candidate or billing/
+  account change follows. [Exact evidence and commands](reviews/2026-11-16-copilot-route-qualification.md).
+- B7 is eligible in this same live phase: B5/C2/C13 are verified and the backend gate passed.
+  It does not depend on C7. Its read-only scope audit is active; implementation has not started.
+  Define the smallest non-destructive/idempotent init and connector configuration behavior before
+  source changes. C9 and all later additions remain planned.
+- F4 code and actual public-App allowance acquisition are verified. F8 retains the required
+  independent same-account/window comparison as blocked; existing supported reads supplied no
+  reference. [Allowance evidence](reviews/2026-11-16-observed-allowance.md). No computer use or
+  native UI launch is authorized.
+- Actual source capture/checks, four-chat/user-composer acceptance and saved live story remain
+  open. Source admission and the account billing regime are not inferred from catalogue/quota
+  metadata. Fixed dates, cut order and core requirements remain intact; no scope is cut.
 
 ## Earlier checkpoint notes
 
