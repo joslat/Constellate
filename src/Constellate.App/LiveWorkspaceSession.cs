@@ -19,6 +19,7 @@ public sealed class LiveWorkspaceStartupException(LiveWorkspaceStage stage)
 
 public sealed record LiveWorkspaceStatus(bool Ready, string Message, CodingRunStatus Coding, CodingRecordingStatus Recording)
 {
+    // Existing coding/recording close facts only; this is not an independent quota-runtime process-absence proof.
     internal bool CloseConfirmed(bool disposalReturned) => disposalReturned && Coding.ShutdownReturned && !Coding.WasUncertain &&
         !Coding.ObservationOverflowed && Recording.AcceptedObservationsDrained && Recording.ReceiptsConfirmed;
 }
@@ -67,14 +68,19 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         }
     }
 
-    private LiveWorkspaceSession(string run, string workspace, string dotnetPath)
-    { RunDirectory = run; DataDirectory = Path.Combine(run, "store"); Workspace = workspace; sourceVersions = new(run); this.dotnetPath = dotnetPath; }
+    private LiveWorkspaceSession(string run, string workspace, string dotnetPath,
+        Func<string, CancellationToken, Task<Constellate.Budget.BudgetReading>>? allowanceReader)
+    {
+        RunDirectory = run; DataDirectory = Path.Combine(run, "store"); Workspace = workspace; sourceVersions = new(run); this.dotnetPath = dotnetPath;
+        this.allowanceReader = allowanceReader ?? Constellate.Budget.StrictCopilotQuotaReader.ReadOwnedAsync;
+    }
 
     public static Task<LiveWorkspaceSession> OpenAsync(LiveWorkspaceOptions options, Action<Action> dispatch, CancellationToken ct = default)
         => OpenAsync(options, dispatch, inputs => new LiveCodingRun(inputs), ct);
 
     internal static async Task<LiveWorkspaceSession> OpenAsync(LiveWorkspaceOptions options, Action<Action> dispatch,
-        Func<LiveCodingInputs, ILiveCodingRun> codingFactory, CancellationToken ct = default, HttpMessageHandler? checkHandler = null)
+        Func<LiveCodingInputs, ILiveCodingRun> codingFactory, CancellationToken ct = default, HttpMessageHandler? checkHandler = null,
+        Func<string, CancellationToken, Task<Constellate.Budget.BudgetReading>>? allowanceReader = null)
     {
         ArgumentNullException.ThrowIfNull(options); ArgumentNullException.ThrowIfNull(dispatch); ArgumentNullException.ThrowIfNull(codingFactory);
         ct.ThrowIfCancellationRequested();
@@ -88,7 +94,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         if (OperatingSystem.IsWindows()) Directory.CreateDirectory(run);
         else Directory.CreateDirectory(run, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         LiveWorkspaceOptions.RequireRealDirectory(run);
-        var session = new LiveWorkspaceSession(run, "live:" + Guid.NewGuid().ToString("N"), paths.Dotnet);
+        var session = new LiveWorkspaceSession(run, "live:" + Guid.NewGuid().ToString("N"), paths.Dotnet, allowanceReader);
         var stage = LiveWorkspaceStage.Store;
         try
         {
@@ -213,6 +219,11 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         await Close(ledger).ConfigureAwait(false);
         try { baselineLifetime.Cancel(); }
         catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        // The quota adapter returns only after its original disposal path settles. It exposes no independent runtime-close ACK.
+        if (allowanceTask is not null)
+            try { await allowanceTask.ConfigureAwait(false); }
+            catch (OperationCanceledException) { }
+            catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         // C drains files/native observations and retains its original ACK tasks while all receipts remain usable.
         await Close(coding).ConfigureAwait(false);
         if (baselineTask is not null)

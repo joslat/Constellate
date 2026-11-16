@@ -61,6 +61,7 @@ public sealed partial class MainWindow
     private void CloseConnection()
     {
         _windowClosed = true;
+        _allowanceClock?.Stop();
         Exception? failure = null;
         try { _windowLifetime.Cancel(); }
         catch (Exception error) when (error is not OutOfMemoryException) { failure = error; }
