@@ -1,9 +1,18 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Constellate.Contracts;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using ModelContextProtocol.AspNetCore;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using Xunit;
@@ -18,10 +27,12 @@ public sealed class StdioBridgeTests
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         var ct = timeout.Token;
         await using var fixture = await BridgeFixture.StartAsync(ct);
-        await using var bridge = await fixture.ConnectAsync(ct);
+        // Full envelope equality requires the same negotiated protocol on these independent connections.
+        await using var bridge = await fixture.ConnectAsync(ct, "2026-07-28");
         using var http = fixture.Http();
-        await using var transport = new HttpClientTransport(new HttpClientTransportOptions { Endpoint = new Uri(fixture.Host.Address, "mcp") }, http);
-        await using var direct = await McpClient.CreateAsync(transport, cancellationToken: ct);
+        await using var transport = new HttpClientTransport(new HttpClientTransportOptions { Endpoint = new Uri(fixture.Address, "mcp") }, http);
+        await using var direct = await McpClient.CreateAsync(transport, new McpClientOptions
+            { ProtocolVersion = "2026-07-28", DiscoverProbeTimeout = Timeout.InfiniteTimeSpan }, cancellationToken: ct);
         Assert.Equal(new[] { "list_decisions", "propose_revision", "read_decision", "read_evidence" },
             (await bridge.ListToolsAsync(cancellationToken: ct)).Select(tool => tool.Name).Order(StringComparer.Ordinal));
         var cases = new Dictionary<string, Dictionary<string, object?>>
@@ -47,6 +58,52 @@ public sealed class StdioBridgeTests
         var bridgeError = await bridge.CallToolAsync("read_evidence", new Dictionary<string, object?> { ["check"] = "missing" }, cancellationToken: ct);
         Assert.Equal(JsonSerializer.Serialize(directError), JsonSerializer.Serialize(bridgeError));
         Assert.All(fixture.Store.Sessions, session => Assert.Equal(new SessionRef("checkpoint-lab", "bound-session"), session));
+        Assert.Empty(fixture.StandardError);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ModernStdioEnvelopePreservesLegacyUpstreamBusinessResultAndAllApplicationMetadata(bool error)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var ct = timeout.Token;
+        await using var fixture = await BridgeFixture.StartProtocolAsync(ct);
+        await using var bridge = await fixture.ConnectAsync(ct, "2026-07-28");
+        using var http = fixture.Http();
+        await using var transport = new HttpClientTransport(new HttpClientTransportOptions
+            { Endpoint = new Uri(fixture.Address, "mcp") }, http);
+        await using var direct = await McpClient.CreateAsync(transport,
+            new McpClientOptions { ProtocolVersion = "2025-11-25" }, cancellationToken: ct);
+        var request = new CallToolRequestParams
+        {
+            Name = "read_evidence", Arguments = new Dictionary<string, JsonElement> { ["check"] = JsonSerializer.SerializeToElement(error ? "missing" : "present") },
+            Meta = new JsonObject { ["vscode.conversationId"] = "observed-native-chat", ["constellate.test/request"] = new JsonObject { ["literal"] = "  café 🌟.\r\n  " },
+                ["io.modelcontextprotocol/controlled-extension"] = "retain-request" }
+        };
+        var expected = await direct.CallToolAsync(request, ct);
+        var actual = await bridge.CallToolAsync(request, ct);
+
+        Assert.Equal("2025-11-25", direct.NegotiatedProtocolVersion);
+        Assert.Equal("2026-07-28", bridge.NegotiatedProtocolVersion);
+        Assert.Equal(error, actual.IsError);
+        Assert.Equal(JsonSerializer.Serialize(expected.Content), JsonSerializer.Serialize(actual.Content));
+        Assert.Equal(JsonSerializer.Serialize(expected.StructuredContent), JsonSerializer.Serialize(actual.StructuredContent));
+        Assert.Null(expected.ResultType);
+        Assert.Equal("complete", actual.ResultType);
+        Assert.NotNull(expected.Meta);
+        Assert.False(expected.Meta.ContainsKey(MetaKeys.ServerInfo));
+        Assert.NotNull(actual.Meta);
+        Assert.Equal(JsonSerializer.Serialize(direct.ServerInfo), JsonSerializer.Serialize(actual.Meta[MetaKeys.ServerInfo]!.Deserialize<Implementation>()));
+        var forwarded = (JsonObject)actual.Meta.DeepClone();
+        Assert.True(forwarded.Remove(MetaKeys.ServerInfo)); // The modern SDK adds this one protocol field.
+        Assert.Equal(expected.Meta.ToJsonString(), forwarded.ToJsonString());
+        Assert.Equal(2, fixture.ProtocolRequests.Count);
+        Assert.All(fixture.ProtocolRequests, received =>
+        {
+            Assert.Equal(request.Meta.ToJsonString(), received.Meta!.ToJsonString());
+            Assert.Equal(JsonSerializer.Serialize(request.Arguments), JsonSerializer.Serialize(received.Arguments));
+        });
         Assert.Empty(fixture.StandardError);
     }
 
@@ -181,13 +238,14 @@ public sealed class StdioBridgeTests
         Assert.Equal("{\"error\":\"" + code + "\"}", Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text);
     }
 
-    private sealed class BridgeFixture(MindHost host, BridgeStore store, string directory, string token) : IAsyncDisposable
+    private sealed class BridgeFixture(IAsyncDisposable host, Uri address, BridgeStore store, string directory, string token) : IAsyncDisposable
     {
         private const string Variable = "CONSTELLATE_CONTROLLED_BRIDGE_SECRET";
-        public MindHost Host { get; } = host;
+        public Uri Address { get; } = address;
         public BridgeStore Store { get; } = store;
         public string Token { get; } = token;
         public ConcurrentQueue<string> StandardError { get; } = new();
+        public ConcurrentQueue<CallToolRequestParams> ProtocolRequests { get; private set; } = new();
         private readonly List<Process> children = [];
         private string DescriptorPath => Path.Combine(directory, "connection.json");
 
@@ -199,21 +257,68 @@ public sealed class StdioBridgeTests
                 [new SourceRegistration(token, "private-grant", "bound-session", HarnessId.Copilot, canUseTools: true)]), ct);
             var directory = Path.Combine(Path.GetTempPath(), "constellate-bridge-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
-            var fixture = new BridgeFixture(host, store, directory, token);
+            var fixture = new BridgeFixture(host, host.Address, store, directory, token);
             await fixture.WriteAsync(fixture.Descriptor().ToJsonString(), ct);
             return fixture;
         }
 
+        public static async Task<BridgeFixture> StartProtocolAsync(CancellationToken ct)
+        {
+            // A fixed legacy peer proves protocol-envelope adaptation independently of ledger business behavior.
+            var token = "synthetic-bridge-secret-" + Guid.NewGuid().ToString("N");
+            var requests = new ConcurrentQueue<CallToolRequestParams>();
+            var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = [] });
+            builder.Logging.ClearProviders();
+            builder.WebHost.ConfigureKestrel(server => server.Listen(IPAddress.Loopback, 0));
+            builder.Services.AddMcpServer(options =>
+            {
+                options.ProtocolVersion = "2025-11-25";
+                options.ServerInfo = new Implementation { Name = "controlled-legacy-peer", Version = "1" };
+            }).WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
+                .WithCallToolHandler((request, _) =>
+                {
+                    var parameters = request.Params!;
+                    requests.Enqueue(parameters);
+                    var isError = parameters.Arguments!["check"].GetString() == "missing";
+                    var content = JsonSerializer.SerializeToElement(new { literal = "  Exact café 🌟.\r\nKeep the literal words.  ", error = isError });
+                    return ValueTask.FromResult(new CallToolResult
+                    {
+                        IsError = isError, Content = [new TextContentBlock { Text = content.GetRawText() }], StructuredContent = content,
+                        Meta = new JsonObject { ["constellate.test/result"] = new JsonObject { ["words"] = "  literal\r\n  ", ["values"] = new JsonArray(1, true, null) },
+                            ["session"] = "advisory-only", ["io.modelcontextprotocol/controlled-extension"] = "retain-result" }
+                    });
+                });
+            var app = builder.Build();
+            app.Use(async (context, next) =>
+            {
+                if (context.Request.Headers.Authorization != "Bearer " + token) { context.Response.StatusCode = 401; return; }
+                await next(context);
+            });
+            app.MapMcp("/mcp");
+            try
+            {
+                await app.StartAsync(ct);
+                var addresses = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
+                var directory = Path.Combine(Path.GetTempPath(), "constellate-bridge-" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(directory);
+                var fixture = new BridgeFixture(app, new Uri(addresses.Addresses.Single()), new BridgeStore(), directory, token)
+                    { ProtocolRequests = requests };
+                await fixture.WriteAsync(fixture.Descriptor().ToJsonString(), ct);
+                return fixture;
+            }
+            catch { await app.DisposeAsync(); throw; }
+        }
+
         public JsonObject Descriptor() => new()
         {
-            ["version"] = 1, ["endpoint"] = new Uri(Host.Address, "mcp").AbsoluteUri,
+            ["version"] = 1, ["endpoint"] = new Uri(Address, "mcp").AbsoluteUri,
             ["grantId"] = "observed-private-grant", ["workspace"] = "checkpoint-lab", ["session"] = "bound-session",
             ["tokenVariable"] = Variable, ["conversationId"] = "observed-native-chat"
         };
 
         public Task WriteAsync(string value, CancellationToken ct) => File.WriteAllTextAsync(DescriptorPath, value, ct);
 
-        public async Task<McpClient> ConnectAsync(CancellationToken ct)
+        public async Task<McpClient> ConnectAsync(CancellationToken ct, string? protocolVersion = null)
         {
             var transport = new StdioClientTransport(new StdioClientTransportOptions
             {
@@ -221,7 +326,9 @@ public sealed class StdioBridgeTests
                 Arguments = Arguments(), InheritEnvironmentVariables = false, EnvironmentVariables = EnvironmentValues(),
                 StandardErrorLines = line => StandardError.Enqueue(line), ShutdownTimeout = TimeSpan.FromSeconds(5)
             });
-            return await McpClient.CreateAsync(transport, cancellationToken: ct);
+            var options = new McpClientOptions { ProtocolVersion = protocolVersion };
+            if (protocolVersion is not null) options.DiscoverProbeTimeout = Timeout.InfiniteTimeSpan;
+            return await McpClient.CreateAsync(transport, options, cancellationToken: ct);
         }
 
         public Process StartChild(string? secret = null)
@@ -272,7 +379,7 @@ public sealed class StdioBridgeTests
             }
             finally
             {
-                try { await Host.DisposeAsync(); }
+                try { await host.DisposeAsync(); }
                 finally
                 {
                     var root = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;

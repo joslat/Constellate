@@ -37,11 +37,28 @@ dotnet src/Constellate.Mind.Host/bin/Release/net10.0/Constellate.Mind.Host.dll b
 
 Only `read_decision`, `list_decisions`, `read_evidence` and `propose_revision` are advertised and
 forwarded. Argument validation and scope remain in the host. Results, application errors and SDK
-server-origin metadata pass through unchanged; cancellation propagates across stdio and HTTP.
+server-origin metadata pass through; cancellation propagates across stdio and HTTP.
 Optional `vscode.conversationId` metadata must exactly match the descriptor's attested value;
 a supplied value without that binding is refused. Matching it never selects or creates authority.
 Other metadata is advisory. A shared workspace-wide MCP stream must not use this bridge to route
 among chats. Missing metadata is acceptable only under the trusted launcher's single-chat boundary.
+
+The stdio and HTTP connections negotiate MCP independently. Before forwarding a request, the bridge
+removes only `io.modelcontextprotocol/protocolVersion`, `clientInfo`, `clientCapabilities` and `logLevel`
+(all four have the same `io.modelcontextprotocol/` prefix) from a cloned metadata envelope. The upstream
+SDK supplies its own negotiated envelope. Application metadata, conversation binding and tool fields
+remain intact; caller capabilities do not become capabilities of this bridge.
+
+MCP SDK2.4.0 adds `_meta["io.modelcontextprotocol/serverInfo"]` and `resultType: "complete"` for
+2026-07-28 responses; legacy responses may omit them. Its default discovery probe can fall back to
+2025-11-25 after five seconds, so full result-envelope equality across independently negotiated peers
+is not a business-payload invariant. The exact-result test explicitly pins both compared clients to
+2026-07-28 within its existing outer deadline. A separate fixed legacy HTTP peer/modern stdio test
+asserts exact success/error content, structured content, arguments and all application metadata,
+and separately checks the SDK-added server identity and completion discriminator.
+These rules come from the pinned SDK's [request injection](https://github.com/modelcontextprotocol/csharp-sdk/blob/4cbf42ef107763f0bc75c358af8cb2dfe47a769a/src/ModelContextProtocol.Core/McpSessionHandler.cs#L506),
+[client negotiation](https://github.com/modelcontextprotocol/csharp-sdk/blob/4cbf42ef107763f0bc75c358af8cb2dfe47a769a/src/ModelContextProtocol.Core/Client/McpClientImpl.cs#L372)
+and [response stamping](https://github.com/modelcontextprotocol/csharp-sdk/blob/4cbf42ef107763f0bc75c358af8cb2dfe47a769a/src/ModelContextProtocol.Core/Server/McpServerImpl.cs#L335).
 
 Stdout is MCP only. Startup failure emits only `bridge_start_failed` to stderr and exits 1;
 invalid CLI usage prints a fixed usage line and exits 2. Stdin EOF or Ctrl+C closes the bridge and
