@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "7aa25b92ea539f3a16ae4a6cb3ee16e38e6d603318f606d83822cbbd27b5df81",
-  "updatedAt": "2026-11-16T21:42:09.0591845+00:00",
+  "sourceFingerprint": "f71de44f298af5bcac8ad4d0aa7a27227c72c6232a2916022b30c46c0031a43f",
+  "updatedAt": "2026-11-16T21:44:43.4027390+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live source is quota-blocked; eligible initialization work continues.",
-  "summary": "The one reviewed fixed-route Importer attempt prepared four contexts, then returned HTTP 402 / QuotaExceeded before model Mind-tool calls or file capture. Its original execution and cleanup settled; scoped process checks are empty. C7 is blocked. B7 initialization/configuration audit is now active within the same live phase. All-platform 1,328-test source acceptance remains verified; the full live story and F8 remain open.",
+  "summary": "The single reviewed fixed-route Importer attempt returned HTTP402/QuotaExceeded before model tools/source; original execution and owned cleanup settled. C7 is blocked with no retry. B7 safe initialization/configuration implementation is active within the live phase. All-platform1,328-test source acceptance remains verified; full init restore/reopen, live story and F8 remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -368,7 +368,7 @@
           "id": "B7",
           "title": "Non-destructive init and connector configuration",
           "status": "active",
-          "detail": "Scope audit is complete. First source slice: non-destructive/idempotent config plan/apply, portable nonsecret MCP entry and one-session private environment handoff. Full B7 remains open for .mind restoration and stable App store reopening, plus ordered adapter integration; configuration alone is not attachment. No implementation has started yet.",
+          "detail": "First initialization/configuration source slice is being implemented in the clean mind-host worktree from b69f7fd: explicit bounded plan/apply, byte-preserving config edits, ignored recovery staging and private environment handoff. Deterministic concurrency/cancellation tests are being added. Full .mind restore/stable App integration remains open; no new test result or native attachment is claimed.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md"
@@ -1150,6 +1150,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "B7 configuration implementation starts in its owned worktree",
+      "detail": "Clean mind-host fast-forwards to b69f7fd. Owner adds bounded plan/apply, byte-preserving merging, private recovery staging and deterministic edit/cancellation tests. Only Host source/tests/component docs are in scope; root configs, models and later adapters are untouched."
+    },
     {
       "title": "B7 audit identifies concrete setup scope and remaining integration",
       "detail": "Host has no init command; C2 is compatibility, C9 production hooks remain planned. First slice writes truthful portable configuration and private handoff. A .mind import API and stable App reopening are missing and remain explicit full-init requirements."

@@ -6,7 +6,7 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**Active package: B7 non-destructive initialization and connector configuration (scope audit).**
+**Active package: B7 non-destructive initialization and connector configuration (first source slice).**
 C7 actual source is blocked by an observed provider quota rejection. The live Copilot phase is
 still open; later additions remain planned. Follow the [dependency map](dependencies.md) and
 [dashboard](progress.html). No whole track or actual live loop is accepted as complete.
@@ -29,9 +29,10 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   All prior probes remain preserved. No unchanged retry, fallback, new candidate or billing/
   account change follows. [Exact evidence and commands](reviews/2026-11-16-copilot-route-qualification.md).
 - B7 is eligible in this same live phase: B5/C2/C13 are verified and the backend gate passed.
-  It does not depend on C7. Its read-only scope audit is active; implementation has not started.
-  Define the smallest non-destructive/idempotent init and connector configuration behavior before
-  source changes. C9 and all later additions remain planned.
+  It does not depend on C7. Its scope audit is complete and the bounded configuration/bridge
+  handoff slice is being implemented in the owned mind-host worktree from b69f7fd. Full B7 still
+  requires `.mind` restoration and stable App store reopening; directories/config alone are not
+  that evidence. C9 and all later additions remain planned.
 - F4 code and actual public-App allowance acquisition are verified. F8 retains the required
   independent same-account/window comparison as blocked; existing supported reads supplied no
   reference. [Allowance evidence](reviews/2026-11-16-observed-allowance.md). No computer use or

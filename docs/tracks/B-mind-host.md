@@ -2,7 +2,7 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: B7 non-destructive initialization/configuration scope audit is active in the live phase.
+Status: B7's first non-destructive initialization/configuration source slice is active in the live phase.
 Its B5/C2/C13 prerequisites and backend gate are verified; C7 provider quota is not a B7 dependency.
 Reviewed/integrated Mind6 and Host84 tests, real HTTP/MCP/Relate integration, scoped
 session bridge and per-connection protocol-metadata correction. Actual SDK catalogue/readiness
