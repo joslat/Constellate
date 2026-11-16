@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "d420ab731e503f109a09acaf602e613f5af6b72f5613fe7b73b5721b848af8c5",
-  "updatedAt": "2026-11-16T18:35:46.1155148+00:00",
+  "sourceFingerprint": "3eee72ca2afa7e5f07220e6472cbc28e8662195b0028b7f40d87db7fb3a167fa",
+  "updatedAt": "2026-11-16T18:49:37.2216011+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Integrated desktop workflow: 1,272 tests pass.",
-  "summary": "Reviewed D10 is integrated as 44d2aae. All 11 solution suites pass 1272/0/0, both final reviews are closed, and the authored headless replay reports 21 events with the expected stale holder and passing provenance; its owned process has exited. New platform CI remains pending. Actual Copilot default-route source was quota-rejected; the live phase and whole tracks remain open.",
+  "headline": "Desktop increment accepted on all three platforms.",
+  "summary": "D10 is accepted: reviewed public workflow, integrated1272/0/0, authored headless replay and CI43930514941 all11 suites1272/0/0 on Windows/macOS/Linux. F3 quota semantics is the next active package within the same live-loop phase. Actual default-route source remains quota-rejected; four-chat/model/human evidence and the whole live phase remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -24,7 +24,7 @@
     "passed": 1272,
     "failed": 0,
     "skipped": 0,
-    "note": "Original integrated full-solution83629 terminates exit 0: 11 suites,1272/0/0, including App275. Both D10 reviews close. Authored replay52879 exits 0:21 events, only chat1 stale, expected passing-check provenance, UiInitialized=false and exact owned PID60128 absent. Memory1 remains scaffold. Current platform CI is pending; actual model/native UI acceptance is not claimed.",
+    "note": "Full local44d2aae original83629 exits0:11 suites1272/0/0. Publisheda9b27ac has identical runtime/test/build/CI inputs and now passes the same totals on all3 platforms. Both D10 reviews close; authored replay52879 verifies21 events, onlychat1stale, expected provenance, UiInitialized=false and ownedPID60128absent. Memory1 remains scaffold; actual model/native acceptance is unverified.",
     "suites": [
       [
         "Contracts",
@@ -73,15 +73,15 @@
     ]
   },
   "ci": {
-    "revision": "29d5b59",
-    "passed": 1257,
+    "revision": "a9b27ac",
+    "passed": 1272,
     "platforms": [
       "Windows",
       "macOS",
       "Linux"
     ],
-    "url": "https://github.com/joslat/Constellate/actions/runs/43920188049",
-    "note": "All3 jobs complete success:11suites1257/0/0 and freshness each (Windows133485067146,macOS133485066657,Linux133485068359). Both reviewed repairs are included. H9 is accepted; original incident causes remain unknown. Actual model/source/nativeUI acceptance is not claimed."
+    "url": "https://github.com/joslat/Constellate/actions/runs/43930514941",
+    "note": "All3 original jobs complete success with11 suites1272/0/0 and freshness each: Windows133521351404,macOS133521351430,Linux133521350826. Builds also pass. D10 increment accepted; actual model/native acceptance and whole live phase remain open."
   },
   "gates": [
     {
@@ -115,14 +115,19 @@
   ],
   "next": [
     {
-      "task": "D10",
-      "title": "Complete current-source platform verification",
-      "reason": "Both reviews, integrated1272/0/0 and authored headless replay pass. Publish the reviewed build and require current Windows/macOS/Linux results before accepting D10. Actual model/human acceptance remains separate."
+      "task": "F3",
+      "title": "Verify quota semantics before exposing the gauge",
+      "reason": "D10 accepted. Read the pinned API/source and supported Copilot output; determine what allowance units, reset/account scope and comparison can actually be established. Fix only evidenced gaps, with two independent reviews."
+    },
+    {
+      "task": "F4",
+      "title": "Expose only supported observed Copilot allowance",
+      "reason": "Planned after F3; keep account-wide allowance, per-session attribution and unknown/reset states distinct. This is still part of the current live phase."
     },
     {
       "task": "C7",
-      "title": "Qualify actual source after changed usable quota",
-      "reason": "The observed default-routed request returned HTTP402/QuotaExceeded. Catalogue metadata does not establish another usable model. Preserve the five original attempts and require supported usable availability plus owned actual-source proof."
+      "title": "Qualify actual source after supported usable availability",
+      "reason": "Fresh strict quota read still has one exhausted usage-denied finite window, no positive finite window and no account/model mapping. Catalogue entries do not establish inference entitlement. Preserve five original attempts."
     }
   ],
   "tracks": [
@@ -466,7 +471,7 @@
           "id": "C7",
           "title": "Turns, tools, stops and exact file capture",
           "status": "blocked",
-          "detail": "The actual default-routed source request returned HTTP402/QuotaExceeded before MCP/source. Selected model, account billing regime and alternative-model readiness remain unreported. The reviewed metadata query mapped 24 catalogue entries and 23 price units, proving no inference entitlement. Actual source qualification remains open.",
+          "detail": "The default-routed source request returned HTTP402/QuotaExceeded before MCP/source. A fresh strict quota-only read still finds 2 unlimited and 1 finite exhausted usage-denied window, without account scope or model mapping. Catalogue metadata establishes no inference entitlement. Actual source qualification and alternative-model readiness remain open.",
           "phase": "live",
           "evidence": [],
           "blocker": {
@@ -551,7 +556,7 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Recorded views, the live composer and explicit public workflow are reviewed and integrated; current platform verification remains pending.",
+      "summary": "Recorded views, composer and explicit public workflow are reviewed, integrated and verified on all3 platforms. Actual live interaction and later app scope remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "accepted",
@@ -676,11 +681,12 @@
         {
           "id": "D10",
           "title": "Expose the reviewed live workflow in the app",
-          "status": "active",
-          "detail": "Integrated44d2aae from reviewed9818a24. Both final reviews closed; full integrated1272/0/0 (11 suites), App275 and independent focused74 pass. Authored headless replay52879 exits0 with21 events, expected stale holder/provenance and owned cleanup. Current platform CI pending. Controlled source/renders do not close actual model/native acceptance.",
+          "status": "done",
+          "detail": "Accepted after both final reviews, integrated44d2aae full1272/0/0, authored headless replay/owned cleanup, and publisheda9b27ac CI43930514941 all11 suites1272/0/0 on Windows/macOS/Linux. Controlled public workflow and renders are verified; actual model/human/native acceptance remains under separate tasks.",
           "phase": "live",
           "evidence": [
-            "reviews/2026-11-16-public-live-workflow.md"
+            "reviews/2026-11-16-public-live-workflow.md",
+            "https://github.com/joslat/Constellate/actions/runs/43930514941"
           ],
           "dependsOn": [
             "D5"
@@ -818,8 +824,8 @@
         {
           "id": "F3",
           "title": "Quota semantics and account comparison",
-          "status": "planned",
-          "detail": "Account continuity, reset meaning and comparison with Copilot's own output remain unverified.",
+          "status": "active",
+          "detail": "Current live-phase package: audit the pinned SDK/source meanings and supported noncredential account/usage comparison before app gauge work. Preserve absent account/reset/session attribution as unreported. No new model call, billing/routing change or native UI is part of this audit.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
@@ -1075,6 +1081,26 @@
     }
   ],
   "activity": [
+    {
+      "title": "D10 accepted after all three current platform runs pass",
+      "detail": "CI43930514941 on a9b27ac completes Windows133521351404,macOS133521351430,Linux133521350826: each decoded log11 suites1272/0/0 plus freshness. Both source reviews, full local verification and authored replay already pass. F3 is the next package in the same live phase; later additions stay planned."
+    },
+    {
+      "title": "Linux also passes all 1,272 tests",
+      "detail": "Original Linux job133521350826 completes success on a9b27ac; decoded log11 suites1272/0/0. macOS already has the same terminal totals. Original Windows133521351404 remains in Test; D10 has not advanced."
+    },
+    {
+      "title": "Fresh quota-only reading retains the live-source uncertainty",
+      "detail": "One existing strict reader run exits0 in4.22s: Available/FieldPresenceVerified=true,3 windows,2 unlimited,1 finite exhausted usage-denied,0 finite positive; account scope unreported. No chat/prompt/model API or account/routing change. Owned output-folder runtimes remaining0. No model-to-bucket mapping or alternative inference entitlement is established."
+    },
+    {
+      "title": "Current macOS verification passes all 1,272 tests",
+      "detail": "Original job133521351430 completes success on a9b27ac. Its decoded log contains11 suites,1272 passed/0 failed/0 skipped. Windows and Linux are still testing; all3 builds and freshness checks pass."
+    },
+    {
+      "title": "Reviewed desktop increment is published for platform CI",
+      "detail": "Authorized private-main push29d5b59..a9b27ac succeeds. Original CI43930514941 runs Windows133521351404,macOS133521351430,Linux133521350826; all3 freshness steps pass. Tests are not yet terminal. D10 remains active; no later addition has started."
+    },
     {
       "title": "Current authored replay and owned shutdown verified",
       "detail": "On44d2aae, original52879 exits0:21 authored events, only chat1 stale and actual queried passing-check path to the authored sentence. UiInitialized=false; reported owned PID60128 absent. No recovery check, harness or native UI ran in this replay. Reviewed build is ready for platform CI."
@@ -2018,7 +2044,7 @@
       "title": "Live Copilot loop",
       "state": "active",
       "tracks": "A / B / C / D / E / F / H",
-      "reason": "Currentphase:D10 publicworkflow,actualquota-permitted source/user loop,saved evidence and observedCopilotgauge. Actual model source remains blocked by quota.",
+      "reason": "Current phase: F3 quota semantics then observed gauge, actual quota-permitted four-chat/source/user evidence and saved run. D10 is accepted; default-route source remains quota-rejected and alternative-model readiness unreported.",
       "dependsOn": [
         "backend"
       ]

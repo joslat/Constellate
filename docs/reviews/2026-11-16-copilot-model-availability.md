@@ -130,3 +130,22 @@ configured without a RequestHandler. Those are source-boundary facts, not a nati
 NativeInferenceActivityNotReported=true. There is no supported reason yet to claim another model
 is usable or change production routing. The previous default-routed quota rejection remains valid
 for that observed request; catalogue metadata does not establish present all-model exhaustion.
+
+
+## Fresh strict quota-only availability check
+
+While original D10 platform CI runs, one fresh private-state read uses the existing reviewed
+command, without rebuilding or creating any chat/prompt:
+
+```powershell
+$quotaProbeState = Join-Path ([IO.Path]::GetFullPath('.relate')) ('quota-availability-' + [Guid]::NewGuid().ToString('N'))
+dotnet run --project src/Constellate.Budget -c Release --no-build -- --read-copilot-quota-strict --state-directory $quotaProbeState
+```
+
+Root captures JSON privately in memory and emits validated classifications only. Exit0,4.2173s:
+Available=true, FieldPresenceVerified=true,3windows,2unlimited,1finite exhausted usage-denied,
+0finite with positive remaining. AccountScopeReported=false. Owned output-folder native runtime
+inspection afterward reports0remaining. No amounts, bucket IDs, credentials or account identities
+are published. This refresh proves neither all-model exhaustion nor an alternative usable model;
+there is still no model-to-bucket mapping. No unchanged inference attempt or routing/account/
+billing change follows this read. Native internal traffic is not audited by this check.

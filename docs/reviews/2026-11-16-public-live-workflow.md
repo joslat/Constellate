@@ -57,7 +57,10 @@ Memory1scaffold. Current authored replay original52879 exits0:
 `./demo/replay.ps1 -Verify -Moment Passing`. It reports21 authored events, onlychat1stale,
 the expected passing-check path to the authored sentence and UiInitialized=false. Exact owned
 PID60128 is absent afterward. This replay executes neither a recovery check nor a harness.
-Current-source platform checks remain pending. No actual SDK/model generation, native UI,
+Reviewed checkpointa9b27ac is published. Current-source
+[CI43930514941](https://github.com/joslat/Constellate/actions/runs/43930514941) completes successfully:
+Windows133521351404,macOS133521351430,Linux133521350826. All3 build/freshness steps pass;
+each decoded log contains11 suites,1272 passed,0 failed,0 skipped. No actual SDK/model generation, native UI,
 computer use, browser automation, reference execution or genuine human approval ran here.
 
 
@@ -69,3 +72,29 @@ D-row reporting260 tests and deferred UI; Root corrected it to reviewed D10/App2
 verification pending. Historical backend260 remains in its original evidence. The current E-row
 also now reflects accepted H9 rather than an outstanding backend platform gate. No runtime
 behavior changed and no test repeat is required for these evidence-copy corrections.
+
+
+## Increment accepted
+
+D10 is accepted after current CI43930514941 on publisheda9b27ac completes successfully on
+Windows133521351404,macOS133521351430,Linux133521350826. Each decoded log contains11 suites,
+1272 passed,0 failed,0 skipped; all3 build/freshness steps pass. The published runtime/test/build/
+CI inputs exactly match locally verified44d2aae (`git diff --quiet` exits0). No source changed
+after the closed final reviews. Windows reports attached crash capture/no second-chance access
+violation observed and startup exit-before-readiness not-reported; this does not fix or explain
+the older native incident. No unchanged full-suite/replay repeat is needed for tracking-only edits.
+
+This accepts the controlled public-workflow increment. Whole live-phase, whole-track, actual
+four-chat/model/human and native/manual acceptance remain open. F3 quota semantics is the next
+active package within this same live phase; later collaboration additions remain planned.
+
+
+The independent close-out correctness review caught a stale intermediate CI paragraph above
+the final acceptance section; Root replaced it with the same terminal all-platform results.
+Current tracker/task status and scope were otherwise accepted. This is an evidence-copy repair,
+with runtime inputs unchanged.
+
+The independent close-out design review also caught the old word "deferred" for D10 in the
+dependency-map refinement table. Root corrected it to accepted controlled public workflow UI;
+the separate native/manual acceptance remains open. Both close-out findings are documentation
+only and change no accepted code, gate or test evidence.

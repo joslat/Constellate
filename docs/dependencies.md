@@ -87,7 +87,7 @@ The dashboard now separates previously mixed milestones without adding product s
 | Existing milestone | Refined scope | Separate milestone |
 |---|---|---|
 | A7 | Same-store memory integration | A9: release snapshot capability |
-| D5 | Verified backend ownership/workflow APIs | D10: deferred public workflow UI |
+| D5 | Verified backend ownership/workflow APIs | D10: accepted controlled public workflow UI |
 | D8 | Ask-the-mind search | D11: Presence, last ordered addition |
 | Backend exit inside D5 notes | Explicit integrated acceptance | H9: reviews, full tests, platforms and replay |
 

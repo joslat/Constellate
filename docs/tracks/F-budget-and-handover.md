@@ -2,10 +2,12 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: reviewed/integrated59 strict quota-source/policy tests. One actual quota-only SDK probe
-verifies original field presence for three windows. Account continuity, reset semantics, usable
-gauge/source comparison, other harnesses and hand-over remain open; typed defaults cannot supply
-missing values. Use the existing track/budget worktree. Follow [track-increments.md](../track-increments.md)
+Status: F3 quota-semantics audit is active after accepted D10. The reviewed strict source/policy
+suite has59 tests, included in current all-platform1272/0/0. A fresh quota-only read verifies
+original field presence for three windows, with account scope unreported. Account continuity,
+reset/unit semantics, gauge/source comparison, other harnesses and hand-over remain open; typed
+defaults cannot supply missing values. The audit uses primary pinned sources and supported
+noncredential comparisons, with no model/account/billing/routing/native UI action. Use the existing track/budget worktree. Follow [track-increments.md](../track-increments.md)
 and the two independent review rounds in [execution-rules.md](../execution-rules.md).
 
 ## Goal and ownership
