@@ -502,6 +502,46 @@ public sealed class WorkspaceInitializationTests
     }
 
     [Fact]
+    public async Task WindowsLateNullDaclIsRetainedRawBeforeRejectionAndBackupHardening()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var repo = await Repository.CreateAsync();
+        var target = repo.PathFor("AGENTS.md");
+        await File.WriteAllTextAsync(target, "Original A.\n");
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        var advanced = false;
+        await Assert.ThrowsAsync<InvalidDataException>(() => plan.ApplyAsync(CancellationToken.None, (id, boundary) =>
+        {
+            if (id != 2) return;
+            if (boundary == WorkspaceInitializationPlan.Boundary.AfterReplace) advanced = true;
+            if (boundary != WorkspaceInitializationPlan.Boundary.BeforePublish) return;
+            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("windows_test_only");
+            File.WriteAllText(target, "Actual displaced B.\n");
+            var changed = new FileSecurity();
+            changed.SetSecurityDescriptorSddlForm("D:NO_ACCESS_CONTROL", AccessControlSections.Access);
+            new FileInfo(target).SetAccessControl(changed); // Only this owned fixture simulates a user's late unsupported descriptor.
+            Assert.True(new RawSecurityDescriptor(new FileInfo(target).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm(), 0).DiscretionaryAcl is null,
+                "The controlled late descriptor was not null.");
+        }));
+        var recovery = Assert.Single(Directory.GetDirectories(repo.PathFor(".relate/init")));
+        Assert.True(File.Exists(Path.Combine(recovery, "2.replaced.access")), "Observed raw access metadata was lost before validation.");
+        Assert.True(new RawSecurityDescriptor(File.ReadAllBytes(Path.Combine(recovery, "2.replaced.access")), 0).DiscretionaryAcl is null,
+            "The retained observation did not preserve null semantics.");
+        Assert.NotNull(new RawSecurityDescriptor(File.ReadAllBytes(Path.Combine(recovery, "2.windows-expected-access")), 0).DiscretionaryAcl);
+        Assert.Equal("Original A.\n", File.ReadAllText(Path.Combine(recovery, "2.original")));
+        Assert.StartsWith("Original A.\n", File.ReadAllText(Path.Combine(recovery, "2.desired")));
+        Assert.Equal("Actual displaced B.\n", File.ReadAllText(Path.Combine(recovery, "2.replaced")));
+        Assert.Equal(File.ReadAllBytes(Path.Combine(recovery, "2.desired")), File.ReadAllBytes(target));
+        var backup = new FileInfo(Path.Combine(recovery, "2.replaced")).GetAccessControl();
+        var rules = backup.GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<FileSystemAccessRule>().ToArray();
+        Assert.True(backup.AreAccessRulesProtected && rules.Length == 1 && rules[0].IdentityReference == WindowsIdentity.GetCurrent().User,
+            "Observed backup was not restricted privately.");
+        Assert.False(advanced);
+        Assert.True(File.Exists(Path.Combine(recovery, "incomplete")));
+        Assert.False(File.Exists(repo.PathFor("CLAUDE.md")));
+    }
+
+    [Fact]
     public async Task WindowsMetadataOnlyHandleTemporarilyBlocksMoveOverwriteWithoutLosingEitherFile()
     {
         if (!OperatingSystem.IsWindows()) return;

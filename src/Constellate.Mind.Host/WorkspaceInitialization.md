@@ -300,3 +300,27 @@ Windows guards; no new Unix execution is claimed. No tests were repeated for the
 documentation-only result update. This three-file candidate still requires independent
 reviews and integrated acceptance. No
 actual Root file/ACL, SDK/model/runtime, user profile or native UI was changed by the owner.
+
+### Raw observation precedes null-DACL validation
+
+The final design recheck of `89678a3` found one recovery gap: its displaced read rejected
+a null DACL before writing the observed descriptor. A late user change could therefore be
+privately hardened without retaining that actual metadata. `WindowsLateNullDaclIsRetainedRawBeforeRejectionAndBackupHardening`
+reproduced it on one owned temporary file: successful controlled null injection followed
+by missing `.replaced.access` (exit 1, 1 failed/0 passed, 1.07 seconds), using the project/
+Release/`--no-restore`/console-normal command with `--filter FullyQualifiedName~WindowsLateNullDacl`.
+
+Raw displaced bytes are now captured and flushed privately first, independently of
+supported-descriptor validation. A null DACL still rejects planning/rechecks and explicitly
+cannot enter the publisher-restoration predicate. The test proves original A, immutable
+desired bytes, actual B and actual-null access metadata remain available; backup access
+is private, initialization is incomplete, and later targets/callbacks are not advanced.
+The test alone simulates the unsupported user change; production never sets a null DACL.
+Unix publication and all earlier sharing/identity boundaries remain unchanged.
+
+Affected original 54898 settled exit 0 with 52 passed/0 failed/0 skipped (11.12 seconds).
+Full Host original 99325 settled exit 0 with 136 passed/0 failed/0 skipped (11.44 seconds),
+using the full Release/`--no-restore`/console-normal command above. It includes the final
+closed-message assertions that avoid dumping descriptor values. Both originals are
+terminal; no tests were repeated for this documentation-only result update. No actual
+Root ACL or other files were changed, and the five Unix-only bodies still return on Windows.

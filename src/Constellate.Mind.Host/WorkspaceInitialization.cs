@@ -297,11 +297,12 @@ public sealed class WorkspaceInitializationPlan
                 // Native failure can still create a backup. Capture its observed metadata before privacy protection.
                 if (File.Exists(replaced))
                 {
-                    displaced = ReadWindowsAccess(replaced);
+                    displaced = ReadRawWindowsAccess(replaced);
                     await DurableAsync(replaced + ".access", displaced, CancellationToken.None);
                 }
             }
-            restore = displaced is not null && change.Access is not null && SameWindowsAccess(displaced, change.Access);
+            restore = displaced is not null && new RawSecurityDescriptor(displaced, 0).DiscretionaryAcl is not null &&
+                change.Access is not null && SameWindowsAccess(displaced, change.Access);
             if (!restore) throw WorkspaceConfiguration.Conflict();
             boundary?.Invoke(change.Id, Boundary.AfterReplace);
         }
@@ -325,10 +326,14 @@ public sealed class WorkspaceInitializationPlan
     [SupportedOSPlatform("windows")]
     internal static byte[] ReadWindowsAccess(string path)
     {
-        var access = new FileInfo(path).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+        var access = ReadRawWindowsAccess(path);
         if (new RawSecurityDescriptor(access, 0).DiscretionaryAcl is null) throw WorkspaceConfiguration.Conflict();
         return access;
     }
+
+    [SupportedOSPlatform("windows")]
+    private static byte[] ReadRawWindowsAccess(string path) =>
+        new FileInfo(path).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
 
     [SupportedOSPlatform("windows")]
     private static bool SameWindowsAccess(byte[] first, byte[] second)
