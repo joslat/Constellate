@@ -29,3 +29,12 @@ dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.
 1 passed,0 failed,0 skipped,3seconds. The failure formatter was source reviewed, not force-executed
 with a new artificial native crash. If the incident recurs, retain its synthetic .mind/cache and
 bounded streams for exact standalone investigation; no unsupported cause or resolution is claimed.
+
+## Bounded local repetition
+
+The owner subsequently ran the same compiled focused case10 times sequentially with --no-build
+--no-restore, stopping on any failure. All10 exit0 with1 passed,0 failed,0 skipped each. Total
+wall time44.953seconds. Attempt logs, fixture paths and all10 synthetic .mind/.cypherlite snapshots
+remain under the owned store worktree's ignored .relate/native-readback-investigation directory.
+No source/build/restore/download or setting changed, and no process remains. The original native
+access violation did not reproduce; this does not establish a fix or its cause.

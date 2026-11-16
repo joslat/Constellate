@@ -28,10 +28,11 @@ not approve contracts or change product scope.
   store, mind-host, app and fixture-and-checks, on corresponding track branches.
 - Event authority: [reviewed amendment](reviews/2026-11-16-event-authority-amendment.md) adds an
   explicit trusted EventContext argument; network event shape and ten operations remain unchanged.
-- CI43829509124 at090f26e now passes473 tests on each of Windows/macOS/Linux,0 failures/skips.
-  The first Windows attempt had one native Relate readback access violation; one unchanged-source
-  rerun passed. [The incident remains unresolved](reviews/2026-11-16-relate-native-readback.md), with
-  reviewed bounded failure diagnostics now integrated. Newer580-test integration awaits remote CI.
+- CI43835028862 at70d6dee passes580 tests on each of Windows/macOS/Linux on its first attempt,
+  0 failures/skips. An earlier473-test Windows run had one native Relate readback access violation;
+  its unchanged-source rerun and10 further focused local attempts passed.
+  [The incident remains unresolved](reviews/2026-11-16-relate-native-readback.md), with reviewed
+  bounded failure diagnostics integrated. This is observed green execution, not a claimed native fix.
 - C original-ticket recovery, deterministic test synchronization and SDK diagnostics are reviewed/integrated.
   Two distinct controlled AHP creations remained uncertain, with no acknowledged ownership,
   binding or cleanup claim. Do not retry/adopt those resources. Two separately owned SDK empty
@@ -126,7 +127,7 @@ integration revision, acceptance outcome and remaining risks. Use docs/reviews/ 
 ## Next actions
 
 1. Validate and maintain the offline visual dashboard; preserve the recorded loop and exact commands.
-2. Implement/review the production coding/controller and recorder path, preserving the no-prompt
+2. Follow [the next C increment](tracks/C-live-coding-increment.md): implement/review the production coding/controller and recorder path, preserving the no-prompt
    empty facade and positive ownership. Research existing-login/no-interactive auth and exact offered
    tool names before model use; no arbitrary shell/file/adoption/approval APIs.
 3. Use fresh owned contexts in one app-owned task workspace and fixed private registration per

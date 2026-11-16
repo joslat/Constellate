@@ -33,8 +33,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 1,
-  "sourceFingerprint": "6cd9eaf0cdf4b29e6eb8309488a468988be486f157c1c9945f0e1d6f9304aa9d",
-  "updatedAt": "2026-11-16T08:54:04.4373673+00:00",
+  "sourceFingerprint": "437ca579ddc472ca709dc31c95679c80eef0d380bd541cd9f6bda95bb06be2d5",
+  "updatedAt": "2026-11-16T09:02:11.9196122+00:00",
   "timezone": "Europe/Zurich",
   "headline": "The private Copilot connection works. Actual coding and recording come next.",
   "summary": "One real owned SDK session reached the Mind host through its private bridge and verified exactly four tools, with no ledger changes or model calls. Exact-source recovery and the580-test local integration are verified; the four-chat live loop remains open.",
@@ -105,15 +105,15 @@
     ]
   },
   "ci": {
-    "revision": "090f26e",
-    "passed": 473,
+    "revision": "70d6dee",
+    "passed": 580,
     "platforms": [
       "Windows",
       "macOS",
       "Linux"
     ],
-    "url": "https://github.com/joslat/Constellate/actions/runs/43829509124",
-    "note": "473 tests pass on each platform after one Windows rerun. Initial native Relate access violation remains unexplained; bounded diagnostics added. Newer580-test integration awaits CI."
+    "url": "https://github.com/joslat/Constellate/actions/runs/43835028862",
+    "note": "580 tests pass on Windows/macOS/Linux in this first-attempt run; dashboard freshness passes all three. The earlier473-test Windows native access violation remains unexplained after10 further focused passes."
   },
   "gates": [
     {
@@ -775,6 +775,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "580 tests pass on all three platforms",
+      "detail": "CI43835028862 succeeds first attempt on Windows, macOS and Linux, including235 recorder and26 fixture tests. Actual native MCP compatibility was separately measured on Windows."
+    },
+    {
+      "title": "Native readback investigation:10 further passes",
+      "detail": "Ten sequential compiled focused attempts passed with retained synthetic snapshots/logs. The original CI access violation is still unexplained, not declared fixed."
+    },
     {
       "title": "Actual private MCP catalogue verified",
       "detail": "One real SDK session reached the existing Mind host:4approvedtools,0ledger changes, owned cleanupconfirmed,2.67sec. No prompt/model/tool execution."

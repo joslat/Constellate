@@ -210,8 +210,9 @@ dotnet test Constellate.slnx -c Release
 The latest integrated Windows run passed 580 tests with no failures or skips. It includes actual interrupted/
 resumed fixture processes (R1:23/24, missing17; R2:24/24), HTTP/MCP, real Relate, exact-artifact behavior
 receipts and headless app rendering. Memory still has one scaffold test; it does not establish that feature.
-CI090f26e passes473 tests on Windows/macOS/Linux after one Windows rerun; an initial native Relate
-readback crash remains unexplained and now has bounded diagnostics. The newer580-test run awaits CI.
+CI70d6dee also passes580 tests on Windows/macOS/Linux on its first attempt. An earlier native Relate
+readback crash remains unexplained after a successful rerun and10 further focused passes; bounded
+diagnostics now preserve future failures.
 Native desktop visual acceptance remains unrun. Packaged builds will remove the SDK prerequisite.
 
 ## How we build it
@@ -242,7 +243,7 @@ review state and next task. It is regenerated after material updates and checked
 | Live Copilot | Actual owned session/private four-tool catalogue and cleanup verified; model coding, tool use and live capture remain open |
 | App | Workspace, Timeline, ledger Memory and controlled live feed/composer implemented; actual harness/startup wiring remains open |
 | Additions and release | Strict quota source verified; usable gauge, memory layer, other harnesses, packages, snapshot and video remain open |
-| Other platforms | CI090f26e passes473 tests on Windows/macOS/Linux after one Windows rerun; newer integration awaits CI |
+| Other platforms | CI70d6dee passes580 tests on Windows/macOS/Linux,0 failures/skips, first attempt |
 
 ## What is in this repository
 

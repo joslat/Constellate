@@ -48,3 +48,7 @@ exits0 with541 passed,0 failed,0 skipped, including the complete26-test fixture 
 Not run: actual model-produced source, new runner through live host receipts, or post-integration
 macOS/Linux CI (including Unix owner-only branch). No actual SDK, model, UI or live authorship is
 claimed by this controlled compiler/runner acceptance.
+
+Subsequent CI43835028862 at70d6dee passes580 tests on each of Windows/macOS/Linux on the first
+attempt, including all26 fixture cases. This exercises the Unix owner-only branch and isolated
+generated builds on non-Windows systems. Actual model-produced source/live receipts remain unrun.

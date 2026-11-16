@@ -47,3 +47,8 @@ and the tested SDK session were closed; flags are historical observations, not c
 Next: a reviewed production coding-session/controller and recorder path, offered-tool transition,
 actual source capture and four-chat checks using the integrated exact-source runner. Continue
 through the full plan; this compatibility prerequisite does not replace the live-loop acceptance.
+
+Subsequent CI43835028862 at70d6dee succeeds on Windows (job133189419529), macOS
+(job133189419347) and Linux (job133189418965), first attempt. Parsed logs each contain11suites,
+580 passed,0 failed,0 skipped, including235 C tests and26 fixture cases. These platform checks
+exercise synthetic SDK boundaries; actual native SDK/MCP compatibility remains Windows-only.
