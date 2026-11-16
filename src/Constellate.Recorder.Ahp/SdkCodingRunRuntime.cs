@@ -9,21 +9,23 @@ internal sealed class SdkCodingRunRuntime : ICodingRunRuntime
 {
     private readonly CopilotClient client;
     private readonly OwnedSdkShutdown shutdown;
+    private readonly CodingHttpInferenceGate inference;
     internal SdkCodingRunRuntime(CopilotClientOptions options)
-    { client = new(options); shutdown = new(client.ForceStopAsync, () => client.DisposeAsync().AsTask()); }
+    { inference = options.RequestHandler as CodingHttpInferenceGate ?? throw new ArgumentException("A coding inference gate is required."); client = new(options); shutdown = new(client.ForceStopAsync, () => client.DisposeAsync().AsTask()); }
     public Task StartAsync(CancellationToken ct) => client.StartAsync(ct);
     public async Task<bool> ClientAuthenticatedAsync(CancellationToken ct) => (await client.GetAuthStatusAsync(ct)).IsAuthenticated;
     public Task StopAsync(CancellationToken ct) => shutdown.WaitAsync(ct);
     public ICodingContextRuntime Context(CodingRole role, Action<SessionEvent> onEvent, Func<string, CodingSourceTools> sourceTools) =>
-        new Session(client, role, onEvent, sourceTools);
+        new Session(client, inference, role, onEvent, sourceTools);
 
-    private sealed class Session(CopilotClient client, CodingRole role, Action<SessionEvent> onEvent, Func<string, CodingSourceTools> sourceTools) : ICodingContextRuntime
+    private sealed class Session(CopilotClient client, CodingHttpInferenceGate inference, CodingRole role, Action<SessionEvent> onEvent, Func<string, CodingSourceTools> sourceTools) : ICodingContextRuntime
     {
         private CopilotSession? session;
         public Task StartAsync(CancellationToken ct) => Task.CompletedTask; // The run already owns/starts the one client.
         public async Task<string> CreateAsync(SessionConfig config, CancellationToken ct)
         {
             config.OnEvent = onEvent;
+            config.OnPermissionRequest = (request, invocation) => Task.FromResult(inference.Permit(request, invocation) ? PermissionDecision.ApproveOnce() : PermissionDecision.UserNotAvailable());
             config.Tools = [.. sourceTools(config.SessionId!).Definitions];
             session = await client.CreateSessionAsync(config, ct); return session.SessionId;
         }
@@ -32,6 +34,9 @@ internal sealed class SdkCodingRunRuntime : ICodingRunRuntime
         public Task DetachAsync(CancellationToken ct) => session!.DisposeAsync().AsTask().WaitAsync(ct);
         public Task DeleteAsync(string sessionId, CancellationToken ct) => client.DeleteSessionAsync(sessionId, ct);
         public Task StopAsync(CancellationToken ct) => throw new InvalidOperationException("Only the coding run owns runtime shutdown.");
+        public Task<string> SendControllerAsync(string instruction, string clientTurnId, CancellationToken ct) =>
+            session!.SendAsync(CopilotCodingRun.ControllerInstruction(instruction, clientTurnId), ct);
+        public Task AbortControllerAsync(CancellationToken ct) => session!.AbortAsync(ct);
         public async Task<IReadOnlyList<CodingNativeObservation>> ReadObservationSnapshotAsync(CancellationToken ct)
         {
             var events = await session!.GetEventsAsync(ct);

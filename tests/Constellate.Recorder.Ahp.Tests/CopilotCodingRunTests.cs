@@ -375,7 +375,7 @@ public sealed partial class CopilotCodingRunTests
         await using var run = new CopilotCodingRun(files.Root, Sink, options => { captured = options; return runtime; });
         await run.CreateAsync();
         Assert.NotNull(captured); Assert.True(captured.UseLoggedInUser); Assert.Equal(CopilotClientMode.Empty, captured.Mode);
-        Assert.IsAssignableFrom<DenyCopilotInference>(captured.RequestHandler);
+        Assert.IsType<CodingHttpInferenceGate>(captured.RequestHandler);
         Assert.Null(captured.GitHubToken);
         Assert.DoesNotContain(captured.Environment!, entry => entry.Key.Contains("TOKEN", StringComparison.OrdinalIgnoreCase));
     }
@@ -462,9 +462,11 @@ public sealed partial class CopilotCodingRunTests
         internal bool EnforceFilter, EmulateSessionPersistence;
         internal string? BaseDirectory;
         internal Action<string>? Returning;
+        internal Func<Context, string, string, Task<string>>? Sending;
         internal TaskCompletionSource<string>? PendingCreate;
         internal TaskCompletionSource Blocked { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal TaskCompletionSource SnapshotEntered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal TaskCompletionSource AbortEntered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal List<Context> Contexts { get; } = [];
         public Task StartAsync(CancellationToken ct) { Starts++; return Task.CompletedTask; }
         public ICodingContextRuntime Context(CodingRole role, Action<SessionEvent> onEvent, Func<string, CodingSourceTools> sourceTools)
@@ -478,6 +480,7 @@ public sealed partial class CopilotCodingRunTests
         private SessionConfig? config;
         internal SessionConfig? Config => config;
         internal int Deleted, BorrowedRuntimeStops;
+        internal int Sends, Aborts;
         internal string[]? Offered;
         internal List<string[]> Offers { get; } = [];
         internal List<string> PreparationCalls { get; } = [];
@@ -510,11 +513,15 @@ public sealed partial class CopilotCodingRunTests
                 return Task.FromException(new IOException("Synthetic SDK delete could not find the exact id at the client state root."));
             Deleted++; return Task.CompletedTask; }
         public Task StopAsync(CancellationToken ct) { BorrowedRuntimeStops++; throw new InvalidOperationException("A borrowed session cannot stop its runtime."); }
+        public Task<string> SendControllerAsync(string instruction, string clientTurnId, CancellationToken ct)
+        { Sends++; return parent.Sending?.Invoke(this, instruction, clientTurnId) ?? Task.FromResult("submitted"); }
+        public Task AbortControllerAsync(CancellationToken ct) { Aborts++; parent.AbortEntered.TrySetResult(); return Task.CompletedTask; }
         public Task StartMindBridgeAsync(McpStdioServerConfig value, CancellationToken ct)
         { PreparationCalls.Add("bridge"); Descriptor = value.Args![3]; return parent.Failure == "bridge-start"
             ? Task.FromException(new IOException("private-secret-native-bridge-error")) : Task.CompletedTask; }
         public Task<(bool Running, string[] Tools)> ReadMindBridgeAsync(CancellationToken ct) => Task.FromResult((true, MindBridgeProtocol.Tools));
-        public Task StopMindBridgeAsync(CancellationToken ct) => Task.CompletedTask;
+        public Task StopMindBridgeAsync(CancellationToken ct) => parent.Failure == "bridge-stop-importer" && role == CodingRole.Importer
+            ? Task.FromException(new IOException("synthetic bridge stop failure")) : Task.CompletedTask;
         public Task<IReadOnlyList<CodingNativeObservation>> ReadObservationSnapshotAsync(CancellationToken ct)
         {
             LifetimeCalls.Add("snapshot");

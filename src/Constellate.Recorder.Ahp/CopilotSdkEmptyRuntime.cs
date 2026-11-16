@@ -69,6 +69,7 @@ internal sealed class SdkEmptyCopilotRuntime : IEmptyCopilotRuntime
     internal static SessionConfig SessionOptions(string sessionId, CopilotSdkSandbox files) => new()
     {
         SessionId = sessionId, ClientName = "constellate-empty-preflight", WorkingDirectory = files.Workspace,
+        Capi = new GitHub.Copilot.CapiSessionOptions { EnableWebSocketResponses = false },
         ConfigDirectory = files.State, AvailableTools = [], Tools = [], McpServers = new Dictionary<string, McpServerConfig>(),
         PluginDirectories = [], CustomAgents = [], AdditionalDirectories = [], IncludedBuiltinSkills = [],
         SkillDirectories = [], AgentDirectories = [], HookDirectories = [], InstructionDirectories = [],

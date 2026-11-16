@@ -1,0 +1,192 @@
+using GitHub.Copilot;
+using Xunit;
+
+#pragma warning disable GHCP001 // Pinned parent-tool ancestry must not be discarded by the root gate.
+
+namespace Constellate.Recorder.Ahp.Tests;
+
+public sealed partial class CopilotCodingRunTests
+{
+    [Fact]
+    public async Task ExecutionDeleteAcknowledgementCannotRepairUncertainBridgeStopOrAdmitNextRole()
+    {
+        using var files = new CodingTestFiles(); var runtime = new Runtime(); await using var run = Run(files, runtime);
+        var contexts = await CreateRecordingAsync(run, files); await contexts[0].PrepareMindAsync(Launch(files));
+        runtime.Failure = "bridge-stop-importer";
+        runtime.Sending = (context, _, turn) => { EmitExecution(context, turn); return Task.FromResult("submitted"); };
+        await Assert.ThrowsAsync<IOException>(() => run.ExecuteOnceAsync(contexts[0], "instruction"));
+        Assert.True(contexts[0].Diagnostics.Lifetime.Deleted); Assert.True(contexts[0].Diagnostics.Lifetime.WasUncertain);
+        Assert.True(contexts[0].ExecutionStatus.SessionDeleted); Assert.Equal(CodingExecutionState.Unconfirmed, contexts[0].ExecutionStatus.State);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => run.ExecuteOnceAsync(contexts[1], "next"));
+        Assert.Equal(0, runtime.Contexts[1].Sends);
+    }
+
+    [Theory]
+    [InlineData("session.error")] [InlineData("abort")] [InlineData("session.shutdown")]
+    public async Task ExecutionNativeFailureBeforeQuiescenceCannotBecomeHealthyFromLaterIdle(string kind)
+    {
+        using var files = new CodingTestFiles(); var runtime = new Runtime(); await using var run = Run(files, runtime);
+        var contexts = await CreateRecordingAsync(run, files); await contexts[0].PrepareMindAsync(Launch(files));
+        var failure = NativeObservation(kind, Guid.NewGuid(), "null");
+        runtime.Sending = (context, _, turn) =>
+        {
+            failure.Timestamp = DateTimeOffset.UtcNow; context.Emit(failure); EmitExecution(context, turn); return Task.FromResult("submitted");
+        };
+        await Assert.ThrowsAsync<IOException>(() => run.ExecuteOnceAsync(contexts[0], "instruction"));
+        Assert.Equal(CodingExecutionState.Unconfirmed, contexts[0].ExecutionStatus.State);
+        Assert.False(contexts[0].Status.InferenceEnabled); Assert.Equal(1, runtime.Contexts[0].Sends);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => run.ExecuteOnceAsync(contexts[1], "next"));
+    }
+
+    [Fact]
+    public async Task ExecutionSynchronousCancellationCannotPublishCompletedSendAsHealthy()
+    {
+        using var files = new CodingTestFiles(); using var caller = new CancellationTokenSource(); var runtime = new Runtime(); await using var run = Run(files, runtime);
+        var contexts = await CreateRecordingAsync(run, files); await contexts[0].PrepareMindAsync(Launch(files));
+        runtime.Sending = (context, _, turn) => { EmitExecution(context, turn); caller.Cancel(); return Task.FromResult("submitted"); };
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run.ExecuteOnceAsync(contexts[0], "instruction", caller.Token));
+        var facts = contexts[0].ExecutionStatus;
+        Assert.Equal(CodingExecutionState.Unconfirmed, facts.State); Assert.True(facts.SendAcknowledged); Assert.True(facts.AbortAcknowledged);
+        Assert.True(facts.SessionDeleted); Assert.False(contexts[0].Status.InferenceEnabled); Assert.Equal(1, runtime.Contexts[0].Sends);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => run.ExecuteOnceAsync(contexts[1], "next"));
+    }
+
+    [Fact]
+    public async Task ExecutionDisposeRevokesTheActiveAttemptAndRetainsOriginalAbortAndSend()
+    {
+        using var files = new CodingTestFiles(); var runtime = new Runtime(); var run = Run(files, runtime);
+        var contexts = await CreateRecordingAsync(run, files); await contexts[0].PrepareMindAsync(Launch(files));
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var send = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        runtime.Sending = (context, _, turn) => { EmitExecution(context, turn); entered.SetResult(); return send.Task; };
+        var execution = run.ExecuteOnceAsync(contexts[0], "instruction");
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(3)); var disposal = run.DisposeAsync().AsTask();
+        await runtime.AbortEntered.Task.WaitAsync(TimeSpan.FromSeconds(3)); Assert.False(disposal.IsCompleted);
+        Assert.False(contexts[0].Status.InferenceEnabled); send.SetResult("submitted");
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => execution); await disposal;
+        Assert.Equal(1, runtime.Contexts[0].Sends); Assert.Equal(1, runtime.Contexts[0].Aborts);
+        Assert.All(runtime.Contexts, context => Assert.Equal(1, context.Deleted)); Assert.Equal(1, runtime.Stops);
+    }
+
+    [Fact]
+    public async Task ExecutionRevocationRejectsQueuedWritesButLetsTheAcceptedImmutableWriteFinish()
+    {
+        using var files = new CodingTestFiles(); using var caller = new CancellationTokenSource(); var runtime = new Runtime();
+        var receipt = new TaskCompletionSource<Constellate.Contracts.RecordedEvent>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var writing = new TaskCompletionSource<CodingFileObservation>(TaskCreationOptions.RunContinuationsAsynchronously); var posts = 0;
+        await using var run = new CopilotCodingRun(files.Root, (value, _) => { posts++; writing.TrySetResult(value); return receipt.Task; }, _ => runtime);
+        var contexts = await CreateRecordingAsync(run, files); await contexts[0].PrepareMindAsync(Launch(files));
+        runtime.Sending = async (context, _, turn) =>
+        {
+            await context.Source!.WriteAsync(CodingSourceFile.ImportBatch, "accepted bytes", new() { SessionId = context.Config!.SessionId!, ToolName = "write_source", ToolCallId = "first" }, default);
+            EmitExecution(context, turn); return "submitted";
+        };
+        var executing = run.ExecuteOnceAsync(contexts[0], "instruction", caller.Token);
+        var observed = await writing.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        var queued = runtime.Contexts[0].Source!.WriteAsync(CodingSourceFile.ImportBatch, "queued bytes", new()
+        { SessionId = runtime.Contexts[0].Config!.SessionId!, ToolName = "write_source", ToolCallId = "second" }, default);
+        caller.Cancel(); await runtime.AbortEntered.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        receipt.SetResult(CodingSourceWorkspaceTests.Receipt(observed));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => queued);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => executing);
+        Assert.Equal(1, posts); Assert.Equal("accepted bytes", await File.ReadAllTextAsync(Path.Combine(contexts[0].Binding.WorkingDirectory, "ImportBatch.cs")));
+        Assert.True(contexts[0].ExecutionStatus.SourceDrained); Assert.True(contexts[0].ExecutionStatus.SessionDeleted);
+    }
+
+    [Fact]
+    public async Task ExecutionHealthyCloseAllowsTheLaterControlWithoutStoppingTheSharedSourceWorkspace()
+    {
+        using var files = new CodingTestFiles(); var runtime = new Runtime(); await using var run = Run(files, runtime);
+        var contexts = await CreateRecordingAsync(run, files);
+        await contexts[0].PrepareMindAsync(Launch(files)); await contexts[1].PrepareMindAsync(Launch(files, "Control"));
+        runtime.Sending = async (context, _, turn) =>
+        {
+            var file = context == runtime.Contexts[0] ? CodingSourceFile.ImportBatch : CodingSourceFile.SummaryExport;
+            await context.Source!.WriteAsync(file, "exact source bytes", new() { SessionId = context.Config!.SessionId!, ToolName = "write_source", ToolCallId = Guid.NewGuid().ToString() }, default);
+            EmitExecution(context, turn); return "submitted";
+        };
+        Assert.True((await run.ExecuteOnceAsync(contexts[0], "importer instruction")).SessionDeleted);
+        Assert.True((await run.ExecuteOnceAsync(contexts[1], "control instruction")).SessionDeleted);
+        Assert.True(File.Exists(Path.Combine(contexts[0].Binding.WorkingDirectory, "ImportBatch.cs")));
+        Assert.True(File.Exists(Path.Combine(contexts[0].Binding.WorkingDirectory, "SummaryExport.cs")));
+        Assert.Equal(0, runtime.Stops);
+    }
+
+    [Theory]
+    [InlineData("old-idle")] [InlineData("early-idle")] [InlineData("child-response")]
+    [InlineData("wrong-origin")] [InlineData("wrong-user")] [InlineData("wrong-turn")] [InlineData("parent-response")]
+    public async Task ExecutionCannotUseUnrelatedOrOldObservationsAsCurrentQuiescence(string invalid)
+    {
+        using var files = new CodingTestFiles(); using var caller = new CancellationTokenSource(); var runtime = new Runtime(); await using var run = Run(files, runtime);
+        var contexts = await CreateRecordingAsync(run, files); await contexts[0].PrepareMindAsync(Launch(files));
+        var emitted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        runtime.Sending = (context, _, turn) => { EmitExecution(context, turn, invalid); emitted.SetResult(); return Task.FromResult("submitted"); };
+        var executing = run.ExecuteOnceAsync(contexts[0], "instruction", caller.Token);
+        await emitted.Task.WaitAsync(TimeSpan.FromSeconds(3)); Assert.False(executing.IsCompleted); caller.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => executing);
+        Assert.True(contexts[0].ExecutionStatus.WasUncertain); Assert.Equal(1, runtime.Contexts[0].Sends); Assert.Equal(1, runtime.Contexts[0].Aborts);
+        if (invalid == "parent-response") Assert.False(contexts[0].ExecutionStatus.ResponseCorrelated);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => run.ExecuteOnceAsync(contexts[1], "next context"));
+    }
+
+    [Fact]
+    public async Task ExecutionCancellationRetainsLateSendAcknowledgementWithoutRetryOrNewAuthority()
+    {
+        using var files = new CodingTestFiles(); using var caller = new CancellationTokenSource(); var runtime = new Runtime(); await using var run = Run(files, runtime);
+        var contexts = await CreateRecordingAsync(run, files); await contexts[0].PrepareMindAsync(Launch(files));
+        var send = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        runtime.Sending = (context, _, turn) => { EmitExecution(context, turn); entered.SetResult(); return send.Task; };
+        var executing = run.ExecuteOnceAsync(contexts[0], "instruction", caller.Token);
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(3)); caller.Cancel(); await runtime.AbortEntered.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        Assert.False(contexts[0].Status.InferenceEnabled); Assert.Equal(1, runtime.Contexts[0].Sends);
+        send.SetResult("submitted"); await Assert.ThrowsAnyAsync<OperationCanceledException>(() => executing);
+        Assert.True(contexts[0].ExecutionStatus.SendAcknowledged); Assert.True(contexts[0].ExecutionStatus.WasUncertain);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => run.ExecuteOnceAsync(contexts[0], "retry"));
+    }
+    [Fact]
+    public async Task ExecutionRetainsEarlyExactCorrelationsThenClosesOnlyTheOriginalContext()
+    {
+        using var files = new CodingTestFiles(); var runtime = new Runtime(); await using var run = Run(files, runtime);
+        var contexts = await CreateRecordingAsync(run, files); await contexts[0].PrepareMindAsync(Launch(files));
+        runtime.Sending = (context, _, turn) => { EmitExecution(context, turn); return Task.FromResult("submitted"); };
+        var result = await run.ExecuteOnceAsync(contexts[0], "system application instruction");
+        Assert.Equal(CodingExecutionState.Closed, result.State); Assert.True(result.MessageCorrelated); Assert.True(result.ResponseCorrelated);
+        Assert.True(result.IdleObserved); Assert.True(result.SourceDrained); Assert.True(result.RecordingConfirmed); Assert.True(result.SessionDeleted);
+        Assert.Equal(1, runtime.Contexts[0].Sends); Assert.Equal(1, runtime.Contexts[0].Deleted);
+        Assert.All(runtime.Contexts.Skip(1), context => Assert.Equal(0, context.Deleted));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => run.ExecuteOnceAsync(contexts[0], "retry"));
+    }
+
+    private static void EmitExecution(Context context, string clientTurn, string? invalid = null)
+    {
+        var user = NativeObservation("user.message", Guid.NewGuid(), System.Text.Json.JsonSerializer.Serialize(new
+        { content = "private application instruction", messageId = invalid == "wrong-user" ? "other" : "submitted", clientTurnId = invalid == "wrong-turn" ? "other" : clientTurn, source = "system", turnId = "native-turn" }));
+        user.Timestamp = DateTimeOffset.UtcNow; context.Emit(user);
+        var idle = NativeObservation("session.idle", Guid.NewGuid(), "{}"); idle.Timestamp = DateTimeOffset.UtcNow;
+        if (invalid == "early-idle") context.Emit(idle);
+        var assistant = NativeObservation("assistant.message", Guid.NewGuid(), """{"content":"private assistant content","messageId":"assistant","originatingMessageId":"submitted","turnId":"native-turn"}""");
+        if (invalid == "child-response") assistant.AgentId = "child";
+        if (invalid == "parent-response") ((AssistantMessageEvent)assistant).Data.ParentToolCallId = "parent-only";
+        if (invalid == "wrong-origin") ((AssistantMessageEvent)assistant).Data.OriginatingMessageId = "other";
+        assistant.Timestamp = DateTimeOffset.UtcNow; context.Emit(assistant);
+        idle.Timestamp = invalid == "old-idle" ? DateTimeOffset.UtcNow.AddMinutes(-1) : DateTimeOffset.UtcNow;
+        if (invalid != "early-idle") context.Emit(idle);
+    }
+    [Fact]
+    public async Task ExecutionRequiresOriginalPreparedRecordingContextAndCannotBeRetried()
+    {
+        using var files = new CodingTestFiles(); await using var run = Run(files, new Runtime()); var contexts = await run.CreateAsync();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => run.ExecuteOnceAsync(contexts[0], "application instruction"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => run.ExecuteOnceAsync(contexts[0], "changed retry"));
+    }
+
+    [Fact]
+    public async Task ExecutionHttpOnlySettingDoesNotChangeThePermanentEmptyLauncherSurface()
+    {
+        using var files = new CodingTestFiles(); var runtime = new Runtime(); await using var run = Run(files, runtime); await run.CreateAsync();
+        Assert.All(runtime.Contexts, context => { Assert.NotNull(context.Config!.Capi); Assert.False(context.Config.Capi.EnableWebSocketResponses); });
+        foreach (var type in new[] { typeof(CopilotSdkEmptySessionLauncher), typeof(OwnedCopilotSdkEmptySession) })
+            Assert.DoesNotContain(type.GetMethods(), method => method.Name.Contains("Execute", StringComparison.Ordinal) || method.Name.Contains("Send", StringComparison.Ordinal));
+    }
+}

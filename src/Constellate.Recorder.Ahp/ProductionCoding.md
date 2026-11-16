@@ -1,4 +1,4 @@
-# Production coding increment 1: owned contexts and source tools
+# Production coding: owned contexts, recording and bounded execution
 
 16 November 2026. Implemented from `docs/tracks/C-live-coding-increment.md` on clean recorder baseline
 dc42c68. This is source and synthetic-boundary evidence only. No Copilot runtime/session, SDK auth,
@@ -12,8 +12,10 @@ This accepts the source-only foundation; it does not establish native compatibil
 workspace/state tree and one pinned SDK client. `CreateAsync` makes exactly four new generated,
 acknowledged and proof-verified contexts: Importer, Control, Proposer and Fixer. Each returned
 `OwnedCodingContext` has a private constructor, fixed role and observed binding. It exposes status
-and `PrepareMindAsync`; the run's recording setup below must commit all four starts first. There is no Send, prompt execution, resume, adoption, authentication, approval,
-arbitrary file command or SDK/RPC object. `InferenceEnabled` is always false in this phase.
+and `PrepareMindAsync`; the run's recording setup below must commit all four starts first. The initial
+foundation had no execution capability. The phase2b candidate below adds only the run-owned bounded
+ExecuteOnceAsync operation; it adds no resume, adoption, authentication, approval, arbitrary file
+command or public SDK/RPC object. Public EmptyLauncher permanently keeps its no-send/deny surface.
 
 The existing reviewed session lifetime is reused internally, rather than copied: only a trusted
 internal constructor accepts the run's prepared owned workspace/per-role state and explicit borrowed
@@ -76,7 +78,8 @@ a retry. The actual runtime's discovery, filter-name and offered-set compatibili
 Cancellation/stopping checks follow every auth/options/metadata await, including completed-task
 shortcuts; final readiness publication shares the run's disposal lock. Only that private gated state
 allows source callbacks. Disposal or observation overflow immediately disables prepared capability.
-No phase in this increment can enable inference or send a message.
+The original foundation could not enable inference or send a message. Phase2b's separate active
+execution lease below is additionally required before either inference or production source admission.
 
 ## Source tools and observed file versions
 
@@ -351,3 +354,127 @@ public API was introduced by this fix. Native recording compatibility, arrival l
 loop remain open. The SDK materializes GetEvents before the4096-row check; the within-run dedup/outbox
 also has no aggregate memory/disk quota. These limits are retained explicitly, without claiming an
 SDK streaming bound or native-tail completeness.
+
+## Phase2b: one retained execution per original role
+
+Source-only candidate from reviewed phase2a baseline6c0ddf9. The coordinator's separate52-event
+no-model recording proof is prior evidence; it did not exercise inference, permissions, Send or
+generated source. This candidate has not run a native SDK client/runtime/session/auth/MCP/host,
+model, UI or live source-tool call. Both independent final correctness/design reviews are closed
+with no remaining required findings; this accepts bounded source behavior only.
+
+The bounded public operation is ExecuteOnceAsync(OwnedCodingContext, instruction, ct), with historical
+ExecutionStatus on that original handle. One run operation gate reserves exactly one original
+attempt per role and only one active attempt overall. Admission requires the original owned context,
+binding, both auth checks, exact-six final offer, four Applied starts and healthy recording. A failed
+or uncertain admitted attempt cannot be retried, and poisons progression to another role. The
+readiness diagnostics remain historical observations; InferenceEnabled requires the live lease.
+It is false before the actual send boundary and after cancellation, revocation, overflow or close.
+
+Every owned session fixes Capi.EnableWebSocketResponses=false. WebSocket opening is always denied;
+this increment forwards HTTP only. The active inference handler validates the exact native SessionId,
+reported nonempty root AgentId, request identity and absence of child ParentAgentId, and pins the first
+root trajectory actor. AgentInvocationId and InteractionType remain independent bounded private
+facts. HTTP root AgentId is not equated to event/tool AgentId: the latter attributes a subagent,
+and must be absent for accepted root source calls and execution correlations. No guessed model/MCP
+prefix, native routing string or credential enters the closed SceneEvent payload or public diagnostics.
+
+The handler forwards through the pinned base implementation with a copied request context and linked
+cancellation. Ownership lasts through body EOF/disposal, rather than ending at response headers.
+Revocation cancels original forwarding and disposes received bodies; a late header task retains its
+owner until it actually settles. Source, HTTP and permitted MCP ownership must drain before healthy
+progression. Response-disposal failure marks the attempt unavailable while releasing the retained
+HTTP owner; it is not success proof. Fixed counts/report booleans expose no payload, header, identity,
+path or native error string. HTTP facts and permission identities are bounded to4096 per attempt.
+
+Native permissions allow only PermissionRequestMcp for the constant Mind bridge, one of its four
+exact internal tool names, valid immutable ToolCallId, exact active native session and no program
+tool ownership. A raw ManagedApprovalRequired=true always denies, including missing or benign
+derived PromptRequest; ReadOnly and other recommendations cannot clear it. Other permission kinds
+and mismatched/changed identities deny and revoke the attempt. Root native tool completion settles
+the corresponding permission owner; child completion cannot. There is no human escalation or
+auto-auth/approval path. The two enum/role-scoped source tools retain only their previously authorized
+SkipPermission setting, with active execution admission added to their existing trusted invocation checks.
+
+Application instructions use MessageSource.System and a generated stable ClientTurnId. The original
+SendAsync task is retained and its returned submitted user-message id is kept independently of early
+events. Exact root user MessageId+ClientTurnId and assistant OriginatingMessageId establish separate
+correlation facts, even when observed before the send ACK. A later root session.idle is only session
+quiescence, not request completion; pre-send/old/early idle, child response and mismatched identities
+cannot establish the current correlation. No public field claims request-completed. The retained
+observation window is bounded to4096 accepted unique native ids, and the unchanged recorder still
+checks duplicate facts rather than allowing an id-only overwrite.
+Reported native error/abort/shutdown while admission is active immediately makes execution
+unconfirmed; later idle cannot repair it. Shutdown observed during the already-revoked planned
+owned close remains an independently recorded cleanup observation.
+
+Healthy completion revokes new inference/source admissions, drains original HTTP/permission work and
+accepted immutable source writes, reconciles/flushes native recording, then closes only that original
+owner. Exact delete ACK plus confirmed accepted receipts is required before another context can run.
+The shared source workspace is not stopped after a healthy role, so Control/Fixer can follow. On
+cancellation/fault, one original AbortAsync task and the original Send task remain retained through
+bounded cleanup; a late ACK can become a historical fact but cannot restore capability. Already
+accepted writes may finish their original receipt task. Queued/new writes recheck the lease before
+filesystem mutation; no rewrite, undo, resend or next-context admission repairs uncertainty.
+Runtime shutdown and NativeTailCompleteness retain the distinct phase2a meanings above.
+
+The default execution deadline is2minutes and failure-drain budget8seconds; both are bounded settings
+up to10minutes. Timeout cannot prove the original SDK request completed or stopped, even if owned
+session deletion or runtime shutdown later acknowledges cleanup. This first boundary closes each role
+after one send. Consequently Proposer cannot re-read R2 after human approval and remains truthfully
+stale unless a later reviewed refresh is implemented. FindStale is unchanged; no synthetic delivery,
+query exclusion, human sentence or approval repairs that product-loop limit. First native acceptance
+is intended for Importer/Control only; full authored story acceptance remains open.
+
+Pinned primary contracts consulted: [session send/abort](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/Session.cs),
+[request forwarding/context](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/CopilotRequestHandler.cs),
+[permission and CAPI types](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/Types.cs),
+and [event correlations](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/Generated/SessionEvents.cs).
+The public SDK cannot supply a verified request-completion result through the supported SendAsync
+surface. No reflection, generic RPC, new dependency, copied source or reference execution is used.
+
+Initial requirements ran2red, then an expanded12-case selection ran12red→12green. Further behavioral
+coverage includes early ACK ordering, late ACK after cancellation, synchronous completed-task
+cancellation, disposal during send, immutable accepted-versus-queued writes, healthy role progression,
+HTTP body/late-header ownership, actor separation, managed approval and exact MCP identities. A separate
+throwing-response-disposal regression ran1red→green and closes a demonstrated owner leak.
+Three parsed native error/abort/shutdown cases also ran3red→green: a later exact response/idle
+previously masked those active-execution failures.
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~CodingHttpInferenceTests|FullyQualifiedName~CopilotCodingRunTests.Execution" --logger "console;verbosity=minimal"
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+```
+
+The initial frozen candidate passed40focused/407full tests. Independent reviews then required body
+revocation, failure propagation, parent-only ancestry, uncertain-close and empty-read corrections.
+The review requirements produced15red/7green; a stricter parent-only historical correlation assertion
+additionally produced1red, and held Stream.CopyTo destination ownership produced2red/1green.
+No sleep, actual runtime or scheduler-speed assumption is used in these regressions.
+
+Each admitted body read/copy now retains an I/O scope through its actual completion, links caller and
+lease cancellation and checks again after every underlying operation. Revoke prevents new I/O and
+cannot settle a held operation by merely disposing its response. The content and stream copy paths
+share the asynchronous copy rule; synchronous stream copy has the equivalent guarded loop. No bytes
+are returned after a cancelled read; a destination write already admitted before revocation may
+settle, but the original copy remains owned/unconfirmed until then and cannot report success. Empty
+reads do not establish EOF. Unexpected forward/read/copy/native-cancellation failure revokes and
+latches execution failure at this boundary; normal EOF and deliberate already-revoked cleanup do not
+invent a new failure. Reported ParentToolCallId also prevents a response or MCP completion from
+being treated as root work. Original owner cleanup uncertainty blocks healthy progression even when
+its exact native delete ACK is independently confirmed; Deleted remains a truthful historical fact.
+
+A final cancellation-admission regression ran1red→green. Native cancellation after the initial
+token check could make Register invoke failure synchronously under the lease monitor, reversing the
+attempt/status→lease lock order. Admission still reserves/retains the original owner atomically;
+cancellation registration now happens outside that monitor, followed by the cancellation recheck
+before any forwarding. The regression holds a concurrent status/event path and bounds/releases all
+waits, proving progress without a leaked test task or a native process.
+
+Final focused verification passes64tests,0failed,0skipped,exit0 (5seconds). Full AHP verification passes
+431tests,0failed,0skipped,exit0 (34seconds):367prior cases plus64new. These are synthetic SDK seams,
+pure pinned DTOs and owned temporary Git/source/outbox fixtures. No actual SDK/runtime/auth/session,
+model, MCP/host/Relate, packaged helper, UI, solution-wide run or new cross-platform CI was performed
+for phase2b. Both final independent reviews accept this exact source-only increment. Correctness
+also independently reran64focused cases:0failed/skipped,exit0,7seconds. Native acceptance remains
+separately coordinator-scoped; no actual inference, permission or generated-source result is claimed.

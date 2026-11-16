@@ -18,15 +18,17 @@ internal sealed class CodingRecorder
     private readonly TimeSpan timeout;
     private readonly Func<long> accepted;
     private readonly string directory;
+    private readonly Action? unavailable;
     private TaskCompletionSource changed = NewPulse();
     private long processed, committed;
     private int starts;
     private bool terminal, retryable, startupClosed;
     internal Task Consumer { get; }
     internal CodingRecorder(string root, ChannelReader<CodingNativeObservation> reader, IEnumerable<CodingRecordingBinding> bindings,
-        CodingEventSink sink, TimeSpan timeout, Func<long> accepted)
+        CodingEventSink sink, TimeSpan timeout, Func<long> accepted, Action? unavailable = null)
     {
         this.bindings = bindings.ToDictionary(binding => binding.Context.Role); this.sink = sink; this.timeout = timeout; this.accepted = accepted;
+        this.unavailable = unavailable;
         MindBridgeProtocol.RequireRealDirectory(root); directory = Path.Combine(root, "coding-event-outbox");
         if (Directory.Exists(directory) || File.Exists(directory) || new DirectoryInfo(directory).LinkTarget is not null)
             throw new IOException("A new owned recording outbox is required.");
@@ -38,7 +40,7 @@ internal sealed class CodingRecorder
             processed == accepted(), processed == accepted() && committed == ordered.Count && !terminal); }
     }
     internal bool Healthy { get { lock (state) return starts == 4 && !terminal && !retryable && !startupClosed; } }
-    internal void Fail() { lock (state) { terminal = true; Pulse(); } }
+    internal void Fail() { lock (state) { terminal = true; Pulse(); } unavailable?.Invoke(); }
     internal void CloseStartup() { lock (state) { startupClosed = true; Pulse(); } }
     internal async Task WaitForStartsAsync(CancellationToken ct)
     {
@@ -127,7 +129,7 @@ internal sealed class CodingRecorder
             RecordedEvent receipt;
             try { receipt = await entry.Response.WaitAsync(ct); }
             catch (Exception error) when (error is not OutOfMemoryException)
-            { lock (state) { retryable = true; Pulse(); } return; }
+            { lock (state) { retryable = true; Pulse(); } unavailable?.Invoke(); return; }
             try
             {
                 var projection = entry.Event.Kind is SceneKind.SessionStarted or SceneKind.SessionEnded
