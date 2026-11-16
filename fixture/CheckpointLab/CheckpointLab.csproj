@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Tests/**/*.cs" />
+    <ProjectReference Include="../../src/Constellate.Checks/Constellate.Checks.csproj" />
+    <EmbeddedResource Include="versions/**/*.cs;SummaryExport.cs" />
+    <None Include="versions/**/*.cs;SummaryExport.cs" CopyToOutputDirectory="PreserveNewest" TargetPath="Sources/%(Identity)" />
+  </ItemGroup>
+</Project>
