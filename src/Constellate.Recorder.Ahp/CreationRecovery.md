@@ -102,6 +102,31 @@ that a late explicit malformed error refuses recovery even after exact positive 
 chat snapshots, and that shutdown sends no `disposeSession`. Expanded read-client cases preserve
 `InvalidDataException` and verify that exception text does not expose synthetic server secrets.
 
+### Cross-platform CI synchronization repair
+
+The coordinator supplied macOS/Linux CI failures in the malformed-error theory. The synthetic
+peer's reverse-request barrier established reader ordering but did not settle the earlier
+`RequestAsync` continuation. Recovery correctly returned no handle while that original task was
+pending, whereas the theory expected the exception associated with an already-settled rejection.
+This was a test-ordering assumption, not evidence of granted cleanup authority.
+
+A controlled delayed-completion case reproduced the old assertion deterministically without
+sleeps: the focused command below reported **1 failed, 8 passed, exit 1**. The fixture now releases
+that explicit gate and awaits the original correlated error task before sending its final positive
+chat snapshot. The original strict exception, Rejected status and no-claim/no-dispose assertions
+are unchanged; all eight malformed envelope variants remain covered. No production behavior or
+public API changed.
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~MalformedExplicitCreateErrors" --logger "console;verbosity=minimal"
+```
+
+After the repair: **9 passed, 0 failed, 0 skipped, exit 0** (142 ms). The full C command above
+passed **114 tests, 0 failed, 0 skipped, exit 0** (3 seconds), including the separate synthetic SDK
+slice now present in this worktree. The new test uses the existing test assembly's internal access
+to await correlation directly; no production test hook or native endpoint action was introduced.
+macOS/Linux CI with this repair remains unrun by the author.
+
 Not rerun: the unchanged packaged helper, solution-wide checks, macOS/Linux CI, or any live
 creation/binding/recovery. Independent review and a new explicitly scoped controlled live attempt
 remain next steps. B registration/proxy linkage and native hook/MCP identity attestation are not
