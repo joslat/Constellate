@@ -1,4 +1,11 @@
 <Solution>
+  <Folder Name="/fixture/">
+    <Project Path="fixture/CheckpointLab/CheckpointLab.csproj" />
+  </Folder>
+  <Folder Name="/fixture/CheckpointLab/" />
+  <Folder Name="/fixture/CheckpointLab/Tests/">
+    <Project Path="fixture/CheckpointLab/Tests/CheckpointLab.Tests.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Constellate.Contracts/Constellate.Contracts.csproj" />
     <Project Path="src/Constellate.Store.Relate/Constellate.Store.Relate.csproj" />
