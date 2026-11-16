@@ -212,10 +212,9 @@ resumed fixture processes (R1:23/24, missing17; R2:24/24), HTTP/MCP, real Relate
 receipts and headless app rendering. Memory still has one scaffold test; it does not establish that feature.
 Earlier combined runs have process-fixture access failures; direct diagnostics locate File.Move
 publication, with the original holder/cause unknown. [Platform and process evidence](docs/reviews/2026-11-16-platform-scheduling-regressions.md)
-records those failures and the reviewed repairs. Latest CI at504e433 passes1,118 tests on Linux/macOS;
-Windows has1,116 passes and two App lifecycle failures. Their separate fixture cleanup/diagnostic
-repair and a bounded project scheduling policy are reviewed and pass locally, pending fresh CI.
-The last three-platform green CI remains e7cd682 with939 tests.
+records those failures and the reviewed repairs. CI at3fdb1aa passes all11 suites/1,174 tests on
+Windows, Linux and macOS, including the separate fixture cleanup/diagnostic repair and bounded
+project scheduling policy. A later passing run does not establish either earlier incident's cause.
 The preceding e3e517f Windows run fails
 one test when native Relate readback exits with an access violation after emitting its rows. The
 recurrent crash remains unresolved; a later passing run does not establish a fix.
@@ -235,7 +234,9 @@ cleanup and0 remaining owned processes/descriptors. An earlier52-observation sta
 the pure read model and persisted-ledger reopen. Native UI remains unrun. The reviewed baseline
 generation API stops for source inspection; explicit local acknowledgement can then run and record
 the exact-source baseline check. The reviewed Proposer API verifies evidence and stops at the human
-composer. Fixer generation, public workflow actions and the actual model-source/human story remain open.
+composer. The reviewed original-Fixer API then requires its actual approval and stops for corrected
+source inspection;220 targeted App tests pass. Explicit corrected-source checking, public workflow
+actions and the actual model-source/human story remain open.
 
 Actual model attempts have not produced source. Reviewed HTTP actor and exact MCP-name compatibility
 changes preserve the scoped guards. Fixed diagnostics in the fifth fresh attempt report HTTP402 and
@@ -269,9 +270,9 @@ review state and next task. It is regenerated after material updates and checked
 | Design | Done: twelve documents in [`docs/design`](docs/design), 28 mock-ups, one visual language |
 | Recorded loop | Integrated; all11 solution suites/1,174 Windows tests pass; earlier publication/native incident causes remain unresolved |
 | Live Copilot | Public headless startup and52-event cleanup verified; actual SDK QuotaExceeded/HTTP402 prevents source generation |
-| App | Views, feed/composer, inspection/check and Proposer APIs implemented; Fixer, public workflow actions and actual human story remain open |
+| App | Baseline inspection/check, Proposer and original-Fixer APIs reviewed; corrected-source check, public workflow actions and actual human story remain open |
 | Additions and release | Strict quota source verified; usable gauge, memory layer, other harnesses, packages, snapshot and video remain open |
-| Other platforms | Latest Linux/macOS CI1,118 pass; Windows1116/2 and reviewed fixture repairs await CI. Last all-platform green939 |
+| Other platforms | CI3fdb1aa passes all11 suites/1,174 tests on Windows/macOS/Linux; prior incident causes remain unknown |
 
 ## What is in this repository
 

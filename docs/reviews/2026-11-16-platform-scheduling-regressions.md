@@ -315,3 +315,13 @@ dotnet/pinned Relate paths also exits0: four original contexts prepared,42 accep
 readiness/46 closed,0 pending/uncertainty/overflow/unavailability, confirmed receipts/drain/runtime
 shutdown, UiInitialized=false and ModelExecuted=false. Scoped inspection finds0 remaining bridge
 descriptors and0 run-scoped processes. No model task, human words or native UI is sent/launched.
+
+The exact public backend command is:
+
+```powershell
+dotnet run --project src/Constellate.App -c Release --no-build -- --verify-live-startup --dotnet 'C:\Program Files\dotnet\dotnet.exe' --relate-binary 'C:\git\joslat\Constellate\tools\relate\bin\relate-windows-amd64.exe' --live-root 'C:\git\joslat\Constellate\.relate\public-live-startup'
+```
+
+Root commits/pushes the reviewed source/integration records as3fdb1aa. New cross-platform
+CI43901635521 is created for that revision; its test command includes the reviewed -m:1 policy.
+No new CI result is inferred while the jobs run. Worker Fixer implementation continues separately.

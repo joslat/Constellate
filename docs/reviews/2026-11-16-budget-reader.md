@@ -53,3 +53,24 @@ Exact invocation and source limits are in
 field presence, not account continuity, reset meaning or agreement with Copilot's display. No
 session/model action, numeric app gauge, ledger usage event, other-harness reader or hand-over
 was exercised. Latest cross-platform execution and whole F acceptance remain outstanding.
+
+## Read-only availability check after the model quota failure
+
+After the reviewed1174-test checkpoint, Root runs the existing strict reader once with a fresh
+private state directory, using the same source/SDK/runtime and --no-build. This revalidates the
+external prerequisite without sending a model task or advancing later F feature scope:
+
+```powershell
+dotnet run --project src/Constellate.Budget -c Release --no-build -- --read-copilot-quota-strict --state-directory ABSOLUTE_FRESH_PRIVATE_STATE
+```
+
+The command exits0 in4.2seconds: Available=true, FieldPresenceVerified=true, three windows. Two
+report unlimited entitlement; the remaining finite window reports no positive remaining allowance
+and denies usage when exhausted. Only aggregate flags/counts are emitted; account amounts remain
+in memory. AccountScopeReported=false and ModelReadiness=not-reported. A subsequent run-scoped
+process inspection reports0 remaining quota runtimes. No credentials, account settings, billing,
+routing, session or model request changes. Private state is ignored and retained.
+
+These raw facts provide no evidence that the previous QuotaExceeded/HTTP402 restriction lifted.
+Do not retry inference on this reading. Account binding, reset semantics, credit interpretation
+and a usable gauge remain unverified; no original numerical values or reset time are invented.

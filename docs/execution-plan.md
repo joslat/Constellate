@@ -21,6 +21,17 @@ not approve contracts or change product scope.
   execution is not a cause/fix claim. CI504e433 passes1118/0/0 on Linux/macOS and1116/2/0 on
   Windows; reviewed fixture/scheduling changes await fresh CI. Actual Windows CDB attachment
   is confirmed in that run with no second-chance AV observed.
+  New3fdb1aa CI43901635521 now passes1174/0/0 on Windows/Linux/macOS with freshness. A fresh
+  quota-only read returns three field-verified windows, including one finite exhausted window
+  denying usage; account scope/model readiness remain unreported. No new inference is justified.
+  [Original Fixerfc8675f](reviews/2026-11-16-fixed-source-generation.md) freezes13 App paths with
+  40 focused/220 full App passes; both final reviews close (independent40 pass), and Root
+  integratesba6e66b. Root App verification is live. The stage stops for source inspection and
+  executes no corrected source or new check; the next explicit inspection/check stage is scoped next.
+  Root targeted App verification subsequently terminates220/0/0, original90482. The
+  [explicit fixed-source check](tracks/D-fixed-source-check-increment.md) shares the concrete
+  recovery/recording safety path while retaining phase-specific inspection authority and actual
+  trace/stale checks. It remains a separate implementation, with no new model or approval action.
   The [next original-Fixer stage](tracks/D-approved-fixer-increment.md) is in development after
   the actual human composer boundary. It will stop for source inspection. Public workflow
   actions, final check/provenance, durable actual story and full model/human acceptance remain
