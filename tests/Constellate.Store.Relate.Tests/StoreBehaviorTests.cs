@@ -225,14 +225,18 @@ public sealed class StoreBehaviorTests
 
     private static async Task<JsonElement[]> ReadMind(TestStore fixture, string query, Dictionary<string, string>? parameters = null)
     {
+        static string Bounded(string value) => value.Length <= 4096
+            ? value : value[..2048] + $"\n[{value.Length - 4096} characters omitted]\n" + value[^2048..];
+
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        var database = Path.Combine(fixture.Directory, ".mind");
         var start = new ProcessStartInfo(fixture.BinaryPath)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
             RedirectStandardOutput = true, RedirectStandardError = true,
             StandardOutputEncoding = System.Text.Encoding.UTF8, StandardErrorEncoding = System.Text.Encoding.UTF8
         };
-        foreach (var arg in new[] { "query", "--database", Path.Combine(fixture.Directory, ".mind"), "--read-only", "--jsonl", "--no-agent-mode" }) start.ArgumentList.Add(arg);
+        foreach (var arg in new[] { "query", "--database", database, "--read-only", "--jsonl", "--no-agent-mode" }) start.ArgumentList.Add(arg);
         foreach (var parameter in parameters ?? [])
         {
             start.ArgumentList.Add("--param");
@@ -246,9 +250,12 @@ public sealed class StoreBehaviorTests
             await child.StandardInput.WriteLineAsync(query);
             child.StandardInput.Close();
             await child.WaitForExitAsync(deadline.Token);
-            Assert.Equal(0, child.ExitCode);
-            await stderr;
-            return (await stdout).Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line =>
+            var captured = await Task.WhenAll(stdout, stderr);
+            Assert.True(child.ExitCode == 0,
+                $"Relate readback exited {child.ExitCode} (0x{unchecked((uint)child.ExitCode):X8}).\n" +
+                $"Binary: {Path.GetFullPath(fixture.BinaryPath)}\nDatabase: {database}\nQuery: {query}\n" +
+                $"stdout:\n{Bounded(captured[0])}\nstderr:\n{Bounded(captured[1])}");
+            return captured[0].Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line =>
             {
                 using var document = JsonDocument.Parse(line);
                 return document.RootElement.Clone();
