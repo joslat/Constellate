@@ -223,7 +223,12 @@ public sealed class LiveLedgerTests
     public async Task ConnectedEmptyLedgerShowsNoInventedWorkspaceTaskOrProposal()
     {
         var probe = new ReadProbe([]);
-        await using var live = await ConnectProbe(probe);
+        await using var live = await LiveLedgerSession.ConnectAsync(probe, new ComposerService(probe, "checkpoint-lab"),
+            "checkpoint-lab", action => Dispatcher.UIThread.Post(action), ct: TestContext.Current.CancellationToken);
+        // Hold the retained background reader until the window is listening, then verify its publication.
+        var releaseRead = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        probe.ReadRelease = releaseRead;
+        live.Start(TimeSpan.FromMilliseconds(10));
         var window = App.CreateConnectedWindow(live); window.Show(); Settle();
         try
         {
@@ -235,6 +240,12 @@ public sealed class LiveLedgerTests
             Assert.False(Find<Button>(window, "SendButton").IsEnabled);
             live.Controller.SetView(ReplayView.Timeline); Settle();
             live.Controller.SetView(ReplayView.Memory); Settle();
+            var publishedOnUi = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            live.Controller.Changed += (_, _) => publishedOnUi.TrySetResult(Dispatcher.UIThread.CheckAccess());
+            await probe.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
+            releaseRead.SetResult();
+            Assert.True(await publishedOnUi.Task.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken));
+            Assert.True(live.Controller.FeedAvailable);
         }
         finally { window.Close(); await window.ConnectionShutdown; }
     }
@@ -263,6 +274,7 @@ public sealed class LiveLedgerTests
     {
         public RecordedEvent[] Items { get; set; } = items;
         public bool Block { get; set; }
+        public TaskCompletionSource? ReadRelease { get; set; }
         public bool Cancelled { get; private set; }
         public bool Disposed { get; private set; }
         public int Writes { get; private set; }
@@ -272,6 +284,11 @@ public sealed class LiveLedgerTests
         public async Task<EventPage> ReadEventsAsync(long afterSeq, int pageSize, CancellationToken ct)
         {
             Cursors.Add(afterSeq);
+            if (ReadRelease is { } release)
+            {
+                Entered.TrySetResult();
+                await release.Task.WaitAsync(ct);
+            }
             if (Block)
             {
                 Entered.TrySetResult();
