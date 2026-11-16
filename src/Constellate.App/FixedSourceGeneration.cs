@@ -35,18 +35,23 @@ public sealed partial class LiveWorkspaceSession
         {
             if (fixedSourceTask is not null) return fixedSourceTask;
             ObjectDisposedException.ThrowIf(closed, this);
-            if (baselineProposalStatus.State != BaselineProposalState.AwaitingHumanReview || baselineProposal is null || baselineProposalRecords is null ||
-                coding!.FixerExecution is not null)
-                throw new InvalidOperationException("The retained proposal's composer approval and untouched original Fixer are required.");
-            // This verified private copy admits no work from UI mutation or a queued presentation update.
-            // Fresh canonical/head/source/check validation still precedes the original send.
-            try { observed = FixedSourceEvidence.RequireApproval(baselineProposalRecords, baselineProposal, ledger!.CanonicalSnapshot, Workspace, codingSessions[CodingRole.Fixer]); }
-            catch (Exception error) when (error is not OutOfMemoryException)
-            { throw new InvalidOperationException("The retained proposal's canonical composer approval has not been observed."); }
+            observed = RequireObservedFixerApproval();
             start = new(TaskCreationOptions.RunContinuationsAsynchronously); fixedSourceTask = start.Task;
         }
         _ = CompleteFixedSourceAsync(start, observed, ct);
         return start.Task;
+    }
+
+    private FixedSourceApproval RequireObservedFixerApproval()
+    {
+        if (baselineProposalStatus.State != BaselineProposalState.AwaitingHumanReview || baselineProposal is null || baselineProposalRecords is null ||
+            coding!.FixerExecution is not null)
+            throw new InvalidOperationException("The retained proposal's composer approval and untouched original Fixer are required.");
+        // This verified private copy admits no work from UI mutation or a queued presentation update.
+        // Fresh canonical/head/source/check validation still precedes the original send.
+        try { return FixedSourceEvidence.RequireApproval(baselineProposalRecords, baselineProposal, ledger!.CanonicalSnapshot, Workspace, codingSessions[CodingRole.Fixer]); }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        { throw new InvalidOperationException("The retained proposal's canonical composer approval has not been observed."); }
     }
 
     private async Task<(IReadOnlyList<RecordedEvent> Records, IReadOnlyList<BaselineSourceVersion> Sources)> ReconcileFixedSourceAsync(

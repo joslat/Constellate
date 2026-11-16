@@ -8,7 +8,7 @@ using Constellate.Contracts;
 
 namespace Constellate.App;
 
-public sealed class MainWindow : Window
+public sealed partial class MainWindow : Window
 {
     private readonly ReplayController _controller;
     private readonly WorkspaceCanvas _canvas;
@@ -39,6 +39,9 @@ public sealed class MainWindow : Window
     private readonly Button _send;
     private bool _updating;
     public Task ConnectionShutdown { get; private set; } = Task.CompletedTask;
+
+    internal MainWindow(LiveWorkspaceSession workspace) : this(workspace.Controller, workspace.Ledger)
+    { _workspace = workspace; Refresh(this, EventArgs.Empty); }
 
     public MainWindow(ReplayController controller, LiveLedgerSession? live = null)
     {
@@ -79,7 +82,7 @@ public sealed class MainWindow : Window
 
         var center = _center = new Grid { RowDefinitions = new RowDefinitions("*,64,40") };
         Grid.SetColumn(center, 1); body.Children.Add(center);
-        var stage = _stage = new Grid { RowDefinitions = new RowDefinitions("122,*,86") };
+        var stage = _stage = new Grid { RowDefinitions = new RowDefinitions("Auto,*,86") };
         var header = new StackPanel { Margin = new Thickness(24,18,24,0), Spacing = 7 };
         header.Children.Add(_viewLabel);
         header.Children.Add(_heading); header.Children.Add(_subtitle); header.Children.Add(_source);
@@ -134,7 +137,7 @@ public sealed class MainWindow : Window
         composerFoot.Children.Add(_composerState);
         var mic = new Button { Content = "◉", IsEnabled = false, Name = "DictationButton" }; Grid.SetColumn(mic, 1); composerFoot.Children.Add(mic);
         _send = new Button { Content = "↑", IsEnabled = false, Name = "SendButton" }; Grid.SetColumn(_send, 2); composerFoot.Children.Add(_send);
-        _send.Click += async (_, _) => await SendAsync();
+        _send.Click += (_, _) => Send();
         composer.Children.Add(composerFoot);
         var composerBorder = Surface(composer, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(composerBorder, 2); side.Children.Add(composerBorder);
         var panel = Surface(side, Night.Panel, new Thickness(1,0,0,0)); Grid.SetColumn(panel, 2); body.Children.Add(panel);
@@ -144,7 +147,7 @@ public sealed class MainWindow : Window
         Closed += (_, _) =>
         {
             controller.Changed -= Refresh;
-            if (live is not null) ConnectionShutdown = live.DisposeAsync().AsTask();
+            CloseConnection();
         };
         KeyDown += (_, e) =>
         {
@@ -162,23 +165,29 @@ public sealed class MainWindow : Window
 
     private RuleNode? Pending() => _controller.Scene.PendingProposals.LastOrDefault();
 
-    private async Task SendAsync()
+    private void Send()
     {
         if (_live is null || !_send.IsEnabled) return;
         var words = _input.Text ?? "";
-        var result = await _live.SendAsync(words);
-        if (result.Saved && _input.Text == words) _input.Text = "";
-        RefreshComposer();
+        BeginLiveAction("Saving your exact sentence…", async ct =>
+        {
+            var result = await _live.SendAsync(words, ct).ConfigureAwait(false);
+            return () => { if (result.Saved && _input.Text == words) _input.Text = ""; };
+        });
     }
 
     private void RefreshComposer()
     {
-        var enabled = _live is not null && _controller.CanCompose;
+        var enabled = !_windowClosed && !_actionPending && _live is not null && _controller.CanCompose &&
+            (_workspace is null || _workspace.ProposalReadyForComposer);
         _input.IsEnabled = enabled;
         _input.IsReadOnly = !enabled;
         _send.IsEnabled = enabled && !string.IsNullOrWhiteSpace(_input.Text) && _input.Text.Length <= ContractLimits.MaxRevisionTextLength;
         _composerTitle.Text = _controller.IsReplay ? "COMPOSER · REPLAY" : "COMPOSER · YOUR ANSWER";
         _composerState.Text = _controller.ComposerStatus ?? (_controller.IsConnected ? _controller.ComposerReason : "Replay is read-only");
+        if (_actionPending) _composerState.Text = _actionNotice;
+        else if (_workspace is not null && _controller.CanCompose && !_workspace.ProposalReadyForComposer)
+            _composerState.Text = "The proposal has not completed its evidence checks. Your draft is kept.";
         ToolTip.SetTip(_input, _controller.ComposerReason);
     }
 
@@ -187,7 +196,10 @@ public sealed class MainWindow : Window
         var scene = _controller.Scene;
         var pending = Pending();
         var narrative = ReplayNarrative.For(scene);
-        Title = "Constellate — " + scene.WorkspaceName + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + (_controller.IsReplay ? " replay" : " live");
+        var currentContext = _workspace is not null && !_controller.IsReplay;
+        var workspaceName = currentContext ? _workspace!.ConfiguredWorkspaceName : scene.WorkspaceName;
+        var task = currentContext ? _workspace!.TaskId : scene.Task;
+        Title = "Constellate — " + workspaceName + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + (_controller.IsReplay ? " replay" : " live");
         _mode.Text = !_controller.IsConnected ? "◷ Replay" : !_controller.FeedAvailable ? "○ Connection unavailable"
             : _controller.FollowingLive ? "● Live" : "◷ Replay · connected";
         _liveButton.IsVisible = _controller.IsConnected;
@@ -195,15 +207,18 @@ public sealed class MainWindow : Window
         _liveButton.Content = _controller.FollowingLive ? "Live" : "Live · " + _controller.Document.Events.Count(item => item.Seq > scene.Seq) + " newer";
         var viewName = _controller.View == ReplayView.Workspace ? "Workspace now" : _controller.View.ToString();
         _viewLabel.Text = viewName.ToUpperInvariant() + " · " + _controller.Document.OriginLabel.ToUpperInvariant();
-        _heading.Text = _controller.View == ReplayView.Memory ? "Workspace mind · " + scene.WorkspaceName : scene.Task ?? scene.WorkspaceName;
-        _breadcrumb.Text = "Constellate  ›  " + scene.WorkspaceName + (scene.Task is null ? "" : "  ›  " + scene.Task);
+        _heading.Text = _controller.View == ReplayView.Memory ? "Workspace mind · " + workspaceName : task ?? workspaceName;
+        _breadcrumb.Text = "Constellate  ›  " + workspaceName + (task is null ? "" : "  ›  " + task);
         _subtitle.Text = _controller.View == ReplayView.Timeline ? "Sessions in time order · select a delivery, file or check"
             : _controller.View == ReplayView.Memory ? "Ledger decisions and revision lineage · workspace scope; task relevance is not reported"
             : narrative.Summary;
+        if (currentContext && _controller.View == ReplayView.Workspace && scene.Goal is null && scene.Words.Count == 0 && !scene.Checks.Values.Any(check => check.Passed))
+            _subtitle.Text = _workspace!.ConfiguredTaskGoal + " · current configured task";
         _source.Text = "Source: " + (scene.Bases.Count == 0 ? "not reported" : string.Join(", ", scene.Bases)) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + " · timing shown in UTC";
         if (_controller.Document.MetadataSummary(scene.Seq) is { } metadata) _source.Text += "\n" + metadata;
         if (_controller.ConnectionNotice is { } notice) _source.Text += " · " + notice;
         if (_controller.FeedError is { } error) _source.Text += "\n" + error;
+        if (currentContext) _source.Text += "\nCurrent configured context · workspace " + _workspace!.Workspace + " · task " + task;
         _clock.Text = ReplayTime.Format(scene.At, seconds: true);
         _updating = true; _scrubber.Maximum = _controller.Document.LastSequence; _scrubber.Value = scene.Seq; _updating = false;
         _attention.IsVisible = pending is not null;
@@ -214,7 +229,7 @@ public sealed class MainWindow : Window
         _timeline.IsVisible = _controller.View == ReplayView.Timeline;
         _memory.IsVisible = _controller.View == ReplayView.Memory;
         _footer.IsVisible = _controller.View == ReplayView.Workspace;
-        _stage.RowDefinitions[0].Height = new GridLength(_controller.View == ReplayView.Workspace ? 122 : 112);
+        _stage.RowDefinitions[0].Height = GridLength.Auto;
         _stage.RowDefinitions[2].Height = new GridLength(_controller.View == ReplayView.Workspace ? 86 : 0);
         foreach (var (view, button) in _views)
         {
@@ -237,6 +252,7 @@ public sealed class MainWindow : Window
     private void RenderDetails()
     {
         _details.Children.Clear();
+        RenderLiveWorkflow();
         var scene = _controller.Scene;
         var id = _controller.Selection;
         if (id is null)
@@ -283,12 +299,13 @@ public sealed class MainWindow : Window
     private void RenderRule(RuleNode rule)
     {
         var scene = _controller.Scene;
+        var pending = scene.PendingProposals.Any(candidate => candidate.Id == rule.Id);
         Section("◇  DECISION · " + rule.Key);
         DetailTitle(rule.Text ?? "Proposal wording not reported");
         Detail(rule.Id, true);
-        Detail(rule.Basis == "user-stated" ? "Said by you · " + ReplayTime.Format(rule.At)
-            : rule.Basis == "agent-inferred" ? "An assumption" : "Basis: " + (rule.Basis ?? "not reported"));
-        if (_controller.Tab == InspectorTab.Conversation && scene.PendingProposals.Any(candidate => candidate.Id == rule.Id))
+        Detail(pending ? "Agent proposal · not the current rule" : rule.Basis == "user-stated" ? "Said by you · " + ReplayTime.Format(rule.At)
+            : rule.Basis == "agent-inferred" ? "An assumption" : "Basis: " + (rule.Basis ?? "not reported"), name: "RuleBasisCaption");
+        if (_controller.Tab == InspectorTab.Conversation && pending)
         {
             Detail("Proposed by " + (rule.Proposer ?? "not reported") + ". The existing rule remains in place.");
             Detail(_controller.Document.Origin == ReplayOrigin.AuthoredFixture
@@ -328,7 +345,7 @@ public sealed class MainWindow : Window
         Divider(); Section("RECORDED PATH TO YOUR WORDS");
         var path = _controller.Scene.Trace(check.Id);
         if (path.Count == 0) { Detail("A unique path to human words is not reported for this check."); Link("Artifact · " + check.Artifact, check.Artifact); }
-        else foreach (var step in path) Link("○  " + step, step);
+        else foreach (var step in path) Link("○  " + TraceLabel(step), step);
         if (path.Count > 0 && _controller.Scene.Words.TryGetValue(path[^1], out var words))
             _details.Children.Add(new Border { Background = Night.Raised, BorderBrush = Night.Strong, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(12),
                 Child = new TextBlock { Text = words.Text, TextWrapping = TextWrapping.Wrap } });
@@ -350,9 +367,21 @@ public sealed class MainWindow : Window
         Detail("Transcript and running settings: not reported.");
     }
 
+    private string TraceLabel(string id)
+    {
+        var scene = _controller.Scene;
+        if (scene.Checks.TryGetValue(id, out var check)) return "Check · " + (check.Passed ? "passed" : "failed") + (check.Rows is null ? "" : " · " + check.Rows + " rows");
+        if (scene.Artifacts.TryGetValue(id, out var artifact)) return "File · " + artifact.Path;
+        if (scene.Sessions.TryGetValue(id, out var session)) return "Session · " + (session.Role ?? "role not reported");
+        if (scene.Rules.TryGetValue(id, out var rule)) return "Rule · " + rule.Key;
+        if (scene.Words.TryGetValue(id, out var words)) return words.Author == "you" ? "Your recorded words" : "Words · " + words.Author;
+        if (scene.Deliveries.Any(delivery => delivery.Packet == id)) return "Packet · recorded issuance";
+        return id;
+    }
+
     private void Section(string text) => _details.Children.Add(new TextBlock { Text = text, FontSize = 11, Foreground = Night.Muted, TextWrapping = TextWrapping.Wrap });
     private void DetailTitle(string text) => _details.Children.Add(new TextBlock { Text = text, FontSize = 15, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
-    private void Detail(string text, bool literal = false) => _details.Children.Add(new TextBlock { Text = text, Foreground = Night.Secondary, FontFamily = literal ? Night.Mono : Night.Inter, TextWrapping = TextWrapping.Wrap, LineHeight = 20 });
+    private void Detail(string text, bool literal = false, string? name = null) => _details.Children.Add(new TextBlock { Name = name, Text = text, Foreground = Night.Secondary, FontFamily = literal ? Night.Mono : Night.Inter, TextWrapping = TextWrapping.Wrap, LineHeight = 20 });
     private void Divider() => _details.Children.Add(new Border { Height = 1, Background = Night.Line, Margin = new Thickness(0,8) });
     private void Link(string text, string target)
     {
@@ -360,6 +389,7 @@ public sealed class MainWindow : Window
         button.HorizontalAlignment = HorizontalAlignment.Stretch;
         button.HorizontalContentAlignment = HorizontalAlignment.Left;
         button.Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
+        ToolTip.SetTip(button, target);
         button.Classes.Add("quiet"); _details.Children.Add(button);
     }
     private static TextBlock Label(string text, double size = 13, IBrush? brush = null) => new() { Text = text, FontSize = size, Foreground = brush ?? Night.Text, VerticalAlignment = VerticalAlignment.Center };

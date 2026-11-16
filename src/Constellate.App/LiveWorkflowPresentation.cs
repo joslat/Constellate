@@ -1,0 +1,44 @@
+namespace Constellate.App;
+
+internal enum LiveWorkflowAction { None, Start, InspectBaseline, Propose, Fix, InspectFixed }
+
+public sealed partial class LiveWorkspaceSession
+{
+    // The exact startup input that A successfully initialized, not additional event/model evidence.
+    internal string ConfiguredWorkspaceName => workspaceBootstrap.Name;
+    internal string ConfiguredTaskGoal => workspaceBootstrap.Tasks.Single(task => task.Id == TaskId).Goal;
+
+    // Presentation hints only. The fixed methods still reconcile fresh canonical evidence before doing work.
+    internal LiveWorkflowAction NextWorkflowAction
+    {
+        get
+        {
+            lock (sync)
+            {
+                if (closed || fixedCheckTask is not null) return LiveWorkflowAction.None;
+                if (fixedSourceTask is not null) return fixedSourceTask.IsCompleted && fixedSourceStatus.State == FixedSourceGenerationState.AwaitingFixedSourceInspection
+                    ? LiveWorkflowAction.InspectFixed : LiveWorkflowAction.None;
+                if (baselineProposalTask is not null)
+                {
+                    if (!baselineProposalTask.IsCompleted) return LiveWorkflowAction.None;
+                    try { RequireObservedFixerApproval(); return LiveWorkflowAction.Fix; }
+                    catch (InvalidOperationException) { return LiveWorkflowAction.None; }
+                }
+                if (baselineCheckTask is not null) return baselineCheckTask.IsCompleted && CanProposeBaseline ? LiveWorkflowAction.Propose : LiveWorkflowAction.None;
+                if (baselineTask is not null) return baselineTask.IsCompleted && baselineStatus.State == BaselineGenerationState.AwaitingSourceInspection
+                    ? LiveWorkflowAction.InspectBaseline : LiveWorkflowAction.None;
+                return LiveWorkflowAction.Start;
+            }
+        }
+    }
+
+    internal bool ProposalReadyForComposer
+    {
+        get
+        {
+            lock (sync) return !closed && baselineProposalTask?.IsCompleted == true &&
+                baselineProposalStatus.State == BaselineProposalState.AwaitingHumanReview && baselineProposal is not null &&
+                ledger!.Controller.ComposerCandidate?.Id == baselineProposal.Event.Payload.GetProperty("Revision").GetProperty("id").GetString();
+        }
+    }
+}
