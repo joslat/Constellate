@@ -25,3 +25,17 @@ Ran: dotnet build Constellate.slnx -c Release --no-restore before the three revi
 Output: Build succeeded, 0 warnings, 0 errors. git diff --check returned exit0.
 Not run: real source authentication/ownership persistence, runtime projection or replay; those
 belong to A/B implementation and remain required. Reviewers inspected source/docs only.
+
+## Original candidate versus resulting revision
+
+While implementing immutable assumption confirmation, A needed to preserve the original candidate
+identity separately from its fresh approved result in the canonical replay event. Added optional
+Candidate {id} to InputAnswered approval. Omission still means Revision.id, so no authored fixture
+event changes. Both independent reviewers accepted the minimal shape; the correctness reviewer
+requested the matching payload-table entry, now corrected. The original candidate binds expected
+head and approval retry; a new result retains its proposer/evidence without rewriting old words.
+
+Ran: dotnet test tests/Constellate.Contracts.Tests/Constellate.Contracts.Tests.csproj -c Release.
+Output: Failed:0, Passed:68, Skipped:0. The first run caught a test-source raw-string compilation
+error; the test was corrected to use structured serialization and rerun successfully. This proves
+strict candidate shape validation, not yet runtime approval replay, which remains A acceptance.

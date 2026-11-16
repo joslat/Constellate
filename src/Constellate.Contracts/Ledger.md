@@ -100,6 +100,11 @@ A revision ever used as HEAD or included in an issued Packet has immutable text 
 Confirming/correcting an assumption creates a new revision and supersedes the old, even before
 first delivery. A pending candidate never used as HEAD or issued may be finalized under its
 existing id, as checkpoint-r2 is. Preserve proposer/evidence and DERIVED_FROM history.
+An approval event may carry Candidate {id} to identify the original proposal when Revision.id
+is a fresh result identity. Omission means Candidate.id = Revision.id, preserving the authored
+fixture. Resolve candidate/expected head first, then create a fresh result only when the original
+candidate was ever HEAD or issued; otherwise finalize that candidate. Copy its proposer/evidence
+to the result and leave historical words/basis untouched. Candidate never grants authority.
 
 ## Event format and persistence
 
@@ -200,7 +205,7 @@ Check and Artifact properties remain nullable where observations are absent.
 | FileWritten | Artifact version or an array of versions | SUPERSEDES old Artifact id only with one new version | trusted file observer/replay: PRODUCED and optional artifact SUPERSEDES |
 | CheckRecorded | Check result, Artifact id reference | none | authorized check runner/replay: Check and CHECKED_AGAINST |
 | InputNeeded proposal | Decision key reference, Revision {id,state:proposed}, PROPOSED_BY Session id | Revision text/basis/at when reported; SUPPORTED_BY Check id or bounded Check-id array | trusted host/replay: candidate/key/expected head, proposer/evidence, waiting gate |
-| InputAnswered approval | Decision key reference, full user-stated approved Revision, Interaction | SUPERSEDES old Revision id, PROPOSED_BY Session id, SUPPORTED_BY Check id or bounded Check-id array | internal composer/replay: exact words and approved HEAD transition atomically |
+| InputAnswered approval | Decision key reference, full user-stated approved Revision, Interaction | Candidate id reference; SUPERSEDES old Revision id, PROPOSED_BY Session id, SUPPORTED_BY Check id or bounded Check-id array | internal composer/replay: exact words and approved HEAD transition atomically |
 | InputAnswered composer delivery | Packet id reference, Revision id reference, basis = sent by you | none | internal composer/replay: separate packet delivery, no second approval |
 | TurnEnded words-only | Interaction | none | trusted composer/recorder: record words, never HEAD/approval/delivery |
 

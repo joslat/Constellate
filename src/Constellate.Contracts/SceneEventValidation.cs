@@ -134,8 +134,9 @@ public static class SceneEventValidation
                 return true;
 
             case SceneKind.InputAnswered when payload.TryGetProperty("Decision", out _):
-                Object(payload, ["Decision", "Revision", "Interaction"], ["SUPERSEDES", "PROPOSED_BY", "SUPPORTED_BY"]);
+                Object(payload, ["Decision", "Revision", "Interaction"], ["Candidate", "SUPERSEDES", "PROPOSED_BY", "SUPPORTED_BY"]);
                 Decision(payload.GetProperty("Decision"));
+                if (payload.TryGetProperty("Candidate", out var candidate)) IdObject(candidate);
                 var approved = payload.GetProperty("Revision");
                 Revision(approved, requireText: true, requireState: true);
                 OneOf(approved, "state", "approved"); OneOf(approved, "basis", "user-stated");
