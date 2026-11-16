@@ -253,6 +253,30 @@ public sealed class RealLedgerFlowTests(ITestOutputHelper output)
         var exporterAfter = await SourceArtifact.ObserveAsync(exporter.Path!, "SummaryExport.cs@1", ct);
         Assert.Equal(exporter.Id, exporterAfter.Id); Assert.Equal(exporter.Digest, exporterAfter.Digest);
         Assert.Equal(failing.Exporter.Digest, exporter.Digest);
+        var observedBehavior = RecordedBehaviorChecks.RuleIssuedBeforeWrite(await AllEventsAsync(store, ct),
+            new(Workspace, "chat-4"), "import.checkpoint", approved.Id, importerR2.Id);
+        Assert.Equal(BehaviorOutcome.Passed, observedBehavior.Outcome);
+        Assert.Equal(2, observedBehavior.SourceIds.Count);
+        var ruleBehaviorReceipt = await recorder.SubmitBehaviorAsync(new("behavior:rule-issued-before-write",
+            new(importerR2.Id, importerR2.Path!, importerR2.Digest!), observedBehavior, DateTimeOffset.UtcNow),
+            importerR2, Workspace, HarnessId.Copilot, ct);
+        Assert.Equal(ProjectionDisposition.Applied, ruleBehaviorReceipt.Metadata.Projection);
+        var recordedRuleBehavior = await store.ReadEvidenceAsync("behavior:rule-issued-before-write", ct);
+        Assert.True(recordedRuleBehavior.Check.Passed);
+        Assert.Equal(importerR2.Id, recordedRuleBehavior.Artifact.Id);
+        Assert.Null(recordedRuleBehavior.Check.RowCount);
+        var controlBehavior = await RecordedBehaviorChecks.ControlBytesUnchangedAsync(
+            new(exporter.Id, exporter.Path!, exporter.Digest!), ct);
+        Assert.Equal(BehaviorOutcome.Passed, controlBehavior.Outcome);
+        Assert.Contains("absence of intermediate edits is not established", controlBehavior.Notice, StringComparison.Ordinal);
+        var controlBehaviorReceipt = await recorder.SubmitBehaviorAsync(new("behavior:control-bytes-unchanged",
+            new(exporter.Id, exporter.Path!, exporter.Digest!), controlBehavior, DateTimeOffset.UtcNow),
+            exporter, Workspace, HarnessId.Copilot, ct);
+        Assert.Equal(ProjectionDisposition.Applied, controlBehaviorReceipt.Metadata.Projection);
+        var recordedControl = await store.ReadEvidenceAsync("behavior:control-bytes-unchanged", ct);
+        Assert.True(recordedControl.Check.Passed);
+        Assert.Equal(exporter.Id, recordedControl.Artifact.Id);
+        Assert.Null(recordedControl.Check.RowCount);
         Assert.DoesNotContain(await store.FindRecipientsAsync(approved.Id, ct), recipient => recipient.Session == "chat-2");
         var approvalEvent = Assert.Single(await AllEventsAsync(store, ct), item => item.Event.Kind == SceneKind.InputAnswered &&
             item.Event.Payload.TryGetProperty("Interaction", out _));

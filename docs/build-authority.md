@@ -36,3 +36,17 @@ tool boundaries; this build delegation is not a request to send messages to othe
 The delegated authority is part of [execution-rules.md](execution-rules.md) and the delivery goal.
 The [execution tracker](execution-plan.md) records current work and material decisions. Historical
 blocked audits describe the earlier absence of approval and must not be used to block work now.
+
+## Progress visibility and interaction scope
+
+The user requested a visual HTML view of tracks, tasks, completed work and next actions, kept
+current after every update. The coordinator maintains docs/progress-data.json and the generated
+docs/progress.html alongside the narrative tracker; execution rule7 and CI enforce freshness.
+
+The user then clarified:
+
+> there was no request for computer use
+
+Computer use is stopped. Do not initiate desktop/browser UI automation or native UI launches
+without an explicit later request. This does not cancel the autonomous repository build or its
+automated tests. Native/manual acceptance stays honestly unrun; it is not an approval request.

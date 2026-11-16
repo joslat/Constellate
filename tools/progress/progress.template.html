@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Constellate · Development progress</title>
+  <style>
+    :root{--bg:#0c1220;--panel:#131d30;--raised:#1b2940;--ink:#edf3ff;--muted:#adbbd2;--line:#2a3954;--green:#85dfb8;--blue:#93bbff;--amber:#ffd28a;--purple:#c8b5ff;--gray:#8596b1;--red:#ffaaa7;--radius:16px;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+    *{box-sizing:border-box}body{margin:0}a{color:var(--blue);text-underline-offset:3px}button,input,select{font:inherit}button,select{color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 13px}button{cursor:pointer}button:hover{background:var(--raised)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:4px}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}input[type=search]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:11px 13px}input[type=checkbox]{accent-color:var(--blue)}
+    .shell{max-width:1510px;margin:auto;padding:32px 40px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding-bottom:20px}.brand{display:flex;align-items:center;gap:13px}.brand img{width:37px;height:37px;object-fit:contain}.brand strong{letter-spacing:.06em}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:11px;color:var(--muted);font-weight:600}.top-right{display:flex;align-items:center;gap:18px;font-size:12px;color:var(--muted)}.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:7px}.hero{padding:35px 0 25px;max-width:1050px}h1{font-size:clamp(27px,3.2vw,43px);line-height:1.13;letter-spacing:-.035em;margin:10px 0 15px;font-weight:650}h2{font-size:19px;margin:0;letter-spacing:-.02em}h3{font-size:14px;margin:0}.hero p{max-width:900px;color:var(--muted);font-size:15px;line-height:1.65;margin:0}.hero .stamp{font-size:12px;margin-top:14px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 26px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:19px 20px}.stat .number{font-size:32px;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.stat .label{font-size:12px;color:var(--muted);margin-top:5px}.stat .sub{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.45}.stat.primary .number{color:var(--green)}
+    .gates{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 30px}.gate{position:relative;padding:17px 17px 15px;border-top:3px solid var(--line);background:color-mix(in srgb,var(--panel) 60%,transparent);border-radius:0 0 10px 10px}.gate.verified{border-top-color:var(--green)}.gate.open{border-top-color:var(--blue)}.gate .date{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:9px}.gate .gate-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.gate p{color:var(--muted);font-size:12px;line-height:1.55;margin:10px 0 0}.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.section-head p{font-size:12px;color:var(--muted);margin:7px 0 0}.toolbar{display:grid;grid-template-columns:minmax(180px,1fr) auto;gap:12px;margin:0 0 12px}.filters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}.filters button{font-size:12px;padding:7px 11px}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted);margin:13px 0 19px}.legend span{display:inline-flex;align-items:center;gap:5px}.dot{width:6px;height:6px;border-radius:50%;display:inline-block;background:var(--gray)}.done{--status:var(--green)}.active{--status:var(--blue)}.review{--status:var(--purple)}.blocked{--status:var(--amber)}.planned,.deferred{--status:var(--gray)}.dot{background:var(--status,var(--gray))}.badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:600;letter-spacing:.03em;white-space:nowrap;padding:4px 7px;border-radius:5px;color:var(--status,var(--muted));background:color-mix(in srgb,var(--status,var(--gray)) 10%,transparent)}
+    .tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.track{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;scroll-margin-top:20px}.track summary{cursor:pointer;list-style:none;padding:18px;display:grid;grid-template-columns:35px minmax(0,1fr) 14px;gap:12px;align-items:start}.track summary::-webkit-details-marker{display:none}.track .letter{height:34px;width:34px;border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;font:14px ui-monospace,Consolas,monospace;color:var(--blue);background:var(--bg)}.track .name{font-size:15px;font-weight:600;line-height:1.3}.track .track-summary{font-size:12px;line-height:1.5;color:var(--muted);margin-top:7px}.chevron{color:var(--muted);transition:transform .2s}.track[open] .chevron{transform:rotate(90deg)}.meter{display:flex;height:5px;gap:3px;margin:12px 0 8px;border:0;border-radius:4px;overflow:hidden;background:var(--bg)}.meter i{display:block;height:100%;background:var(--status,var(--gray));min-width:2px;opacity:.8}.counts{font-size:10px;color:var(--muted)}.task-list{margin:0 18px;border-top:1px solid var(--line)}.task{padding:14px 0;border-bottom:1px solid var(--line)}.task:last-child{border-bottom:0}.task-top{display:flex;align-items:flex-start;justify-content:space-between;gap:9px}.task-name{font-size:12px;font-weight:550;line-height:1.5}.task-id{font:10px ui-monospace,Consolas,monospace;color:var(--muted);margin-right:6px}.task p{font-size:11px;line-height:1.6;color:var(--muted);margin:6px 0 0}.task .phase{display:inline-block;color:var(--muted);font-size:10px;margin-top:7px}.review-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 18px;background:var(--bg);font-size:10px;color:var(--muted);line-height:1.6}.review-row a{color:var(--muted)}.empty{padding:40px;color:var(--muted);text-align:center;border:1px dashed var(--line);border-radius:12px;grid-column:1/-1}.side{display:grid;gap:16px}.side-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:19px}.side-panel h2{font-size:16px}.next{list-style:none;padding:0;margin:10px 0 0;counter-reset:next}.next li{counter-increment:next;position:relative;padding:14px 0 14px 29px;border-bottom:1px solid var(--line)}.next li:last-child{border-bottom:0;padding-bottom:0}.next li:before{content:counter(next);position:absolute;left:0;top:15px;font:11px ui-monospace,Consolas,monospace;color:var(--blue)}.next a{font-size:12px;color:var(--ink);font-weight:550;text-decoration:none}.next a:hover{text-decoration:underline}.next p{font-size:11px;color:var(--muted);line-height:1.6;margin:6px 0 0}.evidence p,.evidence li{font-size:11px;color:var(--muted);line-height:1.65}.evidence code{display:block;white-space:normal;overflow-wrap:anywhere;font:11px/1.6 ui-monospace,Consolas,monospace;color:var(--ink);background:var(--bg);border-radius:7px;padding:11px;margin:13px 0}.suite{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted);padding:5px 0}.suite span:last-child{font-variant-numeric:tabular-nums;color:var(--ink)}.ci-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.ci-tag{font-size:10px;color:var(--green);border:1px solid var(--line);padding:5px 7px;border-radius:6px}.activity{margin-top:30px}.activity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.activity-item{padding:15px;border-top:1px solid var(--line)}.activity-item strong{font-size:12px;font-weight:550}.activity-item p{font-size:11px;color:var(--muted);line-height:1.6;margin:8px 0 0}.footer{border-top:1px solid var(--line);margin-top:28px;padding-top:19px;display:flex;justify-content:space-between;gap:20px;font-size:11px;color:var(--muted);line-height:1.6}.footer nav{display:flex;flex-wrap:wrap;gap:15px}.footer a{color:var(--muted)}.fine{font-size:11px;color:var(--muted);line-height:1.6}.constraints{margin-top:17px;padding-top:12px;border-top:1px solid var(--line)}.constraints p{font-size:11px;line-height:1.7;color:var(--muted);margin:6px 0}.refresh{display:flex;align-items:center;gap:7px;white-space:nowrap}noscript{display:block;border:1px solid var(--line);padding:20px;margin-top:20px}body[data-mode=focus] .track{grid-column:1/-1}
+    @media(max-width:1150px){.shell{padding:24px}.layout{grid-template-columns:minmax(0,1fr) 290px}.tracks{grid-template-columns:1fr}.activity-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:800px){.shell{padding:18px}.layout{grid-template-columns:1fr}.stats,.gates{grid-template-columns:repeat(2,1fr)}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.side-panel:first-child{grid-column:1/-1}.top-right .scope{display:none}.footer{flex-direction:column}.hero{padding-top:25px}.activity-grid{grid-template-columns:1fr}}
+    @media(max-width:500px){.top{align-items:flex-start}.top-right{font-size:10px}.stats,.gates,.side{grid-template-columns:1fr 1fr}.stat{padding:14px}.gate{padding:13px}.gate .gate-top{display:block}.gate .badge{margin-top:8px}.toolbar{grid-template-columns:1fr}.side-panel{grid-column:1/-1}.brand strong{font-size:13px}.brand img{width:29px;height:29px}.task-top{display:block}.task-top .badge{margin-top:7px}.top-right{display:block}.refresh{margin-top:6px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+    @media print{.shell{max-width:none}.toolbar,.filters,.refresh,#expand-all{display:none}.layout{display:block}.side{margin-top:20px;grid-template-columns:1fr 1fr}.tracks{grid-template-columns:1fr 1fr}.track{break-inside:avoid}.footer{display:block}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header class="top"><div class="brand"><img src="images/logo.png" alt=""><div><strong>CONSTELLATE</strong><div class="eyebrow" style="margin-top:5px">Development progress</div></div></div><div class="top-right"><span class="scope"><span class="live-dot"></span><span id="goal-status"></span></span><label class="refresh"><input id="auto-refresh" type="checkbox" checked> Refresh every 60s</label></div></header>
+  <main>
+    <section class="hero" aria-labelledby="headline"><div class="eyebrow">One plan · Eight tracks · Evidence before completion</div><h1 id="headline"></h1><p id="summary"></p><p class="stamp" id="updated"></p></section>
+    <section class="stats" id="stats" aria-label="Progress totals"></section>
+    <section class="gates" id="gates" aria-label="Delivery gates"></section>
+    <div class="layout"><section aria-labelledby="track-heading"><div class="section-head"><div><h2 id="track-heading">Tracks and milestones</h2><p>Verified increments are counted equally. These counts do not estimate effort.</p></div><button id="expand-all" type="button">Expand all</button></div><div class="toolbar"><input id="search" type="search" placeholder="Find a track, task or evidence…" aria-label="Search tracks and tasks"><select id="track-filter" aria-label="Filter by track"><option value="all">All tracks</option></select></div><div class="filters" id="filters" aria-label="Filter task status"></div><div class="legend" id="legend"></div><div class="tracks" id="tracks"></div></section>
+    <aside class="side" aria-label="Next work and verification"><section class="side-panel"><div class="eyebrow" style="margin-bottom:8px">Critical path</div><h2>What comes next</h2><ol class="next" id="next"></ol></section><section class="side-panel evidence"><h2>Last full verification</h2><p id="test-summary"></p><code id="test-command"></code><div id="suites"></div><p id="test-note"></p></section><section class="side-panel evidence"><h2>Cross-platform checkpoint</h2><div class="ci-tags" id="ci-platforms"></div><p id="ci-summary"></p><a id="ci-link" target="_blank" rel="noopener noreferrer">Open CI evidence ↗</a><div class="constraints" id="constraints"></div></section></aside></div>
+    <section class="activity" aria-labelledby="activity-heading"><h2 id="activity-heading">Latest evidence and decisions</h2><div class="activity-grid" id="activity"></div></section>
+    <noscript>This dashboard needs JavaScript for local filters and task details. The complete data is available in <a href="progress-data.json">progress-data.json</a> and the narrative is in <a href="execution-plan.md">execution-plan.md</a>.</noscript>
+  </main><footer class="footer"><div>Maintained with each implementation, test, review and plan update.<br>Generated from <a href="progress-data.json">the structured progress record</a> · No API calls or tracking.</div><nav id="document-links" aria-label="Project documents"></nav></footer>
+</div>
+<script id="progress-data" type="application/json">__PROGRESS_DATA__</script>
+<script>
+(() => {
+  'use strict';
+  const data = JSON.parse(document.getElementById('progress-data').textContent);
+  const labels = {done:'Verified',active:'In progress',review:'In review',blocked:'Uncertain / blocked',planned:'Planned',deferred:'Deferred'};
+  const phases = {recorded:'Recorded loop',live:'Live Copilot',collaboration:'Ordered additions',release:'Release'};
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const badge = status => `<span class="badge ${status}"><span class="dot"></span>${labels[status]}</span>`;
+  const safeHref = href => /^(?:\.\.\/|[a-zA-Z0-9_-])[^:\\]*$/.test(href) || href.startsWith('https://github.com/joslat/Constellate/') ? href : '#';
+  const tasks = data.tracks.flatMap(track => track.tasks);
+  const total = status => tasks.filter(task => task.status === status).length;
+  let saved = {};
+  try {
+    const value = JSON.parse(localStorage.getItem('constellate-progress-view') || '{}');
+    if (value && typeof value === 'object' && !Array.isArray(value)) saved = value;
+  } catch (_) { /* File-origin storage is optional. */ }
+  let mode = ['all','open','done','review','blocked'].includes(saved.mode) ? saved.mode : 'all';
+  let expanded = new Set(Array.isArray(saved.expanded) ? saved.expanded.filter(id => data.tracks.some(track => track.id === id)) : ['C']);
+  document.getElementById('headline').textContent = data.headline;
+  document.getElementById('goal-status').textContent = 'Delivery goal ' + data.goal.status;
+  document.getElementById('summary').textContent = data.summary;
+  const date = new Date(data.updatedAt);
+  document.getElementById('updated').textContent = 'Updated ' + new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:data.timezone}).format(date) + ' · Europe/Zurich · local development snapshot';
+  const complete = data.tracks.filter(track => track.wholeTrackComplete).length;
+  const stats = [
+    [total('done'),'Milestones verified',`${tasks.length} milestones explicitly tracked`,'primary'],
+    [total('active') + total('review'),'Active or in review',`${total('blocked')} uncertain · ${total('planned')} planned`,''],
+    [`${complete} / ${data.tracks.length}`,'Whole tracks signed off','Core increments can pass while later scope remains.',''],
+    [data.checkpoint.passed,'Integrated tests passed',`${data.checkpoint.failed} failed · ${data.checkpoint.skipped} skipped · ${data.checkpoint.platform}`,'primary']
+  ];
+  document.getElementById('stats').innerHTML = stats.map(([number,label,sub,style]) => `<div class="stat ${style}"><div class="number">${esc(number)}</div><div class="label">${esc(label)}</div><div class="sub">${esc(sub)}</div></div>`).join('');
+  document.getElementById('gates').innerHTML = data.gates.map(gate => `<article class="gate ${gate.state}"><div class="date">${new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(gate.date+'T12:00:00Z'))} 2026</div><div class="gate-top"><h3>${esc(gate.title)}</h3><span class="badge ${gate.state === 'verified'?'done':gate.state === 'open'?'active':'planned'}">${gate.state === 'verified'?'Recorded proof':gate.state === 'open'?'Current focus':'Ahead'}</span></div><p>${esc(gate.note)}</p></article>`).join('');
+  document.getElementById('legend').innerHTML = Object.keys(labels).map(status => `<span class="${status}"><span class="dot"></span>${labels[status]}</span>`).join('');
+  const filterList = [['all','Everything'],['open','Open work'],['done','Verified'],['review','In review'],['blocked','Uncertain']];
+  document.getElementById('filters').innerHTML = filterList.map(([value,label]) => `<button type="button" data-filter="${value}" aria-pressed="${value === mode}">${label}</button>`).join('');
+  document.getElementById('track-filter').insertAdjacentHTML('beforeend', data.tracks.map(track=>`<option value="${track.id}">${track.id} · ${esc(track.name)}</option>`).join(''));
+  const search = document.getElementById('search'), select = document.getElementById('track-filter');
+  search.value = typeof saved.search === 'string' ? saved.search : '';
+  if (data.tracks.some(track => track.id === saved.track)) select.value = saved.track;
+  document.getElementById('auto-refresh').checked = saved.auto !== false;
+  function remember() {
+    try { localStorage.setItem('constellate-progress-view',JSON.stringify({mode,search:search.value,track:select.value,expanded:[...expanded],auto:document.getElementById('auto-refresh').checked})); } catch (_) { /* Optional offline convenience. */ }
+  }
+  function matches(task) {
+    if (mode === 'open' && task.status === 'done') return false;
+    if (!['all','open'].includes(mode) && task.status !== mode) return false;
+    return true;
+  }
+  function render() {
+    const query = search.value.trim().toLowerCase();
+    const cards = data.tracks.filter(track => select.value === 'all' || track.id === select.value).map(track => {
+      const visible = track.tasks.filter(task => matches(task) && (!query || [track.id,track.name,task.id,task.title,task.detail,phases[task.phase]].join(' ').toLowerCase().includes(query)));
+      if (!visible.length) return '';
+      const done = track.tasks.filter(task=>task.status==='done').length;
+      const segments = Object.keys(labels).map(status=>({status,count:track.tasks.filter(task=>task.status===status).length})).filter(item=>item.count);
+      const rows = visible.map(task=>`<article class="task" id="task-${task.id}"><div class="task-top"><div class="task-name"><span class="task-id">${task.id}</span>${esc(task.title)}</div>${badge(task.status)}</div><p>${esc(task.detail)}</p><span class="phase">${phases[task.phase]}</span></article>`).join('');
+      return `<details class="track" id="track-${track.id}" data-track="${track.id}" ${expanded.has(track.id)||query||select.value!=='all'?'open':''}><summary><span class="letter">${track.id}</span><div><div class="name">${esc(track.name)}</div><div class="track-summary">${esc(track.summary)}</div><div class="meter" role="img" aria-label="${done} of ${track.tasks.length} tracked milestones verified">${segments.map(item=>`<i class="${item.status}" style="width:${100*item.count/track.tasks.length}%" title="${item.count} ${labels[item.status]}"></i>`).join('')}</div><div class="counts">${done} / ${track.tasks.length} verified · whole-track acceptance ${track.wholeTrackComplete?'complete':'still open'}</div></div><span class="chevron" aria-hidden="true">›</span></summary><div class="task-list">${rows}</div><div class="review-row"><div>Latest increment reviews<br>Correctness: ${esc(track.reviews.correctness)} · Design: ${esc(track.reviews.design)}</div><a href="${esc(safeHref(track.reviews.report))}">Evidence →</a></div></details>`;
+    }).join('');
+    document.getElementById('tracks').innerHTML = cards || '<div class="empty">No milestones match these filters.</div>';
+    document.querySelectorAll('.track').forEach(element => element.addEventListener('toggle',()=>{element.open?expanded.add(element.dataset.track):expanded.delete(element.dataset.track);remember();}));
+    document.body.dataset.mode = select.value === 'all' ? 'all' : 'focus';
+    remember();
+  }
+  document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{mode=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));render();}));
+  search.addEventListener('input',render); select.addEventListener('change',render);
+  document.getElementById('expand-all').addEventListener('click',()=>{const nodes=[...document.querySelectorAll('.track')];const open=nodes.some(node=>!node.open);nodes.forEach(node=>{node.open=open;open?expanded.add(node.dataset.track):expanded.delete(node.dataset.track);});document.getElementById('expand-all').textContent=open?'Collapse all':'Expand all';remember();});
+  document.getElementById('auto-refresh').addEventListener('change',remember);
+  document.getElementById('next').innerHTML = data.next.map(item=>`<li><a href="#task-${item.task}" data-next="${item.task}">${esc(item.title)}</a><p>${esc(item.reason)}</p></li>`).join('');
+  document.querySelectorAll('[data-next]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();mode='all';search.value='';select.value='all';const id=link.dataset.next;expanded.add(id[0]);document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.filter==='all')));render();document.getElementById('task-'+id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});}));
+  document.getElementById('test-summary').textContent = `${data.checkpoint.passed} passed · ${data.checkpoint.failed} failed · ${data.checkpoint.skipped} skipped. ${data.checkpoint.revision}.`;
+  document.getElementById('test-command').textContent = data.checkpoint.command;
+  document.getElementById('suites').innerHTML = data.checkpoint.suites.map(([name,count])=>`<div class="suite"><span>${esc(name)}</span><span>${count}</span></div>`).join('');
+  document.getElementById('test-note').textContent = data.checkpoint.note;
+  document.getElementById('ci-platforms').innerHTML = data.ci.platforms.map(name=>`<span class="ci-tag">✓ ${esc(name)}</span>`).join('');
+  document.getElementById('ci-summary').textContent = `${data.ci.passed} tests at ${data.ci.revision}. ${data.ci.note}`;
+  document.getElementById('ci-link').href = safeHref(data.ci.url);
+  document.getElementById('constraints').innerHTML = data.constraints.map(note=>`<p>${esc(note)}</p>`).join('');
+  document.getElementById('activity').innerHTML = data.activity.map(item=>`<article class="activity-item"><strong>${esc(item.title)}</strong><p>${esc(item.detail)}</p></article>`).join('');
+  document.getElementById('document-links').innerHTML = data.links.map(link=>`<a href="${esc(safeHref(link.href))}">${esc(link.title)}</a>`).join('');
+  render();
+  setInterval(()=>{if(document.getElementById('auto-refresh').checked && document.visibilityState==='visible' && document.activeElement!==search){remember();location.reload();}},60000);
+})();
+</script>
+</body>
+</html>

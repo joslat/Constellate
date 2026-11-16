@@ -32,3 +32,24 @@ Not established: strict live field presence, same-account attestation, compariso
 own displayed output, usable numeric gauge/UI, ledger usage events, failure/cancellation runtime
 tests, other harnesses, hearts or hand-over. SDK failure/cancellation is source-inspected only.
 The full delivery goal and whole F remain open. Cross-platform integration after this merge is due.
+
+## Strict original-field source
+
+Implementation42eec0e is reviewed and integrated. StrictCopilotQuotaReader owns the pinned SDK
+runtime and uses a bounded raw public protocol connection for connect/account.getQuota. It validates
+the original required fields before setting FieldPresenceVerified; fixed framing, correlation,
+size/depth bounds and refusal of reverse requests fail closed. It exposes no general RPC surface.
+
+Independent correctness reviewer contract_tool_review and design reviewer lifecycle_design_review
+accepted the final slice. The design review found runtime construction outside the sanitized
+failure boundary; the owner reproduced it before fixing validation/cancellation and failure handling.
+The complete Budget suite reports59 passed,0 failed,0 skipped. The later solution run reports413
+passed,0 failed,0 skipped. One actual strict quota-only probe exited0 with Available=true,
+FieldPresenceVerified=true, three windows and AccountScopeReported=false. A read-only process
+check found no remaining child at the owned runtime path. Account values were not committed.
+
+Exact invocation and source limits are in
+[StrictQuotaSource.md](../../src/Constellate.Budget/StrictQuotaSource.md). This establishes strict
+field presence, not account continuity, reset meaning or agreement with Copilot's display. No
+session/model action, numeric app gauge, ledger usage event, other-harness reader or hand-over
+was exercised. Latest cross-platform execution and whole F acceptance remain outstanding.

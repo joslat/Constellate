@@ -107,6 +107,14 @@ Maintain [execution-plan.md](execution-plan.md) with track status, dependencies,
 decisions, exact verification commands/results, remaining work and blockers. Store review reports
 under docs/reviews/. Preserve enough state to resume after a context change or interruption.
 
+The user also requires a visual HTML progress record. Maintain [progress-data.json](progress-data.json)
+and regenerate [progress.html](progress.html) after every material implementation, test, review,
+integration, blocker or plan update, before reporting the new state. Update task outcomes and next
+steps from evidence; never infer completion from a commit or a passing scaffold. Run
+tools/progress/Update-Progress.ps1 -Stamp and then -Check. The source/review fingerprint and CI check
+must reject a stale dashboard. Its browser auto-refresh reads the regenerated local snapshot;
+semantic status changes remain the coordinator's responsibility.
+
 Continue to the next eligible task after an increment or track passes its checks. Make routine
 implementation and repair decisions autonomously. Fix ordinary failures within the approved
 scope rather than stopping at a proposed solution. Every report states what ran, its output and
@@ -137,6 +145,10 @@ rules 1 and 12; it does not remove the product's human composer-approval semanti
 Prepare release/submission artifacts fully. Follow actual authorization and tool boundaries for
 external publication, submission and communication; a general autonomy instruction does not
 authorize sending messages to other people. Do not invent permission, observations or success.
+
+The user clarified that no computer use was requested. Do not initiate desktop/browser computer-use
+automation or native UI launches unless the user explicitly asks. Continue repository work and
+automated tests; label native/manual checks as unrun when they have not happened.
 
 Declare the delivery goal complete only when the delivered scope and required reviews, integration
 checks and deliverables have supporting evidence. A budget/access limit, missing human approval,

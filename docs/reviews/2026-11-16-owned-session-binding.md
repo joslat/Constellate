@@ -30,3 +30,30 @@ Next: preserve an original-attempt ticket and sanitized reverse-request counters
 new controlled live attempt; recover ownership only from positive authenticated proof bound
 to that ticket. The current uncertain outcome does not authorize arbitrary adoption/disposal.
 UI/live capture, latency and the complete live loop remain open. Whole C is not complete.
+
+## Original-attempt recovery and second measured preflight
+
+Reviewed implementations6cf0c49 and3206e7f are integrated. An opaque original-attempt ticket
+retains the nonce and endpoint fingerprint before writing; ownership recovery requires that
+ticket, the same authenticated endpoint and positively matching session/catalogue snapshots.
+An explicit protocol error permanently rejects the attempt even when its error shape is malformed.
+Correctness reviewer contract_tool_review closed the regression findings; independent design
+review accepted the narrow ticket/ownership boundary. Eight rejection regressions failed before
+the marker fix; the final AHP suite reports84 passed,0 failed,0 skipped.
+
+The second distinct controlled creation used the retained ticket and a120-second bound. It
+remained unacknowledged and uncertain; an8-second drain and original-ticket recovery produced no
+owned handle. Eight reverse requests were classified Other; recovery observed none. Attempted=true,
+Acknowledged=false, Rejected=false, WasUncertain=true, CleanupClaimed=false, Closed=false.
+No prompt/tool action, B grant, arbitrary adoption or disposal of another session occurred.
+The first and second uncertain resources must not be retried as if they were owned.
+
+Replan: bring the SDK-owned empty-session route forward while preserving all binding requirements.
+The current candidate has113 synthetic tests after two lifecycle/isolation fixes. Final independent
+correctness reviewer contract_tool_review and design reviewer lifecycle_design_review closed both:
+Git uses an OS-only environment plus private empty configuration/template and verifies the real .git;
+runtime shutdown retains one owning ForceStop task followed by Dispose, with wait timeouts uncertain.
+The owner committed the reviewed five-path candidate as4f4d10e in the recorder worktree; integration
+remains pending. No actual SDK session/model/private connector has run. Full preflight notes
+remain in the recorder worktree until their reviewed integration; this report records the measured
+outcome without claiming that worktree source is already in main.

@@ -29,6 +29,10 @@ below; do not repeatedly stop for approval of delegated work. Record material de
 review/verify changes. Preserve the product's human composer-approval semantics, core loop,
 truthful observations and read-only reference policy.
 
+Keep docs/progress-data.json and docs/progress.html current after each material update, following
+execution rule7. The user clarified that computer use was not requested; do not initiate UI
+automation or native UI launches without a later explicit request. Continue repository work/tests.
+
 ## The loop
 
 Everything else waits until this works on one harness, GitHub Copilot.

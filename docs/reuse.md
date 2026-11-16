@@ -79,3 +79,13 @@ No source implementation was copied. AgentMemory's coding-clients.md, coding-con
 CodingMemory sample inventory were consulted read only for capability/provenance distinctions;
 they supplied no quota implementation. The SDK's missing-field defaults are explicitly unverified
 diagnostics and cannot drive gauges; see src/Constellate.Budget/QuotaReader.md.
+
+## 16 November: AgentEval behavior checks
+
+AgentEval1.0.0-rc.2 is an unchanged NuGet dependency (MIT package licence), including its Core and
+Abstractions packages. The read-only reference consultation inspected the moved Abstractions
+contracts and trace/tool assertion sources to locate the published assertion surface; no file was
+copied or reference checkout built/run. Fresh Constellate adapters assert an observed read_decision
+before an exact artifact version and compare actual control bytes. They do not infer model use,
+transport acknowledgement or absence of intermediate edits. See
+src/Constellate.Checks/BehaviorChecks.md. No external project path or second database was added.

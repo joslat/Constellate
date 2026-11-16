@@ -1,0 +1,797 @@
+{
+  "schemaVersion": 1,
+  "sourceFingerprint": "8bcd32f0faf562cc606706ce2b382917769a08ca0cad80695feb811941234e4a",
+  "updatedAt": "2026-11-16T07:51:27.9550218+00:00",
+  "timezone": "Europe/Zurich",
+  "headline": "The recorded loop works. The live Copilot connection is next.",
+  "summary": "Core ledger, tools, app views and controlled composer are verified. The remaining critical path is an owned Copilot session, its private tools connection, and the complete live recording.",
+  "goal": {
+    "status": "active",
+    "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
+    "rules": "execution-rules.md",
+    "authority": "build-authority.md"
+  },
+  "constraints": [
+    "Repository work and automated tests. No computer use unless explicitly requested.",
+    "Verified increments do not mean a whole track is complete.",
+    "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
+  ],
+  "checkpoint": {
+    "revision": "fb162ff + local integration assertions",
+    "platform": "Windows",
+    "command": "dotnet test Constellate.slnx -c Release",
+    "passed": 413,
+    "failed": 0,
+    "skipped": 0,
+    "note": "Latest full local solution run. The Memory project still includes one scaffold test; its feature is not implemented.",
+    "suites": [
+      [
+        "Contracts",
+        68
+      ],
+      [
+        "Store",
+        31
+      ],
+      [
+        "Mind",
+        6
+      ],
+      [
+        "Host",
+        66
+      ],
+      [
+        "AHP recorder",
+        84
+      ],
+      [
+        "Hook helper",
+        4
+      ],
+      [
+        "App",
+        53
+      ],
+      [
+        "Checks",
+        31
+      ],
+      [
+        "Fixture",
+        10
+      ],
+      [
+        "Budget",
+        59
+      ],
+      [
+        "Memory scaffold",
+        1
+      ]
+    ]
+  },
+  "ci": {
+    "revision": "489e502",
+    "passed": 281,
+    "platforms": [
+      "Windows",
+      "macOS arm64",
+      "Linux"
+    ],
+    "url": "https://github.com/joslat/Constellate/actions/runs/43802937321",
+    "note": "This earlier checkpoint passed all three platforms. Latest additions still need the next CI run."
+  },
+  "gates": [
+    {
+      "id": "recorded",
+      "title": "Recorded loop",
+      "date": "2026-11-20",
+      "state": "verified",
+      "note": "Authored replay, real Relate queries, actual recovery processes and rendered Workspace states pass."
+    },
+    {
+      "id": "live",
+      "title": "Live Copilot loop",
+      "date": "2026-11-27",
+      "state": "open",
+      "note": "Four actual chats, a saved run and the user's rule provenance. Relate Lens fallback remains available at the gate."
+    },
+    {
+      "id": "freeze",
+      "title": "Feature freeze",
+      "date": "2026-12-04",
+      "state": "planned",
+      "note": "Finish or cut additions in order, stabilize, then record the frozen build."
+    },
+    {
+      "id": "submit",
+      "title": "Submission",
+      "date": "2026-12-10",
+      "state": "planned",
+      "note": "Packages, inspectable snapshot, fresh-user run, video, README and submission assets."
+    }
+  ],
+  "next": [
+    {
+      "task": "C5",
+      "title": "Integrate the reviewed SDK lifecycle",
+      "reason": "113 candidate tests pass; both independent reviews closed Git isolation and cleanup fixes. Integration is next."
+    },
+    {
+      "task": "C6",
+      "title": "Prove one owned Copilot session",
+      "reason": "Run a scoped compatibility check only after source review; preserve exact identity and workspace."
+    },
+    {
+      "task": "B6",
+      "title": "Bind its private MCP connection",
+      "reason": "Native metadata must never select authority. One observed session gets one fixed grant."
+    },
+    {
+      "task": "C7",
+      "title": "Record actual turns, tools, stops and files",
+      "reason": "Capture exact file hashes and measure event latency before claiming the live recorder."
+    },
+    {
+      "task": "B8",
+      "title": "Run and save the complete live loop",
+      "reason": "Four fresh chats, actual failed/passing checks, exact user words and provenance."
+    },
+    {
+      "task": "F3",
+      "title": "Validate the quota's meaning before its gauge",
+      "reason": "Raw field presence works; reset semantics, account scope and comparison remain open."
+    }
+  ],
+  "tracks": [
+    {
+      "id": "A",
+      "name": "Relate store",
+      "summary": "The core store is reviewed and integrated; live and release integrations remain.",
+      "wholeTrackComplete": false,
+      "reviews": {
+        "correctness": "accepted",
+        "design": "accepted",
+        "report": "reviews/2026-11-16-store-increment.md"
+      },
+      "tasks": [
+        {
+          "id": "A1",
+          "title": "Own the Relate child and schema",
+          "status": "done",
+          "detail": "Pinned binary, authentication, schema guards and reliable owned shutdown.",
+          "phase": "recorded",
+          "evidence": []
+        },
+        {
+          "id": "A2",
+          "title": "Atomic events, identities and receipts",
+          "status": "done",
+          "detail": "Canonical append, retries, immutable history and trusted projection authority.",
+          "phase": "recorded",
+          "evidence": []
+        },
+        {
+          "id": "A3",
+          "title": "Stale-work and provenance queries",
+          "status": "done",
+          "detail": "Full revision history, recipients and exact path to the user's words.",
+          "phase": "recorded",
+          "evidence": []
+        },
+        {
+          "id": "A4",
+          "title": "Recoverable shared-mind Markdown export",
+          "status": "done",
+          "detail": "Portable identities, exact text, conflict checks and staged recovery.",
+          "phase": "recorded",
+          "evidence": []
+        },
+        {
+          "id": "A5",
+          "title": "Real-store replay and seed parity",
+          "status": "done",
+          "detail": "31 real Relate tests; authored graph identities and replay metadata preserved.",
+          "phase": "recorded",
+          "evidence": []
+        },
+        {
+          "id": "A6",
+          "title": "Exercise complete live persistence/recovery",
+          "status": "planned",
+          "detail": "Requires the actual session and approval/capture path.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "A7",
+          "title": "Support same-store memory and release snapshot",
+          "status": "planned",
+          "detail": "Integrate G and H without another production database.",
+          "phase": "collaboration",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Mind and host",
+      "summary": "Four tools, human approval boundary and private bridge work; live binding is open.",
+      "wholeTrackComplete": false,
+      "reviews": {
+        "correctness": "accepted",
+        "design": "accepted",
+        "report": "reviews/2026-11-16-stdio-bridge.md"
+      },
+      "tasks": [
+        {
+          "id": "B1",
+          "title": "Four authenticated MCP/HTTP tools",
+          "status": "done",
+          "detail": "No agent approval tool; fixed scope and parameterized ledger writes.",
+          "phase": "recorded",
+          "evidence": []
+        },
+        {
+          "id": "B2",
+          "title": "Literal composer approval and policy",
+          "status": "done",
+          "detail": "Human words stay exact, with conflict/retry behavior and original evidence.",
+          "phase": "recorded",
+          "evidence": []
+        },
+        {
+          "id": "B3",
+          "title": "AgentMemory-shaped helper compatibility",
+          "status": "done",
+          "detail": "Whole-rule budgets, durable receipts and explicit native capability limits.",
+          "phase": "recorded",
+          "evidence": []
+        },
+        {
+          "id": "B4",
+          "title": "Private recording importer",
+          "status": "done",
+          "detail": "Authored and canonical replay preserve origin and raw-only disposition.",
+          "phase": "recorded",
+          "evidence": []
+        },
+        {
+          "id": "B5",
+          "title": "One-session stdio bridge",
+          "status": "done",
+          "detail": "14 actual child-process cases; 66 host tests in the integrated run.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "B6",
+          "title": "Grant tools to a positively observed session",
+          "status": "planned",
+          "detail": "Depends on C's owned session proof; caller metadata never grants scope.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "B7",
+          "title": "Non-destructive init and connector configuration",
+          "status": "planned",
+          "detail": "Preserve unrelated entries and keep all credentials private.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "B8",
+          "title": "Complete four-chat live checkpoint loop",
+          "status": "planned",
+          "detail": "Use real Copilot calls, composer approval, checks and saved evidence.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "B9",
+          "title": "Later hand-over plumbing",
+          "status": "planned",
+          "detail": "Only after the earlier ordered additions work.",
+          "phase": "collaboration",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Recorder and Copilot",
+      "summary": "Read-only feasibility is proven. The reviewed SDK-owned route awaits integration and actual proof.",
+      "wholeTrackComplete": false,
+      "reviews": {
+        "correctness": "candidate accepted",
+        "design": "candidate accepted",
+        "report": "reviews/2026-11-16-owned-session-binding.md"
+      },
+      "tasks": [
+        {
+          "id": "C1",
+          "title": "Read Agent Host sessions and retained turns",
+          "status": "done",
+          "detail": "Observed installed VS Code's catalogue and retained turns; idle observation is not live latency proof.",
+          "phase": "recorded",
+          "evidence": []
+        },
+        {
+          "id": "C2",
+          "title": "Exercise the unchanged hook helper",
+          "status": "done",
+          "detail": "Four real package/host/store cases; Copilot automatic remember is unsupported.",
+          "phase": "recorded",
+          "evidence": []
+        },
+        {
+          "id": "C3",
+          "title": "Safe original-ticket recovery component",
+          "status": "done",
+          "detail": "84 synthetic AHP cases, including malformed explicit rejection, late replies and cleanup authority.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "C4",
+          "title": "External Agent Host creation proof",
+          "status": "blocked",
+          "detail": "Two bounded attempts remained uncertain. No ownership was adopted; those resources will not be retried.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "C5",
+          "title": "SDK-owned empty-session lifecycle",
+          "status": "review",
+          "detail": "113 candidate tests at4f4d10e; both reviews closed Git isolation and owning cleanup fixes. Integration pending; no actual SDK session yet.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "C6",
+          "title": "Actual SDK session and private connector proof",
+          "status": "planned",
+          "detail": "Fresh owned workspace; exact returned ID/context; model provider stays unknown if absent.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "C7",
+          "title": "Turns, tools, stops and exact file capture",
+          "status": "planned",
+          "detail": "Save observed events and measure latency against actual activity.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "C8",
+          "title": "Save the first complete live story",
+          "status": "planned",
+          "detail": "Capture four real chats; retain honest origin and source versions.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "C9",
+          "title": "Production hook floor",
+          "status": "planned",
+          "detail": "Turn verified compatibility into supported lifecycle/file adapters.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "C10",
+          "title": "Sub-agents and workflow runs",
+          "status": "planned",
+          "detail": "First ordered addition after the live gate.",
+          "phase": "collaboration",
+          "evidence": []
+        },
+        {
+          "id": "C11",
+          "title": "Parallel sessions in worktrees",
+          "status": "planned",
+          "detail": "Then prove stale bands and delivery at the next stop.",
+          "phase": "collaboration",
+          "evidence": []
+        },
+        {
+          "id": "C12",
+          "title": "Claude Code and Codex attachment",
+          "status": "planned",
+          "detail": "Second harness first, then Codex's tools-level path.",
+          "phase": "collaboration",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Desktop app",
+      "summary": "Recorded views and the controlled live feed/composer are reviewed and integrated.",
+      "wholeTrackComplete": false,
+      "reviews": {
+        "correctness": "accepted",
+        "design": "accepted",
+        "report": "reviews/2026-11-16-recorded-views.md"
+      },
+      "tasks": [
+        {
+          "id": "D1",
+          "title": "Workspace waiting / impact / passing",
+          "status": "done",
+          "detail": "Actual headless app renders compared with current designs; authored data is labelled.",
+          "phase": "recorded",
+          "evidence": []
+        },
+        {
+          "id": "D2",
+          "title": "Isolated real-store replay lifetime",
+          "status": "done",
+          "detail": "No-key replay owns one Relate child; mutations stay disabled.",
+          "phase": "recorded",
+          "evidence": []
+        },
+        {
+          "id": "D3",
+          "title": "Timeline and ledger Memory views",
+          "status": "done",
+          "detail": "Shared scope, time and selection; author attribution and lane collisions fixed.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "D4",
+          "title": "Live feed and exact composer Send",
+          "status": "done",
+          "detail": "53 app tests, including real-store controlled input, conflict, stable retry and shutdown.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "D5",
+          "title": "Live application startup and connector wiring",
+          "status": "planned",
+          "detail": "Wire the reviewed in-process seam to a verified C/B session.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "D6",
+          "title": "Actual live approval and provenance interaction",
+          "status": "planned",
+          "detail": "Use the running capture path; controlled input tests are not a human/harness recording.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "D7",
+          "title": "Budget gauge and sheet",
+          "status": "planned",
+          "detail": "Depends on F's supported source readings.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "D8",
+          "title": "Ask-the-mind search and Presence",
+          "status": "planned",
+          "detail": "Search depends on G; Presence follows the ordered additions.",
+          "phase": "collaboration",
+          "evidence": []
+        },
+        {
+          "id": "D9",
+          "title": "Native/manual visual acceptance",
+          "status": "deferred",
+          "detail": "No computer use was requested. Headless comparisons remain the current evidence.",
+          "phase": "release",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "name": "Fixture and behavior checks",
+      "summary": "Actual recovery and behavior receipts pass through the host and Relate.",
+      "wholeTrackComplete": false,
+      "reviews": {
+        "correctness": "accepted",
+        "design": "accepted",
+        "report": "reviews/2026-11-16-behavior-checks.md"
+      },
+      "tasks": [
+        {
+          "id": "E1",
+          "title": "Interrupt and resume the real importer",
+          "status": "done",
+          "detail": "R1 produces 23/24, missing row17; R2 produces 24/24 with no duplicates.",
+          "phase": "recorded",
+          "evidence": []
+        },
+        {
+          "id": "E2",
+          "title": "Record checks against immutable source versions",
+          "status": "done",
+          "detail": "Digest rehash, explicit applied receipts and no invented file writes.",
+          "phase": "recorded",
+          "evidence": []
+        },
+        {
+          "id": "E3",
+          "title": "AgentEval observed behavior assertions",
+          "status": "done",
+          "detail": "Required host issuance before an observed write; unknown evidence stays unknown.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "E4",
+          "title": "Known behavior-result receipts",
+          "status": "done",
+          "detail": "31 Checks tests. No fabricated recovery row/fault fields.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "E5",
+          "title": "Behavior checks in the real integration loop",
+          "status": "done",
+          "detail": "Focused HTTP/MCP/Relate/process test passes with both behavior receipts and null row counts.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "E6",
+          "title": "Check the actual live session-produced source",
+          "status": "planned",
+          "detail": "Tie generated source bytes, build and check to the real session; retain the exporter control.",
+          "phase": "live",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "name": "Budget and hand-over",
+      "summary": "Strict source acquisition works. A trustworthy live gauge is still pending.",
+      "wholeTrackComplete": false,
+      "reviews": {
+        "correctness": "accepted",
+        "design": "accepted",
+        "report": "reviews/2026-11-16-budget-reader.md"
+      },
+      "tasks": [
+        {
+          "id": "F1",
+          "title": "Quota diagnostic reader and pure policy",
+          "status": "done",
+          "detail": "Unknown/stale readings and exact integer counts; no session or model creation.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "F2",
+          "title": "Strict original-field acquisition",
+          "status": "done",
+          "detail": "59 tests plus one owned-runtime probe: three verified windows; child confirmed stopped.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "F3",
+          "title": "Quota semantics and account comparison",
+          "status": "planned",
+          "detail": "Account continuity, reset meaning and comparison with Copilot's own output remain unverified.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "F4",
+          "title": "Observed Copilot gauge in the app",
+          "status": "planned",
+          "detail": "No number from missing/defaulted fields, and no invented session share.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "F5",
+          "title": "Claude / Codex readers and reset hearts",
+          "status": "planned",
+          "detail": "After earlier additions; unknown/manual resets remain distinct.",
+          "phase": "collaboration",
+          "evidence": []
+        },
+        {
+          "id": "F6",
+          "title": "Hand-over sheet and user-started transfer",
+          "status": "planned",
+          "detail": "Carry task/rules and verify the fresh session reads the mind; preserve clean-branch rules.",
+          "phase": "collaboration",
+          "evidence": []
+        },
+        {
+          "id": "F7",
+          "title": "Optional Codex reset action",
+          "status": "planned",
+          "detail": "First cut if a gate requires it; never spend a reset automatically.",
+          "phase": "collaboration",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "name": "Memory on Relate",
+      "summary": "Product integration has not started; the scaffold test is not feature evidence.",
+      "wholeTrackComplete": false,
+      "reviews": {
+        "correctness": "not started",
+        "design": "not started",
+        "report": "tracks/G-memory.md"
+      },
+      "tasks": [
+        {
+          "id": "G1",
+          "title": "AgentMemory package on the same store",
+          "status": "planned",
+          "detail": "Reuse the existing compatibility evidence; mind host remains the writer.",
+          "phase": "collaboration",
+          "evidence": []
+        },
+        {
+          "id": "G2",
+          "title": "Choose and verify the retrieval provider",
+          "status": "planned",
+          "detail": "Select a workable source under delegated build authority.",
+          "phase": "collaboration",
+          "evidence": []
+        },
+        {
+          "id": "G3",
+          "title": "Index permitted turns with provenance",
+          "status": "planned",
+          "detail": "Keep original words and source scope; never commit private transcripts.",
+          "phase": "collaboration",
+          "evidence": []
+        },
+        {
+          "id": "G4",
+          "title": "Recall the rule-stating turn in the app",
+          "status": "planned",
+          "detail": "Ask the mind must return the actual source turn.",
+          "phase": "collaboration",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "H",
+      "name": "Replay and delivery",
+      "summary": "The initial replay is runnable. Release, recording and submission work remains.",
+      "wholeTrackComplete": false,
+      "reviews": {
+        "correctness": "dashboard accepted",
+        "design": "dashboard accepted",
+        "report": "reviews/2026-11-16-progress-dashboard.md"
+      },
+      "tasks": [
+        {
+          "id": "H1",
+          "title": "One-command no-key authored replay",
+          "status": "done",
+          "detail": "demo/replay.ps1 verified against an isolated real store.",
+          "phase": "recorded",
+          "evidence": []
+        },
+        {
+          "id": "H2",
+          "title": "Maintain the visual progress dashboard",
+          "status": "done",
+          "detail": "Offline HTML and filters verified without UI; independent reviews closed; regeneration rule and CI freshness check enforced.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "H3",
+          "title": "Curate first live and frozen recordings",
+          "status": "planned",
+          "detail": "Actual source/version provenance; preserve the authored fixture separately.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
+          "id": "H4",
+          "title": "Inspectable snapshot with relate clone",
+          "status": "planned",
+          "detail": "Package and verify the release snapshot.",
+          "phase": "release",
+          "evidence": []
+        },
+        {
+          "id": "H5",
+          "title": "Self-contained Windows / macOS / Linux builds",
+          "status": "planned",
+          "detail": "Pinned native binaries, checksums and all required notices.",
+          "phase": "release",
+          "evidence": []
+        },
+        {
+          "id": "H6",
+          "title": "Fresh-user or clean-machine replay run",
+          "status": "planned",
+          "detail": "Record the actual environment and result; do not claim a person ran it without evidence.",
+          "phase": "release",
+          "evidence": []
+        },
+        {
+          "id": "H7",
+          "title": "Video, thumbnail and submission text",
+          "status": "planned",
+          "detail": "Use deterministic replay and label every supported claim.",
+          "phase": "release",
+          "evidence": []
+        },
+        {
+          "id": "H8",
+          "title": "Final README, release and submission",
+          "status": "planned",
+          "detail": "Prepare concrete artifacts and follow actual publication/communication authority.",
+          "phase": "release",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "activity": [
+    {
+      "title": "Visual progress dashboard accepted",
+      "detail": "Eight tracks, 62 milestones, offline filters and next-task links verified; source/output freshness checks reject stale snapshots."
+    },
+    {
+      "title": "Integrated tests",
+      "detail": "413 passed, 0 failed, 0 skipped on the local main build. One Memory scaffold test remains."
+    },
+    {
+      "title": "Live app seam accepted",
+      "detail": "Exact text, canonical feed, conflict, retry and borrowed ownership pass 53 App tests."
+    },
+    {
+      "title": "Behavior receipts reach Relate",
+      "detail": "The actual integration loop now records both behavior results without invented row counts."
+    },
+    {
+      "title": "Strict quota probe succeeded",
+      "detail": "Original field presence verified for three windows; account continuity and reset meaning remain open."
+    },
+    {
+      "title": "Copilot connection remains the critical path",
+      "detail": "External AHP creation is uncertain; the 113-test SDK-owned candidate has passed both reviews and awaits integration and actual proof."
+    }
+  ],
+  "links": [
+    {
+      "title": "Execution tracker",
+      "href": "execution-plan.md"
+    },
+    {
+      "title": "Execution rules",
+      "href": "execution-rules.md"
+    },
+    {
+      "title": "Build authority",
+      "href": "build-authority.md"
+    },
+    {
+      "title": "Build plan",
+      "href": "design/build-plan.md"
+    },
+    {
+      "title": "Reuse disclosure",
+      "href": "reuse.md"
+    }
+  ]
+}

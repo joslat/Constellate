@@ -10,31 +10,41 @@ not approve contracts or change product scope.
 - Authority: the user explicitly approved P1-P9 and granted [standing autonomous build authority](build-authority.md), including contract amendments and sensible track/task replanning without repeated questions.
 - Goal: amended to include that full authority and verified active through native goal readback.
 - Contracts: P1-P9 applied, independent correctness/design review accepted, and all six findings fixed with failing-before/passing-after regression evidence.
-- Current work: close the recorded-loop integration checkpoint, then advance live Copilot binding,
-  a session-bound MCP bridge, and D's recorded Timeline/Memory views in owned worktrees.
+- Current work: the requested [visual progress dashboard](progress.html) is verified and reviewed;
+  integrate the reviewed SDK-owned empty-session lifecycle and establish positive live Copilot binding. The
+  session-bound MCP bridge, recorded Timeline/Memory and live composer components are integrated.
 - Recorded-loop evidence: real A/B/E process/HTTP/MCP/Relate loop, canonical app parity and the
   isolated D/H launcher pass. The launcher imports authored events; it does not execute a harness.
   Native desktop visual acceptance remains outstanding; headless comparisons cover the three
   Workspace moments. This is Gate1 implementation readiness, not whole-track or live-loop completion.
-- Latest integrated command: dotnet test Constellate.slnx -c Release on8eea9ac: exit0,
-  243 passed,0 failed,0 skipped. A31, Mind6, Host52, C29+4, D28, E13+10, Contracts68;
-  F/G each still have one scaffold test. The H launcher is integrated in421dc3c and its
-  root-checkout verification also exits0; the owned child was confirmed stopped.
+- Latest integrated command: `dotnet test Constellate.slnx -c Release` on fb162ff plus the
+  coordinator's behavior-receipt integration assertions: exit0, 413 passed, 0 failed, 0 skipped.
+  Contracts68, A31, Mind6, Host66, C84+4, D53, E31+10, F59, G1. G's one scaffold test is
+  explicitly not implemented memory evidence. The H launcher is integrated in421dc3c; its
+  root-checkout verification exits0 and its owned child was confirmed stopped.
 - Readiness review: [independent findings](reviews/2026-11-16-plan-readiness.md); milestone slices and shared ownership recorded in [track-increments.md](track-increments.md).
 - Git baseline: f7fff53 established the reviewed contracts/design/scaffold (192 files); local
   binaries/stores/reference paths remain ignored. Owned worktrees exist under .worktrees/ for
   store, mind-host, app and fixture-and-checks, on corresponding track branches.
 - Event authority: [reviewed amendment](reviews/2026-11-16-event-authority-amendment.md) adds an
   explicit trusted EventContext argument; network event shape and ten operations remain unchanged.
-- Follow-up integration489e502: B private MCP bridge and C owned-session/portability fixes reviewed;
-  root Windows281tests pass and CI build/tests pass on Windows/macOS/Linux. The one live AHP
-  creation timed out uncertain and was not retried; live binding remains open. Original-attempt
-  ticket/recovery observability is the next C slice, before any further controlled live creation.
-- F's first quota-only diagnostic reader is reviewed/integrated (e9ec0a4);12 tests replace the
-  scaffold. Actual SDK read succeeded without a model/session. SDK missing fields silently default,
-  so its typed values are presence-unverified and cannot drive gauges. A strict live source,
-  account continuity, numeric gauge/UI and remaining F scope are still required.
-- D Timeline/Memory6a279a9 is ready for independent review; App36tests pass in its owned worktree.
+- Earlier integration489e502 passed 281 tests on Windows/macOS/Linux in CI43802937321. That
+  green checkpoint predates the later changes; the latest 413-test result is local Windows.
+- C original-ticket recovery and strict rejection handling are reviewed/integrated (84 AHP tests).
+  Two distinct controlled AHP creations remained uncertain, with no acknowledged ownership,
+  binding or cleanup claim. Do not retry/adopt those resources. Bring the separately owned SDK
+  route forward under delegated replanning authority: its 113-test candidate passed both final
+  re-reviews and awaits integration; no actual SDK session, model action or private tool connection has run.
+- F strict quota-field acquisition42eec0e is reviewed/integrated (59 tests). One actual quota-only
+  probe reports Available=true, FieldPresenceVerified=true and three windows; no account identity
+  or usable gauge is established. Account continuity, reset semantics, UI and remaining F scope
+  remain open. The earlier typed diagnostic values still cannot drive gauges.
+- D Timeline/Memory and live feed/composer components are reviewed/integrated (53 App tests).
+  E's AgentEval assertions and exact-artifact behavior receipts are also integrated (31 Checks
+  tests); the real host/store/fixture loop now verifies both behavior receipts.
+- User interaction scope: computer use was not requested. Do not initiate desktop/browser UI
+  automation or native UI launches. Continue repository work and automated tests; native/manual
+  acceptance remains unrun. Keep progress-data.json and progress.html current under rule7.
 
 ## Evidence already available
 
@@ -55,11 +65,11 @@ record the 15 November run. These are historical results, not checks rerun on 16
 | Track | State | Prerequisite | Acceptance evidence required |
 |---|---|---|---|
 | A Store | Reviewed/integrated;31 real tests, host loop and portable Markdown identity pass | Later live configuration | Live persistence/recovery and later shared-store integrations |
-| B Mind host | Reviewed/integrated;52+6 tests; session-bound stdio bridge in progress | Positive live session binding | Real chats using the four tools; composer remains human-only |
-| C Recorder | Reviewed feasibility YES;29 AHP+4 actual helper tests; owned-session binding in progress | Bound connector for live capture | Real Copilot events within a second, with calls/stops and exact file identities |
-| D App | Reviewed Workspace/runtime28 tests; Timeline/Memory slice in progress | Live host/composer later | Current mockup comparisons for every required view and native acceptance |
-| E Fixture/checks | Gate1 process checks/receipts integrated;10+13 tests pass | Gate2 AgentEval later | Actual R1 failure and R2 pass, both reaching the store |
-| F Budget/hand-over | Reviewed diagnostic reader/policy12tests; numeric live gauge not established | Strict source presence and account identity; later ordered additions | Copilot gauge agrees with source; hand-over session reads the mind |
+| B Mind host | Reviewed/integrated;66+6 tests; private one-session stdio bridge | Positive live session binding | Real chats using the four tools; composer remains human-only |
+| C Recorder | Integrated84 AHP+4 helper tests; SDK candidate113 tests under review | Positive owned-session and private connector proof | Real Copilot events within a second, with calls/stops and exact file identities |
+| D App | Reviewed/integrated53 tests; Workspace, Timeline, ledger Memory, feed/composer | Live startup and connector wiring | Actual live interaction, remaining views and native/manual acceptance |
+| E Fixture/checks | Reviewed/integrated10+31 tests; process checks, AgentEval, exact-artifact receipts | Actual session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
+| F Budget/hand-over | Reviewed strict source/policy59 tests; one actual quota-only probe | Account/reset semantics and source comparison; later ordered additions | Copilot gauge agrees with source; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
 | H Demo/submission | Initial one-command authored replay integrated/tested | Live recording; freeze for final packaging | New-user run, inspectable snapshot, platform builds and submission artifacts |
 
@@ -77,14 +87,15 @@ integration revision, acceptance outcome and remaining risks. Use docs/reviews/ 
 
 ## Next actions
 
-1. Preserve the reviewed recorded loop and publish exact runnable commands in the integration-session README.
-2. Review and integrate C's owned test-session control and B's private single-session stdio bridge;
-   metadata supplied by a caller must never create or select host authority.
-3. Bind one newly owned Copilot test chat before sending a task; observe actual events and file
-   versions, then wire the live host/composer path. Do not touch unrelated existing sessions.
-4. Complete D's recorded Timeline/Memory views and independent reviews; then compose live updates.
-5. Add E's AgentEval behavior checks and F's first observed Copilot budget reader once dependencies
-   permit. Later additions retain the build plan's order; no gate or cut has moved.
+1. Validate and maintain the offline visual dashboard; preserve the recorded loop and exact commands.
+2. Integrate C's independently reviewed SDK candidate, including isolated Git initialization and
+   single-owner bounded runtime cleanup. No source-only result establishes actual session binding.
+3. Prove one newly owned empty SDK session and a private tool connection before sending a task;
+   caller metadata cannot create host authority. Do not touch unrelated existing sessions.
+4. Capture actual live turns, tools, stops and exact file versions, then wire D's startup/feed and
+   verify E against those independently observed versions. Complete the four-chat loop.
+5. Establish F quota/account/reset semantics, then continue the build plan's ordered additions.
+   Later G, packaging, recording and release scope remain open; no gate or cut has moved.
 
 All eight track briefs now exist, including [C](tracks/C-recorder.md),
 [F](tracks/F-budget-and-handover.md), [G](tracks/G-memory.md) and
@@ -139,7 +150,7 @@ The authored fixture has 21 deterministic SourceIds and a bound Decision.key on 
 the domain seed remains byte-for-byte unchanged. Full command/review evidence is being recorded.
 No completed implementation track or actual graph replay is claimed at this checkpoint.
 
-## Current integrated verification
+## Historical integrated verification (49917e9)
 
 On49917e9, dotnet test Constellate.slnx -c Release exited0:193 passed,0 failed,0 skipped.
 This includes the actual scripted HTTP/MCP/Relate/fixture loop and the now-enabled exact seed

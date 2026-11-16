@@ -207,10 +207,11 @@ To run the actual process recovery checks, host/ledger integration and applicati
 dotnet test Constellate.slnx -c Release
 ```
 
-The integrated Windows run passed 243 tests with no failures or skips. It includes actual interrupted/resumed
-fixture processes (R1:23/24, missing17; R2:24/24), HTTP/MCP, real Relate and headless app rendering. Budget and
-Memory each still have a scaffold test; those passes do not establish their features. Native desktop visual
-acceptance and macOS/Linux execution remain outstanding. Packaged builds will remove the SDK prerequisite.
+The latest integrated Windows run passed 413 tests with no failures or skips. It includes actual interrupted/
+resumed fixture processes (R1:23/24, missing17; R2:24/24), HTTP/MCP, real Relate, exact-artifact behavior
+receipts and headless app rendering. Memory still has one scaffold test; it does not establish that feature.
+An earlier281-test checkpoint passed on Windows/macOS/Linux; the later changes await CI. Native desktop
+visual acceptance remains unrun. Packaged builds will remove the SDK prerequisite.
 
 ## How we build it
 
@@ -230,14 +231,17 @@ The plan is in [`docs/design/build-plan.md`](docs/design/build-plan.md). A codin
 
 ## Status
 
+Open the offline [development progress dashboard](docs/progress.html) for every track, milestone,
+review state and next task. It is regenerated after material updates and checked for freshness in CI.
+
 | Part | State |
 |---|---|
 | Design | Done: twelve documents in [`docs/design`](docs/design), 28 mock-ups, one visual language |
-| Recorded loop | Store, host, fixture/checks and read-only Workspace replay integrated and reviewed; 243 Windows tests pass |
-| Live Copilot | Read-only Agent Host feasibility and unchanged AgentMemory hook-helper compatibility verified; live identity binding/connector work in progress |
-| App | Workspace waiting/impact/passing and real-store replay lifetime implemented; Timeline, Memory and live composer follow |
-| Additions and release | Budget, memory layer, other harnesses, self-contained packages, snapshot and video remain to be built |
-| Other platforms | Windows verified; macOS/Linux CI configured but not yet executed |
+| Recorded loop | Store, host, process/behavior checks and authored replay integrated; latest solution413 Windows tests pass |
+| Live Copilot | Read-only observation and hook-helper compatibility verified; external creation uncertain; SDK-owned identity/connector proof remains open |
+| App | Workspace, Timeline, ledger Memory and controlled live feed/composer implemented; actual harness/startup wiring remains open |
+| Additions and release | Strict quota source verified; usable gauge, memory layer, other harnesses, packages, snapshot and video remain open |
+| Other platforms | Earlier281-test checkpoint passed on Windows/macOS/Linux; latest changes await CI |
 
 ## What is in this repository
 
@@ -249,6 +253,7 @@ The plan is in [`docs/design/build-plan.md`](docs/design/build-plan.md). A codin
 | [`docs/agent-kickoff.md`](docs/agent-kickoff.md) | The prompts that start a coding agent on the build |
 | [`docs/reuse.md`](docs/reuse.md) | What the build takes from earlier work |
 | [`docs/execution-plan.md`](docs/execution-plan.md) | Current track state, review reports and command evidence |
+| [`docs/progress.html`](docs/progress.html) | Offline visual track/task dashboard, review evidence and next work |
 | [`AGENTS.md`](AGENTS.md) | The standing rules for every coding agent in this repository |
 | [`lab`](lab) | The test code and queries behind every "this ran" in the design |
 
@@ -259,7 +264,7 @@ The rules ask for this to be explicit.
 - **Relate capabilities:** Cypher with quantified path patterns, the Bolt server `relate serve`, a directory store,
   the Markdown store format, a single-file snapshot made with `relate clone`, and unique constraints. Vector and
   full-text search come with the memory layer.
-- **Earlier work:** [AgentMemory.McpHost](https://www.nuget.org/packages/AgentMemory.McpHost) is exercised unchanged as a hook helper. AgentMemory and AgentEval product integrations follow later as packages. Read-only reference projects informed patterns; no reference file was copied. [`docs/reuse.md`](docs/reuse.md) records the sources and licences.
+- **Earlier work:** [AgentMemory.McpHost](https://www.nuget.org/packages/AgentMemory.McpHost) is exercised unchanged as a hook helper. AgentEval1.0.0-rc.2 supplies published behavior assertions; the AgentMemory product memory layer follows later. Read-only reference projects informed patterns; no reference file was copied. [`docs/reuse.md`](docs/reuse.md) records the sources and licences.
 - **Third-party:** Relate by Neo4j, the Neo4j driver for .NET, Avalonia/Skia, the MCP SDK for C#, Inter and JetBrains Mono. VS Code's Agent Host protocol informs the local recorder; its source is referenced, not bundled.
 - **AI tools:** the design documents and mock-ups were made with Claude. Codex wrote an implementation brief that gave the demo its story. The code is written with coding agents, which are also the harnesses under test: GitHub Copilot, Claude Code and Codex.
 
