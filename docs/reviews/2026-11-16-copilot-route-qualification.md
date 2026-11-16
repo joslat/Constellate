@@ -5,7 +5,8 @@ completes with Enabled policy and ToolCallsNotReported; original read/shutdown s
 probe-process count is0. Both independent plan reviews accept replacing our optional-metadata
 selection rule with a fixed opt-in route and matching reported model readback. Production
 candidate e5bf6f6 passes48 focused/585 full recorder tests and both code reviews. Root merge
-2aadb89 passes all11 suites1328/0/0 and authored replay; fresh cross-platform CI is next.
+2aadb89 passes all11 suites1328/0/0 and authored replay; current cross-platform CI43953575912
+is running on the published buildb3caf23.
 No new generation has run. Chronological entries below preserve the
 original prerequisite and its failed outcome, then the evidence and reason for changing it.
 
@@ -234,3 +235,18 @@ in_progress at exactb3caf23259884a737bbca9e3cdae2b56662a7f58. Original jobs Linu
 Windows133602129015 andmacOS133602129076 are all in_progress. No current platform test total or
 pass is inferred from startup. Retain this run; do not restart because observation expires.
 No dependent qualification preparation begins before this source acceptance finishes.
+
+Current macOS original job133602129076 completes success. Root fetches decoded job logs and
+verifies exactly11 suites1328 passed/0 failed/0 skipped plus dashboard freshness. Linux133602128541
+and Windows133602129015 are still in_progress in the same original run43953575912. No overall
+platform acceptance, dependent probe preparation or new generation is released by this partial result.
+
+Current Linux original job133602128541 completes success. Decoded logs verify11suites1328/0/0
+and dashboard freshness. macOS has the same verified result; original Windows133602129015 is
+still testing. Overall source acceptance and dependent qualification preparation remain pending.
+
+A supported decoded-log read for the still-live Windows job returns NOT_FOUND/HTTP404; its
+cause is unreported. An immediate re-read of original run43953575912 still lists original
+Windows133602129015 in_progress at Test. The unavailable log read is not terminal job evidence;
+retain the original job, do not restart or infer failure/ownership from quiet output. macOS and
+Linux verified1328/0/0 results remain unchanged. No dependent qualification preparation starts.

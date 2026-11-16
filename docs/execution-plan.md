@@ -19,10 +19,12 @@ package remains active with separate reviews and integration.
   stale, the expected passing trace andUiInitializedfalse; exactownedPID35404 is absent.
   Reviewed buildb3caf23 is pushed under standing authority; current
   [CI43953575912](https://github.com/joslat/Constellate/actions/runs/43953575912) is in progress:
-  Linux133602128541,Windows133602129015,macOS133602129076. No platform pass is claimed yet.
+  Linux133602128541 andmacOS133602129076 complete success; each decoded log verifies
+  11suites1328/0/0 plusfreshness. OriginalWindows133602129015 is still testing;
+  overall platform acceptance is pending.
   The completed878d609 platform checkpoint below is historical
   for these new source inputs. Actual route admission, source, full live story andF8 remain open.
-- Current complete platform checkpoint878d609, [CI43944704897](https://github.com/joslat/Constellate/actions/runs/43944704897):
+- Last completed platform checkpoint878d609, [CI43944704897](https://github.com/joslat/Constellate/actions/runs/43944704897):
   Windows133571133677,macOS133571133151,Linux133571133542 each finish11suites1307/0/0 with
   build/freshness. Local71b092c original80753 has the same total; runtime/test/build inputs match.
   Authored replay11436 verifies21Applied,onlychat1stale,expectedpassingtrace,UIuninitialized and
@@ -39,11 +41,11 @@ package remains active with separate reviews and integration.
   connector routes unsupported; existing CLI premium/AI-credit GETs return404 with cause unknown.
   No native UI/computer use is authorized. The App observation alone does not close it.
 - C7's original default-routed request returnedHTTP402/QuotaExceeded before MCP/source. Preserve
-  five original attempts. This does not prove rejection of every model. The next bounded audit
-  inspects supported standard route/capability/policy evidence and the original qualification
-  harness before proposing one materially configured experiment, with provider enforcement and
-  account/billing settings unchanged. No alternative entitlement/free use or new inference is
-  claimed. [Route audit scope](reviews/2026-11-16-copilot-route-qualification.md).
+  five original attempts. This does not prove rejection of every model. The completed bounded
+  audit supports one explicitly configured empirical qualification through the existing guards,
+  with provider enforcement and account/billing settings unchanged. No alternative entitlement,
+  free use or new inference result is claimed.
+  [Route audit and current evidence](reviews/2026-11-16-copilot-route-qualification.md).
   The reviewed private helper builds and its pure parser passes4/4. One actual metadata read
   completes with the candidate enabled but ToolCalls unreported; the proposed positive-capability
   prerequisite therefore fails (exit2), with original read/shutdown settled and0 exact-scope native
