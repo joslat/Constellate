@@ -25,7 +25,9 @@ public sealed partial class LiveWorkspaceSession
             start = new(TaskCreationOptions.RunContinuationsAsynchronously);
             allowanceReading = null; allowanceCancelled = false; allowanceTask = start.Task;
         }
-        _ = CompleteAllowanceAsync(start, ct);
+        // The adapter's own awaits must begin off dispatcher; caller ConfigureAwait cannot prevent its context capture.
+        // Do not schedule with ct: even a newly cancelled request must run and settle the published original task.
+        _ = Task.Run(() => CompleteAllowanceAsync(start, ct));
         return start.Task;
     }
 

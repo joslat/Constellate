@@ -57,6 +57,7 @@ public sealed class AllowanceTests
             Assert.Contains(Labels(window), text => text.Contains("Usable reset: not reported.", StringComparison.Ordinal));
             Assert.Contains(Labels(window), text => text == "Source: Copilot account.getQuota");
             Assert.Contains(Labels(window), text => text.StartsWith("Acquired: ", StringComparison.Ordinal));
+            AssertPlainAllowancePane(window);
             Assert.Equal(before, Events(owner)); Assert.Equal(BaselineGenerationState.NotStarted, owner.BaselineStatus.State);
             Capture(window, "f4-account-headless-controlled.png");
         }
@@ -90,7 +91,7 @@ public sealed class AllowanceTests
             var chip = Text(Find<Button>(window, "AllowanceChip")); Assert.Contains(label, chip, StringComparison.Ordinal);
             Assert.DoesNotContain('%', chip); Assert.Empty(Named<Avalonia.Controls.Shapes.Rectangle>(window, "AccountTotalFill"));
             Assert.Equal(1, calls);
-            if (kind == "unavailable") Capture(window, "f4-unavailable-headless-controlled.png");
+            if (kind == "unavailable") { AssertPlainAllowancePane(window); Capture(window, "f4-unavailable-headless-controlled.png"); }
         }
         finally { window.Close(); await window.ConnectionShutdown; }
     }
@@ -120,12 +121,12 @@ public sealed class AllowanceTests
         var window = App.CreateLiveWindow(fixture.Owner); window.Show(); Settle();
         try
         {
-            OpenAllowance(window); await ClickRefresh(window);
+            OpenAllowance(window); var before = Events(fixture.Owner); await ClickRefresh(window);
             Assert.Contains("100% used", Text(Find<Button>(window, "AllowanceChip")), StringComparison.Ordinal);
             Assert.Equal(Night.Amber, Find<Avalonia.Controls.Shapes.Rectangle>(window, "AccountTotalFill").Fill);
             Assert.Equal(4, fixture.Owner.Controller.Scene.Sessions.Count);
             Assert.DoesNotContain("Out", Text(Find<Button>(window, "AllowanceChip")), StringComparison.Ordinal);
-            Assert.Contains(Labels(window), text => text.Contains("No session stop or inference entitlement", StringComparison.Ordinal));
+            Assert.Equal(before, Events(fixture.Owner));
             Capture(window, "f4-exhausted-headless-controlled.png");
         }
         finally { window.Close(); await window.ConnectionShutdown; }
@@ -135,7 +136,12 @@ public sealed class AllowanceTests
     public async Task PendingAndFailedRefreshNeverReuseThePreviousNumberAsCurrent()
     {
         var held = new TaskCompletionSource<BudgetReading>(TaskCreationOptions.RunContinuationsAsynchronously); var calls = 0;
-        await using var fixture = await Case.Open((_, _) => ++calls == 1 ? Task.FromResult(Reported()) : held.Task);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var fixture = await Case.Open((_, _) =>
+        {
+            if (Interlocked.Increment(ref calls) == 1) return Task.FromResult(Reported());
+            entered.TrySetResult(); return held.Task;
+        });
         var window = App.CreateLiveWindow(fixture.Owner); window.Show(); Settle();
         try
         {
@@ -143,8 +149,10 @@ public sealed class AllowanceTests
             Assert.Contains("37.5%", Text(Find<Button>(window, "AllowanceChip")), StringComparison.Ordinal);
             var refresh = Find<Button>(window, "RefreshAllowanceButton"); refresh.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
             var original = window.ActionCompletion;
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             Assert.False(original.IsCompleted); Assert.Contains("reading", Text(Find<Button>(window, "AllowanceChip")), StringComparison.Ordinal);
             Assert.False(Find<Button>(window, "RefreshAllowanceButton").IsEnabled);
+            AssertPlainAllowancePane(window);
             Assert.DoesNotContain('%', Text(Find<Button>(window, "AllowanceChip")));
             refresh.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Assert.Same(original, window.ActionCompletion); Assert.Equal(2, calls);
             Capture(window, "f4-reading-headless-controlled.png");
@@ -189,11 +197,13 @@ public sealed class AllowanceTests
     public async Task ConcurrentRefreshesJoinOriginalWhileLaterExplicitRefreshGetsFreshPrivateState()
     {
         var release = new TaskCompletionSource<BudgetReading>(TaskCreationOptions.RunContinuationsAsynchronously); var directories = new List<string>();
-        await using var fixture = await Case.Open((directory, _) => { directories.Add(directory); return release.Task; }, dispatch: action => action());
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var fixture = await Case.Open((directory, _) => { directories.Add(directory); entered.TrySetResult(); return release.Task; }, dispatch: action => action());
         var owner = fixture.Owner;
         try
         {
             var first = owner.RefreshAllowanceAsync(TestContext.Current.CancellationToken);
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             using var other = new CancellationTokenSource(); other.Cancel();
             Assert.Same(first, owner.RefreshAllowanceAsync(other.Token)); Assert.Single(directories);
             Assert.StartsWith(owner.RunDirectory + Path.DirectorySeparatorChar, directories[0], StringComparison.Ordinal);
@@ -263,14 +273,57 @@ public sealed class AllowanceTests
     }
 
     [AvaloniaFact]
+    public async Task ContextCapturingReaderMustDrainAfterCloseWithoutPumpingTheUi()
+    {
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var fixture = await Case.Open(async (_, ct) =>
+        {
+            entered.TrySetResult();
+            // Deliberately match the actual strict adapter: its own await captures its caller's context.
+            await release.Task;
+            ct.ThrowIfCancellationRequested(); return Reported();
+        });
+        var window = App.CreateLiveWindow(fixture.Owner); window.Show(); Settle();
+        Task join = Task.CompletedTask;
+        using var drained = new ManualResetEventSlim();
+        try
+        {
+            OpenAllowance(window); Find<Button>(window, "RefreshAllowanceButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            var action = window.ActionCompletion; window.Close();
+            var ownerClose = Task.Run(() => Program.DisposeOwnedReplay(fixture.Owner));
+            join = Task.Run(async () =>
+            {
+                try { await Task.WhenAll(action, window.ConnectionShutdown, ownerClose).ConfigureAwait(false); }
+                finally { drained.Set(); }
+            });
+            ThreadPool.QueueUserWorkItem(_ => release.TrySetResult());
+            // Hold the real headless UI thread like desktop shutdown. No dispatcher jobs can run here.
+            Assert.True(drained.Wait(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken),
+                "The original quota action and owner close must drain without the UI dispatcher.");
+            await join;
+            Assert.True(fixture.Owner.Allowance.Cancelled); Assert.Equal(1, fixture.Coding.Closes);
+        }
+        finally
+        {
+            // On RED only, normal async UI pumping resumes here so the captured original is never abandoned.
+            release.TrySetResult(); window.Close();
+            await Task.WhenAll(join, window.ConnectionShutdown); await fixture.Owner.DisposeAsync();
+        }
+    }
+
+    [AvaloniaFact]
     public async Task UnseenSuccessfulCompletionCannotPublishIntoAClosedWindow()
     {
         var release = new TaskCompletionSource<BudgetReading>(TaskCreationOptions.RunContinuationsAsynchronously);
-        await using var fixture = await Case.Open((_, _) => release.Task);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var fixture = await Case.Open((_, _) => { entered.TrySetResult(); return release.Task; });
         var window = App.CreateLiveWindow(fixture.Owner); window.Show(); Settle();
         try
         {
             OpenAllowance(window); Find<Button>(window, "RefreshAllowanceButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             var original = window.ActionCompletion; var before = Text(Find<Button>(window, "AllowanceChip"));
             window.Close(); release.SetResult(Reported());
             await Task.WhenAll(original, window.ConnectionShutdown).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
@@ -342,6 +395,11 @@ public sealed class AllowanceTests
         DateTimeOffset.UtcNow.AddDays(2), false, 1.25, false, false);
     private static BudgetReading Reported() => new(DateTimeOffset.UtcNow, [Window()], FieldPresenceVerified: true);
     private static string[] Events(LiveWorkspaceSession owner) => owner.Controller.Document.Records.Select(item => SceneEventJson.Serialize(item.Event)).ToArray();
+    private static void AssertPlainAllowancePane(Window window)
+    {
+        Assert.DoesNotContain(Labels(window), text => text.Contains("runtime-close", StringComparison.Ordinal) || text.Contains("inference entitlement", StringComparison.Ordinal));
+        Assert.True(Labels(window).Count(text => text.Contains("backend freshness", StringComparison.OrdinalIgnoreCase)) <= 1);
+    }
     private static void OpenAllowance(Window window) { Find<Button>(window, "AllowanceChip").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle(); }
     private static async Task ClickRefresh(MainWindow window)
     {

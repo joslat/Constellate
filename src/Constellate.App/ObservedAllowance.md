@@ -47,6 +47,13 @@ absence proof. LiveWorkspaceStatus.CloseConfirmed retains its existing coding/re
 Program exit0 must not be interpreted as separate quota-process absence evidence. Unavailable/
 cancelled results do not repair this missing evidence.
 
+The entire acquisition starts on the thread pool after the original completion task is
+published. This also prevents the strict reader's own awaits from capturing the UI context;
+ConfigureAwait on its caller alone cannot do that. Scheduling takes no cancellation token, so
+even cancellation between publication and startup settles the retained task. Routine pane copy
+keeps acquisition, account-match, reset and session-share information concise. Runtime-close and
+inference-entitlement proof limits stay in this component documentation rather than each pane.
+
 ## Verification
 
 Initial behavioral RED, after restoring the new App-to-Budget dependency graph:
@@ -87,7 +94,7 @@ Final affected command:
 dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~AllowanceTests|FullyQualifiedName~LiveWorkflowTests|FullyQualifiedName~LiveLedgerTests|FullyQualifiedName~LiveLaunchTests|FullyQualifiedName~WindowTests|FullyQualifiedName~RecordedViewsTests' --logger 'console;verbosity=normal'
 ```
 
-Original59398 terminates exit0:95passed,0failed,0skipped,1.0051minutes. It includes21 allowance
+Initial candidate original59398 terminates exit0:95passed,0failed,0skipped,1.0051minutes. It includes21 allowance
 cases and the unchanged authenticated composer/public workflow/ledger/launch/window coverage.
 The final code preserves focused Refresh across unchanged clock ticks and updates future-time,
 expiry and usable-reset transitions without another acquisition. Feed loss disables the action.
@@ -98,8 +105,42 @@ Full App command:
 dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore --logger 'console;verbosity=normal'
 ```
 
-Original6244 terminates exit0:296passed,0failed,0skipped,1.4303minutes. Source and tests are
-unchanged after the final focused run; only this component's verification paragraph is updated.
+Initial candidate original6244 terminates exit0:296passed,0failed,0skipped,1.4303minutes. Source
+and tests were unchanged after its focused run; both reviews then found the repair below.
+
+## Review repair
+
+The correctness review identifies that invoking the adapter initially on the UI thread lets
+its own unsuffixed awaits capture the dispatcher. Existing controlled delegates used
+ConfigureAwait(false), masking that production behavior. The design review also requires routine
+pending/unavailable copy to omit runtime-close jargon, remove an unprompted entitlement clause
+and avoid repeating the backend-freshness limitation.
+
+```powershell
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~ContextCapturingReaderMustDrain|FullyQualifiedName~PendingAndFailedRefresh|FullyQualifiedName~UnknownAcquisitionsHaveNoCurrentNumericMeter' --logger 'console;verbosity=normal'
+```
+
+Original85356 terminates exit1:5passed,3failed,0skipped,20.6430s. One genuine lifecycle failure
+holds the actual headless UI thread at shutdown for the unchanged10-second assertion while a
+reader with an ordinary captured await receives its held release from the thread pool. Original
+action/window/owner tasks cannot drain. On RED, finally resumes normal async UI pumping and joins
+every original before deleting owned paths. The other two failures assert unwanted copy in
+pending/unavailable panes. These are runtime assertions after successful compilation/setup.
+
+The App-only repair launches complete acquisition off dispatcher after publishing the original
+task, preserving coalescing/cancellation and close joins. Existing controlled scenarios gain
+causal entry barriers instead of relying on synchronous delegate invocation. The100% case
+continues to assert unchanged canonical events rather than a proof disclaimer. All source values
+and account/reset/session unknowns remain available; no close ACK or exit-policy change is added.
+Using the same affected command above, original16200 terminates exit0:96passed,0failed,0skipped,
+1.0333minutes, including22 allowance cases. The captured-context regression now passes without
+dispatcher pumping, and pending/unavailable panes omit engineering proof jargon while preserving
+actual values and relevant unknowns. Updated controlled reading/unavailable/account images are
+locally re-inspected; unchanged Night frame and compact meter grammar remain as described above.
+Using the same full App command above, original47231 terminates exit0:297passed,0failed,0skipped,
+1.4736minutes. Production and tests remain unchanged after repaired affected16200; only the final
+component result is updated before follow-up freeze. No actual SDK/quota/auth/model/native UI
+or source-display comparison accompanies this repair.
 
 Controlled local images are written to the test output Rendered directory:
 f4-account-headless-controlled.png, f4-exhausted-headless-controlled.png,

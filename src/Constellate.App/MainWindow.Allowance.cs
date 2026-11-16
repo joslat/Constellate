@@ -81,10 +81,11 @@ public sealed partial class MainWindow
         AllowanceText(snapshot.Pending ? "Reading allowance. Previous values are not current." : snapshot.Cancelled ? "Read interrupted; current allowance not reported." :
             reading is null ? "Allowance not read. Refresh to request a report." : !reading.Available ? "Allowance unavailable. No values substituted." :
             now < reading.ReadAt ? "Acquisition time is in the future; current allowance not reported." : now - reading.ReadAt > AllowanceMaxAge
-                ? "Acquisition is older than five minutes; current allowance not reported." : gauge!.Notice ?? "Allowance not reported.");
+                ? "Acquisition is older than five minutes; current allowance not reported." : gauge!.UsedPercentage is not null
+                    ? "Reported account allowance." : gauge.Notice ?? "Allowance not reported.");
         AllowanceText("Separate default logged-in account report; match to coding account is unverified. Backend freshness is unverified.");
         AllowanceText("Account total is unsplit. Used before this session: not reported. Added by this session: not reported.");
-        AllowanceText("Usable reset: " + (gauge?.UsableResetAt is { } reset ? Timestamp(reset) : "not reported") + ". No session stop or inference entitlement follows from allowance.");
+        AllowanceText("Usable reset: " + (gauge?.UsableResetAt is { } reset ? Timestamp(reset) : "not reported") + ".");
         if (reading is not null && !snapshot.Pending)
         {
             AllowanceText("Source: " + reading.Source);
@@ -101,7 +102,6 @@ public sealed partial class MainWindow
                 AllowanceText("Source reset date: " + (window.ResetsAt is { } raw ? Timestamp(raw) : "not reported") + " · source metadata only.");
             }
         }
-        AllowanceText("Reading settlement includes its cleanup attempt; a separate runtime-close acknowledgement is not reported.");
     }
 
     private void AllowanceText(string text, bool title = false) => _allowanceDetails.Children.Add(new TextBlock
