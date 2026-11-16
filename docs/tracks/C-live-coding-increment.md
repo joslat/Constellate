@@ -13,9 +13,12 @@ closed bridge wire and retained SDK shutdown owner. Extract a small internal lif
 where actual shared ownership logic would otherwise be duplicated; add no generic session/RPC API.
 
 Before inference, separately verify the public existing-login status and exact offered-tool set.
-UseLoggedInUser=true supports stored OAuth or gh CLI authentication, but compatibility with Empty
-mode's private home/no keytar is unproven. Only GetAuthStatusAsync and session GitHubAuth.GetStatusAsync
-are candidates for a sanitized status-only check. No Login, SetCredentials, raw credential file/
+The [global status-only probe](../reviews/2026-11-16-sdk-existing-login.md) verifies existing-login
+compatibility with Empty mode/private home on this Windows setup. The first context in the
+[four-context preflight](../reviews/2026-11-16-four-context-preflight.md) also verifies session
+authentication; final readiness fails and is being diagnosed. These are mapped SDK statuses,
+not entitlement or offered-tool proof. Use GetAuthStatusAsync and session GitHubAuth.GetStatusAsync
+for sanitized status checks. No Login, SetCredentials, raw credential file/
 gh-token extraction, provider-token fallback, copied credentials, interactive/browser flow or storage
 change to manufacture success. Do not execute a model request until a reviewed capability gate passes.
 
@@ -23,9 +26,18 @@ Keep only four Mind tools plus enum-bounded read_source/write_source handlers. R
 which of ImportBatch.cs and SummaryExport.cs a context may write; no shell, arbitrary paths/packages/
 processes or approval tool. Implement callbacks via SessionConfig.Tools. Typed options can update
 availableTools/toolFilterPrecedence; initialize and inspect actual tool metadata. Match reported
-McpServerName/McpToolName and Name/NamespacedName rather than guessing a prefix. The exact filter
+McpServerName/McpToolName and model-facing Name rather than guessing a prefix or substituting an alias. The exact filter
 transition and six-tool metadata need a fail-closed no-model compatibility check first. Tools.SetAsync
 alone is not an offered-tool restriction. Source enum/signatures follow [the fixture interface](../../fixture/CheckpointLab/LiveSourceRecovery.md).
+
+The [measured-failure replan](../reviews/2026-11-16-sdk-discovery-replan.md) permits one explicit
+no-model discovery stage: runtime-classified MCP plus the two exact custom source tools, with
+only the fixed four-tool bridge configured, built-ins absent and callbacks/inference closed.
+Initial discovery must itself contain exactly the approved six backend identities, then narrow
+source-qualified reported-name candidates and verify identical final metadata before readiness.
+This is the only staging exception to the previous wildcard prohibition. Share the owned SDK
+configuration/state root across the four distinct sessions while keeping role descriptors separate;
+exact deletion acknowledgements still determine cleanup. Review and measure this increment first.
 
 ## Recorder and execution
 
@@ -39,6 +51,16 @@ SendAndWaitAsync timeout does not abort. Retain the original send result, explic
 cancellation, then boundedly drain terminal/idle observations, source handlers and recorder receipts.
 Unknown prompt/abort/receipt completion must not authorize retry, another write or false success.
 Preserve completed-task cancellation checks and ownership through all close/dispose races.
+
+The pinned SDK XML documents SendAsync's returned id as the submitted message identity, and
+UserMessageData exposes MessageId, ClientTurnId, TurnId and Source. Preserve those independent
+facts; neither callback arrival nor a matching role substitutes for correlation. Native assistant
+turn ends/idle/abort are not SessionEnded. Use an actual shutdown observation or explicitly observed
+owned close acknowledgement, with the corresponding origin, before claiming a session ended.
+CopilotRequestHandler supports forwarding via its base implementation and supplies SessionId plus
+actor/cancellation context. A future inference gate must permit only the active verified owned
+context during its explicit retained execution; the no-send EmptyLauncher remains permanently
+denied. Do not replace the global gate with an unscoped forwarding handler.
 
 Generic native turn/tool observations remain raw-only under current contracts. Their payloads must
 avoid reserved tool=read_decision delivery grammar. The host owns actual packets and proposals;

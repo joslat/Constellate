@@ -32,3 +32,26 @@ existing safe acknowledgement/status booleans for each context after disposal, w
 capabilities or exposing native names/errors/paths/tokens. It must pass both independent reviews
 before another fresh no-model preflight. Do not reuse/adopt this run or relax the exact offered set.
 Recorder/outbox, send/abort/drain, actual generated-source checks and human approval remain open.
+
+## Fresh diagnostic preflight after reviewed integration
+
+After9f299be diagnostics and b0814d6 exporter prerequisites were merged (f045a55), the complete
+solution passes670 tests. The updated ignored preflight builds with0 warnings/errors. Coordinator
+ran the same no-build preflight command once on entirely fresh owned state, with no Send/model/UI.
+
+Result: nonzero,2.93seconds. All four bindings verify. Importer client/session authentication and
+private bridge start/catalogue/stop acknowledgements verify. The failure is now measured at
+InitialMetadata: reported=true,count0,known Mind/source identities0. Final metadata was not read.
+No tool-filter update or readiness success is claimed. The earlier uncertainty between bridge and
+metadata is resolved: bridge catalogue succeeds, initialized offered metadata is empty.
+
+Each context acknowledged its creation and local attachment disposal, but Deleted=false and
+WasUncertain=true for all four. The bridge itself acknowledges stop without bridge uncertainty.
+Shared runtime shutdown returns; a read-only path check finds0 owned processes and1 descriptor
+in this fresh run. Thus runtime stop, bridge stop and session deletion remain separate facts.
+Ledger events before/after0/0; source callbacks0; observation overflow=false.
+
+Next: source-backed narrow discovery/filter sequencing and the per-role-config/client-directory
+deletion mismatch hypothesis are being investigated. No root cause for deletion is yet established.
+Any staged discovery replan must remain no-model, preserve fixed bridge/source authority and
+verify the final exact six identities before readiness. No previous run will be adopted or retried.

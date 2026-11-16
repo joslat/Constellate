@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "sourceFingerprint": "7d0df3e8797001402d4fd7901af91b096477ff759e568380f6e84711f94f571b",
-  "updatedAt": "2026-11-16T09:38:28.3776366+00:00",
+  "sourceFingerprint": "7a365c3e113b6837a65ab2c9a96c9215a20c9cda6141abb37d436ce3409ec0b0",
+  "updatedAt": "2026-11-16T09:59:43.2522177+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Four Copilot contexts bind. Their exact tool access is still under test.",
-  "summary": "The reviewed coding foundation is integrated and644 local tests pass. One actual no-model run verifies four bindings and first-session authentication, then safely rejects unverified readiness. No ledger changes or source callbacks; actual coding and the live story remain open.",
+  "headline": "The private bridge works. Empty tool metadata now pinpoints the next fix.",
+  "summary": "670 local tests pass. A fresh no-model preflight verifies four bindings, first-session auth and the private bridge, then reports empty initialized tool metadata. Runtime/bridge stop succeed; session deletion is unconfirmed. Narrow discovery and cleanup fixes precede actual coding.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -17,10 +17,10 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "a083416",
+    "revision": "f045a55",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet",
-    "passed": 644,
+    "passed": 670,
     "failed": 0,
     "skipped": 0,
     "note": "Latest complete local solution run. Memory still has one scaffold test; that is not implemented feature evidence. Actual private catalogue probe also passed without model/tool execution.",
@@ -43,7 +43,7 @@
       ],
       [
         "AHP recorder",
-        299
+        313
       ],
       [
         "Hook helper",
@@ -59,7 +59,7 @@
       ],
       [
         "Fixture",
-        26
+        38
       ],
       [
         "Budget",
@@ -72,15 +72,15 @@
     ]
   },
   "ci": {
-    "revision": "dc42c68",
-    "passed": 580,
+    "revision": "55dd4cf",
+    "passed": 644,
     "platforms": [
       "Windows",
       "macOS",
       "Linux"
     ],
-    "url": "https://github.com/joslat/Constellate/actions/runs/43836175044",
-    "note": "580 tests in all11 suites pass on Windows/macOS/Linux; dashboard freshness passes all three. The earlier473-test Windows native access violation remains unexplained after10 further focused passes."
+    "url": "https://github.com/joslat/Constellate/actions/runs/43841570486",
+    "note": "644 tests in all11 suites pass on Windows/macOS/Linux; dashboard freshness passes all three. Actual SDK compatibility is a separate Windows no-model observation. The earlier native Relate access violation remains unexplained."
   },
   "gates": [
     {
@@ -116,7 +116,7 @@
     {
       "task": "C7",
       "title": "Verify four contexts and their exact tool access",
-      "reason": "Four bindings and first-session authentication pass. Add reviewed bounded diagnostics to locate the readiness failure, then measure exactly six offered tools in a fresh no-model run."
+      "reason": "Diagnostics locate empty initial tool metadata after successful private bridge attachment. Review narrow discovery/filter sequencing and investigate missing session-deletion acknowledgements, then rerun on fresh state without a model."
     },
     {
       "task": "C7",
@@ -300,9 +300,9 @@
       "summary": "Actual owned SDK binding and private four-tool catalogue are verified. Production coding and event/file capture are next.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "MCP attachment accepted",
+        "correctness": "coding foundation accepted",
         "design": "accepted",
-        "report": "reviews/2026-11-16-sdk-mcp-attachment.md"
+        "report": "reviews/2026-11-16-coding-foundation.md"
       },
       "tasks": [
         {
@@ -357,7 +357,7 @@
           "id": "C7",
           "title": "Turns, tools, stops and exact file capture",
           "status": "active",
-          "detail": "Reviewed foundation integrated:299 recorder/644 solution tests pass. Actual run verifies4bindings/first-session auth then rejects readiness;0ledger/source changes. Runtime stopped but1descriptor remains, so per-context cleanup is unconfirmed. Bounded diagnostics next; no model coding.",
+          "detail": "313 recorder/670 solution tests pass. Actual metadata is empty and4session deletions unconfirmed. Approved fix in development: no-model MCP/custom discovery then exact-six narrowing, shared SDK state with separate descriptors. Two reviews/native verification follow; no model coding.",
           "phase": "live",
           "evidence": []
         },
@@ -543,7 +543,7 @@
           "id": "E6",
           "title": "Check the actual live session-produced source",
           "status": "active",
-          "detail": "Exact-source runner integrated;26 fixture tests pass with shared verdict and inherited-import guard. Actual model-produced source and live receipts remain unrun.",
+          "detail": "Reviewed summary prerequisites integrated with38 fixture/670 solution tests. Actual empty/reversed-subset/control/recovered strings are checked against supplied/durable rows without substitution. Actual model source/live receipts remain unrun.",
           "phase": "live",
           "evidence": []
         }
@@ -742,6 +742,46 @@
     }
   ],
   "activity": [
+    {
+      "title": "Narrow discovery and shared-state replan authorized",
+      "detail": "Source-backed fix keeps inference/callbacks closed during MCP/custom discovery, requires exact six identities before readiness and aligns SDK persistence/deletion roots. Implementation/reviews precede another fresh no-model run."
+    },
+    {
+      "title": "Recorded replay still passes on the combined build",
+      "detail": "Terminal Verify exits0:21authored Applied events, onlychat1 stale, passing-check path to exact words, UiInitialized=false. Owned child70460 is absent; no harness/model/UI ran."
+    },
+    {
+      "title": "Diagnostics pinpoint empty initial tool metadata",
+      "detail": "Fresh2.93sec no-model run:4bindings, first-session auth and bridge start/catalogue/stop verified; metadata reported0tools. All4 session deletions unconfirmed; runtime stopped,0processes,1descriptor,0ledger/source events."
+    },
+    {
+      "title": "Combined integration passes670 tests",
+      "detail": "All11 Windows suites pass with0failures/skips, including313 recorder and38 fixture checks. Both increments passed correctness/design review; actual no-model diagnostics are next."
+    },
+    {
+      "title": "Diagnostics and exporter correction integrated",
+      "detail": "Both increments passed correctness/design reviews:313 recorder and38 fixture checks. The full combined solution is running before another fresh headless readiness attempt."
+    },
+    {
+      "title": "Exporter correction passes38 fixture checks",
+      "detail": "12new regressions verify empty/reversed-subset probes, false counts, malformed output and actual recovered rows. Correctness accepted; design/integration pending. No model-produced source has run."
+    },
+    {
+      "title": "Diagnostic label correction verified",
+      "detail": "The fixed-six name predicate is now explicitly labelled;5-versus6 regression ran red then green. Candidate313 recorder tests pass; correctness closed and final design recheck pending."
+    },
+    {
+      "title": "644 tests pass on all three platforms",
+      "detail": "CI43841570486 passes all11 suites on Windows/macOS/Linux with0failures/skips, including299 recorder cases and the Unix source-path checks. Dashboard freshness passes all three."
+    },
+    {
+      "title": "Readiness diagnostics enter independent reviews",
+      "detail": "Candidate312 recorder tests pass. Fixed stages, known-tool metadata counts and per-context cleanup acknowledgements add observability without changing authentication, filtering or cleanup. No native rerun yet."
+    },
+    {
+      "title": "Exporter acceptance gap under repair",
+      "detail": "Source review found that a stable constant summary could satisfy the control prerequisite. The fixture owner is adding failing regressions and independent exact-format/count checks; actual model input remains unrun."
+    },
     {
       "title": "Four-context preflight safely rejects readiness",
       "detail": "4fresh bindings/first-session auth verified, exact offer unverified.0ledger/source events, runtime shutdown returned,0owned processes,3.1sec;1descriptor remains and per-context cleanup is unconfirmed. Bounded diagnostics next."

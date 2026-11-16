@@ -59,7 +59,12 @@ Integrated author commit8dcd2f8 in merge a083416. Coordinator ran
 0 skipped across all11 suites. AHP299, Contracts68, Store31, Mind6, Host66, Hooks4, App53,
 Checks31, Fixture26, Budget59, Memory1. Memory remains a scaffold. No desktop/model action ran.
 
-Not yet run for this increment: cross-platform CI, actual four-context/session
-authorization/final tool-offer preflight, source-tool invocation by a model, Send/abort/drain, native
-event-to-host recording, actual generated-source recovery, human composer approval or UI acceptance.
-The existing-login status-only probe is separate evidence and does not establish these capabilities.
+CI43841570486 at55dd4cf subsequently passes all11 suites/644 tests with0 failures/skips on each
+of Windows/macOS/Linux, including dashboard freshness and the Unix source-path cases.
+The [actual four-context preflight](2026-11-16-four-context-preflight.md) verifies all four bindings
+and first-session authentication, then rejects readiness before final tool-offer proof. Shared
+runtime shutdown returned, but1descriptor remained and per-context cleanup is unconfirmed.
+
+Still unverified: complete four-context readiness/cleanup, source-tool invocation by a model,
+Send/abort/drain, native event-to-host recording, actual generated-source recovery, human composer
+approval and UI acceptance. Existing-login status and synthetic tests do not establish these.
