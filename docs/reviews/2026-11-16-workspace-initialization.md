@@ -284,3 +284,15 @@ logs:11 suites,1,372/0/0, Host128, build/freshness pass. Prior run43970364442 is
 accounted for: Windows/Linux pass and macOS retains21 Host path-guard failures. Corrected
 run43972294710 is separately re-observed live: macOS in Test, Linux in Build, Windows in Restore.
 No corrected platform outcome or full B7 acceptance is inferred from those intermediate stages.
+
+Corrected original macOS133667287084 completes success atbe3c6b1. Root reads decoded logs:
+11 suites,1,373 passed/0 failed/0 skipped, Host129, build/freshness pass. The five Unix-specific
+bodies and nested symbolic-link fixture regression execute on macOS; previously failing
+initialization/bridge-argv cases now pass. This proves corrected macOS execution in the tested
+scope, without inventing the exact earlier alias path. Original corrected Linux133667287094
+and Windows133667286510 remain live; all-platform slice acceptance and full B7 remain open.
+
+Corrected original Linux133667287094 completes success atbe3c6b1. Root independently reads
+decoded logs:11 suites,1,373/0/0, Host129, build/freshness pass. Native Unix and owned-alias
+fixture bodies execute on Linux as well as macOS. Only original Windows133667286510 remains
+live. Retain it and inspect its terminal outcome/logs; no all-platform or full B7 acceptance yet.

@@ -38,8 +38,10 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   native ABI is unchanged. Prior full solution/replay scope is retained without an unrelated
   local rerun for this test/doc-only change. Reviewed checkpointbe3c6b1 is pushed; original
   [corrected CI43972294710](https://github.com/joslat/Constellate/actions/runs/43972294710) attempt1
-  is live: Windows133667286510, macOS133667287084, Linux133667287094. Retain original jobs and
-  inspect completed logs before acceptance. [Detailed chronology](reviews/2026-11-16-workspace-initialization.md).
+  verifies macOS133667287084 and Linux133667287094: each decoded log proves11suites1,373/0/0,
+  Host129 and build/freshness, including native exchange/mode and physical-temp initialization.
+  Only original Windows133667286510 remains live. Retain it and inspect completed logs before all-platform
+  acceptance. [Detailed chronology](reviews/2026-11-16-workspace-initialization.md).
   No actual Root init ran. Full B7 still requires `.mind` restoration and stable App store
   reopening; directories/config alone are not that evidence. C9/later additions remain planned.
 - F4 code and actual public-App allowance acquisition are verified. F8 retains the required

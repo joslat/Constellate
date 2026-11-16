@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "fc654c48e425b3c0a529221c518c7abe603e246d5d4e1c4956b082bad9a66263",
-  "updatedAt": "2026-11-16T22:43:12.4661655+00:00",
+  "sourceFingerprint": "508c3e305154be94d9b69d3fd5b64c38912d3d786354edca1c5032fb398e1e3b",
+  "updatedAt": "2026-11-16T22:49:04.9530109+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Current phase: live Copilot. Corrected B7 platform CI is running.",
-  "summary": "Reviewed fixture repaire9c2388 is integrated and pushed atbe3c6b1; Root Host11526 finishes129/0/0. Original corrected CI43972294710 is live on all three platforms. Prior CI is fully terminal: Windows/Linux1,372 passed and macOS21 path-guard failures retained. Last all-platform acceptance remains1,328. C7/F8 blockers and full B7 restore/reopen remain open.",
+  "headline": "Current phase: live Copilot. macOS and Linux each pass1,373 checks.",
+  "summary": "Corrected CI43972294710 atbe3c6b1 verifies macOS and Linux11suites1,373/0/0 each, including actual native exchange/mode and physical-temp initialization. Only original corrected Windows remains live. Root affected Host129 passes; prior failures stay retained. Last all-platform acceptance remains1,328 until current Windows passes. C7/F8 blockers and full B7 restore/reopen remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -117,7 +117,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/43953575912",
-    "note": "Last accepted all-platform run43953575912 atb3caf23 proves11suites1328/0/0 plus build/freshness on each OS. Corrected original run43972294710 atbe3c6b1 is live; no new all-platform result is accepted yet. Prior run43970364442 ends Windows/Linux1372 passed and macOS21 path-guard failures. No actual Copilot source or whole-track acceptance is implied."
+    "note": "Last accepted all-platform run43953575912 atb3caf23 proves11suites1328/0/0 plus build/freshness on each OS. Corrected CI43972294710 atbe3c6b1 verifies macOS/Linux11suites1373/0/0 each; only original Windows remains live, so no new all-platform result is accepted yet. Prior failures remain retained. No actual Copilot source or whole-track acceptance is implied."
   },
   "gates": [
     {
@@ -152,8 +152,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Verify original corrected CI43972294710 on all three platforms",
-      "reason": "Reviewed repaire9c2388 is pushed atbe3c6b1. Original corrected jobs Windows133667286510/macOS133667287084/Linux133667287094 are live. Inspect actual outcomes/logs before acceptance. Prior CI is terminal with Windows/Linux1372 passed and macOS21 failures retained. Do not rerun on observation timeouts. Full B7 restore/reopen remains required."
+      "title": "Verify the remaining original corrected Windows job",
+      "reason": "Corrected macOS133667287084 and Linux133667287094 each verify11suites1373/0/0 plus build/freshness. Original Windows133667286510 remains live; retain it and inspect completed logs before all-platform acceptance. Do not rerun on observation timeouts. Full B7 restore/reopen remains required."
     },
     {
       "task": "C7",
@@ -368,7 +368,7 @@
           "id": "B7",
           "title": "Non-destructive init and connector configuration",
           "status": "active",
-          "detail": "Reviewed fixture repaire9c2388 is integrated and pushed atbe3c6b1. Root11526 verifies Host129/0/0; production/ABI unchanged. Original corrected CI43972294710 is live on all three platforms; prior Linux1372, macOS21 failures and old Windows job remain retained. No corrected all-platform acceptance or actual Root init is claimed. Full B7 still needs shared-mind restore and stable App reopening.",
+          "detail": "Reviewed configuration/fixture source is pushed atbe3c6b1. Root11526 verifies Host129/0/0. Corrected macOS/Linux CI each verify all11suites1373/0/0, including actual native exchange/mode and canonical-fixture cases. Only original Windows133667286510 remains live. No all-platform acceptance or actual Root init is claimed. Full B7 still needs shared-mind restore and stable App reopening.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1152,6 +1152,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "Corrected Linux also passes all1,373 checks",
+      "detail": "Original Linux133667287094 completes success; decoded logs prove11suites1373/0/0, Host129 and build/freshness. macOS has the same verified count. Only original Windows133667286510 remains live; keep its handle and do not infer all-platform acceptance yet."
+    },
+    {
+      "title": "Corrected macOS passes all1,373 checks",
+      "detail": "Original mac job133667287084 completes success; decoded logs prove11suites1373/0/0, Host129 and build/freshness. Native exchange/mode and corrected physical-temp initialization actually execute on macOS. Original Linux/Windows current jobs remain live; prior failure evidence is retained."
+    },
     {
       "title": "Prior Windows job finishes successfully without restart",
       "detail": "Original133660613002 completes success; decoded logs verify11suites1372/0/0 plus build/freshness. Prior run43970364442 is fully accounted for: Windows/Linux pass, macOS21 Host path-guard failures retained. Corrected CI43972294710 remains live on all three platforms."
