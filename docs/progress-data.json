@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "sourceFingerprint": "7a365c3e113b6837a65ab2c9a96c9215a20c9cda6141abb37d436ce3409ec0b0",
-  "updatedAt": "2026-11-16T09:59:43.2522177+00:00",
+  "sourceFingerprint": "196dab27620e60f0573ff7f99b6f8ad8bd5146ced3390cd721954e39d00a0dd9",
+  "updatedAt": "2026-11-16T10:15:56.8819127+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "The private bridge works. Empty tool metadata now pinpoints the next fix.",
-  "summary": "670 local tests pass. A fresh no-model preflight verifies four bindings, first-session auth and the private bridge, then reports empty initialized tool metadata. Runtime/bridge stop succeed; session deletion is unconfirmed. Narrow discovery and cleanup fixes precede actual coding.",
+  "headline": "Four Copilot contexts now verify exact tool access and clean up successfully.",
+  "summary": "696 local tests pass. A fresh5.19sec no-model preflight verifies all four contexts, existing auth, exactly four Mind plus two source tools and every deletion/bridge/runtime acknowledgement.0ledger/source changes and0remaining processes/descriptors. Recorder and actual coding come next.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -17,13 +17,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "f045a55",
+    "revision": "9b62050",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet",
-    "passed": 670,
+    "passed": 696,
     "failed": 0,
     "skipped": 0,
-    "note": "Latest complete local solution run. Memory still has one scaffold test; that is not implemented feature evidence. Actual private catalogue probe also passed without model/tool execution.",
+    "note": "Latest complete local solution run. Memory still has one scaffold test, not implemented feature evidence. Fresh four-context auth/exact-six/cleanup proof also passes without model or source-tool execution.",
     "suites": [
       [
         "Contracts",
@@ -43,7 +43,7 @@
       ],
       [
         "AHP recorder",
-        313
+        339
       ],
       [
         "Hook helper",
@@ -72,15 +72,15 @@
     ]
   },
   "ci": {
-    "revision": "55dd4cf",
-    "passed": 644,
+    "revision": "fea5ff3",
+    "passed": 670,
     "platforms": [
       "Windows",
       "macOS",
       "Linux"
     ],
-    "url": "https://github.com/joslat/Constellate/actions/runs/43841570486",
-    "note": "644 tests in all11 suites pass on Windows/macOS/Linux; dashboard freshness passes all three. Actual SDK compatibility is a separate Windows no-model observation. The earlier native Relate access violation remains unexplained."
+    "url": "https://github.com/joslat/Constellate/actions/runs/43844837156",
+    "note": "670 tests in all11 suites pass on Windows/macOS/Linux; dashboard freshness passes all three. The newer discovery/state-root increment is not in this CI checkpoint. Native SDK observations are separate; the earlier Relate access violation remains unexplained."
   },
   "gates": [
     {
@@ -115,13 +115,13 @@
   "next": [
     {
       "task": "C7",
-      "title": "Verify four contexts and their exact tool access",
-      "reason": "Diagnostics locate empty initial tool metadata after successful private bridge attachment. Review narrow discovery/filter sequencing and investigate missing session-deletion acknowledgements, then rerun on fresh state without a model."
+      "title": "Implement recorder correlation and durable host receipts",
+      "reason": "Actual four-context exact-six tool/auth/cleanup preflight passed. Capture real lifecycle/turn/tool identities without duplicate host packet/proposal effects before bounded coding execution."
     },
     {
       "task": "C7",
-      "title": "Implement the recorder and bounded coding execution",
-      "reason": "Review event correlation, host receipts, send/abort/drain and exact file hashes before actual model coding or latency claims."
+      "title": "Add bounded coding execution, abort and drain",
+      "reason": "Once canonical recording is ready, review scoped native tool/inference permission gates and retained send/abort/drain before actual model coding."
     },
     {
       "task": "E6",
@@ -297,12 +297,12 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Actual owned SDK binding and private four-tool catalogue are verified. Production coding and event/file capture are next.",
+      "summary": "Four-context authentication, exact-six tools and cleanup are verified without a model. Recorder and actual coding are next.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "coding foundation accepted",
+        "correctness": "discovery/state correction accepted",
         "design": "accepted",
-        "report": "reviews/2026-11-16-coding-foundation.md"
+        "report": "reviews/2026-11-16-sdk-discovery-replan.md"
       },
       "tasks": [
         {
@@ -354,10 +354,18 @@
           "evidence": []
         },
         {
+          "id": "C13",
+          "title": "Four-context authentication, exact-six tools and cleanup",
+          "status": "done",
+          "detail": "Reviewed339-recorder/696-solution build; actual5.19sec no-model run verifies all4 contexts/auth/initial+final6tools and every deletion/bridge/runtime ACK.0ledger/source changes,0remaining processes/descriptors. Model use remains unrun.",
+          "phase": "live",
+          "evidence": []
+        },
+        {
           "id": "C7",
           "title": "Turns, tools, stops and exact file capture",
           "status": "active",
-          "detail": "313 recorder/670 solution tests pass. Actual metadata is empty and4session deletions unconfirmed. Approved fix in development: no-model MCP/custom discovery then exact-six narrowing, shared SDK state with separate descriptors. Two reviews/native verification follow; no model coding.",
+          "detail": "339 recorder/696 solution tests pass. Fresh5.19sec no-model run verifies4bindings/auth, exact4Mind+2source tool sets and all deletion/bridge/runtime acknowledgements;0ledger/source changes,0remaining processes/descriptors. Recorder/model coding remain open.",
           "phase": "live",
           "evidence": []
         },
@@ -742,6 +750,30 @@
     }
   ],
   "activity": [
+    {
+      "title": "Four-context capability proof is now its own completed milestone",
+      "detail": "C13 separates the verified no-model authentication/tool/cleanup proof from C7's still-open recorder and actual coding work. The dashboard now tracks63 milestones; no whole track is declared complete."
+    },
+    {
+      "title": "Actual four-context exact-six and cleanup proof passes",
+      "detail": "5.19sec fresh no-model run verifies all4contexts/auth/filter sets and every deletion/bridge/runtime acknowledgement.0ledger/source events,0uncertainty/overflow,0remaining owned processes/descriptors. No model or UI."
+    },
+    {
+      "title": "Discovery/shared-state integration passes696 tests",
+      "detail": "All11 Windows suites pass with0failures/skips, including339 recorder cases. Independent review/focused checks closed; fresh no-model offered-set and deletion proof is next."
+    },
+    {
+      "title": "670 tests pass across Windows, macOS and Linux",
+      "detail": "CI43844837156 passes all11 suites/670tests with0failures/skips and current dashboard on each platform. The next reviewed discovery/state correction is now integrated and undergoing local solution checks."
+    },
+    {
+      "title": "Discovery/shared-state fix passes both reviews",
+      "detail": "No required findings in6owned paths; independent45focused checks pass. Author339recorder checks pass. Integration and a fresh no-model run will test actual tool filtering and deletion acknowledgements."
+    },
+    {
+      "title": "Discovery/shared-state fix enters both reviews",
+      "detail": "19new requirements ran red then green;45focused/339candidate recorder checks pass. Source-qualified no-model discovery, strict exact-six narrowing and separate descriptors/shared SDK persistence await review and native proof."
+    },
     {
       "title": "Narrow discovery and shared-state replan authorized",
       "detail": "Source-backed fix keeps inference/callbacks closed during MCP/custom discovery, requires exact six identities before readiness and aligns SDK persistence/deletion roots. Implementation/reviews precede another fresh no-model run."

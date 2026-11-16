@@ -52,3 +52,40 @@ Primary pinned sources: [client creation](https://github.com/github/copilot-sdk/
 [ToolSet source classification](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/ToolSet.cs#L9),
 [ToolSet name validation](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/ToolSet.cs#L85),
 [metadata contract](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/Generated/Rpc.cs#L33253).
+
+## Implementation candidate under independent reviews
+
+Recorder author froze six owned paths based on f045a55: CodingReadinessDiagnostics.cs,
+CodingToolOffer.cs, CopilotCodingRun.cs, CopilotSdkEmptySessionLauncher.cs, ProductionCoding.md
+and CopilotCodingRunTests.cs. Initial unsupported requirements ran19 failed before production
+changes, then19 passed. Final affected45 and full AHP339 pass with0 failures/skips, exit0;
+the full suite reports19seconds. Exact scope and whitespace checks pass. The shared SDK files/root
+and a small internal bridge-state directory parameter separate persistence from descriptor ownership;
+public EmptyLauncher retains its defaults. Correctness contract_tool_review and design
+lifecycle_design_review closed with no required findings in the final six paths. The correctness
+reviewer independently reran the affected45 cases with --no-build/--no-restore:45 passed,
+0 failed/0 skipped, exit0,8seconds. Both checked source and whitespace; neither ran native SDK,
+auth, model or UI actions. No actual SDK,
+auth, host, model or UI action ran for this candidate, and neither native hypothesis is yet proven.
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore
+git diff --check
+```
+
+Independent reviewer filter: FullyQualifiedName~SourceQualifiedDiscovery|FullyQualifiedName~SharedSdkStateRoot|FullyQualifiedName~SafeDiagnostics|FullyQualifiedName~CompletedAuthOrMetadata,
+using the same project/configuration, --no-build --no-restore and console verbosity=minimal.
+Integration/full-solution/native acceptance follows the reviewed commit; no native cause is yet
+claimed fixed solely from synthetic tests or the source review.
+
+Author6bd6b8e is integrated in9b62050. Coordinator ran
+`dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet`: exit0,696 passed,
+0 failed/0 skipped across all11 suites, including339 AHP and38 fixture cases. Actual native
+offered-set/deletion verification still follows separately; no model capability is introduced.
+
+The [fresh native preflight](2026-11-16-four-context-preflight.md) then passes on this pinned Windows
+configuration: exit0,5.19seconds, all four initial/final exact-six metadata sets, existing auth and
+every session deletion/bridge/runtime acknowledgement verified.0ledger/source changes,
+0remaining processes/descriptors in the fresh run, no uncertainty/overflow. No model or UI ran.
+This verifies the corrected configuration without adopting earlier retained runs; actual tool
+invocation/permissions, recorder latency and generated-source behavior remain separate acceptance.

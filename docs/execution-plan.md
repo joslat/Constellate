@@ -12,23 +12,21 @@ not approve contracts or change product scope.
 - Contracts: P1-P9 applied, independent correctness/design review accepted, and all six findings fixed with failing-before/passing-after regression evidence.
 - Current work: the requested [visual progress dashboard](progress.html) is verified and reviewed;
   the C production foundation is independently reviewed/integrated: four owned
-  contexts, exact tool-offer gate, role-scoped source tools and bounded diagnostics,313 recorder
-  tests passing. The [fresh diagnostic no-model preflight](reviews/2026-11-16-four-context-preflight.md)
-  verifies four bindings, first-session authentication and private bridge start/catalogue/stop,
-  then fails at reported-empty initial tool metadata. Ledger/source events are0, runtime shutdown
-  returned and process count is0. All four session deletion acknowledgements remain false and one
-  descriptor remains. The source-backed [discovery/state-root replan](reviews/2026-11-16-sdk-discovery-replan.md)
-  is authorized for implementation and two reviews: explicit no-model MCP/custom discovery,
-  final exact-six narrowing, shared owned SDK config/state and separate role descriptors.
-  No native success is inferred from this plan. The
+  contexts, role-scoped source tools, diagnostics and discovery/shared-state correction,339 recorder
+  tests passing. The [fresh exact-six no-model preflight](reviews/2026-11-16-four-context-preflight.md)
+  passes in5.19seconds: all four bindings/authentication, initial/final exact4Mind+2source tool
+  metadata and all deletion/bridge/runtime acknowledgements verify.0ledger/source changes,
+  uncertainty/overflow false,0remaining owned processes/descriptors. Earlier retained failed runs
+  stay untouched. Next design recorder correlation/outbox, then bounded send/abort/drain and native
+  permission/inference gates before any model execution. The
   session-bound MCP bridge, recorded Timeline/Memory and live composer components are integrated.
 - Recorded-loop evidence: real A/B/E process/HTTP/MCP/Relate loop, canonical app parity and the
   isolated D/H launcher pass. The launcher imports authored events; it does not execute a harness.
   Native desktop visual acceptance remains outstanding; headless comparisons cover the three
   Workspace moments. This is Gate1 implementation readiness, not whole-track or live-loop completion.
-- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet` on f045a55:
-  exit0,670 passed,0 failed,0 skipped.
-  Contracts68, A31, Mind6, Host66, C313+4, D53, E31+38, F59, G1. G's one scaffold test is
+- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet` on9b62050:
+  exit0,696 passed,0 failed,0 skipped.
+  Contracts68, A31, Mind6, Host66, C339+4, D53, E31+38, F59, G1. G's one scaffold test is
   explicitly not implemented memory evidence. The H launcher is integrated in421dc3c; its
   `./demo/replay.ps1 -Verify -Moment Passing` was repeated on f045a55: exit0,21 authored Applied events,
   only chat1 stale, correct passing-check provenance and UiInitialized=false. Owned child70460
@@ -48,8 +46,9 @@ not approve contracts or change product scope.
 - CI43841570486 at55dd4cf now passes all11 suites/644 tests with0 failures/skips on each of
   Windows/macOS/Linux, including299 AHP cases and the Unix source-path branch. Dashboard freshness
   also passes on all three. Reviewed bounded diagnostics now pass313 AHP tests and are integrated
-  with the reviewed38-test exporter correction in the670-test local checkpoint; that newer code
-  is not yet covered by CI.
+  with the reviewed38-test exporter correction in the670-test checkpoint. CI43844837156 atfea5ff3
+  subsequently passes all11 suites/670 tests with0 failures/skips and dashboard freshness on
+  Windows/macOS/Linux. The newest339-recorder/696-total discovery correction awaits its own CI.
 - C original-ticket recovery, deterministic test synchronization and SDK diagnostics are reviewed/integrated.
   Two distinct controlled AHP creations remained uncertain, with no acknowledged ownership,
   binding or cleanup claim. Do not retry/adopt those resources. Two separately owned SDK empty
@@ -86,6 +85,9 @@ not approve contracts or change product scope.
 - User interaction scope: computer use was not requested. Do not initiate desktop/browser UI
   automation or native UI launches. Continue repository work and automated tests; native/manual
   acceptance remains unrun. Keep progress-data.json and progress.html current under rule7.
+- Progress refinement: C13 now records the completed four-context no-model auth/exact-six/cleanup
+  proof separately from still-open C7 recorder/coding work. The visual plan has63 milestones;
+  this evidence-backed split does not declare a whole track complete or change a delivery gate.
 
 ### Earlier checkpoints2a5c628 and5c194b4
 
@@ -132,7 +134,7 @@ record the 15 November run. These are historical results, not checks rerun on 16
 |---|---|---|---|
 | A Store | Reviewed/integrated;31 real tests, host loop and portable Markdown identity pass | Later live configuration | Live persistence/recovery and later shared-store integrations |
 | B Mind host | Reviewed/integrated;66+6 tests; private one-session stdio bridge | Positive live session binding | Real chats using the four tools; composer remains human-only |
-| C Recorder | Integrated313 AHP+4 helper tests; coding foundation/diagnostics reviewed; actual one-session catalogue/cleanup verified | Actual four-context tool-offer/cleanup check, coding and live event/file capture | Real Copilot events within a second, with calls/stops and exact file identities |
+| C Recorder | Integrated339 AHP+4 helper tests; actual four-context auth/exact-six/cleanup verified without model | Recorder/outbox, bounded coding and live event/file capture | Real Copilot events within a second, with calls/stops and exact file identities |
 | D App | Reviewed/integrated53 tests; Workspace, Timeline, ledger Memory, feed/composer | Live startup and connector wiring | Actual live interaction, remaining views and native/manual acceptance |
 | E Fixture/checks | Reviewed/integrated38+31 tests; exact-source runner, exporter prerequisites, process checks, AgentEval and receipts | Actual session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | Reviewed strict source/policy59 tests; one actual quota-only probe | Account/reset semantics and source comparison; later ordered additions | Copilot gauge agrees with source; hand-over session reads the mind |

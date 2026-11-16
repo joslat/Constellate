@@ -16,7 +16,8 @@ Before inference, separately verify the public existing-login status and exact o
 The [global status-only probe](../reviews/2026-11-16-sdk-existing-login.md) verifies existing-login
 compatibility with Empty mode/private home on this Windows setup. The first context in the
 [four-context preflight](../reviews/2026-11-16-four-context-preflight.md) also verifies session
-authentication; final readiness fails and is being diagnosed. These are mapped SDK statuses,
+authentication. After the reviewed discovery/shared-state correction, a fresh5.19second no-model
+run verifies authentication, exact-six metadata and cleanup for all four contexts. These are mapped SDK statuses,
 not entitlement or offered-tool proof. Use GetAuthStatusAsync and session GitHubAuth.GetStatusAsync
 for sanitized status checks. No Login, SetCredentials, raw credential file/
 gh-token extraction, provider-token fallback, copied credentials, interactive/browser flow or storage
@@ -37,7 +38,8 @@ Initial discovery must itself contain exactly the approved six backend identitie
 source-qualified reported-name candidates and verify identical final metadata before readiness.
 This is the only staging exception to the previous wildcard prohibition. Share the owned SDK
 configuration/state root across the four distinct sessions while keeping role descriptors separate;
-exact deletion acknowledgements still determine cleanup. Review and measure this increment first.
+exact deletion acknowledgements still determine cleanup. Both reviews and the actual fresh preflight
+accepted this bounded configuration; actual native tool invocation/model use remain unrun.
 
 ## Recorder and execution
 

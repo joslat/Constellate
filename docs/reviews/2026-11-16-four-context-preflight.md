@@ -55,3 +55,24 @@ Next: source-backed narrow discovery/filter sequencing and the per-role-config/c
 deletion mismatch hypothesis are being investigated. No root cause for deletion is yet established.
 Any staged discovery replan must remain no-model, preserve fixed bridge/source authority and
 verify the final exact six identities before readiness. No previous run will be adopted or retried.
+
+## Fresh exact-six and cleanup proof on the reviewed correction
+
+After reviewed6bd6b8e was integrated in9b62050, the full solution passes696 tests. The ignored
+preflight was rebuilt with0 warnings/errors and the same no-build command ran once on fresh state.
+Exit0,5.19seconds, Phase=ready-no-model, no failure/cleanup exception. All four contexts verify
+binding, existing client/session authentication and the initial/final exact six-tool metadata:
+four fixed Mind identities plus the two exact source handlers, with identical narrowed names.
+Every context reports Complete/Succeeded, local attachment disposal and Deleted=true, uncertainty
+false. Every private bridge acknowledges start/catalogue/stop. Shared runtime shutdown returns,
+observation overflow=false and run uncertainty=false.
+
+Ledger events remain0/0 and source callbacks0. InferenceEnabled=false for all contexts. A separate
+read-only check finds0 owned processes and0 descriptors in this fresh run. Earlier retained runs
+and their unconfirmed resources were not adopted, retried or cleaned through a different path.
+
+This proves the staged source-qualified filter/name candidates and shared-state cleanup work in
+this pinned Windows configuration. It does not prove model entitlement/execution, native tool
+permission/invocation, source writes by a model, recorder latency, actual generated-source checks,
+human composer approval, four-chat story completion, native UI or other-platform SDK compatibility.
+The next reviewed increment is recorder correlation/outbox and bounded execution/abort/drain.

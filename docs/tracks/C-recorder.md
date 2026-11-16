@@ -4,11 +4,12 @@ Build authority: P1-P9 is approved and autonomous build decisions are delegated;
 
 Status: read-only AHP feasibility, hook-helper compatibility, owned SDK identity and private four-tool
 catalogue are verified. The [reviewed coding foundation](../reviews/2026-11-16-coding-foundation.md)
-and bounded diagnostics pass313 AHP tests and Hooks4; full integration passes670. A fresh
+and discovery/shared-state correction pass339 AHP tests and Hooks4; full integration passes696. A fresh
 [actual four-context preflight](../reviews/2026-11-16-four-context-preflight.md) verifies binding
-and first-session auth plus bridge start/catalogue/stop, but reports empty initial tool metadata.
-All four session deletions remain unconfirmed. Investigate narrow discovery and SDK state/config
-alignment before another reviewed fresh no-model check. Actual model coding/turns/files/stops remain open.
+and authentication for all four contexts, initial/final exact-six tool sets, every bridge/session/
+runtime cleanup acknowledgement and0remaining processes/descriptors in5.19seconds. No model ran.
+Next build recorder correlation/outbox, then reviewed bounded execution/abort/drain and scoped
+native tool/inference gates. Actual model coding/turns/files/stops remain open.
 Next follow [the production coding increment](C-live-coding-increment.md). Use a separate track/recorder worktree. Follow [track-increments.md](../track-increments.md)
 and the two independent review rounds in [execution-rules.md](../execution-rules.md).
 
