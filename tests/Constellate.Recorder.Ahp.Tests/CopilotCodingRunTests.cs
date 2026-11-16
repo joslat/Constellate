@@ -8,13 +8,13 @@ using Xunit;
 namespace Constellate.Recorder.Ahp.Tests;
 
 [Collection("SDK environment")]
-public sealed class CopilotCodingRunTests
+public sealed partial class CopilotCodingRunTests
 {
     [Fact]
     public async Task SourceQualifiedDiscoveryStartsEmptyThenNarrowsReportedNamesWithoutAliasesOrBuiltins()
     {
         using var files = new CodingTestFiles(); var runtime = new Runtime { EnforceFilter = true };
-        await using var run = Run(files, runtime); var context = (await run.CreateAsync())[0];
+        await using var run = Run(files, runtime); var context = (await CreateRecordingAsync(run, files))[0];
         Assert.All(runtime.Contexts, value => Assert.Empty(value.Config!.AvailableTools!));
         await context.PrepareMindAsync(Launch(files));
         var native = runtime.Contexts[0]; Assert.Equal(2, native.Offers.Count);
@@ -34,7 +34,7 @@ public sealed class CopilotCodingRunTests
     public async Task SourceQualifiedDiscoveryRejectsEveryIncompleteAmbiguousOrInvalidInitialSet(string failure)
     {
         using var files = new CodingTestFiles(); var runtime = new Runtime { EnforceFilter = true, Failure = failure };
-        await using var run = Run(files, runtime); var context = (await run.CreateAsync())[0];
+        await using var run = Run(files, runtime); var context = (await CreateRecordingAsync(run, files))[0];
         await Assert.ThrowsAsync<IOException>(() => context.PrepareMindAsync(Launch(files)));
         Assert.Single(runtime.Contexts[0].Offers); Assert.False(context.Status.Prepared);
         Assert.False(context.Status.InferenceEnabled); Assert.Equal(CodingReadinessStage.InitialMetadata, context.Diagnostics.Stage);
@@ -48,7 +48,7 @@ public sealed class CopilotCodingRunTests
         foreach (var failure in new[] { "final-extra", "final-missing", "final-wrong-server", "final-duplicate", "final-name-change", "final-invalid-name" })
         {
             var runtime = new Runtime { EnforceFilter = true, Failure = failure };
-            await using var run = Run(files, runtime); var context = (await run.CreateAsync())[0];
+            await using var run = Run(files, runtime); var context = (await CreateRecordingAsync(run, files))[0];
             await Assert.ThrowsAsync<IOException>(() => context.PrepareMindAsync(Launch(files)));
             Assert.Equal(2, runtime.Contexts[0].Offers.Count); Assert.Equal(CodingReadinessStage.FinalMetadata, context.Diagnostics.Stage);
             Assert.False(context.Status.Prepared); Assert.False(context.Status.InferenceEnabled);
@@ -61,7 +61,7 @@ public sealed class CopilotCodingRunTests
     public async Task SourceQualifiedDiscoveryCannotBeginBeforeAuthenticationAndFixedBridgeVerification(string failure)
     {
         using var files = new CodingTestFiles(); var runtime = new Runtime { EnforceFilter = true, Failure = failure };
-        await using var run = Run(files, runtime); var context = (await run.CreateAsync())[0];
+        await using var run = Run(files, runtime); var context = (await CreateRecordingAsync(run, files))[0];
         await Assert.ThrowsAsync<IOException>(() => context.PrepareMindAsync(Launch(files)));
         Assert.Empty(runtime.Contexts[0].Offers); Assert.False(context.Status.Prepared);
     }
@@ -70,7 +70,7 @@ public sealed class CopilotCodingRunTests
     public async Task SourceQualifiedDiscoveryDisposalCannotPublishReadinessAfterACompletedDiscoveryUpdate()
     {
         using var files = new CodingTestFiles(); var runtime = new Runtime { EnforceFilter = true };
-        var run = Run(files, runtime); var context = (await run.CreateAsync())[0]; Task? disposing = null;
+        var run = Run(files, runtime); var context = (await CreateRecordingAsync(run, files))[0]; Task? disposing = null;
         runtime.Returning = phase => { if (phase == "discovery") disposing = run.DisposeAsync().AsTask(); };
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => context.PrepareMindAsync(Launch(files)));
         await disposing!.WaitAsync(TimeSpan.FromSeconds(3));
@@ -82,7 +82,7 @@ public sealed class CopilotCodingRunTests
     public async Task SourceQualifiedDiscoveryUpdateFailureCannotReadMetadataOrRetry()
     {
         using var files = new CodingTestFiles(); var runtime = new Runtime { EnforceFilter = true, Failure = "discovery-failed" };
-        await using var run = Run(files, runtime); var context = (await run.CreateAsync())[0];
+        await using var run = Run(files, runtime); var context = (await CreateRecordingAsync(run, files))[0];
         await Assert.ThrowsAsync<IOException>(() => context.PrepareMindAsync(Launch(files)));
         Assert.Single(runtime.Contexts[0].Offers); Assert.Equal(["bridge", "discovery"], runtime.Contexts[0].PreparationCalls);
         Assert.Equal("DiscoveryOfferUpdate", context.Diagnostics.Stage.ToString()); Assert.False(context.Status.Prepared);
@@ -95,7 +95,7 @@ public sealed class CopilotCodingRunTests
     {
         using var files = new CodingTestFiles(); using var caller = new CancellationTokenSource();
         var runtime = new Runtime { EnforceFilter = true, Returning = current => { if (current == phase) caller.Cancel(); } };
-        await using var run = Run(files, runtime); var context = (await run.CreateAsync())[0];
+        await using var run = Run(files, runtime); var context = (await CreateRecordingAsync(run, files))[0];
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => context.PrepareMindAsync(Launch(files), caller.Token));
         var calls = runtime.Contexts[0].PreparationCalls; Assert.Equal(phase, calls.Last());
         Assert.Contains("discovery", calls); Assert.False(context.Status.Prepared);
@@ -112,10 +112,17 @@ public sealed class CopilotCodingRunTests
                 for (var i = 0; i < 5; i++) runtime.Contexts[0].Emit(NullData("assistant.turn_start"));
         };
         await using var run = new CopilotCodingRun(files.Root, Sink, _ => runtime, new() { EventQueueCapacity = 4 });
-        var context = (await run.CreateAsync())[0];
-        await Assert.ThrowsAsync<IOException>(() => context.PrepareMindAsync(Launch(files)));
-        Assert.Single(runtime.Contexts[0].Offers); Assert.Equal(["bridge", "discovery"], runtime.Contexts[0].PreparationCalls);
-        Assert.True(run.Status.ObservationOverflowed); Assert.False(context.Status.Prepared);
+        var contexts = await run.CreateAsync(); var context = contexts[0];
+        var sink = new EventSink(files) { PendingRaw = new(TaskCreationOptions.RunContinuationsAsynchronously) };
+        await run.StartRecordingAsync(RecordingBindings(files, contexts), sink.Record);
+        runtime.Contexts[0].Emit(NullData("assistant.turn_start")); await sink.RawEntered.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        try
+        {
+            await Assert.ThrowsAsync<IOException>(() => context.PrepareMindAsync(Launch(files)));
+            Assert.Single(runtime.Contexts[0].Offers); Assert.Equal(["bridge", "discovery"], runtime.Contexts[0].PreparationCalls);
+            Assert.True(run.Status.ObservationOverflowed); Assert.True(run.RecordingStatus.Unavailable); Assert.False(context.Status.Prepared);
+        }
+        finally { sink.PendingRaw.TrySetResult(EventReceipt(sink.Items.Last())); }
     }
 
     [Fact]
@@ -134,7 +141,7 @@ public sealed class CopilotCodingRunTests
                     new() { SessionId = native.Config!.SessionId!, ToolName = "write_source", ToolCallId = "write-before-proof" }, default)));
             }
         };
-        await using var run = Run(files, runtime); var context = (await run.CreateAsync())[0];
+        await using var run = Run(files, runtime); var context = (await CreateRecordingAsync(run, files))[0];
         await context.PrepareMindAsync(Launch(files)); await Task.WhenAll(probes);
         Assert.Equal(8, probes.Count); Assert.False(File.Exists(Path.Combine(context.Binding.WorkingDirectory, "ImportBatch.cs")));
         Assert.True(context.Status.Prepared);
@@ -145,10 +152,10 @@ public sealed class CopilotCodingRunTests
     {
         using var files = new CodingTestFiles(); var runtime = new Runtime { EnforceFilter = true, EmulateSessionPersistence = true };
         await using var run = new CopilotCodingRun(files.Root, Sink, options => { runtime.BaseDirectory = options.BaseDirectory; return runtime; });
-        var contexts = await run.CreateAsync();
+        var contexts = await CreateRecordingAsync(run, files);
         Assert.All(runtime.Contexts, native => Assert.Equal(runtime.BaseDirectory, native.Config!.ConfigDirectory));
         Assert.Equal(4, runtime.Contexts.Select(native => native.Config!.SessionId).Distinct().Count());
-        foreach (var context in contexts) await context.PrepareMindAsync(Launch(files, context.Role.ToString()));
+        foreach (var context in contexts) await context.PrepareMindAsync(Launch(files, context.Role == CodingRole.Importer ? "" : context.Role.ToString()));
         var descriptors = runtime.Contexts.Select(native => native.Descriptor!).ToArray();
         Assert.Equal(4, descriptors.Select(Path.GetDirectoryName).Distinct().Count());
         Assert.All(descriptors, path => { Assert.True(File.Exists(path)); Assert.NotEqual(runtime.BaseDirectory, Path.GetDirectoryName(path)); });
@@ -222,7 +229,7 @@ public sealed class CopilotCodingRunTests
     {
         using var files = new CodingTestFiles(); var runtime = new Runtime { Failure = failure };
         await using var run = Run(files, runtime);
-        var context = (await run.CreateAsync())[0];
+        var context = (await CreateRecordingAsync(run, files))[0];
         await Assert.ThrowsAsync<IOException>(() => context.PrepareMindAsync(Launch(files)));
         Assert.False(context.Status.Prepared); Assert.False(context.Status.InferenceEnabled);
         await Assert.ThrowsAsync<InvalidOperationException>(() => context.PrepareMindAsync(Launch(files)));
@@ -241,7 +248,7 @@ public sealed class CopilotCodingRunTests
     public async Task SafeDiagnosticsRetainTheLastEnteredReadinessStageAfterFailureAndDisposal(string failure, CodingReadinessStage stage)
     {
         using var files = new CodingTestFiles(); var runtime = new Runtime { Failure = failure };
-        var run = Run(files, runtime); var context = (await run.CreateAsync())[0];
+        var run = Run(files, runtime); var context = (await CreateRecordingAsync(run, files))[0];
         await Assert.ThrowsAsync<IOException>(() => context.PrepareMindAsync(Launch(files)));
         await run.DisposeAsync();
         var diagnostic = context.Diagnostics;
@@ -259,7 +266,7 @@ public sealed class CopilotCodingRunTests
         foreach (var failure in new[] { "metadata-missing", "metadata-empty", "missing-mind", "extra-offered" })
         {
             await using var run = Run(files, new Runtime { Failure = failure });
-            var context = (await run.CreateAsync())[0];
+            var context = (await CreateRecordingAsync(run, files))[0];
             await Assert.ThrowsAsync<IOException>(() => context.PrepareMindAsync(Launch(files)));
             var diagnostic = context.Diagnostics;
             Assert.Equal(failure != "metadata-missing", diagnostic.InitialMetadata.Reported);
@@ -293,7 +300,7 @@ public sealed class CopilotCodingRunTests
     public async Task SafeDiagnosticsCannotPrepareAnUnattemptedContextAndRetainSuccessfulHistoryAfterDisposal()
     {
         using var files = new CodingTestFiles(); var runtime = new Runtime(); var run = Run(files, runtime);
-        var contexts = await run.CreateAsync(); var context = contexts[0];
+        var contexts = await CreateRecordingAsync(run, files); var context = contexts[0];
         Assert.Equal(CodingReadinessStage.NotStarted, context.Diagnostics.Stage);
         Assert.Equal(CodingReadinessOutcome.NotStarted, context.Diagnostics.Outcome);
         Assert.Null(context.Diagnostics.InitialMetadata.Count); Assert.False(context.Status.Prepared);
@@ -311,7 +318,7 @@ public sealed class CopilotCodingRunTests
     public async Task SafeDiagnosticsDoNotEquateRuntimeShutdownWithOwnedDeletionOrDescriptorRemoval()
     {
         using var files = new CodingTestFiles(); var runtime = new Runtime { Failure = "delete-importer" }; var run = Run(files, runtime);
-        var context = (await run.CreateAsync())[0]; await context.PrepareMindAsync(Launch(files));
+        var context = (await CreateRecordingAsync(run, files))[0]; await context.PrepareMindAsync(Launch(files));
         var descriptor = runtime.Contexts[0].Descriptor!; await run.DisposeAsync();
         Assert.True(run.Status.ShutdownReturned); Assert.False(context.Diagnostics.Lifetime.Deleted);
         Assert.True(context.Diagnostics.Lifetime.LocalAttachmentDisposed); Assert.True(context.Diagnostics.Lifetime.WasUncertain);
@@ -323,7 +330,7 @@ public sealed class CopilotCodingRunTests
     public async Task SafeDiagnosticsSerializeOnlyFixedScalarsEvenWhenNativeMetadataContainsSecretStrings()
     {
         using var files = new CodingTestFiles(); var run = Run(files, new Runtime { Failure = "malicious-metadata" });
-        var context = (await run.CreateAsync())[0];
+        var context = (await CreateRecordingAsync(run, files))[0];
         await Assert.ThrowsAsync<IOException>(() => context.PrepareMindAsync(Launch(files))); await run.DisposeAsync();
         var diagnostic = context.Diagnostics; var json = JsonSerializer.Serialize(diagnostic);
         Assert.DoesNotContain("private-secret", json, StringComparison.Ordinal); Assert.DoesNotContain(files.Root, json, StringComparison.Ordinal);
@@ -343,7 +350,7 @@ public sealed class CopilotCodingRunTests
     {
         using var files = new CodingTestFiles(); var runtime = new Runtime();
         await using var run = Run(files, runtime);
-        var context = (await run.CreateAsync())[0];
+        var context = (await CreateRecordingAsync(run, files))[0];
         var ready = await context.PrepareMindAsync(Launch(files));
         Assert.True(ready.Prepared); Assert.True(ready.AuthenticationVerified); Assert.True(ready.OfferVerified);
         Assert.False(ready.InferenceEnabled);
@@ -431,7 +438,7 @@ public sealed class CopilotCodingRunTests
     {
         using var files = new CodingTestFiles(); using var caller = new CancellationTokenSource();
         var runtime = new Runtime { Returning = observed => { if (observed == phase) caller.Cancel(); } };
-        await using var run = Run(files, runtime); var context = (await run.CreateAsync())[0];
+        await using var run = Run(files, runtime); var context = (await CreateRecordingAsync(run, files))[0];
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => context.PrepareMindAsync(Launch(files), caller.Token));
         Assert.False(context.Status.Prepared);
         Assert.Equal(CodingReadinessOutcome.Cancelled, context.Diagnostics.Outcome);
@@ -457,6 +464,7 @@ public sealed class CopilotCodingRunTests
         internal Action<string>? Returning;
         internal TaskCompletionSource<string>? PendingCreate;
         internal TaskCompletionSource Blocked { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal TaskCompletionSource SnapshotEntered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal List<Context> Contexts { get; } = [];
         public Task StartAsync(CancellationToken ct) { Starts++; return Task.CompletedTask; }
         public ICodingContextRuntime Context(CodingRole role, Action<SessionEvent> onEvent, Func<string, CodingSourceTools> sourceTools)
@@ -474,14 +482,17 @@ public sealed class CopilotCodingRunTests
         internal List<string[]> Offers { get; } = [];
         internal List<string> PreparationCalls { get; } = [];
         internal CodingSourceTools? Source;
+        internal List<SessionEvent> History { get; } = [];
+        internal List<string> LifetimeCalls { get; } = [];
         internal string? Descriptor;
-        internal void Emit(SessionEvent value) => onEvent(value);
+        internal void Emit(SessionEvent value) { History.Add(value); onEvent(value); }
         public Task StartAsync(CancellationToken ct) => Task.CompletedTask;
         public Task<string> CreateAsync(SessionConfig value, CancellationToken ct)
         {
             config = value; value.OnEvent = onEvent; Source = sourceTools(value.SessionId!); value.Tools = [.. Source.Definitions];
             if (parent.EmulateSessionPersistence) Directory.CreateDirectory(Path.Combine(value.ConfigDirectory!, "session-state", value.SessionId!));
-            value.OnEvent(SessionEvent.FromJson("""{"type":"session.start","id":"00000000-0000-0000-0000-000000000001","timestamp":"2026-11-16T10:00:00Z","data":{"sessionId":"synthetic","producer":"copilot-agent","version":1,"copilotVersion":"1.0.109","startTime":"2026-11-16T10:00:00Z"}}""")!);
+            var start = (SessionStartEvent)SessionEvent.FromJson("""{"type":"session.start","id":"00000000-0000-0000-0000-000000000001","timestamp":"2026-11-16T10:00:00Z","data":{"sessionId":"synthetic","producer":"copilot-agent","version":1,"copilotVersion":"1.0.109","startTime":"2026-11-16T10:00:00Z"}}""")!;
+            start.Data.SessionId = value.SessionId!; Emit(start);
             if (role == CodingRole.Control && parent.Failure == "pending-control")
             { parent.PendingCreate = new(TaskCreationOptions.RunContinuationsAsynchronously); parent.Blocked.TrySetResult(); return parent.PendingCreate.Task; }
             if (role == CodingRole.Control && parent.Failure == "create-id") return Task.FromResult("not-the-requested-id");
@@ -490,9 +501,10 @@ public sealed class CopilotCodingRunTests
         public Task<EmptyCopilotFacts> ReadAsync(string sessionId, CancellationToken ct) => Task.FromResult(new EmptyCopilotFacts(
             null, null, null, null, sessionId, config!.WorkingDirectory, null,
             parent.Failure == "proof-control" && role == CodingRole.Control ? "wrong-producer" : "copilot-agent", null, null, 1, 1, false));
-        public Task DetachAsync(CancellationToken ct) => Task.CompletedTask;
+        public Task DetachAsync(CancellationToken ct) { LifetimeCalls.Add("detach"); return Task.CompletedTask; }
         public Task DeleteAsync(string sessionId, CancellationToken ct)
         { Assert.Equal(config!.SessionId, sessionId);
+            LifetimeCalls.Add("delete");
             if (role == CodingRole.Importer && parent.Failure == "delete-importer") return Task.FromException(new IOException("private-secret-native-delete-error"));
             if (parent.EmulateSessionPersistence && !Directory.Exists(Path.Combine(parent.BaseDirectory!, "session-state", sessionId)))
                 return Task.FromException(new IOException("Synthetic SDK delete could not find the exact id at the client state root."));
@@ -503,6 +515,14 @@ public sealed class CopilotCodingRunTests
             ? Task.FromException(new IOException("private-secret-native-bridge-error")) : Task.CompletedTask; }
         public Task<(bool Running, string[] Tools)> ReadMindBridgeAsync(CancellationToken ct) => Task.FromResult((true, MindBridgeProtocol.Tools));
         public Task StopMindBridgeAsync(CancellationToken ct) => Task.CompletedTask;
+        public Task<IReadOnlyList<CodingNativeObservation>> ReadObservationSnapshotAsync(CancellationToken ct)
+        {
+            LifetimeCalls.Add("snapshot");
+            if (role == CodingRole.Importer) parent.SnapshotEntered.TrySetResult();
+            return parent.Failure == "snapshot-importer" && role == CodingRole.Importer
+                ? Task.FromException<IReadOnlyList<CodingNativeObservation>>(new IOException("private-secret-snapshot-error"))
+                : Task.FromResult<IReadOnlyList<CodingNativeObservation>>(History.Select(value => CodingNativeCapture.Capture(role, value)).ToArray());
+        }
         public Task<bool> SessionAuthenticatedAsync(CancellationToken ct)
         { parent.Returning?.Invoke("session"); return Task.FromResult(parent.Failure != "session-auth"); }
         public Task<IReadOnlyList<CodingToolMetadata>?> ReadToolsAsync(CancellationToken ct)

@@ -30,6 +30,7 @@ public sealed partial class CopilotSdkEmptySessionLauncher : IAsyncDisposable
     private readonly CopilotEmptySessionLimits limits;
     private readonly CopilotSdkSandbox? preparedOwnedFiles;
     private readonly string? bridgeStateDirectory;
+    private readonly Action<DateTimeOffset>? onDeleted;
     private readonly bool ownsRuntime;
     private readonly string sessionId = Guid.NewGuid().ToString("D");
     private readonly SemaphoreSlim operations = new(1, 1);
@@ -49,7 +50,7 @@ public sealed partial class CopilotSdkEmptySessionLauncher : IAsyncDisposable
 
     internal CopilotSdkEmptySessionLauncher(string privateParent, Func<CopilotClientOptions, IEmptyCopilotRuntime> factory,
         CopilotEmptySessionLimits? limits = null, CopilotSdkSandbox? preparedOwnedFiles = null, bool ownsRuntime = true,
-        string? bridgeStateDirectory = null)
+        string? bridgeStateDirectory = null, Action<DateTimeOffset>? onDeleted = null)
     {
         if (!Path.IsPathFullyQualified(privateParent) || !Directory.Exists(privateParent))
             throw new ArgumentException("An existing absolute private parent directory is required.", nameof(privateParent));
@@ -57,6 +58,7 @@ public sealed partial class CopilotSdkEmptySessionLauncher : IAsyncDisposable
         this.factory = factory;
         this.preparedOwnedFiles = preparedOwnedFiles;
         this.bridgeStateDirectory = bridgeStateDirectory;
+        this.onDeleted = onDeleted;
         this.ownsRuntime = ownsRuntime;
         this.limits = limits ?? new(); this.limits.Validate();
     }
@@ -182,6 +184,7 @@ public sealed partial class CopilotSdkEmptySessionLauncher : IAsyncDisposable
             lock (state) localDisposed = true; // SDK Dispose is best-effort local release, not a remote acknowledgement.
             await runtime.DeleteAsync(sessionId, CancellationToken.None);
             lock (state) deleted = true; // Public DeleteSessionAsync requires a successful response.
+            onDeleted?.Invoke(DateTimeOffset.UtcNow); // Nonblocking recorder notification of this original ACK, never a later status poll.
             DeleteMindBridgeDescriptor();
         }
         catch (Exception error) when (error is not OutOfMemoryException)
