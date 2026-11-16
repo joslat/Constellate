@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Text;
-using System.Threading.Channels;
 using Xunit;
 
 namespace Constellate.Store.Relate.Tests;
@@ -99,6 +98,55 @@ public sealed class ReadbackCdbCaptureTests : IDisposable
         Assert.True(debugger.HasExited && debugger.Disposed);
         Assert.Equal(1, debugger.DetachRequests);
         Assert.Empty(Directory.GetDirectories(directory));
+    }
+
+    [Fact]
+    public async Task ControlledExitSettlesBothPendingReadsWithoutTheInitiatingContext()
+    {
+        var debugger = new ControlledDebugger();
+        var heldContext = new HeldSynchronizationContext();
+        var previousContext = SynchronizationContext.Current;
+        Task<int> stdout, stderr;
+        try
+        {
+            SynchronizationContext.SetSynchronizationContext(heldContext);
+            stdout = debugger.Output.ReadAsync(new byte[1]).AsTask();
+            stderr = debugger.Errors.ReadAsync(new byte[1]).AsTask();
+        }
+        finally { SynchronizationContext.SetSynchronizationContext(previousContext); }
+        debugger.ExitNow();
+        try
+        {
+            Assert.True(debugger.HasExited);
+            Assert.True(stdout.IsCompleted && stderr.IsCompleted,
+                "A controlled exit must settle EOF reads without waiting for the test synchronization context.");
+        }
+        finally
+        {
+            heldContext.Drain();
+            var reads = await Task.WhenAll(stdout, stderr).WaitAsync(TimeSpan.FromSeconds(2));
+            Assert.Equal([0, 0], reads);
+            debugger.Dispose();
+        }
+    }
+
+    [Fact]
+    public async Task PipePumpSettlesWithoutPostingBackToTheInitiatingContext()
+    {
+        await using var capture = ReadbackCdbCapture.Disabled();
+        using var stream = new QueueStream();
+        var heldContext = new HeldSynchronizationContext();
+        var previousContext = SynchronizationContext.Current;
+        Task pump;
+        try
+        {
+            SynchronizationContext.SetSynchronizationContext(heldContext);
+            pump = capture.PumpAsync(stream, stdout: true);
+        }
+        finally { SynchronizationContext.SetSynchronizationContext(previousContext); }
+        stream.End();
+        try { Assert.True(pump.IsCompleted, "EOF draining must not wait for the original test synchronization context."); }
+        finally { heldContext.Drain(); await pump.WaitAsync(TimeSpan.FromSeconds(2)); }
     }
 
     [Fact]
@@ -204,7 +252,7 @@ public sealed class ReadbackCdbCaptureTests : IDisposable
         internal int Kills { get; private set; }
         public void RequestDetach() { DetachRequests++; if (DetachCompletes) ExitNow(); }
         public void Kill() { Kills++; ExitNow(); }
-        internal void ExitNow() { exit.TrySetResult(); Stdout.End(); Stderr.End(); }
+        internal void ExitNow() { Stdout.End(); Stderr.End(); exit.TrySetResult(); }
         public void Dispose()
         {
             Disposed = true; Stdout.Dispose(); Stderr.Dispose();
@@ -214,26 +262,71 @@ public sealed class ReadbackCdbCaptureTests : IDisposable
 
     private sealed class QueueStream : Stream
     {
-        private readonly Channel<byte[]> queue = Channel.CreateUnbounded<byte[]>();
+        private readonly object gate = new();
+        private readonly Queue<byte[]> queue = new();
         private byte[] current = [];
         private int position;
+        private bool ended;
+        private TaskCompletionSource<int>? pending;
+        private Memory<byte> pendingBuffer;
+        private CancellationTokenRegistration pendingCancellation;
         internal long BytesRead { get; private set; }
         internal IOException? ReadFailure { get; set; }
-        internal void Write(string value) => queue.Writer.TryWrite(Encoding.ASCII.GetBytes(value));
-        internal void End() => queue.Writer.TryComplete();
-        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        internal void Write(string value)
         {
-            if (ReadFailure is { } failure) throw failure;
-            if (position == current.Length)
+            lock (gate)
             {
-                try { current = await queue.Reader.ReadAsync(cancellationToken); position = 0; }
-                catch (ChannelClosedException) { return 0; }
+                if (ended) throw new InvalidOperationException("Controlled stream already ended.");
+                queue.Enqueue(Encoding.ASCII.GetBytes(value));
+                if (pending is not null) CompletePending(CopyNext(pendingBuffer));
             }
+        }
+        internal void End()
+        {
+            lock (gate)
+            {
+                ended = true;
+                if (pending is not null) CompletePending(0);
+            }
+        }
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            lock (gate)
+            {
+                if (ReadFailure is { } failure) throw failure;
+                cancellationToken.ThrowIfCancellationRequested();
+                if (position != current.Length || queue.Count != 0) return ValueTask.FromResult(CopyNext(buffer));
+                if (ended) return ValueTask.FromResult(0);
+                if (pending is not null) throw new InvalidOperationException("Only one controlled reader is supported.");
+                // Deliberately inline: fixture EOF must settle before its exit acknowledgement,
+                // independent of thread-pool scheduling and the initiating synchronization context.
+                var completion = pending = new TaskCompletionSource<int>();
+                pendingBuffer = buffer;
+                pendingCancellation = cancellationToken.Register(() => completion.TrySetCanceled(cancellationToken));
+                return new ValueTask<int>(completion.Task);
+            }
+        }
+        private int CopyNext(Memory<byte> buffer)
+        {
+            if (position == current.Length) { current = queue.Dequeue(); position = 0; }
             var count = Math.Min(buffer.Length, current.Length - position);
             current.AsMemory(position, count).CopyTo(buffer);
             position += count; BytesRead += count;
             return count;
         }
+        private void CompletePending(int count)
+        {
+            var completion = pending!;
+            pending = null;
+            pendingBuffer = default;
+            pendingCancellation.Unregister();
+            // Model an I/O completion outside xUnit's context. Otherwise even a context-free
+            // consumer may defer its continuation merely because this callback runs inside xUnit.
+            var previousContext = SynchronizationContext.Current;
+            try { SynchronizationContext.SetSynchronizationContext(null); completion.TrySetResult(count); }
+            finally { SynchronizationContext.SetSynchronizationContext(previousContext); }
+        }
+        protected override void Dispose(bool disposing) { if (disposing) End(); base.Dispose(disposing); }
         public override bool CanRead => true;
         public override bool CanSeek => false;
         public override bool CanWrite => false;
@@ -244,5 +337,15 @@ public sealed class ReadbackCdbCaptureTests : IDisposable
         public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
         public override void SetLength(long value) => throw new NotSupportedException();
         public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    private sealed class HeldSynchronizationContext : SynchronizationContext
+    {
+        private readonly System.Collections.Concurrent.ConcurrentQueue<(SendOrPostCallback Callback, object? State)> pending = new();
+        public override void Post(SendOrPostCallback callback, object? state) => pending.Enqueue((callback, state));
+        internal void Drain()
+        {
+            while (pending.TryDequeue(out var work)) work.Callback(work.State);
+        }
     }
 }

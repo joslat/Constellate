@@ -90,13 +90,13 @@ internal sealed class ReadbackCdbCapture : IAsyncDisposable
         return capture;
     }
 
-    private async Task PumpAsync(Stream stream, bool stdout)
+    internal async Task PumpAsync(Stream stream, bool stdout)
     {
         var buffer = new byte[1024];
         try
         {
             int count;
-            while ((count = await stream.ReadAsync(buffer, readStop.Token)) != 0)
+            while ((count = await stream.ReadAsync(buffer, readStop.Token).ConfigureAwait(false)) != 0)
                 output.Accept(buffer.AsSpan(0, count), stdout);
         }
         catch (OperationCanceledException) when (readStop.IsCancellationRequested) { }
