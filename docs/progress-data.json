@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "508c3e305154be94d9b69d3fd5b64c38912d3d786354edca1c5032fb398e1e3b",
-  "updatedAt": "2026-11-16T22:49:04.9530109+00:00",
+  "sourceFingerprint": "d7ada5ed68de49463200b5b3517d47aefbba635e6ee9af251abac002e7afd606",
+  "updatedAt": "2026-11-16T23:09:10.7661250+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Current phase: live Copilot. macOS and Linux each pass1,373 checks.",
-  "summary": "Corrected CI43972294710 atbe3c6b1 verifies macOS and Linux11suites1,373/0/0 each, including actual native exchange/mode and physical-temp initialization. Only original corrected Windows remains live. Root affected Host129 passes; prior failures stay retained. Last all-platform acceptance remains1,328 until current Windows passes. C7/F8 blockers and full B7 restore/reopen remain open.",
+  "headline": "Current phase: live Copilot. B7 is fixing Windows inherited permissions.",
+  "summary": "CI43972294710 atbe3c6b1 passes all11suites1,373/0/0 on Windows/macOS/Linux. Actual owner-identity init succeeds twice with unchanged managed bytes, but replacing AGENTS loses inherited access and blocks sandbox reads. A bounded Windows permission-preservation repair is active before further B7 integration. Generated contents are reviewed; no session is attached. C7/F8 blockers and full B7 restore/reopen remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -18,13 +18,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "f69f18e",
-    "platform": "Windows",
-    "command": "dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger \"console;verbosity=minimal\"",
-    "passed": 1372,
+    "revision": "be3c6b1",
+    "platform": "Windows CI",
+    "command": "dotnet test Constellate.slnx --configuration Release --no-build -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=ci\"",
+    "passed": 1373,
     "failed": 0,
     "skipped": 0,
-    "note": "Original Root51426 proves full Windows1372/0/0 atf69f18e; authored replay70419 exits0 with21Applied/onlychat1stale/expectedtrace/UIfalse and child44164 absent. Fixture-only repaire9c2388 is integrated at69bbe46; Root11526 verifies affected Host129/0/0, production/ABI unchanged. No new full local solution/replay run is claimed for that test/doc change. Corrected CI43972294710 is live; prior CI ends Windows/Linux1372 passed and macOS21 failures. Memory1 is scaffold; no actual Copilot source is captured.",
+    "note": "Original corrected CI43972294710 completes success atbe3c6b1: each OS has11suites1373/0/0 plus build/freshness; WindowsHost129. Prior Root51426 full1372, Root11526 affectedHost129 and authored replay70419 remain separately scoped. Memory1 is scaffold. Actual Root config is byte-idempotent under the owner identity, but a newly observed inherited-ACL regression requires repair. No actual Copilot source or full B7 completion is claimed.",
     "suites": [
       [
         "Contracts",
@@ -40,7 +40,7 @@
       ],
       [
         "Host",
-        128
+        129
       ],
       [
         "AHP recorder",
@@ -73,15 +73,15 @@
     ]
   },
   "ci": {
-    "revision": "b3caf23",
-    "passed": 1328,
+    "revision": "be3c6b1",
+    "passed": 1373,
     "platforms": [
       "Windows",
       "macOS",
       "Linux"
     ],
-    "url": "https://github.com/joslat/Constellate/actions/runs/43953575912",
-    "note": "Last accepted all-platform run43953575912 atb3caf23 proves11suites1328/0/0 plus build/freshness on each OS. Corrected CI43972294710 atbe3c6b1 verifies macOS/Linux11suites1373/0/0 each; only original Windows remains live, so no new all-platform result is accepted yet. Prior failures remain retained. No actual Copilot source or whole-track acceptance is implied."
+    "url": "https://github.com/joslat/Constellate/actions/runs/43972294710",
+    "note": "Original43972294710 attempt1 completes success atbe3c6b1. Windows133667286510/macOS133667287084/Linux133667287094 each have decoded11suites1373/0/0 plus build/freshness. Prior failed evidence stays retained. A newly observed actual-repository Windows inherited-permission case remains open; these tests do not sign off full B7 or actual Copilot source."
   },
   "gates": [
     {
@@ -116,8 +116,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Verify the remaining original corrected Windows job",
-      "reason": "Corrected macOS133667287084 and Linux133667287094 each verify11suites1373/0/0 plus build/freshness. Original Windows133667286510 remains live; retain it and inspect completed logs before all-platform acceptance. Do not rerun on observation timeouts. Full B7 restore/reopen remains required."
+      "title": "Repair Windows inherited permissions before advancing B7",
+      "reason": "All current CI jobs pass1373, but actual Root replacement reduces inherited access. Owner reproduces genuine RED1 and proves metadata-only publication handle sharing in4green cases. Later-C ACL/conflict cases, affected/full checks and both final reviews remain. Preserve private recovery/newer edits; full B7 restore/reopen follows this repair."
     },
     {
       "task": "C7",
@@ -254,12 +254,12 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Tools, exact human approval and the private bridge are verified. Current B7 initialization is under repair after review; full restore/reopen and live-loop acceptance remain open.",
+      "summary": "Tools, approval and bridge are verified. B7 passes current1373-test CI and actual byte-idempotent configuration, but a newly observed Windows inherited-permission regression is under repair. Restore/reopen and the live loop remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "fixture repair source accepted; corrected CI pending",
-        "design": "fixture repair source accepted; full B7 remains open",
-        "report": "reviews/2026-11-16-workspace-initialization.md"
+        "correctness": "new inherited-permission regression open",
+        "design": "generated contents accepted; permission repair pending",
+        "report": "reviews/2026-11-17-inherited-permissions.md"
       },
       "tasks": [
         {
@@ -332,11 +332,12 @@
           "id": "B7",
           "title": "Non-destructive init and connector configuration",
           "status": "active",
-          "detail": "Reviewed configuration/fixture source is pushed atbe3c6b1. Root11526 verifies Host129/0/0. Corrected macOS/Linux CI each verify all11suites1373/0/0, including actual native exchange/mode and canonical-fixture cases. Only original Windows133667286510 remains live. No all-platform acceptance or actual Root init is claimed. Full B7 still needs shared-mind restore and stable App reopening.",
+          "detail": "All three CI jobs verify1373/0/0. Actual owner init returns configured_unbound twice with0/5 managed hashes changed; generated contents pass both reviews. Root exercise exposes a Windows inherited-permission regression on replaced AGENTS, now under bounded owner repair. No session/rule/approval is created. Full B7 still needs shared-mind restore and stable App reopening.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
             "reviews/2026-11-16-workspace-initialization.md",
+            "reviews/2026-11-17-inherited-permissions.md",
             "reviews/2026-11-16-shared-mind-startup-audit.md"
           ],
           "dependsOn": [
@@ -1116,6 +1117,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "Inherited-permission regression reproduces; exact-object handle proof passes",
+      "detail": "Owner original47667 runs genuine RED1. A targeted4-case run then proves a metadata-only BCL handle survives real replacement and restores the publication object's ACL without target-path mutation. Later-C/conflict cases and full reviews remain; actual Root permissions are untouched."
+    },
+    {
+      "title": "Actual repository exercise opens an inherited-permission regression",
+      "detail": "Owner-identity init succeeds twice, preserves original AGENTS/CLAUDE bytes and changes0/5 hashes on repeat. Generated contents pass both reviews. Replaced AGENTS has1 inherited rule versus7 on normal peer files and is no longer sandbox-readable; owner is reproducing/fixing that case. No global Git trust or permission changes were made."
+    },
+    {
+      "title": "Corrected CI completes1,373 checks on all three platforms",
+      "detail": "Original43972294710 attempt1 ends success atbe3c6b1. Each decoded job log proves11suites1373/0/0 plus build/freshness. Native Unix cases execute on macOS/Linux; prior failures are retained. This evidence precedes the newly observed inherited-ACL case and does not complete full B7."
+    },
     {
       "title": "Corrected Linux also passes all1,373 checks",
       "detail": "Original Linux133667287094 completes success; decoded logs prove11suites1373/0/0, Host129 and build/freshness. macOS has the same verified count. Only original Windows133667286510 remains live; keep its handle and do not infer all-platform acceptance yet."
@@ -2395,7 +2408,7 @@
       "title": "Live Copilot loop",
       "state": "active",
       "tracks": "A / B / C / D / E / F / H",
-      "reason": "Current phase: actual Copilot source/four-chat/user evidence and saved run, full B7 initialization, plus F8 independent account-display comparison. D10/F3/F4 are verified. C7 quota and F8 reference blockers are explicit; reviewed B7 configuration is in current platform CI. Later additions stay planned.",
+      "reason": "Current phase: actual Copilot source/four-chat/user evidence and saved run, full B7 initialization, plus F8 independent account-display comparison. D10/F3/F4 are verified. Current B7 CI passes1373 on all platforms, but actual inherited-permission preservation is under repair before restore/reopen. C7/F8 blockers and later gates remain unchanged.",
       "dependsOn": [
         "backend"
       ]

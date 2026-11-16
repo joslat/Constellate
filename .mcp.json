@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "constellate": {"type":"stdio","command":"dotnet","args":["${CONSTELLATE_MIND_HOST_DLL}","bridge","--connection-env","CONSTELLATE_MIND_CONNECTION"],"tools":["read_decision","list_decisions","read_evidence","propose_revision"]}
+  }
+}

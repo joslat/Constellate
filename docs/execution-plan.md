@@ -11,12 +11,12 @@ C7 actual source is blocked by an observed provider quota rejection. The live Co
 still open; later additions remain planned. Follow the [dependency map](dependencies.md) and
 [dashboard](progress.html). No whole track or actual live loop is accepted as complete.
 
-- Last accepted all-platform checkpoint b3caf23: [CI43953575912](https://github.com/joslat/Constellate/actions/runs/43953575912)
-  and original Windows133602129015, macOS133602129076, Linux133602128541 finish successfully.
-  Each decoded log verifies 11 suites, 1,328 passed, 0 failed/skipped, plus build/freshness.
-  The route/readback source e5bf6f6 has both reviews closed. Root merge2aadb89 also passes
-  `dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger "console;verbosity=minimal"`:
-  original74386 terminal0, 1,328/0/0. Memory's one test remains scaffold coverage.
+- Latest full CI checkpoint be3c6b1: [CI43972294710](https://github.com/joslat/Constellate/actions/runs/43972294710)
+  attempt1 completes success. Windows133667286510, macOS133667287084 and Linux133667287094 each
+  have decoded11suites1,373/0/0 plus build/freshness, including Host129. Exact command:
+  `dotnet test Constellate.slnx --configuration Release --no-build -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger "trx;LogFilePrefix=ci"`.
+  Memory's one test remains scaffold coverage. A newly observed actual-repository inherited-ACL
+  case below still prevents full initialization acceptance; passing counts do not cover it yet.
 - Latest `./demo/replay.ps1 -Verify -Moment Passing`, original70419, exits0 with21 Applied authored
   events, only chat1 stale, the expected provenance trace and UiInitialized=false. Exact child44164 is absent.
   This is authored replay evidence, not an actual harness or recovery-check execution.
@@ -29,21 +29,18 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   All prior probes remain preserved. No unchanged retry, fallback, new candidate or billing/
   account change follows. [Exact evidence and commands](reviews/2026-11-16-copilot-route-qualification.md).
 - B7 is eligible in this same live phase: B5/C2/C13 are verified and the backend gate passed.
-  It does not depend on C7. Reviewed configuration678c6c8 is integrated atf69f18e; Root51426
-  verifies all11 Windows suites1,372/0/0. Prior CI43970364442 at22fe679 is fully terminal:
-  Windows133660613002 and Linux133660612998 each verify11suites1,372/0/0 plus build/freshness;
-  macOS133660612661 retains21 Host path-guard failures. Actual Linux exchange/mode cases pass.
-  Fixture-only repaire9c2388 closes both source reviews after genuine alias RED1 and Windows
-  focused45/fullHost129 green. Root merge69bbe46 affected Host11526 passes129/0/0; production/
-  native ABI is unchanged. Prior full solution/replay scope is retained without an unrelated
-  local rerun for this test/doc-only change. Reviewed checkpointbe3c6b1 is pushed; original
-  [corrected CI43972294710](https://github.com/joslat/Constellate/actions/runs/43972294710) attempt1
-  verifies macOS133667287084 and Linux133667287094: each decoded log proves11suites1,373/0/0,
-  Host129 and build/freshness, including native exchange/mode and physical-temp initialization.
-  Only original Windows133667286510 remains live. Retain it and inspect completed logs before all-platform
-  acceptance. [Detailed chronology](reviews/2026-11-16-workspace-initialization.md).
-  No actual Root init ran. Full B7 still requires `.mind` restoration and stable App store
-  reopening; directories/config alone are not that evidence. C9/later additions remain planned.
+  It does not depend on C7. Configuration678c6c8 and fixture repaire9c2388 have both source
+  reviews closed and current1,373-test CI evidence. Actual Root init under the repository owner
+  returns configured_unbound twice, changes0/5 managed hashes on repeat, preserves original
+  AGENTS/CLAUDE bytes and creates no session/rule/approval. Both actual generated-content reviews
+  close. The sandbox identity's Git ownership decline before writes is separately explained.
+  Root then observes an inherited-permission regression: replaced AGENTS has one inherited rule
+  versus seven on ordinary peers and is no longer sandbox-readable. The owner is reproducing
+  and repairing that Windows publication case; actual Root ACLs have not been manually altered.
+  [Current permission review](reviews/2026-11-17-inherited-permissions.md),
+  [earlier configuration/CI chronology](reviews/2026-11-16-workspace-initialization.md).
+  Full B7 still requires `.mind` restoration and stable App store reopening after this repair.
+  Configuration is unbound; actual harness attachment, C9 and later additions remain open.
 - F4 code and actual public-App allowance acquisition are verified. F8 retains the required
   independent same-account/window comparison as blocked; existing supported reads supplied no
   reference. [Allowance evidence](reviews/2026-11-16-observed-allowance.md). No computer use or

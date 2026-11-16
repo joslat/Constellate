@@ -296,3 +296,16 @@ Corrected original Linux133667287094 completes success atbe3c6b1. Root independe
 decoded logs:11 suites,1,373/0/0, Host129, build/freshness pass. Native Unix and owned-alias
 fixture bodies execute on Linux as well as macOS. Only original Windows133667286510 remains
 live. Retain it and inspect its terminal outcome/logs; no all-platform or full B7 acceptance yet.
+
+Corrected Windows133667286510 completes success. Root verifies decoded11suites1,373/0/0,
+Host129 and build/freshness. Original corrected run43972294710 is terminal success, attempt1,
+at exactbe3c6b1b5946e57a27b81dd89ac2bd44fcc105c3. No original job was cancelled/restarted.
+This closes the pending platform execution evidence for that source and preserves prior failures.
+
+Root subsequently applies the reviewed initializer to the actual repository under its normal
+owner identity and verifies a second byte-identical configured_unbound result. Both actual
+generated-content reviews close. A separate inherited-permission regression is then observed on
+the replaced AGENTS file and reopens permission-preservation acceptance before further B7 work.
+The sandbox's earlier Git ownership decline is a different, measured identity restriction.
+See the [current focused permission report](2026-11-17-inherited-permissions.md) for commands,
+observations, scope limits and repair. No full B7/attachment/live-loop completion is claimed.

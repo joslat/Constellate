@@ -138,3 +138,8 @@ lab/                            the checks that were run before the build
 | Artifact | One version of a file that a session wrote |
 | Check | A test result, tied to the artifact it ran against |
 | Mind host | The process part that serves the tools and is the only writer |
+<!-- constellate:begin -->
+Constellate supplies shared rules through read_decision, list_decisions, read_evidence and propose_revision.
+Read the relevant rule before editing; propose changes with evidence. Only the human composer approves a rule.
+Configuration alone does not attach a session. A trusted launcher supplies each private session connection; missing facts are not reported.
+<!-- constellate:end -->

@@ -18,6 +18,10 @@ snapshot in the HTML template. CI runs -Check on all three platforms and rejects
 fingerprints or generated HTML. The check verifies freshness; it cannot infer semantic task status.
 Update the data from actual evidence before stamping. Edit the template, not generated HTML.
 
+The source fingerprint includes the repository's AGENTS/CLAUDE instructions, portable MCP
+configuration and `.mind` ignore policy. Ignored `.relate` recovery and private runtime data
+are excluded.
+
 While open, the page optionally reloads the local snapshot every60seconds when visible and search
 is not focused. Filters and expanded tracks are retained when browser file-origin storage allows
 it. Regeneration is required for new data; the page does not monitor the repository or run tests.

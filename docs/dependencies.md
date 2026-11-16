@@ -114,23 +114,16 @@ automatically. The task map is planning/readiness information, not a scheduler o
 
 ## Current work and small plan refinements
 
-The current work package is B7, not a move to the next delivery phase. Candidate8b1f170 has
-39 focused and123 full Host checks passing on Windows. Both reviews close the four original
-findings; correctness identifies one new required High Unix publication/permission issue.
-Repair678c6c8 closes both source rechecks with Windows44 focused/128 full checks
-passing (including five Unix-only bodies which return on Windows). Actual Linux/macOS execution
-and full integrated/replay acceptance remain required. Root merges the seven reviewed paths
-atf69f18e; original51426 finishes1,372/0/0 across all11 Windows suites. Authored replay70419
-passes with exact child absence confirmed. Reviewed checkpoint22fe679 is pushed, and original
-CI43970364442 verifies Linux1,372/0/0, including actual native exchange/mode cases, but fails21
-macOS Host path-guard cases; its original Windows job also finishes1,372/0/0. A bounded fixture-only path repair
-closes both reviews ate9c2388 with Windows45 focused/129 full Host green after genuine RED1.
-Production/ABI stays identical; Root merges at69bbe46 and affected Host original11526 passes
-129/0/0. Corrected checkpointbe3c6b1 is pushed; original CI43972294710 verifies macOS/Linux1,373/0/0
-each, including actual native/fixture cases. Only original Windows remains live; prior failures are
-retained and all-platform acceptance remains pending. See the
-[initialization review](reviews/2026-11-16-workspace-initialization.md). The dashboard shows this
-current review state rather than the older accepted bridge increment's review badge.
+The current work package is B7, not a move to the next delivery phase. Configuration/fixture
+source has both reviews closed and CI43972294710 atbe3c6b1 verifies1,373/0/0 on each OS.
+Actual owner-identity Root init is byte-idempotent and its generated contents pass both reviews,
+but this exercise exposes a separate Windows inherited-permission regression: replaced AGENTS
+loses sandbox readability. That bounded repair is active before `.mind` restoration/stable App
+startup. The first sandbox Git ownership decline was an identity restriction, not this later
+ACL regression. No global trust change or manual Root ACL reset is used. See the
+[current permission review](reviews/2026-11-17-inherited-permissions.md) and
+[earlier initialization evidence](reviews/2026-11-16-workspace-initialization.md). Later phases,
+C7 quota and F8 reference blockers remain unchanged.
 
 One implementation package is active at a time, with coordinator integration and independent
 correctness/design reviews. Independent eligible work inside that phase can run in parallel;
