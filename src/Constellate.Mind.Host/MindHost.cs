@@ -1,0 +1,178 @@
+using System.Net;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Constellate.Contracts;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using ModelContextProtocol.AspNetCore;
+using ModelContextProtocol.Protocol;
+
+namespace Constellate.Mind.Host;
+
+/// <summary>An app-owned loopback host lifetime, using an injected workspace-bound ledger.</summary>
+public sealed class MindHost : IAsyncDisposable
+{
+    private readonly WebApplication _application;
+    public Uri Address { get; }
+    public ComposerService Composer { get; }
+
+    private MindHost(WebApplication application, Uri address, ComposerService composer)
+    {
+        _application = application; Address = address; Composer = composer;
+    }
+
+    public static async Task<MindHost> StartAsync(IMindStore store, MindHostOptions options, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        options.Validate();
+        var sources = options.Sources.ToArray();
+        var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = [] });
+        builder.Logging.ClearProviders(); // Captured text, bearer secrets and provider exceptions never enter request logs.
+        builder.WebHost.ConfigureKestrel(server =>
+        {
+            server.Listen(IPAddress.Loopback, options.Port);
+            server.Limits.MaxRequestBodySize = ContractLimits.MaxIngressBytes;
+        });
+        var dispatcher = new MindDispatcher(store, options.Workspace);
+        var helpers = new HelperAdapter(store, dispatcher, options.Workspace);
+        var registry = sources.ToDictionary(s => s.Owner, StringComparer.Ordinal);
+        SourceRegistration Caller(ClaimsPrincipal? principal) => principal?.Identity?.IsAuthenticated == true &&
+            principal.FindFirstValue(ClaimTypes.NameIdentifier) is { } owner && registry.TryGetValue(owner, out var registration)
+                ? registration : throw new MindStoreException(MindStoreError.Unauthorized, "Authentication is required.");
+
+        builder.Services.AddMcpServer()
+            .WithHttpTransport(transport => transport.SessionMode = HttpServerSessionMode.Stateless)
+            .WithListToolsHandler((request, cancellation) =>
+            {
+                if (!Caller(request.User).CanUseTools) throw new MindStoreException(MindStoreError.Forbidden, "Agent tools are unavailable.");
+                return ValueTask.FromResult(new ListToolsResult { Tools = AgentTools.Definitions });
+            })
+            .WithCallToolHandler(async (request, cancellation) =>
+            {
+                try
+                {
+                    var caller = Caller(request.User);
+                    var parameters = request.Params ?? throw new MindStoreException(MindStoreError.InvalidInput, "Tool arguments are required.");
+                    var arguments = JsonSerializer.SerializeToElement(parameters.Arguments ?? new Dictionary<string, JsonElement>());
+                    var result = await dispatcher.CallAsync(caller, parameters.Name, arguments, cancellation);
+                    return McpResult(result);
+                }
+                catch (MindStoreException error) { return McpResult(new { error = error.Code }, true); }
+                catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { throw; }
+                catch (Exception) { return McpResult(new { error = "store_unavailable" }, true); }
+            });
+
+        var app = builder.Build();
+        app.Use(async (context, next) =>
+        {
+            try
+            {
+                if (!(IPAddress.TryParse(context.Request.Host.Host, out var hostAddress) && IPAddress.IsLoopback(hostAddress)) &&
+                    !string.Equals(context.Request.Host.Host, "localhost", StringComparison.OrdinalIgnoreCase))
+                    throw new MindStoreException(MindStoreError.Forbidden, "A loopback host is required.");
+                if (context.Request.Headers.Origin.Count > 0 &&
+                    (!Uri.TryCreate(context.Request.Headers.Origin.ToString(), UriKind.Absolute, out var origin) || !origin.IsLoopback))
+                    throw new MindStoreException(MindStoreError.Forbidden, "Origin is unavailable.");
+                var authorization = context.Request.Headers.Authorization.ToString();
+                if (!authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                    throw new MindStoreException(MindStoreError.Unauthorized, "Authentication is required.");
+                var hash = SHA256.HashData(Encoding.UTF8.GetBytes(authorization[7..]));
+                var source = sources.FirstOrDefault(s => CryptographicOperations.FixedTimeEquals(s.TokenHash, hash))
+                    ?? throw new MindStoreException(MindStoreError.Unauthorized, "Authentication is required.");
+                if (context.Request.Path.StartsWithSegments("/mcp") && !source.CanUseTools)
+                    throw new MindStoreException(MindStoreError.Forbidden, "Agent tools are unavailable.");
+                context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, source.Owner)], "registered-bearer"));
+                await next(context);
+            }
+            catch (MindStoreException error) { await ErrorAsync(context, error.Error); }
+            catch (BadHttpRequestException error) when (error.StatusCode == StatusCodes.Status413PayloadTooLarge)
+            { await ErrorAsync(context, MindStoreError.PayloadTooLarge); }
+            catch (JsonException) { await ErrorAsync(context, MindStoreError.InvalidInput); }
+            catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested) { context.Abort(); }
+            catch (Exception) { await ErrorAsync(context, MindStoreError.StoreUnavailable); }
+        });
+
+        app.MapPost("/tools/{name}", async (string name, HttpContext context) =>
+        {
+            var caller = Caller(context.User);
+            var arguments = WireInput.Parse(await BodyAsync(context));
+            return Results.Json(await dispatcher.CallAsync(caller, name, arguments, context.RequestAborted), SceneEventJson.Options);
+        });
+        app.MapPost("/events", async (HttpContext context) =>
+        {
+            var caller = Caller(context.User);
+            var observed = SceneEventJson.Deserialize(await BodyAsync(context));
+            return Results.Json(await dispatcher.RecordAsync(caller, observed, context.RequestAborted), SceneEventJson.Options);
+        });
+        app.MapPost("/checks", async (HttpContext context) =>
+        {
+            var caller = Caller(context.User);
+            var payload = WireInput.Parse(await BodyAsync(context));
+            return Results.Json(await dispatcher.CheckAsync(caller, payload, context.RequestAborted), SceneEventJson.Options);
+        });
+        app.MapPost("/projects/{project}/profile", async (string project, HttpContext context) =>
+        {
+            Caller(context.User);
+            return Results.Json(await helpers.ProfileAsync(project, WireInput.Parse(await BodyAsync(context)), context.RequestAborted));
+        });
+        app.MapPost("/projects/{project}/recall", async (string project, HttpContext context) =>
+            Results.Json(await helpers.RecallAsync(Caller(context.User), project, WireInput.Parse(await BodyAsync(context)), context.RequestAborted)));
+        app.MapPost("/projects/{project}/remember", async (string project, HttpContext context) =>
+            Results.Json(await helpers.RememberAsync(Caller(context.User), project, WireInput.Parse(await BodyAsync(context)), context.RequestAborted), statusCode: 202));
+        app.MapMcp("/mcp");
+        try
+        {
+            await app.StartAsync(ct);
+            var addresses = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
+            return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace));
+        }
+        catch { await app.DisposeAsync(); throw; }
+    }
+
+    private static CallToolResult McpResult(object value, bool error = false)
+    {
+        var json = JsonSerializer.SerializeToElement(value, SceneEventJson.Options);
+        return new CallToolResult { IsError = error, Content = [new TextContentBlock { Text = json.GetRawText() }], StructuredContent = json };
+    }
+
+    internal static async Task<string> BodyAsync(HttpContext context)
+    {
+        if (!context.Request.HasJsonContentType()) throw new MindStoreException(MindStoreError.InvalidInput, "JSON input is required.");
+        using var body = new MemoryStream();
+        var buffer = new byte[8192];
+        int count;
+        while ((count = await context.Request.Body.ReadAsync(buffer, context.RequestAborted)) > 0)
+        {
+            if (body.Length + count > ContractLimits.MaxIngressBytes)
+                throw new MindStoreException(MindStoreError.PayloadTooLarge, "Request exceeds its bound.");
+            body.Write(buffer, 0, count);
+        }
+        try { return new UTF8Encoding(false, true).GetString(body.ToArray()); }
+        catch (DecoderFallbackException) { throw new MindStoreException(MindStoreError.InvalidInput, "JSON input must be UTF-8."); }
+    }
+
+    private static async Task ErrorAsync(HttpContext context, MindStoreError error)
+    {
+        if (context.Response.HasStarted) { context.Abort(); return; }
+        context.Response.StatusCode = error switch
+        {
+            MindStoreError.InvalidInput => 400, MindStoreError.Unauthorized => 401, MindStoreError.Forbidden => 403,
+            MindStoreError.NotFound => 404, MindStoreError.Conflict => 409, MindStoreError.PayloadTooLarge => 413,
+            MindStoreError.DataIntegrityError => 500, _ => 503
+        };
+        await context.Response.WriteAsJsonAsync(new { error = new MindStoreException(error, "Request failed.").Code }, context.RequestAborted);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _application.StopAsync();
+        await _application.DisposeAsync();
+    }
+}
