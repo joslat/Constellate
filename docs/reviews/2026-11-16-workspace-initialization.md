@@ -195,3 +195,64 @@ UiInitialized=false. This command runs no recovery check or harness. A separate 
 read confirms exact reported child44164 remaining0. Integrated local verification is complete;
 the previously approved reviewed push to private main will start current-platform CI. Linux/
 macOS execution and full B7 remain open. No actual Root initialization has run.
+
+Root saves local solution/replay evidence at22fe679e91b4ba2a14ed3376ac87dc57f5c308b2.
+The exact configured origin is the previously approved private Constellate repository; a
+read-only GitHub branch check confirms expected prior mainb3caf23. `git push origin main`
+terminates exit0, publishing b3caf23..22fe679 with no force or account/settings change.
+[Original CI43970364442](https://github.com/joslat/Constellate/actions/runs/43970364442), attempt1,
+is observed in progress at exact pushed SHA: Windows133660613002, macOS133660612661,
+Linux133660612998. Retain these original jobs. No current-platform outcome, native Unix
+compatibility or full B7 acceptance is inferred from startup/progress status.
+
+## macOS CI failure: fixture ancestry investigation
+
+Original mac job133660612661 is terminal failure. Root reads its decoded log: all11 suites run,
+1,351 passed/21 failed/0 skipped. Host has107 passed/21 failed; every other suite passes.
+The failing initialization and generated-argv cases mostly throw initialization_conflict at
+RealPath83, called by PlanAsync23, before publication. The fixture constructs its root directly
+under Path.GetTempPath. Existing in-repository hook/recorder fixtures explicitly canonicalize
+temporary-directory ancestors for macOS's /var -> /private/var alias. This is a source-backed
+diagnostic lead, not yet a demonstrated corrected runner result.
+
+The owner is activated to diagnose and repair owned fixture ancestry with a meaningful alias/
+redirect regression, preserving production rejection of arbitrary redirected paths. Correctness
+is separately auditing the boundary. Direct native two-slot exchange and failed-exchange-mode
+tests are not among the failed names; full Unix initialization acceptance remains unproved.
+Original Linux133660612998 and Windows133660613002 are still live. Retain those jobs and all
+failure evidence; do not rerun the unchanged mac job. No actual Root initialization is run.
+
+Original Linux133660612998 completes success. Root reads decoded logs and verifies11 suites,
+1,372 passed/0 failed/0 skipped, Host128, plus build/freshness. The five Unix-specific bodies
+do execute on Linux and cover actual native exchange, restrictive mode, B/C preservation,
+mode-only conflict and failed-exchange integrity. This establishes Linux execution within those
+tests, not macOS initialization or full B7. Original Windows133660613002 remains live. Owner's
+repair design is test/component-document only: canonicalize every existing temp-base component,
+retain the physical base for exact direct-child cleanup, and prove physical initialization
+succeeds while the same repository through an owned ancestor alias is rejected without writes.
+Production path validation and native ABI code stay byte-identical. The exact macOS alias path
+remains unreported; do not turn the /var hypothesis into a claimed observation.
+
+The owner reproduces the causal boundary with a controlled owned Windows junction regression:
+terminal exit1,1 failed/0 passed,1.04seconds, RealPath83 -> Plan23 before the factory fix.
+The fixture owns the link, physical target and nested child, removing the known link only
+nonrecursively. This is behavioral RED, not setup failure or actual macOS execution. The owner
+now implements the test-only physical-base/cleanup correction before affected/full Host checks.
+
+## Reviewed fixture-only correction
+
+The owner freezes e9c2388cacd7a4d36b3e5a731f9e5fbfa79bd519 versus678c6c8: exactly
+WorkspaceInitializationTests.cs and its component document; production/native ABI diff is empty.
+Root independently reads the full diff, verifies clean worktree/index, whitespace0 and test SHA
+35F7B9BB8ED3F4C0634EA3141EFB37DF2D5F9C7ECAB21C267F60255C35F3C5AB.
+The original affected78217 terminates0:45/0/0,10.05seconds; fullHost75616 terminates0:
+129/0/0,11.45seconds, using the prior recorded focused/full commands. Five Unix-specific bodies
+still return on Windows; no corrected macOS execution is claimed.
+
+Both independent source reviews close with no required findings. The private fixture resolver
+walks all components, restarts for links in a target's ancestry and stops after40 resolutions.
+Cleanup retains the physical base, requires exact direct-child ownership and refuses a reparse
+root. The owned nested-link regression initializes its canonical child, rejects the raw alias,
+preserves MCP bytes, disposes the child before nonrecursive link removal and verifies the physical
+base is empty. The exact actual macOS alias stays unreported. This permits Root integration and
+corrected platform verification; it does not accept macOS or full B7.

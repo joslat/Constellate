@@ -121,7 +121,11 @@ Repair678c6c8 closes both source rechecks with Windows44 focused/128 full checks
 passing (including five Unix-only bodies which return on Windows). Actual Linux/macOS execution
 and full integrated/replay acceptance remain required. Root merges the seven reviewed paths
 atf69f18e; original51426 finishes1,372/0/0 across all11 Windows suites. Authored replay70419
-passes with exact child absence confirmed; current platform CI remains required. See the
+passes with exact child absence confirmed. Reviewed checkpoint22fe679 is pushed, and original
+CI43970364442 verifies Linux1,372/0/0, including actual native exchange/mode cases, but fails21
+macOS Host path-guard cases; original Windows remains live. A bounded fixture-only path repair
+closes both reviews ate9c2388 with Windows45 focused/129 full Host green after genuine RED1.
+Production/ABI stays identical; Root integration and corrected platform verification are next. See the
 [initialization review](reviews/2026-11-16-workspace-initialization.md). The dashboard shows this
 current review state rather than the older accepted bridge increment's review badge.
 

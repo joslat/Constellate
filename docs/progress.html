@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "d19139d9cb1c0f78f0b45f2eeabd48fb240ff50adb7dce6e41661df936ffe6f2",
-  "updatedAt": "2026-11-16T22:27:41.4492361+00:00",
+  "sourceFingerprint": "e9cef1156e3ff6bee2e5a6b1371c9a0b16fb57ee5e74de55ed821f73972aae4d",
+  "updatedAt": "2026-11-16T22:38:32.5626900+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Current phase: live Copilot. B7 passes the integrated Windows solution.",
-  "summary": "Reviewed B7 source678c6c8 is merged at f69f18e: the solution finishes1,372/0/0 across all11 Windows suites and authored replay passes with owned-child absence confirmed. Actual Linux/macOS execution remains required; the reviewed push is next. The previous all-platform checkpoint is1,328 tests. C7 quota and F8 independent gauge-reference blockers keep the live phase open. Full B7 restoration/reopening and later additions remain unfinished.",
+  "headline": "Current phase: live Copilot. Reviewed B7 fixture repair is ready to integrate.",
+  "summary": "Both reviews close at fixture-only repaire9c2388 after genuine alias RED and Windows45 focused/129 full Host green. Production/native code is unchanged. Prior CI verifies Linux1,372/0/0 but retains21 macOS path-guard failures; original Windows remains live. Integrated Host and corrected CI are next. Last all-platform acceptance remains1,328 tests. C7/F8 blockers and full B7 restore/reopen remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -60,7 +60,7 @@
     "passed": 1372,
     "failed": 0,
     "skipped": 0,
-    "note": "Original Root51426 terminates0:11suites1372/0/0, including128Host and585AHP. All seven integrated B7 paths match reviewed678c6c8. Five Unix-only Host bodies return on Windows. Authored replay70419 exits0:21Applied/onlychat1stale/expectedprovenance/UIuninitialized; exact child44164 is absent. Earlier CI43953575912 proves1328 on all three platforms; current platform CI is next. Memory1 remains scaffold; no actual Copilot source is captured.",
+    "note": "Original Root51426 terminates0:11suites1372/0/0, including128Host and585AHP. Seven integrated paths match reviewed678c6c8; five Unix-only bodies return on Windows. Authored replay70419 exits0:21Applied/onlychat1stale/expectedtrace/UIfalse; exact child44164 is absent. CI43970364442 verifies Linux1372/0/0 but fails21 macOS Host path-guard cases; original Windows remains live. Earlier CI43953575912 proves1328 on all platforms. Memory1 remains scaffold; no actual Copilot source is captured.",
     "suites": [
       [
         "Contracts",
@@ -117,7 +117,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/43953575912",
-    "note": "Current original run43953575912 completes success at b3caf23. Windows133602129015, macOS133602129076 and Linux133602128541 each have decoded11suites1328/0/0 plus build/freshness. Source package accepted; no native compatibility, actual source or whole-track acceptance is implied."
+    "note": "Last accepted all-platform run43953575912 atb3caf23 proves11suites1328/0/0 plus build/freshness on each OS. New run43970364442 at22fe679 verifies Linux11suites1372/0/0 but fails21 macOS Host path-guard checks; original Windows remains live. The new all-platform checkpoint is not accepted. No actual Copilot source or whole-track acceptance is implied."
   },
   "gates": [
     {
@@ -152,8 +152,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Push the reviewed checkpoint and verify actual Linux/macOS execution",
-      "reason": "Integrated Windows1372/0/0 and authored replay pass. Both source reviews are closed, and exact-source/owned-child checks pass. Push to the previously approved private main and retain its original CI run. Full B7 retains shared-mind restore and stable App reopening acceptance."
+      "title": "Integrate reviewed fixture repaire9c2388 and verify corrected platforms",
+      "reason": "Both source reviews close on the exact two-file test/doc correction; production/ABI unchanged. Windows45 focused/129 full Host pass after genuine RED1. Run the integrated Host suite, then push changed source for fresh CI. Preserve prior mac failure and original Windows job; full B7 restore/reopen remains required."
     },
     {
       "task": "C7",
@@ -293,8 +293,8 @@
       "summary": "Tools, exact human approval and the private bridge are verified. Current B7 initialization is under repair after review; full restore/reopen and live-loop acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "configuration source accepted; integration/platforms pending",
-        "design": "configuration source accepted; full B7 remains open",
+        "correctness": "fixture repair source accepted; corrected CI pending",
+        "design": "fixture repair source accepted; full B7 remains open",
         "report": "reviews/2026-11-16-workspace-initialization.md"
       },
       "tasks": [
@@ -368,7 +368,7 @@
           "id": "B7",
           "title": "Non-destructive init and connector configuration",
           "status": "active",
-          "detail": "Reviewed source678c6c8 is merged at f69f18e. Root51426 finishes1372/0/0 across all11 Windows suites; authored replay70419 passes and exact child44164 is absent. Current platform CI is next: five Unix-only Host bodies did not execute on Windows. No actual Root init has run. Full B7 also needs shared-mind restore and stable App reopening.",
+          "detail": "Both reviews accept fixture-only repaire9c2388 after RED1 then Windows45 focused/129 full Host green. Production/native code is unchanged; integrated Host/corrected CI are next. Prior Linux1372 passes, macOS21 failures and original live Windows job remain retained. No corrected all-platform acceptance or actual Root init is claimed. Full B7 still needs shared-mind restore and stable App reopening.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1152,6 +1152,26 @@
     }
   ],
   "activity": [
+    {
+      "title": "Fixture-only repair passes45/129 checks and both source reviews",
+      "detail": "Immutablee9c2388 changes exactly the Host test factory/regression and component doc. Owner originals78217/75616 terminate successfully; controlled alias RED1 is preserved. Root verifies scope/hash/whitespace and both independent reviews close. Production/ABI remains identical; corrected CI is still required."
+    },
+    {
+      "title": "Controlled alias regression reproduces the macOS failure boundary",
+      "detail": "Owner's owned Windows junction case runs behavioral RED:1failed/0passed at RealPath83/Plan23, matching the CI boundary. A fixture-only physical-temp repair follows; actual macOS alias identity remains unreported and production/native ABI code is unchanged."
+    },
+    {
+      "title": "Linux verifies1,372 checks and actual native exchange behavior",
+      "detail": "Original Linux133660612998 completes success; decoded logs prove11suites1372/0/0 plus build/freshness. The five Linux/macOS-guarded Host bodies execute on Linux. macOS21 path-guard failures still prevent all-platform acceptance; original Windows remains live and the fixture-only repair is active."
+    },
+    {
+      "title": "macOS CI exposes21 initialization path-guard failures",
+      "detail": "Terminal mac job133660612661 runs all11 suites:1351passed/21failed, with all failures in Host. Most stop at RealPath83/PlanAsync23; the owner investigates canonical temp-fixture ancestry. Linux/Windows original jobs remain live. No unchanged rerun or weakening of production redirect checks."
+    },
+    {
+      "title": "Reviewed checkpoint22fe679 starts current three-platform CI",
+      "detail": "Approved push to private main succeeds. Original run43970364442 attempt1 and jobs Windows133660613002/macOS133660612661/Linux133660612998 are observed live. Current native Unix compatibility is pending; retain original jobs and inspect their actual logs before acceptance."
+    },
     {
       "title": "Authored replay passes; reviewed platform push is next",
       "detail": "Original70419 terminates0 with21Applied authored events, onlychat1 stale, expected passing provenance and UIuninitialized. Exact owned child44164 is absent. This is presentation replay, not actual harness/source recovery. Current Linux/macOS execution follows the reviewed push."
@@ -2391,7 +2411,7 @@
       "title": "Live Copilot loop",
       "state": "active",
       "tracks": "A / B / C / D / E / F / H",
-      "reason": "Current phase: actual Copilot source/four-chat/user evidence and saved run, safe B7 initialization, plus F8 independent account-display comparison. D10/F3/F4 are verified. C7 quota and F8 reference blockers are explicit; B7 Unix publication repair is active. Later additions stay planned.",
+      "reason": "Current phase: actual Copilot source/four-chat/user evidence and saved run, full B7 initialization, plus F8 independent account-display comparison. D10/F3/F4 are verified. C7 quota and F8 reference blockers are explicit; reviewed B7 configuration is in current platform CI. Later additions stay planned.",
       "dependsOn": [
         "backend"
       ]

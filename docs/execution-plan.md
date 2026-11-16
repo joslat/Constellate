@@ -39,7 +39,16 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   Root merges the seven reviewed paths atf69f18e; original51426 finishes exit0 with all11 Windows
   suites1,372/0/0 using the solution command shown above. Exact hashes match all seven reviewed
   paths. Authored replay original70419 finishes0 with21Applied/onlychat1stale/expectedprovenance/
-  UIuninitialized; exact child44164 is absent. A reviewed push for current platform CI follows.
+  UIuninitialized; exact child44164 is absent. Reviewed checkpoint22fe679 is pushed to the already
+  approved private main. Original [CI43970364442](https://github.com/joslat/Constellate/actions/runs/43970364442)
+  attempt1 has terminal macOS133660612661 failure: all11 suites run,1,351 passed/21 failed,
+  all21 in Host at the path-redirection guard before initialization. The owner investigates
+  canonical temp-fixture ancestry; production redirect rejection remains required. Original
+  Linux133660612998 finishes success: decoded logs verify11suites1,372/0/0 plus build/freshness,
+  including the actual Unix exchange/mode bodies. Original Windows133660613002 remains live.
+  Retain original jobs; no unchanged rerun. Fixture-only repaire9c2388 closes both source reviews:
+  genuine alias RED1 then Windows focused45/fullHost129 green. Exact test/doc two-path scope and
+  production/ABI identity are verified. Root integration/Host check and corrected CI are next.
   No actual Root init ran. Full B7 still
   requires `.mind` restoration and stable App store reopening; directories/config alone are not
   that evidence. C9 and all later additions remain planned.
