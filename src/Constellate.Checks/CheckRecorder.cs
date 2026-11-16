@@ -21,6 +21,8 @@ public sealed record RecoveryMeasurement(
     string Id, SourceArtifact Artifact, bool Passed, long RowCount, IReadOnlyList<int> Missing,
     int FaultRow, string Boundary, DateTimeOffset At);
 
+public sealed record BehaviorMeasurement(string Id, SourceArtifact Artifact, BehaviorResult Result, DateTimeOffset At);
+
 /// <summary>Records measured evidence through the host; it has no database dependency or approval capability.</summary>
 public sealed class CheckRecorder(HttpClient client)
 {
@@ -51,15 +53,38 @@ public sealed class CheckRecorder(HttpClient client)
     public async Task<RecordedEvent> SubmitAsync(
         RecoveryMeasurement measurement, Artifact registeredArtifact, string workspace, HarnessId harness,
         CancellationToken ct = default)
+        => await SubmitVerifiedAsync(measurement.Artifact, registeredArtifact, CreateCheckEvent(measurement, workspace, harness), ct);
+
+    public static SceneEvent CreateBehaviorCheckEvent(BehaviorMeasurement measurement, string workspace, HarnessId harness)
     {
-        if (registeredArtifact.Id != measurement.Artifact.Id || registeredArtifact.Digest != measurement.Artifact.Digest)
+        if (measurement.Result.Outcome is not (BehaviorOutcome.Passed or BehaviorOutcome.Failed) ||
+            measurement.Result.ArtifactId != measurement.Artifact.Id)
+            throw new InvalidDataException("A behavior check requires a known result for this exact artifact version.");
+        var payload = JsonSerializer.SerializeToElement(new
+        {
+            Check = new { id = measurement.Id, passed = measurement.Result.Outcome == BehaviorOutcome.Passed, at = measurement.At },
+            Artifact = new { id = measurement.Artifact.Id }
+        });
+        var observed = new SceneEvent(0, $"check:{measurement.Id}", measurement.At, workspace, null,
+            harness, SceneKind.CheckRecorded, Observed.Observed, payload);
+        SceneEventValidation.ValidatePayload(observed);
+        return observed;
+    }
+
+    public Task<RecordedEvent> SubmitBehaviorAsync(BehaviorMeasurement measurement, Artifact registeredArtifact,
+        string workspace, HarnessId harness, CancellationToken ct = default) =>
+        SubmitVerifiedAsync(measurement.Artifact, registeredArtifact, CreateBehaviorCheckEvent(measurement, workspace, harness), ct);
+
+    private async Task<RecordedEvent> SubmitVerifiedAsync(SourceArtifact artifact, Artifact registeredArtifact,
+        SceneEvent check, CancellationToken ct)
+    {
+        if (registeredArtifact.Id != artifact.Id || registeredArtifact.Digest != artifact.Digest)
             throw new InvalidDataException("Measured source does not match the registered immutable artifact identity and digest.");
-        await using (var source = File.OpenRead(measurement.Artifact.Path))
+        await using (var source = File.OpenRead(artifact.Path))
         {
             var digest = "sha256:" + Convert.ToHexStringLower(await SHA256.HashDataAsync(source, ct));
-            if (digest != measurement.Artifact.Digest) throw new InvalidDataException("Measured source changed before check submission.");
+            if (digest != artifact.Digest) throw new InvalidDataException("Measured source changed before check submission.");
         }
-        var check = CreateCheckEvent(measurement, workspace, harness);
         using var checkResponse = await client.PostAsJsonAsync("checks", check.Payload, SceneEventJson.Options, ct);
         return await ReadReceiptAsync(checkResponse, check, ct);
     }
