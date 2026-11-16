@@ -79,10 +79,12 @@ never canonical substitutes. Keep the exporter snapshot/control independent.
 2. Recorder correlation/outbox and abort/drain. Phase2a is reviewed/integrated in d361112, with367
    AHP tests and an actual52-event no-model SDK/HTTP/Relate/pure-app check. A controlled snapshot
    overflow finding was reproduced, fixed and independently re-reviewed. Native-tail completeness
-   stays not reported. Phase2b is next: one-active-context execution, scoped permission/inference
-   leases including outbound WebSocket messages, retained Send/explicit Abort and bounded terminal/
-   idle/source/outbox drain. Test cancellation, completed-task races, wrong actor/session/tool,
-   uncertainty and refusal of subsequent execution; keep EmptyLauncher permanently denied.
+   stays not reported. [Phase2b](../reviews/2026-11-16-coding-execution.md) is in implementation:
+   one active original context and one send per role, HTTP-only scoped permission/inference leases,
+   all WebSockets denied, retained Send/explicit Abort and bounded source/outbox drain before exact
+   owned close. Separate exact message/response correlation from observed idle; do not claim internal
+   request completion. Test cancellation, completed-task races, wrong actor/session/tool, uncertainty
+   and refusal of subsequent execution; keep EmptyLauncher permanently denied.
 3. Four-stage composition with actual source compilation, R1 failure and R2 pass, unchanged exporter,
    stale holders and provenance. A real human's exact composer words remain required between proposer
    and fixer; no controller-generated approval can satisfy the live loop.

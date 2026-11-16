@@ -126,3 +126,8 @@ Coordinator also repeats `./demo/replay.ps1 -Verify -Moment Passing` on d361112:
 21 authored events, only chat1 stale, passing-check provenance to the exact authored sentence,
 UiInitialized=false. Owned child32032 is absent after exit. This is authored replay evidence,
 separate from the actual no-model SDK observations above; it executes no model or recovery check.
+
+Fresh CI43857217241 at f505828 finishes successfully on every platform. Decoded logs each contain
+all11 suites,782 passed/0 failed/0 skipped and dashboard freshness success: Windows133264463177,
+macOS133264463234, Linux133264462628. These are platform test results; actual SDK recording remains
+the separate Windows proof above, and no model/source-tool/UI acceptance is inferred.

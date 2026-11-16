@@ -97,6 +97,11 @@ not approve contracts or change product scope.
 - Progress refinement: C13 now records the completed four-context no-model auth/exact-six/cleanup
   proof separately from still-open C7 recorder/coding work. The visual plan has63 milestones;
   this evidence-backed split does not declare a whole track complete or change a delivery gate.
+- Recorder checkpoint f505828 is pushed. CI43857217241 finishes successfully on Windows/macOS/Linux:
+  all11 suites/782 tests pass with0 failures/skips on every platform.
+  Jobs: Windows133264463177, macOS133264463234, Linux133264462628. All three dashboard freshness
+  checks pass. C phase2b has a bounded source-first assignment; tests alone do not establish
+  actual model compatibility.
 
 ### Earlier checkpoints2a5c628 and5c194b4
 
@@ -169,6 +174,10 @@ integration revision, acceptance outcome and remaining risks. Use docs/reviews/ 
    native permission/inference leases and abort/drain, preserving the no-prompt empty facade and
    positive ownership. Actual existing-login/exact-six and recording proofs pass; actual model/tool
    execution remains unrun. No arbitrary shell/file/adoption/approval APIs.
+   The [accepted first execution scope](reviews/2026-11-16-coding-execution.md) uses HTTP only,
+   denies WebSockets, allows one send per original role and requires exact owned close before another
+   context. This reduces transport/lifecycle scope without fabricating request completion or stale
+   recipients. First native coding acceptance targets importer/control; the full live story stays open.
 3. Use fresh owned contexts in one app-owned task workspace and fixed private registration per
    session; caller metadata cannot create authority. Do not touch unrelated existing sessions.
 4. Capture actual live turns, tools, stops and exact file versions, then wire D's startup/feed and
