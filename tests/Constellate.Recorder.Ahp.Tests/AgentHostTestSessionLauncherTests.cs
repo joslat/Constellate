@@ -265,18 +265,21 @@ public sealed class AgentHostTestSessionLauncherTests
     }
 
     [Theory]
-    [InlineData("{}")]
-    [InlineData("{\"code\":null}")]
-    [InlineData("{\"code\":\"private-collision-secret\"}")]
-    [InlineData("{\"code\":2147483648}")]
-    [InlineData("{\"code\":-2147483649}")]
-    [InlineData("null")]
-    [InlineData("\"private-collision-secret\"")]
-    [InlineData("[]")]
-    public async Task MalformedExplicitCreateErrorsCannotRecoverOrDisposeEvenWithExactPositiveSnapshots(string errorJson)
+    [InlineData("{}", false)]
+    [InlineData("{\"code\":null}", false)]
+    [InlineData("{\"code\":\"private-collision-secret\"}", false)]
+    [InlineData("{\"code\":2147483648}", false)]
+    [InlineData("{\"code\":-2147483649}", false)]
+    [InlineData("null", false)]
+    [InlineData("\"private-collision-secret\"", false)]
+    [InlineData("[]", false)]
+    [InlineData("{}", true)]
+    public async Task MalformedExplicitCreateErrorsCannotRecoverOrDisposeEvenWithExactPositiveSnapshots(string errorJson, bool holdCompletion)
     {
         await using var pair = await Pair.CreateAsync();
         var (ticket, create, resource) = await UncertainAsync(pair);
+        var releaseCompletion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (holdCompletion) ticket.SetResponse(HoldCompletionAsync(ticket.Response!, releaseCompletion.Task));
         var server = Task.Run(async () =>
         {
             await CatalogueAsync(pair, resource);
@@ -284,12 +287,14 @@ public sealed class AgentHostTestSessionLauncherTests
             {
                 using var error = JsonDocument.Parse(errorJson);
                 await SendAsync(pair.Server, new { jsonrpc = "2.0", id = create.GetProperty("id").GetInt64(), error = error.RootElement });
-                // The peer processes this barrier after the original rejection, before the final positive snapshot.
-                await SendAsync(pair.Server, new { jsonrpc = "2.0", id = 999, method = "requestPermission" });
-                Assert.Equal(-32601, (await ReceiveAsync(pair.Server)).GetProperty("error").GetProperty("code").GetInt32());
+                // Reader ordering does not settle every asynchronous RequestAsync continuation.
+                // Await the actual retained error task before releasing the final positive snapshot.
+                releaseCompletion.TrySetResult();
+                await Assert.ThrowsAsync<InvalidDataException>(() => ticket.Response!.WaitAsync(pair.Timeout.Token));
             });
         });
-        await Assert.ThrowsAsync<InvalidOperationException>(() => pair.Launcher.RecoverAsync(ticket, pair.Timeout.Token));
+        try { await Assert.ThrowsAsync<InvalidOperationException>(() => pair.Launcher.RecoverAsync(ticket, pair.Timeout.Token)); }
+        finally { releaseCompletion.TrySetResult(); }
         await server;
         Assert.True(ticket.Status.Rejected);
         Assert.False(ticket.Status.Acknowledged);
@@ -298,6 +303,12 @@ public sealed class AgentHostTestSessionLauncherTests
         await pair.Launcher.DisposeAsync();
         Assert.NotNull(await Record.ExceptionAsync(async () => await nextRequest)); // Transport ends without a disposeSession request.
         Assert.False(ticket.Status.Closed);
+    }
+
+    private static async Task<JsonElement> HoldCompletionAsync(Task<JsonElement> response, Task release)
+    {
+        try { return await response; }
+        finally { await release; }
     }
 
     [Fact]
