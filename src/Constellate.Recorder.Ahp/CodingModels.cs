@@ -7,7 +7,7 @@ public enum CodingSourceFile { ImportBatch, SummaryExport }
 
 public sealed record CodingContextStatus(bool BindingVerified, bool AuthenticationVerified, bool OfferVerified, bool Prepared)
 {
-    public bool InferenceEnabled => false;
+    public bool InferenceEnabled { get; init; }
 }
 
 /// <summary>An actual application write; the sink records this exact event through the Mind host.</summary>
@@ -29,9 +29,13 @@ public sealed record CodingRunLimits
 {
     public CopilotEmptySessionLimits Sessions { get; init; } = new();
     public int EventQueueCapacity { get; init; } = 256;
+    public TimeSpan ExecutionTimeout { get; init; } = TimeSpan.FromMinutes(2);
+    public TimeSpan ExecutionDrainTimeout { get; init; } = TimeSpan.FromSeconds(8);
     internal void Validate()
     {
         Sessions.Validate();
         if (EventQueueCapacity is < 1 or > 4096) throw new ArgumentOutOfRangeException(nameof(EventQueueCapacity));
+        foreach (var timeout in new[] { ExecutionTimeout, ExecutionDrainTimeout })
+            if (timeout <= TimeSpan.Zero || timeout > TimeSpan.FromMinutes(10)) throw new ArgumentOutOfRangeException(nameof(timeout));
     }
 }

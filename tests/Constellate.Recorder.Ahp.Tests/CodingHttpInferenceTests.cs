@@ -1,0 +1,324 @@
+using GitHub.Copilot;
+using Xunit;
+
+#pragma warning disable GHCP001 // Exercise the pinned public program-ownership permission guard.
+
+namespace Constellate.Recorder.Ahp.Tests;
+
+public sealed class CodingHttpInferenceTests
+{
+    [Fact]
+    public async Task HttpCancellationDuringAdmissionNotifiesOutsideTheLeaseLockWhileStatusAndEventsProgress()
+    {
+        using var native = new CancellationTokenSource(); using var readerReady = new ManualResetEventSlim();
+        using var notification = new ManualResetEventSlim(); using var readerDone = new ManualResetEventSlim();
+        var attemptSync = new object(); var blocked = false; var forwarded = 0;
+        var lease = new CodingHttpLease("native", () => { native.Cancel(); return true; }, () =>
+        {
+            notification.Set();
+            if (!readerDone.Wait(TimeSpan.FromSeconds(3))) { blocked = true; return; }
+            lock (attemptSync) { } // The real attempt callback also takes the attempt/status monitor.
+        });
+        var reader = Task.Run(() =>
+        {
+            lock (attemptSync)
+            {
+                readerReady.Set();
+                if (!notification.Wait(TimeSpan.FromSeconds(3))) return;
+                _ = lease.Facts;
+                lease.Observe(new(CodingRole.Importer, Guid.NewGuid(), DateTimeOffset.UtcNow, "tool.execution_complete", null, "call", null, null, null));
+                readerDone.Set();
+            }
+        });
+        try
+        {
+            Assert.True(readerReady.Wait(TimeSpan.FromSeconds(3)));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => lease.ForwardAsync(Facts, native.Token, _ =>
+            { forwarded++; return Task.FromResult(new HttpResponseMessage()); }));
+            await reader.WaitAsync(TimeSpan.FromSeconds(3));
+            Assert.False(blocked); Assert.True(readerDone.IsSet); Assert.Equal(0, forwarded); Assert.Equal(0, lease.Outstanding);
+        }
+        finally { notification.Set(); readerDone.Set(); lease.Revoke(); await reader.WaitAsync(TimeSpan.FromSeconds(3)); }
+    }
+
+    [Theory]
+    [InlineData("async")] [InlineData("sync")] [InlineData("copy")] [InlineData("stream-copy")] [InlineData("stream-copy-sync")]
+    public async Task HttpHeldBodyCannotPublishAfterRevocationOrReleaseItsOwnerBeforeTheReadSettles(string mode)
+    {
+        var lease = new CodingHttpLease("native", () => true); var body = new UncooperativeStream(true);
+        using var response = await lease.ForwardAsync(Facts, default, _ => Task.FromResult(new HttpResponseMessage { Content = new StreamContent(body) }));
+        using var destination = new MemoryStream(); var reading = ReadBody(response, mode, destination);
+        try
+        {
+            await body.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3)); lease.Revoke();
+            Assert.Equal(1, lease.Outstanding); Assert.False(reading.IsCompleted);
+            body.Release.TrySetResult(); await Assert.ThrowsAnyAsync<OperationCanceledException>(() => reading);
+            Assert.Equal(0, destination.Length); Assert.Equal(0, lease.Outstanding);
+        }
+        finally { body.Release.TrySetResult(); try { await reading; } catch (Exception) { } }
+    }
+
+    [Theory]
+    [InlineData("async")] [InlineData("sync")] [InlineData("copy")] [InlineData("stream-copy")] [InlineData("stream-copy-sync")]
+    public async Task HttpCompletedBodyReadMustRecheckRevocationBeforeReturningBytes(string mode)
+    {
+        var lease = new CodingHttpLease("native", () => true); var body = new UncooperativeStream(false, lease.Revoke);
+        using var response = await lease.ForwardAsync(Facts, default, _ => Task.FromResult(new HttpResponseMessage { Content = new StreamContent(body) }));
+        using var destination = new MemoryStream();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ReadBody(response, mode, destination));
+        Assert.Equal(0, destination.Length); Assert.Equal(0, lease.Outstanding);
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public async Task HttpZeroLengthReadIsNotAnEndOfBodyObservation(bool asynchronous)
+    {
+        var lease = new CodingHttpLease("native", () => true); var body = new ObservedStream(); body.WriteByte(1); body.Position = 0;
+        using var response = await lease.ForwardAsync(Facts, default, _ => Task.FromResult(new HttpResponseMessage { Content = new StreamContent(body) }));
+        using var stream = await response.Content.ReadAsStreamAsync();
+        if (asynchronous) Assert.Equal(0, await stream.ReadAsync(Memory<byte>.Empty)); else Assert.Equal(0, stream.Read([], 0, 0));
+        Assert.Equal(1, lease.Outstanding); lease.Revoke(); Assert.True(body.Disposed); Assert.Equal(0, lease.Outstanding);
+    }
+
+    [Theory]
+    [InlineData("forward")] [InlineData("async")] [InlineData("sync")] [InlineData("copy")] [InlineData("native-cancel")]
+    public async Task HttpKnownFailureLatchesUnavailableInsteadOfLookingLikeHealthyDrain(string mode)
+    {
+        var failures = 0; var lease = new CodingHttpLease("native", () => true, () => failures++); using var native = new CancellationTokenSource();
+        if (mode == "forward") await Assert.ThrowsAsync<IOException>(() => lease.ForwardAsync(Facts, default, _ => Task.FromException<HttpResponseMessage>(new IOException("synthetic"))));
+        else
+        {
+            var body = new UncooperativeStream(false, () => throw new IOException("synthetic"));
+            using var response = await lease.ForwardAsync(Facts, native.Token, _ => Task.FromResult(new HttpResponseMessage { Content = new StreamContent(body) }));
+            if (mode == "native-cancel") native.Cancel();
+            else
+            {
+                using var destination = new MemoryStream();
+                var error = await Assert.ThrowsAnyAsync<Exception>(() => ReadBody(response, mode, destination));
+                Assert.True(error is IOException or HttpRequestException);
+            }
+        }
+        Assert.False(lease.Active); Assert.True(failures > 0); Assert.Equal(0, lease.Outstanding);
+    }
+
+    [Fact]
+    public async Task McpParentOnlyCompletionCannotSettleTheRootPermissionOwner()
+    {
+        var lease = new CodingHttpLease("native", () => true); Assert.True(lease.PermitMcp(Mcp(), new() { SessionId = "native" }));
+        var parsed = SessionEvent.FromJson(System.Text.Json.JsonSerializer.Serialize(new { id = Guid.NewGuid(), timestamp = DateTimeOffset.UtcNow,
+            type = "tool.execution_complete", data = new { toolCallId = "call", parentToolCallId = "parent-only", success = true } }));
+        var complete = CodingNativeCapture.Capture(CodingRole.Importer, parsed); Assert.Equal("parent-only", complete.ParentToolCallId);
+        lease.Observe(complete); Assert.Equal(1, lease.PermissionOutstanding);
+        lease.Observe(complete with { ParentToolCallId = null }); await lease.DrainAsync(default); lease.Revoke();
+    }
+
+    private static async Task ReadBody(HttpResponseMessage response, string mode, Stream destination)
+    {
+        if (mode == "copy") { await response.Content.CopyToAsync(destination); return; }
+        var stream = await response.Content.ReadAsStreamAsync(); var buffer = new byte[1];
+        if (mode == "stream-copy") { await stream.CopyToAsync(destination); return; }
+        if (mode == "stream-copy-sync") { await Task.Run(() => stream.CopyTo(destination)); return; }
+        if (mode == "sync") Assert.InRange(await Task.Run(() => stream.Read(buffer, 0, 1)), 0, 1);
+        else Assert.InRange(await stream.ReadAsync(buffer), 0, 1);
+    }
+
+    [Theory]
+    [InlineData("copy")] [InlineData("stream-copy")] [InlineData("stream-copy-sync")]
+    public async Task HttpCopyRetainsAnAlreadyAdmittedDestinationWriteUntilItActuallySettles(string mode)
+    {
+        var lease = new CodingHttpLease("native", () => true);
+        using var response = await lease.ForwardAsync(Facts, default, _ => Task.FromResult(new HttpResponseMessage { Content = new StringContent("bytes") }));
+        using var destination = new HeldDestination(); var copying = ReadBody(response, mode, destination);
+        try
+        {
+            await destination.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3)); lease.Revoke();
+            Assert.Equal(1, lease.Outstanding); Assert.False(copying.IsCompleted);
+            destination.Release.TrySetResult(); await Assert.ThrowsAnyAsync<OperationCanceledException>(() => copying);
+            Assert.Equal(0, lease.Outstanding);
+        }
+        finally { destination.Release.TrySetResult(); try { await copying; } catch (Exception) { } }
+    }
+
+    private static CodingHttpFacts Facts => new("request", "native", "root-trajectory", "invocation", null, "reported-classification");
+    private static PermissionRequestMcp Mcp(bool managed = false) => new()
+    { ServerName = MindBridgeProtocol.ServerName, ToolName = "read_decision", ToolCallId = "call", ToolTitle = "display only", ReadOnly = true, ManagedApprovalRequired = managed };
+
+    [Theory]
+    [InlineData("session")] [InlineData("agent")] [InlineData("parent")] [InlineData("request")] [InlineData("transport")]
+    public async Task HttpLeaseRejectsMissingOrForeignRoutingBeforeForwarding(string invalid)
+    {
+        var lease = new CodingHttpLease("native", () => true); var facts = Facts;
+        facts = invalid switch { "session" => facts with { SessionId = "foreign" }, "agent" => facts with { AgentId = null },
+            "parent" => facts with { ParentAgentId = "child-parent" }, "transport" => facts with { Transport = CopilotRequestTransport.WebSocket }, _ => facts with { RequestId = "" } };
+        var calls = 0;
+        await Assert.ThrowsAsync<IOException>(() => lease.ForwardAsync(facts, default, _ => { calls++; return Task.FromResult(new HttpResponseMessage()); }));
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
+    public async Task HttpDiagnosticsKeepOnlyFixedReportChecksAndNoPrivateRoutingStrings()
+    {
+        var lease = new CodingHttpLease("private-native", () => true);
+        await Assert.ThrowsAsync<IOException>(() => lease.ForwardAsync(Facts with { SessionId = "private-secret-foreign" }, default,
+            _ => Task.FromResult(new HttpResponseMessage())));
+        var facts = lease.Facts; Assert.Equal(1, facts.HttpRequests); Assert.Equal(1, facts.HttpDenied); Assert.False(facts.SdkMappedSessionMatches);
+        Assert.DoesNotContain("private", System.Text.Json.JsonSerializer.Serialize(facts), StringComparison.Ordinal);
+        Assert.DoesNotContain("root-trajectory", facts.ToString(), StringComparison.Ordinal); lease.Revoke();
+    }
+
+    [Fact]
+    public async Task HttpLeaseOwnsBodyAndLinkedCancellationAfterHeaders()
+    {
+        var lease = new CodingHttpLease("native", () => true); CancellationToken forwarded = default;
+        var body = new ObservedStream();
+        var response = await lease.ForwardAsync(Facts, default, token =>
+        { forwarded = token; return Task.FromResult(new HttpResponseMessage { Content = new StreamContent(body) }); });
+        Assert.Equal(1, lease.Outstanding); Assert.False(forwarded.IsCancellationRequested);
+        lease.Revoke(); Assert.True(forwarded.IsCancellationRequested); Assert.True(body.Disposed);
+        Assert.Equal(0, lease.Outstanding); response.Dispose();
+    }
+
+    [Fact]
+    public async Task HttpLeaseRejectsAndDisposesLateHeadersAfterRevocation()
+    {
+        var lease = new CodingHttpLease("native", () => true); var headers = new TaskCompletionSource<HttpResponseMessage>();
+        var sending = lease.ForwardAsync(Facts, default, _ => headers.Task); lease.Revoke();
+        var body = new ObservedStream(); headers.SetResult(new() { Content = new StreamContent(body) });
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sending); Assert.True(body.Disposed); Assert.Equal(0, lease.Outstanding);
+    }
+
+    [Fact]
+    public async Task HttpRootActorAndInvocationIdentityAreIndependent()
+    {
+        var lease = new CodingHttpLease("native", () => true);
+        (await lease.ForwardAsync(Facts, default, _ => Task.FromResult(new HttpResponseMessage()))).Dispose();
+        (await lease.ForwardAsync(Facts with { AgentInvocationId = "another-invocation" }, default, _ => Task.FromResult(new HttpResponseMessage()))).Dispose();
+        await Assert.ThrowsAsync<IOException>(() => lease.ForwardAsync(Facts with { AgentId = "other-actor" }, default, _ => Task.FromResult(new HttpResponseMessage())));
+        lease.Revoke();
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void McpManagedMarkerCannotBeClearedByAMissingOrBenignDerivedPrompt(bool projectedPrompt)
+    {
+        var lease = new CodingHttpLease("native", () => true);
+        var invocation = new PermissionInvocation { SessionId = "native" };
+        if (projectedPrompt) invocation.PromptRequest = new PermissionPromptRequestRead
+        { Intention = "display projection", Path = "synthetic", ManagedApprovalRequired = false };
+        Assert.False(lease.PermitMcp(Mcp(true), invocation)); lease.Revoke();
+    }
+
+    [Theory]
+    [InlineData("server")] [InlineData("tool")] [InlineData("call")] [InlineData("session")] [InlineData("program")]
+    public void McpRequiresTheExactInternalIdentityAndOwnedActiveScope(string invalid)
+    {
+        var lease = new CodingHttpLease("native", () => true); var request = Mcp(); var invocation = new PermissionInvocation { SessionId = "native" };
+        if (invalid == "server") request.ServerName = "another-server";
+        if (invalid == "tool") request.ToolName = "model_facing_alias";
+        if (invalid == "call") request.ToolCallId = null;
+        if (invalid == "session") invocation.SessionId = "foreign";
+        if (invalid == "program") invocation.ProgramToolCallId = "program";
+        Assert.False(lease.PermitMcp(request, invocation)); lease.Revoke();
+    }
+
+    [Fact]
+    public async Task McpCallIdentityStaysImmutableAfterItsObservedCompletion()
+    {
+        var lease = new CodingHttpLease("native", () => true); var request = Mcp(); var invocation = new PermissionInvocation { SessionId = "native" };
+        Assert.True(lease.PermitMcp(request, invocation)); Assert.Equal(1, lease.PermissionOutstanding);
+        lease.Observe(new(CodingRole.Importer, Guid.NewGuid(), DateTimeOffset.UtcNow, "tool.execution_complete", null, "call", null, null, null));
+        await lease.DrainAsync(default); request.ToolName = "read_evidence";
+        Assert.False(lease.PermitMcp(request, invocation)); lease.Revoke();
+    }
+
+    [Fact]
+    public async Task HttpBodyEndOfStreamSettlesOwnershipWithoutWaitingForAResponseDispose()
+    {
+        var lease = new CodingHttpLease("native", () => true);
+        using var response = await lease.ForwardAsync(Facts, default, _ => Task.FromResult(new HttpResponseMessage { Content = new StringContent("bytes") }));
+        await using var stream = await response.Content.ReadAsStreamAsync(); var buffer = new byte[16];
+        Assert.Equal(5, await stream.ReadAsync(buffer)); Assert.Equal(1, lease.Outstanding);
+        Assert.Equal(0, await stream.ReadAsync(buffer)); Assert.Equal(0, lease.Outstanding); lease.Revoke();
+    }
+
+    [Fact]
+    public async Task HttpCleanupFailureStillSettlesTheOriginalForwardOwnerAndRevokesAuthority()
+    {
+        using var native = new CancellationTokenSource(); var failures = 0;
+        var lease = new CodingHttpLease("native", () => true, () => failures++);
+        await Assert.ThrowsAnyAsync<Exception>(() => lease.ForwardAsync(Facts, native.Token, _ =>
+        { native.Cancel(); return Task.FromResult(new HttpResponseMessage { Content = new StreamContent(new ThrowingDisposeStream()) }); }));
+        Assert.Equal(0, lease.Outstanding); Assert.False(lease.Active); Assert.True(failures > 0);
+    }
+
+    [Fact]
+    public async Task McpChildCompletionCannotSettleTheRootPermissionOwner()
+    {
+        var lease = new CodingHttpLease("native", () => true);
+        Assert.True(lease.PermitMcp(Mcp(), new() { SessionId = "native" }));
+        var complete = new CodingNativeObservation(CodingRole.Importer, Guid.NewGuid(), DateTimeOffset.UtcNow,
+            "tool.execution_complete", null, "call", null, null, null) { AgentId = "child" };
+        lease.Observe(complete); Assert.Equal(1, lease.PermissionOutstanding);
+        lease.Observe(complete with { AgentId = null }); await lease.DrainAsync(default);
+        Assert.Equal(0, lease.PermissionOutstanding); lease.Revoke();
+    }
+
+    [Fact]
+    public async Task HttpCompletedHeadersCannotPublishAfterSynchronousNativeCancellation()
+    {
+        using var native = new CancellationTokenSource(); var lease = new CodingHttpLease("native", () => true); var body = new ObservedStream();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => lease.ForwardAsync(Facts, native.Token, _ =>
+        { native.Cancel(); return Task.FromResult(new HttpResponseMessage { Content = new StreamContent(body) }); }));
+        Assert.True(body.Disposed); Assert.Equal(0, lease.Outstanding); lease.Revoke();
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void McpManagedApprovalMarkerAlwaysDeniesAutomaticPermission(bool managed)
+    {
+        var lease = new CodingHttpLease("native", () => true);
+        Assert.Equal(!managed, lease.PermitMcp(Mcp(managed), new() { SessionId = "native" }));
+        lease.Revoke();
+    }
+
+    private sealed class ObservedStream : MemoryStream
+    {
+        internal bool Disposed;
+        protected override void Dispose(bool disposing) { Disposed = true; base.Dispose(disposing); }
+    }
+    private sealed class ThrowingDisposeStream : MemoryStream
+    {
+        protected override void Dispose(bool disposing) { base.Dispose(disposing); throw new IOException("synthetic disposal failure"); }
+    }
+    private sealed class UncooperativeStream(bool held, Action? returning = null) : Stream
+    {
+        internal TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private bool returned;
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override int Read(byte[] buffer, int offset, int count)
+        { Entered.TrySetResult(); if (held) Release.Task.GetAwaiter().GetResult(); returning?.Invoke(); if (returned || count == 0) return 0; returned = true; buffer[offset] = 1; return 1; }
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        { Entered.TrySetResult(); if (held) await Release.Task; returning?.Invoke(); if (returned || buffer.Length == 0) return 0; returned = true; buffer.Span[0] = 1; return 1; }
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken ct) => ReadAsync(buffer.AsMemory(offset, count), ct).AsTask();
+        public override void Flush() => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        protected override void Dispose(bool disposing) { } // Deliberately does not interrupt an admitted native read.
+    }
+    private sealed class HeldDestination : MemoryStream
+    {
+        internal TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public override void Write(byte[] buffer, int offset, int count)
+        { Entered.TrySetResult(); Release.Task.GetAwaiter().GetResult(); base.Write(buffer, offset, count); }
+        public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken ct = default)
+        { Entered.TrySetResult(); await Release.Task; base.Write(buffer.Span); }
+        public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken ct) => WriteAsync(buffer.AsMemory(offset, count), ct).AsTask();
+    }
+}

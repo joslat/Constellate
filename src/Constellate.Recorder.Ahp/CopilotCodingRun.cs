@@ -2,12 +2,14 @@ using GitHub.Copilot;
 using Constellate.Contracts;
 using System.Threading.Channels;
 
+#pragma warning disable GHCP001 // Install only the pinned private HTTP execution gate.
+
 namespace Constellate.Recorder.Ahp;
 
 public sealed record CodingRunStatus(bool Created, bool ObservationOverflowed, bool WasUncertain, bool ShutdownReturned);
 
 /// <summary>Four fresh role contexts in one owned workspace. This phase exposes no send/inference API.</summary>
-public sealed class CopilotCodingRun : IAsyncDisposable
+public sealed partial class CopilotCodingRun : IAsyncDisposable
 {
     public CodingRecordingStatus RecordingStatus
     { get { lock (state) { var status = recorder?.Status ?? new(false, 0, 0, 0, false, false, false);
@@ -36,7 +38,7 @@ public sealed class CopilotCodingRun : IAsyncDisposable
                 if (recordingReserved || observerReserved) throw new InvalidOperationException("The observation queue has one consumer.");
                 recordingReserved = true; foreach (var pair in validated) pair.Slot.Recording = pair.Binding;
             }
-            try { recorder = new(files!.State, observations.Reader, bindings, sink, limits.Sessions.OperationTimeout, () => Interlocked.Read(ref accepted)); }
+            try { recorder = new(files!.State, observations.Reader, bindings, sink, limits.Sessions.OperationTimeout, () => Interlocked.Read(ref accepted), () => Volatile.Read(ref activeAttempt)?.Fail()); }
             catch (Exception error) when (error is not OutOfMemoryException)
             { lock (state) recordingClosed = true; MarkUncertain(); throw new IOException("The owned recording outbox was not established."); }
         }
@@ -112,13 +114,14 @@ public sealed class CopilotCodingRun : IAsyncDisposable
                 this.files = files;
                 source = new(files, sink, limits.Sessions.OperationTimeout);
                 var options = SdkEmptyCopilotRuntime.ClientOptions(files); options.UseLoggedInUser = true;
+                options.RequestHandler = inference;
                 runtime = factory(options);
                 await runtime.StartAsync(deadline.Token).WaitAsync(deadline.Token); Check(deadline.Token);
                 foreach (var slot in slots)
                 {
                     var contextState = Path.Combine(files.State, slot.Role.ToString()); Directory.CreateDirectory(contextState);
                     slot.Runtime = runtime.Context(slot.Role, value => Capture(slot.Role, value), native =>
-                        slot.Tools = new CodingSourceTools(source, slot.Role, native, () => IsPrepared(slot)));
+                        slot.Tools = new CodingSourceTools(source, slot.Role, native, () => CanUseSource(slot)));
                     // Reuse the reviewed ACK/proof/bridge/close owner. The run alone owns runtime shutdown.
                     slot.Owner = new(privateParent, _ => slot.Runtime, limits.Sessions, files, ownsRuntime: false,
                         bridgeStateDirectory: contextState, onDeleted: at => Enqueue(new(slot.Role, null, at, "owned-delete-ack", null, null, null, null, null)));
@@ -201,7 +204,7 @@ public sealed class CopilotCodingRun : IAsyncDisposable
         lock (state)
         {
             var slot = RequireHandle(context);
-            return new(slot.Owner!.Status.BindingVerified, slot.Authenticated, slot.Prepared, IsPrepared(slot));
+            return new(slot.Owner!.Status.BindingVerified, slot.Authenticated, slot.Prepared, IsPrepared(slot)) { InferenceEnabled = CanUseSource(slot) };
         }
     }
     internal CodingReadinessDiagnostics ContextDiagnostics(OwnedCodingContext context)
@@ -216,7 +219,7 @@ public sealed class CopilotCodingRun : IAsyncDisposable
     private void EnterStage(Slot slot, CodingReadinessStage stage)
     { lock (state) { slot.Stage = stage; slot.Outcome = CodingReadinessOutcome.InProgress; } }
     private bool IsPrepared(Slot slot)
-    { lock (state) return slot.Prepared && created && recordingReady && recorder?.Healthy == true && !stopping.IsCancellationRequested && Volatile.Read(ref overflow) == 0; }
+    { lock (state) return slot.Prepared && created && recordingReady && recorder?.Healthy == true && !slot.Owner!.Status.Deleted && !stopping.IsCancellationRequested && Volatile.Read(ref overflow) == 0; }
     private Slot RequireHandle(OwnedCodingContext context) => slots.SingleOrDefault(slot => ReferenceEquals(slot.Handle, context))
         ?? throw new InvalidOperationException("This coding context does not belong to this run.");
     private void Capture(CodingRole role, SessionEvent value)
@@ -226,12 +229,14 @@ public sealed class CopilotCodingRun : IAsyncDisposable
         Interlocked.Increment(ref accepted);
         if (!observations.Writer.TryWrite(observed))
         { Interlocked.Decrement(ref accepted); Interlocked.Exchange(ref overflow, 1); recorder?.Fail(); }
+        else ObserveExecution(observed);
     }
     private async Task EnqueueSnapshotAsync(CodingNativeObservation observed, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         await observations.Writer.WriteAsync(observed, ct);
         Interlocked.Increment(ref accepted);
+        ObserveExecution(observed);
         ct.ThrowIfCancellationRequested();
     }
     internal IAsyncEnumerable<CodingNativeObservation> ReadObservationsAsync(CancellationToken ct)
@@ -253,7 +258,7 @@ public sealed class CopilotCodingRun : IAsyncDisposable
         lock (state)
         {
             if (disposal is not null) return new(disposal);
-            stopping.Cancel(); source?.StopWaiting(); return new(disposal = DisposeCoreAsync());
+            stopping.Cancel(); activeAttempt?.Fail(); source?.StopWaiting(); return new(disposal = DisposeCoreAsync());
         }
     }
     private async Task DisposeCoreAsync()
@@ -267,22 +272,8 @@ public sealed class CopilotCodingRun : IAsyncDisposable
                 try { await source.DrainAsync(deadline.Token); } catch (Exception error) when (error is not OutOfMemoryException) { MarkUncertain(); }
             foreach (var slot in slots)
                 if (slot.Owner is not null)
-                {
-                    if (recorder is not null && slot.Owner.Status.Acknowledged)
-                        try
-                        {
-                            var snapshot = await slot.Runtime!.ReadObservationSnapshotAsync(deadline.Token).WaitAsync(deadline.Token);
-                            deadline.Token.ThrowIfCancellationRequested();
-                            if (snapshot.Count > 4096 || snapshot.Any(observed => observed.Role != slot.Role)) throw new IOException("The owned snapshot scope or size was invalid.");
-                            foreach (var observed in snapshot) await EnqueueSnapshotAsync(observed, deadline.Token);
-                            // Drain this app-fed prefix before the owner's immediate ACK notification needs queue space.
-                            await recorder.FlushAsync(deadline.Token);
-                        }
-                        catch (Exception error) when (error is not OutOfMemoryException) { recorder.Fail(); MarkUncertain(); }
-                    try { await slot.Owner.DisposeAsync().AsTask().WaitAsync(deadline.Token);
-                        if (slot.Owner.Status.WasUncertain) MarkUncertain(); }
-                    catch (Exception error) when (error is not OutOfMemoryException) { MarkUncertain(); }
-                }
+                    await CloseSlotAsync(slot, deadline.Token);
+
         }
         catch (Exception error) when (error is not OutOfMemoryException) { MarkUncertain(); }
         finally
@@ -303,6 +294,29 @@ public sealed class CopilotCodingRun : IAsyncDisposable
             }
         }
     }
+
+    private async Task CloseSlotAsync(Slot slot, CancellationToken ct)
+    {
+        if (slot.Owner is null || slot.Owner.Status.Deleted) return;
+        if (recorder is not null && slot.Owner.Status.Acknowledged)
+            try
+            {
+                var snapshot = await slot.Runtime!.ReadObservationSnapshotAsync(ct).WaitAsync(ct);
+                ct.ThrowIfCancellationRequested();
+                if (snapshot.Count > 4096 || snapshot.Any(observed => observed.Role != slot.Role)) throw new IOException("The owned snapshot scope or size was invalid.");
+                foreach (var observed in snapshot) await EnqueueSnapshotAsync(observed, ct);
+                // Drain this app-fed prefix before the owner's immediate ACK notification needs queue space.
+                await recorder.FlushAsync(ct);
+            }
+            catch (Exception error) when (error is not OutOfMemoryException) { recorder.Fail(); MarkUncertain(); }
+        try
+        {
+            await slot.Owner.DisposeAsync().AsTask().WaitAsync(ct);
+            if (slot.Owner.Status.WasUncertain) MarkUncertain();
+        }
+        catch (Exception error) when (error is not OutOfMemoryException) { MarkUncertain(); }
+    }
+
     public override string ToString() => "One private four-context coding run";
     private sealed class Slot(CodingRole role)
     {
@@ -314,6 +328,7 @@ public sealed class CopilotCodingRun : IAsyncDisposable
         internal CodingSourceTools? Tools;
         internal CopilotMindBridgeLaunch? Registration;
         internal CodingRecordingBinding? Recording;
+        internal Attempt? Execution;
         internal bool PrepareReserved, Authenticated, Prepared;
         internal CodingReadinessStage Stage = CodingReadinessStage.NotStarted;
         internal CodingReadinessOutcome Outcome = CodingReadinessOutcome.NotStarted;
@@ -331,6 +346,7 @@ public sealed class OwnedCodingContext
     { this.run = run; Role = role; Binding = binding; }
     public CodingContextStatus Status => run.ContextStatus(this);
     public CodingReadinessDiagnostics Diagnostics => run.ContextDiagnostics(this);
+    public CodingExecutionFacts ExecutionStatus => run.ExecutionFacts(this);
     public Task<CodingContextStatus> PrepareMindAsync(CopilotMindBridgeLaunch launch, CancellationToken ct = default) => run.PrepareAsync(this, launch, ct);
     public override string ToString() => "One private owned coding role context";
 }
@@ -348,6 +364,8 @@ internal interface ICodingContextRuntime : IEmptyCopilotRuntime
     Task<IReadOnlyList<CodingToolMetadata>?> ReadToolsAsync(CancellationToken ct);
     Task<bool> SetOfferAsync(IReadOnlyList<string> names, CancellationToken ct);
     Task<IReadOnlyList<CodingNativeObservation>> ReadObservationSnapshotAsync(CancellationToken ct);
+    Task<string> SendControllerAsync(string instruction, string clientTurnId, CancellationToken ct);
+    Task AbortControllerAsync(CancellationToken ct);
 }
 
 internal sealed record CodingNativeObservation(CodingRole Role, Guid? Id, DateTimeOffset? At, string Kind,
