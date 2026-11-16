@@ -377,6 +377,8 @@ public sealed class LiveWorkspaceTests(ITestOutputHelper output)
         public CodingExecutionFacts? ImporterExecution => null;
         public CodingExecutionFacts? ControlExecution => null;
         public CodingExecutionFacts? ProposerExecution => null;
+        public CodingExecutionFacts? FixerExecution => null;
+        public Task<CodingExecutionFacts> ExecuteFixerOnceAsync(CancellationToken ct) => throw new NotSupportedException();
         public Task<CodingExecutionFacts> ExecuteProposerOnceAsync(string check, string artifact, CancellationToken ct) => throw new NotSupportedException();
         public Task<CodingExecutionFacts> ExecuteImporterOnceAsync(CancellationToken ct) => throw new NotSupportedException();
         public Task<CodingExecutionFacts> ExecuteControlOnceAsync(CancellationToken ct) => throw new NotSupportedException();

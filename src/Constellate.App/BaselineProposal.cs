@@ -22,6 +22,7 @@ public sealed partial class LiveWorkspaceSession
     private Task<BaselineProposalStatus>? baselineProposalTask;
     private BaselineProposalStatus baselineProposalStatus = new(BaselineProposalState.NotStarted);
     private RecordedEvent? baselineProposal;
+    private IReadOnlyList<RecordedEvent>? baselineProposalRecords;
     public BaselineProposalStatus BaselineProposalStatus
     { get { lock (sync) return closed && baselineProposalTask is not null ? baselineProposalStatus with { State = BaselineProposalState.Closed } : baselineProposalStatus; } }
 
@@ -49,6 +50,12 @@ public sealed partial class LiveWorkspaceSession
     {
         await ReconcileInspectionAsync(ct).ConfigureAwait(false);
         var records = await ReplaySession.ReadCanonicalAsync(store!, ct).ConfigureAwait(false);
+        await RequireOriginalFailedCheckAsync(records, ct).ConfigureAwait(false);
+        return records;
+    }
+
+    private async Task RequireOriginalFailedCheckAsync(IReadOnlyList<RecordedEvent> records, CancellationToken ct)
+    {
         var measurement = baselineRecovery!.Recovery.Measurement;
         var source = BaselineImporter!;
         var artifact = source.Recorded.Event.Payload.GetProperty("Artifact");
@@ -58,7 +65,6 @@ public sealed partial class LiveWorkspaceSession
         BaselineCheckEvidence.RequireProjection(measurement, records, Workspace);
         if (measurement.Passed || records.Count(record => record.Event.Kind == SceneKind.CheckRecorded) != 1)
             throw new InvalidDataException("The original failed baseline check changed.");
-        return records;
     }
 
     private async Task CompleteBaselineProposalAsync(TaskCompletionSource<BaselineProposalStatus> completion,
@@ -98,6 +104,7 @@ public sealed partial class LiveWorkspaceSession
             lock (sync) baselineProposal = candidate;
             status = status with { CanonicalConfirmed = true }; SetBaselineProposal(status);
             BaselineProposalEvidence.RequireProjection(after, Workspace, candidate);
+            lock (sync) baselineProposalRecords = Array.AsReadOnly(after.ToArray());
             status = status with { ProjectionConfirmed = true }; SetBaselineProposal(status);
             if (!await ledger!.RefreshAsync(cancellation.Token).ConfigureAwait(false)) throw new IOException("Proposal presentation refresh was unavailable.");
             lock (sync)

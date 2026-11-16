@@ -215,17 +215,17 @@ public sealed class BaselineProposalTests
         Assert.True(fixture.Coding.DrainHttpConfirmed); Assert.Equal(1, fixture.Coding.Attempts); Assert.Equal(1, fixture.Coding.Generation.Closes);
     }
 
-    private sealed class Case : IAsyncDisposable
+    internal sealed class Case : IAsyncDisposable
     {
         internal LiveWorkspaceTests.Paths Paths { get; } = new();
         internal LiveWorkspaceSession Owner { get; private set; } = null!;
         internal ProposerCoding Coding { get; private set; } = null!;
-        internal static async Task<Case> Open(bool passed = false)
+        internal static async Task<Case> Open(bool passed = false, Action<Action>? dispatch = null)
         {
             var fixture = new Case();
             try
             {
-                fixture.Owner = await LiveWorkspaceSession.OpenAsync(fixture.Paths.Options, action => action(),
+                fixture.Owner = await LiveWorkspaceSession.OpenAsync(fixture.Paths.Options, dispatch ?? (action => action()),
                     inputs => fixture.Coding = new(inputs), TestContext.Current.CancellationToken);
                 Assert.Equal(BaselineGenerationState.AwaitingSourceInspection, (await fixture.Owner.GenerateBaselineOnceAsync(TestContext.Current.CancellationToken)).State);
                 var inspection = await fixture.Owner.GetBaselineInspectionAsync(TestContext.Current.CancellationToken);
@@ -242,7 +242,7 @@ public sealed class BaselineProposalTests
         public async ValueTask DisposeAsync() { try { if (Owner is not null) await Owner.DisposeAsync(); } finally { Paths.Dispose(); } }
     }
 
-    private sealed class ProposerCoding(LiveCodingInputs inputs) : ILiveCodingRun
+    internal sealed class ProposerCoding(LiveCodingInputs inputs) : ILiveCodingRun
     {
         internal LiveCodingInputs Inputs { get; } = inputs;
         internal BaselineGenerationTests.BaselineCoding Generation { get; } = new(inputs);
@@ -259,6 +259,9 @@ public sealed class BaselineProposalTests
         internal string? ExpectedArtifact { get; private set; }
         internal Exception? AttemptError { get; private set; }
         public CodingExecutionFacts? ProposerExecution { get; set; }
+        internal Func<CancellationToken, Task<CodingExecutionFacts>>? Fixer { get; set; }
+        public CodingExecutionFacts? FixerExecution { get; set; }
+        public async Task<CodingExecutionFacts> ExecuteFixerOnceAsync(CancellationToken ct) => FixerExecution = await (Fixer?.Invoke(ct) ?? throw new NotSupportedException());
         public CodingExecutionFacts? ImporterExecution => Generation.ImporterExecution;
         public CodingExecutionFacts? ControlExecution => Generation.ControlExecution;
         public bool Prepared => Generation.Prepared;

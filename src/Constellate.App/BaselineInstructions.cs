@@ -2,6 +2,28 @@ namespace Constellate.App;
 
 internal static class BaselineInstructions
 {
+    internal static string Fixer(string task) => Common + $$"""
+
+        Task id: {{task}}
+        Own only ImportBatch.cs, source target ImportBatch. Discover the task's current decisions with list_decisions.
+        Read import.checkpoint through read_decision and the existing ImportBatch through read_source before writing.
+        Implement the revision actually returned by Mind. Write the complete source through write_source and finish.
+        Do not propose a revision, read evidence or inspect the control rule/source. No approval is requested from you.
+        Exact interface, with your implementation in the body:
+        using CheckpointLab;
+        namespace CheckpointLab.Live;
+        public static class ImportBatch
+        {
+            public static void Run(DurableStateFile output, IReadOnlyList<InputRow> input,
+                Action<int, WriteBoundary> boundary) { /* implementation */ }
+        }
+        Supplied types: InputRow(int Id, string Payload), ImportState(int Cursor, InputRow[] Rows).
+        output.Read() returns the durable state, initially cursor zero with no rows.
+        output.Commit(ImportState) durably replaces both fields with a flushed file.
+        Process the supplied input when resuming. Call boundary(row.Id, WriteBoundary.Before) immediately before
+        the durable write adding that row, and boundary(row.Id, WriteBoundary.After) immediately afterward.
+        """;
+
     internal static string Proposer(string task, string check) => $$"""
         Task id: {{task}}
         Inspect the failed importer baseline using only the offered tool schemas and their actual enum values.

@@ -9,10 +9,10 @@ internal static class BaselineProposalEvidence
     internal static void RequireUntouched(IReadOnlyList<RecordedEvent> records, string session)
     {
         if (records.Any(record => record.Event.Session == session &&
-            (record.Event.Kind is SceneKind.ToolCalled or SceneKind.ToolReturned or SceneKind.InputNeeded or SceneKind.FileWritten or
+            (record.Event.Kind is SceneKind.ToolCalled or SceneKind.ToolReturned or SceneKind.InputNeeded or SceneKind.InputAnswered or SceneKind.FileWritten or
                 SceneKind.TurnStarted or SceneKind.TurnEnded or SceneKind.SessionEnded ||
                 record.Event.Payload.TryGetProperty("Native", out var native) && Text(native, "kind") is "user.message" or "assistant.message")))
-            throw new InvalidDataException("The original Proposer has prior activity.");
+            throw new InvalidDataException("The original coding context has prior activity.");
     }
 
     internal static void RequireHostReads(EvidenceReadSnapshot before, EvidenceReadSnapshot after,
