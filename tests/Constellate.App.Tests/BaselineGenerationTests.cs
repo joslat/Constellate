@@ -201,7 +201,7 @@ public sealed class BaselineGenerationTests
     private static RecordedEvent Receipt(LiveSourceObservation source) => new(source.Event with { Seq = 1 },
         new("event:controlled", source.Event.Workspace, source.Event.SourceId, 1), new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false));
 
-    private sealed class BaselineCoding(LiveCodingInputs inputs) : ILiveCodingRun
+    internal sealed class BaselineCoding(LiveCodingInputs inputs) : ILiveCodingRun
     {
         private readonly LiveWorkspaceTests.ControlledCoding startup = new(inputs);
         private int eventNumber;
@@ -210,6 +210,8 @@ public sealed class BaselineGenerationTests
         public string? Fault { get; init; }
         public bool BlockImporter { get; init; }
         public int ImporterWrites { get; init; } = 1;
+        public string? ImporterSource { get; init; }
+        public string? ControlSource { get; init; }
         public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public List<string> Executions { get; } = [];
         public HashSet<CodingRole> ClosedRoles { get; } = [];
@@ -259,7 +261,8 @@ public sealed class BaselineGenerationTests
             {
                 if (!early) await Native(role, "write_source", false, ct);
                 var snapshot = Path.Combine(Inputs.ParentDirectory, role + "-" + index + ".cs");
-                var bytes = Encoding.UTF8.GetBytes("// controlled source " + role + " " + index + "\r\n雪");
+                var bytes = Encoding.UTF8.GetBytes((role == CodingRole.Importer ? ImporterSource : ControlSource)
+                    ?? "// controlled source " + role + " " + index + "\r\n雪");
                 await File.WriteAllBytesAsync(snapshot, bytes, ct);
                 if (role == CodingRole.Importer) importerSnapshot = snapshot;
                 var digest = "sha256:" + Convert.ToHexStringLower(SHA256.HashData(bytes));

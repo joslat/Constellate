@@ -276,10 +276,13 @@ public sealed class LiveWorkspaceTests
 
     internal sealed class Paths : IDisposable
     {
-        public string Root { get; } = Path.Combine(AppContext.BaseDirectory, "LiveWorkspaceRuns", Guid.NewGuid().ToString("N"));
+        public string Root { get; }
         public LiveWorkspaceOptions Options { get; }
-        public Paths()
+        public Paths(bool shortPath = false)
         {
+            // Windows CreateProcess still bounds the working directory of deeply nested fixture builds.
+            Root = Path.Combine(shortPath && OperatingSystem.IsWindows() ? Path.GetTempPath()
+                : Path.Combine(AppContext.BaseDirectory, "LiveWorkspaceRuns"), Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(Root);
             var dotnetRoot = new DirectoryInfo(RuntimeEnvironment.GetRuntimeDirectory()).Parent!.Parent!.Parent!.FullName;
             Options = new(Path.Combine(dotnetRoot, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet"), RunRoot: Root);

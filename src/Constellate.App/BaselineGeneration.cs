@@ -12,7 +12,7 @@ public sealed record BaselineGenerationStatus(BaselineGenerationState State, Bas
     int? ControlVersions = null, BaselineControlAudit ControlAudit = BaselineControlAudit.NotReported)
 {
     public string NativeTailCompleteness => "not reported";
-    public string Notice => "Audit covers retained observations. Generated source bytes have not run.";
+    public string Notice => "Audit covers retained generation observations.";
 }
 
 internal sealed record LiveSourceObservation(SceneEvent Event, string SnapshotPath, string Digest, string ArtifactId)

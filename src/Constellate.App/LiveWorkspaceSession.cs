@@ -35,6 +35,8 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
     private MindHost? host;
     private ILiveCodingRun? coding;
     private LiveLedgerSession? ledger;
+    private HttpClient? checkClient;
+    private readonly string dotnetPath;
     private readonly Dictionary<CodingRole, HttpClient> clients = [];
     private readonly object sync = new();
     private Task? shutdown;
@@ -62,14 +64,14 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         }
     }
 
-    private LiveWorkspaceSession(string run, string workspace)
-    { RunDirectory = run; DataDirectory = Path.Combine(run, "store"); Workspace = workspace; sourceVersions = new(run); }
+    private LiveWorkspaceSession(string run, string workspace, string dotnetPath)
+    { RunDirectory = run; DataDirectory = Path.Combine(run, "store"); Workspace = workspace; sourceVersions = new(run); this.dotnetPath = dotnetPath; }
 
     public static Task<LiveWorkspaceSession> OpenAsync(LiveWorkspaceOptions options, Action<Action> dispatch, CancellationToken ct = default)
         => OpenAsync(options, dispatch, inputs => new LiveCodingRun(inputs), ct);
 
     internal static async Task<LiveWorkspaceSession> OpenAsync(LiveWorkspaceOptions options, Action<Action> dispatch,
-        Func<LiveCodingInputs, ILiveCodingRun> codingFactory, CancellationToken ct = default)
+        Func<LiveCodingInputs, ILiveCodingRun> codingFactory, CancellationToken ct = default, HttpMessageHandler? checkHandler = null)
     {
         ArgumentNullException.ThrowIfNull(options); ArgumentNullException.ThrowIfNull(dispatch); ArgumentNullException.ThrowIfNull(codingFactory);
         ct.ThrowIfCancellationRequested();
@@ -83,7 +85,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         if (OperatingSystem.IsWindows()) Directory.CreateDirectory(run);
         else Directory.CreateDirectory(run, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         LiveWorkspaceOptions.RequireRealDirectory(run);
-        var session = new LiveWorkspaceSession(run, "live:" + Guid.NewGuid().ToString("N"));
+        var session = new LiveWorkspaceSession(run, "live:" + Guid.NewGuid().ToString("N"), paths.Dotnet);
         var stage = LiveWorkspaceStage.Store;
         try
         {
@@ -96,8 +98,15 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             var scopes = Enum.GetValues<CodingRole>().ToDictionary(role => role, role => new LiveCodingScope(role,
                 "session:" + Guid.NewGuid().ToString("N"), "coding:" + Guid.NewGuid().ToString("N"), Convert.ToHexString(RandomNumberGenerator.GetBytes(32))));
             foreach (var scope in scopes.Values) session.codingSessions.Add(scope.Role, scope.Session);
-            session.host = await MindHost.StartAsync(session.store, new(session.Workspace, scopes.Values.Select(scope => scope.Registration).ToArray()), ct).ConfigureAwait(false);
+            var checkSecret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+            var checkRegistration = new SourceRegistration(checkSecret, "baseline-check:" + Guid.NewGuid().ToString("N"), null,
+                HarnessId.Copilot, EventCapabilities.Checks);
+            session.host = await MindHost.StartAsync(session.store, new(session.Workspace,
+                scopes.Values.Select(scope => scope.Registration).Append(checkRegistration).ToArray()), ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
+            session.checkClient = new HttpClient(checkHandler ?? new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false })
+            { BaseAddress = session.host.Address, Timeout = TimeSpan.FromSeconds(30) };
+            session.checkClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", checkSecret);
             foreach (var scope in scopes.Values)
             {
                 var client = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false })
@@ -206,6 +215,12 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         if (baselineTask is not null)
             try { await baselineTask.ConfigureAwait(false); }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        if (baselineCheckTask is not null)
+            try { await baselineCheckTask.ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        await inspectionReads.WaitAsync().ConfigureAwait(false);
+        inspectionReads.Release();
+        try { checkClient?.Dispose(); } catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         foreach (var client in clients.Values)
             try { client.Dispose(); } catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         await Close(host).ConfigureAwait(false);
