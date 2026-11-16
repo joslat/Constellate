@@ -21,6 +21,7 @@ public sealed class ReadbackCdbCaptureTests : IDisposable
         await using var capture = await ReadbackCdbCapture.AttachAsync(123, directory, null, true,
             _ => throw new InvalidOperationException("Must not start"), default);
         Assert.Empty(await capture.CompleteAsync());
+        Assert.Empty(capture.StartupReport);
         Assert.Empty(Directory.GetDirectories(directory));
     }
 
@@ -72,7 +73,9 @@ public sealed class ReadbackCdbCaptureTests : IDisposable
         Assert.True(invocation.CreateNoWindow && invocation.RedirectStandardInput && invocation.RedirectStandardOutput && invocation.RedirectStandardError);
         Assert.DoesNotContain("-o", invocation.ArgumentList);
         Assert.DoesNotContain("-pn", invocation.ArgumentList);
-        foreach (var flag in new[] { "-pd", "-G", "-noshell", "-nosqm", "-sins", "-netsyms" }) Assert.Contains(flag, invocation.ArgumentList);
+        foreach (var flag in new[] { "-pd", "-G", "-noshell", "-nosqm", "-sins", "-netsyms:no" }) Assert.Contains(flag, invocation.ArgumentList);
+        Assert.DoesNotContain("-netsyms", invocation.ArgumentList);
+        Assert.DoesNotContain("no", invocation.ArgumentList);
         foreach (var name in new[] { "_NT_SYMBOL_PATH", "_NT_ALT_SYMBOL_PATH", "_NT_SOURCE_PATH", "_NT_ALT_SOURCE_PATH" })
             Assert.False(invocation.Environment.ContainsKey(name));
         var script = invocation.ArgumentList[invocation.ArgumentList.IndexOf("-cf") + 1];
@@ -82,6 +85,8 @@ public sealed class ReadbackCdbCaptureTests : IDisposable
         Assert.DoesNotContain(".dump", ReadbackCdbCapture.Commands);
         // The target's original exit is not exposed through this interface or substituted by the helper.
         Assert.Equal("Native crash capture: attached; no second-chance access violation observed.", await capture.CompleteAsync());
+        Assert.Equal("Native debugger startup: exit-before-readiness=not-reported.", capture.StartupReport);
+        Assert.Equal(0, debugger.ExitCodeReads);
         Assert.Equal(1, debugger.DetachRequests);
         Assert.Equal(0, debugger.Kills);
         Assert.True(debugger.HasExited && debugger.Disposed);
@@ -162,7 +167,57 @@ public sealed class ReadbackCdbCaptureTests : IDisposable
         await using var capture = await attach.WaitAsync(TimeSpan.FromSeconds(2));
         Assert.True(cancellation.IsCancellationRequested);
         Assert.Equal("Native crash capture: not reported (attach-cancelled).", capture.Report);
+        Assert.Equal("Native debugger startup: exit-before-readiness=not-reported.", capture.StartupReport);
+        Assert.Equal(0, debugger.ExitCodeReads);
         Assert.True(debugger.HasExited && debugger.Disposed);
+    }
+
+    [Theory]
+    [InlineData(0, "0x00000000")]
+    [InlineData(1, "0x00000001")]
+    [InlineData(-1073741819, "0xC0000005")]
+    [InlineData(null, "not-reported")]
+    public async Task EarlyDebuggerExitIsObservedBeforeCleanupWithoutReplacingPrimaryFailure(int? code, string formatted)
+    {
+        var debugger = new ControlledDebugger { ExitCodeAfterExit = code };
+        debugger.ExitNow();
+        await using var capture = await ReadbackCdbCapture.AttachAsync(417, directory, DebuggerPath, true,
+            _ => debugger, default);
+        Assert.Equal("Native crash capture: not reported (attach-failed).", capture.Report);
+        Assert.Equal($"Native debugger startup: exit-before-readiness={formatted}.", capture.StartupReport);
+        Assert.Equal(1, debugger.ExitCodeReads);
+        Assert.True(debugger.ExitCodeReadBeforeCleanup);
+        Assert.Equal(0, debugger.DetachRequests);
+        Assert.Equal(0, debugger.Kills);
+    }
+
+    [Fact]
+    public async Task UnavailableExitCodeRemainsUnknownWithoutLeakingGetterFailure()
+    {
+        var debugger = new ControlledDebugger { ThrowOnExitCodeRead = true };
+        debugger.ExitNow();
+        await using var capture = await ReadbackCdbCapture.AttachAsync(417, directory, DebuggerPath, true,
+            _ => debugger, default);
+        Assert.Equal("Native crash capture: not reported (attach-failed).", capture.Report);
+        Assert.Equal("Native debugger startup: exit-before-readiness=not-reported.", capture.StartupReport);
+        Assert.Equal(1, debugger.ExitCodeReads);
+        Assert.True(debugger.ExitCodeReadBeforeCleanup);
+    }
+
+    [Fact]
+    public async Task ExitDuringForcedCleanupCannotBecomeAPreReadinessObservation()
+    {
+        var debugger = new ControlledDebugger { DetachCompletes = false, ExitCodeAfterExit = -1 };
+        await using var capture = await ReadbackCdbCapture.AttachAsync(417, directory, DebuggerPath, true,
+            _ => debugger, default, TimeSpan.FromMilliseconds(20));
+        Assert.Equal("Native crash capture: not reported (attach-timeout).", capture.Report);
+        Assert.Equal("Native debugger startup: exit-before-readiness=not-reported.", capture.StartupReport);
+        Assert.Equal(0, debugger.ExitCodeReads);
+        Assert.Equal(1, debugger.DetachRequests);
+        Assert.Equal(1, debugger.Kills);
+        Assert.True(debugger.HasExited && debugger.Disposed);
+        await capture.CompleteAsync();
+        Assert.Equal(0, debugger.ExitCodeReads);
     }
 
     [Fact]
@@ -244,9 +299,23 @@ public sealed class ReadbackCdbCaptureTests : IDisposable
         public Stream Output => Stdout;
         public Stream Errors => Stderr;
         public bool HasExited => exit.Task.IsCompleted;
+        public int? ExitCode
+        {
+            get
+            {
+                ExitCodeReads++;
+                ExitCodeReadBeforeCleanup = DetachRequests == 0 && Kills == 0 && !Disposed;
+                if (ThrowOnExitCodeRead) throw new IOException("C:\\private\\exit-code-token-secret");
+                return HasExited ? ExitCodeAfterExit : null;
+            }
+        }
         public Task Exit => exit.Task;
         internal bool DetachCompletes { get; init; } = true;
         internal bool ThrowOnDispose { get; init; }
+        internal int? ExitCodeAfterExit { get; init; } = 0;
+        internal bool ThrowOnExitCodeRead { get; init; }
+        internal int ExitCodeReads { get; private set; }
+        internal bool ExitCodeReadBeforeCleanup { get; private set; }
         internal bool Disposed { get; private set; }
         internal int DetachRequests { get; private set; }
         internal int Kills { get; private set; }

@@ -259,7 +259,8 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
             Assert.True(child.ExitCode == 0,
                 $"Relate readback exited {child.ExitCode} (0x{unchecked((uint)child.ExitCode):X8}).\n" +
                 $"Binary: {Path.GetFullPath(fixture.BinaryPath)}\nDatabase: {database}\nQuery: {query}\n" +
-                $"stdout:\n{Bounded(captured[0])}\nstderr:\n{Bounded(captured[1])}\n{nativeDiagnostic}");
+                $"stdout:\n{Bounded(captured[0])}\nstderr:\n{Bounded(captured[1])}\n{nativeDiagnostic}" +
+                (nativeCapture.StartupReport.Length == 0 ? "" : "\n" + nativeCapture.StartupReport));
             return captured[0].Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line =>
             {
                 using var document = JsonDocument.Parse(line);
@@ -273,6 +274,7 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
             {
                 var diagnostic = await nativeCapture.CompleteAsync();
                 if (diagnostic.Length != 0) reportNativeCrash?.Invoke(diagnostic);
+                if (nativeCapture.StartupReport.Length != 0) reportNativeCrash?.Invoke(nativeCapture.StartupReport);
             }
         }
     }
