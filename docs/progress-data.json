@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "2b484a54cdb3ad104da4a5f3cfc16f9cb919d89c3c581e00480903ecacab5d75",
-  "updatedAt": "2026-11-16T21:04:21.1122632+00:00",
+  "sourceFingerprint": "73a2d790bda12b6f9aa5bd47ad04c5573594e0c1a7facb4850b6107765ca6e1e",
+  "updatedAt": "2026-11-16T21:05:25.7470971+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Route code accepted on all platforms; actual source qualification is next.",
   "summary": "Reviewed build b3caf23 passes all 1,328 tests on Windows, macOS and Linux, plus dashboard freshness; local solution and authored replay also pass. The route/readback source package is accepted. Next is source preparation/review for one bounded Importer qualification. Actual source generation, the four-chat story and F8 independent account-display comparison remain open.",

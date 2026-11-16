@@ -18,10 +18,10 @@ package remains active with separate reviews and integration.
   `./demo/replay.ps1 -Verify -Moment Passing` exits0 with21 applied authored events, onlychat1
   stale, the expected passing trace andUiInitializedfalse; exactownedPID35404 is absent.
   Reviewed buildb3caf23 is pushed under standing authority; current
-  [CI43953575912](https://github.com/joslat/Constellate/actions/runs/43953575912) is in progress:
+  [CI43953575912](https://github.com/joslat/Constellate/actions/runs/43953575912) is complete:
   Overall run and original Windows133602129015,macOS133602129076,Linux133602128541 complete
   success. Each decoded log verifies11suites1328/0/0 plusbuild/freshness. Source package accepted;
-  private one-Importer qualification source preparation/review is next. Actual route admission,
+  private one-Importer qualification source preparation is active before review. Actual route admission,
   source, full live story andF8 remain open. Memory1 remains scaffold.
 - F4 finalff56b2e closes both source reviews after the captured-context shutdown/pane-copy fixes.
   One separately source-reviewed/built private public-App invocation68267 exits0:4actual owned
