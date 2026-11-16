@@ -172,3 +172,52 @@ Root source/test review comes before any explicitly scoped one-session native pr
 one private MCP grant after positive ownership needs separate public SDK update/resume-owned
 configuration research and a reviewed ordering. This slice neither configures MCP before ownership
 nor resumes anything. Native metadata never becomes authority and no workspace multiplexing is added.
+
+## Separate sanitized observation diagnostics
+
+The coordinator subsequently reported one actual isolated headless empty-session probe after
+integration: creation acknowledged in 1.06 seconds, strict binding observation rejected, newly
+owned session deletion and local attachment disposal confirmed, shutdown returned and uncertainty
+was false. No binding was established. That probe sent no prompt/tools/credentials and used no UI;
+it was not run by this implementation agent. Its exact command remains coordinator-owned evidence.
+No new native probe ran while implementing the diagnostic change below.
+
+`OwnedCopilotSdkEmptySession.ObserveDiagnosticsAsync(ct)` uses the same owned-only bounded read and
+lifecycle gate as strict observation. It returns only total/start/other event counts, an exact-start-only
+boolean, fixed `NotReported`/`Matches`/`Mismatch` checks for metadata/start identity, workspace,
+Git root, local flag and producer, a nullable prior-use flag, model-provider-presence boolean and
+strict-acceptance boolean. It contains no observed strings, ids, paths, arbitrary event kinds,
+provider/producer values, event content or native exception details. Diagnostics are typed-SDK
+checks, not new wire-presence attestation or continuing session liveness proof. `SdkMappedLocal`
+evaluates the SDK-mapped `SessionMetadata.IsRemote` value; that property is non-nullable and defaults
+false, so a match does not prove original wire-field presence. Absent metadata reports NotReported
+and fails closed. Optional prior use retains 'no reported true', without inventing explicit false.
+
+Counts and a uniquely observed start event's facts are extracted before the exact-one-event gate.
+Extra startup events therefore no longer suppress useful start predicates. Multiple starts remain
+ambiguous and provide no selected start facts. **Strict acceptance is unchanged:** exactly one
+start event, exact required identity/workspace/Git-root checks, local metadata, `copilot-agent`
+producer and no reported prior use. Git-root absence still rejects binding; its documented SDK
+optionality has not relaxed this rule. Missing model provider remains allowed/not reported.
+
+One shared evaluator supplies both diagnostics and strict acceptance. Diagnostic reads never mint
+a binding or change `Status.BindingVerified`; only successful `ObserveBindingAsync` can set that
+flag. Reads after deletion/disposal fail before the SDK boundary. Cancellation and the ordinary
+operation timeout remain bounded, and errors retain the existing fixed facade message. No connector,
+MCP registration/update, resume, extra tool, auth or model capability was added.
+
+The new pure requirements first ran red: **25 failed, 0 passed, exit 1**, including a real regression
+showing that an extra startup event previously erased the unique start's facts. The focused command:
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~CopilotEmptyObservationDiagnosticsTests" --logger "console;verbosity=minimal"
+```
+
+After implementation, the full C test command above passed **144 tests, 0 failed, 0 skipped,
+exit 0** (3 seconds). This is the 114-test baseline including the separate CI fixture repair plus
+30 diagnostic cases. Coverage checks every missing/mismatched mandatory predicate, extra/unknown/
+duplicate/no-start counts, optional prior-use/model-provider handling, strict rejection, unchanged
+binding authority, deletion/disposal/cancellation and serialization of malicious synthetic observation
+values into fixed scalars/enums only. No actual SDK process/session/model, UI, connector, helper,
+solution-wide tests or macOS/Linux CI ran for this diagnostic slice. Independent source reviews and
+an explicitly scoped coordinator-owned native observation remain prerequisites for actual evidence.
