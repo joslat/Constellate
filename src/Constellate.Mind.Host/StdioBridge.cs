@@ -47,9 +47,15 @@ public static class StdioBridge
                         (connection.ConversationId is null || conversation is not JsonValue value ||
                             !value.TryGetValue<string>(out var supplied) || supplied != connection.ConversationId))
                         return Error("forbidden");
-                    if (JsonSerializer.SerializeToUtf8Bytes(parameters).Length > ContractLimits.MaxIngressBytes)
+                    var serialized = JsonSerializer.SerializeToUtf8Bytes(parameters);
+                    if (serialized.Length > ContractLimits.MaxIngressBytes)
                         return Error("payload_too_large");
-                    return await upstream.CallToolAsync(parameters, cancellation);
+                    // Each connection negotiates independently. Never carry the downstream client's
+                    // protocol version/capabilities into the upstream client's transport envelope.
+                    var forwarded = JsonSerializer.Deserialize<CallToolRequestParams>(serialized)!;
+                    foreach (var key in new[] { MetaKeys.ProtocolVersion, MetaKeys.ClientInfo, MetaKeys.ClientCapabilities, MetaKeys.LogLevel })
+                        forwarded.Meta?.Remove(key);
+                    return await upstream.CallToolAsync(forwarded, cancellation);
                 }
             }
         };
