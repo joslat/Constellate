@@ -27,7 +27,8 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
     private CodingHttpFacts? last;
     internal CodingInferenceFacts Facts
     { get { lock (state) return new(httpRequests, httpDenied, mcpDenied, last is null ? null : last.SessionId == session,
-        last is null ? null : Valid(last.AgentId), last is null ? null : Valid(last.AgentInvocationId), last is null ? null : Valid(last.ParentAgentId)); } }
+        last is null ? null : Valid(last.AgentId), last is null ? null : Valid(last.AgentInvocationId), last is null ? null : Valid(last.ParentAgentId))
+        { AgentIdValue = ValueState(last?.AgentId), ParentAgentIdValue = ValueState(last?.ParentAgentId) }; } }
     internal int Outstanding { get { lock (state) return owners.Count; } }
     internal int PermissionOutstanding { get { lock (state) return permissionPending.Count; } }
     internal bool Active { get { lock (state) return !revoked; } }
@@ -39,9 +40,12 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
         lock (state)
         {
             httpRequests++; last = facts;
-            if (permitted && !revoked && facts.Transport == CopilotRequestTransport.Http && facts.SessionId == session && Valid(facts.RequestId) && Valid(facts.AgentId) &&
-                string.IsNullOrEmpty(facts.ParentAgentId) && Optional(facts.AgentInvocationId) && Optional(facts.InteractionType) &&
-                (actor is null || actor == facts.AgentId) && routing.Count < 4096)
+            // Only the owned fixed-six/no-child coding route mints this lease. Null actor is scoped but unattributed.
+            if (permitted && !revoked && facts.Transport == CopilotRequestTransport.Http && facts.SessionId == session && Valid(facts.RequestId) && Optional(facts.AgentId) &&
+                facts.ParentAgentId is null && Optional(facts.AgentInvocationId) && Optional(facts.InteractionType) &&
+                // Exact child identities documented by the pinned LlmInferenceHttpRequestStartRequest contract.
+                facts.InteractionType is not ("conversation-subagent" or "conversation-sampling") &&
+                (facts.AgentId is null || actor is null || actor == facts.AgentId) && routing.Count < 4096)
             { actor ??= facts.AgentId; routing.Add(facts); owner = new(this, native, lifetime.Token); owners.Add(owner); }
             else httpDenied++;
         }
@@ -109,6 +113,8 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
     private void CleanupFailed() => denied?.Invoke();
     private static bool Valid(string? value) => value is { Length: > 0 and <= 256 } && !string.IsNullOrWhiteSpace(value) && !value.Any(char.IsControl);
     private static bool Optional(string? value) => value is null || Valid(value);
+    private static CodingRoutingValueState ValueState(string? value) => value is null ? CodingRoutingValueState.NotReported
+        : Valid(value) ? CodingRoutingValueState.Valid : CodingRoutingValueState.Invalid;
     private void End(Ownership owner) { lock (state) { owners.Remove(owner); Pulse(); } }
     private void Pulse() { var previous = changed; changed = PulseSource(); previous.TrySetResult(); }
     private static TaskCompletionSource PulseSource() => new(TaskCreationOptions.RunContinuationsAsynchronously);
