@@ -7,14 +7,24 @@ internal static class Program
 {
     public static async Task<int> Main(string[] args)
     {
-        if (args is not ["--read-copilot-quota", "--state-directory", var state] || !Path.IsPathFullyQualified(state))
+        if (args is not [var mode, "--state-directory", var state] ||
+            mode is not ("--read-copilot-quota" or "--read-copilot-quota-strict") || !Path.IsPathFullyQualified(state))
         {
-            await Console.Error.WriteLineAsync("Usage: Constellate.Budget --read-copilot-quota --state-directory ABSOLUTE_PRIVATE_PATH");
+            await Console.Error.WriteLineAsync("Usage: Constellate.Budget --read-copilot-quota|--read-copilot-quota-strict --state-directory ABSOLUTE_PRIVATE_PATH");
             return 2;
         }
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         try
         {
+            if (mode == "--read-copilot-quota-strict")
+            {
+                var strict = await StrictCopilotQuotaReader.ReadOwnedAsync(state, timeout.Token);
+                await Console.Error.WriteLineAsync(strict.FieldPresenceVerified
+                    ? "Strict quota field presence verified. Account continuity, reset semantics and comparison with Copilot's display remain unverified."
+                    : "Strict quota source unavailable; no allowance values were substituted.");
+                await Console.Out.WriteLineAsync(JsonSerializer.Serialize(strict, new JsonSerializerOptions { WriteIndented = true }));
+                return strict.Available ? 0 : 1;
+            }
             Directory.CreateDirectory(state);
             await using var client = new CopilotClient(new CopilotClientOptions
             { BaseDirectory = state, WorkingDirectory = state, UseLoggedInUser = true, LogLevel = CopilotLogLevel.Error });
