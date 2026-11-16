@@ -101,8 +101,8 @@ When a harness runs low, the overseer proposes a hand-over, and the rules go wit
 
 ## How it uses Relate
 
-Relate is the only database. It holds the ledger of who was told what, and the two questions this product answers
-are paths through it. A table could hold the facts. Only a graph answers them in one statement.
+Relate is the only database. It holds the ledger of who was told what; deliveries, stale work and provenance
+are graph paths. The mind host writes fixed, parameterized Cypher. Models never write or approve ledger facts.
 
 **What the graph models.** Ten labels, written by the app and never by a model:
 
@@ -144,8 +144,9 @@ MATCH (c:Check {id: $check})-[:CHECKED_AGAINST]->(a:Artifact)<-[:PRODUCED]-(s:Se
 RETURN c.passed, a.id, s.id, p.id, r.id, i.author, i.text
 ```
 
-Both ran on Relate 1.0.1 against the demo story and returned the expected rows. A small read over Bolt from .NET
-took about half a millisecond. The seed and the queries are in [`lab/09-agentmemory-on-relate`](lab/09-agentmemory-on-relate).
+Both queries run against Relate 1.0.1 in the replay and integration tests. The illustrative stale query above
+shows five revision hops; the runtime follows the full revision history. The approved schema and queries are
+in [`src/Constellate.Contracts`](src/Constellate.Contracts).
 
 **Which storage mode, and why.**
 
@@ -153,7 +154,7 @@ took about half a millisecond. The seed and the queries are in [`lab/09-agentmem
 |---|---|---|
 | Working store | A directory, held open by `relate serve` and reached over Bolt | One writer, every query in one place, and AgentMemory can share it |
 | Shared mind | Markdown files, one for each node | A rule travels with `git clone` and is reviewed in a pull request |
-| Snapshot | One `.rl` file | The replay that needs no key, and the store a judge can open |
+| Snapshot (planned) | One `.rl` file | An inspectable release artifact for judges |
 
 A home store in your profile comes later, with the view of all your workspaces.
 
@@ -161,11 +162,13 @@ A home store in your profile comes later, with the view of all your workspaces.
 
 | Path | What | In Git |
 |---|---|---|
-| `.relate/` | The working store | No. The folder ignores itself |
-| `.mind/` | The shared mind: one Markdown file for each rule, each revision and each of your sentences | Yes |
-| `demo/checkpoint-story.rl` | The snapshot of the demo story | Yes |
+| `.relate/replay/run-*/store/` | A fresh isolated store for each launcher run; retained after exit | No |
+| `.mind/` (live host configuration) | Approved rules, revisions and exact words exported as Markdown | Intended for Git; presentation replay does not create it |
+| `demo/checkpoint-story.events.jsonl` | The authored 21-event checkpoint story | Yes; design data, not a live recording |
+| `tools/relate/bin/` | Downloaded, checksum-verified native Relate binary | No |
+| `demo/checkpoint-story.rl` (planned) | Inspectable release snapshot | Not created yet |
 
-None of the three is in the repository yet. They arrive with the code.
+The launcher opens no live store and exports no shared mind. Tests use their own temporary stores.
 
 ## How it works
 
@@ -174,18 +177,40 @@ None of the three is in the repository yet. They arrive with the code.
 - **Recorders** turn what a harness does into one kind of event.
 - **The mind host** serves four tools to agents: `read_decision`, `list_decisions`, `read_evidence` and `propose_revision`. Agents have no tool that approves.
 - **The observatory** draws every event, and replays a recorded story with no key and no harness.
-- **Relate** is the only database. The ledger is written directly as Cypher. [AgentMemory](https://www.nuget.org/packages/AgentMemory) runs unchanged on the same store as the memory layer.
+- **Relate** is the only database. The ledger is written directly as Cypher. Compatibility with [AgentMemory](https://www.nuget.org/packages/AgentMemory) on Relate is checked; the product's memory layer is still to come.
 
 ## Setup and run
 
-There is no app to run yet. The build starts on 16 November 2026, and this section gets its commands on the day
-something becomes runnable. The first is the replay, due on 20 November: one command that plays the recorded
-story with no key and no harness.
+From a checkout, install the .NET 10 SDK and PowerShell 7 (`pwsh`). Then run:
 
-What runs today is the check behind the design, in [`lab/09-agentmemory-on-relate`](lab/09-agentmemory-on-relate):
-the demo story as a seed, the two queries above, the Neo4j driver for .NET against `relate serve`, and AgentMemory
-unchanged on Relate. It needs the .NET 10 SDK and the Relate 1.0.1 binary. Its README has each command and what it
-printed on Linux. The commands for Windows are there too, and they have not been run.
+```powershell
+pwsh -File ./demo/replay.ps1
+```
+
+The launcher downloads the pinned Relate 1.0.1 binary, verifies its SHA-256, creates an isolated store, imports
+the authored story and opens the Avalonia Workspace view. No API key or attached harness is needed. Choose
+`-Moment Waiting`, `Impact` or `Passing`, or scrub events in the app. The replay composer is read only.
+
+For a terminal check without opening a window:
+
+```powershell
+pwsh -File ./demo/replay.ps1 -Verify -Moment Passing
+```
+
+This command ran on Windows on 16 November: exit0, 21 committed/applied events, only chat1 stale, and a
+passing-check path to the exact rule sentence. It replays authored check results; it does not run a harness
+or a recovery check. It prints the store path and shuts down its owned Relate child before exiting.
+
+To run the actual process recovery checks, host/ledger integration and application tests:
+
+```powershell
+dotnet test Constellate.slnx -c Release
+```
+
+The integrated Windows run passed 243 tests with no failures or skips. It includes actual interrupted/resumed
+fixture processes (R1:23/24, missing17; R2:24/24), HTTP/MCP, real Relate and headless app rendering. Budget and
+Memory each still have a scaffold test; those passes do not establish their features. Native desktop visual
+acceptance and macOS/Linux execution remain outstanding. Packaged builds will remove the SDK prerequisite.
 
 ## How we build it
 
@@ -208,9 +233,11 @@ The plan is in [`docs/design/build-plan.md`](docs/design/build-plan.md). A codin
 | Part | State |
 |---|---|
 | Design | Done: twelve documents in [`docs/design`](docs/design), 28 mock-ups, one visual language |
-| Checks on Relate | Done on Linux: the Neo4j driver for .NET passed six of six checks in three versions, and AgentMemory 2.3.1 passed 13 of 13 steps, unchanged |
-| Checks on Windows | Not run yet. They are the first job on Monday 16 November |
-| Code | None yet. The build starts on 16 November 2026 |
+| Recorded loop | Store, host, fixture/checks and read-only Workspace replay integrated and reviewed; 243 Windows tests pass |
+| Live Copilot | Read-only Agent Host feasibility and unchanged AgentMemory hook-helper compatibility verified; live identity binding/connector work in progress |
+| App | Workspace waiting/impact/passing and real-store replay lifetime implemented; Timeline, Memory and live composer follow |
+| Additions and release | Budget, memory layer, other harnesses, self-contained packages, snapshot and video remain to be built |
+| Other platforms | Windows verified; macOS/Linux CI configured but not yet executed |
 
 ## What is in this repository
 
@@ -221,6 +248,7 @@ The plan is in [`docs/design/build-plan.md`](docs/design/build-plan.md). A codin
 | [`docs/images`](docs/images) | The logo, the animated loop and the figures of this page |
 | [`docs/agent-kickoff.md`](docs/agent-kickoff.md) | The prompts that start a coding agent on the build |
 | [`docs/reuse.md`](docs/reuse.md) | What the build takes from earlier work |
+| [`docs/execution-plan.md`](docs/execution-plan.md) | Current track state, review reports and command evidence |
 | [`AGENTS.md`](AGENTS.md) | The standing rules for every coding agent in this repository |
 | [`lab`](lab) | The test code and queries behind every "this ran" in the design |
 
@@ -231,8 +259,8 @@ The rules ask for this to be explicit.
 - **Relate capabilities:** Cypher with quantified path patterns, the Bolt server `relate serve`, a directory store,
   the Markdown store format, a single-file snapshot made with `relate clone`, and unique constraints. Vector and
   full-text search come with the memory layer.
-- **Reused, from the author's earlier work:** [AgentMemory](https://www.nuget.org/packages/AgentMemory) for the memory layer and AgentEval for behaviour checks, both as packages. The canvas follows the approach of the author's DemoBrain render engine. [`docs/reuse.md`](docs/reuse.md) lists everything taken, file by file.
-- **Third-party:** Relate by Neo4j, the Neo4j driver for .NET, Avalonia, SkiaSharp, the MCP SDK for C#, and the GitHub Copilot SDK.
+- **Earlier work:** [AgentMemory.McpHost](https://www.nuget.org/packages/AgentMemory.McpHost) is exercised unchanged as a hook helper. AgentMemory and AgentEval product integrations follow later as packages. Read-only reference projects informed patterns; no reference file was copied. [`docs/reuse.md`](docs/reuse.md) records the sources and licences.
+- **Third-party:** Relate by Neo4j, the Neo4j driver for .NET, Avalonia/Skia, the MCP SDK for C#, Inter and JetBrains Mono. VS Code's Agent Host protocol informs the local recorder; its source is referenced, not bundled.
 - **AI tools:** the design documents and mock-ups were made with Claude. Codex wrote an implementation brief that gave the demo its story. The code is written with coding agents, which are also the harnesses under test: GitHub Copilot, Claude Code and Codex.
 
 ## The name

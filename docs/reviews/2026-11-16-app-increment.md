@@ -61,3 +61,23 @@ On46598c5, coordinator ran dotnet test Constellate.slnx -c Release: exit0,235 pa
 0 skipped. App20,Host52,Store31,Ahp29,Hooks4,Contracts68,Mind6,Checks13,fixture10; Budget and Memory
 still have one scaffold test each. Those two passes do not establish their features. D's later
 runtime-composition work is not included in this235-test checkpoint.
+
+## Owned real-store replay runtime
+
+Implementation9707076 is integrated in8eea9ac. ReplaySession starts one checksum-verified
+Relate child in a fresh run directory, loads authored events through B, reads back canonical
+records and gives their projection to the desktop. It starts no HTTP listener or model and
+supplies no shared-mind export path. CLI options select the file, binary, isolated root and moment.
+The --verify-replay path queries the actual store without initializing Avalonia.
+
+Independent correctness reviewer plan_scope_review accepted the runtime after withdrawing an
+incorrect architecture concern: installer and runtime consistently select OSArchitecture.
+Independent design reviewer recorder_design_review identified a shutdown deadlock risk after
+the UI dispatcher stops. The owner reproduced it with a non-pumping synchronization context,
+then moved invocation of asynchronous disposal onto Task.Run. Re-review closed the finding;
+real child cleanup uses the same boundary. App's complete suite now passes28/28,0 skipped.
+
+The coordinator reran dotnet test Constellate.slnx -c Release on8eea9ac: exit0,243 passed,
+0 failed,0 skipped. Native visual acceptance, macOS/Linux execution, live capture and the later
+views/composer were not run. Headless runtime-passing.png was inspected by the implementation
+owner; its contents remain authored design data.

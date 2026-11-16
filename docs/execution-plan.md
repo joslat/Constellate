@@ -10,12 +10,16 @@ not approve contracts or change product scope.
 - Authority: the user explicitly approved P1-P9 and granted [standing autonomous build authority](build-authority.md), including contract amendments and sensible track/task replanning without repeated questions.
 - Goal: amended to include that full authority and verified active through native goal readback.
 - Contracts: P1-P9 applied, independent correctness/design review accepted, and all six findings fixed with failing-before/passing-after regression evidence.
-- Current work: recorded-loop implementation in isolated track worktrees; A coordinator, D app worker, E fixture/checks worker and B host worker.
-- Track implementation: E's reviewed first increment is integrated (5310082, wiring6120183).
-  A's reviewed28-test store increment with shared MindPolicy is integrated50354a2. B's reviewed
-  34-host/6-policy-test increment is integratede79bec6. Their reviewed real HTTP/MCP/Relate/fixture
-  loop is integrated142812e and passes; Host now35 tests. C's reviewed29-test feasibility spike is integrated2b12d8b. D's six-test actual
-  headless frame/screens are frozen for independent review; native preview process is cleaned up.
+- Current work: close the recorded-loop integration checkpoint, then advance live Copilot binding,
+  a session-bound MCP bridge, and D's recorded Timeline/Memory views in owned worktrees.
+- Recorded-loop evidence: real A/B/E process/HTTP/MCP/Relate loop, canonical app parity and the
+  isolated D/H launcher pass. The launcher imports authored events; it does not execute a harness.
+  Native desktop visual acceptance remains outstanding; headless comparisons cover the three
+  Workspace moments. This is Gate1 implementation readiness, not whole-track or live-loop completion.
+- Latest integrated command: dotnet test Constellate.slnx -c Release on8eea9ac: exit0,
+  243 passed,0 failed,0 skipped. A31, Mind6, Host52, C29+4, D28, E13+10, Contracts68;
+  F/G each still have one scaffold test. The H launcher is integrated in421dc3c and its
+  root-checkout verification also exits0; the owned child was confirmed stopped.
 - Readiness review: [independent findings](reviews/2026-11-16-plan-readiness.md); milestone slices and shared ownership recorded in [track-increments.md](track-increments.md).
 - Git baseline: f7fff53 established the reviewed contracts/design/scaffold (192 files); local
   binaries/stores/reference paths remain ignored. Owned worktrees exist under .worktrees/ for
@@ -41,14 +45,14 @@ record the 15 November run. These are historical results, not checks rerun on 16
 
 | Track | State | Prerequisite | Acceptance evidence required |
 |---|---|---|---|
-| A Store | Reviewed/integrated;28 real tests and real host loop pass | App composition, later runtime integration | Real Relate tests; chat-1 through FindStaleAsync; seed/replay parity |
-| B Mind host | Reviewed/integrated;35+6 tests and real loop pass | Init/config later | Scripted eight-step client without harness/window |
-| C Recorder | Reviewed feasibility YES;29 tests pass | Gate 1 for live work | Real Copilot events within a second, with calls/stops; Agent Host decision by 19 November |
-| D App | Initial six-test increment; reviews running | A/B lifetime wiring | Current mockup comparisons for each required view |
+| A Store | Reviewed/integrated;31 real tests, host loop and portable Markdown identity pass | Later live configuration | Live persistence/recovery and later shared-store integrations |
+| B Mind host | Reviewed/integrated;52+6 tests; session-bound stdio bridge in progress | Positive live session binding | Real chats using the four tools; composer remains human-only |
+| C Recorder | Reviewed feasibility YES;29 AHP+4 actual helper tests; owned-session binding in progress | Bound connector for live capture | Real Copilot events within a second, with calls/stops and exact file identities |
+| D App | Reviewed Workspace/runtime28 tests; Timeline/Memory slice in progress | Live host/composer later | Current mockup comparisons for every required view and native acceptance |
 | E Fixture/checks | Gate1 process checks/receipts integrated;10+13 tests pass | Gate2 AgentEval later | Actual R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | Not started | Gate 1 for first reader; Gate 2 for later additions | Copilot gauge agrees with source; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
-| H Demo/submission | Not started | Recorded loop for replay; freeze for final packaging | New-user one-command replay, inspectable snapshot, platform builds and submission artifacts |
+| H Demo/submission | Initial one-command authored replay integrated/tested | Live recording; freeze for final packaging | New-user run, inspectable snapshot, platform builds and submission artifacts |
 
 ## Review and integration ledger
 
@@ -64,11 +68,14 @@ integration revision, acceptance outcome and remaining risks. Use docs/reviews/ 
 
 ## Next actions
 
-1. P1-P9 and standing autonomous build authority are explicitly approved and recorded.
-2. Contract application is written; 54 focused tests pass, the solution builds without warnings/errors and real Relate validates the schema constraints.
-3. Independent correctness/design reviews and re-review accepted the corrected contracts; [findings and full evidence](reviews/2026-11-16-contract-application-review.md) are recorded.
-4. Reviewed baseline f7fff53 and four track worktrees are established.
-5. Execute the recorded loop, independent reviews and integration; no track is accepted yet.
+1. Preserve the reviewed recorded loop and publish exact runnable commands in the integration-session README.
+2. Review and integrate C's owned test-session control and B's private single-session stdio bridge;
+   metadata supplied by a caller must never create or select host authority.
+3. Bind one newly owned Copilot test chat before sending a task; observe actual events and file
+   versions, then wire the live host/composer path. Do not touch unrelated existing sessions.
+4. Complete D's recorded Timeline/Memory views and independent reviews; then compose live updates.
+5. Add E's AgentEval behavior checks and F's first observed Copilot budget reader once dependencies
+   permit. Later additions retain the build plan's order; no gate or cut has moved.
 
 All eight track briefs now exist, including [C](tracks/C-recorder.md),
 [F](tracks/F-budget-and-handover.md), [G](tracks/G-memory.md) and
