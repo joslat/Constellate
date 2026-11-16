@@ -18,6 +18,12 @@ One working Relate store serves one workspace in v1. Validate every referenced s
 artifact and interaction against it. Paths, roles, author, How and SourceId do not grant authority.
 The shared Markdown mind is also Relate. No model approves or rewrites the user's rule.
 
+Live startup may initialize/verify Workspace, Task, Harness and HAS_TASK from trusted factory
+configuration. This is not a network or RecordAsync bootstrap capability and cannot create a
+Decision, Revision, Interaction or HEAD. Reject conflicting metadata or another workspace before
+changing anything. Preserve that configuration with a recording so an empty replay can initialize
+the same environment. The authored fixture instead carries its metadata in replay bootstrap events.
+
 ## Nodes, properties and keys
 
 | Label | Unique identity | Other properties |
@@ -112,6 +118,18 @@ Persist canonical JSON and immutable receipt metadata under the SceneEvent infra
 in the same Relate store. Constrain (workspace, sourceId) and (workspace, seq). ConstellateSchema
 has id constellate-ledger and version 1, with operational sequence metadata outside the story.
 Fail startup for an unsupported version rather than overwriting it.
+
+RecordAsync takes an explicit in-process EventContext alongside the event. B creates it from
+authenticated registration and policy, never from HTTP/MCP JSON. It binds Workspace, exact Session
+(null means workspace-only), Harness, SourceOwner, NormalizedHow and effect-specific capabilities.
+A validates scope and reserved host identity capability before receipt lookup, then compares the
+persisted source owner. Recognition by SceneEventValidation and EventContext.CanProject are both
+required for projection. Unsupported/unauthorized effects remain raw-only; an identical retry
+never upgrades the original disposition. Bootstrap is honored only in factory-selected replay.
+Live approval is the internal composer path; external registration never grants that capability.
+ComposerWords requires Words capture authority. Its provenance is distinct from recorder Words and is persisted only as infrastructure
+metadata; live ApproveRevisionAsync accepts only a composer-origin Interaction. Neither author=you
+nor a client-supplied SourceOwner/How/prefix establishes trust. Context cannot enable replay.
 
 Check current source/workspace/session capabilities and identity ownership before receipt lookup
 and append, including retries. Reserve host: SourceIds for internally derived check, approval and

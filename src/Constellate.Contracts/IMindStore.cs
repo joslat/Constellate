@@ -16,7 +16,7 @@ public interface IMindStore
 
     // Live Seq=0; trusted replay is selected by application configuration, never an event field.
     // Canonical event/receipt are immutable. Current projection/export metadata is separate.
-    Task<RecordedEvent> RecordAsync(SceneEvent observed, CancellationToken ct);
+    Task<RecordedEvent> RecordAsync(SceneEvent observed, EventContext context, CancellationToken ct);
 
     Task<IReadOnlyList<StaleHolder>> FindStaleAsync(string key, CancellationToken ct);
     Task<IReadOnlyList<Provenance>> TraceAsync(string checkId, CancellationToken ct);

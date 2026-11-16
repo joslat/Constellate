@@ -10,15 +10,14 @@ not approve contracts or change product scope.
 - Authority: the user explicitly approved P1-P9 and granted [standing autonomous build authority](build-authority.md), including contract amendments and sensible track/task replanning without repeated questions.
 - Goal: amended to include that full authority and verified active through native goal readback.
 - Contracts: P1-P9 applied, independent correctness/design review accepted, and all six findings fixed with failing-before/passing-after regression evidence.
-- Current work: establish the reviewed integration baseline and start recorded-loop track worktrees.
-- Track implementation: not started yet; the former user-approval blocker is resolved. The coordinator is validating the applied contracts before downstream work.
+- Current work: recorded-loop implementation in isolated track worktrees; A coordinator, D app worker, E fixture/checks worker and B host worker.
+- Track implementation: A/D/E started. E's initial recovery experiment is ready for independent review; B follows the reviewed authority amendment.
 - Readiness review: [independent findings](reviews/2026-11-16-plan-readiness.md); milestone slices and shared ownership recorded in [track-increments.md](track-increments.md).
-- Git baseline: initial design and scaffold files remain untracked as observed on 16 November;
-  establish a reviewed baseline before creating implementation worktrees, without committing local data.
-- Baseline preparation: [read-only inventory](reviews/2026-11-16-baseline-readiness.md) confirmed
-  commit 61127d0 has only LICENSE tracked; the candidate design/scaffold set had 180 files before
-  that report was added. Local lab binaries/stores and reference paths are ignored. Recheck Git's
-  global-ignore access in the normal context before the eventual baseline commit.
+- Git baseline: f7fff53 established the reviewed contracts/design/scaffold (192 files); local
+  binaries/stores/reference paths remain ignored. Owned worktrees exist under .worktrees/ for
+  store, mind-host, app and fixture-and-checks, on corresponding track branches.
+- Event authority: [reviewed amendment](reviews/2026-11-16-event-authority-amendment.md) adds an
+  explicit trusted EventContext argument; network event shape and ten operations remain unchanged.
 
 ## Evidence already available
 
@@ -38,11 +37,11 @@ record the 15 November run. These are historical results, not checks rerun on 16
 
 | Track | State | Prerequisite | Acceptance evidence required |
 |---|---|---|---|
-| A Store | Not started | Approved contracts | Real Relate tests; chat-1 through FindStaleAsync; seed/replay parity |
-| B Mind host | Not started | Approved contracts; test double first, A for real integration | Scripted eight-step client without harness/window |
+| A Store | Implementing Gate 1 | Approved contracts | Real Relate tests; chat-1 through FindStaleAsync; seed/replay parity |
+| B Mind host | Starting Gate 1 | Reviewed authority amendment; test double first, A for real integration | Scripted eight-step client without harness/window |
 | C Recorder | Not started | Approved contracts for spike; Gate 1 for live work | Real Copilot events within a second, with calls/stops; Agent Host decision by 19 November |
-| D App | Not started | Approved contracts; authored fixture first | Current mockup comparisons for each required view |
-| E Fixture/checks | Not started | Approved contracts; B/A for receipt integration | Actual R1 failure and R2 pass, both reaching the store |
+| D App | Implementing Gate 1 | Approved contracts; authored fixture first | Current mockup comparisons for each required view |
+| E Fixture/checks | Initial implementation; review next | B/A for receipt integration | Actual R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | Not started | Gate 1 for first reader; Gate 2 for later additions | Copilot gauge agrees with source; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
 | H Demo/submission | Not started | Recorded loop for replay; freeze for final packaging | New-user one-command replay, inspectable snapshot, platform builds and submission artifacts |
@@ -61,13 +60,13 @@ integration revision, acceptance outcome and remaining risks. Use docs/reviews/ 
 1. P1-P9 and standing autonomous build authority are explicitly approved and recorded.
 2. Contract application is written; 54 focused tests pass, the solution builds without warnings/errors and real Relate validates the schema constraints.
 3. Independent correctness/design reviews and re-review accepted the corrected contracts; [findings and full evidence](reviews/2026-11-16-contract-application-review.md) are recorded.
-4. Establish the reviewed integration baseline, preserving local-only data exclusions.
-5. Create owned track worktrees and execute the recorded loop under the two-review acceptance process.
+4. Reviewed baseline f7fff53 and four track worktrees are established.
+5. Execute the recorded loop, independent reviews and integration; no track is accepted yet.
 
 All eight track briefs now exist, including [C](tracks/C-recorder.md),
 [F](tracks/F-budget-and-handover.md), [G](tracks/G-memory.md) and
 [H](tracks/H-demo-and-submission.md). They were added as documentation-only work and checked for
-required sections, links, verification targets and whitespace. All implementation remains unstarted.
+required sections, links, verification targets and whitespace. Implementation has now begun.
 Use [track-increments.md](track-increments.md) to keep each gate's scope separate from whole-track completion.
 
 The user answered "Approve P1-P9 and proceed" and then explicitly authorized sensible autonomous

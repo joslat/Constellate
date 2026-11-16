@@ -251,7 +251,7 @@ public static class SceneEventValidation
         item.ValueKind == JsonValueKind.String && item.GetString() == expected;
 
     private static void Identifier(JsonElement value, string name) => Text(value, name, ContractLimits.MaxIdentifierLength);
-    private static void Identifier(string? value)
+    public static void Identifier(string? value)
     {
         if (string.IsNullOrWhiteSpace(value) || value.Length > ContractLimits.MaxIdentifierLength)
             Invalid("An identifier is blank or too long.");

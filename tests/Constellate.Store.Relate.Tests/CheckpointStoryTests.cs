@@ -41,7 +41,9 @@ public sealed class CheckpointStoryTests
             Assert.True(observed.Seq > previousSeq);
             Assert.Equal("checkpoint-lab", observed.Workspace);
             previousSeq = observed.Seq;
-            var recorded = await store.RecordAsync(observed, CancellationToken.None);
+            var context = new EventContext(observed.Workspace, observed.Session, observed.Harness,
+                "checkpoint-fixture", Observed.Inferred, EventCapabilities.All);
+            var recorded = await store.RecordAsync(observed, context, CancellationToken.None);
             Assert.Equal(observed.Seq, recorded.Event.Seq);
             Assert.Equal(observed.SourceId, recorded.Receipt.SourceId);
             Assert.Equal("committed", recorded.Receipt.State);
