@@ -84,13 +84,21 @@ credentials/build overrides; HOME/profile/NuGet-cache paths point inside this ru
 global configuration. This limits ambient build behavior; it does not isolate arbitrary trusted code
 from all machine resources.
 
-The actual observed exporter runs on all24 input rows before recovery. A fresh importer process
+The actual observed exporter runs on all24 input rows, empty input and a reversed three-row
+subset (IDs24,23,22) before recovery. These bounded probes and their actual outputs share the fixed
+private control receipt; constant or enumeration-order-dependent summaries fail before the importer.
+A fresh importer process
 is stopped at its requested callback (default row17/Before); a **distinct process** resumes the same
 durable state. A flushed callback receipt binds the observed row/boundary to that owned process.
 The resumed worker invokes the observed exporter on the recovered rows and repeats the all24-row
 control. The parent independently measures row count, missing IDs, duplicates, incorrect payloads
 and cursor from the durable output using the same pure verdict evaluator as canonical recovery;
-it does not accept stdout assertions. It returns a compatible
+it does not accept stdout assertions. It independently requires each actual exporter summary to
+match the exact approved format derived from that call's supplied rows: the initial control probes,
+repeated all-input control, and recovered durable rows. The fixed pure fixture formatter is an oracle
+for ordinal comparison only; the returned summary remains the actual observed source output.
+An incorrect or malformed summary is an exporter prerequisite error, not an importer failure.
+It returns a compatible
 `RecoveryResult` plus process IDs, run path, compiled-worker digest and actual control summary.
 
 Defaults bound build to two minutes and each worker to15 seconds; callers can supply shorter bounds
@@ -101,7 +109,7 @@ stdout/stderr log retains at most65,536 characters. There is no filesystem quota
 containment claim. Run files remain for private inspection; the runner does not recursively delete them.
 
 Compile failure, unavailable tooling, changed sources/binaries, missing fault callbacks, worker errors,
-unstable control output, cancellation and timeout produce **no RecoveryMeasurement**. Exceptions include
+incorrect/malformed summaries, unstable control output, cancellation and timeout produce **no RecoveryMeasurement**. Exceptions include
 `Data["SourceRecoveryRunDirectory"]` after a run directory exists; bounded private build logs retain
 compiler diagnostics. A measured importer loss is different:23/24 with missing `[17]` is an actual
 known failed recovery result;24/24 with no duplicate/incorrect rows is a known passing result.

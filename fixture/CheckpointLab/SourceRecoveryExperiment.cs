@@ -44,6 +44,10 @@ public static class SourceRecoveryExperiment
             if (baseline.ProcessId != control.ProcessId || baseline.Summary is null || baseline.ControlSummary is null)
                 throw new InvalidDataException("Observed exporter returned an invalid control receipt.");
             await build.VerifyAsync(ct);
+            RequireSummary(baseline.Summary, DurableStateFile.Input());
+            RequireSummary(baseline.ControlSummary, DurableStateFile.Input());
+            RequireSummary(baseline.EmptySummary, []);
+            RequireSummary(baseline.SubsetSummary, DurableStateFile.Input().Reverse().Take(3));
 
             var interrupted = await build.RunWorkerAsync("interrupt", [statePath, faultPath,
                 faultRow.ToString(System.Globalization.CultureInfo.InvariantCulture), boundary.ToString().ToLowerInvariant()], limits.WorkerTimeout, ct);
@@ -60,12 +64,14 @@ public static class SourceRecoveryExperiment
             if (summary.ProcessId != resumed.ProcessId || summary.Summary is null || summary.ControlSummary != baseline.ControlSummary)
                 throw new InvalidDataException("The observed exporter control did not remain stable.");
             await build.VerifyAsync(ct);
+            RequireSummary(summary.ControlSummary, DurableStateFile.Input());
 
             // The parent measures durable output itself; importer stdout cannot claim a pass or a row count.
             var stateInfo = new FileInfo(statePath);
             if (!stateInfo.Exists || stateInfo.Length > 1_048_576) throw new InvalidDataException("Observed durable output is absent or exceeds one MiB.");
             var state = new DurableStateFile(statePath).Read();
             var evaluated = RecoveryOutput.Evaluate(state);
+            RequireSummary(summary.Summary, state.Rows);
             var measurement = new RecoveryMeasurement("observed-" + faultRow + "-" + boundary.ToString().ToLowerInvariant() + ":" + Guid.NewGuid().ToString("N"),
                 build.Importer, evaluated.Passed, state.Rows.LongLength, evaluated.Missing, faultRow, boundary.ToString().ToLowerInvariant(), DateTimeOffset.UtcNow);
             return new(new(measurement, state.Cursor, evaluated.Duplicates, evaluated.IncorrectPayloads, interrupted.ExitCode, resumed.ExitCode,
@@ -79,6 +85,13 @@ public static class SourceRecoveryExperiment
         }
     }
 
+    private static void RequireSummary(string? actual, IEnumerable<InputRow> rows)
+    {
+        // The fixed formatter is an oracle only; results retain the actual observed exporter output.
+        if (!string.Equals(actual, SummaryExport.Export(rows), StringComparison.Ordinal))
+            throw new InvalidDataException("Observed exporter summary does not match its supplied rows; no recovery result is available.");
+    }
+
     private static async Task<T> ReadAsync<T>(string path, CancellationToken ct)
     {
         var info = new FileInfo(path);
@@ -88,5 +101,6 @@ public static class SourceRecoveryExperiment
     }
 
     private sealed record WorkerFault(int ProcessId, int Row, string Boundary);
-    private sealed record WorkerSummary(int ProcessId, string Summary, string ControlSummary);
+    private sealed record WorkerSummary(int ProcessId, string Summary, string ControlSummary,
+        string? EmptySummary = null, string? SubsetSummary = null);
 }

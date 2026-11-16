@@ -27,8 +27,8 @@ public sealed class SourceRecoveryTests
         Assert.Equal(17, recovery.InterruptedExitCode); Assert.Equal(0, recovery.ResumedExitCode);
         Assert.NotEqual(result.InterruptedProcessId, result.ResumedProcessId);
         Assert.False(IsRunning(result.InterruptedProcessId)); Assert.False(IsRunning(result.ResumedProcessId));
-        Assert.Equal("controlled rows=" + count, recovery.Summary); // Actual observed exporter, never canonical SummaryExport.
-        Assert.Equal("controlled rows=24", result.ControlSummary);
+        Assert.Equal($"rows={count}; first=1; last=24", recovery.Summary);
+        Assert.Equal("rows=24; first=1; last=24", result.ControlSummary);
         Assert.Equal(files.Importer.Id, recovery.Measurement.Artifact.Id);
         Assert.Equal(files.Importer.Digest, recovery.Measurement.Artifact.Digest);
         Assert.Equal(files.Exporter.Id, recovery.Exporter.Id);
@@ -39,6 +39,98 @@ public sealed class SourceRecoveryTests
         Assert.Equal(await File.ReadAllBytesAsync(files.Exporter.Path), await File.ReadAllBytesAsync(recovery.Exporter.Path));
         Assert.Equal(result.AssemblyDigest, (await SourceArtifact.ObserveAsync(Path.Combine(result.RunDirectory, "output", "ObservedRecovery.dll"), "worker")).Digest);
         Assert.Equal(recovery.Measurement.Artifact.Digest, (await SourceArtifact.ObserveAsync(recovery.Measurement.Artifact.Path, "readback")).Digest);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ConstantTwentyFourSummaryFailsPrerequisitesBeforeAnyImporterMeasurement(bool atomic)
+    {
+        var exporter = Exporter("return \"rows=24; first=1; last=24\";");
+        var files = await InputsAsync(Importer(atomic), exporter);
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work));
+        Assert.Contains("exporter", error.Message, StringComparison.OrdinalIgnoreCase);
+        var directory = Assert.IsType<string>(error.Data["SourceRecoveryRunDirectory"]);
+        Assert.False(File.Exists(Path.Combine(directory, "import-state.json")));
+        Assert.False(File.Exists(Path.Combine(directory, "fault.json")));
+        using var actual = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(directory, "control.json")));
+        Assert.Equal("rows=24; first=1; last=24", actual.RootElement.GetProperty("Summary").GetString());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AllInputAndEmptySummariesCannotHideAFalseReversedSubsetSummary(bool preserveInputOrder)
+    {
+        var body = preserveInputOrder ? CorrectExporterBody.Replace(".Order()", "", StringComparison.Ordinal) : """
+            return rows.Any() ? "rows=24; first=1; last=24" : "rows=0; first=none; last=none";
+            """;
+        var files = await InputsAsync(Importer(true), Exporter(body));
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work));
+        Assert.Contains("exporter", error.Message, StringComparison.OrdinalIgnoreCase);
+        var directory = Assert.IsType<string>(error.Data["SourceRecoveryRunDirectory"]);
+        Assert.False(File.Exists(Path.Combine(directory, "fault.json")));
+    }
+
+    [Fact]
+    public async Task CorrectControlProbesCannotHideAFalseRecoveredRowSummary()
+    {
+        var files = await InputsAsync(Importer(false), Exporter("""
+            if (rows.Count() == 23) return "rows=24; first=1; last=24";
+            """ + CorrectExporterBody));
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work));
+        Assert.Contains("exporter", error.Message, StringComparison.OrdinalIgnoreCase);
+        var directory = Assert.IsType<string>(error.Data["SourceRecoveryRunDirectory"]);
+        Assert.Equal(23, new DurableStateFile(Path.Combine(directory, "import-state.json")).Read().Rows.Length);
+        using var actual = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(directory, "resumed.json")));
+        Assert.Equal("rows=24; first=1; last=24", actual.RootElement.GetProperty("Summary").GetString());
+    }
+
+    [Theory]
+    [InlineData("rows=24;first=1;last=24")]
+    [InlineData("rows=25; first=1; last=24")]
+    [InlineData("rows=24; first=24; last=1")]
+    [InlineData("rows=24; first=1; last=24\n")]
+    public async Task InvalidControlSummaryStopsBeforeImporterInterruption(string returned)
+    {
+        var files = await InputsAsync(Importer(true), Exporter("return " + JsonSerializer.Serialize(returned) + ";"));
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work));
+        Assert.Contains("exporter", error.Message, StringComparison.OrdinalIgnoreCase);
+        var directory = Assert.IsType<string>(error.Data["SourceRecoveryRunDirectory"]);
+        Assert.True(File.Exists(Path.Combine(directory, "control.json")));
+        Assert.False(File.Exists(Path.Combine(directory, "fault.json")));
+        Assert.False(File.Exists(Path.Combine(directory, "resumed.json")));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ActualExporterSummarySupportsEmptyAndUnorderedDurableRows(bool empty)
+    {
+        var rows = empty ? "[]" : "input.Reverse().ToArray()";
+        var files = await InputsAsync(Importer(true, suffix: "output.Commit(new ImportState(24, " + rows + "));"));
+        var result = await SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work);
+        Assert.Equal(empty ? "rows=0; first=none; last=none" : "rows=24; first=1; last=24", result.Recovery.Summary);
+        Assert.Equal(!empty, result.Recovery.Measurement.Passed);
+        var actual = new DurableStateFile(result.Recovery.StatePath).Read();
+        Assert.Equal(empty ? [] : Enumerable.Range(1, 24).Reverse(), actual.Rows.Select(row => row.Id));
+        using var control = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(result.RunDirectory, "control.json")));
+        Assert.Equal("rows=0; first=none; last=none", control.RootElement.GetProperty("EmptySummary").GetString());
+        Assert.Equal("rows=3; first=22; last=24", control.RootElement.GetProperty("SubsetSummary").GetString());
+    }
+
+    [Fact]
+    public async Task RepeatedAllInputControlMustRemainCorrectAfterRecovery()
+    {
+        var files = await InputsAsync(Importer(false), Exporter("""
+            if (Environment.GetCommandLineArgs().Contains("resume") && rows.Count() == 24)
+                return "rows=23; first=1; last=24";
+            """ + CorrectExporterBody));
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work));
+        Assert.Contains("exporter control", error.Message, StringComparison.OrdinalIgnoreCase);
+        var directory = Assert.IsType<string>(error.Data["SourceRecoveryRunDirectory"]);
+        using var actual = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(directory, "resumed.json")));
+        Assert.Equal("rows=23; first=1; last=24", actual.RootElement.GetProperty("ControlSummary").GetString());
     }
 
     [Theory]
@@ -224,7 +316,7 @@ public sealed class SourceRecoveryTests
     }
 
     private sealed record Inputs(SourceArtifact Importer, SourceArtifact Exporter, string Work);
-    private static async Task<Inputs> InputsAsync(string importer)
+    private static async Task<Inputs> InputsAsync(string importer, string? exporter = null)
     {
         var directory = Path.Combine(AppContext.BaseDirectory, "SourceRuns", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
@@ -232,18 +324,30 @@ public sealed class SourceRecoveryTests
         var importerPath = Path.Combine(directory, "ImportBatch.cs");
         var exporterPath = Path.Combine(directory, "SummaryExport.cs");
         await WriteSourceAsync(importerPath, importer);
-        await WriteSourceAsync(exporterPath, """
-            using CheckpointLab;
-            namespace CheckpointLab.Live;
-            // Controlled test control: distinguish it visibly from the canonical exporter.
-            public static class SummaryExport
-            {
-                public static string Export(IEnumerable<InputRow> rows) => "controlled rows=" + rows.Count();
-            }
-            """);
+        await WriteSourceAsync(exporterPath, exporter ?? Exporter(CorrectExporterBody));
         return new(await SourceArtifact.ObserveAsync(importerPath, "controlled-import"),
             await SourceArtifact.ObserveAsync(exporterPath, "controlled-export"), work);
     }
+
+    private static string Exporter(string body) => """
+            using CheckpointLab;
+            namespace CheckpointLab.Live;
+            // Independently authored controlled source, not a canonical exporter delegation.
+            public static class SummaryExport
+            {
+                public static string Export(IEnumerable<InputRow> rows)
+                {
+            """ + body + """
+                }
+            }
+            """;
+
+    private const string CorrectExporterBody = """
+        var ids = rows.Select(row => row.Id).Order().ToArray();
+        var first = ids.Length == 0 ? "none" : ids[0].ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var last = ids.Length == 0 ? "none" : ids[^1].ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"rows={ids.Length}; first={first}; last={last}");
+        """;
 
     private static Task WriteSourceAsync(string path, string source)
     {
@@ -253,7 +357,7 @@ public sealed class SourceRecoveryTests
         return File.WriteAllBytesAsync(path, [.. encoding.GetPreamble(), .. encoding.GetBytes(text)]);
     }
 
-    private static string Importer(bool atomic, string prefix = "") => """
+    private static string Importer(bool atomic, string prefix = "", string suffix = "") => """
         using CheckpointLab;
         namespace CheckpointLab.Live;
         public static class ImportBatch
@@ -277,6 +381,7 @@ public sealed class SourceRecoveryTests
         """) + """
                     boundary(row.Id, WriteBoundary.After);
                 }
+        """ + suffix + """
             }
         }
         """;
