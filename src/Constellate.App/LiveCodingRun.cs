@@ -14,9 +14,11 @@ internal interface ILiveCodingRun : IAsyncDisposable
     Task<CodingExecutionFacts> ExecuteImporterOnceAsync(CancellationToken ct);
     Task<CodingExecutionFacts> ExecuteControlOnceAsync(CancellationToken ct);
     Task<CodingExecutionFacts> ExecuteProposerOnceAsync(string check, string artifact, CancellationToken ct);
+    Task<CodingExecutionFacts> ExecuteFixerOnceAsync(CancellationToken ct);
     CodingExecutionFacts? ImporterExecution { get; }
     CodingExecutionFacts? ControlExecution { get; }
     CodingExecutionFacts? ProposerExecution { get; }
+    CodingExecutionFacts? FixerExecution { get; }
     bool Prepared { get; }
     CodingRunStatus Status { get; }
     CodingRecordingStatus RecordingStatus { get; }
@@ -66,6 +68,7 @@ internal sealed class LiveCodingRun(LiveCodingInputs inputs) : ILiveCodingRun
     public CodingExecutionFacts? ImporterExecution => Execution(CodingRole.Importer);
     public CodingExecutionFacts? ControlExecution => Execution(CodingRole.Control);
     public CodingExecutionFacts? ProposerExecution => Execution(CodingRole.Proposer);
+    public CodingExecutionFacts? FixerExecution => Execution(CodingRole.Fixer);
     private CodingExecutionFacts? Execution(CodingRole role)
     {
         var facts = contexts.SingleOrDefault(context => context.Role == role)?.ExecutionStatus;
@@ -81,6 +84,8 @@ internal sealed class LiveCodingRun(LiveCodingInputs inputs) : ILiveCodingRun
         run.BindProposerEvidence(context, check, artifact);
         return run.ExecuteOnceAsync(context, BaselineInstructions.Proposer(inputs.TaskId, check), ct);
     }
+    public Task<CodingExecutionFacts> ExecuteFixerOnceAsync(CancellationToken ct) =>
+        run.ExecuteOnceAsync(contexts.Single(context => context.Role == CodingRole.Fixer), BaselineInstructions.Fixer(inputs.TaskId), ct);
     public async Task CreateAsync(CancellationToken ct)
     {
         contexts = await run.CreateAsync(ct).ConfigureAwait(false);

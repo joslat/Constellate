@@ -284,6 +284,8 @@ public sealed class BaselineGenerationTests
         public CodingExecutionFacts? ImporterExecution { get; private set; }
         public CodingExecutionFacts? ControlExecution { get; private set; }
         public CodingExecutionFacts? ProposerExecution => null;
+        public CodingExecutionFacts? FixerExecution => null;
+        public Task<CodingExecutionFacts> ExecuteFixerOnceAsync(CancellationToken ct) => throw new NotSupportedException();
         public Task<CodingExecutionFacts> ExecuteProposerOnceAsync(string check, string artifact, CancellationToken ct) => throw new NotSupportedException();
         public Task CreateAsync(CancellationToken ct) => startup.CreateAsync(ct);
         public Task StartRecordingAsync(CancellationToken ct) => startup.StartRecordingAsync(ct);

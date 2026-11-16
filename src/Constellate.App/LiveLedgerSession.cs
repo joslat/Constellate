@@ -23,6 +23,7 @@ public sealed class LiveLedgerSession : IAsyncDisposable
     private Task? shutdown;
     private Attempt? attempt;
     public ReplayController Controller { get; }
+    internal IReadOnlyList<RecordedEvent> CanonicalSnapshot => Array.AsReadOnly(Volatile.Read(ref previous).ToArray());
 
     private sealed record Attempt(string Candidate, string Words, string Interaction, DateTimeOffset CapturedAt);
     public sealed record SendResult(bool Saved, string Message);
@@ -83,7 +84,7 @@ public sealed class LiveLedgerSession : IAsyncDisposable
                     SceneEventJson.Serialize(records[i].Event) != SceneEventJson.Serialize(previous[i].Event))
                     throw new InvalidDataException("The ledger prefix changed.");
             var document = ReplayDocument.Connected(workspace, records);
-            previous = records;
+            Volatile.Write(ref previous, records);
             Publish(() => Controller.Receive(document));
             return true;
         }
