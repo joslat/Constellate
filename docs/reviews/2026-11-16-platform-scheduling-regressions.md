@@ -183,3 +183,135 @@ pending file does not prove successful flush/close or failed File.Move. Authoriz
 allowlisted Commit operation diagnostics on the original caught exception, preserving rethrow,
 durability and no-measurement semantics. Deterministic real-file faults and two reviews precede
 acceptance. No retry/delay, ACL/security setting, timeout or speculative durability fix is added.
+
+The diagnostic candidate directly catches pending-open/serialize/flush/close/publish exceptions
+instead of guessing from the last entered phase. Explicit finally-disposal retains the prior
+using semantics, including a close failure replacing an earlier body failure. Best-effort fixed
+Data tagging cannot replace the original error; the worker emits only the five allowlisted tags
+as an optional suffix. Ordinary worker failures keep the prior fixed output. Four new requirements
+fail before wiring, then10 focused cases pass,0 failures/skips. Full fixture verification and both
+independent reviews remain pending; this is diagnostics, not an incident fix.
+
+The owner freezes exactly five fixture paths in1c76c893ea2a0377e188cac8055a81a92c39fced on173eb96,
+clean tree/whitespace guards passing. Full original22814 terminates58 passed/0 failed/0 skipped,
+exit0,2minutes5seconds. Final design review closes at that hash with no required findings after
+source/whitespace checks only. Correctness review and independent focused verification remain
+pending. Serialize/flush/close runtime faults have not been injected; only source inspection
+covers those direct catch points. Original incident directories remain unchanged.
+
+Final correctness also closes1c76c89 with no material findings and independently runs the exact
+ten-case filter from LiveSourceRecovery.md using --no-build --no-restore and console-minimal:
+10 passed/0 failed/0 skipped, exit0,23seconds; original3188 terminal. It verifies direct-operation
+provenance, original exception/disposal behavior, strict suffix and no measurement/privacy.
+Root integrates the five-path diagnostic increment and starts one new full solution verification
+with visible output on original30093. This new source permits precise operation reporting if the
+access failure recurs; a passing run will not establish an incident fix.
+
+Original30093 on cfd9db6 terminates exit1:11 suites,1123 passed/1 failed/0 skipped; fixture57/1/0.
+Only ExplicitDotnetHostRunsBuildAndEveryWorkerWithoutReadingOrMutatingAmbientHostSelection fails,
+before its requested interruption. Exact retained copied source bytes match its original host-check
+templates. Interrupt stderr is exactly the fixed87-byte line
+`source-recovery-fault phase=import category=access hresult=80070005 operation=publish`
+at15:30:44.624UTC. The directly caught call is File.Move(temporary,path,overwrite:true). Durable
+state has cursor12/12 correct rows; pending state has cursor13/13 correct rows. Initial control
+receipt/probes pass; fault and resumed receipts are absent and resume never starts. The files are
+currently neither read-only nor redirected; this later observation does not establish denial origin.
+
+Next is a bounded read-only owned-handle and current rename/delete-permission audit. One isolated
+owned-file sharing probe may test whether a deliberately held source/target lacking delete-sharing
+reproduces that same category/HResult. It cannot identify the original actor or justify a speculative
+retry/ACL/publication-strategy change. Original failure artifacts and all actual worker sources stay
+untouched; no original-case rerun follows this full result.
+
+## Windows CI at504e433
+
+Run43895913810 completes1118/0/0 on macOS133399311672 and Linux133399312250, with freshness
+passing. Windows133399311960 terminates1116/2/0; Store64, AHP564 and fixture52 pass. Two existing
+App cases fail: BaselineGenerationTests.CloseCancelsAndDrainsTheOriginalGenerationWhileReceiptRoutesRemainLive
+times out at line112 after21seconds; LiveWorkspaceTests.FreshStartupUsesFourFixedScopesAndOnlyObservedStartsReachTheReadModel
+reports wrapped startup failure at Recording, line46, after56seconds. Neither establishes a
+production cause from the available error. A separate source-only triage examines original
+setup barriers, retained tasks and scheduling; no timing/guard weakening or retry is assumed.
+The active Proposer increment may add required internal interface members in those test files;
+any CI repair remains a distinct, reviewed change after its freeze.
+
+The safe projection now reports actual `Native crash capture: attached; no second-chance access violation observed.`
+and `Native debugger startup: exit-before-readiness=not-reported.` This establishes attachment
+compatibility in that run after the canonical argv change. It does not establish the previous
+attach-failed cause or resolve the original intermittent Relate access violation. No raw debugger
+output is emitted or uploaded. Bounded native diagnostics are now validated on actual Windows CI.
+
+The read-only publication audit finds no retained owned handle on pending/target: Commit closes
+pending before Move; ReadAllText completes before the next commit; the lifetime-exclusive handle
+belongs to the separate lock file; parent verification reads source/assembly or post-exit state.
+Later applicable-ACE aggregation shows Delete/Write allows and no matching denies, without
+establishing failure-time effective access. No file or ACL is modified.
+
+One isolated .NET10 Windows probe uses one File.Move(overwrite:true) per fresh owned case. Normal
+publication succeeds; holding pending without delete-sharing yields io/80070020; holding target
+without delete-sharing yields access/80070005, matching the incident category/code. Held cases
+retain pending and old target. All owned handles close and ignored artifacts remain. This is a
+controlled possible condition, not identification of an original holder or cause. Initial compile
+argument MSB1008 and sandbox/private-NuGet-config setup errors are corrected before its single
+execution through normal authorized build escalation; neither is product-red evidence. No retry,
+ACL/settings/publication strategy change or original worker repetition follows this probe.
+
+Source-only CI triage finds a definite fixture lifetime gap: the ten-second close assertion may
+throw while the retained whole-owner close continues, and that case lacks await-using/finally
+before Paths.Dispose. Its four sequential end receipts each allow20seconds. This establishes
+abandoned cleanup risk, not the initial delay's cause. Recording's wrapped original error is
+unavailable, so the next separate two-test-file slice adds retained cleanup/barriers and only
+fixed test diagnostic counters/category/nullable HTTP status. The Proposer source increment is
+already accepted separately; no production timing/guard change or old-case retry is made.
+
+Root additionally makes an explicit CI resource decision: add only -m:1 to the existing solution
+test command. The [MSBuild node budget](https://learn.microsoft.com/en-us/visualstudio/msbuild/msbuild-command-line-reference)
+limits project-level overlap; project coverage, TRX output, test assertions and in-framework
+concurrency remain. This is a bounded resource policy after observed overlap, not attribution
+of the CI failures. Both independent source reviews close with no findings and whitespace checks
+passing; the new combined run remains pending. Neither reviewer runs tests for this flag-only
+change. No test list, alternate launcher or timing increase is added.
+
+The separate two-file App fixture repair reproduces one failed post-assertion cleanup-barrier
+requirement and eight failed start/end sink diagnostic cases before wiring. Await-using/finally
+now retains both the original generation and close tasks; cancellation-seen and a held final-end
+receipt establish the intended cleanup ordering. Existing5/10second assertions and production
+HTTP budgets remain unchanged. Fixed attempt/ack counters, closed fault category and nullable
+HTTP status preserve independent facts; raw exceptions remain private. Startup failure rethrows
+with only the fixed scalar diagnostic printed. The original focused verification is still live;
+full App and both independent reviews remain pending. No collection/CI/production change is mixed in.
+
+The exact two-file fixture candidate freezes as85449d73f2f7afa202d01c7457f26fd5875193cc on822483ac,
+clean tree and scope/index/whitespace/hash guards passing. Focused original55102 terminates
+43 passed/0 failed/0 skipped, exit0,14.83seconds; full original42273 terminates180/0/0,exit0,
+42.77seconds. No further edits or owner tests run. Independent source reviews and the correctness
+focused recheck are active. Passing local tests do not establish the original CI delay/recording
+cause or resolve the separate publication/access-denied incident.
+
+Both final fixture reviews close85449d73 with no material findings, matching the two frozen
+hashes and scope/whitespace checks. Correctness independently runs:
+
+```powershell
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-build --no-restore --filter "FullyQualifiedName~BaselineGenerationTests|FullyQualifiedName~LiveWorkspaceTests" --logger "console;verbosity=minimal"
+```
+
+43 passed/0 failed/0 skipped, exit0,13seconds; original85100 terminal. Design checks source and
+hashes only. Root integratesd6798c4 and starts one combined full verification, original7993:
+
+```powershell
+dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger "console;verbosity=minimal"
+```
+
+Original7993 terminates exit0:11 suites,1174 passed/0 failed/0 skipped. Counts are Contracts123,
+Store64, Mind6, Host84, AHP564, Hooks4, App180, Checks31, Fixture58, Budget59 and Memory1scaffold.
+Captured output shows the next project test begins after the previous result under the node
+budget. No command restart occurs. Worker Fixer builds/tests are now released. This later green
+result establishes integrated execution, not the earlier incidents' cause or permanent resolution.
+
+The authored replay command exits0 on the same build:21 Applied authored events, only chat1 stale,
+one correct passing provenance row and UiInitialized=false. Original37866 is retained to terminal;
+owned child5600 is absent afterward. The public --verify-live-startup command with the exact trusted
+dotnet/pinned Relate paths also exits0: four original contexts prepared,42 accepted observations at
+readiness/46 closed,0 pending/uncertainty/overflow/unavailability, confirmed receipts/drain/runtime
+shutdown, UiInitialized=false and ModelExecuted=false. Scoped inspection finds0 remaining bridge
+descriptors and0 run-scoped processes. No model task, human words or native UI is sent/launched.

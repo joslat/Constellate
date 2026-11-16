@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "sourceFingerprint": "925c93ee29add2910d3f576fb5c3a31408b65258c44edd5591a9162ceaaaf779",
-  "updatedAt": "2026-11-16T15:23:43.8256226+00:00",
+  "sourceFingerprint": "6d58089bae22f0a3165d97dc46b20bec86abab1014d78f0c5d773d31939468d9",
+  "updatedAt": "2026-11-16T15:54:23.4329959+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Two recovery-fixture failures are under investigation.",
-  "summary": "The latest combined run has 1,066 passes and 2 process-fixture failures; the last fully passing local checkpoint is 1,046 tests. Reviewed Host, Store, test-fixture and evidence-ordering increments are integrated. The Proposer stage is in development. Actual Copilot source awaits changed quota availability. No computer use is running.",
+  "headline": "1,174 integrated tests pass with the Proposer stage.",
+  "summary": "All eleven solution suites pass on d6798c4, including App180, Recorder564 and Fixture58. Authored replay and actual no-model startup also verify owned cleanup. Earlier publication/native incidents remain unresolved; reviewed CI repairs await a fresh run. The original Fixer is in development. Actual Copilot source awaits quota. No computer use is running.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -17,13 +17,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "47829f5",
+    "revision": "d6798c4",
     "platform": "Windows",
-    "command": "dotnet test Constellate.slnx -c Release --no-restore --logger \"console;verbosity=minimal\"",
-    "passed": 1046,
+    "command": "dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger \"console;verbosity=minimal\"",
+    "passed": 1174,
     "failed": 0,
     "skipped": 0,
-    "note": "Full checkpoint: all11suites1046/0/0 at47829f5 after dependency restore. Memory1 is still scaffold. Replay21 authored events/public no-model startup46 verify cleanup. Later targeted Host84/Store64/AHP launcher52 pass separately; no combined total is inferred. Latest3d25b82 CI passes Linux/macOS but fails one Windows fixture initialization. Actual Copilot source awaits changed quota availability.",
+    "note": "Full d6798c4 command exits0: all11 suites1174/0/0, original7993 terminal. Memory1 remains scaffold. Replay21 authored events and public no-model startup42 ready/46 closed verify receipts and scoped cleanup with UI uninitialized. This later green run does not resolve earlier publication/native causes. Latest CI504e433 has two Windows App failures; reviewed source repairs and node limit await fresh CI. Actual Copilot source awaits quota.",
     "suites": [
       [
         "Contracts",
@@ -31,7 +31,7 @@
       ],
       [
         "Store",
-        58
+        64
       ],
       [
         "Mind",
@@ -39,11 +39,11 @@
       ],
       [
         "Host",
-        69
+        84
       ],
       [
         "AHP recorder",
-        513
+        564
       ],
       [
         "Hook helper",
@@ -51,7 +51,7 @@
       ],
       [
         "App",
-        130
+        180
       ],
       [
         "Checks",
@@ -59,7 +59,7 @@
       ],
       [
         "Fixture",
-        52
+        58
       ],
       [
         "Budget",
@@ -80,7 +80,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/43874615005",
-    "note": "Last all-platform green:e7cd682/939. 3d25b82 CI43889976895 passes1046/0/0 Linux/macOS; Windows1045/1/0 failsAgentHostfixtureinitialization(brokenWebSocket). Store58passes; safeTRXreportconfirmsCDBattach-failed. Newsourceinvestigationsactive, no rerun-to-pass/nativefixclaim."
+    "note": "Last all-platform green: e7cd682/939. New504e433 run43895913810 passes1118/0/0 on macOS/Linux; Windows ends1116/2/0 with two existing App setup/lifetime failures under separate triage. Store64/AHP564/Fixture52 pass. Actual safe CDB report confirms attachment and no second-chance AV in that run; the original native incident remains unresolved."
   },
   "gates": [
     {
@@ -120,8 +120,8 @@
     },
     {
       "task": "D5",
-      "title": "Join exact evidence observations before the Proposer phase",
-      "reason": "Explicit inspection/check recording and independent host/native evidence facts are reviewed and integrated. The App now implements one fixed original-Proposer stage with exact canonical support, stopping at human review."
+      "title": "Verify CI fixture repair, then wire the original Fixer",
+      "reason": "The Proposer stage is reviewed and integrated. Finish the separate fixture lifetime/diagnostic repair and combined checks, then require actual composer approval before one untouched original Fixer generates source for inspection. Public workflow actions and final check/provenance remain open."
     },
     {
       "task": "C7",
@@ -215,8 +215,8 @@
         {
           "id": "A8",
           "title": "Implement bounded native crash diagnostics",
-          "status": "active",
-                          "detail": "Reviewed startup facts29068cfd integrateb31e5b9; Root Store64/0/0. Canonical argv and nullable exit are observed before cleanup; fixed CI projection passes nine XML cases. Actual CDB compatibility and native incident cause remain unverified.",
+          "status": "done",
+          "detail": "Reviewed startup facts integrateb31e5b9; Root and Windows CI Store64 pass. Nine XML projection cases pass. CI504e433 actually confirms CDB attached with no second-chance AV observed; startup exit is not reported. Native incident cause remains unresolved; this completes bounded diagnostics only.",
           "phase": "live",
           "evidence": []
         }
@@ -564,7 +564,7 @@
           "id": "E6",
           "title": "Check the actual live session-produced source",
           "status": "active",
-          "detail": "Explicit trusted dotnet-host selection and bounded worker diagnostics are reviewed and integrated. Latest combined run has 50 fixture passes and two interruption/resume failures; retained phase/category/HResult evidence is under investigation. No cause or durability fix is claimed. Actual model-produced source awaits quota.",
+          "detail": "Trusted host selection and direct operation diagnostics are reviewed and integrated. Latest full run has 57 fixture passes and one import failure: access denied at File.Move publication. Denial origin remains unknown; handle/permission audit and one isolated sharing probe are next. No retries, settings or durability strategy changes are made. Actual model source awaits quota.",
           "phase": "live",
           "evidence": []
         }
@@ -763,6 +763,82 @@
     }
   ],
   "activity": [
+    {
+      "title": "All eleven integrated suites pass 1,174 tests",
+      "detail": "Root d6798c4 original7993 terminates1174 passed/0 failed/0 skipped under-m:1. App180/Fixture58/Recorder564 and all other suites pass. Authored replay21 and actual no-model startup42 ready/46 closed verify cleanup; no UI/model/human action ran. Prior incident causes remain unresolved. Worker Fixer builds/tests are released."
+    },
+    {
+      "title": "Combined run passes App and process-fixture suites",
+      "detail": "Original7993 remains live after eight completed suites/542 passes,0 failures/skips, including App180 and Fixture58. Recorder tests are now running; no full total or incident fix is inferred. The same original process is retained under the reviewed single-node policy."
+    },
+    {
+      "title": "Reviewed CI fixture repair integrates; combined checks run",
+      "detail": "Both reviews close85449d73; correctness independently passes43 cases. Root mergesd6798c4 and retains full solution run7993 with-m:1. No final result is inferred while it runs. Fixer source preparation proceeds in its worktree with worker builds/tests held until the original command finishes."
+    },
+    {
+      "title": "Separate CI fixture candidate passes 180 App tests",
+      "detail": "Two-file85449d7 freezes clean after43 focused and180 full App passes,0 failures/skips. Both independent reviews are active. Cleanup retention and fixed test-only diagnostics preserve original budgets and assertions. The old CI causes and file-publication incident remain unresolved."
+    },
+    {
+      "title": "CI fixture repair reproduces nine requirements",
+      "detail": "One cleanup-barrier case and eight fixed sink-diagnostic cases fail before repair. The two test files now retain original generation/close tasks and expose only fixed attempt/ACK/category/status facts. Original budgets and production code are unchanged. Focused verification is still running; full App and both reviews follow."
+    },
+    {
+      "title": "Next Fixer stage preserves the actual human boundary",
+      "detail": "The scoped plan admits only the retained candidate's real composer approval, keeps its exact words and control, and gives the untouched original Fixer a task ID with standing instructions. It will stop at source inspection before a later actual check. Implementation and public workflow actions remain pending."
+    },
+    {
+      "title": "CI resource limit passes both source reviews",
+      "detail": "The existing solution test command gains only -m:1. Both independent reviews accept the single MSBuild node budget with no coverage, assertion, logger, framework concurrency or timeout change. This is resource policy, not an incident fix. The combined same-command verification awaits the separate App fixture repair."
+    },
+    {
+      "title": "Proposer stage integrates after both reviews",
+      "detail": "Both reviews close822483ac with no findings; correctness independently passes41 cases. Root integratesbdf7350. Existing composer receives the exact pending candidate after independent evidence checks; no words or approval are generated. Owner now separately repairs CI fixture lifetime/diagnostics. Combined verification follows."
+    },
+    {
+      "title": "Proposer candidate freezes for two independent reviews",
+      "detail": "Eleven-path822483ac passes41 focused and171 full App tests,0 failures/skips. Exact host/native/canonical/owned-close proof gates human review; no words or approval are generated. Correctness and design reviews are active. Old CI fixture repairs stay separate; actual native/model/durable proof remains open."
+    },
+    {
+      "title": "Isolated sharing probe reproduces the publication error code",
+      "detail": "One .NET10 Move per fresh case: normal succeeds, held pending gives io80070020, held target without delete-sharing gives access80070005. No owned leak is found in source audit. This establishes a possible condition, not the actual holder/cause. Original failure artifacts are untouched; no retry, ACL or strategy change follows."
+    },
+    {
+      "title": "Windows CI confirms debugger attachment; two App tests fail",
+      "detail": "504e433 Windows133399311960 terminates1116/2/0; Store64/AHP564/Fixture52 pass. Two existing App setup/lifetime tests fail and receive separate source triage. Safe fixed output confirms actual CDB attachment with no second-chance AV observed; the old native cause remains unknown. Linux/macOS1118green."
+    },
+    {
+      "title": "Proposer stage passes 41 controlled requirements",
+      "detail": "The fixed original-Proposer stage reaches human review only after independent host/native/canonical proof. Missing baseline/task retention and owned-close receipt requirements reproduced failures before fixes. Focused41/0/0 now passes; the original full App run is active. No CI fixture changes, SDK/model or UI actions are mixed in."
+    },
+    {
+      "title": "Integrated diagnostics locate a file-publication failure",
+      "detail": "Full cfd9db6 run terminates1123/1/0; fixture57/1/0. Fixed operation=publish proves File.Move threw access denied during the host-selection case. Valid durable12/pending13 rows and absent interruption/resume receipts are retained. Denial origin remains unknown. A bounded handle audit and isolated sharing probe follow; no retry or strategy change."
+    },
+    {
+      "title": "Linux and macOS CI each pass 1,118 tests",
+      "detail": "504e433 CI43895913810 jobs133399312250 and133399311672 complete all11 suites with1118 passed/0 failed/0 skipped and dashboard freshness. Windows133399311960 remains in Test. The newer persistence diagnostics are local and not included in this CI revision."
+    },
+    {
+      "title": "Persistence diagnostics pass both reviews and integrate",
+      "detail": "Correctness independently passes ten cases; both reviews close1c76c89 with no findings. Root integrates the five-file diagnostic increment and starts full solution verification. Original access-denied causes remain unknown; no retry, settings or durability behavior change is made."
+    },
+    {
+      "title": "Persistence diagnostics freeze with 58 fixture passes",
+      "detail": "Five-path1c76c89 passes10 focused and58 full fixture tests,0 failures/skips. Final design review closes with no findings; correctness recheck is active. Direct operation diagnostics preserve original errors and durability. Original access-denied causes and serialize/flush/close fault injection remain unverified."
+    },
+    {
+      "title": "macOS CI passes 1,118 tests",
+      "detail": "Run43895913810 at504e433, macOS job133399311672, completes all11 suites with1118 passed/0 failed/0 skipped and dashboard freshness passing. Linux and Windows results remain pending. This is separate from the latest local full run's two process-fixture failures."
+    },
+    {
+      "title": "Persistence diagnostics pass controlled failure checks",
+      "detail": "Four requirements fail before wiring, then ten focused cases pass. Directly caught commit operations add only a fixed allowlisted diagnostic suffix; original exception, flush/publication semantics and no-measurement behavior remain intact. Full fixture verification and independent reviews are pending; no incident fix is claimed."
+    },
+    {
+      "title": "Reviewed integration checkpoint is pushed to CI",
+      "detail": "Main504e433 is pushed. CI43895913810 is queued for Windows, macOS and Linux. Its existing Windows test run will project only the fixed capture/startup reports. No result or debugger attachment is inferred while it is pending. App Proposer and diagnostic-only persistence work continue in owned worktrees."
+    },
     {
       "title": "Integrated proof tests, App build and authored replay pass",
       "detail": "On173eb96 Root passes50 evidence cases, builds App with0 warnings/errors, and verifies21 authored replay events with correct stale holder/provenance and UI uninitialized. Replay child is absent. The latest full result remains1066/2/0; these targeted checks do not replace it."

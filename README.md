@@ -207,15 +207,15 @@ To run the actual process recovery checks, host/ledger integration and applicati
 dotnet test Constellate.slnx -c Release
 ```
 
-The last fully passing integrated Windows run passed 1,046 tests with no failures or skips. It includes actual interrupted/
+The latest integrated Windows run passed 1,174 tests with no failures or skips. It includes actual interrupted/
 resumed fixture processes (R1:23/24, missing17; R2:24/24), HTTP/MCP, real Relate, exact-artifact behavior
 receipts and headless app rendering. Memory still has one scaffold test; it does not establish that feature.
-The newer combined run at9d47437 has1,066 passes and two process-fixture failures during import;
-retained diagnostics report access denied, with the precise persistence operation/cause still under
-investigation. [Platform and process evidence](docs/reviews/2026-11-16-platform-scheduling-regressions.md)
-records the failures and reviewed repairs. Latest CI at3d25b82 passes1,046 tests on Linux/macOS;
-Windows has1,045 passes and one Agent Host fixture-initialization failure, now repaired and reviewed
-in source pending fresh CI. The last three-platform green CI is e7cd682 with939 tests.
+Earlier combined runs have process-fixture access failures; direct diagnostics locate File.Move
+publication, with the original holder/cause unknown. [Platform and process evidence](docs/reviews/2026-11-16-platform-scheduling-regressions.md)
+records those failures and the reviewed repairs. Latest CI at504e433 passes1,118 tests on Linux/macOS;
+Windows has1,116 passes and two App lifecycle failures. Their separate fixture cleanup/diagnostic
+repair and a bounded project scheduling policy are reviewed and pass locally, pending fresh CI.
+The last three-platform green CI remains e7cd682 with939 tests.
 The preceding e3e517f Windows run fails
 one test when native Relate readback exits with an access violation after emitting its rows. The
 recurrent crash remains unresolved; a later passing run does not establish a fix.
@@ -234,7 +234,8 @@ command with absolute paths exits0:46 committed observations, confirmed receipts
 cleanup and0 remaining owned processes/descriptors. An earlier52-observation startup also verifies
 the pure read model and persisted-ledger reopen. Native UI remains unrun. The reviewed baseline
 generation API stops for source inspection; explicit local acknowledgement can then run and record
-the exact-source baseline check. Proposer/fixer and actual model-source/human workflow remain open.
+the exact-source baseline check. The reviewed Proposer API verifies evidence and stops at the human
+composer. Fixer generation, public workflow actions and the actual model-source/human story remain open.
 
 Actual model attempts have not produced source. Reviewed HTTP actor and exact MCP-name compatibility
 changes preserve the scoped guards. Fixed diagnostics in the fifth fresh attempt report HTTP402 and
@@ -266,11 +267,11 @@ review state and next task. It is regenerated after material updates and checked
 | Part | State |
 |---|---|
 | Design | Done: twelve documents in [`docs/design`](docs/design), 28 mock-ups, one visual language |
-| Recorded loop | Integrated; last full green1,046 tests. New combined run1,066 passes/2 import-process failures under investigation |
+| Recorded loop | Integrated; all11 solution suites/1,174 Windows tests pass; earlier publication/native incident causes remain unresolved |
 | Live Copilot | Public headless startup and52-event cleanup verified; actual SDK QuotaExceeded/HTTP402 prevents source generation |
-| App | Views, feed/composer, entry paths and explicit inspection/check API implemented; Proposer/fixer and actual human story remain open |
+| App | Views, feed/composer, inspection/check and Proposer APIs implemented; Fixer, public workflow actions and actual human story remain open |
 | Additions and release | Strict quota source verified; usable gauge, memory layer, other harnesses, packages, snapshot and video remain open |
-| Other platforms | Latest Linux/macOS CI1,046 pass; Windows fixture repair awaits CI. Last all-platform green939; native Relate incident unresolved |
+| Other platforms | Latest Linux/macOS CI1,118 pass; Windows1116/2 and reviewed fixture repairs await CI. Last all-platform green939 |
 
 ## What is in this repository
 

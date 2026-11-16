@@ -9,81 +9,53 @@ not approve contracts or change product scope.
 - Delivery process: adopted; execution rules saved in docs/execution-rules.md; persistent delivery goal quotes that document.
 - Authority: the user explicitly approved P1-P9 and granted [standing autonomous build authority](build-authority.md), including contract amendments and sensible track/task replanning without repeated questions.
 - Goal: amended to include that full authority and verified active through native goal readback.
-- Latest bounded increments: Host evidence response observations0daecc6 mergee060e97, both
-  reviews closed and Root Host84/0/0. Store startup observations29068cfd mergeb31e5b9, both
-  reviews closed and Root Store64/0/0. These targeted results are separate from the1046-test
-  full checkpoint below. [Native evidence correlation](reviews/2026-11-16-native-evidence-correlation.md)
-  af5ed45's two required chronology findings are fixed in c2046b6; both final reviews close and
-  Root integrates173eb96. The separate
-  Agent Host CI fixture repair591e3f3 closes both reviews and integrates separately as9d47437;
-  Root52 class cases pass (owner553 full AHP includes the still-unaccepted proof candidate).
-  Root full9d47437 subsequently terminates1066/2/0: both failures are interruption/resume fixture
-  stages, with retained diagnostics under read-only investigation; no retry-to-pass or cause claim.
-  The last full green checkpoint remains47829f5/1046. The bounded
-  [next Proposer stage](tracks/D-baseline-proposer-increment.md) preserves exact evidence and the
-  existing human composer; App implementation now starts after the accepted C repairs. Retained
-  worker diagnostics identify access denied during import in both fixture failures, with no
-  precise persistence operation/cause; only bounded operation diagnostics are authorized next.
-  Latest CI3d25b82 passes1046 on Linux/macOS, Windows1045/1/0 fails fixture initialization;
-  safe debugger projection reports attach-failed. No actual debugger compatibility or incident
-  cause is claimed. See [platform evidence](reviews/2026-11-16-platform-scheduling-regressions.md).
+- Latest bounded increments: Host evidence ResponseBuilt observations0daecc6/e060e97, native
+  evidence chronology proofc2046b6/173eb96, direct commit diagnostics1c76c89/cfd9db6 and the
+  Proposer stage822483ac/bdf7350 are reviewed and integrated. Two independent reviews close
+  every increment, including all required chronology/owned-close findings.
+  [Separate App fixture repair85449d73](reviews/2026-11-16-platform-scheduling-regressions.md)
+  closes both reviews and integratesd6798c4. Its cleanup retention and fixed test diagnostics
+  preserve production budgets/assertions; the reviewed CI -m:1 is an explicit resource policy.
+  Root's full d6798c4 command terminates1174/0/0 across all11 suites, original7993 terminal.
+  Earlier File.Move access-denied and native Relate incident causes remain unknown; this green
+  execution is not a cause/fix claim. CI504e433 passes1118/0/0 on Linux/macOS and1116/2/0 on
+  Windows; reviewed fixture/scheduling changes await fresh CI. Actual Windows CDB attachment
+  is confirmed in that run with no second-chance AV observed.
+  The [next original-Fixer stage](tracks/D-approved-fixer-increment.md) is in development after
+  the actual human composer boundary. It will stop for source inspection. Public workflow
+  actions, final check/provenance, durable actual story and full model/human acceptance remain
+  required. Worker builds/tests are released after the completed combined run.
 - Contracts: P1-P9 applied, independent correctness/design review accepted, and all six findings fixed with failing-before/passing-after regression evidence.
-- Current work: the requested [visual progress dashboard](progress.html) is verified and reviewed;
-  the C production foundation is independently reviewed/integrated: four owned
-  contexts, role-scoped source tools, diagnostics, discovery/shared-state correction and a
-  [reviewed recorder/outbox](reviews/2026-11-16-coding-recorder.md) and
-  [bounded execution](reviews/2026-11-16-coding-execution.md) and scoped optional HTTP actor
-  compatibility, exact verified prepared MCP identities and fixed fault diagnostics,513 recorder tests passing.
-  The [fresh exact-six no-model preflight](reviews/2026-11-16-four-context-preflight.md)
-  passes in5.19seconds: all four bindings/authentication, initial/final exact4Mind+2source tool
-  metadata and all deletion/bridge/runtime acknowledgements verify.0ledger/source changes,
-  uncertainty/overflow false,0remaining owned processes/descriptors. Earlier retained failed runs
-  stay untouched. A second fresh6.22second actual SDK/HTTP/Relate run commits52 observations:
-  four starts, four acknowledged ends and44 raw-only events. Receipts/drain/cleanup and the pure
-  app read model verify, with0 owned processes/descriptors remaining. No model/source tool/UI ran;
-  native-tail completeness stays not reported. Bounded send/abort/drain and native
-  permission/inference gates are now reviewed/integrated; the source-generation probe builds
-  with0 warnings/errors. The [owned App startup](reviews/2026-11-16-live-workspace-startup.md)
-  also passes actual no-model SDK/HTTP/Relate/read-model verification in7.36seconds, including
-  a reopen of its persisted52-event ledger. The first actual importer send then acknowledges but
-  its first HTTP request is denied: exact native session matches, no valid HTTP actor identity is
-  reported. No source/provider forwarding/control send occurs; all four original contexts and
-  accepted receipts close,0 remaining processes/descriptors. The pinned optional actor semantics
-  and root-only capability constraints support a reviewed refinement. A second entirely
-  fresh12second run accepts3HTTP requests and exact message/response/idle correlation, then denies
-  one MCP permission before any file. All103 receipts and original cleanup confirm. Reviewed
-  [fixed permission diagnostics](reviews/2026-11-16-mcp-permission-diagnostics.md) then identify
-  exactly one prepared name and no raw name in the third fresh run. The reviewed
-  [exact identity amendment](reviews/2026-11-16-prepared-mcp-identities.md) preserves all other guards.
-  A fourth fresh run reports session.error before any MCP request/source write; HTTP2/denials0,
-  send/message correlation true, no correlated root response. Its cause remains unknown.
-  All73 accepted receipts and owned cleanup confirm;0 remaining processes/descriptors.
-  [Fixed error diagnostics](reviews/2026-11-16-execution-fault-diagnostics.md) now pass both reviews
-  and integrate without permission/failure changes. The fifth fresh attempt reports HTTP402 and
-  typed SDK Quota/QuotaExceeded matching its submitted message, before MCP/source.73 receipts and
-  all owned cleanup confirm; scoped0 processes/descriptors. Further inference awaits changed
-  quota availability; account/reset details remain not reported. Continue repository work.
-  The [public headless startup command](reviews/2026-11-16-live-entry-paths.md) independently verifies
-  four original contexts and52 events with no model or UI. The
-  session-bound MCP bridge, recorded Timeline/Memory and live composer components are integrated.
-  D's generation, explicit inspection and baseline-recovery stages are reviewed/integrated with130 App tests.
-  Both reviewers' call-start ordering finding is fixed by3 failing-then-passing regressions;
-  every retained write follows the qualifying read, separately from canonical FileWritten order.
-  A held-importer test covers readiness transition; Root's additional defect claim is withdrawn
-  after full-source verification. No generated-code execution or human approval is automated.
+- Current work: the [visual dashboard](progress.html) and core recorded loop remain verified.
+  C has four isolated original contexts, scoped source tools, reviewed recording/execution and
+  strict native evidence proof;564 recorder tests pass. B has84 Host tests and separate bounded
+  authenticated response-construction observations. Neither proves model understanding or
+  durable client consumption. D has180 App tests covering generation, explicit inspection/check
+  recording and the [Proposer handoff](reviews/2026-11-16-baseline-proposal.md) to the existing
+  human composer. No agent supplies or approves the person's sentence.
+  [All five actual model attempts](reviews/2026-11-16-source-generation-probe.md) remain retained.
+  The fifth reports SDK Quota/QuotaExceeded and HTTP402 before MCP/source, with confirmed owned
+  cleanup. Further inference awaits changed availability; account/reset details are not reported.
+  No source has been generated by the model. Repository work continues without another blind
+  inference attempt, credential/routing change or desktop/browser automation.
+  Actual public no-model startup on d6798c4 verifies four original contexts,42 observations ready/
+  46 closed, receipts/drain/runtime cleanup and0 remaining run-scoped processes/descriptors.
+  ModelExecuted=false and UiInitialized=false. Earlier52-event persisted-ledger reopen evidence
+  remains in [startup verification](reviews/2026-11-16-live-workspace-startup.md). Native structured
+  result compatibility, real source generation and the whole human/fixer story stay unverified.
 - Recorded-loop evidence: real A/B/E process/HTTP/MCP/Relate loop, canonical app parity and the
   isolated D/H launcher pass. The launcher imports authored events; it does not execute a harness.
   Native desktop visual acceptance remains outstanding; headless comparisons cover the three
   Workspace moments. This is Gate1 implementation readiness, not whole-track or live-loop completion.
-- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore --logger "console;verbosity=minimal"` on47829f5:
-  exit0,1046 passed,0 failed,0 skipped after the solution dependency restore.
-  Contracts123, A58, Mind6, Host69, C513+4, D130, E31+52, F59, G1. G's one scaffold test is
-  explicitly not implemented memory evidence. The H launcher is integrated in421dc3c; its
-  `./demo/replay.ps1 -Verify -Moment Passing` was repeated on47829f5: exit0,21 authored Applied events,
-  only chat1 stale, correct passing-check provenance and UiInitialized=false. Its owned child
-  was confirmed absent after exit. This replay executes neither a harness nor a recovery check.
-  A fresh actual public no-model startup also exits0:42 committed observations ready/46 closed,
-  receipt/drain/runtime confirmation,0 owned processes/descriptors, no UI/model/human action.
+- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger "console;verbosity=minimal"` on d6798c4:
+  exit0,1174 passed,0 failed,0 skipped,11 suites; original7993 terminal without restart.
+  Contracts123, Store64, Mind6, Host84, AHP564, Hooks4, App180, Checks31, Fixture58, Budget59,
+  Memory1. Memory's single scaffold test does not establish that feature.
+  `./demo/replay.ps1 -Verify -Moment Passing` exits0 on the same build:21 authored Applied
+  events, only chat1 stale, one correct passing provenance row, UiInitialized=false. Original
+  37866 reaches terminal; child5600 is absent. This command runs neither a harness nor a check.
+  The public no-model startup command also exits0 with42 observations ready/46 closed and
+  independent scoped cleanup checks; no human words, model task or native UI runs.
 - Test-only diagnostics c49cb96 merge7152727 passes56 Store tests locally, separately from full986.
   Both reviews accept the helper and optional Windows CI setup; correctness independently passes25
   controlled cases. Actual CDB attachment/capture is unrun locally because the debugger is absent.

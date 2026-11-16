@@ -47,7 +47,8 @@ jobs:
       - name: Build
         run: dotnet build Constellate.slnx --configuration Release --no-restore
       - name: Test
-        run: dotnet test Constellate.slnx --configuration Release --no-build --logger "trx;LogFilePrefix=ci"
+        # Bound project-level resource overlap; tests retain their own concurrency coverage.
+        run: dotnet test Constellate.slnx --configuration Release --no-build -m:1 --logger "trx;LogFilePrefix=ci"
       - name: Report bounded native capture status
         if: always() && runner.os == 'Windows'
         shell: pwsh
