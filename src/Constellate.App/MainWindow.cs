@@ -299,12 +299,13 @@ public sealed partial class MainWindow : Window
     private void RenderRule(RuleNode rule)
     {
         var scene = _controller.Scene;
+        var pending = scene.PendingProposals.Any(candidate => candidate.Id == rule.Id);
         Section("◇  DECISION · " + rule.Key);
         DetailTitle(rule.Text ?? "Proposal wording not reported");
         Detail(rule.Id, true);
-        Detail(rule.State == "proposed" ? "Agent proposal · not the current rule" : rule.Basis == "user-stated" ? "Said by you · " + ReplayTime.Format(rule.At)
-            : rule.Basis == "agent-inferred" ? "An assumption" : "Basis: " + (rule.Basis ?? "not reported"));
-        if (_controller.Tab == InspectorTab.Conversation && scene.PendingProposals.Any(candidate => candidate.Id == rule.Id))
+        Detail(pending ? "Agent proposal · not the current rule" : rule.Basis == "user-stated" ? "Said by you · " + ReplayTime.Format(rule.At)
+            : rule.Basis == "agent-inferred" ? "An assumption" : "Basis: " + (rule.Basis ?? "not reported"), name: "RuleBasisCaption");
+        if (_controller.Tab == InspectorTab.Conversation && pending)
         {
             Detail("Proposed by " + (rule.Proposer ?? "not reported") + ". The existing rule remains in place.");
             Detail(_controller.Document.Origin == ReplayOrigin.AuthoredFixture
@@ -380,7 +381,7 @@ public sealed partial class MainWindow : Window
 
     private void Section(string text) => _details.Children.Add(new TextBlock { Text = text, FontSize = 11, Foreground = Night.Muted, TextWrapping = TextWrapping.Wrap });
     private void DetailTitle(string text) => _details.Children.Add(new TextBlock { Text = text, FontSize = 15, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
-    private void Detail(string text, bool literal = false) => _details.Children.Add(new TextBlock { Text = text, Foreground = Night.Secondary, FontFamily = literal ? Night.Mono : Night.Inter, TextWrapping = TextWrapping.Wrap, LineHeight = 20 });
+    private void Detail(string text, bool literal = false, string? name = null) => _details.Children.Add(new TextBlock { Name = name, Text = text, Foreground = Night.Secondary, FontFamily = literal ? Night.Mono : Night.Inter, TextWrapping = TextWrapping.Wrap, LineHeight = 20 });
     private void Divider() => _details.Children.Add(new Border { Height = 1, Background = Night.Line, Margin = new Thickness(0,8) });
     private void Link(string text, string target)
     {

@@ -74,10 +74,23 @@ dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release 
 dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --logger 'console;verbosity=normal'
 ```
 
-The final focused command passes70/0/0, exit0, in38.5651seconds (original69575). The full
-App command passes271/0/0, exit0, in1.4870minutes (original85159). Both original tasks were
-polled to terminal; no source or test changed after the focused command. Scope/index and
-whitespace guards cover the exact11 App-owned paths before the review-candidate commit.
+The initial candidate's focused command passes70/0/0, exit0, in38.5651seconds (original69575),
+and full App passes271/0/0, exit0, in1.4870minutes (original85159). Both original tasks were
+polled to terminal before the first review-candidate commit.
+
+Correctness review found that an installed initial assumption HEAD still has state `proposed`.
+The Inspector now reuses actual `PendingProposals` membership for its pending-replacement
+caption and Conversation branch. It preserves "An assumption" for installed inferred heads,
+including the independent control after the importer rule is approved. Four cases use actual
+canonical host generation, an actual pending replacement and real composer approval; selecting
+the Inspector changes no canonical event. Before the predicate repair the selected-caption
+regression fails3 installed-head cases and passes the pending case (original48509, exit1).
+The assertions target the named Inspector caption so hidden Memory labels cannot satisfy them.
+Contracts, projection/event semantics and approval policy are unchanged. After the repair the
+same focused command passes74/0/0, exit0, in47.2042seconds (original38447), and full App
+passes275/0/0, exit0, in1.6183minutes (original52491). Both were polled to terminal; no source
+or test changed afterward. Scope/index/whitespace guards cover the three-file repair and
+the full11-path candidate before its immutable follow-up commit.
 
 Local file inspection compared the generated `Rendered/d10-*-headless-controlled.png` images
 with Screens19/20/21/24/25. The frame keeps the navy ground, neutral paper linework, fixed

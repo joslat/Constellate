@@ -14,6 +14,50 @@ public sealed class LiveWorkflowTests
 {
     private const string Words = "  Save each row + checkpoint together.\r\n雪 🛰️ e\u0301  ";
 
+    [AvaloniaTheory]
+    [InlineData("initial-import")]
+    [InlineData("initial-control")]
+    [InlineData("pending-import")]
+    [InlineData("approved-control")]
+    public async Task InspectorDistinguishesInstalledAssumptionHeadsFromTheActualPendingReplacement(string selection)
+    {
+        await using var fixture = await UiBaseline(); var owner = fixture.Owner;
+        var window = App.CreateLiveWindow(owner); window.Show(); Settle();
+        try
+        {
+            var importerHead = owner.Controller.Scene.Heads["import.checkpoint"];
+            var controlHead = owner.Controller.Scene.Heads["summary.format"];
+            if (selection is "pending-import" or "approved-control")
+            {
+                var inspected = await owner.GetBaselineInspectionAsync(TestContext.Current.CancellationToken);
+                Assert.Equal(BaselineCheckState.Recorded, (await owner.RunBaselineCheckAfterInspectionOnceAsync(inspected,
+                    (importer, control, directory, _, ct) => BaselineRecoveryTests.ControlledResult(importer, control, directory, ct),
+                    TestContext.Current.CancellationToken)).State);
+                Assert.Equal(BaselineProposalState.AwaitingHumanReview, (await owner.ProposeBaselineRevisionOnceAsync(TestContext.Current.CancellationToken)).State);
+                Settle();
+                Assert.Equal(importerHead, owner.Controller.Scene.Heads["import.checkpoint"]);
+                if (selection == "approved-control")
+                {
+                    Find<TextBox>(window, "ComposerInput").Text = Words; Settle();
+                    await ClickAction(window, "SendButton");
+                    Assert.NotEqual(importerHead, owner.Controller.Scene.Heads["import.checkpoint"]);
+                    Assert.Equal(controlHead, owner.Controller.Scene.Heads["summary.format"]);
+                    Assert.Equal(Words, Assert.Single(owner.Controller.Scene.Words.Values).Text);
+                }
+            }
+            var pending = selection == "pending-import";
+            var key = selection.EndsWith("control", StringComparison.Ordinal) ? "summary.format" : "import.checkpoint";
+            var selected = pending ? Assert.Single(owner.Controller.Scene.PendingProposals).Id : owner.Controller.Scene.Heads[key];
+            Assert.Equal("proposed", owner.Controller.Scene.Rules[selected].State); // The stored state alone cannot distinguish them.
+            Assert.Equal(pending, owner.Controller.Scene.PendingProposals.Any(rule => rule.Id == selected));
+            var before = owner.Controller.Document.Records.Select(item => SceneEventJson.Serialize(item.Event)).ToArray();
+            owner.Controller.Select(selected, InspectorTab.Inspector); Settle();
+            Assert.Equal(pending ? "Agent proposal · not the current rule" : "An assumption", Find<TextBlock>(window, "RuleBasisCaption").Text);
+            Assert.Equal(before, owner.Controller.Document.Records.Select(item => SceneEventJson.Serialize(item.Event)));
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+    }
+
     [AvaloniaFact]
     public async Task CompletePublicActionsUseDeliberatelyInspectedTestAuthoredSourcesAndExactHumanWords()
     {
