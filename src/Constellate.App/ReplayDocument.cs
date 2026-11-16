@@ -3,7 +3,7 @@ using Constellate.Contracts;
 
 namespace Constellate.App;
 
-public enum ReplayOrigin { AuthoredFixture, StoreRecording }
+public enum ReplayOrigin { AuthoredFixture, StoreRecording, ConnectedLedger }
 
 /// <summary>A presentation read model of canonical observations, never a store or a ledger writer.</summary>
 public sealed class ReplayDocument
@@ -12,12 +12,13 @@ public sealed class ReplayDocument
     public string Workspace { get; }
     public ReplayOrigin Origin { get; } = ReplayOrigin.AuthoredFixture;
     public IReadOnlyList<RecordedEvent> Records { get; } = Array.Empty<RecordedEvent>();
+    public long LastSequence => Events.Count == 0 ? 0 : Events[^1].Seq;
     private readonly IReadOnlySet<string>? _projectedSources;
 
-    private ReplayDocument(IEnumerable<SceneEvent> events)
+    private ReplayDocument(IEnumerable<SceneEvent> events, string? emptyWorkspace = null)
     {
         var items = events.ToArray();
-        if (items.Length == 0) throw new InvalidDataException("The recording is empty.");
+        if (items.Length == 0 && emptyWorkspace is null) throw new InvalidDataException("The recording is empty.");
         long previous = 0;
         var sources = new HashSet<string>(StringComparer.Ordinal);
         foreach (var item in items)
@@ -30,7 +31,7 @@ public sealed class ReplayDocument
             previous = item.Seq;
         }
         Events = Array.AsReadOnly(items);
-        Workspace = items[0].Workspace;
+        Workspace = items.Length == 0 ? emptyWorkspace! : items[0].Workspace;
     }
 
     /// <summary>Store composition retains raw observations but renders domain effects only when applied.</summary>
@@ -40,7 +41,9 @@ public sealed class ReplayDocument
         return new ReplayDocument(records.ToArray(), origin);
     }
 
-    private ReplayDocument(RecordedEvent[] records, ReplayOrigin origin) : this(records.Select(item => item.Event))
+    internal static ReplayDocument Connected(string workspace, RecordedEvent[] records) => new(records, ReplayOrigin.ConnectedLedger, workspace);
+
+    private ReplayDocument(RecordedEvent[] records, ReplayOrigin origin, string? emptyWorkspace = null) : this(records.Select(item => item.Event), emptyWorkspace)
     {
         Origin = origin;
         Records = Array.AsReadOnly(records);
@@ -72,7 +75,12 @@ public sealed class ReplayDocument
     public bool HasAppliedProjection(SceneEvent item) =>
         (_projectedSources is null || _projectedSources.Contains(item.SourceId)) && SceneEventValidation.ValidatePayload(item);
 
-    public string OriginLabel => Origin == ReplayOrigin.AuthoredFixture ? "Authored design preview" : "Store recording";
+    public string OriginLabel => Origin switch
+    {
+        ReplayOrigin.AuthoredFixture => "Authored design preview",
+        ReplayOrigin.ConnectedLedger => "Connected ledger",
+        _ => "Store recording"
+    };
 
     public string? MetadataSummary(long throughSeq)
     {

@@ -64,7 +64,7 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
         targets.Clear();
         var model = projection();
         if (model.From is null || model.Through is null || Bounds.Width <= Left + Right)
-        { Text(context, "No applied observations at this replay moment.", 10, 30, Night.Muted); return; }
+        { Text(context, "No applied observations at this clock position.", 10, 30, Night.Muted); return; }
         var axisWidth = Bounds.Width - Left - Right;
         double X(DateTimeOffset at) => Left + Math.Clamp((at - model.From.Value).TotalSeconds / (model.Through.Value - model.From.Value).TotalSeconds, 0, 1) * axisWidth;
         var ruleKeys = model.Rules.Select(item => item.Revision.Key).Distinct(StringComparer.Ordinal).ToArray();

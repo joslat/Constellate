@@ -18,6 +18,9 @@ public sealed partial class App : Application
     /// <summary>Composition seam: UI lifetime owns the window; a caller supplies the presentation clock.</summary>
     public static MainWindow CreateWindow(ReplayController controller) => new(controller);
 
+    /// <summary>Uses an already connected in-process host/store; closing cancels only the borrowed connection's feed.</summary>
+    public static MainWindow CreateConnectedWindow(LiveLedgerSession session) => new(session.Controller, session);
+
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)

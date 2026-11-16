@@ -29,7 +29,7 @@ public sealed record ReplayNarrative(string Summary, string ControlSummary, stri
             : scene.Goal ?? "Task goal not reported";
 
         var control = scene.Deliveries.FirstOrDefault(delivery => scene.Rules.GetValueOrDefault(delivery.Revision)?.Key == "summary.format");
-        var controlSummary = control is null ? "CONTROL · no summary.format delivery at this replay moment"
+        var controlSummary = control is null ? "CONTROL · no summary.format delivery at this clock position"
             : "CONTROL  ◇ summary.format · " + control.Session + " was given the independent exporter rule";
         return new ReplayNarrative(summary, controlSummary, guidance);
     }

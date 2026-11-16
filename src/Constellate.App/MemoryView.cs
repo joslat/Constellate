@@ -76,7 +76,7 @@ public sealed class MemoryView : Grid
             button.Click += (_, _) => controller.Select(decision.Head?.Id ?? decision.Revisions.Last().Id, InspectorTab.Inspector);
             content.Children.Add(button);
         }
-        if (decisions.Count == 0) content.Children.Add(Text("No decision observations at this replay moment.", 13, Night.Muted));
+        if (decisions.Count == 0) content.Children.Add(Text("No decision observations at this clock position.", 13, Night.Muted));
         var selected = decisions.FirstOrDefault(item => item.Key == selectedKey);
         if (selected is null) content.Children.Add(Text("Select a decision or an unambiguous recorded path to inspect revision history.", 12, Night.Muted));
         else

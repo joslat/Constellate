@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Constellate.Contracts;
 
 namespace Constellate.App;
 
@@ -29,11 +30,21 @@ public sealed class MainWindow : Window
     private readonly Border _attention;
     private readonly Slider _scrubber;
     private readonly Dictionary<InspectorTab, Button> _tabs = [];
+    private readonly LiveLedgerSession? _live;
+    private readonly TextBlock _mode = Label("◷ Replay", 13);
+    private readonly Button _liveButton;
+    private readonly TextBlock _composerTitle = Label("COMPOSER · REPLAY", 11, Night.Muted);
+    private readonly TextBlock _composerState = new() { Name = "ComposerState", FontSize = 11, Foreground = Night.Muted, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBox _input;
+    private readonly Button _send;
     private bool _updating;
+    public Task ConnectionShutdown { get; private set; } = Task.CompletedTask;
 
-    public MainWindow(ReplayController controller)
+    public MainWindow(ReplayController controller, LiveLedgerSession? live = null)
     {
+        if (live is not null && !ReferenceEquals(live.Controller, controller)) throw new ArgumentException("The connection must own this controller.", nameof(live));
         _controller = controller;
+        _live = live;
         _canvas = new WorkspaceCanvas(controller) { Name = "WorkspaceCanvas" };
         _timeline = new TimelineView(controller) { Name = "TimelineView", IsVisible = false };
         _memory = new MemoryView(controller) { IsVisible = false };
@@ -50,7 +61,7 @@ public sealed class MainWindow : Window
         scope.Children.Add(Label("◇", 22));
         Grid.SetColumn(_breadcrumb, 1); scope.Children.Add(_breadcrumb);
         var harness = Label("CP  GitHub Copilot   ·   usage not reported", 12); Grid.SetColumn(harness, 2); scope.Children.Add(harness);
-        var replay = Label("◷ Replay", 13); replay.Margin = new Thickness(10,0,130,0); Grid.SetColumn(replay, 3); scope.Children.Add(replay);
+        _mode.Margin = new Thickness(10,0,130,0); Grid.SetColumn(_mode, 3); scope.Children.Add(_mode);
         root.Children.Add(Surface(scope, Night.Panel, new Thickness(0,0,0,1)));
 
         var body = new Grid { ColumnDefinitions = new ColumnDefinitions("48,*,360") };
@@ -83,11 +94,13 @@ public sealed class MainWindow : Window
 
         var time = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(16,4), ColumnSpacing = 16 };
         _clock.Width = 92; time.Children.Add(_clock);
-        _scrubber = new Slider { Name = "ReplayScrubber", Minimum = 0, Maximum = controller.Document.Events[^1].Seq,
+        _scrubber = new Slider { Name = "ReplayScrubber", Minimum = 0, Maximum = controller.Document.LastSequence,
             TickFrequency = 1, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center };
         _scrubber.ValueChanged += (_, _) => { if (!_updating) controller.Seek((long)Math.Round(_scrubber.Value)); };
         Grid.SetColumn(_scrubber, 1); time.Children.Add(_scrubber);
         var moments = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
+        _liveButton = ActionButton("Live", controller.ReturnToLive);
+        _liveButton.Name = "LiveButton"; moments.Children.Add(_liveButton);
         foreach (var moment in Enum.GetValues<StoryMoment>())
         {
             var button = ActionButton(moment.ToString(), () => controller.ShowMoment(moment));
@@ -101,7 +114,7 @@ public sealed class MainWindow : Window
         inspect.Classes.Add("quiet"); Grid.SetColumn(inspect, 1); attentionContent.Children.Add(inspect);
         _attention = Surface(attentionContent, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(_attention, 2); center.Children.Add(_attention);
 
-        var side = new Grid { RowDefinitions = new RowDefinitions("40,*,176") };
+        var side = new Grid { RowDefinitions = new RowDefinitions(live is null ? "40,*,176" : "40,*,222") };
         var tabs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(8,0) };
         foreach (var tab in Enum.GetValues<InspectorTab>())
         {
@@ -112,22 +125,30 @@ public sealed class MainWindow : Window
         var scroll = new ScrollViewer { Content = _details, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         Grid.SetRow(scroll, 1); side.Children.Add(scroll);
         var composer = new StackPanel { Margin = new Thickness(16,10), Spacing = 8 };
-        composer.Children.Add(Label("COMPOSER · REPLAY", 11, Night.Muted));
-        var input = new TextBox { Name = "ComposerInput", IsEnabled = false, IsReadOnly = true,
+        composer.Children.Add(_composerTitle);
+        _input = new TextBox { Name = "ComposerInput", IsEnabled = false, IsReadOnly = true,
             PlaceholderText = "Your sentence becomes the rule, word for word", AcceptsReturn = true, MinHeight = 64, TextWrapping = TextWrapping.Wrap };
-        ToolTip.SetTip(input, controller.ComposerReason); composer.Children.Add(input);
+        ToolTip.SetTip(_input, controller.ComposerReason); composer.Children.Add(_input);
+        _input.TextChanged += (_, _) => RefreshComposer();
         var composerFoot = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 6 };
-        composerFoot.Children.Add(new TextBlock { Text = "Replay is read-only", FontSize = 11, Foreground = Night.Muted, VerticalAlignment = VerticalAlignment.Center });
+        composerFoot.Children.Add(_composerState);
         var mic = new Button { Content = "◉", IsEnabled = false, Name = "DictationButton" }; Grid.SetColumn(mic, 1); composerFoot.Children.Add(mic);
-        var send = new Button { Content = "↑", IsEnabled = false, Name = "SendButton" }; Grid.SetColumn(send, 2); composerFoot.Children.Add(send);
+        _send = new Button { Content = "↑", IsEnabled = false, Name = "SendButton" }; Grid.SetColumn(_send, 2); composerFoot.Children.Add(_send);
+        _send.Click += async (_, _) => await SendAsync();
         composer.Children.Add(composerFoot);
         var composerBorder = Surface(composer, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(composerBorder, 2); side.Children.Add(composerBorder);
         var panel = Surface(side, Night.Panel, new Thickness(1,0,0,0)); Grid.SetColumn(panel, 2); body.Children.Add(panel);
         Content = root;
         controller.Changed += Refresh;
-        Closed += (_, _) => controller.Changed -= Refresh;
+        if (live is not null) Opened += (_, _) => live.Start();
+        Closed += (_, _) =>
+        {
+            controller.Changed -= Refresh;
+            if (live is not null) ConnectionShutdown = live.DisposeAsync().AsTask();
+        };
         KeyDown += (_, e) =>
         {
+            if (_input.IsKeyboardFocusWithin) return;
             if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
             {
                 ReplayView? view = e.Key switch { Key.D2 => ReplayView.Workspace, Key.D3 => ReplayView.Timeline, Key.D4 => ReplayView.Memory, _ => null };
@@ -141,12 +162,37 @@ public sealed class MainWindow : Window
 
     private RuleNode? Pending() => _controller.Scene.PendingProposals.LastOrDefault();
 
+    private async Task SendAsync()
+    {
+        if (_live is null || !_send.IsEnabled) return;
+        var words = _input.Text ?? "";
+        var result = await _live.SendAsync(words);
+        if (result.Saved && _input.Text == words) _input.Text = "";
+        RefreshComposer();
+    }
+
+    private void RefreshComposer()
+    {
+        var enabled = _live is not null && _controller.CanCompose;
+        _input.IsEnabled = enabled;
+        _input.IsReadOnly = !enabled;
+        _send.IsEnabled = enabled && !string.IsNullOrWhiteSpace(_input.Text) && _input.Text.Length <= ContractLimits.MaxRevisionTextLength;
+        _composerTitle.Text = _controller.IsReplay ? "COMPOSER · REPLAY" : "COMPOSER · YOUR ANSWER";
+        _composerState.Text = _controller.ComposerStatus ?? (_controller.IsConnected ? _controller.ComposerReason : "Replay is read-only");
+        ToolTip.SetTip(_input, _controller.ComposerReason);
+    }
+
     private void Refresh(object? sender, EventArgs args)
     {
         var scene = _controller.Scene;
         var pending = Pending();
         var narrative = ReplayNarrative.For(scene);
-        Title = "Constellate — " + scene.WorkspaceName + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + " replay";
+        Title = "Constellate — " + scene.WorkspaceName + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + (_controller.IsReplay ? " replay" : " live");
+        _mode.Text = !_controller.IsConnected ? "◷ Replay" : !_controller.FeedAvailable ? "○ Connection unavailable"
+            : _controller.FollowingLive ? "● Live" : "◷ Replay · connected";
+        _liveButton.IsVisible = _controller.IsConnected;
+        _liveButton.IsEnabled = !_controller.FollowingLive;
+        _liveButton.Content = _controller.FollowingLive ? "Live" : "Live · " + _controller.Document.Events.Count(item => item.Seq > scene.Seq) + " newer";
         var viewName = _controller.View == ReplayView.Workspace ? "Workspace now" : _controller.View.ToString();
         _viewLabel.Text = viewName.ToUpperInvariant() + " · " + _controller.Document.OriginLabel.ToUpperInvariant();
         _heading.Text = _controller.View == ReplayView.Memory ? "Workspace mind · " + scene.WorkspaceName : scene.Task ?? scene.WorkspaceName;
@@ -154,10 +200,12 @@ public sealed class MainWindow : Window
         _subtitle.Text = _controller.View == ReplayView.Timeline ? "Sessions in time order · select a delivery, file or check"
             : _controller.View == ReplayView.Memory ? "Ledger decisions and revision lineage · workspace scope; task relevance is not reported"
             : narrative.Summary;
-        _source.Text = "Source: " + string.Join(", ", scene.Bases) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + " · timing shown in UTC";
+        _source.Text = "Source: " + (scene.Bases.Count == 0 ? "not reported" : string.Join(", ", scene.Bases)) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + " · timing shown in UTC";
         if (_controller.Document.MetadataSummary(scene.Seq) is { } metadata) _source.Text += "\n" + metadata;
+        if (_controller.ConnectionNotice is { } notice) _source.Text += " · " + notice;
+        if (_controller.FeedError is { } error) _source.Text += "\n" + error;
         _clock.Text = ReplayTime.Format(scene.At, seconds: true);
-        _updating = true; _scrubber.Value = scene.Seq; _updating = false;
+        _updating = true; _scrubber.Maximum = _controller.Document.LastSequence; _scrubber.Value = scene.Seq; _updating = false;
         _attention.IsVisible = pending is not null;
         _center.RowDefinitions[2].Height = new GridLength(pending is null ? 0 : 40);
         _attentionText.Text = pending is null ? "" : "◇  Waiting on you · " + pending.Proposer + " proposes " + pending.Key;
@@ -182,6 +230,7 @@ public sealed class MainWindow : Window
             button.BorderBrush = Night.Text;
         }
         RenderDetails();
+        RefreshComposer();
         _canvas.InvalidateVisual();
     }
 
@@ -201,7 +250,7 @@ public sealed class MainWindow : Window
                     var delivery = group.First();
                     Link(ReplayTime.Format(delivery.At) + " · " + delivery.Session + " · " + delivery.Packet + " · " + delivery.Basis, delivery.Packet);
                 }
-                if (scene.Deliveries.Count == 0) Detail("Delivery not reported at this replay moment.");
+                if (scene.Deliveries.Count == 0) Detail("Delivery not reported at this clock position.");
             }
             else Detail("Select a rule, session, file or check.");
             return;
@@ -226,7 +275,7 @@ public sealed class MainWindow : Window
             foreach (var revision in scene.Deliveries.Where(item => item.Packet == id).Select(item => item.Revision).Distinct(StringComparer.Ordinal)) Link(revision, revision);
             Detail("Host-side issuance is not transport acknowledgement or proof of model use.");
         }
-        else { DetailTitle(id); Detail("This selection is not available at the current replay moment."); }
+        else { DetailTitle(id); Detail("This selection is not available at the current clock position."); }
         Divider(); Section("OBSERVATION"); Detail(_controller.Document.OriginLabel + " · " + string.Join(", ", scene.Bases));
         Detail("Budget, model, effort and request telemetry: not reported.");
     }
@@ -246,7 +295,8 @@ public sealed class MainWindow : Window
                 ? "Proposal time and duration: not reported. The fixture stages this gate at the approval anchor."
                 : "Proposal time: " + ReplayTime.Format(rule.At) + ". Duration: not reported.");
             if (rule.Evidence is not null) Link("Evidence · " + rule.Evidence, rule.Evidence);
-            Detail("Only your answer in the live composer can approve. Replay cannot change the rule.");
+            Detail(_controller.IsReplay ? "Only your answer in the live composer can approve. Replay cannot change the rule."
+                : "Only your explicit Send approves. Your sentence becomes the rule exactly as typed.");
             return;
         }
         if (rule.WordsId is not null) Link("Your exact recorded sentence", rule.WordsId);
