@@ -11,6 +11,46 @@ namespace CheckpointLab.Tests;
 public sealed class SourceRecoveryTests
 {
     [Theory]
+    [InlineData("pending-open")]
+    [InlineData("publish")]
+    public async Task DurableCommitFaultReportsOnlyFixedOperationAndOriginalErrorWithoutAMeasurement(string operation)
+    {
+        var target = operation == "pending-open" ? "import-state.json.pending" : "import-state.json";
+        var files = await InputsAsync(Importer(true,
+            "Directory.CreateDirectory(Path.Combine(Environment.CurrentDirectory, " + JsonSerializer.Serialize(target) + "));"));
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work));
+        var run = Assert.IsType<string>(error.Data["SourceRecoveryRunDirectory"]);
+        var diagnostic = await File.ReadAllTextAsync(Path.Combine(run, "interrupt.stderr.log"));
+        Assert.Matches("\\Asource-recovery-fault phase=import category=(io|access) hresult=[0-9A-F]{8} operation=" + operation + "\\r?\\n\\z", diagnostic);
+        Assert.DoesNotContain(files.Work, diagnostic, StringComparison.Ordinal);
+        Assert.DoesNotContain(target, diagnostic, StringComparison.Ordinal);
+        Assert.True(File.Exists(Path.Combine(run, "control.json")));
+        Assert.False(File.Exists(Path.Combine(run, "fault.json")));
+        Assert.False(File.Exists(Path.Combine(run, "resumed.json")));
+        Assert.False(File.Exists(Path.Combine(run, "resume.stderr.log")));
+        if (operation == "publish") Assert.Equal(1, new DurableStateFile(Path.Combine(run, "import-state.json.pending")).Read().Cursor);
+    }
+
+    [Theory]
+    [InlineData("private-controlled-secret-path-message")]
+    [InlineData("publish\nprivate-controlled-secret-path-message")]
+    public async Task UnrecognizedDurableCommitTagsCannotEnterThePrivateWorkerDiagnostic(string tag)
+    {
+        var prefix = "if (input.Count > 0) { var error = new IOException(\"private-controlled-secret-exception\"); " +
+            "error.Data[\"CheckpointLab.DurableCommitOperation\"] = " + JsonSerializer.Serialize(tag) + "; throw error; }";
+        var files = await InputsAsync(Importer(true, prefix));
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work));
+        var run = Assert.IsType<string>(error.Data["SourceRecoveryRunDirectory"]);
+        var diagnostic = await File.ReadAllTextAsync(Path.Combine(run, "interrupt.stderr.log"));
+        Assert.Equal("source-recovery-fault phase=import category=io hresult=" +
+            new IOException().HResult.ToString("X8", System.Globalization.CultureInfo.InvariantCulture) + Environment.NewLine, diagnostic);
+        Assert.DoesNotContain("private-controlled-secret", diagnostic, StringComparison.Ordinal);
+        Assert.DoesNotContain(files.Work, diagnostic, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(run, "fault.json")));
+        Assert.False(File.Exists(Path.Combine(run, "resumed.json")));
+    }
+
+    [Theory]
     [InlineData("import")] [InlineData("control-export")] [InlineData("repeated-control")]
     public async Task OwnedWorkerFaultDiagnosticsRetainOnlyFixedPhaseCategoryAndHResultWithoutAMeasurement(string phase)
     {

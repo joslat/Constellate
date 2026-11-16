@@ -9,6 +9,8 @@ public enum WriteBoundary { Before, After }
 /// <summary>Fixture output, not a ledger database. Each replacement is flushed before publication.</summary>
 public sealed class DurableStateFile(string path)
 {
+    public const string CommitOperationDataKey = "CheckpointLab.DurableCommitOperation";
+
     public ImportState Read() => File.Exists(path)
         ? JsonSerializer.Deserialize<ImportState>(File.ReadAllText(path)) ?? throw new InvalidDataException("Import state is empty.")
         : new ImportState(0, []);
@@ -16,12 +18,30 @@ public sealed class DurableStateFile(string path)
     public void Commit(ImportState state)
     {
         var temporary = path + ".pending";
-        using (var file = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+        FileStream file;
+        try { file = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None); }
+        catch (Exception error) { TagCommitFault(error, "pending-open"); throw; }
+        try
         {
-            JsonSerializer.Serialize(file, state);
-            file.Flush(flushToDisk: true);
+            try { JsonSerializer.Serialize(file, state); }
+            catch (Exception error) { TagCommitFault(error, "serialize"); throw; }
+            try { file.Flush(flushToDisk: true); }
+            catch (Exception error) { TagCommitFault(error, "flush"); throw; }
         }
-        File.Move(temporary, path, overwrite: true);
+        finally
+        {
+            // Preserve using's disposal/unwind behavior, while identifying a directly caught close failure.
+            try { file.Dispose(); }
+            catch (Exception error) { TagCommitFault(error, "close"); throw; }
+        }
+        try { File.Move(temporary, path, overwrite: true); }
+        catch (Exception error) { TagCommitFault(error, "publish"); throw; }
+    }
+
+    private static void TagCommitFault(Exception error, string operation)
+    {
+        try { error.Data[CommitOperationDataKey] = operation; }
+        catch (Exception) { } // Diagnostic tagging must not replace the original exception.
     }
 
     public static InputRow[] Input() => Enumerable.Range(1, 24)

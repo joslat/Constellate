@@ -213,3 +213,47 @@ exit0,95seconds:48baseline plus4new cases. Original26918full-suite handle was po
 completion. The three-path increment remains uncommitted for independent correctness/design reviews. Original failure artifacts
 are untouched and the original cause remains unknown. No unchanged original-case rerun beyond the
 authorized full suite, model-generated source, SDK/auth/model/native UI or reference execution occurred.
+
+### Direct durable commit operation diagnostics
+
+Two later retained Windows failures reported `phase=import category=access hresult=80070005`:
+one during resume, with durable cursor24/22rows and pending cursor24/23rows; the other during
+interruption, with durable cursor11/11rows and pending cursor12/11rows. Valid pending JSON does
+not establish that flushing or closing completed, or that publication failed. Neither incident's
+exact operation or cause is known; this diagnostic increment is not a persistence fix.
+
+`DurableStateFile.Commit` now best-effort tags an original caught exception through
+`Data[DurableStateFile.CommitOperationDataKey]`. Each tag identifies the directly caught call:
+`pending-open`, `serialize`, `flush`, `close` or `publish`. Bare rethrows retain that exception,
+HResult and throwing stack. Explicit `try/finally` performs the same disposal as the previous
+`using`: a close failure during unwinding still replaces an earlier body failure. In that case
+the tag identifies the caught close failure; it does not recover the displaced earlier error.
+No operation is inferred from a last-entered phase or retained file. Tagging failure leaves the
+original exception untouched and may leave the operation unreported.
+
+The worker accepts only those five exact string values and appends ` operation=VALUE` to its
+existing private diagnostic line. Missing, unknown, malformed, nonstring or unreadable tags do
+not enter output; the ordinary phase/category/HResult line remains unchanged. No arbitrary
+value is converted to text. Messages, paths, stacks, source and payloads remain private. The
+worker still returns2 and the parent produces no measurement. File creation, serialization,
+flush-to-disk, disposal and overwrite publication retain their existing order and arguments;
+there are no retries, delays, deadline, permission or global-setting changes.
+
+Deterministic real-directory conflicts exercise `pending-open` and `publish`, comparing the
+original system exception type/HResult and retaining its system/Commit stack. Actual worker
+cases prove the fixed operation suffix, private-path exclusion, expected receipt stage and no
+measurement. Malformed and unknown tags prove that arbitrary diagnostic text is excluded.
+Ordinary nondurable errors retain their previous exact output. Serialization, flush and close
+failures are not injected or claimed as runtime verification; no generic I/O test seam was added.
+
+```powershell
+dotnet test fixture/CheckpointLab/Tests/CheckpointLab.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~RealFileCommitFault|FullyQualifiedName~DurableCommitFaultReports|FullyQualifiedName~UnrecognizedDurableCommitTags|FullyQualifiedName~OwnedWorkerFaultDiagnostics|FullyQualifiedName~FailureContextKeepsBounded" --logger "console;verbosity=minimal"
+dotnet test fixture/CheckpointLab/Tests/CheckpointLab.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+```
+
+The four new operation requirements first failed4/0, exit1. Focused verification then passes
+10tests,0failed/skipped, exit0,25seconds. Full fixture verification passes58tests,0failed/skipped,
+exit0,2minutes5seconds:52baseline plus6new cases. Original22814full-suite handle was polled to
+terminal completion. The five-path increment awaits independent correctness/design reviews.
+The retained incident directories remain untouched; no original-case repetition or solution-wide
+retry is used as evidence of a fix. Model, SDK/auth, native UI and reference execution remain unrun.
