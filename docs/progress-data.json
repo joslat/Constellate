@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "2a4e6f2025444f3534180d3fcee0c8215bb3fea9a909f6e8901631304c828193",
-  "updatedAt": "2026-11-16T19:17:29.7274180+00:00",
+  "sourceFingerprint": "0c1dd3653368245a7aded68c49a9308ce656bf0f94e4c5d65b7fd16ff67ff973",
+  "updatedAt": "2026-11-16T19:21:29.5234562+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Quota policy accepted on all platforms; observed gauge is next.",
+  "headline": "Observed allowance package has a concrete implementation scope.",
   "summary": "F3 is accepted at7dc553f: both reviews close, integrated Budget72/0/0 and solution build pass, and currentCI43935109933 verifies11suites1285/0/0 on Windows/macOS/Linux. F4 observed gauge is the next active package within the same live phase. Actual account-display agreement, model source and full live acceptance remain open.",
   "goal": {
     "status": "active",
@@ -117,7 +117,7 @@
     {
       "task": "F4",
       "title": "Expose supported observed allowance in the live app",
-      "reason": "F3 accepted. Start a bounded source/lifetime plan using existing strict quota acquisition and fixed live owner; preserve unknown account/reset/session share, deliberate refresh and truthful source/time labels. Actual account-display comparison remains open."
+      "reason": "F3 accepted. App owner has a bounded explicit-read/lifetime plan and controlled test scope; Root supplies only the App-to-Budget reference. Implement and review the owned-live gauge without invented session attribution or source-display agreement."
     },
     {
       "task": "C7",
@@ -835,9 +835,11 @@
           "id": "F4",
           "title": "Observed Copilot gauge in the app",
           "status": "active",
-          "detail": "Next current live-phase package after accepted F3: expose supported observed allowance in owned live scope chip, preserve absent reset/session attribution, and retain original refresh/cancel/drain ownership. Actual supported account-display comparison remains required/unrun; no native UI/computer use is authorized.",
+          "detail": "Bounded source/lifetime plan recorded: explicit strict owned read, compact unsplit account-total chip/all-window details, unknown account match/reset/session share, five-minute age policy and retained close/drain. Root adds App-to-Budget reference; App-only implementation/tests are next. Actual supported account-display comparison remains required/unrun.",
           "phase": "live",
-          "evidence": [],
+          "evidence": [
+            "reviews/2026-11-16-observed-allowance.md"
+          ],
           "dependsOn": [
             "F3",
             "D4"
@@ -1079,6 +1081,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "F4 source and lifetime scope recorded",
+      "detail": "Read-only App planning chooses the existing strict reader and an unsplit default-account report, with explicit refresh, age/failure handling and retained cancellation/drain. Root adds only App-to-Budget wiring. Native runtime-close ACK and actual account-display agreement remain unreported; no new source query or UI launch has run."
+    },
     {
       "title": "F3 accepted after all current platform checks pass",
       "detail": "OriginalCI43935109933 at7dc553f completes Windows133537547267,macOS133537547074,Linux133537546572: each decoded log11suites1285/0/0 and build/freshness. F3 reviews/build/component proof already pass. F4 becomes active within the same live phase; all whole tracks and actual live acceptance remain open."

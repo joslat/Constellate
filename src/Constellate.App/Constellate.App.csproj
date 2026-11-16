@@ -8,6 +8,7 @@
     <ProjectReference Include="../Constellate.Mind.Host/Constellate.Mind.Host.csproj" />
     <ProjectReference Include="../Constellate.Recorder.Ahp/Constellate.Recorder.Ahp.csproj" />
     <ProjectReference Include="../Constellate.Checks/Constellate.Checks.csproj" />
+    <ProjectReference Include="../Constellate.Budget/Constellate.Budget.csproj" />
     <ProjectReference Include="../../fixture/CheckpointLab/CheckpointLab.csproj" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
