@@ -22,6 +22,37 @@ namespace Constellate.Mind.Host.Tests;
 public sealed class StdioBridgeTests
 {
     [Fact]
+    public async Task GeneratedPortableArgumentsUseOnlyTheTrustedPrivateEnvironmentHandoff()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var ct = timeout.Token;
+        await using var repo = await WorkspaceInitializationTests.Repository.CreateAsync();
+        await (await WorkspaceInitialization.PlanAsync(repo.Workspace, ct)).ApplyAsync(ct);
+        using var generated = JsonDocument.Parse(await File.ReadAllBytesAsync(repo.PathFor(".mcp.json"), ct));
+        var entry = generated.RootElement.GetProperty("mcpServers").GetProperty("constellate");
+        Assert.Equal("dotnet", entry.GetProperty("command").GetString());
+        var args = entry.GetProperty("args").EnumerateArray().Select(value => value.GetString()!).ToArray();
+        Assert.Equal("${CONSTELLATE_MIND_HOST_DLL}", args[0]);
+        // Native interpolation is the launcher's responsibility; this test exercises the resulting real argv.
+        args[0] = typeof(MindHost).Assembly.Location;
+        await using var fixture = await BridgeFixture.StartAsync(ct);
+        await using var bridge = await fixture.ConnectAsync(ct, arguments: args);
+        Assert.Equal(entry.GetProperty("tools").EnumerateArray().Select(value => value.GetString()).Order(StringComparer.Ordinal),
+            (await bridge.ListToolsAsync(cancellationToken: ct)).Select(tool => tool.Name).Order(StringComparer.Ordinal));
+        Assert.False((await bridge.CallToolAsync("read_decision", new Dictionary<string, object?>
+            { ["key"] = "import.checkpoint" }, cancellationToken: ct)).IsError);
+        Error(await bridge.CallToolAsync("read_decision", new Dictionary<string, object?>
+            { ["key"] = "import.checkpoint", ["session"] = "some-other-session" }, cancellationToken: ct), "invalid_input");
+        Error(await bridge.CallToolAsync(new CallToolRequestParams
+        {
+            Name = "read_decision", Arguments = new Dictionary<string, JsonElement> { ["key"] = JsonSerializer.SerializeToElement("import.checkpoint") },
+            Meta = new JsonObject { ["vscode.conversationId"] = "some-other-native-chat" }
+        }, ct), "forbidden");
+        Assert.Equal("bound-session", Assert.Single(fixture.Store.Sessions).Session);
+        Assert.Empty(fixture.StandardError);
+    }
+
+    [Fact]
     public async Task ActualStdioChildForwardsOnlyFourToolsWithExactHostResultsAndErrors()
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
@@ -318,12 +349,12 @@ public sealed class StdioBridgeTests
 
         public Task WriteAsync(string value, CancellationToken ct) => File.WriteAllTextAsync(DescriptorPath, value, ct);
 
-        public async Task<McpClient> ConnectAsync(CancellationToken ct, string? protocolVersion = null)
+        public async Task<McpClient> ConnectAsync(CancellationToken ct, string? protocolVersion = null, string[]? arguments = null)
         {
             var transport = new StdioClientTransport(new StdioClientTransportOptions
             {
                 Command = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet",
-                Arguments = Arguments(), InheritEnvironmentVariables = false, EnvironmentVariables = EnvironmentValues(),
+                Arguments = arguments ?? Arguments(), InheritEnvironmentVariables = false, EnvironmentVariables = EnvironmentValues(),
                 StandardErrorLines = line => StandardError.Enqueue(line), ShutdownTimeout = TimeSpan.FromSeconds(5)
             });
             var options = new McpClientOptions { ProtocolVersion = protocolVersion };
@@ -352,6 +383,7 @@ public sealed class StdioBridgeTests
         {
             var environment = StdioClientTransportOptions.GetDefaultEnvironmentVariables();
             environment[Variable] = Token;
+            environment["CONSTELLATE_MIND_CONNECTION"] = DescriptorPath;
             if (Environment.GetEnvironmentVariable("DOTNET_ROOT") is { } dotnet) environment["DOTNET_ROOT"] = dotnet;
             return environment;
         }
