@@ -31,6 +31,17 @@ jobs:
       - name: Acquire pinned Relate
         shell: pwsh
         run: ./tools/relate/Get-Relate.ps1 -ExportGitHubEnvironment
+      - name: Configure optional Windows native crash capture
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $cdbPath = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Windows Kits\10\Debuggers\x64\cdb.exe'
+          if (Test-Path -LiteralPath $cdbPath -PathType Leaf) {
+            Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8 -Value "CONSTELLATE_TEST_CDB_PATH=$cdbPath"
+            Write-Output 'Installed x64 CDB configured for the owned readback test; attachment is not yet verified.'
+          } else {
+            Write-Output 'Native crash capture: not reported (debugger unavailable on this runner).'
+          }
       - name: Restore
         run: dotnet restore Constellate.slnx
       - name: Build

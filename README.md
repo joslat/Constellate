@@ -207,13 +207,13 @@ To run the actual process recovery checks, host/ledger integration and applicati
 dotnet test Constellate.slnx -c Release
 ```
 
-The latest integrated Windows run passed 939 tests with no failures or skips. It includes actual interrupted/
+The latest integrated Windows run passed 986 tests with no failures or skips. It includes actual interrupted/
 resumed fixture processes (R1:23/24, missing17; R2:24/24), HTTP/MCP, real Relate, exact-artifact behavior
 receipts and headless app rendering. Memory still has one scaffold test; it does not establish that feature.
-CI at 73d8ec7 passes 861 tests on Windows/macOS/Linux. Newer CI at e3e517f passes879 tests on
-macOS/Linux, but Windows fails one test when native Relate readback exits with an access violation
-after emitting its rows. The recurrent crash remains unresolved; local passing results do not establish
-a fix. [The incident report](docs/reviews/2026-11-16-relate-native-readback.md) preserves the evidence.
+CI at e7cd682 passes all939 tests on Windows/macOS/Linux. The preceding e3e517f Windows run fails
+one test when native Relate readback exits with an access violation after emitting its rows. The
+recurrent crash remains unresolved; a later passing run does not establish a fix.
+[The incident report](docs/reviews/2026-11-16-relate-native-readback.md) preserves the evidence.
 Native desktop visual acceptance remains unrun. Packaged builds will remove the SDK prerequisite.
 
 A public headless startup check uses the existing Copilot login and starts four fresh private SDK
@@ -224,14 +224,16 @@ dotnet run --project src/Constellate.App -c Release --no-build -- --verify-live-
 ```
 
 Use your absolute dotnet executable path and the pinned binary for your platform. The actual Windows
-command with absolute paths exits0:52 committed observations (four starts, four acknowledged ends and
-44 raw-only events), confirmed receipts/drain/cleanup and0 remaining owned processes/descriptors.
-The app's pure read model and persisted-ledger reopen are also verified. Native UI remains unrun.
+command with absolute paths exits0:46 committed observations, confirmed receipts/drain/runtime
+cleanup and0 remaining owned processes/descriptors. An earlier52-observation startup also verifies
+the pure read model and persisted-ledger reopen. Native UI remains unrun. The reviewed baseline
+generation API stops for source inspection; check/proposer/fixer workflow wiring remains open.
 
 Actual model attempts have not produced source. Reviewed HTTP actor and exact MCP-name compatibility
-changes preserve the scoped guards. The fourth fresh attempt reports a native session error before
-MCP; its cause is unknown. All four failed runs retain their evidence and confirm owned cleanup.
-Fixed error diagnostics are next; source execution and the full human composer loop remain open.
+changes preserve the scoped guards. Fixed diagnostics in the fifth fresh attempt report HTTP402 and
+SDK Quota/QuotaExceeded before MCP/source. All five failed runs retain evidence and confirm owned
+cleanup. Further inference awaits changed quota availability; repository workflow work continues.
+Source execution and the full human composer loop remain open.
 
 ## How we build it
 
@@ -257,11 +259,11 @@ review state and next task. It is regenerated after material updates and checked
 | Part | State |
 |---|---|
 | Design | Done: twelve documents in [`docs/design`](docs/design), 28 mock-ups, one visual language |
-| Recorded loop | Store, host, process/behavior checks and authored replay integrated; latest solution939 Windows tests pass |
-| Live Copilot | Public headless startup and52-event recording/cleanup verified; fourth model attempt errors before MCP/source, diagnosis continues |
-| App | Workspace, Timeline, ledger Memory, live feed/composer and public entry paths implemented; production workflow and human story remain open |
+| Recorded loop | Store, host, process/behavior checks and authored replay integrated; latest solution986 Windows tests pass |
+| Live Copilot | Public headless startup and52-event cleanup verified; actual SDK QuotaExceeded/HTTP402 prevents source generation |
+| App | Views, live feed/composer, entry paths and baseline-generation API implemented; inspection/check/proposer/fixer and human story remain open |
 | Additions and release | Strict quota source verified; usable gauge, memory layer, other harnesses, packages, snapshot and video remain open |
-| Other platforms | CI861 baseline passes all three; newer CI879 passes macOS/Linux, with recurrent native Relate crash on Windows |
+| Other platforms | CI at e7cd682 passes939 tests on Windows/macOS/Linux; the earlier recurrent native Relate crash remains unresolved |
 
 ## What is in this repository
 

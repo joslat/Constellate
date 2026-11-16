@@ -15,7 +15,7 @@ not approve contracts or change product scope.
   contexts, role-scoped source tools, diagnostics, discovery/shared-state correction and a
   [reviewed recorder/outbox](reviews/2026-11-16-coding-recorder.md) and
   [bounded execution](reviews/2026-11-16-coding-execution.md) and scoped optional HTTP actor
-  compatibility and exact verified prepared MCP identities,485 recorder tests passing.
+  compatibility, exact verified prepared MCP identities and fixed fault diagnostics,513 recorder tests passing.
   The [fresh exact-six no-model preflight](reviews/2026-11-16-four-context-preflight.md)
   passes in5.19seconds: all four bindings/authentication, initial/final exact4Mind+2source tool
   metadata and all deletion/bridge/runtime acknowledgements verify.0ledger/source changes,
@@ -40,21 +40,36 @@ not approve contracts or change product scope.
   A fourth fresh run reports session.error before any MCP request/source write; HTTP2/denials0,
   send/message correlation true, no correlated root response. Its cause remains unknown.
   All73 accepted receipts and owned cleanup confirm;0 remaining processes/descriptors.
-  C now adds bounded fixed error diagnostics without changing permissions or failure decisions.
+  [Fixed error diagnostics](reviews/2026-11-16-execution-fault-diagnostics.md) now pass both reviews
+  and integrate without permission/failure changes. The fifth fresh attempt reports HTTP402 and
+  typed SDK Quota/QuotaExceeded matching its submitted message, before MCP/source.73 receipts and
+  all owned cleanup confirm; scoped0 processes/descriptors. Further inference awaits changed
+  quota availability; account/reset details remain not reported. Continue repository work.
   The [public headless startup command](reviews/2026-11-16-live-entry-paths.md) independently verifies
   four original contexts and52 events with no model or UI. The
   session-bound MCP bridge, recorded Timeline/Memory and live composer components are integrated.
+  D's first production baseline-generation stage is reviewed/integrated with111 App tests.
+  Both reviewers' call-start ordering finding is fixed by3 failing-then-passing regressions;
+  every retained write follows the qualifying read, separately from canonical FileWritten order.
+  A held-importer test covers readiness transition; Root's additional defect claim is withdrawn
+  after full-source verification. No generated-code execution or human approval is automated.
 - Recorded-loop evidence: real A/B/E process/HTTP/MCP/Relate loop, canonical app parity and the
   isolated D/H launcher pass. The launcher imports authored events; it does not execute a harness.
   Native desktop visual acceptance remains outstanding; headless comparisons cover the three
   Workspace moments. This is Gate1 implementation readiness, not whole-track or live-loop completion.
-- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet` on df7f4eb:
-  exit0,939 passed,0 failed,0 skipped.
-  Contracts123, A31, Mind6, Host69, C485+4, D92, E31+38, F59, G1. G's one scaffold test is
+- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet` on4835036:
+  exit0,986 passed,0 failed,0 skipped.
+  Contracts123, A31, Mind6, Host69, C513+4, D111, E31+38, F59, G1. G's one scaffold test is
   explicitly not implemented memory evidence. The H launcher is integrated in421dc3c; its
-  `./demo/replay.ps1 -Verify -Moment Passing` was repeated on df7f4eb: exit0,21 authored Applied events,
+  `./demo/replay.ps1 -Verify -Moment Passing` was repeated on4835036: exit0,21 authored Applied events,
   only chat1 stale, correct passing-check provenance and UiInitialized=false. Its owned child
   was confirmed absent after exit. This replay executes neither a harness nor a recovery check.
+  A fresh actual public no-model startup also exits0:42 committed observations ready/46 closed,
+  receipt/drain/runtime confirmation,0 owned processes/descriptors, no UI/model/human action.
+- Test-only diagnostics c49cb96 merge7152727 passes56 Store tests locally, separately from full986.
+  Both reviews accept the helper and optional Windows CI setup; correctness independently passes25
+  controlled cases. Actual CDB attachment/capture is unrun locally because the debugger is absent.
+  E now adds explicit trusted dotnet-host selection as the prerequisite for App inspection/check integration.
 - Readiness review: [independent findings](reviews/2026-11-16-plan-readiness.md); milestone slices and shared ownership recorded in [track-increments.md](track-increments.md).
 - Git baseline: f7fff53 established the reviewed contracts/design/scaffold (192 files); local
   binaries/stores/reference paths remain ignored. Owned worktrees exist under .worktrees/ for
@@ -130,7 +145,9 @@ not approve contracts or change product scope.
   Relate readback access violation recurs after five output rows. All freshness checks pass.
   [The incident report](reviews/2026-11-16-relate-native-readback.md) preserves the nonzero exit;
   fresh focused/default-telemetry and telemetry-off probes pass without establishing a cause/fix.
-  Current939 local results do not establish current three-platform success.
+  Subsequent e7cd682 CI43874615005 now completes successfully: each Windows133324289840,
+  macOS133324289909 and Linux133324289802 log contains11 suites,939 passed/0 failed/0 skipped
+  and a passing freshness check. This is current platform evidence, not a native Relate fix.
 
 ### Earlier checkpoints2a5c628 and5c194b4
 
@@ -175,10 +192,10 @@ record the 15 November run. These are historical results, not checks rerun on 16
 
 | Track | State | Prerequisite | Acceptance evidence required |
 |---|---|---|---|
-| A Store | Reviewed/integrated;31 real tests, host loop and portable Markdown identity pass | Later live configuration | Live persistence/recovery and later shared-store integrations |
+| A Store | Core store reviewed/integrated; optional crash diagnostics accepted and56Store tests pass | Actual Windows CI debugger compatibility; later live configuration | Live persistence/recovery and later shared-store integrations |
 | B Mind host | Reviewed/integrated;69+6 tests; scoped bridge and per-connection protocol correction | Actual model tool use and recorder/startup composition | Real chats using the four tools; composer remains human-only |
-| C Recorder | Integrated485 AHP+4 helper tests; exact prepared permission identities reviewed; fourth run errors before MCP/source | Bounded error diagnostics, actual source tools and file capture | Real Copilot events within a second, with calls/stops and exact file identities |
-| D App | Reviewed/integrated92 tests; views, feed/composer, owned startup and public entry paths; actual public headless startup verified | Production workflow and actual live interaction | Actual live interaction, remaining views and native/manual acceptance |
+| C Recorder | Integrated513 AHP+4 helper tests; fixed diagnostics identify actual QuotaExceeded/HTTP402 before MCP/source | Changed quota availability, actual source tools and file capture | Real Copilot events within a second, with calls/stops and exact file identities |
+| D App | Reviewed/integrated111 tests; views, startup/entry paths and baseline generation stopping at inspection; fresh public startup46 verified | Inspection/check/proposer/fixer production wiring and actual live interaction | Actual live interaction, remaining views and native/manual acceptance |
 | E Fixture/checks | Reviewed/integrated38+31 tests; exact-source runner, exporter prerequisites, process checks, AgentEval and receipts | Actual session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | Reviewed strict source/policy59 tests; one actual quota-only probe | Account/reset semantics and source comparison; later ordered additions | Copilot gauge agrees with source; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
@@ -200,9 +217,9 @@ integration revision, acceptance outcome and remaining risks. Use docs/reviews/ 
 
 1. Validate and maintain the offline visual dashboard; preserve the recorded loop and exact commands.
 2. Bounded execution, actor compatibility, permission diagnostics and exact prepared-name matching
-   are reviewed/integrated. Follow [all four actual attempts](reviews/2026-11-16-source-generation-probe.md).
-   The fourth reports a native error before MCP; add fixed HTTP/native error diagnostics and reviews
-   without changing authorization. Its cause is unknown. All failed runs remain untouched.
+   and fixed fault diagnostics are reviewed/integrated. Follow [all five actual attempts](reviews/2026-11-16-source-generation-probe.md).
+   The fifth reports SDK QuotaExceeded/HTTP402 before MCP/source. No repeated inference until
+   availability changes; no authentication/permission bypass. All failed runs remain untouched.
    Preserve System message provenance, exact original
    session/positive child rejection and current message correlation; no arbitrary shell/file/approval API.
    The [accepted first execution scope](reviews/2026-11-16-coding-execution.md) uses HTTP only,
@@ -212,7 +229,8 @@ integration revision, acceptance outcome and remaining risks. Use docs/reviews/ 
 3. Use fresh owned contexts in one app-owned task workspace and fixed private registration per
    session; caller metadata cannot create authority. Do not touch unrelated existing sessions.
    [D's startup owner](tracks/D-live-startup-increment.md) now verifies this composition through
-   actual no-model startup. Public --verify-live-startup also passes; production workflow remains open.
+   actual no-model startup. Public --verify-live-startup also passes on4835036. Baseline generation
+   is reviewed/integrated; plan trusted source inspection and exact E check integration next.
    This is core-loop wiring;
    no later ordered feature or native UI action is started.
 4. Capture actual live turns, tools, stops and exact file versions, then wire D's startup/feed and

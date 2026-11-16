@@ -33,11 +33,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 1,
-  "sourceFingerprint": "6343441421cab87dbd4a991a2725fd994921a63540630da154446492f1060793",
-  "updatedAt": "2026-11-16T13:18:49.5071867+00:00",
+  "sourceFingerprint": "a47a07228e5f47a846771e514ebc6f14f89bb7bf11e2220b38451109d58ea780",
+  "updatedAt": "2026-11-16T13:57:10.9556520+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Fourth model attempt reports a native error before MCP or source.",
-  "summary": "939 local tests and authored replay pass. The latest fresh attempt confirms cleanup but produces no source; bounded error diagnostics are in development. Public headless startup is verified without UI/model work. The separate recurrent Windows native Relate crash remains open.",
+  "headline": "986 integrated tests pass; repository work continues despite quota.",
+  "summary": "Reviewed baseline generation stops at source inspection. Full solution, authored replay and fresh public no-model startup pass; the latter commits46 observations with cleanup confirmed. Copilot QuotaExceeded/HTTP402 blocks actual source generation. Optional crash capture passes56 Store tests and is in two independent reviews; actual CDB use is unrun.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -50,13 +50,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "df7f4eb",
+    "revision": "4835036",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet",
-    "passed": 939,
+    "passed": 986,
     "failed": 0,
     "skipped": 0,
-    "note": "Latest combined local run includes exact verified MCP permission matching and public entry paths. Memory still has one scaffold test. Authored replay/probe build pass; the fourth fresh model attempt errors before MCP/source. Native Windows CI879 crash remains open and is not hidden by local green results.",
+    "note": "Last full11-suite run on4835036 passes986 with recorder513/App111; Memory retains one scaffold. Later test-only merge7152727 passes targeted Store56 separately. Replay21events/public startup46 pass with cleanup. Actual source awaits quota; CI939 predates these increments and native Relate recurrence remains unresolved.",
     "suites": [
       [
         "Contracts",
@@ -76,7 +76,7 @@
       ],
       [
         "AHP recorder",
-        485
+        513
       ],
       [
         "Hook helper",
@@ -84,7 +84,7 @@
       ],
       [
         "App",
-        92
+        111
       ],
       [
         "Checks",
@@ -105,15 +105,15 @@
     ]
   },
   "ci": {
-    "revision": "73d8ec7",
-    "passed": 861,
+    "revision": "e7cd682",
+    "passed": 939,
     "platforms": [
       "Windows",
       "macOS",
       "Linux"
     ],
-    "url": "https://github.com/joslat/Constellate/actions/runs/43866542530",
-    "note": "Verified baseline: 861 tests pass all three platforms. Actor run43869560195 passes879 tests on macOS/Linux, but Windows fails the recurrent native Relate Markdown readback access violation after emitting5rows (878pass/1fail). Freshness passes all3; A investigates without retry-to-pass. Actual model/MCP permission diagnosis remains separate."
+    "url": "https://github.com/joslat/Constellate/actions/runs/43874615005",
+    "note": "All11 suites/939tests pass Windows, macOS and Linux, with0failures/skips; freshness passes all3. This checkpoint includes reviewed entry paths and exact prepared MCP identities. The recurrent Windows native Relate crash remains unresolved; a passing later run is not a native fix."
   },
   "gates": [
     {
@@ -147,14 +147,19 @@
   ],
   "next": [
     {
-      "task": "C7",
-      "title": "Diagnose the native error with bounded fixed facts",
-      "reason": "Fourth fresh run reports session.error before MCP, with2HTTP requests and0denials. Its cause is unknown. Add only fixed HTTP status/fault and sanitized typed SDK error diagnostics, tests and both reviews; preserve permission/failure decisions."
+      "task": "A8",
+      "title": "Verify optional native crash capture on Windows CI",
+      "reason": "Both reviews accept c49cb96/optionalCIsetup; merged7152727 passes all56Store tests locally without CDB. CI reports attached only after actual readiness; debugger attachment/crash capture remain unverified."
+    },
+    {
+      "task": "D5",
+      "title": "Plan source inspection and actual-check integration",
+      "reason": "The next plan binds explicit owner-bound inspection to canonical versions and E measurements. E first adds a compatible explicit trusted-dotnet-host overload. No automatic generated-code execution, invented measurement or human approval."
     },
     {
       "task": "C7",
-      "title": "Exercise actual source tools after diagnosis",
-      "reason": "After diagnostic tests and both reviews, use a new owned attempt to obtain causal facts and source if successful. Preserve all four failed runs; no blind retry or adoption."
+      "title": "Resume actual source tools after quota availability changes",
+      "reason": "Fifth fresh run reports QuotaExceeded/HTTP402 before MCP/source. Preserve all five failed runs; no blind retry, authentication/permission bypass, adoption or source substitution. Account/reset details are not reported."
     },
     {
       "task": "E6",
@@ -238,6 +243,14 @@
           "status": "planned",
           "detail": "Integrate G and H without another production database.",
           "phase": "collaboration",
+          "evidence": []
+        },
+        {
+          "id": "A8",
+          "title": "Implement bounded native crash diagnostics",
+          "status": "active",
+          "detail": "Both reviews accept c49cb96/optionalCIsetup; merged7152727 passes56Store tests, including25controlled cases independently verified. Exact-PID capture preserves native assertions; no dumps/raw output. Local CDB absent; actual CI attachment/AV capture unverified and cause unresolved.",
+          "phase": "live",
           "evidence": []
         }
       ]
@@ -330,7 +343,7 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Four-context readiness/recording and bounded execution are reviewed. Four actual model attempts produce no source; fixed error diagnostics are next.",
+      "summary": "Readiness, recording, execution and fixed fault diagnostics are reviewed. Fifth actual attempt reports QuotaExceeded/HTTP402; source generation awaits changed availability.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "bounded execution accepted after fixes",
@@ -397,8 +410,8 @@
         {
           "id": "C7",
           "title": "Turns, tools, stops and exact file capture",
-          "status": "active",
-          "detail": "485 recorder and939 integrated tests pass. Exact prepared permission names are reviewed. Fourth actual run errors before MCP/source:2HTTP/0denials,73committed receipts, all owned cleanup confirmed,0remaining processes/descriptors. Cause unknown; bounded diagnostics in development. Actual source tools, latency and full story remain open.",
+          "status": "blocked",
+          "detail": "Reviewed recorder513/solution967 pass. Fifth actual attempt reports HTTP402 and SDK Quota/QuotaExceeded matching submitted message before MCP/source.73receipts/cleanup confirmed;0owned processes/descriptors. Further inference awaits changed quota availability. Repository workflow work continues; latency/full story remain open.",
           "phase": "live",
           "evidence": []
         },
@@ -491,7 +504,7 @@
           "id": "D5",
           "title": "Live application startup and connector wiring",
           "status": "active",
-          "detail": "92App tests pass. Reviewed startup and public --verify-live-startup verify4actual SDK contexts,52events and cleanup with0remaining processes/descriptors. Production workflow and human story remain open; no native UI or human interaction ran.",
+          "detail": "Baseline source6f95941 merges4835036 after both final reviews;111App/986solution tests and replay pass. Fresh public headless startup verifies4SDKcontexts/46committed observations/cleanup,0ownedprocess/descriptors. API stops at inspection; no generated source/human/native UI ran. Next inspection/check/proposer/fixer wiring remains open.",
           "phase": "live",
           "evidence": []
         },
@@ -584,7 +597,7 @@
           "id": "E6",
           "title": "Check the actual live session-produced source",
           "status": "active",
-          "detail": "Reviewed summary prerequisites integrated with38 fixture/670 solution tests. Actual empty/reversed-subset/control/recovered strings are checked against supplied/durable rows without substitution. Actual model source/live receipts remain unrun.",
+          "detail": "38fixture/31Checks tests cover exact source, summary prerequisites, recovery and receipts. E owner adds explicit validated dotnet-host selection for App check integration. Source inspection/check-stage plan is ready; actual model source/live receipts await quota and are not substituted.",
           "phase": "live",
           "evidence": []
         }
@@ -783,6 +796,78 @@
     }
   ],
   "activity": [
+    {
+      "title": "Reviewed crash diagnostics pass Store verification",
+      "detail": "c49cb96 merges7152727 after both reviews; correctness independently25green. Root39553 exits0:56Storetests/0failures/skips in20s with noCDBconfigured. OptionalWindowsCIsetup reviewed; actual attachment/crash capture unrun and no nativefixclaimed."
+    },
+    {
+      "title": "Source inspection/check integration has a bounded plan",
+      "detail": "Trusted inspection binds owner/canonicalID/hash and rehashes before one actual recovery task. E adds a compatible explicit-dotnet-host overload through all build/run children first. No generated bytes execute or human Interaction is invented."
+    },
+    {
+      "title": "Baseline integration passes 986 tests, replay and public startup",
+      "detail": "4835036 original60135 completes11suites/986passed0failures/skips, including111App. Replay21authored events/stale/provenance passes. Fresh public no-model startup exits0:42observationsready/46closed, receipts/drain/runtimeconfirmed,0ownedprocess/descriptors, no UI/human/model task."
+    },
+    {
+      "title": "Optional crash capture enters both code reviews",
+      "detail": "Clean c49cb96 changes6test-only files;25controlledgreen after report amendment, prior56Storefullgreen. Root optional Windows CDB path configuration is reviewed separately with candidate. Local debugger absent; actual attachment/AV capture/CI compatibility remain unrun."
+    },
+    {
+      "title": "Reviewed baseline-generation stage integrated",
+      "detail": "Clean frozen9path6f95941 merges4835036 after both final rechecks. Owner final19focusedgreen; prior111Appfullgreen before assertion-only deletion. Root60135 runs final combined tests; replay follows. Actual source remains blocked on reported quota; no generated code or UI action."
+    },
+    {
+      "title": "Final source check confirms existing readiness transition",
+      "detail": "Both ordering rechecks closed, independent18green. Full source shows Ready already switches to baseline state; Root withdraws the second defect claim. A simpler startup string and meaningful held-importer transition test remain for final checks; exact copy assertions are removed."
+    },
+    {
+      "title": "Baseline ordering repair passes 110 App tests",
+      "detail": "3runtimeRED ->18focused/110fullgreen0failures/skips. Independent design recheck closes with matching freeze hashes and clarified start-order-only audit. Correctness recheck and integration remain pending."
+    },
+    {
+      "title": "Optional native crash capture implementation starts",
+      "detail": "Store owner implements bounded test-only exact-PID CDB capture, no dump/raw-log upload and no altered native success assertion. No actual debugger run or native fix is claimed; controlled tests, both reviews and Root CI compatibility remain."
+    },
+    {
+      "title": "Actual diagnostics identify reported quota failure",
+      "detail": "New owned9.39second attempt exits1:2HTTPresponses,last402; one SDK Quota/QuotaExceeded error matches submittedmessage;0MCP/files.73committed receipts/all4cleanup confirm; scoped0processes/descriptors. No model retry until availability changes; no source/human/UI execution."
+    },
+    {
+      "title": "Both App reviews identify an observed ordering gap",
+      "detail": "Candidate107Appgreen still accepts write_source before post-proposal read when FileWritten is delayed after packet. Owner is reproducing and fixing the call-start ordering requirement; no physical-read completion claim is added. Design otherwise has no required findings."
+    },
+    {
+      "title": "Diagnostic integration passes 967 solution tests",
+      "detail": "Accepted cd6639e merges246eff9; original21347 completes11suites/967passed0failures/skips. Authored replay21events/stale/provenance passes without UI; unchanged reviewed probe builds0warnings/errors and hashes match. Fresh owned diagnostic task follows."
+    },
+    {
+      "title": "App baseline candidate enters two independent reviews",
+      "detail": "Frozen9App-owned paths ondf7f4eb pass15focused/107App tests after7runtimeRED. One fixed importer/control task, canonical snapshot audit and AwaitingSourceInspection stop; no SDK/model/generated-code execution. Correctness/design reviews pending; candidate not integrated."
+    },
+    {
+      "title": "Both diagnostic reviews close; integration verification starts",
+      "detail": "Correctness independently passes171focused cases0failures/skips; both reviewers find no material issues in cd6639e. Accepted candidate is merged and Root full solution check runs on retained21347. No new native model/source/UI action yet."
+    },
+    {
+      "title": "Fixed error diagnostic design review closes",
+      "detail": "Independent design review of cd6639e finds no required issues: cohesive SDK-independent sanitation, shared status validation, bounded snapshots and unchanged permission/ledger/failure authority. Source/whitespace check only; correctness review remains pending."
+    },
+    {
+      "title": "Diagnostic candidate enters both independent reviews",
+      "detail": "Clean cd6639e changes10C-owned paths; final171focused/513full recorder tests pass0failures/skips. Ledger payload/origins and permission/failure decisions preserved. Correctness/design review acceptance, integration and new actual diagnosis remain pending."
+    },
+    {
+      "title": "939 tests pass on all three CI platforms",
+      "detail": "e7cd682 CI43874615005 completes Windows133324289840/macOS133324289909/Linux133324289802:11suites,939passed/0failed/0skipped each; freshness passes all3. The separate native Relate crash remains unresolved, not hidden by this green run."
+    },
+    {
+      "title": "Fixed error diagnostics pass 171 focused cases",
+      "detail": "Candidate preserves existing error/assistant correlations and excludes new diagnostic keys from ledger payload. Final full recorder rerun is underway; independent correctness/design reviews and integration remain pending. No new native/model/source execution."
+    },
+    {
+      "title": "939 tests pass on macOS and Linux CI",
+      "detail": "Checkpoint e7cd682 CI43874615005 jobs133324289909 and133324289802 complete all11 suites with0failures/skips and current dashboard. Windows133324289840 is still running; its result is not inferred."
+    },
     {
       "title": "Fourth owned attempt errors before MCP; diagnosis continues",
       "detail": "Fresh8second run exits1: Send/message correlation true,2HTTP/0denials,0MCP/file callbacks; native session.error precedes idle.73committed receipts and all4owned cleanup confirm;0remaining processes/descriptors. No source execution/human/UI. Cause unknown; diagnostics-only increment assigned."

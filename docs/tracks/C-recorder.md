@@ -4,7 +4,7 @@ Build authority: P1-P9 is approved and autonomous build decisions are delegated;
 
 Status: read-only AHP feasibility, hook-helper compatibility, owned SDK identity and private four-tool
 catalogue are verified. The [reviewed coding foundation](../reviews/2026-11-16-coding-foundation.md)
-and reviewed execution/recorder pass485 AHP tests and Hooks4; full integration passes939. A fresh
+and reviewed execution/recorder pass513 AHP tests and Hooks4; full integration passes967. A fresh
 [actual four-context preflight](../reviews/2026-11-16-four-context-preflight.md) verifies binding
 and authentication for all four contexts, initial/final exact-six tool sets, every bridge/session/
 runtime cleanup acknowledgement and0remaining processes/descriptors in5.19seconds. No model ran.
@@ -14,9 +14,10 @@ ends,44 raw-only events, clean receipts/drain/cleanup and correct pure app state
 also verifies this through the production owner in7.36seconds, including a persisted-ledger reopen.
 Those readiness probes use no source callbacks, model prompt or native UI; native-tail completeness stays not reported.
 Bounded execution/abort/drain and scoped native permission/inference gates are reviewed/integrated.
-Four later fresh model attempts produce no source; the latest reports a native error before MCP.
-Exact prepared MCP-name compatibility is reviewed but was not exercised by that latest attempt.
-Bounded error diagnostics are next; actual source-tool execution, latency and the complete live story remain open.
+Five later fresh model attempts produce no source; fixed diagnostics in the latest report HTTP402
+and SDK Quota/QuotaExceeded before MCP. Exact prepared MCP-name compatibility is reviewed but was
+not exercised by that attempt. Further inference awaits changed availability; no old run is reused.
+Actual source-tool execution, latency and the complete live story remain open.
 Next follow [the production coding increment](C-live-coding-increment.md). Use a separate track/recorder worktree. Follow [track-increments.md](../track-increments.md)
 and the two independent review rounds in [execution-rules.md](../execution-rules.md).
 
