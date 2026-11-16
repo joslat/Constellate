@@ -274,20 +274,23 @@ public sealed class CodingHttpInferenceTests
     [InlineData(false)] [InlineData(true)]
     public void McpManagedMarkerCannotBeClearedByAMissingOrBenignDerivedPrompt(bool projectedPrompt)
     {
-        var lease = new CodingHttpLease("native", () => true);
+        var lease = new CodingHttpLease("native", () => true, preparedMcpModelNames: PreparedNames);
         var invocation = new PermissionInvocation { SessionId = "native" };
         if (projectedPrompt) invocation.PromptRequest = new PermissionPromptRequestRead
         { Intention = "display projection", Path = "synthetic", ManagedApprovalRequired = false };
-        Assert.False(lease.PermitMcp(Mcp(true), invocation)); lease.Revoke();
+        var request = Mcp(true); request.ToolName = PreparedNames[0];
+        Assert.False(lease.PermitMcp(request, invocation)); lease.Revoke();
         Assert.Equal(CodingMcpDenialReason.ManagedApproval, Permission(lease).Reason);
         Assert.True(Permission(lease).ManagedApprovalRequired);
     }
 
     [Theory]
-    [InlineData("server")] [InlineData("tool")] [InlineData("call")] [InlineData("session")] [InlineData("program")]
-    public void McpRequiresTheExactInternalIdentityAndOwnedActiveScope(string invalid)
+    [InlineData("server", false)] [InlineData("tool", false)] [InlineData("call", false)] [InlineData("session", false)] [InlineData("program", false)]
+    [InlineData("server", true)] [InlineData("tool", true)] [InlineData("call", true)] [InlineData("session", true)] [InlineData("program", true)]
+    public void McpRequiresTheExactInternalIdentityAndOwnedActiveScope(string invalid, bool modelName)
     {
-        var lease = new CodingHttpLease("native", () => true); var request = Mcp(); var invocation = new PermissionInvocation { SessionId = "native" };
+        var lease = new CodingHttpLease("native", () => true, preparedMcpModelNames: PreparedNames); var request = Mcp(); var invocation = new PermissionInvocation { SessionId = "native" };
+        if (modelName) request.ToolName = PreparedNames[0];
         if (invalid == "server") request.ServerName = "another-server";
         if (invalid == "tool") request.ToolName = "model_facing_alias";
         if (invalid == "call") request.ToolCallId = null;
@@ -377,20 +380,24 @@ public sealed class CodingHttpInferenceTests
         Assert.Equal(1, lease.Facts.McpRequests); Assert.Equal(0, lease.Facts.McpAllowed);
     }
 
-    [Fact]
-    public void PermissionDiagnosticsKeepPendingRetriesAllowedAndCompletedCallIdentityDenied()
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void PermissionDiagnosticsKeepPendingRetriesAllowedAndCompletedCallIdentityDenied(bool modelName)
     {
-        var lease = new CodingHttpLease("native", () => true); var request = Mcp(); var invocation = new PermissionInvocation { SessionId = "native" };
+        var lease = new CodingHttpLease("native", () => true, preparedMcpModelNames: PreparedNames); var request = Mcp(); var invocation = new PermissionInvocation { SessionId = "native" };
+        if (modelName) request.ToolName = PreparedNames[0];
         Assert.True(lease.PermitMcp(request, invocation)); Assert.True(lease.PermitMcp(request, invocation)); Assert.Equal(1, lease.PermissionOutstanding);
         lease.Observe(new(CodingRole.Importer, Guid.NewGuid(), DateTimeOffset.UtcNow, "tool.execution_complete", null, "call", null, null, null));
         Assert.False(lease.PermitMcp(request, invocation)); Assert.Equal(CodingMcpDenialReason.CallAlreadyCompleted, Permission(lease).Reason);
         Assert.Equal(3, lease.Facts.McpRequests); Assert.Equal(2, lease.Facts.McpAllowed); Assert.Equal(1, lease.Facts.McpDenied);
     }
 
-    [Fact]
-    public void PermissionDiagnosticsReportTheExistingCallCapacityWithoutGrantingTheOverflow()
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void PermissionDiagnosticsReportTheExistingCallCapacityWithoutGrantingTheOverflow(bool modelName)
     {
-        var lease = new CodingHttpLease("native", () => true); var request = Mcp(); var invocation = new PermissionInvocation { SessionId = "native" };
+        var lease = new CodingHttpLease("native", () => true, preparedMcpModelNames: PreparedNames); var request = Mcp(); var invocation = new PermissionInvocation { SessionId = "native" };
+        if (modelName) request.ToolName = PreparedNames[0];
         for (var index = 0; index < 4096; index++) { request.ToolCallId = "call-" + index; Assert.True(lease.PermitMcp(request, invocation)); }
         request.ToolCallId = "overflow"; Assert.False(lease.PermitMcp(request, invocation));
         Assert.Equal(CodingMcpDenialReason.Capacity, Permission(lease).Reason); Assert.Equal(4097, lease.Facts.McpRequests);
@@ -419,15 +426,64 @@ public sealed class CodingHttpInferenceTests
     }
 
     [Fact]
-    public void PermissionDiagnosticsFreezeExactlyFourDistinctModelNamesWithoutMakingThemPermissionAliases()
+    public void PermissionNamesFreezeExactlyFourDistinctPreparedNamesWithoutAdmittingLaterMutation()
     {
         string[] names = ["reported_one", "reported_two", "reported_three", "reported_four"];
         var lease = new CodingHttpLease("native", () => true, preparedMcpModelNames: names);
         names[0] = "mutated"; var request = Mcp(); request.ToolName = "reported_one";
-        Assert.False(lease.PermitMcp(request, new() { SessionId = "native" }));
-        Assert.Equal(CodingMcpDenialReason.ToolMismatch, Permission(lease).Reason); Assert.Equal(1, Permission(lease).PreparedModelNameMatches);
+        Assert.True(lease.PermitMcp(request, new() { SessionId = "native" }));
+        Assert.Equal(CodingMcpDenialReason.None, Permission(lease).Reason); Assert.Equal(1, Permission(lease).PreparedModelNameMatches);
+        request.ToolName = names[0]; Assert.False(lease.PermitMcp(request, new() { SessionId = "native" }));
+        Assert.Equal(CodingMcpDenialReason.ToolMismatch, Permission(lease).Reason); Assert.Equal(0, Permission(lease).PreparedModelNameMatches);
         Assert.Throws<ArgumentException>(() => new CodingHttpLease("native", () => true, preparedMcpModelNames: [.. names, "read_source", "write_source"]));
         Assert.Throws<ArgumentException>(() => new CodingHttpLease("native", () => true, preparedMcpModelNames: ["same", "same", "same", "same"]));
+    }
+
+    private static string[] PreparedNames => ["reported_one", "reported_two", "reported_three", "reported_four"];
+
+    [Theory]
+    [InlineData(0, false)] [InlineData(1, false)] [InlineData(2, false)] [InlineData(3, false)]
+    [InlineData(0, true)] [InlineData(1, true)] [InlineData(2, true)] [InlineData(3, true)]
+    public void PermissionNamesAdmitAllFourRawOrExactlyPreparedModelSpellings(int index, bool modelName)
+    {
+        var names = PreparedNames; var lease = new CodingHttpLease("native", () => true, preparedMcpModelNames: names);
+        var request = Mcp(); request.ToolName = modelName ? names[index] : MindBridgeProtocol.Tools[index];
+        request.ManagedApprovalRequired = null;
+        Assert.True(lease.PermitMcp(request, new() { SessionId = "native" }));
+        var facts = Permission(lease); Assert.Equal(CodingMcpDenialReason.None, facts.Reason);
+        Assert.Equal(modelName ? 0 : 1, facts.RawToolMatches); Assert.Equal(modelName ? 1 : 0, facts.PreparedModelNameMatches);
+        Assert.Equal(1, lease.Facts.McpAllowed); Assert.Equal(0, lease.Facts.McpDenied);
+        Assert.DoesNotContain(request.ToolName, System.Text.Json.JsonSerializer.Serialize(lease.Facts), StringComparison.Ordinal);
+        lease.Revoke();
+    }
+
+    [Theory]
+    [InlineData(false, false)] [InlineData(true, false)] [InlineData(false, true)] [InlineData(true, true)]
+    public void PermissionNamesCannotNormalizeChangedWireIdentityForAnOriginalCall(bool modelFirst, bool completed)
+    {
+        var names = PreparedNames; var lease = new CodingHttpLease("native", () => true, preparedMcpModelNames: names);
+        var request = Mcp(); request.ToolName = modelFirst ? names[0] : "read_decision";
+        var invocation = new PermissionInvocation { SessionId = "native" };
+        Assert.True(lease.PermitMcp(request, invocation));
+        if (completed) lease.Observe(new(CodingRole.Importer, Guid.NewGuid(), DateTimeOffset.UtcNow, "tool.execution_complete", null, "call", null, null, null));
+        request.ToolName = modelFirst ? "read_decision" : names[0];
+        Assert.False(lease.PermitMcp(request, invocation));
+        Assert.Equal(CodingMcpDenialReason.CallIdentityConflict, Permission(lease).Reason); Assert.False(lease.Active);
+    }
+
+    [Theory]
+    [InlineData("unprepared")] [InlineData("revoked")] [InlineData("unvalidated")] [InlineData("unknown")]
+    [InlineData("previous-preparation")] [InlineData("case")]
+    public void PermissionNamesNeverGrantOutsideTheOriginalPreparedAssociationAndActiveLifetime(string invalid)
+    {
+        var admitting = invalid != "unprepared";
+        var lease = new CodingHttpLease("native", () => admitting, preparedMcpModelNames: invalid == "unvalidated" ? null : PreparedNames);
+        if (invalid == "revoked") lease.Revoke();
+        var request = Mcp(); request.ToolName = invalid switch
+        { "unknown" => "unreported_name", "previous-preparation" => "previous_preparation_one", "case" => "REPORTED_ONE", _ => PreparedNames[0] };
+        Assert.False(lease.PermitMcp(request, new() { SessionId = "native" }));
+        Assert.Equal(invalid is "unprepared" or "revoked" ? CodingMcpDenialReason.Inactive : CodingMcpDenialReason.ToolMismatch, Permission(lease).Reason);
+        Assert.Equal(0, lease.Facts.McpAllowed);
     }
 
     private sealed class ObservedStream : MemoryStream

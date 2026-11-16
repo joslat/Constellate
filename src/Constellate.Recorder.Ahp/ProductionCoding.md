@@ -608,3 +608,53 @@ correctness/design reviews accept this exact source-only increment with no requi
 Correctness independently reran91focused cases:0failed/skipped,exit0,6seconds.
 Actual denial diagnosis and any further permission-mapping amendment require separately
 reviewed fresh-run evidence; no previous run is retried or adopted.
+
+## Exact prepared MCP permission names
+
+The coordinator's next fresh diagnostic attempt on6d22b7f failed closed with ToolMismatch,
+RawToolMatches=0 and PreparedModelNameMatches=1. Active admission, MCP kind, exact session,
+program scope and fixed server checks passed; the managed marker was null and the call id valid.
+This establishes an exact permission-name match to one actual prepared MCP model-facing name
+for that observed evaluation. It does not establish prefix rules or authorize managed approval.
+The failed attempt remains untouched; this amendment runs no native SDK/auth/host/model/tool/UI action.
+
+The approved compatibility predicate now accepts either an existing raw four-tool name or exactly
+one of the original slot's four privately verified MCP model-facing names, using ordinal equality.
+Both permission admission and ToolMismatch diagnostics share that single predicate. A successful
+prepared-name evaluation reports None, raw matches0 and prepared matches1. No public fields,
+protected contracts, SDK surface, tools or dependencies are added.
+
+The existing preparation proof requires exactly six metadata entries: one per fixed server/raw MCP
+identity and the two exact custom source identities, with six distinct bounded valid model names.
+The ordered initial and final selections must agree before publication. Only the four MCP names
+are copied privately into the original slot and independently into its original execution lease.
+No later metadata lookup, alias, NamespacedName, prefix construction or cross-context association
+supplies authority. Custom source names and absent, different, ambiguous or unvalidated associations
+cannot supply the additional permission spelling. Preparation and active recording/lifetime gates
+remain mandatory; historical metadata alone cannot authorize a callback.
+
+Session/server/active/program/raw-managed/call-id/completion/capacity rules remain unchanged.
+ManagedApprovalRequired=true always denies automatic permission, regardless of projected prompt
+or other advice. Each call retains its actual wire (ServerName, ToolName) identity. Changing the
+same call from raw to prepared spelling, or back, conflicts even when both spellings are permitted;
+completion never reopens the call. Names never enter public diagnostics, ledger or outbox facts.
+
+Failing-first requirements ran13failed/22passed,exit1 before the predicate change, then35passed.
+Coverage includes all four raw and prepared spellings, immutable retained-name copying, exact
+ordinal matching, wrong/absent/stale associations, both custom tools and NamespacedName rejection,
+unchanged managed/session/server/program/call/lifetime gates, pending/completed wire-identity
+conflicts, capacity and scalar-only privacy. Existing invalid/ambiguous initial/final metadata tests
+remain in the focused selection.
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~CodingHttpInferenceTests|FullyQualifiedName~CopilotCodingRunTests.Execution|FullyQualifiedName~SourceQualifiedDiscovery" --logger "console;verbosity=minimal"
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+```
+
+Focused verification passes143tests,0failed/skipped,exit0,14seconds. Full AHP verification passes
+485tests,0failed/skipped,exit0,37seconds:458baseline plus27new cases. The original full-suite
+handle32673 was polled to terminal completion. Both final independent correctness/design reviews
+accept this exact source-only amendment with no required findings. Correctness independently
+reran143focused tests:0failed/skipped,exit0,14seconds; its original79278handle was polled terminal.
+No solution-wide, fresh native, failed-run retry/adoption, cross-platform, model-source or UI
+acceptance is claimed by these synthetic checks.
