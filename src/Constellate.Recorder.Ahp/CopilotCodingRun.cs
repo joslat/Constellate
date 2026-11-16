@@ -334,6 +334,7 @@ public sealed partial class CopilotCodingRun : IAsyncDisposable
         internal CopilotMindBridgeLaunch? Registration;
         internal CodingRecordingBinding? Recording;
         internal Attempt? Execution;
+        internal CodingEvidenceBinding? EvidenceBinding;
         internal IReadOnlyList<string>? PreparedMcpModelNames;
         internal bool PrepareReserved, Authenticated, Prepared;
         internal CodingReadinessStage Stage = CodingReadinessStage.NotStarted;
@@ -380,5 +381,6 @@ internal sealed record CodingNativeObservation(CodingRole Role, Guid? Id, DateTi
     string? ClientTurnId = null, string? ParentToolCallId = null, string? ReportedSessionId = null)
 {
     internal CodingSessionErrorFacts? Error { get; init; }
+    internal CodingEvidenceNative? Evidence { get; init; }
     public override string ToString() => "One bounded private coding observation";
 }
