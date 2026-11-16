@@ -8,6 +8,79 @@ namespace Constellate.Recorder.Ahp.Tests;
 public sealed class CodingHttpInferenceTests
 {
     [Fact]
+    public async Task ScopedNullActorRequestsDoNotInventAnActorOrResetAnAlreadyPinnedActor()
+    {
+        var failures = 0; var lease = new CodingHttpLease("native", () => true, () => failures++);
+        foreach (var actor in new string?[] { null, "root-trajectory", null, "root-trajectory" })
+            (await lease.ForwardAsync(Facts with { AgentId = actor }, default, _ => Task.FromResult(new HttpResponseMessage()))).Dispose();
+        Assert.Equal(0, failures); Assert.Equal(4, lease.Facts.HttpRequests);
+        await Assert.ThrowsAsync<IOException>(() => lease.ForwardAsync(Facts with { AgentId = "conflicting" }, default,
+            _ => Task.FromResult(new HttpResponseMessage())));
+        Assert.False(lease.Active); Assert.Equal(1, failures);
+    }
+
+    [Theory]
+    [InlineData("")] [InlineData(" ")] [InlineData("parent")] [InlineData("\u0001parent")]
+    public async Task AnySuppliedParentRejectsTheRootOnlyRouteIncludingEmptyValues(string parent)
+    {
+        var lease = new CodingHttpLease("native", () => true); var forwarded = 0;
+        await Assert.ThrowsAsync<IOException>(() => lease.ForwardAsync(Facts with { ParentAgentId = parent }, default,
+            _ => { forwarded++; return Task.FromResult(new HttpResponseMessage()); }));
+        Assert.Equal(0, forwarded); Assert.False(lease.Active);
+        Assert.Equal(parent == "parent" ? CodingRoutingValueState.Valid : CodingRoutingValueState.Invalid, lease.Facts.ParentAgentIdValue);
+    }
+
+    [Theory]
+    [InlineData("conversation-subagent", true)] [InlineData("conversation-sampling", true)]
+    [InlineData("conversation-subagent", false)] [InlineData("conversation-sampling", false)]
+    public async Task PinnedKnownChildClassificationsCannotUseAnUnqualifiedRoute(string classification, bool actorReported)
+    {
+        var lease = new CodingHttpLease("native", () => true); var forwarded = 0;
+        await Assert.ThrowsAsync<IOException>(() => lease.ForwardAsync(Facts with { InteractionType = classification, AgentId = actorReported ? Facts.AgentId : null }, default,
+            _ => { forwarded++; return Task.FromResult(new HttpResponseMessage()); }));
+        Assert.Equal(0, forwarded); Assert.False(lease.Active);
+    }
+
+    [Theory]
+    [InlineData(null, 0)] [InlineData("root-trajectory", 1)] [InlineData("", 2)] [InlineData("\u0001private-secret", 2)]
+    [InlineData(" ", 2)] [InlineData("overlong", 2)]
+    public async Task HttpTypedActorDiagnosticsDistinguishNullValidAndInvalidWithoutExposingValues(string? actor, int expected)
+    {
+        if (actor == "overlong") actor = new string('x', 257);
+        var lease = new CodingHttpLease("native", () => true);
+        if (actor is null or "root-trajectory")
+            (await lease.ForwardAsync(Facts with { AgentId = actor }, default, _ => Task.FromResult(new HttpResponseMessage()))).Dispose();
+        else await Assert.ThrowsAsync<IOException>(() => lease.ForwardAsync(Facts with { AgentId = actor }, default, _ => Task.FromResult(new HttpResponseMessage())));
+        var json = System.Text.Json.JsonSerializer.SerializeToElement(lease.Facts);
+        Assert.Equal(expected, json.GetProperty("AgentIdValue").GetInt32());
+        Assert.Equal(0, json.GetProperty("ParentAgentIdValue").GetInt32());
+        Assert.DoesNotContain("root-trajectory", json.GetRawText(), StringComparison.Ordinal);
+        Assert.DoesNotContain("private-secret", json.GetRawText(), StringComparison.Ordinal); lease.Revoke();
+    }
+
+    [Theory]
+    [InlineData(null)] [InlineData("other")]
+    public async Task NullActorNeverAuthorizesAnUnscopedOrForeignSession(string? session)
+    {
+        var lease = new CodingHttpLease("native", () => true); var forwarded = 0;
+        await Assert.ThrowsAsync<IOException>(() => lease.ForwardAsync(Facts with { SessionId = session, AgentId = null }, default,
+            _ => { forwarded++; return Task.FromResult(new HttpResponseMessage()); }));
+        Assert.Equal(0, forwarded);
+    }
+
+    [Fact]
+    public async Task NullActorCannotBypassTheProductionAdmissionPredicateOrRevocation()
+    {
+        var admitting = false; var lease = new CodingHttpLease("native", () => admitting); var forwarded = 0;
+        await Assert.ThrowsAsync<IOException>(() => lease.ForwardAsync(Facts with { AgentId = null }, default,
+            _ => { forwarded++; return Task.FromResult(new HttpResponseMessage()); }));
+        admitting = true;
+        await Assert.ThrowsAsync<IOException>(() => lease.ForwardAsync(Facts with { AgentId = null }, default,
+            _ => { forwarded++; return Task.FromResult(new HttpResponseMessage()); }));
+        Assert.Equal(0, forwarded);
+    }
+
+    [Fact]
     public async Task HttpCancellationDuringAdmissionNotifiesOutsideTheLeaseLockWhileStatusAndEventsProgress()
     {
         using var native = new CancellationTokenSource(); using var readerReady = new ManualResetEventSlim();
@@ -148,7 +221,7 @@ public sealed class CodingHttpInferenceTests
     public async Task HttpLeaseRejectsMissingOrForeignRoutingBeforeForwarding(string invalid)
     {
         var lease = new CodingHttpLease("native", () => true); var facts = Facts;
-        facts = invalid switch { "session" => facts with { SessionId = "foreign" }, "agent" => facts with { AgentId = null },
+        facts = invalid switch { "session" => facts with { SessionId = "foreign" }, "agent" => facts with { AgentId = "" },
             "parent" => facts with { ParentAgentId = "child-parent" }, "transport" => facts with { Transport = CopilotRequestTransport.WebSocket }, _ => facts with { RequestId = "" } };
         var calls = 0;
         await Assert.ThrowsAsync<IOException>(() => lease.ForwardAsync(facts, default, _ => { calls++; return Task.FromResult(new HttpResponseMessage()); }));

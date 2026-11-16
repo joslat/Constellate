@@ -373,9 +373,10 @@ It is false before the actual send boundary and after cancellation, revocation, 
 
 Every owned session fixes Capi.EnableWebSocketResponses=false. WebSocket opening is always denied;
 this increment forwards HTTP only. The active inference handler validates the exact native SessionId,
-reported nonempty root AgentId, request identity and absence of child ParentAgentId, and pins the first
-root trajectory actor. AgentInvocationId and InteractionType remain independent bounded private
-facts. HTTP root AgentId is not equated to event/tool AgentId: the latter attributes a subagent,
+request identity and typed-null ParentAgentId. A supplied AgentId must be valid and consistently
+pinned; typed null stays unattributed under the scoped compatibility correction below.
+AgentInvocationId and InteractionType remain independent bounded private facts, with the pinned
+documented child classifications denied. HTTP actor identity is not equated to event/tool AgentId: the latter attributes a subagent,
 and must be absent for accepted root source calls and execution correlations. No guessed model/MCP
 prefix, native routing string or credential enters the closed SceneEvent payload or public diagnostics.
 
@@ -478,3 +479,73 @@ model, MCP/host/Relate, packaged helper, UI, solution-wide run or new cross-plat
 for phase2b. Both final independent reviews accept this exact source-only increment. Correctness
 also independently reran64focused cases:0failed/skipped,exit0,7seconds. Native acceptance remains
 separately coordinator-scoped; no actual inference, permission or generated-source result is claimed.
+
+## Scoped typed-null HTTP actor compatibility
+
+Source-only candidate on3f9a6f3 after the coordinator's first fresh generate attempt failed closed at
+Importer HTTP admission. That attempt reported one denied HTTP request, matching mapped session,
+and false actor/invocation/parent report checks, with confirmed abort/drain/recording/owned cleanup.
+It produced no source/model output and no Control send. Those prior booleans combine missing and
+invalid values: this candidate does not retroactively claim that the failed request had null fields,
+was a model request, or had a known auxiliary purpose. That failed run is preserved, never retried,
+resumed, adopted or reused. No native action was performed for this source correction.
+
+Pinned1.0.31's installed XML and official [generated request contract](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/Generated/Rpc.cs#L39862)
+define AgentId as nullable: an agent trajectory supplies it, and requests outside agent context may
+omit it. ParentAgentId is nullable for root-agent and non-agent requests; child trajectories such as
+subagents/sampling supply a parent. SessionId is separately optional for session-scoped requests.
+The [adapter](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/CopilotRequestHandler.cs#L1118)
+copies the nullable typed values directly. Null is therefore unreported actor attribution, not root
+attestation; the typed API cannot distinguish omitted JSON from explicit null. The exact documented
+InteractionType identities conversation-subagent and conversation-sampling are denied, without
+prefix, substring or invented-class matching. Other bounded classification values confer no authority.
+
+Only this existing private coding route permits typed-null actors: original owned session, active
+original send, HTTP, healthy recording/four Applied starts and verified fixed-six offer remain required.
+Absent/foreign SessionId never passes. Present actor values must be bounded/nonempty/control-free;
+the first valid reported actor stays pinned across intervening null requests, and a different supplied
+actor rejects. Empty/whitespace/malformed actor values reject rather than becoming null. Any supplied
+parent, including empty/invalid strings, rejects. Invocation identity stays independent and optional.
+No actor is synthesized, and native event/tool AgentId, ParentToolCallId, controller System source,
+ClientTurnId, submitted MessageId and assistant OriginatingMessageId behavior is unchanged.
+
+The containment conditions are the existing factory and exact-offer guards, not caller metadata or
+a public bypass flag. [Empty-mode client defaults](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/Client.cs#L1047)
+disable skills/file hooks/discovery features, clear installed plugins and default custom agents to
+local-only. Constellate additionally supplies empty plugin/custom-agent/skill/hook/directory lists,
+disables configuration discovery and exposes no arbitrary SDK creation/action surface. The owned
+workspace starts fresh; enum source tools cannot create agent/plugin/hook configuration files. The
+final [source-qualified filter](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/ToolSet.cs#L43)
+has four fixed MCP identities and exactly read_source/write_source; every extra metadata identity,
+including built-in spawn/shell tools, blocks preparation. This proves the application's offered
+capability policy; opaque runtime internals remain trusted. Future child-capable configuration must
+disable this compatibility policy and receive new attribution/permission review, rather than inherit
+an unqualified grant. Permanent EmptyLauncher inference denial is unchanged.
+
+CodingInferenceFacts adds only AgentIdValue/ParentAgentIdValue with fixed NotReported/Valid/Invalid
+enum states. They describe the typed value's shape, not raw wire presence or authorization. They
+contain no observed strings; existing booleans remain compatible. No ledger contract, SDK/RPC,
+model selector, approval, credential, fallback or new dependency is introduced.
+
+The SDK's [Send/event source](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/Session.cs#L411)
+returns the submitted message id separately from its queued event dispatcher; intercepted HTTP work
+also runs asynchronously. No documented barrier orders user.message before HTTP admission. That
+permits a callback-delay explanation but does not establish the failed run's cause, prove eventual
+System user.message emission, or justify weakening correlation. The current exact gates remain.
+
+Initial compatibility requirements ran8failed/6passed,exit1, before implementation. The corrected
+selection also covers malformed/overlong actors, pinning across null requests, all supplied parent
+values, exact documented child classes, wrong/unscoped sessions, revoked/unprepared admission,
+secret-free typed states and unchanged no-child factory/exact-offer guards.
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~CodingHttpInferenceTests|FullyQualifiedName~CopilotCodingRunTests.Execution|FullyQualifiedName~ProductionOptionsKeepInferenceDenied|FullyQualifiedName~SourceQualifiedDiscovery" --logger "console;verbosity=minimal"
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+```
+
+Focused verification passes108tests,0failed/skipped,exit0,13seconds. Full AHP verification passes
+449tests,0failed/skipped,exit0,34seconds:431baseline plus18new cases. Both final independent
+correctness/design reviews accept this exact source-only correction with no required findings.
+Correctness independently reran108focused cases:0failed/skipped,exit0,13seconds.
+No actual SDK/runtime/session/auth/MCP/host/model/source-tool/UI or new cross-platform compatibility
+run, failed-run mutation, solution-wide test or reference execution occurred in this increment.

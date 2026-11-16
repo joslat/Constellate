@@ -378,6 +378,17 @@ public sealed partial class CopilotCodingRunTests
         Assert.IsType<CodingHttpInferenceGate>(captured.RequestHandler);
         Assert.Null(captured.GitHubToken);
         Assert.DoesNotContain(captured.Environment!, entry => entry.Key.Contains("TOKEN", StringComparison.OrdinalIgnoreCase));
+        Assert.Empty(captured.BuiltinPluginDirectories!);
+        Assert.All(runtime.Contexts, context =>
+        {
+            var config = context.Config!;
+            Assert.Empty(config.CustomAgents!); Assert.Empty(config.AgentDirectories!); Assert.Empty(config.PluginDirectories!);
+            Assert.Empty(config.SkillDirectories!); Assert.Empty(config.IncludedBuiltinSkills!); Assert.Empty(config.HookDirectories!);
+            Assert.Empty(config.InstructionDirectories!); Assert.Empty(config.AdditionalDirectories!); Assert.Empty(config.AvailableTools!);
+            Assert.False(config.EnableConfigDiscovery); Assert.False(config.EnableSkills); Assert.False(config.EnableFileHooks);
+            Assert.NotEqual(false, config.CustomAgentsLocalOnly); // The pinned Empty-mode default is true when null.
+            Assert.Null(config.Hooks);
+        });
     }
 
     [Fact]
