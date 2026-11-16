@@ -7,6 +7,50 @@ namespace Constellate.Recorder.Ahp.Tests;
 
 public sealed partial class CopilotCodingRunTests
 {
+    [Fact]
+    public async Task ExecutionNativeErrorDiagnosticsRetainEarlyFirstErrorWithoutRepairByLaterAckResponseOrIdle()
+    {
+        using var files = new CodingTestFiles(); var runtime = new Runtime(); var run = Run(files, runtime);
+        try
+        {
+            var contexts = await run.CreateAsync(); var sink = new EventSink(files);
+            await run.StartRecordingAsync(RecordingBindings(files, contexts), sink.Record); await contexts[0].PrepareMindAsync(Launch(files));
+            runtime.Sending = (context, _, turn) =>
+            {
+                var first = NativeObservation("session.error", Guid.NewGuid(), """{"errorType":"quota","errorCode":"billing_not_configured","statusCode":403,"message":"private-secret-message","stack":"private-secret-stack","providerErrorType":"private-secret-provider","originatingMessageId":"submitted"}""");
+                first.Timestamp = DateTimeOffset.UtcNow; context.Emit(first); context.Emit(first);
+                var second = NativeObservation("session.error", Guid.NewGuid(), """{"errorType":"authentication","message":"private-secret-second"}""");
+                second.Timestamp = DateTimeOffset.UtcNow; context.Emit(second); EmitExecution(context, turn);
+                return Task.FromResult("submitted");
+            };
+            await Assert.ThrowsAsync<IOException>(() => run.ExecuteOnceAsync(contexts[0], "application instruction"));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => run.ExecuteOnceAsync(contexts[1], "next"));
+            await run.DisposeAsync();
+            var facts = contexts[0].ExecutionStatus; Assert.Equal(CodingExecutionState.Unconfirmed, facts.State);
+            Assert.True(facts.SendAcknowledged); Assert.True(facts.MessageCorrelated); Assert.True(facts.ResponseCorrelated); Assert.True(facts.IdleObserved);
+            Assert.Equal(2, facts.NativeErrorCount); var error = Assert.IsType<CodingSessionErrorFacts>(facts.FirstNativeError);
+            Assert.True(error.DataReported); Assert.Equal(CodingSessionErrorType.Quota, error.ErrorType);
+            Assert.Equal(CodingSessionErrorCode.BillingNotConfigured, error.ErrorCode); Assert.Equal(403, error.StatusCode); Assert.True(error.SubmittedMessageMatches);
+            Assert.DoesNotContain("private-secret", System.Text.Json.JsonSerializer.Serialize(facts), StringComparison.Ordinal);
+            foreach (var item in sink.Items) Assert.DoesNotContain("private-secret", item.Payload.GetRawText(), StringComparison.Ordinal);
+            var nativeErrors = sink.Items.Where(item => item.Kind == Constellate.Contracts.SceneKind.HarnessObserved && item.Payload.GetProperty("Native").GetProperty("kind").GetString() == "session.error").ToArray();
+            Assert.Equal(2, nativeErrors.Length);
+            Assert.All(nativeErrors, item =>
+            {
+                var native = item.Payload.GetProperty("Native");
+                Assert.False(native.TryGetProperty("errorType", out _));
+                Assert.False(native.TryGetProperty("Error", out _));
+                Assert.False(native.TryGetProperty("FirstNativeError", out _));
+            });
+            Assert.Equal("submitted", nativeErrors[0].Payload.GetProperty("Native").GetProperty("originatingMessageId").GetString());
+            Assert.Null(nativeErrors[1].Payload.GetProperty("Native").GetProperty("originatingMessageId").GetString());
+            var assistant = Assert.Single(sink.Items, item => item.Kind == Constellate.Contracts.SceneKind.HarnessObserved &&
+                item.Payload.GetProperty("Native").GetProperty("kind").GetString() == "assistant.message");
+            Assert.Equal("submitted", assistant.Payload.GetProperty("Native").GetProperty("originatingMessageId").GetString());
+        }
+        finally { await run.DisposeAsync(); }
+    }
+
     [Theory]
     [InlineData("prepared")] [InlineData("read_source")] [InlineData("write_source")] [InlineData("alias")]
     public async Task ExecutionPermissionNamesUseOnlyActualPreparedMindNamesAndExcludeCustomSources(string spelling)

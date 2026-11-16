@@ -19,6 +19,8 @@ public sealed record CodingExecutionFacts(CodingExecutionState State, bool SendA
     bool RecordingConfirmed, bool SessionDeleted, bool WasUncertain)
 {
     public CodingInferenceFacts Inference { get; init; } = new(0, 0, 0, null, null, null, null);
+    public int NativeErrorCount { get; init; }
+    public CodingSessionErrorFacts? FirstNativeError { get; init; }
 }
 
 /// <summary>Fixed counts and SDK-mapped report checks; no native identity, payload or credential strings.</summary>
@@ -30,4 +32,6 @@ public sealed record CodingInferenceFacts(int HttpRequests, int HttpDenied, int 
     public int McpRequests { get; init; }
     public int McpAllowed { get; init; }
     public CodingMcpPermissionFacts? LastMcpPermission { get; init; }
+    public CodingHttpDiagnostics Http { get; init; } = new(0, null, CodingRoutingValueState.NotReported,
+        CodingHttpFaultStage.NotReported, CodingHttpFaultCategory.NotReported, 0);
 }

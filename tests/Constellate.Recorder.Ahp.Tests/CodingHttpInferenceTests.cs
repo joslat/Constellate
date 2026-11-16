@@ -7,6 +7,78 @@ namespace Constellate.Recorder.Ahp.Tests;
 
 public sealed class CodingHttpInferenceTests
 {
+    [Theory]
+    [InlineData(200)] [InlineData(401)] [InlineData(429)] [InlineData(503)] [InlineData(777)]
+    public async Task HttpFailureDiagnosticsKeepObservedStatusWithoutChangingForwardingOrLeakingFaultText(int status)
+    {
+        var lease = new CodingHttpLease("native", () => true);
+        using (await lease.ForwardAsync(Facts, default, _ => Task.FromResult(new HttpResponseMessage((System.Net.HttpStatusCode)status)))) { }
+        Assert.True(lease.Active);
+        await Assert.ThrowsAsync<IOException>(() => lease.ForwardAsync(Facts, default,
+            _ => Task.FromException<HttpResponseMessage>(new IOException("private-secret-forward-fault"))));
+        var observed = lease.Facts.Http; Assert.Equal(1, observed.Responses);
+        Assert.Equal(status < 600 ? status : (int?)null, observed.LastStatusCode);
+        Assert.Equal(status < 600 ? CodingRoutingValueState.Valid : CodingRoutingValueState.Invalid, observed.LastStatusValue);
+        Assert.Equal(CodingHttpFaultStage.Forward, observed.FirstFaultStage); Assert.Equal(CodingHttpFaultCategory.Io, observed.FirstFaultCategory);
+        Assert.DoesNotContain("private-secret", System.Text.Json.JsonSerializer.Serialize(lease.Facts), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("forward", CodingHttpFaultStage.Forward, CodingHttpFaultCategory.Io)]
+    [InlineData("async", CodingHttpFaultStage.Body, CodingHttpFaultCategory.Io)]
+    [InlineData("copy", CodingHttpFaultStage.Body, CodingHttpFaultCategory.Io)]
+    [InlineData("http", CodingHttpFaultStage.Forward, CodingHttpFaultCategory.HttpRequest)]
+    [InlineData("other", CodingHttpFaultStage.Forward, CodingHttpFaultCategory.Other)]
+    public async Task HttpFailureDiagnosticsClassifyLocallyObservedFaultsWithoutChangingTheFailureLatch(string mode, CodingHttpFaultStage stage, CodingHttpFaultCategory category)
+    {
+        var failures = 0; var lease = new CodingHttpLease("native", () => true, () => failures++);
+        if (mode is "async" or "copy")
+        {
+            using var response = await lease.ForwardAsync(Facts, default, _ => Task.FromResult(new HttpResponseMessage
+            { Content = new StreamContent(new UncooperativeStream(false, () => throw new IOException("private-secret-body-fault"))) }));
+            using var destination = new MemoryStream(); await Assert.ThrowsAnyAsync<Exception>(() => ReadBody(response, mode, destination));
+        }
+        else
+        {
+            Exception error = mode switch { "http" => new HttpRequestException("private-secret-http-fault"), "other" => new InvalidOperationException("private-secret-other"), _ => new IOException("private-secret-forward-fault") };
+            await Assert.ThrowsAnyAsync<Exception>(() => lease.ForwardAsync(Facts, default, _ => Task.FromException<HttpResponseMessage>(error)));
+        }
+        Assert.False(lease.Active); Assert.True(failures > 0); Assert.Equal(0, lease.Outstanding);
+        Assert.Equal(stage, lease.Facts.Http.FirstFaultStage); Assert.Equal(category, lease.Facts.Http.FirstFaultCategory);
+        Assert.DoesNotContain("private-secret", lease.Facts.Http.ToString(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public async Task HttpFailureDiagnosticsDistinguishPlannedRevocationFromUnexpectedNativeCancellation(bool unexpected)
+    {
+        using var native = new CancellationTokenSource(); var failures = 0;
+        var lease = new CodingHttpLease("native", () => true, () => failures++);
+        using var response = await lease.ForwardAsync(Facts, native.Token, _ => Task.FromResult(new HttpResponseMessage { Content = new StringContent("synthetic") }));
+        if (unexpected) native.Cancel(); else lease.Revoke();
+        Assert.Equal(unexpected ? 1 : 0, failures); Assert.False(lease.Active);
+        Assert.Equal(unexpected ? 1 : 0, lease.Facts.Http.UnexpectedNativeCancellations);
+        Assert.Equal(unexpected ? CodingHttpFaultStage.Body : CodingHttpFaultStage.NotReported, lease.Facts.Http.FirstFaultStage);
+        Assert.Equal(unexpected ? CodingHttpFaultCategory.Cancellation : CodingHttpFaultCategory.NotReported, lease.Facts.Http.FirstFaultCategory);
+    }
+
+    [Fact]
+    public async Task HttpFailureDiagnosticsRetainTheFirstCancellationWhenAnAdmittedBodyLaterFaults()
+    {
+        using var native = new CancellationTokenSource(); var lease = new CodingHttpLease("native", () => true);
+        var body = new UncooperativeStream(true, () => throw new IOException("private-secret-later-fault"));
+        using var response = await lease.ForwardAsync(Facts, native.Token, _ => Task.FromResult(new HttpResponseMessage { Content = new StreamContent(body) }));
+        using var destination = new MemoryStream(); var reading = ReadBody(response, "async", destination);
+        try
+        {
+            await body.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3)); native.Cancel(); Assert.Equal(1, lease.Outstanding);
+            var first = lease.Facts.Http; Assert.Equal(CodingHttpFaultCategory.Cancellation, first.FirstFaultCategory);
+            body.Release.TrySetResult(); await Assert.ThrowsAsync<IOException>(() => reading);
+            Assert.Equal(first, lease.Facts.Http); Assert.Equal(0, lease.Outstanding);
+        }
+        finally { body.Release.TrySetResult(); try { await reading; } catch (Exception) { } }
+    }
+
     [Fact]
     public async Task ScopedNullActorRequestsDoNotInventAnActorOrResetAnAlreadyPinnedActor()
     {

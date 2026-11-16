@@ -39,7 +39,11 @@ internal static class CodingNativeCapture
         return new(role, value.Id == Guid.Empty ? null : value.Id, value.Timestamp == default ? null : value.Timestamp, kind,
             Id(turn), Id(call), Id(tool?.ToolName), Id(tool?.McpServerName), Id(tool?.McpToolName),
             value.ParentId == Guid.Empty ? null : value.ParentId, Id(value.AgentId), Id(message), Id(origin),
-            Id((value as UserMessageEvent)?.Data?.ClientTurnId), Id(parentCall), Id((value as SessionStartEvent)?.Data?.SessionId));
+            Id((value as UserMessageEvent)?.Data?.ClientTurnId), Id(parentCall), Id((value as SessionStartEvent)?.Data?.SessionId))
+        {
+            Error = value is SessionErrorEvent error ? CodingFailureDiagnostics.SessionError(error.Data is not null,
+                error.Data?.ErrorType, error.Data?.ErrorCode, error.Data?.StatusCode) : null
+        };
     }
 
     internal static SceneEvent Event(CodingRecordingBinding binding, CodingNativeObservation value)
