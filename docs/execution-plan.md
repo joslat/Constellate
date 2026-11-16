@@ -19,16 +19,10 @@ package remains active with separate reviews and integration.
   stale, the expected passing trace andUiInitializedfalse; exactownedPID35404 is absent.
   Reviewed buildb3caf23 is pushed under standing authority; current
   [CI43953575912](https://github.com/joslat/Constellate/actions/runs/43953575912) is in progress:
-  Linux133602128541 andmacOS133602129076 complete success; each decoded log verifies
-  11suites1328/0/0 plusfreshness. OriginalWindows133602129015 is still testing;
-  overall platform acceptance is pending.
-  The completed878d609 platform checkpoint below is historical
-  for these new source inputs. Actual route admission, source, full live story andF8 remain open.
-- Last completed platform checkpoint878d609, [CI43944704897](https://github.com/joslat/Constellate/actions/runs/43944704897):
-  Windows133571133677,macOS133571133151,Linux133571133542 each finish11suites1307/0/0 with
-  build/freshness. Local71b092c original80753 has the same total; runtime/test/build inputs match.
-  Authored replay11436 verifies21Applied,onlychat1stale,expectedpassingtrace,UIuninitialized and
-  exactownedPID61728absent. Memory1 remains scaffold.
+  Overall run and original Windows133602129015,macOS133602129076,Linux133602128541 complete
+  success. Each decoded log verifies11suites1328/0/0 plusbuild/freshness. Source package accepted;
+  private one-Importer qualification source preparation/review is next. Actual route admission,
+  source, full live story andF8 remain open. Memory1 remains scaffold.
 - F4 finalff56b2e closes both source reviews after the captured-context shutdown/pane-copy fixes.
   One separately source-reviewed/built private public-App invocation68267 exits0:4actual owned
   empty contexts, pending-to-reported allowance,3displayed windows with original fields verified,
@@ -52,8 +46,9 @@ package remains active with separate reviews and integration.
   processes remaining. The SDK audit confirms that positive optional metadata was our local
   rule; both plan reviews accept a fixed opt-in route with matching reported model readback.
   That bounded implementation passes owner48focused/585full and both frozen-code reviews; Root
-  integration passes1328 and authored replay, with fresh platforms pending. No query retry or new
-  generation is released. The dashboard retains blocked live-source acceptance separately from this active
+  integration passes1328 and authored replay; current platforms each verify1328/0/0. Source is
+  accepted, enabling preparation/review of the separate one-Importer qualification. No query retry
+  or new generation is released. The dashboard retains blocked live-source acceptance separately from this active
   work. Finish the live phase before later additions.
 - Actual four-chat/model/human acceptance and saved story remain open. C4 stays deferred/
   superseded. No date, cut order, core requirement or external gate moves. Standing authority is

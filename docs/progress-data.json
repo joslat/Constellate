@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "16ce628ba497576bd3cf8d2acb1117a351a4119cf16c516731801207a9391a57",
-  "updatedAt": "2026-11-16T20:59:52.7497221+00:00",
+  "sourceFingerprint": "2b484a54cdb3ad104da4a5f3cfc16f9cb919d89c3c581e00480903ecacab5d75",
+  "updatedAt": "2026-11-16T21:04:21.1122632+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Recorder configuration integrated; actual live source remains unproved.",
-  "summary": "Reviewed build b3caf23 passes all 1,328 local tests and the authored replay. Current macOS and Linux CI each verify 1,328/0/0 plus dashboard freshness; Windows is still testing. Actual source generation, the four-chat story and F8 independent account-display comparison remain open.",
+  "headline": "Route code accepted on all platforms; actual source qualification is next.",
+  "summary": "Reviewed build b3caf23 passes all 1,328 tests on Windows, macOS and Linux, plus dashboard freshness; local solution and authored replay also pass. The route/readback source package is accepted. Next is source preparation/review for one bounded Importer qualification. Actual source generation, the four-chat story and F8 independent account-display comparison remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -76,11 +76,12 @@
     "revision": "b3caf23",
     "passed": 1328,
     "platforms": [
+      "Windows",
       "macOS",
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/43953575912",
-    "note": "Current macOS133602129076 and Linux133602128541 original jobs complete success: each decoded log11suites1328/0/0 plus dashboard freshness. Original Windows133602129015 remains in progress; no pass is claimed yet. Local1328 and authored replay pass. Actual source qualification remains unproved."
+    "note": "Current original run43953575912 completes success at b3caf23. Windows133602129015, macOS133602129076 and Linux133602128541 each have decoded11suites1328/0/0 plus build/freshness. Source package accepted; no native compatibility, actual source or whole-track acceptance is implied."
   },
   "gates": [
     {
@@ -115,8 +116,8 @@
   "next": [
     {
       "task": "C7",
-      "title": "Wait for current platform source acceptance",
-      "reason": "Current CI43953575912 at b3caf23: macOS and Linux each verify1328/0/0; original Windows133602129015 remains live. Wait for source acceptance before preparing the reviewed single-Importer qualification."
+      "title": "Prepare the bounded actual Importer qualification",
+      "reason": "Source acceptance passes on all three platforms. Prepare/freeze/review a fresh private helper for one original Importer SDK send, retaining exact tools, correlated Mind work, Applied file receipt, immutable digest and owned cleanup. No retry, fallback, other candidate or generated-source execution."
     },
     {
       "task": "F8",
@@ -464,8 +465,8 @@
         {
           "id": "C7",
           "title": "Turns, tools, stops and exact file capture",
-          "status": "review",
-          "detail": "Reviewed route/readback source is published at b3caf23. Both reviews, owner focused48/full585, Root full1328 and authored replay pass. Current macOS and Linux CI each verify11suites1328/0/0 plus freshness; original Windows remains live. No new generation has run; actual route/source and live acceptance stay unproved.",
+          "status": "active",
+          "detail": "The fixed-route/readback source package is accepted: both code reviews, owner focused48/full585, Root1328/replay and current Windows/macOS/Linux1328/0/0 plus freshness. Next prepare and independently review one private Importer qualification using the fixed route. No new generation has run; actual route/source and live acceptance remain unproved.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-16-source-generation-probe.md",
@@ -1106,6 +1107,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "All current platform checks pass; source package accepted",
+      "detail": "Original CI43953575912 completes success at b3caf23. Each decoded platform log verifies11suites1328/0/0 plus dashboard freshness. Original Windows job completes without restart. The separate empirical qualification can now be prepared; actual live source and F8 remain open."
+    },
     {
       "title": "Current Linux platform verification passes",
       "detail": "Original job133602128541 completes success. Decoded logs show11suites1328 passed/0 failed/0 skipped and dashboard freshness, matching macOS. Original Windows133602129015 remains live; overall source acceptance is still pending."

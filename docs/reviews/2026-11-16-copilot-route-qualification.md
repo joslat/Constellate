@@ -5,8 +5,9 @@ completes with Enabled policy and ToolCallsNotReported; original read/shutdown s
 probe-process count is0. Both independent plan reviews accept replacing our optional-metadata
 selection rule with a fixed opt-in route and matching reported model readback. Production
 candidate e5bf6f6 passes48 focused/585 full recorder tests and both code reviews. Root merge
-2aadb89 passes all11 suites1328/0/0 and authored replay; current cross-platform CI43953575912
-is running on the published buildb3caf23.
+2aadb89 passes all11 suites1328/0/0 and authored replay. Current CI43953575912 completes
+success at publishedb3caf23: each of Windows/macOS/Linux verifies11suites1328/0/0 plusfreshness.
+The source package is accepted; private one-Importer qualification preparation is next.
 No new generation has run. Chronological entries below preserve the
 original prerequisite and its failed outcome, then the evidence and reason for changing it.
 
@@ -250,3 +251,19 @@ cause is unreported. An immediate re-read of original run43953575912 still lists
 Windows133602129015 in_progress at Test. The unavailable log read is not terminal job evidence;
 retain the original job, do not restart or infer failure/ownership from quiet output. macOS and
 Linux verified1328/0/0 results remain unchanged. No dependent qualification preparation starts.
+
+## Current source acceptance: all three platforms verified
+
+Original Windows133602129015 completes success. Its now-available decoded log verifies exactly
+11suites1328 passed/0 failed/0 skipped and dashboard freshness. The previous live-log404 remains
+retained, but did not imply a job failure. No job was restarted. Original overallrun43953575912
+now completes success at exactb3caf23259884a737bbca9e3cdae2b56662a7f58; macOS133602129076 and
+Linux133602128541 have the same independently decoded totals. Both source reviews, owner48/585,
+Root1328 and authored replay remain valid on matching runtime/test inputs.
+
+The coordinator accepts the route/readback SOURCE package. Actual native route admission/tool
+usability, source capture, the full story and F8 are still unproved. Next prepare/freeze/review a
+new ignored private helper using the accepted fixed route for one Importer SDK send only. Keep
+all original probes/observations untouched, existing safeguards and original-task cleanup, no
+retry/other candidate/fallback, no human approval and no generated-source compilation/execution.
+No inference is released until that concrete helper's two reviews and separate build/run checks.
