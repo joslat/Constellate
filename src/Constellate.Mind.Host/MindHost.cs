@@ -22,10 +22,13 @@ public sealed class MindHost : IAsyncDisposable
     private readonly WebApplication _application;
     public Uri Address { get; }
     public ComposerService Composer { get; }
+    private readonly EvidenceReadObservations evidenceReads;
+    /// <summary>Bounded historical MCP response construction facts; no client-receipt or durable-replay claim.</summary>
+    public EvidenceReadSnapshot EvidenceReads => evidenceReads.Snapshot();
 
-    private MindHost(WebApplication application, Uri address, ComposerService composer)
+    private MindHost(WebApplication application, Uri address, ComposerService composer, EvidenceReadObservations evidenceReads)
     {
-        _application = application; Address = address; Composer = composer;
+        _application = application; Address = address; Composer = composer; this.evidenceReads = evidenceReads;
     }
 
     public static async Task<MindHost> StartAsync(IMindStore store, MindHostOptions options, CancellationToken ct = default)
@@ -41,6 +44,7 @@ public sealed class MindHost : IAsyncDisposable
             server.Limits.MaxRequestBodySize = ContractLimits.MaxIngressBytes;
         });
         var dispatcher = new MindDispatcher(store, options.Workspace);
+        var evidenceReads = new EvidenceReadObservations();
         var helpers = new HelperAdapter(store, dispatcher, options.Workspace);
         var registry = sources.ToDictionary(s => s.Owner, StringComparer.Ordinal);
         SourceRegistration Caller(ClaimsPrincipal? principal) => principal?.Identity?.IsAuthenticated == true &&
@@ -62,7 +66,10 @@ public sealed class MindHost : IAsyncDisposable
                     var parameters = request.Params ?? throw new MindStoreException(MindStoreError.InvalidInput, "Tool arguments are required.");
                     var arguments = JsonSerializer.SerializeToElement(parameters.Arguments ?? new Dictionary<string, JsonElement>());
                     var result = await dispatcher.CallAsync(caller, parameters.Name, arguments, cancellation);
-                    return McpResult(result);
+                    var response = McpResult(result);
+                    if (parameters.Name == "read_evidence")
+                        evidenceReads.Record(options.Workspace, caller, WireInput.Text(arguments, "check"), result, cancellation);
+                    return response;
                 }
                 catch (MindStoreException error) { return McpResult(new { error = error.Code }, true); }
                 catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { throw; }
@@ -131,7 +138,7 @@ public sealed class MindHost : IAsyncDisposable
         {
             await app.StartAsync(ct);
             var addresses = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
-            return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace));
+            return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace), evidenceReads);
         }
         catch { await app.DisposeAsync(); throw; }
     }
