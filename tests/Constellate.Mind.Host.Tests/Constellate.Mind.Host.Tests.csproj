@@ -11,6 +11,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <ProjectReference Include="../../src/Constellate.Mind.Host/Constellate.Mind.Host.csproj" />
+    <ProjectReference Include="../../src/Constellate.App/Constellate.App.csproj" />
     <ProjectReference Include="../../src/Constellate.Store.Relate/Constellate.Store.Relate.csproj" />
     <ProjectReference Include="../../src/Constellate.Checks/Constellate.Checks.csproj" />
     <ProjectReference Include="../../fixture/CheckpointLab/CheckpointLab.csproj" />

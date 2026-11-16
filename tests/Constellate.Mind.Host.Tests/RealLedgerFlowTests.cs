@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using CheckpointLab;
+using Constellate.App;
 using Constellate.Checks;
 using Constellate.Contracts;
 using Constellate.Store.Relate;
@@ -124,6 +125,29 @@ public sealed class RealLedgerFlowTests(ITestOutputHelper output)
             Assert.Equal(loop.FixedArtifact.Id, passing.Artifact.Id);
             Assert.Equal(loop.FixedArtifact.Digest, passing.Artifact.Digest);
             Assert.Equal(ExactWords, Assert.Single(await store.ListDecisionsAsync(TaskId, ct), d => d.Key == "import.checkpoint").Head.Text);
+            // Feed actual canonical events through the same pure presentation model used by the app.
+            // This catches projection drift that a hand-authored replay alone cannot expose.
+            var document = ReplayDocument.FromRecordedEvents(events);
+            var scene = document.At(events[^1].Event.Seq);
+            foreach (var decision in await store.ListDecisionsAsync(null, ct))
+            {
+                Assert.Equal(decision.Head.Id, scene.Heads[decision.Key]);
+                Assert.Equal(decision.Head.Text, scene.Rules[decision.Head.Id].Text);
+            }
+            Assert.Equal((await store.FindStaleAsync("import.checkpoint", ct)).Select(item => item.Session).Distinct().Order(StringComparer.Ordinal),
+                scene.StaleHolders("import.checkpoint").Select(item => item.Id).Order(StringComparer.Ordinal));
+            var storedPaths = await store.TraceAsync(loop.PassingCheck, ct);
+            Assert.Equal(2, storedPaths.Count); // The later helper recall adds a second recorded packet association.
+            Assert.Empty(scene.Trace(loop.PassingCheck)); // The view must not arbitrarily select one at the final prefix.
+            var presentation = new ReplayController(document);
+            var gate = Assert.Single(presentation.Scene.PendingProposals);
+            Assert.Equal("import.checkpoint", gate.Key);
+            Assert.Equal("chat-3", gate.Proposer);
+            presentation.ShowMoment(StoryMoment.Passing);
+            var path = presentation.Scene.Trace(loop.PassingCheck);
+            Assert.Equal(6, path.Count);
+            var storedPath = Assert.Single(storedPaths, item => item.Packet == path[3]);
+            Assert.Equal(new[] { loop.PassingCheck, storedPath.Artifact, storedPath.Session, storedPath.Packet, storedPath.Revision, "integration-human-words" }, path);
             output.WriteLine($"Real HTTP/MCP + Relate: {events.Count} durable events; stale holder chat-1; fresh chat-4 received {loop.Approved.Id}.");
             output.WriteLine($"R1 measured 23/24, missing row17; R2 measured24/24, no missing rows; passing Check {loop.PassingCheck}.");
             output.WriteLine($"Registered fixed artifact {loop.FixedArtifact.Id}; {loop.FixedArtifact.Digest}.");
