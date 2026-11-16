@@ -169,3 +169,29 @@ Both inspect the immutable seven-path candidate, clean scope/index and whitespac
 running builds/tests/native actions. The original four closures stand and the High Unix issue
 is addressed in source. This permits integration and actual platform verification; it does not
 establish Unix execution acceptance or full B7 completion.
+
+## Integrated verification underway
+
+Root saves the source-review evidence atbe7cd1a and merges the exact seven owned paths with
+`git merge --no-ff 678c6c8232ff6b77397758a6baf9613ac12ef190` atf69f18e. No merge conflict
+or unrelated source change occurs. The root worktree is clean immediately after merge.
+`dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger "console;verbosity=minimal"`
+starts as original51426 and remains live. Retain that original handle; no terminal result is
+claimed yet. No concurrent Root build/replay or worker-handle polling occurs. Actual Root init
+is still unrun; authored replay and current-platform CI acceptance follow the solution result.
+
+Root independently matches all seven integrated file hashes to reviewed678c6c8. Original51426
+terminates exit0:11 suites,1,372 passed,0 failed,0 skipped. Suite totals: Fixture61, App297,
+Budget72, Checks31, Contracts123, Memory1 (scaffold), Host128, Mind6, AHP585, Hooks4, Store64.
+Five Unix-only Host bodies still return on Windows; the passing runner total is not actual
+Unix execution proof. `./demo/replay.ps1 -Verify -Moment Passing` starts original70419 in
+terminal-only mode and remains live. Retain that original handle; no replay result or current
+platform acceptance is claimed yet.
+
+Authored replay original70419 terminates exit0. Root checks all21 receipts are committed and
+projections applied, onlychat1 is stale, passing provenance identifies ImportBatch.cs@2 and
+checkpoint-r2 with the expected literal words, Origin is Authored design preview and
+UiInitialized=false. This command runs no recovery check or harness. A separate scoped CIM
+read confirms exact reported child44164 remaining0. Integrated local verification is complete;
+the previously approved reviewed push to private main will start current-platform CI. Linux/
+macOS execution and full B7 remain open. No actual Root initialization has run.

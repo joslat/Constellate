@@ -35,7 +35,12 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   displaced file and can widen its permissions. Repair678c6c8 uses native atomic exchange and
   preserves the captured Unix mode; both independent source rechecks close at its seven owned paths.
   Windows focused44/full128 pass; five Unix-only bodies return at platform guards, so actual
-  Linux/macOS execution remains required along with Root integration/replay, now next. No actual Root init ran. Full B7 still
+  Linux/macOS execution remains required along with full integrated verification/replay.
+  Root merges the seven reviewed paths atf69f18e; original51426 finishes exit0 with all11 Windows
+  suites1,372/0/0 using the solution command shown above. Exact hashes match all seven reviewed
+  paths. Authored replay original70419 finishes0 with21Applied/onlychat1stale/expectedprovenance/
+  UIuninitialized; exact child44164 is absent. A reviewed push for current platform CI follows.
+  No actual Root init ran. Full B7 still
   requires `.mind` restoration and stable App store reopening; directories/config alone are not
   that evidence. C9 and all later additions remain planned.
 - F4 code and actual public-App allowance acquisition are verified. F8 retains the required

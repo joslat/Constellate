@@ -119,7 +119,9 @@ The current work package is B7, not a move to the next delivery phase. Candidate
 findings; correctness identifies one new required High Unix publication/permission issue.
 Repair678c6c8 closes both source rechecks with Windows44 focused/128 full checks
 passing (including five Unix-only bodies which return on Windows). Actual Linux/macOS execution
-and Root integration/replay remain required; the candidate is not accepted or integrated. See the
+and full integrated/replay acceptance remain required. Root merges the seven reviewed paths
+atf69f18e; original51426 finishes1,372/0/0 across all11 Windows suites. Authored replay70419
+passes with exact child absence confirmed; current platform CI remains required. See the
 [initialization review](reviews/2026-11-16-workspace-initialization.md). The dashboard shows this
 current review state rather than the older accepted bridge increment's review badge.
 

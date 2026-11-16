@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "6db6d98bf6a1ac2a66df706327f0d99b0dc42e8f285fa6ada1bf0718f92c7c74",
-  "updatedAt": "2026-11-16T22:19:30.9687059+00:00",
+  "sourceFingerprint": "d19139d9cb1c0f78f0b45f2eeabd48fb240ff50adb7dce6e41661df936ffe6f2",
+  "updatedAt": "2026-11-16T22:27:41.4492361+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Current phase: live Copilot. Active package: B7 integration and verification.",
-  "summary": "Recorded-loop and backend gates are verified. The live phase stays open: C7 source generation is quota-blocked and F8 lacks an independent gauge reference. Both source reviews close at B7 candidate678c6c8 after Windows checks pass; integration, replay and actual Linux/macOS execution remain required. The last integrated checkpoint passes 1,328 tests on all three platforms. Later additions have not started.",
+  "headline": "Current phase: live Copilot. B7 passes the integrated Windows solution.",
+  "summary": "Reviewed B7 source678c6c8 is merged at f69f18e: the solution finishes1,372/0/0 across all11 Windows suites and authored replay passes with owned-child absence confirmed. Actual Linux/macOS execution remains required; the reviewed push is next. The previous all-platform checkpoint is1,328 tests. C7 quota and F8 independent gauge-reference blockers keep the live phase open. Full B7 restoration/reopening and later additions remain unfinished.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -18,13 +18,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "2aadb89",
+    "revision": "f69f18e",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger \"console;verbosity=minimal\"",
-    "passed": 1328,
+    "passed": 1372,
     "failed": 0,
     "skipped": 0,
-    "note": "Original Root74386 terminates0:11suites1328/0/0, including585 AHP. Exact reviewed recorder source inputs match e5bf6f6. Authored replay exits0:21Applied/onlychat1stale/expectedpassingtrace/UIuninitialized; separate exactownedPID35404absence confirmed. CI43953575912 verifies all three platforms at b3caf23. B7 is not integrated; actual source admission is unproved. Memory1 remains scaffold.",
+    "note": "Original Root51426 terminates0:11suites1372/0/0, including128Host and585AHP. All seven integrated B7 paths match reviewed678c6c8. Five Unix-only Host bodies return on Windows. Authored replay70419 exits0:21Applied/onlychat1stale/expectedprovenance/UIuninitialized; exact child44164 is absent. Earlier CI43953575912 proves1328 on all three platforms; current platform CI is next. Memory1 remains scaffold; no actual Copilot source is captured.",
     "suites": [
       [
         "Contracts",
@@ -40,7 +40,7 @@
       ],
       [
         "Host",
-        84
+        128
       ],
       [
         "AHP recorder",
@@ -116,8 +116,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Integrate reviewed initialization and verify solution, replay and platforms",
-      "reason": "Both source reviews close at678c6c8 with no remaining required findings. Windows44 focused/128 full runner-passed checks include five Unix-only bodies which did not execute. Root integration, full solution/replay and actual Linux/macOS CI are next. Full B7 retains shared-mind restore and stable App reopening acceptance."
+      "title": "Push the reviewed checkpoint and verify actual Linux/macOS execution",
+      "reason": "Integrated Windows1372/0/0 and authored replay pass. Both source reviews are closed, and exact-source/owned-child checks pass. Push to the previously approved private main and retain its original CI run. Full B7 retains shared-mind restore and stable App reopening acceptance."
     },
     {
       "task": "C7",
@@ -332,7 +332,7 @@
           "id": "B7",
           "title": "Non-destructive init and connector configuration",
           "status": "active",
-          "detail": "Both independent source reviews close at678c6c8 with no remaining required findings in the seven-path configuration slice. Windows44 focused/128 full runner-passed checks include five Unix-only bodies returning at platform guards. Root integration, full solution/replay and actual Linux/macOS CI remain required; no actual Root init has run. Full B7 also needs shared-mind restore and stable App reopening.",
+          "detail": "Reviewed source678c6c8 is merged at f69f18e. Root51426 finishes1372/0/0 across all11 Windows suites; authored replay70419 passes and exact child44164 is absent. Current platform CI is next: five Unix-only Host bodies did not execute on Windows. No actual Root init has run. Full B7 also needs shared-mind restore and stable App reopening.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1116,6 +1116,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "Authored replay passes; reviewed platform push is next",
+      "detail": "Original70419 terminates0 with21Applied authored events, onlychat1 stale, expected passing provenance and UIuninitialized. Exact owned child44164 is absent. This is presentation replay, not actual harness/source recovery. Current Linux/macOS execution follows the reviewed push."
+    },
+    {
+      "title": "Integrated Windows solution passes1,372 checks",
+      "detail": "Original51426 terminates exit0 with11suites1372/0/0, including128Host. Exact reviewed-source match is verified for all seven B7 paths. Authored replay70419 is running in terminal-only mode; actual Unix branches remain unexecuted until current platform CI."
+    },
+    {
+      "title": "Reviewed initialization source merges; full solution check is live",
+      "detail": "Root f69f18e integrates exactly seven reviewed source/test/component-doc paths from678c6c8. Original51426 runs the complete solution; no acceptance result or Unix execution is inferred. Authored replay and cross-platform CI follow after the original process settles."
+    },
     {
       "title": "Both B7 source rechecks close; integrated verification is next",
       "detail": "Correctness and design independently accept678c6c8's atomic exchange, staged mode preservation and retained actual-displaced evidence, with no required findings. Reviewers run no tests or native actions. Root will integrate and verify full solution/replay/platforms; full B7 stays open."
