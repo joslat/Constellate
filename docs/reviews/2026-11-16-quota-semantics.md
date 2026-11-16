@@ -1,6 +1,6 @@
 # F3 quota semantics and comparison safeguards
 
-Active after accepted D10; this is part of the same live-loop phase. Read-only audit by
+F3 follows accepted D10 within the same live-loop phase; its bounded policy increment is now accepted. Read-only audit by
 `contract_event_review`, followed by a bounded Budget source/policy increment. F4 rendering
 and actual account-display comparison remain separate acceptance work; no requirement is cut.
 
@@ -88,10 +88,25 @@ inputs exactly match the reviewed candidate. App has no Budget project reference
 production project references Budget at this point. App/replay runtime inputs, fixture/story,
 pinned Relate, shared build inputs and CI configuration remain byte-identical to verifieda9b27ac
 (path-scoped git diff --quiet exits0). Accordingly no unchanged local whole-suite or authored
-replay repeat is run; both reviewers' verification scopes are preserved. Normal current-source
-platform CI remains required before accepting this package. The full platform baseline is still
-a9b27ac1272/0/0; do not substitute72 component passes for a new full-solution total.
+replay repeat is run; both reviewers' verification scopes are preserved. At that integration stage, current platform CI was still required and the full verified baseline
+was a9b27ac1272/0/0;72 component passes were not substituted for a full-solution result. The
+subsequent terminal platform evidence below supplies the new1285/0/0 current-source result.
 
 No actual SDK/quota/model/auth/native UI or reference execution accompanies the fix/tests.
 Reset/account attestation, independent account-display agreement, F4 and whole live-phase/track
 acceptance remain open. Legacy and typed readers continue to report confidencefalse/accountnull.
+
+
+## Increment accepted
+
+Reviewed checkpoint7dc553f is published. Original
+[CI43935109933](https://github.com/joslat/Constellate/actions/runs/43935109933) completes successfully:
+Windows133537547267,macOS133537547074,Linux133537546572. Each decoded log contains11suites,
+1285 passed,0 failed,0 skipped; all3 build/freshness checks pass. Runtime/test/build/CI inputs
+match integrated84b8b79 exactly. Both final source reviews are closed. F3's bounded semantics/
+safeguards increment is accepted; no whole-track or whole live-phase completion is inferred.
+
+Actual reset/account attestation and supported same-account/window display comparison remain
+unproved and must be represented as such. F4 owns the observed app gauge and actual comparison;
+it is now the next active package in this same phase. No new source query, native UI or model
+call accompanies this acceptance record.

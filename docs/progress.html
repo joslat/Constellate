@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "44841a818fe76de7565f37aed6b6ce2484d6bc862af54dffb0c6868234c85a4d",
-  "updatedAt": "2026-11-16T19:02:08.7710394+00:00",
+  "sourceFingerprint": "2a4e6f2025444f3534180d3fcee0c8215bb3fea9a909f6e8901631304c828193",
+  "updatedAt": "2026-11-16T19:17:29.7274180+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Quota policy integrated; current platform verification is next.",
-  "summary": "F3 candidate3d21fc5 closes both independent reviews and integrates as84b8b79. Full solution build has0 warnings/errors; integrated Budget72/0/0 and independent focused27/0/0 pass. New platform CI is next. Full-platform baseline remainsa9b27ac1272/0/0. Actual source, gauge/display agreement and the live phase remain open.",
+  "headline": "Quota policy accepted on all platforms; observed gauge is next.",
+  "summary": "F3 is accepted at7dc553f: both reviews close, integrated Budget72/0/0 and solution build pass, and currentCI43935109933 verifies11suites1285/0/0 on Windows/macOS/Linux. F4 observed gauge is the next active package within the same live phase. Actual account-display agreement, model source and full live acceptance remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -48,19 +48,19 @@
     "authority": "build-authority.md"
   },
   "constraints": [
-    "Finish each active delivery phase before starting its dependent phase. H9 backend acceptance is complete; D10 integration is the current package.",
+    "Finish each active delivery phase before starting its dependent phase. Keep one implementation package active with its reviews and integration.",
     "Repository work and automated tests. No computer use unless explicitly requested.",
     "Verified increments do not mean a whole track is complete.",
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "44d2aae",
-    "platform": "Windows",
-    "command": "dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger \"console;verbosity=minimal\"",
-    "passed": 1272,
+    "revision": "7dc553f",
+    "platform": "Windows / macOS / Linux CI",
+    "command": "dotnet test Constellate.slnx --configuration Release --no-build -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=ci\"",
+    "passed": 1285,
     "failed": 0,
     "skipped": 0,
-    "note": "Full local44d2aae original83629 exits0:11 suites1272/0/0. Publisheda9b27ac has identical runtime/test/build/CI inputs and now passes the same totals on all3 platforms. Both D10 reviews close; authored replay52879 verifies21 events, onlychat1stale, expected provenance, UiInitialized=false and ownedPID60128absent. Memory1 remains scaffold; actual model/native acceptance is unverified.",
+    "note": "Latest complete current-source CI43935109933: all3 original jobs each11suites1285/0/0 plus build/freshness. F3 integrated84b8b79 local full build0warnings/errors and Budget72/0/0; prior local whole solution44d2aae1272 remains separate. App/replay runtime inputs unchanged; no extra local whole-suite/replay repeat. Memory1 remains scaffold; actual model/native/display acceptance is not claimed.",
     "suites": [
       [
         "Contracts",
@@ -100,7 +100,7 @@
       ],
       [
         "Budget",
-        59
+        72
       ],
       [
         "Memory scaffold",
@@ -109,15 +109,15 @@
     ]
   },
   "ci": {
-    "revision": "a9b27ac",
-    "passed": 1272,
+    "revision": "7dc553f",
+    "passed": 1285,
     "platforms": [
       "Windows",
       "macOS",
       "Linux"
     ],
-    "url": "https://github.com/joslat/Constellate/actions/runs/43930514941",
-    "note": "All3 original jobs complete success with11 suites1272/0/0 and freshness each: Windows133521351404,macOS133521351430,Linux133521350826. Builds also pass. D10 increment accepted; actual model/native acceptance and whole live phase remain open."
+    "url": "https://github.com/joslat/Constellate/actions/runs/43935109933",
+    "note": "All3 original jobs complete success:11suites1285/0/0 plus build/freshness each. Windows133537547267,macOS133537547074,Linux133537546572. Both F3 source reviews close; actual gauge/display agreement and the whole live phase remain open."
   },
   "gates": [
     {
@@ -151,19 +151,14 @@
   ],
   "next": [
     {
-      "task": "F3",
-      "title": "Complete current-source platform verification",
-      "reason": "Reviewed policy is integrated; complete solution build and integrated72 Budget tests pass. Publish the reviewed checkpoint and verify original platform CI before accepting F3 and starting F4. No unchanged local whole-suite/replay repeat is needed."
-    },
-    {
       "task": "F4",
-      "title": "Expose only supported observed Copilot allowance",
-      "reason": "Planned after F3; keep account-wide allowance, per-session attribution and unknown/reset states distinct. This is still part of the current live phase."
+      "title": "Expose supported observed allowance in the live app",
+      "reason": "F3 accepted. Start a bounded source/lifetime plan using existing strict quota acquisition and fixed live owner; preserve unknown account/reset/session share, deliberate refresh and truthful source/time labels. Actual account-display comparison remains open."
     },
     {
       "task": "C7",
       "title": "Qualify actual source after supported usable availability",
-      "reason": "Fresh strict quota read still has one exhausted usage-denied finite window, no positive finite window and no account/model mapping. Catalogue entries do not establish inference entitlement. Preserve five original attempts."
+      "reason": "Last strict quota read still has one exhausted usage-denied finite window, no positive finite window and no account/model mapping. Catalogue entries do not establish inference entitlement. Preserve five original attempts."
     }
   ],
   "tracks": [
@@ -829,7 +824,7 @@
     {
       "id": "F",
       "name": "Budget and hand-over",
-      "summary": "Strict source acquisition works. A trustworthy live gauge is still pending.",
+      "summary": "Strict quota source and reset-confidence policy are reviewed, integrated and platform-verified. Observed app gauge/source comparison is the active next package; later hand-over stays planned.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "accepted",
@@ -860,11 +855,12 @@
         {
           "id": "F3",
           "title": "Quota semantics and comparison safeguards",
-          "status": "active",
-          "detail": "Both independent reviews closed on3d21fc5. Integrated84b8b79 builds the complete solution0warnings/errors; Root Budget72/0/0 and independent focused27/0/0 pass. App/replay runtime inputs unchanged. Current platform CI remains before package acceptance; F4 actual account-display comparison is still unrun.",
+          "status": "done",
+          "detail": "Accepted bounded semantics/safeguards: both reviews closed at3d21fc5, integrated84b8b79 solution build and Budget72/0/0 pass; published7dc553f CI43935109933 all11suites1285/0/0 on Windows/macOS/Linux. Actual reader reset/account confidence stays unreported; actual gauge/display comparison is still required under F4.",
           "phase": "live",
           "evidence": [
-            "reviews/2026-11-16-quota-semantics.md"
+            "reviews/2026-11-16-quota-semantics.md",
+            "https://github.com/joslat/Constellate/actions/runs/43935109933"
           ],
           "dependsOn": [
             "F2"
@@ -874,8 +870,8 @@
         {
           "id": "F4",
           "title": "Observed Copilot gauge in the app",
-          "status": "planned",
-          "detail": "After F3 policy: render observed allowance with unknown reset/session segments honest, and compare with supported Copilot account output in the same account/window. That actual comparison remains unrun; SDK-to-SDK equality is insufficient.",
+          "status": "active",
+          "detail": "Next current live-phase package after accepted F3: expose supported observed allowance in owned live scope chip, preserve absent reset/session attribution, and retain original refresh/cancel/drain ownership. Actual supported account-display comparison remains required/unrun; no native UI/computer use is authorized.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
@@ -1119,6 +1115,26 @@
     }
   ],
   "activity": [
+    {
+      "title": "F3 accepted after all current platform checks pass",
+      "detail": "OriginalCI43935109933 at7dc553f completes Windows133537547267,macOS133537547074,Linux133537546572: each decoded log11suites1285/0/0 and build/freshness. F3 reviews/build/component proof already pass. F4 becomes active within the same live phase; all whole tracks and actual live acceptance remain open."
+    },
+    {
+      "title": "Linux also verifies all 1,285 current tests",
+      "detail": "Original Linux133537546572 completes success on7dc553f. Decoded log11suites1285/0/0 matches terminal macOS. Original Windows133537547267 remains in Test; F3 still active and F4 queued."
+    },
+    {
+      "title": "Current F3 macOS run passes 1,285 tests",
+      "detail": "Original macOS133537547074 completes success on7dc553f. Decoded log11suites1285passed/0failed/0skipped; freshness/build pass. Original Windows/Linux jobs remain testing; full all-platform F3 acceptance is pending."
+    },
+    {
+      "title": "Remove duplicated current-package wording from dashboard rules",
+      "detail": "A stale constraint still named D10 while task/phase/next fields correctly named F3. The constraint now states only the stable sequencing rule; current package state stays in its dedicated fields. Source, tests and phase gates are unchanged."
+    },
+    {
+      "title": "Reviewed F3 policy published for current platform CI",
+      "detail": "Authorized push a9b27ac..7dc553f succeeds. OriginalCI43935109933 starts Windows133537547267,macOS133537547074,Linux133537546572. No terminal current-source test totals yet. The last full platform baseline remains1272/0/0; the new local Budget component has72 passes."
+    },
     {
       "title": "F3 reviews close and integrated build plus 72 Budget tests pass",
       "detail": "Both reviewers close3d21fc5 with no required findings; independent27 passes. Merge84b8b79 completes full solution build0warnings/errors and Root Budget72/0/0. App/replay inputs remain unchanged; current platform CI is next. F4 stays planned."
@@ -2102,7 +2118,7 @@
       "title": "Live Copilot loop",
       "state": "active",
       "tracks": "A / B / C / D / E / F / H",
-      "reason": "Current phase: F3 quota semantics then observed gauge, actual quota-permitted four-chat/source/user evidence and saved run. D10 is accepted; default-route source remains quota-rejected and alternative-model readiness unreported.",
+      "reason": "Current phase: F4 observed Copilot gauge plus actual quota-permitted four-chat/source/user evidence and saved run. D10/F3 are accepted. Default-route source remains quota-rejected; alternative-model readiness and actual display comparison are unreported.",
       "dependsOn": [
         "backend"
       ]

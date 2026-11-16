@@ -2,13 +2,12 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: F3 policy candidate3d21fc5 is independently reviewed and integrated as84b8b79.
-The complete solution builds with0warnings/errors; integrated Budget72/0/0 and independent
-focused27/0/0 pass. Current-source platform CI is next before package acceptance. The latest
-complete platform baselinea9b27ac1272/0/0 includes the earlier59-test Budget slice. A fresh quota-
-only read verifies original fields for three windows, with account scope and reset confidence
-unreported. Actual gauge/source-display comparison, other harnesses and hand-over remain open;
-no model/account/billing/routing/native UI action accompanies this policy increment. Use the existing track/budget worktree. Follow [track-increments.md](../track-increments.md)
+Status: F3 policy candidate3d21fc5 is accepted after both independent reviews, integrated72 Budget
+passes, complete solution build and published7dc553f CI43935109933 all11suites1285/0/0 on
+Windows/macOS/Linux with freshness. F4 observed gauge/source comparison is active next in this
+same live phase. Actual account/reset semantics, session attribution and account-display agreement
+remain unreported where unsupported; later harnesses/hand-over remain planned. F owns Budget;
+D owns App rendering and the coordinator handles explicit cross-boundary wiring. Use the existing track/budget worktree. Follow [track-increments.md](../track-increments.md)
 and the two independent review rounds in [execution-rules.md](../execution-rules.md).
 
 ## Goal and ownership
