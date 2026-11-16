@@ -54,7 +54,7 @@ Root's successful Stamp/Check evidence is separate. The repaired backend platfor
 ## Current phase and blocker refresh
 
 The preceding H9/68-milestone/1257-test results are historical. The current map has69 milestones,
-36 verified,28 planned, one active B7, two blocked (C7/F8) and two deferred. Recorded/backend
+36 verified,28 planned, one B7 package in progress/review, two blocked (C7/F8) and two deferred. Recorded/backend
 gates are verified; the live Copilot phase remains open. The latest integrated checkpoint has
 1328 tests passing on Windows, macOS and Linux atb3caf23, separately from unaccepted B7.
 

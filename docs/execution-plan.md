@@ -32,8 +32,10 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   It does not depend on C7. The configuration/bridge candidate8b1f170 passes39 focused and123
   full Host tests on Windows; both reviews close its four initial findings. A new required High
   correctness finding prevents acceptance: Unix File.Replace does not atomically retain the
-  displaced file and can widen its permissions. The owner is repairing platform publication;
-  the new source needs both reviews and actual platform checks. No actual Root init ran. Full B7 still
+  displaced file and can widen its permissions. Repair678c6c8 uses native atomic exchange and
+  preserves the captured Unix mode; both independent source rechecks close at its seven owned paths.
+  Windows focused44/full128 pass; five Unix-only bodies return at platform guards, so actual
+  Linux/macOS execution remains required along with Root integration/replay, now next. No actual Root init ran. Full B7 still
   requires `.mind` restoration and stable App store reopening; directories/config alone are not
   that evidence. C9 and all later additions remain planned.
 - F4 code and actual public-App allowance acquisition are verified. F8 retains the required

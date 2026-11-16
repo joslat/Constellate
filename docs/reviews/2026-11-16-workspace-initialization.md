@@ -127,3 +127,45 @@ Linux/macOS initialization support remains a requirement. Preserve immutable exp
 bytes and actual displaced data, with no automatic rollback over a later user edit. Both final
 reviews and affected/platform checks are required before acceptance. No actual Root init,
 merge, SDK/model request, native UI or reference-project action occurs for this finding.
+
+## Atomic-exchange repair: Windows checks settled
+
+The owner adds one private UnixFileExchange helper, expanding the total source slice to seven
+owned paths. Linux uses renameat2 with RENAME_EXCHANGE; macOS uses renamex_np with RENAME_SWAP.
+There is no ordinary-rename/copy/delete fallback. The planned Unix mode is captured, checked
+for concurrent change, applied to the publication copy and verified before exchange. Successful
+exchange leaves the actual displaced inode in the private publication slot; no Unix chmod of
+that displaced/live file or automatic swap-back occurs. Immutable originals and desired bytes
+remain separate. Two owned private probe slots check exchange support before managed publication.
+This preserves Unix mode bits; arbitrary ownership, ACL or extended-attribute preservation is
+not claimed. Primary references independently checked by Root:
+[Linux semantics](https://man7.org/linux/man-pages/man2/rename.2.html),
+[Apple flag and ABI](https://raw.githubusercontent.com/apple-oss-distributions/xnu/main/bsd/sys/stdio.h).
+
+Owner command:
+`dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~WorkspaceInitializationTests|FullyQualifiedName~GeneratedPortableArguments" --logger "console;verbosity=normal"`.
+Original71991 terminates exit0:44 passed/0 failed/0 skipped,11.12seconds. Full Host command
+recorded above, original86947, terminates exit0:128/0/0,10.12seconds. An earlier CA1416 test
+callback compile error is corrected; it is not behavioral RED. Both original handles are settled.
+
+Five Linux/macOS-only test bodies return at their Windows guards: restrictive-mode/recovery,
+atomic-save B/C race, mode-only conflict, failed exchange integrity and native two-slot exchange.
+The runner counts those entries as passed; their Unix assertions did not execute. The other39
+focused cases exercise Windows/managed/Git/HTTP behavior, including both Windows DACL paths.
+Actual Linux/macOS execution remains required. The owner is freezing the candidate; both final
+source rechecks, Root integration/replay/platform checks and full B7 acceptance remain open.
+
+The owner freezes correction678c6c8232ff6b77397758a6baf9613ac12ef190 atop8b1f170.
+Root independently confirms clean worktree/index, exactly seven total candidate paths versus
+b69f7fd, whitespace exit0 and new helper SHA-256
+243CCE9BD455476246ED50905B89BD78F75C63FA558B68CD026197177DEEA3FC.
+Both independent reviewers are activated on that immutable source. No reviewer closure or
+actual Unix execution is yet claimed.
+
+Both source rechecks close at678c6c8 with no remaining required findings. Correctness confirms
+the exact ABI/flags, mode participation, actual displaced-byte retention and no unsafe fallback;
+design confirms the single private helper, unchanged Windows path and bounded responsibilities.
+Both inspect the immutable seven-path candidate, clean scope/index and whitespace without
+running builds/tests/native actions. The original four closures stand and the High Unix issue
+is addressed in source. This permits integration and actual platform verification; it does not
+establish Unix execution acceptance or full B7 completion.

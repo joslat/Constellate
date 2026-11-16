@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "c8cca0e88be439e906890e9b70e16448545dff0895ccb20879820c5be9f03ee2",
-  "updatedAt": "2026-11-16T22:15:18.5123612+00:00",
+  "sourceFingerprint": "6db6d98bf6a1ac2a66df706327f0d99b0dc42e8f285fa6ada1bf0718f92c7c74",
+  "updatedAt": "2026-11-16T22:19:30.9687059+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Current phase: live Copilot. Active package: B7 initialization repair.",
-  "summary": "Recorded-loop and backend gates are verified. The live phase stays open: C7 source generation is quota-blocked and F8 lacks an independent gauge reference. B7 is eligible within this phase; its latest review found a Unix file-publication safety issue, now under repair. The last integrated checkpoint passes 1,328 tests on all three platforms; the unaccepted B7 candidate is separate. Later additions have not started.",
+  "headline": "Current phase: live Copilot. Active package: B7 integration and verification.",
+  "summary": "Recorded-loop and backend gates are verified. The live phase stays open: C7 source generation is quota-blocked and F8 lacks an independent gauge reference. Both source reviews close at B7 candidate678c6c8 after Windows checks pass; integration, replay and actual Linux/macOS execution remain required. The last integrated checkpoint passes 1,328 tests on all three platforms. Later additions have not started.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -116,8 +116,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Repair safe Unix initialization publication, then recheck",
-      "reason": "The four original findings are closed, but correctness found a required Unix atomic-replacement/permission issue in candidate8b1f170. Repair it, run affected checks and obtain both final reviews before integration. Full B7 also retains shared-mind restore and stable App reopening acceptance."
+      "title": "Integrate reviewed initialization and verify solution, replay and platforms",
+      "reason": "Both source reviews close at678c6c8 with no remaining required findings. Windows44 focused/128 full runner-passed checks include five Unix-only bodies which did not execute. Root integration, full solution/replay and actual Linux/macOS CI are next. Full B7 retains shared-mind restore and stable App reopening acceptance."
     },
     {
       "task": "C7",
@@ -257,8 +257,8 @@
       "summary": "Tools, exact human approval and the private bridge are verified. Current B7 initialization is under repair after review; full restore/reopen and live-loop acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "B7: required Unix publication fix open",
-        "design": "prior four fixes accepted; new repair awaits review",
+        "correctness": "configuration source accepted; integration/platforms pending",
+        "design": "configuration source accepted; full B7 remains open",
         "report": "reviews/2026-11-16-workspace-initialization.md"
       },
       "tasks": [
@@ -332,7 +332,7 @@
           "id": "B7",
           "title": "Non-destructive init and connector configuration",
           "status": "active",
-          "detail": "Both rechecks close the original four findings at8b1f170; focused39/fullHost123 pass on Windows. Correctness finds one new required High Unix issue: File.Replace can lose a concurrent edit and widen target permissions. The owner is repairing safe platform publication; new reviews and real platform checks remain required. No Root initialization or integration is claimed. Full B7 also needs shared-mind restore and stable App reopening.",
+          "detail": "Both independent source reviews close at678c6c8 with no remaining required findings in the seven-path configuration slice. Windows44 focused/128 full runner-passed checks include five Unix-only bodies returning at platform guards. Root integration, full solution/replay and actual Linux/macOS CI remain required; no actual Root init has run. Full B7 also needs shared-mind restore and stable App reopening.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1116,6 +1116,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both B7 source rechecks close; integrated verification is next",
+      "detail": "Correctness and design independently accept678c6c8's atomic exchange, staged mode preservation and retained actual-displaced evidence, with no required findings. Reviewers run no tests or native actions. Root will integrate and verify full solution/replay/platforms; full B7 stays open."
+    },
+    {
+      "title": "Atomic-exchange repair passes Windows checks; reviews remain",
+      "detail": "Original focused71991 and full86947 settle successfully at44/128 runner-passed tests. Five Unix-only bodies did not execute on Windows. Native Linux/macOS exchange and mode preservation await actual platform runs; the seven-path candidate is being frozen for both final reviews."
+    },
     {
       "title": "Track order clarified; Unix initialization finding remains open",
       "detail": "A-H are ownership areas spanning sequential delivery phases. The task explorer shows predecessors, phase gates and blocker reasons. Both rechecks close the prior four B7 findings, but one High Unix publication issue prevents acceptance. The owner repair is the single active package; later additions remain planned."
