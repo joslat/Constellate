@@ -52,6 +52,8 @@ progression: no resend, new write or next context. Native-tail completeness stay
 ## Integration boundary
 
 First actual coding acceptance targets importer/control. No hello-world or scripted fixture counts.
+The [coordinator integration plan](../tracks/live-source-integration.md) records those instructions,
+source inspection and independent measurement boundaries; its review is separate from code acceptance.
 The real model must introduce/read initial assumptions through the existing tools and write source
 whose immutable snapshots are independently checked. No canonical source substitution.
 

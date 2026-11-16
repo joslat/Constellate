@@ -33,8 +33,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 1,
-  "sourceFingerprint": "3cdb8ed1ed14b7e871ef624ba4e5f3ba6626eb56f1984425291a477b2b23f919",
-  "updatedAt": "2026-11-16T11:30:21.0693069+00:00",
+  "sourceFingerprint": "72e9fee25a5b60795f89ab4bca333eac3b7280b57038feaec5c4f82c6485a8fd",
+  "updatedAt": "2026-11-16T11:35:51.0751591+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Real SDK observations now reach Relate and the app read model.",
   "summary": "782 tests pass locally and in CI on Windows, macOS and Linux. A fresh 6.22-second recording run without a model commits 52 observations with verified receipts, cleanup and pure app state. Bounded execution is in implementation; actual coding and model latency remain next.",
@@ -783,6 +783,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "First source integration plan passes both rechecks",
+      "detail": "Independent correctness and design reviews accept the corrected importer/control instructions and evidence limits. Phase2b implementation and frozen-code reviews remain separate; no model has run."
+    },
+    {
+      "title": "Integration plan reviews catch two evidence gaps",
+      "detail": "Control now reads only its exact key, avoiding list_decisions disclosure of the importer rule. Canonical issuance/file-observation order is distinguished from physical-write/read-completion proof. Both corrections await independent rechecks; no model has run."
+    },
+    {
+      "title": "Execution requirements reproduced before implementation",
+      "detail": "Two controlled cases fail as expected: gated one-attempt execution is absent and HTTP-only configuration is unset. Owner is implementing the reviewed boundary; no model or native action has run. First importer/control integration instructions are drafted for independent review."
+    },
     {
       "title": "Recorder checkpoint passes all three CI platforms",
       "detail": "Run 43857217241 at f505828: all 11 suites and 782 tests pass on Windows, macOS and Linux, zero failures/skips and current dashboard on each."
