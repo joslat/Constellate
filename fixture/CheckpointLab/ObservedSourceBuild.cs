@@ -249,9 +249,17 @@ internal sealed class ObservedSourceBuild
                 InvalidDataException => "data", IOException => "io", UnauthorizedAccessException => "access",
                 OperationCanceledException => "cancelled", ArgumentException => "argument", _ => "other"
             };
+            var operation = "";
+            try
+            {
+                if (error.Data[DurableStateFile.CommitOperationDataKey] is string tag &&
+                    tag is "pending-open" or "serialize" or "flush" or "close" or "publish")
+                    operation = " operation=" + tag;
+            }
+            catch (Exception) { } // Missing/unreadable tags leave the ordinary fixed diagnostic unchanged.
             // Private bounded stderr only; exception messages, stacks, paths and source never enter this line.
             try { Console.Error.WriteLine("source-recovery-fault phase=" + phase + " category=" + category +
-                " hresult=" + error.HResult.ToString("X8", System.Globalization.CultureInfo.InvariantCulture)); }
+                " hresult=" + error.HResult.ToString("X8", System.Globalization.CultureInfo.InvariantCulture) + operation); }
             catch (Exception) { } // Diagnostic failure must preserve the original fixed failure exit code.
             return 2;
         }
