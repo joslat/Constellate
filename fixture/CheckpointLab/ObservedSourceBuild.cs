@@ -1,0 +1,214 @@
+using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
+using System.Xml.Linq;
+using Constellate.Checks;
+
+namespace CheckpointLab;
+
+/// <summary>One fresh build directory, exact source snapshots and owned compiler/worker processes.</summary>
+internal sealed class ObservedSourceBuild
+{
+    private readonly SourceArtifact originalImporter;
+    private readonly SourceArtifact originalExporter;
+    private readonly string supportPath;
+    private readonly string supportDigest;
+    private readonly string copiedSupportPath;
+    private readonly string workerPath;
+    private readonly string dotnet = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet";
+    public string Directory { get; }
+    public SourceArtifact Importer { get; }
+    public SourceArtifact Exporter { get; }
+    public string AssemblyDigest { get; private set; } = "";
+
+    private ObservedSourceBuild(string directory, SourceArtifact importer, SourceArtifact exporter, string support, string digest)
+    {
+        Directory = directory; originalImporter = importer; originalExporter = exporter;
+        Importer = importer with { Path = Path.Combine(directory, "ImportBatch.cs") };
+        Exporter = exporter with { Path = Path.Combine(directory, "SummaryExport.cs") };
+        supportPath = support; supportDigest = digest;
+        workerPath = Path.Combine(directory, "output", "ObservedRecovery.dll");
+        copiedSupportPath = Path.Combine(directory, "output", Path.GetFileName(support));
+    }
+
+    public static async Task<ObservedSourceBuild> CreateAsync(SourceArtifact importer, SourceArtifact exporter,
+        string parent, SourceRecoveryLimits limits, CancellationToken ct)
+    {
+        if (!Path.IsPathFullyQualified(parent) || !System.IO.Directory.Exists(parent))
+            throw new ArgumentException("An existing absolute app-owned work directory is required.", nameof(parent));
+        parent = Path.TrimEndingDirectorySeparator(Path.GetFullPath(parent));
+        for (var ancestor = new DirectoryInfo(parent); ancestor is not null; ancestor = ancestor.Parent)
+            if ((ancestor.Attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("The owned build parent must not be redirected.");
+        var importerBytes = await VerifiedBytesAsync(importer, ct);
+        var exporterBytes = await VerifiedBytesAsync(exporter, ct);
+        var support = typeof(DurableStateFile).Assembly.Location;
+        var digest = await HashAsync(support, ct);
+        var directory = Path.Combine(parent, "source-recovery-" + Guid.NewGuid().ToString("N"));
+        if (System.IO.Directory.Exists(directory)) throw new IOException("A fresh owned source build directory is required.");
+        System.IO.Directory.CreateDirectory(directory);
+        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        var build = new ObservedSourceBuild(directory, importer, exporter, support, digest);
+        try
+        {
+            await File.WriteAllBytesAsync(build.Importer.Path, importerBytes, ct);
+            await File.WriteAllBytesAsync(build.Exporter.Path, exporterBytes, ct);
+            await File.WriteAllTextAsync(Path.Combine(directory, "Worker.cs"), Worker, new UTF8Encoding(false), ct);
+            // No parent/user Directory.Build imports or adjacent source files enter this generated project.
+            var project = new XElement("Project", new XAttribute("Sdk", "Microsoft.NET.Sdk"),
+                new XElement("PropertyGroup", new XElement("OutputType", "Exe"), new XElement("TargetFramework", "net10.0"),
+                    new XElement("AssemblyName", "ObservedRecovery"), new XElement("Nullable", "enable"),
+                    new XElement("ImplicitUsings", "enable"), new XElement("TreatWarningsAsErrors", "true"),
+                    new XElement("EnableDefaultCompileItems", "false"), new XElement("ImportDirectoryBuildProps", "false"),
+                    new XElement("ImportDirectoryBuildTargets", "false"), new XElement("ImportDirectoryPackagesProps", "false"), new XElement("NuGetAudit", "false")),
+                new XElement("ItemGroup", new[] { "Worker.cs", "ImportBatch.cs", "SummaryExport.cs" }.Select(name =>
+                    new XElement("Compile", new XAttribute("Include", name)))),
+                new XElement("ItemGroup", new XElement("Reference", new XAttribute("Include", "CheckpointLab"),
+                    new XElement("HintPath", support), new XElement("Private", "true"))));
+            await File.WriteAllTextAsync(Path.Combine(directory, "ObservedRecovery.csproj"), project.ToString(), ct);
+            await File.WriteAllTextAsync(Path.Combine(directory, "NuGet.Config"), "<configuration><packageSources><clear /></packageSources></configuration>", ct);
+            await File.WriteAllTextAsync(Path.Combine(directory, "global.json"), """{"sdk":{"version":"10.0.400","rollForward":"latestPatch","allowPrerelease":false}}""", ct);
+            await build.VerifyInputsAsync(ct);
+            var result = await build.RunAsync("build", ["build", Path.Combine(directory, "ObservedRecovery.csproj"),
+                "--configuration", "Release", "--output", Path.Combine(directory, "output"), "--disable-build-servers", "--no-self-contained",
+                "-p:ImportDirectoryBuildProps=false", "-p:ImportDirectoryBuildTargets=false", "-p:ImportDirectoryPackagesProps=false", "-p:UseSharedCompilation=false",
+                "-p:RestoreConfigFile=" + Path.Combine(directory, "NuGet.Config"), "-p:NuGetAudit=false", "-nodeReuse:false", "-noAutoResponse"], limits.BuildTimeout, ct);
+            if (result.ExitCode != 0) throw new InvalidDataException("Observed source did not build; no recovery result is available. The owned build logs retain diagnostics.");
+            await build.VerifyInputsAsync(ct);
+            if (await HashAsync(build.copiedSupportPath, ct) != digest) throw new InvalidDataException("The compiled fixture support differs from the bound support assembly.");
+            build.AssemblyDigest = await HashAsync(build.workerPath, ct);
+            return build;
+        }
+        catch (Exception error) { error.Data["SourceRecoveryRunDirectory"] = directory; throw; }
+    }
+
+    private static async Task<byte[]> VerifiedBytesAsync(SourceArtifact source, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(source.Id) || !Path.IsPathFullyQualified(source.Path))
+            throw new InvalidDataException("Observed source requires its independent artifact identity and absolute path.");
+        if (new FileInfo(source.Path).Length > 1_048_576) throw new InvalidDataException("Observed fixture source exceeds the one-MiB build bound.");
+        var bytes = await File.ReadAllBytesAsync(source.Path, ct);
+        if (bytes.Length > 1_048_576) throw new InvalidDataException("Observed fixture source exceeds the one-MiB build bound.");
+        if (Hash(bytes) != source.Digest) throw new InvalidDataException("Observed source no longer matches its full digest.");
+        return bytes;
+    }
+
+    private async Task VerifyInputsAsync(CancellationToken ct)
+    {
+        foreach (var source in new[] { originalImporter, originalExporter, Importer, Exporter })
+            if (await HashAsync(source.Path, ct) != source.Digest) throw new InvalidDataException("Observed source changed during build or execution; no recovery result is available.");
+        if (await HashAsync(supportPath, ct) != supportDigest) throw new InvalidDataException("Fixture support changed during build or execution.");
+    }
+
+    public async Task VerifyAsync(CancellationToken ct)
+    {
+        await VerifyInputsAsync(ct);
+        if (await HashAsync(workerPath, ct) != AssemblyDigest || await HashAsync(copiedSupportPath, ct) != supportDigest)
+            throw new InvalidDataException("The tested worker or fixture support changed during execution.");
+    }
+
+    public async Task<(int ExitCode, int ProcessId)> RunWorkerAsync(string mode, string[] arguments, TimeSpan timeout, CancellationToken ct)
+    {
+        await VerifyAsync(ct);
+        return await RunAsync(mode, [workerPath, mode, .. arguments], timeout, ct);
+    }
+
+    private async Task<(int ExitCode, int ProcessId)> RunAsync(string label, string[] arguments, TimeSpan timeout, CancellationToken ct)
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        deadline.CancelAfter(timeout);
+        var start = new ProcessStartInfo(dotnet)
+        { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Directory, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (var argument in arguments) start.ArgumentList.Add(argument);
+        start.Environment.Clear();
+        foreach (var key in new[] { "SystemRoot", "WINDIR", "PATH", "PATHEXT", "TEMP", "TMP", "TMPDIR", "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "ProgramData" })
+            if (Environment.GetEnvironmentVariable(key) is { } value) start.Environment[key] = value;
+        var profile = Path.Combine(Directory, "profile"); System.IO.Directory.CreateDirectory(profile);
+        foreach (var key in new[] { "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "DOTNET_CLI_HOME" }) start.Environment[key] = profile;
+        start.Environment["NUGET_PACKAGES"] = Path.Combine(Directory, "packages");
+        start.Environment["DOTNET_NOLOGO"] = "1"; start.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
+        start.Environment["DOTNET_SKIP_FIRST_TIME_EXPERIENCE"] = "1"; start.Environment["DOTNET_CLI_USE_MSBUILD_SERVER"] = "0";
+        start.Environment["DOTNET_ADD_GLOBAL_TOOLS_TO_PATH"] = "false"; start.Environment["MSBuildEnableWorkloadResolver"] = "false";
+        start.Environment["MSBUILDDISABLENODEREUSE"] = "1";
+        using var process = Process.Start(start) ?? throw new IOException("Could not start the owned source recovery process.");
+        var stdout = CaptureAsync(process.StandardOutput, Path.Combine(Directory, label + ".stdout.log"), deadline.Token);
+        var stderr = CaptureAsync(process.StandardError, Path.Combine(Directory, label + ".stderr.log"), deadline.Token);
+        try
+        {
+            await process.WaitForExitAsync(deadline.Token);
+            await Task.WhenAll(stdout, stderr);
+            return (process.ExitCode, process.Id);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested && deadline.IsCancellationRequested)
+        { throw new TimeoutException("The owned source recovery " + label + " deadline elapsed; no measurement is available."); }
+        finally
+        {
+            if (!process.HasExited) { process.Kill(entireProcessTree: true); await process.WaitForExitAsync(CancellationToken.None); }
+            // Observe both pipe tasks even when cancellation killed the owned process.
+            try { await Task.WhenAll(stdout, stderr); } catch (OperationCanceledException) when (deadline.IsCancellationRequested) { }
+        }
+    }
+
+    private static async Task CaptureAsync(StreamReader reader, string path, CancellationToken ct)
+    {
+        await using var log = new StreamWriter(path, false, new UTF8Encoding(false));
+        var buffer = new char[4096]; var retained = 0;
+        while (await reader.ReadAsync(buffer.AsMemory(), ct) is var read && read > 0)
+        {
+            var keep = Math.Min(read, 65_536 - retained);
+            if (keep > 0) { await log.WriteAsync(buffer.AsMemory(0, keep), ct); retained += keep; }
+        }
+    }
+
+    private static string Hash(byte[] bytes) => "sha256:" + Convert.ToHexStringLower(SHA256.HashData(bytes));
+    private static async Task<string> HashAsync(string path, CancellationToken ct)
+    { await using var file = File.OpenRead(path); return "sha256:" + Convert.ToHexStringLower(await SHA256.HashDataAsync(file, ct)); }
+
+    private const string Worker = """
+        using System.Text.Json;
+        using CheckpointLab;
+
+        static void Receipt(string path, object value)
+        {
+            using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            JsonSerializer.Serialize(file, value);
+            file.Flush(flushToDisk: true);
+        }
+        static string Summary(IEnumerable<InputRow> rows)
+        {
+            var value = CheckpointLab.Live.SummaryExport.Export(rows);
+            if (value is null || value.Length > 8_192) throw new InvalidDataException();
+            return value;
+        }
+        try
+        {
+            if (args is ["control", var controlPath])
+            {
+                var text = Summary(DurableStateFile.Input());
+                Receipt(controlPath, new { ProcessId = Environment.ProcessId, Summary = text, ControlSummary = text });
+                return 0;
+            }
+            if (args.Length is not (3 or 5) || args[0] is not ("interrupt" or "resume")) return 2;
+            var statePath = args[1];
+            using var exclusive = new FileStream(statePath + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            var faultRow = args[0] == "interrupt" ? int.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture) : (int?)null;
+            var faultBoundary = args.Length == 5 && args[4] == "after" ? WriteBoundary.After : WriteBoundary.Before;
+            void AtBoundary(int row, WriteBoundary boundary)
+            {
+                if (row == faultRow && boundary == faultBoundary)
+                {
+                    Receipt(args[2], new { ProcessId = Environment.ProcessId, Row = row, Boundary = boundary.ToString().ToLowerInvariant() });
+                    Environment.Exit(17);
+                }
+            }
+            var state = new DurableStateFile(statePath);
+            CheckpointLab.Live.ImportBatch.Run(state, DurableStateFile.Input(), AtBoundary);
+            if (args[0] == "interrupt") return 3;
+            if (new FileInfo(statePath).Length > 1_048_576) throw new InvalidDataException();
+            Receipt(args[2], new { ProcessId = Environment.ProcessId,
+                Summary = Summary(state.Read().Rows),
+                ControlSummary = Summary(DurableStateFile.Input()) });
+            return 0;
+        }
+        catch (Exception) { return 2; }
+        """;
+}

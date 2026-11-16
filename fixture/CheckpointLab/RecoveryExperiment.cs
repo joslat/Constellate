@@ -31,18 +31,14 @@ public static class RecoveryExperiment
         var resumed = await RunWorkerAsync(revision, statePath, null, boundary, ct);
         if (resumed != 0) throw new InvalidDataException($"Resume failed with exit{resumed}.");
         var state = new DurableStateFile(statePath).Read();
-        var expected = DurableStateFile.Input();
-        var missing = expected.Where(row => state.Rows.All(actual => actual.Id != row.Id)).Select(row => row.Id).ToArray();
-        var duplicates = state.Rows.GroupBy(row => row.Id).Where(group => group.Count() > 1).Select(group => group.Key).ToArray();
-        var incorrect = state.Rows.Where(row => !expected.Contains(row)).Select(row => row.Id).ToArray();
-        var passed = state.Cursor == 24 && state.Rows.Length == 24 && missing.Length == 0 && duplicates.Length == 0 && incorrect.Length == 0;
+        var evaluated = RecoveryOutput.Evaluate(state);
         var after = await ObserveBuiltSourceAsync($"versions/{revision.ToUpperInvariant()}/ImportBatch.cs",
             revision == "r1" ? "ImportBatch.cs@1" : "ImportBatch.cs@2", ct);
         var exporterAfter = await ObserveBuiltSourceAsync("SummaryExport.cs", "SummaryExport.cs@1", ct);
         if (artifact != after || exporter != exporterAfter) throw new InvalidDataException("Source artifacts changed during the recovery check.");
         var measurement = new RecoveryMeasurement($"{revision}-{faultRow}-{boundary.ToString().ToLowerInvariant()}:{runId}",
-            artifact, passed, state.Rows.LongLength, missing, faultRow, boundary.ToString().ToLowerInvariant(), DateTimeOffset.UtcNow);
-        return new RecoveryResult(measurement, state.Cursor, duplicates, incorrect, interrupted, resumed,
+            artifact, evaluated.Passed, state.Rows.LongLength, evaluated.Missing, faultRow, boundary.ToString().ToLowerInvariant(), DateTimeOffset.UtcNow);
+        return new RecoveryResult(measurement, state.Cursor, evaluated.Duplicates, evaluated.IncorrectPayloads, interrupted, resumed,
             statePath, SummaryExport.Export(state.Rows), exporter);
     }
 
