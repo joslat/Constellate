@@ -39,8 +39,11 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   separate reviewed, hash-sealed one-file helper refreshes current intended AGENTS inheritance:
   exit0, sandbox readability restored,7 inherited/0 explicit/unprotected, all5 managed byte hashes
   unchanged. Exact historical ACL restoration is not claimed. A measured temporary legacy-Move
-  restriction is documented; installed later C remains intact. Source integration/full solution/
-  replay/fresh CI are next before further B7 work.
+  restriction is documented; installed later C remains intact. Root mergescb91c73 and original77427
+  finishes11suites1,380/0/0. Replay74357 finishes0 with21Applied/onlychat1stale/expectedtrace/
+  UIfalse, child36160 absent. Corrected actual Root init remains no-op, preserving all5 managed
+  hashes,7-inherited/0-explicit access and one private recovery run. Fresh reviewed platform push
+  follows before further B7 work.
   [Current permission review](reviews/2026-11-17-inherited-permissions.md),
   [earlier configuration/CI chronology](reviews/2026-11-16-workspace-initialization.md).
   Full B7 still requires `.mind` restoration and stable App store reopening after this repair.

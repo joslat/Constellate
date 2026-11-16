@@ -130,3 +130,28 @@ file ACL or global Git/security setting is changed in the actual repair mode.
 This restores current intended parent inheritance/readability, not an unknown historical ACL.
 Private helper/owned fixtures stay ignored. Source integration, full solution/replay and fresh
 platform checks follow before closing this configuration slice; full B7 remains open.
+
+## Integrated check underway
+
+Root saves the closed source/helper/actual-repair evidence atb79e70c and merges the exact three
+reviewed paths fromf308771 atcb91c73. The root tree is clean after merge. The full command
+`dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger "console;verbosity=minimal"`
+starts original77427 and remains live. Retain that handle; no terminal result, new replay or
+current-platform acceptance is inferred. No concurrent Root build/replay or worker-handle polling
+occurs. The one-file refresh is complete and must not be rerun on the changed access state.
+
+Original77427 terminates exit0:11 suites,1,380 passed/0 failed/0 skipped. Suite totals are
+Fixture61/App297/Budget72/Checks31/Contracts123/Memory1 scaffold/Host136/Mind6/AHP585/Hooks4/
+Store64. All three integrated changed file hashes match reviewedf308771.
+
+`./demo/replay.ps1 -Verify -Moment Passing` original74357 terminates0: Authored design preview,
+21 committed/Applied events, onlychat1 stale, expected passing trace/exact words and
+UiInitialized=false. Separate CIM confirms exact child36160 absent. It executes no harness or
+recovery check. Full raw authored output is retained privately by tools; only selected proof is
+reported here.
+
+The corrected compiled initializer command above exits0/configured_unbound on actual Root.
+All five managed hashes still match the earlier snapshot, AGENTS remains7-inherited/0-explicit/
+unprotected, one private recovery run remains, and a separate sandbox hash read succeeds. This
+is a no-op/configuration check, not attachment or store restoration. Local integrated verification
+is complete; a reviewed push for fresh platform evidence follows. Full B7 remains open.
