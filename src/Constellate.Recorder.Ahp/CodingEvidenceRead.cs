@@ -10,7 +10,7 @@ internal sealed record CodingEvidenceBinding(string Check, string Artifact)
     public override string ToString() => "One private original Proposer evidence association";
 }
 
-internal enum CodingEvidenceTool { Other, ReadEvidence, ProposeRevision }
+internal enum CodingEvidenceTool { Other, Unidentified, ReadEvidence, ProposeRevision }
 internal sealed record CodingEvidenceNative(bool RootScope, bool TurnValid, bool CallValid,
     CodingEvidenceTool Tool, bool ToolIdentityValid, string? RequestedCheck,
     bool ResultValid, string? ReturnedCheck, string? Artifact)
@@ -29,12 +29,23 @@ internal static class CodingEvidenceRead
         var start = (value as ToolExecutionStartEvent)?.Data;
         var complete = (value as ToolExecutionCompleteEvent)?.Data;
         var program = start?.ProgramToolCallId ?? complete?.ProgramToolCallId;
-        var tool = start?.McpToolName switch
+        var tool = value is ToolExecutionStartEvent ? CodingEvidenceTool.Unidentified : CodingEvidenceTool.Other;
+        var identityValid = false;
+        if (start is not null && Identifier(start.ToolName))
         {
-            "read_evidence" => CodingEvidenceTool.ReadEvidence,
-            "propose_revision" => CodingEvidenceTool.ProposeRevision,
-            _ => CodingEvidenceTool.Other
-        };
+            if (start.McpServerName == MindBridgeProtocol.ServerName && MindBridgeProtocol.Tools.Contains(start.McpToolName, StringComparer.Ordinal))
+            {
+                identityValid = true;
+                tool = start.McpToolName switch
+                {
+                    "read_evidence" => CodingEvidenceTool.ReadEvidence,
+                    "propose_revision" => CodingEvidenceTool.ProposeRevision,
+                    _ => CodingEvidenceTool.Other
+                };
+            }
+            else if (start.McpServerName is null && start.McpToolName is null && CodingToolOffer.SourceNames.Contains(start.ToolName, StringComparer.Ordinal))
+            { identityValid = true; tool = CodingEvidenceTool.Other; }
+        }
         var requested = start?.Arguments is { } args && Object(args, ["check"]) ? Text(args, "check") : null;
         string? returned = null, artifact = null;
         var resultValid = false;
@@ -50,7 +61,7 @@ internal static class CodingEvidenceRead
             }
         }
         return new(value.AgentId is null && parent is null && program is null, Identifier(turn), Identifier(call), tool,
-            start?.McpServerName == MindBridgeProtocol.ServerName && Identifier(start.ToolName) && tool != CodingEvidenceTool.Other,
+            identityValid,
             requested, resultValid, returned, artifact);
     }
 
@@ -67,9 +78,9 @@ internal static class CodingEvidenceRead
             if (user >= 0 || value.Evidence?.RootScope != true) return CodingEvidenceReadState.Unavailable;
             user = index;
         }
-        if (user < 0) return observed.Any(value => value.Evidence?.Tool == CodingEvidenceTool.ProposeRevision)
+        if (user < 0) return observed.Any(value => value.Kind is "tool.execution_start" or "tool.execution_complete")
             ? CodingEvidenceReadState.Unavailable : CodingEvidenceReadState.NotReported;
-        if (observed.Take(user).Any(value => value.Evidence?.Tool is CodingEvidenceTool.ReadEvidence or CodingEvidenceTool.ProposeRevision))
+        if (observed.Take(user).Any(value => value.Kind is "tool.execution_start" or "tool.execution_complete"))
             return CodingEvidenceReadState.Unavailable;
         var starts = new Dictionary<string, CodingNativeObservation>(StringComparer.Ordinal);
         var completed = new HashSet<string>(StringComparer.Ordinal);
@@ -80,9 +91,10 @@ internal static class CodingEvidenceRead
             if (value.Kind == "tool.execution_start")
             {
                 if (facts?.CallValid == true && !starts.TryAdd(value.ToolCallId!, value)) return CodingEvidenceReadState.Unavailable;
-                if (facts is null || facts.Tool == CodingEvidenceTool.Other) continue;
-                if (!facts.RootScope || !facts.TurnValid || !facts.CallValid || !facts.ToolIdentityValid)
+                if (facts is null || facts.Tool == CodingEvidenceTool.Unidentified || !facts.RootScope ||
+                    !facts.TurnValid || !facts.CallValid || !facts.ToolIdentityValid)
                     return CodingEvidenceReadState.Unavailable;
+                if (facts.Tool == CodingEvidenceTool.Other) continue;
                 if (facts.Tool == CodingEvidenceTool.ReadEvidence)
                 {
                     if (facts.RequestedCheck != binding.Check) return CodingEvidenceReadState.Unavailable;
@@ -94,12 +106,13 @@ internal static class CodingEvidenceRead
                     proposalSeen = true;
                 }
             }
-            else if (value.Kind == "tool.execution_complete" && value.ToolCallId is { } id && starts.TryGetValue(id, out var start))
+            else if (value.Kind == "tool.execution_complete")
             {
-                if (!completed.Add(id)) return CodingEvidenceReadState.Unavailable;
+                if (facts is not { RootScope: true, TurnValid: true, CallValid: true } || value.ToolCallId is not { } id ||
+                    !starts.TryGetValue(id, out var start) || !completed.Add(id) || value.TurnId != start.TurnId)
+                    return CodingEvidenceReadState.Unavailable;
                 if (start.Evidence?.Tool != CodingEvidenceTool.ReadEvidence) continue;
-                if (facts is not { RootScope: true, TurnValid: true, CallValid: true, ResultValid: true } ||
-                    value.TurnId != start.TurnId || facts.ReturnedCheck != binding.Check || facts.Artifact != binding.Artifact)
+                if (!facts.ResultValid || facts.ReturnedCheck != binding.Check || facts.Artifact != binding.Artifact)
                     return CodingEvidenceReadState.Unavailable;
                 readCompleted = true;
             }

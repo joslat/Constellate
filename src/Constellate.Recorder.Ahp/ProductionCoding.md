@@ -797,3 +797,27 @@ Both original test handles were polled to terminal completion. No actual compati
 dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~Evidence --logger "console;verbosity=minimal"
 dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
 ```
+
+### Required chronology corrections after candidate review
+
+The initial proof candidate af5ed45 was committed for review, not accepted. Both independent source
+reviews identified two required conservative-proof corrections: an unidentified/malformed native
+start could hide the first proposal, and a completion without an original start could be ignored,
+allowing later reuse of that call ID to look valid. Seven deterministic parsed-native cases
+reproduced false ConfirmedBeforeProposal results (7 failed/43 passed). The correction distinguishes
+unidentified starts from the known four Mind and two custom source identities, and refuses malformed
+scope/identity, orphan completions, repeated completion/call identities and tool history before the
+original matching user. The complete retained order stays rejected; later facts cannot repair it.
+Known read_decision/list_decisions and custom source start/completion pairs remain supported. These
+are proof-only decisions inside the existing helper, with no authority, failure-latch or Event change.
+The final focused suite passes50/0/0, exit0,27seconds. Full AHP passes564/0/0, exit0,1minute7seconds
+(553 after the separate fixture repair plus11 added chronology/known-tool cases). Both original
+processes were polled to terminal completion. This correction awaits both independent final
+re-reviews; it claims no actual SDK result availability or native/model compatibility.
+
+The unrelated synthetic AHP lifecycle fixture is a separate test-only commit591e3f3. It proves a
+fake reply failure cannot abandon the original client initialization, prearms and joins both init
+tasks, and triggers the cleanup-claim case by closing the peer only after receiving the exact
+original disposeSession request. Its1 red regression,2 targeted green,52 class green and553 full
+green results do not identify the original Windows CI transport failure's cause. The deadline test
+and all production timeouts/ownership guards remain unchanged. It is excluded from this proof patch.

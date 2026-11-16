@@ -46,6 +46,10 @@ public sealed partial class CopilotCodingRunTests
     [InlineData("valid")]
     [InlineData("identical-replay")]
     [InlineData("later-native-turn")]
+    [InlineData("known-read-decision")]
+    [InlineData("known-list-decisions")]
+    [InlineData("known-read-source")]
+    [InlineData("known-write-source")]
     public async Task EvidenceProofRetainsEarlyExactRootCompletionBeforeProposalWithoutRawPayload(string mode)
     {
         var (facts, payloads) = await EvidenceScenarioAsync(mode);
@@ -102,6 +106,13 @@ public sealed partial class CopilotCodingRunTests
     [InlineData("early-proposal")]
     [InlineData("duplicate-call")]
     [InlineData("conflicting-event")]
+    [InlineData("ambiguous-missing-raw")]
+    [InlineData("ambiguous-empty-raw")]
+    [InlineData("ambiguous-unknown-raw")]
+    [InlineData("ambiguous-custom")]
+    [InlineData("orphan-completion")]
+    [InlineData("pre-user-orphan")]
+    [InlineData("unrelated-orphan")]
     public async Task EvidenceProofCannotBeMintedByMalformedUnrelatedOrLateNativeFacts(string mode)
     {
         var (facts, _) = await EvidenceScenarioAsync(mode);
@@ -150,7 +161,27 @@ public sealed partial class CopilotCodingRunTests
 
     private static void EmitEvidenceExecution(Context context, string clientTurn, string mode = "valid")
     {
+        var orphan = new JsonObject { ["toolCallId"] = mode == "unrelated-orphan" ? "unmatched-call" : "read-call", ["success"] = true, ["turnId"] = "native-turn" };
+        if (mode == "pre-user-orphan") context.Emit(EvidenceEvent("tool.execution_complete", orphan));
         context.Emit(EvidenceEvent("user.message", new JsonObject { ["content"] = "private-evidence-system-instruction", ["messageId"] = mode == "wrong-user" ? "another-message" : "submitted", ["clientTurnId"] = mode == "wrong-client-turn" ? "another-client-turn" : clientTurn, ["source"] = "system", ["turnId"] = "native-turn" }));
+        if (mode is "orphan-completion" or "unrelated-orphan") context.Emit(EvidenceEvent("tool.execution_complete", orphan));
+        if (mode.StartsWith("ambiguous-", StringComparison.Ordinal))
+        {
+            var hidden = ToolData("hidden-first-proposal", "propose_revision");
+            if (mode == "ambiguous-missing-raw") hidden.Remove("mcpToolName");
+            if (mode == "ambiguous-empty-raw") hidden["mcpToolName"] = "";
+            if (mode == "ambiguous-unknown-raw") hidden["mcpToolName"] = "unidentified-raw-name";
+            if (mode == "ambiguous-custom") { hidden.Remove("mcpServerName"); hidden.Remove("mcpToolName"); hidden["toolName"] = "unidentified-custom-name"; }
+            context.Emit(EvidenceEvent("tool.execution_start", hidden));
+        }
+        if (mode.StartsWith("known-", StringComparison.Ordinal))
+        {
+            var name = mode switch { "known-read-decision" => "read_decision", "known-list-decisions" => "list_decisions", "known-read-source" => "read_source", _ => "write_source" };
+            var known = ToolData("known-call", name);
+            if (name is "read_source" or "write_source") { known.Remove("mcpServerName"); known.Remove("mcpToolName"); known["toolName"] = name; }
+            context.Emit(EvidenceEvent("tool.execution_start", known));
+            context.Emit(EvidenceEvent("tool.execution_complete", new JsonObject { ["toolCallId"] = "known-call", ["success"] = true, ["turnId"] = "native-turn" }));
+        }
         var arguments = new JsonObject { ["check"] = mode == "wrong-check" ? "another-check" : EvidenceCheck };
         if (mode == "extra-argument") arguments["private-evidence-extra"] = "private-evidence-argument";
         if (mode == "wrong-argument-case") { arguments.Remove("check"); arguments["Check"] = EvidenceCheck; }
