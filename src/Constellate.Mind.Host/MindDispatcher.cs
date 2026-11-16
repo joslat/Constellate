@@ -1,0 +1,85 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Constellate.Contracts;
+using Constellate.Mind;
+
+namespace Constellate.Mind.Host;
+
+/// <summary>One protocol-independent dispatcher shared by HTTP and the official MCP SDK.</summary>
+public sealed class MindDispatcher(IMindStore store, string workspace)
+{
+    public async Task<object> CallAsync(SourceRegistration caller, string name, JsonElement arguments, CancellationToken ct)
+    {
+        if (!caller.CanUseTools || caller.Session is null)
+            throw new MindStoreException(MindStoreError.Forbidden, "This source cannot call agent tools.");
+        ct.ThrowIfCancellationRequested();
+        var session = new SessionRef(workspace, caller.Session);
+        switch (name)
+        {
+            case "read_decision":
+                WireInput.Object(arguments, "key");
+                return await store.ReadDecisionAsync(session, WireInput.Text(arguments, "key"), ct);
+            case "list_decisions":
+                WireInput.Object(arguments, "task");
+                var decisions = await store.ListDecisionsAsync(WireInput.Text(arguments, "task"), ct);
+                return decisions.Select(d => new PublicDecision(d.Key, d.Head.Basis, d.Head.State, d.Summary, d.Truncated)).ToArray();
+            case "read_evidence":
+                WireInput.Object(arguments, "check");
+                return await store.ReadEvidenceAsync(WireInput.Text(arguments, "check"), ct);
+            case "propose_revision":
+                WireInput.Object(arguments, "key", "text", "evidence");
+                var key = WireInput.Text(arguments, "key");
+                var text = WireInput.Text(arguments, "text", ContractLimits.MaxRevisionTextLength);
+                if (!arguments.TryGetProperty("evidence", out var evidence) || evidence.ValueKind != JsonValueKind.Array ||
+                    evidence.GetArrayLength() > ContractLimits.MaxEvidenceReferences) WireInput.Invalid();
+                var references = evidence.EnumerateArray().Select(item =>
+                {
+                    WireInput.Object(item, "Check");
+                    return new EvidenceRef(WireInput.Text(item, "Check"));
+                }).ToArray();
+                return await store.ProposeRevisionAsync(session, key, text, references, ct);
+            default:
+                throw new MindStoreException(MindStoreError.NotFound, "Tool is unavailable.");
+        }
+    }
+
+    public Task<RecordedEvent> RecordAsync(SourceRegistration caller, SceneEvent observed, CancellationToken ct)
+    {
+        var how = caller.Capabilities == EventCapabilities.None ? Observed.Reported : Observed.Observed;
+        var context = new EventContext(workspace, caller.Session, caller.Harness, caller.Owner, how, caller.Capabilities);
+        return RecordAsync(observed, context, ct);
+    }
+
+    public Task<RecordedEvent> CheckAsync(SourceRegistration caller, JsonElement payload, CancellationToken ct)
+    {
+        if (!caller.Capabilities.HasFlag(EventCapabilities.Checks))
+            throw new MindStoreException(MindStoreError.Forbidden, "A registered check runner is required.");
+        WireInput.Object(payload, "Check", "Artifact");
+        if (!payload.TryGetProperty("Check", out var check) || check.ValueKind != JsonValueKind.Object) WireInput.Invalid();
+        var id = WireInput.Text(check, "id");
+        if (!check.TryGetProperty("at", out var time) || time.ValueKind != JsonValueKind.String || !time.TryGetDateTimeOffset(out _)) WireInput.Invalid();
+        var observed = new SceneEvent(0, StableIdentity("check", workspace, id), time.GetDateTimeOffset(),
+            workspace, null, caller.Harness, SceneKind.CheckRecorded, Observed.Observed, payload);
+        var context = new EventContext(workspace, null, caller.Harness, caller.Owner, Observed.Observed,
+            EventCapabilities.Checks | EventCapabilities.HostIdentity);
+        return RecordAsync(observed, context, ct);
+    }
+
+    internal Task<RecordedEvent> RecordAsync(SceneEvent observed, EventContext context, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        SceneEventValidation.ValidatePayload(observed);
+        context.ValidateScope(observed);
+        if (observed.Seq != 0) throw new MindStoreException(MindStoreError.InvalidInput, "Live input requires Seq zero.");
+        return store.RecordAsync(observed with { How = context.NormalizedHow }, context, ct);
+    }
+
+    internal static string StableIdentity(string kind, params string[] parts)
+    {
+        var input = string.Concat(parts.Select(p => $"{Encoding.UTF8.GetByteCount(p)}:{p}"));
+        return $"host:{kind}:{Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(input)))}";
+    }
+}
+
+public sealed record PublicDecision(string Key, string Basis, string State, string Summary, bool Truncated);

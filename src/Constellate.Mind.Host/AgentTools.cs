@@ -1,0 +1,33 @@
+using System.Text.Json;
+using ModelContextProtocol.Protocol;
+
+namespace Constellate.Mind.Host;
+
+internal static class AgentTools
+{
+    public static readonly Tool[] Definitions =
+    [
+        Create("read_decision", "Read the current literal rule and record tool returned issuance to this session.",
+            """{"key":{"type":"string","minLength":1,"maxLength":256}}""", ["key"], false),
+        Create("list_decisions", "List one-line workspace rule summaries for a known task; records no delivery.",
+            """{"task":{"type":"string","minLength":1,"maxLength":256}}""", ["task"], true),
+        Create("read_evidence", "Read a measured Check and its exact Artifact version; records no delivery.",
+            """{"check":{"type":"string","minLength":1,"maxLength":256}}""", ["check"], true),
+        Create("propose_revision", "Propose exact words with Check references. Existing rules await human composer approval; an empty key becomes an assumption.",
+            """{"key":{"type":"string","minLength":1,"maxLength":256},"text":{"type":"string","minLength":1,"maxLength":8000},"evidence":{"type":"array","maxItems":64,"items":{"type":"object","properties":{"Check":{"type":"string","minLength":1,"maxLength":256}},"required":["Check"],"additionalProperties":false}}}""",
+            ["key", "text", "evidence"], false)
+    ];
+
+    private static Tool Create(string name, string description, string properties, string[] required, bool readOnly)
+    {
+        return new Tool
+        {
+            Name = name, Description = description,
+            InputSchema = JsonSerializer.SerializeToElement(new
+            {
+                type = "object", properties = WireInput.Parse(properties), required, additionalProperties = false
+            }),
+            Annotations = new ToolAnnotations { ReadOnlyHint = readOnly, DestructiveHint = false, OpenWorldHint = false }
+        };
+    }
+}

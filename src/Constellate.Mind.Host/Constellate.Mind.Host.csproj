@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
     <ProjectReference Include="../Constellate.Contracts/Constellate.Contracts.csproj" />
+    <ProjectReference Include="../Constellate.Mind/Constellate.Mind.csproj" />
   </ItemGroup>
 </Project>
