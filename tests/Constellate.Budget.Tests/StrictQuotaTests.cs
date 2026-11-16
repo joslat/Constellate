@@ -69,13 +69,16 @@ public sealed class StrictQuotaTests
         data["futureExtension"] = new JsonObject { ["ignored"] = true };
         var reading = Parse(Result(data.ToJsonString()));
         Assert.True(reading.FieldPresenceVerified);
+        Assert.False(reading.ResetSemanticsVerified);
         Assert.Null(reading.AccountScope);
         var window = Assert.Single(reading.Windows);
         Assert.Equal("runtime-defined-café🌟", window.Key);
         Assert.Equal(exact, window.UsedRequests);
         Assert.Equal(Now, reading.ReadAt);
         Assert.Equal(DateTimeOffset.Parse("2026-12-01T00:00:00Z"), window.ResetsAt);
-        Assert.Null(BudgetPolicy.Gauge(reading, Now, TimeSpan.FromMinutes(5), reading).AddedSinceStart);
+        var gauge = BudgetPolicy.Gauge(reading, Now, TimeSpan.FromMinutes(5), reading);
+        Assert.Null(gauge.AddedSinceStart);
+        Assert.Null(gauge.UsableResetAt);
     }
 
     [Theory]
@@ -115,7 +118,10 @@ public sealed class StrictQuotaTests
     public void OptionalResetStaysUnknownAndExplicitUnlimitedZeroDoesNotProducePercentage()
     {
         var data = JsonNode.Parse(Window)!.AsObject(); data.Remove("resetDate");
-        Assert.Null(Assert.Single(Parse(Result(data.ToJsonString())).Windows).ResetsAt);
+        var missing = Parse(Result(data.ToJsonString()));
+        Assert.Null(Assert.Single(missing.Windows).ResetsAt);
+        var gauge = BudgetPolicy.Gauge(missing, Now, TimeSpan.FromMinutes(1));
+        Assert.Equal(20, gauge.UsedPercentage); Assert.Null(gauge.UsableResetAt);
         data["resetDate"] = null; data["isUnlimitedEntitlement"] = true; data["entitlementRequests"] = 0;
         Assert.Equal(GaugeState.NotReported, BudgetPolicy.Gauge(Parse(Result(data.ToJsonString())), Now, TimeSpan.FromMinutes(1)).State);
     }
