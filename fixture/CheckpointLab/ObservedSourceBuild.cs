@@ -15,14 +15,17 @@ internal sealed class ObservedSourceBuild
     private readonly string supportDigest;
     private readonly string copiedSupportPath;
     private readonly string workerPath;
-    private readonly string dotnet = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet";
+    private readonly string dotnet;
+    private readonly bool explicitHost;
     public string Directory { get; }
     public SourceArtifact Importer { get; }
     public SourceArtifact Exporter { get; }
     public string AssemblyDigest { get; private set; } = "";
 
-    private ObservedSourceBuild(string directory, SourceArtifact importer, SourceArtifact exporter, string support, string digest)
+    private ObservedSourceBuild(string directory, SourceArtifact importer, SourceArtifact exporter, string support, string digest,
+        string dotnet, bool explicitHost)
     {
+        this.dotnet = dotnet; this.explicitHost = explicitHost;
         Directory = directory; originalImporter = importer; originalExporter = exporter;
         Importer = importer with { Path = Path.Combine(directory, "ImportBatch.cs") };
         Exporter = exporter with { Path = Path.Combine(directory, "SummaryExport.cs") };
@@ -32,8 +35,9 @@ internal sealed class ObservedSourceBuild
     }
 
     public static async Task<ObservedSourceBuild> CreateAsync(SourceArtifact importer, SourceArtifact exporter,
-        string parent, SourceRecoveryLimits limits, CancellationToken ct)
+        string parent, SourceRecoveryLimits limits, CancellationToken ct, string? dotnetPath = null)
     {
+        var dotnet = dotnetPath is null ? Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet" : ValidateDotnet(dotnetPath);
         if (!Path.IsPathFullyQualified(parent) || !System.IO.Directory.Exists(parent))
             throw new ArgumentException("An existing absolute app-owned work directory is required.", nameof(parent));
         parent = Path.TrimEndingDirectorySeparator(Path.GetFullPath(parent));
@@ -47,7 +51,7 @@ internal sealed class ObservedSourceBuild
         if (System.IO.Directory.Exists(directory)) throw new IOException("A fresh owned source build directory is required.");
         System.IO.Directory.CreateDirectory(directory);
         if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        var build = new ObservedSourceBuild(directory, importer, exporter, support, digest);
+        var build = new ObservedSourceBuild(directory, importer, exporter, support, digest, dotnet, dotnetPath is not null);
         try
         {
             await File.WriteAllBytesAsync(build.Importer.Path, importerBytes, ct);
@@ -114,6 +118,7 @@ internal sealed class ObservedSourceBuild
 
     private async Task<(int ExitCode, int ProcessId)> RunAsync(string label, string[] arguments, TimeSpan timeout, CancellationToken ct)
     {
+        if (explicitHost) ValidateDotnet(dotnet);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
         deadline.CancelAfter(timeout);
         var start = new ProcessStartInfo(dotnet)
@@ -146,6 +151,23 @@ internal sealed class ObservedSourceBuild
             // Observe both pipe tasks even when cancellation killed the owned process.
             try { await Task.WhenAll(stdout, stderr); } catch (OperationCanceledException) when (deadline.IsCancellationRequested) { }
         }
+    }
+
+    private static string ValidateDotnet(string path)
+    {
+        var expectedName = OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet";
+        if (!Path.IsPathFullyQualified(path) || Path.GetFileName(path) != expectedName || !File.Exists(path))
+            throw new ArgumentException("An existing absolute platform-named dotnet host is required.", nameof(path));
+        path = Path.GetFullPath(path);
+        if ((File.GetAttributes(path) & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
+            throw new IOException("The explicit dotnet host must be a real file, without redirection.");
+        for (var directory = new DirectoryInfo(Path.GetDirectoryName(path)!); directory is not null; directory = directory.Parent)
+            if ((directory.Attributes & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("The explicit dotnet host must have no redirected ancestors.");
+        if (!OperatingSystem.IsWindows() && (File.GetUnixFileMode(path) &
+            (UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute)) == 0)
+            throw new ArgumentException("The explicit dotnet host must be executable.", nameof(path));
+        return path;
     }
 
     private static async Task CaptureAsync(StreamReader reader, string path, CancellationToken ct)

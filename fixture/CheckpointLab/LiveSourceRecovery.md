@@ -65,6 +65,27 @@ var measured = run.Recovery.Measurement;
 await recorder.SubmitAsync(measured, registeredImporter, workspace, harness, cancellation);
 ```
 
+An application that already validated its launch host can select it explicitly without changing
+process-wide environment variables:
+
+```csharp
+var run = await SourceRecoveryExperiment.RunAsync(
+    observedImporter, observedExporter, existingAbsoluteOwnedWorkDirectory,
+    dotnetPath: validatedAbsoluteDotnetPath, ct: cancellation);
+```
+
+The new overload requires `dotnetPath` after the owned work directory and keeps the existing
+overload unchanged. Both use one shared recovery implementation. The explicit host must be an
+existing absolute regular file named `dotnet.exe` on Windows or `dotnet` on Unix, without a
+redirected file or ancestor; Unix execute permission is also required. The path is validated before
+creating a run and rechecked before every owned process. The exact selected host launches the build,
+exporter control, interrupted importer and resumed importer/exporter. It never falls back to
+`DOTNET_HOST_PATH` or `PATH` after an explicit validation/start/build/worker failure. Such failures
+still produce no measurement. Callers that omit the host retain the prior ambient selection.
+This validates a trusted application launch path, not the authenticity of an arbitrary supplied binary
+or an operating-system containment boundary. Source identities/bytes and all exporter prerequisites,
+measurement rules, replacement child environments and owned-process cleanup remain unchanged.
+
 The caller must create/own the absolute work parent. The runner refuses redirected ancestors and
 creates a new generated child without overwriting or deleting any existing run. Keep this parent
 private and ignored, for example under `.relate/`; never commit observed private source or logs.
@@ -125,3 +146,31 @@ dotnet test tests/Constellate.Checks.Tests/Constellate.Checks.Tests.csproj -c Re
 CRLF and Unicode. Those tests are compiler/runner evidence, **not model-produced source acceptance**.
 Actual C/B source capture, live harness execution and recording both measured checks through the
 real host/store remain coordinator integration work.
+
+### Explicit host verification
+
+The initial explicit-host requirements exposed eight behavior failures before implementation.
+Two additional initial red rows failed during Windows symbolic-link setup because the current
+account lacks that privilege; those are not product regressions. The corrected redirection test
+uses an owned dummy target and privilege-free owned junction on Windows (one confirmed behavior
+failure before the fix), and actual owned file/ancestor symlinks on Unix. Link cleanup is nonrecursive
+and preserves both targets; a Windows final-file symbolic-link exercise remains unrun here.
+
+The environment-poison test runs in a nonparallel xUnit collection and restores its temporary
+`DOTNET_HOST_PATH`/`PATH` changes in `finally`. It proves that a real explicit host builds and runs
+the controlled source despite invalid ambient host/search settings, that importer and exporter
+processes see the exact selected host, and that the runner does not alter the caller environment.
+It also checks original identities/digests/snapshot bytes and stopped child processes. Other cases
+cover invalid hosts before run creation, unusable explicit binaries without fallback or measurement,
+and owned worker deadline cleanup for both overloads.
+
+```powershell
+dotnet test fixture/CheckpointLab/Tests/CheckpointLab.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~ExplicitDotnetHost|FullyQualifiedName~WorkerDeadlineKillsItsOwnedProcess" --logger "console;verbosity=minimal"
+dotnet test fixture/CheckpointLab/Tests/CheckpointLab.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+```
+
+Focused verification passes11tests,0failed/skipped,exit0,13seconds. Full fixture verification passes
+48tests,0failed/skipped,exit0,84seconds:38baseline plus10new cases. Original21506full-suite handle
+was polled to terminal completion. The four-path increment awaits independent correctness/design reviews.
+No actual model-generated source, SDK/auth/model/native UI or reference-project run is claimed.
+Unix execution, new App integration and solution-wide verification remain unrun in this slice.

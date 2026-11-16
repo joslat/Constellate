@@ -24,14 +24,26 @@ public sealed record SourceRecoveryResult(RecoveryResult Recovery, string RunDir
 /// </summary>
 public static class SourceRecoveryExperiment
 {
-    public static async Task<SourceRecoveryResult> RunAsync(SourceArtifact importer, SourceArtifact exporter,
-        string ownedWorkDirectory, int faultRow = 17, WriteBoundary boundary = WriteBoundary.Before,
+    public static Task<SourceRecoveryResult> RunAsync(SourceArtifact importer, SourceArtifact exporter,
+        string ownedWorkDirectory, string dotnetPath, int faultRow = 17, WriteBoundary boundary = WriteBoundary.Before,
         SourceRecoveryLimits? limits = null, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(dotnetPath);
+        return RunCoreAsync(importer, exporter, ownedWorkDirectory, faultRow, boundary, limits, ct, dotnetPath);
+    }
+
+    public static Task<SourceRecoveryResult> RunAsync(SourceArtifact importer, SourceArtifact exporter,
+        string ownedWorkDirectory, int faultRow = 17, WriteBoundary boundary = WriteBoundary.Before,
+        SourceRecoveryLimits? limits = null, CancellationToken ct = default) =>
+        RunCoreAsync(importer, exporter, ownedWorkDirectory, faultRow, boundary, limits, ct, null);
+
+    private static async Task<SourceRecoveryResult> RunCoreAsync(SourceArtifact importer, SourceArtifact exporter,
+        string ownedWorkDirectory, int faultRow, WriteBoundary boundary, SourceRecoveryLimits? limits, CancellationToken ct, string? dotnetPath)
     {
         if (faultRow is < 1 or > 24 || !Enum.IsDefined(boundary)) throw new ArgumentOutOfRangeException(nameof(faultRow));
         limits ??= new(); limits.Validate();
         ct.ThrowIfCancellationRequested();
-        var build = await ObservedSourceBuild.CreateAsync(importer, exporter, ownedWorkDirectory, limits, ct);
+        var build = await ObservedSourceBuild.CreateAsync(importer, exporter, ownedWorkDirectory, limits, ct, dotnetPath);
         try
         {
             var statePath = Path.Combine(build.Directory, "import-state.json");
