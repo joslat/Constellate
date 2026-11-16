@@ -483,6 +483,30 @@ public sealed class WorkspaceInitializationTests
     private static string DisplacedPath(string recovery, int id) => Path.Combine(recovery,
         id + (OperatingSystem.IsWindows() ? ".replaced" : ".publish"));
 
+    [Fact]
+    public async Task FixtureTempAncestorAliasIsResolvedButProductionStillRejectsTheAliasPath()
+    {
+        await using var outer = await Repository.CreateAsync();
+        var physical = Path.Combine(outer.Root, "actual temporary base");
+        var alias = Path.Combine(outer.Root, "temporary ancestor alias");
+        Directory.CreateDirectory(physical);
+        if (OperatingSystem.IsWindows()) await outer.JunctionAsync(alias, physical);
+        else Directory.CreateSymbolicLink(alias, physical);
+        try
+        {
+            await using var nested = await Repository.CreateAsync(alias);
+            await (await WorkspaceInitialization.PlanAsync(nested.Workspace)).ApplyAsync();
+            Assert.True(nested.Root.StartsWith(physical + Path.DirectorySeparatorChar, StringComparison.Ordinal),
+                "The fixture must use the physical temporary base.");
+            var before = File.ReadAllBytes(nested.PathFor(".mcp.json"));
+            var aliasedWorkspace = Path.Combine(alias, Path.GetRelativePath(physical, nested.Workspace));
+            await Assert.ThrowsAsync<InvalidDataException>(() => WorkspaceInitialization.PlanAsync(aliasedWorkspace));
+            Assert.Equal(before, File.ReadAllBytes(nested.PathFor(".mcp.json")));
+        }
+        finally { Directory.Delete(alias); } // Remove only this owned link, never its target recursively.
+        Assert.Empty(Directory.EnumerateFileSystemEntries(physical));
+    }
+
     [Theory]
     [InlineData("invalid-name")]
     [InlineData("name=value")]
@@ -496,19 +520,48 @@ public sealed class WorkspaceInitializationTests
         Assert.Equal("bridge_start_failed", result.Error.Trim());
     }
 
-    internal sealed class Repository(string root, string workspace) : IAsyncDisposable
+    internal sealed class Repository(string root, string workspace, string temporaryRoot) : IAsyncDisposable
     {
         public string Root { get; } = root;
         public string Workspace { get; } = workspace;
         public string PathFor(string relative) => Path.Combine(Workspace, relative.Replace('/', Path.DirectorySeparatorChar));
-        public static async Task<Repository> CreateAsync()
+        public static async Task<Repository> CreateAsync(string? temporaryBase = null)
         {
-            var root = Path.Combine(Path.GetTempPath(), "constellate-init-" + Guid.NewGuid().ToString("N"));
+            var temporaryRoot = PhysicalTemporaryBase(temporaryBase ?? Path.GetTempPath());
+            var root = Path.Combine(temporaryRoot, "constellate-init-" + Guid.NewGuid().ToString("N"));
             var workspace = Path.Combine(root, "main checkout");
             Directory.CreateDirectory(workspace);
-            var repo = new Repository(root, workspace);
+            var repo = new Repository(root, workspace, temporaryRoot);
             try { await repo.GitAsync("init", "--template=", workspace); return repo; }
             catch { await repo.DisposeAsync(); throw; }
+        }
+
+        private static string PhysicalTemporaryBase(string value)
+        {
+            // System temp may have a linked ancestor (for example macOS /var). Resolve only
+            // fixture setup paths; production must still refuse a caller's redirected workspace.
+            var path = Path.GetFullPath(value);
+            for (var links = 0; links < 40; links++)
+            {
+                var current = Path.GetPathRoot(path)!;
+                var parts = path[current.Length..].Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
+                var redirected = false;
+                for (var index = 0; index < parts.Length; index++)
+                {
+                    var directory = new DirectoryInfo(Path.Combine(current, parts[index]));
+                    if ((directory.Attributes & FileAttributes.ReparsePoint) != 0)
+                    {
+                        var target = directory.ResolveLinkTarget(returnFinalTarget: true)
+                            ?? throw new IOException("Cannot resolve the fixture temporary base.");
+                        path = Path.Combine([target.FullName, .. parts[(index + 1)..]]);
+                        redirected = true;
+                        break; // Also resolve any ancestor links in the target's own path.
+                    }
+                    current = directory.FullName;
+                }
+                if (!redirected) return Path.TrimEndingDirectorySeparator(current);
+            }
+            throw new IOException("Cannot resolve the fixture temporary base.");
         }
         public async Task GitAsync(params string[] arguments)
         {
@@ -557,8 +610,11 @@ public sealed class WorkspaceInitializationTests
         public ValueTask DisposeAsync()
         {
             var root = Path.GetFullPath(Root);
-            var prefix = Path.Combine(Path.GetFullPath(Path.GetTempPath()), "constellate-init-");
-            if (!root.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Invalid fixture cleanup scope.");
+            var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            if (!string.Equals(Path.GetDirectoryName(root), temporaryRoot, comparison) ||
+                !Path.GetFileName(root).StartsWith("constellate-init-", StringComparison.Ordinal) ||
+                (File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidOperationException("Invalid fixture cleanup scope.");
             // Git marks owned fixture objects read-only on Windows. Never traverse a redirected entry.
             foreach (var file in Directory.EnumerateFiles(root, "*", new EnumerationOptions
                          { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint }))
