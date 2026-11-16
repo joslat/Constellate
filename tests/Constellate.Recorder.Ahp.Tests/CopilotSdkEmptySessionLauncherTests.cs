@@ -12,18 +12,28 @@ namespace Constellate.Recorder.Ahp.Tests;
 public sealed class CopilotSdkEmptySessionLauncherTests
 {
     [Theory]
-    [InlineData(false)] [InlineData(true)]
-    public async Task DiagnosticsNeverMintABindingOrRelaxExtraEventRejection(bool extraStartup)
+    [InlineData(false, false)] [InlineData(true, false)]
+    [InlineData(false, true)] [InlineData(true, true)]
+    public async Task DiagnosticsNeverMintABindingOrRelaxExtraEventRejection(bool extraStartup, bool absentMetadata)
     {
         using var files = new PrivateFiles();
-        var runtime = new RuntimeDouble { Transform = facts => extraStartup ? facts with { TotalEvents = 2 } : facts };
+        var runtime = new RuntimeDouble { Transform = facts => facts with
+        {
+            TotalEvents = extraStartup ? 2 : 1,
+            MetadataReported = !absentMetadata,
+            MetadataSessionId = absentMetadata ? null : facts.MetadataSessionId,
+            MetadataWorkspace = absentMetadata ? null : facts.MetadataWorkspace,
+            MetadataGitRoot = absentMetadata ? null : facts.MetadataGitRoot,
+            Remote = absentMetadata ? null : facts.Remote
+        } };
         await using var launcher = new CopilotSdkEmptySessionLauncher(files.Root, _ => runtime);
         var owned = await launcher.CreateAsync();
         var result = await owned.ObserveDiagnosticsAsync();
         Assert.Equal(extraStartup ? 2 : 1, result.TotalEvents);
         Assert.Equal(1, result.StartEvents);
         Assert.Equal(extraStartup ? 1 : 0, result.OtherEvents);
-        Assert.Equal(CopilotObservationCheck.Matches, result.MetadataSessionId);
+        Assert.Equal(!absentMetadata, result.MetadataReported);
+        Assert.Equal(absentMetadata ? CopilotObservationCheck.NotReported : CopilotObservationCheck.Matches, result.MetadataSessionId);
         Assert.Equal(CopilotObservationCheck.Matches, result.StartSessionId);
         Assert.Equal(!extraStartup, result.StrictBindingAccepted);
         Assert.False(launcher.Status.BindingVerified);
@@ -399,7 +409,7 @@ public sealed class CopilotSdkEmptySessionLauncherTests
                 Mismatch == "start-workspace" ? null : Config!.WorkingDirectory,
                 Mismatch == "start-git-root" ? "another-root" : Config!.WorkingDirectory,
                 Mismatch == "producer" ? null : "copilot-agent", null,
-                Mismatch == "already-in-use", Mismatch == "nonempty" ? 2 : 1, 1);
+                Mismatch == "already-in-use", Mismatch == "nonempty" ? 2 : 1, 1, true);
             return Task.FromResult(Transform?.Invoke(facts) ?? facts);
         }
         public Task DetachAsync(CancellationToken ct) { Calls.Add("detach"); return Task.CompletedTask; }

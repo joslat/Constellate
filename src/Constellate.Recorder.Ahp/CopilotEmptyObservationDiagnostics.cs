@@ -8,9 +8,10 @@ public enum CopilotObservationCheck { NotReported, Matches, Mismatch }
 /// <summary>
 /// Fixed checks only; no observed identity, path, provider string or event content.
 /// SdkMappedLocal evaluates the SDK's mapped flag, not original wire-field presence.
+/// MetadataReported is SDK object presence, not local-runtime or liveness evidence.
 /// </summary>
 public sealed record CopilotEmptyObservationDiagnostics(int TotalEvents, int StartEvents, int OtherEvents,
-    bool ExactStartOnly, CopilotObservationCheck MetadataSessionId, CopilotObservationCheck MetadataWorkspace,
+    bool ExactStartOnly, bool MetadataReported, CopilotObservationCheck MetadataSessionId, CopilotObservationCheck MetadataWorkspace,
     CopilotObservationCheck MetadataGitRoot, CopilotObservationCheck SdkMappedLocal,
     CopilotObservationCheck StartSessionId, CopilotObservationCheck StartWorkspace,
     CopilotObservationCheck StartGitRoot, CopilotObservationCheck Producer, bool? AlreadyInUse,
@@ -27,12 +28,17 @@ public sealed record CopilotEmptyObservationDiagnostics(int TotalEvents, int Sta
         var startWorkspace = PathCheck(facts.StartWorkspace, workspace);
         var startGitRoot = PathCheck(facts.StartGitRoot, workspace);
         var producer = Text(facts.Producer, "copilot-agent");
-        var required = new[] { metadataSession, metadataWorkspace, metadataGitRoot, local,
-            startSession, startWorkspace, startGitRoot, producer };
+        var requiredStart = new[] { startSession, startWorkspace, producer };
+        var metadataConsistent = facts.MetadataReported
+            ? metadataSession == CopilotObservationCheck.Matches && metadataWorkspace == CopilotObservationCheck.Matches
+                && local == CopilotObservationCheck.Matches
+            : facts.MetadataSessionId is null && facts.MetadataWorkspace is null && facts.MetadataGitRoot is null && facts.Remote is null;
+        var noGitConflict = metadataGitRoot != CopilotObservationCheck.Mismatch && startGitRoot != CopilotObservationCheck.Mismatch;
         return new(facts.TotalEvents, facts.StartEvents, facts.TotalEvents - facts.StartEvents, facts.Empty,
-            metadataSession, metadataWorkspace, metadataGitRoot, local, startSession, startWorkspace,
+            facts.MetadataReported, metadataSession, metadataWorkspace, metadataGitRoot, local, startSession, startWorkspace,
             startGitRoot, producer, facts.AlreadyInUse, !string.IsNullOrWhiteSpace(facts.ModelProvider),
-            facts.Empty && facts.AlreadyInUse != true && required.All(check => check == CopilotObservationCheck.Matches));
+            facts.Empty && facts.AlreadyInUse != true && metadataConsistent && noGitConflict
+                && requiredStart.All(check => check == CopilotObservationCheck.Matches));
     }
 
     private static CopilotObservationCheck Text(string? actual, string expected) => string.IsNullOrEmpty(actual)
@@ -40,7 +46,8 @@ public sealed record CopilotEmptyObservationDiagnostics(int TotalEvents, int Sta
 
     private static CopilotObservationCheck PathCheck(string? actual, string expected)
     {
-        if (string.IsNullOrEmpty(actual)) return CopilotObservationCheck.NotReported;
+        if (actual is null) return CopilotObservationCheck.NotReported;
+        if (string.IsNullOrWhiteSpace(actual)) return CopilotObservationCheck.Mismatch;
         if (!Path.IsPathFullyQualified(actual)) return CopilotObservationCheck.Mismatch;
         try
         {

@@ -10,16 +10,16 @@ public sealed class CopilotEmptyObservationDiagnosticsTests
     private const string Session = "native-private-session-do-not-echo";
     private static readonly string Workspace = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.Combine(Path.GetTempPath(), "constellate-private-diagnostic-workspace")));
     private static EmptyCopilotFacts Valid => new(Session, Workspace, Workspace, false, Session, Workspace, Workspace,
-        "copilot-agent", null, false, 1, 1);
+        "copilot-agent", null, false, 1, 1, true);
 
     [Theory]
     [InlineData("metadata-id", false)] [InlineData("metadata-id", true)]
     [InlineData("metadata-workspace", false)] [InlineData("metadata-workspace", true)]
-    [InlineData("metadata-git-root", false)] [InlineData("metadata-git-root", true)]
+    [InlineData("metadata-git-root", true)]
     [InlineData("local", false)] [InlineData("local", true)]
     [InlineData("start-id", false)] [InlineData("start-id", true)]
     [InlineData("start-workspace", false)] [InlineData("start-workspace", true)]
-    [InlineData("start-git-root", false)] [InlineData("start-git-root", true)]
+    [InlineData("start-git-root", true)]
     [InlineData("producer", false)] [InlineData("producer", true)]
     public void EveryRequiredMissingOrMismatchedPredicateHasAFixedCheckAndKeepsStrictRejection(string field, bool reported)
     {

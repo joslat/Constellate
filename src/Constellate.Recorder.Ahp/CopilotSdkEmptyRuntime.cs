@@ -37,7 +37,7 @@ internal sealed class SdkEmptyCopilotRuntime : IEmptyCopilotRuntime
         var start = starts.Length == 1 ? starts[0].Data : null;
         return new(metadata?.SessionId, metadata?.Context?.WorkingDirectory, metadata?.Context?.GitRoot,
             metadata?.IsRemote, start?.SessionId, start?.Context?.Cwd, start?.Context?.GitRoot,
-            start?.Producer, start?.ProviderId, start?.AlreadyInUse, events.Count, starts.Length);
+            start?.Producer, start?.ProviderId, start?.AlreadyInUse, events.Count, starts.Length, metadata is not null);
     }
     public async Task DetachAsync(CancellationToken ct) => await session!.DisposeAsync().AsTask().WaitAsync(ct);
     public Task DeleteAsync(string sessionId, CancellationToken ct) => client.DeleteSessionAsync(sessionId, ct);
