@@ -2,6 +2,7 @@ namespace Constellate.App;
 
 public enum StoryMoment { Waiting, Impact, Passing }
 public enum InspectorTab { Inspector, Conversation, Memory }
+public enum ReplayView { Workspace, Timeline, Memory }
 
 /// <summary>Selection and clock belong to the frame, and survive tab changes and clock scrubbing.</summary>
 public sealed class ReplayController
@@ -10,6 +11,7 @@ public sealed class ReplayController
     public ReplayScene Scene { get; private set; }
     public string? Selection { get; private set; }
     public InspectorTab Tab { get; private set; }
+    public ReplayView View { get; private set; }
     public bool IsReplay => true;
     public bool CanCompose => false;
     public string ComposerReason => "Replay is read-only. Return to a connected live workspace to answer.";
@@ -36,6 +38,12 @@ public sealed class ReplayController
     }
 
     public void SetTab(InspectorTab tab) { Tab = tab; Changed?.Invoke(this, EventArgs.Empty); }
+    public void SetView(ReplayView view)
+    {
+        if (!Enum.IsDefined(view)) throw new ArgumentOutOfRangeException(nameof(view));
+        View = view;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
 
     public void ShowMoment(StoryMoment moment)
     {

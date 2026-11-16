@@ -1,0 +1,91 @@
+using Constellate.Contracts;
+
+namespace Constellate.App;
+
+public enum TimelineMarkKind { Words, Delivery, Artifact, Check, Proposal }
+public sealed record TimelineLane(string Id, string Label, string? Role, DateTimeOffset? Started, DateTimeOffset? Ended);
+public sealed record TimelineMark(string Id, string Lane, TimelineMarkKind Kind, DateTimeOffset? At,
+    string Label, IReadOnlyList<string> Revisions, bool? Passed = null);
+public sealed record RevisionSpan(RuleNode Revision, DateTimeOffset? ReplacedAt);
+
+/// <summary>Time placement is an observation, separate from graph association and replay sequence.</summary>
+public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IReadOnlyList<TimelineMark> Marks,
+    IReadOnlyList<RevisionSpan> Rules, DateTimeOffset? From, DateTimeOffset? Through, DateTimeOffset? Clock, DateTimeOffset? ObservedThrough,
+    string TimingNote)
+{
+    public static TimelineProjection Create(ReplayDocument document, ReplayScene scene, bool replacedDeliveriesOnly = false)
+    {
+        var prefix = document.ProjectedEvents.Where(item => item.Seq <= scene.Seq).ToArray();
+        var marks = new List<TimelineMark>();
+        foreach (var words in scene.Words.Values)
+            marks.Add(new(words.Id, "you", TimelineMarkKind.Words, words.At, words.Text, []));
+        foreach (var group in scene.Deliveries.GroupBy(item => (item.Session, item.Packet)))
+        {
+            var revisions = group.Select(item => item.Revision).Distinct(StringComparer.Ordinal).ToArray();
+            if (replacedDeliveriesOnly && !revisions.Any(id => scene.Rules.GetValueOrDefault(id)?.State == "superseded")) continue;
+            var delivery = group.First();
+            marks.Add(new(delivery.Packet, delivery.Session, TimelineMarkKind.Delivery, delivery.At,
+                string.Join(", ", revisions), revisions));
+        }
+        foreach (var file in scene.Artifacts.Values)
+        {
+            var observed = prefix.FirstOrDefault(item => item.Kind == SceneKind.FileWritten && ArtifactIds(item).Contains(file.Id, StringComparer.Ordinal));
+            marks.Add(new(file.Id, file.Session, TimelineMarkKind.Artifact, observed?.At, file.Id, []));
+        }
+        foreach (var check in scene.Checks.Values)
+        {
+            var lane = scene.Artifacts.GetValueOrDefault(check.Artifact)?.Session ?? "unattributed";
+            marks.Add(new(check.Id, lane, TimelineMarkKind.Check, check.At,
+                check.Rows is null ? "row count not reported" : $"{check.Rows} rows", [], check.Passed));
+        }
+        foreach (var observed in prefix.Where(item => item.Kind == SceneKind.InputNeeded && item.Payload.TryGetProperty("Revision", out _)))
+        {
+            var candidate = observed.Payload.GetProperty("Revision");
+            var id = candidate.GetProperty("id").GetString()!;
+            // A first proposal installs an assumption; it is not a waiting replacement gate.
+            if (!document.At(observed.Seq).PendingProposals.Any(rule => rule.Id == id)) continue;
+            var at = candidate.TryGetProperty("at", out var reported) ? reported.GetDateTimeOffset() : (DateTimeOffset?)null;
+            marks.Add(new(id, observed.Session ?? "unattributed", TimelineMarkKind.Proposal, at,
+                at is null ? "proposal time not reported" : "proposes " + id, [id]));
+        }
+
+        var lanes = new List<TimelineLane> { new("you", "You", "recorded words", null, null) };
+        lanes.AddRange(scene.Sessions.Values.OrderBy(item => item.Started).ThenBy(item => item.Id, StringComparer.Ordinal)
+            .Select(item => new TimelineLane(item.Id, item.Id, item.Role, item.Started, item.Ended)));
+        if (marks.Any(item => item.Lane == "unattributed")) lanes.Add(new("unattributed", "Session not reported", null, null, null));
+        var installed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var head in scene.Heads.Values)
+        {
+            string? id = head;
+            while (id is not null && installed.Add(id)) id = scene.Rules.GetValueOrDefault(id)?.Supersedes;
+        }
+        var rules = scene.Rules.Values.Where(rule => installed.Contains(rule.Id))
+            .OrderBy(rule => rule.Key, StringComparer.Ordinal).ThenBy(rule => rule.At).ThenBy(rule => rule.Id, StringComparer.Ordinal)
+            .Select(rule => new RevisionSpan(rule, scene.Rules.Values.FirstOrDefault(newer => newer.Supersedes == rule.Id)?.At)).ToArray();
+        var times = prefix.Select(item => item.At).Concat(marks.Where(item => item.At is not null).Select(item => item.At!.Value))
+            .Concat(scene.At is { } observation ? [observation] : Array.Empty<DateTimeOffset>()).ToArray();
+        DateTimeOffset? from = null, through = null, clock = null, observedThrough = null;
+        if (times.Length > 0)
+        {
+            clock = scene.At?.ToUniversalTime();
+            observedThrough = times.Max().ToUniversalTime();
+            var earliest = times.Min().UtcDateTime;
+            from = new DateTimeOffset(earliest.Date.AddMinutes(Math.Floor(earliest.TimeOfDay.TotalMinutes / 10) * 10), TimeSpan.Zero);
+            var latest = times.Max().UtcDateTime;
+            through = new DateTimeOffset(latest.Date.AddMinutes(Math.Ceiling(latest.TimeOfDay.TotalMinutes / 10) * 10), TimeSpan.Zero);
+            if (through <= from) through = from.Value.AddMinutes(10);
+        }
+        var note = document.Origin == ReplayOrigin.AuthoredFixture
+            ? "File marks use authored staging anchors; actual write times and proposal duration are not reported."
+            : "Marks use recorded observation times. Missing ends stay open; recording gaps are not filled.";
+        return new(lanes, marks, rules, from, through, clock, observedThrough, note);
+    }
+
+    private static IEnumerable<string> ArtifactIds(SceneEvent item)
+    {
+        var value = item.Payload.GetProperty("Artifact");
+        return value.ValueKind == System.Text.Json.JsonValueKind.Array
+            ? value.EnumerateArray().Select(file => file.GetProperty("id").GetString()!).ToArray()
+            : [value.GetProperty("id").GetString()!];
+    }
+}

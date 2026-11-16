@@ -11,6 +11,11 @@ public sealed class MainWindow : Window
 {
     private readonly ReplayController _controller;
     private readonly WorkspaceCanvas _canvas;
+    private readonly TimelineView _timeline;
+    private readonly MemoryView _memory;
+    private readonly Grid _stage;
+    private readonly StackPanel _footer;
+    private readonly Dictionary<ReplayView, Button> _views = [];
     private readonly StackPanel _details = new() { Spacing = 14, Margin = new Thickness(20) };
     private readonly TextBlock _heading = new() { FontSize = 20, FontWeight = FontWeight.SemiBold };
     private readonly TextBlock _viewLabel = new() { FontSize = 11, Foreground = Night.Muted };
@@ -30,6 +35,8 @@ public sealed class MainWindow : Window
     {
         _controller = controller;
         _canvas = new WorkspaceCanvas(controller) { Name = "WorkspaceCanvas" };
+        _timeline = new TimelineView(controller) { Name = "TimelineView", IsVisible = false };
+        _memory = new MemoryView(controller) { IsVisible = false };
         Width = 1440;
         Height = 900;
         MinWidth = 1100;
@@ -50,20 +57,26 @@ public sealed class MainWindow : Window
         Grid.SetRow(body, 1); root.Children.Add(body);
         var rail = new StackPanel { Spacing = 14, Margin = new Thickness(4,18) };
         rail.Children.Add(RailButton("▦", "Presence is planned after the core loop", false));
-        rail.Children.Add(RailButton("⬡", "Workspace now", true));
-        rail.Children.Add(RailButton("☰", "Timeline arrives at Gate 2", false));
-        rail.Children.Add(RailButton("◇", "Memory arrives at Gate 2", false));
+        foreach (var (view, icon, title) in new[] { (ReplayView.Workspace, "⬡", "Workspace now"), (ReplayView.Timeline, "☰", "Timeline"), (ReplayView.Memory, "◇", "Memory") })
+        {
+            var button = RailButton(icon, title, true);
+            button.Name = view + "ViewButton";
+            button.Click += (_, _) => controller.SetView(view);
+            _views[view] = button; rail.Children.Add(button);
+        }
         body.Children.Add(Surface(rail, Night.Panel, new Thickness(0,0,1,0)));
 
         var center = _center = new Grid { RowDefinitions = new RowDefinitions("*,64,40") };
         Grid.SetColumn(center, 1); body.Children.Add(center);
-        var stage = new Grid { RowDefinitions = new RowDefinitions("122,*,86") };
+        var stage = _stage = new Grid { RowDefinitions = new RowDefinitions("122,*,86") };
         var header = new StackPanel { Margin = new Thickness(24,18,24,0), Spacing = 7 };
         header.Children.Add(_viewLabel);
         header.Children.Add(_heading); header.Children.Add(_subtitle); header.Children.Add(_source);
         stage.Children.Add(header);
-        Grid.SetRow(_canvas, 1); stage.Children.Add(_canvas);
-        var footer = new StackPanel { Margin = new Thickness(36,8,24,0), Spacing = 9 };
+        var views = new Grid();
+        views.Children.Add(_canvas); views.Children.Add(_timeline); views.Children.Add(_memory);
+        Grid.SetRow(views, 1); stage.Children.Add(views);
+        var footer = _footer = new StackPanel { Margin = new Thickness(36,8,24,0), Spacing = 9 };
         footer.Children.Add(_control);
         footer.Children.Add(Label("Above: what a session was given. Below: what it made. Issuance is not proof of model use.", 11, Night.Muted));
         Grid.SetRow(footer, 2); stage.Children.Add(footer); center.Children.Add(stage);
@@ -115,6 +128,11 @@ public sealed class MainWindow : Window
         Closed += (_, _) => controller.Changed -= Refresh;
         KeyDown += (_, e) =>
         {
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            {
+                ReplayView? view = e.Key switch { Key.D2 => ReplayView.Workspace, Key.D3 => ReplayView.Timeline, Key.D4 => ReplayView.Memory, _ => null };
+                if (view is not null) { controller.SetView(view.Value); e.Handled = true; return; }
+            }
             if (e.Key == Key.Left) controller.Seek(controller.Scene.Seq - 1);
             if (e.Key == Key.Right) controller.Seek(controller.Scene.Seq + 1);
         };
@@ -129,10 +147,13 @@ public sealed class MainWindow : Window
         var pending = Pending();
         var narrative = ReplayNarrative.For(scene);
         Title = "Constellate — " + scene.WorkspaceName + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + " replay";
-        _viewLabel.Text = "WORKSPACE NOW · " + _controller.Document.OriginLabel.ToUpperInvariant();
-        _heading.Text = scene.Task ?? scene.WorkspaceName;
+        var viewName = _controller.View == ReplayView.Workspace ? "Workspace now" : _controller.View.ToString();
+        _viewLabel.Text = viewName.ToUpperInvariant() + " · " + _controller.Document.OriginLabel.ToUpperInvariant();
+        _heading.Text = _controller.View == ReplayView.Memory ? "Workspace mind · " + scene.WorkspaceName : scene.Task ?? scene.WorkspaceName;
         _breadcrumb.Text = "Constellate  ›  " + scene.WorkspaceName + (scene.Task is null ? "" : "  ›  " + scene.Task);
-        _subtitle.Text = narrative.Summary;
+        _subtitle.Text = _controller.View == ReplayView.Timeline ? "Sessions in time order · select a delivery, file or check"
+            : _controller.View == ReplayView.Memory ? "Ledger decisions and revision lineage · workspace scope; task relevance is not reported"
+            : narrative.Summary;
         _source.Text = "Source: " + string.Join(", ", scene.Bases) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + " · timing shown in UTC";
         if (_controller.Document.MetadataSummary(scene.Seq) is { } metadata) _source.Text += "\n" + metadata;
         _clock.Text = ReplayTime.Format(scene.At, seconds: true);
@@ -141,6 +162,19 @@ public sealed class MainWindow : Window
         _center.RowDefinitions[2].Height = new GridLength(pending is null ? 0 : 40);
         _attentionText.Text = pending is null ? "" : "◇  Waiting on you · " + pending.Proposer + " proposes " + pending.Key;
         _control.Text = narrative.ControlSummary;
+        _canvas.IsVisible = _controller.View == ReplayView.Workspace;
+        _timeline.IsVisible = _controller.View == ReplayView.Timeline;
+        _memory.IsVisible = _controller.View == ReplayView.Memory;
+        _footer.IsVisible = _controller.View == ReplayView.Workspace;
+        _stage.RowDefinitions[0].Height = new GridLength(_controller.View == ReplayView.Workspace ? 122 : 112);
+        _stage.RowDefinitions[2].Height = new GridLength(_controller.View == ReplayView.Workspace ? 86 : 0);
+        foreach (var (view, button) in _views)
+        {
+            button.Background = view == _controller.View ? Night.Raised : Brushes.Transparent;
+            ToolTip.SetTip(button, view == _controller.View ? view + " · selected" : view.ToString());
+        }
+        _timeline.Refresh();
+        _memory.Refresh();
         foreach (var (tab, button) in _tabs)
         {
             button.FontWeight = tab == _controller.Tab ? FontWeight.SemiBold : FontWeight.Normal;
@@ -156,7 +190,22 @@ public sealed class MainWindow : Window
         _details.Children.Clear();
         var scene = _controller.Scene;
         var id = _controller.Selection;
-        if (id is null) { Detail("Select a rule, session, file or check."); return; }
+        if (id is null)
+        {
+            if (_controller.View == ReplayView.Timeline)
+            {
+                Section("RECORDED DELIVERIES");
+                Detail("Each packet records host-side issuance, not acknowledgement or model use.");
+                foreach (var group in scene.Deliveries.GroupBy(item => (item.Session, item.Packet)).OrderBy(group => group.First().At))
+                {
+                    var delivery = group.First();
+                    Link(ReplayTime.Format(delivery.At) + " · " + delivery.Session + " · " + delivery.Packet + " · " + delivery.Basis, delivery.Packet);
+                }
+                if (scene.Deliveries.Count == 0) Detail("Delivery not reported at this replay moment.");
+            }
+            else Detail("Select a rule, session, file or check.");
+            return;
+        }
         Section(_controller.Tab.ToString().ToUpperInvariant());
         if (scene.Rules.TryGetValue(id, out var rule)) RenderRule(rule);
         else if (scene.Checks.TryGetValue(id, out var check)) RenderCheck(check);
@@ -173,7 +222,8 @@ public sealed class MainWindow : Window
         else if (scene.Deliveries.FirstOrDefault(delivery => delivery.Packet == id) is { } delivery)
         {
             DetailTitle(delivery.Packet); Detail(delivery.Basis + " · " + ReplayTime.Format(delivery.At, seconds: true));
-            Link("Given to " + delivery.Session, delivery.Session); Link(delivery.Revision, delivery.Revision);
+            Link("Given to " + delivery.Session, delivery.Session);
+            foreach (var revision in scene.Deliveries.Where(item => item.Packet == id).Select(item => item.Revision).Distinct(StringComparer.Ordinal)) Link(revision, revision);
             Detail("Host-side issuance is not transport acknowledgement or proof of model use.");
         }
         else { DetailTitle(id); Detail("This selection is not available at the current replay moment."); }
