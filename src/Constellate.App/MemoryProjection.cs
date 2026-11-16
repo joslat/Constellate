@@ -1,0 +1,49 @@
+namespace Constellate.App;
+
+public sealed record MemoryDecision(string Key, RuleNode? Head, IReadOnlyList<RuleNode> Revisions,
+    IReadOnlyList<RuleNode> Pending, int Recipients, IReadOnlyList<CheckNode> Checks);
+public sealed record RevisionAssociations(RuleNode Revision, IReadOnlyList<DeliveryNode> Deliveries,
+    IReadOnlyList<ArtifactNode> Artifacts, IReadOnlyList<CheckNode> Checks);
+
+/// <summary>Ledger associations only. Nothing here claims model use, search results or a shared-mind file path.</summary>
+public static class MemoryProjection
+{
+    public static IReadOnlyList<MemoryDecision> Decisions(ReplayScene scene) => scene.Rules.Values
+        .GroupBy(rule => rule.Key, StringComparer.Ordinal).OrderBy(group => group.Key, StringComparer.Ordinal)
+        .Select(group =>
+        {
+            var head = scene.Heads.TryGetValue(group.Key, out var id) ? scene.Rules.GetValueOrDefault(id) : null;
+            var links = head is null ? null : Associations(scene, head);
+            return new MemoryDecision(group.Key, head, group.OrderBy(rule => rule.At ?? DateTimeOffset.MaxValue)
+                    .ThenBy(rule => rule.Id, StringComparer.Ordinal).ToArray(),
+                scene.PendingProposals.Where(rule => rule.Key == group.Key).ToArray(),
+                links?.Deliveries.Select(delivery => delivery.Session).Distinct(StringComparer.Ordinal).Count() ?? 0,
+                links?.Checks ?? []);
+        }).ToArray();
+
+    public static RevisionAssociations Associations(ReplayScene scene, RuleNode revision)
+    {
+        var deliveries = scene.Deliveries.Where(item => item.Revision == revision.Id).ToArray();
+        var recipients = deliveries.Select(item => item.Session).ToHashSet(StringComparer.Ordinal);
+        var files = scene.Artifacts.Values.Where(item => recipients.Contains(item.Session)).ToArray();
+        var ids = files.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
+        return new(revision, deliveries, files, scene.Checks.Values.Where(item => ids.Contains(item.Artifact)).ToArray());
+    }
+
+    public static string? SelectedKey(ReplayScene scene, string? selection)
+    {
+        if (selection is null) return null;
+        if (scene.Rules.TryGetValue(selection, out var revision)) return revision.Key;
+        var path = scene.Trace(selection);
+        if (path.Count > 0) return scene.Rules[path[4]].Key;
+        var keys = scene.Deliveries.Where(item => item.Packet == selection)
+            .Select(item => scene.Rules.GetValueOrDefault(item.Revision)?.Key).Where(key => key is not null)
+            .Distinct(StringComparer.Ordinal).ToArray();
+        return keys.Length == 1 ? keys[0] : null;
+    }
+
+    public static string Basis(RuleNode? revision) => revision?.Basis switch
+    {
+        "user-stated" => "Said by you", "agent-inferred" => "An assumption", "tool-observed" => "Observed", _ => "not reported"
+    };
+}
