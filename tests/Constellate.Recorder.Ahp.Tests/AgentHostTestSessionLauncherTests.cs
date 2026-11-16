@@ -100,20 +100,26 @@ public sealed class AgentHostTestSessionLauncherTests
     public async Task UnprovenOrNonemptyChatCannotBecomeABindingButOnlyItsOwnedSessionIsCleanedUp(string mismatch)
     {
         await using var pair = await Pair.CreateAsync();
-        var server = Task.Run(async () =>
+        await InitializeClientAsync(pair);
+        async Task RespondAsync()
         {
-            await InitializeAsync(pair);
             var create = await ReceiveAsync(pair.Server);
             var resource = create.GetProperty("params").GetProperty("channel").GetString()!;
             await ReplyAsync(pair.Server, create, null);
             await AdvertiseAsync(pair, resource, mismatch);
             await CloseAsync(pair, resource);
-        });
-        await pair.Launcher.InitializeAsync(pair.Timeout.Token);
-        var owned = await pair.Launcher.CreateAsync(pair.Workspace, pair.Timeout.Token);
-        await Assert.ThrowsAsync<InvalidDataException>(() => owned.ObserveBindingAsync(pair.Timeout.Token));
-        await owned.CloseAsync(pair.Timeout.Token);
-        await server;
+        }
+        async Task VerifyAsync()
+        {
+            var owned = await pair.Launcher.CreateAsync(pair.Workspace, pair.Timeout.Token);
+            await Assert.ThrowsAsync<InvalidDataException>(() => owned.ObserveBindingAsync(pair.Timeout.Token));
+            await owned.CloseAsync(pair.Timeout.Token);
+            Assert.True(owned.IsClosed);
+        }
+        // Arm the peer receive directly, then retain both original lifetimes through failure and cleanup.
+        var responding = RespondAsync();
+        var verifying = VerifyAsync();
+        await Task.WhenAll(responding, verifying);
     }
 
     [Theory]
