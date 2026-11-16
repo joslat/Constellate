@@ -233,3 +233,70 @@ last publication race, partial recovery, private failure output and cross-sessio
 No actual repository configuration, Copilot SDK/runtime/model, generated source, global
 configuration, reference project or native UI is executed or modified. Unix execution,
 native interpolation/harness attachment and full init/restore acceptance are not claimed.
+
+## Windows inherited-access preservation follow-up
+
+After corrected platform CI passed, an actual normal-owner init exposed a distinct Windows
+access problem: the replaced AGENTS file retained only one inherited rule instead of the
+readable peer files' rule set. Its exact pre-init descriptor was not captured. The earlier
+protected/explicit-rule tests did not cover an unprotected target inheriting its access
+from the workspace. An owned parent/child fixture reproduced changed inherited access
+with the previous publication path (original 47667, exit 1, 1 failed/0 passed, 1.06 seconds):
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~WindowsInheritedTargetAccess --logger "console;verbosity=normal"
+```
+
+The pinned [.NET Windows implementation](https://github.com/dotnet/runtime/blob/v10.0.14/src/libraries/System.Private.CoreLib/src/System/IO/FileSystem.Windows.cs)
+delegates replacement to Win32. [ReplaceFileW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-replacefilew)
+describes DACL preservation and states that the result has the replacement file's ID.
+The inherited-target/private-stage failure is measured here; no undocumented general
+inheritance-merging algorithm or exact historical Root descriptor is inferred.
+
+The Windows plan now snapshots and rechecks the same target's access descriptor. It stores
+the expected descriptor privately as `<id>.windows-expected-access`; after replacement it
+records the observed displaced descriptor as `<id>.replaced.access` **before** protecting
+the backup. The capture also runs when a reported native failure created a backup. These
+files can contain security identities, stay private/ignored, and are never logged or put
+in the public manifest. Null DACLs and changed observed descriptors fail closed. No peer
+ACL is cloned and no owner/group/SACL, global permission or Git-trust change is made.
+
+A metadata-only BCL handle with `ReadPermissions | ChangePermissions` and share
+`ReadWrite | Delete` is retained on the exclusive publication object. It has no data/delete
+access. Empirical fixtures prove compatibility with ReplaceFile's replacement open. After
+successful replacement and matching displaced metadata, the original protection flag and
+explicit/inherited access rules are restored and verified **through that retained handle**,
+including the error path. It never updates `targetPath` after publication. The handle-based
+[BCL ACL API](https://github.com/dotnet/runtime/blob/v10.0.14/src/libraries/System.IO.FileSystem.AccessControl/src/System/IO/FileSystemAclExtensions.cs)
+persists security to the SafeFileHandle; [SetSecurityInfo](https://learn.microsoft.com/en-us/windows/win32/api/aclapi/nf-aclapi-setsecurityinfo)
+identifies the object by handle. Failed capture/restoration/verification remains incomplete,
+while backup protection still runs in `finally`. This is not an automatic migration of an
+already changed workspace ACL or a reconstruction of an unrecorded historical descriptor.
+
+The handle has a real sharing limitation on this Windows/runtime: `File.Move(overwrite:true)`
+is temporarily refused with access/80070005 while it remains open. A controlled same-files,
+same-ACL comparison proves Move succeeds without the handle; with it, both source/target
+bytes and descriptors survive unchanged; and the exact surviving Move succeeds after the
+handle closes. This limitation is library-induced and is not described as mere fixture
+noise or universal user-save compatibility. The handle is disposed on every exit, but no
+hard wall-clock bound on filesystem/security operations is claimed.
+
+The distinct later-C proof uses editor-style `File.Replace`, which can install a separate
+user object during that window. Its bytes and chosen DACL remain untouched by restoration
+through the original publisher handle, with and without an injected post-save error.
+There is no user-save retry, rename fallback or rollback in production. The interim 7849
+run had 48 passed/2 failed because its Move-based fixture did not actually install C;
+a fixed phase/category/HResult check then identified access/80070005. Those failures were
+not observed C corruption. The corrected editor-style tests passed 4/0/0 (1.67 seconds),
+and the causal Move sharing test passed 1/0/0 (0.91 seconds).
+
+Original 98244 affected tests passed 50/0/0 (10.96 seconds), and original 38056 full Host
+passed 134/0/0 (11.30 seconds), before Root requested the additional causal Move comparison.
+Final checks including that new comparison used the same commands above with
+`--no-build --no-restore`: affected original 37207 settled exit 0 with 51 passed/0 failed/
+0 skipped (10.95 seconds); full Host original 32526 settled exit 0 with 135 passed/0 failed/
+0 skipped (11.35 seconds). Both are terminal. The five Unix-only bodies returned at their
+Windows guards; no new Unix execution is claimed. No tests were repeated for the final
+documentation-only result update. This three-file candidate still requires independent
+reviews and integrated acceptance. No
+actual Root file/ACL, SDK/model/runtime, user profile or native UI was changed by the owner.

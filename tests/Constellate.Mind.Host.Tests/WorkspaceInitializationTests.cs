@@ -374,6 +374,172 @@ public sealed class WorkspaceInitializationTests
     }
 
     [Fact]
+    public async Task WindowsInheritedTargetAccessAndInheritanceSurvivePrivateStageReplacement()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var repo = await Repository.CreateAsync();
+        var currentUser = WindowsIdentity.GetCurrent().User!;
+        var parent = new DirectorySecurity();
+        parent.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        foreach (var (identity, rights) in new[]
+        {
+            (currentUser, FileSystemRights.FullControl),
+            (new SecurityIdentifier(WellKnownSidType.WorldSid, null), FileSystemRights.ReadAndExecute)
+        })
+            parent.AddAccessRule(new FileSystemAccessRule(identity, rights, InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit,
+                PropagationFlags.None, AccessControlType.Allow));
+        new DirectoryInfo(repo.Workspace).SetAccessControl(parent);
+        var target = repo.PathFor("AGENTS.md");
+        await File.WriteAllTextAsync(target, "Inherited-access fixture.\n");
+        var before = new FileInfo(target).GetAccessControl();
+        Assert.False(before.AreAccessRulesProtected);
+        Assert.Empty(before.GetAccessRules(true, false, typeof(SecurityIdentifier)));
+        Assert.True(before.GetAccessRules(false, true, typeof(SecurityIdentifier)).Count == 2, "Fixture inherited access was not established.");
+        var signature = before.GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+        await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync();
+        var after = new FileInfo(target).GetAccessControl();
+        Assert.True(signature == after.GetSecurityDescriptorSddlForm(AccessControlSections.Access), "Inherited target access changed during replacement.");
+        Assert.False(after.AreAccessRulesProtected);
+        Assert.Empty(after.GetAccessRules(true, false, typeof(SecurityIdentifier)));
+        var recovery = Assert.Single(Directory.GetDirectories(repo.PathFor(".relate/init")));
+        var backup = new FileInfo(Path.Combine(recovery, "2.replaced")).GetAccessControl();
+        Assert.True(backup.AreAccessRulesProtected);
+        var backupRules = backup.GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<FileSystemAccessRule>().ToArray();
+        Assert.True(backupRules.Length == 1 && backupRules[0].IdentityReference == currentUser, "Backup access is not private.");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task WindowsAccessRestorationCannotChangeALaterAtomicUserReplacement(bool failAfterUserSave)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var repo = await Repository.CreateAsync();
+        var target = repo.PathFor("AGENTS.md");
+        await File.WriteAllTextAsync(target, "Original A.\n");
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        string? currentAccess = null;
+        var userSaved = false;
+        var error = await Record.ExceptionAsync(() => plan.ApplyAsync(CancellationToken.None, (id, boundary) =>
+        {
+            if (id != 2) return;
+            if (boundary == WorkspaceInitializationPlan.Boundary.BeforePublish) File.WriteAllText(target, "Concurrent B.\n");
+            if (boundary != WorkspaceInitializationPlan.Boundary.AfterReplace) return;
+            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("windows_test_only");
+            var save = repo.PathFor("owned-save-C");
+            File.WriteAllText(save, "Later atomic C.\n");
+            var access = new FileSecurity();
+            access.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+            access.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl, AccessControlType.Allow));
+            // Windows MoveFileEx refuses the held-open destination in this fixture (access/80070005).
+            // An editor-style ReplaceFile is supported and atomically installs the separate user object.
+            File.Replace(save, target, repo.PathFor("owned-user-previous-publication"));
+            new FileInfo(target).SetAccessControl(access); // The simulated user owns C's final access policy.
+            currentAccess = new FileInfo(target).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+            userSaved = true;
+            if (failAfterUserSave) throw new IOException("controlled_failure");
+        }));
+        var category = error is UnauthorizedAccessException ? "access" : error is IOException ? "io" : error is InvalidDataException ? "conflict" : "other";
+        Assert.True(userSaved, $"Controlled atomic user-save did not complete: {category}/{error?.HResult:X8}.");
+        Assert.True(error is InvalidDataException or IOException or UnauthorizedAccessException, "Concurrent replacement must remain unconfirmed.");
+        Assert.Equal("Later atomic C.\n", File.ReadAllText(target));
+        Assert.NotNull(currentAccess);
+        Assert.True(currentAccess == new FileInfo(target).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access),
+            "The later user's access descriptor changed.");
+        var recovery = Assert.Single(Directory.GetDirectories(repo.PathFor(".relate/init")));
+        Assert.Equal("Concurrent B.\n", File.ReadAllText(Path.Combine(recovery, "2.replaced")));
+        Assert.True(File.Exists(Path.Combine(recovery, "2.windows-expected-access")));
+        Assert.True(File.Exists(Path.Combine(recovery, "2.replaced.access")));
+        Assert.True(new FileInfo(Path.Combine(recovery, "2.replaced")).GetAccessControl().AreAccessRulesProtected);
+    }
+
+    [Fact]
+    public async Task WindowsAccessOnlyConcurrentEditIsRefusedBeforeManagedWrites()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var repo = await Repository.CreateAsync();
+        var target = repo.PathFor("AGENTS.md");
+        await File.WriteAllTextAsync(target, "Same bytes.\n");
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        var access = new FileSecurity();
+        access.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        access.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl, AccessControlType.Allow));
+        new FileInfo(target).SetAccessControl(access);
+        var expected = new FileInfo(target).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+        await Assert.ThrowsAsync<InvalidDataException>(() => plan.ApplyAsync());
+        Assert.Equal("Same bytes.\n", File.ReadAllText(target));
+        Assert.True(expected == new FileInfo(target).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access), "Newer access rules changed.");
+        Assert.False(Directory.Exists(repo.PathFor(".relate")));
+    }
+
+    [Fact]
+    public async Task WindowsLateDisplacedAccessConflictRetainsObservedMetadataAndPrivateBackup()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var repo = await Repository.CreateAsync();
+        var target = repo.PathFor("AGENTS.md");
+        await File.WriteAllTextAsync(target, "Original A.\n");
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        await Assert.ThrowsAsync<InvalidDataException>(() => plan.ApplyAsync(CancellationToken.None, (id, boundary) =>
+        {
+            if (id != 2 || boundary != WorkspaceInitializationPlan.Boundary.BeforePublish) return;
+            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("windows_test_only");
+            var changed = new FileSecurity();
+            changed.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+            changed.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl, AccessControlType.Allow));
+            new FileInfo(target).SetAccessControl(changed);
+        }));
+        var recovery = Assert.Single(Directory.GetDirectories(repo.PathFor(".relate/init")));
+        var expected = new FileSecurity();
+        expected.SetSecurityDescriptorBinaryForm(File.ReadAllBytes(Path.Combine(recovery, "2.windows-expected-access")), AccessControlSections.Access);
+        var observed = new FileSecurity();
+        observed.SetSecurityDescriptorBinaryForm(File.ReadAllBytes(Path.Combine(recovery, "2.replaced.access")), AccessControlSections.Access);
+        Assert.False(expected.AreAccessRulesProtected);
+        Assert.True(observed.AreAccessRulesProtected);
+        Assert.Equal("Original A.\n", File.ReadAllText(Path.Combine(recovery, "2.replaced")));
+        Assert.True(File.Exists(Path.Combine(recovery, "incomplete")));
+        Assert.False(File.Exists(repo.PathFor("CLAUDE.md")));
+    }
+
+    [Fact]
+    public async Task WindowsMetadataOnlyHandleTemporarilyBlocksMoveOverwriteWithoutLosingEitherFile()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var repo = await Repository.CreateAsync();
+        var target = repo.PathFor("owned-target");
+        var save = repo.PathFor("owned-save");
+        var access = new FileSecurity();
+        access.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        access.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl, AccessControlType.Allow));
+        await File.WriteAllTextAsync(target, "Target A.");
+        await File.WriteAllTextAsync(save, "Save C.");
+        new FileInfo(target).SetAccessControl(access);
+        new FileInfo(save).SetAccessControl(access);
+        File.Move(save, target, overwrite: true); // Control: same access policy, no retained handle.
+        Assert.Equal("Save C.", File.ReadAllText(target));
+        await File.WriteAllTextAsync(target, "Target A.");
+        await File.WriteAllTextAsync(save, "Save C.");
+        new FileInfo(save).SetAccessControl(access);
+        var targetAccess = new FileInfo(target).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+        var saveAccess = new FileInfo(save).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+        using (new FileInfo(target).Create(FileMode.Open, FileSystemRights.ReadPermissions | FileSystemRights.ChangePermissions,
+                   FileShare.ReadWrite | FileShare.Delete, 1, FileOptions.None, null))
+        {
+            var error = Record.Exception(() => File.Move(save, target, overwrite: true));
+            Assert.True(error is UnauthorizedAccessException && error.HResult == unchecked((int)0x80070005),
+                "The controlled held-handle Move outcome changed.");
+            Assert.Equal("Target A.", File.ReadAllText(target));
+            Assert.Equal("Save C.", File.ReadAllText(save));
+            Assert.True(targetAccess == new FileInfo(target).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access), "Target access changed on refused Move.");
+            Assert.True(saveAccess == new FileInfo(save).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access), "Save access changed on refused Move.");
+        }
+        File.Move(save, target, overwrite: true); // Same surviving source/target, only the metadata handle is now closed.
+        Assert.Equal("Save C.", File.ReadAllText(target));
+        Assert.False(File.Exists(save));
+        Assert.True(saveAccess == new FileInfo(target).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access), "Installed save access changed.");
+    }
+
+    [Fact]
     public async Task UnixExistingInitializationPreservesRestrictiveModeAndAllRecoveryVersions()
     {
         if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) return;

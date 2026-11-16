@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Security.Cryptography;
@@ -39,12 +40,14 @@ public static class WorkspaceInitialization
             var desired = WorkspaceConfiguration.Merge(id, original);
             if (desired.Length > MaxFileBytes) throw WorkspaceConfiguration.Conflict();
             UnixFileMode? mode = null;
+            byte[]? access = null;
+            if (original is not null && OperatingSystem.IsWindows()) access = WorkspaceInitializationPlan.ReadWindowsAccess(targets[id]);
             if (original is not null && !OperatingSystem.IsWindows())
             {
                 if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) throw new PlatformNotSupportedException("atomic_exchange_unavailable");
                 mode = File.GetUnixFileMode(targets[id]);
             }
-            changes.Add(new(id, targets[id], original, desired, mode));
+            changes.Add(new(id, targets[id], original, desired, mode, access));
         }
         ct.ThrowIfCancellationRequested();
         return new(home, changes);
@@ -179,7 +182,7 @@ public static class WorkspaceInitialization
 public sealed class WorkspaceInitializationPlan
 {
     internal enum Boundary { BeforeRecheck, BeforePublish, AfterReplace }
-    internal sealed record Change(int Id, string Path, byte[]? Original, byte[] Desired, UnixFileMode? Mode)
+    internal sealed record Change(int Id, string Path, byte[]? Original, byte[] Desired, UnixFileMode? Mode, byte[]? Access)
     {
         internal bool Needed => Original is null || !Original.AsSpan().SequenceEqual(Desired);
     }
@@ -217,6 +220,7 @@ public sealed class WorkspaceInitializationPlan
             {
                 await DurableAsync(Path.Combine(recovery, change.Id + ".desired"), change.Desired, ct);
                 if (change.Original is not null) await DurableAsync(Path.Combine(recovery, change.Id + ".original"), change.Original, ct);
+                if (change.Access is not null) await DurableAsync(Path.Combine(recovery, change.Id + ".windows-expected-access"), change.Access, ct);
             }
             if (changes.Any(change => change.Needed && change.Mode is not null)) UnixFileExchange.Probe(recovery, ct);
             foreach (var change in changes.Where(change => change.Needed))
@@ -238,8 +242,7 @@ public sealed class WorkspaceInitializationPlan
                     if (OperatingSystem.IsWindows())
                     {
                         replaced = Path.Combine(recovery, change.Id + ".replaced");
-                        try { File.Replace(staged, change.Path, replaced); }
-                        finally { ProtectDisplaced(replaced); } // Replace may create a backup even when it reports failure.
+                        await ReplaceWindowsAsync(change, staged, replaced, boundary);
                     }
                     else
                     {
@@ -251,7 +254,7 @@ public sealed class WorkspaceInitializationPlan
                         replaced = staged; // The original inode is now in this private slot; never chmod it.
                         await DurableAsync(Path.Combine(recovery, change.Id + ".exchanged"), [], CancellationToken.None);
                     }
-                    boundary?.Invoke(change.Id, Boundary.AfterReplace);
+                    if (!OperatingSystem.IsWindows()) boundary?.Invoke(change.Id, Boundary.AfterReplace);
                     // Atomic replacement retains the actual displaced bytes, even in the final check/replace race.
                     if (!(await WorkspaceInitialization.ReadAsync(replaced, CancellationToken.None))!.AsSpan().SequenceEqual(change.Original) ||
                         !OperatingSystem.IsWindows() && File.GetUnixFileMode(replaced) != change.Mode)
@@ -277,6 +280,64 @@ public sealed class WorkspaceInitializationPlan
         }
     }
 
+    [SupportedOSPlatform("windows")]
+    private static async Task ReplaceWindowsAsync(Change change, string staged, string replaced, Action<int, Boundary>? boundary)
+    {
+        // No data/delete access is requested: ReplaceFile opens the replacement with share0.
+        // The retained security-only handle identifies our publisher even if a later user save replaces its path.
+        using var publisher = new FileInfo(staged).Create(FileMode.Open, FileSystemRights.ReadPermissions | FileSystemRights.ChangePermissions,
+            FileShare.ReadWrite | FileShare.Delete, 1, FileOptions.None, null);
+        var restore = false;
+        try
+        {
+            byte[]? displaced = null;
+            try { File.Replace(staged, change.Path, replaced); }
+            finally
+            {
+                // Native failure can still create a backup. Capture its observed metadata before privacy protection.
+                if (File.Exists(replaced))
+                {
+                    displaced = ReadWindowsAccess(replaced);
+                    await DurableAsync(replaced + ".access", displaced, CancellationToken.None);
+                }
+            }
+            restore = displaced is not null && change.Access is not null && SameWindowsAccess(displaced, change.Access);
+            if (!restore) throw WorkspaceConfiguration.Conflict();
+            boundary?.Invoke(change.Id, Boundary.AfterReplace);
+        }
+        finally
+        {
+            try
+            {
+                if (restore)
+                {
+                    var desired = new FileSecurity();
+                    desired.SetSecurityDescriptorBinaryForm(change.Access!, AccessControlSections.Access);
+                    publisher.SetAccessControl(desired);
+                    if (!SameWindowsAccess(publisher.GetAccessControl().GetSecurityDescriptorBinaryForm(), change.Access!))
+                        throw WorkspaceConfiguration.Conflict();
+                }
+            }
+            finally { ProtectDisplaced(replaced); } // Also runs if native replacement or metadata preservation fails.
+        }
+    }
+
+    [SupportedOSPlatform("windows")]
+    internal static byte[] ReadWindowsAccess(string path)
+    {
+        var access = new FileInfo(path).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+        if (new RawSecurityDescriptor(access, 0).DiscretionaryAcl is null) throw WorkspaceConfiguration.Conflict();
+        return access;
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static bool SameWindowsAccess(byte[] first, byte[] second)
+    {
+        var left = new FileSecurity(); left.SetSecurityDescriptorBinaryForm(first, AccessControlSections.Access);
+        var right = new FileSecurity(); right.SetSecurityDescriptorBinaryForm(second, AccessControlSections.Access);
+        return left.GetSecurityDescriptorSddlForm(AccessControlSections.Access) == right.GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+    }
+
     private static void ProtectDisplaced(string path)
     {
         FileAttributes attributes;
@@ -300,6 +361,8 @@ public sealed class WorkspaceInitializationPlan
         if ((current is null) != (change.Original is null) || current is not null && !current.AsSpan().SequenceEqual(change.Original))
             throw WorkspaceConfiguration.Conflict();
         if (!OperatingSystem.IsWindows() && change.Mode is { } mode && File.GetUnixFileMode(change.Path) != mode)
+            throw WorkspaceConfiguration.Conflict();
+        if (OperatingSystem.IsWindows() && change.Access is { } access && !SameWindowsAccess(ReadWindowsAccess(change.Path), access))
             throw WorkspaceConfiguration.Conflict();
     }
 
