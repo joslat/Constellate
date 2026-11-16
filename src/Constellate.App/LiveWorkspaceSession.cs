@@ -218,6 +218,9 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         if (baselineCheckTask is not null)
             try { await baselineCheckTask.ConfigureAwait(false); }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        if (baselineProposalTask is not null)
+            try { await baselineProposalTask.ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         await inspectionReads.WaitAsync().ConfigureAwait(false);
         inspectionReads.Release();
         try { checkClient?.Dispose(); } catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }

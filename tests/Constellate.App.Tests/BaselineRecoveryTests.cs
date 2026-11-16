@@ -268,7 +268,7 @@ public sealed class BaselineRecoveryTests
         return owner;
     }
 
-    private static async Task<SourceRecoveryResult> ControlledResult(SourceArtifact importer, SourceArtifact control, string parent, CancellationToken ct)
+    internal static async Task<SourceRecoveryResult> ControlledResult(SourceArtifact importer, SourceArtifact control, string parent, CancellationToken ct)
     {
         var directory = Path.Combine(parent, "controlled-result"); Directory.CreateDirectory(directory);
         var importerCopy = importer with { Path = Path.Combine(directory, "ImportBatch.cs") };
