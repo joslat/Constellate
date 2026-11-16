@@ -111,3 +111,40 @@ Primary references: [CDB options](https://learn.microsoft.com/en-us/windows-hard
 [stack formatting](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/k--kb--kc--kd--kp--kp--kv--display-stack-backtrace-),
 [unhandled continuation](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/gn--gn--go-with-exception-not-handled-),
 [detach semantics](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/ending-a-debugging-session-in-cdb).
+
+## Controlled cleanup scheduling correction
+
+CI43880816050 on 09a864e failed only the controlled attach-timeout test on Windows: expected
+`attach-timeout`, observed `debugger-cleanup-unconfirmed`, approximately one second. It was not
+a native Relate access violation. An isolated unchanged local case passed; this did not resolve
+the failure. The exact Windows scheduling history is not reported.
+
+Two new held-synchronization-context regressions expose source-supported dependencies: the old
+fake acknowledged exit before its asynchronous channel EOF reads settled, and the pipe pump posted
+its EOF continuation back to its initiating context. Each regression failed before its correction.
+The fake now completes pending reads directly in a neutral synchronization context and acknowledges
+exit after both EOF completions. The real test helper's pump uses `ConfigureAwait(false)` so drain
+completion does not require the test context. The fixture lock supports one reader per pipe and
+retains cancellation and queued-data draining. No sleep or retry is added.
+
+This addresses the demonstrated scheduling dependencies. It is not a native crash fix or proof
+of the unrecorded CI scheduler sequence. The five-second attachment, 250 ms detach, two-second
+owned-debugger exit and one-second pump guards are unchanged; unconfirmed cleanup still overrides
+the report with `debugger-cleanup-unconfirmed`. The
+[.NET continuation implementation](https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/System.Private.CoreLib/src/System/Threading/Tasks/TaskContinuation.cs)
+also documents that a non-default synchronization context prevents ordinary continuation inlining,
+even without a captured target context, explaining why the fake completion must be neutral.
+
+After correction: 27 controlled cases pass (490 ms); the full Store project with CDB absent passes
+58 cases (20 seconds), zero failed/skipped. The original alias case with an explicitly missing
+debugger path also passes while retaining its fixed unavailable report in TRX output. Real CDB
+and actual native access violations remain unrun locally.
+
+For coordinator-owned CI visibility, add the standard VSTest TRX logger to the existing test run,
+then inspect only the Store TRX's exact alias `UnitTestResult` and its `Output/StdOut`. A local
+missing-path check verified one exact alias result and one fixed unavailable line in this location.
+Print only an exact allowlisted report status (attached/no-AV, attached/exception code, or a known
+fixed not-reported reason); absent or ambiguous records remain not reported. Do not upload raw
+TRX or print other tests' output. The existing test step's exit and original readback assertions
+remain authoritative. No second test/native run is needed. Logger syntax is documented in the
+[VSTest CLI reference](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test-vstest).
