@@ -272,7 +272,7 @@ internal interface IEmptyCopilotRuntime
 
 internal sealed record EmptyCopilotFacts(string? MetadataSessionId, string? MetadataWorkspace, string? MetadataGitRoot,
     bool? Remote, string? StartSessionId, string? StartWorkspace, string? StartGitRoot,
-    string? Producer, string? ModelProvider, bool? AlreadyInUse, int TotalEvents, int StartEvents)
+    string? Producer, string? ModelProvider, bool? AlreadyInUse, int TotalEvents, int StartEvents, bool MetadataReported)
 {
     internal bool Empty => TotalEvents == 1 && StartEvents == 1;
 }

@@ -60,12 +60,15 @@ of the caller's wait. Disposal cancels caller waits, serializes lifecycle operat
 drains that original completion. A matching late acknowledgement can be cleaned up. An unresolved
 completion remains uncertain; no catalogue match invents SDK ownership.
 
-A usable binding separately requires `GetSessionMetadataAsync` to report the exact acknowledged id,
-local workspace and Git root, and `GetEventsAsync` to report exactly one `session.start` with the
-same id/context, producer `copilot-agent` and no reported `AlreadyInUse`. An absent start, duplicate,
-extra, unknown or conversational event fails closed. Event contents are not inspected for inferred
-success or exported. A missing/conflicting observation cannot erase ownership of the newly
-acknowledged session, so only that owned session can still be closed.
+A usable binding separately requires `GetEventsAsync` to report exactly one `session.start` with
+the exact acknowledged id and verified workspace, producer `copilot-agent` and no reported
+`AlreadyInUse=true`. Metadata is optional only when the SDK returns no metadata object. A present
+object must report the exact id and workspace and the SDK-mapped local value. Every supplied Git
+root must match the workspace; only actual null/missing roots are optional. Blank, malformed,
+relative or conflicting roots reject. An absent start, duplicate, extra, unknown or conversational
+event fails closed; metadata can never replace that mandatory start proof. Event contents are not
+inspected for inferred success or exported. Missing optional corroboration cannot erase ownership
+of the newly acknowledged session, so only that owned session can still be closed.
 
 The harness identity is GitHub Copilot because the application owns the pinned Copilot runtime and
 its matching acknowledged session; observed producer reinforces that evidence. `ProviderId` in
@@ -190,15 +193,16 @@ strict-acceptance boolean. It contains no observed strings, ids, paths, arbitrar
 provider/producer values, event content or native exception details. Diagnostics are typed-SDK
 checks, not new wire-presence attestation or continuing session liveness proof. `SdkMappedLocal`
 evaluates the SDK-mapped `SessionMetadata.IsRemote` value; that property is non-nullable and defaults
-false, so a match does not prove original wire-field presence. Absent metadata reports NotReported
-and fails closed. Optional prior use retains 'no reported true', without inventing explicit false.
+false, so a match does not prove original wire-field presence. At the original 144-test diagnostic
+checkpoint, absent metadata reported NotReported and rejected binding. Optional prior use retains
+'no reported true', without inventing explicit false.
 
 Counts and a uniquely observed start event's facts are extracted before the exact-one-event gate.
 Extra startup events therefore no longer suppress useful start predicates. Multiple starts remain
-ambiguous and provide no selected start facts. **Strict acceptance is unchanged:** exactly one
-start event, exact required identity/workspace/Git-root checks, local metadata, `copilot-agent`
-producer and no reported prior use. Git-root absence still rejects binding; its documented SDK
-optionality has not relaxed this rule. Missing model provider remains allowed/not reported.
+ambiguous and provide no selected start facts. That diagnostic change kept the then-existing guard
+unchanged, including required Git roots and metadata. The separately reviewed binding refinement
+below replaces those two optional-presence requirements. Missing model provider remains allowed/
+not reported.
 
 One shared evaluator supplies both diagnostics and strict acceptance. Diagnostic reads never mint
 a binding or change `Status.BindingVerified`; only successful `ObserveBindingAsync` can set that
@@ -221,3 +225,59 @@ binding authority, deletion/disposal/cancellation and serialization of malicious
 values into fixed scalars/enums only. No actual SDK process/session/model, UI, connector, helper,
 solution-wide tests or macOS/Linux CI ran for this diagnostic slice. Independent source reviews and
 an explicitly scoped coordinator-owned native observation remain prerequisites for actual evidence.
+
+## Reviewed optional-corroboration binding refinement
+
+The coordinator's second actual isolated empty-session probe reported one matching start, exact
+acknowledged id/workspace and `copilot-agent` producer, with no prior use or other events. Metadata
+was null and the start's Git root was not reported. The old guard rejected; owned deletion, local
+attachment release and shutdown were confirmed, with no uncertainty. This implementation agent did
+not run that probe, and no actual SDK runtime/session was run for this refinement.
+
+The minimum proof now follows the independently reviewed
+[binding proposal](../../docs/reviews/2026-11-16-sdk-binding-replan.md): the unforgeable owned handle,
+matching acknowledgement from the isolated pinned local runtime, and exactly one empty start with
+the exact generated id and independently verified workspace, expected producer and no reported
+prior use. It is not a general acceptance rule for caller-supplied facts or external runtimes.
+
+`MetadataReported` is a fixed public/internal scalar derived solely from `metadata != null` at the
+SDK adapter. An empty or partial object is reported, and must pass the exact id/workspace/mapped-local
+checks; empty fields cannot masquerade as absent metadata. The shared evaluator rejects any supplied
+Git conflict, including empty/whitespace, relative and malformed paths. Null roots remain NotReported.
+Entirely absent metadata leaves all its checks NotReported; it neither proves local execution nor
+session liveness. The pinned client documents null as 'session not found'. Empty-mode host-Git and
+shared-session-store settings do not establish why this result occurred, and no extra storage or
+configuration was enabled. See the proposal's primary-source links for these limits.
+
+Metadata cannot substitute for missing/mismatched start identity, workspace, producer or exact
+event cardinality. `AlreadyInUse=true` rejects; null remains unreported and supplies no new freshness
+proof. Missing model provider stays unknown. Diagnostics use the same evaluator but never mint a
+binding or change `BindingVerified`; existing owned lifecycle/read deadlines and inference/tool/auth
+denials are unchanged. The scalar is output only, with no public override/adoption/bypass API.
+
+The first 45 matrix requirements ran before production changes:
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~CopilotSdkBindingProofTests" --logger "console;verbosity=minimal"
+```
+
+Result: **22 failed, 23 passed, 0 skipped, exit 1**. Failures exposed the missing presence scalar,
+rejection of the newly permitted absence and empty Git paths being classified as NotReported.
+Additional cases cover absent/present metadata with missing start facts and the owned diagnostic/
+binding boundary. This source-only slice awaits two independent code reviews and a separately
+authorized coordinator-owned observation; it does not establish actual binding or live-loop success.
+
+Final verification after this refinement:
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+```
+
+AHP: **196 passed, 0 failed, 0 skipped, exit 0**, 4 seconds reported duration. Hooks: **4 passed,
+0 failed, 0 skipped, exit 0**, 10 seconds. The final matrix has 52 new cases; two old missing-Git
+rejection cases were replaced by the null-versus-supplied-path matrix, and two owned diagnostic cases
+were added for absent metadata. The unchanged Hooks suite exercises the published helper against
+its test host; it launches no Copilot session or model. No actual Copilot SDK/runtime/session probe,
+model/auth/UI action, connector implementation, solution-wide run or cross-platform CI rerun was
+performed for this refinement. Source is frozen uncommitted for correctness and design review.
