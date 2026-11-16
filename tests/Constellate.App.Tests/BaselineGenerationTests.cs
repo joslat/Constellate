@@ -101,22 +101,78 @@ public sealed class BaselineGenerationTests
     }
 
     [Fact]
-    public async Task CloseCancelsAndDrainsTheOriginalGenerationWhileReceiptRoutesRemainLive()
+    public Task CloseCancelsAndDrainsTheOriginalGenerationWhileReceiptRoutesRemainLive() => CloseBlockedGenerationAsync();
+
+    [Fact]
+    public async Task AssertionFailureDuringHeldCloseRetainsWorkspaceUntilOriginalTasksActuallyDrain()
+    {
+        var ready = new TaskCompletionSource<BlockedClose>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var scenario = CloseBlockedGenerationAsync(ready, release);
+        BlockedClose? fixture = null; Exception? failure = null;
+        try
+        {
+            fixture = await ready.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            await fixture.Coding.CancellationSeen.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            await fixture.Coding.FinalEndReceiptEntered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            var drain = await fixture.Coding.CloseDrain.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            Assert.False(drain.IsCompleted);
+            Assert.False(scenario.IsCompleted);
+            Assert.False(fixture.Close.IsCompleted);
+            Assert.True(Directory.Exists(fixture.Paths.Root));
+            Assert.False(fixture.Coding.FinalEndReceiptReturned);
+        }
+        finally
+        {
+            release.TrySetResult();
+            try { await scenario; } catch (Exception error) { failure = error; }
+            if (fixture is not null)
+            {
+                await fixture.Close; await fixture.Original;
+                if (failure is not Xunit.Sdk.XunitException && Directory.Exists(fixture.Paths.Root)) fixture.Paths.Dispose();
+            }
+        }
+        Assert.IsAssignableFrom<Xunit.Sdk.XunitException>(failure);
+        Assert.NotNull(fixture);
+        Assert.True(fixture.Coding.FinalEndReceiptReturned);
+        Assert.False(Directory.Exists(fixture.Paths.Root));
+    }
+
+    private sealed record BlockedClose(LiveWorkspaceTests.Paths Paths, BaselineCoding Coding, Task Close, Task Original);
+
+    private static async Task CloseBlockedGenerationAsync(TaskCompletionSource<BlockedClose>? ready = null, TaskCompletionSource? release = null)
     {
         using var paths = new LiveWorkspaceTests.Paths(); BaselineCoding? coding = null;
-        var owner = await LiveWorkspaceSession.OpenAsync(paths.Options, action => action(),
-            inputs => coding = new(inputs) { BlockImporter = true }, TestContext.Current.CancellationToken);
+        await using var owner = await LiveWorkspaceSession.OpenAsync(paths.Options, action => action(),
+            inputs => coding = new(inputs) { BlockImporter = true, ReleaseFinalEndReceipt = release ?? new(TaskCreationOptions.RunContinuationsAsynchronously) }, TestContext.Current.CancellationToken);
         var original = owner.GenerateBaselineOnceAsync(TestContext.Current.CancellationToken);
         await coding!.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        coding.HoldFinalEndReceipt = ready is not null;
         var close = owner.DisposeAsync().AsTask();
-        await close.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
-        Assert.True(original.IsCompleted);
-        Assert.Equal(BaselineGenerationState.Closed, (await original).State);
-        Assert.Single(coding.Executions);
-        Assert.Equal(1, coding.Closes);
-        Assert.Equal(4, coding.ClosedRoles.Count);
-        Assert.Same(close, owner.DisposeAsync().AsTask());
-        Assert.Same(original, owner.GenerateBaselineOnceAsync(TestContext.Current.CancellationToken));
+        ready?.TrySetResult(new(paths, coding, close, original));
+        try
+        {
+            await coding.CancellationSeen.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            if (ready is not null)
+            {
+                await coding.FinalEndReceiptEntered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+                Assert.Fail("Controlled assertion failure while original close is held.");
+            }
+            await close.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            Assert.True(original.IsCompleted);
+            Assert.Equal(BaselineGenerationState.Closed, (await original).State);
+            Assert.Single(coding.Executions);
+            Assert.Equal(1, coding.Closes);
+            Assert.Equal(4, coding.ClosedRoles.Count);
+            Assert.Same(close, owner.DisposeAsync().AsTask());
+            Assert.Same(original, owner.GenerateBaselineOnceAsync(TestContext.Current.CancellationToken));
+        }
+        finally
+        {
+            var drain = Task.WhenAll(close, original);
+            coding.CloseDrain.TrySetResult(drain);
+            await drain;
+        }
     }
 
     [Fact]
@@ -213,6 +269,12 @@ public sealed class BaselineGenerationTests
         public string? ImporterSource { get; init; }
         public string? ControlSource { get; init; }
         public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal TaskCompletionSource CancellationSeen { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal TaskCompletionSource FinalEndReceiptEntered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal TaskCompletionSource ReleaseFinalEndReceipt { get; init; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal TaskCompletionSource<Task> CloseDrain { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal bool HoldFinalEndReceipt { get; set; }
+        internal bool FinalEndReceiptReturned { get; private set; }
         public List<string> Executions { get; } = [];
         public HashSet<CodingRole> ClosedRoles { get; } = [];
         public int Closes { get; private set; }
@@ -229,7 +291,11 @@ public sealed class BaselineGenerationTests
         public async Task<CodingExecutionFacts> ExecuteImporterOnceAsync(CancellationToken ct)
         {
             Executions.Add("importer"); Entered.TrySetResult();
-            if (BlockImporter) await Task.Delay(Timeout.InfiniteTimeSpan, ct);
+            if (BlockImporter)
+            {
+                try { await Task.Delay(Timeout.InfiniteTimeSpan, ct); }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { CancellationSeen.TrySetResult(); throw; }
+            }
             if (Fault == "unconfirmed-importer") return ImporterExecution = ClosedFacts with { WasUncertain = true };
             await Generate(CodingRole.Importer, "import.checkpoint", "Save the checkpoint before each row.", ct);
             await End(CodingRole.Importer, ct);
@@ -297,9 +363,15 @@ public sealed class BaselineGenerationTests
         private async Task End(CodingRole role, CancellationToken ct)
         {
             if (!ClosedRoles.Add(role)) return;
+            if (HoldFinalEndReceipt && role == CodingRole.Fixer)
+            {
+                FinalEndReceiptEntered.TrySetResult();
+                await ReleaseFinalEndReceipt.Task;
+            }
             var start = startup.Start(role);
             await Inputs.EventSink(role, start with { SourceId = "controlled-close-" + role, Kind = SceneKind.SessionEnded,
                 Payload = JsonSerializer.SerializeToElement(new { origin = "owned-delete-ack" }) }, ct);
+            if (role == CodingRole.Fixer) FinalEndReceiptReturned = true;
         }
         public async ValueTask DisposeAsync()
         {
