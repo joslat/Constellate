@@ -41,3 +41,23 @@ payloads, wrong tool names, actual byte changes and missing files.
 Not run/done in this slice: evaluating the real HTTP/MCP/Relate loop with these new methods,
 behavior-check receipts through the host, live harness/full capture, cross-platform integration
 or whole-track acceptance. The existing recovery recorder/fixture acceptance remains unchanged.
+
+## Known-result receipt increment
+
+Known behavior results now carry their exact target ArtifactId. BehaviorMeasurement submits
+only Passed/Failed for that target through the existing CheckRecorded contract and /checks.
+The payload contains id, passed, at and Artifact.id; row counts, missing rows and fault locations
+are absent because these behavior checks did not measure them. NotReported is never encoded
+as false. Current-control failure targets the newly observed current-version identity; a caller
+must obtain its independent observer registration before submitting it, rather than attaching
+new bytes to the baseline artifact.
+
+Both recovery and behavior submission share the existing registered id/digest check, source
+rehash and explicit HTTP200/applied/canonical receipt verification. The check recorder still
+cannot invent FileWritten. Six new recorder cases bring Checks to31 passing tests,0 failed or
+skipped: exact shape/target, unknown/mismatched rejection, applied/raw-only receipts, and changed
+source before submission. Independent correctness/design reviews accepted this increment.
+
+The prior function slice also passed the real HTTP/MCP/Relate/recovery-process loop once through
+the coordinator's integration assertion. Behavior receipt integration and cross-platform reruns
+for this new recorder method are still due; no real harness or whole E acceptance is claimed.

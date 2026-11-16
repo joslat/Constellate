@@ -6,7 +6,8 @@ using Constellate.Contracts;
 namespace Constellate.Checks;
 
 public enum BehaviorOutcome { NotReported, Passed, Failed }
-public sealed record BehaviorResult(string Criterion, BehaviorOutcome Outcome, IReadOnlyList<string> SourceIds, string Notice);
+public sealed record BehaviorResult(string Criterion, BehaviorOutcome Outcome, IReadOnlyList<string> SourceIds, string Notice,
+    string? ArtifactId = null);
 
 /// <summary>Evaluates explicit ledger/file observations; never claims that issuance proves model use.</summary>
 public static class RecordedBehaviorChecks
@@ -42,7 +43,7 @@ public static class RecordedBehaviorChecks
         var before = read.Seq < write.Seq;
         return new(criterion, before ? BehaviorOutcome.Passed : BehaviorOutcome.Failed, [read.SourceId, write.SourceId],
             before ? "Host-issued the required revision before this observed write; model use/transport acknowledgement not established."
-                : "The observed write precedes the required revision's recorded issuance.");
+                : "The observed write precedes the required revision's recorded issuance.", artifactId);
     }
 
     public static async Task<BehaviorResult> ControlBytesUnchangedAsync(SourceArtifact baseline, CancellationToken ct = default)
@@ -55,7 +56,7 @@ public static class RecordedBehaviorChecks
             var same = current.Digest == baseline.Digest;
             return new(criterion, same ? BehaviorOutcome.Passed : BehaviorOutcome.Failed, [baseline.Id, current.Id],
                 same ? "Observed control bytes equal the baseline; absence of intermediate edits is not established."
-                    : "Observed control bytes differ from the baseline.");
+                    : "Observed control bytes differ from the baseline.", same ? baseline.Id : current.Id);
         }
         catch (IOException) { return Unknown(criterion, "Current control bytes not reported."); }
         catch (UnauthorizedAccessException) { return Unknown(criterion, "Current control bytes not reported."); }
