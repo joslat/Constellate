@@ -63,7 +63,13 @@ public sealed partial class MainWindow : Window
         var scope = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), Margin = new Thickness(12,0), ColumnSpacing = 20 };
         scope.Children.Add(Label("◇", 22));
         Grid.SetColumn(_breadcrumb, 1); scope.Children.Add(_breadcrumb);
-        var harness = Label("CP  GitHub Copilot   ·   usage not reported", 12); Grid.SetColumn(harness, 2); scope.Children.Add(harness);
+        var harness = new Grid(); harness.Children.Add(_unreportedHarness); harness.Children.Add(_allowanceChip);
+        Grid.SetColumn(harness, 2); scope.Children.Add(harness);
+        _allowanceChip.Click += (_, _) =>
+        {
+            if (_workspace is null || _controller.IsReplay || _windowClosed) return;
+            _showAllowance = !_showAllowance; Refresh(this, EventArgs.Empty);
+        };
         _mode.Margin = new Thickness(10,0,130,0); Grid.SetColumn(_mode, 3); scope.Children.Add(_mode);
         root.Children.Add(Surface(scope, Night.Panel, new Thickness(0,0,0,1)));
 
@@ -144,6 +150,7 @@ public sealed partial class MainWindow : Window
         Content = root;
         controller.Changed += Refresh;
         if (live is not null) Opened += (_, _) => live.Start();
+        Opened += (_, _) => StartAllowanceClock();
         Closed += (_, _) =>
         {
             controller.Changed -= Refresh;
@@ -252,6 +259,7 @@ public sealed partial class MainWindow : Window
     private void RenderDetails()
     {
         _details.Children.Clear();
+        RenderAllowance(DateTimeOffset.UtcNow);
         RenderLiveWorkflow();
         var scene = _controller.Scene;
         var id = _controller.Selection;
