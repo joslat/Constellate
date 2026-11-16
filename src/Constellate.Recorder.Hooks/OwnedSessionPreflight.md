@@ -1,9 +1,68 @@
 # Owned empty-session preflight
 
-16 November 2026. One authorized Copilot AHP creation attempt, after the recorded loop passed.
-No prompts or tool actions were sent. No existing session was resumed, altered or disposed.
+16 November 2026. Two separately authorized Copilot AHP creation attempts, after the recorded loop
+passed, each in a distinct fresh ignored workspace. No prompts or tool actions were sent. No
+existing session was resumed, altered or disposed. Neither attempt established a live binding.
 
-## Measured result: uncertain creation, no live binding established
+## Reviewed-ticket attempt: 120-second wait, uncertainty retained
+
+The later controlled attempt used the reviewed ticket/counter implementation through `3206e7f`.
+The runner selected and initialized one authenticated endpoint advertising modern session addressing
+and Copilot before its sole create call. Of two published endpoint records, one timed out before
+creation; the other initialized successfully. It then made a new Git workspace below the main
+checkout's ignored `.relate/live-binding/<guid>`. It reused neither the earlier workspace nor resource.
+
+The one `CreateAsync` call used a two-minute creation timeout, allowing for the primary source's
+documented lazy provider-SDK download, with eight-second operation and total-shutdown bounds.
+It reached its caller deadline with `TaskCanceledException`; no correlated acknowledgement or RPC
+rejection was observed. The runner retained the original opaque ticket throughout the original
+connection's bounded drain/shutdown. It then reauthenticated only to that exact selected endpoint
+and passed the same original in-process ticket to `RecoverAsync`, without another create call.
+Recovery returned null: the bounded exact-resource catalogue search supplied no positive proof.
+This is not proof that no provisional session exists. No cleanup authority or dispose request was
+minted. Both connections completed shutdown before the runner exited 1.
+
+```text
+CreateCalls=1
+Attempted=true; Acknowledged=false; Rejected=false; WasUncertain=true
+CleanupAuthorityClaimed=false; Closed=false; BindingVerified=false
+Original reverse requests: Total=8; ResourceRead=0; ResourceWrite=0;
+                          Permission=0; Authentication=0; Other=8
+Recovery reverse requests: Total=0; ResourceRead=0; ResourceWrite=0;
+                          Permission=0; Authentication=0; Other=0
+```
+
+All eight reverse requests were refused with the fixed `-32601` response. Their method names and
+payloads were neither printed nor retained, so their exact purpose is **not reported**. The zero
+Permission/Authentication counters refer only to the client's fixed recognized method allowlist;
+they do not identify the unknown requests. No authentication/permission was approved. Counts do
+not establish why the host did not acknowledge creation, or whether provider/model startup occurred.
+There were zero prompts or tool actions sent, no existing user-session actions, no B registration
+or proxy start, and no global/user configuration changes. Native ids, paths, tokens and text did
+not enter diagnostic output. Actual chat, provider/workspace validation, turns and binding remain
+unverified. The ignored workspace remains; its state is not adopted by another request.
+
+From the recorder worktree, the ignored runner was compiled and then executed once:
+
+```powershell
+dotnet build src/Constellate.Recorder.Ahp/obj/owned-session-preflight/OwnedSessionPreflight.csproj -c Release --no-restore --verbosity quiet
+dotnet src/Constellate.Recorder.Ahp/obj/owned-session-preflight/bin/Release/net10.0/OwnedSessionPreflight.dll "$env:APPDATA/Code - Insiders" "C:/git/joslat/Constellate"
+```
+
+Build exited 0 with zero warnings/errors. The live command exited 1 with the status/counts above.
+No new tests, helper, solution checks, CI, quota checks or reference-project executions ran for
+this measurement; tracked production/test source was unchanged. The earlier full synthetic AHP
+suite's 84/84 result is separate evidence, recorded in
+[CreationRecovery.md](../Constellate.Recorder.Ahp/CreationRecovery.md).
+
+The ticket was retained until final shutdown/status capture, then ceased to exist when this
+runner process ended. Recovery is deliberately in-process only; this unresolved resource must
+not be adopted later by guessing an id or matching a workspace. There is no retry of this attempt.
+Further native actions and any broadened reverse-request diagnostic categories require a new
+bounded scope. The manual hook/tool floor remains available; actual-session B grant/proxy linkage
+and the live loop are still unverified.
+
+## Earlier 60-second attempt: uncertain creation, no live binding established
 
 The temporary runner created one fresh Git repository below the main checkout's ignored
 `.relate/live-binding/<guid>`. It connected through the published authenticated local endpoint.
