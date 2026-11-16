@@ -1,6 +1,10 @@
 # Platform scheduling regressions
 
-Status: two owner repairs in progress; no retry-to-pass or production acceptance weakening.
+Status: earlier fixture repairs are reviewed/integrated. Current backend gate remains open:
+latest combined verification has1252 passed/2 publication failures; Windows CI is pending.
+See the final section for current evidence. No retry-to-pass or production acceptance weakening.
+
+## Original regression evidence
 
 CI43880816050 at09a864e passes all11 suites/1011 tests on macOS133345885755 with0 failures/skips.
 Windows133345885758 and Linux133345885790 each finish1010 passed/1 failed/0 skipped.
@@ -325,3 +329,44 @@ dotnet run --project src/Constellate.App -c Release --no-build -- --verify-live-
 Root commits/pushes the reviewed source/integration records as3fdb1aa. New cross-platform
 CI43901635521 is created for that revision; its test command includes the reviewed -m:1 policy.
 No new CI result is inferred while the jobs run. Worker Fixer implementation continues separately.
+
+## Combined final-check verification and pending Windows job
+
+Root's new full solution command on2114cd5 (original71471, --no-restore/-m:1/console-minimal)
+reports two ExactObservedSourcesAreBuiltAndRunInDistinctRecoveryProcesses failures before the
+requested interruption: non-atomic Before/23 and After/24. Original full execution is retained
+until terminal; no final totals, failure operation/cause or relationship to the reviewed App
+increment is inferred. Existing private operation diagnostics will be correlated read-only;
+there is no unchanged-source retry or speculative persistence change.
+
+Separately, Windows job133433257584 at0fe6cc6 remains authoritatively in Test, started16:18:32UTC.
+An attempted log read returns BlobNotFound while the job is live; that is not process termination.
+The job is not cancelled/restarted because observation is quiet. Root proposes a future CI Test
+step bound30minutes plus standard VSTest per-test5minute hang diagnostics with dump type none.
+The [official VSTest option](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test-vstest)
+terminates a timed-out host without collecting a memory dump when none is selected. Existing
+solution scope, project budget, TRX output, assertions and production timeouts remain unchanged.
+Two independent source reviews precede adoption; this is bounded observability, not a cause/fix.
+
+Original71471 now terminates exit1:11 suites,1252 passed/2 failed/0 skipped. All App260 and
+the other nine non-fixture suites pass; fixture56/2/0 contains only the two reported interruption
+failures. Read-only correlation finds both fixed87-byte import/access/80070005/publish diagnostics:
+16:33:43.579UTC has durable cursor6/6 rows and pending cursor7/6 rows;16:33:47.612UTC has durable
+cursor14/14 rows and pending cursor15/14 rows. Both initial controls pass, with no fault/resumed
+receipt or resume start. JSON and payloads are valid and copied source matches originals. The
+Before/After assignment follows xUnit order/timestamps, not an absent fault receipt. This repeats
+the observed publication failure; it does not identify the denial origin. No retry follows.
+
+Both independent source reviews accept the future30minute CI step/5minute per-test dump-free
+hang policy with no findings. Root validates ordinary runtime option compatibility on the pinned
+platform with the small existing domain suite:
+
+```powershell
+dotnet test tests/Constellate.Mind.Tests/Constellate.Mind.Tests.csproj -c Release --no-build --no-restore --blame-hang-timeout 5m --blame-hang-dump-type none --logger "console;verbosity=minimal"
+```
+
+6 passed/0 failed/0 skipped, exit0. Blame reports all tests finished and no sequence file generated.
+This proves accepted options/ordinary execution, not hang termination behavior. Original Windows
+job133433257584 is unchanged and still running. Failure-time attribution for only the owned
+publication target is the current bounded investigation; global settings and publication behavior
+remain unchanged. UI preparation is stopped by the backend exit gate.

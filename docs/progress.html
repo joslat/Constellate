@@ -33,11 +33,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 1,
-  "sourceFingerprint": "6946d750ec37d094bc2147f7b024c5a44b84857bc6366d9c0e4cb14e5e66c672",
-  "updatedAt": "2026-11-16T16:15:17.8824495+00:00",
+  "sourceFingerprint": "cb6cd6055a86530955f8afba8bb657836831644a30f086ccc7bda478ad1a6ab0",
+  "updatedAt": "2026-11-16T16:47:33.0164158+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "1,174 integrated tests pass with the Proposer stage.",
-  "summary": "All eleven solution suites pass on d6798c4, including App180, Recorder564 and Fixture58. Authored replay and actual no-model startup also verify owned cleanup. Earlier publication/native incidents remain unresolved; reviewed CI repairs await a fresh run. The original Fixer is in development. Actual Copilot source awaits quota. No computer use is running.",
+  "headline": "Process-fixture failures recur in combined verification.",
+  "summary": "Active work: finish backend verification and stabilization. The integrated solution finishes1,252 passed/2 fixture publication failures; App260 and all other suites pass. Denial origin remains unknown and Windows CI is still active. The backend exit gate has not passed. UI work is stopped. Actual model source awaits quota. No computer use is running.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -45,18 +45,19 @@
     "authority": "build-authority.md"
   },
   "constraints": [
+    "Finish the current backend exit gate before public UI preparation or implementation. Future briefs remain planned only.",
     "Repository work and automated tests. No computer use unless explicitly requested.",
     "Verified increments do not mean a whole track is complete.",
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "d6798c4",
+    "revision": "2114cd5",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger \"console;verbosity=minimal\"",
-    "passed": 1174,
-    "failed": 0,
+    "passed": 1252,
+    "failed": 2,
     "skipped": 0,
-    "note": "Full d6798c4 command exits0: all11 suites1174/0/0, original7993 terminal. Memory1 remains scaffold. Replay21 authored events and public no-model startup42 ready/46 closed verify receipts and scoped cleanup with UI uninitialized. This later green run does not resolve earlier publication/native causes. Latest CI504e433 has two Windows App failures; reviewed source repairs and node limit await fresh CI. Actual Copilot source awaits quota.",
+    "note": "Latest full run on2114cd5 exits1: all11 suites1252 passed/2 failed/0 skipped, original71471 terminal. Both fixture interruption cases report import/access/80070005/publish; denial origin is unknown. App260 and every other suite pass. Memory1 remains scaffold. Last green local d6798c4/1174 and its authored replay/no-model startup remain earlier evidence. Backend exit gate is open; UI work is deferred. Actual Copilot source awaits quota.",
     "suites": [
       [
         "Contracts",
@@ -84,7 +85,7 @@
       ],
       [
         "App",
-        180
+        260
       ],
       [
         "Checks",
@@ -92,7 +93,7 @@
       ],
       [
         "Fixture",
-        58
+        56
       ],
       [
         "Budget",
@@ -113,7 +114,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/43901635521",
-    "note": "3fdb1aa run43901635521 completes all11 suites/1174 passed/0 failed/0 skipped on Windows, macOS and Linux, with dashboard freshness passing. Windows again confirms CDB attached/no second-chance AV and startup exit not reported. This validates the reviewed integrations and scheduling policy; prior publication/native/CI causes remain unestablished."
+    "note": "Last all-platform green:3fdb1aa/1174. New0fe6cc6 CI43905546063 includes the reviewed Fixer and passes all11 suites/1214 tests on macOS/Linux; Windows133433257584 remains in Test. Earlier Windows confirms CDB attached/no second-chance AV. Prior publication/native/CI causes remain unestablished."
   },
   "gates": [
     {
@@ -147,34 +148,19 @@
   ],
   "next": [
     {
-      "task": "A8",
-      "title": "Verify debugger startup observations on Windows CI",
-      "reason": "Both reviews accept29068cfd and the fixed secondary CI projection. Root integrated Store64/0/0; nine exact XML projection cases pass. Actual CDB attachment and the original attach-failed cause remain unverified."
+      "task": "E6",
+      "title": "Resolve the backend file-publication failures",
+      "reason": "Two required fixture cases fail at File.Move publication with access denied. Correlate bounded failure-time evidence for the owned target and fix the demonstrated cause. A compatible held-target experiment is not attribution; no unchanged retry or speculative test weakening closes this issue."
     },
     {
       "task": "D5",
-      "title": "Verify CI fixture repair, then wire the original Fixer",
-      "reason": "The Proposer stage is reviewed and integrated. Finish the separate fixture lifetime/diagnostic repair and combined checks, then require actual composer approval before one untouched original Fixer generates source for inspection. Public workflow actions and final check/provenance remain open."
+      "title": "Close the backend acceptance gate",
+      "reason": "Keep this work package active until the publication failures are resolved, required integrated tests and platform checks pass, reviews close and replay verifies the accepted result. App260 passing alone is insufficient. UI planning and implementation are deferred."
     },
     {
       "task": "C7",
       "title": "Resume actual source tools after quota availability changes",
       "reason": "Fifth fresh run reports QuotaExceeded/HTTP402 before MCP/source. Preserve all five failed runs; no blind retry, authentication/permission bypass, adoption or source substitution. Account/reset details are not reported."
-    },
-    {
-      "task": "E6",
-      "title": "Identify the failed persistence operation",
-      "reason": "Both new process failures report access denied during import. Add only fixed operation diagnostics and deterministic failure coverage; preserve original exceptions, no-measurement behavior and durability. No retry, security setting or cause assumption. Actual model-produced source still awaits quota."
-    },
-    {
-      "task": "B8",
-      "title": "Run and save the complete live loop",
-      "reason": "Four fresh chats, actual failed/passing checks, exact user words and provenance."
-    },
-    {
-      "task": "F3",
-      "title": "Validate the quota's meaning before its gauge",
-      "reason": "Raw field presence works; reset semantics, account scope and comparison remain open."
     }
   ],
   "tracks": [
@@ -326,7 +312,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-        "detail": "Host response-built facts, strict native evidence proof, Proposer and original-Fixer generation are reviewed and integrated. The all-platform checkpoint has1174 passes; newer targeted App220 passes separately. Explicit final checking, actual model-source/human workflow and durable saved story remain open; in-memory facts do not establish model understanding or durable history.",
+          "detail": "Host response-built facts, strict native evidence proof, Proposer, original-Fixer generation and explicit final checking are reviewed/integrated. App260 passes; latest solution1252/2 remains blocked by fixture publication failures. Actual model/human workflow and durable saved story remain open; in-memory facts do not establish model understanding or durable history.",
           "phase": "live",
           "evidence": []
         },
@@ -504,7 +490,7 @@
           "id": "D5",
           "title": "Live application startup and connector wiring",
           "status": "active",
-        "detail": "Generation, baseline inspection/check, Proposer and original-Fixer APIs are reviewed and integrated. Root targeted App220 passes; the prior all-platform solution checkpoint1174 is separate. Explicit fixed-source inspection/final checking is in development. Public workflow actions and the full actual story remain open; native UI is unrun.",
+          "detail": "Generation, baseline inspection/check, Proposer, original-Fixer and explicit final-check APIs are reviewed/integrated; App260 passes. Latest solution1252/2 leaves the backend exit gate open. Public workflow UI preparation/implementation are deferred until that gate passes. The actual model/human story and native acceptance remain open.",
           "phase": "live",
           "evidence": []
         },
@@ -597,7 +583,7 @@
           "id": "E6",
           "title": "Check the actual live session-produced source",
           "status": "active",
-          "detail": "Trusted host selection and direct operation diagnostics are reviewed; Fixture58 and solution1174 pass on all three platforms. Earlier access denied is located at File.Move publication; a controlled held target reproduces the code, while the actual holder/cause remains unknown. No retry, settings or publication strategy change is made. Actual model-source checks await quota.",
+          "detail": "Latest full run has Fixture56 passed/2 failed at File.Move publication with access denied; denial origin remains unknown. Earlier Fixture58/solution1174 all-platform green is historical. A controlled held target reproduces the code but does not attribute the incident. Current work is bounded failure-time evidence for the owned target. Actual model-source checks await quota.",
           "phase": "live",
           "evidence": []
         }
@@ -796,6 +782,54 @@
     }
   ],
   "activity": [
+    {
+      "title": "Combined run finishes 1,252 passed and two fixture failures",
+      "detail": "Original71471 is terminal1252/2/0 across11 suites. Both failures have fixed import/access80070005/publish evidence, valid state and no reached interruption; actor/cause remains unknown. Current work is owned-target failure-time attribution. Future dump-free CI hang flags pass both source reviews and a6-test option check. UI remains stopped."
+    },
+    {
+      "title": "Sequential backend exit gate is reinforced",
+      "detail": "User asked to finish one phase before moving on. Execution rules now require prerequisite acceptance before dependent preparation/implementation. Active work is backend stabilization: fix two publication failures and settle required integration/platform/replay evidence. UI planning is stopped; no UI source or tests were changed. Overall goal remains active."
+    },
+    {
+      "title": "Status check confirms active work and current tracking",
+      "detail": "At this earlier status check, original71471 was still live after App260 and two fixture failures. It subsequently terminated1252/2/0. Retained diagnostics confirm publication access denied; cause remains unknown. The subsequent phase correction stopped public UI planning and implementation."
+    },
+    {
+      "title": "Combined backend run exposes two fixture interruption failures",
+      "detail": "Original71471 on2114cd5 exposed two ExactObservedSources failures before the requested interruption (non-atomic Before23 and After24). It subsequently terminated1252/2/0. No unchanged rerun followed; retained diagnostics locate publication access denied without attributing its cause."
+    },
+    {
+      "title": "Explicit final checking integrates after both reviews",
+      "detail": "Both reviews closef605420 with no findings; correctness independently passes59 cases. Root merges2114cd5 and starts full solution run71471 under-m:1. The later terminal result is1252/2/0. UI planning briefly started, then stopped under the reinforced backend prerequisite gate."
+    },
+    {
+      "title": "Final-check candidate passes 260 App tests",
+      "detail": "Immutable twelve-pathf605420 freezes after59 focused and260 full App passes,0 failures/skips. Final design closes with no findings; correctness independent59 is running. The concrete shared recovery path preserves baseline authority and actual result/receipt/trace facts. Public UI and actual model/native acceptance remain separate."
+    },
+    {
+      "title": "Final-check focused verification passes 59 cases",
+      "detail": "Original72380 terminates59/0/0:40 fixed-check cases plus19 baseline regressions. Exact12 App paths are frozen, with full App original92247 running once. Initial source reviews found no required issues; immutable candidate and final independent rechecks follow terminal full verification. No model or native UI action runs."
+    },
+    {
+      "title": "Initial final-check reviews find no required issues",
+      "detail": "Both independent source reviews find the shared baseline/fixed recovery path, phase-specific inspection authority, exact confirmed-receipt filtering, actual trace/stale facts and cleanup sound in the current slice. They run no tests while the author finishes coverage. Final acceptance awaits immutable freeze, full App result and independent focused verification."
+    },
+    {
+      "title": "Controlled public workflow records 23-to-24 recovery and provenance",
+      "detail": "Expanded final-check tests pass33/0/0, original90163 terminal. One real public API flow measures R1 as23/missing17, saves controlled exact composer words, generates inspected Fixer source, then measures R2 as24/24 with the original exporter and actual TraceAsync lineage. Lost-receipt/no-repost and nonstory22 cases pass. Final coverage/full App/reviews remain pending; no actual SDK/model or native UI runs."
+    },
+    {
+      "title": "Fixer code passes 1,214 tests on Linux and macOS CI",
+      "detail": "0fe6cc6 run43905546063 jobs133433257793/133433257139 complete all11 suites1214/0/0 with freshness. Windows133433257584 remains in Test. The last all-platform baseline stays3fdb1aa/1174; no pending Windows result or source-check acceptance is inferred."
+    },
+    {
+      "title": "Explicit final-check requirements reproduce runtime failures",
+      "detail": "Two requirements fail before wiring: retained acknowledgement task and rejection of changed inspected bytes. The concrete recovery/recording safety path is shared with baseline checking; phase-specific authority stays separate. Original focused run94127 is live. Real controlled R1-to-R2 recovery, receipt uncertainty and provenance tests are being added; no model or UI runs."
+    },
+    {
+      "title": "Accepted Fixer generation is pushed for platform checks",
+      "detail": "Main0fe6cc6 is pushed; CI43905546063 is in progress for the accepted Fixer code. The last full all-platform baseline remains3fdb1aa/1174, with newer targeted App220 verified separately. Explicit fixed-source inspection/final checking continues in its owned worktree. No new CI total is inferred."
+    },
     {
       "title": "Integrated Fixer tests pass; explicit final check is scoped",
       "detail": "Root ba6e66b App verification terminates220/0/0. This is separate from the1174-test all-platform checkpoint. Next is an owner-bound fixed-source inspection and one actual recovery/check receipt with trace to exact composer words, preserving non-story outcomes and uncertain receipts. No model or approval action is added."

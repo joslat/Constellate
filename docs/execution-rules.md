@@ -34,6 +34,18 @@ plan. Use one worktree per track. Implementation agents may work independently o
 their assigned source and test folders. The coordinating agent owns shared wiring and
 integration, and handles changes that cross track boundaries explicitly.
 
+Finish the active delivery phase before starting the next one. Within a phase, independent
+tracks may work in parallel, but a dependent work package must not start implementation or
+active preparation until its prerequisite gate passes. Future briefs may remain recorded as
+planned; they are not active work. A green component suite or merged increment does not close
+the phase while required integration tests, reviews, replay or platform checks are failing or
+pending. The coordinator records evidence-based acceptance without asking for routine permission.
+
+On16 November the user reinforced this sequencing rule. Current work is backend verification
+and stabilization within the live-Copilot phase. Public workflow UI planning/implementation is
+deferred until the backend exit gate in execution-plan.md passes. Fix current failures first;
+do not hide them by advancing the next work package or by relabelling partial work complete.
+
 The user authorizes implementation agents and separate reviewer agents through this execution
 process. Give each a bounded assignment. Reference repositories remain read only: no writes,
 builds, executions, copied files or Git-state changes. Use packages rather than external project

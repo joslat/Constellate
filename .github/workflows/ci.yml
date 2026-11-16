@@ -47,8 +47,10 @@ jobs:
       - name: Build
         run: dotnet build Constellate.slnx --configuration Release --no-restore
       - name: Test
+        timeout-minutes: 30
         # Bound project-level resource overlap; tests retain their own concurrency coverage.
-        run: dotnet test Constellate.slnx --configuration Release --no-build -m:1 --logger "trx;LogFilePrefix=ci"
+        # End an individual hung test without collecting memory dumps.
+        run: dotnet test Constellate.slnx --configuration Release --no-build -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger "trx;LogFilePrefix=ci"
       - name: Report bounded native capture status
         if: always() && runner.os == 'Windows'
         shell: pwsh
