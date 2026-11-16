@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceFingerprint": "8bcd32f0faf562cc606706ce2b382917769a08ca0cad80695feb811941234e4a",
-  "updatedAt": "2026-11-16T07:51:27.9550218+00:00",
+  "sourceFingerprint": "627dc8d52c782433791f0edb1a6030fbf4b9d7531faa85e9268c5c0a253142ae",
+  "updatedAt": "2026-11-16T08:01:07.9586640+00:00",
   "timezone": "Europe/Zurich",
   "headline": "The recorded loop works. The live Copilot connection is next.",
   "summary": "Core ledger, tools, app views and controlled composer are verified. The remaining critical path is an owned Copilot session, its private tools connection, and the complete live recording.",
@@ -17,10 +17,10 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "fb162ff + local integration assertions",
+    "revision": "5c194b4",
     "platform": "Windows",
-    "command": "dotnet test Constellate.slnx -c Release",
-    "passed": 413,
+    "command": "dotnet test Constellate.slnx -c Release --no-restore",
+    "passed": 443,
     "failed": 0,
     "skipped": 0,
     "note": "Latest full local solution run. The Memory project still includes one scaffold test; its feature is not implemented.",
@@ -43,7 +43,7 @@
       ],
       [
         "AHP recorder",
-        84
+        114
       ],
       [
         "Hook helper",
@@ -80,7 +80,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/43802937321",
-    "note": "This earlier checkpoint passed all three platforms. Latest additions still need the next CI run."
+    "note": "Earlier green checkpoint. Run43826855444: Windows413 pass, macOS/Linux fail a fixture race. Reviewed repair is now integrated;443 tests pass locally, remote rerun pending. Dashboard freshness passed all three platforms."
   },
   "gates": [
     {
@@ -114,14 +114,14 @@
   ],
   "next": [
     {
-      "task": "C5",
-      "title": "Integrate the reviewed SDK lifecycle",
-      "reason": "113 candidate tests pass; both independent reviews closed Git isolation and cleanup fixes. Integration is next."
+      "task": "C3",
+      "title": "Verify the repaired cross-platform tests",
+      "reason": "Reviewed fixture repair is integrated;443 local tests pass. Re-run all three CI platforms."
     },
     {
       "task": "C6",
-      "title": "Prove one owned Copilot session",
-      "reason": "Run a scoped compatibility check only after source review; preserve exact identity and workspace."
+      "title": "Measure the missing SDK binding facts",
+      "reason": "Creation and owned cleanup work. Diagnose strict observation with sanitized facts before granting tools."
     },
     {
       "task": "B6",
@@ -302,11 +302,11 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Read-only feasibility is proven. The reviewed SDK-owned route awaits integration and actual proof.",
+      "summary": "SDK creation and owned cleanup work; strict binding remains unproven. The reviewed CI fixture repair awaits remote verification.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "candidate accepted",
-        "design": "candidate accepted",
+        "correctness": "repair accepted; CI pending",
+        "design": "accepted",
         "report": "reviews/2026-11-16-owned-session-binding.md"
       },
       "tasks": [
@@ -329,8 +329,8 @@
         {
           "id": "C3",
           "title": "Safe original-ticket recovery component",
-          "status": "done",
-          "detail": "84 synthetic AHP cases, including malformed explicit rejection, late replies and cleanup authority.",
+          "status": "review",
+          "detail": "Deterministic completion barrier integrated at5c194b4; strict rejection unchanged.114 recorder and443 solution tests pass locally; all-OS rerun pending.",
           "phase": "live",
           "evidence": []
         },
@@ -345,16 +345,16 @@
         {
           "id": "C5",
           "title": "SDK-owned empty-session lifecycle",
-          "status": "review",
-          "detail": "113 candidate tests at4f4d10e; both reviews closed Git isolation and owning cleanup fixes. Integration pending; no actual SDK session yet.",
+          "status": "done",
+          "detail": "Integrated in2a5c628; both reviews closed isolation/cleanup fixes;113 recorder tests and442 solution tests pass locally.",
           "phase": "live",
           "evidence": []
         },
         {
           "id": "C6",
           "title": "Actual SDK session and private connector proof",
-          "status": "planned",
-          "detail": "Fresh owned workspace; exact returned ID/context; model provider stays unknown if absent.",
+          "status": "active",
+          "detail": "One actual empty SDK create acknowledged; strict binding observation failed. Only that owned session was deleted and shutdown returned; no prompt/tools/UI.",
           "phase": "live",
           "evidence": []
         },
@@ -747,6 +747,26 @@
     }
   ],
   "activity": [
+    {
+      "title": "Recovery fixture repaired;443 tests pass",
+      "detail": "Both independent reviews accepted the deterministic original-response barrier. Production rejection and cleanup invariants are unchanged."
+    },
+    {
+      "title": "Recorded replay reverified",
+      "detail": "21 authored events, correct stale holder and provenance; terminal-only verification exited0 with UI uninitialized."
+    },
+    {
+      "title": "SDK creation acknowledged, binding unproven",
+      "detail": "One actual empty session created and was deleted with confirmed owned cleanup; observation failed safely. No prompt, tools, credentials or UI."
+    },
+    {
+      "title": "Current integration442 tests pass",
+      "detail": "The reviewed SDK lifecycle is integrated; latest full Windows solution run has0 failures/skips."
+    },
+    {
+      "title": "New CI regression under repair",
+      "detail": "macOS job133162631421 fails malformed explicit creation-error assertions. Earlier281-test all-OS proof remains historical."
+    },
     {
       "title": "Visual progress dashboard accepted",
       "detail": "Eight tracks, 62 milestones, offline filters and next-task links verified; source/output freshness checks reject stale snapshots."

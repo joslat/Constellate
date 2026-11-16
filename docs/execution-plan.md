@@ -11,15 +11,15 @@ not approve contracts or change product scope.
 - Goal: amended to include that full authority and verified active through native goal readback.
 - Contracts: P1-P9 applied, independent correctness/design review accepted, and all six findings fixed with failing-before/passing-after regression evidence.
 - Current work: the requested [visual progress dashboard](progress.html) is verified and reviewed;
-  integrate the reviewed SDK-owned empty-session lifecycle and establish positive live Copilot binding. The
+  repair the cross-platform recorder fixture race, then measure missing strict SDK binding facts. The
   session-bound MCP bridge, recorded Timeline/Memory and live composer components are integrated.
 - Recorded-loop evidence: real A/B/E process/HTTP/MCP/Relate loop, canonical app parity and the
   isolated D/H launcher pass. The launcher imports authored events; it does not execute a harness.
   Native desktop visual acceptance remains outstanding; headless comparisons cover the three
   Workspace moments. This is Gate1 implementation readiness, not whole-track or live-loop completion.
-- Latest integrated command: `dotnet test Constellate.slnx -c Release` on fb162ff plus the
-  coordinator's behavior-receipt integration assertions: exit0, 413 passed, 0 failed, 0 skipped.
-  Contracts68, A31, Mind6, Host66, C84+4, D53, E31+10, F59, G1. G's one scaffold test is
+- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore` on5c194b4:
+  exit0, 443 passed, 0 failed, 0 skipped.
+  Contracts68, A31, Mind6, Host66, C114+4, D53, E31+10, F59, G1. G's one scaffold test is
   explicitly not implemented memory evidence. The H launcher is integrated in421dc3c; its
   root-checkout verification exits0 and its owned child was confirmed stopped.
 - Readiness review: [independent findings](reviews/2026-11-16-plan-readiness.md); milestone slices and shared ownership recorded in [track-increments.md](track-increments.md).
@@ -46,6 +46,29 @@ not approve contracts or change product scope.
   automation or native UI launches. Continue repository work and automated tests; native/manual
   acceptance remains unrun. Keep progress-data.json and progress.html current under rule7.
 
+### Follow-up checkpoint2a5c628
+
+The reviewed SDK candidate is integrated. `dotnet test Constellate.slnx -c Release` exits0:
+442 passed,0 failed,0 skipped; AHP113 replaces84 and all other suite counts remain unchanged.
+One actual headless empty SDK session was created with a matching acknowledgement. Strict binding
+observation failed with InvalidDataException. Its own local attachment was disposed, deletion was
+acknowledged, shutdown returned and uncertainty stayed false (1.06seconds). No prompt, tool,
+credential/authentication flow, existing session or UI action ran. Actual binding remains open;
+measure sanitized metadata/start/context predicates before changing that strict boundary.
+
+CI43826855444 at384a870 completed: Windows passes413 tests, macOS and Linux fail malformed
+explicit-create-error recovery assertions; the owner is diagnosing a deterministic repair.
+The dashboard generator/freshness step passed on all three platforms. The older281-test
+three-platform checkpoint remains historical; do not label the latest code all-platform green.
+
+The reviewed fixture repair37907ab is integrated in5c194b4. Correctness reviewer
+contract_tool_review and independent root design review accepted actual correlated-task settlement
+instead of a reader-ordering barrier; production code and strict rejection/cleanup assertions are
+unchanged. A controlled held completion reproduced1failure before the fix;9focused cases and114
+recorder tests pass. Root's full solution run now passes443 tests. A new remote CI run is required.
+`./demo/replay.ps1 -Verify -Moment Passing` also exits0:21 authored/applied events, only chat1 stale,
+correct passing-check path to the sentence, UiInitialized=false. Its owned PID65564 is absent after exit.
+
 ## Evidence already available
 
 The [build-start report](build-start-report.md) and [full command output](build-start-command-output.md)
@@ -66,7 +89,7 @@ record the 15 November run. These are historical results, not checks rerun on 16
 |---|---|---|---|
 | A Store | Reviewed/integrated;31 real tests, host loop and portable Markdown identity pass | Later live configuration | Live persistence/recovery and later shared-store integrations |
 | B Mind host | Reviewed/integrated;66+6 tests; private one-session stdio bridge | Positive live session binding | Real chats using the four tools; composer remains human-only |
-| C Recorder | Integrated84 AHP+4 helper tests; SDK candidate113 tests under review | Positive owned-session and private connector proof | Real Copilot events within a second, with calls/stops and exact file identities |
+| C Recorder | Integrated113 AHP+4 helper tests; actual SDK creation/cleanup, binding unproven; fixture repair active | Positive owned-session and private connector proof | Real Copilot events within a second, with calls/stops and exact file identities |
 | D App | Reviewed/integrated53 tests; Workspace, Timeline, ledger Memory, feed/composer | Live startup and connector wiring | Actual live interaction, remaining views and native/manual acceptance |
 | E Fixture/checks | Reviewed/integrated10+31 tests; process checks, AgentEval, exact-artifact receipts | Actual session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | Reviewed strict source/policy59 tests; one actual quota-only probe | Account/reset semantics and source comparison; later ordered additions | Copilot gauge agrees with source; hand-over session reads the mind |
@@ -88,8 +111,8 @@ integration revision, acceptance outcome and remaining risks. Use docs/reviews/ 
 ## Next actions
 
 1. Validate and maintain the offline visual dashboard; preserve the recorded loop and exact commands.
-2. Integrate C's independently reviewed SDK candidate, including isolated Git initialization and
-   single-owner bounded runtime cleanup. No source-only result establishes actual session binding.
+2. Repair the scheduler-dependent recovery test with a deterministic completion barrier, then add
+   sanitized SDK observation diagnostics. No source-only result establishes actual session binding.
 3. Prove one newly owned empty SDK session and a private tool connection before sending a task;
    caller metadata cannot create host authority. Do not touch unrelated existing sessions.
 4. Capture actual live turns, tools, stops and exact file versions, then wire D's startup/feed and

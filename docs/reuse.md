@@ -89,3 +89,9 @@ copied or reference checkout built/run. Fresh Constellate adapters assert an obs
 before an exact artifact version and compare actual control bytes. They do not infer model use,
 transport acknowledgement or absence of intermediate edits. See
 src/Constellate.Checks/BehaviorChecks.md. No external project path or second database was added.
+
+The same unchanged GitHub.Copilot.SDK1.0.31 package and pinned CLI1.0.109 now support C's owned
+empty-session lifecycle. Its sources/DTO documentation informed fresh isolation, observation and
+cleanup code; no SDK source was copied. The separate SDK/CLI licensing and final notice-retention
+requirements above apply to C as well. The first isolated headless probe created/deleted one empty
+session without a prompt or tools; strict binding failed safely and remains unproven.

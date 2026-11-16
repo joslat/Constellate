@@ -57,3 +57,43 @@ The owner committed the reviewed five-path candidate as4f4d10e in the recorder w
 remains pending. No actual SDK session/model/private connector has run. Full preflight notes
 remain in the recorder worktree until their reviewed integration; this report records the measured
 outcome without claiming that worktree source is already in main.
+
+## Integrated SDK lifecycle and first actual headless probe
+
+The candidate and preflight note are now integrated in2a5c628. The complete command
+`dotnet test Constellate.slnx -c Release` exits0 with442 passed,0 failed,0 skipped, including113
+AHP tests. This supersedes the earlier candidate-only integration status above.
+
+The coordinator built a local ignored probe project referencing the public recorder facade and ran:
+
+```powershell
+dotnet build .relate/sdk-empty-probe/sdk-empty-probe.csproj -c Release
+dotnet run --project .relate/sdk-empty-probe/sdk-empty-probe.csproj -c Release --no-build
+```
+
+Build:0 warnings/errors. The probe created one fresh private workspace/state and called CreateAsync,
+ObserveBindingAsync, CloseAsync, and finally DisposeAsync on that one launcher. Actual creation
+acknowledged the generated identity. Strict observation threw InvalidDataException. Final output:
+Attempted=true, Acknowledged=true, BindingVerified=false, LocalAttachmentDisposed=true, Deleted=true,
+WasUncertain=false, ShutdownReturned=true;1.06seconds. The process returned failure, not a binding.
+A read-only process check found0 remaining executables under the owned probe/recorder build paths.
+No prompt, model/tool call, supplied credentials, authentication flow, existing session or UI ran.
+
+Next: fixed-enum/boolean observation diagnostics and event counts before changing the guard. A
+successful creation and cleanup do not establish the missing start/context facts. The exact source
+of rejection remains unreported; optional Git context and extra startup events are hypotheses only.
+
+CI43826855444 at384a870 completed with Windows success and macOS/Linux failure in the malformed
+explicit-error theory. The owner identified a likely fixture scheduling barrier: reader progress
+need not imply settlement of a RunContinuationsAsynchronously response wrapper. Preserve the
+no-adoption invariant and prove the fixture repair with a deterministic failing case. No production
+recovery bypass is authorized. All three progress freshness steps passed.
+
+The fixture repair37907ab is integrated in5c194b4. Independent correctness reviewer
+contract_tool_review and root design review accepted the actual retained-response completion
+barrier, unchanged strict assertions and absence of a production test hook. A controlled held
+completion reproduced1failed/8passed before the repair;9focused and114 complete C tests pass.
+Root `dotnet test Constellate.slnx -c Release --no-restore` exits0 with443 passed,0 failed/skipped.
+The terminal-only authored replay also exits0 with21 applied events and correct stale/provenance
+results; UiInitialized=false and its owned child is absent after exit. Remote repair verification,
+SDK binding diagnostics, the private connector and complete live loop remain outstanding.

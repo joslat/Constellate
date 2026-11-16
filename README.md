@@ -207,10 +207,11 @@ To run the actual process recovery checks, host/ledger integration and applicati
 dotnet test Constellate.slnx -c Release
 ```
 
-The latest integrated Windows run passed 413 tests with no failures or skips. It includes actual interrupted/
+The latest integrated Windows run passed 443 tests with no failures or skips. It includes actual interrupted/
 resumed fixture processes (R1:23/24, missing17; R2:24/24), HTTP/MCP, real Relate, exact-artifact behavior
 receipts and headless app rendering. Memory still has one scaffold test; it does not establish that feature.
-An earlier281-test checkpoint passed on Windows/macOS/Linux; the later changes await CI. Native desktop
+An earlier281-test checkpoint passed on Windows/macOS/Linux. The next413-test checkpoint passed Windows
+but exposed a recorder fixture race on macOS/Linux; its reviewed repair is integrated and awaits CI. Native desktop
 visual acceptance remains unrun. Packaged builds will remove the SDK prerequisite.
 
 ## How we build it
@@ -237,11 +238,11 @@ review state and next task. It is regenerated after material updates and checked
 | Part | State |
 |---|---|
 | Design | Done: twelve documents in [`docs/design`](docs/design), 28 mock-ups, one visual language |
-| Recorded loop | Store, host, process/behavior checks and authored replay integrated; latest solution413 Windows tests pass |
-| Live Copilot | Read-only observation and hook-helper compatibility verified; external creation uncertain; SDK-owned identity/connector proof remains open |
+| Recorded loop | Store, host, process/behavior checks and authored replay integrated; latest solution443 Windows tests pass |
+| Live Copilot | SDK empty creation and owned cleanup measured; strict binding observation failed; private connector proof remains open |
 | App | Workspace, Timeline, ledger Memory and controlled live feed/composer implemented; actual harness/startup wiring remains open |
 | Additions and release | Strict quota source verified; usable gauge, memory layer, other harnesses, packages, snapshot and video remain open |
-| Other platforms | Earlier281-test checkpoint passed on Windows/macOS/Linux; latest changes await CI |
+| Other platforms | Earlier281-test checkpoint passed all three; later413-test run has a recorder fixture race on macOS/Linux under repair |
 
 ## What is in this repository
 
