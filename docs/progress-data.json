@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "f71de44f298af5bcac8ad4d0aa7a27227c72c6232a2916022b30c46c0031a43f",
-  "updatedAt": "2026-11-16T21:44:43.4027390+00:00",
+  "sourceFingerprint": "c8cca0e88be439e906890e9b70e16448545dff0895ccb20879820c5be9f03ee2",
+  "updatedAt": "2026-11-16T22:15:18.5123612+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Live source is quota-blocked; eligible initialization work continues.",
-  "summary": "The single reviewed fixed-route Importer attempt returned HTTP402/QuotaExceeded before model tools/source; original execution and owned cleanup settled. C7 is blocked with no retry. B7 safe initialization/configuration implementation is active within the live phase. All-platform1,328-test source acceptance remains verified; full init restore/reopen, live story and F8 remain open.",
+  "headline": "Current phase: live Copilot. Active package: B7 initialization repair.",
+  "summary": "Recorded-loop and backend gates are verified. The live phase stays open: C7 source generation is quota-blocked and F8 lacks an independent gauge reference. B7 is eligible within this phase; its latest review found a Unix file-publication safety issue, now under repair. The last integrated checkpoint passes 1,328 tests on all three platforms; the unaccepted B7 candidate is separate. Later additions have not started.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -24,7 +24,7 @@
     "passed": 1328,
     "failed": 0,
     "skipped": 0,
-    "note": "Original Root74386 terminates0:11suites1328/0/0, including585 AHP. Exact reviewed recorder source inputs match e5bf6f6. Authored replay exits0:21Applied/onlychat1stale/expectedpassingtrace/UIuninitialized; separate exactownedPID35404absence confirmed. Fresh platform CI is pending; actual source admission is unproved. Memory1 remains scaffold.",
+    "note": "Original Root74386 terminates0:11suites1328/0/0, including585 AHP. Exact reviewed recorder source inputs match e5bf6f6. Authored replay exits0:21Applied/onlychat1stale/expectedpassingtrace/UIuninitialized; separate exactownedPID35404absence confirmed. CI43953575912 verifies all three platforms at b3caf23. B7 is not integrated; actual source admission is unproved. Memory1 remains scaffold.",
     "suites": [
       [
         "Contracts",
@@ -116,8 +116,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Implement the bounded initialization/configuration slice",
-      "reason": "Audit and source scope are recorded. Build safe merging and private bridge handoff in the owned Mind.Host worktree with meaningful tests and both reviews. Keep full .mind restore/stable-store integration requirements open."
+      "title": "Repair safe Unix initialization publication, then recheck",
+      "reason": "The four original findings are closed, but correctness found a required Unix atomic-replacement/permission issue in candidate8b1f170. Repair it, run affected checks and obtain both final reviews before integration. Full B7 also retains shared-mind restore and stable App reopening acceptance."
     },
     {
       "task": "C7",
@@ -254,12 +254,12 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Four tools, human approval boundary and private bridge work; live binding is open.",
+      "summary": "Tools, exact human approval and the private bridge are verified. Current B7 initialization is under repair after review; full restore/reopen and live-loop acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "accepted",
-        "design": "accepted",
-        "report": "reviews/2026-11-16-stdio-bridge.md"
+        "correctness": "B7: required Unix publication fix open",
+        "design": "prior four fixes accepted; new repair awaits review",
+        "report": "reviews/2026-11-16-workspace-initialization.md"
       },
       "tasks": [
         {
@@ -332,10 +332,12 @@
           "id": "B7",
           "title": "Non-destructive init and connector configuration",
           "status": "active",
-          "detail": "First initialization/configuration source slice is being implemented in the clean mind-host worktree from b69f7fd: explicit bounded plan/apply, byte-preserving config edits, ignored recovery staging and private environment handoff. Deterministic concurrency/cancellation tests are being added. Full .mind restore/stable App integration remains open; no new test result or native attachment is claimed.",
+          "detail": "Both rechecks close the original four findings at8b1f170; focused39/fullHost123 pass on Windows. Correctness finds one new required High Unix issue: File.Replace can lose a concurrent edit and widen target permissions. The owner is repairing safe platform publication; new reviews and real platform checks remain required. No Root initialization or integration is claimed. Full B7 also needs shared-mind restore and stable App reopening.",
           "phase": "live",
           "evidence": [
-            "tracks/B-workspace-initialization-increment.md"
+            "tracks/B-workspace-initialization-increment.md",
+            "reviews/2026-11-16-workspace-initialization.md",
+            "reviews/2026-11-16-shared-mind-startup-audit.md"
           ],
           "dependsOn": [
             "B5",
@@ -348,7 +350,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "planned",
-          "detail": "Backend workflow APIs and controlled provenance are reviewed/integrated; full repaired solution1257/0/0 passes. Actual four-chat workflow and durable story still require backend exit, D10 public actions and quota-permitted actual source. They share the live-run evidence cohort.",
+          "detail": "The backend exit gate and D10 public workflow implementation are verified. The complete four-chat run still needs actual captured source, the user's real composer approval, passing checks and saved live evidence. C7's quota rejection prevents that run; it remains part of the joint live acceptance work.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
@@ -378,12 +380,12 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Readiness, recording, execution and fixed fault diagnostics are reviewed. Fifth actual attempt reports QuotaExceeded/HTTP402; source generation awaits changed availability.",
+      "summary": "Readiness, recording and fixed-route/readback code are reviewed and verified across platforms. The single reviewed fixed-route source attempt returned HTTP402/QuotaExceeded before tools/source; actual capture awaits changed supported availability.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "handshake fixture accepted",
-        "design": "accepted",
-        "report": "reviews/2026-11-16-recorder-handshake-fixture.md"
+        "correctness": "fixed-route source and bounded evidence accepted",
+        "design": "accepted; actual source capture remains blocked",
+        "report": "reviews/2026-11-16-copilot-route-qualification.md"
       },
       "tasks": [
         {
@@ -1114,6 +1116,34 @@
     }
   ],
   "activity": [
+    {
+      "title": "Track order clarified; Unix initialization finding remains open",
+      "detail": "A-H are ownership areas spanning sequential delivery phases. The task explorer shows predecessors, phase gates and blocker reasons. Both rechecks close the prior four B7 findings, but one High Unix publication issue prevents acceptance. The owner repair is the single active package; later additions remain planned."
+    },
+    {
+      "title": "Corrected B7 candidate freezes after 39/123 green checks",
+      "detail": "Immutable8b1f170 has clean scope/index/whitespace. Original81767 focused39/0/0 and27895 fullHost123/0/0 terminate successfully. Design closes all four findings; correctness final recheck continues. No actual Root config or model/UI action occurs."
+    },
+    {
+      "title": "Full B7 startup audit records the remaining contract/store boundary",
+      "detail": "Current live bootstrap forbids rule hydration; export omits transport/session history and App creates fresh identity/store. A reviewed local import/reconciliation supplement and stable home-store composition are required. No contract/source/runtime was changed by the audit; full B7 stays open."
+    },
+    {
+      "title": "B7 owner repair starts for four source-review findings",
+      "detail": "Both initial reviews finish; three Mediums and one Low require focused fixes/regressions. Scope remains the six owned Host source/test/doc files. No Root config, model or native UI action is authorized by the failed acceptance."
+    },
+    {
+      "title": "B7 full Host checks pass; source review catches two boundary issues",
+      "detail": "Original49288 terminates0:118/0/0. Frozen six-file candidate is reviewed; required fixes cover ancestor Git checkout redirection and false active-import detection inside nested fences. Configuration has not been applied to Root and no model/UI is invoked."
+    },
+    {
+      "title": "B7 focused configuration checks pass",
+      "detail": "Original75491 terminates0:34passed/0failed/0skipped,8.8278s. Full Host original49288 is running, retained without restart. Tests include final publication/cancellation and existing transport behavior; no Copilot/model/UI is invoked."
+    },
+    {
+      "title": "B7 CLI requirements reproduce behavioral RED",
+      "detail": "Original71168 terminates1 after successful compile/restore:2failed/0passed for missing init and recognized env-handoff modes. Earlier restore/setup failures are excluded. Owner implements the source slice; no model or native UI runs."
+    },
     {
       "title": "B7 configuration implementation starts in its owned worktree",
       "detail": "Clean mind-host fast-forwards to b69f7fd. Owner adds bounded plan/apply, byte-preserving merging, private recovery staging and deterministic edit/cancellation tests. Only Host source/tests/component docs are in scope; root configs, models and later adapters are untouched."
@@ -2305,7 +2335,7 @@
       "title": "Live Copilot loop",
       "state": "active",
       "tracks": "A / B / C / D / E / F / H",
-      "reason": "Current phase: actual Copilot source/four-chat/user evidence and saved run, plus required F8 independent account-display comparison. D10/F3/F4 implementation are verified; default-route quota rejection remains recorded. Later additions stay planned.",
+      "reason": "Current phase: actual Copilot source/four-chat/user evidence and saved run, safe B7 initialization, plus F8 independent account-display comparison. D10/F3/F4 are verified. C7 quota and F8 reference blockers are explicit; B7 Unix publication repair is active. Later additions stay planned.",
       "dependsOn": [
         "backend"
       ]

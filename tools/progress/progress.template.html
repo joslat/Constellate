@@ -75,7 +75,7 @@
   document.getElementById('delivery-flow').innerHTML=data.deliveryFlow.map((gate,index)=>`<li id="gate-${esc(gate.id)}" class="${gate.state==='verified'?'done':gate.state==='active'?'active':'planned'}"><div class="eyebrow">${index+1} ${index?'after previous stage':''}</div><h3>${esc(gate.title)}</h3><span class="badge ${gate.state==='verified'?'done':gate.state==='active'?'active':'planned'}">${gate.state==='verified'?'Verified proof':gate.state==='active'?'Current gate':gate.state==='cut'?'Cut (recorded)':'Waits for predecessor'}</span><p>${esc(gate.tracks)}</p><p>${esc(gate.reason)}</p>${gate.state==='cut'?`<p><strong>Cut:</strong> ${esc(gate.cutReason)}</p>`:""}</li>`).join('');
   const dependencySelect=document.getElementById('dependency-task');
   dependencySelect.innerHTML=tasks.map(task=>`<option value="${task.id}">${task.id} / ${esc(task.title)}</option>`).join('');
-  dependencySelect.value='C7';
+  dependencySelect.value=tasks.find(task=>['active','review'].includes(task.status))?.id || data.next[0]?.task || tasks[0].id;
   function renderDependencies() {
     const selected=taskById.get(dependencySelect.value);
     const successors=tasks.filter(task=>task.dependsOn.includes(selected.id));
@@ -104,7 +104,7 @@
   const complete = data.tracks.filter(track => track.wholeTrackComplete).length;
   const stats = [
     [total('done'),'Milestones verified',`${tasks.length} milestones explicitly tracked`,'primary'],
-    [total('active') + total('review'),'Active or in review',`${total('blocked')} uncertain · ${total('planned')} planned`,''],
+    [total('active') + total('review'),'Active or in review',`${total('blocked')} blocked · ${total('planned')} planned`,''],
     [`${complete} / ${data.tracks.length}`,'Whole tracks signed off','Core increments can pass while later scope remains.',''],
     [data.checkpoint.passed,'Integrated tests passed',`${data.checkpoint.failed} failed · ${data.checkpoint.skipped} skipped · ${data.checkpoint.platform}`,'primary']
   ];

@@ -50,3 +50,23 @@ closes the mapping, phase/cohort semantics and all three required corrections by
 Both final whitespace checks pass. Neither reviewer edits files. Correctness could not directly
 execute the local unsigned generator under its script policy; no bypass/settings change occurs.
 Root's successful Stamp/Check evidence is separate. The repaired backend platform gate stays open.
+
+## Current phase and blocker refresh
+
+The preceding H9/68-milestone/1257-test results are historical. The current map has69 milestones,
+36 verified,28 planned, one active B7, two blocked (C7/F8) and two deferred. Recorded/backend
+gates are verified; the live Copilot phase remains open. The latest integrated checkpoint has
+1328 tests passing on Windows, macOS and Linux atb3caf23, separately from unaccepted B7.
+
+This refresh leads with the active phase/package, defaults the existing dependency explorer to
+the active task, labels blocked counts accurately, adds B7 to the phase graph and replaces B's
+older accepted bridge review badge with its current open initialization finding. B8 now states
+that backend/D10 implementation already passed while actual source, composer and live evidence
+remain outstanding. C7/F8 retain explicit reasons, unblock conditions and evidence links.
+
+Independent correctness and design reviewers inspect the current docs/data/template/generated
+output and both new initialization audits, and close with no required findings. These are
+tracking-clarity reviews; neither accepts the B7 source candidate or closes its High Unix
+publication issue. Both reviewers are read-only and run no tests/runtime/UI. Root's generation,
+freshness and whitespace checks are recorded separately; no product suite or actual harness/UI
+run is added for this documentation update.

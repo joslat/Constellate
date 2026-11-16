@@ -54,6 +54,8 @@ flowchart TD
     Backend --> Gauge[F3/F4: observed Copilot gauge]
     Gauge --> Comparison[F8: independent account-display comparison]
     Backend --> Actual[Actual Copilot source and four-chat run]
+    Backend --> Init[B7: safe initialization and stable reopen]
+    Init --> Live
     Quota[C7: source-route qualification] --> Actual
     UI --> Actual
     Actual --> Cohort[A6/B8/C7/C8/D6/E6: joint live evidence]
@@ -111,6 +113,13 @@ gate, and an external blocker. Absence of a blocker never marks a task complete 
 automatically. The task map is planning/readiness information, not a scheduler or a runtime trace.
 
 ## Current work and small plan refinements
+
+The current work package is B7, not a move to the next delivery phase. Candidate8b1f170 has
+39 focused and123 full Host checks passing on Windows. Both reviews close the four original
+findings; correctness identifies one new required High Unix publication/permission issue, now
+under owner repair. That candidate is not accepted or integrated. See the
+[initialization review](reviews/2026-11-16-workspace-initialization.md). The dashboard shows this
+current review state rather than the older accepted bridge increment's review badge.
 
 One implementation package is active at a time, with coordinator integration and independent
 correctness/design reviews. Independent eligible work inside that phase can run in parallel;

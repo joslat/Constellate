@@ -29,8 +29,11 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   All prior probes remain preserved. No unchanged retry, fallback, new candidate or billing/
   account change follows. [Exact evidence and commands](reviews/2026-11-16-copilot-route-qualification.md).
 - B7 is eligible in this same live phase: B5/C2/C13 are verified and the backend gate passed.
-  It does not depend on C7. Its scope audit is complete and the bounded configuration/bridge
-  handoff slice is being implemented in the owned mind-host worktree from b69f7fd. Full B7 still
+  It does not depend on C7. The configuration/bridge candidate8b1f170 passes39 focused and123
+  full Host tests on Windows; both reviews close its four initial findings. A new required High
+  correctness finding prevents acceptance: Unix File.Replace does not atomically retain the
+  displaced file and can widen its permissions. The owner is repairing platform publication;
+  the new source needs both reviews and actual platform checks. No actual Root init ran. Full B7 still
   requires `.mind` restoration and stable App store reopening; directories/config alone are not
   that evidence. C9 and all later additions remain planned.
 - F4 code and actual public-App allowance acquisition are verified. F8 retains the required
