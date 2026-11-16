@@ -12,9 +12,10 @@ not approve contracts or change product scope.
 - Contracts: P1-P9 applied, independent correctness/design review accepted, and all six findings fixed with failing-before/passing-after regression evidence.
 - Current work: recorded-loop implementation in isolated track worktrees; A coordinator, D app worker, E fixture/checks worker and B host worker.
 - Track implementation: E's reviewed first increment is integrated (5310082, wiring6120183).
-  A's reviewed 27-test store increment is committed on its track branch3df941b; shared MindPolicy
-  wiring and host integration remain. B's 27-host/6-policy-test increment and C's 17-test feasibility
-  spike are ready for independent review. D's actual headless frame/screens are being finalized.
+  A's reviewed28-test store increment with shared MindPolicy is integrated50354a2. B's reviewed
+  34-host/6-policy-test increment is integratede79bec6. Their real HTTP/MCP/Relate/fixture loop is
+  being implemented. C's reviewed29-test feasibility spike is integrated2b12d8b. D's six-test actual
+  headless frame/screens are frozen for independent review; native preview process is cleaned up.
 - Readiness review: [independent findings](reviews/2026-11-16-plan-readiness.md); milestone slices and shared ownership recorded in [track-increments.md](track-increments.md).
 - Git baseline: f7fff53 established the reviewed contracts/design/scaffold (192 files); local
   binaries/stores/reference paths remain ignored. Owned worktrees exist under .worktrees/ for
@@ -40,10 +41,10 @@ record the 15 November run. These are historical results, not checks rerun on 16
 
 | Track | State | Prerequisite | Acceptance evidence required |
 |---|---|---|---|
-| A Store | 27 real tests pass; reviews closed; integration pending | Shared MindPolicy wiring, B integration | Real Relate tests; chat-1 through FindStaleAsync; seed/replay parity |
-| B Mind host | Initial Gate 1 implementation; reviews running | A for real integration; init later | Scripted eight-step client without harness/window |
-| C Recorder | Feasibility YES; review pending | Gate 1 for live work | Real Copilot events within a second, with calls/stops; Agent Host decision by 19 November |
-| D App | Implementing Gate 1 | Approved contracts; authored fixture first | Current mockup comparisons for each required view |
+| A Store | Reviewed/integrated;28 real tests pass | B end-to-end integration | Real Relate tests; chat-1 through FindStaleAsync; seed/replay parity |
+| B Mind host | Reviewed/integrated;34+6 tests pass; real loop next | Init/config later | Scripted eight-step client without harness/window |
+| C Recorder | Reviewed feasibility YES;29 tests pass | Gate 1 for live work | Real Copilot events within a second, with calls/stops; Agent Host decision by 19 November |
+| D App | Initial six-test increment; reviews running | A/B lifetime wiring | Current mockup comparisons for each required view |
 | E Fixture/checks | First increment reviewed/integrated; 10+13 tests pass | B/A for receipt integration | Actual R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | Not started | Gate 1 for first reader; Gate 2 for later additions | Copilot gauge agrees with source; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
@@ -53,7 +54,8 @@ record the 15 November run. These are historical results, not checks rerun on 16
 
 Implementation reviews now include the [fixture increment](reviews/2026-11-16-fixture-increment.md)
 and [store increment](reviews/2026-11-16-store-increment.md); acceptance remains bounded to verified
-slices and integration dependencies. The [contract-package review](reviews/2026-11-16-contract-package.md)
+slices and integration dependencies. See also [host](reviews/2026-11-16-host-increment.md) and
+[recorder feasibility](reviews/2026-11-16-recorder-feasibility.md). The [contract-package review](reviews/2026-11-16-contract-package.md)
 records two independent analyses, combined-proposal findings, fixes and re-review. Its final identity
 conditions are included in the package; the user subsequently approved it and delegated future build decisions.
 For each track record the implementation revision,

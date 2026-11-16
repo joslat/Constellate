@@ -65,3 +65,12 @@ download/check command and CI setup. Ran tools/relate/Get-Relate.ps1 on Windows:
 win-x64, SHA25608f3e1ba00737c4600b73605ad8fa576b5eee7706bb03dd33e05d9276836ae4a.
 git diff --check returned exit0. Downloaded executables remain ignored. macOS/Linux downloads and
 CI jobs have not run locally or remotely in this increment.
+
+## Shared-policy integration follow-up
+
+Reviewed follow-up50354a2 wires A to MindPolicy and removes duplicated proposal, approval identity,
+text and summary policy. Runtime checksum verification embeds the same releases.json used by the
+acquisition script. A new test rejects an unverified executable before process startup or store
+creation. Focused verification passed2 tests; the full real-store suite then passed28,0 failed,
+0 skipped. The independent design reviewer accepted these changes and closed the remaining
+integration condition. A and B are now integrated; their actual cross-process loop is next.

@@ -32,6 +32,14 @@ Tests cover message fragmentation, reverse-request refusal, cancellation/disconn
 binary-frame rejection, RPC errors/negotiation, stale/malformed discovery and token redaction.
 Only Ahp source/tests changed; Hooks is unchanged and no package/project was added.
 
-Not run: independent reviews, new live notifications, action-to-SceneEvent normalization, host
+Correctness reviewer plan_scope_review found raw status/protocol diagnostics could print sensitive
+untrusted metadata. Three secret-bearing regressions failed before fixes. Status now requires Int32
+and protocol is a canonical numeric version; other values say not reported. Full29 tests passed
+afterward; no live probe was repeated. Correctness re-review closed the finding. Independent design
+reviewer recorder_design_review inspected all new files, boundaries, cancellation/bounds/privacy and
+read-only methods and reported no actionable findings. Both reviews were read-only, without reruns.
+Reviewed commit2b12d8b is integrated. Whole-track acceptance remains pending the later live work.
+
+Not run: new live notifications, action-to-SceneEvent normalization, host
 ingestion, Git file watcher, hook/installed-helper compatibility, sub-agent/worktree capture,
 second harness or macOS/Linux runtime. Those remain required in the later track slices.
