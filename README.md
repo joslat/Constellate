@@ -207,7 +207,7 @@ To run the actual process recovery checks, host/ledger integration and applicati
 dotnet test Constellate.slnx -c Release
 ```
 
-The latest integrated Windows run passed 754 tests with no failures or skips. It includes actual interrupted/
+The latest integrated Windows run passed 782 tests with no failures or skips. It includes actual interrupted/
 resumed fixture processes (R1:23/24, missing17; R2:24/24), HTTP/MCP, real Relate, exact-artifact behavior
 receipts and headless app rendering. Memory still has one scaffold test; it does not establish that feature.
 CIbbe884d also passes754 tests on Windows/macOS/Linux. The reviewed MCP negotiation/fixture repair
@@ -215,6 +215,10 @@ passes fresh Windows CI after the earlier protocol-metadata comparison failure. 
 readback crash remains unexplained after a successful rerun and10 further focused passes; bounded
 diagnostics now preserve future failures.
 Native desktop visual acceptance remains unrun. Packaged builds will remove the SDK prerequisite.
+
+A fresh headless no-model SDK run also commits52 observations through the HTTP host into Relate:
+four starts, four acknowledged ends and44 raw-only events. Accepted receipts, native cleanup and the
+app's pure read model verify. Model prompts, source-tool execution and the full live loop remain unrun.
 
 ## How we build it
 
@@ -240,8 +244,8 @@ review state and next task. It is regenerated after material updates and checked
 | Part | State |
 |---|---|
 | Design | Done: twelve documents in [`docs/design`](docs/design), 28 mock-ups, one visual language |
-| Recorded loop | Store, host, process/behavior checks and authored replay integrated; latest solution754 Windows tests pass |
-| Live Copilot | Actual four-context authentication/exact-six tools/cleanup verified without model; recorder, coding and live capture remain open |
+| Recorded loop | Store, host, process/behavior checks and authored replay integrated; latest solution782 Windows tests pass |
+| Live Copilot | Actual four-context authentication/exact-six tools and52-event recording/cleanup verified without model; bounded execution and actual coding remain open |
 | App | Workspace, Timeline, ledger Memory and controlled live feed/composer implemented; actual harness/startup wiring remains open |
 | Additions and release | Strict quota source verified; usable gauge, memory layer, other harnesses, packages, snapshot and video remain open |
 | Other platforms | CIbbe884d passes754 tests on Windows/macOS/Linux,0 failures/skips |

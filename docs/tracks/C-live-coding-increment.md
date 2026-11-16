@@ -76,8 +76,13 @@ never canonical substitutes. Keep the exporter snapshot/control independent.
 
 1. Shared owned run/session lifetime and bounded source tools, with existing-login/offered-tool
    compatibility gates. Tests cover wrong-handle/role/path, redirection, changed-content retries and cleanup.
-2. Recorder correlation/outbox and abort/drain. Test early/duplicate/late events, overflow, lost receipts,
-   cancellation/complete-task races and no duplicate host packet/proposal effects.
+2. Recorder correlation/outbox and abort/drain. Phase2a is reviewed/integrated in d361112, with367
+   AHP tests and an actual52-event no-model SDK/HTTP/Relate/pure-app check. A controlled snapshot
+   overflow finding was reproduced, fixed and independently re-reviewed. Native-tail completeness
+   stays not reported. Phase2b is next: one-active-context execution, scoped permission/inference
+   leases including outbound WebSocket messages, retained Send/explicit Abort and bounded terminal/
+   idle/source/outbox drain. Test cancellation, completed-task races, wrong actor/session/tool,
+   uncertainty and refusal of subsequent execution; keep EmptyLauncher permanently denied.
 3. Four-stage composition with actual source compilation, R1 failure and R2 pass, unchanged exporter,
    stale holders and provenance. A real human's exact composer words remain required between proposer
    and fixer; no controller-generated approval can satisfy the live loop.

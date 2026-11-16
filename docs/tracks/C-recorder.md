@@ -4,12 +4,16 @@ Build authority: P1-P9 is approved and autonomous build decisions are delegated;
 
 Status: read-only AHP feasibility, hook-helper compatibility, owned SDK identity and private four-tool
 catalogue are verified. The [reviewed coding foundation](../reviews/2026-11-16-coding-foundation.md)
-and discovery/shared-state correction pass339 AHP tests and Hooks4; full integration passes696. A fresh
+and reviewed recorder/outbox pass367 AHP tests and Hooks4; full integration passes782. A fresh
 [actual four-context preflight](../reviews/2026-11-16-four-context-preflight.md) verifies binding
 and authentication for all four contexts, initial/final exact-six tool sets, every bridge/session/
 runtime cleanup acknowledgement and0remaining processes/descriptors in5.19seconds. No model ran.
-Next build recorder correlation/outbox, then reviewed bounded execution/abort/drain and scoped
-native tool/inference gates. Actual model coding/turns/files/stops remain open.
+The [reviewed recorder/outbox](../reviews/2026-11-16-coding-recorder.md) also passes an actual fresh
+6.22second no-model SDK/HTTP/Relate run:52 committed observations, four starts, four acknowledged
+ends,44 raw-only events, clean receipts/drain/cleanup and correct pure app state. No source callbacks,
+model prompt or native UI; native-tail completeness stays not reported. Next: reviewed bounded
+execution/abort/drain and scoped native permission/inference gates. Actual model coding and source
+tool execution, latency and the complete live story remain open.
 Next follow [the production coding increment](C-live-coding-increment.md). Use a separate track/recorder worktree. Follow [track-increments.md](../track-increments.md)
 and the two independent review rounds in [execution-rules.md](../execution-rules.md).
 
@@ -75,8 +79,9 @@ dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Te
 ```
 
 They now cover the measured AHP/hook and owned-SDK components; see current root execution/review
-records for scoped results. The public recorder startup is still the read-only AHP spike; a
-production coding/recorder entry point remains to implement. Supply exact live-capture commands
+records for scoped results. The public command-line recorder startup is still the read-only AHP
+spike; the reviewed coding facade now supports recording without a prompt. Its controlled model
+execution and production startup composition remain to implement. Supply exact live-capture commands
 when implemented. Report commands and full
 output, what did not run, and the active route to the coordinator and end-of-day README session.
 

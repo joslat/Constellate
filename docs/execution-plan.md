@@ -12,24 +12,28 @@ not approve contracts or change product scope.
 - Contracts: P1-P9 applied, independent correctness/design review accepted, and all six findings fixed with failing-before/passing-after regression evidence.
 - Current work: the requested [visual progress dashboard](progress.html) is verified and reviewed;
   the C production foundation is independently reviewed/integrated: four owned
-  contexts, role-scoped source tools, diagnostics and discovery/shared-state correction,339 recorder
-  tests passing. The [fresh exact-six no-model preflight](reviews/2026-11-16-four-context-preflight.md)
+  contexts, role-scoped source tools, diagnostics, discovery/shared-state correction and a
+  [reviewed recorder/outbox](reviews/2026-11-16-coding-recorder.md),367 recorder tests passing.
+  The [fresh exact-six no-model preflight](reviews/2026-11-16-four-context-preflight.md)
   passes in5.19seconds: all four bindings/authentication, initial/final exact4Mind+2source tool
   metadata and all deletion/bridge/runtime acknowledgements verify.0ledger/source changes,
   uncertainty/overflow false,0remaining owned processes/descriptors. Earlier retained failed runs
-  stay untouched. Next design recorder correlation/outbox, then bounded send/abort/drain and native
-  permission/inference gates before any model execution. The
+  stay untouched. A second fresh6.22second actual SDK/HTTP/Relate run commits52 observations:
+  four starts, four acknowledged ends and44 raw-only events. Receipts/drain/cleanup and the pure
+  app read model verify, with0 owned processes/descriptors remaining. No model/source tool/UI ran;
+  native-tail completeness stays not reported. Next: bounded send/abort/drain and native
+  permission/inference gates, with two independent reviews before model execution. The
   session-bound MCP bridge, recorded Timeline/Memory and live composer components are integrated.
 - Recorded-loop evidence: real A/B/E process/HTTP/MCP/Relate loop, canonical app parity and the
   isolated D/H launcher pass. The launcher imports authored events; it does not execute a harness.
   Native desktop visual acceptance remains outstanding; headless comparisons cover the three
   Workspace moments. This is Gate1 implementation readiness, not whole-track or live-loop completion.
-- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet` on e084a55:
-  exit0,754 passed,0 failed,0 skipped.
-  Contracts123, A31, Mind6, Host69, C339+4, D53, E31+38, F59, G1. G's one scaffold test is
+- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet` on d361112:
+  exit0,782 passed,0 failed,0 skipped.
+  Contracts123, A31, Mind6, Host69, C367+4, D53, E31+38, F59, G1. G's one scaffold test is
   explicitly not implemented memory evidence. The H launcher is integrated in421dc3c; its
-  `./demo/replay.ps1 -Verify -Moment Passing` was repeated on e084a55: exit0,21 authored Applied events,
-  only chat1 stale, correct passing-check provenance and UiInitialized=false. Owned child43448
+  `./demo/replay.ps1 -Verify -Moment Passing` was repeated on d361112: exit0,21 authored Applied events,
+  only chat1 stale, correct passing-check provenance and UiInitialized=false. Owned child32032
   was confirmed absent after exit. This replay executes neither a harness nor a recovery check.
 - Readiness review: [independent findings](reviews/2026-11-16-plan-readiness.md); milestone slices and shared ownership recorded in [track-increments.md](track-increments.md).
 - Git baseline: f7fff53 established the reviewed contracts/design/scaffold (192 files); local
@@ -139,7 +143,7 @@ record the 15 November run. These are historical results, not checks rerun on 16
 |---|---|---|---|
 | A Store | Reviewed/integrated;31 real tests, host loop and portable Markdown identity pass | Later live configuration | Live persistence/recovery and later shared-store integrations |
 | B Mind host | Reviewed/integrated;69+6 tests; scoped bridge and per-connection protocol correction | Actual model tool use and recorder/startup composition | Real chats using the four tools; composer remains human-only |
-| C Recorder | Integrated339 AHP+4 helper tests; actual four-context auth/exact-six/cleanup verified without model | Recorder/outbox, bounded coding and live event/file capture | Real Copilot events within a second, with calls/stops and exact file identities |
+| C Recorder | Integrated367 AHP+4 helper tests; actual no-model SDK/HTTP/Relate recording and pure app state verified | Bounded coding, native permission/inference gates and actual model/file capture | Real Copilot events within a second, with calls/stops and exact file identities |
 | D App | Reviewed/integrated53 tests; Workspace, Timeline, ledger Memory, feed/composer | Live startup and connector wiring | Actual live interaction, remaining views and native/manual acceptance |
 | E Fixture/checks | Reviewed/integrated38+31 tests; exact-source runner, exporter prerequisites, process checks, AgentEval and receipts | Actual session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | Reviewed strict source/policy59 tests; one actual quota-only probe | Account/reset semantics and source comparison; later ordered additions | Copilot gauge agrees with source; hand-over session reads the mind |
@@ -161,9 +165,10 @@ integration revision, acceptance outcome and remaining risks. Use docs/reviews/ 
 ## Next actions
 
 1. Validate and maintain the offline visual dashboard; preserve the recorded loop and exact commands.
-2. Follow [the next C increment](tracks/C-live-coding-increment.md): implement/review the production coding/controller and recorder path, preserving the no-prompt
-   empty facade and positive ownership. Research existing-login/no-interactive auth and exact offered
-   tool names before model use; no arbitrary shell/file/adoption/approval APIs.
+2. Follow [the next C increment](tracks/C-live-coding-increment.md): implement/review bounded execution,
+   native permission/inference leases and abort/drain, preserving the no-prompt empty facade and
+   positive ownership. Actual existing-login/exact-six and recording proofs pass; actual model/tool
+   execution remains unrun. No arbitrary shell/file/adoption/approval APIs.
 3. Use fresh owned contexts in one app-owned task workspace and fixed private registration per
    session; caller metadata cannot create authority. Do not touch unrelated existing sessions.
 4. Capture actual live turns, tools, stops and exact file versions, then wire D's startup/feed and

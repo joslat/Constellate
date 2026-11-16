@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "sourceFingerprint": "636242acd06981930bf5e0c78d8b645713d7998a20273acaf1ac48cdecb7548c",
-  "updatedAt": "2026-11-16T10:59:11.1737731+00:00",
+  "sourceFingerprint": "97e69d230ddb5358bdf06c70f0b75a98fe0d0f2c5b1f6dafe895126f93ba3899",
+  "updatedAt": "2026-11-16T11:22:27.9553890+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Four Copilot contexts now verify exact tool access and clean up successfully.",
-  "summary": "696 local tests pass. A fresh5.19sec no-model preflight verifies all four contexts, existing auth, exactly four Mind plus two source tools and every deletion/bridge/runtime acknowledgement.0ledger/source changes and0remaining processes/descriptors. Recorder and actual coding come next.",
+  "headline": "Real SDK observations now reach Relate and the app read model.",
+  "summary": "782 local tests pass. A fresh 6.22-second recording run without a model commits 52 observations: four starts, four acknowledged ends and 44 raw events. Receipts, cleanup and pure app state verify. Actual coding, tool execution and model latency remain next.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -17,13 +17,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "e084a55",
+    "revision": "d361112",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet",
-    "passed": 754,
+    "passed": 782,
     "failed": 0,
     "skipped": 0,
-    "note": "Latest complete local solution run. Memory still has one scaffold test, not implemented feature evidence. Fresh four-context auth/exact-six/cleanup proof also passes without model or source-tool execution.",
+    "note": "Latest complete local solution run. Memory still has one scaffold test, not implemented feature evidence. Actual SDK/HTTP/Relate recording also passes with inference disabled. Authored replay reverified on this revision: 21 events, correct stale holder/provenance, UI uninitialized.",
     "suites": [
       [
         "Contracts",
@@ -43,7 +43,7 @@
       ],
       [
         "AHP recorder",
-        339
+        367
       ],
       [
         "Hook helper",
@@ -115,13 +115,13 @@
   "next": [
     {
       "task": "C7",
-      "title": "Implement recorder correlation and durable host receipts",
-      "reason": "Actual four-context exact-six tool/auth/cleanup preflight passed. Capture real lifecycle/turn/tool identities without duplicate host packet/proposal effects before bounded coding execution."
+      "title": "Review bounded model execution and native permission gates",
+      "reason": "Recording is verified. Add one owned execution lease, exact MCP permissions and retained Send/Abort/drain before actual coding."
     },
     {
       "task": "C7",
-      "title": "Add bounded coding execution, abort and drain",
-      "reason": "Once canonical recording is ready, review scoped native tool/inference permission gates and retained send/abort/drain before actual model coding."
+      "title": "Exercise reviewed execution with actual source tools",
+      "reason": "After both independent reviews pass, run fresh owned contexts and retain their actual source snapshots. No model execution has run yet."
     },
     {
       "task": "E6",
@@ -297,12 +297,12 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Four-context authentication, exact-six tools and cleanup are verified without a model. Recorder and actual coding are next.",
+      "summary": "Four-context readiness and actual SDK/HTTP/Relate recording are verified without a model. Bounded execution and actual coding are next.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "discovery/state correction accepted",
+        "correctness": "recorder/outbox accepted after fix",
         "design": "accepted",
-        "report": "reviews/2026-11-16-sdk-discovery-replan.md"
+        "report": "reviews/2026-11-16-coding-recorder.md"
       },
       "tasks": [
         {
@@ -365,7 +365,7 @@
           "id": "C7",
           "title": "Turns, tools, stops and exact file capture",
           "status": "active",
-          "detail": "Four-context proof is C13. Reviewed native contract/MCP repair pass754 solution tests, including123 Contracts and69 Host. No-send recorder/outbox implementation is underway with13 initial failing requirements recorded. Actual model coding remains unrun.",
+          "detail": "367 recorder and 782 solution tests pass. The actual 6.22-second recording run commits 52 events: four starts, four acknowledged ends and 44 raw events. Receipts, cleanup and pure app state verify, with zero source callbacks or remaining owned processes/descriptors. Model execution, latency and the source loop remain open.",
           "phase": "live",
           "evidence": []
         },
@@ -750,6 +750,46 @@
     }
   ],
   "activity": [
+    {
+      "title": "Integrated authored replay reverified",
+      "detail": "d361112 replays 21 authored events with the correct stale holder and passing-check provenance. Exit 0, UI uninitialized, owned Relate process stopped. Bounded execution implementation is the next C assignment."
+    },
+    {
+      "title": "Actual SDK recording reaches Relate and the app read model",
+      "detail": "52canonical events,4starts/4ACKends/44raw,0pending/overflow/uncertainty; all4contexts/bridges/runtime cleaned up. Pure app shows4closed sessions and no invented words/deliveries/files/checks.6.22sec, no model/UI."
+    },
+    {
+      "title": "Recorder integration passes782 solution tests",
+      "detail": "All11 Windows suites pass0failures/skips, including367recorder checks. Actual SDK/HTTP/Relate recording probe builds next; inference stays disabled and no native UI will open."
+    },
+    {
+      "title": "Reviewed recorder integrated for full verification",
+      "detail": "6c0ddf9 includes the required snapshot repair,367owner/29independent passing checks and exact11-file scope. Full solution is running; actual recording probe follows, with inference still disabled."
+    },
+    {
+      "title": "Recorder passes both final reviews",
+      "detail": "Snapshot repair accepted; independent29focused checks pass and owner367full passes. Same11-file scope, no required findings. Full integration and fresh headless native recording follow."
+    },
+    {
+      "title": "Corrected recorder passes367 tests and enters final rechecks",
+      "detail": "Original full test handle completed without restart:367pass/0fail/0skip;29focused pass. Bounded snapshot backpressure/prefix drain preserves callback overflow and deadline cleanup semantics. Same11-file scope; native recording remains unrun."
+    },
+    {
+      "title": "Snapshot repair passes three targeted checks",
+      "detail": "Healthy reconciliation overflow was reproduced red. Async backpressure plus prefix drain now passes healthy, deadline/cleanup and genuine callback-overflow cases. Full recorder checks and independent re-review remain pending."
+    },
+    {
+      "title": "Recorder review catches self-induced snapshot overflow",
+      "detail": "A snapshot can exceed the live queue before duplicate suppression. The async snapshot path will use bounded backpressure; callbacks stay nonblocking. Controlled regression/fix and re-review precede native recording."
+    },
+    {
+      "title": "Recorder/outbox frozen for independent correctness and design reviews",
+      "detail": "Exact11-file scope and whitespace pass; focused27/full365 checks pass. Actual native/HTTP/Relate recording and pure app read-model verification remain unrun until review/integration."
+    },
+    {
+      "title": "No-send recorder candidate passes365 tests",
+      "detail": "26new cases cover start barriers, durable immutable outbox/receipts, cancellation, snapshot reconciliation and ACK-only ends. Native tail stays not reported. Final freeze/reviews next; no native/model execution yet."
+    },
     {
       "title": "754 tests pass on all three platforms",
       "detail": "Fresh CI43852609553 passes all11 suites on Windows/macOS/Linux with0failures/skips and current dashboard. The repaired protocol fixtures pass Windows; recorder implementation remains separate in its worktree."
