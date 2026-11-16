@@ -26,6 +26,15 @@ not approve contracts or change product scope.
   store, mind-host, app and fixture-and-checks, on corresponding track branches.
 - Event authority: [reviewed amendment](reviews/2026-11-16-event-authority-amendment.md) adds an
   explicit trusted EventContext argument; network event shape and ten operations remain unchanged.
+- Follow-up integration489e502: B private MCP bridge and C owned-session/portability fixes reviewed;
+  root Windows281tests pass and CI build/tests pass on Windows/macOS/Linux. The one live AHP
+  creation timed out uncertain and was not retried; live binding remains open. Original-attempt
+  ticket/recovery observability is the next C slice, before any further controlled live creation.
+- F's first quota-only diagnostic reader is reviewed/integrated (e9ec0a4);12 tests replace the
+  scaffold. Actual SDK read succeeded without a model/session. SDK missing fields silently default,
+  so its typed values are presence-unverified and cannot drive gauges. A strict live source,
+  account continuity, numeric gauge/UI and remaining F scope are still required.
+- D Timeline/Memory6a279a9 is ready for independent review; App36tests pass in its owned worktree.
 
 ## Evidence already available
 
@@ -50,7 +59,7 @@ record the 15 November run. These are historical results, not checks rerun on 16
 | C Recorder | Reviewed feasibility YES;29 AHP+4 actual helper tests; owned-session binding in progress | Bound connector for live capture | Real Copilot events within a second, with calls/stops and exact file identities |
 | D App | Reviewed Workspace/runtime28 tests; Timeline/Memory slice in progress | Live host/composer later | Current mockup comparisons for every required view and native acceptance |
 | E Fixture/checks | Gate1 process checks/receipts integrated;10+13 tests pass | Gate2 AgentEval later | Actual R1 failure and R2 pass, both reaching the store |
-| F Budget/hand-over | Not started | Gate 1 for first reader; Gate 2 for later additions | Copilot gauge agrees with source; hand-over session reads the mind |
+| F Budget/hand-over | Reviewed diagnostic reader/policy12tests; numeric live gauge not established | Strict source presence and account identity; later ordered additions | Copilot gauge agrees with source; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
 | H Demo/submission | Initial one-command authored replay integrated/tested | Live recording; freeze for final packaging | New-user run, inspectable snapshot, platform builds and submission artifacts |
 

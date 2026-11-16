@@ -23,3 +23,12 @@ The native desktop was not opened by CI; headless renders and real-store lifetim
 This is build/test evidence, not a packaged GUI or clean-machine user acceptance. Later bridge,
 owned-session and Timeline/Memory increments are outside this SHA. Fixes require a new CI run;
 macOS acceptance remains open until that run passes.
+
+## Reviewed repair rerun
+
+[Run43802937321](https://github.com/joslat/Constellate/actions/runs/43802937321) on489e502 passed
+build and tests on all three runners. This closes the two macOS test-environment findings and
+includes the reviewed B bridge and C owned-session tests. Root's same-SHA Windows command
+dotnet test Constellate.slnx -c Release also exited0:281 passed,0 failed/skipped (Host66, AHP53,
+other counts unchanged). F still had its scaffold test at this SHA. Later F diagnostic and D
+Timeline/Memory work require their own integration/rerun; no native GUI was opened by CI.

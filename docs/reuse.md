@@ -64,3 +64,18 @@ upstream, with SIL Open Font License1.1 in src/Constellate.App/Assets/Fonts/OFL.
 embedded unchanged; licence words are retained, with one trailing-space formatting cleanup.
 Avalonia12.1.6 and its Inter font package are NuGet dependencies. No reference-project file is
 proposed under Taken, and no project references an external source folder.
+
+## 16 November: Copilot quota diagnostics
+
+GitHub.Copilot.SDK1.0.31 is used unchanged from NuGet in track F (MIT package licence).
+Its package pins Copilot CLI/runtime1.0.109 and acquires/checksums the native RID archive during
+build. The bundled CLI has its own GitHub Copilot CLI licence; redistribution requires the
+unmodified runtime as part of an application with material additional functionality and retention
+of its licence/notices. Final packaging must retain those runtime and third-party notices; the
+CLI is not re-licensed by Constellate's source licence. No runtime binary is committed to Git.
+
+SDK XML/props and GitHub's official usage/billing guide supplied the quota API/sentinel fields.
+No source implementation was copied. AgentMemory's coding-clients.md, coding-contract.md and
+CodingMemory sample inventory were consulted read only for capability/provenance distinctions;
+they supplied no quota implementation. The SDK's missing-field defaults are explicitly unverified
+diagnostics and cannot drive gauges; see src/Constellate.Budget/QuotaReader.md.
