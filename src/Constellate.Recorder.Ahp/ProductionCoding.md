@@ -658,3 +658,78 @@ accept this exact source-only amendment with no required findings. Correctness i
 reran143focused tests:0failed/skipped,exit0,14seconds; its original79278handle was polled terminal.
 No solution-wide, fresh native, failed-run retry/adoption, cross-platform, model-source or UI
 acceptance is claimed by these synthetic checks.
+
+## Fixed execution failure diagnostics
+
+The coordinator's fresh attempt after the prepared-name amendment stopped on a native session.error
+before any MCP permission evaluation or source callback. HTTP admission and submitted-message
+correlation passed, but no assistant response correlated. The existing failure latch kept the attempt
+unconfirmed despite subsequent idle. Its omitted error payload cannot be reconstructed from the
+sanitized outbox, so the cause remains unknown and that attempt stays untouched. This diagnostics-only
+increment does not change permission, forwarding, failure-latch, recording, retry or cleanup decisions.
+
+CodingInferenceFacts.Http reports response count and the most recently returned HTTP status, validated
+to100–599; absent/invalid status is separate and never converted to a successful default. This is the
+typed HttpResponseMessage status, not an assertion about original wire-field presence or successful
+inference. HTTP error statuses are observations and do not add a new forwarding/retry policy.
+The first locally observed unexpected fault keeps a fixed Forward/Body stage and Io/HttpRequest/
+Cancellation/Other category. Body covers the owned response's open/read/copy/disposal lifecycle.
+UnexpectedNativeCancellations counts native-token cancellation notifications while the lease was
+still admitting. Deliberate prior revocation and its expected cleanup cancellations do not populate
+those fault fields. Original owners, admitted reads, cancellation links and callbacks are unchanged;
+diagnostic updates take only the existing lease monitor and invoke no callback under that monitor.
+
+CodingNativeCapture converts SessionErrorData immediately into fixed enums, a validated nullable
+HTTP status and actual typed-data-object presence. The seven exact documented ErrorType categories
+and eight documented rate/quota ErrorCode examples have closed enum values; other bounded values
+become OtherReported, malformed values Invalid and typed null NotReported. These are classifications,
+not new retry/remediation or entitlement claims. The optional provider-defined fields are intentionally
+not classified or retained. The source is the pinned SDK's
+[SessionErrorData schema](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/Generated/SessionEvents.cs)
+and matching installed1.0.31XML; no SDK/reference source was copied.
+
+Only this sanitized snapshot travels through the existing bounded in-memory observation path.
+ExecutionStatus.NativeErrorCount counts accepted unique error event identities after BeginSend;
+FirstNativeError retains the first snapshot. A missing/invalid required observation id/time still
+follows the existing unavailable path. An early error is retained before SendAsync acknowledges;
+SubmittedMessageMatches stays null until both the original acknowledgement and its existing bounded
+originating-message identity are known, then reports equality. Existing SessionError/AssistantMessage
+origin fields retain their original ledger mapping; no duplicate private identity is introduced.
+That check is observational, never
+permission or completion authority. Duplicate events and later errors do not replace the first error.
+Facts remain inspectable after disposal. Native messages, stacks, codes outside the allowlist, provider
+strings, URLs, request headers/body, tracing identities and SDK objects never enter these snapshots.
+The closed ledger payload and immutable outbox format are unchanged; native errors remain raw-only.
+
+The public ListModelsAsync source uses cached models.list separately from SendAsync. Its optional
+catalogue policy and authentication/status observations cannot prove actual inference health,
+entitlement or this failure's cause. No production model-catalogue API, fallback/model selection,
+credential/auth action, permission expansion or protected-contract amendment is introduced.
+
+Failing-first requirements ran27failed/1passed,exit1 with DTO shape present but behavior absent.
+The planned-revocation case already passed. After wiring, one new test's next-context assertion was
+moved before disposal to check execution poisoning rather than the separate disposed guard.
+The first broader focused command passes171tests,0failed/skipped,exit0,14seconds; full AHP passes513tests,
+0failed/skipped,exit0,37seconds:485baseline plus28new cases. Original full-suite handle43034 was
+polled to terminal completion. The coordinator briefly requested excluding SessionError's existing
+origin field, then withdrew that instruction after baseline inspection. The erroneous exclusion
+expectation failed1test; this was not a product regression. Its temporary private-field change and
+expectation were removed. The intended regression instead preserves both existing error/assistant
+origins while proving new error diagnostic fields are absent from ledger payloads. Final focused
+verification passes171tests,0failed/skipped,exit0,16seconds. Final full AHP verification passes513tests,
+0failed/skipped,exit0,37seconds; original24631handle was polled terminal. Static comparison also
+confirms Event serialization and the original origin switch are unchanged from a3bacdc.
+Tests cover documented/unknown/null/malformed classifications,
+response statuses, forward/body/copy faults, unexpected cancellation versus planned cleanup,
+first-fault retention across a held body, early error/late ACK, later-idle failure, dedup, post-disposal
+facts, scalar-only malicious-string serialization and unchanged ledger payloads.
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~CodingFailureDiagnosticsTests|FullyQualifiedName~HttpFailureDiagnostics|FullyQualifiedName~ExecutionNativeErrorDiagnostics" --logger "console;verbosity=minimal"
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~CodingFailureDiagnosticsTests|FullyQualifiedName~CodingHttpInferenceTests|FullyQualifiedName~CopilotCodingRunTests.Execution|FullyQualifiedName~SourceQualifiedDiscovery" --logger "console;verbosity=minimal"
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+```
+
+The source-only candidate awaits two independent code reviews. No actual SDK/runtime/auth/session/
+MCP/host/model/source-tool/UI, solution-wide, cross-platform or failed-run reuse action was run here.
+No native denial/fault diagnosis or fresh ordinary-task compatibility is claimed.

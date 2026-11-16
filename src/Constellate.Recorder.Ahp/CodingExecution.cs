@@ -95,6 +95,8 @@ public sealed partial class CopilotCodingRun
         private readonly HashSet<Guid> ids = [];
         private TaskCompletionSource changed = NewPulse();
         private string? submitted;
+        private int nativeErrorCount;
+        private CodingNativeObservation? firstNativeError;
         private bool revoked, uncertain;
         internal Attempt(CodingRole role, CancellationToken token) { this.role = role; this.token = token; cancelled = token.Register(Fail); }
         internal void BeginSend() { lock (sync) { token.ThrowIfCancellationRequested(); started = DateTimeOffset.UtcNow; } }
@@ -109,7 +111,9 @@ public sealed partial class CopilotCodingRun
         internal CodingExecutionFacts Facts
         { get { lock (sync) { var correlation = Correlations(); return new(uncertain ? CodingExecutionState.Unconfirmed : Closed ? CodingExecutionState.Closed : CodingExecutionState.Running,
             submitted is not null, correlation.Message, correlation.Response, correlation.Idle, AbortAcknowledged, SourceDrained, RecordingConfirmed, SessionDeleted, uncertain)
-            { Inference = Lease?.Facts ?? new(0, 0, 0, null, null, null, null) }; } } }
+            { Inference = Lease?.Facts ?? new(0, 0, 0, null, null, null, null), NativeErrorCount = nativeErrorCount,
+                FirstNativeError = firstNativeError?.Error is { } error ? error with
+                { SubmittedMessageMatches = submitted is null || firstNativeError.OriginatingMessageId is null ? null : firstNativeError.OriginatingMessageId == submitted } : null }; } } }
         internal void Acknowledge(string value)
         {
             lock (sync)
@@ -131,7 +135,11 @@ public sealed partial class CopilotCodingRun
                 {
                     if (ids.Contains(value.Id.Value)) return;
                     if (observed.Count >= 4096) uncertain = true;
-                    else { ids.Add(value.Id.Value); observed.Add(value); }
+                    else
+                    {
+                        ids.Add(value.Id.Value); observed.Add(value);
+                        if (value.Kind == "session.error") { nativeErrorCount++; firstNativeError ??= value; }
+                    }
                 }
                 if (!revoked && value.Kind is "session.error" or "abort" or "session.shutdown") uncertain = true;
                 revoke = uncertain; Pulse();

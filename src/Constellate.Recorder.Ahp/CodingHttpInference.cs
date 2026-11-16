@@ -26,12 +26,18 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
     private int httpRequests, httpDenied, mcpDenied, mcpRequests, mcpAllowed;
     private CodingHttpFacts? last;
     private CodingMcpPermissionFacts? lastMcp;
+    private int responses, nativeCancellations;
+    private int? lastStatusCode;
+    private CodingRoutingValueState lastStatusValue;
+    private CodingHttpFaultStage firstFaultStage;
+    private CodingHttpFaultCategory firstFaultCategory;
     private readonly string[]? preparedNames = CopyPreparedNames(preparedMcpModelNames);
     internal CodingInferenceFacts Facts
     { get { lock (state) return new(httpRequests, httpDenied, mcpDenied, last is null ? null : last.SessionId == session,
         last is null ? null : Valid(last.AgentId), last is null ? null : Valid(last.AgentInvocationId), last is null ? null : Valid(last.ParentAgentId))
         { AgentIdValue = ValueState(last?.AgentId), ParentAgentIdValue = ValueState(last?.ParentAgentId),
-            McpRequests = mcpRequests, McpAllowed = mcpAllowed, LastMcpPermission = lastMcp }; } }
+            McpRequests = mcpRequests, McpAllowed = mcpAllowed, LastMcpPermission = lastMcp,
+            Http = new(responses, lastStatusCode, lastStatusValue, firstFaultStage, firstFaultCategory, nativeCancellations) }; } }
     internal int Outstanding { get { lock (state) return owners.Count; } }
     internal int PermissionOutstanding { get { lock (state) return permissionPending.Count; } }
     internal bool Active { get { lock (state) return !revoked; } }
@@ -60,17 +66,19 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
             owner.ObserveCancellation();
             owner.Token.ThrowIfCancellationRequested();
             response = await forward(owner.Token);
+            RecordResponse((int)response.StatusCode);
             if (!allowed()) { Deny(); throw new IOException("Inference authority was revoked."); }
             owner.Token.ThrowIfCancellationRequested();
             response.Content = new OwnedContent(response.Content, owner);
             owner.Attach(response); owner.Token.ThrowIfCancellationRequested();
             return response;
         }
-        catch
+        catch (Exception error)
         {
+            RecordFault(CodingHttpFaultStage.Forward, CodingFailureDiagnostics.Fault(error));
             Deny();
             try { response?.Dispose(); }
-            catch (Exception error) when (error is not OutOfMemoryException) { Deny(); }
+            catch (Exception cleanupError) when (cleanupError is not OutOfMemoryException) { Deny(); }
             finally { owner.End(); }
             throw;
         }
@@ -137,6 +145,21 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
         foreach (var owner in current) try { owner.CancelBody(); } catch (Exception error) when (error is not OutOfMemoryException) { denied?.Invoke(); }
     }
     private void Deny() => Revoke(true);
+    private void RecordResponse(int status)
+    {
+        var numeric = CodingFailureDiagnostics.HttpStatus(status);
+        lock (state) { responses++; lastStatusCode = numeric.Code; lastStatusValue = numeric.State; }
+    }
+    private void RecordFault(CodingHttpFaultStage stage, CodingHttpFaultCategory category, bool nativeCancellation = false)
+    {
+        lock (state)
+        {
+            // Revocation already owns expected cancellation/cleanup; diagnostics never reopen or change that decision.
+            if (revoked) return;
+            if (nativeCancellation) nativeCancellations++;
+            if (firstFaultStage == CodingHttpFaultStage.NotReported) { firstFaultStage = stage; firstFaultCategory = category; }
+        }
+    }
     private void CleanupFailed() => denied?.Invoke();
     private static bool Valid(string? value) => value is { Length: > 0 and <= 256 } && !string.IsNullOrWhiteSpace(value) && !value.Any(char.IsControl);
     private static bool Optional(string? value) => value is null || Valid(value);
@@ -168,17 +191,24 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
         private readonly CancellationTokenSource linked;
         private CancellationTokenRegistration cancelled;
         private readonly CancellationToken token;
+        private readonly CancellationToken nativeToken;
         private readonly object sync = new();
         private HttpResponseMessage? response;
         private int reading;
         private bool closing, ended;
         internal CancellationToken Token => token;
         internal Ownership(CodingHttpLease lease, CancellationToken native, CancellationToken lifetime)
-        { this.lease = lease; linked = CancellationTokenSource.CreateLinkedTokenSource(native, lifetime); token = linked.Token; }
+        { this.lease = lease; nativeToken = native; linked = CancellationTokenSource.CreateLinkedTokenSource(native, lifetime); token = linked.Token; }
         internal void ObserveCancellation() => cancelled = token.Register(Cancelled);
         internal void Attach(HttpResponseMessage value) { Volatile.Write(ref response, value); if (linked.IsCancellationRequested) CancelBody(); }
-        private void Cancelled() { Fail(); try { CancelBody(); } catch (Exception error) when (error is not OutOfMemoryException) { lease.CleanupFailed(); } }
-        internal void Fail() => lease.Deny();
+        private void Cancelled()
+        {
+            lease.RecordFault(Volatile.Read(ref response) is null ? CodingHttpFaultStage.Forward : CodingHttpFaultStage.Body,
+                CodingHttpFaultCategory.Cancellation, nativeToken.IsCancellationRequested);
+            Fail(); try { CancelBody(); } catch (Exception error) when (error is not OutOfMemoryException) { lease.CleanupFailed(); }
+        }
+        internal void Fail(Exception? error = null)
+        { if (error is not null) lease.RecordFault(CodingHttpFaultStage.Body, CodingFailureDiagnostics.Fault(error)); lease.Deny(); }
         internal void CancelBody() => Volatile.Read(ref response)?.Dispose();
         internal ReadOperation Begin(CancellationToken caller = default)
         {
@@ -229,7 +259,7 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
                 var input = await inner.ReadAsStreamAsync(operation.Token); operation.Check();
                 await CopyBodyAsync(input, destination, owner, operation, 81920);
             }
-            catch { owner.Fail(); owner.End(); throw; }
+            catch (Exception error) { owner.Fail(error); owner.End(); throw; }
         }
         protected override Task<Stream> CreateContentReadStreamAsync() => OpenAsync(default);
         protected override Task<Stream> CreateContentReadStreamAsync(CancellationToken ct) => OpenAsync(ct);
@@ -240,11 +270,11 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
                 using var operation = owner.Begin(ct);
                 var stream = await inner.ReadAsStreamAsync(operation.Token); operation.Check(); return new OwnedStream(stream, owner);
             }
-            catch { owner.Fail(); owner.End(); throw; }
+            catch (Exception error) { owner.Fail(error); owner.End(); throw; }
         }
         protected override bool TryComputeLength(out long length) { length = 0; return false; }
         protected override void Dispose(bool disposing)
-        { try { if (disposing) inner.Dispose(); } catch { owner.Fail(); throw; } finally { owner.End(); base.Dispose(disposing); } }
+        { try { if (disposing) inner.Dispose(); } catch (Exception error) { owner.Fail(error); throw; } finally { owner.End(); base.Dispose(disposing); } }
     }
     private sealed class OwnedStream(Stream inner, Ownership owner) : Stream
     {
@@ -260,7 +290,7 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
                 using var operation = owner.Begin(); operation.Check(); var size = inner.Read(buffer, offset, count); operation.Check();
                 if (count > 0 && size == 0) owner.End(); return size;
             }
-            catch { owner.Fail(); owner.End(); throw; }
+            catch (Exception error) { owner.Fail(error); owner.End(); throw; }
         }
         public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct = default)
         {
@@ -269,14 +299,14 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
                 using var operation = owner.Begin(ct); operation.Check(); var size = await inner.ReadAsync(buffer, operation.Token); operation.Check();
                 if (buffer.Length > 0 && size == 0) owner.End(); return size;
             }
-            catch { owner.Fail(); owner.End(); throw; }
+            catch (Exception error) { owner.Fail(error); owner.End(); throw; }
         }
         public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken ct) => ReadAsync(buffer.AsMemory(offset, count), ct).AsTask();
         public override async Task CopyToAsync(Stream destination, int bufferSize, CancellationToken ct)
         {
             ArgumentNullException.ThrowIfNull(destination); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(bufferSize);
             try { using var operation = owner.Begin(ct); await CopyBodyAsync(inner, destination, owner, operation, bufferSize); }
-            catch { owner.Fail(); owner.End(); throw; }
+            catch (Exception error) { owner.Fail(error); owner.End(); throw; }
         }
         public override void CopyTo(Stream destination, int bufferSize)
         {
@@ -291,14 +321,14 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
                     destination.Write(buffer, 0, count); operation.Check();
                 }
             }
-            catch { owner.Fail(); owner.End(); throw; }
+            catch (Exception error) { owner.Fail(error); owner.End(); throw; }
         }
         public override void Flush() => throw new NotSupportedException();
         public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
         public override void SetLength(long value) => throw new NotSupportedException();
         public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
         protected override void Dispose(bool disposing)
-        { try { if (disposing) inner.Dispose(); } catch { owner.Fail(); throw; } finally { owner.End(); base.Dispose(disposing); } }
+        { try { if (disposing) inner.Dispose(); } catch (Exception error) { owner.Fail(error); throw; } finally { owner.End(); base.Dispose(disposing); } }
     }
 }
 

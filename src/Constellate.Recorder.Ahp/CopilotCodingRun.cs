@@ -379,5 +379,6 @@ internal sealed record CodingNativeObservation(CodingRole Role, Guid? Id, DateTi
     Guid? PreviousEventId = null, string? AgentId = null, string? MessageId = null, string? OriginatingMessageId = null,
     string? ClientTurnId = null, string? ParentToolCallId = null, string? ReportedSessionId = null)
 {
+    internal CodingSessionErrorFacts? Error { get; init; }
     public override string ToString() => "One bounded private coding observation";
 }
