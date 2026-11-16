@@ -176,24 +176,40 @@ public sealed class LiveLedgerSession : IAsyncDisposable
 
     public ValueTask DisposeAsync()
     {
+        TaskCompletionSource? start = null;
+        Exception? cancellationFailure = null;
+        Task completion;
         lock (sync)
         {
             if (shutdown is null)
             {
-                lifetime.Cancel();
-                dispatch(() => Controller.FeedUnavailable("Ledger connection closed; the last verified observations are shown."));
-                shutdown = StopAsync();
+                start = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                shutdown = start.Task;
+                try { lifetime.Cancel(); }
+                catch (Exception error) when (error is not OutOfMemoryException) { cancellationFailure = error; }
             }
-            return new(shutdown);
+            completion = shutdown;
         }
+        if (start is not null) _ = CompleteStopAsync(start, cancellationFailure);
+        return new(completion);
     }
 
-    private async Task StopAsync()
+    private async Task CompleteStopAsync(TaskCompletionSource completion, Exception? cancellationFailure)
     {
-        if (reader is not null) await reader.ConfigureAwait(false);
+        try { await StopAsync(cancellationFailure).ConfigureAwait(false); completion.SetResult(); }
+        catch (Exception error) { completion.SetException(error); }
+    }
+
+    private async Task StopAsync(Exception? failure)
+    {
+        try { dispatch(() => Controller.FeedUnavailable("Ledger connection closed; the last verified observations are shown.")); }
+        catch (Exception error) when (error is not OutOfMemoryException) { failure ??= error; }
+        try { if (reader is not null) await reader.ConfigureAwait(false); }
+        catch (Exception error) when (error is not OutOfMemoryException) { failure ??= error; }
         await sends.WaitAsync().ConfigureAwait(false);
         sends.Release();
         await reads.WaitAsync().ConfigureAwait(false);
         reads.Release();
+        if (failure is not null) throw new IOException("Ledger reader cleanup was not fully confirmed.", failure);
     }
 }

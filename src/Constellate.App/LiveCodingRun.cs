@@ -1,0 +1,75 @@
+using System.Collections.ObjectModel;
+using Constellate.Contracts;
+using Constellate.Mind.Host;
+using Constellate.Recorder.Ahp;
+
+namespace Constellate.App;
+
+// The only controlled test seam is the coding lifetime. Store, host, HTTP and receipts stay real.
+internal interface ILiveCodingRun : IAsyncDisposable
+{
+    Task CreateAsync(CancellationToken ct);
+    Task StartRecordingAsync(CancellationToken ct);
+    Task PrepareAsync(CancellationToken ct);
+    bool Prepared { get; }
+    CodingRunStatus Status { get; }
+    CodingRecordingStatus RecordingStatus { get; }
+}
+
+internal sealed class LiveCodingScope(CodingRole role, string session, string grant, string secret)
+{
+    internal CodingRole Role { get; } = role;
+    internal string Session { get; } = session;
+    internal string Grant { get; } = grant;
+    internal string Secret { get; } = secret;
+    internal SourceRegistration Registration { get; } = new(secret, grant, session, HarnessId.Copilot,
+        EventCapabilities.Lifecycle | EventCapabilities.Files, canUseTools: true);
+    public override string ToString() => "One private fixed coding scope";
+}
+
+internal sealed class LiveCodingInputs(string parentDirectory, string workspace, string taskId,
+    IReadOnlyDictionary<CodingRole, LiveCodingScope> scopes, string dotnet, string hostDll, Uri hostAddress,
+    CodingEventSink eventSink, CodingArtifactSink artifactSink)
+{
+    internal string ParentDirectory { get; } = parentDirectory;
+    internal string Workspace { get; } = workspace;
+    internal string TaskId { get; } = taskId;
+    internal IReadOnlyDictionary<CodingRole, LiveCodingScope> Scopes { get; } = new ReadOnlyDictionary<CodingRole, LiveCodingScope>(scopes.ToDictionary());
+    internal CodingEventSink EventSink { get; } = eventSink;
+    internal CodingArtifactSink ArtifactSink { get; } = artifactSink;
+    internal CopilotMindBridgeLaunch Launch(CodingRole role)
+    {
+        var scope = Scopes[role];
+        return new(dotnet, hostDll, new Uri(hostAddress, "mcp"), scope.Grant, Workspace, scope.Session, scope.Secret);
+    }
+    public override string ToString() => "One private live coding startup association";
+}
+
+/// <summary>Retains the original C owner and handles; none are offered to models, protocol data or callers.</summary>
+internal sealed class LiveCodingRun(LiveCodingInputs inputs) : ILiveCodingRun
+{
+    private readonly CopilotCodingRun run = new(inputs.ParentDirectory, inputs.ArtifactSink);
+    private IReadOnlyList<OwnedCodingContext> contexts = [];
+    private IReadOnlyDictionary<CodingRole, CopilotMindBridgeLaunch> launches = new Dictionary<CodingRole, CopilotMindBridgeLaunch>();
+    public CodingRunStatus Status => run.Status;
+    public CodingRecordingStatus RecordingStatus => run.RecordingStatus;
+    public bool Prepared => contexts.Count == 4 && contexts.All(context => context.Status.Prepared);
+    public async Task CreateAsync(CancellationToken ct)
+    {
+        contexts = await run.CreateAsync(ct).ConfigureAwait(false);
+        launches = contexts.ToDictionary(context => context.Role, context => inputs.Launch(context.Role));
+    }
+    public Task StartRecordingAsync(CancellationToken ct) => run.StartRecordingAsync(contexts.Select(context =>
+        new CodingRecordingBinding(context, launches[context.Role], inputs.TaskId)).ToArray(), inputs.EventSink, ct);
+    public async Task PrepareAsync(CancellationToken ct)
+    {
+        foreach (var context in contexts)
+        {
+            await context.PrepareMindAsync(launches[context.Role], ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+        }
+        await run.FlushRecordingAsync(ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+    }
+    public ValueTask DisposeAsync() => run.DisposeAsync();
+}

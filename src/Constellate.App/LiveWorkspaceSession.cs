@@ -1,0 +1,204 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
+using Constellate.Contracts;
+using Constellate.Mind.Host;
+using Constellate.Recorder.Ahp;
+using Constellate.Store.Relate;
+
+namespace Constellate.App;
+
+public enum LiveWorkspaceStage { Store, Host, CodingCreation, Recording, Preparation, Ledger }
+
+public sealed class LiveWorkspaceStartupException(LiveWorkspaceStage stage)
+    : IOException("Live workspace startup was not verified at " + stage + ".")
+{
+    public LiveWorkspaceStage Stage { get; } = stage;
+}
+
+public sealed record LiveWorkspaceStatus(bool Ready, string Message, CodingRunStatus Coding, CodingRecordingStatus Recording);
+
+/// <summary>
+/// Owns a fresh private workspace, its host and four original coding contexts. It performs no model send.
+/// The application calls SendAsync only after an explicit human composer Send.
+/// </summary>
+public sealed class LiveWorkspaceSession : IAsyncDisposable
+{
+    private RelateProcess? process;
+    private RelateMindStore? store;
+    private MindHost? host;
+    private ILiveCodingRun? coding;
+    private LiveLedgerSession? ledger;
+    private readonly Dictionary<CodingRole, HttpClient> clients = [];
+    private readonly object sync = new();
+    private Task? shutdown;
+    private bool closed;
+    public string RunDirectory { get; }
+    public string DataDirectory { get; }
+    public string Workspace { get; }
+    public string TaskId => "resume-import";
+    public int ProcessId { get; private set; }
+    public ReplayController Controller => ledger!.Controller;
+    public LiveWorkspaceStatus Status
+    {
+        get
+        {
+            var state = coding!.Status;
+            var recording = coding.RecordingStatus;
+            var ready = !Volatile.Read(ref closed) && coding.Prepared && state.Created && !state.WasUncertain &&
+                !state.ObservationOverflowed && recording.Started && recording.StartsCommitted == 4 && !recording.Unavailable && recording.ReceiptsConfirmed &&
+                ledger?.Controller.FeedAvailable == true;
+            return new(ready, ready ? "Four coding contexts prepared; model execution has not started." :
+                closed ? "Live workspace closed; retained observations describe only confirmed receipts." : "Live workspace readiness is unavailable.", state, recording);
+        }
+    }
+
+    private LiveWorkspaceSession(string run, string workspace)
+    { RunDirectory = run; DataDirectory = Path.Combine(run, "store"); Workspace = workspace; }
+
+    public static Task<LiveWorkspaceSession> OpenAsync(LiveWorkspaceOptions options, Action<Action> dispatch, CancellationToken ct = default)
+        => OpenAsync(options, dispatch, inputs => new LiveCodingRun(inputs), ct);
+
+    internal static async Task<LiveWorkspaceSession> OpenAsync(LiveWorkspaceOptions options, Action<Action> dispatch,
+        Func<LiveCodingInputs, ILiveCodingRun> codingFactory, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(options); ArgumentNullException.ThrowIfNull(dispatch); ArgumentNullException.ThrowIfNull(codingFactory);
+        ct.ThrowIfCancellationRequested();
+        var paths = options.Validate();
+        // Verify before creating any run directories or starting an owned process.
+        await RelateProcess.VerifyBinaryAsync(paths.Binary, ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        Directory.CreateDirectory(paths.Root); LiveWorkspaceOptions.RequireRealDirectory(paths.Root);
+        var run = Path.Combine(paths.Root, "run-" + Guid.NewGuid().ToString("N"));
+        if (Path.Exists(run)) throw new IOException("The fresh live run path already exists.");
+        if (OperatingSystem.IsWindows()) Directory.CreateDirectory(run);
+        else Directory.CreateDirectory(run, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        LiveWorkspaceOptions.RequireRealDirectory(run);
+        var session = new LiveWorkspaceSession(run, "live:" + Guid.NewGuid().ToString("N"));
+        var stage = LiveWorkspaceStage.Store;
+        try
+        {
+            session.process = await RelateProcess.StartAsync(new(paths.Binary, session.DataDirectory), ct).ConfigureAwait(false);
+            session.ProcessId = session.process.ProcessId; ct.ThrowIfCancellationRequested();
+            session.store = await RelateMindStore.OpenAsync(session.process.Driver,
+                new(session.Workspace, MindDirectory: Path.Combine(run, ".mind"), RelateBinaryPath: paths.Binary,
+                    Bootstrap: new("Checkpoint Lab", [new(session.TaskId, "Resume the checkpoint import safely")], [new(HarnessId.Copilot, "GitHub Copilot")])), ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested(); stage = LiveWorkspaceStage.Host;
+            var scopes = Enum.GetValues<CodingRole>().ToDictionary(role => role, role => new LiveCodingScope(role,
+                "session:" + Guid.NewGuid().ToString("N"), "coding:" + Guid.NewGuid().ToString("N"), Convert.ToHexString(RandomNumberGenerator.GetBytes(32))));
+            session.host = await MindHost.StartAsync(session.store, new(session.Workspace, scopes.Values.Select(scope => scope.Registration).ToArray()), ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            foreach (var scope in scopes.Values)
+            {
+                var client = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false })
+                { BaseAddress = session.host.Address, Timeout = TimeSpan.FromSeconds(20) };
+                session.clients.Add(scope.Role, client);
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", scope.Secret);
+            }
+            async Task<RecordedEvent> PostAsync(LiveCodingScope scope, SceneEvent observed, CancellationToken cancellation)
+            {
+                if (observed.Workspace != session.Workspace || observed.Session != scope.Session || observed.Harness != HarnessId.Copilot ||
+                    observed.Seq != 0 || observed.How != Observed.Observed)
+                    throw new InvalidDataException("Coding observation does not match its fixed application scope.");
+                using var content = new StringContent(SceneEventJson.Serialize(observed), Encoding.UTF8, "application/json");
+                using var response = await session.clients[scope.Role].PostAsync("events", content, cancellation).ConfigureAwait(false);
+                response.EnsureSuccessStatusCode();
+                return await response.Content.ReadFromJsonAsync<RecordedEvent>(SceneEventJson.Options, cancellation).ConfigureAwait(false)
+                    ?? throw new InvalidDataException("The host returned no committed receipt.");
+            }
+            Task<RecordedEvent> EventSink(CodingRole role, SceneEvent observed, CancellationToken cancellation)
+            {
+                if (!scopes.TryGetValue(role, out var scope)) throw new InvalidDataException("Unknown coding role.");
+                return PostAsync(scope, observed, cancellation);
+            }
+            Task<RecordedEvent> ArtifactSink(CodingFileObservation observation, CancellationToken cancellation)
+            {
+                var observed = observation.Event;
+                // C supplies this immutable observed file event from its already bound original context.
+                // The event can select an existing route; it cannot create or change a registration.
+                var scope = scopes.Values.SingleOrDefault(value => value.Session == observed.Session);
+                if (scope is null || observed.Kind != SceneKind.FileWritten || !SceneEventValidation.ValidatePayload(observed))
+                    throw new InvalidDataException("The observed file has no fixed application scope.");
+                return PostAsync(scope, observed, cancellation);
+            }
+            var codingParent = Path.Combine(run, "coding"); Directory.CreateDirectory(codingParent);
+            LiveWorkspaceOptions.RequireRealDirectory(codingParent);
+            stage = LiveWorkspaceStage.CodingCreation;
+            session.coding = codingFactory(new(codingParent, session.Workspace, session.TaskId, scopes, paths.Dotnet, paths.HostDll,
+                session.host.Address, EventSink, ArtifactSink));
+            ct.ThrowIfCancellationRequested();
+            await session.coding.CreateAsync(ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
+            stage = LiveWorkspaceStage.Recording;
+            await session.coding.StartRecordingAsync(ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
+            stage = LiveWorkspaceStage.Preparation;
+            await session.coding.PrepareAsync(ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
+            stage = LiveWorkspaceStage.Ledger;
+            session.ledger = await LiveLedgerSession.ConnectAsync(session.store, session.host.Composer, session.Workspace, dispatch,
+                "Live private workspace; model execution has not started", ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            if (!session.Status.Ready) throw new IOException("Coding readiness was not confirmed.");
+            return session;
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            Exception reported = error is OperationCanceledException && ct.IsCancellationRequested ? error : new LiveWorkspaceStartupException(stage);
+            reported.Data["LiveRunDirectory"] = session.RunDirectory;
+            if (session.ProcessId != 0) reported.Data["LiveProcessId"] = session.ProcessId;
+            try { await session.DisposeAsync().ConfigureAwait(false); }
+            catch (Exception cleanup) when (cleanup is not OutOfMemoryException) { reported.Data["LiveCleanupConfirmed"] = false; }
+            throw reported;
+        }
+    }
+
+    public void StartReader(TimeSpan? interval = null) => ledger!.Start(interval);
+    public Task<bool> RefreshAsync(CancellationToken ct = default) => ledger!.RefreshAsync(ct);
+    /// <summary>Trusted human action only; this method is never exposed through a model tool or network route.</summary>
+    public Task<LiveLedgerSession.SendResult> SendAsync(string exactWords, CancellationToken ct = default) => ledger!.SendAsync(exactWords, ct);
+
+    public ValueTask DisposeAsync()
+    {
+        TaskCompletionSource? start = null;
+        Task completion;
+        lock (sync)
+        {
+            closed = true;
+            if (shutdown is null)
+            {
+                start = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                shutdown = start.Task;
+            }
+            completion = shutdown;
+        }
+        if (start is not null) _ = CompleteCloseAsync(start);
+        return new(completion);
+    }
+
+    private async Task CompleteCloseAsync(TaskCompletionSource completion)
+    {
+        try { await CloseAsync().ConfigureAwait(false); completion.SetResult(); }
+        catch (Exception error) { completion.SetException(error); }
+    }
+
+    private async Task CloseAsync()
+    {
+        var failed = false;
+        async Task Close(IAsyncDisposable? resource)
+        {
+            if (resource is null) return;
+            try { await resource.DisposeAsync().ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        }
+        await Close(ledger).ConfigureAwait(false);
+        // C drains files/native observations and retains its original ACK tasks while all receipts remain usable.
+        await Close(coding).ConfigureAwait(false);
+        foreach (var client in clients.Values)
+            try { client.Dispose(); } catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        await Close(host).ConfigureAwait(false);
+        await Close(store).ConfigureAwait(false);
+        await Close(process).ConfigureAwait(false);
+        if (failed) throw new IOException("Live workspace cleanup was not fully confirmed.");
+    }
+
+    public override string ToString() => "One owned private live workspace";
+}

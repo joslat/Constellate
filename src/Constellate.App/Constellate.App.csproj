@@ -6,11 +6,15 @@
     <ProjectReference Include="../Constellate.Contracts/Constellate.Contracts.csproj" />
     <ProjectReference Include="../Constellate.Store.Relate/Constellate.Store.Relate.csproj" />
     <ProjectReference Include="../Constellate.Mind.Host/Constellate.Mind.Host.csproj" />
+    <ProjectReference Include="../Constellate.Recorder.Ahp/Constellate.Recorder.Ahp.csproj" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.6" />
     <AvaloniaResource Include="Assets/**" />
     <Content Include="../../demo/checkpoint-story.events.jsonl" Link="Story/checkpoint-story.events.jsonl" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="../../tools/relate/releases.json" LogicalName="Constellate.App.releases.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Constellate.App.Tests" />
   </ItemGroup>
 </Project>
