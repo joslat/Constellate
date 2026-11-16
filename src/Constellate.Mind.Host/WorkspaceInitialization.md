@@ -184,6 +184,47 @@ corrected. That was not behavioral RED. No Linux/macOS native test body has run 
 No tests were repeated for the final documentation-only result update. This candidate
 awaits both rechecks and B7 is not complete.
 
+## Fixture ancestry correction after first platform CI
+
+At source `22fe679`, the original macOS CI job reported 21 Host failures at the initial
+`PlanAsync` / `RealPath` check, before Git discovery or exchange. The throw establishes
+a reparse ancestor in the requested fixture path; its exact location was not reported.
+The old factory used `Path.GetTempPath()` directly. Pinned
+[.NET Unix path behavior](https://github.com/dotnet/runtime/blob/v10.0.14/src/libraries/System.Private.CoreLib/src/System/IO/Path.Unix.cs)
+returns `TMPDIR` as supplied and intentionally does not resolve symlinks in `GetFullPath`.
+macOS `/var` is a plausible ancestor alias, but it was not directly observed in that log.
+The direct exchange tests did not fail; they bypass the initializer's ancestry guard and
+therefore do not establish complete init acceptance.
+
+This repair changes only the test factory/regression and this component document. It
+follows the existing in-repository Hooks/Ahp physical-temp setup pattern: resolve every
+existing temp-base ancestor before creating an owned GUID directory, including links
+within a resolved target path, with a bounded link-resolution loop. Retain that same
+physical base for exact direct-child cleanup checks. No production redirect checks or
+native ABI are changed, and no process-wide temporary-directory variable is modified.
+
+`FixtureTempAncestorAliasIsResolvedButProductionStillRejectsTheAliasPath` creates an owned
+ancestor junction on Windows or symlink on Unix, with its target and child repository
+inside owned temporary state. The canonical child must initialize; the same child reached
+through the alias must still be refused without changed managed bytes. Child cleanup must
+leave the physical base empty, and only the known link is removed nonrecursively.
+Before the correction, this controlled Windows case reproduced `RealPath83` / `Plan23`
+and exited 1 with 1 failed/0 passed (1.04 seconds), using:
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~FixtureTempAncestorAlias --logger "console;verbosity=normal"
+```
+
+This is genuine runtime RED with successful owned-link setup, not a compilation/setup
+failure or a claim of macOS execution. The affected command listed above, original 78217,
+settled exit 0 with 45 passed/0 failed/0 skipped (10.05 seconds). The full Windows Host
+command above, original 75616, settled exit 0 with 129 passed/0 failed/0 skipped (11.45
+seconds). Both originals are terminal. The five Unix-only bodies returned at their
+Windows guards; the owned junction regression and other Windows assertions ran. No
+tests were repeated for this final documentation-only outcome update. Production/ABI
+files remain byte-identical to `678c6c8`. This two-file correction awaits independent
+reviews; corrected macOS/Linux init acceptance still requires actual platform CI.
+
 Tests use owned temporary repositories, a Windows owned junction (removed nonrecursively),
 real CLI children, and the actual stdio/HTTP host with a test store. They cover fresh/linked
 worktrees, byte/no-op preservation, config conflicts, malformed/duplicate input, bounded
