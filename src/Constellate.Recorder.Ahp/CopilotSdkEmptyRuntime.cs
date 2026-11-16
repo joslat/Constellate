@@ -31,11 +31,13 @@ internal sealed class SdkEmptyCopilotRuntime : IEmptyCopilotRuntime
     }
     internal static EmptyCopilotFacts FromReported(SessionMetadata? metadata, IReadOnlyList<SessionEvent> events)
     {
-        // Fail closed on any extra/unknown event: no user/assistant/tool payload is inspected or exported.
-        var start = events.Count == 1 && events[0] is SessionStartEvent started ? started.Data : null;
+        // Retain unique start facts for diagnostics before strict event-cardinality rejection.
+        // Extra/unknown payloads and type strings are never inspected or exported.
+        var starts = events.OfType<SessionStartEvent>().ToArray();
+        var start = starts.Length == 1 ? starts[0].Data : null;
         return new(metadata?.SessionId, metadata?.Context?.WorkingDirectory, metadata?.Context?.GitRoot,
-            metadata?.IsRemote != false, start?.SessionId, start?.Context?.Cwd, start?.Context?.GitRoot,
-            start?.Producer, start?.ProviderId, start?.AlreadyInUse == true, start is not null);
+            metadata?.IsRemote, start?.SessionId, start?.Context?.Cwd, start?.Context?.GitRoot,
+            start?.Producer, start?.ProviderId, start?.AlreadyInUse, events.Count, starts.Length);
     }
     public async Task DetachAsync(CancellationToken ct) => await session!.DisposeAsync().AsTask().WaitAsync(ct);
     public Task DeleteAsync(string sessionId, CancellationToken ct) => client.DeleteSessionAsync(sessionId, ct);

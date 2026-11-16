@@ -104,7 +104,19 @@ public sealed class CopilotSdkEmptySessionLauncher : IAsyncDisposable
         finally { operations.Release(); }
     }
 
-    internal async Task<CopilotSdkEmptyBinding> ObserveAsync(OwnedCopilotSdkEmptySession handle, CancellationToken ct)
+    internal Task<CopilotSdkEmptyBinding> ObserveAsync(OwnedCopilotSdkEmptySession handle, CancellationToken ct) =>
+        ReadOwnedAsync(handle, facts =>
+        {
+            if (!CopilotEmptyObservationDiagnostics.Evaluate(facts, sessionId, workspace!).StrictBindingAccepted)
+                throw new InvalidDataException("The SDK did not report the exact local, empty, newly owned session.");
+            lock (state) bindingVerified = true;
+            return new CopilotSdkEmptyBinding(sessionId, workspace!, string.IsNullOrWhiteSpace(facts.ModelProvider) ? null : facts.ModelProvider);
+        }, ct);
+
+    internal Task<CopilotEmptyObservationDiagnostics> DiagnoseAsync(OwnedCopilotSdkEmptySession handle, CancellationToken ct) =>
+        ReadOwnedAsync(handle, facts => CopilotEmptyObservationDiagnostics.Evaluate(facts, sessionId, workspace!), ct);
+
+    private async Task<T> ReadOwnedAsync<T>(OwnedCopilotSdkEmptySession handle, Func<EmptyCopilotFacts, T> project, CancellationToken ct)
     {
         ThrowIfStopping();
         using var deadline = Deadline(ct, limits.OperationTimeout);
@@ -119,13 +131,7 @@ public sealed class CopilotSdkEmptySessionLauncher : IAsyncDisposable
             catch (OperationCanceledException) when (deadline.IsCancellationRequested) { throw; }
             catch (Exception error) when (error is not OutOfMemoryException)
             { throw new IOException("The owned SDK session observation was unavailable."); }
-            if (facts.MetadataSessionId != sessionId || facts.StartSessionId != sessionId || facts.Remote ||
-                !SamePath(facts.MetadataWorkspace, workspace!) || !SamePath(facts.MetadataGitRoot, workspace!) ||
-                !SamePath(facts.StartWorkspace, workspace!) || !SamePath(facts.StartGitRoot, workspace!) ||
-                facts.Producer != "copilot-agent" || facts.AlreadyInUse || !facts.Empty)
-                throw new InvalidDataException("The SDK did not report the exact local, empty, newly owned session.");
-            lock (state) bindingVerified = true;
-            return new(sessionId, workspace!, string.IsNullOrWhiteSpace(facts.ModelProvider) ? null : facts.ModelProvider);
+            return project(facts);
         }
         finally { operations.Release(); }
     }
@@ -180,17 +186,6 @@ public sealed class CopilotSdkEmptySessionLauncher : IAsyncDisposable
     {
         if (createResponse?.IsCompletedSuccessfully == true && createResponse.Result == sessionId) acknowledged = true;
         if (createResponse?.IsFaulted == true) _ = createResponse.Exception;
-    }
-
-    private static bool SamePath(string? reported, string expected)
-    {
-        if (string.IsNullOrWhiteSpace(reported) || !Path.IsPathFullyQualified(reported)) return false;
-        try
-        {
-            return string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(reported)), expected,
-                OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
-        }
-        catch (Exception error) when (error is ArgumentException or NotSupportedException or IOException) { return false; }
     }
 
     public ValueTask DisposeAsync()
@@ -249,6 +244,7 @@ public sealed class OwnedCopilotSdkEmptySession
     private readonly CopilotSdkEmptySessionLauncher launcher;
     internal OwnedCopilotSdkEmptySession(CopilotSdkEmptySessionLauncher launcher) => this.launcher = launcher;
     public Task<CopilotSdkEmptyBinding> ObserveBindingAsync(CancellationToken ct = default) => launcher.ObserveAsync(this, ct);
+    public Task<CopilotEmptyObservationDiagnostics> ObserveDiagnosticsAsync(CancellationToken ct = default) => launcher.DiagnoseAsync(this, ct);
     public Task CloseAsync(CancellationToken ct = default) => launcher.CloseAsync(this, ct);
     public override string ToString() => "Owned empty Copilot SDK session (private identity)";
 }
@@ -275,5 +271,8 @@ internal interface IEmptyCopilotRuntime
 }
 
 internal sealed record EmptyCopilotFacts(string? MetadataSessionId, string? MetadataWorkspace, string? MetadataGitRoot,
-    bool Remote, string? StartSessionId, string? StartWorkspace, string? StartGitRoot,
-    string? Producer, string? ModelProvider, bool AlreadyInUse, bool Empty);
+    bool? Remote, string? StartSessionId, string? StartWorkspace, string? StartGitRoot,
+    string? Producer, string? ModelProvider, bool? AlreadyInUse, int TotalEvents, int StartEvents)
+{
+    internal bool Empty => TotalEvents == 1 && StartEvents == 1;
+}

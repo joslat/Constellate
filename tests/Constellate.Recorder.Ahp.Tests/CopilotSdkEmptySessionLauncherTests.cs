@@ -12,6 +12,57 @@ namespace Constellate.Recorder.Ahp.Tests;
 public sealed class CopilotSdkEmptySessionLauncherTests
 {
     [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public async Task DiagnosticsNeverMintABindingOrRelaxExtraEventRejection(bool extraStartup)
+    {
+        using var files = new PrivateFiles();
+        var runtime = new RuntimeDouble { Transform = facts => extraStartup ? facts with { TotalEvents = 2 } : facts };
+        await using var launcher = new CopilotSdkEmptySessionLauncher(files.Root, _ => runtime);
+        var owned = await launcher.CreateAsync();
+        var result = await owned.ObserveDiagnosticsAsync();
+        Assert.Equal(extraStartup ? 2 : 1, result.TotalEvents);
+        Assert.Equal(1, result.StartEvents);
+        Assert.Equal(extraStartup ? 1 : 0, result.OtherEvents);
+        Assert.Equal(CopilotObservationCheck.Matches, result.MetadataSessionId);
+        Assert.Equal(CopilotObservationCheck.Matches, result.StartSessionId);
+        Assert.Equal(!extraStartup, result.StrictBindingAccepted);
+        Assert.False(launcher.Status.BindingVerified);
+        if (extraStartup) await Assert.ThrowsAsync<InvalidDataException>(() => owned.ObserveBindingAsync());
+        else await owned.ObserveBindingAsync();
+        Assert.Equal(!extraStartup, launcher.Status.BindingVerified);
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public async Task DiagnosticsAfterDeletionOrDisposalCannotReadSdkState(bool dispose)
+    {
+        using var files = new PrivateFiles();
+        var runtime = new RuntimeDouble();
+        var launcher = new CopilotSdkEmptySessionLauncher(files.Root, _ => runtime);
+        var owned = await launcher.CreateAsync();
+        if (dispose) await launcher.DisposeAsync(); else await owned.CloseAsync();
+        if (dispose) await Assert.ThrowsAsync<ObjectDisposedException>(() => owned.ObserveDiagnosticsAsync());
+        else await Assert.ThrowsAsync<InvalidOperationException>(() => owned.ObserveDiagnosticsAsync());
+        Assert.DoesNotContain("read", runtime.Calls);
+        await launcher.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task DiagnosticsHonorCallerCancellationWithoutSdkCompletionOrBindingAuthority()
+    {
+        using var files = new PrivateFiles();
+        var runtime = new RuntimeDouble { PendingRead = new(TaskCreationOptions.RunContinuationsAsynchronously) };
+        await using var launcher = new CopilotSdkEmptySessionLauncher(files.Root, _ => runtime);
+        var owned = await launcher.CreateAsync();
+        using var caller = new CancellationTokenSource();
+        var reading = owned.ObserveDiagnosticsAsync(caller.Token);
+        await runtime.ReadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        caller.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => reading.WaitAsync(TimeSpan.FromSeconds(1)));
+        Assert.False(launcher.Status.BindingVerified);
+    }
+
+    [Theory]
     [InlineData("repository")]
     [InlineData("template")]
     [InlineData("global-config")]
@@ -323,8 +374,11 @@ public sealed class CopilotSdkEmptySessionLauncherTests
         public bool Reject { get; init; }
         public TaskCompletionSource<string>? PendingCreate { get; init; }
         public TaskCompletionSource? PendingDelete { get; init; }
+        public TaskCompletionSource<EmptyCopilotFacts>? PendingRead { get; init; }
+        public Func<EmptyCopilotFacts, EmptyCopilotFacts>? Transform { get; init; }
         public TaskCompletionSource CreateStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource DeleteStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource ReadStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public Task StartAsync(CancellationToken ct) { Calls.Add("start"); return Task.CompletedTask; }
         public Task<string> CreateAsync(SessionConfig config, CancellationToken ct)
         {
@@ -335,8 +389,9 @@ public sealed class CopilotSdkEmptySessionLauncherTests
         }
         public Task<EmptyCopilotFacts> ReadAsync(string sessionId, CancellationToken ct)
         {
-            Calls.Add("read");
-            return Task.FromResult(new EmptyCopilotFacts(
+            Calls.Add("read"); ReadStarted.TrySetResult();
+            if (PendingRead is not null) return PendingRead.Task;
+            var facts = new EmptyCopilotFacts(
                 Mismatch == "metadata-id" ? "another-session" : sessionId,
                 Mismatch == "metadata-workspace" ? null : Config!.WorkingDirectory,
                 Mismatch == "metadata-git-root" ? "another-root" : Config!.WorkingDirectory,
@@ -344,13 +399,15 @@ public sealed class CopilotSdkEmptySessionLauncherTests
                 Mismatch == "start-workspace" ? null : Config!.WorkingDirectory,
                 Mismatch == "start-git-root" ? "another-root" : Config!.WorkingDirectory,
                 Mismatch == "producer" ? null : "copilot-agent", null,
-                Mismatch == "already-in-use", Mismatch != "nonempty"));
+                Mismatch == "already-in-use", Mismatch == "nonempty" ? 2 : 1, 1);
+            return Task.FromResult(Transform?.Invoke(facts) ?? facts);
         }
         public Task DetachAsync(CancellationToken ct) { Calls.Add("detach"); return Task.CompletedTask; }
         public Task DeleteAsync(string sessionId, CancellationToken ct)
         { Calls.Add("delete"); Deleted.Add(sessionId); DeleteStarted.SetResult(); return PendingDelete?.Task ?? Task.CompletedTask; }
         public Task StopAsync(CancellationToken ct)
-        { Calls.Add("stop"); PendingCreate?.TrySetException(new IOException("Synthetic owned runtime stopped.")); return Task.CompletedTask; }
+        { Calls.Add("stop"); PendingCreate?.TrySetException(new IOException("Synthetic owned runtime stopped."));
+            PendingRead?.TrySetException(new IOException("Synthetic owned runtime stopped.")); return Task.CompletedTask; }
     }
 
     private sealed class InferenceProbe : DenyCopilotInference
