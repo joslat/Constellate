@@ -1,0 +1,66 @@
+using System.Net.Http.Headers;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Constellate.Contracts;
+using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
+using ModelContextProtocol.Server;
+
+namespace Constellate.Mind.Host;
+
+/// <summary>A stdio tool proxy for one existing, application-authorized session registration.</summary>
+public static class StdioBridge
+{
+    /// <summary>
+    /// The trusted launcher must supply an absolute, private/ignored descriptor and the named secret
+    /// environment variable, and restrict this process to its positively observed chat. Descriptor
+    /// fields and caller metadata do not prove that ownership. The host's fixed bearer registration
+    /// supplies all authority; this bridge never creates, discovers or switches a session.
+    /// </summary>
+    public static async Task RunAsync(string connectionPath, CancellationToken ct = default)
+    {
+        var connection = await BridgeConnection.LoadAsync(connectionPath, ct);
+        using var handler = new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false };
+        using var http = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
+        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", connection.Token);
+        await using var transport = new HttpClientTransport(new HttpClientTransportOptions
+        { Endpoint = connection.Endpoint, TransportMode = HttpTransportMode.StreamableHttp }, http);
+        using var startup = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        startup.CancelAfter(TimeSpan.FromSeconds(10));
+        await using var upstream = await McpClient.CreateAsync(transport, cancellationToken: startup.Token);
+        startup.CancelAfter(Timeout.InfiniteTimeSpan);
+        var options = new McpServerOptions
+        {
+            // The SDK stamps serverInfo into result metadata. Preserve the tool origin as well as content.
+            ServerInfo = upstream.ServerInfo,
+            ScopeRequests = false,
+            Handlers = new McpServerHandlers
+            {
+                ListToolsHandler = (_, _) => ValueTask.FromResult(new ListToolsResult { Tools = AgentTools.Definitions }),
+                CallToolHandler = async (request, cancellation) =>
+                {
+                    var parameters = request.Params;
+                    if (parameters is null) return Error("invalid_input");
+                    if (!AgentTools.Definitions.Any(tool => tool.Name == parameters.Name)) return Error("not_found");
+                    // Metadata can be caller-authored. A matching value never grants additional scope.
+                    if (parameters.Meta?.TryGetPropertyValue("vscode.conversationId", out var conversation) == true &&
+                        (connection.ConversationId is null || conversation is not JsonValue value ||
+                            !value.TryGetValue<string>(out var supplied) || supplied != connection.ConversationId))
+                        return Error("forbidden");
+                    if (JsonSerializer.SerializeToUtf8Bytes(parameters).Length > ContractLimits.MaxIngressBytes)
+                        return Error("payload_too_large");
+                    return await upstream.CallToolAsync(parameters, cancellation);
+                }
+            }
+        };
+        // No logger providers: protocol stdout and stderr never contain credentials or native text.
+        await using var server = McpServer.Create(new StdioServerTransport("Constellate bridge"), options);
+        await server.RunAsync(ct);
+    }
+
+    private static CallToolResult Error(string code)
+    {
+        var result = JsonSerializer.SerializeToElement(new { error = code });
+        return new CallToolResult { IsError = true, Content = [new TextContentBlock { Text = result.GetRawText() }], StructuredContent = result };
+    }
+}
