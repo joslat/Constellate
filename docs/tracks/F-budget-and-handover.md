@@ -2,8 +2,10 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: planning brief only. Start its first reader after approved contracts and Gate 1.
-Use a separate track/budget-and-handover worktree. Follow [track-increments.md](../track-increments.md)
+Status: reviewed/integrated59 strict quota-source/policy tests. One actual quota-only SDK probe
+verifies original field presence for three windows. Account continuity, reset semantics, usable
+gauge/source comparison, other harnesses and hand-over remain open; typed defaults cannot supply
+missing values. Use the existing track/budget worktree. Follow [track-increments.md](../track-increments.md)
 and the two independent review rounds in [execution-rules.md](../execution-rules.md).
 
 ## Goal and ownership
@@ -65,8 +67,9 @@ The existing project test command, from the root, is:
 dotnet test tests/Constellate.Budget.Tests/Constellate.Budget.Tests.csproj -c Release
 ```
 
-It currently covers the scaffold only. Record actual reader/comparison and integrated hand-over
-commands when implemented; no runnable budget startup command exists yet. Report commands,
+It covers the reviewed strict source/policy increment, not a complete gauge or hand-over. Record
+actual comparison and integrated hand-over commands when implemented; no runnable budget startup
+command exists yet. Report commands,
 output, source comparison, unrun cases and required README run instructions to the coordinator.
 
 ## Leave alone

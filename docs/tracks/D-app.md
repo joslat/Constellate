@@ -3,10 +3,10 @@
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
 Status: Workspace, Timeline, ledger Memory and the controlled live feed/composer are reviewed
-and integrated, with53 App tests. The current app is an Avalonia executable with authored replay;
-its borrowed live seam still needs owned production startup. The
-[live-startup increment](D-live-startup-increment.md) is now assigned in track/app, alongside C's
-execution work. No model or native UI action is authorized by this assignment.
+and integrated, with68 App tests including the reviewed owned startup. A fresh actual7.36second
+SDK/HTTP/Relate startup check verifies52 persisted observations without a model or native UI.
+The current app is an Avalonia executable with authored replay; live workflow/CLI/UI connection
+and the actual human story remain open. See [the startup increment](D-live-startup-increment.md).
 Follow [execution-rules.md](../execution-rules.md), including independent correctness/design review,
 and use [track-increments.md](../track-increments.md) to bound the active milestone slice.
 

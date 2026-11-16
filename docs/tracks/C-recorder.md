@@ -4,15 +4,17 @@ Build authority: P1-P9 is approved and autonomous build decisions are delegated;
 
 Status: read-only AHP feasibility, hook-helper compatibility, owned SDK identity and private four-tool
 catalogue are verified. The [reviewed coding foundation](../reviews/2026-11-16-coding-foundation.md)
-and reviewed recorder/outbox pass367 AHP tests and Hooks4; full integration passes782. A fresh
+and reviewed execution/recorder pass431 AHP tests and Hooks4; full integration passes861. A fresh
 [actual four-context preflight](../reviews/2026-11-16-four-context-preflight.md) verifies binding
 and authentication for all four contexts, initial/final exact-six tool sets, every bridge/session/
 runtime cleanup acknowledgement and0remaining processes/descriptors in5.19seconds. No model ran.
 The [reviewed recorder/outbox](../reviews/2026-11-16-coding-recorder.md) also passes an actual fresh
 6.22second no-model SDK/HTTP/Relate run:52 committed observations, four starts, four acknowledged
-ends,44 raw-only events, clean receipts/drain/cleanup and correct pure app state. No source callbacks,
-model prompt or native UI; native-tail completeness stays not reported. Next: reviewed bounded
-execution/abort/drain and scoped native permission/inference gates. Actual model coding and source
+ends,44 raw-only events, clean receipts/drain/cleanup and correct pure app state. Owned App startup
+also verifies this through the production owner in7.36seconds, including a persisted-ledger reopen.
+No source callbacks, model prompt or native UI; native-tail completeness stays not reported.
+Bounded execution/abort/drain and scoped native permission/inference gates are reviewed/integrated.
+Actual model coding and source
 tool execution, latency and the complete live story remain open.
 Next follow [the production coding increment](C-live-coding-increment.md). Use a separate track/recorder worktree. Follow [track-increments.md](../track-increments.md)
 and the two independent review rounds in [execution-rules.md](../execution-rules.md).

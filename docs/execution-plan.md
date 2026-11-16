@@ -13,7 +13,8 @@ not approve contracts or change product scope.
 - Current work: the requested [visual progress dashboard](progress.html) is verified and reviewed;
   the C production foundation is independently reviewed/integrated: four owned
   contexts, role-scoped source tools, diagnostics, discovery/shared-state correction and a
-  [reviewed recorder/outbox](reviews/2026-11-16-coding-recorder.md),367 recorder tests passing.
+  [reviewed recorder/outbox](reviews/2026-11-16-coding-recorder.md) and
+  [bounded execution](reviews/2026-11-16-coding-execution.md),431 recorder tests passing.
   The [fresh exact-six no-model preflight](reviews/2026-11-16-four-context-preflight.md)
   passes in5.19seconds: all four bindings/authentication, initial/final exact4Mind+2source tool
   metadata and all deletion/bridge/runtime acknowledgements verify.0ledger/source changes,
@@ -21,19 +22,26 @@ not approve contracts or change product scope.
   stay untouched. A second fresh6.22second actual SDK/HTTP/Relate run commits52 observations:
   four starts, four acknowledged ends and44 raw-only events. Receipts/drain/cleanup and the pure
   app read model verify, with0 owned processes/descriptors remaining. No model/source tool/UI ran;
-  native-tail completeness stays not reported. Next: bounded send/abort/drain and native
-  permission/inference gates, with two independent reviews before model execution. The
+  native-tail completeness stays not reported. Bounded send/abort/drain and native
+  permission/inference gates are now reviewed/integrated; the source-generation probe builds
+  with0 warnings/errors. The [owned App startup](reviews/2026-11-16-live-workspace-startup.md)
+  also passes actual no-model SDK/HTTP/Relate/read-model verification in7.36seconds, including
+  a reopen of its persisted52-event ledger. The first actual importer send then acknowledges but
+  its first HTTP request is denied: exact native session matches, no valid HTTP actor identity is
+  reported. No source/provider forwarding/control send occurs; all four original contexts and
+  accepted receipts close,0 remaining processes/descriptors. Investigate pinned optional actor
+  semantics and root-only capability constraints before a reviewed new-run refinement. The
   session-bound MCP bridge, recorded Timeline/Memory and live composer components are integrated.
 - Recorded-loop evidence: real A/B/E process/HTTP/MCP/Relate loop, canonical app parity and the
   isolated D/H launcher pass. The launcher imports authored events; it does not execute a harness.
   Native desktop visual acceptance remains outstanding; headless comparisons cover the three
   Workspace moments. This is Gate1 implementation readiness, not whole-track or live-loop completion.
-- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet` on d361112:
-  exit0,782 passed,0 failed,0 skipped.
-  Contracts123, A31, Mind6, Host69, C367+4, D53, E31+38, F59, G1. G's one scaffold test is
+- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet` on e8d887d:
+  exit0,861 passed,0 failed,0 skipped.
+  Contracts123, A31, Mind6, Host69, C431+4, D68, E31+38, F59, G1. G's one scaffold test is
   explicitly not implemented memory evidence. The H launcher is integrated in421dc3c; its
-  `./demo/replay.ps1 -Verify -Moment Passing` was repeated on d361112: exit0,21 authored Applied events,
-  only chat1 stale, correct passing-check provenance and UiInitialized=false. Owned child32032
+  `./demo/replay.ps1 -Verify -Moment Passing` was repeated on e8d887d: exit0,21 authored Applied events,
+  only chat1 stale, correct passing-check provenance and UiInitialized=false. Owned child74244
   was confirmed absent after exit. This replay executes neither a harness nor a recovery check.
 - Readiness review: [independent findings](reviews/2026-11-16-plan-readiness.md); milestone slices and shared ownership recorded in [track-increments.md](track-increments.md).
 - Git baseline: f7fff53 established the reviewed contracts/design/scaffold (192 files); local
@@ -148,8 +156,8 @@ record the 15 November run. These are historical results, not checks rerun on 16
 |---|---|---|---|
 | A Store | Reviewed/integrated;31 real tests, host loop and portable Markdown identity pass | Later live configuration | Live persistence/recovery and later shared-store integrations |
 | B Mind host | Reviewed/integrated;69+6 tests; scoped bridge and per-connection protocol correction | Actual model tool use and recorder/startup composition | Real chats using the four tools; composer remains human-only |
-| C Recorder | Integrated367 AHP+4 helper tests; actual no-model SDK/HTTP/Relate recording and pure app state verified | Bounded coding, native permission/inference gates and actual model/file capture | Real Copilot events within a second, with calls/stops and exact file identities |
-| D App | Reviewed/integrated53 tests; Workspace, Timeline, ledger Memory, feed/composer; owned live startup now assigned | Live startup/code reviews and connector wiring | Actual live interaction, remaining views and native/manual acceptance |
+| C Recorder | Integrated431 AHP+4 helper tests; bounded execution reviewed; actual no-model recording/startup verified | Actual model/source-tool compatibility and file capture | Real Copilot events within a second, with calls/stops and exact file identities |
+| D App | Reviewed/integrated68 tests; Workspace, Timeline, ledger Memory, feed/composer and owned startup; actual no-model startup verified | Workflow/CLI/UI connection and actual live interaction | Actual live interaction, remaining views and native/manual acceptance |
 | E Fixture/checks | Reviewed/integrated38+31 tests; exact-source runner, exporter prerequisites, process checks, AgentEval and receipts | Actual session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | Reviewed strict source/policy59 tests; one actual quota-only probe | Account/reset semantics and source comparison; later ordered additions | Copilot gauge agrees with source; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
@@ -170,18 +178,19 @@ integration revision, acceptance outcome and remaining risks. Use docs/reviews/ 
 ## Next actions
 
 1. Validate and maintain the offline visual dashboard; preserve the recorded loop and exact commands.
-2. Follow [the next C increment](tracks/C-live-coding-increment.md): implement/review bounded execution,
-   native permission/inference leases and abort/drain, preserving the no-prompt empty facade and
-   positive ownership. Actual existing-login/exact-six and recording proofs pass; actual model/tool
-   execution remains unrun. No arbitrary shell/file/adoption/approval APIs.
+2. Bounded execution is reviewed/integrated. Follow [the actual first-send evidence](reviews/2026-11-16-source-generation-probe.md):
+   inspect pinned optional HTTP actor semantics and the exact root-only capability set, review a
+   justified refinement, add regressions and run checks before a new owned attempt. The old
+   uncertain send is never retried/adopted. Preserve System message provenance, exact original
+   session/positive child rejection and current message correlation; no arbitrary shell/file/approval API.
    The [accepted first execution scope](reviews/2026-11-16-coding-execution.md) uses HTTP only,
    denies WebSockets, allows one send per original role and requires exact owned close before another
    context. This reduces transport/lifecycle scope without fabricating request completion or stale
    recipients. First native coding acceptance targets importer/control; the full live story stays open.
 3. Use fresh owned contexts in one app-owned task workspace and fixed private registration per
    session; caller metadata cannot create authority. Do not touch unrelated existing sessions.
-   [D's startup owner](tracks/D-live-startup-increment.md) now implements this composition on the
-   already verified no-send recording API, alongside C's execution work. This is core-loop wiring;
+   [D's startup owner](tracks/D-live-startup-increment.md) now verifies this composition through
+   actual no-model startup. Workflow/CLI/UI connection remains open. This is core-loop wiring;
    no later ordered feature or native UI action is started.
 4. Capture actual live turns, tools, stops and exact file versions, then wire D's startup/feed and
    verify E against those independently observed versions. Complete the four-chat loop.

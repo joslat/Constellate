@@ -2,8 +2,11 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: contracts approved; begin after their reviewed integration baseline is established.
-Use a separate track/store worktree; this session has not started the track.
+Status: reviewed/integrated store increment,31 real Relate tests and real host/replay integration.
+Ten operations, durable identity/receipts, revision history, stale/provenance queries and Markdown
+projection are implemented. Later live persistence/recovery and shared-store integrations remain
+open. An earlier Windows native readback incident remains unexplained; green reruns and bounded
+diagnostics are not a claimed native fix. Use the existing track/store worktree.
 Follow [execution-rules.md](../execution-rules.md), including independent correctness/design review,
 and use [track-increments.md](../track-increments.md) to bound the active milestone slice.
 

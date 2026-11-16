@@ -2,10 +2,12 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: planning brief only. Start each slice after its prerequisites in
-[track-increments.md](../track-increments.md). Use a separate track/demo-and-submission worktree.
+Status: reviewed/integrated one-command authored replay through real Relate and the app's no-UI
+verification path. It replays21 design events, not actual model work. Live/frozen recordings,
+snapshot, self-contained packages, fresh-person run, video and submission remain open. Continue
+each slice after [its prerequisites](../track-increments.md) in the existing track/demo worktree.
 Follow [execution-rules.md](../execution-rules.md), including independent correctness/design review
-and final human release/submission decisions.
+and actual external-action authorization/tool boundaries under the standing build authority.
 
 ## Goal and ownership
 
@@ -74,8 +76,10 @@ dotnet build Constellate.slnx -c Release
 dotnet test Constellate.slnx -c Release --no-build
 ```
 
-These do not yet verify a runnable demo. Define and record actual packaging, snapshot, replay
-and clean-machine commands when those features exist; no invented startup command belongs in
+The authored replay is runnable with `./demo/replay.ps1 -Verify -Moment Passing` and has been
+verified without initializing UI. Solution tests alone do not establish the remaining release
+deliverables. Define and record actual packaging, snapshot and clean-machine commands when those
+features exist; no invented startup command belongs in
 the README. Report full outputs, unrun checks and unresolved release issues before delivery.
 
 ## Leave alone

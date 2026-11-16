@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "sourceFingerprint": "39b61653b1654cc964ea981ee0eb734239bb112f45eb0ba655ddee554a286e98",
-  "updatedAt": "2026-11-16T11:52:15.6136244+00:00",
+  "sourceFingerprint": "3f385a47251fe56fd96cbd87b06d9c7db101eff5c7dfa75f353b931baf17079a",
+  "updatedAt": "2026-11-16T12:26:04.1388417+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Real SDK observations now reach Relate and the app read model.",
-  "summary": "782 tests pass locally and in CI on Windows, macOS and Linux. A fresh 6.22-second recording run without a model commits 52 observations with verified receipts, cleanup and pure app state. Bounded execution is in implementation; actual coding and model latency remain next.",
+  "headline": "First real send exposes an HTTP actor compatibility gap.",
+  "summary": "861 integrated tests and actual owned startup pass. The first importer send is acknowledged, then its HTTP request is denied because no valid actor identity is reported. No source is generated; all original sessions and receipts close cleanly. A source-backed refinement is being investigated before a new run.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -17,13 +17,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "d361112",
+    "revision": "e8d887d",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet",
-    "passed": 782,
+    "passed": 861,
     "failed": 0,
     "skipped": 0,
-    "note": "Latest complete local solution run. Memory still has one scaffold test, not implemented feature evidence. Actual SDK/HTTP/Relate recording also passes with inference disabled. Authored replay reverified on this revision: 21 events, correct stale holder/provenance, UI uninitialized.",
+    "note": "Latest complete local solution run includes reviewed execution and owned live startup. Memory still has one scaffold test. Authored replay passes with UI uninitialized; actual no-model production startup separately verifies 52 persisted events. New-source platform CI remains pending.",
     "suites": [
       [
         "Contracts",
@@ -43,7 +43,7 @@
       ],
       [
         "AHP recorder",
-        367
+        431
       ],
       [
         "Hook helper",
@@ -51,7 +51,7 @@
       ],
       [
         "App",
-        53
+        68
       ],
       [
         "Checks",
@@ -300,9 +300,9 @@
       "summary": "Four-context readiness and actual SDK/HTTP/Relate recording are verified without a model. Bounded execution and actual coding are next.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "recorder/outbox accepted after fix",
+        "correctness": "bounded execution accepted after fixes",
         "design": "accepted",
-        "report": "reviews/2026-11-16-coding-recorder.md"
+        "report": "reviews/2026-11-16-coding-execution.md"
       },
       "tasks": [
         {
@@ -365,7 +365,7 @@
           "id": "C7",
           "title": "Turns, tools, stops and exact file capture",
           "status": "active",
-          "detail": "367 recorder and 782 solution tests pass. The actual 6.22-second recording run commits 52 events: four starts, four acknowledged ends and 44 raw events. Receipts, cleanup and pure app state verify, with zero source callbacks or remaining owned processes/descriptors. Model execution, latency and the source loop remain open.",
+          "detail": "431 recorder and 861 integrated tests pass. Bounded execution is reviewed; actual production startup verifies 52 events, receipts, cleanup and pure app state without a model. Source-generation probe builds. Actual model/source-tool compatibility, latency and the complete source loop remain open.",
           "phase": "live",
           "evidence": []
         },
@@ -458,7 +458,7 @@
           "id": "D5",
           "title": "Live application startup and connector wiring",
           "status": "active",
-          "detail": "Owned startup composition assigned in track/app using the integrated no-send recording API. Fresh scoped host before four C contexts, actual receipt callbacks and partial-startup cleanup; code/reviews and actual compatibility remain pending.",
+          "detail": "Reviewed owner passes68App tests and actual7.36second no-model SDK/HTTP/Relate startup/persistence checks, with52 events and no remaining owned processes/descriptors. Workflow and public CLI/UI connection remain open; no native UI or human interaction ran.",
           "phase": "live",
           "evidence": []
         },
@@ -750,6 +750,50 @@
     }
   ],
   "activity": [
+    {
+      "title": "First importer send stops at strict HTTP actor gate",
+      "detail": "Fresh5.39second attempt: exactownedSession matches, no validHTTPactor identityreported;1requestdenied,0sourcecallbacks, Controlnotstarted. Abort/receipts/all4delete/bridges/runtimeconfirm;61committed observations,0remainingprocesses/descriptors. No provider-forward/source/model-output/UI claim."
+    },
+    {
+      "title": "Actual owned production startup verifies 52 persisted events",
+      "detail": "Fresh SDK/HTTP/Relate run exits0 in7.36seconds, ready then closed with confirmed receipts/cleanup. Reopened known store has4starts/4ACKends/44raw events, correct pure app state and no rules/words/files/checks. No model, source tool or UI ran."
+    },
+    {
+      "title": "Combined solution passes 861 tests and replay",
+      "detail": "e8d887d passes all11 Windows suites with zero failures/skips, including431AHP/68App. Authored21-event replay has correct stale holder/provenance, UI uninitialized and owned child stopped. Both private probes build with zero warnings/errors."
+    },
+    {
+      "title": "Both final execution reviews close",
+      "detail": "All required fixes accepted: final431full/64focused checks pass; correctness independently confirms64. No remaining required findings in12Cpaths. Source commit and combined integration follow before actual model use."
+    },
+    {
+      "title": "Reviewed App startup integrated for combined verification",
+      "detail": "b24e3a0 is merged in7adf331; dependency restore passes. Final68App tests and both source reviews are owner/reviewer evidence, not a claim that the combined solution or actual SDK startup has run."
+    },
+    {
+      "title": "Live startup source accepted after cancellation repair",
+      "detail": "Both rechecks close the sole callback-cancellation defect. Author15focused/68App tests pass; b24e3a0 contains exactly the six reviewed files. Optional independent post-fix test output remains unverified; no SDK/model/UI startup has run."
+    },
+    {
+      "title": "Final execution lock-order correction passes 64 focused tests",
+      "detail": "After 430 full tests passed, a deterministic cancelled-registration race exposed a lease/attempt lock inversion. Registration moved outside the lease lock; 64 focused cases pass and final full test remains running on its original handle."
+    },
+    {
+      "title": "Execution code reviews require four focused repairs",
+      "detail": "After 407 full tests pass, independent reviews identify body cancellation/EOF ownership, local HTTP-fault propagation, parent-only child attribution and uncertain-close progression gaps. Owner is adding regressions and fixes; final acceptance remains open."
+    },
+    {
+      "title": "Live startup candidate passes 67 App tests and enters review",
+      "detail": "Six App-owned paths include 14 new startup cases over real Relate/host/HTTP with controlled coding. Reentrant double-disposal was reproduced and fixed. Both code reviews now run; no actual SDK, model or UI startup occurred."
+    },
+    {
+      "title": "Known native failures now revoke execution immediately",
+      "detail": "After a 404-test full pass, three new regressions exposed late idle masking earlier error/abort/shutdown. The correction passes all 40 focused cases; final full AHP rerun remains live on its original handle. No native/model run occurred."
+    },
+    {
+      "title": "Track handoff briefs reconciled with verified implementation",
+      "detail": "A/B/E/F/H no longer describe implemented components as unstarted scaffolds. Their remaining live, quota, packaging and release work stays explicit; G remains a scaffold and no gate or acceptance criterion changes."
+    },
     {
       "title": "Execution repair passes 37 focused checks",
       "detail": "The retained HTTP-owner cleanup regression is fixed. Owner reports 37 passing cases with zero failures/skips; full AHP runs on its original retained test handle. Final source freeze and both independent code reviews follow; no native/model action ran."

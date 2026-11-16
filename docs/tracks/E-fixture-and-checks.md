@@ -2,8 +2,10 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: contracts approved; begin after their reviewed integration baseline is established.
-Use a separate track/fixture-and-checks worktree; this session has not started the track.
+Status: reviewed/integrated38 fixture and31 Checks tests: actual interrupted/resumed processes,
+exact-source runner, independent exporter prerequisites, AgentEval criteria and host receipts.
+Controlled sources/canonical fixtures establish those components; actual model-generated source
+and its R1/R2 measurements remain unrun. Use the existing track/fixture-and-checks worktree.
 Follow [execution-rules.md](../execution-rules.md), including independent correctness/design review,
 and use [track-increments.md](../track-increments.md) to bound the active milestone slice.
 

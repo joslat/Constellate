@@ -1,8 +1,8 @@
 # C bounded execution increment
 
-Status: source-backed plan accepted by the coordinator and both early reviewers; implementation
-and frozen-code reviews are pending. No model execution or native compatibility is established
-by this document.
+Status: both final independent code reviews are closed after all required repairs. Final author
+verification passes431 AHP tests; correctness independently passes64 focused cases. Integration
+and actual model/native compatibility remain separate and pending.
 
 ## Accepted scope
 
@@ -80,6 +80,60 @@ The owner starts the full AHP command on original session16420 and polls that sa
 does not restart or try to poll a worker's thread-local handle. Full result and final scope remain
 pending. Coverage includes healthy importer-to-control progression, late ACK/cancellation and
 accepted-versus-queued source writes as well as HTTP/permission/correlation boundaries.
+
+The first full AHP run finishes404 passed/0 failed/0 skipped,36seconds. A final native-error/abort/
+shutdown regression then reproduces3 failures: a later idle could hide a known pre-quiescence
+failure. The correction revokes immediately on those active-attempt failures; expected native
+shutdown after deliberate revocation remains raw. Focused40 now pass with0 failures/skips,
+4seconds. The final full rerun is live on the owner's original session42404; its outcome remains
+pending. No native SDK/auth/model/UI action ran.
+
+The final original full handle completes407 passed/0 failed/0 skipped,35seconds; focused40 pass
+in4seconds. Twelve C paths freeze on6c0ddf9, with no live test process and scope/whitespace guards
+passing. Independent correctness contract_tool_review and design lifecycle_design_review then
+inspect the source. Their initial passes require these repairs, grouped by ownership boundary:
+
+| Required repair | Evidence and disposition |
+|---|---|
+| Lease-bound body operations and honest read ownership | Read/copy paths omit lease cancellation/post-read checks, so a late/completed read can return after revocation. Zero-length reads are also mistaken for EOF and release a still-live body. Add held/completed/empty-read regressions; repair in progress. |
+| Local HTTP failure propagation | Forward/read/copy/native-cancellation exceptions can settle outstanding ownership without making the attempt unavailable. Later response/idle must not hide a known local fault; deliberate revoked cleanup stays distinct. Both reviewers confirm; repair in progress. |
+| Positive child attribution | ParentToolCallId alone is a reported child correlation even when AgentId is absent. It cannot establish a root assistant response or release a root MCP permission owner. Preserve raw facts; add parsed regressions. |
+| Uncertain close blocks progression | A bridge/descriptor cleanup failure can coexist with exact deletion ACK. Returning Closed and admitting Control then violates the unknown-close rule. Preserve the ACK fact but propagate owner uncertainty to attempt/progression. |
+
+No further architectural issue was found in the12-path initial pass. Reviewers ran source inspection
+and design's git diff --check only, with no tests/native actions in that pass. Author407/40 counts
+remain pre-repair evidence. Final source, affected tests, full AHP and both rechecks are pending.
+
+The repaired candidate passes63 focused/430 full AHP tests with0 failures/skips, exit0 (5/34seconds),
+same12 paths. Correctness independently reruns63 successfully and design closes all initial groups.
+Correctness then confirms one additional lock inversion: cancellation registration in the Ownership
+constructor can synchronously call Attempt.Fail while lease.state is held, opposite the status/event
+attempt.sync-to-lease.state order. A bounded deterministic regression reproduces1 failure and releases/
+awaits its test tasks. Registration now occurs outside the lease lock after atomic owner reservation,
+with cancellation rechecked before forwarding. Focused64 pass in5seconds; full rerun62914 remains
+pending. Both final rechecks of this narrow correction still follow; no native action ran.
+
+## Final code acceptance
+
+The original final full handle62914 completes431 passed/0 failed/0 skipped, exit0,34seconds;
+focused64 pass in5seconds. Same12-path source/test/component-doc scope, whitespace clean, no live
+test process. Correctness independently runs the exact focused filter with --no-build --no-restore:
+64 passed/0 failed/0 skipped, exit0,7seconds, complete result metadata retained.
+
+Both correctness and design close with no remaining required findings. Callback registration now
+follows atomic reservation outside the lease monitor; revocation/End also release that monitor
+before failure callbacks or registration disposal. The bounded cancelled-admission test exercises
+concurrent status/event progress, zero forwarding and retained owner release, then releases/awaits
+its test reader. All earlier body/copy/EOF, fault propagation, child attribution and uncertain-close
+findings have evidence-backed fixes. No broader framework, transport, multiturn or contract change
+is introduced. Reviewers perform no native SDK/auth/model/UI action. Actual coding proof is next
+after source commit, combined integration tests/replay and helper compilation.
+
+Author3f9a6f3 is integrated in e8d887d alongside D's reviewed startup. Coordinator solution test
+exits0:861 passed/0 failed/0 skipped across11 suites, including431 AHP and68 App. Authored replay
+also exits0 with21 events, only chat1 stale, correct provenance, UI uninitialized and child74244
+absent after exit. Both private probes compile with0 warnings/errors. Actual owned App no-model
+startup passes separately; actual execution/model/source-tool acceptance remains unrun here.
 
 Correctness contract_tool_review and design lifecycle_design_review finish source-only plan risk
 checks. Correctness adds the managed-policy denial above; design finds no architectural blocker

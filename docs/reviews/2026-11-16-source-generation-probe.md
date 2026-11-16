@@ -1,8 +1,9 @@
 # First actual source-generation probe
 
-Status: coordinator helper implemented and independently source-reviewed; **not built or run**.
-It depends on C phase2b's public API, which is still in implementation and requires separate frozen
-correctness/design reviews before integration/native use. Follow the reviewed
+Status: coordinator helper built against the accepted C API; first actual fresh send is acknowledged
+but inference is rejected by the ownership gate before source generation. Cleanup confirms; a
+source-backed compatibility refinement is under investigation. Combined solution passes861 tests.
+Follow the reviewed
 [two-role integration plan](../tracks/live-source-integration.md).
 
 ## Scope and dispositions
@@ -42,3 +43,39 @@ Reviewed SHA-256 values, read with Get-FileHash -Algorithm SHA256:
 Next: finish/review/integrate C; compile this helper against that exact API; resolve build issues
 and review material changes; run one fresh generation attempt. Inspect the actual bytes before
 any exact-source recovery experiment. No model-generated artifact or recovery outcome is claimed.
+
+Coordinator now runs `dotnet build .relate/sdk-source-preflight/sdk-source-preflight.csproj -c Release
+--verbosity quiet` on e8d887d: exit0,0 warnings/errors,3.58seconds. No source change from the
+reviewed hash freeze was needed. Actual `--generate` execution remains next, after the verified
+combined solution/replay and separate actual no-model production startup.
+
+## First actual send: rejected before source generation
+
+Coordinator runs the reviewed helper once on entirely fresh owned state:
+
+```powershell
+dotnet run --project .relate/sdk-source-preflight/sdk-source-preflight.csproj -c Release --no-build -- --generate
+```
+
+The command exits1 at execute-Importer,5.39seconds. Original SendAcknowledged=true, but its first
+HTTP request is denied: HttpRequests=1, HttpDenied=1, McpDenied=0. SDK-mapped native session matches
+the original handle. No valid HTTP AgentId/AgentInvocationId/ParentAgentId is reported by the fixed
+diagnostics; those booleans do not distinguish absent fields from malformed values. The gate's
+required valid root AgentId therefore cannot pass. No provider forwarding/source write/control
+send, generated source, fixture compilation, human input or UI is claimed.
+
+Importer remains Unconfirmed/WasUncertain=true; later roles stay NotStarted. Abort, accepted source
+drain, recording receipts, exact native deletion, every bridge stop and runtime shutdown acknowledge.
+Recording reports61 committed observations,0 pending/overflow/unavailability; full canonical event
+collection/source verification remain null because the helper did not reach those stages. All four
+original sessions close. Read-only scoped checks confirm0 remaining owned processes/descriptors.
+Sanitized intent inspection finds an abort but no user/assistant message kind; denial may precede
+emission, so this is not evidence for weakening message correlation or changing System provenance.
+Native-tail completeness remains not reported. The failed run is retained, never retried/adopted.
+
+Next: inspect pinned optional actor semantics and the existing root-only/no-child capability set.
+Propose the smallest justified compatibility change under the delegated authority, independently
+review it, add regressions and repeat full affected checks before a **new** owned native attempt.
+Exact original-session routing and reported child/conflict rejection remain mandatory; missing
+actor identity must stay not reported. Do not fabricate actors or relax message correlation from
+this pre-emission failure. Production source acceptance and the full human story remain open.
