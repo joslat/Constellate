@@ -17,9 +17,10 @@ public sealed partial class LiveWorkspaceSession
 {
     private readonly SemaphoreSlim inspectionReads = new(1, 1);
     private Task<BaselineCheckStatus>? baselineCheckTask;
-    private BaselineCheckStatus baselineCheckStatus = new(BaselineCheckState.NotStarted);
-    private SourceRecoveryResult? baselineRecovery;
-    private RecordedEvent? baselineCheckReceipt;
+    private readonly RecoveryCheckAttempt baselineCheckAttempt = new();
+    private BaselineCheckStatus baselineCheckStatus => baselineCheckAttempt.Status;
+    private SourceRecoveryResult? baselineRecovery => baselineCheckAttempt.Result;
+    private RecordedEvent? baselineCheckReceipt => baselineCheckAttempt.Receipt;
     internal SourceRecoveryResult? BaselineRecovery { get { lock (sync) return baselineRecovery; } }
     internal RecordedEvent? BaselineCheckReceipt { get { lock (sync) return baselineCheckReceipt; } }
     public BaselineCheckStatus BaselineCheckStatus
@@ -52,8 +53,7 @@ public sealed partial class LiveWorkspaceSession
     }
     /// <summary>Explicit trusted local acknowledgement of these exact inspected sources; creates no human words.</summary>
     public Task<BaselineCheckStatus> RunBaselineCheckAfterInspectionOnceAsync(BaselineInspection inspection, CancellationToken ct = default)
-        => RunBaselineCheckAfterInspectionOnceAsync(inspection, (importer, control, directory, dotnet, token) =>
-            SourceRecoveryExperiment.RunAsync(importer, control, directory, dotnet, 17, WriteBoundary.Before, ct: token), ct);
+        => RunBaselineCheckAfterInspectionOnceAsync(inspection, RunTrustedRecoveryAsync, ct);
     internal Task<BaselineCheckStatus> RunBaselineCheckAfterInspectionOnceAsync(BaselineInspection inspection,
         BaselineRecoveryRunner runner, CancellationToken ct = default)
     {
@@ -95,62 +95,29 @@ public sealed partial class LiveWorkspaceSession
     private async Task CompleteBaselineCheckAsync(TaskCompletionSource<BaselineCheckStatus> completion,
         BaselineInspection inspection, BaselineRecoveryRunner runner, CancellationToken ct)
     {
-        var stage = BaselineCheckState.VerifyingInspection;
-        var status = new BaselineCheckStatus(stage);
         try
         {
             using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, baselineLifetime.Token);
-            SetBaselineCheck(status); cancellation.Token.ThrowIfCancellationRequested();
+            SetRecovery(baselineCheckAttempt, new(BaselineCheckState.VerifyingInspection)); cancellation.Token.ThrowIfCancellationRequested();
             await inspectionReads.WaitAsync(cancellation.Token).ConfigureAwait(false);
             try { await ReconcileInspectionAsync(cancellation.Token).ConfigureAwait(false); }
             finally { inspectionReads.Release(); }
-            var directory = Path.Combine(RunDirectory, "baseline-check-" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(directory); LiveWorkspaceOptions.RequireRealDirectory(directory);
-            var importer = new SourceArtifact(inspection.Importer.ArtifactId, inspection.Importer.SnapshotPath, inspection.Importer.Digest);
-            var control = new SourceArtifact(inspection.Control.ArtifactId, inspection.Control.SnapshotPath, inspection.Control.Digest);
-            stage = BaselineCheckState.Running; status = status with { State = stage }; SetBaselineCheck(status);
-            Task<SourceRecoveryResult> execution;
-            lock (sync)
-            {
-                cancellation.Token.ThrowIfCancellationRequested(); ObjectDisposedException.ThrowIf(closed, this);
-                execution = runner(importer, control, directory, dotnetPath, cancellation.Token);
-            }
-            var result = await execution.ConfigureAwait(false);
-            lock (sync) baselineRecovery = result; // Preserve the original result, including failures after measurement.
-            await BaselineCheckEvidence.RequireResultAsync(result, importer, control, directory, cancellation.Token).ConfigureAwait(false);
-            var measurement = result.Recovery.Measurement with { Missing = Array.AsReadOnly(result.Recovery.Measurement.Missing.ToArray()) };
-            status = status with { MeasurementAvailable = true, Passed = measurement.Passed, RowCount = measurement.RowCount, Missing = measurement.Missing };
-            SetBaselineCheck(status);
-            await ReconcileInspectionAsync(cancellation.Token).ConfigureAwait(false);
-            stage = BaselineCheckState.Recording; status = status with { State = stage }; SetBaselineCheck(status);
-            var artifact = inspection.ImporterVersion.Recorded.Event.Payload.GetProperty("Artifact");
-            var registered = new Artifact(importer.Id, artifact.GetProperty("path").GetString(), importer.Digest);
-            var receipt = await new CheckRecorder(checkClient!).SubmitAsync(measurement, registered, Workspace, HarnessId.Copilot, cancellation.Token).ConfigureAwait(false);
-            lock (sync) baselineCheckReceipt = receipt;
-            status = status with { ReceiptConfirmed = true }; SetBaselineCheck(status);
-            var canonical = await ReplaySession.ReadCanonicalAsync(store!, cancellation.Token).ConfigureAwait(false);
-            var evidence = await store!.ReadEvidenceAsync(measurement.Id, cancellation.Token).ConfigureAwait(false);
-            BaselineCheckEvidence.RequireCanonical(measurement, registered, receipt, canonical, evidence);
-            status = status with { CanonicalConfirmed = true }; SetBaselineCheck(status);
-            BaselineCheckEvidence.RequireProjection(measurement, canonical, Workspace);
-            status = status with { ProjectionConfirmed = true }; SetBaselineCheck(status);
+            await RunInspectedRecoveryAsync(baselineCheckAttempt, inspection.ImporterVersion, inspection.ControlVersion,
+                "baseline-check-", runner, ReconcileInspectionAsync, cancellation.Token).ConfigureAwait(false);
             cancellation.Token.ThrowIfCancellationRequested();
             if (!await ledger!.RefreshAsync(cancellation.Token).ConfigureAwait(false)) throw new IOException("Check presentation refresh was unavailable.");
             lock (sync)
             {
                 cancellation.Token.ThrowIfCancellationRequested(); ObjectDisposedException.ThrowIf(closed, this);
-                baselineCheckStatus = status with { State = BaselineCheckState.Recorded };
+                baselineCheckAttempt.Status = baselineCheckStatus with { State = BaselineCheckState.Recorded };
             }
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
-            SetBaselineCheck(status with { State = BaselineCheckState.Unconfirmed, StoppedAt = stage,
-                MeasurementAvailable = status.MeasurementAvailable ?? (stage == BaselineCheckState.Running ? false : null) });
+            UnconfirmRecovery(baselineCheckAttempt);
         }
         catch (Exception error) { completion.TrySetException(error); return; }
         completion.TrySetResult(BaselineCheckStatus);
     }
 
-    private void SetBaselineCheck(BaselineCheckStatus status)
-    { lock (sync) baselineCheckStatus = closed ? status with { State = BaselineCheckState.Closed } : status; }
 }

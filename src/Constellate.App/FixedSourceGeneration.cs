@@ -20,6 +20,7 @@ public sealed partial class LiveWorkspaceSession
     private Task<FixedSourceGenerationStatus>? fixedSourceTask;
     private FixedSourceGenerationStatus fixedSourceStatus = new(FixedSourceGenerationState.NotStarted);
     private IReadOnlyList<BaselineSourceVersion> fixedSources = [];
+    private FixedGenerationEvidence? fixedGenerationEvidence;
     internal IReadOnlyList<BaselineSourceVersion> FixedSources { get { lock (sync) return fixedSources; } }
     internal BaselineSourceVersion? FixedImporter => FixedSources.LastOrDefault();
     public FixedSourceGenerationStatus FixedSourceStatus
@@ -52,6 +53,12 @@ public sealed partial class LiveWorkspaceSession
         FixedSourceApproval expected, CancellationToken ct)
     {
         var records = await ReplaySession.ReadCanonicalAsync(store!, ct).ConfigureAwait(false);
+        return (records, await ReconcileFixedSourceAsync(expected, records, ct).ConfigureAwait(false));
+    }
+
+    private async Task<IReadOnlyList<BaselineSourceVersion>> ReconcileFixedSourceAsync(FixedSourceApproval expected,
+        IReadOnlyList<RecordedEvent> records, CancellationToken ct)
+    {
         var approval = FixedSourceEvidence.RequireApproval(baselineProposalRecords!, baselineProposal!, records, Workspace, codingSessions[CodingRole.Fixer]);
         if (approval.Revision != expected.Revision || approval.Words != expected.Words || approval.Previous != expected.Previous ||
             approval.Approval.Receipt != expected.Approval.Receipt || approval.Capture.Receipt != expected.Capture.Receipt ||
@@ -63,7 +70,7 @@ public sealed partial class LiveWorkspaceSession
         if (!sources.Where(version => version.Role != CodingRole.Fixer).SequenceEqual(BaselineSources))
             throw new InvalidDataException("The original baseline or control versions changed.");
         await RequireOriginalFailedCheckAsync(records, ct).ConfigureAwait(false);
-        return (records, sources);
+        return sources;
     }
 
     private async Task CompleteFixedSourceAsync(TaskCompletionSource<FixedSourceGenerationStatus> completion, FixedSourceApproval approval, CancellationToken ct)
@@ -101,6 +108,7 @@ public sealed partial class LiveWorkspaceSession
             {
                 cancellation.Token.ThrowIfCancellationRequested(); ObjectDisposedException.ThrowIf(closed, this);
                 fixedSources = Array.AsReadOnly(after.Sources.Where(version => version.Role == CodingRole.Fixer).ToArray());
+                fixedGenerationEvidence = new(approval, Array.AsReadOnly(before.Records.ToArray()), Array.AsReadOnly(after.Records.ToArray()));
                 fixedSourceStatus = status with { State = FixedSourceGenerationState.AwaitingFixedSourceInspection, Versions = fixedSources.Count };
             }
         }
