@@ -33,11 +33,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 1,
-  "sourceFingerprint": "a47a07228e5f47a846771e514ebc6f14f89bb7bf11e2220b38451109d58ea780",
-  "updatedAt": "2026-11-16T13:57:10.9556520+00:00",
+  "sourceFingerprint": "5a68f3be9ef075df58e882a1923d63c4dc757514992f06793b7777a477483a89",
+  "updatedAt": "2026-11-16T14:49:49.2127643+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "986 integrated tests pass; repository work continues despite quota.",
-  "summary": "Reviewed baseline generation stops at source inspection. Full solution, authored replay and fresh public no-model startup pass; the latter commits46 observations with cleanup confirmed. Copilot QuotaExceeded/HTTP402 blocks actual source generation. Optional crash capture passes56 Store tests and is in two independent reviews; actual CDB use is unrun.",
+  "headline": "1,046 integrated tests pass with explicit inspection and recovery recording.",
+  "summary": "47829f5 passes all11solution suites afterdependencyrestore, authoredreplay and publicno-modelstartup46. Checkedsource API preserves exactartifacts, realmeasurements and independent receipt/readbackfacts. Proposer exact-evidence observations are next. Earlier persistence/native incidents remain unresolved; actualCopilotsource awaitsquota, no nativeUI.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -50,13 +50,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "4835036",
+    "revision": "47829f5",
     "platform": "Windows",
-    "command": "dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet",
-    "passed": 986,
+    "command": "dotnet test Constellate.slnx -c Release --no-restore --logger \"console;verbosity=minimal\"",
+    "passed": 1046,
     "failed": 0,
     "skipped": 0,
-    "note": "Last full11-suite run on4835036 passes986 with recorder513/App111; Memory retains one scaffold. Later test-only merge7152727 passes targeted Store56 separately. Replay21events/public startup46 pass with cleanup. Actual source awaits quota; CI939 predates these increments and native Relate recurrence remains unresolved.",
+    "note": "All11suites1046/0/0 aftersolutionrestore refreshesstaletestassets; App130/Fixture52/Store58. Memory1stillscaffold. Replay21events/publicstartup46verifycleanup/noUI/model. Earlierintermittentpersistence/nativecausesnotfixedbythisgreenrun. ActualCopilotsource remainsblockedbyQuotaExceeded/HTTP402; newCIpending.",
     "suites": [
       [
         "Contracts",
@@ -64,7 +64,7 @@
       ],
       [
         "Store",
-        31
+        58
       ],
       [
         "Mind",
@@ -84,7 +84,7 @@
       ],
       [
         "App",
-        111
+        130
       ],
       [
         "Checks",
@@ -92,7 +92,7 @@
       ],
       [
         "Fixture",
-        38
+        52
       ],
       [
         "Budget",
@@ -113,7 +113,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/43874615005",
-    "note": "All11 suites/939tests pass Windows, macOS and Linux, with0failures/skips; freshness passes all3. This checkpoint includes reviewed entry paths and exact prepared MCP identities. The recurrent Windows native Relate crash remains unresolved; a passing later run is not a native fix."
+    "note": "Last all-platform green:e7cd682/939. Latest09a864e CI43880816050 passes1011 on macOS; Windows/Linux each1010passed/1failed (controlled cleanup/UI-test dispatch). Freshness passes all3. Repairs in progress; actual CDB attachment and the native Relate crash cause remain unreported."
   },
   "gates": [
     {
@@ -148,13 +148,13 @@
   "next": [
     {
       "task": "A8",
-      "title": "Verify optional native crash capture on Windows CI",
-      "reason": "Both reviews accept c49cb96/optionalCIsetup; merged7152727 passes all56Store tests locally without CDB. CI reports attached only after actual readiness; debugger attachment/crash capture remain unverified."
+      "title": "Verify the reviewed capture repair and fixed CI report",
+      "reason": "Both reviews acceptcdfb1b9/CIprojection; Store58 passes integrated. Existingrun gainsTRX and exact-alias fixed-state extraction,9controlledXMLcasespass. NewWindowsCI/actualCDBattachment stillunrun; no nativefixclaim."
     },
     {
       "task": "D5",
-      "title": "Plan source inspection and actual-check integration",
-      "reason": "The next plan binds explicit owner-bound inspection to canonical versions and E measurements. E first adds a compatible explicit trusted-dotnet-host overload. No automatic generated-code execution, invented measurement or human approval."
+      "title": "Implement explicit source inspection and baseline checks",
+      "reason": "ReviewedLinuxfixturefix passes App111 and is merged. Inspection/checkstage implementation now binds trusted owner-held bytes/IDs/hashes to one actual E measurement and real host receipt; no automatic source execution or fabricated human words."
     },
     {
       "task": "C7",
@@ -163,8 +163,8 @@
     },
     {
       "task": "E6",
-      "title": "Run recovery against actual generated source",
-      "reason": "Use the model-produced immutable snapshots, preserve the independent exporter and record observed outcomes without fixture substitution."
+      "title": "Diagnose the existing exporter-control fixture failure",
+      "reason": "Combinedfefee95 runfails RepeatedAllInputControlMustRemainCorrectAfterRecovery without visible detail. Inspect retained evidence/source, improve bounded failure output ifneeded, preserve exporter prerequisites/measurement semantics; no retry-to-pass. Actual model source stillawaitsquota."
     },
     {
       "task": "B8",
@@ -249,7 +249,7 @@
           "id": "A8",
           "title": "Implement bounded native crash diagnostics",
           "status": "active",
-          "detail": "Both reviews accept c49cb96/optionalCIsetup; merged7152727 passes56Store tests, including25controlled cases independently verified. Exact-PID capture preserves native assertions; no dumps/raw output. Local CDB absent; actual CI attachment/AV capture unverified and cause unresolved.",
+          "detail": "Twoheld-context regressions support repaircdfb1b9, bothreviewersaccept; integratedStore58passes. Budgets/cleanup-unknownguard intact. CIprojection exactalias/fixedstatus tested9XMLcases; newWindowsCI/actualCDB/AVunrun, nativecauseunresolved.",
           "phase": "live",
           "evidence": []
         }
@@ -597,7 +597,7 @@
           "id": "E6",
           "title": "Check the actual live session-produced source",
           "status": "active",
-          "detail": "38fixture/31Checks tests cover exact source, summary prerequisites, recovery and receipts. E owner adds explicit validated dotnet-host selection for App check integration. Source inspection/check-stage plan is ready; actual model source/live receipts await quota and are not substituted.",
+          "detail": "Explicit-host API passes48fixture tests/bothreviews, but latestcombinedrun has47fixturepasses/1existing exporter-control failure. Unchangedfocusedpass doesn'testablishcause. E investigates retainedevidence; Appinspection/checkimplementationcontinues. Actual modelsource/receiptsawaitquota.",
           "phase": "live",
           "evidence": []
         }
@@ -796,6 +796,66 @@
     }
   ],
   "activity": [
+    {
+      "title": "Full integration passes 1,046 tests and replay/startup",
+      "detail": "47829f5 original57636 exits0:11suites1046passed/0failed/0skipped afterdependencyrestore. Replay21authored events/stale/provenance passes; publicstartup42ready/46closed observations and0ownedprocess/descriptors, no model/UI/humaninput. Earlierintermittentcauses remainunresolved."
+    },
+    {
+      "title": "Dependency graph restored before combined verification",
+      "detail": "48201 endedcompilefailure: Appassets hadnewCheck/Fixture references, testassetsdidnot. Solutionrestore refreshes2testprojects,20current; new57636fullrunpassesApp130/Store58, fixturestillrunning. No codeworkaround/duplicate references, no fullpassclaimed yet."
+    },
+    {
+      "title": "Inspection/check stage integrated for full verification",
+      "detail": "Clean frozenTENpathc2bdae6 merges47829f5 afterbothfinalreviews; Ediagcbfee24 alreadyintegrated. Original48201 fullsolutionrun usesexplicitconsole-minimal output. No fullpass/replay/newCI isclaimeduntilterminalresults."
+    },
+    {
+      "title": "Inspection/check stage passes both final reviews",
+      "detail": "TENApp-ownedpaths acceptedafterneutralnoticefix/2runtimeRED. Owner19focused/130fullgreen; correctnessindependently19green22s. Originalmeasurement/receipt/ownership/closeguards intact; commit/integrationfull/replay/CI follow. No actualCopilotsource or nativeUI."
+    },
+    {
+      "title": "Inspection/check review finds a stale generation notice",
+      "detail": "Ninepathcandidate passes19focused/130App tests and initialdesignscopecheck. Correctnessfindsexistinggenerationnotice falselysaysbyteshavenotrun afternewcheckexecutes; ownerneutralizesnotice/addspostcheckcoverage, tenthAppfile. Finalrechecks/integrationpending."
+    },
+    {
+      "title": "Private worker diagnostics pass both reviews",
+      "detail": "3fixturepaths pass4focused/52fulltests0failures/skips; correctness independently4green. Fixedprivatephase/category/HResult and boundedopaquecontext preserveallfailure/measurementguards. Originalintermittentpersistencecause staysunknown; sourceacceptanceisobservabilityonly."
+    },
+    {
+      "title": "Inspection/check candidate enters both reviews",
+      "detail": "Frozen9App-ownedpaths pass19focused/130fulltests0failures/skips, includingrealEcontrolledsource/realthostreceipt andlost-response/no-repost. Ownerboundinspection/explicitack/immutableidentity/privacy/closedrain reviewednext. No model-producedsource or nativeUI ran."
+    },
+    {
+      "title": "Inspection/check public API passes real controlled recovery",
+      "detail": "1realE integration passes via trustedinspection/acknowledgement using knowncontrolledsource:23rows/missing17, distinctprocesses, actualhostreceipt/canonical/readback/pureprojection,0humanwords. Onlyownedtestrootshortened; notCopilot-producedsource. Negativecoverage/fullApp/reviews follow."
+    },
+    {
+      "title": "Private worker diagnostics reproduce four missing requirements",
+      "detail": "E focused4runtimeRED expose missingfixed phase/category/HResult and privatefailurecontext, then diagnostics-only implementation starts. Originalfailedartifacts untouched; no durability/exporter/timeout/retry changes or original-case repeat."
+    },
+    {
+      "title": "Inspection/check stage passes 16 controlled cases",
+      "detail": "Initial2runtimeRED ->16controlledgreen, including realHTTP commit/lostreceipt with retainedmeasurement/no repost and check-only auth. RealE testhitsWindowslongworkingdirectory setup267; stagecorrectly returnsUnconfirmed/noMeasurement. Owner shortens onlyownedtestroot; productionrunner unchanged."
+    },
+    {
+      "title": "Original fixture artifacts locate the failed phase",
+      "detail": "Original build/control/fault receipts exist; resume ends before result, withcursor23/22rows andpendingcursor24. Exactexceptionwasdiscarded, so causeunknown. E addsfixedprivatephase/category/HResult diagnostics pluscontrolledno-measurement regression; no durability retry/guard change."
+    },
+    {
+      "title": "Combined verification finds one existing fixture failure",
+      "detail": "fefee95 original41506 ends1022passed/1failed/0skip: Store58/App111 pass, fixture47/1 failsstatefulexportercontrol. Originalquietoutputlacksdetail; one compiledfocusedpass unchanged isdiagnostic only. E investigates, no success or fix inferred."
+    },
+    {
+      "title": "Both platform repairs pass independent rechecks",
+      "detail": "ed4ca2 UI-testdispatcher andcdfb1b9 context-freecapture drain merge aftertwo reviews each; independent13App/27Storefocusedgreen. No productionpolicy/budget weakening. CIreportprojection passes9controlledXMLcases and preservesoriginaltestexit/no rawuploads."
+    },
+    {
+      "title": "New CI finds two scheduling regressions",
+      "detail": "09a864e run43880816050: mac1011/0/0; Windows/Linux1010/1/0 each, freshnessall3. Windowscontrolledcleanup expectedtimeout vsunknown; Linuxwindowtest publishesoffdispatcher. Owners repair with controlled barriers; no rerun-to-pass or native failure masking."
+    },
+    {
+      "title": "Explicit source-host API accepted and integrated",
+      "detail": "585272b mergescad93a1 after48fixture/11focusedgreen and both independent reviews. Appcheckdependencies build0warnings/errors in7.88s. Exacthost usedforbuild/allworkers withoutfallback; inspection/check implementation awaitsplatformrepair. No model-generated bytes execute."
+    },
     {
       "title": "Reviewed crash diagnostics pass Store verification",
       "detail": "c49cb96 merges7152727 after both reviews; correctness independently25green. Root39553 exits0:56Storetests/0failures/skips in20s with noCDBconfigured. OptionalWindowsCIsetup reviewed; actual attachment/crash capture unrun and no nativefixclaimed."

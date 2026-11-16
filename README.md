@@ -207,7 +207,7 @@ To run the actual process recovery checks, host/ledger integration and applicati
 dotnet test Constellate.slnx -c Release
 ```
 
-The latest integrated Windows run passed 986 tests with no failures or skips. It includes actual interrupted/
+The latest integrated Windows run passed 1,046 tests with no failures or skips. It includes actual interrupted/
 resumed fixture processes (R1:23/24, missing17; R2:24/24), HTTP/MCP, real Relate, exact-artifact behavior
 receipts and headless app rendering. Memory still has one scaffold test; it does not establish that feature.
 CI at e7cd682 passes all939 tests on Windows/macOS/Linux. The preceding e3e517f Windows run fails
@@ -227,7 +227,8 @@ Use your absolute dotnet executable path and the pinned binary for your platform
 command with absolute paths exits0:46 committed observations, confirmed receipts/drain/runtime
 cleanup and0 remaining owned processes/descriptors. An earlier52-observation startup also verifies
 the pure read model and persisted-ledger reopen. Native UI remains unrun. The reviewed baseline
-generation API stops for source inspection; check/proposer/fixer workflow wiring remains open.
+generation API stops for source inspection; explicit local acknowledgement can then run and record
+the exact-source baseline check. Proposer/fixer and actual model-source/human workflow remain open.
 
 Actual model attempts have not produced source. Reviewed HTTP actor and exact MCP-name compatibility
 changes preserve the scoped guards. Fixed diagnostics in the fifth fresh attempt report HTTP402 and
@@ -259,9 +260,9 @@ review state and next task. It is regenerated after material updates and checked
 | Part | State |
 |---|---|
 | Design | Done: twelve documents in [`docs/design`](docs/design), 28 mock-ups, one visual language |
-| Recorded loop | Store, host, process/behavior checks and authored replay integrated; latest solution986 Windows tests pass |
+| Recorded loop | Store, host, process/behavior checks and authored replay integrated; latest solution1,046 Windows tests pass |
 | Live Copilot | Public headless startup and52-event cleanup verified; actual SDK QuotaExceeded/HTTP402 prevents source generation |
-| App | Views, live feed/composer, entry paths and baseline-generation API implemented; inspection/check/proposer/fixer and human story remain open |
+| App | Views, feed/composer, entry paths and explicit inspection/check API implemented; Proposer/fixer and actual human story remain open |
 | Additions and release | Strict quota source verified; usable gauge, memory layer, other harnesses, packages, snapshot and video remain open |
 | Other platforms | CI at e7cd682 passes939 tests on Windows/macOS/Linux; the earlier recurrent native Relate crash remains unresolved |
 

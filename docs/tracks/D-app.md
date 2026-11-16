@@ -3,8 +3,8 @@
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
 Status: Workspace, Timeline, ledger Memory and the controlled live feed/composer are reviewed
-and integrated, with111 App tests including startup/entry paths and baseline generation stopping at
-source inspection. Fresh public headless startup verifies46 committed observations and cleanup.
+and integrated, with130 App tests including startup/entry paths, baseline generation, explicit
+source inspection and actual baseline recovery recording. Fresh public headless startup verifies46 observations and cleanup.
 An earlier actual7.36second
 SDK/HTTP/Relate startup check verifies52 persisted observations without a model or native UI.
 Public headless startup commands verify owned cleanup without a model/UI, with observed counts above.

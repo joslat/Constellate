@@ -47,4 +47,33 @@ jobs:
       - name: Build
         run: dotnet build Constellate.slnx --configuration Release --no-restore
       - name: Test
-        run: dotnet test Constellate.slnx --configuration Release --no-build
+        run: dotnet test Constellate.slnx --configuration Release --no-build --logger "trx;LogFilePrefix=ci"
+      - name: Report bounded native capture status
+        if: always() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $safeReport = 'Native crash capture: not reported (no unique safe result).'
+          try {
+            $files = @(Get-ChildItem -LiteralPath 'tests/Constellate.Store.Relate.Tests/TestResults' -Filter 'ci*.trx' -File -ErrorAction SilentlyContinue)
+            if ($files.Count -eq 1) {
+              $settings = [Xml.XmlReaderSettings]::new()
+              $settings.DtdProcessing = [Xml.DtdProcessing]::Prohibit
+              $settings.XmlResolver = $null
+              $settings.MaxCharactersInDocument = 8388608
+              $reader = [Xml.XmlReader]::Create($files[0].FullName, $settings)
+              $document = [Xml.XmlDocument]::new()
+              $document.XmlResolver = $null
+              try { $document.Load($reader) } finally { $reader.Dispose() }
+              $name = 'Constellate.Store.Relate.Tests.StoreBehaviorTests.MarkdownNamesDoNotCollideForCaseOrSanitizationAliases'
+              $results = $document.SelectNodes("//*[local-name()='UnitTestResult' and @testName='$name']")
+              if ($results.Count -eq 1) {
+                $output = $results[0].SelectSingleNode("*[local-name()='Output']/*[local-name()='StdOut']")
+                $lines = @($output.InnerText -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_.StartsWith('Native crash capture:') })
+                $reasons = 'unsupported-platform|invalid-debugger-path|debugger-start-failed|attach-timeout|attach-cancelled|attach-failed|capture-read-failed|debugger-cleanup-unconfirmed|output-limit|ambiguous-capture|attach-not-reported|incomplete-capture|unusable-stack|report-limit|capture-unavailable'
+                if ($lines.Count -eq 1 -and ($lines[0] -ceq 'Native crash capture: attached; no second-chance access violation observed.' -or $lines[0] -ceq 'Native crash capture: attached; exception 0xC0000005' -or $lines[0] -cmatch "^Native crash capture: not reported \(($reasons)\)\.$")) {
+                  $safeReport = $lines[0]
+                }
+              }
+            }
+          } catch { $safeReport = 'Native crash capture: not reported (test result unreadable).' }
+          Write-Output $safeReport

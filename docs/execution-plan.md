@@ -48,7 +48,7 @@ not approve contracts or change product scope.
   The [public headless startup command](reviews/2026-11-16-live-entry-paths.md) independently verifies
   four original contexts and52 events with no model or UI. The
   session-bound MCP bridge, recorded Timeline/Memory and live composer components are integrated.
-  D's first production baseline-generation stage is reviewed/integrated with111 App tests.
+  D's generation, explicit inspection and baseline-recovery stages are reviewed/integrated with130 App tests.
   Both reviewers' call-start ordering finding is fixed by3 failing-then-passing regressions;
   every retained write follows the qualifying read, separately from canonical FileWritten order.
   A held-importer test covers readiness transition; Root's additional defect claim is withdrawn
@@ -57,11 +57,11 @@ not approve contracts or change product scope.
   isolated D/H launcher pass. The launcher imports authored events; it does not execute a harness.
   Native desktop visual acceptance remains outstanding; headless comparisons cover the three
   Workspace moments. This is Gate1 implementation readiness, not whole-track or live-loop completion.
-- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet` on4835036:
-  exit0,986 passed,0 failed,0 skipped.
-  Contracts123, A31, Mind6, Host69, C513+4, D111, E31+38, F59, G1. G's one scaffold test is
+- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore --logger "console;verbosity=minimal"` on47829f5:
+  exit0,1046 passed,0 failed,0 skipped after the solution dependency restore.
+  Contracts123, A58, Mind6, Host69, C513+4, D130, E31+52, F59, G1. G's one scaffold test is
   explicitly not implemented memory evidence. The H launcher is integrated in421dc3c; its
-  `./demo/replay.ps1 -Verify -Moment Passing` was repeated on4835036: exit0,21 authored Applied events,
+  `./demo/replay.ps1 -Verify -Moment Passing` was repeated on47829f5: exit0,21 authored Applied events,
   only chat1 stale, correct passing-check provenance and UiInitialized=false. Its owned child
   was confirmed absent after exit. This replay executes neither a harness nor a recovery check.
   A fresh actual public no-model startup also exits0:42 committed observations ready/46 closed,
@@ -195,8 +195,8 @@ record the 15 November run. These are historical results, not checks rerun on 16
 | A Store | Core store reviewed/integrated; optional crash diagnostics accepted and56Store tests pass | Actual Windows CI debugger compatibility; later live configuration | Live persistence/recovery and later shared-store integrations |
 | B Mind host | Reviewed/integrated;69+6 tests; scoped bridge and per-connection protocol correction | Actual model tool use and recorder/startup composition | Real chats using the four tools; composer remains human-only |
 | C Recorder | Integrated513 AHP+4 helper tests; fixed diagnostics identify actual QuotaExceeded/HTTP402 before MCP/source | Changed quota availability, actual source tools and file capture | Real Copilot events within a second, with calls/stops and exact file identities |
-| D App | Reviewed/integrated111 tests; views, startup/entry paths and baseline generation stopping at inspection; fresh public startup46 verified | Inspection/check/proposer/fixer production wiring and actual live interaction | Actual live interaction, remaining views and native/manual acceptance |
-| E Fixture/checks | Reviewed/integrated38+31 tests; exact-source runner, exporter prerequisites, process checks, AgentEval and receipts | Actual session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
+| D App | Reviewed/integrated130 tests; views/startup and explicit inspection/check API; controlled real E recovery, fresh public startup46 verified | Proposer/fixer production wiring and actual live interaction | Actual live interaction, remaining views and native/manual acceptance |
+| E Fixture/checks | Reviewed/integrated52+31 tests; exact host/source, exporter prerequisites, private failure facts and receipts | Actual session-produced source; original intermittent persistence cause unknown | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | Reviewed strict source/policy59 tests; one actual quota-only probe | Account/reset semantics and source comparison; later ordered additions | Copilot gauge agrees with source; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
 | H Demo/submission | Initial one-command authored replay integrated/tested | Live recording; freeze for final packaging | New-user run, inspectable snapshot, platform builds and submission artifacts |
@@ -230,7 +230,9 @@ integration revision, acceptance outcome and remaining risks. Use docs/reviews/ 
    session; caller metadata cannot create authority. Do not touch unrelated existing sessions.
    [D's startup owner](tracks/D-live-startup-increment.md) now verifies this composition through
    actual no-model startup. Public --verify-live-startup also passes on4835036. Baseline generation
-   is reviewed/integrated; plan trusted source inspection and exact E check integration next.
+   and explicit inspection/check recording are reviewed/integrated. Add exact-evidence host/native
+   observations before Proposer acceptance; response-built/completed-result facts must not be
+   confused with model understanding or durable replay proof.
    This is core-loop wiring;
    no later ordered feature or native UI action is started.
 4. Capture actual live turns, tools, stops and exact file versions, then wire D's startup/feed and
