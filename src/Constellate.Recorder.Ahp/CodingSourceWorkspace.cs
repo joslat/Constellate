@@ -87,7 +87,7 @@ internal sealed class CodingSourceWorkspace
                     entry.Recording ??= sink(observation, CancellationToken.None);
                     var receipt = await entry.Recording.WaitAsync(deadline.Token);
                     deadline.Token.ThrowIfCancellationRequested();
-                    ValidateReceipt(observation.Event, receipt);
+                    CodingEventReceipt.Require(observation.Event, receipt, ProjectionDisposition.Applied);
                     entry.Recorded = true; heads[file] = observation.ArtifactId; pending = null;
                 }
                 return new(observation.ArtifactId, observation.Digest);
@@ -144,15 +144,6 @@ internal sealed class CodingSourceWorkspace
         var permitted = role == CodingRole.Control ? file == CodingSourceFile.SummaryExport : file == CodingSourceFile.ImportBatch;
         if (!permitted || (write && role == CodingRole.Proposer))
             throw new InvalidOperationException("The coding role cannot access that source target.");
-    }
-    private static void ValidateReceipt(SceneEvent expected, RecordedEvent actual)
-    {
-        if (actual.Receipt.SourceId != expected.SourceId || actual.Event.SourceId != expected.SourceId ||
-            actual.Receipt.Workspace != expected.Workspace || actual.Receipt.Seq <= 0 || actual.Event.Seq != actual.Receipt.Seq ||
-            string.IsNullOrWhiteSpace(actual.Receipt.Id) || actual.Metadata.Projection != ProjectionDisposition.Applied ||
-            actual.Event.How != Observed.Observed || SceneEventJson.CanonicalContent(expected, Observed.Observed) !=
-            SceneEventJson.CanonicalContent(actual.Event, Observed.Observed))
-            throw new IOException("The coding artifact receipt did not match the exact observation.");
     }
     private static async Task VerifySnapshotAsync(CodingFileObservation observation, CancellationToken ct)
     {

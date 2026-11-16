@@ -15,9 +15,9 @@ internal sealed class SdkCodingRunRuntime : ICodingRunRuntime
     public async Task<bool> ClientAuthenticatedAsync(CancellationToken ct) => (await client.GetAuthStatusAsync(ct)).IsAuthenticated;
     public Task StopAsync(CancellationToken ct) => shutdown.WaitAsync(ct);
     public ICodingContextRuntime Context(CodingRole role, Action<SessionEvent> onEvent, Func<string, CodingSourceTools> sourceTools) =>
-        new Session(client, onEvent, sourceTools);
+        new Session(client, role, onEvent, sourceTools);
 
-    private sealed class Session(CopilotClient client, Action<SessionEvent> onEvent, Func<string, CodingSourceTools> sourceTools) : ICodingContextRuntime
+    private sealed class Session(CopilotClient client, CodingRole role, Action<SessionEvent> onEvent, Func<string, CodingSourceTools> sourceTools) : ICodingContextRuntime
     {
         private CopilotSession? session;
         public Task StartAsync(CancellationToken ct) => Task.CompletedTask; // The run already owns/starts the one client.
@@ -32,6 +32,12 @@ internal sealed class SdkCodingRunRuntime : ICodingRunRuntime
         public Task DetachAsync(CancellationToken ct) => session!.DisposeAsync().AsTask().WaitAsync(ct);
         public Task DeleteAsync(string sessionId, CancellationToken ct) => client.DeleteSessionAsync(sessionId, ct);
         public Task StopAsync(CancellationToken ct) => throw new InvalidOperationException("Only the coding run owns runtime shutdown.");
+        public async Task<IReadOnlyList<CodingNativeObservation>> ReadObservationSnapshotAsync(CancellationToken ct)
+        {
+            var events = await session!.GetEventsAsync(ct);
+            if (events.Count > 4096) throw new IOException("The owned observation snapshot exceeded its bound.");
+            return events.Select(value => CodingNativeCapture.Capture(role, value)).ToArray();
+        }
         public Task StartMindBridgeAsync(McpStdioServerConfig config, CancellationToken ct) =>
             session!.Rpc.Mcp.StartServerAsync(MindBridgeProtocol.ServerName, MindBridgeProtocol.WireConfig(config), ct);
         public async Task<(bool Running, string[] Tools)> ReadMindBridgeAsync(CancellationToken ct)

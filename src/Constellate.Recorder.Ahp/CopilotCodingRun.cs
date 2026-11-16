@@ -1,4 +1,5 @@
 using GitHub.Copilot;
+using Constellate.Contracts;
 using System.Threading.Channels;
 
 namespace Constellate.Recorder.Ahp;
@@ -8,6 +9,59 @@ public sealed record CodingRunStatus(bool Created, bool ObservationOverflowed, b
 /// <summary>Four fresh role contexts in one owned workspace. This phase exposes no send/inference API.</summary>
 public sealed class CopilotCodingRun : IAsyncDisposable
 {
+    public CodingRecordingStatus RecordingStatus
+    { get { lock (state) { var status = recorder?.Status ?? new(false, 0, 0, 0, false, false, false);
+        return status with { Unavailable = status.Unavailable || recordingClosed || Volatile.Read(ref overflow) != 0 }; } } }
+    public async Task StartRecordingAsync(IReadOnlyList<CodingRecordingBinding> bindings, CodingEventSink sink, CancellationToken ct = default)
+    {
+        ThrowIfStopping(); using var deadline = Deadline(ct, limits.Sessions.OperationTimeout);
+        await operations.WaitAsync(deadline.Token);
+        try
+        {
+            Check(deadline.Token); RequireObservations();
+            if (!created || recordingReserved || observerReserved || bindings is null || sink is null || bindings.Count != 4 ||
+                bindings.Any(binding => binding?.Context is null || binding.Launch is null))
+                throw new InvalidOperationException("One fixed four-context recording association is required.");
+            var validated = bindings.Select(binding => (Slot: RequireHandle(binding.Context), Binding: binding)).ToArray();
+            if (validated.Select(pair => pair.Slot).Distinct().Count() != 4 ||
+                bindings.Select(binding => binding.Launch.Workspace).Distinct(StringComparer.Ordinal).Count() != 1 ||
+                bindings.Select(binding => binding.Launch.Session).Distinct(StringComparer.Ordinal).Count() != 4 ||
+                bindings.Select(binding => binding.Launch.GrantId).Distinct(StringComparer.Ordinal).Count() != 4 ||
+                bindings.Select(binding => binding.Launch.Token).Distinct(StringComparer.Ordinal).Count() != 4)
+                throw new InvalidOperationException("Recording registrations must bind distinct roles in one workspace.");
+            foreach (var pair in validated) if (pair.Binding.TaskId is not null) SceneEventValidation.Identifier(pair.Binding.TaskId);
+            lock (state)
+            {
+                Check(deadline.Token);
+                if (recordingReserved || observerReserved) throw new InvalidOperationException("The observation queue has one consumer.");
+                recordingReserved = true; foreach (var pair in validated) pair.Slot.Recording = pair.Binding;
+            }
+            try { recorder = new(files!.State, observations.Reader, bindings, sink, limits.Sessions.OperationTimeout, () => Interlocked.Read(ref accepted)); }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            { lock (state) recordingClosed = true; MarkUncertain(); throw new IOException("The owned recording outbox was not established."); }
+        }
+        finally { operations.Release(); }
+        try
+        {
+            await recorder.WaitForStartsAsync(deadline.Token);
+            await recorder.FlushAsync(deadline.Token);
+            lock (state) { Check(deadline.Token); RequireObservations(); if (!recorder.Healthy) throw new IOException("Recording is unavailable."); recordingReady = true; }
+        }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested)
+        { lock (state) recordingClosed = true; recorder.CloseStartup(); MarkUncertain(); throw; }
+    }
+    public async Task FlushRecordingAsync(CancellationToken ct = default)
+    {
+        CodingRecorder current; lock (state) current = recorder ?? throw new InvalidOperationException("Recording has not started.");
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct); deadline.CancelAfter(limits.Sessions.OperationTimeout);
+        try
+        {
+            await current.FlushAsync(deadline.Token); deadline.Token.ThrowIfCancellationRequested();
+            lock (state) { deadline.Token.ThrowIfCancellationRequested(); if (!stopping.IsCancellationRequested && !recordingClosed && current.Healthy) recordingReady = true; }
+        }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested)
+        { lock (state) recordingClosed = true; current.CloseStartup(); throw; }
+    }
     private readonly string privateParent;
     private readonly CodingArtifactSink sink;
     private readonly Func<CopilotClientOptions, ICodingRunRuntime> factory;
@@ -19,6 +73,10 @@ public sealed class CopilotCodingRun : IAsyncDisposable
     private readonly Slot[] slots = Enum.GetValues<CodingRole>().Select(role => new Slot(role)).ToArray();
     private ICodingRunRuntime? runtime;
     private CodingSourceWorkspace? source;
+    private CopilotSdkSandbox? files;
+    private CodingRecorder? recorder;
+    private bool recordingReserved, recordingClosed, recordingReady, observerReserved;
+    private long accepted;
     private Task? disposal;
     private bool reserved, created, uncertain, shutdownReturned;
     private int overflow;
@@ -51,6 +109,7 @@ public sealed class CopilotCodingRun : IAsyncDisposable
             try
             {
                 var files = await CopilotSdkSandbox.CreateAsync(privateParent, deadline.Token);
+                this.files = files;
                 source = new(files, sink, limits.Sessions.OperationTimeout);
                 var options = SdkEmptyCopilotRuntime.ClientOptions(files); options.UseLoggedInUser = true;
                 runtime = factory(options);
@@ -62,7 +121,7 @@ public sealed class CopilotCodingRun : IAsyncDisposable
                         slot.Tools = new CodingSourceTools(source, slot.Role, native, () => IsPrepared(slot)));
                     // Reuse the reviewed ACK/proof/bridge/close owner. The run alone owns runtime shutdown.
                     slot.Owner = new(privateParent, _ => slot.Runtime, limits.Sessions, files, ownsRuntime: false,
-                        bridgeStateDirectory: contextState);
+                        bridgeStateDirectory: contextState, onDeleted: at => Enqueue(new(slot.Role, null, at, "owned-delete-ack", null, null, null, null, null)));
                     slot.Owned = await slot.Owner.CreateAsync(deadline.Token);
                     var binding = await slot.Owned.ObserveBindingAsync(deadline.Token); Check(deadline.Token);
                     slot.Handle = new(this, slot.Role, binding);
@@ -84,6 +143,8 @@ public sealed class CopilotCodingRun : IAsyncDisposable
         {
             var slot = RequireHandle(context); Check(deadline.Token); RequireObservations();
             ArgumentNullException.ThrowIfNull(launch);
+            if (!recordingReady || recorder?.Healthy != true || slot.Recording is null || !SameLaunch(slot.Recording.Launch, launch))
+                throw new InvalidOperationException("Four committed starts and the fixed healthy recording scope are required.");
             if (!created || slot.PrepareReserved) throw new InvalidOperationException("The coding context cannot be prepared or retried.");
             if (slots.Any(other => other != slot && other.Registration is { } existing &&
                 (existing.Workspace != launch.Workspace || existing.Session == launch.Session || existing.GrantId == launch.GrantId || existing.Token == launch.Token)))
@@ -123,7 +184,7 @@ public sealed class CopilotCodingRun : IAsyncDisposable
                     throw new IOException("The SDK tool identities changed during preparation.");
                 lock (state)
                 {
-                    Check(deadline.Token); RequireObservations(); slot.Prepared = true;
+                    Check(deadline.Token); RequireObservations(); if (!recordingReady || recorder?.Healthy != true) throw new IOException("Recording is unavailable."); slot.Prepared = true;
                     slot.Stage = CodingReadinessStage.Complete; slot.Outcome = CodingReadinessOutcome.Succeeded;
                 }
                 return ContextStatus(context);
@@ -155,28 +216,29 @@ public sealed class CopilotCodingRun : IAsyncDisposable
     private void EnterStage(Slot slot, CodingReadinessStage stage)
     { lock (state) { slot.Stage = stage; slot.Outcome = CodingReadinessOutcome.InProgress; } }
     private bool IsPrepared(Slot slot)
-    { lock (state) return slot.Prepared && created && !stopping.IsCancellationRequested && Volatile.Read(ref overflow) == 0; }
+    { lock (state) return slot.Prepared && created && recordingReady && recorder?.Healthy == true && !stopping.IsCancellationRequested && Volatile.Read(ref overflow) == 0; }
     private Slot RequireHandle(OwnedCodingContext context) => slots.SingleOrDefault(slot => ReferenceEquals(slot.Handle, context))
         ?? throw new InvalidOperationException("This coding context does not belong to this run.");
     private void Capture(CodingRole role, SessionEvent value)
+        => Enqueue(value is null ? new(role, null, null, "unsupported", null, null, null, null, null) : CodingNativeCapture.Capture(role, value));
+    private void Enqueue(CodingNativeObservation observed)
     {
-        static string? Bounded(string? text) => text is { Length: > 0 and <= 256 } && !text.Any(char.IsControl) ? text : null;
-        var kind = value switch
-        {
-            SessionStartEvent => "session.start", AssistantTurnStartEvent => "assistant.turn_start",
-            AssistantTurnEndEvent => "assistant.turn_end", ToolExecutionStartEvent => "tool.execution_start",
-            ToolExecutionCompleteEvent => "tool.execution_complete", SessionIdleEvent => "session.idle",
-            SessionErrorEvent => "session.error", UserMessageEvent => "message", _ => "unreported"
-        };
-        var turn = value switch { AssistantTurnStartEvent start => start.Data?.TurnId, AssistantTurnEndEvent end => end.Data?.TurnId, _ => null };
-        var call = value switch { ToolExecutionStartEvent start => start.Data?.ToolCallId, ToolExecutionCompleteEvent end => end.Data?.ToolCallId, _ => null };
-        var tool = value is ToolExecutionStartEvent toolStart ? toolStart.Data : null;
-        var observed = new CodingNativeObservation(role, value.Id == Guid.Empty ? null : value.Id,
-            value.Timestamp == default ? null : value.Timestamp, kind, Bounded(turn), Bounded(call),
-            Bounded(tool?.ToolName), Bounded(tool?.McpServerName), Bounded(tool?.McpToolName));
-        if (!observations.Writer.TryWrite(observed)) Interlocked.Exchange(ref overflow, 1);
+        Interlocked.Increment(ref accepted);
+        if (!observations.Writer.TryWrite(observed))
+        { Interlocked.Decrement(ref accepted); Interlocked.Exchange(ref overflow, 1); recorder?.Fail(); }
     }
-    internal IAsyncEnumerable<CodingNativeObservation> ReadObservationsAsync(CancellationToken ct) => observations.Reader.ReadAllAsync(ct);
+    private async Task EnqueueSnapshotAsync(CodingNativeObservation observed, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        await observations.Writer.WriteAsync(observed, ct);
+        Interlocked.Increment(ref accepted);
+        ct.ThrowIfCancellationRequested();
+    }
+    internal IAsyncEnumerable<CodingNativeObservation> ReadObservationsAsync(CancellationToken ct)
+    { lock (state) { if (recordingReserved || observerReserved) throw new InvalidOperationException("The observation queue has one consumer."); observerReserved = true; return observations.Reader.ReadAllAsync(ct); } }
+    private static bool SameLaunch(CopilotMindBridgeLaunch left, CopilotMindBridgeLaunch right) => left.Workspace == right.Workspace &&
+        left.Session == right.Session && left.GrantId == right.GrantId && left.Token == right.Token && left.Endpoint == right.Endpoint &&
+        left.DotnetPath == right.DotnetPath && left.HostDllPath == right.HostDllPath;
     internal static MessageOptions ControllerInstruction(string text, string turnId) => new()
     { Prompt = text, ClientTurnId = turnId, Source = MessageSource.System };
     private void RequireObservations()
@@ -205,9 +267,22 @@ public sealed class CopilotCodingRun : IAsyncDisposable
                 try { await source.DrainAsync(deadline.Token); } catch (Exception error) when (error is not OutOfMemoryException) { MarkUncertain(); }
             foreach (var slot in slots)
                 if (slot.Owner is not null)
+                {
+                    if (recorder is not null && slot.Owner.Status.Acknowledged)
+                        try
+                        {
+                            var snapshot = await slot.Runtime!.ReadObservationSnapshotAsync(deadline.Token).WaitAsync(deadline.Token);
+                            deadline.Token.ThrowIfCancellationRequested();
+                            if (snapshot.Count > 4096 || snapshot.Any(observed => observed.Role != slot.Role)) throw new IOException("The owned snapshot scope or size was invalid.");
+                            foreach (var observed in snapshot) await EnqueueSnapshotAsync(observed, deadline.Token);
+                            // Drain this app-fed prefix before the owner's immediate ACK notification needs queue space.
+                            await recorder.FlushAsync(deadline.Token);
+                        }
+                        catch (Exception error) when (error is not OutOfMemoryException) { recorder.Fail(); MarkUncertain(); }
                     try { await slot.Owner.DisposeAsync().AsTask().WaitAsync(deadline.Token);
                         if (slot.Owner.Status.WasUncertain) MarkUncertain(); }
                     catch (Exception error) when (error is not OutOfMemoryException) { MarkUncertain(); }
+                }
         }
         catch (Exception error) when (error is not OutOfMemoryException) { MarkUncertain(); }
         finally
@@ -219,7 +294,13 @@ public sealed class CopilotCodingRun : IAsyncDisposable
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             { MarkUncertain(); throw new IOException("The owned coding runtime shutdown was not confirmed."); }
-            finally { if (entered) operations.Release(); observations.Writer.TryComplete(); }
+            finally
+            {
+                if (entered) operations.Release(); observations.Writer.TryComplete();
+                if (recorder is not null)
+                    try { await recorder.Consumer.WaitAsync(deadline.Token); await recorder.FlushAsync(deadline.Token); }
+                    catch (Exception error) when (error is not OutOfMemoryException) { MarkUncertain(); }
+            }
         }
     }
     public override string ToString() => "One private four-context coding run";
@@ -232,6 +313,7 @@ public sealed class CopilotCodingRun : IAsyncDisposable
         internal OwnedCodingContext? Handle;
         internal CodingSourceTools? Tools;
         internal CopilotMindBridgeLaunch? Registration;
+        internal CodingRecordingBinding? Recording;
         internal bool PrepareReserved, Authenticated, Prepared;
         internal CodingReadinessStage Stage = CodingReadinessStage.NotStarted;
         internal CodingReadinessOutcome Outcome = CodingReadinessOutcome.NotStarted;
@@ -265,10 +347,13 @@ internal interface ICodingContextRuntime : IEmptyCopilotRuntime
     Task<bool> SessionAuthenticatedAsync(CancellationToken ct);
     Task<IReadOnlyList<CodingToolMetadata>?> ReadToolsAsync(CancellationToken ct);
     Task<bool> SetOfferAsync(IReadOnlyList<string> names, CancellationToken ct);
+    Task<IReadOnlyList<CodingNativeObservation>> ReadObservationSnapshotAsync(CancellationToken ct);
 }
 
 internal sealed record CodingNativeObservation(CodingRole Role, Guid? Id, DateTimeOffset? At, string Kind,
-    string? TurnId, string? ToolCallId, string? ToolName, string? McpServerName, string? McpToolName)
+    string? TurnId, string? ToolCallId, string? ToolName, string? McpServerName, string? McpToolName,
+    Guid? PreviousEventId = null, string? AgentId = null, string? MessageId = null, string? OriginatingMessageId = null,
+    string? ClientTurnId = null, string? ParentToolCallId = null, string? ReportedSessionId = null)
 {
     public override string ToString() => "One bounded private coding observation";
 }

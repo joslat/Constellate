@@ -12,7 +12,7 @@ This accepts the source-only foundation; it does not establish native compatibil
 workspace/state tree and one pinned SDK client. `CreateAsync` makes exactly four new generated,
 acknowledged and proof-verified contexts: Importer, Control, Proposer and Fixer. Each returned
 `OwnedCodingContext` has a private constructor, fixed role and observed binding. It exposes status
-and `PrepareMindAsync`, with no Send, prompt execution, resume, adoption, authentication, approval,
+and `PrepareMindAsync`; the run's recording setup below must commit all four starts first. There is no Send, prompt execution, resume, adoption, authentication, approval,
 arbitrary file command or SDK/RPC object. `InferenceEnabled` is always false in this phase.
 
 The existing reviewed session lifetime is reused internally, rather than copied: only a trusted
@@ -242,3 +242,112 @@ and design reviews accept the six-path source increment with no remaining requir
 correctness reviewer also independently reran the 45 affected cases: all passed, 0 failed/skipped,
 exit 0, 8 seconds. Native offered-tool and deletion compatibility remain coordinator-scoped
 prerequisites, not established outcomes.
+
+## Phase2a: native recorder and retained outbox
+
+Built on reviewed native-observation contract fb96938. This is source/synthetic verification only;
+the coordinator's earlier four-context no-model compatibility result does not establish this new
+recording path. EmptyLauncher remains no-prompt and inference stays denied everywhere in this phase.
+
+The public sequence is CreateAsync, then
+StartRecordingAsync(IReadOnlyList<CodingRecordingBinding>, CodingEventSink, ct), then PrepareMindAsync
+on each context using the same fixed private launch association. Bindings contain the original owned
+handle, private launch and optional Task id; no arbitrary native-id/path/import/restore API is added.
+All four distinct original handles and registrations must belong to one workspace. StartRecording
+reserves the queue's sole consumer and waits for four canonical Applied SessionStarted receipts.
+Source callbacks require that barrier, existing exact tool/auth readiness and a healthy recorder.
+Wrong handle, changed association, cancellation, stopping or completed-task shortcuts cannot publish
+capability. Startup cancellation is latched closed even if original receipts subsequently finish.
+
+The early synchronous callback and the private bounded GetEventsAsync snapshot use one sanitizer.
+Only native GUID/time, fixed kind and bounded independent correlations enter the queue: previous
+event id, agent id, message/originating message ids, client/native turn ids, tool/parent-tool-call ids
+and reported tool/MCP identity. PreviousEventId is chronological, not parent-agent ancestry. Missing
+optional facts stay null, including a completed tool's name; no last-seen tool/turn is substituted.
+Missing required GUID/time or a start whose reported native session disagrees with its owned handle
+fails recording closed. No content, arguments/results, arbitrary event-type/error strings, stacks,
+success/readOnly defaults or usage is captured. Unknown SDK classes become the fixed unsupported kind.
+
+Starts use the Native+role/Task lifecycle grammar. Native turn/tool boundaries use the closed Native
+raw-only variants, avoiding legacy delivery/Interaction markers. Messages, idle, error, abort and
+native shutdown become HarnessObserved raw-only. Even a native tool named read_decision cannot
+create a Packet/delivery or proposal effect through this recorder; those remain host-owned. No human
+composer words or approval are manufactured. SourceId hashes the fixed workspace/logical/native
+session scope and native event GUID, independent of content and arrival time. Live Seq remains zero.
+
+One consumer exclusively creates and flushes each exact sanitized event to the owned
+coding-event-outbox before invoking the host delegate. Duplicate native identities with identical
+facts reuse the original event; changed facts or a second start identity for one role conflict.
+The saved intent bytes and real private directory are checked again before posting/reposting.
+Canonical receipt validation is shared with the existing file sink, with explicit Applied lifecycle/
+file versus RawOnly native disposition. It verifies source/scope/content/basis and a positive matching
+canonical sequence, then exclusively flushes the committed receipt identity separately from intent.
+
+The original sink task is retained. A cancelled wait or unknown pending response never reposts it;
+only a settled task/transport fault permits an explicit FlushRecordingAsync retry of identical
+content. Invalid successful receipts, disk/intent corruption, missing facts and identity conflicts
+are terminal/unconfirmed and cannot be repaired by reposting. There is no process-restart journal
+loader, SDK session restoration, file rewrite, general recovery framework or second domain database.
+Relate remains authoritative and the host delegate is the only store-writing boundary.
+
+Cleanup disables capability first and continues native ownership cleanup despite recording failure.
+It reconciles the still-owned public SDK event snapshot through the same sanitizer/deduplicator before
+detach. The existing retained owner observes its original exact DeleteSessionAsync ACK and makes a
+nonblocking notification with UTC time captured once at that actual ACK. That alone emits the canonical
+SessionEnded origin=owned-delete-ack. Native shutdown remains raw. Repeated disposal cannot produce a
+second end, and bridge/descriptor/session/runtime cleanup retains its prior acknowledgement rules.
+
+RecordingStatus distinguishes AcceptedObservationsDrained (the accepted local queue was processed)
+and ReceiptsConfirmed from NativeTailCompleteness, always "not reported". SDK disconnect may retire
+callbacks without proving every native tail event was delivered; a snapshot cannot establish unseen
+post-detach history. That unobservable limit alone does not fail confirmation of accepted observations.
+Actual overflow, reconciliation failure, missing required facts, scope/conflict, disk or receipt
+failure does make recording unavailable and blocks source capability. Native deletion/runtime
+shutdown can still be acknowledged while accepted recording remains unconfirmed. Flush can inspect/
+finish retained recording after disposal; it cannot revive native ownership or prepared capability.
+
+Initial requirements ran **13 failed/0 passed**, then green. An additional immutable-intent regression
+ran **1 failed/0 passed** because modified pending bytes could be reposted from memory; byte verification
+now rejects that before the sink is invoked. Expanded cases cover all raw native kinds/correlations,
+privacy, scope/sole-consumer binding, four-start/pending/cancel barriers, immutable retry, terminal
+wrong receipts, missing native facts, snapshot overlap/failure, ACK-only ends and separate tail facts.
+The overflow fixture holds one original raw receipt while filling the bounded queue; it uses no sleep
+or scheduler-speed assumption. Existing source/readiness tests establish the new recording barrier
+in setup rather than bypassing it; the legacy public empty-session tests keep their default behavior.
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~CopilotCodingRunTests.Recording|FullyQualifiedName~SourceQualifiedDiscoveryOverflow" --logger "console;verbosity=minimal"
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+```
+
+The pre-review focused command passes **27 tests, 0 failed, 0 skipped, exit0**, 7 seconds reported duration.
+Pre-review full AHP verification passes **365 tests, 0 failed, 0 skipped, exit0**, 30 seconds reported duration:
+the previous339 plus26 new cases. Tests use owned temporary Git/source/outbox fixtures and synthetic
+SDK seams/pinned DTO parsing. No actual Copilot SDK client/runtime/auth/session, model, MCP/host,
+Relate, UI, packaged-helper run, solution-wide suite or new cross-platform CI ran in this increment.
+Both final independent correctness and design reviews accept this source-only phase2a. Actual HTTP/Relate/native recording,
+arrival latency, inference/MCP permissions, Send/abort/drain and generated-source loop remain separate
+coordinator-scoped acceptance; the product still needs the real human's exact composer words.
+
+The independent design review identified an artificial-overflow defect in snapshot reconciliation:
+feeding up to4096 historical rows synchronously into a smaller bounded callback queue could overflow
+even for already committed identical events while the consumer waited for a receipt. A deterministic
+small-queue/held-receipt regression ran **1 failed/0 passed** with ObservationOverflowed=true before
+the correction. Live callbacks still use nonblocking TryWrite and fail closed on real overflow.
+Only the app-owned asynchronous snapshot producer now awaits bounded WriteAsync with the shutdown
+deadline, accounts for each accepted row and drains that accepted prefix through the same consumer
+before the owner closes. It never skips by id alone: canonical duplicate/conflict checks are unchanged.
+The prefix drain leaves space for the immediate original-delete ACK notification in synthetic and
+native close paths. Deadline expiration marks recording unconfirmed while continuing every original
+owner's cleanup. A held-receipt deadline case verifies all four delete attempts/ACKs and honest unknown
+recording/runtime-wait status; its finally settles the original task and awaits retained recording work.
+Healthy backpressure, actual callback overflow and deadline cleanup pass **3/3**, exit0. The final
+recorder/overflow filter above passes **29/29**, 0 failed/skipped, exit0, 7 seconds reported duration.
+The final full AHP command passes **367 tests, 0 failed, 0 skipped, exit0**, 30 seconds reported duration:
+339 baseline plus28 new cases. Both final rechecks closed with no remaining required findings in the
+eleven-path candidate. Correctness independently reran the29 focused cases with --no-build --no-restore:
+29 passed, 0 failed/skipped, exit0, 7 seconds. No native SDK/auth/model/host/Relate/UI action or expanded
+public API was introduced by this fix. Native recording compatibility, arrival latency and the model
+loop remain open. The SDK materializes GetEvents before the4096-row check; the within-run dedup/outbox
+also has no aggregate memory/disk quota. These limits are retained explicitly, without claiming an
+SDK streaming bound or native-tail completeness.
