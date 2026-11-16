@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="GroundBrush">#0f1626</SolidColorBrush>
+  <SolidColorBrush x:Key="PanelBrush">#141d33</SolidColorBrush>
+  <SolidColorBrush x:Key="RaisedBrush">#1a2642</SolidColorBrush>
+  <SolidColorBrush x:Key="PressedBrush">#22304f</SolidColorBrush>
+  <SolidColorBrush x:Key="LineBrush">#27324d</SolidColorBrush>
+  <SolidColorBrush x:Key="StrongLineBrush">#7380a2</SolidColorBrush>
+  <SolidColorBrush x:Key="TextBrush">#f0efec</SolidColorBrush>
+  <SolidColorBrush x:Key="SecondaryBrush">#c3c2b7</SolidColorBrush>
+  <SolidColorBrush x:Key="MutedBrush">#9299ab</SolidColorBrush>
+  <SolidColorBrush x:Key="CopilotBrush">#398ff1</SolidColorBrush>
+  <SolidColorBrush x:Key="AmberBrush">#ffb600</SolidColorBrush>
+  <SolidColorBrush x:Key="RedBrush">#ef443e</SolidColorBrush>
+  <SolidColorBrush x:Key="GreenBrush">#12ba47</SolidColorBrush>
+  <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="PanelBrush" />
+  <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="RaisedBrush" />
+  <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="MutedBrush" />
+  <Color x:Key="SystemAccentColor">#f0efec</Color>
+  <Color x:Key="SystemAccentColorDark1">#c3c2b7</Color>
+  <Color x:Key="SystemAccentColorLight1">#f0efec</Color>
+</ResourceDictionary>

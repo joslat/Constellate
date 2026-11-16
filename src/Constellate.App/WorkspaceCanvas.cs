@@ -1,0 +1,176 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media;
+
+namespace Constellate.App;
+
+/// <summary>One vector scene, using the same presentation state as the native Inspector.</summary>
+public sealed class WorkspaceCanvas(ReplayController controller) : Control
+{
+    private readonly List<(Rect Bounds, string Id)> _targets = [];
+    private const double SceneWidth = 1000, SceneHeight = 550;
+    public IReadOnlyList<string> VisibleNodeIds => _targets.Select(target => target.Id).ToArray();
+    public string? PathGuidance => controller.Selection is not null && controller.Scene.Trace(controller.Selection).Count > 0
+        ? null : ReplayNarrative.For(controller.Scene).PassingPathGuidance;
+
+    public override void Render(DrawingContext context)
+    {
+        base.Render(context);
+        context.FillRectangle(Night.Ground, new Rect(Bounds.Size));
+        _targets.Clear();
+        if (Bounds.Width <= 0 || Bounds.Height <= 0) return;
+        using var scale = context.PushTransform(Matrix.CreateScale(Bounds.Width / SceneWidth, Bounds.Height / SceneHeight));
+        var scene = controller.Scene;
+        if (scene.Rules.Count == 0 && scene.Sessions.Count == 0)
+        { Text(context, "No rule or session observations at this replay moment.", 70, 110, 14, Night.Muted); return; }
+        var rules = scene.Rules.Values.Where(rule => rule.Key == "import.checkpoint").ToArray();
+        var previous = rules.FirstOrDefault();
+        var current = rules.LastOrDefault();
+        var selectedPath = controller.Selection is not null && scene.Checks.ContainsKey(controller.Selection)
+            ? scene.Trace(controller.Selection).ToHashSet(StringComparer.Ordinal) : [];
+        var stale = scene.StaleHolders("import.checkpoint").Select(session => session.Id).ToHashSet(StringComparer.Ordinal);
+        const double ruleY = 105, sessionY = 280;
+        Text(context, "DECISION", 72, 28, 11, Night.Muted);
+        Text(context, "import.checkpoint", 154, 28, 12, Night.Text, true);
+
+        var sessions = scene.Sessions.Values.OrderBy(session => session.Started).ToArray();
+        var positions = new Dictionary<string, double>(StringComparer.Ordinal);
+        for (var i = 0; i < sessions.Length; i++) positions[sessions[i].Id] = 140 + i * 220;
+        Line(context, new Point(70, sessionY), new Point(948, sessionY), Night.Line, 1.5);
+
+        foreach (var delivery in scene.Deliveries)
+        {
+            if (!positions.TryGetValue(delivery.Session, out var x) || !scene.Rules.TryGetValue(delivery.Revision, out var given) || given.Key != "import.checkpoint") continue;
+            var ruleX = delivery.Revision == previous?.Id ? 160 : 570;
+            var highlight = selectedPath.Contains(delivery.Packet);
+            var isStale = stale.Contains(delivery.Session);
+            var brush = highlight ? Night.Text : isStale ? Night.Amber : Night.Strong;
+            Line(context, new Point(ruleX, ruleY + 14), new Point(x, sessionY - 24), brush, highlight ? 2 : 1, isStale);
+            Text(context, delivery.Packet, (ruleX + x) / 2 + 8, 195 + (delivery.Revision == current?.Id ? -16 : 0), 10, highlight ? Night.Text : Night.Muted, true);
+            Target(new Rect((ruleX + x) / 2, 180, 145, 26), delivery.Packet);
+        }
+
+        if (previous is not null)
+        {
+            Rule(context, previous, 160, ruleY, previous.State == "superseded", false);
+            Text(context, previous.State == "superseded" ? "R1  replaced" : "R1  an assumption", 184, ruleY - 17, 13, Night.Secondary);
+            Text(context, previous.Text ?? "Wording not reported", 184, ruleY + 5, 11, Night.Muted, width: 330);
+            if (previous.State == "superseded") Line(context, new Point(184, ruleY - 6), new Point(201, ruleY - 6), Night.Strong);
+        }
+        if (current is not null && current.Id != previous?.Id)
+        {
+            Rule(context, current, 570, ruleY, false, selectedPath.Contains(current.Id));
+            Text(context, current.State == "proposed" ? "R2  proposed · waits on you" : "R2  said by you, " + (current.At is { } at ? ReplayTime.Short(at) : "time not reported"), 594, ruleY - 17, 13, Night.Text);
+            Text(context, current.Text ?? "Proposal wording not reported", 594, ruleY + 5, 11, Night.Secondary, width: 330);
+            if (current.State == "proposed" && current.Proposer is not null && positions.TryGetValue(current.Proposer, out var proposerX))
+            {
+                Line(context, new Point(570, ruleY + 16), new Point(proposerX, sessionY - 42), Night.Amber, 1.5, true);
+                Text(context, "proposes", 610, 185, 10, Night.Secondary, true);
+            }
+            if (current.Supersedes is not null)
+            {
+                Line(context, new Point(530, ruleY), new Point(382, ruleY), Night.Strong);
+                Text(context, "REPLACES", 410, ruleY - 22, 10, Night.Muted);
+            }
+            if (current.WordsId is not null && scene.Words.TryGetValue(current.WordsId, out var words) && selectedPath.Contains(words.Id))
+            {
+                Line(context, new Point(570, ruleY - 18), new Point(570, 43), Night.Text, 2);
+                context.DrawEllipse(Night.Ground, new Pen(Night.Text, 2), new Point(570, 35), 8, 8);
+                context.DrawEllipse(Night.Text, null, new Point(570, 35), 2, 2);
+                Text(context, "You, " + ReplayTime.Short(words.At), 588, 25, 13, Night.Text);
+                Target(new Rect(552, 15, 190, 35), words.Id);
+            }
+        }
+
+        foreach (var session in sessions)
+        {
+            var x = positions[session.Id];
+            var live = session.Ended is null;
+            var size = live ? 24 : 13;
+            var highlighted = selectedPath.Contains(session.Id);
+            var brush = highlighted ? Night.Text : Night.Copilot;
+            if (live) context.DrawEllipse(null, new Pen(PendingFor(session.Id) ? Night.Amber : Night.Copilot, 2), new Point(x, sessionY), 40, 40);
+            Shape(context, Hexagon(x, sessionY, size), null, brush, live ? 2.5 : 1.5);
+            Text(context, "CP", x - (live ? 9 : 7), sessionY - (live ? 8 : 6), live ? 12 : 9, Night.Text, weight: FontWeight.SemiBold);
+            if (stale.Contains(session.Id)) Badge(context, "worked from R1", x + 22, sessionY - 36, Night.Amber);
+            var labelOffset = live ? 22 : 0;
+            Target(new Rect(x - 44, sessionY - 44, 88, 144), session.Id);
+            Text(context, session.Id.Replace('-', ' '), x - 26, sessionY + 29 + labelOffset, 14, Night.Text, weight: FontWeight.SemiBold);
+            Text(context, session.Role ?? "role not reported", x - 47, sessionY + 51 + labelOffset, 12, Night.Secondary);
+            Text(context, ReplayTime.Short(session.Started) + (session.Ended is null ? " · end not reported" : " to " + ReplayTime.Short(session.Ended.Value)),
+                x - 62, sessionY + 72 + labelOffset, 10, Night.Muted, true);
+
+            foreach (var artifact in scene.Artifacts.Values.Where(file => file.Session == session.Id))
+            {
+                var pathBrush = selectedPath.Contains(artifact.Id) ? Night.Text : stale.Contains(session.Id) ? Night.Amber : Night.Secondary;
+                Line(context, new Point(x, sessionY + 96 + labelOffset), new Point(x, 419), pathBrush, highlighted ? 2 : 1);
+                context.DrawEllipse(Night.Ground, new Pen(pathBrush, 1.5), new Point(x, 427), 8, 8);
+                Text(context, artifact.Id, x + 17, 419, 10, Night.Secondary, true);
+                Target(new Rect(x - 12, 411, 210, 32), artifact.Id);
+                foreach (var check in scene.Checks.Values.Where(check => check.Artifact == artifact.Id))
+                {
+                    Line(context, new Point(x, 436), new Point(x, 485), pathBrush, highlighted ? 2 : 1);
+                    var state = check.Passed ? Night.Green : Night.Red;
+                    context.DrawRectangle(null, new Pen(state, 2), new Rect(x - 8, 489, 16, 16), 2, 2);
+                    Text(context, check.Passed ? "✓" : "×", x - 6, 486, 15, Night.Text);
+                    if (selectedPath.Contains(check.Id)) context.DrawRectangle(null, new Pen(Night.Text, 1), new Rect(x - 14, 483, 28, 28), 5, 5);
+                    Text(context, check.FaultRow is null ? "Fault location not reported" : "Stopped at row " + check.FaultRow, x + 18, 483, 11, Night.Secondary);
+                    Text(context, (check.Rows?.ToString(CultureInfo.InvariantCulture) ?? "not reported") + " rows · " + ReplayTime.Short(check.At), x + 18, 503, 10, Night.Muted, true);
+                    Target(new Rect(x - 16, 481, 216, 48), check.Id);
+                }
+            }
+        }
+        if (PathGuidance is { } guidance)
+            Text(context, guidance, 70, 540, 11, Night.Muted);
+    }
+
+    private bool PendingFor(string session) => controller.Scene.PendingProposals.Any(rule => rule.Proposer == session);
+    private void Rule(DrawingContext context, RuleNode rule, double x, double y, bool replaced, bool highlight)
+    {
+        var isProposal = controller.Scene.PendingProposals.Any(candidate => candidate.Id == rule.Id);
+        var brush = isProposal ? Night.Amber : replaced ? Night.Muted : Night.Text;
+        var solid = rule.Basis == "user-stated";
+        Shape(context, Diamond(x, y, 14), null, brush, highlight ? 2.5 : 1.5, !solid);
+        if (solid) context.DrawEllipse(brush, null, new Point(x, y), 3, 3);
+        if (controller.Selection == rule.Id) Shape(context, Diamond(x, y, 21), null, Night.Text, 1.5);
+        Target(new Rect(x - 26, y - 28, 360, 68), rule.Id);
+    }
+    private void Target(Rect bounds, string id) => _targets.Add((bounds, id));
+    public string? NodeAt(Point point)
+    {
+        var local = new Point(point.X * SceneWidth / Bounds.Width, point.Y * SceneHeight / Bounds.Height);
+        return _targets.LastOrDefault(target => target.Bounds.Contains(local)).Id;
+    }
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (NodeAt(e.GetPosition(this)) is { } id) { controller.Select(id, InspectorTab.Inspector); e.Handled = true; }
+    }
+    private static void Line(DrawingContext c, Point a, Point b, IBrush brush, double width = 1, bool dashed = false) =>
+        c.DrawLine(new Pen(brush, width, dashed ? new DashStyle([4,4], 0) : null), a, b);
+    private static void Shape(DrawingContext c, IReadOnlyList<Point> points, IBrush? fill, IBrush outline, double width, bool dashed = false)
+    {
+        var geometry = new StreamGeometry();
+        using (var path = geometry.Open())
+        { path.BeginFigure(points[0], fill is not null); foreach (var p in points.Skip(1)) path.LineTo(p); path.EndFigure(true); }
+        c.DrawGeometry(fill, new Pen(outline, width, dashed ? new DashStyle([3,3], 0) : null), geometry);
+    }
+    private static Point[] Diamond(double x, double y, double r) => [new(x,y-r), new(x+r,y), new(x,y+r), new(x-r,y)];
+    private static Point[] Hexagon(double x, double y, double r) => Enumerable.Range(0,6)
+        .Select(i => new Point(x + r * Math.Cos(i * Math.PI / 3), y + r * Math.Sin(i * Math.PI / 3))).ToArray();
+    private static void Text(DrawingContext context, string value, double x, double y, double size, IBrush brush,
+        bool mono = false, double width = 900, FontWeight? weight = null)
+    {
+        var text = new FormattedText(value, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+            new Typeface(mono ? Night.Mono : Night.Inter, weight: weight ?? FontWeight.Normal), size, brush)
+        { MaxTextWidth = width, MaxTextHeight = 44, Trimming = TextTrimming.CharacterEllipsis };
+        context.DrawText(text, new Point(x, y));
+    }
+    private static void Badge(DrawingContext context, string text, double x, double y, IBrush mark)
+    {
+        context.DrawRectangle(Night.Ground, new Pen(mark, 1), new Rect(x,y,122,22), 10, 10);
+        Text(context, text, x + 8, y + 3, 10, Night.Text);
+    }
+}
