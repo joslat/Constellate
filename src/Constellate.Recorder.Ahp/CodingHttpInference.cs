@@ -12,7 +12,7 @@ internal sealed record CodingHttpFacts(string RequestId, string? SessionId, stri
     public override string ToString() => "Private coding HTTP routing facts";
 }
 
-internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action? denied = null)
+internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action? denied = null, IReadOnlyList<string>? preparedMcpModelNames = null)
 {
     private readonly object state = new();
     private readonly CancellationTokenSource lifetime = new();
@@ -23,12 +23,15 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
     private TaskCompletionSource changed = PulseSource();
     private string? actor;
     private bool revoked;
-    private int httpRequests, httpDenied, mcpDenied;
+    private int httpRequests, httpDenied, mcpDenied, mcpRequests, mcpAllowed;
     private CodingHttpFacts? last;
+    private CodingMcpPermissionFacts? lastMcp;
+    private readonly string[]? preparedNames = CopyPreparedNames(preparedMcpModelNames);
     internal CodingInferenceFacts Facts
     { get { lock (state) return new(httpRequests, httpDenied, mcpDenied, last is null ? null : last.SessionId == session,
         last is null ? null : Valid(last.AgentId), last is null ? null : Valid(last.AgentInvocationId), last is null ? null : Valid(last.ParentAgentId))
-        { AgentIdValue = ValueState(last?.AgentId), ParentAgentIdValue = ValueState(last?.ParentAgentId) }; } }
+        { AgentIdValue = ValueState(last?.AgentId), ParentAgentIdValue = ValueState(last?.ParentAgentId),
+            McpRequests = mcpRequests, McpAllowed = mcpAllowed, LastMcpPermission = lastMcp }; } }
     internal int Outstanding { get { lock (state) return owners.Count; } }
     internal int PermissionOutstanding { get { lock (state) return permissionPending.Count; } }
     internal bool Active { get { lock (state) return !revoked; } }
@@ -77,6 +80,7 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
         var permitted = allowed(); var result = false;
         lock (state)
         {
+            mcpRequests++;
             if (permitted && !revoked && request.ManagedApprovalRequired != true && request is PermissionRequestMcp mcp &&
                 invocation.SessionId == session && string.IsNullOrEmpty(invocation.ProgramToolCallId) &&
                 mcp.ServerName == MindBridgeProtocol.ServerName && MindBridgeProtocol.Tools.Contains(mcp.ToolName, StringComparer.Ordinal) && Valid(mcp.ToolCallId))
@@ -85,8 +89,29 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
                 if (permissions.TryGetValue(mcp.ToolCallId!, out var prior) ? prior == identity && permissionPending.Contains(mcp.ToolCallId!) : permissions.Count < 4096)
                 { permissions[mcp.ToolCallId!] = identity; permissionPending.Add(mcp.ToolCallId!); result = true; }
             }
+            var typed = request as PermissionRequestMcp;
+            var active = permitted && !revoked;
+            var sessionMatches = invocation.SessionId == session;
+            var programAllowed = string.IsNullOrEmpty(invocation.ProgramToolCallId);
+            var serverMatches = typed is null ? (bool?)null : typed.ServerName == MindBridgeProtocol.ServerName;
+            int? rawMatches = typed is null ? null : MindBridgeProtocol.Tools.Count(name => name == typed.ToolName);
+            var reason = result ? CodingMcpDenialReason.None
+                : !active ? CodingMcpDenialReason.Inactive
+                : request.ManagedApprovalRequired == true ? CodingMcpDenialReason.ManagedApproval
+                : typed is null ? CodingMcpDenialReason.WrongKind
+                : !sessionMatches ? CodingMcpDenialReason.SessionMismatch
+                : !programAllowed ? CodingMcpDenialReason.ProgramOwnership
+                : serverMatches != true ? CodingMcpDenialReason.ServerMismatch
+                : rawMatches != 1 ? CodingMcpDenialReason.ToolMismatch
+                : !Valid(typed.ToolCallId) ? CodingMcpDenialReason.InvalidToolCallId
+                : permissions.TryGetValue(typed.ToolCallId!, out var priorPermission)
+                    ? priorPermission == (typed.ServerName, typed.ToolName) ? CodingMcpDenialReason.CallAlreadyCompleted : CodingMcpDenialReason.CallIdentityConflict
+                    : CodingMcpDenialReason.Capacity;
+            if (result) mcpAllowed++; else mcpDenied++;
+            lastMcp = new(reason, active, typed is not null, sessionMatches, programAllowed, request.ManagedApprovalRequired,
+                serverMatches, rawMatches, typed is null ? null : preparedNames?.Count(name => name == typed.ToolName), ValueState(typed?.ToolCallId));
         }
-        if (!result) { lock (state) mcpDenied++; Deny(); } return result;
+        if (!result) Deny(); return result;
     }
     internal void Observe(CodingNativeObservation value)
     {
@@ -115,6 +140,13 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
     private static bool Optional(string? value) => value is null || Valid(value);
     private static CodingRoutingValueState ValueState(string? value) => value is null ? CodingRoutingValueState.NotReported
         : Valid(value) ? CodingRoutingValueState.Valid : CodingRoutingValueState.Invalid;
+    private static string[]? CopyPreparedNames(IReadOnlyList<string>? names)
+    {
+        if (names is null) return null;
+        if (names.Count != MindBridgeProtocol.Tools.Length || names.Distinct(StringComparer.Ordinal).Count() != MindBridgeProtocol.Tools.Length)
+            throw new ArgumentException("Exactly four distinct validated MCP model names are required.");
+        return [.. names];
+    }
     private void End(Ownership owner) { lock (state) { owners.Remove(owner); Pulse(); } }
     private void Pulse() { var previous = changed; changed = PulseSource(); previous.TrySetResult(); }
     private static TaskCompletionSource PulseSource() => new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -271,8 +303,15 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
 internal sealed class CodingHttpInferenceGate : CopilotRequestHandler
 {
     private CodingHttpLease? active;
+    private int unscopedPermissionDenials;
+    internal int UnscopedPermissionDenials => Volatile.Read(ref unscopedPermissionDenials);
     internal void Set(CodingHttpLease? value) => Volatile.Write(ref active, value);
-    internal bool Permit(PermissionRequest request, PermissionInvocation invocation) => Volatile.Read(ref active)?.PermitMcp(request, invocation) == true;
+    internal bool Permit(PermissionRequest request, PermissionInvocation invocation)
+    {
+        var lease = Volatile.Read(ref active);
+        if (lease is not null) return lease.PermitMcp(request, invocation);
+        Interlocked.Increment(ref unscopedPermissionDenials); return false;
+    }
     protected override Task<HttpResponseMessage> SendRequestAsync(HttpRequestMessage request, CopilotRequestContext context)
     {
         var lease = Volatile.Read(ref active);

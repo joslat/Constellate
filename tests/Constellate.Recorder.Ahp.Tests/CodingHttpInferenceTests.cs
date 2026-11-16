@@ -279,6 +279,8 @@ public sealed class CodingHttpInferenceTests
         if (projectedPrompt) invocation.PromptRequest = new PermissionPromptRequestRead
         { Intention = "display projection", Path = "synthetic", ManagedApprovalRequired = false };
         Assert.False(lease.PermitMcp(Mcp(true), invocation)); lease.Revoke();
+        Assert.Equal(CodingMcpDenialReason.ManagedApproval, Permission(lease).Reason);
+        Assert.True(Permission(lease).ManagedApprovalRequired);
     }
 
     [Theory]
@@ -292,6 +294,13 @@ public sealed class CodingHttpInferenceTests
         if (invalid == "session") invocation.SessionId = "foreign";
         if (invalid == "program") invocation.ProgramToolCallId = "program";
         Assert.False(lease.PermitMcp(request, invocation)); lease.Revoke();
+        var expected = invalid switch
+        {
+            "server" => CodingMcpDenialReason.ServerMismatch, "tool" => CodingMcpDenialReason.ToolMismatch,
+            "call" => CodingMcpDenialReason.InvalidToolCallId, "session" => CodingMcpDenialReason.SessionMismatch,
+            _ => CodingMcpDenialReason.ProgramOwnership
+        };
+        Assert.Equal(expected, Permission(lease).Reason); Assert.Equal(1, lease.Facts.McpRequests); Assert.Equal(0, lease.Facts.McpAllowed);
     }
 
     [Fact]
@@ -302,6 +311,7 @@ public sealed class CodingHttpInferenceTests
         lease.Observe(new(CodingRole.Importer, Guid.NewGuid(), DateTimeOffset.UtcNow, "tool.execution_complete", null, "call", null, null, null));
         await lease.DrainAsync(default); request.ToolName = "read_evidence";
         Assert.False(lease.PermitMcp(request, invocation)); lease.Revoke();
+        Assert.Equal(CodingMcpDenialReason.CallIdentityConflict, Permission(lease).Reason);
     }
 
     [Fact]
@@ -351,7 +361,73 @@ public sealed class CodingHttpInferenceTests
     {
         var lease = new CodingHttpLease("native", () => true);
         Assert.Equal(!managed, lease.PermitMcp(Mcp(managed), new() { SessionId = "native" }));
+        Assert.Equal(managed ? CodingMcpDenialReason.ManagedApproval : CodingMcpDenialReason.None, Permission(lease).Reason);
+        Assert.Equal(1, lease.Facts.McpRequests); Assert.Equal(managed ? 0 : 1, lease.Facts.McpAllowed);
         lease.Revoke();
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void PermissionDiagnosticsDescribeInactiveOrWrongKindWithoutChangingTheDenial(bool inactive)
+    {
+        var lease = new CodingHttpLease("native", () => !inactive);
+        PermissionRequest request = inactive ? Mcp() : new PermissionRequestRead { Intention = "synthetic", Path = "private-secret-path" };
+        Assert.False(lease.PermitMcp(request, new() { SessionId = "native" }));
+        Assert.Equal(inactive ? CodingMcpDenialReason.Inactive : CodingMcpDenialReason.WrongKind, Permission(lease).Reason);
+        Assert.Equal(1, lease.Facts.McpRequests); Assert.Equal(0, lease.Facts.McpAllowed);
+    }
+
+    [Fact]
+    public void PermissionDiagnosticsKeepPendingRetriesAllowedAndCompletedCallIdentityDenied()
+    {
+        var lease = new CodingHttpLease("native", () => true); var request = Mcp(); var invocation = new PermissionInvocation { SessionId = "native" };
+        Assert.True(lease.PermitMcp(request, invocation)); Assert.True(lease.PermitMcp(request, invocation)); Assert.Equal(1, lease.PermissionOutstanding);
+        lease.Observe(new(CodingRole.Importer, Guid.NewGuid(), DateTimeOffset.UtcNow, "tool.execution_complete", null, "call", null, null, null));
+        Assert.False(lease.PermitMcp(request, invocation)); Assert.Equal(CodingMcpDenialReason.CallAlreadyCompleted, Permission(lease).Reason);
+        Assert.Equal(3, lease.Facts.McpRequests); Assert.Equal(2, lease.Facts.McpAllowed); Assert.Equal(1, lease.Facts.McpDenied);
+    }
+
+    [Fact]
+    public void PermissionDiagnosticsReportTheExistingCallCapacityWithoutGrantingTheOverflow()
+    {
+        var lease = new CodingHttpLease("native", () => true); var request = Mcp(); var invocation = new PermissionInvocation { SessionId = "native" };
+        for (var index = 0; index < 4096; index++) { request.ToolCallId = "call-" + index; Assert.True(lease.PermitMcp(request, invocation)); }
+        request.ToolCallId = "overflow"; Assert.False(lease.PermitMcp(request, invocation));
+        Assert.Equal(CodingMcpDenialReason.Capacity, Permission(lease).Reason); Assert.Equal(4097, lease.Facts.McpRequests);
+        Assert.Equal(4096, lease.Facts.McpAllowed); Assert.Equal(1, lease.Facts.McpDenied);
+    }
+
+    private static CodingMcpPermissionFacts Permission(CodingHttpLease lease) => Assert.IsType<CodingMcpPermissionFacts>(lease.Facts.LastMcpPermission);
+
+    [Fact]
+    public void PermissionDiagnosticsNeverSerializeNativePayloadsOrPrivatelyPreparedNames()
+    {
+        string[] names = ["private_secret_one", "private_secret_two", "private_secret_three", "private_secret_four"];
+        var lease = new CodingHttpLease("native", () => true, preparedMcpModelNames: names);
+        var request = Mcp(); request.ServerName = "private-secret-server"; request.ToolName = names[0];
+        request.ToolTitle = "private-secret-title"; request.ToolCallId = "\u0001private-secret-call"; request.ManagedApprovalRequired = null;
+        request.Args = System.Text.Json.JsonSerializer.SerializeToElement(new { token = "private-secret-argument" });
+        Assert.False(lease.PermitMcp(request, new() { SessionId = "private-secret-session", ProgramToolCallId = "private-secret-program",
+            PromptRequest = new PermissionPromptRequestRead { Intention = "private-secret-intention", Path = "private-secret-path" } }));
+        var facts = Permission(lease); Assert.False(facts.SessionMatches); Assert.False(facts.ProgramScopeAllowed); Assert.False(facts.ServerMatches);
+        Assert.Null(facts.ManagedApprovalRequired); Assert.Equal(0, facts.RawToolMatches); Assert.Equal(1, facts.PreparedModelNameMatches);
+        Assert.Equal(CodingRoutingValueState.Invalid, facts.ToolCallIdValue);
+        var json = System.Text.Json.JsonSerializer.Serialize(lease.Facts);
+        Assert.DoesNotContain("private-secret", json, StringComparison.Ordinal); Assert.DoesNotContain("private_secret", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("private-secret", lease.Facts.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("private_secret", lease.Facts.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void PermissionDiagnosticsFreezeExactlyFourDistinctModelNamesWithoutMakingThemPermissionAliases()
+    {
+        string[] names = ["reported_one", "reported_two", "reported_three", "reported_four"];
+        var lease = new CodingHttpLease("native", () => true, preparedMcpModelNames: names);
+        names[0] = "mutated"; var request = Mcp(); request.ToolName = "reported_one";
+        Assert.False(lease.PermitMcp(request, new() { SessionId = "native" }));
+        Assert.Equal(CodingMcpDenialReason.ToolMismatch, Permission(lease).Reason); Assert.Equal(1, Permission(lease).PreparedModelNameMatches);
+        Assert.Throws<ArgumentException>(() => new CodingHttpLease("native", () => true, preparedMcpModelNames: [.. names, "read_source", "write_source"]));
+        Assert.Throws<ArgumentException>(() => new CodingHttpLease("native", () => true, preparedMcpModelNames: ["same", "same", "same", "same"]));
     }
 
     private sealed class ObservedStream : MemoryStream
