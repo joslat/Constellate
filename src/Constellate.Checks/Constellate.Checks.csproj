@@ -2,4 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="../Constellate.Contracts/Constellate.Contracts.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="AgentEval" Version="1.0.0-rc.2" />
+  </ItemGroup>
 </Project>
