@@ -269,3 +269,18 @@ prior full Windows1,372, Linux1,372 and authored-replay evidence with their exac
 it does not claim a new local full-solution or replay run. A fresh changed-source CI push will
 exercise the corrected fixture and full solution on all three platforms. The original mac
 failure and still-live Windows133660613002 are retained, without cancellation or unchanged rerun.
+
+Root records the affected integrated result atbe3c6b1b5946e57a27b81dd89ac2bd44fcc105c3;
+`git push origin main` terminates0, publishing22fe679..be3c6b1 to the already-approved private
+destination. [Original corrected CI43972294710](https://github.com/joslat/Constellate/actions/runs/43972294710)
+attempt1 is observed live at that exact source: Windows133667286510, macOS133667287084,
+Linux133667287094. The prior Windows133660613002 is separately re-observed live and retained.
+This is a new reviewed source correction, not an unchanged retry. No corrected platform result
+or full B7 acceptance is claimed. Root has no remaining local test/replay process handle;
+source verification continues against the original CI jobs.
+
+Prior Windows133660613002 finishes success without cancellation/restart. Root reads decoded
+logs:11 suites,1,372/0/0, Host128, build/freshness pass. Prior run43970364442 is now fully
+accounted for: Windows/Linux pass and macOS retains21 Host path-guard failures. Corrected
+run43972294710 is separately re-observed live: macOS in Test, Linux in Build, Windows in Restore.
+No corrected platform outcome or full B7 acceptance is inferred from those intermediate stages.

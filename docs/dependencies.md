@@ -123,10 +123,11 @@ and full integrated/replay acceptance remain required. Root merges the seven rev
 atf69f18e; original51426 finishes1,372/0/0 across all11 Windows suites. Authored replay70419
 passes with exact child absence confirmed. Reviewed checkpoint22fe679 is pushed, and original
 CI43970364442 verifies Linux1,372/0/0, including actual native exchange/mode cases, but fails21
-macOS Host path-guard cases; original Windows remains live. A bounded fixture-only path repair
+macOS Host path-guard cases; its original Windows job also finishes1,372/0/0. A bounded fixture-only path repair
 closes both reviews ate9c2388 with Windows45 focused/129 full Host green after genuine RED1.
 Production/ABI stays identical; Root merges at69bbe46 and affected Host original11526 passes
-129/0/0. Corrected platform verification follows a changed-source push; prior jobs are retained. See the
+129/0/0. Corrected checkpointbe3c6b1 is pushed and original CI43972294710 is live on all three
+platforms; prior jobs/failures are retained and no corrected acceptance is inferred yet. See the
 [initialization review](reviews/2026-11-16-workspace-initialization.md). The dashboard shows this
 current review state rather than the older accepted bridge increment's review badge.
 
