@@ -418,6 +418,9 @@ public sealed class CopilotSdkEmptySessionLauncherTests
         public Task StopAsync(CancellationToken ct)
         { Calls.Add("stop"); PendingCreate?.TrySetException(new IOException("Synthetic owned runtime stopped."));
             PendingRead?.TrySetException(new IOException("Synthetic owned runtime stopped.")); return Task.CompletedTask; }
+        public Task StartMindBridgeAsync(McpStdioServerConfig config, CancellationToken ct) => throw new NotSupportedException();
+        public Task<(bool Running, string[] Tools)> ReadMindBridgeAsync(CancellationToken ct) => throw new NotSupportedException();
+        public Task StopMindBridgeAsync(CancellationToken ct) => throw new NotSupportedException();
     }
 
     private sealed class InferenceProbe : DenyCopilotInference
