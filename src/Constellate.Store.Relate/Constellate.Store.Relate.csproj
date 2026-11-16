@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="Neo4j.Driver" Version="6.3.0" />
     <ProjectReference Include="../Constellate.Contracts/Constellate.Contracts.csproj" />
+    <EmbeddedResource Include="../Constellate.Contracts/schema.cypher" Link="schema.cypher" />
   </ItemGroup>
 </Project>

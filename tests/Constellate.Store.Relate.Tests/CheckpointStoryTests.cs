@@ -14,16 +14,16 @@ public sealed class CheckpointStoryTests
         "Session", "Packet", "Artifact", "Check", "Interaction"
     ];
 
-    [Fact(Skip = "Track A does not exist: wire CreateStore to its real Relate fixture before enabling this contract test.")]
+    [Fact]
     public async Task ReplayIntoEmptyStoreMatchesSeedGraphAndHeadlineQueries()
     {
         // Track A supplies two isolated empty real Relate stores, never a user's working store.
-        await using var replay = OpenDriver("CONSTELLATE_TEST_REPLAY_BOLT");
-        await using var baseline = OpenDriver("CONSTELLATE_TEST_SEED_BOLT");
-        Assert.NotEqual(
-            Environment.GetEnvironmentVariable("CONSTELLATE_TEST_REPLAY_BOLT"),
-            Environment.GetEnvironmentVariable("CONSTELLATE_TEST_SEED_BOLT"));
-        var store = CreateStore(replay);
+        await using var replayFixture = await TestStore.StartAsync(replay: true);
+        await using var seedFixture = await TestStore.StartAsync();
+        var replay = replayFixture.Driver;
+        var baseline = seedFixture.Driver;
+        Assert.NotEqual(replayFixture.Process.BoltAddress, seedFixture.Process.BoltAddress);
+        var store = replayFixture.Store;
         Assert.Empty(await NodesAsync(replay));
         Assert.Empty(await NodesAsync(baseline));
 
@@ -85,24 +85,6 @@ public sealed class CheckpointStoryTests
                 row["session"].As<string>(), row["packet"].As<string>(),
                 row["revision"].As<string>(), row["artifact"].As<string>())).ToArray(),
             actualReceived.ToArray());
-    }
-
-    private static IMindStore CreateStore(IDriver driver)
-    {
-        // This is the sole unwired seam: no fake store or production implementation is added today.
-        _ = driver;
-        throw new NotSupportedException("Track A must wire its real IMindStore fixture here before removing Skip.");
-    }
-
-    private static IDriver OpenDriver(string addressVariable)
-    {
-        var address = Environment.GetEnvironmentVariable(addressVariable)
-            ?? throw new InvalidOperationException($"Missing isolated test-store address: {addressVariable}.");
-        var auth = Environment.GetEnvironmentVariable("RELATE_AUTH")
-            ?? throw new InvalidOperationException("Set RELATE_AUTH for the isolated test stores.");
-        var separator = auth.IndexOf(':');
-        if (separator < 1) throw new InvalidOperationException("RELATE_AUTH must contain user:password.");
-        return GraphDatabase.Driver(address, AuthTokens.Basic(auth[..separator], auth[(separator + 1)..]));
     }
 
     private static string Data(string name) => Path.Combine(AppContext.BaseDirectory, "Story", name);

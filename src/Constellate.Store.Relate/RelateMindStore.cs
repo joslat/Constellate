@@ -1,0 +1,206 @@
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Constellate.Contracts;
+using Neo4j.Driver;
+
+namespace Constellate.Store.Relate;
+
+public sealed record RelateStoreOptions(string Workspace, bool Replay = false,
+    string? MindDirectory = null, string? RelateBinaryPath = null, WorkspaceBootstrap? Bootstrap = null);
+
+/// <summary>One workspace, one host-owned writer. Domain changes and their immutable event commit together.</summary>
+public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
+{
+    private readonly IDriver driver;
+    private readonly RelateStoreOptions options;
+    private readonly SemaphoreSlim writer = new(1, 1);
+
+    private RelateMindStore(IDriver driver, RelateStoreOptions options)
+    {
+        this.driver = driver;
+        this.options = options;
+    }
+
+    public static async Task<RelateMindStore> OpenAsync(IDriver driver, RelateStoreOptions options, CancellationToken ct = default)
+    {
+        SceneEventValidation.Identifier(options.Workspace);
+        var store = new RelateMindStore(driver, options);
+        await store.InitializeAsync(ct);
+        return store;
+    }
+
+    private async Task InitializeAsync(CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        await using var session = driver.AsyncSession();
+        var versions = await Rows(session, "MATCH (s:ConstellateSchema {id:'constellate-ledger'}) RETURN s.version AS version,s.workspace AS workspace");
+        if (versions.Count > 1 || versions.Any(row => row["version"].As<long>() != 1))
+            throw Error(MindStoreError.DataIntegrityError, "Unsupported ledger schema version; store was not modified.");
+        var bindings = await Rows(session, "MATCH (e:SceneEvent) RETURN DISTINCT e.workspace AS workspace");
+        if (versions.Concat(bindings).Any(row => row["workspace"] is not null && row["workspace"].As<string>() != options.Workspace))
+            throw Error(MindStoreError.Forbidden, "This store is durably bound to a different workspace.");
+        if (options.Replay)
+        {
+            var existing = await Rows(session, "MATCH (n) WHERE NOT n:ConstellateSchema RETURN count(n) AS count");
+            if (existing.Single()["count"].As<long>() != 0)
+                throw Error(MindStoreError.Conflict, "Replay requires an empty isolated store.");
+        }
+        var workspaces = await Rows(session, "MATCH (w:Workspace) RETURN w.id AS id");
+        if (workspaces.Any(row => row["id"].As<string>() != options.Workspace))
+            throw Error(MindStoreError.Forbidden, "This store belongs to a different workspace.");
+        using var resource = Assembly.GetExecutingAssembly().GetManifestResourceStream("Constellate.Store.Relate.schema.cypher")
+            ?? throw new InvalidOperationException("Missing embedded schema.");
+        using var reader = new StreamReader(resource);
+        foreach (var statement in (await reader.ReadToEndAsync(ct)).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            ct.ThrowIfCancellationRequested();
+            await (await session.RunAsync(statement)).ConsumeAsync();
+        }
+        await Run(session, "MATCH (s:ConstellateSchema {id:'constellate-ledger'}) SET s.workspace=$workspace", new { workspace = options.Workspace });
+        if (options.Bootstrap is not null)
+        {
+            await InitializeWorkspaceAsync(options.Bootstrap, ct);
+        }
+        await RecoverExportsAsync(ct);
+    }
+
+    public async Task<RecordedEvent> RecordAsync(SceneEvent observed, EventContext context, CancellationToken ct)
+    {
+        ValidateContext(observed, context);
+        var recorded = await WriteAsync(tx => RecordInTransactionAsync(tx, observed, context, ct), ct);
+        if (recorded.Metadata.Export == ExportStatus.Pending) await TryExportAsync(recorded, ct);
+        return (await ReadRecordedAsync(recorded.Event.SourceId, ct))!;
+    }
+
+    private void ValidateContext(SceneEvent observed, EventContext context)
+    {
+        _ = SceneEventJson.Serialize(observed); // Includes strict payload and size validation below.
+        if (Encoding.UTF8.GetByteCount(SceneEventJson.Serialize(observed)) > ContractLimits.MaxIngressBytes)
+            throw Error(MindStoreError.PayloadTooLarge, "Event exceeds the ingress limit.");
+        context.ValidateScope(observed);
+        if (observed.Workspace != options.Workspace)
+            throw Error(MindStoreError.Forbidden, "Event belongs to another workspace.");
+        if (options.Replay ? observed.Seq <= 0 : observed.Seq != 0)
+            throw Error(MindStoreError.Forbidden, "Sequence does not match the configured ingestion mode.");
+        if (!options.Replay && context.Capabilities.HasFlag(EventCapabilities.Bootstrap))
+            throw Error(MindStoreError.Forbidden, "Replay bootstrap is unavailable in live mode.");
+    }
+
+    private async Task<RecordedEvent> RecordInTransactionAsync(IAsyncQueryRunner tx, SceneEvent observed, EventContext context, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var previous = await Rows(tx, "MATCH (e:SceneEvent {workspace:$workspace,sourceId:$source}) RETURN e", new { workspace = options.Workspace, source = observed.SourceId });
+        var content = SceneEventJson.CanonicalContent(observed, context.NormalizedHow);
+        if (previous.Count != 0)
+        {
+            var node = previous.Single()["e"].As<INode>();
+            if (node["owner"].As<string>() != context.SourceOwner)
+                throw Error(MindStoreError.Forbidden, "Event identity belongs to a different source owner.");
+            if (node["projection"].As<string>() == "applied" && !context.CanProject(observed))
+                throw Error(MindStoreError.Forbidden, "Current source capabilities cannot access this projected receipt.");
+            if (node["content"].As<string>() != content)
+                throw Error(MindStoreError.Conflict, "Event identity already contains different content.");
+            return Recorded(node); // Never upgrade a raw-only retry.
+        }
+        if (!options.Replay && observed.Kind == SceneKind.CheckRecorded && context.Capabilities.HasFlag(EventCapabilities.Checks | EventCapabilities.HostIdentity))
+        {
+            var priorChecks = await Rows(tx, "MATCH (e:SceneEvent {workspace:$workspace,checkId:$check,projection:'applied'}) RETURN e",
+                new { workspace = options.Workspace, check = Text(observed.Payload.GetProperty("Check"), "id") });
+            if (priorChecks.Count > 1) throw Error(MindStoreError.DataIntegrityError, "Check has multiple authoritative event records.");
+            if (priorChecks.Count == 1)
+            {
+                var node = priorChecks[0]["e"].As<INode>();
+                var original = Recorded(node);
+                if (node["owner"].As<string>() != context.SourceOwner || original.Event.Session != context.Session || original.Event.Harness != context.Harness)
+                    throw Error(MindStoreError.Forbidden, "Check receipt belongs to a different registered source scope.");
+                if (node["content"].As<string>() != content)
+                    throw Error(MindStoreError.Conflict, "Check identity already contains different measured evidence.");
+                return original;
+            }
+        }
+        var state = (await Rows(tx, "MATCH (s:ConstellateSchema {id:'constellate-ledger'}) RETURN s.lastSeq AS seq, s.lastAt AS at")).Single();
+        var last = state["seq"].As<long>();
+        var seq = options.Replay ? observed.Seq : checked(last + 1);
+        if (seq <= last) throw Error(MindStoreError.Conflict, "Replay sequence must increase.");
+        var canonical = observed with { Seq = seq, How = context.NormalizedHow };
+        var applied = context.CanProject(canonical);
+        if (applied) applied = await ProjectAsync(tx, canonical, context, ct);
+        var export = applied && canonical.Kind == SceneKind.InputAnswered && canonical.Payload.TryGetProperty("Interaction", out _)
+            ? ExportStatus.Pending : ExportStatus.NotApplicable;
+        var late = state["at"] is not null && canonical.At < Date(state["at"]);
+        var id = "event:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(options.Workspace + "\0" + canonical.SourceId))).ToLowerInvariant();
+        var values = new
+        {
+            workspace = options.Workspace, source = canonical.SourceId, seq,
+            json = SceneEventJson.Serialize(canonical), content, owner = context.SourceOwner,
+            receipt = id, projection = applied ? "applied" : "raw-only", export = ExportName(export), late,
+            at = canonical.At.ToString("O"), composerWords = applied && context.Capabilities.HasFlag(EventCapabilities.ComposerWords),
+            interaction = applied && canonical.Kind == SceneKind.TurnEnded && canonical.Payload.TryGetProperty("Interaction", out var words) ? Text(words, "id") : null,
+            checkId = applied && canonical.Kind == SceneKind.CheckRecorded ? Text(canonical.Payload.GetProperty("Check"), "id") : null
+        };
+        await Run(tx, "CREATE (e:SceneEvent {workspace:$workspace,sourceId:$source,seq:$seq,json:$json,content:$content,owner:$owner,receipt:$receipt,projection:$projection,export:$export,late:$late,at:datetime($at),composerWords:$composerWords}) SET e.interaction=$interaction,e.checkId=$checkId", values);
+        await Run(tx, "MATCH (s:ConstellateSchema {id:'constellate-ledger'}) SET s.lastSeq=$seq, s.lastAt=CASE WHEN s.lastAt IS NULL OR s.lastAt < datetime($at) THEN datetime($at) ELSE s.lastAt END", values);
+        return new(canonical, new(id, options.Workspace, canonical.SourceId, seq), new(applied ? ProjectionDisposition.Applied : ProjectionDisposition.RawOnly, export, late));
+    }
+
+    private async Task<T> WriteAsync<T>(Func<IAsyncQueryRunner, Task<T>> operation, CancellationToken ct)
+    {
+        await writer.WaitAsync(ct);
+        try
+        {
+            await using var session = driver.AsyncSession();
+            var tx = await session.BeginTransactionAsync();
+            try
+            {
+                ct.ThrowIfCancellationRequested();
+                var result = await operation(tx);
+                ct.ThrowIfCancellationRequested();
+                await tx.CommitAsync(); // A lost reply is resolved by stable identity retry, never assumed rollback.
+                return result;
+            }
+            catch { await tx.RollbackAsync(); throw; }
+            finally { await tx.DisposeAsync(); }
+        }
+        finally { writer.Release(); }
+    }
+
+    private async Task<List<IRecord>> ReadAsync(string query, object? parameters, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        await using var session = driver.AsyncSession();
+        return await Rows(session, query, parameters).WaitAsync(ct);
+    }
+
+    private async Task<RecordedEvent?> ReadRecordedAsync(string source, CancellationToken ct)
+    {
+        var rows = await ReadAsync("MATCH (e:SceneEvent {workspace:$workspace,sourceId:$source}) RETURN e", new { workspace = options.Workspace, source }, ct);
+        return rows.Count == 0 ? null : Recorded(rows.Single()["e"].As<INode>());
+    }
+
+    private static RecordedEvent Recorded(INode node)
+    {
+        var observed = SceneEventJson.Deserialize(node["json"].As<string>());
+        return new(observed, new(node["receipt"].As<string>(), observed.Workspace, observed.SourceId, observed.Seq),
+            new(node["projection"].As<string>() == "applied" ? ProjectionDisposition.Applied : ProjectionDisposition.RawOnly,
+                node["export"].As<string>() switch { "pending" => ExportStatus.Pending, "succeeded" => ExportStatus.Succeeded, "conflict" => ExportStatus.Conflict, _ => ExportStatus.NotApplicable },
+                node["late"].As<bool>()));
+    }
+
+    private static string ExportName(ExportStatus status) => status switch
+    {
+        ExportStatus.Pending => "pending", ExportStatus.Succeeded => "succeeded", ExportStatus.Conflict => "conflict", _ => "not-applicable"
+    };
+    private static Task<List<IRecord>> Rows(IAsyncQueryRunner runner, string query, object? parameters = null) => RowsCore(runner, query, parameters);
+    private static async Task<List<IRecord>> RowsCore(IAsyncQueryRunner runner, string query, object? parameters) =>
+        await (await runner.RunAsync(query, parameters ?? new { })).ToListAsync();
+    private static async Task Run(IAsyncQueryRunner runner, string query, object? parameters = null) =>
+        _ = await (await runner.RunAsync(query, parameters ?? new { })).ConsumeAsync();
+    private static DateTimeOffset Date(object value) => value.As<ZonedDateTime>().ToDateTimeOffset();
+    private static MindStoreException Error(MindStoreError error, string message) => new(error, message);
+    private static string Text(JsonElement value, string name) => value.GetProperty(name).GetString()!;
+    private static string? OptionalText(JsonElement value, string name) => value.TryGetProperty(name, out var property) && property.ValueKind != JsonValueKind.Null ? property.GetString() : null;
+    private static string NewId(string prefix) => prefix + Guid.NewGuid().ToString("N");
+    public ValueTask DisposeAsync() { writer.Dispose(); return ValueTask.CompletedTask; } // Driver belongs to its process/composition owner.
+}

@@ -1,0 +1,295 @@
+using System.Text.Json;
+using Constellate.Contracts;
+using Neo4j.Driver;
+
+namespace Constellate.Store.Relate;
+
+public sealed partial class RelateMindStore
+{
+    private async Task<bool> ProjectAsync(IAsyncQueryRunner tx, SceneEvent e, EventContext context, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var p = e.Payload;
+        var common = new { workspace = options.Workspace, session = e.Session, at = e.At.ToString("O") };
+        switch (e.Kind)
+        {
+            case SceneKind.SettingsChanged:
+                await BootstrapAsync(tx, e);
+                break;
+            case SceneKind.SessionStarted:
+                await RequireWorkspace(tx);
+                await Absent(tx, "MATCH (s:Session {id:$id}) RETURN s", e.Session!);
+                var harness = HarnessKey(e.Harness);
+                await Require(tx, "MATCH (h:Harness {id:$id}) RETURN h", harness);
+                if (p.TryGetProperty("Task", out var task)) await RequireTask(tx, Text(task, "id"));
+                await Run(tx, "MATCH (h:Harness {id:$harness}) CREATE (s:Session {id:$session,started:datetime($at)}) SET s.role=$role CREATE (s)-[:RUN_ON]->(h)",
+                    new { common.session, common.at, harness, role = OptionalText(p, "role") });
+                if (p.TryGetProperty("Task", out task))
+                    await Run(tx, "MATCH (s:Session {id:$session}), (t:Task {id:$task}) CREATE (s)-[:WORKS_ON]->(t)", new { common.session, task = Text(task, "id") });
+                break;
+            case SceneKind.SessionEnded:
+                await RequireSession(tx, e.Session!, e.Harness);
+                var ended = (await Rows(tx, "MATCH (s:Session {id:$session}) RETURN s.ended AS ended", common)).Single()["ended"];
+                if (ended is not null && Date(ended) != e.At) throw Error(MindStoreError.Conflict, "Session already ended at a different time.");
+                await Run(tx, "MATCH (s:Session {id:$session}) SET s.ended=datetime($at)", common);
+                break;
+            case SceneKind.ToolReturned:
+            case SceneKind.InputAnswered when p.TryGetProperty("Packet", out _):
+                await DeliverAsync(tx, e);
+                break;
+            case SceneKind.FileWritten:
+                await RequireSession(tx, e.Session!, e.Harness);
+                var artifacts = p.GetProperty("Artifact");
+                foreach (var artifact in artifacts.ValueKind == JsonValueKind.Array ? artifacts.EnumerateArray().ToArray() : [artifacts])
+                {
+                    var id = Text(artifact, "id");
+                    await Absent(tx, "MATCH (a:Artifact {id:$id}) RETURN a", id);
+                    await Run(tx, "MATCH (s:Session {id:$session}) CREATE (a:Artifact {id:$id,path:$path,digest:$digest}) SET a.commit=$commit CREATE (s)-[:PRODUCED]->(a)",
+                        new { common.session, id, path = Text(artifact, "path"), digest = Text(artifact, "digest"), commit = OptionalText(artifact, "commit") });
+                }
+                if (p.TryGetProperty("SUPERSEDES", out var oldArtifact))
+                {
+                    var old = oldArtifact.GetString()!;
+                    var id = Text(artifacts.ValueKind == JsonValueKind.Array ? artifacts[0] : artifacts, "id");
+                    await Require(tx, "MATCH (a:Artifact {id:$id}) RETURN a", old);
+                    if (old == id) throw Error(MindStoreError.Conflict, "Artifact cannot supersede itself.");
+                    await Run(tx, "MATCH (a:Artifact {id:$id}), (old:Artifact {id:$old}) CREATE (a)-[:SUPERSEDES]->(old)", new { id, old });
+                }
+                break;
+            case SceneKind.CheckRecorded:
+                await RequireWorkspace(tx);
+                var check = p.GetProperty("Check");
+                var target = Text(p.GetProperty("Artifact"), "id");
+                await Require(tx, "MATCH (a:Artifact {id:$id}) RETURN a", target);
+                var existingCheck = await Rows(tx, "MATCH (c:Check {id:$id}) OPTIONAL MATCH (c)-[:CHECKED_AGAINST]->(a:Artifact) RETURN c,a.id AS artifact", new { id = Text(check, "id") });
+                if (existingCheck.Count > 0)
+                {
+                    if (existingCheck.Count != 1 || existingCheck[0]["artifact"].As<string?>() != target || !SameCheck(existingCheck[0]["c"].As<INode>(), check))
+                        throw Error(MindStoreError.Conflict, "Check identity already contains different measured evidence.");
+                    return false; // A distinct source observation gets its own raw receipt, without duplicate graph effects.
+                }
+                await Run(tx, "MATCH (a:Artifact {id:$artifact}) CREATE (c:Check {id:$id,passed:$passed,at:datetime($at)}) SET c.faultRow=$faultRow,c.boundary=$boundary,c.rowCount=$rowCount,c.missing=$missing CREATE (c)-[:CHECKED_AGAINST]->(a)",
+                    new { artifact = target, id = Text(check, "id"), passed = check.GetProperty("passed").GetBoolean(), common.at,
+                        faultRow = check.TryGetProperty("faultRow", out var fault) ? (long?)fault.GetInt32() : null,
+                        boundary = OptionalText(check, "boundary"), rowCount = check.TryGetProperty("rowCount", out var count) ? (long?)count.GetInt64() : null,
+                        missing = check.TryGetProperty("missing", out var missing) ? missing.EnumerateArray().Select(item => item.GetInt64()).ToArray() : null });
+                break;
+            case SceneKind.InputNeeded:
+                await ProposeEventAsync(tx, e);
+                break;
+            case SceneKind.InputAnswered:
+                return await ApproveEventAsync(tx, e);
+            case SceneKind.TurnEnded:
+                if (e.Session is not null) await RequireSession(tx, e.Session, e.Harness);
+                else await RequireWorkspace(tx);
+                await CaptureWordsAsync(tx, p.GetProperty("Interaction"));
+                break;
+        }
+        return true;
+    }
+
+    private async Task BootstrapAsync(IAsyncQueryRunner tx, SceneEvent e)
+    {
+        var p = e.Payload;
+        if (p.TryGetProperty("Workspace", out var w))
+        {
+            await Absent(tx, "MATCH (w:Workspace {id:$id}) RETURN w", Text(w, "id"));
+            await Run(tx, "CREATE (:Workspace {id:$id,name:$name})", new { id = Text(w, "id"), name = Text(w, "name") });
+        }
+        await RequireWorkspace(tx);
+        if (p.TryGetProperty("Task", out var t))
+        {
+            await Absent(tx, "MATCH (t:Task {id:$id}) RETURN t", Text(t, "id"));
+            await Run(tx, "MATCH (w:Workspace {id:$workspace}) CREATE (t:Task {id:$id,goal:$goal}) CREATE (w)-[:HAS_TASK]->(t)", new { workspace = options.Workspace, id = Text(t, "id"), goal = Text(t, "goal") });
+        }
+        if (p.TryGetProperty("Harness", out var h))
+        {
+            if (Text(h, "id") != HarnessKey(e.Harness)) throw Error(MindStoreError.InvalidInput, "Bootstrap harness does not match registered harness.");
+            await Absent(tx, "MATCH (h:Harness {id:$id}) RETURN h", Text(h, "id"));
+            await Run(tx, "CREATE (:Harness {id:$id,name:$name})", new { id = Text(h, "id"), name = Text(h, "name") });
+        }
+        if (p.TryGetProperty("Decision", out var d))
+        {
+            var r = p.GetProperty("Revision");
+            var key = Text(d, "key");
+            await Absent(tx, "MATCH (d:Decision {key:$id}) RETURN d", key);
+            await Absent(tx, "MATCH (r:Revision {id:$id}) RETURN r", Text(r, "id"));
+            await Run(tx, "MATCH (w:Workspace {id:$workspace}) CREATE (d:Decision {key:$key,scope:$scope}), (r:Revision {id:$id,text:$text,basis:$basis,state:$state,at:datetime($at)}) CREATE (w)-[:HAS_DECISION]->(d), (d)-[:HEAD]->(r)",
+                new { workspace = options.Workspace, key, scope = OptionalText(d, "scope") ?? "workspace", id = Text(r, "id"), text = Text(r, "text"), basis = Text(r, "basis"), state = OptionalText(r, "state") ?? "proposed", at = Text(r, "at") });
+        }
+    }
+
+    private async Task DeliverAsync(IAsyncQueryRunner tx, SceneEvent e)
+    {
+        await RequireSession(tx, e.Session!, e.Harness);
+        var p = e.Payload;
+        var packet = Text(p.GetProperty("Packet"), "id");
+        var r = p.GetProperty("Revision");
+        var revisions = r.ValueKind == JsonValueKind.Array ? r.EnumerateArray().ToArray() : [r];
+        await Absent(tx, "MATCH (p:Packet {id:$id}) RETURN p", packet);
+        foreach (var revision in revisions)
+            await Require(tx, "MATCH (r:Revision {id:$id}) RETURN r", Text(revision, "id"));
+        if (p.TryGetProperty("key", out var key))
+        {
+            var head = await HeadAsync(tx, key.GetString()!);
+            if (head is null || Text(r, "id") != head.Id) throw Error(MindStoreError.Conflict, "Delivery must issue the current decision head.");
+        }
+        await Run(tx, "MATCH (s:Session {id:$session}) CREATE (p:Packet {id:$packet}) CREATE (s)-[:RECEIVED {basis:$basis,at:datetime($at)}]->(p)",
+            new { session = e.Session, packet, basis = Text(p, "basis"), at = e.At.ToString("O") });
+        foreach (var revision in revisions)
+            await Run(tx, "MATCH (p:Packet {id:$packet}), (r:Revision {id:$revision}) CREATE (p)-[:INCLUDES]->(r)", new { packet, revision = Text(revision, "id") });
+    }
+
+    private async Task ProposeEventAsync(IAsyncQueryRunner tx, SceneEvent e)
+    {
+        await RequireSession(tx, e.Session!, e.Harness);
+        var p = e.Payload;
+        if (Text(p, "PROPOSED_BY") != e.Session) throw Error(MindStoreError.Forbidden, "Proposal belongs to another session.");
+        var key = Text(p.GetProperty("Decision"), "key");
+        var revision = p.GetProperty("Revision");
+        var id = Text(revision, "id");
+        await Absent(tx, "MATCH (r:Revision {id:$id}) RETURN r", id);
+        var head = await HeadAsync(tx, key);
+        var evidence = EvidenceIds(p);
+        if (head is not null && evidence.Length == 0) throw Error(MindStoreError.InvalidInput, "Replacing an existing rule requires check evidence.");
+        foreach (var check in evidence) await Require(tx, "MATCH (c:Check {id:$id}) RETURN c", check);
+        if (head is null)
+        {
+            await RequireWorkspace(tx);
+            if (OptionalText(revision, "text") is null) throw Error(MindStoreError.InvalidInput, "Initial assumption requires its literal text.");
+            await Run(tx, "MATCH (w:Workspace {id:$workspace}) MERGE (d:Decision {key:$key}) ON CREATE SET d.scope='workspace' MERGE (w)-[:HAS_DECISION]->(d)", new { workspace = options.Workspace, key });
+        }
+        await Run(tx, "MATCH (s:Session {id:$session}) CREATE (r:Revision {id:$id,state:'proposed'}) SET r.text=$text,r.basis=$basis,r.at=CASE WHEN $at IS NULL THEN null ELSE datetime($at) END CREATE (r)-[:PROPOSED_BY]->(s)",
+            new { session = e.Session, id, text = OptionalText(revision, "text"), basis = OptionalText(revision, "basis"), at = OptionalText(revision, "at") });
+        foreach (var check in evidence)
+            await Run(tx, "MATCH (r:Revision {id:$id}), (c:Check {id:$check}) CREATE (r)-[:SUPPORTED_BY]->(c)", new { id, check });
+        if (head is null)
+            await Run(tx, "MATCH (d:Decision {key:$key}),(r:Revision {id:$id}) SET r.basis='agent-inferred', r.at=datetime($at) CREATE (d)-[:HEAD]->(r)", new { key, id, at = e.At.ToString("O") });
+        await Run(tx, "CREATE (:LedgerProposal {revision:$id,key:$key,expectedHead:$expected})", new { id, key, expected = head?.Id ?? id });
+    }
+
+    private async Task<bool> ApproveEventAsync(IAsyncQueryRunner tx, SceneEvent e)
+    {
+        var p = e.Payload;
+        var key = Text(p.GetProperty("Decision"), "key");
+        var r = p.GetProperty("Revision");
+        var id = Text(r, "id");
+        var candidateId = p.TryGetProperty("Candidate", out var candidateRef) ? Text(candidateRef, "id") : id;
+        var interaction = Text(p.GetProperty("Interaction"), "id");
+        await Require(tx, "MATCH (r:Revision {id:$id}) RETURN r", candidateId);
+        var proposals = await Rows(tx, "MATCH (p:LedgerProposal {revision:$id}) RETURN p.key AS key,p.expectedHead AS expected", new { id = candidateId });
+        if (proposals.Count != 1 || proposals[0]["key"].As<string>() != key) throw Error(MindStoreError.Conflict, "Approval has no matching proposal.");
+        var storedBy = await Rows(tx, "MATCH (r:Revision {id:$id})-[:PROPOSED_BY]->(s:Session) RETURN s.id AS id", new { id = candidateId });
+        if (p.TryGetProperty("PROPOSED_BY", out var proposer) && (storedBy.Count != 1 || storedBy[0]["id"].As<string>() != proposer.GetString()))
+            throw Error(MindStoreError.Conflict, "Approval proposer differs from the stored proposal.");
+        var storedChecks = await Rows(tx, "MATCH (r:Revision {id:$id})-[:SUPPORTED_BY]->(c:Check) RETURN c.id AS id ORDER BY id", new { id = candidateId });
+        if (p.TryGetProperty("SUPPORTED_BY", out _) && !storedChecks.Select(row => row["id"].As<string>()).Order(StringComparer.Ordinal).SequenceEqual(EvidenceIds(p).Order(StringComparer.Ordinal)))
+            throw Error(MindStoreError.Conflict, "Approval evidence differs from the stored proposal.");
+        var priorApproval = await Rows(tx, "MATCH (a:LedgerApproval {candidate:$candidate,interaction:$interaction}) RETURN a.words AS words,a.result AS result,a.key AS key,a.replaces AS replaces,a.snapshot AS snapshot", new { candidate = candidateId, interaction });
+        if (priorApproval.Count > 0)
+        {
+            var committed = JsonSerializer.Deserialize<Revision>(priorApproval[0]["snapshot"].As<string>())!;
+            if (priorApproval.Single()["words"].As<string>() != Text(r, "text") || priorApproval[0]["result"].As<string>() != id
+                || priorApproval[0]["key"].As<string>() != key || committed.At != r.GetProperty("at").GetDateTimeOffset()
+                || (p.TryGetProperty("SUPERSEDES", out var replaces) && replaces.GetString() != priorApproval[0]["replaces"].As<string>()))
+                throw Error(MindStoreError.Conflict, "Approval identity already contains a different result.");
+            await Require(tx, "MATCH (i:Interaction {id:$id}) RETURN i", interaction);
+            await CaptureWordsAsync(tx, p.GetProperty("Interaction"));
+            return false;
+        }
+        var head = await HeadAsync(tx, key) ?? throw Error(MindStoreError.DataIntegrityError, "Decision lost its head.");
+        if (head.Id != proposals[0]["expected"].As<string>()) throw Error(MindStoreError.Conflict, "Decision head changed after proposal.");
+        if (p.TryGetProperty("SUPERSEDES", out var prior) && prior.GetString() != head.Id)
+            throw Error(MindStoreError.Conflict, "Approval supersession does not match expected head.");
+        var issued = await Rows(tx, "MATCH (:Packet)-[:INCLUDES]->(r:Revision {id:$id}) RETURN count(r) AS count", new { id = candidateId });
+        var everHead = head.Id == candidateId || (await Rows(tx, "MATCH (:Revision)-[:SUPERSEDES]->(r:Revision {id:$id}) RETURN count(r) AS count", new { id = candidateId })).Single()["count"].As<long>() > 0;
+        var fresh = everHead || issued.Single()["count"].As<long>() > 0;
+        if (fresh != (id != candidateId))
+            throw Error(MindStoreError.Conflict, "Approval result identity does not preserve issued revision history.");
+        if (fresh)
+        {
+            await Absent(tx, "MATCH (r:Revision {id:$id}) RETURN r", id);
+            await Run(tx, "CREATE (:Revision {id:$id,state:'proposed'})", new { id });
+            foreach (var by in storedBy)
+                await Run(tx, "MATCH (r:Revision {id:$id}), (s:Session {id:$session}) CREATE (r)-[:PROPOSED_BY]->(s)", new { id, session = by["id"].As<string>() });
+            foreach (var evidence in storedChecks)
+                await Run(tx, "MATCH (r:Revision {id:$id}), (c:Check {id:$check}) CREATE (r)-[:SUPPORTED_BY]->(c)", new { id, check = evidence["id"].As<string>() });
+        }
+        await CaptureWordsAsync(tx, p.GetProperty("Interaction"));
+        await Run(tx, "MATCH (d:Decision {key:$key})-[edge:HEAD]->(old:Revision), (r:Revision {id:$id}), (i:Interaction {id:$interaction}) DELETE edge SET old.state='superseded',r.text=$text,r.basis='user-stated',r.state='approved',r.at=datetime($at) CREATE (d)-[:HEAD]->(r), (r)-[:SUPERSEDES]->(old), (r)-[:DERIVED_FROM]->(i)",
+            new { key, id, interaction, text = Text(r, "text"), at = Text(r, "at") });
+        await Run(tx, "CREATE (:LedgerApproval {candidate:$candidate,interaction:$interaction,key:$key,replaces:$replaces,result:$result,words:$words,snapshot:$snapshot})",
+            new { candidate = candidateId, interaction, key, replaces = head.Id, result = id, words = Text(r, "text"), snapshot = JsonSerializer.Serialize(new Revision(id, Text(r, "text"), "user-stated", "approved", e.At, true)) });
+        return true;
+    }
+
+    private static async Task CaptureWordsAsync(IAsyncQueryRunner tx, JsonElement i)
+    {
+        var id = Text(i, "id");
+        var existing = await Rows(tx, "MATCH (i:Interaction {id:$id}) RETURN i", new { id });
+        if (existing.Count != 0)
+        {
+            var node = existing.Single()["i"].As<INode>();
+            if (node["text"].As<string>() != Text(i, "text") || node["author"].As<string>() != Text(i, "author") || Date(node["at"]) != DateTimeOffset.Parse(Text(i, "at"), System.Globalization.CultureInfo.InvariantCulture))
+                throw Error(MindStoreError.Conflict, "Interaction already contains different words.");
+            return;
+        }
+        await Run(tx, "CREATE (:Interaction {id:$id,author:$author,text:$text,at:datetime($at)})", new { id, author = Text(i, "author"), text = Text(i, "text"), at = Text(i, "at") });
+    }
+
+    private async Task RequireWorkspace(IAsyncQueryRunner tx) =>
+        _ = await Require(tx, "MATCH (w:Workspace {id:$id}) RETURN w", options.Workspace);
+    private async Task RequireTask(IAsyncQueryRunner tx, string id) =>
+        _ = await Require(tx, "MATCH (w:Workspace {id:$workspace})-[:HAS_TASK]->(t:Task {id:$id}) RETURN t", id, options.Workspace);
+    private static async Task RequireSession(IAsyncQueryRunner tx, string id, HarnessId harness)
+    {
+        var rows = await Rows(tx, "MATCH (s:Session {id:$id})-[:RUN_ON]->(h:Harness) RETURN h.id AS harness", new { id });
+        if (rows.Count == 0) throw Error(MindStoreError.NotFound, "Session was not registered in this workspace.");
+        if (rows.Count != 1 || rows[0]["harness"].As<string>() != HarnessKey(harness)) throw Error(MindStoreError.Forbidden, "Session harness differs from its registration.");
+    }
+    private static async Task<IRecord> Require(IAsyncQueryRunner tx, string query, string id, string? workspace = null)
+    {
+        var rows = await Rows(tx, query, new { id, workspace });
+        if (rows.Count == 0) throw Error(MindStoreError.NotFound, "Referenced ledger identity does not exist.");
+        if (rows.Count != 1) throw Error(MindStoreError.DataIntegrityError, "Referenced identity is ambiguous.");
+        return rows[0];
+    }
+    private static async Task Absent(IAsyncQueryRunner tx, string query, string id)
+    {
+        if ((await Rows(tx, query, new { id })).Count != 0) throw Error(MindStoreError.Conflict, "Ledger identity already exists.");
+    }
+    private static string[] EvidenceIds(JsonElement payload)
+    {
+        if (!payload.TryGetProperty("SUPPORTED_BY", out var checks)) return [];
+        return checks.ValueKind == JsonValueKind.Array ? checks.EnumerateArray().Select(item => item.GetString()!).Distinct(StringComparer.Ordinal).ToArray() : [checks.GetString()!];
+    }
+    private static bool SameCheck(INode stored, JsonElement supplied)
+    {
+        if (stored.Properties.Count != supplied.EnumerateObject().Count()) return false;
+        foreach (var field in supplied.EnumerateObject())
+        {
+            if (!stored.Properties.TryGetValue(field.Name, out var value)) return false;
+            var equal = field.Name == "at" ? Date(value) == field.Value.GetDateTimeOffset() : field.Value.ValueKind switch
+            {
+                JsonValueKind.String => value.As<string>() == field.Value.GetString(),
+                JsonValueKind.True or JsonValueKind.False => value.As<bool>() == field.Value.GetBoolean(),
+                JsonValueKind.Number => value.As<long>() == field.Value.GetInt64(),
+                JsonValueKind.Array => value.As<List<long>>().SequenceEqual(field.Value.EnumerateArray().Select(item => item.GetInt64())),
+                _ => false
+            };
+            if (!equal) return false;
+        }
+        return true;
+    }
+    private static string HarnessKey(HarnessId harness) => harness switch
+    {
+        HarnessId.Copilot => "copilot", HarnessId.ClaudeCode => "claude-code", HarnessId.Codex => "codex", _ => throw Error(MindStoreError.InvalidInput, "Unknown harness.")
+    };
+    private static Revision RevisionFrom(INode r, bool head = false) => new(r["id"].As<string>(), r["text"].As<string>(), r["basis"].As<string>(), r["state"].As<string>(), Date(r["at"]), head);
+    private async Task<Revision?> HeadAsync(IAsyncQueryRunner tx, string key)
+    {
+        var rows = await Rows(tx, "MATCH (w:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision {key:$key})-[:HEAD]->(r:Revision) RETURN r", new { workspace = options.Workspace, key });
+        if (rows.Count > 1) throw Error(MindStoreError.DataIntegrityError, "Decision has multiple heads.");
+        return rows.Count == 0 ? null : RevisionFrom(rows[0]["r"].As<INode>(), true);
+    }
+}
