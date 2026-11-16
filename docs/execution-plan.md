@@ -13,8 +13,8 @@ not approve contracts or change product scope.
 - Current work: recorded-loop implementation in isolated track worktrees; A coordinator, D app worker, E fixture/checks worker and B host worker.
 - Track implementation: E's reviewed first increment is integrated (5310082, wiring6120183).
   A's reviewed28-test store increment with shared MindPolicy is integrated50354a2. B's reviewed
-  34-host/6-policy-test increment is integratede79bec6. Their real HTTP/MCP/Relate/fixture loop is
-  being implemented. C's reviewed29-test feasibility spike is integrated2b12d8b. D's six-test actual
+  34-host/6-policy-test increment is integratede79bec6. Their reviewed real HTTP/MCP/Relate/fixture
+  loop is integrated142812e and passes; Host now35 tests. C's reviewed29-test feasibility spike is integrated2b12d8b. D's six-test actual
   headless frame/screens are frozen for independent review; native preview process is cleaned up.
 - Readiness review: [independent findings](reviews/2026-11-16-plan-readiness.md); milestone slices and shared ownership recorded in [track-increments.md](track-increments.md).
 - Git baseline: f7fff53 established the reviewed contracts/design/scaffold (192 files); local
@@ -41,11 +41,11 @@ record the 15 November run. These are historical results, not checks rerun on 16
 
 | Track | State | Prerequisite | Acceptance evidence required |
 |---|---|---|---|
-| A Store | Reviewed/integrated;28 real tests pass | B end-to-end integration | Real Relate tests; chat-1 through FindStaleAsync; seed/replay parity |
-| B Mind host | Reviewed/integrated;34+6 tests pass; real loop next | Init/config later | Scripted eight-step client without harness/window |
+| A Store | Reviewed/integrated;28 real tests and real host loop pass | App composition, later runtime integration | Real Relate tests; chat-1 through FindStaleAsync; seed/replay parity |
+| B Mind host | Reviewed/integrated;35+6 tests and real loop pass | Init/config later | Scripted eight-step client without harness/window |
 | C Recorder | Reviewed feasibility YES;29 tests pass | Gate 1 for live work | Real Copilot events within a second, with calls/stops; Agent Host decision by 19 November |
 | D App | Initial six-test increment; reviews running | A/B lifetime wiring | Current mockup comparisons for each required view |
-| E Fixture/checks | First increment reviewed/integrated; 10+13 tests pass | B/A for receipt integration | Actual R1 failure and R2 pass, both reaching the store |
+| E Fixture/checks | Gate1 process checks/receipts integrated;10+13 tests pass | Gate2 AgentEval later | Actual R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | Not started | Gate 1 for first reader; Gate 2 for later additions | Copilot gauge agrees with source; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
 | H Demo/submission | Not started | Recorded loop for replay; freeze for final packaging | New-user one-command replay, inspectable snapshot, platform builds and submission artifacts |
@@ -106,7 +106,7 @@ execution tracker and Git status. It confirmed proposed/not approved and unstart
 The collaboration inventory confirmed all review agents completed. No build, test, protected-file
 edit, Git mutation or implementation track ran in this audit.
 
-## Verification for this update
+## Historical contract-application verification
 
 Current applied-contract verification: dotnet test of Contracts reports 54 passed; the complete
 solution build reports 0 warnings/errors; solution tests report 63 passed and one intentionally
@@ -116,3 +116,12 @@ The schema script does not itself enforce runtime version refusal; A must implem
 The authored fixture has 21 deterministic SourceIds and a bound Decision.key on its proposal gate;
 the domain seed remains byte-for-byte unchanged. Full command/review evidence is being recorded.
 No completed implementation track or actual graph replay is claimed at this checkpoint.
+
+## Current integrated verification
+
+On49917e9, dotnet test Constellate.slnx -c Release exited0:193 passed,0 failed,0 skipped.
+This includes the actual scripted HTTP/MCP/Relate/fixture loop and the now-enabled exact seed
+replay proof. Four passes remain scaffold tests for unimplemented/unintegrated features; see
+[integration evidence](reviews/2026-11-16-recorded-loop-integration.md) for the full breakdown.
+D's app increment is still being corrected/reviewed in its worktree. Gate1 is not yet declared
+complete, and native app/store composition, live harness and cross-platform execution remain.
