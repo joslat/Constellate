@@ -224,6 +224,9 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         if (fixedSourceTask is not null)
             try { await fixedSourceTask.ConfigureAwait(false); }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        if (fixedCheckTask is not null)
+            try { await fixedCheckTask.ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         await inspectionReads.WaitAsync().ConfigureAwait(false);
         inspectionReads.Release();
         try { checkClient?.Dispose(); } catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }

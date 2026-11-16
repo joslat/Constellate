@@ -242,10 +242,10 @@ public sealed class BaselineProposalTests
         public async ValueTask DisposeAsync() { try { if (Owner is not null) await Owner.DisposeAsync(); } finally { Paths.Dispose(); } }
     }
 
-    internal sealed class ProposerCoding(LiveCodingInputs inputs) : ILiveCodingRun
+    internal sealed class ProposerCoding(LiveCodingInputs inputs, string? importerSource = null, string? controlSource = null) : ILiveCodingRun
     {
         internal LiveCodingInputs Inputs { get; } = inputs;
-        internal BaselineGenerationTests.BaselineCoding Generation { get; } = new(inputs);
+        internal BaselineGenerationTests.BaselineCoding Generation { get; } = new(inputs) { ImporterSource = importerSource, ControlSource = controlSource };
         internal string? Fault { get; set; }
         internal CodingEvidenceReadState? Proof { get; set; } = CodingEvidenceReadState.ConfirmedBeforeProposal;
         internal Func<CancellationToken, Task>? BeforeReturn { get; set; }

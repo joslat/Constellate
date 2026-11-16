@@ -306,10 +306,11 @@ public sealed class FixedSourceGenerationTests
         catch { await fixture.DisposeAsync(); throw; }
     }
 
-    private sealed class Fixer(BaselineProposalTests.ProposerCoding coding, string previous)
+    internal sealed class Fixer(BaselineProposalTests.ProposerCoding coding, string previous)
     {
         private readonly LiveCodingInputs inputs = coding.Inputs;
         internal int Writes { get; init; } = 1;
+        internal string? Source { get; init; }
         internal int Attempts { get; private set; }
         internal string? ReturnedWords { get; private set; }
         internal string? Fault { get; init; }
@@ -355,7 +356,7 @@ public sealed class FixedSourceGenerationTests
             {
                 if (Fault != "early-write") await Native("write_source", false, ct);
                 var path = Path.Combine(inputs.ParentDirectory, "controlled-fixer-" + index + ".cs");
-                var bytes = Encoding.UTF8.GetBytes("// inspected later, never executed in this stage " + index);
+                var bytes = Encoding.UTF8.GetBytes(Source ?? "// inspected later, never executed in this stage " + index);
                 await File.WriteAllBytesAsync(path, bytes, ct);
                 var digest = "sha256:" + Convert.ToHexStringLower(SHA256.HashData(bytes)); var artifact = "controlled-fixer-artifact-" + index;
                 await inputs.SourceSink(new(new(0, "controlled-fixer-source-" + index, DateTimeOffset.UtcNow, inputs.Workspace,

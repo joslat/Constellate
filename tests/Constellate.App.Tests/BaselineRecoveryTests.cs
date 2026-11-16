@@ -307,7 +307,7 @@ public sealed class BaselineRecoveryTests
         protected override void Dispose(bool disposing) { Disposed = true; base.Dispose(disposing); }
     }
 
-    private const string ControlledImporter = """
+    internal const string ControlledImporter = """
         using CheckpointLab;
         namespace CheckpointLab.Live;
         public static class ImportBatch
@@ -325,7 +325,7 @@ public sealed class BaselineRecoveryTests
             }
         }
         """;
-    private const string ControlledExporter = """
+    internal const string ControlledExporter = """
         using CheckpointLab;
         namespace CheckpointLab.Live;
         public static class SummaryExport
