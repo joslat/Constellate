@@ -48,7 +48,10 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   including the actual Unix exchange/mode bodies. Original Windows133660613002 remains live.
   Retain original jobs; no unchanged rerun. Fixture-only repaire9c2388 closes both source reviews:
   genuine alias RED1 then Windows focused45/fullHost129 green. Exact test/doc two-path scope and
-  production/ABI identity are verified. Root integration/Host check and corrected CI are next.
+  production/ABI identity are verified. Root merges the two paths at69bbe46 and affected Host
+  original11526 finishes129/0/0. Current production source matches22fe679; prior full1,372 and
+  authored replay evidence is retained without repeating unrelated local suites/replay for a
+  fixture-only change. A fresh changed-source platform push follows, preserving the original job.
   No actual Root init ran. Full B7 still
   requires `.mind` restoration and stable App store reopening; directories/config alone are not
   that evidence. C9 and all later additions remain planned.

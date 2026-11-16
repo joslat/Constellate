@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "e9cef1156e3ff6bee2e5a6b1371c9a0b16fb57ee5e74de55ed821f73972aae4d",
-  "updatedAt": "2026-11-16T22:38:32.5626900+00:00",
+  "sourceFingerprint": "d2f796ecdcc93d700dfa591644602ab9bcde22e47aa2e4ae913cb247781ca5e0",
+  "updatedAt": "2026-11-16T22:39:58.2891915+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Current phase: live Copilot. Reviewed B7 fixture repair is ready to integrate.",
-  "summary": "Both reviews close at fixture-only repaire9c2388 after genuine alias RED and Windows45 focused/129 full Host green. Production/native code is unchanged. Prior CI verifies Linux1,372/0/0 but retains21 macOS path-guard failures; original Windows remains live. Integrated Host and corrected CI are next. Last all-platform acceptance remains1,328 tests. C7/F8 blockers and full B7 restore/reopen remain open.",
+  "headline": "Current phase: live Copilot. B7 fixture repair passes integrated Host checks.",
+  "summary": "Reviewed fixture repaire9c2388 is merged at69bbe46; Root original11526 finishes129/0/0 Host checks. Production/native code matches22fe679. Prior full Windows/Linux1,372 proof and authored replay remain scoped to that source; prior macOS21 failures are retained. The changed-source CI push is next, while original Windows CI stays live. Last all-platform acceptance remains1,328. C7/F8 and full B7 restore/reopen remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -152,8 +152,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Integrate reviewed fixture repaire9c2388 and verify corrected platforms",
-      "reason": "Both source reviews close on the exact two-file test/doc correction; production/ABI unchanged. Windows45 focused/129 full Host pass after genuine RED1. Run the integrated Host suite, then push changed source for fresh CI. Preserve prior mac failure and original Windows job; full B7 restore/reopen remains required."
+      "title": "Push the reviewed fixture correction for fresh platform verification",
+      "reason": "Repaire9c2388 is integrated at69bbe46 and Root11526 verifies129/0/0 Host checks. Production/ABI unchanged; prior full solution/replay evidence remains separate. Push changed test source for fresh CI; preserve original mac failure and live Windows job without cancellation or unchanged rerun. Full B7 restore/reopen remains required."
     },
     {
       "task": "C7",
@@ -368,7 +368,7 @@
           "id": "B7",
           "title": "Non-destructive init and connector configuration",
           "status": "active",
-          "detail": "Both reviews accept fixture-only repaire9c2388 after RED1 then Windows45 focused/129 full Host green. Production/native code is unchanged; integrated Host/corrected CI are next. Prior Linux1372 passes, macOS21 failures and original live Windows job remain retained. No corrected all-platform acceptance or actual Root init is claimed. Full B7 still needs shared-mind restore and stable App reopening.",
+          "detail": "Reviewed fixture repaire9c2388 merges at69bbe46; Root original11526 verifies129/0/0 Host checks. Production/ABI matches22fe679. A changed-source CI push is next; prior Linux1372, macOS21 failures and original live Windows job remain retained. No corrected all-platform acceptance or actual Root init is claimed. Full B7 still needs shared-mind restore and stable App reopening.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1152,6 +1152,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Integrated fixture repair passes129 Host checks",
+      "detail": "Root69bbe46 merges only the reviewed two test/doc paths. Production/native code diff against22fe679 is empty. Original11526 terminates0 with129/0/0; prior full1372/replay evidence is retained without a new broad local rerun for this fixture-only change. Fresh changed-source CI is next; old Windows remains live."
+    },
     {
       "title": "Fixture-only repair passes45/129 checks and both source reviews",
       "detail": "Immutablee9c2388 changes exactly the Host test factory/regression and component doc. Owner originals78217/75616 terminate successfully; controlled alias RED1 is preserved. Root verifies scope/hash/whitespace and both independent reviews close. Production/ABI remains identical; corrected CI is still required."

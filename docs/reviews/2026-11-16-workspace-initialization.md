@@ -256,3 +256,16 @@ root. The owned nested-link regression initializes its canonical child, rejects 
 preserves MCP bytes, disposes the child before nonrecursive link removal and verifies the physical
 base is empty. The exact actual macOS alias stays unreported. This permits Root integration and
 corrected platform verification; it does not accept macOS or full B7.
+
+Root commits current failure/review evidence atcd72ecf and merges only the two reviewed paths
+at69bbe46. `git diff --exit-code 22fe679 HEAD --` the four production initialization/CLI/native
+source files returns0. The affected integrated command
+`dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"`
+is original11526 and terminates exit0:129 passed/0 failed/0 skipped,9seconds tests. No worker
+test handle is polled by Root. Five Unix-only bodies still return on Windows.
+
+For this test/component-doc-only correction, Root runs the affected Host suite and retains
+prior full Windows1,372, Linux1,372 and authored-replay evidence with their exact source scope;
+it does not claim a new local full-solution or replay run. A fresh changed-source CI push will
+exercise the corrected fixture and full solution on all three platforms. The original mac
+failure and still-live Windows133660613002 are retained, without cancellation or unchanged rerun.
