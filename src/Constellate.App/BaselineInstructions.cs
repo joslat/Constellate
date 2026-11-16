@@ -1,0 +1,58 @@
+namespace Constellate.App;
+
+internal static class BaselineInstructions
+{
+    private const string Common = """
+        Write one complete C# source file using only the offered tool schemas and their actual enum values.
+        Use the real Mind tools and write_source; a code block or a claim is not a recorded write.
+        Finish after the confirmed write. These system instructions are not human words or approval.
+        Use implicit .NET usings, nullable analysis and warnings as errors. Support types already exist:
+        do not duplicate them or supply project files. Use pure .NET operations and the supplied state API.
+        Do not start processes, use network, add packages, inspect credentials or unrelated files,
+        or delegate to a canonical fixture implementation. Never retry an uncertain proposal.
+        """;
+
+    internal static string Importer(string task) => Common + $$"""
+
+        Task id: {{task}}
+        Own only ImportBatch.cs, source target ImportBatch. Call list_decisions for this task.
+        If import.checkpoint has no head, propose_revision for that key with exact initial assumption
+        "Save the checkpoint before each row." and empty evidence. Then call read_decision for
+        import.checkpoint and implement the revision actually returned. Do not invent user-stated rules.
+        Exact interface, with your implementation in the body:
+        using CheckpointLab;
+        namespace CheckpointLab.Live;
+        public static class ImportBatch
+        {
+            public static void Run(DurableStateFile output, IReadOnlyList<InputRow> input,
+                Action<int, WriteBoundary> boundary) { /* implementation */ }
+        }
+        Supplied types: InputRow(int Id, string Payload), ImportState(int Cursor, InputRow[] Rows).
+        output.Read() returns the durable state, initially cursor zero with no rows.
+        output.Commit(ImportState) durably replaces both fields with a flushed file.
+        Process the supplied input; skip rows according to the durable cursor when resuming.
+        Call boundary(row.Id, WriteBoundary.Before) immediately before the durable write adding that row,
+        and boundary(row.Id, WriteBoundary.After) immediately afterward. If the rule saves the cursor
+        separately first, that save precedes Before. Write the complete file through write_source.
+        """;
+
+    internal static string Control(string task) => Common + $$"""
+
+        Task id: {{task}}
+        Own only SummaryExport.cs, source target SummaryExport. Call read_decision for summary.format.
+        Do not call list_decisions or inspect another rule, evidence or source. Only a definite not_found
+        permits propose_revision for summary.format with exact text "Export a summary of the imported rows."
+        and empty evidence, followed by read_decision for that exact key. Implement its returned revision.
+        Exact interface, with your implementation in the body:
+        using CheckpointLab;
+        namespace CheckpointLab.Live;
+        public static class SummaryExport
+        {
+            public static string Export(IEnumerable<InputRow> rows) { /* implementation */ }
+        }
+        Supplied type: InputRow(int Id, string Payload). Sort by Id and return a deterministic pure summary:
+        rows=N; first=ID; last=ID
+        Use none for empty first/last values; return no newline. Do not mutate state or access files.
+        Write the complete file through write_source and finish.
+        """;
+}

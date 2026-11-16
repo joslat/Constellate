@@ -24,10 +24,11 @@ public sealed record LiveWorkspaceStatus(bool Ready, string Message, CodingRunSt
 }
 
 /// <summary>
-/// Owns a fresh private workspace, its host and four original coding contexts. It performs no model send.
+/// Owns a fresh private workspace, its host and four original coding contexts. Opening performs no model send.
+/// Explicit baseline generation uses two fixed original attempts and stops before executing their source bytes.
 /// The application calls SendAsync only after an explicit human composer Send.
 /// </summary>
-public sealed class LiveWorkspaceSession : IAsyncDisposable
+public sealed partial class LiveWorkspaceSession : IAsyncDisposable
 {
     private RelateProcess? process;
     private RelateMindStore? store;
@@ -52,16 +53,17 @@ public sealed class LiveWorkspaceSession : IAsyncDisposable
         {
             var state = coding!.Status;
             var recording = coding.RecordingStatus;
-            var ready = !Volatile.Read(ref closed) && coding.Prepared && state.Created && !state.WasUncertain &&
+            var ready = !Volatile.Read(ref closed) && baselineTask is null && coding.Prepared && state.Created && !state.WasUncertain &&
                 !state.ObservationOverflowed && recording.Started && recording.StartsCommitted == 4 && !recording.Unavailable && recording.ReceiptsConfirmed &&
                 ledger?.Controller.FeedAvailable == true;
-            return new(ready, ready ? "Four coding contexts prepared; model execution has not started." :
-                closed ? "Live workspace closed; retained observations describe only confirmed receipts." : "Live workspace readiness is unavailable.", state, recording);
+            return new(ready, ready ? "Four coding contexts prepared." :
+                closed ? "Live workspace closed; retained observations describe only confirmed receipts." :
+                baselineTask is not null ? "Baseline generation: " + BaselineStatus.State + "." : "Live workspace readiness is unavailable.", state, recording);
         }
     }
 
     private LiveWorkspaceSession(string run, string workspace)
-    { RunDirectory = run; DataDirectory = Path.Combine(run, "store"); Workspace = workspace; }
+    { RunDirectory = run; DataDirectory = Path.Combine(run, "store"); Workspace = workspace; sourceVersions = new(run); }
 
     public static Task<LiveWorkspaceSession> OpenAsync(LiveWorkspaceOptions options, Action<Action> dispatch, CancellationToken ct = default)
         => OpenAsync(options, dispatch, inputs => new LiveCodingRun(inputs), ct);
@@ -93,6 +95,7 @@ public sealed class LiveWorkspaceSession : IAsyncDisposable
             ct.ThrowIfCancellationRequested(); stage = LiveWorkspaceStage.Host;
             var scopes = Enum.GetValues<CodingRole>().ToDictionary(role => role, role => new LiveCodingScope(role,
                 "session:" + Guid.NewGuid().ToString("N"), "coding:" + Guid.NewGuid().ToString("N"), Convert.ToHexString(RandomNumberGenerator.GetBytes(32))));
+            foreach (var scope in scopes.Values) session.codingSessions.Add(scope.Role, scope.Session);
             session.host = await MindHost.StartAsync(session.store, new(session.Workspace, scopes.Values.Select(scope => scope.Registration).ToArray()), ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             foreach (var scope in scopes.Values)
@@ -118,7 +121,7 @@ public sealed class LiveWorkspaceSession : IAsyncDisposable
                 if (!scopes.TryGetValue(role, out var scope)) throw new InvalidDataException("Unknown coding role.");
                 return PostAsync(scope, observed, cancellation);
             }
-            Task<RecordedEvent> ArtifactSink(CodingFileObservation observation, CancellationToken cancellation)
+            Task<RecordedEvent> ArtifactSink(LiveSourceObservation observation, CancellationToken cancellation)
             {
                 var observed = observation.Event;
                 // C supplies this immutable observed file event from its already bound original context.
@@ -126,7 +129,7 @@ public sealed class LiveWorkspaceSession : IAsyncDisposable
                 var scope = scopes.Values.SingleOrDefault(value => value.Session == observed.Session);
                 if (scope is null || observed.Kind != SceneKind.FileWritten || !SceneEventValidation.ValidatePayload(observed))
                     throw new InvalidDataException("The observed file has no fixed application scope.");
-                return PostAsync(scope, observed, cancellation);
+                return session.sourceVersions.RecordAsync(scope.Role, observation, () => PostAsync(scope, observed, cancellation));
             }
             var codingParent = Path.Combine(run, "coding"); Directory.CreateDirectory(codingParent);
             LiveWorkspaceOptions.RequireRealDirectory(codingParent);
@@ -141,7 +144,7 @@ public sealed class LiveWorkspaceSession : IAsyncDisposable
             await session.coding.PrepareAsync(ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
             stage = LiveWorkspaceStage.Ledger;
             session.ledger = await LiveLedgerSession.ConnectAsync(session.store, session.host.Composer, session.Workspace, dispatch,
-                "Live private workspace; model execution has not started", ct).ConfigureAwait(false);
+                "Live private workspace", ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             if (!session.Status.Ready) throw new IOException("Coding readiness was not confirmed.");
             return session;
@@ -196,8 +199,13 @@ public sealed class LiveWorkspaceSession : IAsyncDisposable
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         }
         await Close(ledger).ConfigureAwait(false);
+        try { baselineLifetime.Cancel(); }
+        catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         // C drains files/native observations and retains its original ACK tasks while all receipts remain usable.
         await Close(coding).ConfigureAwait(false);
+        if (baselineTask is not null)
+            try { await baselineTask.ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         foreach (var client in clients.Values)
             try { client.Dispose(); } catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         await Close(host).ConfigureAwait(false);
