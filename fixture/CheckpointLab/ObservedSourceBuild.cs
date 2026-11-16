@@ -184,7 +184,8 @@ internal sealed class ObservedSourceBuild
             if (args is ["control", var controlPath])
             {
                 var text = Summary(DurableStateFile.Input());
-                Receipt(controlPath, new { ProcessId = Environment.ProcessId, Summary = text, ControlSummary = text });
+                Receipt(controlPath, new { ProcessId = Environment.ProcessId, Summary = text, ControlSummary = text,
+                    EmptySummary = Summary([]), SubsetSummary = Summary(DurableStateFile.Input().Reverse().Take(3)) });
                 return 0;
             }
             if (args.Length is not (3 or 5) || args[0] is not ("interrupt" or "resume")) return 2;
