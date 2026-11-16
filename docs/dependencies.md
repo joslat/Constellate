@@ -117,10 +117,12 @@ automatically. The task map is planning/readiness information, not a scheduler o
 The current work package is B7, not a move to the next delivery phase. Configuration/fixture
 source has both reviews closed and CI43972294710 atbe3c6b1 verifies1,373/0/0 on each OS.
 Actual owner-identity Root init is byte-idempotent and its generated contents pass both reviews,
-but this exercise exposes a separate Windows inherited-permission regression: replaced AGENTS
-loses sandbox readability. That bounded repair is active before `.mind` restoration/stable App
-startup. The first sandbox Git ownership decline was an identity restriction, not this later
-ACL regression. No global trust change or manual Root ACL reset is used. See the
+but this exercise exposes a separate Windows inherited-permission regression. Source repairf308771
+now closes both reviews with52 affected/136 Host green. A separately reviewed, fixed-file refresh
+restores actual Root readability and current parent inheritance without changing any managed
+bytes. Integration/replay/fresh platforms remain before `.mind` restoration/stable App startup.
+The first sandbox Git ownership decline was a separate identity restriction. No global trust
+change, broad grant, recursive reset or historical-ACL reconstruction is used. See the
 [current permission review](reviews/2026-11-17-inherited-permissions.md) and
 [earlier initialization evidence](reviews/2026-11-16-workspace-initialization.md). Later phases,
 C7 quota and F8 reference blockers remain unchanged.

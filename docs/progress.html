@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "d7ada5ed68de49463200b5b3517d47aefbba635e6ee9af251abac002e7afd606",
-  "updatedAt": "2026-11-16T23:09:10.7661250+00:00",
+  "sourceFingerprint": "2a4eeca07366e652da74a66b5d79c4246a3acd7f5d9c7128c43e724bc2d5ea64",
+  "updatedAt": "2026-11-16T23:27:40.6734542+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Current phase: live Copilot. B7 is fixing Windows inherited permissions.",
-  "summary": "CI43972294710 atbe3c6b1 passes all11suites1,373/0/0 on Windows/macOS/Linux. Actual owner-identity init succeeds twice with unchanged managed bytes, but replacing AGENTS loses inherited access and blocks sandbox reads. A bounded Windows permission-preservation repair is active before further B7 integration. Generated contents are reviewed; no session is attached. C7/F8 blockers and full B7 restore/reopen remain open.",
+  "headline": "Current phase: live Copilot. B7 permission repair is ready to integrate.",
+  "summary": "Public repairf308771 closes both reviews after52 affected/136 Host checks. The separately reviewed fixed-file refresh restores actual Root sandbox readability with unchanged managed bytes. Fresh integration/full solution/replay/platform verification is next; last all-platform CI remains1,373 atbe3c6b1. No session is attached. C7/F8 blockers and full B7 restore/reopen remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -60,7 +60,7 @@
     "passed": 1373,
     "failed": 0,
     "skipped": 0,
-    "note": "Original corrected CI43972294710 completes success atbe3c6b1: each OS has11suites1373/0/0 plus build/freshness; WindowsHost129. Prior Root51426 full1372, Root11526 affectedHost129 and authored replay70419 remain separately scoped. Memory1 is scaffold. Actual Root config is byte-idempotent under the owner identity, but a newly observed inherited-ACL regression requires repair. No actual Copilot source or full B7 completion is claimed.",
+    "note": "Original CI43972294710 atbe3c6b1 proves each OS11suites1373/0/0 plus build/freshness, WindowsHost129. New public repairf308771 has owner52 affected/136 full Host green and both reviews closed; integrated/platform verification is next. Reviewed one-file refresh restores actual Root readability with0/5 managed byte hashes changed. Memory1 is scaffold; actual Copilot source/full B7 remain open.",
     "suites": [
       [
         "Contracts",
@@ -117,7 +117,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/43972294710",
-    "note": "Original43972294710 attempt1 completes success atbe3c6b1. Windows133667286510/macOS133667287084/Linux133667287094 each have decoded11suites1373/0/0 plus build/freshness. Prior failed evidence stays retained. A newly observed actual-repository Windows inherited-permission case remains open; these tests do not sign off full B7 or actual Copilot source."
+    "note": "Original43972294710 attempt1 completes success atbe3c6b1. Windows133667286510/macOS133667287084/Linux133667287094 each have decoded11suites1373/0/0 plus build/freshness. Later inherited-permission source repairf308771 and actual Root refresh are reviewed, but their fresh integrated/platform evidence is pending. Prior failures stay retained; full B7/actual source remain open."
   },
   "gates": [
     {
@@ -152,8 +152,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Repair Windows inherited permissions before advancing B7",
-      "reason": "All current CI jobs pass1373, but actual Root replacement reduces inherited access. Owner reproduces genuine RED1 and proves metadata-only publication handle sharing in4green cases. Later-C ACL/conflict cases, affected/full checks and both final reviews remain. Preserve private recovery/newer edits; full B7 restore/reopen follows this repair."
+      "title": "Integrate reviewed permission repair and verify full solution/replay/platforms",
+      "reason": "Sourcef308771 and the fixed-file Root helper close both review rounds. Actual Root readability is restored with0/5 managed byte hashes changed. Owner52 affected/136 full Host pass; integrate the three source/test/doc paths, run current solution/replay and fresh platform CI. Full B7 restore/reopen follows this acceptance."
     },
     {
       "task": "C7",
@@ -293,8 +293,8 @@
       "summary": "Tools, approval and bridge are verified. B7 passes current1373-test CI and actual byte-idempotent configuration, but a newly observed Windows inherited-permission regression is under repair. Restore/reopen and the live loop remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "new inherited-permission regression open",
-        "design": "generated contents accepted; permission repair pending",
+        "correctness": "permission source/helper accepted; integration pending",
+        "design": "permission source/helper accepted; full B7 remains open",
         "report": "reviews/2026-11-17-inherited-permissions.md"
       },
       "tasks": [
@@ -368,7 +368,7 @@
           "id": "B7",
           "title": "Non-destructive init and connector configuration",
           "status": "active",
-          "detail": "All three CI jobs verify1373/0/0. Actual owner init returns configured_unbound twice with0/5 managed hashes changed; generated contents pass both reviews. Root exercise exposes a Windows inherited-permission regression on replaced AGENTS, now under bounded owner repair. No session/rule/approval is created. Full B7 still needs shared-mind restore and stable App reopening.",
+          "detail": "Reviewed permission repairf308771 has52 affected/136 full Host green. A separately reviewed one-file refresh restores actual AGENTS sandbox read,7 inherited/0 explicit rules and unchanged content; all5 managed hashes stay identical. Three-path integration/current solution/replay/platforms are next. The measured temporary File.Move sharing restriction is documented. Full B7 restore/reopen remains open.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1153,6 +1153,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Actual Root readability is restored after both repair reviews close",
+      "detail": "Publicf308771 and hash-sealed one-file helper close both reviews. Guarded actual refresh exits0; separate sandbox read succeeds, AGENTS has7 inherited/0 explicit rules and unchanged bytes. All5 managed hashes are unchanged. Owner52/136 green is scoped separately; fresh integration/platform verification follows."
+    },
     {
       "title": "Inherited-permission regression reproduces; exact-object handle proof passes",
       "detail": "Owner original47667 runs genuine RED1. A targeted4-case run then proves a metadata-only BCL handle survives real replacement and restores the publication object's ACL without target-path mutation. Later-C/conflict cases and full reviews remain; actual Root permissions are untouched."
@@ -2444,7 +2448,7 @@
       "title": "Live Copilot loop",
       "state": "active",
       "tracks": "A / B / C / D / E / F / H",
-      "reason": "Current phase: actual Copilot source/four-chat/user evidence and saved run, full B7 initialization, plus F8 independent account-display comparison. D10/F3/F4 are verified. Current B7 CI passes1373 on all platforms, but actual inherited-permission preservation is under repair before restore/reopen. C7/F8 blockers and later gates remain unchanged.",
+      "reason": "Current phase: actual Copilot source/four-chat/user evidence and saved run, full B7 initialization, plus F8 independent account-display comparison. D10/F3/F4 are verified. Latest B7 CI passes1373; subsequent permission source/actual-Root repairs are reviewed and need fresh integration/platform evidence before restore/reopen. C7/F8 blockers and later gates remain unchanged.",
       "dependsOn": [
         "backend"
       ]

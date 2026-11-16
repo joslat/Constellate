@@ -1,7 +1,7 @@
 # B7: Windows inherited permission preservation
 
-Status: required actual-repository permission regression OPEN. This remains within the B7
-configuration package; full `.mind` restoration/stable App startup waits for its resolution.
+Status: source and narrowly scoped actual-Root repair CLOSED; integrated/platform verification
+remains pending. This stays within B7; full `.mind` restoration/stable App startup follows it.
 
 ## Accepted evidence and actual configuration
 
@@ -73,3 +73,60 @@ required findings. They verify exactly three public configuration paths are adde
 is excluded, recorded suite totals sum1,373 and current status keeps inherited permissions/full
 B7 open. The earlier actual generated-content closures stand. These reviews execute no product
 tests, generator, runtime or ACL change. Root's own Stamp/Check and whitespace checks pass.
+
+## Final public source review
+
+Candidate89678a3 passes owner51 affected/135 full Host checks, but design identifies one required
+Medium: a late null DACL was validated before observed metadata persisted. Correctness confirms
+that gap. The owner reproduces genuine late-null RED1, then separates raw capture/persistence
+from validation. Final f3087711065a3cd913a928363b731079247a2660 changes exactly the initializer,
+its tests and component document; tree/index/whitespace guards pass and Unix helper is unchanged.
+
+Owner affected original54898 terminates0:52/0/0,11.12seconds; full99325 terminates0:136/0/0,
+11.44seconds. Commands are the existing focused/full Host --no-restore console-normal commands.
+Five Unix-only bodies still return on Windows. Both independent final source rechecks close
+without required findings: raw actual descriptor survives before validation/protection, planning/
+rechecks/restoration reject null, A/desired/B bytes remain recoverable, backup is private, late
+conflict is incomplete and later work does not advance.
+
+The retained metadata-only handle has a measured concurrency limitation. An interim48-pass/
+2-failure run observed File.Move overwrite denied with80070005 before C was installed. Later
+same-files/same-ACL experiments prove the handle causes this temporary denial: both source and
+target bytes/DACL remain intact, and the same surviving source moves successfully after close.
+This is library-induced sharing behavior, not merely fixture setup. A successfully installed
+File.Replace C retains its bytes/DACL while exact-object publisher restoration completes. No
+claim is made that every concurrent save succeeds, and no broad rename framework is added.
+
+## One-file current-inheritance refresh
+
+Root prepares an ignored BCL-only helper under .relate/root-inheritance-repair; explicit compile
+items admit only Program.cs. Build exits0 with0 warnings/errors. The earlier nullable compile
+failure is setup, not behavioral RED. Default --inspect is read only. A fixed-file write mode
+requires the inspected file/parent access fingerprints, current owner, real ancestry, non-null
+DACL, unprotected/zero-explicit/one-inherited state and AGENTS full SHA-256
+32CC3F8848C920384EE39F1C17102F0831190B7FA2AEF27041B6172B9CA6FFB8.
+
+A fresh owned static-text fixture reproduces stale inheritance with real File.Replace and
+proves the SAME refresh method restores its intended descriptor and leaves bytes unchanged.
+Correctness requires one guard correction: re-read parent owner/non-null/access fingerprint
+immediately before refresh and after before success. Root adds those checks and a shared file
+fingerprint recheck; an owned parent-change proof rejects real drift. Build and owned verifier
+then exit0; actual Root target remains untouched in that verifier. The Plan explicitly describes
+checked observations rather than atomic ACL CAS and failed/possibly-modified outcomes with no
+rollback. Both final helper source reviews close without required findings at:
+
+- Program27E24BAECFD51E05634D968B24E6F9C0532BBC6397CD27A08106C49EEFE7FB9A
+- Project05E67ED4E41576F89FCF73FF1364C23A098314FCF7F9B0806017799878F18A1C
+- Plan48331C3B807DDF88DC09387861C92AB2C268DFD528FCFB575290BEC5840BCA99
+
+After all public/helper source reviews close, Root verifies those input hashes and executes the
+fixed-file --refresh-parent-inheritance-once mode under the owner identity, bound to the read-only
+inspection fingerprints. Exit0 reports unchanged content, inherited1 ->7, explicit0 and protected
+false. A separate ordinary sandbox Get-FileHash/Get-Acl succeeds and verifies readability restored,
+the same AGENTS bytes and7/0/unprotected access structure. Owner-identity hashes of all five
+managed files match the pre-repair values. Parent fingerprint checks pass before/after; no other
+file ACL or global Git/security setting is changed in the actual repair mode.
+
+This restores current intended parent inheritance/readability, not an unknown historical ACL.
+Private helper/owned fixtures stay ignored. Source integration, full solution/replay and fresh
+platform checks follow before closing this configuration slice; full B7 remains open.

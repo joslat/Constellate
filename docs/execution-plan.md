@@ -15,8 +15,8 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   attempt1 completes success. Windows133667286510, macOS133667287084 and Linux133667287094 each
   have decoded11suites1,373/0/0 plus build/freshness, including Host129. Exact command:
   `dotnet test Constellate.slnx --configuration Release --no-build -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger "trx;LogFilePrefix=ci"`.
-  Memory's one test remains scaffold coverage. A newly observed actual-repository inherited-ACL
-  case below still prevents full initialization acceptance; passing counts do not cover it yet.
+  Memory's one test remains scaffold coverage. The subsequent inherited-ACL repair below still
+  needs fresh integrated/platform acceptance; those source tests postdate this checkpoint.
 - Latest `./demo/replay.ps1 -Verify -Moment Passing`, original70419, exits0 with21 Applied authored
   events, only chat1 stale, the expected provenance trace and UiInitialized=false. Exact child44164 is absent.
   This is authored replay evidence, not an actual harness or recovery-check execution.
@@ -34,9 +34,13 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   returns configured_unbound twice, changes0/5 managed hashes on repeat, preserves original
   AGENTS/CLAUDE bytes and creates no session/rule/approval. Both actual generated-content reviews
   close. The sandbox identity's Git ownership decline before writes is separately explained.
-  Root then observes an inherited-permission regression: replaced AGENTS has one inherited rule
-  versus seven on ordinary peers and is no longer sandbox-readable. The owner is reproducing
-  and repairing that Windows publication case; actual Root ACLs have not been manually altered.
+  Root observes an inherited-permission regression, then source repairf308771 closes both reviews
+  after genuine inherited/late-null RED cases and Windows52 affected/136 full Host green. A
+  separate reviewed, hash-sealed one-file helper refreshes current intended AGENTS inheritance:
+  exit0, sandbox readability restored,7 inherited/0 explicit/unprotected, all5 managed byte hashes
+  unchanged. Exact historical ACL restoration is not claimed. A measured temporary legacy-Move
+  restriction is documented; installed later C remains intact. Source integration/full solution/
+  replay/fresh CI are next before further B7 work.
   [Current permission review](reviews/2026-11-17-inherited-permissions.md),
   [earlier configuration/CI chronology](reviews/2026-11-16-workspace-initialization.md).
   Full B7 still requires `.mind` restoration and stable App store reopening after this repair.
