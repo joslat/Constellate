@@ -1,0 +1,302 @@
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json;
+using Constellate.Checks;
+using Xunit;
+
+namespace CheckpointLab.Tests;
+
+/// <summary>Controlled source bytes authored in this repository. These are not model/harness observations.</summary>
+public sealed class SourceRecoveryTests
+{
+    [Theory]
+    [InlineData(false, WriteBoundary.Before, 23)]
+    [InlineData(true, WriteBoundary.Before, 24)]
+    [InlineData(false, WriteBoundary.After, 24)]
+    public async Task ExactObservedSourcesAreBuiltAndRunInDistinctRecoveryProcesses(bool atomic, WriteBoundary boundary, int count)
+    {
+        var files = await InputsAsync(Importer(atomic));
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        var result = await SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work, boundary: boundary, ct: deadline.Token);
+        var recovery = result.Recovery;
+        Assert.Equal(count == 24, recovery.Measurement.Passed);
+        Assert.Equal(count, recovery.Measurement.RowCount);
+        Assert.Equal(count == 24 ? [] : new[] { 17 }, recovery.Measurement.Missing);
+        Assert.Equal(24, recovery.Cursor);
+        Assert.Empty(recovery.Duplicates); Assert.Empty(recovery.IncorrectPayloads);
+        Assert.Equal(17, recovery.InterruptedExitCode); Assert.Equal(0, recovery.ResumedExitCode);
+        Assert.NotEqual(result.InterruptedProcessId, result.ResumedProcessId);
+        Assert.False(IsRunning(result.InterruptedProcessId)); Assert.False(IsRunning(result.ResumedProcessId));
+        Assert.Equal("controlled rows=" + count, recovery.Summary); // Actual observed exporter, never canonical SummaryExport.
+        Assert.Equal("controlled rows=24", result.ControlSummary);
+        Assert.Equal(files.Importer.Id, recovery.Measurement.Artifact.Id);
+        Assert.Equal(files.Importer.Digest, recovery.Measurement.Artifact.Digest);
+        Assert.Equal(files.Exporter.Id, recovery.Exporter.Id);
+        Assert.Equal(files.Exporter.Digest, recovery.Exporter.Digest);
+        Assert.NotEqual(files.Importer.Path, recovery.Measurement.Artifact.Path);
+        Assert.NotEqual(files.Exporter.Path, recovery.Exporter.Path);
+        Assert.Equal(await File.ReadAllBytesAsync(files.Importer.Path), await File.ReadAllBytesAsync(recovery.Measurement.Artifact.Path));
+        Assert.Equal(await File.ReadAllBytesAsync(files.Exporter.Path), await File.ReadAllBytesAsync(recovery.Exporter.Path));
+        Assert.Equal(result.AssemblyDigest, (await SourceArtifact.ObserveAsync(Path.Combine(result.RunDirectory, "output", "ObservedRecovery.dll"), "worker")).Digest);
+        Assert.Equal(recovery.Measurement.Artifact.Digest, (await SourceArtifact.ObserveAsync(recovery.Measurement.Artifact.Path, "readback")).Digest);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ChangedObservedSourceCannotBeReplacedByCanonicalFixture(bool exporter)
+    {
+        var files = await InputsAsync(Importer(true));
+        await File.AppendAllTextAsync(exporter ? files.Exporter.Path : files.Importer.Path, "\n// controlled change after observation");
+        await Assert.ThrowsAsync<InvalidDataException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work));
+        Assert.Empty(Directory.EnumerateDirectories(files.Work));
+    }
+
+    [Fact]
+    public async Task FullDigestMismatchIsRejectedBeforeBuilding()
+    {
+        var files = await InputsAsync(Importer(true));
+        await Assert.ThrowsAsync<InvalidDataException>(() => SourceRecoveryExperiment.RunAsync(
+            files.Importer with { Digest = "sha256:" + new string('0', 64) }, files.Exporter, files.Work));
+        Assert.Empty(Directory.EnumerateDirectories(files.Work));
+    }
+
+    [Theory]
+    [InlineData("#error controlled compiler rejection")]
+    [InlineData("namespace CheckpointLab.Live; public static class ImportBatch { public static void WrongSignature() {} }")]
+    public async Task BuildFailureHasPrivateDiagnosticsAndNoRecoveryMeasurement(string source)
+    {
+        var files = await InputsAsync(source);
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work));
+        Assert.Contains("did not build", error.Message, StringComparison.Ordinal);
+        var directory = Assert.IsType<string>(error.Data["SourceRecoveryRunDirectory"]);
+        Assert.True(File.Exists(Path.Combine(directory, "build.stdout.log")));
+        Assert.Contains("error", await File.ReadAllTextAsync(Path.Combine(directory, "build.stdout.log")), StringComparison.OrdinalIgnoreCase);
+        Assert.False(File.Exists(Path.Combine(directory, "fault.json")));
+        Assert.False(File.Exists(Path.Combine(directory, "resumed.json")));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ChangingOriginalOrCompiledSnapshotDuringExecutionInvalidatesTheResult(bool original)
+    {
+        var files = await InputsAsync(Importer(true));
+        var destination = original ? JsonSerializer.Serialize(files.Exporter.Path)
+            : "Path.Combine(Environment.CurrentDirectory, \"SummaryExport.cs\")";
+        var source = Importer(true, "File.AppendAllText(" + destination + ", \"// controlled mutation\");");
+        await WriteSourceAsync(files.Importer.Path, source);
+        var importer = await SourceArtifact.ObserveAsync(files.Importer.Path, "controlled-import");
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => SourceRecoveryExperiment.RunAsync(importer, files.Exporter, files.Work));
+        Assert.Contains("source changed", error.Message, StringComparison.OrdinalIgnoreCase);
+        var directory = Assert.IsType<string>(error.Data["SourceRecoveryRunDirectory"]);
+        Assert.True(File.Exists(Path.Combine(directory, "fault.json")));
+        Assert.False(File.Exists(Path.Combine(directory, "resumed.json")));
+    }
+
+    [Fact]
+    public async Task MissingFaultCallbackIsAnExecutionErrorRatherThanAPassingCanonicalRun()
+    {
+        var files = await InputsAsync("""
+            using CheckpointLab;
+            namespace CheckpointLab.Live;
+            public static class ImportBatch
+            {
+                public static void Run(DurableStateFile output, IReadOnlyList<InputRow> input, Action<int, WriteBoundary> boundary)
+                    => output.Commit(new ImportState(24, input.ToArray()));
+            }
+            """);
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work));
+        Assert.Contains("did not reach", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TwentyFourRowsAndStdoutPassClaimCannotHideActualMissingDuplicateAndCorruptRows()
+    {
+        var files = await InputsAsync("""
+            using CheckpointLab;
+            namespace CheckpointLab.Live;
+            public static class ImportBatch
+            {
+                public static void Run(DurableStateFile output, IReadOnlyList<InputRow> input, Action<int, WriteBoundary> boundary)
+                {
+                    var state = output.Read();
+                    foreach (var row in input.Where(row => row.Id > state.Cursor))
+                    {
+                        boundary(row.Id, WriteBoundary.Before);
+                        state = new ImportState(row.Id, [.. state.Rows, row]);
+                        output.Commit(state);
+                        boundary(row.Id, WriteBoundary.After);
+                    }
+                    output.Commit(new ImportState(24, state.Rows.Select(row => row.Id == 2
+                        ? new InputRow(1, "payload-01") : row.Id == 3 ? row with { Payload = "corrupt" } : row).ToArray()));
+                    Console.WriteLine("passed=true; rowCount=24");
+                }
+            }
+            """);
+        var result = await SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work);
+        Assert.Equal(24, result.Recovery.Measurement.RowCount);
+        Assert.Equal(24, result.Recovery.Cursor);
+        Assert.False(result.Recovery.Measurement.Passed);
+        Assert.Equal(new[] { 2 }, result.Recovery.Measurement.Missing);
+        Assert.Equal(new[] { 1 }, result.Recovery.Duplicates);
+        Assert.Equal(new[] { 3 }, result.Recovery.IncorrectPayloads);
+    }
+
+    [Fact]
+    public async Task WorkerDeadlineKillsItsOwnedProcessAndProducesNoMeasurement()
+    {
+        var files = await InputsAsync(LoopingImporter);
+        var error = await Assert.ThrowsAsync<TimeoutException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work,
+            limits: new() { WorkerTimeout = TimeSpan.FromSeconds(2) }));
+        var directory = Assert.IsType<string>(error.Data["SourceRecoveryRunDirectory"]);
+        var pid = int.Parse(await File.ReadAllTextAsync(Path.Combine(directory, "worker-pid.txt")), System.Globalization.CultureInfo.InvariantCulture);
+        Assert.False(IsRunning(pid));
+        Assert.False(File.Exists(Path.Combine(directory, "resumed.json")));
+    }
+
+    [Fact]
+    public async Task OwnedBuildIgnoresParentBuildSettingsAndDoesNotPassAmbientSecretsOrUnboundedLogs()
+    {
+        const string variable = "CONSTELLATE_CONTROLLED_RECOVERY_SECRET";
+        var previous = Environment.GetEnvironmentVariable(variable);
+        try
+        {
+            Environment.SetEnvironmentVariable(variable, "controlled-synthetic-value");
+            var files = await InputsAsync(Importer(true, """
+                if (Environment.GetEnvironmentVariable("CONSTELLATE_CONTROLLED_RECOVERY_SECRET") is not null) throw new InvalidOperationException();
+                Console.Write(new string('x', 200_000));
+                """));
+            const string poison = "<Project><Target Name=\"ControlledParentMustNotRun\" BeforeTargets=\"CoreCompile\"><Error Text=\"Controlled parent build settings imported\" /></Target></Project>";
+            await File.WriteAllTextAsync(Path.Combine(files.Work, "Directory.Build.props"), poison);
+            await File.WriteAllTextAsync(Path.Combine(files.Work, "Directory.Build.targets"), poison);
+            await File.WriteAllTextAsync(Path.Combine(files.Work, "Directory.Packages.props"), poison);
+            await File.WriteAllTextAsync(Path.Combine(files.Work, "Directory.Build.rsp"), "-controlled-invalid-parent-switch");
+            await File.WriteAllTextAsync(Path.Combine(files.Work, "global.json"), """{"sdk":{"version":"0.0.1","rollForward":"disable"}}""");
+            var result = await SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work);
+            Assert.True(result.Recovery.Measurement.Passed);
+            Assert.Equal(65_536, (await File.ReadAllTextAsync(Path.Combine(result.RunDirectory, "interrupt.stdout.log"))).Length);
+            Assert.Equal(65_536, (await File.ReadAllTextAsync(Path.Combine(result.RunDirectory, "resume.stdout.log"))).Length);
+            Assert.StartsWith(result.RunDirectory + Path.DirectorySeparatorChar, result.Recovery.Measurement.Artifact.Path, StringComparison.Ordinal);
+        }
+        finally { Environment.SetEnvironmentVariable(variable, previous); }
+    }
+
+    [Fact]
+    public async Task OversizedExporterOutputCannotCreateARecoveryMeasurement()
+    {
+        var files = await InputsAsync(Importer(true));
+        await WriteSourceAsync(files.Exporter.Path, """
+            using CheckpointLab;
+            namespace CheckpointLab.Live;
+            public static class SummaryExport
+            {
+                public static string Export(IEnumerable<InputRow> rows) => new string('x', 8_193);
+            }
+            """);
+        var exporter = await SourceArtifact.ObserveAsync(files.Exporter.Path, "controlled-large-export");
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, exporter, files.Work));
+        Assert.Contains("exporter could not complete", error.Message, StringComparison.Ordinal);
+        var directory = Assert.IsType<string>(error.Data["SourceRecoveryRunDirectory"]);
+        Assert.False(File.Exists(Path.Combine(directory, "fault.json")));
+    }
+
+    [Fact]
+    public async Task CallerCancellationKillsOwnedWorkerAndPreCancellationCreatesNothing()
+    {
+        var files = await InputsAsync(LoopingImporter);
+        using var preCancelled = new CancellationTokenSource(); preCancelled.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work, ct: preCancelled.Token));
+        Assert.Empty(Directory.EnumerateDirectories(files.Work));
+        using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        var pending = SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work, ct: cancellation.Token);
+        string? receipt = null;
+        while (receipt is null)
+        {
+            if (pending.IsCompleted) await pending; // Surface an early build failure instead of waiting for a nonexistent worker.
+            receipt = Directory.EnumerateFiles(files.Work, "worker-pid.txt", SearchOption.AllDirectories).SingleOrDefault();
+            if (receipt is null) await Task.Delay(20, cancellation.Token);
+        }
+        var pid = int.Parse(await File.ReadAllTextAsync(receipt, cancellation.Token), System.Globalization.CultureInfo.InvariantCulture);
+        cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+        Assert.False(IsRunning(pid));
+    }
+
+    private sealed record Inputs(SourceArtifact Importer, SourceArtifact Exporter, string Work);
+    private static async Task<Inputs> InputsAsync(string importer)
+    {
+        var directory = Path.Combine(AppContext.BaseDirectory, "SourceRuns", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var work = Path.Combine(directory, "owned"); Directory.CreateDirectory(work);
+        var importerPath = Path.Combine(directory, "ImportBatch.cs");
+        var exporterPath = Path.Combine(directory, "SummaryExport.cs");
+        await WriteSourceAsync(importerPath, importer);
+        await WriteSourceAsync(exporterPath, """
+            using CheckpointLab;
+            namespace CheckpointLab.Live;
+            // Controlled test control: distinguish it visibly from the canonical exporter.
+            public static class SummaryExport
+            {
+                public static string Export(IEnumerable<InputRow> rows) => "controlled rows=" + rows.Count();
+            }
+            """);
+        return new(await SourceArtifact.ObserveAsync(importerPath, "controlled-import"),
+            await SourceArtifact.ObserveAsync(exporterPath, "controlled-export"), work);
+    }
+
+    private static Task WriteSourceAsync(string path, string source)
+    {
+        // Preserve meaningful byte-level cases: BOM, CRLF, Unicode and trailing whitespace.
+        var encoding = new UTF8Encoding(true);
+        var text = "// Controlled test source · 雪\r\n" + source.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", "\r\n", StringComparison.Ordinal) + "\r\n  ";
+        return File.WriteAllBytesAsync(path, [.. encoding.GetPreamble(), .. encoding.GetBytes(text)]);
+    }
+
+    private static string Importer(bool atomic, string prefix = "") => """
+        using CheckpointLab;
+        namespace CheckpointLab.Live;
+        public static class ImportBatch
+        {
+            public static void Run(DurableStateFile output, IReadOnlyList<InputRow> input, Action<int, WriteBoundary> boundary)
+            {
+        """ + prefix + """
+                var state = output.Read();
+                foreach (var row in input.Where(row => row.Id > state.Cursor))
+                {
+        """ + (atomic ? """
+                    boundary(row.Id, WriteBoundary.Before);
+                    state = new ImportState(row.Id, [.. state.Rows, row]);
+                    output.Commit(state);
+        """ : """
+                    state = state with { Cursor = row.Id };
+                    output.Commit(state);
+                    boundary(row.Id, WriteBoundary.Before);
+                    state = state with { Rows = [.. state.Rows, row] };
+                    output.Commit(state);
+        """) + """
+                    boundary(row.Id, WriteBoundary.After);
+                }
+            }
+        }
+        """;
+
+    private const string LoopingImporter = """
+        using CheckpointLab;
+        namespace CheckpointLab.Live;
+        public static class ImportBatch
+        {
+            public static void Run(DurableStateFile output, IReadOnlyList<InputRow> input, Action<int, WriteBoundary> boundary)
+            {
+                File.WriteAllText(Path.Combine(Environment.CurrentDirectory, "worker-pid.txt"), Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                while (true) Thread.Sleep(20);
+            }
+        }
+        """;
+
+    private static bool IsRunning(int pid)
+    {
+        try { using var process = Process.GetProcessById(pid); return !process.HasExited; }
+        catch (ArgumentException) { return false; }
+    }
+}
