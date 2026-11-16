@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceFingerprint": "627dc8d52c782433791f0edb1a6030fbf4b9d7531faa85e9268c5c0a253142ae",
-  "updatedAt": "2026-11-16T08:01:07.9586640+00:00",
+  "sourceFingerprint": "fe106acf30021c20bc8759223c88ef9be6458f7dfaaf6122689c2dd4e290573f",
+  "updatedAt": "2026-11-16T08:13:21.2718144+00:00",
   "timezone": "Europe/Zurich",
   "headline": "The recorded loop works. The live Copilot connection is next.",
   "summary": "Core ledger, tools, app views and controlled composer are verified. The remaining critical path is an owned Copilot session, its private tools connection, and the complete live recording.",
@@ -17,10 +17,10 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "5c194b4",
+    "revision": "2afb244",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore",
-    "passed": 443,
+    "passed": 473,
     "failed": 0,
     "skipped": 0,
     "note": "Latest full local solution run. The Memory project still includes one scaffold test; its feature is not implemented.",
@@ -43,7 +43,7 @@
       ],
       [
         "AHP recorder",
-        114
+        144
       ],
       [
         "Hook helper",
@@ -72,15 +72,15 @@
     ]
   },
   "ci": {
-    "revision": "489e502",
-    "passed": 281,
+    "revision": "09160db",
+    "passed": 443,
     "platforms": [
       "Windows",
       "macOS arm64",
       "Linux"
     ],
-    "url": "https://github.com/joslat/Constellate/actions/runs/43802937321",
-    "note": "Earlier green checkpoint. Run43826855444: Windows413 pass, macOS/Linux fail a fixture race. Reviewed repair is now integrated;443 tests pass locally, remote rerun pending. Dashboard freshness passed all three platforms."
+    "url": "https://github.com/joslat/Constellate/actions/runs/43827946909",
+    "note": "443 tests pass on every platform after the reviewed fixture repair; dashboard freshness passes all three. The newer473-test local diagnostic integration awaits CI."
   },
   "gates": [
     {
@@ -114,14 +114,9 @@
   ],
   "next": [
     {
-      "task": "C3",
-      "title": "Verify the repaired cross-platform tests",
-      "reason": "Reviewed fixture repair is integrated;443 local tests pass. Re-run all three CI platforms."
-    },
-    {
       "task": "C6",
-      "title": "Measure the missing SDK binding facts",
-      "reason": "Creation and owned cleanup work. Diagnose strict observation with sanitized facts before granting tools."
+      "title": "Review the minimum positive binding proof",
+      "reason": "Exact owned ACK and unique empty start facts match; optional metadata/Git omissions need an evidence-backed rule, with every reported conflict rejected."
     },
     {
       "task": "B6",
@@ -302,11 +297,11 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "SDK creation and owned cleanup work; strict binding remains unproven. The reviewed CI fixture repair awaits remote verification.",
+      "summary": "Creation and owned cleanup measured; all-OS443-test checkpoint green. Reviewed diagnostics will identify the missing strict binding facts.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "repair accepted; CI pending",
-        "design": "accepted",
+        "correctness": "binding proposal in review",
+        "design": "binding proposal in review",
         "report": "reviews/2026-11-16-owned-session-binding.md"
       },
       "tasks": [
@@ -329,8 +324,8 @@
         {
           "id": "C3",
           "title": "Safe original-ticket recovery component",
-          "status": "review",
-          "detail": "Deterministic completion barrier integrated at5c194b4; strict rejection unchanged.114 recorder and443 solution tests pass locally; all-OS rerun pending.",
+          "status": "done",
+          "detail": "Actual correlated-response barrier preserves strict rejection; repaired CI passes443 tests on Windows/macOS/Linux, including114 recorder tests.",
           "phase": "live",
           "evidence": []
         },
@@ -354,7 +349,7 @@
           "id": "C6",
           "title": "Actual SDK session and private connector proof",
           "status": "active",
-          "detail": "One actual empty SDK create acknowledged; strict binding observation failed. Only that owned session was deleted and shutdown returned; no prompt/tools/UI.",
+          "detail": "Second owned empty probe has exact start ID/workspace/producer but no metadata or Git root; optional-fact binding refinement is under independent review. Both owned sessions cleaned up; no model/UI.",
           "phase": "live",
           "evidence": []
         },
@@ -547,8 +542,8 @@
         {
           "id": "E6",
           "title": "Check the actual live session-produced source",
-          "status": "planned",
-          "detail": "Tie generated source bytes, build and check to the real session; retain the exporter control.",
+          "status": "active",
+          "detail": "Building a runner for exact independently observed source bytes; actual session-produced source and live check remain unrun.",
           "phase": "live",
           "evidence": []
         }
@@ -747,6 +742,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "Missing binding facts measured",
+      "detail": "One start matches identity/workspace/producer; metadata is absent and Git root unreported. Old guard rejects safely;473 local tests pass."
+    },
+    {
+      "title": "All three platforms green",
+      "detail": "CI43827946909 passes443 tests on Windows, macOS and Linux, with0 failures/skips; recorder fixture race repaired."
+    },
+    {
+      "title": "Actual-source check runner in development",
+      "detail": "TrackE is preparing compilation and recovery against observed importer/exporter bytes. It will not substitute embedded fixtures for future model output."
+    },
     {
       "title": "Recovery fixture repaired;443 tests pass",
       "detail": "Both independent reviews accepted the deterministic original-response barrier. Production rejection and cleanup invariants are unchanged."

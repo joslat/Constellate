@@ -95,5 +95,12 @@ barrier, unchanged strict assertions and absence of a production test hook. A co
 completion reproduced1failed/8passed before the repair;9focused and114 complete C tests pass.
 Root `dotnet test Constellate.slnx -c Release --no-restore` exits0 with443 passed,0 failed/skipped.
 The terminal-only authored replay also exits0 with21 applied events and correct stale/provenance
-results; UiInitialized=false and its owned child is absent after exit. Remote repair verification,
-SDK binding diagnostics, the private connector and complete live loop remain outstanding.
+results; UiInitialized=false and its owned child is absent after exit.
+
+Remote repair verification is now complete: CI43827946909 at09160db succeeded on Windows
+(job133166108100), macOS (job133166107816) and Linux (job133166108242). Each parsed log contains11
+suites,443 passed,0 failed,0 skipped, including114 AHP tests. All three freshness steps also pass.
+The separate six-path SDK diagnostic slice has passed independent correctness and design review
+without material findings; author144 tests pass after25 failing-before requirements. It preserves
+the strict predicate, exposes only fixed enum/scalar/count facts and does not grant a binding.
+Its actual native observation, private connector and complete live loop remain outstanding.
