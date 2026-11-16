@@ -62,9 +62,12 @@ see its direct predecessors and successors. Each task also shows its required ph
 - **Blocked:** a concrete missing input, with a reason, unblock condition and evidence.
 - **Deferred:** an explicit policy/scope choice or superseded route, not an active critical-path blocker.
 
-C7 is blocked because actual inference returned HTTP402 / QuotaExceeded before MCP or source;
-a later quota-only read still found a finite exhausted usage-denied window. Changed usable quota
-and a successful owned actual-source qualification are needed. Component tests cannot close it.
+C7 is blocked because the actual default-routed request returned HTTP402 / QuotaExceeded before
+MCP or source. The selected model and account billing regime were not reported. A quota-only read
+found a finite exhausted usage-denied window, without a model-to-bucket mapping. The later reviewed
+catalogue read proves no inference entitlement or usable alternative model. Supported usable
+availability and a successful owned actual-source qualification are needed. Component tests cannot
+close it. See the [model-availability evidence](reviews/2026-11-16-copilot-model-availability.md).
 C4 is deferred: the uncertain external Agent Host route was superseded by an owned SDK route.
 Its uncertain ownership is retained honestly, but no active SDK task depends on it or retries it.
 

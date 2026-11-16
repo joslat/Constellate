@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "fe592534011ba79184dd0c8644575d6b9226109a61c94a86cb012ae39bf8c6ed",
-  "updatedAt": "2026-11-16T17:49:08.4807728+00:00",
+  "sourceFingerprint": "d420ab731e503f109a09acaf602e613f5af6b72f5613fe7b73b5721b848af8c5",
+  "updatedAt": "2026-11-16T18:35:46.1155148+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Backend accepted. Public live workflow starts next.",
-  "summary": "H9 passes:29d5b59 has1,257 tests passing on Windows,macOS andLinux, closed independent reviews and authored replay proof. D10 is the sole active implementation package: explicit public workflow controls with headless verification. Actual model source still awaits changed usable quota; the whole live phase and tracks remain open.",
+  "headline": "Integrated desktop workflow: 1,272 tests pass.",
+  "summary": "Reviewed D10 is integrated as 44d2aae. All 11 solution suites pass 1272/0/0, both final reviews are closed, and the authored headless replay reports 21 events with the expected stale holder and passing provenance; its owned process has exited. New platform CI remains pending. Actual Copilot default-route source was quota-rejected; the live phase and whole tracks remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -48,19 +48,19 @@
     "authority": "build-authority.md"
   },
   "constraints": [
-    "Finish the current backend exit gate before public UI preparation or implementation. Future briefs remain planned only.",
+    "Finish each active delivery phase before starting its dependent phase. H9 backend acceptance is complete; D10 integration is the current package.",
     "Repository work and automated tests. No computer use unless explicitly requested.",
     "Verified increments do not mean a whole track is complete.",
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "3563ce8",
+    "revision": "44d2aae",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger \"console;verbosity=minimal\"",
-    "passed": 1257,
+    "passed": 1272,
     "failed": 0,
     "skipped": 0,
-    "note": "Full repaired integrated run35923 exits0 across11 suites:1257 passed/0 failed/0 skipped. Fixture61 and App260 pass. Memory1 remains scaffold. Bounded publication resilience is independently reviewed; original denial actor/cause remains unknown. Phase exit still requires current-source platform/replay evidence. Actual model source remains quota-blocked. Repaired-source authored replay exits0:21 applied events, only chat1 stale, correct provenance, UI uninitialized and owned process10940 absent.",
+    "note": "Original integrated full-solution83629 terminates exit 0: 11 suites,1272/0/0, including App275. Both D10 reviews close. Authored replay52879 exits 0:21 events, only chat1 stale, expected passing-check provenance, UiInitialized=false and exact owned PID60128 absent. Memory1 remains scaffold. Current platform CI is pending; actual model/native UI acceptance is not claimed.",
     "suites": [
       [
         "Contracts",
@@ -88,7 +88,7 @@
       ],
       [
         "App",
-        260
+        275
       ],
       [
         "Checks",
@@ -152,13 +152,13 @@
   "next": [
     {
       "task": "D10",
-      "title": "Implement the explicit public live workflow",
-      "reason": "Backend H9 is accepted. Bind existing fixed owner actions to the public window; preserve human words, deliberate source acknowledgement and retained tasks/drain. Verify headlessly and close both reviews."
+      "title": "Complete current-source platform verification",
+      "reason": "Both reviews, integrated1272/0/0 and authored headless replay pass. Publish the reviewed build and require current Windows/macOS/Linux results before accepting D10. Actual model/human acceptance remains separate."
     },
     {
       "task": "C7",
       "title": "Qualify actual source after changed usable quota",
-      "reason": "ObservedHTTP402/QuotaExceeded remains. Preserve the original five attempts; require supported usable availability and owned actual-source proof. Controlled tests do not qualify model source."
+      "reason": "The observed default-routed request returned HTTP402/QuotaExceeded. Catalogue metadata does not establish another usable model. Preserve the five original attempts and require supported usable availability plus owned actual-source proof."
     }
   ],
   "tracks": [
@@ -502,14 +502,15 @@
           "id": "C7",
           "title": "Turns, tools, stops and exact file capture",
           "status": "blocked",
-          "detail": "Recorder564/solution1174 pass on Windows/macOS/Linux. Fifth actual inference reports HTTP402 and SDK Quota/QuotaExceeded before MCP/source, with73 receipts and owned cleanup confirmed. A fresh quota-only read still reports a finite exhausted window denying usage; account scope/model readiness are unreported. No new inference runs; actual source/latency/full story remain open.",
+          "detail": "The actual default-routed source request returned HTTP402/QuotaExceeded before MCP/source. Selected model, account billing regime and alternative-model readiness remain unreported. The reviewed metadata query mapped 24 catalogue entries and 23 price units, proving no inference entitlement. Actual source qualification remains open.",
           "phase": "live",
           "evidence": [],
           "blocker": {
-            "reason": "The fifth actual inference returned HTTP402 and SDK Quota/QuotaExceeded before any MCP call or source file. A later quota-only read still found a finite exhausted window denying usage.",
-            "unblocksWhen": "Changed usable quota availability, followed by one owned actual-source run after backend readiness. Preserve the five original runs; do not repeat unchanged inference attempts.",
+            "reason": "The last actual default-routed source request was quota-rejected before any MCP call or source file. The selected model/account billing regime and alternative-model readiness are not reported; the aggregate quota buckets do not prove all-model exhaustion.",
+            "unblocksWhen": "Supported usable availability for the intended route, followed by one owned actual-source qualification. A catalogue entry or zero typed multiplier is insufficient; preserve five original attempts and do not blindly repeat inference or change account/billing.",
             "evidence": [
-              "reviews/2026-11-16-source-generation-probe.md"
+              "reviews/2026-11-16-source-generation-probe.md",
+              "reviews/2026-11-16-copilot-model-availability.md"
             ]
           },
           "dependsOn": [
@@ -586,12 +587,12 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Recorded views and the controlled live feed/composer are reviewed and integrated.",
+      "summary": "Recorded views, the live composer and explicit public workflow are reviewed and integrated; current platform verification remains pending.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "accepted",
         "design": "accepted",
-        "report": "reviews/2026-11-16-recorded-views.md"
+        "report": "reviews/2026-11-16-public-live-workflow.md"
       },
       "tasks": [
         {
@@ -712,9 +713,11 @@
           "id": "D10",
           "title": "Expose the reviewed live workflow in the app",
           "status": "active",
-          "detail": "H9accepted before start. Expose existing fixed task/source-review/check/proposal/composer/Fixer/provenance actions through the owned window. Headless controlled verification only; no autosend/approval/sourceexecution on open or refresh.",
+          "detail": "Integrated44d2aae from reviewed9818a24. Both final reviews closed; full integrated1272/0/0 (11 suites), App275 and independent focused74 pass. Authored headless replay52879 exits0 with21 events, expected stale holder/provenance and owned cleanup. Current platform CI pending. Controlled source/renders do not close actual model/native acceptance.",
           "phase": "live",
-          "evidence": [],
+          "evidence": [
+            "reviews/2026-11-16-public-live-workflow.md"
+          ],
           "dependsOn": [
             "D5"
           ],
@@ -1108,6 +1111,46 @@
     }
   ],
   "activity": [
+    {
+      "title": "Current authored replay and owned shutdown verified",
+      "detail": "On44d2aae, original52879 exits0:21 authored events, only chat1 stale and actual queried passing-check path to the authored sentence. UiInitialized=false; reported owned PID60128 absent. No recovery check, harness or native UI ran in this replay. Reviewed build is ready for platform CI."
+    },
+    {
+      "title": "All 1,272 integrated tests pass",
+      "detail": "Original83629 terminates exit0 on44d2aae: all11 suites pass, App275 and Fixture61 included. No repeat or changed deadline. Authored headless replay52879 is now running; current-source platform verification remains pending."
+    },
+    {
+      "title": "Metadata catalogue read completes without proving inference access",
+      "detail": "Reviewed private helper maps 24 catalogue entries and 23 price units; original read and owned shutdown settle, with 0 remaining exact-owned runtimes. No Session/Create/Send API calls. Native internal inference activity, field presence, account/billing and inference entitlement remain not reported; no model/routing change."
+    },
+    {
+      "title": "D10 reviews close and the exact candidate is integrated",
+      "detail": "Both reviewers accept 9818a24 after the installed-assumption caption regression fix. Full App 275 and independent focused 74 pass. Merge 44d2aae starts original full-solution verification 83629. No native/model/UI execution is claimed."
+    },
+    {
+      "title": "Caption review fix reaches 74 focused passes",
+      "detail": "Installedimport/controlHEADsandcontrolafterhumanapprovalarenowcaptionedfromactualpending/headclassification. Genuine3REDthen4targetedGREEN; focused74passeswithunchangedprojection/approvalcontracts. FullApp52491retainedlive. Metadatahelperonlycompile-diagnosticcorrectionawaitsfinalrecheck/rebuild; noadditionalruntime/queryran."
+    },
+    {
+      "title": "Review distinguishes initial assumptions from pending proposals",
+      "detail": "D10independent70passesbutreviewfindsmisleadingnot-currentcaptionforinstalledproposed-stateHEAD. Three targetedheadcasesfail;actualpendingreplacementcasepasses. OwnerfixesclassificationwithscenePendingProposalsmembership. Metadata-onlytransportsourceisreviewed;compile-onlyGHCP001pragmafixawaitsrecheck,no newruntime/queryresult."
+    },
+    {
+      "title": "D10 freezes with 271 full App passes",
+      "detail": "Candidateb6b20eb exact11Apppaths,clean/hash/whitespaceguards.70focused+271fullpass; actualcontrolledheadlessrenderscomparedcurrentScreens. Bothreviewsbegin. Metadatahelperstartsbutitsguarddenies3callbacks duringcatalogueRPC; sourcepurposeunknown,noquerydata/inferenceforwarded,ownedcleanupconfirmed0remaining. No model/routingchange."
+    },
+    {
+      "title": "Metadata helper stops safely at setup",
+      "detail": "Reviewedhelperbuildpasses0warnings/errors. ExplicitrunreturnsSetup/Io with0catalogue/priceunit/inferencecalls: pinnedbinarylivesunderplatformnativefolder,notassemblyroot. Guardcorrectionisignoredsourceonly and willbere-reviewed; failedsetupretained. NoSDKsession/model/routing/accountchange occurred. D10focused70passes; fullApp/finalreviewsremainpending."
+    },
+    {
+      "title": "D10 focused public workflow reaches 70 passing cases",
+      "detail": "Controlled public actions verify realE23/24 recovery and exacttestwords/provenance; inherited borrowedcomposer remains green. Renderinspection found label/detail crowding and owner is fixing it. Privatecatalogue source reviews caught generatedSDKpolicy/default-unit mapping beforebuild; correctedsource is underfinalrecheck, stillunrun."
+    },
+    {
+      "title": "D10 behavioral RED and narrower quota diagnosis",
+      "detail": "Two headless UI cases failonmissingStartTaskButton/ReviewBaselineButton; no-open/refresh generationguards pass. Logger-argument shellerror is recorded separately,not counted as RED. Quota audit proves only default-routed402/QuotaExceeded; modelID/billingregime/alternative-readinessunknown. Private zero-inference catalogue source is being prepared forreview; no runtime/model/routingchange ran."
+    },
     {
       "title": "H9accepted before opening D10",
       "detail": "Windows133485067146 now completes1257/0/0; Mac/Linuxsame withfreshness. AllH9review/integration/platform/replaycriteria are verified on29d5b59/matchingruntimeinputs. H9done; D10issoleactivepackage. Wholelivephase/model/nativeacceptance remainopen; quota blocker remains explicit."
