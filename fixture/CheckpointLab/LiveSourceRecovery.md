@@ -257,3 +257,55 @@ exit0,2minutes5seconds:52baseline plus6new cases. Original22814full-suite handle
 terminal completion. The five-path increment awaits independent correctness/design reviews.
 The retained incident directories remain untouched; no original-case repetition or solution-wide
 retry is used as evidence of a fix. Model, SDK/auth, native UI and reference execution remain unrun.
+
+### Bounded Windows publication resilience
+
+The coordinator explicitly replanned this backend incident from further native-holder attribution
+to a small publication-resilience change. Later original runs directly reported Windows
+`phase=import category=access hresult=80070005 operation=publish`, including two interruption
+failures before row17. A separate one-run, three-case owned-file experiment observed normal
+publication succeed, a pending-source handle without delete sharing fail with io/80070020, and
+a target handle without delete sharing fail with access/80070005. This demonstrates a compatible
+controlled failure condition, not the actor or cause of any original failure. The source-reviewed
+Restart Manager scratch qualifier remains ignored, unbuilt, unexecuted and deferred; it is not
+fixture instrumentation or evidence of original attribution.
+
+`Commit` now retries only `File.Move(pending, destination, overwrite: true)` when Windows returns
+exactly an `UnauthorizedAccessException` with HResult80070005. There are at most5 total publication
+attempts, fixed25millisecond waits, and a250millisecond elapsed guard checked before waiting and
+before another attempt. The already-serialized, flushed and closed pending file is reused. No
+serialization, flushing, close, worker, build, check or test is retried. Other platforms, exception
+types, HRESULTs and operations retain immediate failure. An error with a different type/HResult
+on a later attempt also propagates immediately as that original error.
+
+Exhaustion rethrows the exact first eligible publication exception using `ExceptionDispatchInfo`,
+preserving its HResult, original throwing stack and fixed `publish` operation tag. An unsuccessful
+move does not trigger delete/copy or an alternate publication strategy; the old durable state and
+flushed pending state remain retained. Successful recovery is the same overwrite publication and
+must still satisfy every original recovery/exporter assertion. There are no public tuning knobs,
+ACL/AV/security/global-setting changes, or changes to worker deadlines. The elapsed guard bounds
+additional retry scheduling; it cannot impose a hard timeout on an individual filesystem call or
+OS scheduling. An outer caller deadline still takes precedence, including shorter supplied limits.
+
+Three controlled Windows real-file requirements first fail3/0, exit1. They release a target only
+after its actual first native80070005, retain a permanent hold to verify bounded exhaustion and
+exact first-exception identity, and switch to a pending-source hold to prove80070020 immediately
+propagates without further retry or replacement. A temporary current-thread first-chance observer
+supplies deterministic test synchronization and captures native exception identities; it is
+always removed in `finally`, adds no production seam and records no arbitrary exception text.
+The old and pending states, original error identity/HResult/stack, and successful exact output
+are asserted. Those held-handle branches run only on Windows; Unix durability remains covered
+by the ordinary recovery tests, without claiming Windows-lock behavior there.
+
+```powershell
+dotnet test fixture/CheckpointLab/Tests/CheckpointLab.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~ReleasedWindowsTarget|FullyQualifiedName~PermanentlyHeldWindowsTarget|FullyQualifiedName~AWindowsSharingViolation" --logger "console;verbosity=minimal"
+dotnet test fixture/CheckpointLab/Tests/CheckpointLab.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~DurableStateFileTests|FullyQualifiedName~DurableCommitFaultReports|FullyQualifiedName~UnrecognizedDurableCommitTags|FullyQualifiedName~OwnedWorkerFaultDiagnostics|FullyQualifiedName~FailureContextKeepsBounded" --logger "console;verbosity=minimal"
+dotnet test fixture/CheckpointLab/Tests/CheckpointLab.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+```
+
+Focused verification passes13tests,0failed/skipped, exit0,24seconds. Full fixture verification
+passes61tests,0failed/skipped, exit0,2minutes2seconds:58baseline plus3new cases. Original14817full
+handle was polled to terminal completion. The three-path candidate awaits final independent
+correctness/design rechecks. Original failed runs remain untouched. No original-case isolated rerun, full-solution
+retry, RM/native-debugger execution, model/SDK/auth/native UI or reference execution occurred in
+this increment. This is bounded behavior resilience with original actor/cause still unknown.

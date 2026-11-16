@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Runtime.ExceptionServices;
 using System.Text.Json;
 
 namespace CheckpointLab;
@@ -34,8 +36,29 @@ public sealed class DurableStateFile(string path)
             try { file.Dispose(); }
             catch (Exception error) { TagCommitFault(error, "close"); throw; }
         }
-        try { File.Move(temporary, path, overwrite: true); }
-        catch (Exception error) { TagCommitFault(error, "publish"); throw; }
+        Publish(temporary, path);
+    }
+
+    private static void Publish(string temporary, string destination)
+    {
+        const int attempts = 5, pauseMilliseconds = 25, budgetMilliseconds = 250;
+        var started = Stopwatch.GetTimestamp();
+        ExceptionDispatchInfo? first = null;
+        for (var attempt = 1; ; attempt++)
+        {
+            try { File.Move(temporary, destination, overwrite: true); return; }
+            catch (Exception error)
+            {
+                TagCommitFault(error, "publish");
+                if (!OperatingSystem.IsWindows() || error is not UnauthorizedAccessException ||
+                    error.HResult != unchecked((int)0x80070005)) throw;
+                first ??= ExceptionDispatchInfo.Capture(error);
+                if (attempt >= attempts || Stopwatch.GetElapsedTime(started).TotalMilliseconds + pauseMilliseconds > budgetMilliseconds)
+                    first.Throw();
+                Thread.Sleep(pauseMilliseconds);
+                if (Stopwatch.GetElapsedTime(started).TotalMilliseconds >= budgetMilliseconds) first.Throw();
+            }
+        }
     }
 
     private static void TagCommitFault(Exception error, string operation)
