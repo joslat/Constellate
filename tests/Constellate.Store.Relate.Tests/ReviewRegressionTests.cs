@@ -7,6 +7,19 @@ namespace Constellate.Store.Relate.Tests;
 
 public sealed class ReviewRegressionTests
 {
+    [Fact]
+    public async Task ReplayRetryCannotChangePreservedSequence()
+    {
+        await using var fixture = await TestStore.StartAsync(replay: true);
+        var observed = Event(SceneKind.UsageRead, new { }) with { Seq = 1 };
+        var context = Context(observed, EventCapabilities.None);
+        var first = await fixture.Store.RecordAsync(observed, context, default);
+        Assert.Equal(first.Receipt, (await fixture.Store.RecordAsync(observed, context, default)).Receipt);
+        var error = await Assert.ThrowsAsync<MindStoreException>(() => fixture.Store.RecordAsync(observed with { Seq = 2 }, context, default));
+        Assert.Equal(MindStoreError.Conflict, error.Error);
+        Assert.Single((await fixture.Store.ReadEventsAsync(0, 10, default)).Items);
+    }
+
     private static SceneEvent Event(SceneKind kind, object payload, string? session = null, DateTimeOffset? at = null) =>
         new(0, Guid.NewGuid().ToString("N"), at ?? DateTimeOffset.UtcNow, "checkpoint-lab", session, HarnessId.Copilot,
             kind, Observed.Observed, JsonSerializer.SerializeToElement(payload));

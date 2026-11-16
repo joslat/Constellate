@@ -100,6 +100,8 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
                 throw Error(MindStoreError.Forbidden, "Event identity belongs to a different source owner.");
             if (node["projection"].As<string>() == "applied" && !context.CanProject(observed))
                 throw Error(MindStoreError.Forbidden, "Current source capabilities cannot access this projected receipt.");
+            if (options.Replay && node["seq"].As<long>() != observed.Seq)
+                throw Error(MindStoreError.Conflict, "Replay identity cannot change its preserved sequence.");
             if (node["content"].As<string>() != content)
                 throw Error(MindStoreError.Conflict, "Event identity already contains different content.");
             return Recorded(node); // Never upgrade a raw-only retry.
