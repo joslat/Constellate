@@ -4,8 +4,9 @@ Current checkpoint: both helper reviews, build and pure4/4 checks pass. One actu
 completes with Enabled policy and ToolCallsNotReported; original read/shutdown settle and exact
 probe-process count is0. Both independent plan reviews accept replacing our optional-metadata
 selection rule with a fixed opt-in route and matching reported model readback. Production
-candidate e5bf6f6 passes48 focused/585 full recorder tests and both code reviews; Root integration
-is next. No new generation has run. Chronological entries below preserve the
+candidate e5bf6f6 passes48 focused/585 full recorder tests and both code reviews. Root merge
+2aadb89 passes all11 suites1328/0/0 and authored replay; fresh cross-platform CI is next.
+No new generation has run. Chronological entries below preserve the
 original prerequisite and its failed outcome, then the evidence and reason for changing it.
 
 Active within the unfinished live Copilot phase after verified D10/F3/F4 implementation.
@@ -201,3 +202,22 @@ clean state, SDK mapping/readback wiring, default preservation, failure/cancella
 privacy and existing auth/offer/inference/recording/cleanup guards. Neither reviewer reruns tests
 or native actions. Root integration, solution/replay/platform checks and empirical qualification
 remain separate outstanding evidence.
+
+## Integrated local verification
+
+Main merge2aadb89 contains the exact reviewed recorder source/test inputs (Root git diff equality
+check passes), and the configured origin matches the approved private repository destination.
+Root runs `dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger "console;verbosity=minimal"`.
+Original74386 is retained throughout quiet waits and terminates exit0: all11 suites1328 passed,
+0 failed,0 skipped. Counts: Fixture61,App297,Budget72,Checks31,Contracts123,Memory1 scaffold,
+Host84,Mind6,AHP585,Hooks4,Store64. This is integrated local evidence, not current platform CI.
+
+`./demo/replay.ps1 -Verify -Moment Passing` exits0: OriginAuthoredDesignPreview,21 events with
+21 Applied projections, onlychat1 stale, one expected passing provenance trace to the authored
+sentence, UiInitializedfalse. ExactownedRelatePID35404 is absent in a separate CIM check. This
+command executes neither a harness nor a recovery check; its existing authored data remains
+labelled. No native window, actual source generation or human approval ran.
+
+The reviewed build is ready for the already-authorized main push and fresh platform checks.
+Actual route/source admission, the complete live story, F8 and all whole-track acceptance remain
+open. No unchanged test/replay is repeated for these documentation-only evidence updates.

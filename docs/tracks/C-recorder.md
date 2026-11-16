@@ -3,8 +3,10 @@
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
 Status: C7 bounded source-route qualification is active; no new inference is released.
-Current reviewed recorder has564 AHP+4 Hooks tests, included in published878d609 all-platform
-11suites1307/0/0. Earlier identity/auth/exact-tool and production-owner startup probes remain
+Current integrated recorder has585 AHP+4 Hooks tests. Candidate e5bf6f6 passes both reviews;
+Root merge2aadb89 passes local11suites1328/0/0 and authored replay. Fresh cross-platform CI is
+pending; published878d609's all-platform1307 checkpoint predates this increment. Earlier
+identity/auth/exact-tool and production-owner startup probes remain
 linked in [the execution tracker](../execution-plan.md) and
 [the four-context report](../reviews/2026-11-16-four-context-preflight.md).
 
@@ -19,8 +21,9 @@ The private helper's two source reviews, build and pure4/4 DTO check pass. One m
 finds the candidate enabled but optional tool capability unreported; no native/provider denial
 is inferred from that local prerequisite failure. Both plan reviews accept the next bounded
 package: default-preserving fixed opt-in route and matching reported model readback before
-readiness, with all existing guards unchanged. Source/tests and both reviews precede any
-separately reviewed empirical qualification. No new generation has run.
+readiness, with all existing guards unchanged. That source/test package passes both code reviews
+and local integration; fresh platforms precede the separately reviewed empirical qualification.
+No new generation has run.
 
 Follow [the production coding increment](C-live-coding-increment.md), the current qualification
 report and [execution rules](../execution-rules.md). Use the separate track/recorder worktree

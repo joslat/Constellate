@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "5ddecb061d1add530a8add9037a5bd4174ef18be484f64839a6a1a0a36ce1283",
-  "updatedAt": "2026-11-16T20:40:50.9366276+00:00",
+  "sourceFingerprint": "0d49c5ecff99cb96ec1ea1d17e5130c5f32d6483f64a204bdd4d0e282abd0b86",
+  "updatedAt": "2026-11-16T20:48:15.8330642+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Recorded loop verified; finish the actual live Copilot loop next.",
-  "summary": "The last published checkpoint (878d609) passes 1,307 tests on Windows, macOS and Linux. The reviewed recorder route/readback candidate passes 585 component tests and is ready for integration. The live phase remains open: actual source generation and the four-chat story are unproved. F8 retains the required independent account-display comparison.",
+  "headline": "Recorder configuration integrated; actual live source remains unproved.",
+  "summary": "The reviewed fixed-route/readback source is integrated at 2aadb89. All 1,328 local solution tests and the authored replay pass. Fresh Windows/macOS/Linux CI is next; the last completed platform checkpoint predates this increment. Actual source generation, the four-chat story and F8 independent account-display comparison remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -54,13 +54,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "71b092c",
+    "revision": "2aadb89",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger \"console;verbosity=minimal\"",
-    "passed": 1307,
+    "passed": 1328,
     "failed": 0,
     "skipped": 0,
-    "note": "Original local71b092c full80753 passes11suites1307/0/0; published878d609 has matching runtime/test/build inputs and all3 platform1307/0/0. Both final source reviews close; authored replay11436 verifies21Applied/onlychat1stale/expectedtrace/UIuninitialized/ownedPID61728absent. One actual public-App headless allowance observation completes; this is not independent display comparison. Memory1 remains scaffold.",
+    "note": "Original Root74386 terminates0:11suites1328/0/0, including585 AHP. Exact reviewed recorder source inputs match e5bf6f6. Authored replay exits0:21Applied/onlychat1stale/expectedpassingtrace/UIuninitialized; separate exactownedPID35404absence confirmed. Fresh platform CI is pending; actual source admission is unproved. Memory1 remains scaffold.",
     "suites": [
       [
         "Contracts",
@@ -80,7 +80,7 @@
       ],
       [
         "AHP recorder",
-        564
+        585
       ],
       [
         "Hook helper",
@@ -117,7 +117,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/43944704897",
-    "note": "All3 original jobs complete success:11suites1307/0/0 plusbuild/freshness each. Windows133571133677,macOS133571133151,Linux133571133542. Actual headless allowance observation is separate; supported independent display comparison and whole live phase remain open."
+    "note": "Last completed platform checkpoint878d609: all3 original jobs11suites1307/0/0 plusbuild/freshness. It predates reviewed route/readback source2aadb89, which now passes1328 locally and authored replay. A fresh reviewed source push/CI is next; actual source and full live acceptance remain open."
   },
   "gates": [
     {
@@ -152,8 +152,8 @@
   "next": [
     {
       "task": "C7",
-      "title": "Integrate and verify the reviewed route/readback source",
-      "reason": "Merge e5bf6f6, run the integrated solution, authored replay and current cross-platform CI. Prepare the separately reviewed one-Importer qualification only after source acceptance."
+      "title": "Verify the reviewed source on all three platforms",
+      "reason": "Push the reviewed build to the approved private main destination and inspect current CI. Only after source acceptance, prepare/review one original Importer qualification with the fixed route and unchanged guards. Actual source remains unproved."
     },
     {
       "task": "F8",
@@ -502,7 +502,7 @@
           "id": "C7",
           "title": "Turns, tools, stops and exact file capture",
           "status": "review",
-          "detail": "Fixed-route/readback candidate e5bf6f6 passes owner focused 48/0/0 and full recorder 585/0/0. Both independent frozen-code reviews close without findings. Root integration and solution/replay/platform checks are next. No new generation has run; actual live-source acceptance stays blocked.",
+          "detail": "Reviewed e5bf6f6 is integrated at 2aadb89. Both code reviews, owner focused48/full585, Root full solution1328 and authored replay pass. Fresh platform CI is pending. No new generation has run; actual route admission/source capture and live-source acceptance stay unproved.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-16-source-generation-probe.md",
@@ -1143,6 +1143,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "Integrated C7 build passes all local checks",
+      "detail": "Root original74386 terminates0:11suites1328/0/0. Authored replay exits0 with21Applied, onlychat1stale, expectedtrace and no UI initialization; exactownedPID35404 absent. Fresh platform CI is next. No actual source generation or human approval ran."
+    },
+    {
+      "title": "Reviewed C7 route/readback source integrated",
+      "detail": "Main merge 2aadb89 contains the exact seven-file candidate after both review closures. Root solution verification starts on the integrated build; no platform, native admission or actual source claim is made."
+    },
     {
       "title": "Both C7 frozen-code reviews close",
       "detail": "Correctness and design reviews accept e5bf6f6 with no material findings after exact-scope and clean-state checks. Owner focused48/full585 pass. Root integration checks are next; no native compatibility or source admission is claimed."
