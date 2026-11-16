@@ -304,6 +304,10 @@ public sealed class LiveWorkspaceTests
         public int Closes { get; private set; }
         private bool recorded;
         public bool Prepared { get; private set; }
+        public CodingExecutionFacts? ImporterExecution => null;
+        public CodingExecutionFacts? ControlExecution => null;
+        public Task<CodingExecutionFacts> ExecuteImporterOnceAsync(CancellationToken ct) => throw new NotSupportedException();
+        public Task<CodingExecutionFacts> ExecuteControlOnceAsync(CancellationToken ct) => throw new NotSupportedException();
         public CodingRunStatus Status => new(true, false, UncertainClose && Closes > 0, Closes > 0 && !MissingShutdown);
         public CodingRecordingStatus RecordingStatus => new(true, 4, 0, 4 + CloseReceipts.Count, false,
             !(MissingCloseReceipts && Closes > 0), !(MissingCloseReceipts && Closes > 0));

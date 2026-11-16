@@ -11,6 +11,10 @@ internal interface ILiveCodingRun : IAsyncDisposable
     Task CreateAsync(CancellationToken ct);
     Task StartRecordingAsync(CancellationToken ct);
     Task PrepareAsync(CancellationToken ct);
+    Task<CodingExecutionFacts> ExecuteImporterOnceAsync(CancellationToken ct);
+    Task<CodingExecutionFacts> ExecuteControlOnceAsync(CancellationToken ct);
+    CodingExecutionFacts? ImporterExecution { get; }
+    CodingExecutionFacts? ControlExecution { get; }
     bool Prepared { get; }
     CodingRunStatus Status { get; }
     CodingRecordingStatus RecordingStatus { get; }
@@ -29,18 +33,21 @@ internal sealed class LiveCodingScope(CodingRole role, string session, string gr
 
 internal sealed class LiveCodingInputs(string parentDirectory, string workspace, string taskId,
     IReadOnlyDictionary<CodingRole, LiveCodingScope> scopes, string dotnet, string hostDll, Uri hostAddress,
-    CodingEventSink eventSink, CodingArtifactSink artifactSink)
+    CodingEventSink eventSink, LiveSourceSink sourceSink)
 {
     internal string ParentDirectory { get; } = parentDirectory;
     internal string Workspace { get; } = workspace;
     internal string TaskId { get; } = taskId;
     internal IReadOnlyDictionary<CodingRole, LiveCodingScope> Scopes { get; } = new ReadOnlyDictionary<CodingRole, LiveCodingScope>(scopes.ToDictionary());
     internal CodingEventSink EventSink { get; } = eventSink;
-    internal CodingArtifactSink ArtifactSink { get; } = artifactSink;
+    internal Uri HostAddress { get; } = hostAddress;
+    internal LiveSourceSink SourceSink { get; } = sourceSink;
+    internal CodingArtifactSink ArtifactSink { get; } = (observation, ct) => sourceSink(new(observation.Event,
+        observation.SnapshotPath, observation.Digest, observation.ArtifactId), ct);
     internal CopilotMindBridgeLaunch Launch(CodingRole role)
     {
         var scope = Scopes[role];
-        return new(dotnet, hostDll, new Uri(hostAddress, "mcp"), scope.Grant, Workspace, scope.Session, scope.Secret);
+        return new(dotnet, hostDll, new Uri(HostAddress, "mcp"), scope.Grant, Workspace, scope.Session, scope.Secret);
     }
     public override string ToString() => "One private live coding startup association";
 }
@@ -54,6 +61,17 @@ internal sealed class LiveCodingRun(LiveCodingInputs inputs) : ILiveCodingRun
     public CodingRunStatus Status => run.Status;
     public CodingRecordingStatus RecordingStatus => run.RecordingStatus;
     public bool Prepared => contexts.Count == 4 && contexts.All(context => context.Status.Prepared);
+    public CodingExecutionFacts? ImporterExecution => Execution(CodingRole.Importer);
+    public CodingExecutionFacts? ControlExecution => Execution(CodingRole.Control);
+    private CodingExecutionFacts? Execution(CodingRole role)
+    {
+        var facts = contexts.SingleOrDefault(context => context.Role == role)?.ExecutionStatus;
+        return facts?.State == CodingExecutionState.NotStarted ? null : facts;
+    }
+    public Task<CodingExecutionFacts> ExecuteImporterOnceAsync(CancellationToken ct) =>
+        run.ExecuteOnceAsync(contexts.Single(context => context.Role == CodingRole.Importer), BaselineInstructions.Importer(inputs.TaskId), ct);
+    public Task<CodingExecutionFacts> ExecuteControlOnceAsync(CancellationToken ct) =>
+        run.ExecuteOnceAsync(contexts.Single(context => context.Role == CodingRole.Control), BaselineInstructions.Control(inputs.TaskId), ct);
     public async Task CreateAsync(CancellationToken ct)
     {
         contexts = await run.CreateAsync(ct).ConfigureAwait(false);
