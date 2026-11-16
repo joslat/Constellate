@@ -14,7 +14,8 @@ not approve contracts or change product scope.
   the C production foundation is independently reviewed/integrated: four owned
   contexts, role-scoped source tools, diagnostics, discovery/shared-state correction and a
   [reviewed recorder/outbox](reviews/2026-11-16-coding-recorder.md) and
-  [bounded execution](reviews/2026-11-16-coding-execution.md),431 recorder tests passing.
+  [bounded execution](reviews/2026-11-16-coding-execution.md) and scoped optional HTTP actor
+  compatibility,449 recorder tests passing.
   The [fresh exact-six no-model preflight](reviews/2026-11-16-four-context-preflight.md)
   passes in5.19seconds: all four bindings/authentication, initial/final exact4Mind+2source tool
   metadata and all deletion/bridge/runtime acknowledgements verify.0ledger/source changes,
@@ -29,16 +30,20 @@ not approve contracts or change product scope.
   a reopen of its persisted52-event ledger. The first actual importer send then acknowledges but
   its first HTTP request is denied: exact native session matches, no valid HTTP actor identity is
   reported. No source/provider forwarding/control send occurs; all four original contexts and
-  accepted receipts close,0 remaining processes/descriptors. Investigate pinned optional actor
-  semantics and root-only capability constraints before a reviewed new-run refinement. The
+  accepted receipts close,0 remaining processes/descriptors. The pinned optional actor semantics
+  and root-only capability constraints support a reviewed refinement. A second entirely
+  fresh12second run accepts3HTTP requests and exact message/response/idle correlation, then denies
+  one MCP permission before any file. All103 receipts and original cleanup confirm. Next add
+  [fixed permission diagnostics](reviews/2026-11-16-mcp-permission-diagnostics.md) without changing
+  authority, before another new run. The
   session-bound MCP bridge, recorded Timeline/Memory and live composer components are integrated.
 - Recorded-loop evidence: real A/B/E process/HTTP/MCP/Relate loop, canonical app parity and the
   isolated D/H launcher pass. The launcher imports authored events; it does not execute a harness.
   Native desktop visual acceptance remains outstanding; headless comparisons cover the three
   Workspace moments. This is Gate1 implementation readiness, not whole-track or live-loop completion.
-- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet` on e8d887d:
-  exit0,861 passed,0 failed,0 skipped.
-  Contracts123, A31, Mind6, Host69, C431+4, D68, E31+38, F59, G1. G's one scaffold test is
+- Latest integrated command: `dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet` on a947896:
+  exit0,879 passed,0 failed,0 skipped.
+  Contracts123, A31, Mind6, Host69, C449+4, D68, E31+38, F59, G1. G's one scaffold test is
   explicitly not implemented memory evidence. The H launcher is integrated in421dc3c; its
   `./demo/replay.ps1 -Verify -Moment Passing` was repeated on e8d887d: exit0,21 authored Applied events,
   only chat1 stale, correct passing-check provenance and UiInitialized=false. Owned child74244
@@ -110,6 +115,11 @@ not approve contracts or change product scope.
   Jobs: Windows133264463177, macOS133264463234, Linux133264462628. All three dashboard freshness
   checks pass. C phase2b has a bounded source-first assignment; tests alone do not establish
   actual model compatibility.
+- Execution/startup checkpoint73d8ec7 now passes CI43866542530 on all three platforms: each
+  decoded log contains11 suites,861 passed/0 failed/0 skipped and dashboard freshness success.
+  Jobs: macOS133296432869, Windows133296433354, Linux133296433450. This is source/platform evidence,
+  separate from the actual Windows startup and denied first send. Optional HTTP actor compatibility
+  remains in a new C increment; it is not established by these pre-refinement results.
 
 ### Earlier checkpoints2a5c628 and5c194b4
 
@@ -156,7 +166,7 @@ record the 15 November run. These are historical results, not checks rerun on 16
 |---|---|---|---|
 | A Store | Reviewed/integrated;31 real tests, host loop and portable Markdown identity pass | Later live configuration | Live persistence/recovery and later shared-store integrations |
 | B Mind host | Reviewed/integrated;69+6 tests; scoped bridge and per-connection protocol correction | Actual model tool use and recorder/startup composition | Real chats using the four tools; composer remains human-only |
-| C Recorder | Integrated431 AHP+4 helper tests; bounded execution reviewed; actual no-model recording/startup verified | Actual model/source-tool compatibility and file capture | Real Copilot events within a second, with calls/stops and exact file identities |
+| C Recorder | Integrated449 AHP+4 helper tests; actual HTTP/message correlations pass, MCP permission denies before files | Permission diagnostics/actual source tools and file capture | Real Copilot events within a second, with calls/stops and exact file identities |
 | D App | Reviewed/integrated68 tests; Workspace, Timeline, ledger Memory, feed/composer and owned startup; actual no-model startup verified | Workflow/CLI/UI connection and actual live interaction | Actual live interaction, remaining views and native/manual acceptance |
 | E Fixture/checks | Reviewed/integrated38+31 tests; exact-source runner, exporter prerequisites, process checks, AgentEval and receipts | Actual session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | Reviewed strict source/policy59 tests; one actual quota-only probe | Account/reset semantics and source comparison; later ordered additions | Copilot gauge agrees with source; hand-over session reads the mind |
@@ -178,10 +188,11 @@ integration revision, acceptance outcome and remaining risks. Use docs/reviews/ 
 ## Next actions
 
 1. Validate and maintain the offline visual dashboard; preserve the recorded loop and exact commands.
-2. Bounded execution is reviewed/integrated. Follow [the actual first-send evidence](reviews/2026-11-16-source-generation-probe.md):
-   inspect pinned optional HTTP actor semantics and the exact root-only capability set, review a
-   justified refinement, add regressions and run checks before a new owned attempt. The old
-   uncertain send is never retried/adopted. Preserve System message provenance, exact original
+2. Bounded execution and actor compatibility are reviewed/integrated. Follow
+   [the actual send evidence](reviews/2026-11-16-source-generation-probe.md) and implement/review
+   fixed MCP permission diagnostics without changing authorization. Use the observed failing guard,
+   not guessed prefixes, to justify any later amendment. Both uncertain runs remain untouched.
+   Preserve System message provenance, exact original
    session/positive child rejection and current message correlation; no arbitrary shell/file/approval API.
    The [accepted first execution scope](reviews/2026-11-16-coding-execution.md) uses HTTP only,
    denies WebSockets, allows one send per original role and requires exact owned close before another

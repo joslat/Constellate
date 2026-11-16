@@ -1,8 +1,8 @@
 # First actual source-generation probe
 
-Status: coordinator helper built against the accepted C API; first actual fresh send is acknowledged
-but inference is rejected by the ownership gate before source generation. Cleanup confirms; a
-source-backed compatibility refinement is under investigation. Combined solution passes861 tests.
+Status: actor compatibility is reviewed/integrated and combined879 tests pass. A second entirely
+fresh attempt passes HTTP/message/response correlation, then stops at MCP permission before source
+generation. Cleanup confirms; the next permission decision requires actual field evidence.
 Follow the reviewed
 [two-role integration plan](../tracks/live-source-integration.md).
 
@@ -79,3 +79,39 @@ review it, add regressions and repeat full affected checks before a **new** owne
 Exact original-session routing and reported child/conflict rejection remain mandatory; missing
 actor identity must stay not reported. Do not fabricate actors or relax message correlation from
 this pre-emission failure. Production source acceptance and the full human story remain open.
+
+## Second fresh send: HTTP passes, MCP permission denies
+
+After reviewed1c8805f is integrated in a947896,879 solution tests and authored replay pass; the
+same reviewed generation helper rebuilds with0 warnings/errors. Run the --generate command above
+once on new owned state. Original30016 handle is polled to terminal: exit1,12seconds, at
+execute-Importer. Send acknowledgement, exact message and assistant response correlations and
+observed idle are all true. HTTP requests3, HTTP denials0, last actor state Valid, parent NotReported.
+This clears the earlier gate on this run; it does not retroactively identify the old missing field.
+
+McpDenied=1 makes the attempt unconfirmed and blocks Control. Sanitized observations show a
+root list_decisions call, one tool completion, then a root propose_revision call. Both starts report
+fixed server constellate-private-mind and the raw MCP names, while model-facing ToolName values
+are constellate-private-mind-list_decisions and constellate-private-mind-propose_revision. No agent
+or parent-tool attribution is reported. These native tool fields do **not** prove which ToolName,
+managed marker or program context the distinct permission callback supplied; no prefix guess or
+approval-policy relaxation follows from them.
+
+No source callback/file, control send, generated-source execution, human input or UI occurs. The
+failed attempt retains its actual facts:103 accepted committed observations,0 pending/unavailable/
+overflow, abort/source drain/recording receipts/deletion/bridge/runtime acknowledgements. All four
+original sessions close; a scoped read-only check confirms0 remaining processes/descriptors.
+Full canonical collection/source verification remain null because the helper never reaches them.
+Native-tail completeness remains not reported. Preserve this run unchanged as well.
+
+Next: source-only investigation of the SDK permission mapping. If actual denial fields are not
+observable, add narrowly fixed, secret-free reasons/comparisons without widening authority, test
+and independently review before another fresh ordinary task attempt. Actual prepared metadata
+may support an exact identity mapping; the native names above are not permission-field proof.
+Raw managed human-required, reported child/program, wrong-session and invalid-call guards stay.
+
+The separate exact-source checker now compiles with0 warnings/errors and passes independent
+correctness/design source reviews with no required findings. It remains unrun: there are no
+generated source bytes to inspect or execute. Its --after-source-inspection route validates the
+successful generation manifest, canonical role/ID/digest and immutable bytes before calling the
+existing exact-source experiment/check recorder; it contains no canonical source substitution.

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "sourceFingerprint": "181c6d1dd6df010d5c0fef398099ebc284f1804c268bf193d116d56882198fac",
-  "updatedAt": "2026-11-16T12:29:54.7307151+00:00",
+  "sourceFingerprint": "5357e527bc9ff45b10c0c2ba66829f46bc79f9514f7f185ac227d4b7fcfce00b",
+  "updatedAt": "2026-11-16T12:46:03.0031327+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "First real send exposes an HTTP actor compatibility gap.",
-  "summary": "861 integrated tests and actual owned startup pass. The first importer send is acknowledged, then its HTTP request is denied because no valid actor identity is reported. No source is generated; all original sessions and receipts close cleanly. A source-backed refinement is being investigated before a new run.",
+  "headline": "Real HTTP and message correlation pass; MCP permission is next.",
+  "summary": "879 integrated tests pass. A fresh actual run accepts three HTTP requests and correlates its message/response/idle, then denies a proposal-tool permission. No files are written; all original sessions and receipts close. Permission-field evidence is being investigated before another new run.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -17,13 +17,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "e8d887d",
+    "revision": "a947896",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore --verbosity quiet",
-    "passed": 861,
+    "passed": 879,
     "failed": 0,
     "skipped": 0,
-    "note": "Latest complete local solution run includes reviewed execution and owned live startup. Memory still has one scaffold test. Authored replay passes with UI uninitialized; actual no-model production startup separately verifies 52 persisted events. New-source platform CI remains pending.",
+    "note": "Latest combined Windows run includes the reviewed optional HTTP actor refinement. Memory still has one scaffold test. Authored replay remains correct with UI uninitialized. Actual refined-generation compatibility and new-source CI remain separate/unverified.",
     "suites": [
       [
         "Contracts",
@@ -43,7 +43,7 @@
       ],
       [
         "AHP recorder",
-        431
+        449
       ],
       [
         "Hook helper",
@@ -72,15 +72,15 @@
     ]
   },
   "ci": {
-    "revision": "f505828",
-    "passed": 782,
+    "revision": "73d8ec7",
+    "passed": 861,
     "platforms": [
       "Windows",
       "macOS",
       "Linux"
     ],
-    "url": "https://github.com/joslat/Constellate/actions/runs/43857217241",
-    "note": "All 11 suites pass 782 tests with zero failures/skips on Windows, macOS and Linux, including dashboard freshness. This verifies the recorder checkpoint; actual native SDK recording was exercised separately on Windows. Earlier native Relate incident remains separate/unexplained."
+    "url": "https://github.com/joslat/Constellate/actions/runs/43866542530",
+    "note": "All 11 suites pass 861 tests with zero failures/skips and current dashboard on Windows, macOS and Linux. This verifies execution/startup source tests, not successful model generation. Optional actor refinement and its actual compatibility remain separate. Earlier native Relate incident remains unexplained."
   },
   "gates": [
     {
@@ -115,8 +115,8 @@
   "next": [
     {
       "task": "C7",
-      "title": "Verify optional HTTP actor compatibility",
-      "reason": "Pinned SDK actor fields can be absent for non-agent session requests. Implement and review the narrow exact-session refinement, preserve unreported attribution and all ownership/correlation guards, then use a new owned run."
+      "title": "Diagnose the actual MCP permission denial",
+      "reason": "The refined HTTP gate and exact message correlations pass on a fresh real run. Capture or verify actual permission-field meaning before any authority change; native tool names alone do not prove permission names."
     },
     {
       "task": "C7",
@@ -750,6 +750,26 @@
     }
   ],
   "activity": [
+    {
+      "title": "Permission diagnostics approved without policy relaxation",
+      "detail": "Pinned dispatch does not establish permission-name normalization. Add only fixed denial reasons and private comparisons to actual validated metadata, preserving every guard and allow/deny decision. Tests and both reviews precede a new owned task attempt."
+    },
+    {
+      "title": "Second actual run clears HTTP and stops at MCP permission",
+      "detail": "Fresh12second attempt:3HTTP/0denied, exactmessage/response/idle correlations true,1MCPdenial,0sourcewrites. List/proposal starts reported raw and model-facing names; permission fields remain unobserved.103receipts/all4cleanup confirm; no remaining processes/descriptors or UI."
+    },
+    {
+      "title": "Exact-source checking helper passes both source reviews",
+      "detail": "Compiled without warnings/errors; both independent reviews find no required defects. It remains unrun until successful generation and manual inspection of the exact bytes; no fallback fixture or model assertion becomes a measurement."
+    },
+    {
+      "title": "Reviewed actor compatibility passes 879 integrated tests",
+      "detail": "a947896 includes1c8805f; all11 Windows suites pass0failures/skips. Both source reviews close, correctness independently108green. Authored replay and probe build pass; new owned generation will test actual compatibility."
+    },
+    {
+      "title": "Execution and startup pass 861 tests on every CI platform",
+      "detail": "Run43866542530 at73d8ec7 has all11 suites, zero failures/skips and current dashboard on Windows/macOS/Linux. The optional actor refinement is not part of this source checkpoint; actual generation remains open."
+    },
     {
       "title": "Pinned SDK semantics support a narrow actor refinement",
       "detail": "Nullable HTTP actor fields may describe scoped auxiliary requests, not root attestation. Coordinator accepts typed-null only within existing active exact-session/fixed-capability route, with invalid/child/conflicting values denied. Implementation, tests and both final reviews precede a new run."

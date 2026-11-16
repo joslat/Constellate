@@ -1,8 +1,8 @@
 # HTTP actor compatibility for the configured coding run
 
-Status: coordinator accepts the bounded source-backed refinement for implementation. Tests and
-two final independent code reviews are pending before any new native attempt. This changes no
-ledger contract and does not retry/adopt [the failed owned run](2026-11-16-source-generation-probe.md).
+Status: both final independent code reviews close;1c8805f is integrated in a947896. Combined879
+tests and authored replay pass. A new native attempt is next. This changes no ledger contract
+and does not retry/adopt [the failed owned run](2026-11-16-source-generation-probe.md).
 
 ## Evidence and decision
 
@@ -58,3 +58,28 @@ Primary pinned sources: [generated request context](https://github.com/github/co
 [configuration contracts](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/Types.cs#L4294),
 [tool classifications](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/ToolSet.cs#L43),
 [send/event dispatch](https://github.com/github/copilot-sdk/blob/v1.0.31/dotnet/src/Session.cs#L411).
+
+## Verification and final dispositions
+
+Owner reproduces8 failing/6 passing initial requirements, then passes108 focused and449 full AHP
+tests,0 failures/skips, exit0 (13/34seconds), preserving431 baseline plus18 new cases. Exactly five
+C paths: CodingHttpInference.cs, CodingExecutionModels.cs, ProductionCoding.md,
+CodingHttpInferenceTests.cs and CopilotCodingRunTests.cs. Scope/index/whitespace guards pass.
+The exact documented conversation-subagent/conversation-sampling classifications are denied;
+no prefix matching or guessed category is added. Fixed factory/configuration and exact-offer
+regressions preserve the containment assumptions. Native event/tool ancestry and message
+correlation, managed permissions, body ownership and cancellation lock-order repairs remain unchanged.
+
+Correctness contract_tool_review and design lifecycle_design_review close with no material findings.
+Correctness independently passes108 focused cases,0 failures/skips, exit0,13seconds, polling its
+original3350 handle to terminal. Design performs source/whitespace inspection only. Neither runs
+native SDK/auth/model/UI actions. Author commits1c8805f262857a48cc344f1e3e132fd89f291c42 with a
+clean worktree; no native attempt or failed-run reuse by the owner.
+
+Coordinator merges into a947896. `dotnet test Constellate.slnx -c Release --no-restore --verbosity
+quiet` exits0:879 passed/0 failed/0 skipped across11 suites, including449 AHP and68 App. Original
+32468 test handle is polled to terminal. Authored replay exits0 with21 events, only chat1 stale,
+one passing provenance row, UI uninitialized and its owned child absent. The source-generation
+probe rebuilds with0 warnings/errors (3.64seconds). A new exact-source checking diagnostic also
+builds,0 warnings/errors (5.06seconds), but is unrun and in independent review; actual bytes must
+be inspected before any source execution. New native compatibility remains unverified here.
