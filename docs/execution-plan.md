@@ -23,10 +23,12 @@ span multiple phases; eligible work follows predecessors and explicit exit gates
 - D10 exposes existing fixed owner actions through deliberate controls and preserves the existing
   human composer. It does not autosend, approve or run source on open/refresh. Controlled source
   and headless renders are labelled as such; actual model, human and native acceptance are separate.
-- F3 now audits the pinned quota API semantics and supported Copilot output before F4 gauge work.
-  Establish allowance units and any supported account/reset comparison. Keep missing account,
-  reset or session-share evidence unreported; introduce no credential getter, new model call,
-  billing/routing change or native UI for this audit. One implementation package remains active.
+- F3 primary-source audit is complete. The bounded Budget correction will preserve a validated
+  acquired percentage independently of missing/elapsed/unverified reset metadata, while gating
+  countdowns and period deltas on explicit supported semantics. Legacy account/reset confidence
+  stays unreported. [Audit and scope](reviews/2026-11-16-quota-semantics.md). F4 owns actual gauge
+  and supported account-display comparison; that acceptance remains unrun. No new runtime,
+  model, credential, billing/routing or UI call is added. One implementation package remains active.
 - C7 stays blocked after the actual default-routed request returned HTTP402/QuotaExceeded before
   MCP/source. A fresh strict quota-only read still reports2 unlimited windows and1 exhausted,
   usage-denied finite window, no positive finite window and no account scope/model mapping.

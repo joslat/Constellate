@@ -36,8 +36,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "3eee72ca2afa7e5f07220e6472cbc28e8662195b0028b7f40d87db7fb3a167fa",
-  "updatedAt": "2026-11-16T18:49:37.2216011+00:00",
+  "sourceFingerprint": "8cc6d051ff303807d54e2f47808650854cc16b5fbf7c73ccff918b3e7c1c616d",
+  "updatedAt": "2026-11-16T18:53:35.4238964+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Desktop increment accepted on all three platforms.",
   "summary": "D10 is accepted: reviewed public workflow, integrated1272/0/0, authored headless replay and CI43930514941 all11 suites1272/0/0 on Windows/macOS/Linux. F3 quota semantics is the next active package within the same live-loop phase. Actual default-route source remains quota-rejected; four-chat/model/human evidence and the whole live phase remain open.",
@@ -859,11 +859,13 @@
         },
         {
           "id": "F3",
-          "title": "Quota semantics and account comparison",
+          "title": "Quota semantics and comparison safeguards",
           "status": "active",
-          "detail": "Current live-phase package: audit the pinned SDK/source meanings and supported noncredential account/usage comparison before app gauge work. Preserve absent account/reset/session attribution as unreported. No new model call, billing/routing change or native UI is part of this audit.",
+          "detail": "Primary pinned-source audit complete. Bounded next correction: preserve validated acquired percentage independently of reset validity; explicitly gate reset/countdown/delta on supported semantics. Legacy account scope/reset confidence stay unreported. Actual account-display comparison belongs to F4 acceptance and remains unrun.",
           "phase": "live",
-          "evidence": [],
+          "evidence": [
+            "reviews/2026-11-16-quota-semantics.md"
+          ],
           "dependsOn": [
             "F2"
           ],
@@ -873,7 +875,7 @@
           "id": "F4",
           "title": "Observed Copilot gauge in the app",
           "status": "planned",
-          "detail": "No number from missing/defaulted fields, and no invented session share.",
+          "detail": "After F3 policy: render observed allowance with unknown reset/session segments honest, and compare with supported Copilot account output in the same account/window. That actual comparison remains unrun; SDK-to-SDK equality is insufficient.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
@@ -1117,6 +1119,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "F3 audit separates reported percentage from reset confidence",
+      "detail": "Pinned SDK schema supports independent optional reset metadata and richer quota kinds. Current pure policy hides an acquired percentage solely for an elapsed reset; bounded Budget fix/tests are next. Account continuity and actual supported account-display comparison remain unproven. No new SDK/runtime/model/UI call ran in the audit."
+    },
     {
       "title": "D10 accepted after all three current platform runs pass",
       "detail": "CI43930514941 on a9b27ac completes Windows133521351404,macOS133521351430,Linux133521350826: each decoded log11 suites1272/0/0 plus freshness. Both source reviews, full local verification and authored replay already pass. F3 is the next package in the same live phase; later additions stay planned."
