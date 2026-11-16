@@ -66,14 +66,21 @@ public sealed class AgentHostReadClientTests
         await Assert.ThrowsAsync<InvalidDataException>(() => initializing);
     }
 
-    [Fact]
-    public async Task MalformedRpcErrorFailsAsProtocolDataWithoutLeakingAReaderFaultOnDispose()
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"code\":null}")]
+    [InlineData("{\"code\":\"private-token-do-not-echo\"}")]
+    [InlineData("{\"code\":2147483648}")]
+    [InlineData("null")]
+    [InlineData("\"private-token-do-not-echo\"")]
+    public async Task MalformedRpcErrorFailsAsProtocolDataWithoutLeakingAReaderFaultOnDispose(string errorJson)
     {
         await using var pair = await Pair.CreateAsync();
         var response = pair.Client.ListSessionsAsync(ct: pair.Timeout.Token);
         var request = await ReceiveAsync(pair.Server);
-        await SendAsync(pair.Server, $"{{\"jsonrpc\":\"2.0\",\"id\":{request.GetProperty("id").GetInt64()},\"error\":{{}}}}");
-        await Assert.ThrowsAsync<InvalidDataException>(() => response);
+        await SendAsync(pair.Server, $"{{\"jsonrpc\":\"2.0\",\"id\":{request.GetProperty("id").GetInt64()},\"error\":{errorJson}}}");
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => response);
+        Assert.DoesNotContain("private-token", error.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]

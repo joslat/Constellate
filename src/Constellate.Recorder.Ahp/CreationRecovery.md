@@ -22,8 +22,11 @@ or unsigned ticket import.
 Status retains separate monotonic facts: attempted, acknowledged, rejected, ever uncertain,
 cleanup authority claimed and closed. A caller deadline is not a create rejection. The original
 RPC keeps its response correlation until response or transport shutdown, so a late acknowledgement
-can still be observed. A protocol rejection, including SessionAlreadyExists, cannot become cleanup
-authority. Malformed acknowledgements remain uncertain.
+can still be observed. Every correlated explicit RPC error envelope, including SessionAlreadyExists
+and an error with a missing, null, string or out-of-range numeric code, permanently rejects the
+attempt. It cannot become cleanup authority. Malformed error envelopes retain a private immutable
+rejection marker while read-only callers still receive a sanitized protocol-data failure. No server
+payload enters that marker or exception message. Malformed success acknowledgements remain uncertain.
 
 ## Recovery and closure
 
@@ -77,12 +80,27 @@ with `--filter FullyQualifiedName~ShutdownCancelsADefaultTokenCreationWait`,
 dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
 ```
 
-Final result: **71 passed, 0 failed, 0 skipped, exit 0** (622 ms reported test duration).
+Initial result: **71 passed, 0 failed, 0 skipped, exit 0** (622 ms reported test duration).
 Coverage includes ticket-before-write, no public import, positive recovery, absence, scope and
 history rejection, different instance/path/secret, same-endpoint reconnect after shutdown, late
 success, late collision, single cleanup claim, bounded default creation/disposal, recovery after
 an unconfirmed close, and sanitized reverse counts. The existing read-only protocol tests also
 pass. Every test uses synthetic local socket peers; no native endpoint is touched.
+
+Independent review found that malformed explicit RPC errors previously lost their rejection
+classification and could grant recovery after otherwise exact positive snapshots. The regression
+command below failed for all eight variants before the fix (8 failed, 0 passed, exit 1): missing,
+null, string and both out-of-Int32-range codes, plus null, string and array error envelopes.
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~MalformedExplicitCreateErrors" --logger "console;verbosity=minimal"
+```
+
+After preserving the private rejection classification, the full command above passed:
+**84 passed, 0 failed, 0 skipped, exit 0** (791 ms reported test duration). These regressions prove
+that a late explicit malformed error refuses recovery even after exact positive catalogue/session/
+chat snapshots, and that shutdown sends no `disposeSession`. Expanded read-client cases preserve
+`InvalidDataException` and verify that exception text does not expose synthetic server secrets.
 
 Not rerun: the unchanged packaged helper, solution-wide checks, macOS/Linux CI, or any live
 creation/binding/recovery. Independent review and a new explicitly scoped controlled live attempt

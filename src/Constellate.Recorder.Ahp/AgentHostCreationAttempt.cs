@@ -85,7 +85,7 @@ public sealed class AgentHostCreationAttempt
         }
         else if (response?.IsFaulted == true)
         {
-            if (response.Exception?.InnerException is AgentHostRpcException) rejected = true;
+            if (AgentHostRpcConnection.IsRemoteRejection(response.Exception?.InnerException)) rejected = true;
             else uncertain = true;
         }
     }

@@ -264,6 +264,42 @@ public sealed class AgentHostTestSessionLauncherTests
         Assert.False(ticket.Status.CleanupAuthorityClaimed);
     }
 
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"code\":null}")]
+    [InlineData("{\"code\":\"private-collision-secret\"}")]
+    [InlineData("{\"code\":2147483648}")]
+    [InlineData("{\"code\":-2147483649}")]
+    [InlineData("null")]
+    [InlineData("\"private-collision-secret\"")]
+    [InlineData("[]")]
+    public async Task MalformedExplicitCreateErrorsCannotRecoverOrDisposeEvenWithExactPositiveSnapshots(string errorJson)
+    {
+        await using var pair = await Pair.CreateAsync();
+        var (ticket, create, resource) = await UncertainAsync(pair);
+        var server = Task.Run(async () =>
+        {
+            await CatalogueAsync(pair, resource);
+            await AdvertiseAsync(pair, resource, "valid", beforeChatResponse: async () =>
+            {
+                using var error = JsonDocument.Parse(errorJson);
+                await SendAsync(pair.Server, new { jsonrpc = "2.0", id = create.GetProperty("id").GetInt64(), error = error.RootElement });
+                // The peer processes this barrier after the original rejection, before the final positive snapshot.
+                await SendAsync(pair.Server, new { jsonrpc = "2.0", id = 999, method = "requestPermission" });
+                Assert.Equal(-32601, (await ReceiveAsync(pair.Server)).GetProperty("error").GetProperty("code").GetInt32());
+            });
+        });
+        await Assert.ThrowsAsync<InvalidOperationException>(() => pair.Launcher.RecoverAsync(ticket, pair.Timeout.Token));
+        await server;
+        Assert.True(ticket.Status.Rejected);
+        Assert.False(ticket.Status.Acknowledged);
+        Assert.False(ticket.Status.CleanupAuthorityClaimed);
+        var nextRequest = ReceiveAsync(pair.Server);
+        await pair.Launcher.DisposeAsync();
+        Assert.NotNull(await Record.ExceptionAsync(async () => await nextRequest)); // Transport ends without a disposeSession request.
+        Assert.False(ticket.Status.Closed);
+    }
+
     [Fact]
     public async Task DefaultTokenCreationHasAnInternalDeadlineAndShutdownRemainsBoundedWithoutAnAcknowledgement()
     {
@@ -423,7 +459,8 @@ public sealed class AgentHostTestSessionLauncherTests
         });
     }
 
-    private static async Task AdvertiseAsync(Pair pair, string resource, string mismatch, string? workspaceUri = null)
+    private static async Task AdvertiseAsync(Pair pair, string resource, string mismatch, string? workspaceUri = null,
+        Func<Task>? beforeChatResponse = null)
     {
         const string chat = "ahp-chat:/opaque-host-chat";
         var state = new Dictionary<string, object?>
@@ -461,6 +498,7 @@ public sealed class AgentHostTestSessionLauncherTests
         if (mismatch == "queued-message") chatState["queuedMessages"] = new[] { new { text = "synthetic queued message" } };
         if (mismatch == "invalid-queue") chatState["queuedMessages"] = "invalid";
         if (mismatch == "invalid-chat-provider") chatState["provider"] = 42;
+        if (beforeChatResponse is not null) await beforeChatResponse();
         await ReplyAsync(pair.Server, request, new { snapshot = new { resource = chat, state = chatState } });
     }
 

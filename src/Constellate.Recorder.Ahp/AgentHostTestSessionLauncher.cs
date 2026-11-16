@@ -99,7 +99,7 @@ public sealed class AgentHostTestSessionLauncher : IAsyncDisposable
                 if (!original.TryClaim(this, validatedRecovery: false)) throw new InvalidOperationException("Cleanup authority is already claimed.");
                 return owned = new(this, original);
             }
-            catch (AgentHostRpcException) { _ = original.Status; throw; }
+            catch (Exception error) when (AgentHostRpcConnection.IsRemoteRejection(error)) { _ = original.Status; throw; }
             catch { original.MarkUncertain(); throw; }
         }
         finally { operations.Release(); }
@@ -318,7 +318,8 @@ public sealed class AgentHostTestSessionLauncher : IAsyncDisposable
             if (owned is null && attempt is { } original && !original.Status.CleanupAuthorityClaimed && original.Response is { } response)
             {
                 try { await response.WaitAsync(deadline.Token); }
-                catch (Exception error) when (error is OperationCanceledException or IOException) { _ = original.Status; }
+                catch (Exception error) when (error is OperationCanceledException or IOException || AgentHostRpcConnection.IsRemoteRejection(error))
+                { _ = original.Status; }
                 if (original.Status.Acknowledged && original.TryClaim(this, validatedRecovery: false))
                     owned = new(this, original);
             }

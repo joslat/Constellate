@@ -19,6 +19,12 @@ public sealed class AgentHostRpcException(int code) : IOException($"Agent Host r
 /// <summary>Private transport shared by the read observer and the separately scoped test launcher.</summary>
 internal sealed class AgentHostRpcConnection : IAsyncDisposable
 {
+    // Preserve the explicit remote-error classification even when its code is malformed.
+    // The outer exception remains a protocol-data failure for read-only callers.
+    private sealed class RemoteRejectionMarker() : Exception("Agent Host returned an explicit RPC error envelope.");
+    internal static bool IsRemoteRejection(Exception? error) => error is AgentHostRpcException ||
+        error is InvalidDataException { InnerException: RemoteRejectionMarker };
+
     public const int MaxMessageBytes = 4 * 1024 * 1024;
     private static readonly string[] ProtocolVersions = ["1.1.0", "1.0.0", "0.9.0", "0.10.0"];
     private readonly WebSocket socket;
@@ -173,7 +179,7 @@ internal sealed class AgentHostRpcConnection : IAsyncDisposable
                     {
                         completion.TrySetException(error.ValueKind == JsonValueKind.Object && error.TryGetProperty("code", out var code) &&
                             code.ValueKind == JsonValueKind.Number && code.TryGetInt32(out var number)
-                            ? new AgentHostRpcException(number) : new InvalidDataException("Agent Host returned a malformed RPC error."));
+                            ? new AgentHostRpcException(number) : new InvalidDataException("Agent Host returned a malformed RPC error.", new RemoteRejectionMarker()));
                     }
                     else if (message.TryGetProperty("result", out var result)) completion.TrySetResult(result.Clone());
                     else completion.TrySetException(new InvalidDataException("Agent Host response has no result."));
