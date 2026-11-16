@@ -6,7 +6,7 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**H9, D10, F3 and F4 implementation are verified. Active package: C7 source-route qualification audit.**
+**H9, D10, F3 and F4 implementation are verified. Active package: C7 source-route qualification.**
 The live Copilot phase is still open. F8 explicitly retains the required independent account-display
 comparison as blocked; no scope is cut. Later additions have not started. Use the
 [dependency map](dependencies.md) and [dashboard](progress.html); one implementation/evidence
@@ -34,6 +34,10 @@ package remains active with separate reviews and integration.
   harness before proposing one materially configured experiment, with provider enforcement and
   account/billing settings unchanged. No alternative entitlement/free use or new inference is
   claimed. [Route audit scope](reviews/2026-11-16-copilot-route-qualification.md).
+  The read-only audit is complete; private metadata/parser source preparation is active next.
+  No build, metadata query, production routing change or new generation is released by that
+  preparation. C7's dashboard blocker records the still-unproved live-source acceptance separately
+  from the active investigation. Finish this live phase before starting the later additions.
 - Actual four-chat/model/human acceptance and saved story remain open. C4 stays deferred/
   superseded. No date, cut order, core requirement or external gate moves. Standing authority is
   recorded in [build-authority.md](build-authority.md).

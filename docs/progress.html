@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "71ad8a7b0835447a7e6cc39dba7832b38068af57b5602449ab82f2fe229920fd",
-  "updatedAt": "2026-11-16T20:15:42.3773780+00:00",
+  "sourceFingerprint": "e58557b0f2676044f775369b416785a419e9b2a039fc42ae11788d2d707e5a34",
+  "updatedAt": "2026-11-16T20:22:09.0897229+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Observed allowance verified; actual live-source qualification is next.",
-  "summary": "Allowance code/actual headless observation is verified: both reviews, local1307/replay, current878d609 CI1307/0/0 on all3 platforms and one public-App quota observation with3verified-field windows and owned-scope process absence. F8 retains the required independent display comparison as blocked. C7 route-qualification audit is active next within the same live phase; no new inference has run.",
+  "headline": "Recorded loop verified; finish the actual live Copilot loop next.",
+  "summary": "The store, host, recorded replay and controlled workflow are verified. The current build passes 1,307 tests on Windows, macOS and Linux. The live phase is still open: actual source generation and the four-chat story remain unproved. The allowance implementation and actual headless acquisition are verified; F8 retains the required independent account-display comparison.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -152,8 +152,8 @@
   "next": [
     {
       "task": "C7",
-      "title": "Audit a bounded explicitly configured source qualification",
-      "reason": "Default-route quota rejection does not prove all-model rejection. Inspect pinned API/current supported policy/capability evidence and original harness; propose at most one materially configured owned qualification under unchanged provider/account/billing rules, with no admission/free-use claim before actual response."
+      "title": "Qualify the source-generation prerequisite",
+      "reason": "First prepare and review the candidate-only metadata/parser check. Then decide from its evidence whether a separately reviewed generation experiment is justified. Finish the actual four-chat story before starting later additions."
     },
     {
       "task": "F8",
@@ -502,7 +502,7 @@
           "id": "C7",
           "title": "Turns, tools, stops and exact file capture",
           "status": "active",
-          "detail": "The default-routed source request remains historicallyHTTP402/QuotaExceeded before MCP/source; original5attempts retained. Next bounded audit checks whether an explicitly selected standard enabled tool-capable route can be qualified under existing account/plan enforcement. No usable alternative, free entitlement, paid enablement or new inference is claimed; review a concrete experiment before release.",
+          "detail": "Active investigation: prepare a private, metadata-only check for one candidate model and verify how the pinned SDK represents missing tool capability. Live-source acceptance is still blocked by the original HTTP 402 / QuotaExceeded rejection before tools or source capture. No new generation has run; candidate metadata alone cannot establish access.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-16-source-generation-probe.md",
@@ -513,7 +513,15 @@
             "C13",
             "D5"
           ],
-          "requiresGate": "backend"
+          "requiresGate": "backend",
+          "blocker": {
+            "reason": "The actual default-routed Copilot source request returned HTTP 402 / QuotaExceeded before any MCP tool call or file capture. The selected model was not reported. An alternative candidate is being investigated, but its tool capability and actual admission are unproved.",
+            "unblocksWhen": "A separately reviewed, bounded request through ordinary Copilot enforcement produces correlated source, an applied artifact receipt, verified immutable bytes and settled owned cleanup. Metadata or unit tests alone do not clear this blocker.",
+            "evidence": [
+              "reviews/2026-11-16-source-generation-probe.md",
+              "reviews/2026-11-16-copilot-route-qualification.md"
+            ]
+          }
         },
         {
           "id": "C8",
@@ -1135,6 +1143,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "Made phase order and active blockers explicit",
+      "detail": "A-H remain ownership tracks. The dashboard separates completed components from whole-track acceptance and shows task predecessors, phase gates, blocker reasons and unblock conditions. C7 is an active investigation with blocked live-source acceptance; later additions remain planned."
+    },
+    {
+      "title": "Route audit proposes one candidate and a missing-capability prerequisite",
+      "detail": "Retained catalogue maps gpt-6-luna Enabled; current official GA/smaller-task evidence checked. ToolCalls wasnot retained, so candidate-only metadata refresh/pure default checks must precede source/configuration qualification. Original default402 evidence stays; no query/inference or entitlement/free claim is made."
+    },
     {
       "title": "Allowance implementation and actual public-App observation verified",
       "detail": "CurrentCI43944704897 all3originaljobs11suites1307/0/0. Single actual68267 exits0:4ownedemptycontexts,3verified-fieldwindows, pending→reported publicrefresh, private1440x936PNG, originalcleanupjoins. Separateprobe-scope inspection0native/0privateRelate-bridge. F8 preserves missing independent display comparison; C7 bounded route audit is next, no new inference yet."
@@ -2208,7 +2224,7 @@
       "title": "Backend acceptance",
       "state": "verified",
       "tracks": "A / B / C / D / E / H",
-      "reason": "H9accepted:reviews,local1257,currentall-platform1257 and authoredreplay on identical runtime inputs. Publicworkflow may now start.",
+      "reason": "Integrated backend accepted with both independent reviews, passing local and cross-platform tests, and the authored replay. The public live workflow could then proceed.",
       "dependsOn": [
         "recorded"
       ]

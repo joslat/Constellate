@@ -17,6 +17,31 @@ The same distinction applies to every track: verified components, current-phase 
 and whole-track completion are separate claims. D3's ledger Memory view is also distinct from
 G's later retrieval/indexing layer.
 
+## How work is selected
+
+Finish one usable delivery phase before starting its successor. Within that phase, select the
+smallest package that removes the next obstacle to demonstrating the complete loop. Its owner
+implements it, two independent reviewers check correctness and design, and the coordinator
+integrates and verifies it. A finished component does not close an unfinished live demonstration.
+
+| Open work | Why it belongs later | What releases it |
+|---|---|---|
+| A6: live persistence/recovery | Needs actual captured sessions, file versions and checks | C7's live source evidence, then the joint live run |
+| A7: same-store memory | Tests the memory integration, not the core ledger alone | The ordered memory phase and G1/G2 |
+| B8 / C8 / D6 / E6 | Different checks on the same real checkpoint story | Actual source generation, followed by the four-chat run |
+| C10-C12 | Add orchestration, worktrees and another harness | Each previous delivery phase passes first |
+| A9 / H4-H8 | Turn the frozen product into a reproducible release | Feature freeze and the release prerequisites |
+
+Parallelization is a permitted implementation technique inside the active package; it is not
+the reason for starting later features. Do not keep unrelated features active to make every
+track appear busy. Current priority is actual live-source qualification and the complete live
+story. Bound external-access investigations, preserve failed evidence and avoid repeating an
+unchanged rejected request. The required independent gauge comparison remains separately open.
+
+An active investigation can still have blocked acceptance. C7 therefore records both its current
+metadata-preparation work and the provider rejection preventing live-source acceptance. Its
+blocker clears only with observed source/capture evidence, not a catalogue entry or a green test.
+
 ## Delivery graph
 
 ```mermaid
