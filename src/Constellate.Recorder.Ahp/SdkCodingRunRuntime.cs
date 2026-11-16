@@ -1,0 +1,56 @@
+using GitHub.Copilot;
+using GitHub.Copilot.Rpc;
+
+#pragma warning disable GHCP001 // Pinned typed auth/options/metadata surface; no generic RPC is exposed.
+
+namespace Constellate.Recorder.Ahp;
+
+internal sealed class SdkCodingRunRuntime : ICodingRunRuntime
+{
+    private readonly CopilotClient client;
+    private readonly OwnedSdkShutdown shutdown;
+    internal SdkCodingRunRuntime(CopilotClientOptions options)
+    { client = new(options); shutdown = new(client.ForceStopAsync, () => client.DisposeAsync().AsTask()); }
+    public Task StartAsync(CancellationToken ct) => client.StartAsync(ct);
+    public async Task<bool> ClientAuthenticatedAsync(CancellationToken ct) => (await client.GetAuthStatusAsync(ct)).IsAuthenticated;
+    public Task StopAsync(CancellationToken ct) => shutdown.WaitAsync(ct);
+    public ICodingContextRuntime Context(CodingRole role, Action<SessionEvent> onEvent, Func<string, CodingSourceTools> sourceTools) =>
+        new Session(client, onEvent, sourceTools);
+
+    private sealed class Session(CopilotClient client, Action<SessionEvent> onEvent, Func<string, CodingSourceTools> sourceTools) : ICodingContextRuntime
+    {
+        private CopilotSession? session;
+        public Task StartAsync(CancellationToken ct) => Task.CompletedTask; // The run already owns/starts the one client.
+        public async Task<string> CreateAsync(SessionConfig config, CancellationToken ct)
+        {
+            config.OnEvent = onEvent;
+            config.Tools = [.. sourceTools(config.SessionId!).Definitions];
+            session = await client.CreateSessionAsync(config, ct); return session.SessionId;
+        }
+        public async Task<EmptyCopilotFacts> ReadAsync(string sessionId, CancellationToken ct) =>
+            SdkEmptyCopilotRuntime.FromReported(await client.GetSessionMetadataAsync(sessionId, ct), await session!.GetEventsAsync(ct));
+        public Task DetachAsync(CancellationToken ct) => session!.DisposeAsync().AsTask().WaitAsync(ct);
+        public Task DeleteAsync(string sessionId, CancellationToken ct) => client.DeleteSessionAsync(sessionId, ct);
+        public Task StopAsync(CancellationToken ct) => throw new InvalidOperationException("Only the coding run owns runtime shutdown.");
+        public Task StartMindBridgeAsync(McpStdioServerConfig config, CancellationToken ct) =>
+            session!.Rpc.Mcp.StartServerAsync(MindBridgeProtocol.ServerName, MindBridgeProtocol.WireConfig(config), ct);
+        public async Task<(bool Running, string[] Tools)> ReadMindBridgeAsync(CancellationToken ct)
+        {
+            var running = await session!.Rpc.Mcp.IsServerRunningAsync(MindBridgeProtocol.ServerName, ct);
+            if (!running.Running) return (false, []);
+            return (true, (await session.Rpc.Mcp.ListToolsAsync(MindBridgeProtocol.ServerName, ct)).Tools.Select(tool => tool.Name).ToArray());
+        }
+        public Task StopMindBridgeAsync(CancellationToken ct) => session!.Rpc.Mcp.StopServerAsync(MindBridgeProtocol.ServerName, ct);
+        public async Task<bool> SessionAuthenticatedAsync(CancellationToken ct) => (await session!.Rpc.GitHubAuth.GetStatusAsync(ct)).IsAuthenticated;
+        public async Task<IReadOnlyList<CodingToolMetadata>?> ReadToolsAsync(CancellationToken ct)
+        {
+            await session!.Rpc.Tools.InitializeAndValidateAsync(ct);
+            return (await session.Rpc.Tools.GetCurrentMetadataAsync(ct)).Tools?.Select(tool =>
+                new CodingToolMetadata(tool.Name, tool.NamespacedName, tool.McpServerName, tool.McpToolName)).ToArray();
+        }
+        public async Task<bool> SetOfferAsync(IReadOnlyList<string> names, CancellationToken ct) =>
+            (await session!.Rpc.Options.UpdateAsync(availableTools: names.ToList(), toolFilterPrecedence: OptionsUpdateToolFilterPrecedence.Excluded,
+                askUserDisabled: true, enableHostGitOperations: false, enableSessionStore: false, enableSkills: false,
+                skipCustomInstructions: true, cancellationToken: ct)).Success;
+    }
+}
