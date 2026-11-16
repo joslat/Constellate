@@ -68,8 +68,13 @@ public sealed class AgentMemoryCompatibilityTests(ITestOutputHelper output)
 
         // Exercise the same helper's paired-turn wire using synthetic Claude-shaped input, not a live Claude session.
         var pairedConfig = await fixture.ConfigAsync("claude", fixture.PairToken, "paired", ct);
-        await fixture.InvokeAsync(pairedConfig, new { hook_event_name = "UserPromptSubmit", session_id = "synthetic-pair",
+        var captured = await fixture.InvokeAsync(pairedConfig, new { hook_event_name = "UserPromptSubmit", session_id = "synthetic-pair",
             prompt_id = "pair-turn", prompt = "Synthetic paired turn", cwd = fixture.Checkout }, ct: ct);
+        var captureSkipped = captured.TryGetProperty("systemMessage", out var captureNotice) &&
+            captureNotice.GetString()!.StartsWith("Memory hook skipped:", StringComparison.Ordinal);
+        output.WriteLine($"Synthetic paired capture: genericFailure={captureSkipped}; pendingStateFiles={fixture.PairedStateFileCount}; privateStateHasRedirectedAncestor={fixture.PrivateStateHasRedirectedAncestor}. No helper text/path printed.");
+        Assert.True(!captureSkipped && fixture.PairedStateFileCount == 1,
+            "Published paired helper did not persist its synthetic capture; see structural state diagnostics.");
         var completed = await fixture.InvokeAsync(pairedConfig, new { hook_event_name = "Stop", session_id = "synthetic-pair",
             prompt_id = "pair-turn", last_assistant_message = "Synthetic paired reply", cwd = fixture.Checkout }, ct: ct);
         Assert.True(completed.TryGetProperty("systemMessage", out var notice) && notice.GetString()!.Contains("queued", StringComparison.Ordinal),
@@ -213,7 +218,7 @@ public sealed class AgentMemoryCompatibilityTests(ITestOutputHelper output)
                 .Single(item => item.Key == "HookHelperPackageRoot").Value!;
             var helper = Directory.EnumerateFiles(Path.Combine(packageRoot, "tools"), "AgentMemory.McpHost.dll", SearchOption.AllDirectories).Single();
             var run = Path.Combine(root.FullName, "tests", "Constellate.Recorder.Hooks.Tests", "obj", "helper-spike", Guid.NewGuid().ToString("N"));
-            var privateDirectory = Path.Combine(Path.GetTempPath(), "constellate-helper-" + Guid.NewGuid().ToString("N"));
+            var privateDirectory = Path.Combine(PhysicalTemporaryRoot(), "constellate-helper-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(privateDirectory);
             RelateProcess? process = null;
             RelateMindStore? store = null;
@@ -250,6 +255,19 @@ public sealed class AgentMemoryCompatibilityTests(ITestOutputHelper output)
             var client = new HttpClient { BaseAddress = Host.Address };
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             return client;
+        }
+
+        public int PairedStateFileCount => Directory.Exists(Path.Combine(privateDirectory, "paired-state"))
+            ? Directory.EnumerateFiles(Path.Combine(privateDirectory, "paired-state"), "turn-*.json").Count() : 0;
+
+        public bool PrivateStateHasRedirectedAncestor
+        {
+            get
+            {
+                for (var directory = new DirectoryInfo(privateDirectory); directory is not null; directory = directory.Parent)
+                    if ((directory.Attributes & FileAttributes.ReparsePoint) != 0) return true;
+                return false;
+            }
         }
 
         public async Task StartSessionAsync(string session, string token, string id, CancellationToken ct)
@@ -331,10 +349,28 @@ public sealed class AgentMemoryCompatibilityTests(ITestOutputHelper output)
 
         private static void DeletePrivateDirectory(string directory)
         {
-            var temporaryRoot = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            var temporaryRoot = PhysicalTemporaryRoot().TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
             var target = Path.GetFullPath(directory);
             if (target.StartsWith(temporaryRoot + "constellate-helper-", StringComparison.OrdinalIgnoreCase) && Directory.Exists(target))
                 Directory.Delete(target, recursive: true);
+        }
+
+        private static string PhysicalTemporaryRoot()
+        {
+            // The unchanged helper rejects every symlink ancestor of writable state. On macOS
+            // /var is a link to /private/var, so Path.GetFullPath(temp) alone is insufficient.
+            var path = Path.GetFullPath(Path.GetTempPath());
+            var resolved = Path.GetPathRoot(path)!;
+            foreach (var segment in path[resolved.Length..].Split(
+                [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries))
+            {
+                var directory = new DirectoryInfo(Path.Combine(resolved, segment));
+                resolved = (directory.Attributes & FileAttributes.ReparsePoint) != 0
+                    ? directory.ResolveLinkTarget(returnFinalTarget: true)?.FullName
+                        ?? throw new IOException("Cannot resolve the private helper state's temporary root.")
+                    : directory.FullName;
+            }
+            return resolved;
         }
     }
 }

@@ -158,7 +158,7 @@ public sealed class AgentHostReadClientTests
 
         public static async Task<Pair> CreateAsync()
         {
-            var name = "constellate-ahp-test-" + Guid.NewGuid().ToString("N");
+            var name = "ca" + Guid.NewGuid().ToString("N")[..8];
             var server = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
             var client = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous);
             await Task.WhenAll(server.WaitForConnectionAsync(), client.ConnectAsync());
