@@ -201,13 +201,18 @@ internal sealed class ObservedSourceBuild
             if (value is null || value.Length > 8_192) throw new InvalidDataException();
             return value;
         }
+        var phase = "arguments";
         try
         {
             if (args is ["control", var controlPath])
             {
+                phase = "control-export";
                 var text = Summary(DurableStateFile.Input());
+                var empty = Summary([]);
+                var subset = Summary(DurableStateFile.Input().Reverse().Take(3));
+                phase = "control-receipt";
                 Receipt(controlPath, new { ProcessId = Environment.ProcessId, Summary = text, ControlSummary = text,
-                    EmptySummary = Summary([]), SubsetSummary = Summary(DurableStateFile.Input().Reverse().Take(3)) });
+                    EmptySummary = empty, SubsetSummary = subset });
                 return 0;
             }
             if (args.Length is not (3 or 5) || args[0] is not ("interrupt" or "resume")) return 2;
@@ -224,14 +229,31 @@ internal sealed class ObservedSourceBuild
                 }
             }
             var state = new DurableStateFile(statePath);
+            phase = "import";
             CheckpointLab.Live.ImportBatch.Run(state, DurableStateFile.Input(), AtBoundary);
             if (args[0] == "interrupt") return 3;
             if (new FileInfo(statePath).Length > 1_048_576) throw new InvalidDataException();
+            phase = "recovered-export";
+            var recovered = Summary(state.Read().Rows);
+            phase = "repeated-control";
+            var control = Summary(DurableStateFile.Input());
+            phase = "resume-receipt";
             Receipt(args[2], new { ProcessId = Environment.ProcessId,
-                Summary = Summary(state.Read().Rows),
-                ControlSummary = Summary(DurableStateFile.Input()) });
+                Summary = recovered, ControlSummary = control });
             return 0;
         }
-        catch (Exception) { return 2; }
+        catch (Exception error)
+        {
+            var category = error switch
+            {
+                InvalidDataException => "data", IOException => "io", UnauthorizedAccessException => "access",
+                OperationCanceledException => "cancelled", ArgumentException => "argument", _ => "other"
+            };
+            // Private bounded stderr only; exception messages, stacks, paths and source never enter this line.
+            try { Console.Error.WriteLine("source-recovery-fault phase=" + phase + " category=" + category +
+                " hresult=" + error.HResult.ToString("X8", System.Globalization.CultureInfo.InvariantCulture)); }
+            catch (Exception) { } // Diagnostic failure must preserve the original fixed failure exit code.
+            return 2;
+        }
         """;
 }

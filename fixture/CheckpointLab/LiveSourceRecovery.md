@@ -174,3 +174,42 @@ Focused verification passes11tests,0failed/skipped,exit0,13seconds. Full fixture
 was polled to terminal completion. The four-path increment awaits independent correctness/design reviews.
 No actual model-generated source, SDK/auth/model/native UI or reference-project run is claimed.
 Unix execution, new App integration and solution-wide verification remain unrun in this slice.
+
+### Private worker fault diagnostics
+
+One integrated full-solution run onfefee95 failed the repeated-exporter-control test while a later
+single diagnostic run passed. That pass was not a fix or root-cause evidence. Read-only inspection
+of the original controlled test artifacts found a successful build, correct initial exporter probes,
+the row17/Before receipt, no resumed receipt, durable cursor23 with22rows and a complete pending
+cursor24 write with the same22rows. This locates divergence during resumed importer persistence
+before the repeated exporter control. It does not identify the original exception or establish a
+sharing violation, timeout, transient failure or defect in the exporter prerequisite.
+
+The worker had discarded every caught exception and returned2 with empty stderr. This scoped
+observability correction retains that same failure exit and emits one short line to the existing
+bounded private stderr log: a closed worker phase, a closed category and numeric32-bit HResult.
+Phases describe arguments, control export/receipt, importer, recovered export, repeated control and
+resume receipt. Categories are data, io, access, cancelled, argument or other. Arbitrary exception
+types, messages, stacks, paths and source never enter this diagnostic line. Diagnostic output failure
+does not replace the original exit code. There is no change to durability, exporter checks, measurement,
+deadlines, retries, host selection or cleanup; a failed worker still produces no measurement.
+
+If the repeated-control test itself fails unexpectedly, a best-effort `failure-context.json` under its
+private owned test work directory retains only the generated run basename, last-started process
+stage, fixed outer exception category/HResult and receipt/pending-file presence. It neither reads
+nor republishes stderr/source/exception message text, records no absolute path, and is bounded by
+its fixed schema plus a validated GUID run basename. It never masks the original assertion or
+execution failure. The existing exact exception, exporter-control and wrong23-row assertions remain.
+
+```powershell
+dotnet test fixture/CheckpointLab/Tests/CheckpointLab.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~OwnedWorkerFaultDiagnostics|FullyQualifiedName~FailureContextKeepsBounded" --logger "console;verbosity=minimal"
+dotnet test fixture/CheckpointLab/Tests/CheckpointLab.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+```
+
+The four new requirements first failed4/0,exit1, then passed4/0/0,exit0,9seconds. They deliberately
+throw controlled errors in import/control-export/repeated-control and prove fixed diagnostics,
+privacy and no resumed receipt/measurement. Full fixture verification passes52tests,0failed/skipped,
+exit0,95seconds:48baseline plus4new cases. Original26918full-suite handle was polled to terminal
+completion. The three-path increment remains uncommitted for independent correctness/design reviews. Original failure artifacts
+are untouched and the original cause remains unknown. No unchanged original-case rerun beyond the
+authorized full suite, model-generated source, SDK/auth/model/native UI or reference execution occurred.

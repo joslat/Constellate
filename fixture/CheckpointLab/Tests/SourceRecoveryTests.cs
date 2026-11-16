@@ -10,6 +10,47 @@ namespace CheckpointLab.Tests;
 [Collection("Source recovery environment")]
 public sealed class SourceRecoveryTests
 {
+    [Theory]
+    [InlineData("import")] [InlineData("control-export")] [InlineData("repeated-control")]
+    public async Task OwnedWorkerFaultDiagnosticsRetainOnlyFixedPhaseCategoryAndHResultWithoutAMeasurement(string phase)
+    {
+        const string secret = "private-controlled-secret-path-message";
+        var importer = Importer(false, phase == "import"
+            ? "if (Environment.GetCommandLineArgs().Contains(\"resume\")) throw new IOException(\"" + secret + "\");" : "");
+        var exporter = phase switch
+        {
+            "control-export" => Exporter("if (rows.Count() == 24) throw new IOException(\"" + secret + "\");" + CorrectExporterBody),
+            "repeated-control" => Exporter("if (Environment.GetCommandLineArgs().Contains(\"resume\") && rows.Count() == 24) throw new InvalidOperationException(\"" + secret + "\");" + CorrectExporterBody),
+            _ => null
+        };
+        var files = await InputsAsync(importer, exporter);
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work));
+        var run = Assert.IsType<string>(error.Data["SourceRecoveryRunDirectory"]);
+        var stage = phase == "control-export" ? "control" : "resume";
+        var text = await File.ReadAllTextAsync(Path.Combine(run, stage + ".stderr.log"));
+        Exception expected = phase == "repeated-control" ? new InvalidOperationException() : new IOException();
+        var category = phase == "repeated-control" ? "other" : "io";
+        Assert.Equal("source-recovery-fault phase=" + phase + " category=" + category + " hresult=" +
+            expected.HResult.ToString("X8", System.Globalization.CultureInfo.InvariantCulture) + Environment.NewLine, text);
+        Assert.DoesNotContain(secret, text, StringComparison.Ordinal); Assert.DoesNotContain(files.Work, text, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(run, "resumed.json")));
+        if (stage == "control") Assert.False(File.Exists(Path.Combine(run, "fault.json")));
+    }
+
+    [Fact]
+    public async Task FailureContextKeepsBoundedPrivateRunCorrelationWithoutCopyingExceptionOrWorkerText()
+    {
+        var files = await InputsAsync(Importer(false)); var run = Path.Combine(files.Work, "source-recovery-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(run); await File.WriteAllTextAsync(Path.Combine(run, "resume.stderr.log"), "private-controlled-secret-worker-text");
+        await WriteFailureContextAsync(files, new InvalidOperationException("private-controlled-secret-exception"));
+        var text = await File.ReadAllTextAsync(Path.Combine(files.Work, "failure-context.json"));
+        Assert.InRange(Encoding.UTF8.GetByteCount(text), 1, 2048); Assert.DoesNotContain("private-controlled-secret", text, StringComparison.Ordinal);
+        Assert.DoesNotContain(files.Work, text, StringComparison.Ordinal);
+        using var json = JsonDocument.Parse(text); Assert.Equal(Path.GetFileName(run), json.RootElement.GetProperty("Run").GetString());
+        Assert.Equal("resume", json.RootElement.GetProperty("Stage").GetString());
+        Assert.Equal("other", json.RootElement.GetProperty("Category").GetString());
+    }
+
     [Fact]
     public async Task ExplicitDotnetHostRunsBuildAndEveryWorkerWithoutReadingOrMutatingAmbientHostSelection()
     {
@@ -229,11 +270,21 @@ public sealed class SourceRecoveryTests
             if (Environment.GetCommandLineArgs().Contains("resume") && rows.Count() == 24)
                 return "rows=23; first=1; last=24";
             """ + CorrectExporterBody));
-        var error = await Assert.ThrowsAsync<InvalidDataException>(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work));
-        Assert.Contains("exporter control", error.Message, StringComparison.OrdinalIgnoreCase);
-        var directory = Assert.IsType<string>(error.Data["SourceRecoveryRunDirectory"]);
-        using var actual = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(directory, "resumed.json")));
-        Assert.Equal("rows=23; first=1; last=24", actual.RootElement.GetProperty("ControlSummary").GetString());
+        Exception? executionFailure = null;
+        try
+        {
+            executionFailure = await Record.ExceptionAsync(() => SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work));
+            var error = Assert.IsType<InvalidDataException>(executionFailure);
+            Assert.Contains("exporter control", error.Message, StringComparison.OrdinalIgnoreCase);
+            var directory = Assert.IsType<string>(error.Data["SourceRecoveryRunDirectory"]);
+            using var actual = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(directory, "resumed.json")));
+            Assert.Equal("rows=23; first=1; last=24", actual.RootElement.GetProperty("ControlSummary").GetString());
+        }
+        catch (Exception failure)
+        {
+            try { await WriteFailureContextAsync(files, executionFailure ?? failure); } catch (Exception diagnosticFailure) when (diagnosticFailure is not OutOfMemoryException) { }
+            throw;
+        }
     }
 
     [Theory]
@@ -422,6 +473,27 @@ public sealed class SourceRecoveryTests
     }
 
     private sealed record Inputs(SourceArtifact Importer, SourceArtifact Exporter, string Work);
+    private static async Task WriteFailureContextAsync(Inputs files, Exception failure)
+    {
+        const string prefix = "source-recovery-";
+        var runs = Directory.EnumerateDirectories(files.Work, prefix + "*").Where(path =>
+            Guid.TryParseExact(Path.GetFileName(path).AsSpan(prefix.Length), "N", out _)).Take(2).ToArray();
+        var run = runs.Length == 1 ? runs[0] : null;
+        bool Has(string name) => run is not null && File.Exists(Path.Combine(run, name));
+        var stage = new[] { "resume", "interrupt", "control", "build" }.FirstOrDefault(value => Has(value + ".stderr.log")) ?? "not-reported";
+        var category = failure switch
+        {
+            InvalidDataException => "data", IOException => "io", TimeoutException => "timeout",
+            OperationCanceledException => "cancelled", ArgumentException => "argument", _ => "other"
+        };
+        var text = JsonSerializer.Serialize(new
+        {
+            Test = "RepeatedAllInputControl", Run = run is null ? null : Path.GetFileName(run), Stage = stage,
+            Category = category, failure.HResult, ControlReceipt = Has("control.json"), FaultReceipt = Has("fault.json"),
+            ResumedReceipt = Has("resumed.json"), PendingState = Has("import-state.json.pending")
+        });
+        await File.WriteAllTextAsync(Path.Combine(files.Work, "failure-context.json"), text);
+    }
     private static async Task<Inputs> InputsAsync(string importer, string? exporter = null)
     {
         var directory = Path.Combine(AppContext.BaseDirectory, "SourceRuns", Guid.NewGuid().ToString("N"));
