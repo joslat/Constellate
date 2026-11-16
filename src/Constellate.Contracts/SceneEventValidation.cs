@@ -1,0 +1,310 @@
+using System.Text.Json;
+
+namespace Constellate.Contracts;
+
+/// <summary>
+/// Shared structural validation for the recorded-loop contract. A recognized payload grants no
+/// projection capability: host authorization and the store's trusted application context decide effects.
+/// </summary>
+public static class SceneEventValidation
+{
+    public static void ValidateEnvelope(SceneEvent observed)
+    {
+        if (observed.Seq < 0) Invalid("Sequence cannot be negative.");
+        Identifier(observed.SourceId);
+        Identifier(observed.Workspace);
+        if (observed.Session is not null) Identifier(observed.Session);
+        if (!Enum.IsDefined(observed.Harness) || !Enum.IsDefined(observed.Kind) || !Enum.IsDefined(observed.How))
+            Invalid("Event contains an unknown enum value.");
+        if (observed.Payload.ValueKind != JsonValueKind.Object) Invalid("Payload must be an object.");
+        SceneEventJson.RejectDuplicateProperties(observed.Payload);
+    }
+
+    /// <returns>True for a defined loop payload; false for a retained raw-only payload.</returns>
+    public static bool ValidatePayload(SceneEvent observed)
+    {
+        ValidateEnvelope(observed);
+        var payload = observed.Payload;
+        switch (observed.Kind)
+        {
+            case SceneKind.SettingsChanged when HasAny(payload, "Workspace", "Task", "Harness", "Decision", "Revision"):
+                Object(payload, [], ["Workspace", "Task", "Harness", "Decision", "Revision"]);
+                if (payload.TryGetProperty("Workspace", out var workspace))
+                {
+                    Object(workspace, ["id", "name"]);
+                    Identifier(workspace, "id"); Text(workspace, "name", ContractLimits.MaxIdentifierLength);
+                    if (workspace.GetProperty("id").GetString() != observed.Workspace)
+                        Invalid("Bootstrap workspace must match the envelope.");
+                }
+                if (payload.TryGetProperty("Task", out var task))
+                {
+                    Object(task, ["id", "goal"]);
+                    Identifier(task, "id"); Text(task, "goal", ContractLimits.MaxRevisionTextLength);
+                }
+                if (payload.TryGetProperty("Harness", out var harness))
+                {
+                    Object(harness, ["id", "name"]);
+                    Identifier(harness, "id"); Text(harness, "name", ContractLimits.MaxIdentifierLength);
+                }
+                var hasDecision = payload.TryGetProperty("Decision", out var decision);
+                var hasRevision = payload.TryGetProperty("Revision", out var revision);
+                if (hasDecision != hasRevision) Invalid("Bootstrap decision and revision must occur together.");
+                if (hasDecision)
+                {
+                    Decision(decision);
+                    Revision(revision, requireText: true, requireState: !IsString(revision, "basis", "agent-inferred"));
+                    if (IsString(revision, "basis", "user-stated")) OneOf(revision, "state", "approved");
+                    PrimaryTimestamp(revision, "at", observed.At);
+                }
+                return true;
+
+            case SceneKind.SessionStarted:
+                RequireSession(observed);
+                Object(payload, [], ["role", "Task"]);
+                if (payload.TryGetProperty("role", out var role) && role.ValueKind != JsonValueKind.Null)
+                    Identifier(payload, "role");
+                if (payload.TryGetProperty("Task", out var sessionTask)) IdObject(sessionTask);
+                return true;
+
+            case SceneKind.SessionEnded:
+                RequireSession(observed);
+                Object(payload, []);
+                return true;
+
+            case SceneKind.ToolReturned when IsString(payload, "tool", "read_decision"):
+                RequireSession(observed);
+                Object(payload, ["tool", "key", "Packet", "Revision", "basis"]);
+                Identifier(payload, "key"); IdObject(payload.GetProperty("Packet")); IdObject(payload.GetProperty("Revision"));
+                OneOf(payload, "basis", "tool returned");
+                return true;
+
+            case SceneKind.ToolReturned when IsString(payload, "tool", "recall"):
+                RequireSession(observed);
+                Object(payload, ["tool", "Packet", "Revision", "basis"]);
+                IdObject(payload.GetProperty("Packet"));
+                var recalled = payload.GetProperty("Revision");
+                if (recalled.ValueKind != JsonValueKind.Array || recalled.GetArrayLength() < 1 ||
+                    recalled.GetArrayLength() > ContractLimits.MaxPacketRevisions)
+                    Invalid("Recall must identify a bounded, nonempty set of revisions.");
+                foreach (var included in recalled.EnumerateArray()) IdObject(included);
+                OneOf(payload, "basis", "hook returned");
+                return true;
+
+            case SceneKind.FileWritten:
+                RequireSession(observed);
+                Object(payload, ["Artifact"], ["SUPERSEDES"]);
+                var artifacts = payload.GetProperty("Artifact");
+                if (artifacts.ValueKind == JsonValueKind.Array)
+                {
+                    if (artifacts.GetArrayLength() == 0) Invalid("A file-write array cannot be empty.");
+                    foreach (var artifact in artifacts.EnumerateArray()) FileArtifact(artifact);
+                    if (payload.TryGetProperty("SUPERSEDES", out _) && artifacts.GetArrayLength() != 1)
+                        Invalid("Supersession must identify one new artifact.");
+                }
+                else FileArtifact(artifacts);
+                OptionalIdentifier(payload, "SUPERSEDES");
+                return true;
+
+            case SceneKind.CheckRecorded:
+                Object(payload, ["Check", "Artifact"]);
+                var check = payload.GetProperty("Check");
+                Object(check, ["id", "passed", "at"], ["faultRow", "boundary", "rowCount", "missing"]);
+                Identifier(check, "id"); Boolean(check, "passed"); PrimaryTimestamp(check, "at", observed.At);
+                OptionalInteger(check, "faultRow", minimum: 1, maximum: int.MaxValue);
+                OptionalInteger(check, "rowCount", minimum: 0);
+                if (check.TryGetProperty("boundary", out _)) OneOf(check, "boundary", "before", "after");
+                if (check.TryGetProperty("missing", out var missing))
+                {
+                    if (missing.ValueKind != JsonValueKind.Array) Invalid("Missing rows must be an array.");
+                    foreach (var row in missing.EnumerateArray()) Integer(row, 1, int.MaxValue);
+                }
+                IdObject(payload.GetProperty("Artifact"));
+                return true;
+
+            case SceneKind.InputNeeded when payload.TryGetProperty("Revision", out _):
+                RequireSession(observed);
+                Object(payload, ["Decision", "Revision", "PROPOSED_BY"], ["SUPPORTED_BY"]);
+                Decision(payload.GetProperty("Decision"));
+                var proposed = payload.GetProperty("Revision");
+                Revision(proposed, requireText: false, requireState: true);
+                OneOf(proposed, "state", "proposed");
+                if (proposed.TryGetProperty("at", out _)) PrimaryTimestamp(proposed, "at", observed.At);
+                Identifier(payload, "PROPOSED_BY");
+                EvidenceIds(payload);
+                return true;
+
+            case SceneKind.InputAnswered when payload.TryGetProperty("Decision", out _):
+                Object(payload, ["Decision", "Revision", "Interaction"], ["SUPERSEDES", "PROPOSED_BY", "SUPPORTED_BY"]);
+                Decision(payload.GetProperty("Decision"));
+                var approved = payload.GetProperty("Revision");
+                Revision(approved, requireText: true, requireState: true);
+                OneOf(approved, "state", "approved"); OneOf(approved, "basis", "user-stated");
+                PrimaryTimestamp(approved, "at", observed.At);
+                var words = payload.GetProperty("Interaction");
+                Interaction(words);
+                // Approval can reference words captured by an earlier TurnEnded event.
+                if (Timestamp(words, "at") > observed.At) Invalid("Approval cannot reference future composer words.");
+                if (!string.Equals(approved.GetProperty("text").GetString(), words.GetProperty("text").GetString(), StringComparison.Ordinal))
+                    Invalid("Approved revision text must equal the exact recorded interaction text.");
+                OptionalIdentifier(payload, "SUPERSEDES"); OptionalIdentifier(payload, "PROPOSED_BY"); EvidenceIds(payload);
+                return true;
+
+            case SceneKind.InputAnswered when payload.TryGetProperty("Packet", out _):
+                RequireSession(observed);
+                Object(payload, ["Packet", "Revision", "basis"]);
+                IdObject(payload.GetProperty("Packet")); IdObject(payload.GetProperty("Revision"));
+                OneOf(payload, "basis", "sent by you");
+                return true;
+
+            case SceneKind.TurnEnded when payload.TryGetProperty("Interaction", out _):
+                Object(payload, ["Interaction"]);
+                Interaction(payload.GetProperty("Interaction"));
+                PrimaryTimestamp(payload.GetProperty("Interaction"), "at", observed.At);
+                return true;
+
+            default:
+                return false;
+        }
+    }
+
+    public static void ValidateEventPage(long afterSeq, int pageSize)
+    {
+        if (afterSeq < 0 || pageSize < 1 || pageSize > ContractLimits.MaxEventPageSize)
+            Invalid("Event page bounds are invalid.");
+    }
+
+    private static void RequireSession(SceneEvent observed)
+    {
+        if (observed.Session is null) Invalid("This event payload requires a session.");
+    }
+
+    private static void Decision(JsonElement value)
+    {
+        Object(value, ["key"], ["scope"]);
+        Identifier(value, "key");
+        if (value.TryGetProperty("scope", out _)) OneOf(value, "scope", "workspace");
+    }
+
+    private static void Revision(JsonElement value, bool requireText, bool requireState)
+    {
+        Object(value, ["id"], ["text", "basis", "state", "at"]);
+        Identifier(value, "id");
+        if (requireText || value.TryGetProperty("text", out _))
+            Text(value, "text", ContractLimits.MaxRevisionTextLength);
+        if (requireText || value.TryGetProperty("basis", out _))
+            OneOf(value, "basis", "user-stated", "agent-inferred", "tool-observed");
+        if (requireText || value.TryGetProperty("at", out _)) Timestamp(value, "at");
+        if (requireState || value.TryGetProperty("state", out _))
+            OneOf(value, "state", "proposed", "approved", "superseded");
+    }
+
+    private static void Interaction(JsonElement value)
+    {
+        Object(value, ["id", "author", "text", "at"]);
+        Identifier(value, "id"); Identifier(value, "author");
+        Text(value, "text", ContractLimits.MaxRevisionTextLength); Timestamp(value, "at");
+    }
+
+    private static void FileArtifact(JsonElement value)
+    {
+        Object(value, ["id", "path", "digest"], ["commit"]);
+        Identifier(value, "id");
+        Text(value, "path", ContractLimits.MaxRevisionTextLength); Text(value, "digest", ContractLimits.MaxIdentifierLength);
+        OptionalIdentifier(value, "commit");
+    }
+
+    private static void IdObject(JsonElement value)
+    {
+        Object(value, ["id"]);
+        Identifier(value, "id");
+    }
+
+    private static void EvidenceIds(JsonElement value)
+    {
+        if (!value.TryGetProperty("SUPPORTED_BY", out var evidence)) return;
+        if (evidence.ValueKind == JsonValueKind.String) { Identifier(evidence.GetString()); return; }
+        if (evidence.ValueKind != JsonValueKind.Array || evidence.GetArrayLength() > ContractLimits.MaxEvidenceReferences)
+            Invalid("Evidence must contain bounded Check references.");
+        foreach (var check in evidence.EnumerateArray())
+        {
+            if (check.ValueKind != JsonValueKind.String) Invalid("Evidence references must be identifiers.");
+            Identifier(check.GetString());
+        }
+    }
+
+    private static void Object(JsonElement value, string[] required, string[]? optional = null)
+    {
+        if (value.ValueKind != JsonValueKind.Object) Invalid("A payload member must be an object.");
+        foreach (var name in required)
+            if (!value.TryGetProperty(name, out _)) Invalid("A required payload member is absent.");
+        foreach (var property in value.EnumerateObject())
+            if (!required.Contains(property.Name, StringComparer.Ordinal) &&
+                !(optional?.Contains(property.Name, StringComparer.Ordinal) ?? false))
+                Invalid("An unapproved payload member is present.");
+    }
+
+    private static bool HasAny(JsonElement value, params string[] names) =>
+        names.Any(name => value.TryGetProperty(name, out _));
+
+    private static bool IsString(JsonElement value, string name, string expected) =>
+        value.ValueKind == JsonValueKind.Object && value.TryGetProperty(name, out var item) &&
+        item.ValueKind == JsonValueKind.String && item.GetString() == expected;
+
+    private static void Identifier(JsonElement value, string name) => Text(value, name, ContractLimits.MaxIdentifierLength);
+    private static void Identifier(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value.Length > ContractLimits.MaxIdentifierLength)
+            Invalid("An identifier is blank or too long.");
+    }
+
+    private static void OptionalIdentifier(JsonElement value, string name)
+    {
+        if (value.TryGetProperty(name, out _)) Identifier(value, name);
+    }
+
+    private static void Text(JsonElement value, string name, int maximum)
+    {
+        if (!value.TryGetProperty(name, out var item) || item.ValueKind != JsonValueKind.String)
+            Invalid("A text payload member is required.");
+        var text = item.GetString();
+        if (string.IsNullOrWhiteSpace(text) || text.Length > maximum) Invalid("A text payload member is blank or too long.");
+    }
+
+    private static void OneOf(JsonElement value, string name, params string[] choices)
+    {
+        if (!value.TryGetProperty(name, out var item) || item.ValueKind != JsonValueKind.String ||
+            !choices.Contains(item.GetString(), StringComparer.Ordinal))
+            Invalid("A payload value is outside its defined choices.");
+    }
+
+    private static DateTimeOffset Timestamp(JsonElement value, string name)
+    {
+        if (!value.TryGetProperty(name, out var item) || item.ValueKind != JsonValueKind.String || !item.TryGetDateTimeOffset(out _))
+            Invalid("A payload timestamp is required.");
+        return item.GetDateTimeOffset();
+    }
+
+    private static void PrimaryTimestamp(JsonElement value, string name, DateTimeOffset at)
+    {
+        if (Timestamp(value, name) != at) Invalid("The primary payload timestamp must match the envelope instant.");
+    }
+
+    private static void Boolean(JsonElement value, string name)
+    {
+        if (!value.TryGetProperty(name, out var item) || item.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+            Invalid("A payload boolean is required.");
+    }
+
+    private static void OptionalInteger(JsonElement value, string name, long minimum, long maximum = long.MaxValue)
+    {
+        if (value.TryGetProperty(name, out var item)) Integer(item, minimum, maximum);
+    }
+
+    private static void Integer(JsonElement value, long minimum, long maximum = long.MaxValue)
+    {
+        if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt64(out var number) || number < minimum || number > maximum)
+            Invalid("A payload integer is outside its valid range.");
+    }
+
+    private static void Invalid(string message) => throw new MindStoreException(MindStoreError.InvalidInput, message);
+}

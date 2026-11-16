@@ -1,0 +1,26 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Constellate.Contracts/Constellate.Contracts.csproj" />
+    <Project Path="src/Constellate.Store.Relate/Constellate.Store.Relate.csproj" />
+    <Project Path="src/Constellate.Mind/Constellate.Mind.csproj" />
+    <Project Path="src/Constellate.Mind.Host/Constellate.Mind.Host.csproj" />
+    <Project Path="src/Constellate.Recorder.Ahp/Constellate.Recorder.Ahp.csproj" />
+    <Project Path="src/Constellate.Recorder.Hooks/Constellate.Recorder.Hooks.csproj" />
+    <Project Path="src/Constellate.Checks/Constellate.Checks.csproj" />
+    <Project Path="src/Constellate.Budget/Constellate.Budget.csproj" />
+    <Project Path="src/Constellate.Memory/Constellate.Memory.csproj" />
+    <Project Path="src/Constellate.App/Constellate.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Constellate.Contracts.Tests/Constellate.Contracts.Tests.csproj" />
+    <Project Path="tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj" />
+    <Project Path="tests/Constellate.Mind.Tests/Constellate.Mind.Tests.csproj" />
+    <Project Path="tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj" />
+    <Project Path="tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj" />
+    <Project Path="tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj" />
+    <Project Path="tests/Constellate.Checks.Tests/Constellate.Checks.Tests.csproj" />
+    <Project Path="tests/Constellate.Budget.Tests/Constellate.Budget.Tests.csproj" />
+    <Project Path="tests/Constellate.Memory.Tests/Constellate.Memory.Tests.csproj" />
+    <Project Path="tests/Constellate.App.Tests/Constellate.App.Tests.csproj" />
+  </Folder>
+</Solution>

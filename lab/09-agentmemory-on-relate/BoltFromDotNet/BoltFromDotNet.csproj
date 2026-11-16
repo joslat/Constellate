@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Driver version and target framework are properties: see the README for the command line. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <DriverVersion Condition="'$(DriverVersion)' == ''">5.28.4</DriverVersion>
+    <DefineConstants Condition="$(DriverVersion.StartsWith('5.'))">$(DefineConstants);DRIVER5</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Neo4j.Driver" Version="$(DriverVersion)" />
+  </ItemGroup>
+</Project>

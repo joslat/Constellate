@@ -1,0 +1,144 @@
+# Constellate execution rules
+
+Adopted by the user on 16 November 2026 for the persistent delivery goal.
+These rules implement the agreed working process. They preserve [AGENTS.md](../AGENTS.md),
+the approved contracts, and [the build plan](design/build-plan.md). Approval of this execution
+process was followed by explicit P1-P9 approval and standing autonomous build authority on
+16 November 2026; see [the authority record](build-authority.md).
+
+## Goal
+
+> Complete Constellate's approved build plan across tracks A–H, following AGENTS.md and docs/design. Deliver a working checkpoint loop, the approved additional features, and a verified release and submission package. Continue through implementation, testing, review, fixes and integration without requiring routine “continue” prompts. Preserve the fixed gates, contract ownership, folder boundaries and scope-cut order. Declare completion only when the required behavior and deliverables have supporting evidence.
+
+> Proceed autonomously without requiring the user for build decisions. The user approves P1-P9
+> and delegates authority to make sensible decisions, amend contracts, change or remove tracks
+> and tasks, and replan when needed to finish Constellate. Do not request repeated approvals for
+> that delegated work. Record material decisions, reasons, scope changes and verification evidence.
+> Preserve the intended product, core checkpoint loop, exact user words, truthful observations,
+> engineering reviews and actual delivery constraints. Continue through implementation and fixes.
+
+## 1. Maintain explicit contracts under delegated build authority
+
+The user explicitly approved the [P1-P9 package](contract-decisions-v1.md), resolving the initial
+27 OPEN items, and then delegated standing authority for sensible build decisions and contract
+amendments. Apply those decisions and proceed with implementation. The grant covers
+src/Constellate.Contracts/, demo/seed.cypher and demo/checkpoint-story.events.jsonl when changes
+serve this delivery goal. Record each material amendment and its rationale, keep the contracts
+consistent, and independently review them before downstream implementation relies on them.
+Do not ask the user to reapprove work covered by that delegation. Later user instructions prevail.
+
+## 2. Work in dependency order
+
+Complete the recorded loop first, then the live Copilot loop, then the additions in the build
+plan. Use one worktree per track. Implementation agents may work independently only within
+their assigned source and test folders. The coordinating agent owns shared wiring and
+integration, and handles changes that cross track boundaries explicitly.
+
+The user authorizes implementation agents and separate reviewer agents through this execution
+process. Give each a bounded assignment. Reference repositories remain read only: no writes,
+builds, executions, copied files or Git-state changes. Use packages rather than external project
+paths and maintain docs/reuse.md as AGENTS.md requires.
+
+## 3. Build small, working increments
+
+Each increment implements observable behavior, includes appropriate tests and leaves the
+solution buildable. Replace the scaffold smoke tests with meaningful behavioral coverage as
+each track develops. Reproduce defects with failing regression tests before fixing them where
+practical. Tests must establish requirements or failure behavior rather than mirror the code.
+
+Keep .NET 10, nullable reference types and warnings as errors. Use the frameworks and versions
+specified by the design and approved contracts. Keep secrets, transcripts, .relate/ and local
+reference paths out of Git. Only the end-of-day integration session edits the root README.
+
+## 4. Apply engineering principles to concrete decisions
+
+| Principle | Working rule |
+|---|---|
+| KISS and pragmatic programming | Choose the simplest implementation meeting the approved requirement. Add abstractions for a demonstrated need. |
+| DRY | Centralize duplicated business rules and stable knowledge. Avoid coupling unrelated code solely because it looks similar. |
+| SRP | Keep components cohesive, with one clear responsibility and reason to change. |
+| SOLID | Keep interfaces focused, implementations substitutable and dependencies replaceable at real boundaries. |
+| Clean Architecture | Keep domain behavior independent of Avalonia, MCP, HTTP and the database driver. Place infrastructure behind approved contracts. |
+
+Follow the repository's existing project boundaries. A design principle alone is insufficient
+reason to introduce another layer, interface, service, dependency or framework. Explain material
+architectural choices in terms of the behavior or change they support.
+
+The mind host is the only writer of the store. Writes use fixed Cypher and parameters. No model
+approves or rewrites the user's rule. Relate is the only database. An in-memory host test double
+is test infrastructure, not a second production store.
+
+## 5. Review every completed track in two independent rounds
+
+Assign separate reviewer agents that did not author the implementation, with read-only
+assignments and the final diff, approved contracts, acceptance criteria and verification evidence.
+
+1. Correctness review: acceptance criteria, contract conformance, edge cases, failure recovery,
+   security, data integrity, regressions and test quality.
+2. Design review: responsibilities, duplication, complexity, dependency direction, maintainability
+   and unnecessary abstractions, applying DRY, KISS, SRP, SOLID, Clean Architecture and pragmatic judgment.
+
+For each actionable finding, record its severity, location, reproduction or reasoning, disposition
+and evidence of the fix. The owner fixes the code; reviewers do not edit it. Have the changed code
+reviewed again and rerun the affected checks. Fix critical/high findings and all findings that
+violate required behavior, protected contracts or data integrity before track acceptance. Record
+any deferred minor findings with their rationale and remaining risk. Cosmetic preferences alone
+must not create an unbounded review loop.
+
+A review is complete when findings have evidence-backed dispositions. A claim of “reviewed”
+without findings or an explicit scope and no-findings result is insufficient. If an independent
+review cannot run, record the missing review and continue other eligible work; do not claim it ran.
+
+## 6. Verify integration before marking a track complete
+
+Run the track's acceptance tests, relevant solution tests and the checkpoint replay against the
+integrated result. Exercise a real Relate binary for persistence behavior. Compare the app by eye
+with the current screens above “Earlier set” in the Screens design and record those comparisons.
+A successful compilation alone does not establish completion.
+
+Integrate daily as the build plan specifies. A day closes only when the recorded story still
+replays on the integration branch once the replay exists. Before that, report the missing replay
+acceptance explicitly. At each milestone, audit the whole loop across track boundaries, including
+the control exporter, exact approval text, stale holders and passing-check provenance.
+
+## 7. Keep durable progress and evidence
+
+Maintain [execution-plan.md](execution-plan.md) with track status, dependencies, review findings,
+decisions, exact verification commands/results, remaining work and blockers. Store review reports
+under docs/reviews/. Preserve enough state to resume after a context change or interruption.
+
+Continue to the next eligible task after an increment or track passes its checks. Make routine
+implementation and repair decisions autonomously. Fix ordinary failures within the approved
+scope rather than stopping at a proposed solution. Every report states what ran, its output and
+what was not run. Unknown observations say “not reported”; authored fixtures remain labelled
+design data until a real recording replaces them.
+
+## 8. Respect the delivery gates
+
+| Date (2026, Europe/Zurich) | Gate |
+|---|---|
+| 20 November | The loop from recorded events |
+| 27 November | The live Copilot loop, or the build plan's Relate Lens fallback |
+| 4 December | Feature freeze and a fresh recording on the frozen build |
+| 10 December | Submission |
+
+Apply the build plan's documented cut order and report cuts explicitly. Never move a gate to
+hide unfinished work. Never cut the loop, stale-work query, check, provenance to the user's words
+or the replay without keys. Do not start work excluded by a reached gate.
+
+## 9. Preserve human decisions and evidence-based completion
+
+Make sensible engineering/product build decisions, amend contracts and change/remove/replan
+tracks or tasks autonomously under the explicit [build-authority grant](build-authority.md).
+Record decisions and evidence; continue unaffected work when a technical limitation blocks one
+path. The user's newer delegation supplies the build approval formerly reserved by AGENTS.md
+rules 1 and 12; it does not remove the product's human composer-approval semantics.
+
+Prepare release/submission artifacts fully. Follow actual authorization and tool boundaries for
+external publication, submission and communication; a general autonomy instruction does not
+authorize sending messages to other people. Do not invent permission, observations or success.
+
+Declare the delivery goal complete only when the delivered scope and required reviews, integration
+checks and deliverables have supporting evidence. A budget/access limit, missing human approval,
+unavailable platform or incomplete track is not completion. Record what would unlock progress.
+The persistent goal remains subject to the available tools, permissions and usage limits.

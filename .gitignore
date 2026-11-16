@@ -1,0 +1,21 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+artifacts/
+
+# Constellate: the working store never reaches Git
+.relate/
+**/.cypherlite/
+*.auth-token
+
+# paths that belong to one machine
+*.local.md
+
+# worktrees and local tools
+.worktrees/
+.DS_Store
+Thumbs.db

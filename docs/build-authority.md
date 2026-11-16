@@ -1,0 +1,38 @@
+# Constellate build authority
+
+16 November 2026. These are the user's actual decisions for this delivery goal. They supersede
+earlier build-approval checkpoints where the instructions conflict. They do not grant an agent
+an approval tool inside the Constellate product.
+
+## Contract package approval
+
+The user answered the concrete P1-P9 approval question:
+
+> Approve P1–P9 and proceed
+
+This authorizes applying the reviewed package, updating the protected contract drafts and starting
+the recorded-loop tracks. The package's implementation requirements and review findings remain
+the baseline; useful additional amendments are covered by the following standing delegation.
+
+## Standing autonomous build delegation
+
+The user then instructed:
+
+> i approve it all and you can take decisions autonomously if they make sense and change the tracks and tasks, modify and remove, replan if needed. please add this to the goal so you do not ask me. also you as an agent are to proceed autonomously not requiring the user. (add this all to the goal)
+
+The coordinator and delegated implementation/reviewer agents must therefore proceed with sensible
+build decisions, contract amendments, track/task changes, removal and replanning needed to deliver
+the product. Record material choices, evidence, changed scope and verification. Avoid repeated
+approval requests for this work. Preserve the checkpoint loop and the user's stated product intent.
+
+The rules that only a person approves a product rule, exact user sentences remain exact, the
+ledger has one writer, Relate is the database and screens show only supported observations remain
+product requirements. Reference repositories remain read only. Review/fix/re-review and real
+integration evidence remain required. External actions still follow applicable authorization and
+tool boundaries; this build delegation is not a request to send messages to other people.
+
+## Goal and execution records
+
+The delegated authority is part of [execution-rules.md](execution-rules.md) and the delivery goal.
+The [execution tracker](execution-plan.md) records current work and material decisions. Historical
+blocked audits describe the earlier absence of approval and must not be used to block work now.

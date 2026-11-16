@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 906" width="1440" height="906" xmlns:c2pa="http://c2pa.org/manifest">
+<rect x="0" y="0" width="1440" height="906" rx="0" fill="#0f1626" stroke="none" stroke-width="1" opacity="1"/>
+<text x="72" y="74" font-family="Inter" font-size="10.5" font-weight="500" fill="#9299ab" text-anchor="start" letter-spacing="0.5" opacity="1">WORKSPACE NOW</text>
+<text x="72" y="102" font-family="Inter" font-size="20" font-weight="600" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">shop</text>
+<text x="72" y="124" font-family="Inter" font-size="13" font-weight="400" fill="#c3c2b7" text-anchor="start" letter-spacing="0" opacity="1">3 agents  ·  2 tasks  ·  1 waiting on you</text>
+<circle cx="572" cy="412" r="178" fill="none" fill-opacity="1" stroke="#27324d" stroke-width="1.25" stroke-dasharray="3 6" opacity="1"/>
+<line x1="470" y1="400" x2="528" y2="360" stroke="#3a4766" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="552" y1="362" x2="612" y2="424" stroke="#3a4766" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="620" y1="438" x2="572" y2="494" stroke="#3a4766" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="626" y1="430" x2="672" y2="474" stroke="#3a4766" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="552" y1="340" x2="632" y2="304" stroke="#3a4766" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="478" y1="310" x2="528" y2="344" stroke="#3a4766" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="512" y1="462" x2="470" y2="414" stroke="#3a4766" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="268" y1="412" x2="394" y2="412" stroke="#27324d" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="862" y1="256" x2="720" y2="330" stroke="#27324d" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="862" y1="566" x2="722" y2="500" stroke="#27324d" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<rect x="404" y="388" width="132" height="26" rx="13" fill="#0f1626" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="470" y="405.5" font-family="Inter" font-size="12" font-weight="500" fill="#c3c2b7" text-anchor="middle" letter-spacing="0" opacity="1">checkout retry</text>
+<polygon points="540,327 563,350 540,373 517,350" fill="none" fill-opacity="1" stroke="#f0efec" stroke-width="2" stroke-linejoin="round" opacity="1"/>
+<polygon points="540,335 555,350 540,365 525,350" fill="#0f1626" fill-opacity="1" stroke="#c3c2b7" stroke-width="1.5" stroke-linejoin="round" opacity="1"/>
+<circle cx="556" cy="333" r="4.5" fill="#d95926" fill-opacity="1" stroke="none" stroke-width="1" opacity="1"/>
+<text x="574" y="346" font-family="Inter" font-size="12.5" font-weight="600" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">D-12  Retry with backoff</text>
+<text x="574" y="362" font-family="Inter" font-size="11" font-weight="400" fill="#9299ab" text-anchor="start" letter-spacing="0" opacity="1">decision · declared</text>
+<polygon points="642,287 653,298 642,309 631,298" fill="#0f1626" fill-opacity="1" stroke="#c3c2b7" stroke-width="1.5" stroke-linejoin="round" opacity="1"/>
+<text x="660" y="302" font-family="Inter" font-size="11.5" font-weight="400" fill="#9299ab" text-anchor="start" letter-spacing="0" opacity="1">D-9  superseded</text>
+<polygon points="468.0,290.0 471.2,297.6 479.4,298.3 473.1,303.7 475.1,311.7 468.0,307.4 460.9,311.7 462.9,303.7 456.6,298.3 464.8,297.6" fill="#0f1626" fill-opacity="1" stroke="#c3c2b7" stroke-width="1.5" stroke-linejoin="round" opacity="1"/>
+<text x="486" y="306" font-family="Inter" font-size="11.5" font-weight="400" fill="#c3c2b7" text-anchor="start" letter-spacing="0" opacity="1">Gateway limit</text>
+<polygon points="500.0,459.0 502.9,466.0 510.5,466.6 504.7,471.5 506.5,478.9 500.0,474.9 493.5,478.9 495.3,471.5 489.5,466.6 497.1,466.0" fill="#0f1626" fill-opacity="1" stroke="#c3c2b7" stroke-width="1.5" stroke-linejoin="round" opacity="1"/>
+<circle cx="620" cy="432" r="9" fill="#0f1626" fill-opacity="1" stroke="#c3c2b7" stroke-width="1.5" opacity="1"/>
+<text x="636" y="436" font-family="JetBrains Mono" font-size="11" font-weight="400" fill="#c3c2b7" text-anchor="start" letter-spacing="0" opacity="1">PaymentClient.cs</text>
+<circle cx="680" cy="482" r="9" fill="#0f1626" fill-opacity="1" stroke="#c3c2b7" stroke-width="1.5" opacity="1"/>
+<text x="696" y="486" font-family="JetBrains Mono" font-size="11" font-weight="400" fill="#c3c2b7" text-anchor="start" letter-spacing="0" opacity="1">RetryPolicy.cs</text>
+<circle cx="566" cy="502" r="9" fill="#0f1626" fill-opacity="1" stroke="#c3c2b7" stroke-width="1.5" opacity="1"/>
+<text x="582" y="506" font-family="JetBrains Mono" font-size="11" font-weight="400" fill="#c3c2b7" text-anchor="start" letter-spacing="0" opacity="1">CheckoutTests.cs</text>
+<rect x="690" y="388" width="13" height="13" rx="2" fill="#0f1626" stroke="#d95926" stroke-width="1.75" opacity="1"/>
+<line x1="686" y1="400" x2="628" y2="426" stroke="#d95926" stroke-width="1.25" stroke-linecap="round" opacity="1"/>
+<circle cx="236" cy="412" r="45" fill="none" fill-opacity="1" stroke="#27324d" stroke-width="2" opacity="1"/>
+<path d="M 236.0 367.0 A 45 45 0 1 1 197.0 434.5" fill="none" stroke="#fab219" stroke-width="3" stroke-linecap="round" opacity="1"/>
+<polygon points="266.0,412.0 251.0,438.0 221.0,438.0 206.0,412.0 221.0,386.0 251.0,386.0" fill="#0f1626" fill-opacity="1" stroke="#3987e5" stroke-width="2.5" stroke-linejoin="round" opacity="1"/>
+<text x="236" y="417" font-family="Inter" font-size="14" font-weight="700" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">CP</text>
+<polygon points="196,361 203,368 196,375 189,368" fill="#fab219" fill-opacity="0.28" stroke="#fab219" stroke-width="1.5" stroke-linejoin="round" opacity="1"/>
+<text x="236" y="484" font-family="Inter" font-size="13" font-weight="600" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">Copilot</text>
+<text x="236" y="501" font-family="Inter" font-size="11.5" font-weight="400" fill="#9299ab" text-anchor="middle" letter-spacing="0" opacity="1">waiting on you  ·  0:42</text>
+<path d="M 522 352 C 440 330, 350 360, 270 398" fill="none" stroke="#3987e5" stroke-width="2" stroke-linecap="round"/>
+<circle cx="470" cy="341" r="3" fill="#3987e5" fill-opacity="1" stroke="none" stroke-width="1" opacity="1"/>
+<circle cx="396" cy="349" r="3" fill="#3987e5" fill-opacity="1" stroke="none" stroke-width="1" opacity="1"/>
+<circle cx="322" cy="371" r="3" fill="#3987e5" fill-opacity="1" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M 849.7 253.4 A 45 45 0 1 1 907.4 280.3" fill="none" stroke="#d95926" stroke-width="2.5" stroke-linecap="round" opacity="1"/>
+<circle cx="944" cy="216" r="2.4" fill="#d95926" fill-opacity="1" stroke="none" stroke-width="1" opacity="1.0"/>
+<circle cx="952" cy="204" r="2.4" fill="#d95926" fill-opacity="1" stroke="none" stroke-width="1" opacity="0.75"/>
+<circle cx="958" cy="191" r="2.4" fill="#d95926" fill-opacity="1" stroke="none" stroke-width="1" opacity="0.5"/>
+<polygon points="922.0,238.0 907.0,264.0 877.0,264.0 862.0,238.0 877.0,212.0 907.0,212.0" fill="#d95926" fill-opacity="0.2" stroke="#d95926" stroke-width="2.5" stroke-linejoin="round" opacity="1"/>
+<text x="892" y="243" font-family="Inter" font-size="14" font-weight="700" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">CC</text>
+<text x="892" y="310" font-family="Inter" font-size="13" font-weight="600" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">Claude Code</text>
+<text x="892" y="327" font-family="Inter" font-size="11.5" font-weight="400" fill="#9299ab" text-anchor="middle" letter-spacing="0" opacity="1">working  ·  turn 6</text>
+<path d="M 864 250 C 800 300, 760 350, 704 392" fill="none" stroke="#d95926" stroke-width="1.75" stroke-linecap="round"/>
+<circle cx="892" cy="586" r="45" fill="none" fill-opacity="1" stroke="#27324d" stroke-width="2" opacity="1"/>
+<polygon points="922.0,586.0 907.0,612.0 877.0,612.0 862.0,586.0 877.0,560.0 907.0,560.0" fill="#0f1626" fill-opacity="1" stroke="#199e70" stroke-width="2.5" stroke-linejoin="round" opacity="0.6"/>
+<text x="892" y="591" font-family="Inter" font-size="14" font-weight="700" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="0.8">CX</text>
+<text x="892" y="658" font-family="Inter" font-size="13" font-weight="600" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">Codex</text>
+<text x="892" y="675" font-family="Inter" font-size="11.5" font-weight="400" fill="#9299ab" text-anchor="middle" letter-spacing="0" opacity="1">resting</text>
+<polygon points="140.0,676.0 130.0,693.3 110.0,693.3 100.0,676.0 110.0,658.7 130.0,658.7" fill="#0f1626" fill-opacity="1" stroke="#f0efec" stroke-width="1.5" stroke-linejoin="round" opacity="1"/>
+<polygon points="134.5,676.0 127.2,688.6 112.8,688.6 105.5,676.0 112.8,663.4 127.2,663.4" fill="none" fill-opacity="1" stroke="#f0efec" stroke-width="1.25" stroke-linejoin="round" opacity="1"/>
+<text x="150" y="673" font-family="Inter" font-size="12" font-weight="500" fill="#c3c2b7" text-anchor="start" letter-spacing="0" opacity="1">Overseer</text>
+<text x="150" y="689" font-family="Inter" font-size="11" font-weight="400" fill="#9299ab" text-anchor="start" letter-spacing="0" opacity="1">drafted 1 answer</text>
+<rect x="1080" y="40" width="360" height="756" rx="0" fill="#141d33" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="1080" y1="40" x2="1080" y2="796" stroke="#27324d" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<text x="1100" y="65" font-family="Inter" font-size="13" font-weight="600" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">Inspector</text>
+<rect x="1100" y="77" width="58" height="2" rx="0" fill="#f0efec" stroke="none" stroke-width="1" opacity="1"/>
+<text x="1184" y="65" font-family="Inter" font-size="13" font-weight="400" fill="#c3c2b7" text-anchor="start" letter-spacing="0" opacity="1">Conversation</text>
+<text x="1288" y="65" font-family="Inter" font-size="13" font-weight="400" fill="#c3c2b7" text-anchor="start" letter-spacing="0" opacity="1">Memory</text>
+<line x1="1080" y1="80" x2="1440" y2="80" stroke="#27324d" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<polygon points="1106,98 1112,104 1106,110 1100,104" fill="none" fill-opacity="1" stroke="#c3c2b7" stroke-width="1.25" stroke-linejoin="round" opacity="1"/>
+<text x="1120" y="108" font-family="Inter" font-size="10.5" font-weight="500" fill="#9299ab" text-anchor="start" letter-spacing="0.5" opacity="1">DECISION</text>
+<text x="1420" y="108" font-family="JetBrains Mono" font-size="11.5" font-weight="400" fill="#9299ab" text-anchor="end" letter-spacing="0" opacity="1">D-12</text>
+<text x="1100" y="138" font-family="Inter" font-size="15" font-weight="600" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">Retry payments with backoff</text>
+<text x="1100" y="162" font-family="Inter" font-size="13" font-weight="400" fill="#c3c2b7" text-anchor="start" letter-spacing="0" opacity="1">Retry failed payment calls up to five times,</text>
+<text x="1100" y="182" font-family="Inter" font-size="13" font-weight="400" fill="#c3c2b7" text-anchor="start" letter-spacing="0" opacity="1">doubling the wait each time.</text>
+<text x="1100" y="216" font-family="Inter" font-size="10.5" font-weight="500" fill="#9299ab" text-anchor="start" letter-spacing="0.5" opacity="1">SOURCE</text>
+<circle cx="1109" cy="232" r="9" fill="#0f1626" fill-opacity="1" stroke="#d95926" stroke-width="1.75" opacity="1"/>
+<text x="1109" y="235" font-family="Inter" font-size="8" font-weight="700" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">CC</text>
+<text x="1126" y="236.5" font-family="Inter" font-size="12.5" font-weight="400" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">Claude Code  ·  session 1  ·  14:02</text>
+<text x="1100" y="264" font-family="Inter" font-size="10.5" font-weight="500" fill="#9299ab" text-anchor="start" letter-spacing="0.5" opacity="1">BASIS</text>
+<text x="1100" y="284" font-family="Inter" font-size="12.5" font-weight="400" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">Declared, by an agent</text>
+<text x="1100" y="312" font-family="Inter" font-size="10.5" font-weight="500" fill="#9299ab" text-anchor="start" letter-spacing="0.5" opacity="1">QUESTION</text>
+<text x="1100" y="332" font-family="Inter" font-size="12.5" font-weight="400" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">Which retry policy for PaymentClient?</text>
+<text x="1100" y="360" font-family="Inter" font-size="10.5" font-weight="500" fill="#9299ab" text-anchor="start" letter-spacing="0.5" opacity="1">FILE</text>
+<text x="1100" y="380" font-family="JetBrains Mono" font-size="12" font-weight="400" fill="#c3c2b7" text-anchor="start" letter-spacing="0" opacity="1">.mind/Decision/D-12.md</text>
+<line x1="1100" y1="400" x2="1420" y2="400" stroke="#27324d" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<text x="1100" y="424" font-family="Inter" font-size="10.5" font-weight="500" fill="#9299ab" text-anchor="start" letter-spacing="0.5" opacity="1">GIVEN TO  ·  2</text>
+<circle cx="1109" cy="446" r="9" fill="#0f1626" fill-opacity="1" stroke="#3987e5" stroke-width="1.75" opacity="1"/>
+<text x="1109" y="449" font-family="Inter" font-size="8" font-weight="700" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">CP</text>
+<text x="1126" y="450.5" font-family="Inter" font-size="12.5" font-weight="400" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">Copilot  ·  session 3</text>
+<text x="1420" y="450.5" font-family="Inter" font-size="11.5" font-weight="400" fill="#9299ab" text-anchor="end" letter-spacing="0" opacity="1">14:09  ·  overseer</text>
+<circle cx="1109" cy="476" r="9" fill="#0f1626" fill-opacity="1" stroke="#199e70" stroke-width="1.75" opacity="1"/>
+<text x="1109" y="479" font-family="Inter" font-size="8" font-weight="700" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">CX</text>
+<text x="1126" y="480.5" font-family="Inter" font-size="12.5" font-weight="400" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">Codex  ·  session 2</text>
+<text x="1420" y="480.5" font-family="Inter" font-size="11.5" font-weight="400" fill="#9299ab" text-anchor="end" letter-spacing="0" opacity="1">14:05  ·  recall</text>
+<line x1="1100" y1="504" x2="1420" y2="504" stroke="#27324d" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<text x="1100" y="528" font-family="Inter" font-size="10.5" font-weight="500" fill="#9299ab" text-anchor="start" letter-spacing="0.5" opacity="1">ACTS</text>
+<rect x="1100" y="540" width="84" height="30" rx="6" fill="#f0efec" stroke="none" stroke-width="0" opacity="1"/>
+<text x="1142.0" y="559.5" font-family="Inter" font-size="12.5" font-weight="600" fill="#0f1626" text-anchor="middle" letter-spacing="0" opacity="1">Correct</text>
+<rect x="1192" y="540" width="56" height="30" rx="6" fill="none" stroke="#7380a2" stroke-width="1" opacity="1"/>
+<text x="1220.0" y="559.5" font-family="Inter" font-size="12.5" font-weight="500" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">Pin</text>
+<rect x="1256" y="540" width="92" height="30" rx="6" fill="none" stroke="#7380a2" stroke-width="1" opacity="1"/>
+<line x1="1269" y1="550" x2="1277" y2="560" stroke="#d03b3b" stroke-width="1.75" stroke-linecap="round" opacity="1"/>
+<line x1="1277" y1="550" x2="1269" y2="560" stroke="#d03b3b" stroke-width="1.75" stroke-linecap="round" opacity="1"/>
+<text x="1312" y="559.5" font-family="Inter" font-size="12.5" font-weight="500" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">Retract</text>
+<text x="1100" y="604" font-family="Inter" font-size="10.5" font-weight="500" fill="#9299ab" text-anchor="start" letter-spacing="0.5" opacity="1">SHOW IN</text>
+<rect x="1100" y="616" width="76" height="28" rx="6" fill="none" stroke="#7380a2" stroke-width="1" opacity="1"/>
+<text x="1138.0" y="634.5" font-family="Inter" font-size="12.5" font-weight="500" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">Canvas</text>
+<rect x="1184" y="616" width="84" height="28" rx="6" fill="none" stroke="#7380a2" stroke-width="1" opacity="1"/>
+<text x="1226.0" y="634.5" font-family="Inter" font-size="12.5" font-weight="500" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">Timeline</text>
+<rect x="1276" y="616" width="80" height="28" rx="6" fill="none" stroke="#7380a2" stroke-width="1" opacity="1"/>
+<text x="1316.0" y="634.5" font-family="Inter" font-size="12.5" font-weight="500" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">Memory</text>
+<rect x="48" y="748" width="1032" height="48" rx="0" fill="#141d33" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="48" y1="748" x2="1080" y2="748" stroke="#27324d" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<rect x="70" y="764" width="3.5" height="14" rx="0" fill="#c3c2b7" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="78" y="764" width="3.5" height="14" rx="0" fill="#c3c2b7" stroke="none" stroke-width="1" opacity="1"/>
+<text x="98" y="776.5" font-family="JetBrains Mono" font-size="12.5" font-weight="400" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">14:11:32</text>
+<line x1="190" y1="772" x2="980" y2="772" stroke="#27324d" stroke-width="2" stroke-linecap="round" opacity="1"/>
+<rect x="210" y="763" width="90" height="3" rx="1.5" fill="#3987e5" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="380" y="763" width="60" height="3" rx="1.5" fill="#3987e5" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="560" y="763" width="130" height="3" rx="1.5" fill="#3987e5" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="300" y="770.5" width="220" height="3" rx="1.5" fill="#d95926" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="620" y="770.5" width="300" height="3" rx="1.5" fill="#d95926" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="250" y="778" width="80" height="3" rx="1.5" fill="#199e70" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="470" y="778" width="110" height="3" rx="1.5" fill="#199e70" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="690" y="763" width="290" height="3" rx="1.5" fill="#fab219" stroke="none" stroke-width="1" opacity="0.9"/>
+<polygon points="690,752 694,756 690,760 686,756" fill="#fab219" fill-opacity="0.28" stroke="#fab219" stroke-width="1.25" stroke-linejoin="round" opacity="1"/>
+<circle cx="980" cy="772" r="6.5" fill="#f0efec" fill-opacity="1" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="1000" y="759" width="62" height="26" rx="13" fill="none" stroke="#f0efec" stroke-width="1.5" opacity="1"/>
+<circle cx="1016" cy="772" r="3.5" fill="#f0efec" fill-opacity="1" stroke="none" stroke-width="1" opacity="1"/>
+<text x="1027" y="776.5" font-family="Inter" font-size="12.5" font-weight="600" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">Live</text>
+<rect x="0" y="796" width="1440" height="104" rx="0" fill="#141d33" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="0" y1="796" x2="1440" y2="796" stroke="#27324d" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<text x="72" y="821" font-family="Inter" font-size="10.5" font-weight="500" fill="#9299ab" text-anchor="start" letter-spacing="0.5" opacity="1">WAITING ON YOU  ·  1</text>
+<rect x="210" y="802" width="574" height="28" rx="6" fill="#1a2642" stroke="#7380a2" stroke-width="1" opacity="1"/>
+<polygon points="228,810 234,816 228,822 222,816" fill="#fab219" fill-opacity="0.28" stroke="#fab219" stroke-width="1.5" stroke-linejoin="round" opacity="1"/>
+<circle cx="252" cy="816" r="9" fill="#0f1626" fill-opacity="1" stroke="#3987e5" stroke-width="1.75" opacity="1"/>
+<text x="252" y="819" font-family="Inter" font-size="8" font-weight="700" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">CP</text>
+<text x="270" y="820.5" font-family="Inter" font-size="12.5" font-weight="400" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">Which retry policy should PaymentClient use?</text>
+<text x="772" y="820.5" font-family="Inter" font-size="11.5" font-weight="400" fill="#9299ab" text-anchor="end" letter-spacing="0" opacity="1">0:42</text>
+<rect x="796" y="802" width="196" height="28" rx="6" fill="none" stroke="#f0efec" stroke-width="1.25" stroke-dasharray="5 4" opacity="1"/>
+<text x="894.0" y="820.5" font-family="Inter" font-size="12.5" font-weight="500" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">Use the overseer&#x27;s draft</text>
+<rect x="1000" y="802" width="64" height="28" rx="6" fill="none" stroke="#7380a2" stroke-width="1" opacity="1"/>
+<text x="1032.0" y="820.5" font-family="Inter" font-size="12.5" font-weight="500" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">Open</text>
+<line x1="48" y1="836" x2="1440" y2="836" stroke="#27324d" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<rect x="64" y="843" width="1236" height="36" rx="6" fill="#1a2642" stroke="#f0efec" stroke-width="2" opacity="1"/>
+<rect x="72" y="849" width="174" height="24" rx="5" fill="#22304f" stroke="none" stroke-width="0" opacity="1"/>
+<circle cx="87" cy="861" r="9" fill="#0f1626" fill-opacity="1" stroke="#3987e5" stroke-width="1.75" opacity="1"/>
+<text x="87" y="864" font-family="Inter" font-size="8" font-weight="700" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">CP</text>
+<text x="102" y="865.5" font-family="Inter" font-size="12" font-weight="500" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">Copilot  ·  session 3</text>
+<text x="260" y="866" font-family="Inter" font-size="13" font-weight="400" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">Use the backoff policy from D-12, and keep the cap at five retries.</text>
+<rect x="1312" y="843" width="36" height="36" rx="6" fill="none" stroke="#7380a2" stroke-width="1" opacity="1"/>
+<rect x="1326" y="851" width="8" height="13" rx="4" fill="none" stroke="#c3c2b7" stroke-width="1.5" opacity="1"/>
+<path d="M 1322 861 a 8 8 0 0 0 16 0" fill="none" stroke="#c3c2b7" stroke-width="1.5"/>
+<line x1="1330" y1="869" x2="1330" y2="873" stroke="#c3c2b7" stroke-width="1.5" stroke-linecap="round" opacity="1"/>
+<rect x="1356" y="843" width="68" height="36" rx="6" fill="#f0efec" stroke="none" stroke-width="0" opacity="1"/>
+<text x="1390" y="866" font-family="Inter" font-size="13" font-weight="600" fill="#0f1626" text-anchor="middle" letter-spacing="0" opacity="1">Send</text>
+<text x="72" y="893" font-family="Inter" font-size="11.5" font-weight="400" fill="#9299ab" text-anchor="start" letter-spacing="0" opacity="1">To Copilot, session 3  ·  answers its question now, in place</text>
+<text x="1424" y="893" font-family="Inter" font-size="11.5" font-weight="400" fill="#9299ab" text-anchor="end" letter-spacing="0" opacity="1">Enter to send  ·  Shift+Enter for a new line</text>
+<rect x="0" y="40" width="48" height="756" rx="0" fill="#141d33" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="48" y1="40" x2="48" y2="796" stroke="#27324d" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<rect x="17" y="57" width="5.5" height="5.5" rx="1" fill="none" stroke="#9299ab" stroke-width="1.25" opacity="1"/>
+<rect x="25" y="57" width="5.5" height="5.5" rx="1" fill="none" stroke="#9299ab" stroke-width="1.25" opacity="1"/>
+<rect x="17" y="65" width="5.5" height="5.5" rx="1" fill="none" stroke="#9299ab" stroke-width="1.25" opacity="1"/>
+<rect x="25" y="65" width="5.5" height="5.5" rx="1" fill="none" stroke="#9299ab" stroke-width="1.25" opacity="1"/>
+<rect x="6" y="96" width="36" height="34" rx="6" fill="#1a2642" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="0" y="99" width="2.5" height="28" rx="0" fill="#f0efec" stroke="none" stroke-width="1" opacity="1"/>
+<polygon points="32.5,113.0 28.2,120.4 19.8,120.4 15.5,113.0 19.7,105.6 28.2,105.6" fill="none" fill-opacity="1" stroke="#f0efec" stroke-width="1.5" stroke-linejoin="round" opacity="1"/>
+<circle cx="24" cy="113" r="2" fill="#f0efec" fill-opacity="1" stroke="none" stroke-width="1" opacity="1"/>
+<circle cx="38" cy="100" r="3.5" fill="#fab219" fill-opacity="1" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="15" y1="158" x2="31" y2="158" stroke="#9299ab" stroke-width="1.5" stroke-linecap="round" opacity="1"/>
+<line x1="15" y1="164" x2="26" y2="164" stroke="#9299ab" stroke-width="1.5" stroke-linecap="round" opacity="1"/>
+<line x1="15" y1="170" x2="33" y2="170" stroke="#9299ab" stroke-width="1.5" stroke-linecap="round" opacity="1"/>
+<polygon points="24,204.5 31.5,212 24,219.5 16.5,212" fill="none" fill-opacity="1" stroke="#9299ab" stroke-width="1.5" stroke-linejoin="round" opacity="1"/>
+<rect x="0" y="0" width="1440" height="40" rx="0" fill="#141d33" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="0" y1="40" x2="1440" y2="40" stroke="#27324d" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<text x="16" y="26" font-family="Inter" font-size="17" font-weight="400" fill="#9299ab" text-anchor="start" letter-spacing="0" opacity="1">‹</text>
+<text x="36" y="26" font-family="Inter" font-size="17" font-weight="400" fill="#9299ab" text-anchor="start" letter-spacing="0" opacity="1">›</text>
+<text x="68" y="25" font-family="Inter" font-size="13" font-weight="400" fill="#c3c2b7" text-anchor="start" letter-spacing="0" opacity="1">Everything</text>
+<text x="140" y="25" font-family="Inter" font-size="13" font-weight="400" fill="#9299ab" text-anchor="start" letter-spacing="0" opacity="1">›</text>
+<text x="154" y="25" font-family="Inter" font-size="13" font-weight="600" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">shop</text>
+<circle cx="528" cy="20" r="9" fill="#0f1626" fill-opacity="1" stroke="#3987e5" stroke-width="1.75" opacity="1"/>
+<text x="528" y="23" font-family="Inter" font-size="8" font-weight="700" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">CP</text>
+<text x="543" y="24.5" font-family="Inter" font-size="12.5" font-weight="400" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">Copilot</text>
+<polygon points="600,15 605,20 600,25 595,20" fill="#fab219" fill-opacity="0.28" stroke="#fab219" stroke-width="1.25" stroke-linejoin="round" opacity="1"/>
+<circle cx="636" cy="20" r="9" fill="#0f1626" fill-opacity="1" stroke="#d95926" stroke-width="1.75" opacity="1"/>
+<text x="636" y="23" font-family="Inter" font-size="8" font-weight="700" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">CC</text>
+<text x="651" y="24.5" font-family="Inter" font-size="12.5" font-weight="400" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">Claude Code</text>
+<path d="M 737.7 17.5 A 5 5 0 1 1 744.5 24.3" fill="none" stroke="#d95926" stroke-width="1.75" stroke-linecap="round" opacity="1"/>
+<circle cx="770" cy="20" r="9" fill="#0f1626" fill-opacity="1" stroke="#199e70" stroke-width="1.75" opacity="1"/>
+<text x="770" y="23" font-family="Inter" font-size="8" font-weight="700" fill="#f0efec" text-anchor="middle" letter-spacing="0" opacity="1">CX</text>
+<text x="785" y="24.5" font-family="Inter" font-size="12.5" font-weight="400" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">Codex</text>
+<circle cx="832" cy="20" r="4" fill="none" fill-opacity="1" stroke="#9299ab" stroke-width="1.25" opacity="1"/>
+<circle cx="900" cy="20" r="3.5" fill="#f0efec" fill-opacity="1" stroke="none" stroke-width="1" opacity="1"/>
+<text x="910" y="24.5" font-family="Inter" font-size="12.5" font-weight="600" fill="#f0efec" text-anchor="start" letter-spacing="0" opacity="1">Live</text>
+<rect x="980" y="7" width="340" height="26" rx="6" fill="#1a2642" stroke="#27324d" stroke-width="1" opacity="1"/>
+<text x="992" y="24.5" font-family="Inter" font-size="12.5" font-weight="400" fill="#9299ab" text-anchor="start" letter-spacing="0" opacity="1">Search, or ask the mind</text>
+<text x="1310" y="24.5" font-family="JetBrains Mono" font-size="11" font-weight="400" fill="#9299ab" text-anchor="end" letter-spacing="0" opacity="1">Ctrl K</text>
+<line x1="1352" y1="20" x2="1362" y2="20" stroke="#9299ab" stroke-width="1.25" stroke-linecap="round" opacity="1"/>
+<rect x="1384" y="15" width="10" height="10" rx="0" fill="none" stroke="#9299ab" stroke-width="1.25" opacity="1"/>
+<line x1="1416" y1="15" x2="1426" y2="25" stroke="#9299ab" stroke-width="1.25" stroke-linecap="round" opacity="1"/>
+<line x1="1426" y1="15" x2="1416" y2="25" stroke="#9299ab" stroke-width="1.25" stroke-linecap="round" opacity="1"/>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozZTMxM2Y3My0wODBjLTRjYTctOTNlZS1lOTMzODE0NTM3ODkAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaEGt+dAuFbKufIqDGsItN24AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDphZjFhNTc1NS1iNjQ4LTRlYjMtOTg2ZS0wYWEyYzljYzEwOTdscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo6uKdLHaw98u0ok14LKA19QAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggcgDZ55Tf9roV8w3Ht2Xj06wtmSV1mXlMcnZTHI/SoEGkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOdeM+ve2VO8QKOzHsNv4gEAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIHjNpqGgPU+6bNNzfx5f2Aic90pJFR4mM8M+PBz0VpX+ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GXB9Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjNlMzEzZjczLTA4MGMtNGNhNy05M2VlLWU5MzM4MTQ1Mzc4OS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmUyZWMyNTgxLTZmYTUtNGVkMS1hNmY1LTliMjJlOGQ5OWM1YnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCByANnnlN/2uhXzDce3ZePTrC2ZJXWZeUxydlMcj9KgQaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg0fRCjw5XjfmlzmSqj7p9LeEG76uPQ5O4PQXdpQRYYneiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggCSRZJMfleYFLW5F0QNplX1gmeKq2UDJrwo1Su80v5WR0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQN0p+bmhIdGamJMXwsqMMz6lFetApMpaEypUpdPeNDXpRHQfhYpIMkBbbPhNr/38BOV99zI6yCodYc1CKvjAv4E=</c2pa:manifest></metadata></svg>

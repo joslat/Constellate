@@ -1,0 +1,257 @@
+# Ledger, schema v1
+
+User-approved on 16 November 2026 through P1–P9 of
+[contract-decisions-v1.md](../../docs/contract-decisions-v1.md). Follow
+[execution-rules.md](../../docs/execution-rules.md), including the user's recorded build authority.
+[SceneEvent.cs](SceneEvent.cs), [IMindStore.cs](IMindStore.cs) and [schema.cypher](schema.cypher)
+define the executable shapes. The unchanged [seed](../../demo/seed.cypher) defines the authored
+story's domain ids, exact words, dates, properties and topology.
+
+## Ownership and invariants
+
+The mind host is the only writer. Track A uses fixed Cypher and value parameters; agent text or
+payload names never select executable statements. B/Host authenticates sources and the composer
+boundary; B/Mind owns pure workflow policy. A enforces transactional invariants and authorized
+projection. There is no second policy implementation in a test double.
+
+One working Relate store serves one workspace in v1. Validate every referenced session, check,
+artifact and interaction against it. Paths, roles, author, How and SourceId do not grant authority.
+The shared Markdown mind is also Relate. No model approves or rewrites the user's rule.
+
+## Nodes, properties and keys
+
+| Label | Unique identity | Other properties |
+|---|---|---|
+| Workspace | id | name |
+| Task | id | goal |
+| Harness | id | name |
+| Decision | key | scope |
+| Revision | id | text, basis, state, at |
+| Session | id | role, started, ended |
+| Packet | id | none |
+| Artifact | id | path, digest; optional observed commit for live versions |
+| Check | id | passed, faultRow, boundary, rowCount, missing, at |
+| Interaction | id | author, text, at |
+
+Schema v1 constrains these identities. Decision.key is unique in its served store, not globally
+across stores. Personal/multi-repository overlay semantics require a reviewed extension.
+Dates are Cypher datetime values exposed as DateTimeOffset. Missing observations remain absent/
+nullable, never zero, false or a guessed end time/commit. An Artifact identifies a version, not a
+filename. The fixture's short digests are illustrative seed values, not measured full hashes.
+Session.role is optional/nullable when the recorder cannot report it; StaleHolder.Role preserves
+that absence rather than assigning a role.
+
+Preserve the seed's omissions: no WORKS_ON for chat-2, no Interaction for summary.format and no
+ended time for chat-4. Operational metadata must not add invented properties to the story graph.
+
+## Relationships
+
+| From | Relationship | To | Properties / invariant |
+|---|---|---|---|
+| Workspace | HAS_TASK | Task | workspace membership |
+| Workspace | HAS_DECISION | Decision | workspace membership |
+| Decision | HEAD | Revision | one current head when a rule exists |
+| Revision | SUPERSEDES | Revision | newer to older; acyclic |
+| Revision | DERIVED_FROM | Interaction | exact recorded human words |
+| Revision | PROPOSED_BY | Session | proposer |
+| Revision | SUPPORTED_BY | Check | evidence |
+| Packet | INCLUDES | Revision | exact issued revision |
+| Session | RECEIVED | Packet | basis, at |
+| Session | RUN_ON | Harness | registered harness |
+| Session | WORKS_ON | Task | explicit task |
+| Session | PRODUCED | Artifact | exact file version |
+| Check | CHECKED_AGAINST | Artifact | one exact target |
+| Artifact | SUPERSEDES | Artifact | newer version to older |
+
+Cardinality and one-HEAD rules are transaction invariants; uniqueness alone does not enforce
+them. Reject revision supersession cycles. Preserve old revisions, packets and evidence.
+
+Revision basis is user-stated, agent-inferred or tool-observed; state is proposed, approved or
+superseded. Delivery basis is tool returned, hook returned or sent by you. It means host-side
+issuance through that route, not transport acknowledgement or evidence of model use. The
+Inspector must state that limit.
+
+## Proposals and approval
+
+A Decision without HEAD is an empty key. Its first proposal may have no Check evidence and
+stands as an agent-inferred HEAD, state proposed, IsHead = true. An existing-head proposal
+requires at least one valid Check, has IsHead = false and does not change HEAD.
+
+Persist the head against which a proposal was made. After installing an initial assumption, its
+candidate is the expected current head for confirmation. Other proposals retain the head observed
+at proposal time. Approval compares that head transactionally and conflicts with intervening work.
+
+Only the trusted composer approves. A recorded user turn is evidence of words, not approval
+authority. The accepted Interaction text becomes the rule with no trimming, Unicode normalization,
+newline replacement or model rewrite.
+
+Approval identity is (bound workspace, candidate revision id, trusted composer Interaction id).
+Authorize first, then resolve a prior committed approval before testing the old expected head.
+An identical retry returns its original resulting revision even after HEAD moves. Changed words
+under that identity conflict.
+
+A revision ever used as HEAD or included in an issued Packet has immutable text and basis.
+Confirming/correcting an assumption creates a new revision and supersedes the old, even before
+first delivery. A pending candidate never used as HEAD or issued may be finalized under its
+existing id, as checkpoint-r2 is. Preserve proposer/evidence and DERIVED_FROM history.
+
+## Event format and persistence
+
+Format v1 uses PascalCase envelope fields and exact string enum names. SourceId is a stable
+source-event identity. Reject unknown/numeric enums, malformed or unknown envelope fields,
+duplicate JSON object properties and non-object Payload. SceneEvent.cs is the enum allowlist.
+All nine properties are required, including Session explicitly set to null for workspace events.
+
+Live ingress supplies Seq = 0; the store atomically assigns a positive workspace sequence.
+Trusted replay is an application-selected mode importing preserved positive sequences into an
+empty workspace. A public field cannot enable it or merge a fixture into live data.
+Seq is append/replay order and At is observation time. Preserve late At, allocate a new Seq and
+mark Late rather than animating the observation as fresh.
+
+Persist canonical JSON and immutable receipt metadata under the SceneEvent infrastructure label
+in the same Relate store. Constrain (workspace, sourceId) and (workspace, seq). ConstellateSchema
+has id constellate-ledger and version 1, with operational sequence metadata outside the story.
+Fail startup for an unsupported version rather than overwriting it.
+
+Check current source/workspace/session capabilities and identity ownership before receipt lookup
+and append, including retries. Reserve host: SourceIds for internally derived check, approval and
+helper operations. Generic /events clients cannot choose/preempt them. A weaker endpoint cannot
+obtain a privileged receipt by copying its identity/body.
+
+Append, identity comparison, receipt and approved graph effects commit together. Identical
+authorized SourceId/content retries return the same receipt; changed canonical content conflicts.
+Compare At as a UTC instant, Session, Harness, Kind, host-normalized How and Payload. Preserve the
+canonical event's original timestamp representation. Ignore object property order; retain array
+order, exact strings and numeric token spelling. Exclude transport ids, live Seq = 0, receipts and
+mutable late/export/projection status. Source-asserted How is non-authoritative metadata.
+
+Cancellation before commit prevents effects. A lost reply/interruption around commit is uncertain
+until retrying the same identity resolves it; it is not evidence of rollback.
+
+## Recorded result and recovery metadata
+
+RecordAsync returns RecordedEvent(Event, Receipt, Metadata). EventReceipt exposes immutable Id,
+Workspace, SourceId, Seq and State = committed. EventMetadata exposes separate current metadata:
+
+| Field | Wire values |
+|---|---|
+| Projection | applied, raw-only |
+| Export | not-applicable, pending, succeeded, conflict |
+| Late | boolean recording whether the observation arrived late |
+
+Raw-only means durable recording without unsupported or unauthorized graph effects. It does not
+verify the asserted action. Known invalid payloads fail validation rather than inventing values.
+ReadEventsAsync pages return the same event/receipt/current-metadata shape; pending/conflicting
+exports and unapplied projections remain visible after restart.
+
+## Fixed loop payload schemas
+
+Fields below are case-sensitive, seed-cased and closed allowlists for projected objects. Reject
+additional fields. Omit unavailable graph properties. Id references resolve inside the bound
+workspace. Envelope Session supplies the affected session; registered context resolves Harness.
+
+| Value shape | Allowed fields |
+|---|---|
+| Id reference | id: nonblank string |
+| Decision reference | key: nonblank string |
+| Workspace bootstrap | id, name: nonblank strings |
+| Task bootstrap | id, goal: nonblank strings |
+| Harness bootstrap | id, name: nonblank strings |
+| Decision bootstrap | key, scope; loop scope is workspace |
+| Revision bootstrap/approval | id, text, basis, state, at; only an agent-inferred initial assumption may omit state, defaulting to proposed; user-stated bootstrap requires state approved |
+| Artifact version | required id, path, digest; optional observed commit |
+| Measured Check | required id, passed boolean, at; optional observed faultRow positive Int32, boundary before/after, rowCount nonnegative Int64, missing array of positive Int32 row identities |
+| Interaction | required id, author, text, at |
+
+Identifiers are at most 256 characters and rule text at most 8,000 characters. The ingress body
+is at most 64 KiB. Validate nonblank text without modifying accepted words. Required timestamps
+are DateTimeOffset values. Check.at, bootstrap Revision.at, a supplied proposal Revision.at,
+approved Revision.at and words-only TurnEnded Interaction.at must equal envelope At by instant;
+different UTC offsets for the same instant are valid. An approval's InputAnswered Interaction.at
+may precede envelope At when its exact human words were captured earlier, but cannot be later.
+Preserve that source Interaction time instead of rewriting it to the approval time. Read-domain
+Check and Artifact properties remain nullable where observations are absent.
+
+| Kind / variant | Required payload | Optional payload | Effects and source |
+|---|---|---|---|
+| SettingsChanged bootstrap | at least one recognized bootstrap object; Decision and Revision must appear together | Workspace, Task, Harness bootstrap objects; paired Decision and Revision | trusted replay only: hydrate workspace/task/harness/decision and initial HEAD |
+| SessionStarted | empty object | role: nonblank string or null; Task id reference | trusted recorder/replay: Session at envelope At, RUN_ON, explicit WORKS_ON; absent/null role remains not reported |
+| SessionEnded | empty object | none | trusted recorder/replay: ended = envelope At |
+| ToolReturned decision delivery | tool = read_decision, key, Packet id reference, Revision id reference, basis = tool returned | none | authorized delivery source/replay: Packet, INCLUDES, RECEIVED |
+| ToolReturned helper recall delivery | tool = recall, Packet id reference, Revision array of 1..64 id references, basis = hook returned | none | trusted host/replay with required envelope Session: Packet, INCLUDES each revision, RECEIVED |
+| FileWritten | Artifact version or an array of versions | SUPERSEDES old Artifact id only with one new version | trusted file observer/replay: PRODUCED and optional artifact SUPERSEDES |
+| CheckRecorded | Check result, Artifact id reference | none | authorized check runner/replay: Check and CHECKED_AGAINST |
+| InputNeeded proposal | Decision key reference, Revision {id,state:proposed}, PROPOSED_BY Session id | Revision text/basis/at when reported; SUPPORTED_BY Check id or bounded Check-id array | trusted host/replay: candidate/key/expected head, proposer/evidence, waiting gate |
+| InputAnswered approval | Decision key reference, full user-stated approved Revision, Interaction | SUPERSEDES old Revision id, PROPOSED_BY Session id, SUPPORTED_BY Check id or bounded Check-id array | internal composer/replay: exact words and approved HEAD transition atomically |
+| InputAnswered composer delivery | Packet id reference, Revision id reference, basis = sent by you | none | internal composer/replay: separate packet delivery, no second approval |
+| TurnEnded words-only | Interaction | none | trusted composer/recorder: record words, never HEAD/approval/delivery |
+
+The InputAnswered forms are disjoint. Approval Revision.text must equal Interaction.text exactly;
+basis is user-stated and state is approved. Validate supplied relationship hints against the stored
+proposal and expected head rather than trusting them to redirect approval. An initial assumption
+can omit evidence or use an empty array; replacement of an existing head requires a valid Check.
+The structural payload validator cannot determine that branch: the store workflow enforces it.
+The authored proposal/approval SUPPORTED_BY is the existing failed Check id. General tool evidence
+is the approved bounded EvidenceRef array. Unknown proposal wording/time is absent from the
+fixture's minimal pending Revision; approval supplies its final seed data. Store expected-head
+context in operational metadata, not invented final seed properties. A supplied bootstrap
+Workspace.id must equal envelope Workspace.
+
+Generic payloads cannot select privileged effects. Agent ToolReturned assertions remain
+Reported/raw-only unless independently authorized as a real host/recorder delivery observation.
+Only authorized check runners project measured results. External InputAnswered/SettingsChanged
+and author = you do not approve, bootstrap user-stated rules or manufacture sent by you delivery.
+Words-only capture is not an approval capability.
+
+The read_decision variant accepts only basis = tool returned. Helper recall uses its own recall
+variant with basis = hook returned; never fabricate a read_decision call to describe a hook return.
+The declared packet bound is ContractLimits.MaxPacketRevisions = 64. Agent-reported tool results
+remain raw-only, including payloads shaped like either recognized delivery variant.
+
+An unrelated tool result (tool is neither read_decision nor recall), gate or turn payload without
+the fixed projection markers remains raw-only. Once a payload selects a recognized fixed schema,
+reject invalid fields instead of weakening validation or guessing its meaning. Malformed direct
+contract input consistently reports invalid_input; request-size violations retain payload_too_large.
+
+Other declared SceneKind values accept bounded raw object payloads with raw-only disposition.
+Do not invent their domain effects or display unknown observations. Add a reviewed contract
+supplement before projecting Run, continuation/hand-over, budget or other later feature payloads.
+Unknown kinds are invalid.
+
+## Authored story and acceptance
+
+Fixture How is Inferred. Preserve all seed dates, domain ids, exact sentences and relationships.
+Actual proposal/file-write times, proposal wording and duration are not reported. File versions
+are staged at the next known end/check; the proposal is staged just before the known 10:47 approval.
+Those are authored replay conventions, not live timing measurements. Deterministic SourceIds add
+ingestion identity without changing domain facts.
+
+Acceptance is exactly 23 story nodes and 32 relationships between them, with all seed properties
+and dates. Count schema/raw-event/receipt/operational metadata separately; raw persistence
+increases whole-store counts.
+
+FindStaleAsync covers supported acyclic revision history beyond the lab's five-hop example;
+test a longer chain and reject a cycle. Seed result: only chat-1 / Implementer / checkpoint-r1 /
+ctx-import-01 / [ImportBatch.cs@1] / [false]. Exclude chat-3, which also has the new revision,
+and chat-2, the control.
+
+TraceAsync returns every Provenance row, including an empty result; never choose an arbitrary
+path. Seed passing provenance has exactly one row: r2-17-before → ImportBatch.cs@2 → chat-4 →
+ctx-import-02 → checkpoint-r2 → turn-10-47, proposed by chat-3 on r1-17-before evidence.
+FindRecipientsAsync returns recorded recipient associations, not proof of model causality.
+
+ListDecisionsAsync exposes DecisionSummary(Key, Head, Summary, Truncated), with Head containing
+the full current Revision and Summary containing its deterministic excerpt.
+A null taskId means an internal read of the bound workspace's heads; a non-null taskId must
+identify a known task and follows the v1 workspace-wide scope policy. The external list_decisions
+tool still requires its task and exposes the one-line projection. This allows profile/Memory
+to read literal rules without inventing a session, issuing a Packet or bypassing the store port.
+
+## Shared-mind export
+
+Approval atomically records pending export intent. The working-store approval remains authoritative.
+Export the same revision idempotently to the separate .mind/ Relate Markdown store afterward.
+An export failure stays pending and is retried; do not roll back or create another approval.
+Detect hand edits and expose conflict before overwrite. RecordedEvent/ReadEventsAsync metadata
+keeps export status visible and recoverable after restart. There is no distributed transaction
+between the two stores.

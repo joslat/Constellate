@@ -1,0 +1,29 @@
+namespace Constellate.Contracts;
+
+/// <summary>
+/// The one workspace-bound store port. No operation accepts an arbitrary database, Cypher or driver.
+/// Authorization is established by the host before any operation, including a duplicate receipt lookup.
+/// </summary>
+public interface IMindStore
+{
+    Task<Packet> ReadDecisionAsync(SessionRef session, string key, CancellationToken ct);
+
+    Task<Revision> ProposeRevisionAsync(
+        SessionRef by, string key, string text, EvidenceRef[] evidence, CancellationToken ct);
+
+    // Composer only. Retry identity is (bound workspace, candidate revision id, Interaction id).
+    Task<Revision> ApproveRevisionAsync(string revisionId, InteractionRef yourWords, CancellationToken ct);
+
+    // Live Seq=0; trusted replay is selected by application configuration, never an event field.
+    // Canonical event/receipt are immutable. Current projection/export metadata is separate.
+    Task<RecordedEvent> RecordAsync(SceneEvent observed, CancellationToken ct);
+
+    Task<IReadOnlyList<StaleHolder>> FindStaleAsync(string key, CancellationToken ct);
+    Task<IReadOnlyList<Provenance>> TraceAsync(string checkId, CancellationToken ct);
+
+    // null reads all heads in the bound workspace; a supplied task must exist in that workspace.
+    Task<IReadOnlyList<DecisionSummary>> ListDecisionsAsync(string? taskId, CancellationToken ct);
+    Task<Evidence> ReadEvidenceAsync(string checkId, CancellationToken ct);
+    Task<IReadOnlyList<RevisionRecipient>> FindRecipientsAsync(string revisionId, CancellationToken ct);
+    Task<EventPage> ReadEventsAsync(long afterSeq, int pageSize, CancellationToken ct);
+}

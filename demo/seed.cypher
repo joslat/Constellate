@@ -1,0 +1,37 @@
+// Constellate ledger, schema v1: the checkpoint story on one harness (GitHub Copilot).
+CREATE CONSTRAINT decision_key IF NOT EXISTS FOR (d:Decision) REQUIRE d.key IS UNIQUE;
+CREATE CONSTRAINT revision_id IF NOT EXISTS FOR (r:Revision) REQUIRE r.id IS UNIQUE;
+CREATE CONSTRAINT session_id IF NOT EXISTS FOR (s:Session) REQUIRE s.id IS UNIQUE;
+CREATE CONSTRAINT packet_id IF NOT EXISTS FOR (p:Packet) REQUIRE p.id IS UNIQUE;
+CREATE (w:Workspace {id:'checkpoint-lab', name:'Checkpoint Lab'}),
+  (t:Task {id:'resume-import', goal:'Recover every input row exactly once after an interruption'}),
+  (h:Harness {id:'copilot', name:'GitHub Copilot'}),
+  (w)-[:HAS_TASK]->(t),
+  (d:Decision {key:'import.checkpoint', scope:'workspace'}), (ds:Decision {key:'summary.format', scope:'workspace'}),
+  (w)-[:HAS_DECISION]->(d), (w)-[:HAS_DECISION]->(ds),
+  (r1:Revision {id:'checkpoint-r1', text:'Save the cursor, then write the row.', basis:'agent-inferred', state:'superseded', at:datetime('2026-11-16T10:01:00Z')}),
+  (r2:Revision {id:'checkpoint-r2', text:'The importer must save each row and its checkpoint together.', basis:'user-stated', state:'approved', at:datetime('2026-11-16T10:47:00Z')}),
+  (rs:Revision {id:'summary-format-r1', text:'Export a summary of the imported rows.', basis:'user-stated', state:'approved', at:datetime('2026-11-16T10:00:00Z')}),
+  (d)-[:HEAD]->(r2), (r2)-[:SUPERSEDES]->(r1), (ds)-[:HEAD]->(rs),
+  (s1:Session {id:'chat-1', role:'Implementer', started:datetime('2026-11-16T10:02:00Z'), ended:datetime('2026-11-16T10:12:00Z')}),
+  (s2:Session {id:'chat-2', role:'Exporter', started:datetime('2026-11-16T10:14:00Z'), ended:datetime('2026-11-16T10:22:00Z')}),
+  (s3:Session {id:'chat-3', role:'Reviewer', started:datetime('2026-11-16T10:36:00Z'), ended:datetime('2026-11-16T10:48:00Z')}),
+  (s4:Session {id:'chat-4', role:'Implementer', started:datetime('2026-11-16T10:49:00Z')}),
+  (s1)-[:RUN_ON]->(h), (s2)-[:RUN_ON]->(h), (s3)-[:RUN_ON]->(h), (s4)-[:RUN_ON]->(h),
+  (s1)-[:WORKS_ON]->(t), (s3)-[:WORKS_ON]->(t), (s4)-[:WORKS_ON]->(t),
+  (p1:Packet {id:'ctx-import-01'}), (p2:Packet {id:'ctx-import-02'}), (p3:Packet {id:'ctx-summary-01'}), (p4:Packet {id:'ctx-review-01'}), (p5:Packet {id:'ctx-review-02'}),
+  (p1)-[:INCLUDES]->(r1), (p2)-[:INCLUDES]->(r2), (p3)-[:INCLUDES]->(rs), (p4)-[:INCLUDES]->(r1), (p5)-[:INCLUDES]->(r2),
+  (s1)-[:RECEIVED {basis:'tool returned', at:datetime('2026-11-16T10:02:30Z')}]->(p1),
+  (s2)-[:RECEIVED {basis:'tool returned', at:datetime('2026-11-16T10:14:20Z')}]->(p3),
+  (s3)-[:RECEIVED {basis:'tool returned', at:datetime('2026-11-16T10:36:40Z')}]->(p4),
+  (s3)-[:RECEIVED {basis:'sent by you', at:datetime('2026-11-16T10:47:05Z')}]->(p5),
+  (s4)-[:RECEIVED {basis:'tool returned', at:datetime('2026-11-16T10:49:30Z')}]->(p2),
+  (a1:Artifact {id:'ImportBatch.cs@1', path:'src/ImportBatch.cs', digest:'sha256:1f0c'}),
+  (a2:Artifact {id:'ImportBatch.cs@2', path:'src/ImportBatch.cs', digest:'sha256:9a7e'}),
+  (a3:Artifact {id:'SummaryExport.cs@1', path:'src/SummaryExport.cs', digest:'sha256:44b2'}),
+  (s1)-[:PRODUCED]->(a1), (s4)-[:PRODUCED]->(a2), (s2)-[:PRODUCED]->(a3), (a2)-[:SUPERSEDES]->(a1),
+  (c1:Check {id:'r1-17-before', faultRow:17, boundary:'before', passed:false, rowCount:23, missing:[17], at:datetime('2026-11-16T10:31:00Z')}),
+  (c2:Check {id:'r2-17-before', faultRow:17, boundary:'before', passed:true, rowCount:24, missing:[], at:datetime('2026-11-16T10:58:00Z')}),
+  (c1)-[:CHECKED_AGAINST]->(a1), (c2)-[:CHECKED_AGAINST]->(a2),
+  (i1:Interaction {id:'turn-10-47', author:'you', text:'The importer must save each row and its checkpoint together.', at:datetime('2026-11-16T10:47:00Z')}),
+  (r2)-[:DERIVED_FROM]->(i1), (r2)-[:PROPOSED_BY]->(s3), (r2)-[:SUPPORTED_BY]->(c1);
