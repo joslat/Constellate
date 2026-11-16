@@ -1,0 +1,339 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using CheckpointLab;
+using Constellate.Checks;
+using Constellate.Contracts;
+using Constellate.Store.Relate;
+using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Constellate.Mind.Host.Tests;
+
+/// <summary>Controlled scripted clients, real transports/store/check processes; no harness or human recording is claimed.</summary>
+public sealed class RealLedgerFlowTests(ITestOutputHelper output)
+{
+    private const string Workspace = "checkpoint-lab";
+    private const string TaskId = "resume-import";
+    private const string ExactWords = "The importer must save each row and its checkpoint together.";
+
+    [Fact]
+    public async Task RealStoreHttpMcpAndRecoveryProcessesCompleteTheCheckpointLoopAndDurableHelperRetry()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        var ct = deadline.Token;
+        var root = RepositoryRoot();
+        var binary = FindBinary(root);
+        var run = Path.Combine(root, ".relate", "integration", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(run);
+        await using var process = await RelateProcess.StartAsync(new(binary, Path.Combine(run, "store")), ct);
+        await using var store = await RelateMindStore.OpenAsync(process.Driver, new(Workspace,
+            MindDirectory: Path.Combine(run, ".mind"), RelateBinaryPath: binary,
+            Bootstrap: new("Checkpoint integration", [new(TaskId, "Recover all 24 rows")], [new(HarnessId.Copilot, "GitHub Copilot")])), ct);
+        Assert.Empty(await store.ListDecisionsAsync(null, ct)); // Startup metadata creates no approved rules.
+        MindHost? host = null;
+        try
+        {
+            host = await MindHost.StartAsync(store, Options(), ct);
+            var loop = await RunCheckpointLoopAsync(host, store, run, ct);
+            var beforeProfile = await AllEventsAsync(store, ct);
+            using (var helper = Client(host.Address, "agent-4"))
+            {
+                var profile = await PostAsync<JsonElement>(helper, $"projects/{Workspace}/profile", new { }, ct);
+                Assert.Contains(ExactWords, profile.GetProperty("profile").GetProperty("text").GetString(), StringComparison.Ordinal);
+                Assert.Equal(beforeProfile.Count, (await AllEventsAsync(store, ct)).Count);
+                var recall = await PostAsync<JsonElement>(helper, $"projects/{Workspace}/recall",
+                    new { session = "chat-4", query = "Which recovery rule applies?", anchors = new[] { new { kind = "path", value = "ImportBatch.cs" } } }, ct);
+                Assert.Contains(ExactWords, recall.GetProperty("context").GetProperty("workingMemory").GetString(), StringComparison.Ordinal);
+                var afterRecall = await AllEventsAsync(store, ct);
+                var hook = Assert.Single(afterRecall, item => item.Event.Kind == SceneKind.ToolReturned &&
+                    item.Event.Payload.TryGetProperty("tool", out var tool) && tool.GetString() == "recall");
+                Assert.Equal(ProjectionDisposition.Applied, hook.Metadata.Projection);
+                Assert.Equal(Observed.Observed, hook.Event.How);
+                Assert.Equal("hook returned", hook.Event.Payload.GetProperty("basis").GetString());
+                Assert.Equal(loop.Approved.Id, Assert.Single(hook.Event.Payload.GetProperty("Revision").EnumerateArray()).GetProperty("id").GetString());
+                Assert.Equal("chat-4", hook.Event.Session);
+                var remembered = await RememberAsync(helper, ct);
+                var jobId = remembered.GetProperty("jobId").GetString();
+                Assert.True(Guid.TryParseExact(jobId, "N", out _));
+                var original = Assert.Single(await AllEventsAsync(store, ct), IsRemember);
+                Assert.Equal(Observed.Reported, original.Event.How);
+                Assert.Equal(ProjectionDisposition.RawOnly, original.Metadata.Projection);
+
+                // Restart only the host and renew the external owner; the canonical receipt stays in real Relate.
+                await host.DisposeAsync(); host = null;
+                host = await MindHost.StartAsync(store, Options(renewAgentFour: true), ct);
+                using var renewed = Client(host.Address, "agent-4-renewed");
+                var retried = await RememberAsync(renewed, ct);
+                Assert.Equal(jobId, retried.GetProperty("jobId").GetString());
+                var repeated = Assert.Single(await AllEventsAsync(store, ct), IsRemember);
+                Assert.Equal(original.Event.At, repeated.Event.At);
+                Assert.Equal(original.Receipt, repeated.Receipt);
+                Assert.Equal(SceneEventJson.Serialize(original.Event), SceneEventJson.Serialize(repeated.Event));
+                using var changed = await renewed.PostAsJsonAsync($"projects/{Workspace}/remember",
+                    new { session = "chat-4", turnId = "integration-turn", userText = "Changed reported text" }, ct);
+                Assert.Equal(HttpStatusCode.Conflict, changed.StatusCode);
+            }
+
+            var events = await AllEventsAsync(store, ct);
+            Assert.Single(events, IsRemember);
+            Assert.Equal(events.Count, events.Select(e => e.Event.SourceId).Distinct(StringComparer.Ordinal).Count());
+            Assert.Equal(Enumerable.Range(1, events.Count).Select(i => (long)i), events.Select(e => e.Event.Seq));
+            Assert.All(events, item =>
+            {
+                Assert.Equal(item.Event.Seq, item.Receipt.Seq);
+                Assert.Equal(item.Event.SourceId, item.Receipt.SourceId);
+                Assert.Equal(Workspace, item.Receipt.Workspace);
+                Assert.Equal("committed", item.Receipt.State);
+            });
+            var passing = await store.ReadEvidenceAsync(loop.PassingCheck, ct);
+            Assert.True(passing.Check.Passed);
+            Assert.Equal(24L, passing.Check.RowCount);
+            Assert.Equal(loop.FixedArtifact.Id, passing.Artifact.Id);
+            Assert.Equal(loop.FixedArtifact.Digest, passing.Artifact.Digest);
+            Assert.Equal(ExactWords, Assert.Single(await store.ListDecisionsAsync(TaskId, ct), d => d.Key == "import.checkpoint").Head.Text);
+            output.WriteLine($"Real HTTP/MCP + Relate: {events.Count} durable events; stale holder chat-1; fresh chat-4 received {loop.Approved.Id}.");
+            output.WriteLine($"R1 measured 23/24, missing row17; R2 measured24/24, no missing rows; passing Check {loop.PassingCheck}.");
+            output.WriteLine($"Registered fixed artifact {loop.FixedArtifact.Id}; {loop.FixedArtifact.Digest}.");
+            output.WriteLine("Helper recall recorded hook returned; remember retained one Reported raw event and one jobId after host restart/owner renewal.");
+            output.WriteLine($"Isolated evidence directory: {run}");
+        }
+        finally { if (host is not null) await host.DisposeAsync(); }
+    }
+
+    private static async Task<LoopEvidence> RunCheckpointLoopAsync(MindHost host, RelateMindStore store, string run, CancellationToken ct)
+    {
+        // 1. A registered scripted client receives an assumption, then really writes the R1 source bytes.
+        await StartSessionAsync(host.Address, 1, "Implementer", true, ct);
+        await using var agentOne = await McpAgent.StartAsync(host.Address, "agent-1", ct);
+        var r1 = await agentOne.ToolAsync<Revision>("propose_revision",
+            new { key = "import.checkpoint", text = "Save the checkpoint before each row.", evidence = Array.Empty<object>() }, ct);
+        Assert.True(r1.IsHead);
+        var firstPacket = await agentOne.ToolAsync<Packet>("read_decision", new { key = "import.checkpoint" }, ct);
+        Assert.Equal(r1.Id, Assert.Single(firstPacket.Includes).Id);
+        var workspaceDirectory = Path.Combine(run, "scripted-workspace");
+        Directory.CreateDirectory(workspaceDirectory);
+        var importerR1 = await WriteObservedArtifactAsync(host.Address, 1, "versions/R1/ImportBatch.cs",
+            Path.Combine(workspaceDirectory, "ImportBatch.cs"), "ImportBatch.cs@1", null, ct);
+
+        // 2. The independent exporter receives its own assumption and writes its own source copy.
+        await StartSessionAsync(host.Address, 2, "Exporter", false, ct);
+        using var control = Client(host.Address, "agent-2");
+        var summary = await PostAsync<Revision>(control, "tools/propose_revision",
+            new { key = "summary.format", text = "Export the summary on one line.", evidence = Array.Empty<object>() }, ct);
+        var summaryPacket = await PostAsync<Packet>(control, "tools/read_decision", new { key = "summary.format" }, ct);
+        Assert.Equal(summary.Id, Assert.Single(summaryPacket.Includes).Id);
+        var exporter = await WriteObservedArtifactAsync(host.Address, 2, "SummaryExport.cs",
+            Path.Combine(workspaceDirectory, "SummaryExport.cs"), "SummaryExport.cs@1", null, ct);
+
+        // 3. The compiled R1 importer is interrupted and resumed in genuine separate processes.
+        var failing = await RecoveryExperiment.RunAsync("r1", Path.Combine(run, "recovery"), ct: ct);
+        Assert.False(failing.Measurement.Passed);
+        Assert.Equal(23L, failing.Measurement.RowCount);
+        Assert.Equal(new[] { 17 }, failing.Measurement.Missing);
+        Assert.Empty(failing.Duplicates); Assert.Empty(failing.IncorrectPayloads);
+        Assert.Equal(17, failing.InterruptedExitCode); Assert.Equal(0, failing.ResumedExitCode);
+        Assert.Equal(importerR1.Id, failing.Measurement.Artifact.Id);
+        Assert.Equal(importerR1.Digest, failing.Measurement.Artifact.Digest);
+        using var checks = Client(host.Address, "checker");
+        var recorder = new CheckRecorder(checks);
+        var failedReceipt = await recorder.SubmitAsync(failing.Measurement, importerR1, Workspace, HarnessId.Copilot, ct);
+        Assert.Equal(ProjectionDisposition.Applied, failedReceipt.Metadata.Projection);
+        Assert.Equal(failedReceipt.Receipt, (await recorder.SubmitAsync(failing.Measurement, importerR1, Workspace, HarnessId.Copilot, ct)).Receipt);
+
+        // 4. The reviewer reads measured evidence and proposes; the current head remains R1.
+        await StartSessionAsync(host.Address, 3, "Reviewer", true, ct);
+        await using var reviewer = await McpAgent.StartAsync(host.Address, "agent-3", ct);
+        await reviewer.ToolAsync<Packet>("read_decision", new { key = "import.checkpoint" }, ct);
+        var evidence = await reviewer.ToolAsync<Evidence>("read_evidence", new { check = failing.Measurement.Id }, ct);
+        Assert.Equal(importerR1.Id, evidence.Artifact.Id); Assert.False(evidence.Check.Passed);
+        var proposal = await reviewer.ToolAsync<Revision>("propose_revision", new
+        {
+            key = "import.checkpoint", text = "Save a row and its checkpoint together.",
+            evidence = new[] { new { Check = failing.Measurement.Id } }
+        }, ct);
+        Assert.False(proposal.IsHead);
+        Assert.Equal(r1.Id, Assert.Single(await store.ListDecisionsAsync(null, ct), d => d.Key == "import.checkpoint").Head.Id);
+
+        // 5. This controlled composer call represents the test's exact sentence, not a real human recording.
+        var at = DateTimeOffset.UtcNow;
+        var approved = await host.Composer.ApproveAsync(proposal.Id, "integration-human-words", ExactWords, at, ct);
+        Assert.Equal(ExactWords, approved.Text); Assert.Equal("approved", approved.State); Assert.Equal("user-stated", approved.Basis);
+        Assert.Equal(approved, await host.Composer.ApproveAsync(proposal.Id, "integration-human-words", ExactWords, at, ct));
+        Assert.Equal("Save the checkpoint before each row.", firstPacket.Includes[0].Text);
+        await reviewer.ToolAsync<Packet>("read_decision", new { key = "import.checkpoint" }, ct); // Explicit fresh read, not a fabricated composer delivery.
+
+        // 6. Only the original implementer holds an older revision without the new head.
+        var stale = Assert.Single(await store.FindStaleAsync("import.checkpoint", ct));
+        Assert.Equal("chat-1", stale.Session);
+        Assert.Equal(new[] { importerR1.Id }, stale.Produced);
+        Assert.Equal(new[] { false }, stale.Checks);
+
+        // 7. Chat4 receives only a task id, discovers the key through list_decisions, then reads R2.
+        await StartSessionAsync(host.Address, 4, null, true, ct);
+        await using var fresh = await McpAgent.StartAsync(host.Address, "agent-4", ct);
+        var decisions = await fresh.ToolAsync<PublicDecision[]>("list_decisions", new { task = TaskId }, ct);
+        var key = Assert.Single(decisions, d => d.Key == "import.checkpoint").Key;
+        var latestPacket = await fresh.ToolAsync<Packet>("read_decision", new { key }, ct);
+        Assert.Equal(approved.Id, Assert.Single(latestPacket.Includes).Id);
+        Assert.Equal(ExactWords, latestPacket.Includes[0].Text);
+        var importerR2 = await WriteObservedArtifactAsync(host.Address, 4, "versions/R2/ImportBatch.cs",
+            Path.Combine(workspaceDirectory, "ImportBatch.cs"), "ImportBatch.cs@2", importerR1.Id, ct);
+
+        // 8. R2 recovers all24; one provenance row reaches the exact sentence and failed-check evidence.
+        var passing = await RecoveryExperiment.RunAsync("r2", Path.Combine(run, "recovery"), ct: ct);
+        Assert.True(passing.Measurement.Passed); Assert.Equal(24L, passing.Measurement.RowCount);
+        Assert.Empty(passing.Measurement.Missing); Assert.Empty(passing.Duplicates); Assert.Empty(passing.IncorrectPayloads);
+        Assert.Equal(17, passing.InterruptedExitCode); Assert.Equal(0, passing.ResumedExitCode);
+        Assert.Equal(importerR2.Id, passing.Measurement.Artifact.Id); Assert.Equal(importerR2.Digest, passing.Measurement.Artifact.Digest);
+        var passedReceipt = await recorder.SubmitAsync(passing.Measurement, importerR2, Workspace, HarnessId.Copilot, ct);
+        Assert.Equal(ProjectionDisposition.Applied, passedReceipt.Metadata.Projection);
+        var provenance = Assert.Single(await store.TraceAsync(passing.Measurement.Id, ct));
+        Assert.True(provenance.Passed); Assert.Equal("chat-4", provenance.Session); Assert.Equal(importerR2.Id, provenance.Artifact);
+        Assert.Equal(latestPacket.Id, provenance.Packet); Assert.Equal(approved.Id, provenance.Revision);
+        Assert.Equal("you", provenance.SaidBy); Assert.Equal(ExactWords, provenance.Words);
+        Assert.Equal("chat-3", provenance.ProposedBy); Assert.Equal(failing.Measurement.Id, provenance.Evidence);
+        Assert.Equal(failing.Exporter, passing.Exporter);
+        var exporterAfter = await SourceArtifact.ObserveAsync(exporter.Path!, "SummaryExport.cs@1", ct);
+        Assert.Equal(exporter.Id, exporterAfter.Id); Assert.Equal(exporter.Digest, exporterAfter.Digest);
+        Assert.Equal(failing.Exporter.Digest, exporter.Digest);
+        Assert.DoesNotContain(await store.FindRecipientsAsync(approved.Id, ct), recipient => recipient.Session == "chat-2");
+        var approvalEvent = Assert.Single(await AllEventsAsync(store, ct), item => item.Event.Kind == SceneKind.InputAnswered &&
+            item.Event.Payload.TryGetProperty("Interaction", out _));
+        Assert.Equal(ExportStatus.Succeeded, approvalEvent.Metadata.Export);
+        Assert.Equal(ExactWords, approvalEvent.Event.Payload.GetProperty("Interaction").GetProperty("text").GetString());
+        return new(approved, importerR2, passing.Measurement.Id);
+    }
+
+    private static async Task<Artifact> WriteObservedArtifactAsync(Uri address, int session, string builtSource, string destination,
+        string version, string? supersedes, CancellationToken ct)
+    {
+        var source = Path.Combine(AppContext.BaseDirectory, "Sources", builtSource.Replace('/', Path.DirectorySeparatorChar));
+        await File.WriteAllBytesAsync(destination, await File.ReadAllBytesAsync(source, ct), ct);
+        var observed = await SourceArtifact.ObserveAsync(destination, version, ct);
+        var fields = new Dictionary<string, object>
+        {
+            ["Artifact"] = new { id = observed.Id, path = observed.Path, digest = observed.Digest }
+        };
+        if (supersedes is not null) fields["SUPERSEDES"] = supersedes;
+        using var client = Client(address, "recorder-" + session);
+        var result = await PostAsync<RecordedEvent>(client, "events", Event("written:" + observed.Id, "chat-" + session, SceneKind.FileWritten, fields), ct);
+        Assert.Equal(ProjectionDisposition.Applied, result.Metadata.Projection);
+        return new(observed.Id, observed.Path, observed.Digest);
+    }
+
+    private static async Task StartSessionAsync(Uri address, int index, string? role, bool task, CancellationToken ct)
+    {
+        var fields = new Dictionary<string, object>();
+        if (role is not null) fields["role"] = role;
+        if (task) fields["Task"] = new { id = TaskId };
+        using var client = Client(address, "recorder-" + index);
+        var recorded = await PostAsync<RecordedEvent>(client, "events", Event("started:" + index, "chat-" + index, SceneKind.SessionStarted, fields), ct);
+        Assert.Equal(ProjectionDisposition.Applied, recorded.Metadata.Projection);
+    }
+
+    private static SceneEvent Event(string source, string session, SceneKind kind, object payload) =>
+        new(0, source, DateTimeOffset.UtcNow, Workspace, session, HarnessId.Copilot, kind, Observed.Observed, JsonSerializer.SerializeToElement(payload));
+
+    private static async Task<JsonElement> RememberAsync(HttpClient client, CancellationToken ct)
+    {
+        using var response = await client.PostAsJsonAsync($"projects/{Workspace}/remember",
+            new { session = "chat-4", turnId = "integration-turn", userText = "Reported test turn", assistantText = "Reported reply", source = "scripted-integration" }, ct);
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        return await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+    }
+
+    private static bool IsRemember(RecordedEvent item) => item.Event.SourceId.StartsWith("host:remember:", StringComparison.Ordinal);
+
+    private static async Task<IReadOnlyList<RecordedEvent>> AllEventsAsync(IMindStore store, CancellationToken ct)
+    {
+        var result = new List<RecordedEvent>(); long after = 0;
+        while (true)
+        {
+            var page = await store.ReadEventsAsync(after, 100, ct); result.AddRange(page.Items);
+            if (page.NextAfterSeq is not { } next) return result;
+            after = next;
+        }
+    }
+
+    private static MindHostOptions Options(bool renewAgentFour = false)
+    {
+        var sources = new List<SourceRegistration>();
+        for (var session = 1; session <= 4; session++)
+        {
+            var owner = session == 4 && renewAgentFour ? "agent-4-renewed" : "agent-" + session;
+            sources.Add(new(Token(owner), owner, "chat-" + session, HarnessId.Copilot, canUseTools: true));
+            sources.Add(new(Token("recorder-" + session), "recorder-" + session, "chat-" + session, HarnessId.Copilot,
+                EventCapabilities.Lifecycle | EventCapabilities.Files));
+        }
+        sources.Add(new(Token("checker"), "checker", null, HarnessId.Copilot, EventCapabilities.Checks));
+        return new(Workspace, sources);
+    }
+
+    private static string Token(string owner) => "controlled-integration-secret-" + owner;
+    private static HttpClient Client(Uri address, string owner)
+    {
+        var client = new HttpClient { BaseAddress = address };
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Token(owner));
+        return client;
+    }
+
+    private static async Task<T> PostAsync<T>(HttpClient client, string route, object input, CancellationToken ct)
+    {
+        using var response = await client.PostAsJsonAsync(route, input, SceneEventJson.Options, ct);
+        Assert.True(response.IsSuccessStatusCode, $"{route}: {(int)response.StatusCode}: {await response.Content.ReadAsStringAsync(ct)}");
+        return (await response.Content.ReadFromJsonAsync<T>(SceneEventJson.Options, ct))!;
+    }
+
+    private static string RepositoryRoot()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+            if (File.Exists(Path.Combine(directory.FullName, "Constellate.slnx"))) return directory.FullName;
+        throw new InvalidOperationException("Run this integration test from a Constellate checkout.");
+    }
+
+    private static string FindBinary(string root)
+    {
+        if (Environment.GetEnvironmentVariable("CONSTELLATE_RELATE_BINARY") is { Length: > 0 } supplied) return supplied;
+        using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "tools", "relate", "releases.json")));
+        var os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
+        var platform = os + "-" + RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant();
+        var asset = manifest.RootElement.GetProperty("platforms").GetProperty(platform).GetProperty("asset").GetString()!;
+        for (var directory = new DirectoryInfo(root); directory is not null; directory = directory.Parent)
+        {
+            var pinned = Path.Combine(directory.FullName, "tools", "relate", "bin", asset);
+            if (File.Exists(pinned)) return pinned;
+            var lab = Path.Combine(directory.FullName, "lab", "09-agentmemory-on-relate", OperatingSystem.IsWindows() ? "relate.exe" : "relate");
+            if (File.Exists(lab)) return lab;
+        }
+        throw new InvalidOperationException("Set CONSTELLATE_RELATE_BINARY or run tools/relate/Get-Relate.ps1 for the pinned binary.");
+    }
+
+    private sealed record LoopEvidence(Revision Approved, Artifact FixedArtifact, string PassingCheck);
+
+    private sealed class McpAgent(HttpClient http, HttpClientTransport transport, McpClient client) : IAsyncDisposable
+    {
+        public static async Task<McpAgent> StartAsync(Uri address, string owner, CancellationToken ct)
+        {
+            var http = Client(address, owner);
+            var transport = new HttpClientTransport(new HttpClientTransportOptions { Endpoint = new Uri(address, "mcp") }, http);
+            try { return new(http, transport, await McpClient.CreateAsync(transport, cancellationToken: ct)); }
+            catch { await transport.DisposeAsync(); http.Dispose(); throw; }
+        }
+
+        public async Task<T> ToolAsync<T>(string name, object arguments, CancellationToken ct)
+        {
+            var fields = JsonSerializer.SerializeToElement(arguments).EnumerateObject()
+                .ToDictionary(p => p.Name, p => (object?)p.Value, StringComparer.Ordinal);
+            var result = await client.CallToolAsync(name, fields, cancellationToken: ct);
+            Assert.False(result.IsError, string.Join(" ", result.Content.OfType<TextContentBlock>().Select(c => c.Text)));
+            return JsonSerializer.Deserialize<T>(Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text, SceneEventJson.Options)!;
+        }
+
+        public async ValueTask DisposeAsync() { await client.DisposeAsync(); await transport.DisposeAsync(); http.Dispose(); }
+    }
+}
