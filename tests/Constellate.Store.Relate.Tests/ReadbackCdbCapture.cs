@@ -19,10 +19,13 @@ internal sealed class ReadbackCdbCapture : IAsyncDisposable
     private IReadbackDebugger? debugger;
     private Task pumps = Task.CompletedTask;
     private string? scratch;
-    private bool enabled, settled;
+    private bool enabled, settled, startupSnapshotTaken;
+    private int? exitBeforeReadiness;
 
     internal static ReadbackCdbCapture Disabled() => new();
     internal string Report => enabled ? output.Report : "";
+    internal string StartupReport => enabled ? "Native debugger startup: exit-before-readiness=" +
+        (exitBeforeReadiness is { } code ? "0x" + unchecked((uint)code).ToString("X8", CultureInfo.InvariantCulture) : "not-reported") + "." : "";
 
     internal static Task<ReadbackCdbCapture> TryAttachAsync(int nativePid, string fixtureDirectory, CancellationToken ct) =>
         AttachAsync(nativePid, fixtureDirectory, Environment.GetEnvironmentVariable(EnvironmentVariable),
@@ -59,7 +62,7 @@ internal sealed class ReadbackCdbCapture : IAsyncDisposable
                 RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = capture.scratch
             };
             foreach (var argument in new[] { "-p", nativePid.ToString(CultureInfo.InvariantCulture), "-G", "-pd",
-                "-noshell", "-nosqm", "-sins", "-netsyms", "no", "-y", symbolDirectory, "-cf", commands })
+                "-noshell", "-nosqm", "-sins", "-netsyms:no", "-y", symbolDirectory, "-cf", commands })
                 start.ArgumentList.Add(argument);
             foreach (var name in new[] { "_NT_SYMBOL_PATH", "_NT_ALT_SYMBOL_PATH", "_NT_SOURCE_PATH", "_NT_ALT_SOURCE_PATH" })
                 start.Environment.Remove(name);
@@ -69,25 +72,39 @@ internal sealed class ReadbackCdbCapture : IAsyncDisposable
             if (!await capture.output.Ready.Task.WaitAsync(limit, ct))
             {
                 capture.output.Unavailable(ReadbackCdbFailure.AttachFailed);
+                capture.ObserveExitBeforeReadiness();
                 await capture.CompleteAsync();
             }
         }
         catch (TimeoutException)
         {
             capture.output.Unavailable(ReadbackCdbFailure.AttachTimeout);
+            capture.ObserveExitBeforeReadiness();
             await capture.CompleteAsync();
         }
         catch (OperationCanceledException)
         {
             capture.output.Unavailable(ReadbackCdbFailure.AttachCancelled);
+            capture.ObserveExitBeforeReadiness();
             await capture.CompleteAsync();
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             capture.output.Unavailable(ReadbackCdbFailure.StartFailed);
+            capture.ObserveExitBeforeReadiness();
             await capture.CompleteAsync();
         }
         return capture;
+    }
+
+    private void ObserveExitBeforeReadiness()
+    {
+        if (startupSnapshotTaken) return;
+        startupSnapshotTaken = true;
+        // A single observation on failed readiness, before any detach/kill. Never backfill it
+        // with the cleanup exit, infer zero from an unavailable value, or report exception text.
+        try { if (debugger is not null && debugger.HasExited) exitBeforeReadiness = debugger.ExitCode; }
+        catch (Exception exception) when (exception is not OutOfMemoryException) { }
     }
 
     internal async Task PumpAsync(Stream stream, bool stdout)
@@ -181,6 +198,7 @@ internal sealed class ReadbackCdbCapture : IAsyncDisposable
         public Stream Output => process.StandardOutput.BaseStream;
         public Stream Errors => process.StandardError.BaseStream;
         public bool HasExited => process.HasExited;
+        public int? ExitCode => process.HasExited ? process.ExitCode : null;
         public Task Exit { get; }
 
         internal CdbProcess(ProcessStartInfo start)
@@ -199,6 +217,7 @@ internal interface IReadbackDebugger : IDisposable
     Stream Output { get; }
     Stream Errors { get; }
     bool HasExited { get; }
+    int? ExitCode { get; }
     Task Exit { get; }
     void RequestDetach();
     void Kill();

@@ -30,10 +30,15 @@ The original cancellation token is retained. Attachment and cleanup consume part
 deadline; they do not extend the readback's acceptance timeout.
 
 CDB runs without a window or shell, with privately redirected stdin/stdout/stderr, `-pd`, `-G`,
-`-noshell`, `-nosqm`, `-sins`, `-netsyms no`, and an empty local symbol directory. Inherited symbol
+`-noshell`, `-nosqm`, `-sins`, `-netsyms:no`, and an empty local symbol directory. Inherited symbol
 and source paths are removed. Its working directory contains only its fixed command file and
 empty symbol directory. No dump, registry setting, symbol download or debugger extension command
-is requested. The command file is:
+is requested.
+
+The options request disabled loading of symbols from network paths. They do not establish process-wide
+network containment: Microsoft documents [automatic extension-gallery loading in modern CDB](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-debugger-extensions).
+No extension-gallery, runtime-policy or persistent configuration change is made here; automatic
+startup behavior has not been verified by this helper. The command file is:
 
 ```text
 sxd -c2 ".echo CONSTELLATE_AV_BEGIN; .lastevent; .exr -1; kcnL 20; .echo CONSTELLATE_AV_END; gn" av
@@ -148,3 +153,45 @@ fixed not-reported reason); absent or ambiguous records remain not reported. Do 
 TRX or print other tests' output. The existing test step's exit and original readback assertions
 remain authoritative. No second test/native run is needed. Logger syntax is documented in the
 [VSTest CLI reference](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test-vstest).
+
+## Pre-readiness debugger exit observation
+
+Windows CI43889976895 on 3d25b82 passes all 58 Store cases and projects `not reported (attach-failed)`.
+That reason means debugger stdout ended before the exact readiness marker was accepted; it does
+not prove that Windows rejected the attachment. Actual attachment and the Relate crash cause
+remain unverified. No raw debugger output or exit code from that run was retained.
+
+The invocation now uses the canonical single-token `-netsyms:no` from Microsoft's CDB syntax
+synopsis. A controlled argument requirement failed against the prior two-token invocation before
+this correction. The parameter prose is ambiguous, and this regression does not prove how the
+installed CDB parsed the old invocation or establish the CI failure's cause.
+
+When readiness fails, the helper attempts one nullable integer exit-code observation before any
+detach, forced termination or disposal. Only an already-exited debugger with an available code
+supplies a value. A live debugger, missing value or getter failure remains null. Cleanup never
+backfills or replaces this snapshot. The primary crash report, readiness requirement, deadlines,
+cleanup-unconfirmed guard and original Relate assertions are unchanged.
+
+Every explicitly enabled attempt additionally emits exactly one fixed line:
+
+```text
+Native debugger startup: exit-before-readiness=0x00000001.
+```
+
+The numeric field is exactly eight uppercase hexadecimal digits, preserving the debugger's
+observed 32-bit code. Otherwise the field is `not-reported`. This code belongs to CDB, not Relate;
+it does not classify a startup error or imply a native access violation. A successful readiness
+also leaves the pre-readiness exit unobserved. Absent opt-in emits neither report.
+
+The coordinator can separately project one exact line matching
+`^Native debugger startup: exit-before-readiness=(0x[0-9A-F]{8}|not-reported)\.$` from the same exact
+alias TRX result, without altering the primary-line projection. No raw stderr, messages, paths,
+registers, memory, command output or guessed error categories are added. Controlled cases cover
+early zero/nonzero/negative/unavailable codes, getter failure, cancellation, successful readiness,
+and exit only during forced cleanup. The early-exit regressions failed before snapshot capture
+was implemented. Verification after this increment: 33 controlled cases pass (925 ms); the full
+Store project with CDB absent passes 64 cases (21 seconds), zero failed/skipped. One missing-path
+alias run passes and its exact TRX result contains the unchanged fixed primary line plus
+`Native debugger startup: exit-before-readiness=not-reported.` Actual CDB startup, native crash
+capture, full-solution checks, downloads, registry/runtime-policy changes, model/SDK and UI actions
+remain unrun locally. Coordinator-owned CI projection changes are outside this increment.
