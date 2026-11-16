@@ -76,6 +76,12 @@ All eight track briefs now exist, including [C](tracks/C-recorder.md),
 required sections, links, verification targets and whitespace. Implementation has now begun.
 Use [track-increments.md](track-increments.md) to keep each gate's scope separate from whole-track completion.
 
+Under the user's delegated replanning authority, reviewed increments are being merged as their
+dependencies become ready during the first delivery session, rather than waiting for one large
+daily merge. This enables real host/store/fixture checks early. Owned worktrees remain isolated;
+the end-of-session integration close still requires replay and the README update. External gates
+and cut order have not moved.
+
 The user answered "Approve P1-P9 and proceed" and then explicitly authorized sensible autonomous
 decisions, contract amendments and track/task replanning. Do not reopen that approval gate.
 

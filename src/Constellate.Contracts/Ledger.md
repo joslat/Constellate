@@ -283,3 +283,10 @@ An export failure stays pending and is retried; do not roll back or create anoth
 Detect hand edits and expose conflict before overwrite. RecordedEvent/ReadEventsAsync metadata
 keeps export status visible and recoverable after restart. There is no distributed transaction
 between the two stores.
+
+Markdown filenames are projection names, not logical identities. Windows sanitization and
+case-insensitive filenames can otherwise alias distinct ids. Export exact Revision.id,
+Interaction.id and Decision.key as properties; give each note a portable name formed from an
+ASCII-readable prefix plus the full SHA-256 of its logical identity. Relationships use the exact
+id/key properties. This reviewed Windows correction supersedes the design's illustrative bare-key
+filenames while retaining readable text and links. Preserve exact approved Unicode/whitespace.

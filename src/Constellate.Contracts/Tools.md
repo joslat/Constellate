@@ -227,6 +227,13 @@ ignore relevance anchors and makes no module-traversal claim. Respect 64 KiB res
 the helper's bounded whole-item context rendering; do not split exact rule sentences into
 fabricated partial claims.
 
+For the verified AgentMemory.McpHost 2.3.1 default renderer, additionally cap the complete compact
+default-System.Text.Json response at 5,904 UTF-16 characters. Its inner {text:...} block has that
+limit after an 86-character untrusted-data prefix, 9-character label and reserved final newline
+within 6,000 characters. Bounding the full response is deliberately conservative and protects
+recall's default JSON re-escaping of Unicode. Skip an oversized whole rule and try later smaller
+rules; record only the exact revisions actually included. Keep the 64-revision/64-KiB bounds.
+
 remember derives a stable private host: identity from bound workspace, session and turnId.
 Resolve it before generating a new capture timestamp. Identical logical payload retries return
 the same GUID-N jobId and original event/time; changed payload returns 409. The receipt identifies
