@@ -81,20 +81,22 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
         lock (state)
         {
             mcpRequests++;
+            var typed = request as PermissionRequestMcp;
+            int? rawMatches = typed is null ? null : MindBridgeProtocol.Tools.Count(name => string.Equals(name, typed.ToolName, StringComparison.Ordinal));
+            int? preparedMatches = typed is null ? null : preparedNames?.Count(name => string.Equals(name, typed.ToolName, StringComparison.Ordinal));
+            var toolAllowed = rawMatches == 1 || preparedMatches == 1;
             if (permitted && !revoked && request.ManagedApprovalRequired != true && request is PermissionRequestMcp mcp &&
                 invocation.SessionId == session && string.IsNullOrEmpty(invocation.ProgramToolCallId) &&
-                mcp.ServerName == MindBridgeProtocol.ServerName && MindBridgeProtocol.Tools.Contains(mcp.ToolName, StringComparer.Ordinal) && Valid(mcp.ToolCallId))
+                mcp.ServerName == MindBridgeProtocol.ServerName && toolAllowed && Valid(mcp.ToolCallId))
             {
                 var identity = (mcp.ServerName, mcp.ToolName);
                 if (permissions.TryGetValue(mcp.ToolCallId!, out var prior) ? prior == identity && permissionPending.Contains(mcp.ToolCallId!) : permissions.Count < 4096)
                 { permissions[mcp.ToolCallId!] = identity; permissionPending.Add(mcp.ToolCallId!); result = true; }
             }
-            var typed = request as PermissionRequestMcp;
             var active = permitted && !revoked;
             var sessionMatches = invocation.SessionId == session;
             var programAllowed = string.IsNullOrEmpty(invocation.ProgramToolCallId);
             var serverMatches = typed is null ? (bool?)null : typed.ServerName == MindBridgeProtocol.ServerName;
-            int? rawMatches = typed is null ? null : MindBridgeProtocol.Tools.Count(name => name == typed.ToolName);
             var reason = result ? CodingMcpDenialReason.None
                 : !active ? CodingMcpDenialReason.Inactive
                 : request.ManagedApprovalRequired == true ? CodingMcpDenialReason.ManagedApproval
@@ -102,14 +104,14 @@ internal sealed class CodingHttpLease(string session, Func<bool> allowed, Action
                 : !sessionMatches ? CodingMcpDenialReason.SessionMismatch
                 : !programAllowed ? CodingMcpDenialReason.ProgramOwnership
                 : serverMatches != true ? CodingMcpDenialReason.ServerMismatch
-                : rawMatches != 1 ? CodingMcpDenialReason.ToolMismatch
+                : !toolAllowed ? CodingMcpDenialReason.ToolMismatch
                 : !Valid(typed.ToolCallId) ? CodingMcpDenialReason.InvalidToolCallId
                 : permissions.TryGetValue(typed.ToolCallId!, out var priorPermission)
                     ? priorPermission == (typed.ServerName, typed.ToolName) ? CodingMcpDenialReason.CallAlreadyCompleted : CodingMcpDenialReason.CallIdentityConflict
                     : CodingMcpDenialReason.Capacity;
             if (result) mcpAllowed++; else mcpDenied++;
             lastMcp = new(reason, active, typed is not null, sessionMatches, programAllowed, request.ManagedApprovalRequired,
-                serverMatches, rawMatches, typed is null ? null : preparedNames?.Count(name => name == typed.ToolName), ValueState(typed?.ToolCallId));
+                serverMatches, rawMatches, preparedMatches, ValueState(typed?.ToolCallId));
         }
         if (!result) Deny(); return result;
     }

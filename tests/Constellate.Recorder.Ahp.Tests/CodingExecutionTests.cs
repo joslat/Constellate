@@ -8,8 +8,8 @@ namespace Constellate.Recorder.Ahp.Tests;
 public sealed partial class CopilotCodingRunTests
 {
     [Theory]
-    [InlineData(false)] [InlineData(true)]
-    public async Task ExecutionPermissionDiagnosticsCompareOnlyActualPreparedMindNamesAndNeverAuthorizeModelNames(bool customSourceName)
+    [InlineData("prepared")] [InlineData("read_source")] [InlineData("write_source")] [InlineData("alias")]
+    public async Task ExecutionPermissionNamesUseOnlyActualPreparedMindNamesAndExcludeCustomSources(string spelling)
     {
         using var files = new CodingTestFiles(); var runtime = new Runtime(); CodingHttpInferenceGate? gate = null;
         var run = new CopilotCodingRun(files.Root, Sink, options => { gate = Assert.IsType<CodingHttpInferenceGate>(options.RequestHandler); return runtime; });
@@ -17,18 +17,24 @@ public sealed partial class CopilotCodingRunTests
         {
             var contexts = await CreateRecordingAsync(run, files); await contexts[0].PrepareMindAsync(Launch(files));
             var reported = await runtime.Contexts[0].ReadToolsAsync(default);
-            var permissionName = customSourceName ? "read_source" : reported!.Single(tool => tool.McpToolName == "read_decision").Name;
+            var metadata = reported!.Single(tool => tool.McpToolName == "read_decision");
+            var permissionName = spelling switch { "prepared" => metadata.Name, "alias" => metadata.NamespacedName!, _ => spelling };
+            var allowed = spelling == "prepared";
             runtime.Sending = (context, _, turn) =>
             {
-                Assert.False(gate!.Permit(new PermissionRequestMcp { ServerName = MindBridgeProtocol.ServerName, ToolName = permissionName,
+                Assert.Equal(allowed, gate!.Permit(new PermissionRequestMcp { ServerName = MindBridgeProtocol.ServerName, ToolName = permissionName,
                     ToolTitle = "private-secret-title", ToolCallId = "call", ReadOnly = true }, new() { SessionId = context.Config!.SessionId! }));
+                var complete = NativeObservation("tool.execution_complete", Guid.NewGuid(), """{"toolCallId":"call","success":true}""");
+                complete.Timestamp = DateTimeOffset.UtcNow; context.Emit(complete);
                 EmitExecution(context, turn); return Task.FromResult("submitted");
             };
-            await Assert.ThrowsAsync<IOException>(() => run.ExecuteOnceAsync(contexts[0], "instruction")); await run.DisposeAsync();
+            if (!allowed) await Assert.ThrowsAsync<IOException>(() => run.ExecuteOnceAsync(contexts[0], "instruction"));
+            else Assert.Equal(CodingExecutionState.Closed, (await run.ExecuteOnceAsync(contexts[0], "instruction")).State);
+            await run.DisposeAsync();
             var inference = contexts[0].ExecutionStatus.Inference; var facts = Assert.IsType<CodingMcpPermissionFacts>(inference.LastMcpPermission);
-            Assert.Equal(CodingMcpDenialReason.ToolMismatch, facts.Reason); Assert.True(facts.ServerMatches);
-            Assert.Equal(0, facts.RawToolMatches); Assert.Equal(customSourceName ? 0 : 1, facts.PreparedModelNameMatches);
-            Assert.Equal(1, inference.McpRequests); Assert.Equal(0, inference.McpAllowed); Assert.Equal(1, inference.McpDenied);
+            Assert.Equal(allowed ? CodingMcpDenialReason.None : CodingMcpDenialReason.ToolMismatch, facts.Reason); Assert.True(facts.ServerMatches);
+            Assert.Equal(0, facts.RawToolMatches); Assert.Equal(allowed ? 1 : 0, facts.PreparedModelNameMatches);
+            Assert.Equal(1, inference.McpRequests); Assert.Equal(allowed ? 1 : 0, inference.McpAllowed); Assert.Equal(allowed ? 0 : 1, inference.McpDenied);
             Assert.DoesNotContain(permissionName, System.Text.Json.JsonSerializer.Serialize(facts), StringComparison.Ordinal);
             Assert.DoesNotContain("private-secret", facts.ToString(), StringComparison.Ordinal);
         }
