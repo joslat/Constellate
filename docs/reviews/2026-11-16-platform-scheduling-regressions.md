@@ -88,3 +88,98 @@ intermittent persistence failure remains unresolved.
 Owner commits the accepted three paths asdafeea8; Root integratescbfee24. No additional behavior
 change or standalone original-case retry accompanies this merge. Final combined verification
 will use visible failure logging after the App inspection/check review repair is ready.
+
+## New Windows Agent Host initialization failure
+
+CI43889976895 at3d25b82 completes1046/0/0 on Linux133378223682 and macOS133378224360.
+Windows133378224154 finishes1045/1/0. The failing case is
+AgentHostTestSessionLauncherTests.ShutdownWithAnUnconfirmedCloseReleasesOnlyTheOriginalTicketsCleanupClaim:
+WebSocketException/inner broken pipe at InitializeAsync466 through ReplyAsync539/SendAsync537,
+before the intended unconfirmed-close scenario. This does not establish a production cleanup bug.
+Source-only investigation will examine fixture phase deadlines and deterministic synchronization;
+no retry-to-pass, timeout bump or ownership-guard weakening is authorized without evidence.
+
+Store58 passes and no native AV occurs. The always-run safe TRX projection prints the actual
+fixed report `Native crash capture: not reported (attach-failed).` CDB availability/configuration
+is confirmed; attachment is not. Source/primary-doc investigation of the exact flags, script,
+pipe and readiness path precedes any diagnostic/helper amendment. No raw debugger output/dump,
+manual CDB launch or binary repin is performed. Both new investigations are separate from C's
+native evidence-correlation feature work.
+
+Read-only AHP analysis finds the cleanup-only fixture gives initialization the same one-second
+OperationTimeout. If the fake reply fails, InitializeClientAsync skips awaiting the original
+client task. Broken pipe proves transport closure, not timeout causality. Proposed separate
+test repair pre-arms the receive, awaits both original setup tasks, and makes successful
+initialization/creation barriers before explicitly losing disposeSession's response. Existing
+uncertainty/ticket cleanup assertions and the adjacent deadline-specific test remain intact.
+C's owner will make this as a separate change after the active evidence-proof slice.
+
+CDB attach-failed currently means stdout EOF before the readiness marker. It does not establish
+OS attach rejection. Microsoft syntax specifies the single-token -netsyms:no while prose is
+ambiguous. The Store owner now implements that canonical invocation plus nullable observed
+debugger exit code captured before detach/kill when readiness fails. Controlled argv/early-exit/
+unknown-after-cleanup tests precede review; neither source documentation nor those tests prove
+the original CI cause. No raw stderr/message categories are introduced. Network-symbol policy
+is not a verified guarantee that the entire debugger process has no network access.
+
+The Store candidate's canonical argv and nullable pre-cleanup exit requirements reproduce
+controlled failures, then33 controlled cases pass. Full Store and exact two-line TRX evidence
+remain in progress before freeze. Root's matching CI projection independently filters one fixed
+startup line alongside the primary report. Nine exact-body controlled XML cases pass: zero,
+one/negative exit codes, unknown, private text, lowercase hex, duplicates, trailing text and absent
+data; only two safe lines emerge. This proves projection behavior, not actual debugger compatibility
+or the old attach-failed cause. Both code reviews precede another CI run.
+
+Store owner now freezes29068cfd with four test/component paths;33 focused/64 full Store tests
+pass,0 failures/skips, original70580 terminal. Missing-path alias passes and exact TRX selection
+contains the expected pair of fixed primary/startup reports. Correctness independently passes33
+cases in901milliseconds. Design closes with no required findings after checking the exact four
+paths and Root's CI projection; its source/whitespace checks pass without execution. Root merges
+b31e5b9 and runs `dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"`:
+64 passed,0 failed,0 skipped, exit0,22seconds (original64325 terminal). No actual debugger/native
+AV runs. Actual Windows CI compatibility and the original incident cause remain unverified.
+
+The separate Agent Host fixture repair reproduces one retained-initialization failure, then
+passes two focused cases and all52 launcher-class cases. It awaits both original setup tasks,
+uses acknowledged setup barriers, validates the exact original disposeSession request and
+explicitly aborts the synthetic peer before its response. Existing uncertainty/cleanup ownership
+assertions remain. Full AHP verification and independent reviews precede acceptance; no production
+timeout, retry or ownership policy change is made. The one-file candidate freezes as591e3f3:
+full AHP553/0/0, exit0,57seconds, original59537 terminal. Both independent source reviews close
+with no material findings, exact one-file scope and whitespace verified. They run no tests to
+avoid racing the owner's subsequent proof build. Root cherry-picks only this accepted fixture
+as9d47437, excluding the unaccepted proof feature, and runs:
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~AgentHostTestSessionLauncherTests --logger "console;verbosity=minimal"
+```
+
+52 passed/0 failed/0 skipped, exit0,653milliseconds. This validates the integrated fixture,
+not an explanation of the earlier CI transport closure. Combined solution and Windows CI follow.
+
+## New combined-run fixture failures
+
+Root's visible full solution command on9d47437 (original57873) has exposed two fixture failures:
+ExactObservedSourcesAreBuiltAndRunInDistinctRecoveryProcesses(false,Before,23) reports that the
+observed importer resume failed; CorrectControlProbesCannotHideAFalseRecoveredRowSummary instead
+reports that the importer did not reach the requested interruption before its exporter assertion.
+The original full process terminates exit1:11 suites,1066 passed/2 failed/0 skipped; fixture50/2/0.
+No focused retry is used as a resolution. All ten other suites pass, including Store64, Host84,
+AHP514 and App130. The accepted private worker diagnostics now permit a read-only investigation
+of exact retained phase/category/HResult and file states. No cause, timeout increase, durability
+change or test weakening is inferred from these failures.
+
+Read-only investigation links both failures by exact normalized controlled-source bodies, copied
+source byte equality and receipt/timestamp states. ExactObserved resume.stderr has only the fixed
+69-byte diagnostic `source-recovery-fault phase=import category=access hresult=80070005` at
+15:16:42.602UTC. Durable state is cursor24/22rows, missing17,24; pending state is cursor24/23rows,
+missing17. Control and row17/before fault receipts exist; resumed receipt does not. The false
+recovered-summary test records the same fixed diagnostic during interrupt at15:16:56.169UTC:
+durable cursor11/11rows, pending cursor12/11rows, control receipt only. Both states parse with
+no duplicate/bad payloads; other worker streams are empty. Windows maps80070005 to access denied.
+
+This identifies import/access failure, not its persistence operation or external cause. A complete
+pending file does not prove successful flush/close or failed File.Move. Authorize only fixed
+allowlisted Commit operation diagnostics on the original caught exception, preserving rethrow,
+durability and no-measurement semantics. Deterministic real-file faults and two reviews precede
+acceptance. No retry/delay, ACL/security setting, timeout or speculative durability fix is added.

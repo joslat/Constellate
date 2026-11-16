@@ -207,10 +207,16 @@ To run the actual process recovery checks, host/ledger integration and applicati
 dotnet test Constellate.slnx -c Release
 ```
 
-The latest integrated Windows run passed 1,046 tests with no failures or skips. It includes actual interrupted/
+The last fully passing integrated Windows run passed 1,046 tests with no failures or skips. It includes actual interrupted/
 resumed fixture processes (R1:23/24, missing17; R2:24/24), HTTP/MCP, real Relate, exact-artifact behavior
 receipts and headless app rendering. Memory still has one scaffold test; it does not establish that feature.
-CI at e7cd682 passes all939 tests on Windows/macOS/Linux. The preceding e3e517f Windows run fails
+The newer combined run at9d47437 has1,066 passes and two process-fixture failures during import;
+retained diagnostics report access denied, with the precise persistence operation/cause still under
+investigation. [Platform and process evidence](docs/reviews/2026-11-16-platform-scheduling-regressions.md)
+records the failures and reviewed repairs. Latest CI at3d25b82 passes1,046 tests on Linux/macOS;
+Windows has1,045 passes and one Agent Host fixture-initialization failure, now repaired and reviewed
+in source pending fresh CI. The last three-platform green CI is e7cd682 with939 tests.
+The preceding e3e517f Windows run fails
 one test when native Relate readback exits with an access violation after emitting its rows. The
 recurrent crash remains unresolved; a later passing run does not establish a fix.
 [The incident report](docs/reviews/2026-11-16-relate-native-readback.md) preserves the evidence.
@@ -260,11 +266,11 @@ review state and next task. It is regenerated after material updates and checked
 | Part | State |
 |---|---|
 | Design | Done: twelve documents in [`docs/design`](docs/design), 28 mock-ups, one visual language |
-| Recorded loop | Store, host, process/behavior checks and authored replay integrated; latest solution1,046 Windows tests pass |
+| Recorded loop | Integrated; last full green1,046 tests. New combined run1,066 passes/2 import-process failures under investigation |
 | Live Copilot | Public headless startup and52-event cleanup verified; actual SDK QuotaExceeded/HTTP402 prevents source generation |
 | App | Views, feed/composer, entry paths and explicit inspection/check API implemented; Proposer/fixer and actual human story remain open |
 | Additions and release | Strict quota source verified; usable gauge, memory layer, other harnesses, packages, snapshot and video remain open |
-| Other platforms | CI at e7cd682 passes939 tests on Windows/macOS/Linux; the earlier recurrent native Relate crash remains unresolved |
+| Other platforms | Latest Linux/macOS CI1,046 pass; Windows fixture repair awaits CI. Last all-platform green939; native Relate incident unresolved |
 
 ## What is in this repository
 

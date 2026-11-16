@@ -9,6 +9,24 @@ not approve contracts or change product scope.
 - Delivery process: adopted; execution rules saved in docs/execution-rules.md; persistent delivery goal quotes that document.
 - Authority: the user explicitly approved P1-P9 and granted [standing autonomous build authority](build-authority.md), including contract amendments and sensible track/task replanning without repeated questions.
 - Goal: amended to include that full authority and verified active through native goal readback.
+- Latest bounded increments: Host evidence response observations0daecc6 mergee060e97, both
+  reviews closed and Root Host84/0/0. Store startup observations29068cfd mergeb31e5b9, both
+  reviews closed and Root Store64/0/0. These targeted results are separate from the1046-test
+  full checkpoint below. [Native evidence correlation](reviews/2026-11-16-native-evidence-correlation.md)
+  af5ed45's two required chronology findings are fixed in c2046b6; both final reviews close and
+  Root integrates173eb96. The separate
+  Agent Host CI fixture repair591e3f3 closes both reviews and integrates separately as9d47437;
+  Root52 class cases pass (owner553 full AHP includes the still-unaccepted proof candidate).
+  Root full9d47437 subsequently terminates1066/2/0: both failures are interruption/resume fixture
+  stages, with retained diagnostics under read-only investigation; no retry-to-pass or cause claim.
+  The last full green checkpoint remains47829f5/1046. The bounded
+  [next Proposer stage](tracks/D-baseline-proposer-increment.md) preserves exact evidence and the
+  existing human composer; App implementation now starts after the accepted C repairs. Retained
+  worker diagnostics identify access denied during import in both fixture failures, with no
+  precise persistence operation/cause; only bounded operation diagnostics are authorized next.
+  Latest CI3d25b82 passes1046 on Linux/macOS, Windows1045/1/0 fails fixture initialization;
+  safe debugger projection reports attach-failed. No actual debugger compatibility or incident
+  cause is claimed. See [platform evidence](reviews/2026-11-16-platform-scheduling-regressions.md).
 - Contracts: P1-P9 applied, independent correctness/design review accepted, and all six findings fixed with failing-before/passing-after regression evidence.
 - Current work: the requested [visual progress dashboard](progress.html) is verified and reviewed;
   the C production foundation is independently reviewed/integrated: four owned

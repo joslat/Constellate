@@ -53,6 +53,7 @@ jobs:
         shell: pwsh
         run: |
           $safeReport = 'Native crash capture: not reported (no unique safe result).'
+          $safeStartup = 'Native debugger startup: exit-before-readiness=not-reported.'
           try {
             $files = @(Get-ChildItem -LiteralPath 'tests/Constellate.Store.Relate.Tests/TestResults' -Filter 'ci*.trx' -File -ErrorAction SilentlyContinue)
             if ($files.Count -eq 1) {
@@ -73,7 +74,12 @@ jobs:
                 if ($lines.Count -eq 1 -and ($lines[0] -ceq 'Native crash capture: attached; no second-chance access violation observed.' -or $lines[0] -ceq 'Native crash capture: attached; exception 0xC0000005' -or $lines[0] -cmatch "^Native crash capture: not reported \(($reasons)\)\.$")) {
                   $safeReport = $lines[0]
                 }
+                $startupLines = @($output.InnerText -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_.StartsWith('Native debugger startup:') })
+                if ($startupLines.Count -eq 1 -and $startupLines[0] -cmatch '^Native debugger startup: exit-before-readiness=(0x[0-9A-F]{8}|not-reported)\.$') {
+                  $safeStartup = $startupLines[0]
+                }
               }
             }
           } catch { $safeReport = 'Native crash capture: not reported (test result unreadable).' }
           Write-Output $safeReport
+          Write-Output $safeStartup
