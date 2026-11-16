@@ -68,26 +68,53 @@ failures print `init_failed` / `bridge_start_failed`, and interrupted init print
 recovery under home `.relate/init/<fresh-guid>/`, protected to the current Windows user or
 Unix mode 0700 and self-ignored **before** copying any original/desired bytes. Originals
 may contain unrelated user credentials, so these files must stay private and ignored.
-A bounded manifest records target ids and expected/desired full SHA-256 values, not paths
+A bounded manifest records target ids, expected/desired full SHA-256 values and planned Unix mode, not paths
 or configuration values. Original/desired bytes are flushed before managed publication.
 
 Every target is rechecked immediately before publication. Missing files use exclusive
 `CreateNew` and flush; concurrent user creation is never overwritten. This is bounded
 creation, not an atomic multi-file transaction or atomic visibility of a newly created
-file during an interrupted write. Existing files use `File.Replace` with a unique retained
-backup of the **actual displaced bytes**. The backup is compared against the planned
-original. Publication consumes a separately created/flushed `.publish` file; `.desired`
-remains immutable recovery evidence even after replacement. A final check-to-replace race therefore reports conflict and preserves the
-displaced user version rather than silently losing it. No automatic rollback can overwrite
-a still newer edit. Windows displaced files retain their original DACL when renamed;
+file during an interrupted write. Windows existing files use `File.Replace` with a unique
+retained `.replaced` backup. Publication consumes a separately created/flushed `.publish`
+file; `.desired` remains immutable recovery evidence even after replacement. Windows
+displaced files retain their original DACL when renamed;
 the backup is explicitly restricted to the current user in `finally`, including when
 replacement reports an error after creating a backup. The target's own access rules are
-not changed by this backup protection. Unix backups are explicitly mode 0600. If backup
+not changed by this backup protection. If backup
 protection itself fails, initialization fails and privacy of that retained backup is
 unconfirmed; no private-retention success is claimed. Original bytes are not deleted.
 See [Windows file-security semantics](https://learn.microsoft.com/en-us/windows/win32/fileio/file-security-and-access-rights).
-Unsupported/cross-volume replacement fails closed without copy/delete
-fallback. Parent-directory substitution by an adversarial concurrent process is outside
+The initial candidate's use of Unix `File.Replace` was unsafe: the pinned
+[.NET 10.0.14 implementation](https://github.com/dotnet/runtime/blob/v10.0.14/src/libraries/System.Private.CoreLib/src/System/IO/FileSystem.Unix.cs#L110-L164)
+links/copies a backup separately from renaming its source. It does not atomically retain
+the actually displaced destination, and it does not copy the destination mode. The final
+Unix path does not call that implementation.
+
+For existing files on Linux/macOS, `UnixFileExchange` makes one native atomic exchange:
+Linux `renameat2(RENAME_EXCHANGE)` or macOS `renamex_np(RENAME_SWAP)`. A bounded two-file
+probe in the private recovery directory checks both exchanged slots before any managed
+target is published. Only the native atomic operation is used: unavailable symbols,
+unsupported filesystems and cross-volume operations fail closed, with no ordinary
+rename/copy/delete fallback. The planned Unix permission mode participates in unchanged
+checks and is applied/verified on the exclusive flushed publication copy before exchange.
+After confirmed exchange, `.publish` itself holds the actual displaced inode/bytes/mode;
+`.exchanged` records that the native call returned successfully. That slot is compared
+against the planned original bytes **and mode**, while immutable `.original` / `.desired`
+remain separate. A mode or content conflict stops application. No Unix displaced inode or
+live target is chmodded afterward, and no swap-back can overwrite a later user version C.
+The private recovery directory remains mode 0700; displaced Unix files retain their mode.
+This preserves Unix permission bits, not an unproven owner, ACL or xattr guarantee.
+The private probe demonstrates the available primitive on its filesystem; it is not a
+power-loss/durability proof or protection against a malicious filesystem implementation.
+
+Primary API semantics: [Linux rename flags](https://man7.org/linux/man-pages/man2/rename.2.html),
+[Apple RENAME_SWAP declaration](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/sys/stdio.h),
+[Apple APFS rename support](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/APFS_Guide/ToolsandAPIs/ToolsandAPIs.html).
+No source files were copied or adapted from these references; only the public native API
+signatures/flag values and documented semantics are used.
+
+For both platforms the actual displaced version is retained and compared, and no rollback
+overwrites later user edits. Parent-directory substitution by an adversarial concurrent process is outside
 the BCL path-check guarantee; no stronger filesystem isolation is claimed.
 
 Cancellation/I/O/conflict may leave a prefix applied. Private originals, desired bytes,
@@ -132,7 +159,30 @@ not compilation failures. Final repair focused command above, original 81767: ex
 exit 0, 123 passed/0 failed/0 skipped, 10.19 seconds. Both original processes are terminal;
 Windows ACL success and post-replacement-failure paths ran, and the target ACL stayed
 unchanged. No tests were repeated for the final documentation-only result update.
-This six-path source candidate awaits both final rechecks; B7 is not complete.
+Those four findings closed at `8b1f170`, but a further required high Unix publication
+finding kept the candidate unaccepted. The atomic-exchange correction adds one cohesive
+private helper, expanding the complete candidate to seven paths without a new public API,
+dependency or framework. Five new Linux/macOS-only test bodies cover actual native exchange,
+restrictive mode preservation, atomic saves B/C, mode-only conflict and failed-exchange
+bytes/mode integrity. They are deliberately not executed on Windows; Windows runner pass
+counts include their guarded no-op entries and are not evidence of Unix compatibility.
+No Unix RED or native compatibility is claimed from this Windows host. Real Linux/macOS
+execution remains required in platform CI. Final Windows affected command above, original
+71991: exit 0, 44 passed/0 failed/0 skipped, 11.12 seconds. Its five Unix-only bodies returned
+at the platform guard; the other 39 focused cases exercised assertions. Full Windows Host
+command above, original 86947: exit 0, 128 passed/0 failed/0 skipped, 10.12 seconds, including
+the same five guarded entries. Both original processes are terminal. A preceding affected
+attempt failed compilation with CA1416 in a test callback; its explicit platform guard was
+corrected. That was not behavioral RED. No Linux/macOS native test body has run locally:
+
+- `UnixExistingInitializationPreservesRestrictiveModeAndAllRecoveryVersions`
+- `UnixAtomicSaveRaceRetainsActualDisplacedBAndDoesNotRollBackOverC`
+- `UnixModeOnlyConcurrentEditIsAConflictBeforeManagedWrites`
+- `UnixExchangeFailureLeavesCurrentBytesAndModeUntouched`
+- `UnixNativeExchangeSwapsBothExistingSlotsWithTheirModes`
+
+No tests were repeated for the final documentation-only result update. This candidate
+awaits both rechecks and B7 is not complete.
 
 Tests use owned temporary repositories, a Windows owned junction (removed nonrecursively),
 real CLI children, and the actual stdio/HTTP host with a test store. They cover fresh/linked

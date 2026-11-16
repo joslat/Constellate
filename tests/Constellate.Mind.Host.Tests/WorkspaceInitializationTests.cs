@@ -207,7 +207,7 @@ public sealed class WorkspaceInitializationTests
                 File.WriteAllText(repo.PathFor("AGENTS.md"), "Still newer C.\n");
         }));
         var recovery = Assert.Single(Directory.GetDirectories(repo.PathFor(".relate/init")));
-        Assert.Equal("Newer B.\n", File.ReadAllText(Path.Combine(recovery, "2.replaced")));
+        Assert.Equal("Newer B.\n", File.ReadAllText(DisplacedPath(recovery, 2)));
         Assert.Equal("Expected A.\n", File.ReadAllText(Path.Combine(recovery, "2.original")));
         Assert.True(File.Exists(Path.Combine(recovery, "2.desired")), "The desired recovery version must survive publication.");
         Assert.StartsWith("Expected A.\n", File.ReadAllText(Path.Combine(recovery, "2.desired")));
@@ -372,6 +372,116 @@ public sealed class WorkspaceInitializationTests
         Assert.Equal(AccessControlType.Allow, rule.AccessControlType);
         Assert.Equal(FileSystemRights.FullControl, rule.FileSystemRights);
     }
+
+    [Fact]
+    public async Task UnixExistingInitializationPreservesRestrictiveModeAndAllRecoveryVersions()
+    {
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) return;
+        await using var repo = await Repository.CreateAsync();
+        var target = repo.PathFor("AGENTS.md");
+        const UnixFileMode mode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        await File.WriteAllTextAsync(target, "Original A.\n");
+        File.SetUnixFileMode(target, mode);
+        await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync();
+        Assert.Equal(mode, File.GetUnixFileMode(target));
+        var recovery = Assert.Single(Directory.GetDirectories(repo.PathFor(".relate/init")));
+        Assert.Equal("Original A.\n", File.ReadAllText(Path.Combine(recovery, "2.original")));
+        Assert.Equal("Original A.\n", File.ReadAllText(DisplacedPath(recovery, 2)));
+        Assert.Equal(File.ReadAllBytes(target), File.ReadAllBytes(Path.Combine(recovery, "2.desired")));
+        Assert.True(File.Exists(Path.Combine(recovery, "2.exchanged")));
+        Assert.Equal(0, await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync());
+    }
+
+    [Fact]
+    public async Task UnixAtomicSaveRaceRetainsActualDisplacedBAndDoesNotRollBackOverC()
+    {
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) return;
+        await using var repo = await Repository.CreateAsync();
+        var target = repo.PathFor("AGENTS.md");
+        const UnixFileMode mode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        await File.WriteAllTextAsync(target, "Original A.\n");
+        File.SetUnixFileMode(target, mode);
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        await Assert.ThrowsAsync<InvalidDataException>(() => plan.ApplyAsync(CancellationToken.None, (id, boundary) =>
+        {
+            if (id != 2) return;
+            var replacement = boundary switch
+            {
+                WorkspaceInitializationPlan.Boundary.BeforePublish => "Atomic B.\n",
+                WorkspaceInitializationPlan.Boundary.AfterReplace => "Later atomic C.\n",
+                _ => null
+            };
+            if (replacement is null) return;
+            if (OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("unix_test_only");
+            var save = repo.PathFor("owned-save-" + Guid.NewGuid().ToString("N"));
+            File.WriteAllText(save, replacement);
+            File.SetUnixFileMode(save, mode);
+            File.Move(save, target, overwrite: true); // Same-directory atomic user save; no cross-volume fallback.
+        }));
+        var recovery = Assert.Single(Directory.GetDirectories(repo.PathFor(".relate/init")));
+        Assert.Equal("Original A.\n", File.ReadAllText(Path.Combine(recovery, "2.original")));
+        Assert.StartsWith("Original A.\n", File.ReadAllText(Path.Combine(recovery, "2.desired")));
+        Assert.Equal("Atomic B.\n", File.ReadAllText(DisplacedPath(recovery, 2)));
+        Assert.Equal("Later atomic C.\n", File.ReadAllText(target));
+        Assert.Equal(mode, File.GetUnixFileMode(target));
+        Assert.True(File.Exists(Path.Combine(recovery, "incomplete")));
+    }
+
+    [Fact]
+    public async Task UnixModeOnlyConcurrentEditIsAConflictBeforeManagedWrites()
+    {
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) return;
+        await using var repo = await Repository.CreateAsync();
+        var target = repo.PathFor("AGENTS.md");
+        const UnixFileMode original = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        const UnixFileMode changed = original | UnixFileMode.GroupRead;
+        await File.WriteAllTextAsync(target, "Unchanged bytes.\n");
+        File.SetUnixFileMode(target, original);
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        File.SetUnixFileMode(target, changed);
+        await Assert.ThrowsAsync<InvalidDataException>(() => plan.ApplyAsync());
+        Assert.Equal("Unchanged bytes.\n", File.ReadAllText(target));
+        Assert.Equal(changed, File.GetUnixFileMode(target));
+        Assert.False(Directory.Exists(repo.PathFor(".relate")));
+    }
+
+    [Fact]
+    public async Task UnixExchangeFailureLeavesCurrentBytesAndModeUntouched()
+    {
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) return;
+        await using var repo = await Repository.CreateAsync();
+        var target = repo.PathFor("AGENTS.md");
+        const UnixFileMode mode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead;
+        await File.WriteAllTextAsync(target, "Keep current bytes.\n");
+        File.SetUnixFileMode(target, mode);
+        Assert.Throws<IOException>(() => UnixFileExchange.Exchange(repo.PathFor("missing-publication"), target));
+        Assert.Equal("Keep current bytes.\n", File.ReadAllText(target));
+        Assert.Equal(mode, File.GetUnixFileMode(target));
+        Assert.False(File.Exists(repo.PathFor("missing-publication")));
+    }
+
+    [Fact]
+    public async Task UnixNativeExchangeSwapsBothExistingSlotsWithTheirModes()
+    {
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) return;
+        await using var repo = await Repository.CreateAsync();
+        var left = repo.PathFor("left");
+        var right = repo.PathFor("right");
+        const UnixFileMode leftMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        const UnixFileMode rightMode = leftMode | UnixFileMode.GroupRead;
+        await File.WriteAllTextAsync(left, "Left original.");
+        await File.WriteAllTextAsync(right, "Right original.");
+        File.SetUnixFileMode(left, leftMode);
+        File.SetUnixFileMode(right, rightMode);
+        UnixFileExchange.Exchange(left, right);
+        Assert.Equal("Right original.", File.ReadAllText(left));
+        Assert.Equal("Left original.", File.ReadAllText(right));
+        Assert.Equal(rightMode, File.GetUnixFileMode(left));
+        Assert.Equal(leftMode, File.GetUnixFileMode(right));
+    }
+
+    private static string DisplacedPath(string recovery, int id) => Path.Combine(recovery,
+        id + (OperatingSystem.IsWindows() ? ".replaced" : ".publish"));
 
     [Theory]
     [InlineData("invalid-name")]

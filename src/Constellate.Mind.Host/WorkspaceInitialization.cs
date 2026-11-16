@@ -38,7 +38,13 @@ public static class WorkspaceInitialization
             var original = await ReadAsync(targets[id], ct);
             var desired = WorkspaceConfiguration.Merge(id, original);
             if (desired.Length > MaxFileBytes) throw WorkspaceConfiguration.Conflict();
-            changes.Add(new(id, targets[id], original, desired));
+            UnixFileMode? mode = null;
+            if (original is not null && !OperatingSystem.IsWindows())
+            {
+                if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) throw new PlatformNotSupportedException("atomic_exchange_unavailable");
+                mode = File.GetUnixFileMode(targets[id]);
+            }
+            changes.Add(new(id, targets[id], original, desired, mode));
         }
         ct.ThrowIfCancellationRequested();
         return new(home, changes);
@@ -173,7 +179,7 @@ public static class WorkspaceInitialization
 public sealed class WorkspaceInitializationPlan
 {
     internal enum Boundary { BeforeRecheck, BeforePublish, AfterReplace }
-    internal sealed record Change(int Id, string Path, byte[]? Original, byte[] Desired)
+    internal sealed record Change(int Id, string Path, byte[]? Original, byte[] Desired, UnixFileMode? Mode)
     {
         internal bool Needed => Original is null || !Original.AsSpan().SequenceEqual(Desired);
     }
@@ -204,13 +210,15 @@ public sealed class WorkspaceInitializationPlan
             {
                 target = change.Id,
                 expected = change.Original is null ? null : Convert.ToHexString(SHA256.HashData(change.Original)),
-                desired = Convert.ToHexString(SHA256.HashData(change.Desired))
+                desired = Convert.ToHexString(SHA256.HashData(change.Desired)),
+                unixMode = change.Mode is { } mode ? (int?)mode : null
             })), ct);
             foreach (var change in changes.Where(change => change.Needed))
             {
                 await DurableAsync(Path.Combine(recovery, change.Id + ".desired"), change.Desired, ct);
                 if (change.Original is not null) await DurableAsync(Path.Combine(recovery, change.Id + ".original"), change.Original, ct);
             }
+            if (changes.Any(change => change.Needed && change.Mode is not null)) UnixFileExchange.Probe(recovery, ct);
             foreach (var change in changes.Where(change => change.Needed))
             {
                 boundary?.Invoke(change.Id, Boundary.BeforeRecheck);
@@ -226,12 +234,27 @@ public sealed class WorkspaceInitializationPlan
                     // File.Replace consumes its source. Keep the immutable desired evidence separate.
                     var staged = Path.Combine(recovery, change.Id + ".publish");
                     await DurableAsync(staged, change.Desired, ct);
-                    var replaced = Path.Combine(recovery, change.Id + ".replaced");
-                    try { File.Replace(staged, change.Path, replaced); }
-                    finally { ProtectDisplaced(replaced); } // Replace may create a backup even when it reports failure.
+                    string replaced;
+                    if (OperatingSystem.IsWindows())
+                    {
+                        replaced = Path.Combine(recovery, change.Id + ".replaced");
+                        try { File.Replace(staged, change.Path, replaced); }
+                        finally { ProtectDisplaced(replaced); } // Replace may create a backup even when it reports failure.
+                    }
+                    else
+                    {
+                        if (change.Mode is not { } mode) throw WorkspaceConfiguration.Conflict();
+                        File.SetUnixFileMode(staged, mode);
+                        if (File.GetUnixFileMode(staged) != mode) throw WorkspaceConfiguration.Conflict();
+                        ct.ThrowIfCancellationRequested();
+                        UnixFileExchange.Exchange(staged, change.Path);
+                        replaced = staged; // The original inode is now in this private slot; never chmod it.
+                        await DurableAsync(Path.Combine(recovery, change.Id + ".exchanged"), [], CancellationToken.None);
+                    }
                     boundary?.Invoke(change.Id, Boundary.AfterReplace);
                     // Atomic replacement retains the actual displaced bytes, even in the final check/replace race.
-                    if (!(await WorkspaceInitialization.ReadAsync(replaced, CancellationToken.None))!.AsSpan().SequenceEqual(change.Original))
+                    if (!(await WorkspaceInitialization.ReadAsync(replaced, CancellationToken.None))!.AsSpan().SequenceEqual(change.Original) ||
+                        !OperatingSystem.IsWindows() && File.GetUnixFileMode(replaced) != change.Mode)
                     {
                         // Never roll back over a still newer user edit. The actual displaced version is retained.
                         throw WorkspaceConfiguration.Conflict();
@@ -269,13 +292,14 @@ public sealed class WorkspaceInitializationPlan
             security.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl, AccessControlType.Allow));
             new FileInfo(path).SetAccessControl(security);
         }
-        else File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
     }
 
     private static async Task RequireUnchangedAsync(Change change, CancellationToken ct)
     {
         var current = await WorkspaceInitialization.ReadAsync(change.Path, ct);
         if ((current is null) != (change.Original is null) || current is not null && !current.AsSpan().SequenceEqual(change.Original))
+            throw WorkspaceConfiguration.Conflict();
+        if (!OperatingSystem.IsWindows() && change.Mode is { } mode && File.GetUnixFileMode(change.Path) != mode)
             throw WorkspaceConfiguration.Conflict();
     }
 
