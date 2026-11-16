@@ -2,24 +2,22 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: read-only AHP feasibility, hook-helper compatibility, owned SDK identity and private four-tool
-catalogue are verified. The [reviewed coding foundation](../reviews/2026-11-16-coding-foundation.md)
-and reviewed execution/recorder pass513 AHP tests and Hooks4; full integration passes1046. A fresh
-[actual four-context preflight](../reviews/2026-11-16-four-context-preflight.md) verifies binding
-and authentication for all four contexts, initial/final exact-six tool sets, every bridge/session/
-runtime cleanup acknowledgement and0remaining processes/descriptors in5.19seconds. No model ran.
-The [reviewed recorder/outbox](../reviews/2026-11-16-coding-recorder.md) also passes an actual fresh
-6.22second no-model SDK/HTTP/Relate run:52 committed observations, four starts, four acknowledged
-ends,44 raw-only events, clean receipts/drain/cleanup and correct pure app state. Owned App startup
-also verifies this through the production owner in7.36seconds, including a persisted-ledger reopen.
-Those readiness probes use no source callbacks, model prompt or native UI; native-tail completeness stays not reported.
-Bounded execution/abort/drain and scoped native permission/inference gates are reviewed/integrated.
-Five later fresh model attempts produce no source; fixed diagnostics in the latest report HTTP402
-and SDK Quota/QuotaExceeded before MCP. Exact prepared MCP-name compatibility is reviewed but was
-not exercised by that attempt. Further inference awaits changed availability; no old run is reused.
-Actual source-tool execution, latency and the complete live story remain open.
-Next follow [the production coding increment](C-live-coding-increment.md). Use a separate track/recorder worktree. Follow [track-increments.md](../track-increments.md)
-and the two independent review rounds in [execution-rules.md](../execution-rules.md).
+Status: C7 bounded source-route qualification audit is active; no new inference is released.
+Current reviewed recorder has564 AHP+4 Hooks tests, included in published878d609 all-platform
+11suites1307/0/0. Earlier identity/auth/exact-tool and production-owner startup probes remain
+linked in [the execution tracker](../execution-plan.md) and
+[the four-context report](../reviews/2026-11-16-four-context-preflight.md).
+
+Five fresh source attempts produced no source; the last default-routed request returnedHTTP402/
+QuotaExceeded before MCP. Retain all originals. This does not prove all-model rejection. The
+[bounded standard-route audit](../reviews/2026-11-16-copilot-route-qualification.md) inspects a
+concrete supported configuration before any separate experiment release, with ordinary provider,
+account and billing enforcement unchanged. No new entitlement/free-use or model source is claimed.
+Actual turns/tools/files/latency and the complete four-chat/user/check story remain unverified.
+
+Follow [the production coding increment](C-live-coding-increment.md), the current audit and
+[execution rules](../execution-rules.md). Use the separate track/recorder worktree for any
+later authorized source change; this stage is read-only investigation, with no build/runtime.
 
 ## Goal and ownership
 

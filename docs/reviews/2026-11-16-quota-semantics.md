@@ -107,6 +107,7 @@ match integrated84b8b79 exactly. Both final source reviews are closed. F3's boun
 safeguards increment is accepted; no whole-track or whole live-phase completion is inferred.
 
 Actual reset/account attestation and supported same-account/window display comparison remain
-unproved and must be represented as such. F4 owns the observed app gauge and actual comparison;
-it is now the next active package in this same phase. No new source query, native UI or model
+unproved and must be represented as such. At F3 acceptance, F4 became the next active package.
+F4 implementation/actual acquisition is now verified; required independent comparison remains
+explicitly blocked under F8. C7 route qualification is active within the same live phase. No new source query, native UI or model
 call accompanies this acceptance record.

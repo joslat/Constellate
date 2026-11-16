@@ -2,12 +2,13 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: F3 policy candidate3d21fc5 is accepted after both independent reviews, integrated72 Budget
-passes, complete solution build and published7dc553f CI43935109933 all11suites1285/0/0 on
-Windows/macOS/Linux with freshness. F4 observed gauge/source comparison is active next in this
-same live phase. Actual account/reset semantics, session attribution and account-display agreement
-remain unreported where unsupported; later harnesses/hand-over remain planned. F owns Budget;
-D owns App rendering and the coordinator handles explicit cross-boundary wiring. Use the existing track/budget worktree. Follow [track-increments.md](../track-increments.md)
+Status: F3/F4 implementation is verified: both final reviews, local1307/replay, published878d609
+CI43944704897 all11suites1307/0/0 on Windows/macOS/Linux and one actual public-App headless
+allowance observation. Required independent same-account/window comparison is retained as F8,
+currently blocked by unavailable supported reference output; it is not counted passed. Actual
+account/reset/session attribution remains unreported where unsupported. C7's source-route audit
+is the next active package within the same live phase; later harnesses/hand-over remain planned.
+F owns Budget, D owns App rendering and the coordinator handles explicit cross-boundary wiring. Use the existing track/budget worktree. Follow [track-increments.md](../track-increments.md)
 and the two independent review rounds in [execution-rules.md](../execution-rules.md).
 
 ## Goal and ownership
@@ -70,8 +71,9 @@ dotnet test tests/Constellate.Budget.Tests/Constellate.Budget.Tests.csproj -c Re
 ```
 
 It covers the reviewed strict source/policy increment, not a complete gauge or hand-over. Record
-actual comparison and integrated hand-over commands when implemented; no runnable budget startup
-command exists yet. Report commands,
+actual comparison and integrated hand-over commands when implemented. The public App now has
+explicit allowance controls through its existing live startup command; an expanded standalone
+budget/hand-over startup flow is not implemented. Report commands,
 output, source comparison, unrun cases and required README run instructions to the coordinator.
 
 ## Leave alone

@@ -1,8 +1,14 @@
 # F4 observed allowance in the live app
 
-Active after accepted F3 within the same live-loop phase. This document records the bounded
-package and remaining acceptance. Controlled allowance implementation now passes component tests;
-final reviews/integration and actual source-display comparison remain unproved.
+Current state: F4 implementation and actual public-App allowance acquisition are verified by
+both final reviews, local1307/replay, all three current platform1307 runs and the single successful
+actual headless observation. Required independent same-account/window display agreement remains
+blocked under F8; the live gate and whole track remain open.
+
+The sections below are a chronological package record. Intermediate statements that an original
+run/review/build was pending or live describe that earlier observation, not the current state.
+The final **Actual public-App observation and component acceptance** section records terminal
+results and takes precedence. No historical missing result is silently recounted as executed.
 
 ## Source and boundary decision
 
@@ -264,3 +270,94 @@ No production API, reflection/friend-name bypass, account/credential getter, bil
 change or native UI is added. All original operations and owned cleanup remain joined; a
 separate owned-process observation is needed for a process-absence claim. This cannot prove
 independent same-account Copilot-display agreement, which remains required and unrun.
+
+
+Reviewed integration checkpoint878d609 is published to the authorized private main destination.
+Original [CI43944704897](https://github.com/joslat/Constellate/actions/runs/43944704897) is running
+Windows133571133677,macOS133571133151,Linux133571133542. macOS and Linux each complete11suites1307/0/0 with build/freshness; Windows remains testing.
+Current local1307/0/0 and authored replay remain separately attributed.
+
+The supporting harness author confirms a public-only route: public owned startup, named
+headless chip/refresh routed clicks, displayed pending-to-terminal state, CaptureRenderedFrame,
+public ConnectionShutdown and owner Dispose. Safe summary is projected from displayed labels,
+not elevated to an SDK receipt/account-binding assertion. No build or execution has run.
+
+
+Supporting harness source freezes exactly3ignored files with no build/runtime output:
+Program.cs SHA256 BDD0FD074E6086A90C4B0784EDD303FEDDD8BCE51DA85103AC00C5E58DE8ADA5;
+csproj FCECC99C5B06B47957C1E38B8D54EF249698729FC79B5691E72A52ECDF2AE6A3;
+Plan.md EB55C8C90D1C63E3776B214768408647DB29B680968E87E3FB5D35DFA2135280.
+Two read-only source reviews are active. Root flags final UI-queue/startup observation, retaining
+window shutdown even if Close throws, and deriving observed prepared counts rather than reporting
+four after partial failure. Findings must be disposed before build/execution release. This private
+source review creates no production change or actual observation result.
+
+
+Both private-harness source reviews require correction before build/runtime. Capture the public
+ConnectionShutdown task separately even if window.Close throws. Start the original whole-owner
+Dispose via ThreadPool without a scheduling cancellation token, matching the product's off-
+dispatcher ownership rule if UI pumping fails. Emit prepared-context count only from measured
+or positively validated evidence; a failed readiness/cardinality check cannot report four.
+
+Both reviewers reject Root's proposed missing startup-pump finding: current ConnectAsync builds
+the initial scene/controller inline, so no required queued initialization barrier was found.
+The public canonical-feed count is only that observation, not durable no-write/concurrency proof.
+Owner is assigned the narrow ignored-source/Plan repair; no restore/build/runtime is released.
+
+
+## Reviewed private observation release
+
+Both source reviewers close the corrected harness with no remaining required findings. Exact
+Program SHA256 EC6E2E19C113710F07BC85B1B04915EE28C46ECE7107D13B86A56E55CB09D3BD;
+project FCECC99C5B06B47957C1E38B8D54EF249698729FC79B5691E72A52ECDF2AE6A3;
+Plan05D4E893B2A1E3A59272EE42AFC44CEA44DD6BBA3F71B717CF7C1BACC4F5804A.
+Source-only fixes retain original cleanup even on close failure, start disposal off dispatcher
+and emit prepared count only after positive validation. No startup-pump workaround was added.
+
+Root rechecks all hashes and releases compilation including fresh restore:
+
+```powershell
+dotnet build .relate/owned-allowance-preflight/owned-allowance-preflight.csproj -c Release -m:1 --verbosity minimal
+```
+
+Original66654 terminates exit0:0warnings,0errors,15.95s. Root separately rechecks hashes and
+releases exactly one actual invocation:
+
+```powershell
+& 'C:\Program Files\dotnet\dotnet.exe' .relate/owned-allowance-preflight/bin/Release/net10.0/owned-allowance-preflight.dll --owned-allowance-preflight-20261116
+```
+
+Original68267 is retained/live. It requests public owned empty startup and one explicit allowance
+refresh through headless controls, not a coding task/prompt/proposal/composer/source execution.
+No terminal actual observation or cleanup result is claimed yet. This does not establish
+independent same-account Copilot-display agreement or native internal inference absence.
+
+
+## Actual public-App observation and component acceptance
+
+Original68267 terminates exit0,Stage=Complete,ErrorCategory=None,CleanupErrorCategory=None.
+Startup positively validates4owned empty contexts/4applied starts and Ready=true. Public UI
+pending then settled is observed, with3displayed quota windows, original fields verifiedtrue
+and reset semanticsfalse. The public canonical-feed count is equal at two read points; this is
+not a full durable/no-concurrency proof. No explicit generation API is requested. Native internal
+inference, account match, backend freshness and session attribution remain not reported.
+
+A private labelled1440x936PNG, private labels and safe summary are saved. Root inspects only
+PNG structure/dimensions and safe aggregate metadata, not publishing actual values or labels.
+Original opening, window connection and owner disposal all settle/join; coding shutdown returns,
+uncertaintyfalse, accepted observations drained and receipts confirmed. No observed wait expires.
+Independent quota runtime ACK remains not reported. Separate exact executable/private-scope
+process inspection afterward reports0probe-native processes and0private Relate/bridge processes.
+
+Current878d609 CI43944704897 also completes on Windows133571133677,macOS133571133151 and
+Linux133571133542: each11suites1307/0/0 plus build/freshness. This accepts F4 implementation
+and actual public-App acquisition, supported by both final code reviews/local1307/authored replay.
+It does NOT establish independent supported same-account/window display agreement. F8 now tracks
+that original required comparison explicitly as blocked; the live gate and whole F remain open.
+There are69milestones after this scope-preserving split. No requirement, date or cut order moves.
+
+
+A read-only evidence/dependency review accepts the safe actual summary and scope-preserving F8
+split. Root corrects the current D-row's already-passed prerequisites, explicitly marks intermediate
+execution/review paragraphs as chronology, and clarifies the F brief's runnable App allowance
+action versus still-absent expanded standalone budget/handover flow. No runtime behavior changes.

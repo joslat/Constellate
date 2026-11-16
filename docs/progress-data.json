@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "2dc14a53815e137beeccc3402e35a6fffba4cc2bbd16a8667d10878a3c886843",
-  "updatedAt": "2026-11-16T19:57:16.3032720+00:00",
+  "sourceFingerprint": "71ad8a7b0835447a7e6cc39dba7832b38068af57b5602449ab82f2fe229920fd",
+  "updatedAt": "2026-11-16T20:15:42.3773780+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Integrated allowance passes all 1,307 solution tests.",
-  "summary": "Reviewed allowanceff56b2e integrates71b092c and passes whole solution1307/0/0. Current authored replay also passes21applied,onlychat1stale,expectedprovenance,UIuninitialized and ownedcleanup. New platform CI is next. Private actual-observation harness is source-only preparation; supported account-display agreement and whole live acceptance remain open.",
+  "headline": "Observed allowance verified; actual live-source qualification is next.",
+  "summary": "Allowance code/actual headless observation is verified: both reviews, local1307/replay, current878d609 CI1307/0/0 on all3 platforms and one public-App quota observation with3verified-field windows and owned-scope process absence. F8 retains the required independent display comparison as blocked. C7 route-qualification audit is active next within the same live phase; no new inference has run.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -24,7 +24,7 @@
     "passed": 1307,
     "failed": 0,
     "skipped": 0,
-    "note": "Original full integrated80753 exits0:11suites1307/0/0. Both final reviews close. Authored replay11436 exits0:21Applied,onlychat1stale,1expectedpassingtrace,UiInitialized=false,ownedPID61728absent. Current platform checks remain pending; Memory1 is scaffold. Controlled/native/independent-display evidence remain distinct.",
+    "note": "Original local71b092c full80753 passes11suites1307/0/0; published878d609 has matching runtime/test/build inputs and all3 platform1307/0/0. Both final source reviews close; authored replay11436 verifies21Applied/onlychat1stale/expectedtrace/UIuninitialized/ownedPID61728absent. One actual public-App headless allowance observation completes; this is not independent display comparison. Memory1 remains scaffold.",
     "suites": [
       [
         "Contracts",
@@ -73,15 +73,15 @@
     ]
   },
   "ci": {
-    "revision": "7dc553f",
-    "passed": 1285,
+    "revision": "878d609",
+    "passed": 1307,
     "platforms": [
       "Windows",
       "macOS",
       "Linux"
     ],
-    "url": "https://github.com/joslat/Constellate/actions/runs/43935109933",
-    "note": "All3 original jobs complete success:11suites1285/0/0 plus build/freshness each. Windows133537547267,macOS133537547074,Linux133537546572. Both F3 source reviews close; actual gauge/display agreement and the whole live phase remain open."
+    "url": "https://github.com/joslat/Constellate/actions/runs/43944704897",
+    "note": "All3 original jobs complete success:11suites1307/0/0 plusbuild/freshness each. Windows133571133677,macOS133571133151,Linux133571133542. Actual headless allowance observation is separate; supported independent display comparison and whole live phase remain open."
   },
   "gates": [
     {
@@ -115,14 +115,14 @@
   ],
   "next": [
     {
-      "task": "F4",
-      "title": "Expose supported observed allowance in the live app",
-      "reason": "Both final reviews, whole integrated1307/0/0 and current authored replay pass. Publish current reviewed integration for platform CI; supporting actual observation requires a separately reviewed private headless harness. Do not close actual account-display agreement from these checks."
+      "task": "C7",
+      "title": "Audit a bounded explicitly configured source qualification",
+      "reason": "Default-route quota rejection does not prove all-model rejection. Inspect pinned API/current supported policy/capability evidence and original harness; propose at most one materially configured owned qualification under unchanged provider/account/billing rules, with no admission/free-use claim before actual response."
     },
     {
-      "task": "C7",
-      "title": "Qualify actual source after supported usable availability",
-      "reason": "Last strict quota read still has one exhausted usage-denied finite window, no positive finite window and no account/model mapping. Catalogue entries do not establish inference entitlement. Preserve five original attempts."
+      "task": "F8",
+      "title": "Obtain an independent supported account-display comparison",
+      "reason": "Gauge implementation and actual App acquisition are verified; independent account/window agreement remains blocked. No computer use or fabricated comparison is permitted."
     }
   ],
   "tracks": [
@@ -465,18 +465,14 @@
         {
           "id": "C7",
           "title": "Turns, tools, stops and exact file capture",
-          "status": "blocked",
-          "detail": "The default-routed source request returned HTTP402/QuotaExceeded before MCP/source. A fresh strict quota-only read still finds 2 unlimited and 1 finite exhausted usage-denied window, without account scope or model mapping. Catalogue metadata establishes no inference entitlement. Actual source qualification and alternative-model readiness remain open.",
+          "status": "active",
+          "detail": "The default-routed source request remains historicallyHTTP402/QuotaExceeded before MCP/source; original5attempts retained. Next bounded audit checks whether an explicitly selected standard enabled tool-capable route can be qualified under existing account/plan enforcement. No usable alternative, free entitlement, paid enablement or new inference is claimed; review a concrete experiment before release.",
           "phase": "live",
-          "evidence": [],
-          "blocker": {
-            "reason": "The last actual default-routed source request was quota-rejected before any MCP call or source file. The selected model/account billing regime and alternative-model readiness are not reported; the aggregate quota buckets do not prove all-model exhaustion.",
-            "unblocksWhen": "Supported usable availability for the intended route, followed by one owned actual-source qualification. A catalogue entry or zero typed multiplier is insufficient; preserve five original attempts and do not blindly repeat inference or change account/billing.",
-            "evidence": [
-              "reviews/2026-11-16-source-generation-probe.md",
-              "reviews/2026-11-16-copilot-model-availability.md"
-            ]
-          },
+          "evidence": [
+            "reviews/2026-11-16-source-generation-probe.md",
+            "reviews/2026-11-16-copilot-model-availability.md",
+            "reviews/2026-11-16-copilot-route-qualification.md"
+          ],
           "dependsOn": [
             "C13",
             "D5"
@@ -788,7 +784,7 @@
     {
       "id": "F",
       "name": "Budget and hand-over",
-      "summary": "Strict quota source and reset-confidence policy are reviewed, integrated and platform-verified. Observed app gauge/source comparison is the active next package; later hand-over stays planned.",
+      "summary": "Strict source, reset-confidence policy and observed single-Copilot gauge are verified. Independent supported-display comparison is explicitly blocked as F8; later hand-over remains planned.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "accepted",
@@ -833,12 +829,13 @@
         },
         {
           "id": "F4",
-          "title": "Observed Copilot gauge in the app",
-          "status": "active",
-          "detail": "Reviewedff56b2e integrates71b092c; full1307/0/0 and current authored replay21Applied/expectedtrace/ownedcleanup pass. New platform CI is next. Supporting private actual-observation harness remains unbuilt/unrun pending source reviews/release. Actual supported same-account/display agreement is unproved.",
+          "title": "Observed single-Copilot gauge in the app",
+          "status": "done",
+          "detail": "Verified bounded implementation: finalff56b2e reviews, integrated1307/replay and published878d609 all3platform1307. Actual public-App headless68267 completes4emptycontexts, onepending→reportedrefresh,3strict-field windows, private labelled PNG, originalwindow/ownerjoins and separate0owned-scope processes. Missing independent same-account/display comparison is retained under required F8, not counted passed.",
           "phase": "live",
           "evidence": [
-            "reviews/2026-11-16-observed-allowance.md"
+            "reviews/2026-11-16-observed-allowance.md",
+            "https://github.com/joslat/Constellate/actions/runs/43944704897"
           ],
           "dependsOn": [
             "F3",
@@ -883,6 +880,27 @@
             "F5"
           ],
           "requiresGate": "second-harness"
+        },
+        {
+          "id": "F8",
+          "title": "Compare the gauge with supported Copilot account output",
+          "status": "blocked",
+          "detail": "Required same-account/observation-window independent display comparison. Actual App acquisition is verified, but native account match and independent displayed agreement remain unproved. Connector lacks billing routes; existing CLI GETs return404 without proving cause. No computer use is authorized.",
+          "phase": "live",
+          "evidence": [
+            "reviews/2026-11-16-observed-allowance.md"
+          ],
+          "dependsOn": [
+            "F4"
+          ],
+          "requiresGate": "backend",
+          "blocker": {
+            "reason": "No supported independently acquired same-account/current-window display reference is available. The connector cannot fetch those billing routes and existing authenticated CLI report GETs return404; neither identifies cause or establishes native account match.",
+            "unblocksWhen": "Obtain a supported same-account/observation-window Copilot account reference and compare actual values, preserving units and time. User-provided source output or another already-authorized supported read can supply evidence; SDK-to-SDK equality and the App snapshot alone cannot.",
+            "evidence": [
+              "reviews/2026-11-16-observed-allowance.md"
+            ]
+          }
         }
       ]
     },
@@ -1081,6 +1099,26 @@
     }
   ],
   "activity": [
+    {
+      "title": "Allowance implementation and actual public-App observation verified",
+      "detail": "CurrentCI43944704897 all3originaljobs11suites1307/0/0. Single actual68267 exits0:4ownedemptycontexts,3verified-fieldwindows, pending→reported publicrefresh, private1440x936PNG, originalcleanupjoins. Separateprobe-scope inspection0native/0privateRelate-bridge. F8 preserves missing independent display comparison; C7 bounded route audit is next, no new inference yet."
+    },
+    {
+      "title": "Reviewed private allowance observer builds and starts once",
+      "detail": "Both source rechecks close correctedProgramEC6E2E19/projectFCECC99C/Plan05D4E893. Build66654 exits0,0warnings/errors,15.95s. Root rechecks hashes and releases exactlyone actual headless invocation68267, now live. It requests no coding/prompt/proposal/approval/source execution; terminal observation/cleanup remain unknown."
+    },
+    {
+      "title": "Linux also verifies all 1,307 current tests",
+      "detail": "OriginalLinux133571133542 completes success on878d609; decoded11suites1307/0/0 matches macOS. OriginalWindows133571133677 is still testing. Privateharness source reviewers require3 retention/context/counting fixes before anybuild; no startup-queue defect confirmed."
+    },
+    {
+      "title": "Current allowance macOS run verifies 1,307 tests",
+      "detail": "OriginalmacOS133571133151 completes success on878d609; decoded11suites1307/0/0 plusbuild/freshness. OriginalWindows/Linux still testing. Private3-file public-App observation harness is frozen/unbuilt/unrun for two source reviews; partial-startup/cleanup reporting is checked before release."
+    },
+    {
+      "title": "Reviewed allowance checkpoint published for current CI",
+      "detail": "Authorized private-main push7dc553f..878d609 succeeds. OriginalCI43944704897 runs Windows133571133677,macOS133571133151,Linux133571133542. Current full local1307 and authored replay are verified; no new terminal platform totals or actual-source/display evidence is claimed."
+    },
     {
       "title": "Integrated authored replay and owned Relate exit verified",
       "detail": "Original11436 exits0 on71b092c:21of21 applied,onlychat1stale,oneexpectedpassingtrace,UiInitializedfalse; exactownedPID61728absent. No harness/recoverycheck/model ran in this replay. Reviewed integration is ready for current platform CI."
@@ -2144,7 +2182,7 @@
       "title": "Live Copilot loop",
       "state": "active",
       "tracks": "A / B / C / D / E / F / H",
-      "reason": "Current phase: F4 observed Copilot gauge plus actual quota-permitted four-chat/source/user evidence and saved run. D10/F3 are accepted. Default-route source remains quota-rejected; alternative-model readiness and actual display comparison are unreported.",
+      "reason": "Current phase: actual Copilot source/four-chat/user evidence and saved run, plus required F8 independent account-display comparison. D10/F3/F4 implementation are verified; default-route quota rejection remains recorded. Later additions stay planned.",
       "dependsOn": [
         "backend"
       ]

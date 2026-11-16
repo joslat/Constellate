@@ -6,41 +6,37 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**H9, D10 and F3 increments are accepted. Active package: F4 observed Copilot gauge.**
-The delivery phase is still the live Copilot loop. Later additions have not started. Use the
-[dependency map](dependencies.md) and [dashboard](progress.html); one implementation package
-is active with independent reviews/integration before dependent work advances.
+**H9, D10, F3 and F4 implementation are verified. Active package: C7 source-route qualification audit.**
+The live Copilot phase is still open. F8 explicitly retains the required independent account-display
+comparison as blocked; no scope is cut. Later additions have not started. Use the
+[dependency map](dependencies.md) and [dashboard](progress.html); one implementation/evidence
+package remains active with separate reviews and integration.
 
-- Latest complete platform checkpoint:7dc553f,
-  [CI43935109933](https://github.com/joslat/Constellate/actions/runs/43935109933).
-  Windows133537547267,macOS133537547074,Linux133537546572 all finish successfully. Each
-  decoded log contains11suites,1285 passed,0 failed,0 skipped; all3 build/freshness steps pass.
-  Budget72 replaces59; other counts are unchanged. Memory1 remains scaffold.
-- F3 candidate3d21fc5 closes both independent reviews and integrates84b8b79. The complete local
-  solution builds0warnings/errors; Root Budget72/0/0 and independent focused27/0/0 pass. Its
-  policy separates reported percentage from reset confidence. Actual readers leave account/reset
-  confidence unreported, so no countdown/session delta is invented. App/replay inputs remain
-  unchanged from the verified D10 baseline; no unchanged local whole-suite/replay repeat was run.
-  [Scope, commands and reviews](reviews/2026-11-16-quota-semantics.md).
-- D10 is accepted with App275 and full1272 all-platform/replay proof at its own checkpoint.
-  It exposes existing fixed owner actions through deliberate controls, retaining exact human
-  composer semantics. Controlled source and renders remain labelled as such; native/model/human
-  acceptance is separate. [D10 evidence](reviews/2026-11-16-public-live-workflow.md).
-- F4 finalff56b2e closes both independent reviews and integrates71b092c. Owner App297/0/0
-  and independent repaired96/0/0 pass, including ordinary-await shutdown without UI pumping.
-  The pane retains relevant unknowns without engineering warnings. Dependency restore and
-  App input identity pass; full-solution80753 terminates11suites1307/0/0. Current replay11436 also exits0:21Applied,onlychat1stale,expectedtrace,UIuninitialized,
-  ownedPID61728absent. New platform checks and actual account-display agreement remain pending. Supported reference REST
-  GETs are unavailable (HTTP404); no plan/usage cause is inferred.
-  [Allowance evidence](reviews/2026-11-16-observed-allowance.md). No native UI is authorized.
-- C7 remains blocked after the default-routed request returned HTTP402/QuotaExceeded before
-  MCP/source. Fresh strict quota-only evidence still has2unlimited windows and1 exhausted,
-  usage-denied finite window, no positive finite window and no account scope/model mapping.
-  Catalogue metadata proves no inference entitlement or alternative usable route. Preserve five
-  original attempts. [Availability evidence](reviews/2026-11-16-copilot-model-availability.md).
+- Current complete platform checkpoint878d609, [CI43944704897](https://github.com/joslat/Constellate/actions/runs/43944704897):
+  Windows133571133677,macOS133571133151,Linux133571133542 each finish11suites1307/0/0 with
+  build/freshness. Local71b092c original80753 has the same total; runtime/test/build inputs match.
+  Authored replay11436 verifies21Applied,onlychat1stale,expectedpassingtrace,UIuninitialized and
+  exactownedPID61728absent. Memory1 remains scaffold.
+- F4 finalff56b2e closes both source reviews after the captured-context shutdown/pane-copy fixes.
+  One separately source-reviewed/built private public-App invocation68267 exits0:4actual owned
+  empty contexts, pending-to-reported allowance,3displayed windows with original fields verified,
+  reset confidencefalse, unchanged public-feed count at two observation points, private labelled
+  PNG and original window/owner joins. No explicit generation/prompt/approval/source action ran.
+  Native internal inference/account match/backend freshness/session attribution stay unreported.
+  Separate scoped process inspection finds0native and0private Relate/bridge processes; this is
+  not a native quota-close ACK. [Evidence](reviews/2026-11-16-observed-allowance.md).
+- F8 preserves actual supported same-account/window display comparison. It remains blocked:
+  connector routes unsupported; existing CLI premium/AI-credit GETs return404 with cause unknown.
+  No native UI/computer use is authorized. The App observation alone does not close it.
+- C7's original default-routed request returnedHTTP402/QuotaExceeded before MCP/source. Preserve
+  five original attempts. This does not prove rejection of every model. The next bounded audit
+  inspects supported standard route/capability/policy evidence and the original qualification
+  harness before proposing one materially configured experiment, with provider enforcement and
+  account/billing settings unchanged. No alternative entitlement/free use or new inference is
+  claimed. [Route audit scope](reviews/2026-11-16-copilot-route-qualification.md).
 - Actual four-chat/model/human acceptance and saved story remain open. C4 stays deferred/
-  superseded. No date, product scope or cut order moves; later ordered additions and release work
-  remain planned. Standing authority remains in [build-authority.md](build-authority.md).
+  superseded. No date, cut order, core requirement or external gate moves. Standing authority is
+  recorded in [build-authority.md](build-authority.md).
 
 ## Earlier checkpoint notes
 
@@ -175,9 +171,9 @@ record the 15 November run. These are historical results, not checks rerun on 16
 | A Store | Reviewed/integrated;64 tests; actual Windows CDB attachment observed | Current integrated platform verification; later live configuration | Live persistence/recovery and later shared-store integrations |
 | B Mind host | Reviewed/integrated;84 Host+6 Mind tests; scoped bridge and response-built evidence | Actual model tool use and recorder/startup composition | Real chats using the four tools; composer remains human-only |
 | C Recorder | Integrated564 AHP+4 helper tests; fixed diagnostics identify actual QuotaExceeded/HTTP402 before MCP/source | Changed quota availability, actual source tools and file capture | Real Copilot events within a second, with calls/stops and exact file identities |
-| D App | D10 accepted; F4 reviewed/integrated71b092c with App297 and local full1307/replay pass | Current F4 platform/actual observation and account-display proof; later model/human interaction | Actual live interaction, remaining views and native/manual acceptance |
+| D App | D10/F4 implementation verified; App297, all-platform1307/replay and actual allowance observation | F8 independent display agreement; actual model/human interaction and later app scope | Actual live interaction, remaining views and native/manual acceptance |
 | E Fixture/checks | Reviewed repair; Fixture61+Checks31 pass in accepted1257/0/0 backend gate | Actual session-produced source after supported usable availability | Actual live R1 failure and R2 pass, both reaching the store |
-| F Budget/hand-over | F3 accepted;72 Budget tests and all3 platform1285 pass; F4 active | Observed app gauge and actual account-display comparison; later hand-over additions | Copilot gauge agrees with source; hand-over session reads the mind |
+| F Budget/hand-over | F3/F4 implementation and actual App acquisition verified; current all3platform1307 | F8 independent display comparison blocked; later hand-over additions | Copilot gauge agrees with source; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
 | H Demo/submission | Initial one-command authored replay integrated/tested | Live recording; freeze for final packaging | New-user run, inspectable snapshot, platform builds and submission artifacts |
 
@@ -202,12 +198,11 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Complete current integrated solution/replay/platform verification for F4. Both source reviews
-   close; preserve unknown account/reset/session facts and original-task cleanup ownership.
-2. Keep actual source-display comparison and native/model/human acceptance explicitly open;
-   controlled tests do not close them. No later collaboration phase starts.
-3. Qualify actual source after changed usable quota and finish the joint live evidence cohort
-   plus observed Copilot gauge. Later additions wait for live acceptance or explicit fixed-gate cuts.
+1. Audit C7 standard-route qualification and propose a concrete bounded experiment before any
+   new inference; retain provider enforcement and all original evidence.
+2. Obtain F8 supported independent display evidence when available; do not fabricate account match.
+3. Finish actual source/four-chat/user/check evidence and saved run. Later additions wait for the
+   live gate or explicit fixed-gate cuts.
 
 All eight track briefs now exist, including [C](tracks/C-recorder.md),
 [F](tracks/F-budget-and-handover.md), [G](tracks/G-memory.md) and

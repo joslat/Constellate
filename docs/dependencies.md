@@ -24,13 +24,14 @@ flowchart TD
     Contracts[Approved contracts] --> Recorded[Recorded loop: A/B/D/E/H core]
     Recorded --> Backend[H9: integrated backend acceptance]
     Backend --> UI[D10: public live workflow]
-    Backend --> Gauge[F3/F4: verified Copilot gauge]
+    Backend --> Gauge[F3/F4: observed Copilot gauge]
+    Gauge --> Comparison[F8: independent account-display comparison]
     Backend --> Actual[Actual Copilot source and four-chat run]
     Quota[C7: usable quota availability] --> Actual
     UI --> Actual
     Actual --> Cohort[A6/B8/C7/C8/D6/E6: joint live evidence]
     Cohort --> Live[Live gate: 27 November]
-    Gauge --> Live
+    Comparison --> Live
     Live --> Runs[C10: sub-agents and runs]
     Runs --> Worktrees[C11: parallel worktrees]
     Worktrees --> Harness[C12: second harness]
@@ -62,12 +63,15 @@ see its direct predecessors and successors. Each task also shows its required ph
 - **Blocked:** a concrete missing input, with a reason, unblock condition and evidence.
 - **Deferred:** an explicit policy/scope choice or superseded route, not an active critical-path blocker.
 
-C7 is blocked because the actual default-routed request returned HTTP402 / QuotaExceeded before
-MCP or source. The selected model and account billing regime were not reported. A quota-only read
-found a finite exhausted usage-denied window, without a model-to-bucket mapping. The later reviewed
-catalogue read proves no inference entitlement or usable alternative model. Supported usable
-availability and a successful owned actual-source qualification are needed. Component tests cannot
-close it. See the [model-availability evidence](reviews/2026-11-16-copilot-model-availability.md).
+C7 is active for a bounded source-route audit. Its original default-routed request returned
+HTTP402 / QuotaExceeded before MCP/source; that route's rejection remains recorded. The selected
+model and billing regime were unreported, and quota/catalogue metadata proves neither all-model
+rejection nor an admitted alternative. A concrete materially configured standard-route experiment
+must be reviewed before release; no inference is authorized merely by a catalogue list. See
+[availability](reviews/2026-11-16-copilot-model-availability.md) and
+[the bounded audit](reviews/2026-11-16-copilot-route-qualification.md).
+F8 is blocked because independent supported same-account/window display evidence is unavailable.
+The implemented gauge and actual App acquisition are verified; comparison is still required.
 C4 is deferred: the uncertain external Agent Host route was superseded by an owned SDK route.
 Its uncertain ownership is retained honestly, but no active SDK task depends on it or retries it.
 
@@ -91,8 +95,17 @@ The dashboard now separates previously mixed milestones without adding product s
 | D8 | Ask-the-mind search | D11: Presence, last ordered addition |
 | Backend exit inside D5 notes | Explicit integrated acceptance | H9: reviews, full tests, platforms and replay |
 
-There are68 tracked milestones; their counts are not estimates of effort. The structured
+There are69 tracked milestones; their counts are not estimates of effort. The structured
 predecessors and blocker fields live in progress-data.json. The generator rejects invalid IDs,
 unknown/self/duplicate predecessors, dependency cycles, unknown phase gates and blocked tasks
 without a reason, unblock condition and evidence. Keep this map current with each material
 implementation or replanning decision.
+
+
+F4 implementation and actual public-App acquisition are now verified. F8 retains the original
+required independent same-account/window comparison, currently blocked by unavailable supported
+reference output. This split changes no product requirement or live gate; it distinguishes code/
+source acquisition from an unproved comparison. C7 now audits a materially configured standard
+route rather than equating a default-route rejection with all-model exhaustion. No new inference
+is authorized merely by listing a model; release requires a concrete bounded reviewed experiment
+under unchanged account/billing/provider enforcement.
