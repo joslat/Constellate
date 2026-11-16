@@ -4,7 +4,8 @@ Current checkpoint: both helper reviews, build and pure4/4 checks pass. One actu
 completes with Enabled policy and ToolCallsNotReported; original read/shutdown settle and exact
 probe-process count is0. Both independent plan reviews accept replacing our optional-metadata
 selection rule with a fixed opt-in route and matching reported model readback. Production
-implementation is next; no new generation has run. Chronological entries below preserve the
+candidate e5bf6f6 passes48 focused/585 full recorder tests and both code reviews; Root integration
+is next. No new generation has run. Chronological entries below preserve the
 original prerequisite and its failed outcome, then the evidence and reason for changing it.
 
 Active within the unfinished live Copilot phase after verified D10/F3/F4 implementation.
@@ -174,3 +175,29 @@ this replan with no material findings. They distinguish the completed local-prer
 from provider rejection, retain unknown capability and require default preservation, exact readback,
 unchanged runtime guards, source/test reviews and the separately reviewed later empirical experiment.
 Their work is read-only plan review, not build, SDK compatibility or actual source acceptance.
+
+## Recorder source candidate frozen
+
+Owner commit e5bf6f6e77a95a8b2d4e2b170a194823962aaced starts from cda0381 and changes exactly
+seven recorder-owned source/test/component-document paths,293 insertions/7 deletions. Root
+independently reads the diff, component report and clean worktree state. The source implements
+the fixed Default/Gpt6Luna route, private SessionConfig mapping and explicit-only reported model
+readback after authentication and before bridge attachment/readiness. Post-await cancellation,
+disposal and observation checks precede the comparison. The default path has no new readback.
+
+Owner terminal evidence (exact commands in ProductionCoding.md): compiled behavioral RED13 failed,
+2 passed; corrected affected48 passed/0 failed/0 skipped; full AHP585 passed/0 failed/0 skipped
+(564 baseline plus21 new route cases). Original focused65861 and full64674 are terminal. The
+new tests cover default preservation, mapping, invalid enum, match/missing/mismatch, faults,
+completed/pending cancellation, disposal and existing auth/bridge/exact-offer failures.
+
+Both independent frozen-code reviews are now pending. No actual SDK/native session, metadata,
+generation, private qualification probe or generated-source execution ran in these source tests.
+This is not yet integrated source acceptance or empirical route qualification.
+
+Both independent frozen-code reviews now close e5bf6f6 with no material findings. Correctness
+(contract_tool_review) and design (lifecycle_design_review) independently inspect exact scope,
+clean state, SDK mapping/readback wiring, default preservation, failure/cancellation/disposal,
+privacy and existing auth/offer/inference/recording/cleanup guards. Neither reviewer reruns tests
+or native actions. Root integration, solution/replay/platform checks and empirical qualification
+remain separate outstanding evidence.

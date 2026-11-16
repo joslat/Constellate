@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "3272c861598a10d891cd23109cd6745810209cf5a1bba900f68b7d0770c7cd1e",
-  "updatedAt": "2026-11-16T20:30:48.9438163+00:00",
+  "sourceFingerprint": "5ddecb061d1add530a8add9037a5bd4174ef18be484f64839a6a1a0a36ce1283",
+  "updatedAt": "2026-11-16T20:40:50.9366276+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Recorded loop verified; finish the actual live Copilot loop next.",
-  "summary": "The store, host, recorded replay and controlled workflow are verified. The current build passes 1,307 tests on Windows, macOS and Linux. The live phase is still open: actual source generation and the four-chat story remain unproved. The allowance implementation and actual headless acquisition are verified; F8 retains the required independent account-display comparison.",
+  "summary": "The last published checkpoint (878d609) passes 1,307 tests on Windows, macOS and Linux. The reviewed recorder route/readback candidate passes 585 component tests and is ready for integration. The live phase remains open: actual source generation and the four-chat story are unproved. F8 retains the required independent account-display comparison.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -116,8 +116,8 @@
   "next": [
     {
       "task": "C7",
-      "title": "Implement and review the fixed route/readback seam",
-      "reason": "Both plan reviews accept replacing the overly strict optional-metadata prerequisite. Preserve default routing, validate one fixed opt-in and reject missing/mismatched model readback before readiness. Source tests and both reviews precede a separately reviewed single-Importer qualification."
+      "title": "Integrate and verify the reviewed route/readback source",
+      "reason": "Merge e5bf6f6, run the integrated solution, authored replay and current cross-platform CI. Prepare the separately reviewed one-Importer qualification only after source acceptance."
     },
     {
       "task": "F8",
@@ -465,8 +465,8 @@
         {
           "id": "C7",
           "title": "Turns, tools, stops and exact file capture",
-          "status": "active",
-          "detail": "The private helper build and pure parser 4/4 checks pass. One metadata read finds the candidate enabled but optional tool capability unreported. Both plan reviews accept a fixed opt-in route plus matching reported model readback; that bounded source/test package is next. Default behavior and all existing runtime guards remain required. No new generation has run; actual live-source acceptance stays blocked.",
+          "status": "review",
+          "detail": "Fixed-route/readback candidate e5bf6f6 passes owner focused 48/0/0 and full recorder 585/0/0. Both independent frozen-code reviews close without findings. Root integration and solution/replay/platform checks are next. No new generation has run; actual live-source acceptance stays blocked.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-16-source-generation-probe.md",
@@ -1107,6 +1107,26 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both C7 frozen-code reviews close",
+      "detail": "Correctness and design reviews accept e5bf6f6 with no material findings after exact-scope and clean-state checks. Owner focused48/full585 pass. Root integration checks are next; no native compatibility or source admission is claimed."
+    },
+    {
+      "title": "C7 source candidate freezes after full recorder passes",
+      "detail": "Candidate e5bf6f6 changes seven owned files. Focused48/0/0 and full585/0/0 finish successfully; no original worker test remains live. Both frozen-code reviews are active. The code has not yet been integrated or empirically qualified."
+    },
+    {
+      "title": "C7 focused route/readback checks pass",
+      "detail": "Owner reports the original corrected focused run terminal: 48 passed, 0 failed, 0 skipped. Missing/mismatch/completed-cancellation/disposal checks reject readiness, and default behavior remains unchanged. The original full recorder suite is running; source is not yet accepted or integrated."
+    },
+    {
+      "title": "C7 route requirements reproduce behavioral failures",
+      "detail": "Owner reports a successfully compiled targeted run: 13 failed, 2 passed, 0 skipped, terminal exit 1. Failures cover absent mapping/readback, accepted invalid routes and ignored mismatch/cancellation. This is behavioral RED, not a compilation failure; implementation repair is active."
+    },
+    {
+      "title": "Bounded C7 recorder implementation starts",
+      "detail": "The clean recorder worktree fast-forwards to cda0381. The owner implements the fixed route/readback seam and controlled requirement tests within recorder source/tests only. Default routing gets no extra model readback; private probes and other tracks stay outside this source change."
+    },
     {
       "title": "Both C7 replan reviews close",
       "detail": "Correctness and design reviews accept a fixed opt-in route/readback seam while retaining unreported tool capability and every existing runtime guard. The source/test implementation is next; no metadata retry, new candidate or generation is released."
