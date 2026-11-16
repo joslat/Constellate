@@ -2,8 +2,11 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: contracts approved; begin after their reviewed integration baseline is established.
-Use a separate track/app worktree; this session has not started the track.
+Status: Workspace, Timeline, ledger Memory and the controlled live feed/composer are reviewed
+and integrated, with53 App tests. The current app is an Avalonia executable with authored replay;
+its borrowed live seam still needs owned production startup. The
+[live-startup increment](D-live-startup-increment.md) is now assigned in track/app, alongside C's
+execution work. No model or native UI action is authorized by this assignment.
 Follow [execution-rules.md](../execution-rules.md), including independent correctness/design review,
 and use [track-increments.md](../track-increments.md) to bound the active milestone slice.
 
@@ -11,7 +14,8 @@ and use [track-increments.md](../track-increments.md) to bound the active milest
 
 Own src/Constellate.App/ and tests/Constellate.App.Tests/. Add Avalonia 12 and build the frame,
 then Workspace now, Timeline, Memory and Presence, each on the authored recorded story first.
-The current skeleton is a class library; it does not claim to be a running desktop app.
+The existing executable supports authored replay and automated headless rendering. Native/manual
+acceptance and actual live startup remain separate from those verified components.
 
 Follow application.md: fixed scope bar, view rail, stage, side panel with pinned composer, time
 strip and attention lane. Start with one harness and sessions in order. Rules sit above sessions;

@@ -149,7 +149,7 @@ record the 15 November run. These are historical results, not checks rerun on 16
 | A Store | Reviewed/integrated;31 real tests, host loop and portable Markdown identity pass | Later live configuration | Live persistence/recovery and later shared-store integrations |
 | B Mind host | Reviewed/integrated;69+6 tests; scoped bridge and per-connection protocol correction | Actual model tool use and recorder/startup composition | Real chats using the four tools; composer remains human-only |
 | C Recorder | Integrated367 AHP+4 helper tests; actual no-model SDK/HTTP/Relate recording and pure app state verified | Bounded coding, native permission/inference gates and actual model/file capture | Real Copilot events within a second, with calls/stops and exact file identities |
-| D App | Reviewed/integrated53 tests; Workspace, Timeline, ledger Memory, feed/composer | Live startup and connector wiring | Actual live interaction, remaining views and native/manual acceptance |
+| D App | Reviewed/integrated53 tests; Workspace, Timeline, ledger Memory, feed/composer; owned live startup now assigned | Live startup/code reviews and connector wiring | Actual live interaction, remaining views and native/manual acceptance |
 | E Fixture/checks | Reviewed/integrated38+31 tests; exact-source runner, exporter prerequisites, process checks, AgentEval and receipts | Actual session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | Reviewed strict source/policy59 tests; one actual quota-only probe | Account/reset semantics and source comparison; later ordered additions | Copilot gauge agrees with source; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
@@ -180,6 +180,9 @@ integration revision, acceptance outcome and remaining risks. Use docs/reviews/ 
    recipients. First native coding acceptance targets importer/control; the full live story stays open.
 3. Use fresh owned contexts in one app-owned task workspace and fixed private registration per
    session; caller metadata cannot create authority. Do not touch unrelated existing sessions.
+   [D's startup owner](tracks/D-live-startup-increment.md) now implements this composition on the
+   already verified no-send recording API, alongside C's execution work. This is core-loop wiring;
+   no later ordered feature or native UI action is started.
 4. Capture actual live turns, tools, stops and exact file versions, then wire D's startup/feed and
    verify E against those independently observed versions. Complete the four-chat loop.
 5. Establish F quota/account/reset semantics, then continue the build plan's ordered additions.

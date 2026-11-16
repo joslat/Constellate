@@ -33,8 +33,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 1,
-  "sourceFingerprint": "9cd0ed35dd49a71e9fd59943ff6db10670f801d02abb13aa82544a2845b1b808",
-  "updatedAt": "2026-11-16T11:43:30.3252202+00:00",
+  "sourceFingerprint": "39b61653b1654cc964ea981ee0eb734239bb112f45eb0ba655ddee554a286e98",
+  "updatedAt": "2026-11-16T11:52:15.6136244+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Real SDK observations now reach Relate and the app read model.",
   "summary": "782 tests pass locally and in CI on Windows, macOS and Linux. A fresh 6.22-second recording run without a model commits 52 observations with verified receipts, cleanup and pure app state. Bounded execution is in implementation; actual coding and model latency remain next.",
@@ -490,8 +490,8 @@
         {
           "id": "D5",
           "title": "Live application startup and connector wiring",
-          "status": "planned",
-          "detail": "Wire the reviewed in-process seam to a verified C/B session.",
+          "status": "active",
+          "detail": "Owned startup composition assigned in track/app using the integrated no-send recording API. Fresh scoped host before four C contexts, actual receipt callbacks and partial-startup cleanup; code/reviews and actual compatibility remain pending.",
           "phase": "live",
           "evidence": []
         },
@@ -783,6 +783,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "Execution repair passes 37 focused checks",
+      "detail": "The retained HTTP-owner cleanup regression is fixed. Owner reports 37 passing cases with zero failures/skips; full AHP runs on its original retained test handle. Final source freeze and both independent code reviews follow; no native/model action ran."
+    },
+    {
+      "title": "Execution cleanup defect reproduced before repair",
+      "detail": "After 31 focused cases passed, a new controlled disposal case failed: throwing response cleanup skipped releasing its retained HTTP owner. Owner is fixing that path, then running full AHP and freezing for both reviews. No native or model action ran."
+    },
+    {
+      "title": "Core live startup assigned alongside execution work",
+      "detail": "D implements owned App/host/Relate/C composition on the verified recording API, with controlled coding tests and two code reviews before actual compatibility. No later features, model or UI launch are started."
+    },
     {
       "title": "Source-generation helper passes both source reviews",
       "detail": "Required early-failure reporting fix now keeps unobserved event/source counts and unrun presentation unknown. Original failures and actual returned receipts are preserved. Helper remains unbuilt/unrun until C code reviews and integration; no model or source execution occurred."

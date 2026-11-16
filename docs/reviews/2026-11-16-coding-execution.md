@@ -68,6 +68,19 @@ fixer story and any needed later refresh refinement remain open.
 
 ## Review and verification pending
 
+Implementation progress: the owner reports31 focused synthetic cases passing, followed by one
+new failing disposal regression: a throwing response Dispose skipped release of its retained HTTP
+owner. The scoped repair is in progress, then full AHP verification and exact-path freeze follow.
+No test process is live at this report; no native SDK/auth/model/UI action ran. These are candidate
+checks, not integrated test totals or final code acceptance. Exact final commands/results follow
+with the frozen candidate.
+
+The disposal repair now passes in the37-case focused selection,0 failures/skips,3seconds reported.
+The owner starts the full AHP command on original session16420 and polls that same handle; Root
+does not restart or try to poll a worker's thread-local handle. Full result and final scope remain
+pending. Coverage includes healthy importer-to-control progression, late ACK/cancellation and
+accepted-versus-queued source writes as well as HTTP/permission/correlation boundaries.
+
 Correctness contract_tool_review and design lifecycle_design_review finish source-only plan risk
 checks. Correctness adds the managed-policy denial above; design finds no architectural blocker
 and accepts the existing runtime/session owner and specialized drains. Neither ran tests or any
