@@ -2,6 +2,17 @@ namespace Constellate.App;
 
 internal static class BaselineInstructions
 {
+    internal static string Proposer(string task, string check) => $$"""
+        Task id: {{task}}
+        Inspect the failed importer baseline using only the offered tool schemas and their actual enum values.
+        Call read_decision for import.checkpoint, read_evidence for check {{check}}, and read_source for ImportBatch.
+        Read the actual returned evidence before proposing. Call propose_revision exactly once for import.checkpoint
+        with your proposed revision text and exactly one evidence reference: {"Check":"{{check}}"}.
+        Finish after that proposal. Never retry an uncertain proposal. Do not write source, inspect the control rule
+        or source, approve, supply human words, execute code, start processes, use network, add packages,
+        inspect credentials or unrelated files. These system instructions are not human words or approval.
+        """;
+
     private const string Common = """
         Write one complete C# source file using only the offered tool schemas and their actual enum values.
         Use the real Mind tools and write_source; a code block or a claim is not a recorded write.

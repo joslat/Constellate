@@ -145,6 +145,11 @@ public sealed class LiveLedgerSession : IAsyncDisposable
             dispatch(() => { if (!lifetime.IsCancellationRequested) action(); });
     }
 
+    internal void SelectPendingProposal(string candidate) => Publish(() =>
+    {
+        if (Controller.Scene.PendingProposals.Any(item => item.Id == candidate)) Controller.Select(candidate, InspectorTab.Conversation);
+    });
+
     private static async Task<RecordedEvent[]> ReadAsync(IMindStore store, string workspace, CancellationToken ct)
     {
         var records = new List<RecordedEvent>();

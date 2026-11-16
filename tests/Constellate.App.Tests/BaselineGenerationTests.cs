@@ -221,6 +221,8 @@ public sealed class BaselineGenerationTests
         public CodingRecordingStatus RecordingStatus => new(true, 4, 0, 4 + eventNumber, false, true, true);
         public CodingExecutionFacts? ImporterExecution { get; private set; }
         public CodingExecutionFacts? ControlExecution { get; private set; }
+        public CodingExecutionFacts? ProposerExecution => null;
+        public Task<CodingExecutionFacts> ExecuteProposerOnceAsync(string check, string artifact, CancellationToken ct) => throw new NotSupportedException();
         public Task CreateAsync(CancellationToken ct) => startup.CreateAsync(ct);
         public Task StartRecordingAsync(CancellationToken ct) => startup.StartRecordingAsync(ct);
         public Task PrepareAsync(CancellationToken ct) => startup.PrepareAsync(ct);
