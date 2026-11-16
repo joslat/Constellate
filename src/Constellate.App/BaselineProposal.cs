@@ -35,9 +35,7 @@ public sealed partial class LiveWorkspaceSession
         {
             if (baselineProposalTask is not null) return baselineProposalTask;
             ObjectDisposedException.ThrowIf(closed, this);
-            if (baselineCheckStatus is not { State: BaselineCheckState.Recorded, MeasurementAvailable: true, Passed: false,
-                    ReceiptConfirmed: true, CanonicalConfirmed: true, ProjectionConfirmed: true } ||
-                baselineRecovery is null || baselineCheckReceipt is null || coding!.ProposerExecution is not null)
+            if (!CanProposeBaseline)
                 throw new InvalidOperationException("A confirmed failed baseline and untouched original Proposer are required.");
             bookmark = host!.EvidenceReads;
             start = new(TaskCreationOptions.RunContinuationsAsynchronously); baselineProposalTask = start.Task;
@@ -45,6 +43,10 @@ public sealed partial class LiveWorkspaceSession
         _ = CompleteBaselineProposalAsync(start, bookmark, ct);
         return start.Task;
     }
+
+    private bool CanProposeBaseline => baselineCheckStatus is { State: BaselineCheckState.Recorded, MeasurementAvailable: true, Passed: false,
+        ReceiptConfirmed: true, CanonicalConfirmed: true, ProjectionConfirmed: true } &&
+        baselineRecovery is not null && baselineCheckReceipt is not null && coding!.ProposerExecution is null;
 
     private async Task<IReadOnlyList<RecordedEvent>> ReconcileProposalBaselineAsync(CancellationToken ct)
     {

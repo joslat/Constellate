@@ -29,7 +29,7 @@ public sealed partial class App : Application
     /// <summary>The window owns only the borrowed feed; its caller retains the live workspace lifetime.</summary>
     public static MainWindow CreateLiveWindow(LiveWorkspaceSession session, CancellationToken cancellation = default)
     {
-        var window = CreateConnectedWindow(session.Ledger);
+        var window = new MainWindow(session);
         if (cancellation.CanBeCanceled)
         {
             CancellationTokenRegistration registration = default;

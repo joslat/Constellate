@@ -393,7 +393,7 @@ public sealed class FixedSourceRecoveryTests
         public async ValueTask DisposeAsync() { try { if (Owner is not null) await Owner.DisposeAsync(); } finally { Paths.Dispose(); } }
     }
 
-    private const string FixedImporter = """
+    internal const string FixedImporter = """
         using CheckpointLab;
         namespace CheckpointLab.Live;
         public static class ImportBatch

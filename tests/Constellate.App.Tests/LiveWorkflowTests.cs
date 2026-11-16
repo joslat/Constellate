@@ -1,0 +1,418 @@
+using System.Net.Http.Json;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.Threading;
+using Constellate.Contracts;
+using Xunit;
+
+namespace Constellate.App.Tests;
+
+public sealed class LiveWorkflowTests
+{
+    private const string Words = "  Save each row + checkpoint together.\r\n雪 🛰️ e\u0301  ";
+
+    [AvaloniaFact]
+    public async Task CompletePublicActionsUseDeliberatelyInspectedTestAuthoredSourcesAndExactHumanWords()
+    {
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        BaselineProposalTests.ProposerCoding coding = null!;
+        await using var owner = await LiveWorkspaceSession.OpenAsync(paths.Options, action => Dispatcher.UIThread.Post(action),
+            inputs => coding = new(inputs, BaselineRecoveryTests.ControlledImporter, BaselineRecoveryTests.ControlledExporter), TestContext.Current.CancellationToken);
+        FixedSourceGenerationTests.Fixer? fixer = null;
+        coding.Fixer = ct => (fixer = new(coding, owner.BaselineImporter!.Source.ArtifactId) { Source = FixedSourceRecoveryTests.FixedImporter }).Run(ct);
+        var window = App.CreateLiveWindow(owner); window.Show(); Settle();
+        try
+        {
+            await ClickAction(window, "StartTaskButton");
+            Assert.Equal(new[] { "importer", "control" }, coding.Generation.Executions);
+            Assert.Empty(owner.Controller.Scene.Checks); Assert.Empty(owner.Controller.Scene.Words);
+            Assert.Equal("", Find<TextBox>(window, "ComposerInput").Text ?? "");
+            Assert.False(Find<Button>(window, "SendButton").IsEnabled);
+            await ClickAction(window, "ReviewBaselineButton");
+            Assert.Equal(BaselineRecoveryTests.ControlledImporter, Find<TextBox>(window, "ImporterSourcePreview").Text);
+            Assert.Equal(BaselineRecoveryTests.ControlledExporter, Find<TextBox>(window, "ControlSourcePreview").Text);
+            Assert.Contains(Labels(window), label => label.Contains(owner.BaselineImporter!.Source.Digest, StringComparison.Ordinal));
+            Assert.Contains(Labels(window), label => label.Contains(owner.BaselineControl!.Source.ArtifactId, StringComparison.Ordinal));
+            Assert.DoesNotContain(Labels(window), label => label.Contains(paths.Root, StringComparison.Ordinal));
+            Assert.Equal(BaselineCheckState.NotStarted, owner.BaselineCheckStatus.State);
+            owner.Controller.Seek(0); Settle();
+            Assert.False(Find<Button>(window, "RunBaselineCheckButton").IsEnabled);
+            Find<Button>(window, "RunBaselineCheckButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(BaselineCheckState.NotStarted, owner.BaselineCheckStatus.State);
+            owner.Controller.ReturnToLive(); Settle();
+            await ClickAction(window, "RunBaselineCheckButton");
+            Assert.Equal(BaselineCheckState.Recorded, owner.BaselineCheckStatus.State);
+            Assert.Equal(23, owner.BaselineCheckStatus.RowCount); Assert.Equal(new[] { 17 }, owner.BaselineCheckStatus.Missing);
+            Assert.True(owner.BaselineCheckStatus.ReceiptConfirmed); Assert.True(owner.BaselineCheckStatus.CanonicalConfirmed);
+            Assert.DoesNotContain(window.GetLogicalDescendants().OfType<TextBox>(), item => item.Name == "ImporterSourcePreview");
+            await ClickAction(window, "ProposeRevisionButton");
+            Assert.Equal(1, coding.Attempts);
+            Assert.Equal(BaselineProposalState.AwaitingHumanReview, owner.BaselineProposalStatus.State);
+            Assert.Equal(InspectorTab.Conversation, owner.Controller.Tab);
+            Assert.Null(fixer); Assert.Empty(owner.Controller.Scene.Words);
+            Assert.Empty(Buttons(window, "GenerateFixedSourceButton"));
+            Assert.Equal("", Find<TextBox>(window, "ComposerInput").Text ?? "");
+            Capture(window, "d10-waiting-headless-controlled.png");
+
+            var input = Find<TextBox>(window, "ComposerInput");
+            input.Focus(); window.KeyTextInput(Words); Settle();
+            owner.Controller.Seek(0); Settle();
+            Assert.False(Find<Button>(window, "SendButton").IsEnabled);
+            Assert.Equal(Words, input.Text);
+            owner.Controller.ReturnToLive(); Settle();
+            await ClickAction(window, "SendButton");
+            Assert.Equal(Words, Assert.Single(owner.Controller.Scene.Words.Values).Text);
+            Assert.Equal("", input.Text);
+            Assert.Null(fixer); // Saving a sentence never starts the original Fixer.
+            owner.Controller.Seek(0); Settle();
+            Assert.False(Find<Button>(window, "GenerateFixedSourceButton").IsEnabled);
+            owner.Controller.ReturnToLive(); Settle();
+            var rule = owner.Controller.Scene.Heads["import.checkpoint"];
+            owner.Controller.Select(rule, InspectorTab.Inspector); Settle();
+            Assert.Contains(owner.BaselineImporter!.Recorded.Event.Session!, owner.Controller.Scene.StaleHolders("import.checkpoint").Select(item => item.Id));
+            Assert.DoesNotContain(owner.BaselineControl!.Recorded.Event.Session!, owner.Controller.Scene.StaleHolders("import.checkpoint").Select(item => item.Id));
+            Capture(window, "d10-stale-headless-controlled.png");
+            var originalControl = owner.BaselineControl;
+            await ClickAction(window, "GenerateFixedSourceButton");
+            Assert.Equal(1, fixer!.Attempts); Assert.Equal(Words, fixer.ReturnedWords);
+            Assert.Equal(FixedSourceGenerationState.AwaitingFixedSourceInspection, owner.FixedSourceStatus.State);
+            Assert.Equal(BaselineCheckState.NotStarted, owner.FixedCheckStatus.Recovery.State);
+            await ClickAction(window, "ReviewFixedButton");
+            Assert.Equal(FixedSourceRecoveryTests.FixedImporter, Find<TextBox>(window, "ImporterSourcePreview").Text);
+            Assert.Equal(BaselineRecoveryTests.ControlledExporter, Find<TextBox>(window, "ControlSourcePreview").Text);
+            await ClickAction(window, "RunFixedCheckButton");
+            Assert.Equal(BaselineCheckState.Recorded, owner.FixedCheckStatus.Recovery.State);
+            Assert.True(owner.FixedCheckStatus.Recovery.Passed); Assert.Equal(24, owner.FixedCheckStatus.Recovery.RowCount);
+            Assert.True(owner.FixedCheckStatus.TraceConfirmed); Assert.True(owner.FixedCheckStatus.StaleConfirmed);
+            Assert.Same(originalControl, owner.BaselineControl); Assert.Equal(2, owner.Controller.Scene.Checks.Count);
+            Assert.Equal(Words, Assert.Single(owner.FixedTrace).Words);
+            Assert.Equal("you", Assert.Single(owner.FixedTrace).SaidBy);
+            Assert.DoesNotContain(window.GetLogicalDescendants().OfType<TextBox>(), item => item.Name == "ImporterSourcePreview");
+            await ClickAction(window, "InspectFixedCheckButton", startsTask: false);
+            var finalId = owner.FixedRecovery!.Recovery.Measurement.Id;
+            Assert.Equal(finalId, owner.Controller.Selection);
+            var path = owner.Controller.Scene.Trace(finalId);
+            Assert.Contains(Assert.Single(owner.Controller.Scene.Words.Values).Id, path);
+            Assert.Contains(Labels(window), label => label == Words);
+            Capture(window, "d10-passing-headless-controlled.png");
+            owner.Controller.SetView(ReplayView.Timeline); Settle();
+            Capture(window, "d10-timeline-headless-controlled.png");
+            owner.Controller.SetView(ReplayView.Memory); Settle();
+            Capture(window, "d10-memory-headless-controlled.png");
+            Assert.Equal(1, coding.Attempts); Assert.Equal(1, fixer.Attempts);
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+        Assert.Equal(0, coding.Generation.Closes); // The window borrowed the whole-owner actions.
+    }
+
+    [AvaloniaFact]
+    public async Task OpeningAndRefreshingOwnedWindowOfferExplicitStartWithoutGenerating()
+    {
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        BaselineProposalTests.ProposerCoding coding = null!;
+        await using var owner = await LiveWorkspaceSession.OpenAsync(paths.Options, action => Dispatcher.UIThread.Post(action),
+            inputs => coding = new(inputs), TestContext.Current.CancellationToken);
+        var window = App.CreateLiveWindow(owner); window.Show(); Settle();
+        try
+        {
+            Assert.True(await owner.RefreshAsync(TestContext.Current.CancellationToken)); Settle();
+            Assert.Empty(coding.Generation.Executions);
+            Assert.Equal(BaselineGenerationState.NotStarted, owner.BaselineStatus.State);
+            Assert.Contains("Checkpoint Lab", window.Title, StringComparison.Ordinal);
+            Assert.Contains(Labels(window), label => label.StartsWith("Current configured context", StringComparison.Ordinal) || label.Contains("\nCurrent configured context", StringComparison.Ordinal));
+            Assert.Null(owner.Controller.Scene.Task); Assert.Null(owner.Controller.Scene.Goal);
+            Assert.Equal(owner.Workspace, owner.Controller.Scene.WorkspaceName);
+            Assert.Empty(owner.Controller.Scene.Deliveries); Assert.Empty(owner.Controller.Scene.Rules);
+            var canonical = owner.Controller.Document.Records.Select(item => SceneEventJson.Serialize(item.Event)).ToArray();
+            Assert.True(Find<Button>(window, "StartTaskButton").IsEnabled);
+            Assert.False(Find<Button>(window, "SendButton").IsEnabled);
+            owner.Controller.Seek(0); Settle();
+            Assert.False(Find<Button>(window, "StartTaskButton").IsEnabled);
+            Assert.DoesNotContain(Labels(window), label => label.Contains("Current configured context", StringComparison.Ordinal));
+            Assert.DoesNotContain("Checkpoint Lab", window.Title, StringComparison.Ordinal);
+            owner.Controller.ReturnToLive(); Settle();
+            Assert.True(Find<Button>(window, "StartTaskButton").IsEnabled);
+            Assert.Equal(canonical, owner.Controller.Document.Records.Select(item => SceneEventJson.Serialize(item.Event)));
+            Assert.Empty(owner.Controller.Scene.Deliveries); Assert.Empty(owner.Controller.Scene.Rules);
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+    }
+
+    [AvaloniaFact]
+    public async Task ReviewingImmutableBaselineDoesNotAcknowledgeOrExecuteIt()
+    {
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        await using var owner = await LiveWorkspaceSession.OpenAsync(paths.Options, action => Dispatcher.UIThread.Post(action),
+            inputs => new BaselineProposalTests.ProposerCoding(inputs, BaselineRecoveryTests.ControlledImporter,
+                BaselineRecoveryTests.ControlledExporter), TestContext.Current.CancellationToken);
+        Assert.Equal(BaselineGenerationState.AwaitingSourceInspection, (await owner.GenerateBaselineOnceAsync(TestContext.Current.CancellationToken)).State);
+        var window = App.CreateLiveWindow(owner); window.Show(); Settle();
+        try
+        {
+            var review = Find<Button>(window, "ReviewBaselineButton");
+            Assert.True(review.IsEnabled);
+            Assert.DoesNotContain(window.GetLogicalDescendants().OfType<TextBox>(), item => item.Name == "ImporterSourcePreview");
+            Assert.Equal(BaselineCheckState.NotStarted, owner.BaselineCheckStatus.State);
+            review.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await window.ActionCompletion; Settle();
+            Assert.Equal(BaselineRecoveryTests.ControlledImporter, Find<TextBox>(window, "ImporterSourcePreview").Text);
+            Assert.True(Find<TextBox>(window, "ImporterSourcePreview").IsReadOnly);
+            Assert.Equal(BaselineCheckState.NotStarted, owner.BaselineCheckStatus.State);
+            Assert.Empty(owner.Controller.Scene.Checks);
+            Assert.True(Find<Button>(window, "RunBaselineCheckButton").IsEnabled);
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+    }
+
+    [AvaloniaFact]
+    public async Task ReplayAndBorrowedLedgerNeverAcquireSourceGenerationOrCheckActions()
+    {
+        using var paths = new LiveWorkspaceTests.Paths();
+        await using var owner = await LiveWorkspaceSession.OpenAsync(paths.Options, action => Dispatcher.UIThread.Post(action),
+            inputs => new LiveWorkspaceTests.ControlledCoding(inputs), TestContext.Current.CancellationToken);
+        foreach (var window in new[] { App.CreateConnectedWindow(owner.Ledger), App.CreateWindow(new(ReplayTests.Story())) })
+        {
+            window.Show(); Settle();
+            try
+            {
+                Assert.DoesNotContain(Labels(window), label => label == "CHECKPOINT TASK");
+                Assert.DoesNotContain(Labels(window), label => label.Contains("Current configured context", StringComparison.Ordinal));
+                Assert.Empty(Buttons(window, "StartTaskButton"));
+                Assert.Empty(Buttons(window, "RunBaselineCheckButton"));
+                Assert.Empty(Buttons(window, "GenerateFixedSourceButton"));
+            }
+            finally { window.Close(); await window.ConnectionShutdown; }
+        }
+        Assert.Equal(BaselineGenerationState.NotStarted, owner.BaselineStatus.State);
+    }
+
+    [AvaloniaFact]
+    public async Task RepeatedClicksRetainOneOriginalAttemptAndCloseCancelsItWithoutResending()
+    {
+        using var paths = new LiveWorkspaceTests.Paths();
+        BaselineGenerationTests.BaselineCoding coding = null!;
+        await using var owner = await LiveWorkspaceSession.OpenAsync(paths.Options, action => Dispatcher.UIThread.Post(action),
+            inputs => coding = new(inputs) { BlockImporter = true }, TestContext.Current.CancellationToken);
+        var window = App.CreateLiveWindow(owner); window.Show(); Settle();
+        try
+        {
+            var start = Find<Button>(window, "StartTaskButton");
+            start.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); var original = window.ActionCompletion;
+            await coding.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            start.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Same(original, window.ActionCompletion); Assert.False(original.IsCompleted);
+            Assert.Equal(new[] { "importer" }, coding.Executions);
+            Assert.False(Find<Button>(window, "SendButton").IsEnabled);
+            window.Close(); var close = window.ConnectionShutdown;
+            await coding.CancellationSeen.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            await close; await original; Settle();
+            Assert.Same(close, window.ConnectionShutdown); Assert.Equal(0, coding.Closes);
+            Assert.False(owner.Controller.FeedAvailable);
+            Assert.Equal(BaselineGenerationState.Unconfirmed, owner.BaselineStatus.State);
+            Assert.Equal(new[] { "importer" }, coding.Executions);
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+    }
+
+    [AvaloniaFact]
+    public async Task ClosingDuringHeldProposalRetainsOriginalWaitAndOwnerDrainsWithHttpStillAvailable()
+    {
+        await using var fixture = await BaselineProposalTests.Case.Open(dispatch: action => Dispatcher.UIThread.Post(action));
+        var owner = fixture.Owner; fixture.Coding.Hold = true;
+        var window = App.CreateLiveWindow(owner); window.Show(); Settle();
+        Task? ownerClose = null;
+        try
+        {
+            Find<Button>(window, "ProposeRevisionButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var original = window.ActionCompletion;
+            await fixture.Coding.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            window.Close(); var windowClose = window.ConnectionShutdown;
+            ownerClose = owner.DisposeAsync().AsTask();
+            await fixture.Coding.Closing.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            Assert.False(original.IsCompleted); Assert.False(windowClose.IsCompleted); Assert.False(ownerClose.IsCompleted);
+            Assert.Same(ownerClose, owner.DisposeAsync().AsTask());
+            fixture.Coding.Release.TrySetResult();
+            // No RunJobs/dispatcher callback is needed for these original tasks to settle.
+            await Task.WhenAll(original, windowClose, ownerClose).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            Assert.True(fixture.Coding.DrainHttpConfirmed); Assert.Equal(1, fixture.Coding.Attempts);
+            Assert.Empty(owner.Controller.Scene.Words);
+        }
+        finally
+        {
+            fixture.Coding.Release.TrySetResult(); window.Close();
+            await Task.WhenAll(window.ConnectionShutdown, ownerClose ?? owner.DisposeAsync().AsTask());
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task PendingProposalCannotBeSentUntilOriginalProposerEvidenceCompletes()
+    {
+        await using var fixture = await BaselineProposalTests.Case.Open(dispatch: action => Dispatcher.UIThread.Post(action));
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        fixture.Coding.BeforeReturn = async ct =>
+        {
+            Assert.True(await fixture.Owner.RefreshAsync(ct)); entered.TrySetResult(); await release.Task;
+        };
+        var window = App.CreateLiveWindow(fixture.Owner); window.Show(); Settle();
+        try
+        {
+            Find<Button>(window, "ProposeRevisionButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken); Settle();
+            fixture.Owner.Controller.Select(Assert.Single(fixture.Owner.Controller.Scene.PendingProposals).Id, InspectorTab.Conversation);
+            Assert.False(window.ActionCompletion.IsCompleted);
+            Find<TextBox>(window, "ComposerInput").Text = Words; Settle();
+            Assert.False(Find<Button>(window, "SendButton").IsEnabled);
+            Find<Button>(window, "SendButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Empty(fixture.Owner.Controller.Scene.Words);
+            release.TrySetResult(); await window.ActionCompletion; Settle();
+            Assert.True(Find<Button>(window, "SendButton").IsEnabled);
+            Assert.Equal(Words, Find<TextBox>(window, "ComposerInput").Text);
+        }
+        finally { release.TrySetResult(); window.Close(); await window.ConnectionShutdown; }
+    }
+
+    [AvaloniaFact]
+    public async Task ChangedInspectedBytesRemainUnconfirmedWithoutExecutionOrRetry()
+    {
+        await using var fixture = await UiBaseline(); var owner = fixture.Owner;
+        var window = App.CreateLiveWindow(owner); window.Show(); Settle();
+        try
+        {
+            await ClickAction(window, "ReviewBaselineButton");
+            var run = Find<Button>(window, "RunBaselineCheckButton");
+            await File.AppendAllTextAsync(owner.BaselineImporter!.Source.SnapshotPath, "changed", TestContext.Current.CancellationToken);
+            await ClickAction(window, "RunBaselineCheckButton");
+            Assert.Equal(BaselineCheckState.Unconfirmed, owner.BaselineCheckStatus.State);
+            Assert.Null(owner.BaselineCheckStatus.MeasurementAvailable); Assert.Empty(owner.Controller.Scene.Checks);
+            Assert.Empty(Buttons(window, "RunBaselineCheckButton")); Assert.Empty(Buttons(window, "ProposeRevisionButton"));
+            run.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); await window.ActionCompletion; Settle();
+            Assert.Null(owner.BaselineRecovery); Assert.Empty(owner.Controller.Scene.Checks);
+            OpenCheckFacts(window);
+            Assert.Contains(Labels(window), label => label.Contains("not fully confirmed", StringComparison.Ordinal));
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+    }
+
+    [AvaloniaFact]
+    public async Task FailedInspectionDoesNotExposeBytesOrAnAcknowledgementButton()
+    {
+        await using var fixture = await UiBaseline(); var owner = fixture.Owner;
+        await File.AppendAllTextAsync(owner.BaselineControl!.Source.SnapshotPath, "private path/provider-secret", TestContext.Current.CancellationToken);
+        var window = App.CreateLiveWindow(owner); window.Show(); Settle();
+        try
+        {
+            await ClickAction(window, "ReviewBaselineButton");
+            Assert.Empty(Buttons(window, "RunBaselineCheckButton"));
+            Assert.DoesNotContain(window.GetLogicalDescendants().OfType<TextBox>(), item => item.Name == "ControlSourcePreview");
+            Assert.False(Find<Button>(window, "ReviewBaselineButton").IsEnabled);
+            Assert.DoesNotContain(Labels(window), label => label.Contains("provider-secret", StringComparison.Ordinal) || label.Contains(fixture.Paths.Root, StringComparison.Ordinal));
+            Assert.Equal(BaselineCheckState.NotStarted, owner.BaselineCheckStatus.State);
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+    }
+
+    [AvaloniaFact]
+    public async Task UnconfirmedRecordedCheckRetainsActualMeasurementWithoutARepostOrAdoptedReceipt()
+    {
+        var handler = new LostCheckResponse();
+        await using var fixture = await UiBaseline(handler); var owner = fixture.Owner;
+        var window = App.CreateLiveWindow(owner); window.Show(); Settle();
+        try
+        {
+            await ClickAction(window, "ReviewBaselineButton");
+            await ClickAction(window, "RunBaselineCheckButton");
+            Assert.NotNull(handler.Committed); Assert.Equal(1, handler.Posts);
+            Assert.Equal(BaselineCheckState.Unconfirmed, owner.BaselineCheckStatus.State);
+            Assert.Equal(23, owner.BaselineCheckStatus.RowCount); Assert.True(owner.BaselineCheckStatus.MeasurementAvailable);
+            Assert.Null(owner.BaselineCheckStatus.ReceiptConfirmed); Assert.Null(owner.BaselineCheckStatus.CanonicalConfirmed);
+            Assert.Contains("not fully confirmed", Assert.IsType<TextBlock>(Find<Button>(window, "TaskCheckFactsButton").Content).Text, StringComparison.Ordinal);
+            Assert.True(await owner.RefreshAsync(TestContext.Current.CancellationToken)); Settle();
+            Assert.Single(owner.Controller.Scene.Checks); // A tail packet cannot repair the lost returned receipt.
+            OpenCheckFacts(window);
+            Assert.Contains(Labels(window), label => label.StartsWith("Failed: 23 rows.", StringComparison.Ordinal));
+            Assert.Contains(Labels(window), label => label.StartsWith("Recording receipt: not reported.", StringComparison.Ordinal));
+            Assert.Empty(Buttons(window, "RunBaselineCheckButton")); Assert.Empty(Buttons(window, "ProposeRevisionButton"));
+            Assert.Empty(Buttons(window, "InspectBaselineCheckButton")); Assert.Equal(1, handler.Posts);
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+    }
+
+    [AvaloniaFact]
+    public async Task ControlledNonStoryMeasurementIsDisplayedAsObserved()
+    {
+        await using var fixture = await BaselineProposalTests.Case.Open(dispatch: action => Dispatcher.UIThread.Post(action));
+        var window = App.CreateLiveWindow(fixture.Owner); window.Show(); Settle();
+        try
+        {
+            Assert.Equal(22, fixture.Owner.BaselineCheckStatus.RowCount);
+            OpenCheckFacts(window);
+            Assert.Contains(Labels(window), label => label == "Failed: 22 rows. Missing: 17, 18");
+            Assert.DoesNotContain(Labels(window), label => label.Contains("23 of 24", StringComparison.Ordinal));
+            await ClickAction(window, "InspectBaselineCheckButton", startsTask: false);
+            Assert.Equal(fixture.Owner.BaselineRecovery!.Recovery.Measurement.Id, fixture.Owner.Controller.Selection);
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+    }
+
+    private static async Task<UiFixture> UiBaseline(HttpMessageHandler? handler = null)
+    {
+        var fixture = new UiFixture();
+        try
+        {
+            fixture.Owner = await LiveWorkspaceSession.OpenAsync(fixture.Paths.Options, action => Dispatcher.UIThread.Post(action),
+                inputs => new BaselineProposalTests.ProposerCoding(inputs, BaselineRecoveryTests.ControlledImporter, BaselineRecoveryTests.ControlledExporter),
+                TestContext.Current.CancellationToken, handler);
+            Assert.Equal(BaselineGenerationState.AwaitingSourceInspection, (await fixture.Owner.GenerateBaselineOnceAsync(TestContext.Current.CancellationToken)).State);
+            return fixture;
+        }
+        catch { await fixture.DisposeAsync(); throw; }
+    }
+    private sealed class UiFixture : IAsyncDisposable
+    {
+        internal LiveWorkspaceTests.Paths Paths { get; } = new(shortPath: true);
+        internal LiveWorkspaceSession Owner { get; set; } = null!;
+        public async ValueTask DisposeAsync() { try { if (Owner is not null) await Owner.DisposeAsync(); } finally { Paths.Dispose(); } }
+    }
+    private sealed class LostCheckResponse() : DelegatingHandler(new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false })
+    {
+        internal int Posts { get; private set; }
+        internal RecordedEvent? Committed { get; private set; }
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Assert.Equal("/checks", request.RequestUri!.AbsolutePath); Posts++;
+            using var response = await base.SendAsync(request, ct);
+            Committed = await response.Content.ReadFromJsonAsync<RecordedEvent>(SceneEventJson.Options, ct);
+            throw new IOException("private controlled receipt loss");
+        }
+    }
+
+    private static IEnumerable<string> Labels(Window window) => window.GetLogicalDescendants().OfType<TextBlock>().Select(item => item.Text ?? "");
+    private static IEnumerable<Button> Buttons(Window window, string name) => window.GetLogicalDescendants().OfType<Button>().Where(item => item.Name == name);
+    private static async Task ClickAction(MainWindow window, string name, bool startsTask = true)
+    {
+        if (name is "InspectFixedCheckButton" or "InspectBaselineCheckButton") OpenCheckFacts(window);
+        var button = Find<Button>(window, name); Assert.True(button.IsEnabled);
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (startsTask) await window.ActionCompletion;
+        Settle();
+    }
+    private static void Capture(Window window, string name)
+    {
+        Settle(); using var frame = window.CaptureRenderedFrame(); Assert.NotNull(frame);
+        var folder = Path.Combine(AppContext.BaseDirectory, "Rendered"); Directory.CreateDirectory(folder);
+        frame.Save(Path.Combine(folder, name), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+    }
+    private static void OpenCheckFacts(Window window)
+    {
+        if (window.GetLogicalDescendants().OfType<StackPanel>().Any(item => item.Name == "TaskCheckFactsDetails")) return;
+        Find<Button>(window, "TaskCheckFactsButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+    }
+
+    private static T Find<T>(Window window, string name) where T : Control
+        => Assert.IsType<T>(Assert.Single(window.GetLogicalDescendants().OfType<T>(), item => item.Name == name));
+    private static void Settle() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
+}

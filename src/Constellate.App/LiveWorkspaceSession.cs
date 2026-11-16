@@ -37,6 +37,9 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
     private LiveLedgerSession? ledger;
     private HttpClient? checkClient;
     private readonly string dotnetPath;
+    private const string CheckpointTaskId = "resume-import";
+    private readonly WorkspaceBootstrap workspaceBootstrap = new("Checkpoint Lab", [new(CheckpointTaskId, "Resume the checkpoint import safely")],
+        [new(HarnessId.Copilot, "GitHub Copilot")]);
     private readonly Dictionary<CodingRole, HttpClient> clients = [];
     private readonly object sync = new();
     private Task? shutdown;
@@ -44,7 +47,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
     public string RunDirectory { get; }
     public string DataDirectory { get; }
     public string Workspace { get; }
-    public string TaskId => "resume-import";
+    public string TaskId => CheckpointTaskId;
     public int ProcessId { get; private set; }
     public ReplayController Controller => ledger!.Controller;
     // The window borrows only the reader/composer connection; Program retains this whole owner.
@@ -93,7 +96,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             session.ProcessId = session.process.ProcessId; ct.ThrowIfCancellationRequested();
             session.store = await RelateMindStore.OpenAsync(session.process.Driver,
                 new(session.Workspace, MindDirectory: Path.Combine(run, ".mind"), RelateBinaryPath: paths.Binary,
-                    Bootstrap: new("Checkpoint Lab", [new(session.TaskId, "Resume the checkpoint import safely")], [new(HarnessId.Copilot, "GitHub Copilot")])), ct).ConfigureAwait(false);
+                    Bootstrap: session.workspaceBootstrap), ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested(); stage = LiveWorkspaceStage.Host;
             var scopes = Enum.GetValues<CodingRole>().ToDictionary(role => role, role => new LiveCodingScope(role,
                 "session:" + Guid.NewGuid().ToString("N"), "coding:" + Guid.NewGuid().ToString("N"), Convert.ToHexString(RandomNumberGenerator.GetBytes(32))));

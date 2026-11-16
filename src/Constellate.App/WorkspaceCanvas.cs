@@ -48,7 +48,7 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
             var isStale = stale.Contains(delivery.Session);
             var brush = highlight ? Night.Text : isStale ? Night.Amber : Night.Strong;
             Line(context, new Point(ruleX, ruleY + 14), new Point(x, sessionY - 24), brush, highlight ? 2 : 1, isStale);
-            Text(context, delivery.Packet, (ruleX + x) / 2 + 8, 195 + (delivery.Revision == current?.Id ? -16 : 0), 10, highlight ? Night.Text : Night.Muted, true);
+            Text(context, delivery.Packet, (ruleX + x) / 2 + 8, 195 + (delivery.Revision == current?.Id ? -16 : 0), 10, highlight ? Night.Text : Night.Muted, true, width: 170, singleLine: true);
             Target(new Rect((ruleX + x) / 2, 180, 145, 26), delivery.Packet);
         }
 
@@ -97,8 +97,8 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
             if (stale.Contains(session.Id)) Badge(context, "worked from R1", x + 22, sessionY - 36, Night.Amber);
             var labelOffset = live ? 22 : 0;
             Target(new Rect(x - 44, sessionY - 44, 88, 144), session.Id);
-            Text(context, session.Id.Replace('-', ' '), x - 26, sessionY + 29 + labelOffset, 14, Night.Text, weight: FontWeight.SemiBold);
-            Text(context, session.Role ?? "role not reported", x - 47, sessionY + 51 + labelOffset, 12, Night.Secondary);
+            Text(context, session.Id.Replace('-', ' '), x - 75, sessionY + 29 + labelOffset, 14, Night.Text, width: 170, weight: FontWeight.SemiBold, singleLine: true);
+            Text(context, session.Role ?? "role not reported", x - 75, sessionY + 51 + labelOffset, 12, Night.Secondary, width: 170);
             Text(context, ReplayTime.Short(session.Started) + (session.Ended is null ? " · end not reported" : " to " + ReplayTime.Short(session.Ended.Value)),
                 x - 62, sessionY + 72 + labelOffset, 10, Night.Muted, true);
 
@@ -107,7 +107,7 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
                 var pathBrush = selectedPath.Contains(artifact.Id) ? Night.Text : stale.Contains(session.Id) ? Night.Amber : Night.Secondary;
                 Line(context, new Point(x, sessionY + 96 + labelOffset), new Point(x, 419), pathBrush, highlighted ? 2 : 1);
                 context.DrawEllipse(Night.Ground, new Pen(pathBrush, 1.5), new Point(x, 427), 8, 8);
-                Text(context, artifact.Id, x + 17, 419, 10, Night.Secondary, true);
+                Text(context, artifact.Id, x + 17, 419, 10, Night.Secondary, true, width: 180, singleLine: true);
                 Target(new Rect(x - 12, 411, 210, 32), artifact.Id);
                 foreach (var check in scene.Checks.Values.Where(check => check.Artifact == artifact.Id))
                 {
@@ -161,11 +161,12 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
     private static Point[] Hexagon(double x, double y, double r) => Enumerable.Range(0,6)
         .Select(i => new Point(x + r * Math.Cos(i * Math.PI / 3), y + r * Math.Sin(i * Math.PI / 3))).ToArray();
     private static void Text(DrawingContext context, string value, double x, double y, double size, IBrush brush,
-        bool mono = false, double width = 900, FontWeight? weight = null)
+        bool mono = false, double width = 900, FontWeight? weight = null, bool singleLine = false)
     {
         var text = new FormattedText(value, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
             new Typeface(mono ? Night.Mono : Night.Inter, weight: weight ?? FontWeight.Normal), size, brush)
         { MaxTextWidth = width, MaxTextHeight = 44, Trimming = TextTrimming.CharacterEllipsis };
+        if (singleLine) text.MaxLineCount = 1;
         context.DrawText(text, new Point(x, y));
     }
     private static void Badge(DrawingContext context, string text, double x, double y, IBrush mark)

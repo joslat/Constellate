@@ -1,0 +1,241 @@
+using System.Text;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Threading;
+
+namespace Constellate.App;
+
+public sealed partial class MainWindow
+{
+    private readonly LiveWorkspaceSession? _workspace;
+    private readonly CancellationTokenSource _windowLifetime = new();
+    private bool _windowClosed;
+    private bool _actionPending;
+    private string? _actionNotice;
+    private bool _inspectionUnavailable;
+    private bool _showSourcePreview;
+    private bool _showCheckFacts;
+    private BaselineInspection? _baselineInspection;
+    private FixedSourceInspection? _fixedInspection;
+    internal Task ActionCompletion { get; private set; } = Task.CompletedTask;
+
+    // The window retains its original wait, but the caller still owns the entire workspace.
+    // Completion never needs a live dispatcher: queued control updates are guarded after close.
+    private void BeginLiveAction(string notice, Func<CancellationToken, Task<Action?>> operation)
+    {
+        if (_windowClosed || _actionPending || _controller.IsReplay || !_controller.FeedAvailable) return;
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        ActionCompletion = completion.Task;
+        _actionPending = true; _actionNotice = notice;
+        Refresh(this, EventArgs.Empty);
+        _ = CompleteLiveActionAsync(completion, operation);
+    }
+
+    private async Task CompleteLiveActionAsync(TaskCompletionSource completion, Func<CancellationToken, Task<Action?>> operation)
+    {
+        Action? update = null;
+        string? errorNotice = null;
+        try { update = await operation(_windowLifetime.Token).ConfigureAwait(false); }
+        catch (OperationCanceledException) when (_windowLifetime.IsCancellationRequested)
+        { errorNotice = "Action interrupted. Its original outcome is retained."; }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        { errorNotice = "Action not confirmed. No work was repeated. Your draft is kept."; }
+        catch (Exception error) { completion.TrySetException(error); return; }
+        try
+        {
+            if (!Volatile.Read(ref _windowClosed)) Dispatcher.UIThread.Post(() =>
+            {
+                if (_windowClosed) return;
+                update?.Invoke();
+                _actionPending = false; _actionNotice = errorNotice;
+                Refresh(this, EventArgs.Empty);
+            });
+            completion.TrySetResult();
+        }
+        catch (Exception error) { completion.TrySetException(error); }
+    }
+
+    private void CloseConnection()
+    {
+        _windowClosed = true;
+        Exception? failure = null;
+        try { _windowLifetime.Cancel(); }
+        catch (Exception error) when (error is not OutOfMemoryException) { failure = error; }
+        // Both original tasks are obtained before any await, even if cancellation callbacks failed.
+        var feed = _live?.DisposeAsync().AsTask() ?? Task.CompletedTask;
+        ConnectionShutdown = DrainWindowAsync(feed, ActionCompletion, failure);
+    }
+
+    private async Task DrainWindowAsync(Task feed, Task action, Exception? cancellationFailure)
+    {
+        try
+        {
+            try { await Task.WhenAll(feed, action).ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            { throw new IOException("Window connection cleanup was not fully confirmed.", cancellationFailure ?? error); }
+            if (cancellationFailure is not null) throw new IOException("Window cancellation was not fully confirmed.", cancellationFailure);
+        }
+        finally { _windowLifetime.Dispose(); }
+    }
+
+    private void WorkflowButton(string name, string text, Action action, bool enabled = true, StackPanel? parent = null)
+    {
+        var button = ActionButton(text, () =>
+        {
+            if (!_windowClosed && !_actionPending && !_controller.IsReplay && _controller.FeedAvailable && enabled) action();
+        });
+        button.Name = name;
+        button.HorizontalAlignment = HorizontalAlignment.Stretch;
+        button.Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
+        button.IsEnabled = enabled && !_windowClosed && !_actionPending && !_controller.IsReplay && _controller.FeedAvailable;
+        (parent ?? _details).Children.Add(button);
+    }
+
+    private void RenderLiveWorkflow()
+    {
+        if (_workspace is null) return; // A borrowed ledger keeps its composer, but has no generation/check authority.
+        Section("CHECKPOINT TASK");
+        if (_actionPending) Detail(_actionNotice ?? "Working…");
+        else if (_actionNotice is not null) Detail(_actionNotice);
+        if (_controller.IsReplay) Detail("Latest task state shown below. History is read-only; return to Live to continue.");
+        else if (!_controller.FeedAvailable) Detail("The ledger connection is unavailable. Actions are disabled.");
+        var next = _workspace.NextWorkflowAction;
+        switch (next)
+        {
+            case LiveWorkflowAction.Start:
+                Detail("Generate the importer and control files, then stop for your review.");
+                WorkflowButton("StartTaskButton", "Start checkpoint task", () => BeginLiveAction("Generating the initial files…", async ct =>
+                { await _workspace.GenerateBaselineOnceAsync(ct).ConfigureAwait(false); return null; }));
+                break;
+            case LiveWorkflowAction.InspectBaseline:
+                RenderSourceReview(fixedSource: false);
+                break;
+            case LiveWorkflowAction.Propose:
+                WorkflowButton("ProposeRevisionButton", "Ask for a rule proposal", () => BeginLiveAction("Checking the failed result and preparing a proposal…", async ct =>
+                { await _workspace.ProposeBaselineRevisionOnceAsync(ct).ConfigureAwait(false); return null; }));
+                break;
+            case LiveWorkflowAction.Fix:
+                Detail("Your recorded sentence is the current rule. Continue with the original fresh chat using the task id.");
+                WorkflowButton("GenerateFixedSourceButton", "Continue with the approved rule", () => BeginLiveAction("Generating the corrected importer…", async ct =>
+                { await _workspace.GenerateFixedSourceOnceAsync(ct).ConfigureAwait(false); return null; }));
+                break;
+        }
+        if (next == LiveWorkflowAction.InspectFixed) RenderSourceReview(fixedSource: true);
+        var baseline = _workspace.BaselineStatus;
+        var proposal = _workspace.BaselineProposalStatus;
+        var fixedStatus = _workspace.FixedSourceStatus;
+        if (baseline.State == BaselineGenerationState.Unconfirmed || proposal.State == BaselineProposalState.Unconfirmed ||
+            fixedStatus.State == FixedSourceGenerationState.Unconfirmed)
+            Detail("Generation or its evidence is not confirmed. This original attempt will not be repeated.");
+        if (proposal.State == BaselineProposalState.AwaitingHumanReview && next == LiveWorkflowAction.None &&
+            fixedStatus.State == FixedSourceGenerationState.NotStarted)
+            Detail("Review the proposal in Conversation. Only your explicit Send can make your sentence the rule.");
+        var final = _workspace.FixedCheckStatus;
+        var baselineCheck = _workspace.BaselineCheckStatus;
+        if (baselineCheck.State != BaselineCheckState.NotStarted)
+        {
+            var toggle = ActionButton("", () => { _showCheckFacts = !_showCheckFacts; Refresh(this, EventArgs.Empty); });
+            toggle.Name = "TaskCheckFactsButton"; toggle.HorizontalAlignment = HorizontalAlignment.Stretch;
+            toggle.HorizontalContentAlignment = HorizontalAlignment.Left;
+            toggle.Content = new TextBlock { Text = (_showCheckFacts ? "▾ " : "▸ ") + "Checks · baseline " + CheckSummary(baselineCheck) +
+                (final.Recovery.State == BaselineCheckState.NotStarted ? "" : " · corrected " + CheckSummary(final.Recovery)), TextWrapping = TextWrapping.Wrap };
+            _details.Children.Add(toggle);
+            if (_showCheckFacts)
+            {
+                var facts = new StackPanel { Name = "TaskCheckFactsDetails", Spacing = 10 };
+                RenderRecovery(facts, "BASELINE CHECK", baselineCheck, _workspace.BaselineCheckReceipt?.Event.Payload.GetProperty("Check").GetProperty("id").GetString());
+                RenderRecovery(facts, "CORRECTED CHECK", final.Recovery, _workspace.FixedCheckReceipt?.Event.Payload.GetProperty("Check").GetProperty("id").GetString());
+                if (final.Recovery.State != BaselineCheckState.NotStarted)
+                    RecoveryText(facts, "Path to your words: " + Confirmation(final.TraceConfirmed) + ". Control and stale-holder audit: " + Confirmation(final.StaleConfirmed) + ".");
+                _details.Children.Add(facts);
+            }
+        }
+        if (_showSourcePreview && !_controller.IsReplay && _controller.Tab == InspectorTab.Inspector)
+        {
+            var fixedPhase = fixedStatus.State != FixedSourceGenerationState.NotStarted;
+            var importer = fixedPhase ? _fixedInspection?.Importer : _baselineInspection?.Importer;
+            var control = fixedPhase ? _fixedInspection?.Control : _baselineInspection?.Control;
+            if (importer is not null && control is not null)
+            {
+                SourcePreview("ImportBatch.cs", "ImporterSourcePreview", importer);
+                SourcePreview("SummaryExport.cs · original control", "ControlSourcePreview", control);
+                WorkflowButton("HideSourcePreviewButton", "Hide files", () => { _showSourcePreview = false; Refresh(this, EventArgs.Empty); });
+            }
+        }
+        Divider();
+    }
+
+    private void RenderSourceReview(bool fixedSource)
+    {
+        var inspected = fixedSource ? _fixedInspection is not null : _baselineInspection is not null;
+        Detail(fixedSource ? "The corrected importer and original control await inspection." : "The initial importer and control await inspection.");
+        WorkflowButton(fixedSource ? "ReviewFixedButton" : "ReviewBaselineButton", "Review immutable files", () =>
+            BeginLiveAction("Verifying the immutable files…", async ct =>
+            {
+                try
+                {
+                    if (fixedSource) _fixedInspection = await _workspace!.GetFixedSourceInspectionAsync(ct).ConfigureAwait(false);
+                    else _baselineInspection = await _workspace!.GetBaselineInspectionAsync(ct).ConfigureAwait(false);
+                    return () => { _showSourcePreview = true; _controller.SetTab(InspectorTab.Inspector); };
+                }
+                catch
+                {
+                    _baselineInspection = null; _fixedInspection = null;
+                    _inspectionUnavailable = true; throw;
+                }
+            }), !_inspectionUnavailable);
+        if (_inspectionUnavailable) Detail("Source inspection is unavailable. These files cannot be run here.");
+        if (!inspected || !_showSourcePreview || _controller.Tab != InspectorTab.Inspector || _inspectionUnavailable) return;
+        Detail("Opening these files grants no permission. The next action runs these exact files locally, stopping at row 17 before its write.");
+        WorkflowButton(fixedSource ? "RunFixedCheckButton" : "RunBaselineCheckButton", "Run these inspected files locally", () =>
+            BeginLiveAction("Running the inspected files locally and confirming the result…", async ct =>
+            {
+                if (fixedSource) await _workspace!.RunFixedCheckAfterInspectionOnceAsync(_fixedInspection!, ct).ConfigureAwait(false);
+                else await _workspace!.RunBaselineCheckAfterInspectionOnceAsync(_baselineInspection!, ct).ConfigureAwait(false);
+                return () => _showSourcePreview = false;
+            }));
+    }
+
+    private void RenderRecovery(StackPanel panel, string title, BaselineCheckStatus check, string? id)
+    {
+        if (check.State == BaselineCheckState.NotStarted) return;
+        RecoveryText(panel, title);
+        RecoveryText(panel, check.MeasurementAvailable == true
+            ? (check.Passed == true ? "Passed" : "Failed") + ": " + check.RowCount + " rows. Missing: " +
+                (check.Missing is null ? "not reported" : check.Missing.Count == 0 ? "none" : string.Join(", ", check.Missing))
+            : "Measurement: not reported.");
+        RecoveryText(panel, "Recording receipt: " + Confirmation(check.ReceiptConfirmed) + ". Canonical result: " + Confirmation(check.CanonicalConfirmed) +
+            ". Displayed result: " + Confirmation(check.ProjectionConfirmed) + ".");
+        if (check.State == BaselineCheckState.Unconfirmed) RecoveryText(panel, "Outcome not fully confirmed. This check will not be posted again.");
+        if (id is not null && check.CanonicalConfirmed == true && check.ProjectionConfirmed == true)
+            WorkflowButton(title == "BASELINE CHECK" ? "InspectBaselineCheckButton" : "InspectFixedCheckButton", "Inspect recorded result", () =>
+            { _showCheckFacts = false; _controller.Select(id, InspectorTab.Inspector); }, parent: panel);
+    }
+
+    private static void RecoveryText(StackPanel panel, string text) => panel.Children.Add(new TextBlock
+        { Text = text, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap, LineHeight = 20 });
+    private static string CheckSummary(BaselineCheckStatus check) => (check.MeasurementAvailable == true
+        ? (check.Passed == true ? "passed, " : "failed, ") + check.RowCount + " rows" : "measurement not reported") +
+        (check.State == BaselineCheckState.Recorded ? "" : " · not fully confirmed");
+
+    private void SourcePreview(string title, string name, BaselineInspectionSource source)
+    {
+        Section(title);
+        Detail("Artifact: " + source.ArtifactId, literal: true);
+        Detail("SHA-256: " + source.Digest, literal: true);
+        var bytes = source.GetVerifiedBytes();
+        string text; var format = "UTF-8";
+        try { text = new UTF8Encoding(false, true).GetString(bytes); }
+        catch (DecoderFallbackException) { text = Convert.ToHexString(bytes); format = "hexadecimal · not valid UTF-8"; }
+        Detail(bytes.Length + " verified bytes · " + format + " · canonical sequence " + source.CanonicalSequence);
+        var preview = new TextBox { Name = name, Text = text, IsReadOnly = true, AcceptsReturn = true, FontFamily = Night.Mono,
+            FontSize = 11, MinHeight = 140, MaxHeight = 200, TextWrapping = TextWrapping.NoWrap };
+        ScrollViewer.SetHorizontalScrollBarVisibility(preview, ScrollBarVisibility.Auto);
+        _details.Children.Add(preview);
+    }
+
+    private static string Confirmation(bool? fact) => fact == true ? "confirmed" : fact == false ? "not confirmed" : "not reported";
+}
