@@ -218,7 +218,7 @@ public sealed class MainWindow : Window
             foreach (var result in scene.Checks.Values.Where(result => result.Artifact == id)) Link((result.Passed ? "✓ " : "× ") + result.Id, result.Id);
         }
         else if (scene.Words.TryGetValue(id, out var words))
-        { DetailTitle("Your recorded words"); Detail(words.Text); Detail(words.Id, true); Detail(ReplayTime.Format(words.At)); }
+        { DetailTitle(words.Author == "you" ? "Your recorded words" : "Recorded words"); Detail("Author: " + words.Author); Detail(words.Text); Detail(words.Id, true); Detail(ReplayTime.Format(words.At)); }
         else if (scene.Deliveries.FirstOrDefault(delivery => delivery.Packet == id) is { } delivery)
         {
             DetailTitle(delivery.Packet); Detail(delivery.Basis + " · " + ReplayTime.Format(delivery.At, seconds: true));

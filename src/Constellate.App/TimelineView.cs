@@ -33,7 +33,7 @@ public sealed class TimelineView : Grid
         var scroll = new ScrollViewer { Content = canvas, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         Grid.SetRow(scroll, 1); Children.Add(scroll);
         var footer = new StackPanel { Spacing = 6, Margin = new Thickness(0,8,0,0) };
-        footer.Children.Add(new TextBlock { Text = "◇ delivery   ○ file observation   □ check   ◎ your recorded words   ◇ proposal", Foreground = Night.Secondary, FontSize = 11 });
+        footer.Children.Add(new TextBlock { Text = "◇ delivery   ○ file observation   □ check   ◎ user words   ● other captured words   ◇ proposal", Foreground = Night.Secondary, FontSize = 11 });
         footer.Children.Add(timing);
         Grid.SetRow(footer, 2); Children.Add(footer);
     }
@@ -43,7 +43,9 @@ public sealed class TimelineView : Grid
         var model = Projection;
         summary.Text = $"{controller.Scene.Sessions.Count} sessions · {model.Marks.Count(mark => mark.Kind == TimelineMarkKind.Delivery)} recorded packets · UTC";
         timing.Text = model.TimingNote;
-        canvas.Height = Math.Max(470, 170 + model.Rules.Select(rule => rule.Revision.Key).Distinct().Count() * 45 + Math.Max(0, model.Lanes.Count - 1) * 80);
+        canvas.Height = Math.Max(470, 170 + model.Rules.Select(rule => rule.Revision.Key).Distinct().Count() * 45
+            + Math.Max(0, model.Lanes.Count(lane => lane.Kind == TimelineLaneKind.Words) - 1) * 45
+            + model.Lanes.Count(lane => lane.Kind != TimelineLaneKind.Words) * 80);
         canvas.InvalidateVisual();
     }
 }
@@ -58,6 +60,7 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
     public override void Render(DrawingContext context)
     {
         base.Render(context);
+        context.FillRectangle(Night.Ground, new Rect(Bounds.Size));
         targets.Clear();
         var model = projection();
         if (model.From is null || model.Through is null || Bounds.Width <= Left + Right)
@@ -65,7 +68,8 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
         var axisWidth = Bounds.Width - Left - Right;
         double X(DateTimeOffset at) => Left + Math.Clamp((at - model.From.Value).TotalSeconds / (model.Through.Value - model.From.Value).TotalSeconds, 0, 1) * axisWidth;
         var ruleKeys = model.Rules.Select(item => item.Revision.Key).Distinct(StringComparer.Ordinal).ToArray();
-        const double wordsY = 73, ruleTop = 115;
+        var wordsLanes = model.Lanes.Where(lane => lane.Kind == TimelineLaneKind.Words).ToArray();
+        var ruleTop = 115 + Math.Max(0, wordsLanes.Length - 1) * 45;
         var sessionTop = ruleTop + ruleKeys.Length * 45 + 38;
         var totalMinutes = (model.Through.Value - model.From.Value).TotalMinutes;
         var step = totalMinutes <= 60 ? 10 : Math.Ceiling(totalMinutes / 6 / 10) * 10;
@@ -76,14 +80,24 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
             context.DrawLine(new Pen(Night.Line, 1, new DashStyle([3,5], 0)), new(x, 30), new(x, Bounds.Height - 12));
             Text(context, ReplayTime.Short(at), x - 18, 6, Night.Muted, 10);
         }
-        Text(context, "You", 4, wordsY - 7, Night.Text, 13);
-        foreach (var mark in model.Marks.Where(item => item.Kind == TimelineMarkKind.Words && item.At is not null))
+        for (var index = 0; index < wordsLanes.Length; index++)
         {
-            var x = X(mark.At!.Value);
-            context.DrawEllipse(Night.Ground, new Pen(Night.Text, 2), new(x, wordsY), 7, 7);
-            context.DrawEllipse(Night.Text, null, new(x, wordsY), 2, 2);
-            Text(context, mark.Label, Math.Max(Left, x - 345), wordsY - 27, Night.Secondary, 11, 345);
-            Target(x, wordsY, mark.Id);
+            var lane = wordsLanes[index];
+            var y = 73 + index * 45;
+            var isUser = lane.Author == "you";
+            Text(context, lane.Label, 4, y - 7, isUser ? Night.Text : Night.Secondary, 12, Left - 12);
+            foreach (var mark in model.Marks.Where(item => item.Kind == TimelineMarkKind.Words && item.Lane == lane.Id && item.At is not null))
+            {
+                var x = X(mark.At!.Value);
+                if (isUser)
+                {
+                    context.DrawEllipse(Night.Ground, new Pen(Night.Text, 2), new(x, y), 7, 7);
+                    context.DrawEllipse(Night.Text, null, new(x, y), 2, 2);
+                }
+                else context.DrawEllipse(Night.Secondary, null, new(x, y), 5, 5);
+                Text(context, mark.Label, Math.Max(Left, x - 345), y - 27, Night.Secondary, 11, 345);
+                Target(x, y, mark.Id);
+            }
         }
         for (var index = 0; index < ruleKeys.Length; index++)
         {
@@ -105,14 +119,14 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
             }
         }
         context.DrawLine(new Pen(Night.Line, 1), new(0, sessionTop - 21), new(Bounds.Width, sessionTop - 21));
-        var sessions = model.Lanes.Where(item => item.Id != "you").ToArray();
+        var sessions = model.Lanes.Where(item => item.Kind != TimelineLaneKind.Words).ToArray();
         for (var index = 0; index < sessions.Length; index++)
         {
             var lane = sessions[index];
             var y = sessionTop + index * 80;
             Text(context, lane.Label, 4, y - 4, Night.Text, 13, Left - 12);
             Text(context, lane.Role ?? "role not reported", 4, y + 16, Night.Muted, 10, Left - 12);
-            targets.Add((new Rect(0, y - 8, Left - 10, 47), lane.Id));
+            if (lane.SessionId is { } sourceSession) targets.Add((new Rect(0, y - 8, Left - 10, 47), sourceSession));
             if (lane.Started is { } started)
             {
                 var x = X(started);

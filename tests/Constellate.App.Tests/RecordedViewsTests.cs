@@ -13,11 +13,70 @@ namespace Constellate.App.Tests;
 public sealed class RecordedViewsTests
 {
     [Fact]
+    public void CapturedNonUserWordsRetainTheirRecordedAuthorInTheTimeline()
+    {
+        var document = WithAssistantWords();
+        var model = TimelineProjection.Create(document, document.At(22));
+        var mark = Assert.Single(model.Marks, item => item.Id == "assistant-turn");
+        var lane = Assert.Single(model.Lanes, item => item.Id == mark.Lane);
+        Assert.NotEqual("You", lane.Label);
+        Assert.Equal("assistant", lane.Author);
+        Assert.Contains("assistant", lane.Label, StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
+    public void InspectorAndTimelineLegendDoNotAttributeAnotherAuthorsWordsToTheUser()
+    {
+        var controller = new ReplayController(WithAssistantWords());
+        controller.Seek(22); controller.Select("assistant-turn"); controller.SetView(ReplayView.Timeline);
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            Settle();
+            Assert.DoesNotContain(Labels(window), label => label == "Your recorded words");
+            Assert.Contains(Labels(window), label => label == "Author: assistant");
+            Assert.DoesNotContain(Labels(window), label => label.Contains("your recorded words", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains("assistant-turn", Find<TimelineCanvas>(window, "TimelineCanvas").VisibleNodeIds);
+            Capture(window, "timeline-authors.png");
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("you")]
+    [InlineData("unattributed")]
+    public void SourceSessionNamesCannotCollideWithInternalTimelineLanes(string session)
+    {
+        var document = ReplayDocument.FromAuthoredEvents(ReplayTests.Story().Events.Select(item =>
+            item.Session == "chat-4" ? item with { Session = session } : item));
+        var controller = new ReplayController(document);
+        controller.ShowMoment(StoryMoment.Passing); controller.SetView(ReplayView.Timeline);
+        var model = TimelineProjection.Create(document, controller.Scene);
+        Assert.Equal(model.Lanes.Count, model.Lanes.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count());
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            Settle();
+            var canvas = Find<TimelineCanvas>(window, "TimelineCanvas");
+            Assert.Contains("ctx-import-02", canvas.VisibleNodeIds);
+            Assert.Contains("r2-17-before", canvas.VisibleNodeIds);
+            var point = canvas.PositionOf(session);
+            Assert.NotNull(point);
+            ClickAt(window, canvas.TranslatePoint(point.Value, window)!.Value);
+            Assert.Equal(session, controller.Selection);
+            Assert.Contains(Labels(window), label => label.StartsWith(session + " · ", StringComparison.Ordinal));
+        }
+        finally { window.Close(); }
+    }
+
+    [Fact]
     public void TimelineUsesAppliedPrefixAndKeepsUnknownProposalTimeOutOfTheTimeAxis()
     {
         var document = ReplayTests.Story();
         var waiting = TimelineProjection.Create(document, document.At(14));
-        Assert.Equal(new[] { "chat-1", "chat-2", "chat-3" }, waiting.Lanes.Where(lane => lane.Id != "you").Select(lane => lane.Id));
+        Assert.Equal(new[] { "chat-1", "chat-2", "chat-3" }, waiting.Lanes.Where(lane => lane.Kind == TimelineLaneKind.Session).Select(lane => lane.SessionId));
         Assert.Null(Assert.Single(waiting.Marks, mark => mark.Kind == TimelineMarkKind.Proposal).At);
         Assert.DoesNotContain(waiting.Marks, mark => mark.Id is "turn-10-47" or "ctx-import-02" or "r2-17-before");
         Assert.Equal(document.Events.Single(item => item.Kind == SceneKind.FileWritten && item.Session == "chat-1").At,
@@ -46,7 +105,7 @@ public sealed class RecordedViewsTests
         Assert.Equal(5, all.Marks.Count(mark => mark.Kind == TimelineMarkKind.Delivery));
         Assert.Equal(new[] { "ctx-import-01", "ctx-review-01" }, filtered.Marks.Where(mark => mark.Kind == TimelineMarkKind.Delivery).Select(mark => mark.Id));
         Assert.Equal(all.Marks.Count(mark => mark.Kind == TimelineMarkKind.Check), filtered.Marks.Count(mark => mark.Kind == TimelineMarkKind.Check));
-        Assert.Contains(filtered.Lanes, lane => lane.Id == "chat-2");
+        Assert.Contains(filtered.Lanes, lane => lane.SessionId == "chat-2");
         Assert.Equal(21, scene.Seq);
     }
 
@@ -216,6 +275,15 @@ public sealed class RecordedViewsTests
         var directory = Path.Combine(AppContext.BaseDirectory, "Rendered");
         Directory.CreateDirectory(directory);
         frame.Save(Path.Combine(directory, name), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+    }
+    private static ReplayDocument WithAssistantWords()
+    {
+        var story = ReplayTests.Story().Events;
+        var at = story[^1].At.AddMinutes(1);
+        var turn = story[^1] with { Seq = 22, SourceId = "test:assistant-words", Session = null, At = at, Kind = SceneKind.TurnEnded,
+            Payload = System.Text.Json.JsonSerializer.SerializeToElement(new
+            { Interaction = new { id = "assistant-turn", author = "assistant", text = "An observed assistant response.", at } }) };
+        return ReplayDocument.FromAuthoredEvents(story.Append(turn));
     }
     private static string[] Labels(Control root) => root.GetLogicalDescendants().OfType<TextBlock>().Select(item => item.Text).OfType<string>().ToArray();
     private static T Find<T>(Window window, string name) where T : Control => window.GetLogicalDescendants().OfType<T>().Single(item => item.Name == name);

@@ -3,7 +3,9 @@ using Constellate.Contracts;
 namespace Constellate.App;
 
 public enum TimelineMarkKind { Words, Delivery, Artifact, Check, Proposal }
-public sealed record TimelineLane(string Id, string Label, string? Role, DateTimeOffset? Started, DateTimeOffset? Ended);
+public enum TimelineLaneKind { Words, Session, Unattributed }
+public sealed record TimelineLane(string Id, string Label, string? Role, DateTimeOffset? Started, DateTimeOffset? Ended,
+    TimelineLaneKind Kind, string? SessionId = null, string? Author = null);
 public sealed record TimelineMark(string Id, string Lane, TimelineMarkKind Kind, DateTimeOffset? At,
     string Label, IReadOnlyList<string> Revisions, bool? Passed = null);
 public sealed record RevisionSpan(RuleNode Revision, DateTimeOffset? ReplacedAt);
@@ -13,28 +15,32 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
     IReadOnlyList<RevisionSpan> Rules, DateTimeOffset? From, DateTimeOffset? Through, DateTimeOffset? Clock, DateTimeOffset? ObservedThrough,
     string TimingNote)
 {
+    private const string UnattributedLane = "missing:session";
+    private static string SessionLane(string id) => "session:" + id;
+    private static string WordsLane(string author) => "words:" + author;
+
     public static TimelineProjection Create(ReplayDocument document, ReplayScene scene, bool replacedDeliveriesOnly = false)
     {
         var prefix = document.ProjectedEvents.Where(item => item.Seq <= scene.Seq).ToArray();
         var marks = new List<TimelineMark>();
         foreach (var words in scene.Words.Values)
-            marks.Add(new(words.Id, "you", TimelineMarkKind.Words, words.At, words.Text, []));
+            marks.Add(new(words.Id, WordsLane(words.Author), TimelineMarkKind.Words, words.At, words.Text, []));
         foreach (var group in scene.Deliveries.GroupBy(item => (item.Session, item.Packet)))
         {
             var revisions = group.Select(item => item.Revision).Distinct(StringComparer.Ordinal).ToArray();
             if (replacedDeliveriesOnly && !revisions.Any(id => scene.Rules.GetValueOrDefault(id)?.State == "superseded")) continue;
             var delivery = group.First();
-            marks.Add(new(delivery.Packet, delivery.Session, TimelineMarkKind.Delivery, delivery.At,
+            marks.Add(new(delivery.Packet, SessionLane(delivery.Session), TimelineMarkKind.Delivery, delivery.At,
                 string.Join(", ", revisions), revisions));
         }
         foreach (var file in scene.Artifacts.Values)
         {
             var observed = prefix.FirstOrDefault(item => item.Kind == SceneKind.FileWritten && ArtifactIds(item).Contains(file.Id, StringComparer.Ordinal));
-            marks.Add(new(file.Id, file.Session, TimelineMarkKind.Artifact, observed?.At, file.Id, []));
+            marks.Add(new(file.Id, SessionLane(file.Session), TimelineMarkKind.Artifact, observed?.At, file.Id, []));
         }
         foreach (var check in scene.Checks.Values)
         {
-            var lane = scene.Artifacts.GetValueOrDefault(check.Artifact)?.Session ?? "unattributed";
+            var lane = scene.Artifacts.GetValueOrDefault(check.Artifact)?.Session is { } session ? SessionLane(session) : UnattributedLane;
             marks.Add(new(check.Id, lane, TimelineMarkKind.Check, check.At,
                 check.Rows is null ? "row count not reported" : $"{check.Rows} rows", [], check.Passed));
         }
@@ -45,14 +51,17 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
             // A first proposal installs an assumption; it is not a waiting replacement gate.
             if (!document.At(observed.Seq).PendingProposals.Any(rule => rule.Id == id)) continue;
             var at = candidate.TryGetProperty("at", out var reported) ? reported.GetDateTimeOffset() : (DateTimeOffset?)null;
-            marks.Add(new(id, observed.Session ?? "unattributed", TimelineMarkKind.Proposal, at,
+            marks.Add(new(id, observed.Session is { } session ? SessionLane(session) : UnattributedLane, TimelineMarkKind.Proposal, at,
                 at is null ? "proposal time not reported" : "proposes " + id, [id]));
         }
 
-        var lanes = new List<TimelineLane> { new("you", "You", "recorded words", null, null) };
+        var lanes = new List<TimelineLane> { new(WordsLane("you"), "You", "recorded user words", null, null, TimelineLaneKind.Words, Author: "you") };
+        lanes.AddRange(scene.Words.Values.Select(words => words.Author).Where(author => author != "you")
+            .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)
+            .Select(author => new TimelineLane(WordsLane(author), "Author: " + author, "recorded words", null, null, TimelineLaneKind.Words, Author: author)));
         lanes.AddRange(scene.Sessions.Values.OrderBy(item => item.Started).ThenBy(item => item.Id, StringComparer.Ordinal)
-            .Select(item => new TimelineLane(item.Id, item.Id, item.Role, item.Started, item.Ended)));
-        if (marks.Any(item => item.Lane == "unattributed")) lanes.Add(new("unattributed", "Session not reported", null, null, null));
+            .Select(item => new TimelineLane(SessionLane(item.Id), item.Id, item.Role, item.Started, item.Ended, TimelineLaneKind.Session, item.Id)));
+        if (marks.Any(item => item.Lane == UnattributedLane)) lanes.Add(new(UnattributedLane, "Session not reported", null, null, null, TimelineLaneKind.Unattributed));
         var installed = new HashSet<string>(StringComparer.Ordinal);
         foreach (var head in scene.Heads.Values)
         {
