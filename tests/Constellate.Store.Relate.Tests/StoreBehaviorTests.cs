@@ -3,10 +3,11 @@ using System.Text.Json;
 using Constellate.Contracts;
 using Neo4j.Driver;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Constellate.Store.Relate.Tests;
 
-public sealed class StoreBehaviorTests
+public sealed class StoreBehaviorTests(ITestOutputHelper output)
 {
     private static SceneEvent Event(SceneKind kind, object payload, string? session = "live-1", string? source = null, DateTimeOffset? at = null) =>
         new(0, source ?? Guid.NewGuid().ToString("N"), at ?? DateTimeOffset.UtcNow, "checkpoint-lab", session,
@@ -217,13 +218,14 @@ public sealed class StoreBehaviorTests
             var candidate = await fixture.Store.ProposeRevisionAsync(new("checkpoint-lab", "live-1"), keys[index], "Assumed", [], default);
             revisions.Add((await Approve(fixture, candidate.Id, words[index], "Exact text for " + keys[index])).Id);
         }
-        var rows = await ReadMind(fixture, "MATCH (d:Decision)-[:HEAD]->(r:Revision)-[:DERIVED_FROM]->(i:Interaction) RETURN d.key AS key,r.id AS revision,i.id AS words;");
+        var rows = await ReadMind(fixture, "MATCH (d:Decision)-[:HEAD]->(r:Revision)-[:DERIVED_FROM]->(i:Interaction) RETURN d.key AS key,r.id AS revision,i.id AS words;", reportNativeCrash: output.WriteLine);
         Assert.Equal(keys.Order(StringComparer.Ordinal), rows.Select(row => row.GetProperty("key").GetString()!).Order(StringComparer.Ordinal));
         Assert.Equal(revisions.Order(StringComparer.Ordinal), rows.Select(row => row.GetProperty("revision").GetString()!).Order(StringComparer.Ordinal));
         Assert.Equal(words.Order(StringComparer.Ordinal), rows.Select(row => row.GetProperty("words").GetString()!).Order(StringComparer.Ordinal));
     }
 
-    private static async Task<JsonElement[]> ReadMind(TestStore fixture, string query, Dictionary<string, string>? parameters = null)
+    private static async Task<JsonElement[]> ReadMind(TestStore fixture, string query, Dictionary<string, string>? parameters = null,
+        Action<string>? reportNativeCrash = null)
     {
         static string Bounded(string value) => value.Length <= 4096
             ? value : value[..2048] + $"\n[{value.Length - 4096} characters omitted]\n" + value[^2048..];
@@ -245,23 +247,34 @@ public sealed class StoreBehaviorTests
         using var child = Process.Start(start)!;
         var stdout = child.StandardOutput.ReadToEndAsync();
         var stderr = child.StandardError.ReadToEndAsync();
+        await using var nativeCapture = reportNativeCrash is null ? ReadbackCdbCapture.Disabled()
+            : await ReadbackCdbCapture.TryAttachAsync(child.Id, fixture.Directory, deadline.Token);
         try
         {
             await child.StandardInput.WriteLineAsync(query);
             child.StandardInput.Close();
             await child.WaitForExitAsync(deadline.Token);
             var captured = await Task.WhenAll(stdout, stderr);
+            var nativeDiagnostic = await nativeCapture.CompleteAsync();
             Assert.True(child.ExitCode == 0,
                 $"Relate readback exited {child.ExitCode} (0x{unchecked((uint)child.ExitCode):X8}).\n" +
                 $"Binary: {Path.GetFullPath(fixture.BinaryPath)}\nDatabase: {database}\nQuery: {query}\n" +
-                $"stdout:\n{Bounded(captured[0])}\nstderr:\n{Bounded(captured[1])}");
+                $"stdout:\n{Bounded(captured[0])}\nstderr:\n{Bounded(captured[1])}\n{nativeDiagnostic}");
             return captured[0].Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line =>
             {
                 using var document = JsonDocument.Parse(line);
                 return document.RootElement.Clone();
             }).ToArray();
         }
-        finally { if (!child.HasExited) { child.Kill(entireProcessTree: true); await child.WaitForExitAsync(); } }
+        finally
+        {
+            try { if (!child.HasExited) { child.Kill(entireProcessTree: true); await child.WaitForExitAsync(); } }
+            finally
+            {
+                var diagnostic = await nativeCapture.CompleteAsync();
+                if (diagnostic.Length != 0) reportNativeCrash?.Invoke(diagnostic);
+            }
+        }
     }
 
     [Fact]
