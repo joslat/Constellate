@@ -473,3 +473,38 @@ FullyQualifiedName~BackupAdmission|FullyQualifiedName~AnInheritedMarkerLossBefor
 Owner replaces that setup with a controlled planned-access snapshot test through the actual
 preflight path; existing genuine concurrent ACL/marker/later-C tests remain. No repeated local
 native-shape search or new framework follows. Full affected/Host/freeze/reviews remain pending.
+
+Final serial owner checks are terminal: policy chunk2da215 exits0,27/0/0,0.9009seconds;
+affected43239 exits0,109/0/0,10.9969seconds; full Host1874 exits0,194/0/0,11.5987seconds.
+No live worker test handle remains. Exact commands:
+
+`dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~BackupAdmission|FullyQualifiedName~ControlledPlannedInheritedMarkerLoss" --logger "console;verbosity=normal"`
+
+`dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-build --no-restore --filter "FullyQualifiedName~WorkspaceInitializationTests|FullyQualifiedName~WindowsAccessDiagnosticsTests" --logger "console;verbosity=normal"`
+
+`dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-build --no-restore --logger "console;verbosity=normal"`
+
+The controlled measured-loss RED is green; the corrected controlled planned-access snapshot
+exercises the actual preflight path and verifies conflict/no managed writes/current bytes and
+access unchanged. Five Unix-only bodies return on Windows; no new Unix execution is claimed.
+Candidate source/test/component doc are the only3paths. Immutable freeze and independent final
+reviews remain before integration/platform acceptance; no Root ACL/init/model/UI/reference actions.
+
+Owner freezes eeee8528aaf47b544227b21c3abc7930c9a7095b against8db0736. Root independently
+verifies exact3paths, clean tree/index, whitespace0 and SHA256: initializer
+2C2765D1F416FF31E13D63403D62FA66F2825380C0C7D99AEC358DD29863E524; diagnostics
+815222B33BC353940D2D5E405C21F6B44363B3AA387650A25C40786A139A5969; component doc
+B6695EABB04273340E544A2B75ACFBE6A7E2F47684BEB654EF8B494F9E086B38. Unix helper unchanged.
+Both independent final read-only source/privacy reviews are activated. Owner tests are terminal;
+corrected Windows/full B7 acceptance remains unproved until integrated changed-source verification.
+
+Both final independent source/privacy reviews close eeee852 with no required findings.
+Correctness/privacy (contract_tool_review) and design/privacy (lifecycle_design_review) verify
+exact commit/paths/hashes/clean/index/whitespace. The backup-only raw equality/loss-only policy,
+independent comparison copies, strict preflight and unchanged final algorithm match the advised
+scope. Positive/negative matrix and controlled prior-snapshot test are meaningful and honestly
+labelled. Raw recovery, publisher/newer-C isolation and sharing limits remain; component intro
+and final section disclose late-marker intent may be restored to planned policy. No new public
+capability/framework/raw diagnostic output or broad ACL-CAS/effective-access/internal-cause claim.
+Reviewers perform no tests/runtime actions. Integration and changed-source Windows acceptance
+remain separate; full B7 remains open.

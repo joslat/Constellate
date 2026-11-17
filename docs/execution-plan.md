@@ -105,6 +105,9 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   Linux133720794153 also completes11suites1,411/0/0, Host167, build/freshness. All original
   CI43987928758 jobs are terminal. Owner's controlled measured-loss policy regression runs RED:
   1failed/exit1; it is a descriptor-policy reproduction, not a new local native reproduction.
+  Corrected policy27/0/0, affected109/0/0 and full Host194/0/0 are terminal; no worker test
+  remains live. Raw buffers stay immutable and all other ordered bytes are exact. Three-path
+  freeze and both final reviews precede Root integration/solution/replay/changed-source CI.
   [Current permission review](reviews/2026-11-17-inherited-permissions.md),
   [earlier configuration/CI chronology](reviews/2026-11-16-workspace-initialization.md).
   Full B7 still requires `.mind` restoration and stable App store reopening after this repair.
