@@ -44,8 +44,9 @@ no proxy/comment is accepted as its runtime result and no archive/build is perfo
 
 ## Current disposition
 
-Source audits only; no new tests/runtime outcomes are claimed. Brief correctness/design scope
-reviews precede implementation assignments. Runtime remains serialized under Root grants.
+Scope reviews are closed and owned implementation is active. Actual targeted outcomes and
+execution-context corrections are recorded chronologically below. Final implementation reviews
+and integrated acceptance remain pending; runtime stays serialized under Root grants.
 Native/manual UI, actual Copilot/C7, independentF8 and later additions remain outside this slice.
 
 ## Concrete legacy-v1 source audit
@@ -85,3 +86,109 @@ remain intact. Final code still needs both implementation reviews and integrated
 Root may now save this scope and assign the owned App/Store and Root Host integration work.
 First-party historical fixture reuse/provenance will be disclosed in docs/reuse.md at integration;
 no external reference project is read, copied, built or executed.
+
+## Owned implementation and first targeted operations
+
+App and Store owners preserve their prior clean branches and create track/app-stable-reopen
+and track/store-stable-reopen from exactbcb1679f01cbfce601fdbe77926ac6c1a5daf061. Root owns the
+Host integration test in Main. Source editing is independent; no local runtime overlaps.
+
+Store authors11new acceptance cases and the reviewed historical fixture: seven exact C# plus
+oldschema/releases, allnineassets checked against original Gitblob/SHA/length, Apache-2.0
+rootLICENSE provenance. The nested test-only project uses explicit resource/compile whitelists
+and extern alias; no production/Contracts/Rootdocs changes. No Storebuild/restore/runtime yet.
+
+App owns only SelectedWorkspaceTests.cs,newSelectedWorkspaceReopenTests.cs(partial sameclass)
+and StableReopen.md. Pending/postapproval repeatedownerreopen, freshauthority/newhostoldbearer
+rejection, linkedcontention and divergentstartup/cleanup are authored without production changes.
+
+Root extracts the existing controlled imported-head setup into one shared test helper and adds
+CleanGitCloneRestoresPublishedWordsAsImportedHistoryForAFreshMcpClient. Original45713 runs:
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore -m:1 --filter "FullyQualifiedName~CleanGitCloneRestoresPublishedWordsAsImportedHistoryForAFreshMcpClient|FullyQualifiedName~SessionlessComposerApprovesAnObservedFileEditWithoutInventingAProposer" --logger "trx;LogFileName=clone-integration-v1.trx" --results-directory .relate/stable-reopen/host-clone --logger "console;verbosity=minimal"
+```
+
+It compiles and terminates exit1,1passed/1failed/0skipped in27seconds tests. Root reads saved
+TRX2executed,0errors/timeouts/notExecuted and exit1. The existing None composer case passes;
+the new case fails BEFORE Gitclone at the tracked-path assertion: .mind/.cypherlite.writer
+is staged. Its hand-authored legacy two-line ignore fixture had not run the accepted initializer.
+This does not prove a publisher/initialization production defect or a completed clone/MCP journey.
+Before changing setup, Root verifies and preserves exact sourceC35B19264C1111D09FC70692F1829A34D6DAB3B56D1F18F6A201DE240510EF0D
+as ignored clone-integration-v1-source.cs. The new case now invokes the real
+WorkspaceInitialization.PlanAsync/ApplyAsync before source opening/export/commit, including its
+managed sidecar exclusion; the unchanged existing case retains its legacy fixture. Retest waits
+for its slot, with no custom ignore workaround or production edit. Original45713slotreleased.
+
+App's first controlledtarget executes directly in chunk2298c0 and exits1 during compile before
+test discovery/TRX: AvaloniaStatsTask cannot write its profile build-service log in the sandbox.
+Allthree source hashes stayunchanged; this is not a behavioral RED. Root grants one new
+require_escalated normal-owner attempt, matching prior Root build context. Original6457 is
+LIVE: same source/filter, unique app-r8-v2 artifacts, App/App.Tests compile and adapter starts.
+No telemetry/environment/profile ACL setting changes occur. The owner alone retains/polls6457;
+no final verdict is claimed. Store is next in the queue, then Root's corrected Host fixture.
+
+All code changes remain acceptance tests/fixtures, with no demonstrated production defect yet.
+Accepted1244c36local/all3CI1671 remains baseline; no new whole-suite/B7/nativeCopilot claim.
+
+## Latest targeted results and review timing
+
+Root Host original 5900 is terminal, exit 0: 2 passed, 0 failed, 0 skipped in 32 seconds.
+It used the command above with `clone-integration-v2.trx` instead of the v1 filename. The saved
+TRX is Completed and both individual cases passed. The saved exit is 0; current test source and
+pre-run SHA-256 both equal B550B546C1AC584FA09FE4727A187F7F5F75D7E50E9FC2199C8A1618C0EBCE85.
+This verifies actual approval/publication, offline Git clone, empty-store restoration and fresh
+authenticated MCP reads in the controlled fixture. It does not establish actual Copilot execution.
+Artifacts are `.relate/stable-reopen/host-clone/clone-integration-v2.{trx,log}` and the matching
+exit/source-hash files. The runtime slot is released after the original terminates.
+
+Store original 45156 is terminal, exit 0: 22 passed, 0 failed, 0 skipped, including all 11 new
+cases. Its real historical implementation wrote v1, refused the migrated v2 store and preserved
+the asserted facts. The frozen candidate is 973d9fc1a89660141417c0dce271217c3ab975bb, with
+19 owned paths and no production/contract changes. All tested executable and nine historical
+asset bytes are preserved. An initial failed whitespace check was committed as 5bc658b and is
+retained transparently; an explicit metadata-only child recognizes CRLF on the exact provenance
+path while retaining blank-at-eol, blank-at-eof and space-before-tab checks. Final diff check and
+clean-tree checks pass. Both independent implementation reviews are now active, not accepted.
+Exact command, manifest and run artifacts are in the Store component evidence note.
+
+App original 6457 is terminal, exit 1: 17 passed, 1 failed, 0 skipped out of 18. Compilation
+succeeded. The new assertion conflated captured Words.At with the later approval event time;
+full Words equality passed. The corrected oracle compares each timestamp with its real source.
+A separate source audit also found that the passing divergent-source negative had an orphan
+revision, so it did not prove rejection of a valid divergent head. Its fixture now first asserts
+valid linked history. No production defect is claimed from either test correction. The exact
+v2 source/results remain preserved; its archived source snapshot was reconstructed and hash
+verified after the initial oracle correction, rather than copied before that edit.
+
+Corrected App original 29595 is running in the normal owner context, using the same
+SelectedWorkspaceTests filter and unique `.relate/app-stable-reopen-v3/` artifacts in its owned
+worktree. The owner alone retains/polls it. It holds the sole local runtime slot; no other test
+or build runs concurrently. No environment, telemetry or ACL setting changed.
+
+The user asks whether workflow integration and UI/code reviews should wait. The decision is to
+review the available journeys now, then repeat at B7 and live-phase exits. Existing real
+App/Host/Relate and headless UI tests cover meaningful journeys; new tests target missing
+cross-boundary behavior. Native/manual usability and the actual four-chat Copilot recording
+remain unrun. Full R8 component/integration/platform checks and final reviews remain pending;
+accepted 1244c36 / 1,671 per platform is still the baseline, not a total for this unfinished slice.
+
+## Store frozen-source review disposition
+
+Independent correctness (stable_reopen_store_correctness) and design/privacy
+(lifecycle_design_review) both close without required findings at Store 973d9fc1a89660141417c0dce271217c3ab975bb
+against bcb1679. Each verifies the clean 19-path boundary, empty production/Contracts diff,
+actual original-source provenance, scoped whitespace checks and the meaningful real-writer
+positive-control/migration/refusal assertions. Correctness also independently reads the saved
+22 individual Passed results and unchanged tested hashes; neither reviewer executes tests.
+
+One Low limitation is retained at FileCandidateApprovalTests.cs:412–413: concurrent operations
+are started without forcing their scheduling. Assertions verify the actual snapshots and final
+resolution, but do not guarantee execution of both temporal branches. This is deferred because
+no failing production interleaving or required-behavior violation is identified; avoid claiming
+exhaustive interleaving coverage. A demonstrated race regression would justify deterministic
+schedule control. Full Store and integrated/platform acceptance are still pending.
+
+The same independent reviewers now inspect Root's Host clone test at frozen source SHA-256
+B550B546C1AC584FA09FE4727A187F7F5F75D7E50E9FC2199C8A1618C0EBCE85. App original 29595 still
+owns the only runtime slot. Source review and static Git checks do not run another build/test.

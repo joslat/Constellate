@@ -11,18 +11,26 @@ verified; the live Copilot phase remains active. No whole track is signed off. U
 [dependency graph](dependencies.md#delivery-graph) and [interactive task map](progress.html).
 
 **B7 is the only active package. File-edit composer approval is accepted at1244c36.**
-Its separate stable reopen/restart/clone/fresh-session checkpoint is now next, within this
+Its separate stable reopen/restart/clone/fresh-session checkpoint is active within this
 same live phase. Later additions still wait for the complete live gate. The
 [bounded R8brief](tracks/B-stable-reopen-acceptance.md) and
-[read-only scope audit](reviews/2026-11-17-stable-reopen-acceptance.md) map all12requirements
-now close both correctness/design scope reviews without required findings. Owned implementation
-assignments follow; actual fixture compilation/runtime and final code reviews remain required.
+[read-only scope audit](reviews/2026-11-17-stable-reopen-acceptance.md) map all 12 requirements.
+Both scope reviews close without required findings. Targeted Host verification
+now passes both cases, including actual approval, publication, offline Git clone, empty-store
+restoration and a fresh authenticated MCP read. Store verification passes 22 cases, including
+11 new cases and the actual historical writer's refusal after migration; its frozen candidate
+973d9fc closes both independent source reviews without required findings. The read-fence test's
+observed-scheduling coverage limit is retained in the report. Host source reviews are active.
+App's previous run was 17 passed /
+1 failed because the new test compared capture time with approval time. Its corrected clock
+oracle and valid divergent-source fixture are running in original 29595. Production is unchanged.
+Full component, integrated and platform acceptance for this R8 checkpoint remain pending.
 
 | Checkpoint | Current acceptance | Next work |
 |---|---|---|
 | Runtime, source loading and source-bound publication | Accepted prerequisite at cfd5678 | Preserve its scope/evidence |
 | File-edit composer approval | Accepted1244c36: both reviews, real controlled App-owner flow, complete local1671 and eachOS1671/0/0/build/freshness | Preserve accepted source and retained failures |
-| Stable reopening, restart/clone and fresh sessions | Next checkpoint; scope/acceptance audit begins | Its own tests, two reviews, integration and usable-workflow review before full B7 acceptance |
+| Stable reopening, restart/clone and fresh sessions | Active; targeted Host 2/0 and Store 22/0; corrected App run in progress | Complete tests, both code reviews, integration and usable-workflow review before full B7 acceptance |
 | Actual four-chat Copilot story | C7 blocked by observed quota rejection before tools/source | Changed supported availability and the saved joint live run |
 | Independent budget comparison | F8 independent supported same-account/window reference missing | Obtain and compare the actual reference |
 
@@ -568,12 +576,11 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Begin the separate B7 stable-reopen/clone/fresh-session acceptance scope audit from accepted
-   file-approval1244c36. Read the approved R8 requirements, map existing coverage and isolate
-   missing realHost/Relate/headless workflow checks. Keep one coherent current checkpoint;
-   preserve accepted source and the original unknown native incident.
-2. Only then begin B7 stable reopen/restart/clone/fresh-session acceptance. Finish its tests,
-   two independent reviews, integration and platform evidence before marking B7 complete.
+1. Finish the current B7 stable-reopen/clone/fresh-session acceptance checkpoint. Retain targeted
+   Host 2/0 and Store 22/0 results, finish the corrected App run and resolve both implementation
+   reviews. Preserve accepted source, original failed attempts and the unknown native incident.
+2. Integrate reviewed changes and finish relevant component, solution and platform verification.
+   Review the usable workflow across App, Host and real Relate before marking B7 complete.
 3. Resume C7 only under changed supported availability with a reviewed bounded actual run. The
    completed HTTP402/QuotaExceeded attempt is retained; an unchanged retry is not progress.
 4. Obtain F8 supported independent same-account/window display evidence when available.
@@ -588,7 +595,9 @@ Use [track-increments.md](track-increments.md) to keep each gate's scope separat
 
 ### Workflow reviews and integration acceptance
 
-The user reinforced workflow-level integration and UI/code review on17November. Review the
+The user reinforced workflow-level integration and UI/code review on17November. Review now,
+then repeat at each usable workflow and phase exit. Do not wait for every view to be finished:
+review the
 implemented recorded views and controlled interactions during the current checkpoint, using
 the existing real App/Host/Relate integration tests and headless design comparisons. Preserve
 the distinction between a controlled coding connector and actual Copilot execution. Resolve the

@@ -29,38 +29,7 @@ public sealed class RealLedgerFlowTests(ITestOutputHelper output)
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
         var ct = deadline.Token; var root = RepositoryRoot(); var binary = FindBinary(root);
         await using var repository = await OwnedSourceRepositoryAsync(root, ct);
-        Directory.CreateDirectory(repository.PathFor(".mind/Decision"));
-        Directory.CreateDirectory(repository.PathFor(".mind/Revision"));
-        await File.WriteAllTextAsync(repository.PathFor(".mind/.gitignore"), ".cypherlite/\n*.lock\n", ct);
-        await File.WriteAllTextAsync(repository.PathFor(".mind/Decision/checkpoint.md"), """
-            ---
-            type: Decision
-            name: checkpoint
-            key: import.checkpoint
-            scope: workspace
-            HEAD:
-              - "[[Revision/imported]]"
-            ---
-            """.ReplaceLineEndings("\n") + "\n", ct);
-        const string originalWords = "Original imported checkpoint rule.";
-        var originalNote = """
-            ---
-            type: Revision
-            name: imported
-            id: imported-head
-            basis: tool-observed
-            state: approved
-            at:
-              __type: datetime
-              value: 2026-11-16T12:00:00+01:00
-            text: Original imported checkpoint rule.
-            ---
-            """.ReplaceLineEndings("\n") + "\n";
-        var notePath = repository.PathFor(".mind/Revision/imported.md");
-        await File.WriteAllTextAsync(notePath, originalNote, ct);
-        await repository.GitAsync("add", ".mind");
-        await repository.GitAsync("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
-            "commit", "--quiet", "-m", "Controlled imported rule");
+        var (originalWords, notePath, originalNote) = await SeedImportedHeadAsync(repository, ct);
 
         var source = await SharedMindSourceBinding.OpenAsync(Workspace, repository.Workspace,
             repository.PathFor(".relate/mind-reads"), binary, ct: ct);
@@ -140,6 +109,132 @@ public sealed class RealLedgerFlowTests(ITestOutputHelper output)
         Assert.Empty(scene.Sessions);
         Assert.Null(scene.Rules[approved.Id].Proposer);
         output.WriteLine("Controlled in-process None composer: exact words, fresh result, immutable retry and same-source publication.");
+    }
+
+    [Fact]
+    public async Task CleanGitCloneRestoresPublishedWordsAsImportedHistoryForAFreshMcpClient()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+        var ct = deadline.Token; var root = RepositoryRoot(); var binary = FindBinary(root);
+        await using var repository = await OwnedSourceRepositoryAsync(root, ct);
+        var (originalWords, notePath, originalNote) = await SeedImportedHeadAsync(repository, ct);
+        // Exercise the real portable setup before export/commit, including the writer-sidecar exclusion.
+        await (await WorkspaceInitialization.PlanAsync(repository.Workspace, ct)).ApplyAsync(ct);
+        const string humanWords = "  Preserve café 🧭 rows and checkpoints.\r\nKeep exact cloned words.  ";
+        const string interactionId = "clone-human-words";
+        var capturedAt = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(5.5));
+        MindGraph published; Revision approved; string originalSource; string[] originalEventIds;
+        {
+            var source = await SharedMindSourceBinding.OpenAsync(Workspace, repository.Workspace,
+                repository.PathFor(".relate/mind-reads"), binary, ct: ct);
+            originalSource = source.Identity.SourceId;
+            await using var process = await RelateProcess.StartAsync(new(binary, repository.PathFor(".relate/store")), ct);
+            await using var store = await RelateMindStore.OpenAsync(process.Driver, new(Workspace,
+                MindDirectory: source.MindDirectory, RelateBinaryPath: binary,
+                Bootstrap: new("Clone source", [], []), SharedMind: source), ct);
+            await store.ReconcileMindAsync(await source.CaptureAsync(ct), new(source.Identity, 0), ct);
+            await using var host = await MindHost.StartAsync(store, Options(), ct);
+            await File.WriteAllTextAsync(notePath, originalNote.Replace(originalWords, "Observed edit before clone approval.", StringComparison.Ordinal), ct);
+            var checkpoint = Assert.Single((await store.ReadSharedMindStateAsync(ct)).Sources);
+            await store.ReconcileMindAsync(await source.CaptureAsync(ct), new(source.Identity, checkpoint.Version), ct);
+            var candidate = Assert.Single((await store.ReadSharedMindStateAsync(ct)).FileCandidates);
+            approved = await new ComposerService(store, Workspace, HarnessId.None)
+                .ApproveAsync(candidate.Id, interactionId, humanWords, capturedAt, ct);
+            var events = await AllEventsAsync(store, ct);
+            Assert.Equal(ExportStatus.Succeeded, Assert.Single(events, item => item.Event.Kind == SceneKind.InputAnswered).Metadata.Export);
+            originalEventIds = events.Select(item => item.Event.SourceId).ToArray();
+            published = (await source.CaptureAsync(ct)).Observed;
+            Assert.Equal(humanWords, Assert.Single(published.Revisions, item => item.Id == approved.Id).Text);
+            Assert.Equal("superseded", Assert.Single(published.Revisions, item => item.Id == "imported-head").State);
+            Assert.Contains(new MindSupersedes(approved.Id, "imported-head"), published.Supersedes);
+            Assert.Contains(new MindDerivation(approved.Id, interactionId), published.Derivations);
+        } // The original Host, Store and Relate child close before portability is exercised.
+
+        await repository.GitAsync("add", ".mind");
+        await repository.GitAsync("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "--quiet", "-m", "Published exact rule for clone");
+        var publishedCommit = (await repository.GitAsync("rev-parse", "HEAD")).Trim();
+        var sharedPaths = (await repository.GitAsync("ls-files", "--", ".mind")).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        Assert.NotEmpty(sharedPaths);
+        Assert.DoesNotContain(sharedPaths, path => path.Split('/').Any(part =>
+            part is ".cypherlite" or ".cypherlite.writer" || part.EndsWith(".lock", StringComparison.Ordinal)));
+        Assert.Empty((await repository.GitAsync("ls-files", "--", ".relate")).Trim());
+        var clone = Path.Combine(repository.Root, "clean clone");
+        var template = Path.Combine(repository.Root, "clone-empty-template"); Directory.CreateDirectory(template);
+        Assert.False(Directory.Exists(clone));
+        await repository.GitAsync("clone", "--quiet", "--no-local", "--no-hardlinks", "--template=" + template,
+            "--", repository.Workspace, clone);
+        Assert.True(Directory.Exists(Path.Combine(clone, ".git")));
+        Assert.False(Path.Exists(Path.Combine(clone, ".relate")));
+        Assert.Equal(publishedCommit, (await repository.GitAsync("-C", clone, "rev-parse", "HEAD")).Trim());
+        foreach (var path in sharedPaths)
+            Assert.Equal(await File.ReadAllBytesAsync(repository.PathFor(path), ct),
+                await File.ReadAllBytesAsync(Path.Combine(clone, path.Replace('/', Path.DirectorySeparatorChar)), ct));
+
+        const string cloneWorkspace = "cloned-checkpoint-lab"; // Chosen by the trusted opener, not restored Markdown.
+        var infrastructure = Path.Combine(clone, ".relate"); Directory.CreateDirectory(infrastructure);
+        await File.WriteAllTextAsync(Path.Combine(infrastructure, ".gitignore"), "*\n", ct);
+        var binding = await SharedMindSourceBinding.OpenAsync(cloneWorkspace, clone, Path.Combine(infrastructure, "mind-reads"), binary, ct: ct);
+        Assert.NotEqual(originalSource, binding.Identity.SourceId);
+        Assert.Equal(publishedCommit, binding.Identity.BaselineCommit);
+        var snapshot = await binding.CaptureAsync(ct);
+        Assert.Equal(snapshot.BaselineDigest, snapshot.ObservedDigest);
+        await using var clonedProcess = await RelateProcess.StartAsync(new(binary, Path.Combine(infrastructure, "store")), ct);
+        await using var clonedStore = await RelateMindStore.OpenAsync(clonedProcess.Driver, new(cloneWorkspace,
+            MindDirectory: binding.MindDirectory, RelateBinaryPath: binary,
+            Bootstrap: new("Clean clone", [new(TaskId, "Read cloned rule")], [new(HarnessId.Copilot, "Controlled MCP")]), SharedMind: binding), ct);
+        Assert.Empty(await clonedStore.ListDecisionsAsync(null, ct));
+        Assert.Empty(await AllEventsAsync(clonedStore, ct));
+        var imported = await clonedStore.ReconcileMindAsync(snapshot, new(binding.Identity, 0), ct);
+        Assert.Equal(MindLoadDisposition.Imported, imported.Disposition); Assert.Empty(imported.CandidateIds);
+        var state = await clonedStore.ReadSharedMindStateAsync(ct); var claims = Assert.Single(state.ImportedClaims);
+        Assert.Equal(0, state.CanonicalSeq); Assert.Empty(state.FileCandidates);
+        Assert.Equal(published.Decisions.OrderBy(item => item.Key, StringComparer.Ordinal), claims.Claims.Decisions.OrderBy(item => item.Key, StringComparer.Ordinal));
+        Assert.Equal(published.Revisions.OrderBy(item => item.Id, StringComparer.Ordinal), claims.Claims.Revisions.OrderBy(item => item.Id, StringComparer.Ordinal));
+        Assert.Equal(published.Interactions.OrderBy(item => item.Id, StringComparer.Ordinal), claims.Claims.Interactions.OrderBy(item => item.Id, StringComparer.Ordinal));
+        Assert.Equal(published.Supersedes.OrderBy(item => item.Newer, StringComparer.Ordinal), claims.Claims.Supersedes.OrderBy(item => item.Newer, StringComparer.Ordinal));
+        Assert.Equal(published.Derivations.OrderBy(item => item.Revision, StringComparer.Ordinal), claims.Claims.Derivations.OrderBy(item => item.Revision, StringComparer.Ordinal));
+        foreach (var revision in published.Revisions)
+            Assert.Equal(revision.At.ToString("O"), Assert.Single(claims.Claims.Revisions, item => item.Id == revision.Id).At.ToString("O"));
+        var words = Assert.Single(claims.Claims.Interactions, item => item.Id == interactionId);
+        Assert.Equal(humanWords, words.Text); Assert.Equal(capturedAt.ToString("O"), words.At.ToString("O"));
+        Assert.Equal(binding.Identity.SourceId, claims.SourceId); Assert.Equal(snapshot.ObservedDigest, claims.SnapshotDigest);
+        Assert.Empty(await AllEventsAsync(clonedStore, ct));
+        var (oldRuntime, _, _) = await clonedProcess.Driver.ExecutableQuery(
+            "MATCH (n {workspace:$workspace}) WHERE n:Session OR n:Check OR n:Artifact OR n:Packet OR n:SceneEvent OR n:LedgerApproval RETURN count(n) AS count")
+            .WithParameters(new { workspace = cloneWorkspace }).ExecuteAsync();
+        Assert.Equal(0L, Assert.Single(oldRuntime)["count"].As<long>());
+        var forbidden = await Assert.ThrowsAsync<MindStoreException>(() => clonedStore.ApproveRevisionAsync(approved.Id, new(interactionId), ct));
+        Assert.Equal(MindStoreError.Forbidden, forbidden.Error); // Imported author=you is not a new composer capture.
+        Assert.Empty(await AllEventsAsync(clonedStore, ct));
+
+        var session = "clone-session-" + Guid.NewGuid().ToString("N");
+        var reader = "clone-reader-" + Guid.NewGuid().ToString("N");
+        var recorder = "clone-recorder-" + Guid.NewGuid().ToString("N");
+        await using var clonedHost = await MindHost.StartAsync(clonedStore, new(cloneWorkspace,
+            [new(Token(reader), reader, session, HarnessId.Copilot, canUseTools: true),
+             new(Token(recorder), recorder, session, HarnessId.Copilot, EventCapabilities.Lifecycle)]), ct);
+        using var recording = Client(clonedHost.Address, recorder);
+        var started = new SceneEvent(0, "clone-start-" + Guid.NewGuid().ToString("N"), DateTimeOffset.UtcNow,
+            cloneWorkspace, session, HarnessId.Copilot, SceneKind.SessionStarted, Observed.Observed,
+            JsonSerializer.SerializeToElement(new { Task = new { id = TaskId }, role = "Controlled reader" }));
+        Assert.Equal(ProjectionDisposition.Applied, (await PostAsync<RecordedEvent>(recording, "events", started, ct)).Metadata.Projection);
+        await using var fresh = await McpAgent.StartAsync(clonedHost.Address, reader, ct);
+        Assert.Equal(new[] { "list_decisions", "propose_revision", "read_decision", "read_evidence" },
+            (await fresh.ToolNamesAsync(ct)).Order(StringComparer.Ordinal));
+        var packet = await fresh.ToolAsync<Packet>("read_decision", new { key = "import.checkpoint" }, ct);
+        var head = Assert.Single(packet.Includes);
+        Assert.Equal(approved.Id, head.Id); Assert.Equal(humanWords, head.Text); Assert.True(head.IsHead);
+        Assert.Equal(approved.At.ToString("O"), head.At.ToString("O")); Assert.Equal("approved", head.State);
+        Assert.NotNull(head.Origin); Assert.Equal(binding.Identity.SourceId, head.Origin.SourceId);
+        Assert.Equal(publishedCommit, head.Origin.BaselineCommit); Assert.Equal(claims.ImportId, head.Origin.ImportId);
+        Assert.Equal(claims.SnapshotDigest, head.Origin.SnapshotDigest); Assert.Equal("approved", head.Origin.OriginalState);
+        var actual = await AllEventsAsync(clonedStore, ct);
+        Assert.Equal(2, actual.Count); Assert.Single(actual, item => item.Event.Kind == SceneKind.SessionStarted);
+        Assert.Single(actual, item => item.Event.Kind == SceneKind.ToolReturned);
+        Assert.All(actual, item => { Assert.Equal(session, item.Event.Session); Assert.Equal(cloneWorkspace, item.Receipt.Workspace); });
+        Assert.Empty(originalEventIds.Intersect(actual.Select(item => item.Event.SourceId), StringComparer.Ordinal));
+        output.WriteLine("Controlled portability: actual export/commit/offline Git clone, empty-store imported history and fresh authenticated MCP read; no native Copilot/human recording.");
     }
 
     [Fact]
@@ -616,6 +711,44 @@ public sealed class RealLedgerFlowTests(ITestOutputHelper output)
         catch { await repository.DisposeAsync(); throw; }
     }
 
+    private static async Task<(string Words, string NotePath, string Note)> SeedImportedHeadAsync(
+        WorkspaceInitializationTests.Repository repository, CancellationToken ct)
+    {
+        Directory.CreateDirectory(repository.PathFor(".mind/Decision"));
+        Directory.CreateDirectory(repository.PathFor(".mind/Revision"));
+        await File.WriteAllTextAsync(repository.PathFor(".mind/.gitignore"), ".cypherlite/\n*.lock\n", ct);
+        await File.WriteAllTextAsync(repository.PathFor(".mind/Decision/checkpoint.md"), """
+            ---
+            type: Decision
+            name: checkpoint
+            key: import.checkpoint
+            scope: workspace
+            HEAD:
+              - "[[Revision/imported]]"
+            ---
+            """.ReplaceLineEndings("\n") + "\n", ct);
+        const string words = "Original imported checkpoint rule.";
+        var note = """
+            ---
+            type: Revision
+            name: imported
+            id: imported-head
+            basis: tool-observed
+            state: approved
+            at:
+              __type: datetime
+              value: 2026-11-16T12:00:00+01:00
+            text: Original imported checkpoint rule.
+            ---
+            """.ReplaceLineEndings("\n") + "\n";
+        var path = repository.PathFor(".mind/Revision/imported.md");
+        await File.WriteAllTextAsync(path, note, ct);
+        await repository.GitAsync("add", ".mind");
+        await repository.GitAsync("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "--quiet", "-m", "Controlled imported rule");
+        return (words, path, note);
+    }
+
     private static string FindBinary(string root)
     {
         if (Environment.GetEnvironmentVariable("CONSTELLATE_RELATE_BINARY") is { Length: > 0 } supplied) return supplied;
@@ -653,6 +786,9 @@ public sealed class RealLedgerFlowTests(ITestOutputHelper output)
             Assert.False(result.IsError, string.Join(" ", result.Content.OfType<TextContentBlock>().Select(c => c.Text)));
             return JsonSerializer.Deserialize<T>(Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text, SceneEventJson.Options)!;
         }
+
+        public async Task<string[]> ToolNamesAsync(CancellationToken ct) =>
+            (await client.ListToolsAsync(cancellationToken: ct)).Select(tool => tool.Name).ToArray();
 
         public async ValueTask DisposeAsync() { await client.DisposeAsync(); await transport.DisposeAsync(); http.Dispose(); }
     }

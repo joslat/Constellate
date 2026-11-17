@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "a8b3bd189ef74ae4c91c05458ae2566aa63e2c2debd176cc4b7b552714e8d654",
-  "updatedAt": "2026-11-17T12:53:11.6284652+00:00",
+  "sourceFingerprint": "c40a5617032d98ccbc01afc34cc33b01bf896d4ed1e8ef466aad36fa6881b6f3",
+  "updatedAt": "2026-11-17T13:21:58.3080896+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 stable reopening acceptance.",
-  "summary": "Fileapproval accepted1244c36 local/all3CI1671/0/0. R8stable-reopen scope nowclosesbothreviews with all12requirementsmapped. Implementation assignments next: Appreopen/freshauth/linkedjourneys, Rootofflinecleanclone→freshMCP, Storefence/recurrence/source/absence and actualhistoricalv1refusal. No productiondefect or newAPI proved; testfixturebuild/runtimeunverified. C7/F8 blocked; fullB7/live remainopen.",
+  "summary": "The recorded loop and file-approval checkpoint are accepted; the live phase remains open. B7 stable reopening is the only active package. Targeted Host tests pass 2/0 and Store tests pass 22/0, including 11 new cases and real historical-writer refusal. Both Store code reviews close without required findings; Host reviews are active. Corrected App tests are running after a 17/1 test-oracle failure and a malformed negative-fixture correction. Baseline 1244c36 passed 1,671 tests locally and on all three CI platforms. C7 and F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -186,8 +186,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Review R8 scope, then implement the missing acceptance journeys",
-      "reason": "Both correctness/design scope reviews close at frozenbriefA2574151/report04898BCD, including bounded7file first-party legacywriter fixture. Save reviewedbrief, assign ownedworktrees from acceptedsource, implement meaningful acceptance tests and reproduce any actualdefect before productionfixes. Serialize runtime and require finalcode reviews/integration/platformproof; current1671baseline unchanged."
+      "title": "Finish stable-reopening tests and workflow reviews",
+      "reason": "App original 29595 holds the sole runtime slot for corrected R8 tests. Host 5900 is terminal 2/0 and Store 45156 is terminal 22/0; Store candidate 973d9fc closes both reviews; Host reviews are active. Finish the App result, final reviews, integrated workflow and platform verification before accepting B7. Review usable journeys now and again at each phase exit; no native UI or actual Copilot result is inferred."
     },
     {
       "task": "C7",
@@ -204,11 +204,11 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "New file-approval e6d532c3 passes28/full194/both source reviews. Evidence-only1e85931 copies exactly into Main; all source/test/note/schema hashes match, bounded handoff checks active. Main Host/App/replay/platform acceptance remain; publisher/ACL/Core/schema unchanged. Actual live recovery/memory/release and whole A stay open.",
+      "summary": "Store core and file-approval changes are accepted at baseline 1244c36 (204 Store tests). New stable-reopening acceptance passes 22 targeted cases, including 11 new cases and the actual old writer refusing a migrated store. Frozen candidate 973d9fc closes both reviews; full component verification is pending. Live recovery, memory/release integration and whole-track acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "R8scope correctness closes without requiredfindings; implementation/runtimeproof remains; priorfileapproval accepted",
-        "design": "R8scope design closes; boundedhistoricalwriter fixture justified, existingseams reused; finalimplementationreviews stillrequired",
+        "correctness": "Closed at 973d9fc without required findings; focused 22/0. Low observed-scheduling coverage limit retained; full component/integration/platform checks pending.",
+        "design": "Closed at 973d9fc without required findings; historical source/resources and exact-path metadata verified. No production changes.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
       "tasks": [
@@ -327,11 +327,11 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Host209 passes locally and on all three platforms in accepted CI44057246390/cfd5678. The runtime/publication prerequisite is accepted. File-candidate composer approval is next within B7; stable reopen and full live-loop proof remain open.",
+      "summary": "Host core and file approval are accepted at 1244c36 (210 Host tests in all-platform baseline). Stable-reopening Host tests now pass 2/0, including real publication, offline clone, empty-store restoration and fresh MCP read. Final reviews and full B7/live acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "R8scope correctness closes without requiredfindings; implementation/runtimeproof remains; priorfileapproval accepted",
-        "design": "R8scope design closes; boundedhistoricalwriter fixture justified, existingseams reused; finalimplementationreviews stillrequired",
+        "correctness": "Root Host clone-test review active at B550B546; targeted v2 passes 2/0. Scope closed; final acceptance pending.",
+        "design": "Root Host clone-test design review active at B550B546; shared seed and actual initializer/MCP retained. Production unchanged.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
       "tasks": [
@@ -405,7 +405,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "Only activeA/B/D package. Fileapproval accepted1244c36 local/all3CI1671/0/0. R8sourceaudits nowmap12requirements: missingpostapproval/pendingreopen/freshgrants/linkedfailure journeys, cleanclone/freshMCP, explicitStorefence/recurrence/source/versioncases. Boundedbrief and immutablehistoricalv1writer fixture are in scope review; no R8implementation/runtime yet. Bothreviews precede assignments; fullB7/live stillopen.",
+          "detail": "Only active package, spanning Store, Host and App. R8 scope reviews closed. Host v2 passes 2/0; Store 45156 passes 22/0 including 11 new cases, frozen candidate 973d9fc closes both code reviews; Host reviews active. App v3 original 29595 is running corrected timestamp and valid divergent-source fixtures after v2 17/1. Production unchanged. Final reviews, full component/integration/platform evidence and B7/live acceptance remain pending; accepted baseline stays 1244c36 / 1,671 tests.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -652,11 +652,11 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Corrected file-approval725259a passes14/both rechecks; P2 closed. Original full77472 remains326/1/0. Diagnostic25516 proves path_length; Windows-only per-command fixture correction36081 passes targeted1. Exact14path3b7a96e is in both helper reviews, other12 reviewed files unchanged; no new full App pass claimed. Real owner flow/integration/native UI and whole App/B7/live acceptance stay open.",
+      "summary": "Recorded views, composer and controlled file-owner approval are accepted at 1244c36 (328 App tests in baseline). Stable-reopening v2 ran 18 cases: 17 passed, 1 failed on a new timestamp oracle. Corrected clock and valid divergent-source fixtures are running as original 29595. Full reviews, native/manual UI and live acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "R8scope correctness closes without requiredfindings; implementation/runtimeproof remains; priorfileapproval accepted",
-        "design": "R8scope design closes; boundedhistoricalwriter fixture justified, existingseams reused; finalimplementationreviews stillrequired",
+        "correctness": "Scope closed; corrected App v3 original 29595 active after v2 17/1. The previous malformed divergent negative is not valid-head rejection evidence.",
+        "design": "Actual App owners and controlled headless interactions retained; no production changes. Final freeze and both implementation reviews pending.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
       "tasks": [
@@ -1204,6 +1204,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "R8 first targeted outcomes recorded; App normal-owner run active",
+      "detail": "Root45713terminal1passed/1failed/exit1: existingNonecasepasses, clonefixture stagescypherlitewriter becauseactualinitnotrun; clone/MCPnotreached. ExactfailedsourceC35B1926preserved, fixtureaddsrealinitpendingretest. Appv1noTRX/compile-onlyAvaloniaStatsprofiledenial; v2normal-owner6457compiles/startsadapter, noenv/ACLchange. Store11newcasesawaitnextslot; no productionfixclaim."
+    },
     {
       "title": "Both R8 scope reviews close; implementation can begin",
       "detail": "BriefA2574151/report04898BCD hashes independently verified. Both reviewers preserve all12cases and accept exactfirst-party historical7file aliasedwriter positivecontrol→migration→refusal fixture. No newproductionAPI/framework or runtimeclaim. Root will assign App/Store/Hosttest ownership; source/code1671baseline unchanged."
