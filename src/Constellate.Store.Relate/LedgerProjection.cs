@@ -286,7 +286,8 @@ public sealed partial class RelateMindStore
     {
         HarnessId.Copilot => "copilot", HarnessId.ClaudeCode => "claude-code", HarnessId.Codex => "codex", _ => throw Error(MindStoreError.InvalidInput, "Unknown harness.")
     };
-    private static Revision RevisionFrom(INode r, bool head = false) => new(r["id"].As<string>(), r["text"].As<string>(), r["basis"].As<string>(), r["state"].As<string>(), Date(r["at"]), head);
+    private static Revision RevisionFrom(INode r, bool head = false) => new(r["id"].As<string>(), r["text"].As<string>(), r["basis"].As<string>(), r["state"].As<string>(), Date(r["at"]), head,
+        r.Properties.TryGetValue("origin", out var origin) ? SharedMindValidation.Parse<SharedMindOrigin>(origin.As<string>()) : null);
     private async Task<Revision?> HeadAsync(IAsyncQueryRunner tx, string key)
     {
         var rows = await Rows(tx, "MATCH (w:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision {key:$key})-[:HEAD]->(r:Revision) RETURN r", new { workspace = options.Workspace, key });

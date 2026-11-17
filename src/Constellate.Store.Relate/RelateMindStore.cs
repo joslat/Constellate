@@ -8,7 +8,8 @@ using Neo4j.Driver;
 namespace Constellate.Store.Relate;
 
 public sealed record RelateStoreOptions(string Workspace, bool Replay = false,
-    string? MindDirectory = null, string? RelateBinaryPath = null, WorkspaceBootstrap? Bootstrap = null);
+    string? MindDirectory = null, string? RelateBinaryPath = null, WorkspaceBootstrap? Bootstrap = null,
+    SharedMindSourceBinding? SharedMind = null);
 
 /// <summary>One workspace, one host-owned writer. Domain changes and their immutable event commit together.</summary>
 public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
@@ -16,11 +17,13 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
     private readonly IDriver driver;
     private readonly RelateStoreOptions options;
     private readonly SemaphoreSlim writer = new(1, 1);
+    private SharedMindSourceBinding? sharedMind;
 
     private RelateMindStore(IDriver driver, RelateStoreOptions options)
     {
         this.driver = driver;
         this.options = options;
+        sharedMind = options.SharedMind;
     }
 
     public static async Task<RelateMindStore> OpenAsync(IDriver driver, RelateStoreOptions options, CancellationToken ct = default)
@@ -36,7 +39,7 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
         ct.ThrowIfCancellationRequested();
         await using var session = driver.AsyncSession();
         var versions = await Rows(session, "MATCH (s:ConstellateSchema {id:'constellate-ledger'}) RETURN s.version AS version,s.workspace AS workspace");
-        if (versions.Count > 1 || versions.Any(row => row["version"].As<long>() != 1))
+        if (versions.Count > 1 || versions.Any(row => row["version"].As<long>() is not (1 or 2)))
             throw Error(MindStoreError.DataIntegrityError, "Unsupported ledger schema version; store was not modified.");
         var bindings = await Rows(session, "MATCH (e:SceneEvent) RETURN DISTINCT e.workspace AS workspace");
         if (versions.Concat(bindings).Any(row => row["workspace"] is not null && row["workspace"].As<string>() != options.Workspace))
@@ -50,27 +53,56 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
         var workspaces = await Rows(session, "MATCH (w:Workspace) RETURN w.id AS id");
         if (workspaces.Any(row => row["id"].As<string>() != options.Workspace))
             throw Error(MindStoreError.Forbidden, "This store belongs to a different workspace.");
+        if (options.MindDirectory is not null && sharedMind is null)
+            throw Error(MindStoreError.Forbidden, "Shared-mind export requires a verified source binding.");
+        if (sharedMind is not null)
+        {
+            if (options.Replay || sharedMind.Identity.Workspace != options.Workspace || options.MindDirectory is null ||
+                !GitWorkspaceDiscovery.SamePath(options.MindDirectory, sharedMind.MindDirectory)) throw GitWorkspaceDiscovery.Conflict();
+            await sharedMind.ValidateAsync(ct);
+            var sources = await Rows(session, "MATCH (s:SharedMindSource {workspace:$workspace,source:$source}) RETURN s.identity AS identity,s.directory AS directory",
+                new { workspace = options.Workspace, source = sharedMind.Identity.SourceId });
+            if (sources.Count > 1) throw Error(MindStoreError.DataIntegrityError, "Shared-mind source identity is ambiguous.");
+            if (sources.Count == 1)
+            {
+                sharedMind = await sharedMind.WithPinnedAsync(JsonSerializer.Deserialize<MindSourceIdentity>(sources[0]["identity"].As<string>())!, ct);
+                if (!GitWorkspaceDiscovery.SamePath(sources[0]["directory"].As<string>(), options.MindDirectory)) throw GitWorkspaceDiscovery.Conflict();
+            }
+            else await sharedMind.ValidateInitialHeadAsync(ct);
+            var pending = await Rows(session, "MATCH (e:SceneEvent {workspace:$workspace}) WHERE e.export IN ['pending','conflict'] RETURN e.exportSource AS source",
+                new { workspace = options.Workspace });
+            if (pending.Any(row => row["source"] is null || row["source"].As<string>() != sharedMind.Identity.SourceId) || pending.Count != 0 && sources.Count != 1)
+                throw Error(MindStoreError.Conflict, "Pending export has no verified original source.");
+        }
+        var migrating = versions.Count == 1 && versions[0]["version"].As<long>() == 1;
+        if (migrating && sharedMind is null) throw Error(MindStoreError.Conflict, "Schema migration requires a verified original source.");
         using var resource = Assembly.GetExecutingAssembly().GetManifestResourceStream("Constellate.Store.Relate.schema.cypher")
             ?? throw new InvalidOperationException("Missing embedded schema.");
         using var reader = new StreamReader(resource);
-        foreach (var statement in (await reader.ReadToEndAsync(ct)).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        var schema = string.Join('\n', (await reader.ReadToEndAsync(ct)).Split('\n').Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal)));
+        foreach (var statement in schema.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             ct.ThrowIfCancellationRequested();
             await (await session.RunAsync(statement)).ConsumeAsync();
         }
         await Run(session, "MATCH (s:ConstellateSchema {id:'constellate-ledger'}) SET s.workspace=$workspace", new { workspace = options.Workspace });
+        if (migrating) await WriteAsync(async tx =>
+        {
+            await Run(tx, "MATCH (s:ConstellateSchema {id:'constellate-ledger'}) WHERE s.version=1 SET s.version=2,s.lifecycleVersion=coalesce(s.lifecycleVersion,0)");
+            return true;
+        }, ct);
         if (options.Bootstrap is not null)
         {
             await InitializeWorkspaceAsync(options.Bootstrap, ct);
         }
-        await RecoverExportsAsync(ct);
+        if (sharedMind is not null) await RecoverExportsAsync(ct);
     }
 
     public async Task<RecordedEvent> RecordAsync(SceneEvent observed, EventContext context, CancellationToken ct)
     {
         ValidateContext(observed, context);
         var recorded = await WriteAsync(tx => RecordInTransactionAsync(tx, observed, context, ct), ct);
-        if (recorded.Metadata.Export == ExportStatus.Pending) await TryExportAsync(recorded, ct);
+        if (recorded.Metadata.Export is ExportStatus.Pending or ExportStatus.Conflict) await TryExportAsync(recorded, ct);
         return (await ReadRecordedAsync(recorded.Event.SourceId, ct))!;
     }
 
@@ -138,11 +170,12 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
             workspace = options.Workspace, source = canonical.SourceId, seq,
             json = SceneEventJson.Serialize(canonical), content, owner = context.SourceOwner,
             receipt = id, projection = applied ? "applied" : "raw-only", export = ExportName(export), late,
+            exportSource = export == ExportStatus.Pending ? sharedMind?.Identity.SourceId : null,
             at = canonical.At.ToString("O"), composerWords = applied && context.Capabilities.HasFlag(EventCapabilities.ComposerWords),
             interaction = applied && canonical.Kind == SceneKind.TurnEnded && canonical.Payload.TryGetProperty("Interaction", out var words) ? Text(words, "id") : null,
             checkId = applied && canonical.Kind == SceneKind.CheckRecorded ? Text(canonical.Payload.GetProperty("Check"), "id") : null
         };
-        await Run(tx, "CREATE (e:SceneEvent {workspace:$workspace,sourceId:$source,seq:$seq,json:$json,content:$content,owner:$owner,receipt:$receipt,projection:$projection,export:$export,late:$late,at:datetime($at),composerWords:$composerWords}) SET e.interaction=$interaction,e.checkId=$checkId", values);
+        await Run(tx, "CREATE (e:SceneEvent {workspace:$workspace,sourceId:$source,seq:$seq,json:$json,content:$content,owner:$owner,receipt:$receipt,projection:$projection,export:$export,late:$late,at:datetime($at),composerWords:$composerWords}) SET e.interaction=$interaction,e.checkId=$checkId,e.exportSource=$exportSource", values);
         await Run(tx, "MATCH (s:ConstellateSchema {id:'constellate-ledger'}) SET s.lastSeq=$seq, s.lastAt=CASE WHEN s.lastAt IS NULL OR s.lastAt < datetime($at) THEN datetime($at) ELSE s.lastAt END", values);
         return new(canonical, new(id, options.Workspace, canonical.SourceId, seq), new(applied ? ProjectionDisposition.Applied : ProjectionDisposition.RawOnly, export, late));
     }

@@ -83,7 +83,7 @@ public sealed class ReplayController
     {
         if (!IsConnected) return;
         FollowingLive = true;
-        Scene = Document.At(Document.LastSequence);
+        Scene = Document.LiveAtFence();
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -91,13 +91,13 @@ public sealed class ReplayController
     {
         IsConnected = FeedAvailable = FollowingLive = true;
         ConnectionNotice = notice;
-        Scene = Document.At(Document.LastSequence);
+        Scene = Document.LiveAtFence();
     }
 
     internal void Receive(ReplayDocument document)
     {
         Document = document;
-        Scene = document.At(FollowingLive ? document.LastSequence : Scene.Seq);
+        Scene = FollowingLive ? document.LiveAtFence() : document.At(Scene.Seq);
         FeedAvailable = true;
         FeedError = null;
         Changed?.Invoke(this, EventArgs.Empty);

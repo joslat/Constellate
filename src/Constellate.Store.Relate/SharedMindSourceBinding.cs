@@ -53,6 +53,12 @@ public sealed class SharedMindSourceBinding
     internal Task<SharedMindSourceBinding> WithPinnedAsync(MindSourceIdentity identity, CancellationToken ct) =>
         OpenAsync(Identity.Workspace, location.Checkout, privateRoot, binary, identity, ct);
 
+    internal async Task ValidateInitialHeadAsync(CancellationToken ct)
+    {
+        var current = await OpenAsync(Identity.Workspace, location.Checkout, privateRoot, binary, ct: ct);
+        if (current.Identity != Identity) throw GitWorkspaceDiscovery.Conflict();
+    }
+
     internal async Task ValidateAsync(CancellationToken ct)
     {
         var current = await WithPinnedAsync(Identity, ct);
@@ -130,6 +136,11 @@ public sealed class SharedMindSourceBinding
     }
 
     private Task<Dictionary<string, byte[]>> WorkingFilesAsync(MaterializationBudget budget, CancellationToken ct) => ReadFilesAsync(MindDirectory, budget, ct);
+
+    internal static Task<Dictionary<string, byte[]>> PublicationFilesAsync(string directory, CancellationToken ct) =>
+        ReadFilesAsync(directory, new MaterializationBudget(), ct);
+    internal async Task<MindGraph> PublicationGraphAsync(Dictionary<string, byte[]> files, CancellationToken ct) =>
+        SharedMindValidation.Graph(await ReadGraphAsync(files, ct), requireWordLinks: true);
 
     private static async Task<Dictionary<string, byte[]>> ReadFilesAsync(string root, MaterializationBudget budget, CancellationToken ct)
     {
@@ -230,17 +241,6 @@ public sealed class SharedMindSourceBinding
                 var labels = row.GetProperty(field).EnumerateArray().Select(item => item.GetString()).ToArray();
                 return labels.Length == 1 && labels[0] is "Decision" or "Revision" or "Interaction" ? labels[0]! : throw GitWorkspaceDiscovery.Conflict();
             }
-            static DateTimeOffset Timestamp(JsonElement row)
-            {
-                var reported = Value(row, "at");
-                // Z explicitly reports UTC; an absent offset or sub-tick precision cannot be invented.
-                var normalized = reported.EndsWith('Z') ? reported[..^1] + "+00:00" : reported;
-                if (!DateTimeOffset.TryParseExact(normalized,
-                    ["yyyy-MM-dd'T'HH:mm:sszzz", "yyyy-MM-dd'T'HH:mm:ss.FFFFFFFzzz"], CultureInfo.InvariantCulture,
-                    DateTimeStyles.None, out var timestamp))
-                    throw new MindStoreException(MindStoreError.InvalidInput, "Shared-mind timestamp is invalid or has unsupported precision.");
-                return timestamp;
-            }
             foreach (var document in rows.Where(row => row.RootElement.TryGetProperty("labels", out _)))
             {
                 var row = document.RootElement; var label = Label(row, "labels");
@@ -251,8 +251,8 @@ public sealed class SharedMindSourceBinding
                 if (!files.TryGetValue(path, out var content)) throw GitWorkspaceDiscovery.Conflict();
                 notes.Add(new(label, identity, path, Hash(content)));
                 if (label == "Decision") { if (!decisions.TryAdd(identity, (Value(row, "scope"), null))) throw GitWorkspaceDiscovery.Conflict(); }
-                else if (label == "Revision") revisions.Add(new(identity, Value(row, "text"), Value(row, "basis"), Value(row, "state"), Timestamp(row)));
-                else interactions.Add(new(identity, Value(row, "author"), Value(row, "text"), Timestamp(row)));
+                else if (label == "Revision") revisions.Add(new(identity, Value(row, "text"), Value(row, "basis"), Value(row, "state"), ParseTimestamp(Value(row, "at"))));
+                else interactions.Add(new(identity, Value(row, "author"), Value(row, "text"), ParseTimestamp(Value(row, "at"))));
             }
             foreach (var document in rows.Where(row => row.RootElement.TryGetProperty("fromLabels", out _)))
             {
@@ -274,7 +274,7 @@ public sealed class SharedMindSourceBinding
         finally { foreach (var row in rows) row.Dispose(); }
     }
 
-    private static void CreatePrivate(string path)
+    internal static void CreatePrivate(string path)
     {
         if (OperatingSystem.IsWindows())
         {
@@ -305,6 +305,14 @@ public sealed class SharedMindSourceBinding
     }
     private static string Oid(string value) => value.Length is 40 or 64 && value.All(char.IsAsciiHexDigit) ? value : throw GitWorkspaceDiscovery.Conflict();
     internal static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
+    internal static DateTimeOffset ParseTimestamp(string reported)
+    {
+        var normalized = reported.EndsWith('Z') ? reported[..^1] + "+00:00" : reported;
+        if (!DateTimeOffset.TryParseExact(normalized, ["yyyy-MM-dd'T'HH:mm:sszzz", "yyyy-MM-dd'T'HH:mm:ss.FFFFFFFzzz"],
+            CultureInfo.InvariantCulture, DateTimeStyles.None, out var timestamp))
+            throw new MindStoreException(MindStoreError.InvalidInput, "Shared-mind timestamp is invalid or has unsupported precision.");
+        return timestamp;
+    }
     internal static string Digest(IReadOnlyDictionary<string, byte[]> files)
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);

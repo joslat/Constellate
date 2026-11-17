@@ -1,0 +1,236 @@
+# Source-bound publisher: R7 review candidate
+
+Store-only work from prepared `cc6edf18a91639d145213b7ccd6e5db6539cee64`.
+This is not full B7, file-candidate approval, App integration or platform acceptance.
+The first tested candidate `297ee18` had two required findings: logical subdirectory/ancestor
+policy loss and a missing fresh Git-binding check after staging/at publication/acknowledgement.
+The separately authorized correction below implements both; independent rechecks and platform
+evidence remain acceptance prerequisites. Its earlier112 passing tests did not close them.
+All runtime inputs are controlled owned repositories and the checksum-pinned Relate binary;
+no actual Root data, native Copilot/model/auth/UI or reference project is involved.
+
+## Initial durable regressions
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~MindPublisherTests --logger "trx;LogFileName=publisher-red.trx" --results-directory .relate/publisher-review --logger "console;verbosity=minimal"
+```
+
+Original `40220` settled exit1:0passed/2failed. The successful old export left the source
+checkpoint digest stale; the other original approval remained Conflict after the unrelated
+dirty note reverted and reconciled. Both were actual owned Relate/API/filesystem cases.
+No compilation/setup failure is counted as RED.
+
+The identical command with `publisher-first-green.trx` ran as original `39982` after the first
+implementation and settled exit0:2passed/0failed/0skipped (console duration23s). Durable logs,
+TRX and exit-code files are retained in this worktree's ignored `.relate/publisher-review`.
+Those two cases established only the first implementation, not the expanded requirements below.
+
+## Authority and publication protocol
+
+The selected immutable `SharedMindSourceBinding`, durable source identity/directory and original
+event `exportSource` must agree before recovery. Startup checks pending AND conflicted events;
+an unknown/different-source intent cannot be retargeted to another linked checkout. There is
+no fallback to `ConstellateSchema.mindHash/exportHash/exportBackup`, no old-stage enumeration
+and no path/content-hash adoption of a legacy intent. Unsupported old scope stays untouched or
+conflicted. Each store owner retains its one selected source for its lifetime; trusted composition
+still owns exclusive working-store/driver lifetime.
+
+A private typed intent on that source records its exact identity/version/observed digest,
+canonical snapshot fence, bounded target graph/digest and exact owned stage/backup paths. The
+existing serialized writer captures the working graph; fixed native export writes parameters
+inside a fresh private envelope. Source readback validates both protected bytes and exact typed
+values against that working snapshot. Row/file/graph/byte bounds and framed hashing are reused;
+only the exact known engine entries/derived views are excluded, without a `.cypherlite*` prefix
+exemption. Existing configuration bytes, including BOM/CRLF, stay exact; a newly created ignore
+contains `.cypherlite/`, `*.lock` and the exact `.cypherlite.writer` line.
+
+The intent commits before either directory rename. A second serialized transaction checks the
+source version, canonical fence, current bytes and supported metadata before publishing. A
+post-rename comparison of the ACTUAL displaced directory rejects a final-check-to-move edit;
+if the destination is still absent that original displaced object can be restored without
+overwriting a newer object. Private stages/backups are retained on interruption. Existing target
+paths are never fixed up with post-install ACL/mode setters. Data changes around rename/ack
+reject success and leave later bytes intact. This is checked observation plus retained backups,
+not an atomic filesystem compare-and-swap or a universal concurrent-save guarantee.
+
+Recovery recognizes a target already installed at the exact intent digest, or resumes the
+original source-bound prepared rename. An obsolete PRE-rename intent can be abandoned only
+when the source again matches its current protected checkpoint; its private bytes remain, while
+the original approval can prepare against current facts. A conflicted event is still retryable.
+Unknown/changed bytes remain blocked until a fresh trusted reconciliation or explicit restoration;
+they never become a new export baseline by being observed dirty. Reconciliation's old immutable
+requests remain read-only. A caller performs fresh reconciliation, then explicit recovery; normal
+session approval already invokes recovery. No background retry framework is added.
+
+Any pending note candidate blocks the entire selected vault. Resolved-but-unpublished records
+are ready for the NEXT approval cohort; this increment does not create such resolutions or
+approve file candidates. Successful acknowledgement atomically advances that source's known
+Published/Observed graph, digests, note checkpoints and lifecycle version, clears covered intent
+state and marks only same-source approvals covered by its canonical fence successful. The
+original imported baseline/pin/Origin claims and every canonical JSON/Seq/receipt remain unchanged.
+Already-published resolved candidates are excluded from the current-only overlay while their
+operational history remains. Actual captured/reconciled/reopened output therefore recognizes
+authorized new words, state changes and heads without treating them as a manual structural edit.
+
+## Supported access metadata
+
+The owned stage receives the checked destination directory DACL (Windows) or mode (Linux/macOS)
+and existing configuration/logical-note file policy BEFORE rename. First creation observes a
+fresh owned empty sibling's inherited policy and checks the original parent again. It changes
+no existing caller directory. Windows uses supported BCL access descriptors, rejects null DACLs
+and requires an exact access-SDDL round trip; unsupported preservation fails closed. Directory
+owner/group, SACL, timestamps and extended attributes are not claimed preserved by this scope.
+The source/displaced object's original supported policy is checked, not rewritten over newer C.
+
+The outer GUID envelope stays owner-private. An inner owned parent supplies the checked
+destination inheritance policy while the stage remains hidden by that envelope, so native
+inheritance need not substitute the envelope's unrelated private policy. This does not copy
+Host ACL machinery or introduce a reverse project dependency. Windows inherited/protected
+directory and configuration cases ran. Unix mode branches are implemented but unrun here;
+changed-source platform checks remain required. Raw descriptors/SIDs/paths are private store
+metadata and are never added to event JSON, tools, exceptions or public lifecycle results.
+
+## Expanded evidence, failures and final verification
+
+The first expanded command ran no tests because CA1416 rejected platform APIs inside lambdas
+(`6173fd`). Replacing those with guarded loops preserved the platform checks and warnings-as-errors.
+Expanded original `92702` then settled exit1:1passed/14failed of15 (95.9093s TRX timestamps).
+The supported-access round-trip guard rejected native inherited-policy publication before the
+expected interruption boundaries; the protected access case passed. These failures were retained.
+After the inner owned-parent preparation, the focused access command below passed2/0/0,exit0,
+12.6534s TRX timestamps (original `40586`). No effective-access equivalence or kernel cause is inferred.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~PublicationPreservesDirectoryAndExistingConfigurationAccess --logger "trx;LogFileName=publisher-access-v3.trx" --results-directory .relate/publisher-review --logger "console;verbosity=minimal"
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~MindPublisherTests|FullyQualifiedName~RestartRecoversPendingExport|FullyQualifiedName~FailedMarkdownStage|FullyQualifiedName~GitIgnoreEditsParticipate|FullyQualifiedName~VaultRecoveryCannotConfuse|FullyQualifiedName~UnsupportedMindFiles" --logger "trx;LogFileName=publisher-affected-v4.trx" --results-directory .relate/publisher-review --logger "console;verbosity=minimal"
+```
+
+Affected original `45748` settled exit1:21passed/1failed of22,137.0179s TRX timestamps. Its one
+new canonical-fence fixture injected an invalid generic HarnessObserved payload, which the
+closed schema correctly refused before any Seq advance. This is fixture setup failure, not a
+product RED. It now uses a valid raw UsageRead; no validation or expected Pending assertion was
+weakened. The final source also compares staged literal values against the bounded working
+snapshot and checks durable identity consistency. The old global-hash lost-ack simulation was
+replaced by genuine retained-intent/rename boundaries with actual child stop/start.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --logger "trx;LogFileName=publisher-full-v5.trx" --results-directory .relate/publisher-review --logger "console;verbosity=minimal"
+```
+
+Original `82341` settled exit0:112passed/0failed/0skipped,143.4458s between TRX run timestamps
+(console duration2m22s). All17 new publisher cases passed in that same TRX, including the
+corrected fence case. Existing source timestamp/privacy, pointer limits, Core atomicity/retries,
+staged-failure, conflict and legacy approval tests also ran. Saved exit files and decoded TRX
+counters agree. Production/tests were unchanged after this build; only this note was completed.
+No full run is repeated to obtain a prettier focused label.
+
+The17 new cases cover A approval while B is dirty, B revert and original conflict retry, exact
+words/config/receipts, published capture/reconcile/reopen, immutable imported state, four durable
+interruption boundaries with actual Relate restart, cancellation after intent, late prefixed
+files and later edits after rename/at acknowledgement, the final-check-to-rename gap, a later
+canonical fence and linked-source no-repoint. Controlled evidence inputs use actual owned file
+bytes and synthetic failure facts, not a claimed recovery measurement or live harness recording.
+
+At this first-candidate checkpoint, independent reviews, solution/Host/App integration, authored
+replay and changed-source CI had not run. Power-loss/fsync, arbitrary filesystem adversaries, ownership/SACL/
+extended-metadata preservation, full stable-home/clone acceptance and actual file-candidate
+composer approval are not established. No protected contract/schema, Host, App, Root docs,
+actual Root data/ACL, native SDK/auth/model/UI or reference project was changed or executed.
+
+## Required review correction cohort
+
+The immutable first candidate is `297ee1853b3d09a750385f3a44127c01611f6310`. Independent design
+and correctness reviews identified exactly the two required boundaries below. Their original
+evidence remains distinct from the first112-case suite.
+
+### Directory and ancestor access
+
+Original `2588` ran the new real Windows owned-directory regression against the first candidate
+and settled exit1:0passed/1failed, `concept_directory_access_broadened`. A protected Revision
+directory became accessible through the public root policy despite the file/root-only checks.
+The correction captures/rechecks existing concept/ancestor directories, applies their policies
+in parent-first order inside the private stage before file policies, and checks actual displaced
+directory access. New version files inherit the supported existing concept policy. No installed
+target setter or global ACL/ownership/xattr operation is added. Guarded Unix assertions retain
+the0755 root/0700 concept case; they have not executed on this Windows host.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~PublicationPreservesExistingConceptDirectoryAccess --logger "trx;LogFileName=publisher-directory-red.trx" --results-directory .relate/publisher-review --logger "console;verbosity=minimal"
+```
+
+An interim fail-closed relocation guard prevented flattening a nested source out of a private
+ancestor. The owned pinned adapter check `23430` passed1/0/0 and established that clean nested
+input IS accepted; permanent rejection would have cut the accepted scope. The test was therefore
+strengthened to require successful publication, exact history/words, successor namespace,
+ancestor policy and later capture/reconciliation. That new requirement failed as original
+`84238`,exit1:0passed/1failed while the guard still returned Conflict.
+
+The exporter now keeps known node-name/path projections and places new revision versions in
+their known decision/head namespace; IDs/words remain independent of filenames. The pinned
+producer/readback actually supports that layout. Original `64872` then passed1/0/0,exit0
+(console12s) with a private nested historical note, an actual normal session-proposal approval,
+successful export, preserved original/successor paths and access, and later reconciliation.
+This is successful supported input, not a metadata scope cut or a fallback text/filename parser.
+
+### Fresh Git binding
+
+Original `60544` ran three owned same-checkout/same-bytes branch-switch cases and settled
+exit1:0passed/3failed. Switching at IntentCommitted, BeforeRename or BeforeAcknowledgement
+incorrectly yielded Succeeded. The test positively checks that checkout switched while the
+protected bytes remained identical; neither path nor digest proves the original branch binding.
+
+The immutable selected binding is now freshly validated after native stage/readback, at
+recovery entry, before original/target/backup moves and before installed-target acknowledgement.
+A final content comparison follows that acknowledgement check. A wrong current branch leaves
+the actual approval/receipt and original source intent intact, without a success claim; recovery
+under the original restored binding succeeds. This is bounded checked observation, not an
+atomic Git-ref/filesystem transaction, arbitrary branch adoption or another model/session action.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~SameCheckoutSameBytesBranchSwitch --logger "trx;LogFileName=publisher-branch-red.trx" --results-directory .relate/publisher-review --logger "console;verbosity=minimal"
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~PublicationPreservesExistingConceptDirectoryAccess|FullyQualifiedName~SameCheckoutSameBytesBranchSwitch" --logger "trx;LogFileName=publisher-review-repairs-green.trx" --results-directory .relate/publisher-review --logger "console;verbosity=minimal"
+```
+
+Combined original `9113` settled exit0:4passed/0failed/0skipped (console40s). It preceded the
+successful nested-layout extension and the extra fresh-binding checks immediately before
+backup restoration.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-build --no-restore --filter "FullyQualifiedName~MindPublisherTests|FullyQualifiedName~RestartRecoversPendingExport|FullyQualifiedName~FailedMarkdownStage|FullyQualifiedName~GitIgnoreEditsParticipate|FullyQualifiedName~VaultRecoveryCannotConfuse|FullyQualifiedName~UnsupportedMindFiles" --logger "trx;LogFileName=publisher-repaired-affected.trx" --results-directory .relate/publisher-review --logger "console;verbosity=minimal"
+```
+
+Corrected affected original `61705` settled exit0:27passed/0failed/0skipped,243.2233s between
+TRX run timestamps (console4m2s). This covers all22 publisher cases, including successful nested
+publication/capture/reconciliation, directory policy, three branch-switch boundaries, and the
+five selected existing export/integrity cases. The saved exit code, individual outcomes and
+TRX counters agree. Production/tests were unchanged after the compiled nested-layout check;
+only an explanatory code comment and this verification note changed after the affected run.
+At this affected-check checkpoint the corrected full suite was held for the two narrow
+independent rechecks. This27-case result did not replace full integration/platform evidence.
+
+## Reviewed full local result
+
+Both independent source rechecks closed at `2a10d677a8380c8c3a8468e176ddafe5e1bf4fbf` with
+no required remaining findings. Correctness verified the two directory/source-binding repairs,
+paths and receipt preservation; design verified layout/access preservation and the private
+helpers. Existing Interaction layouts/access remain preserved. A first-created Interaction uses
+the checked concept/root creation policy; deriving another ACL from a separate Revision namespace
+would invent policy and is outside this preservation scope.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --logger "trx;LogFileName=publisher-reviewed-full.trx" --results-directory .relate/publisher-review --logger "console;verbosity=minimal"
+```
+
+This command rebuilt that exact reviewed source and ran once as original `13479`. It settled
+exit0:117passed/0failed/0skipped,208.4986s between TRX run timestamps (console3m27s). All22
+publisher cases and all95 existing Store cases passed. The saved log, explicit exit file, TRX
+counters and individual outcomes agree. The seven code/test hashes remained identical before
+and after the run; the protected schema hash remains
+`E8AF47F9F51C2B3FDC3EC94BA0AFC1083A93DB2926C73DA5155B85C32373A75C`.
+Only this evidence note changed afterward.
+
+This closes the reviewed local publisher increment, not coherent Main/caller integration or
+full B7. Solution/Host/App integration, authored replay, changed-source Windows/macOS/Linux CI,
+actual file-candidate approval, native SDK/model/UI and Root user-data publication remain unrun
+for this increment. Unix mode assertions have not executed on this Windows host. No additional
+unchanged full run is used to extend that evidence scope.

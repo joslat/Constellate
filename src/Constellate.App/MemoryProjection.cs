@@ -42,7 +42,7 @@ public static class MemoryProjection
         return keys.Length == 1 ? keys[0] : null;
     }
 
-    public static string Basis(RuleNode? revision) => revision?.Basis switch
+    public static string Basis(RuleNode? revision) => revision?.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim" : revision?.Basis switch
     {
         "user-stated" => "Said by you", "agent-inferred" => "An assumption", "tool-observed" => "Observed", _ => "not reported"
     };

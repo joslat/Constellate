@@ -1,0 +1,464 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using Constellate.Contracts;
+using Xunit;
+
+namespace Constellate.Store.Relate.Tests;
+
+public sealed class MindPublisherTests
+{
+    [Fact]
+    public async Task AValidatedNestedNotePublishesWithoutEscapingItsExistingAncestorPolicy()
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrap: true);
+        await using var repo = await SharedMindSourceTests.SourceRepository.CreateAsync();
+        await repo.WriteMindAsync("Nested historical words.");
+        var previous = Path.Combine(repo.Checkout, ".mind", "Revision", "revision.md");
+        var nested = Path.Combine(repo.Checkout, ".mind", "Revision", "private", "revision.md");
+        Directory.CreateDirectory(Path.GetDirectoryName(nested)!);
+        string? policy = null;
+        if (OperatingSystem.IsWindows())
+        {
+            var access = new DirectorySecurity(); access.SetAccessRuleProtection(true, false);
+            access.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl,
+                InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+            new DirectoryInfo(Path.GetDirectoryName(nested)!).SetAccessControl(access);
+            policy = new DirectoryInfo(Path.GetDirectoryName(nested)!).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+        }
+        else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+            File.SetUnixFileMode(Path.GetDirectoryName(nested)!, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        await File.WriteAllTextAsync(nested, (await File.ReadAllTextAsync(previous)).Replace("name: revision", "name: private/revision", StringComparison.Ordinal));
+        File.Delete(previous);
+        var decision = Path.Combine(repo.Checkout, ".mind", "Decision", "rule.md");
+        await File.WriteAllTextAsync(decision, (await File.ReadAllTextAsync(decision)).Replace("Revision/revision", "Revision/private/revision", StringComparison.Ordinal));
+        await repo.CommitAsync();
+        var source = await repo.BindAsync(fixture.BinaryPath);
+        var snapshot = await source.CaptureAsync();
+        Assert.Contains(snapshot.Observed.Notes, n => n.RelativePath == "Revision/private/revision.md");
+        await using var store = await RelateMindStore.OpenAsync(fixture.Driver, new("checkpoint-lab", MindDirectory: source.MindDirectory,
+            RelateBinaryPath: fixture.BinaryPath, SharedMind: source));
+        await store.ReconcileMindAsync(snapshot, new(source.Identity, 0), default);
+        await StartAsync(store);
+        var evidence = await ControlledEvidenceAsync(store, repo.Checkout);
+        var proposal = await store.ProposeRevisionAsync(new("checkpoint-lab", "publisher-session"), "rule", "Proposed successor.", [new(evidence)], default);
+        var approved = await ApproveAsync(store, proposal.Id, "nested-words", "New actual approval does not widen historical ancestor access.");
+        Assert.Equal(ExportStatus.Succeeded, (await store.ReadEventsAsync(0, 100, default)).Items.Last().Metadata.Export);
+        var published = await source.CaptureAsync();
+        Assert.Contains(published.Observed.Notes, n => n.Identity == "r1" && n.RelativePath == "Revision/private/revision.md");
+        Assert.Contains(published.Observed.Notes, n => n.Identity == approved.Id && n.RelativePath.StartsWith("Revision/private/", StringComparison.Ordinal));
+        Assert.Equal("Nested historical words.", published.Observed.Revisions.Single(r => r.Id == "r1").Text);
+        Assert.Equal(approved.Text, published.Observed.Revisions.Single(r => r.Id == approved.Id).Text);
+        if (OperatingSystem.IsWindows())
+            Assert.True(policy == new DirectoryInfo(Path.GetDirectoryName(nested)!).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access), "nested_directory_access_changed");
+        else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+            Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(Path.GetDirectoryName(nested)!));
+        var checkpoint = Assert.Single((await store.ReadSharedMindStateAsync(default)).Sources);
+        Assert.Empty((await store.ReconcileMindAsync(published, new(source.Identity, checkpoint.Version), default)).CandidateIds);
+    }
+    [Theory]
+    [InlineData("IntentCommitted")]
+    [InlineData("BeforeRename")]
+    [InlineData("BeforeAcknowledgement")]
+    public async Task SameCheckoutSameBytesBranchSwitchCannotRetargetAnOriginalPublication(string boundary)
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrap: true);
+        await using var repo = await SharedMindSourceTests.SourceRepository.CreateAsync();
+        await repo.WriteMindAsync("Original checked-in history."); await repo.CommitAsync();
+        var source = await repo.BindAsync(fixture.BinaryPath);
+        await using var store = await RelateMindStore.OpenAsync(fixture.Driver, new("checkpoint-lab", MindDirectory: source.MindDirectory,
+            RelateBinaryPath: fixture.BinaryPath, SharedMind: source));
+        await store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, 0), default);
+        var original = SharedMindSourceBinding.Digest(await SharedMindSourceBinding.PublicationFilesAsync(source.MindDirectory, default));
+        await StartAsync(store);
+        var proposed = await store.ProposeRevisionAsync(new("checkpoint-lab", "publisher-session"), "new-rule", "Assumption.", [], default);
+        var switched = false;
+        store.PublicationProbe = async phase =>
+        {
+            if (phase.ToString() != boundary) return;
+            var before = SharedMindSourceBinding.Digest(await SharedMindSourceBinding.PublicationFilesAsync(source.MindDirectory, default));
+            await repo.GitAsync("checkout", "--quiet", "-b", "other");
+            Assert.Equal(before, SharedMindSourceBinding.Digest(await SharedMindSourceBinding.PublicationFilesAsync(source.MindDirectory, default)));
+            switched = true;
+        };
+        await ApproveAsync(store, proposed.Id, "branch-words", "Approved only for the originally bound source.");
+        Assert.True(switched);
+        var approval = (await store.ReadEventsAsync(0, 100, default)).Items.Last();
+        Assert.Equal(ExportStatus.Conflict, approval.Metadata.Export);
+        if (boundary != "BeforeAcknowledgement")
+            Assert.Equal(original, SharedMindSourceBinding.Digest(await SharedMindSourceBinding.PublicationFilesAsync(source.MindDirectory, default)));
+        store.PublicationProbe = null;
+        await repo.GitAsync("checkout", "--quiet", "main");
+        await store.RecoverExportsAsync();
+        var recovered = (await store.ReadEventsAsync(0, 100, default)).Items.Last();
+        Assert.Equal(ExportStatus.Succeeded, recovered.Metadata.Export);
+        Assert.Equal(approval.Receipt, recovered.Receipt);
+    }
+    [Fact]
+    public async Task PublicationPreservesExistingConceptDirectoryAccessForNewVersionFiles()
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
+        var source = fixture.Binding!; Directory.CreateDirectory(source.MindDirectory);
+        var concept = Path.Combine(source.MindDirectory, "Revision"); Directory.CreateDirectory(concept);
+        await File.WriteAllTextAsync(Path.Combine(source.MindDirectory, ".gitignore"), "# controlled inherited-policy fixture\n");
+        string? policy = null;
+        if (OperatingSystem.IsWindows())
+        {
+            var access = new DirectorySecurity(); access.SetAccessRuleProtection(true, false);
+            access.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl,
+                InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+            new DirectoryInfo(concept).SetAccessControl(access);
+            policy = new DirectoryInfo(concept).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+        }
+        else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        {
+            File.SetUnixFileMode(source.MindDirectory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
+                UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+            File.SetUnixFileMode(concept, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+        await fixture.Store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, 1), default);
+        await StartAsync(fixture.Store);
+        var candidate = await fixture.Store.ProposeRevisionAsync(new("checkpoint-lab", "publisher-session"), "rule", "Assumption.", [], default);
+        await ApproveAsync(fixture.Store, candidate.Id, "concept-access", "New version retains its concept directory privacy.");
+        Assert.Equal(ExportStatus.Succeeded, (await fixture.Store.ReadEventsAsync(0, 100, default)).Items.Last().Metadata.Export);
+        Assert.NotEmpty(Directory.GetFiles(concept, "*.md"));
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.True(policy == new DirectoryInfo(concept).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access), "concept_directory_access_broadened");
+            foreach (var path in Directory.GetFiles(concept, "*.md"))
+                foreach (FileSystemAccessRule rule in new FileInfo(path).GetAccessControl().GetAccessRules(true, true, typeof(SecurityIdentifier)))
+                    Assert.True(rule.AccessControlType != AccessControlType.Allow || rule.IdentityReference.Equals(WindowsIdentity.GetCurrent().User!), "new_file_inherited_unrelated_access");
+        }
+        else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+            Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(concept));
+    }
+    [Fact]
+    public async Task FinalCheckToRenameEditIsRetainedInItsActualDisplacedDirectory()
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
+        var source = fixture.Binding!; Directory.CreateDirectory(source.MindDirectory);
+        var ignore = Path.Combine(source.MindDirectory, ".gitignore"); const string initial = "# original config\n";
+        await File.WriteAllTextAsync(ignore, initial);
+        await fixture.Store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, 1), default);
+        await StartAsync(fixture.Store);
+        var candidate = await fixture.Store.ProposeRevisionAsync(new("checkpoint-lab", "publisher-session"), "rule", "Assumption.", [], default);
+        const string later = "# installed after final check\n";
+        fixture.Store.PublicationProbe = async phase => { if (phase == RelateMindStore.PublicationBoundary.BeforeRename) await File.WriteAllTextAsync(ignore, later); };
+        await ApproveAsync(fixture.Store, candidate.Id, "race-words", "Actual approved words survive a race.");
+        var before = (await fixture.Store.ReadEventsAsync(0, 100, default)).Items;
+        Assert.Equal(ExportStatus.Conflict, before.Last().Metadata.Export);
+        Assert.Equal(later, await File.ReadAllTextAsync(ignore));
+        fixture.Store.PublicationProbe = null;
+        await File.WriteAllTextAsync(ignore, initial);
+        await fixture.Store.RecoverExportsAsync();
+        var after = (await fixture.Store.ReadEventsAsync(0, 100, default)).Items;
+        Assert.Equal(ExportStatus.Succeeded, after.Last().Metadata.Export);
+        Assert.Equal(before.Last().Receipt, after.Last().Receipt);
+    }
+
+    [Fact]
+    public async Task CanonicalAdvanceAfterStagingCannotPublishItsOlderSnapshot()
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
+        await StartAsync(fixture.Store);
+        var candidate = await fixture.Store.ProposeRevisionAsync(new("checkpoint-lab", "publisher-session"), "rule", "Assumption.", [], default);
+        fixture.Store.PublicationProbe = async phase =>
+        {
+            if (phase != RelateMindStore.PublicationBoundary.IntentCommitted) return;
+            var observed = Event(SceneKind.UsageRead, new { controlled = true });
+            await fixture.Store.RecordAsync(observed, Context(observed, EventCapabilities.None), default);
+        };
+        await ApproveAsync(fixture.Store, candidate.Id, "fence-words", "Approved before a later canonical observation.");
+        var before = (await fixture.Store.ReadEventsAsync(0, 100, default)).Items;
+        var approval = Assert.Single(before, e => e.Event.Kind == SceneKind.InputAnswered);
+        Assert.Equal(ExportStatus.Pending, approval.Metadata.Export);
+        Assert.False(Directory.Exists(fixture.Binding!.MindDirectory));
+        fixture.Store.PublicationProbe = null; await fixture.Store.RecoverExportsAsync();
+        var after = (await fixture.Store.ReadEventsAsync(0, 100, default)).Items;
+        var recovered = Assert.Single(after, e => e.Event.Kind == SceneKind.InputAnswered);
+        Assert.Equal(ExportStatus.Succeeded, recovered.Metadata.Export);
+        Assert.Equal(approval.Receipt, recovered.Receipt); Assert.Equal(before.Count, after.Count);
+    }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PublicationPreservesDirectoryAndExistingConfigurationAccessWithoutAPostInstallSetter(bool protectedPolicy)
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
+        var directory = fixture.Binding!.MindDirectory; Directory.CreateDirectory(directory);
+        var ignore = Path.Combine(directory, ".gitignore"); await File.WriteAllTextAsync(ignore, "# private controlled config\r\n");
+        string? expectedDirectory = null, expectedFile = null; UnixFileMode? expectedMode = null;
+        if (OperatingSystem.IsWindows())
+        {
+            if (protectedPolicy)
+            {
+                var policy = new DirectorySecurity(); policy.SetAccessRuleProtection(true, false);
+                policy.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl,
+                    InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+                new DirectoryInfo(directory).SetAccessControl(policy);
+            }
+            expectedDirectory = new DirectoryInfo(directory).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+            expectedFile = new FileInfo(ignore).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+        }
+        else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        { expectedMode = protectedPolicy ? UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute : UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute | UnixFileMode.GroupRead | UnixFileMode.GroupExecute;
+            File.SetUnixFileMode(directory, expectedMode.Value); File.SetUnixFileMode(ignore, UnixFileMode.UserRead | UnixFileMode.UserWrite); }
+        await fixture.Store.ReconcileMindAsync(await fixture.Binding.CaptureAsync(), new(fixture.Binding.Identity, 1), default);
+        await StartAsync(fixture.Store);
+        var candidate = await fixture.Store.ProposeRevisionAsync(new("checkpoint-lab", "publisher-session"), "rule", "Assumption.", [], default);
+        await ApproveAsync(fixture.Store, candidate.Id, "access-words", "Actual publication with preserved access.");
+        Assert.Equal(ExportStatus.Succeeded, (await fixture.Store.ReadEventsAsync(0, 100, default)).Items.Last().Metadata.Export);
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.True(expectedDirectory == new DirectoryInfo(directory).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access), "directory_access_changed");
+            Assert.True(expectedFile == new FileInfo(ignore).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access), "configuration_access_changed");
+        }
+        else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        { Assert.Equal(expectedMode, File.GetUnixFileMode(directory)); Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(ignore)); }
+    }
+    [Theory]
+    [InlineData("IntentCommitted")]
+    [InlineData("OriginalMoved")]
+    [InlineData("TargetMoved")]
+    [InlineData("BeforeAcknowledgement")]
+    public async Task OriginalSourceIntentRecoversAcrossActualChildRestart(string boundaryName)
+    {
+        var boundary = Enum.Parse<RelateMindStore.PublicationBoundary>(boundaryName);
+        await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
+        var source = fixture.Binding!; Directory.CreateDirectory(source.MindDirectory);
+        await StartAsync(fixture.Store);
+        var candidate = await fixture.Store.ProposeRevisionAsync(new("checkpoint-lab", "publisher-session"), "rule", "Assumption.", [], default);
+        var reached = false;
+        fixture.Store.PublicationProbe = phase =>
+        { if (phase == boundary) { reached = true; throw new IOException("controlled_publication_interruption"); } return Task.CompletedTask; };
+        const string words = "Durable exact words after interrupted publication.";
+        await ApproveAsync(fixture.Store, candidate.Id, "restart-words", words);
+        Assert.True(reached);
+        var before = (await fixture.Store.ReadEventsAsync(0, 100, default)).Items;
+        Assert.Equal(ExportStatus.Pending, before.Last().Metadata.Export);
+        await fixture.Store.DisposeAsync(); await fixture.Process.DisposeAsync();
+        await using var process = await RelateProcess.StartAsync(new(fixture.BinaryPath, Path.Combine(fixture.Directory, ".relate", "store")));
+        await using var recovered = await RelateMindStore.OpenAsync(process.Driver, new("checkpoint-lab", MindDirectory: source.MindDirectory,
+            RelateBinaryPath: fixture.BinaryPath, SharedMind: source));
+        var after = (await recovered.ReadEventsAsync(0, 100, default)).Items;
+        Assert.Equal(ExportStatus.Succeeded, after.Last().Metadata.Export);
+        Assert.Equal(before.Last().Receipt, after.Last().Receipt); Assert.Equal(before.Count, after.Count);
+        Assert.Equal(words, Assert.Single(await recovered.ListDecisionsAsync(null, default)).Head.Text);
+        var state = Assert.Single((await recovered.ReadSharedMindStateAsync(default)).Sources);
+        Assert.Equal(state.PublishedDigest, (await source.CaptureAsync()).ObservedDigest);
+    }
+
+    [Theory]
+    [InlineData(".cypherlite-secret.md")]
+    [InlineData(".cypherlite-secret.txt")]
+    [InlineData("Revision/.cypherlite/unknown.txt")]
+    public async Task UnobservedPrefixedFilesBlockWithoutLossAndOriginalConflictRemainsRetryable(string relative)
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
+        var source = fixture.Binding!;
+        Directory.CreateDirectory(source.MindDirectory);
+        var ignore = Path.Combine(source.MindDirectory, ".gitignore");
+        var config = new byte[] { 0xef, 0xbb, 0xbf }.Concat(System.Text.Encoding.UTF8.GetBytes("# exact config\r\n.cypherlite/\r\n")).ToArray();
+        await File.WriteAllBytesAsync(ignore, config);
+        await fixture.Store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, 1), default);
+        await StartAsync(fixture.Store);
+        var candidate = await fixture.Store.ProposeRevisionAsync(new("checkpoint-lab", "publisher-session"), "rule", "Assumption.", [], default);
+        var path = Path.Combine(source.MindDirectory, relative.Replace('/', Path.DirectorySeparatorChar));
+        const string retained = "Unobserved controlled source must survive.";
+        fixture.Store.PublicationProbe = async phase =>
+        { if (phase == RelateMindStore.PublicationBoundary.IntentCommitted) { Directory.CreateDirectory(Path.GetDirectoryName(path)!); await File.WriteAllTextAsync(path, retained); } };
+        await ApproveAsync(fixture.Store, candidate.Id, "late-words", "Exact authorized sentence.");
+        Assert.Equal(retained, await File.ReadAllTextAsync(path));
+        Assert.Equal(config, await File.ReadAllBytesAsync(ignore));
+        Assert.Equal(ExportStatus.Conflict, (await fixture.Store.ReadEventsAsync(0, 100, default)).Items.Last().Metadata.Export);
+        fixture.Store.PublicationProbe = null;
+        File.Delete(path);
+        await fixture.Store.RecoverExportsAsync();
+        Assert.Equal(ExportStatus.Succeeded, (await fixture.Store.ReadEventsAsync(0, 100, default)).Items.Last().Metadata.Export);
+        Assert.Equal(config, await File.ReadAllBytesAsync(ignore));
+    }
+
+    [Fact]
+    public async Task CancellationAfterDurableIntentKeepsCommittedApprovalAndCanRecoverWithoutResending()
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
+        await StartAsync(fixture.Store);
+        var candidate = await fixture.Store.ProposeRevisionAsync(new("checkpoint-lab", "publisher-session"), "rule", "Assumption.", [], default);
+        using var cancellation = new CancellationTokenSource();
+        fixture.Store.PublicationProbe = phase => { if (phase == RelateMindStore.PublicationBoundary.IntentCommitted) cancellation.Cancel(); return Task.CompletedTask; };
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ApproveAsync(fixture.Store, candidate.Id, "cancel-words", "Committed before cancellation.", cancellation.Token));
+        var before = (await fixture.Store.ReadEventsAsync(0, 100, default)).Items;
+        Assert.Equal(ExportStatus.Pending, before.Last().Metadata.Export);
+        Assert.Equal("Committed before cancellation.", Assert.Single(await fixture.Store.ListDecisionsAsync(null, default)).Head.Text);
+        fixture.Store.PublicationProbe = null;
+        await fixture.Store.RecoverExportsAsync();
+        var after = (await fixture.Store.ReadEventsAsync(0, 100, default)).Items;
+        Assert.Equal(ExportStatus.Succeeded, after.Last().Metadata.Export);
+        Assert.Equal(before.Last().Receipt, after.Last().Receipt); Assert.Equal(before.Count, after.Count);
+    }
+
+    [Theory]
+    [InlineData("TargetMoved")]
+    [InlineData("BeforeAcknowledgement")]
+    public async Task AnUnobservedEditAfterRenameNeverGetsAnExportSuccessAcknowledgement(string boundary)
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
+        await StartAsync(fixture.Store);
+        var candidate = await fixture.Store.ProposeRevisionAsync(new("checkpoint-lab", "publisher-session"), "rule", "Assumption.", [], default);
+        var extra = Path.Combine(fixture.Binding!.MindDirectory, ".cypherlite-later.md");
+        fixture.Store.PublicationProbe = async phase =>
+        { if (phase.ToString() == boundary) await File.WriteAllTextAsync(extra, "Later controlled bytes must not be overwritten."); };
+        await ApproveAsync(fixture.Store, candidate.Id, "after-rename", "Committed words remain exact.");
+        var before = (await fixture.Store.ReadEventsAsync(0, 100, default)).Items;
+        Assert.Equal(ExportStatus.Conflict, before.Last().Metadata.Export);
+        Assert.Equal("Later controlled bytes must not be overwritten.", await File.ReadAllTextAsync(extra));
+        fixture.Store.PublicationProbe = null;
+        File.Delete(extra);
+        await fixture.Store.RecoverExportsAsync();
+        var after = (await fixture.Store.ReadEventsAsync(0, 100, default)).Items;
+        Assert.Equal(ExportStatus.Succeeded, after.Last().Metadata.Export);
+        Assert.Equal(before.Last().Receipt, after.Last().Receipt); Assert.Equal(before.Count, after.Count);
+    }
+
+    [Fact]
+    public async Task PendingSourceCannotBeRepointedToALinkedCheckout()
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrap: true);
+        await using var repo = await SharedMindSourceTests.SourceRepository.CreateAsync();
+        await repo.WriteMindAsync("Original imported rule."); await repo.CommitAsync();
+        var source = await repo.BindAsync(fixture.BinaryPath);
+        await using var store = await RelateMindStore.OpenAsync(fixture.Driver, new("checkpoint-lab", MindDirectory: source.MindDirectory, SharedMind: source));
+        await store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, 0), default);
+        await StartAsync(store);
+        var proposal = await store.ProposeRevisionAsync(new("checkpoint-lab", "publisher-session"), "unrelated", "Assumption.", [], default);
+        await ApproveAsync(store, proposal.Id, "source-bound", "Bound only to the original source.");
+        var original = (await store.ReadEventsAsync(0, 100, default)).Items.Last();
+        Assert.Equal(ExportStatus.Pending, original.Metadata.Export);
+        var linked = Path.Combine(repo.Root, "linked"); await repo.GitAsync("worktree", "add", "--quiet", "--detach", linked);
+        var other = await SharedMindSourceBinding.OpenAsync("checkpoint-lab", linked, repo.PrivateRoot, fixture.BinaryPath);
+        var note = Path.Combine(other.MindDirectory, "Revision", "revision.md"); var retained = await File.ReadAllBytesAsync(note);
+        await Assert.ThrowsAsync<MindStoreException>(() => RelateMindStore.OpenAsync(fixture.Driver,
+            new("checkpoint-lab", MindDirectory: other.MindDirectory, RelateBinaryPath: fixture.BinaryPath, SharedMind: other)));
+        Assert.Equal(retained, await File.ReadAllBytesAsync(note));
+        await using var recovered = await RelateMindStore.OpenAsync(fixture.Driver,
+            new("checkpoint-lab", MindDirectory: source.MindDirectory, RelateBinaryPath: fixture.BinaryPath, SharedMind: source));
+        Assert.Equal(ExportStatus.Succeeded, (await recovered.ReadEventsAsync(0, 100, default)).Items.Last().Metadata.Export);
+        Assert.Equal(original.Receipt, (await recovered.ReadEventsAsync(0, 100, default)).Items.Last().Receipt);
+        Assert.Equal(retained, await File.ReadAllBytesAsync(note));
+    }
+    [Fact]
+    public async Task PublishedGraphIsKnownOnCaptureReconcileAndReopenWithoutAdvancingThePinnedBaseline()
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
+        var store = fixture.Store; var source = fixture.Binding!;
+        await StartAsync(store);
+        var candidate = await store.ProposeRevisionAsync(new("checkpoint-lab", "publisher-session"), "rule", "Initial assumption.", [], default);
+        const string words = "  Actual approved é 🌟.\r\nExact outer space.  ";
+        var approved = await ApproveAsync(store, candidate.Id, "publisher-words", words);
+        var approval = (await store.ReadEventsAsync(0, 100, default)).Items.Last();
+        Assert.Equal(ExportStatus.Succeeded, approval.Metadata.Export);
+        var state = await store.ReadSharedMindStateAsync(default);
+        var checkpoint = Assert.Single(state.Sources);
+        Assert.Equal(checkpoint.PublishedDigest, checkpoint.ObservedDigest);
+        var snapshot = await source.CaptureAsync();
+        Assert.Equal(snapshot.ObservedDigest, checkpoint.PublishedDigest);
+        Assert.Equal(words, Assert.Single(snapshot.Observed.Revisions, r => r.Id == approved.Id).Text);
+        Assert.Empty(snapshot.Baseline.Revisions); Assert.Null(checkpoint.Identity.BaselineCommit);
+        var result = await store.ReconcileMindAsync(snapshot, new(source.Identity, checkpoint.Version), default);
+        Assert.Empty(result.CandidateIds);
+        await using var reopened = await RelateMindStore.OpenAsync(fixture.Driver,
+            new("checkpoint-lab", MindDirectory: source.MindDirectory, RelateBinaryPath: fixture.BinaryPath, SharedMind: source));
+        Assert.Equal(approved, Assert.Single(await reopened.ListDecisionsAsync(null, default)).Head);
+        Assert.Equal(approval.Receipt, (await reopened.ReadEventsAsync(0, 100, default)).Items.Last().Receipt);
+        Assert.Empty((await reopened.ReadSharedMindStateAsync(default)).FileCandidates);
+    }
+
+    [Fact]
+    public async Task ApprovalWhileAnotherNoteIsDirtyPreservesItAndTheOriginalConflictCanRetryAfterRevert()
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrap: true);
+        await using var repo = await SharedMindSourceTests.SourceRepository.CreateAsync();
+        await repo.WriteMindAsync("Imported A.");
+        var decision = Path.Combine(repo.Checkout, ".mind", "Decision", "rule.md");
+        var original = Path.Combine(repo.Checkout, ".mind", "Revision", "revision.md");
+        var second = Path.Combine(repo.Checkout, ".mind", "Revision", "second.md");
+        await File.WriteAllTextAsync(Path.Combine(repo.Checkout, ".mind", "Decision", "second.md"),
+            (await File.ReadAllTextAsync(decision)).Replace("name: rule", "name: second", StringComparison.Ordinal)
+                .Replace("key: rule", "key: second", StringComparison.Ordinal).Replace("Revision/revision", "Revision/second", StringComparison.Ordinal));
+        await File.WriteAllTextAsync(second, (await File.ReadAllTextAsync(original)).Replace("name: revision", "name: second", StringComparison.Ordinal)
+            .Replace("id: r1", "id: r2", StringComparison.Ordinal).Replace("Imported A.", "Imported B.", StringComparison.Ordinal));
+        await repo.CommitAsync();
+        var source = await repo.BindAsync(fixture.BinaryPath); var baseline = await source.CaptureAsync();
+        await using var store = await RelateMindStore.OpenAsync(fixture.Driver, new("checkpoint-lab", MindDirectory: source.MindDirectory,
+            RelateBinaryPath: fixture.BinaryPath, SharedMind: source));
+        await store.ReconcileMindAsync(baseline, new(source.Identity, 0), default);
+        var clean = await File.ReadAllBytesAsync(second);
+        await File.WriteAllTextAsync(second, (await File.ReadAllTextAsync(second)).Replace("Imported B.", "Unapproved edit B.", StringComparison.Ordinal));
+        var dirty = await File.ReadAllBytesAsync(second);
+        await store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, 1), default);
+        await StartAsync(store);
+        var evidence = await ControlledEvidenceAsync(store, repo.Checkout);
+        var proposed = await store.ProposeRevisionAsync(new("checkpoint-lab", "publisher-session"), "rule", "Proposal A.", [new(evidence)], default);
+        const string words = "Actual A approval while B remains unapproved.";
+        var approved = await ApproveAsync(store, proposed.Id, "approval-a", words);
+        var before = (await store.ReadEventsAsync(0, 100, default)).Items;
+        var approval = before.Last();
+        Assert.Equal(ExportStatus.Conflict, approval.Metadata.Export);
+        Assert.Equal(dirty, await File.ReadAllBytesAsync(second));
+        Assert.Equal(words, (await store.ListDecisionsAsync(null, default)).Single(d => d.Key == "rule").Head.Text);
+        Assert.True(Assert.Single((await store.ReadSharedMindStateAsync(default)).Sources).PublicationBlocked);
+
+        await File.WriteAllBytesAsync(second, clean);
+        var version = Assert.Single((await store.ReadSharedMindStateAsync(default)).Sources).Version;
+        await store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, version), default);
+        await store.RecoverExportsAsync();
+        var after = (await store.ReadEventsAsync(0, 100, default)).Items;
+        Assert.Equal(ExportStatus.Succeeded, after.Last().Metadata.Export);
+        Assert.Equal(approval.Receipt, after.Last().Receipt); Assert.Equal(before.Count, after.Count);
+        Assert.Equal(SceneEventJson.Serialize(approval.Event), SceneEventJson.Serialize(after.Last().Event));
+        var state = await store.ReadSharedMindStateAsync(default);
+        var checkpoint = Assert.Single(state.Sources);
+        Assert.False(checkpoint.PublicationBlocked);
+        Assert.Equal(checkpoint.PublishedDigest, checkpoint.ObservedDigest);
+        Assert.Equal("approved", Assert.Single(state.ImportedClaims).Claims.Revisions.Single(r => r.Id == "r1").State);
+        var published = await source.CaptureAsync();
+        Assert.Equal(words, published.Observed.Revisions.Single(r => r.Id == approved.Id).Text);
+        Assert.Equal("Imported B.", published.Observed.Revisions.Single(r => r.Id == "r2").Text);
+        Assert.Equal(baseline.BaselineDigest, published.BaselineDigest);
+        Assert.Empty((await store.ReconcileMindAsync(published, new(source.Identity, checkpoint.Version), default)).CandidateIds);
+    }
+
+    private static Task<RecordedEvent> StartAsync(RelateMindStore store)
+    {
+        var e = Event(SceneKind.SessionStarted, new { Task = new { id = "resume-import" } }, "publisher-session");
+        return store.RecordAsync(e, Context(e, EventCapabilities.Lifecycle), default);
+    }
+
+    private static async Task<string> ControlledEvidenceAsync(RelateMindStore store, string directory)
+    {
+        var path = Path.Combine(directory, "controlled-evidence.cs");
+        await File.WriteAllTextAsync(path, "// Controlled test evidence; no model or recovery measurement.\n");
+        var digest = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(path)));
+        var file = Event(SceneKind.FileWritten, new { Artifact = new { id = "publisher-artifact", path, digest } }, "publisher-session");
+        await store.RecordAsync(file, Context(file, EventCapabilities.Files), default);
+        var at = DateTimeOffset.UtcNow;
+        var check = Event(SceneKind.CheckRecorded, new { Check = new { id = "publisher-check", passed = false, at }, Artifact = new { id = "publisher-artifact" } }, at: at);
+        await store.RecordAsync(check, Context(check, EventCapabilities.Checks), default);
+        return "publisher-check";
+    }
+
+    private static async Task<Revision> ApproveAsync(RelateMindStore store, string candidate, string id, string words, CancellationToken ct = default)
+    {
+        var at = DateTimeOffset.UtcNow;
+        var e = Event(SceneKind.TurnEnded, new { Interaction = new { id, author = "you", text = words, at } }, at: at);
+        await store.RecordAsync(e, Context(e, EventCapabilities.Words | EventCapabilities.ComposerWords | EventCapabilities.HostIdentity), ct);
+        return await store.ApproveRevisionAsync(candidate, new(id), ct);
+    }
+
+    private static SceneEvent Event(SceneKind kind, object payload, string? session = null, DateTimeOffset? at = null) =>
+        new(0, Guid.NewGuid().ToString("N"), at ?? DateTimeOffset.UtcNow, "checkpoint-lab", session, HarnessId.Copilot,
+            kind, Observed.Observed, JsonSerializer.SerializeToElement(payload));
+    private static EventContext Context(SceneEvent e, EventCapabilities capabilities) =>
+        new(e.Workspace, e.Session, e.Harness, "publisher-tests", e.How, capabilities);
+}

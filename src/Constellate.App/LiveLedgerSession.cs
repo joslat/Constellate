@@ -19,6 +19,7 @@ public sealed class LiveLedgerSession : IAsyncDisposable
     private readonly SemaphoreSlim sends = new(1, 1);
     private readonly object sync = new();
     private RecordedEvent[] previous;
+    private long? lifecycleVersion;
     private Task? reader;
     private Task? shutdown;
     private Attempt? attempt;
@@ -29,11 +30,12 @@ public sealed class LiveLedgerSession : IAsyncDisposable
     public sealed record SendResult(bool Saved, string Message);
 
     private LiveLedgerSession(IMindStore store, ComposerService composer, string workspace,
-        Action<Action> dispatch, RecordedEvent[] records, string? notice)
+        Action<Action> dispatch, RecordedEvent[] records, string? notice, SharedMindState? mind)
     {
         this.store = store; this.composer = composer; this.workspace = workspace; this.dispatch = dispatch;
         previous = records;
-        Controller = new(ReplayDocument.Connected(workspace, records));
+        lifecycleVersion = mind?.LifecycleVersion;
+        Controller = new(ReplayDocument.Connected(workspace, records, mind));
         Controller.Connect(notice);
     }
 
@@ -45,8 +47,8 @@ public sealed class LiveLedgerSession : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(composer);
         ArgumentNullException.ThrowIfNull(dispatch);
         SceneEventValidation.Identifier(workspace);
-        var records = await ReadAsync(store, workspace, ct).ConfigureAwait(false);
-        return new(store, composer, workspace, dispatch, records, notice);
+        var snapshot = await ReadSnapshotAsync(store, workspace, ct).ConfigureAwait(false);
+        return new(store, composer, workspace, dispatch, snapshot.Records, notice, snapshot.Mind);
     }
 
     public void Start(TimeSpan? interval = null)
@@ -76,14 +78,18 @@ public sealed class LiveLedgerSession : IAsyncDisposable
         await reads.WaitAsync(cancellation.Token).ConfigureAwait(false);
         try
         {
-            var records = await ReadAsync(store, workspace, cancellation.Token).ConfigureAwait(false);
+            var snapshot = await ReadSnapshotAsync(store, workspace, cancellation.Token).ConfigureAwait(false);
+            var records = snapshot.Records;
+            if (lifecycleVersion is { } version && (snapshot.Mind is null || snapshot.Mind.LifecycleVersion < version))
+                throw new InvalidDataException("The lifecycle version regressed.");
             if (records.Length < previous.Length) throw new InvalidDataException("The ledger prefix was removed.");
             for (var i = 0; i < previous.Length; i++)
                 if (records[i].Receipt != previous[i].Receipt || records[i].Metadata.Projection != previous[i].Metadata.Projection ||
                     records[i].Metadata.Late != previous[i].Metadata.Late ||
                     SceneEventJson.Serialize(records[i].Event) != SceneEventJson.Serialize(previous[i].Event))
                     throw new InvalidDataException("The ledger prefix changed.");
-            var document = ReplayDocument.Connected(workspace, records);
+            var document = ReplayDocument.Connected(workspace, records, snapshot.Mind);
+            lifecycleVersion = snapshot.Mind?.LifecycleVersion;
             Volatile.Write(ref previous, records);
             Publish(() => Controller.Receive(document));
             return true;
@@ -178,6 +184,23 @@ public sealed class LiveLedgerSession : IAsyncDisposable
             if (page.Items.Count == 0 || page.NextAfterSeq != after)
                 throw new InvalidDataException("Invalid ledger cursor.");
         }
+    }
+
+    private static async Task<(RecordedEvent[] Records, SharedMindState? Mind)> ReadSnapshotAsync(IMindStore store, string workspace, CancellationToken ct)
+    {
+        var mind = store is ISharedMindLifecycle lifecycle ? await lifecycle.ReadSharedMindStateAsync(ct).ConfigureAwait(false) : null;
+        var records = await ReadAsync(store, workspace, ct).ConfigureAwait(false);
+        if (mind is not null)
+        {
+            if (mind.LifecycleVersion < 0 || mind.CanonicalSeq < 0 || mind.Sources.Any(source => source.Identity.Workspace != workspace))
+                throw new InvalidDataException("Lifecycle scope or fence is invalid.");
+            // A later tail is re-read on refresh; it cannot be joined to an older source snapshot.
+            records = records.Where(record => record.Event.Seq <= mind.CanonicalSeq).ToArray();
+            if ((records.LastOrDefault()?.Event.Seq ?? 0) != mind.CanonicalSeq)
+                throw new InvalidDataException("The canonical lifecycle prefix is incomplete.");
+        }
+        ct.ThrowIfCancellationRequested();
+        return (records, mind);
     }
 
     public ValueTask DisposeAsync()

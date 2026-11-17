@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
@@ -6,6 +5,8 @@ using System.Security.Principal;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Constellate.Contracts;
+using Constellate.Store.Relate;
 
 [assembly: InternalsVisibleTo("Constellate.Mind.Host.Tests")]
 
@@ -19,15 +20,11 @@ public static class WorkspaceInitialization
     public static async Task<WorkspaceInitializationPlan> PlanAsync(string workspace, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        if (string.IsNullOrWhiteSpace(workspace) || workspace.Length > 8192 || workspace.Any(char.IsControl)) throw WorkspaceConfiguration.Conflict();
-        var requested = Path.GetFullPath(workspace);
-        RealPath(requested);
-        if (!Directory.Exists(requested)) throw WorkspaceConfiguration.Conflict();
-        var (checkout, home) = await DiscoverAsync(requested, ct);
-        var relative = Path.GetRelativePath(checkout, requested);
-        if (Path.IsPathFullyQualified(relative) || relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-            throw WorkspaceConfiguration.Conflict();
-        RealPath(checkout); RealPath(home); RealPath(Path.Combine(checkout, ".git")); RealPath(Path.Combine(home, ".git"));
+        GitWorkspaceLocation location;
+        try { location = await GitWorkspaceDiscovery.DiscoverAsync(workspace, ct); }
+        catch (MindStoreException) { throw WorkspaceConfiguration.Conflict(); }
+        var checkout = location.Checkout;
+        var home = location.Home;
         var targets = new[]
         {
             Path.Combine(home, ".relate", ".gitignore"), Path.Combine(checkout, ".mind", ".gitignore"),
@@ -87,95 +84,6 @@ public static class WorkspaceInitialization
         }
     }
 
-    private static async Task<(string Checkout, string Home)> DiscoverAsync(string directory, CancellationToken ct)
-    {
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(5));
-        var start = new ProcessStartInfo("git")
-        {
-            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
-            WorkingDirectory = directory
-        };
-        // Git repository/config overrides must not redirect discovery to unrelated user state.
-        foreach (var key in start.Environment.Keys.Where(key => key.StartsWith("GIT_", StringComparison.OrdinalIgnoreCase)).ToArray()) start.Environment.Remove(key);
-        start.Environment["GIT_CONFIG_NOSYSTEM"] = "1";
-        start.Environment["GIT_CONFIG_GLOBAL"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
-        foreach (var argument in new[] { "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", directory,
-                     "rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir", "--git-dir" }) start.ArgumentList.Add(argument);
-        using var process = Process.Start(start) ?? throw WorkspaceConfiguration.Conflict();
-        var output = BoundedTextAsync(process.StandardOutput, timeout.Token);
-        var error = BoundedTextAsync(process.StandardError, timeout.Token);
-        try
-        {
-            await Task.WhenAll(output, error, process.WaitForExitAsync(timeout.Token));
-            timeout.Token.ThrowIfCancellationRequested();
-            if (process.ExitCode != 0) throw WorkspaceConfiguration.Conflict();
-            var lines = (await output).Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r')).ToArray();
-            if (lines.Length != 3 || lines.Any(line => !Path.IsPathFullyQualified(line) || line.Any(char.IsControl))) throw WorkspaceConfiguration.Conflict();
-            var checkout = Path.TrimEndingDirectorySeparator(Path.GetFullPath(lines[0]));
-            var common = Path.TrimEndingDirectorySeparator(Path.GetFullPath(lines[1]));
-            var gitDirectory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(lines[2]));
-            if (Path.GetFileName(common) != ".git" || !Directory.Exists(common)) throw WorkspaceConfiguration.Conflict();
-            await RequireLayoutAsync(checkout, common, gitDirectory, timeout.Token);
-            return (checkout, Path.GetDirectoryName(common)!);
-        }
-        finally
-        {
-            // Both original reads and the one owned read-only Git process settle before returning.
-            if (!process.HasExited) process.Kill(entireProcessTree: true);
-            await process.WaitForExitAsync();
-            try { await Task.WhenAll(output, error); } catch { /* Original operation above retains the failure. */ }
-        }
-    }
-
-    private static async Task RequireLayoutAsync(string checkout, string common, string gitDirectory, CancellationToken ct)
-    {
-        var marker = Path.Combine(checkout, ".git");
-        RealPath(marker); RealPath(common); RealPath(gitDirectory);
-        if (Directory.Exists(marker))
-        {
-            if (!SamePath(marker, common) || !SamePath(gitDirectory, common)) throw WorkspaceConfiguration.Conflict();
-        }
-        else if (File.Exists(marker))
-        {
-            // A supported linked worktree must have matching forward, common-dir and administrative back pointers.
-            var pointer = await PointerAsync(marker, "gitdir: ", ct);
-            if (!SamePath(Path.GetFullPath(pointer, checkout), gitDirectory) ||
-                !SamePath(Path.GetDirectoryName(gitDirectory)!, Path.Combine(common, "worktrees"))) throw WorkspaceConfiguration.Conflict();
-            var commonPointer = await PointerAsync(Path.Combine(gitDirectory, "commondir"), "", ct);
-            var backPointer = await PointerAsync(Path.Combine(gitDirectory, "gitdir"), "", ct);
-            if (!SamePath(Path.GetFullPath(commonPointer, gitDirectory), common) ||
-                !SamePath(Path.GetFullPath(backPointer, gitDirectory), marker)) throw WorkspaceConfiguration.Conflict();
-        }
-        else throw WorkspaceConfiguration.Conflict();
-        ct.ThrowIfCancellationRequested();
-    }
-
-    private static bool SamePath(string first, string second) => string.Equals(
-        Path.TrimEndingDirectorySeparator(Path.GetFullPath(first)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(second)),
-        OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
-
-    private static async Task<string> PointerAsync(string path, string prefix, CancellationToken ct)
-    {
-        var bytes = await ReadAsync(path, ct);
-        if (bytes is null || bytes.Length > 8192) throw WorkspaceConfiguration.Conflict();
-        var text = new UTF8Encoding(false, true).GetString(bytes).TrimEnd('\r', '\n');
-        if (!text.StartsWith(prefix, StringComparison.Ordinal) || text.Length == prefix.Length || text.Any(char.IsControl)) throw WorkspaceConfiguration.Conflict();
-        return text[prefix.Length..];
-    }
-
-    private static async Task<string> BoundedTextAsync(StreamReader reader, CancellationToken ct)
-    {
-        var text = new StringBuilder();
-        var chars = new char[1024];
-        int count;
-        while ((count = await reader.ReadAsync(chars, ct)) != 0)
-        {
-            if (text.Length + count > 32 * 1024) throw WorkspaceConfiguration.Conflict();
-            text.Append(chars, 0, count);
-        }
-        return text.ToString();
-    }
 }
 
 /// <summary>A single-use, all-target snapshot. Failure can leave a documented prefix applied.</summary>

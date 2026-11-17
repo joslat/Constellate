@@ -2,8 +2,9 @@ using Constellate.Mind.Host;
 
 namespace Constellate.App;
 
-/// <summary>Trusted local launch configuration. Each open creates a fresh run; existing stores are never adopted.</summary>
-public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinaryPath = null, string? RunRoot = null)
+/// <summary>Trusted local launch configuration. Each open creates fresh run/session ownership.</summary>
+public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinaryPath = null, string? RunRoot = null,
+    string? WorkspacePath = null)
 {
     internal (string Binary, string Root, string Dotnet, string HostDll) Validate()
     {
@@ -13,6 +14,11 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
         RealFile(binary);
         var root = Path.GetFullPath(RunRoot ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Constellate", "live"));
         RequireRealDirectory(root, allowMissing: true);
+        if (WorkspacePath is not null)
+        {
+            if (!Path.IsPathFullyQualified(WorkspacePath)) throw new ArgumentException("A selected workspace requires an absolute path.");
+            RequireRealDirectory(WorkspacePath);
+        }
         return (binary, root, dotnet, host);
     }
 

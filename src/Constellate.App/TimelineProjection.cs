@@ -65,12 +65,18 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
         var installed = new HashSet<string>(StringComparer.Ordinal);
         foreach (var head in scene.Heads.Values)
         {
-            string? id = head;
-            while (id is not null && installed.Add(id)) id = scene.Rules.GetValueOrDefault(id)?.Supersedes;
+            installed.Add(head);
+            installed.UnionWith(scene.Ancestors(head));
+        }
+        DateTimeOffset? ReplacedAt(string id)
+        {
+            var replacements = scene.Rules.Values.Where(newer => scene.Predecessors(newer.Id).Contains(id, StringComparer.Ordinal)).ToArray();
+            // Multiple reported replacements do not identify a unique span end.
+            return replacements.Length == 1 ? replacements[0].At : null;
         }
         var rules = scene.Rules.Values.Where(rule => installed.Contains(rule.Id))
             .OrderBy(rule => rule.Key, StringComparer.Ordinal).ThenBy(rule => rule.At).ThenBy(rule => rule.Id, StringComparer.Ordinal)
-            .Select(rule => new RevisionSpan(rule, scene.Rules.Values.FirstOrDefault(newer => newer.Supersedes == rule.Id)?.At)).ToArray();
+            .Select(rule => new RevisionSpan(rule, ReplacedAt(rule.Id))).ToArray();
         var times = prefix.Select(item => item.At).Concat(marks.Where(item => item.At is not null).Select(item => item.At!.Value))
             .Concat(scene.At is { } observation ? [observation] : Array.Empty<DateTimeOffset>()).ToArray();
         DateTimeOffset? from = null, through = null, clock = null, observedThrough = null;

@@ -311,7 +311,8 @@ public sealed partial class MainWindow : Window
         Section("◇  DECISION · " + rule.Key);
         DetailTitle(rule.Text ?? "Proposal wording not reported");
         Detail(rule.Id, true);
-        Detail(pending ? "Agent proposal · not the current rule" : rule.Basis == "user-stated" ? "Said by you · " + ReplayTime.Format(rule.At)
+        Detail(rule.ImportedOrigins is { Count: > 0 } ? "Imported shared-mind history · original state is a source claim"
+            : pending ? "Agent proposal · not the current rule" : rule.Basis == "user-stated" ? "Said by you · " + ReplayTime.Format(rule.At)
             : rule.Basis == "agent-inferred" ? "An assumption" : "Basis: " + (rule.Basis ?? "not reported"), name: "RuleBasisCaption");
         if (_controller.Tab == InspectorTab.Conversation && pending)
         {

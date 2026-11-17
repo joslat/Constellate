@@ -334,18 +334,37 @@ public sealed class LiveWorkspaceTests(ITestOutputHelper output)
 
     internal sealed class Paths : IDisposable
     {
+        private readonly string parent;
         public string Root { get; }
         public LiveWorkspaceOptions Options { get; }
         public Paths(bool shortPath = false)
         {
             // Windows CreateProcess still bounds the working directory of deeply nested fixture builds.
-            Root = Path.Combine(shortPath && OperatingSystem.IsWindows() ? Path.GetTempPath()
-                : Path.Combine(AppContext.BaseDirectory, "LiveWorkspaceRuns"), Guid.NewGuid().ToString("N"));
+            parent = Path.GetFullPath(shortPath && OperatingSystem.IsWindows() ? Path.GetTempPath()
+                : Path.Combine(AppContext.BaseDirectory, "LiveWorkspaceRuns")).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            Root = Path.Combine(parent, Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(Root);
             var dotnetRoot = new DirectoryInfo(RuntimeEnvironment.GetRuntimeDirectory()).Parent!.Parent!.Parent!.FullName;
             Options = new(Path.Combine(dotnetRoot, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet"), RunRoot: Root);
         }
-        public void Dispose() { Directory.Delete(Root, true); }
+        public void Dispose()
+        {
+            if (Path.GetDirectoryName(Path.GetFullPath(Root)) != parent || !Guid.TryParseExact(Path.GetFileName(Root), "N", out _))
+                throw new IOException("owned_fixture_cleanup_boundary");
+            var pending = new Stack<string>(); pending.Push(Root);
+            while (pending.TryPop(out var directory))
+            {
+                if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0) throw new IOException("owned_fixture_cleanup_redirect");
+                foreach (var entry in Directory.EnumerateFileSystemEntries(directory))
+                {
+                    var attributes = File.GetAttributes(entry);
+                    if ((attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("owned_fixture_cleanup_redirect");
+                    if ((attributes & FileAttributes.Directory) != 0) pending.Push(entry);
+                    else if ((attributes & FileAttributes.ReadOnly) != 0) File.SetAttributes(entry, attributes & ~FileAttributes.ReadOnly);
+                }
+            }
+            Directory.Delete(Root, true);
+        }
     }
 
     internal sealed class ControlledCoding(LiveCodingInputs inputs) : ILiveCodingRun
@@ -403,7 +422,7 @@ public sealed class LiveWorkspaceTests(ITestOutputHelper output)
             if (Failure != name) return;
             Cancel?.Cancel(); ct.ThrowIfCancellationRequested(); throw new IOException("Controlled startup fault");
         }
-        public SceneEvent Start(CodingRole role) => new(0, "controlled-start-" + role, DateTimeOffset.UtcNow,
+        public SceneEvent Start(CodingRole role) => new(0, "controlled-start-" + Inputs.Scopes[role].Session, DateTimeOffset.UtcNow,
             Inputs.Workspace, Inputs.Scopes[role].Session, HarnessId.Copilot, SceneKind.SessionStarted, Observed.Observed,
             JsonSerializer.SerializeToElement(new { role = role.ToString(), Task = new { id = Inputs.TaskId } }));
         public async ValueTask DisposeAsync()
@@ -412,7 +431,7 @@ public sealed class LiveWorkspaceTests(ITestOutputHelper output)
             foreach (var role in Enum.GetValues<CodingRole>())
                 CloseReceipts.Add(await ObserveReceiptAsync(true, role, Start(role) with
                 {
-                    SourceId = "controlled-end-" + role,
+                    SourceId = "controlled-end-" + Inputs.Scopes[role].Session,
                     Kind = recorded ? SceneKind.SessionEnded : SceneKind.HarnessObserved,
                     Payload = recorded ? JsonSerializer.SerializeToElement(new { }) : JsonSerializer.SerializeToElement(new
                     { Native = new { eventId = Guid.NewGuid(), nativeSessionId = "controlled-test-native", kind = "unsupported" } })

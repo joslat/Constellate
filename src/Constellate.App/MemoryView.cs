@@ -105,7 +105,7 @@ public sealed class MemoryView : Grid
             : scene.Heads.GetValueOrDefault(rule.Key) == rule.Id ? "the current head" : rule.State;
         stack.Children.Add(Text(MemoryProjection.Basis(rule) + " · " + status + " · " + ReplayTime.Format(rule.At), 11, Night.Secondary));
         stack.Children.Add(Text(rule.Text ?? "Proposal wording not reported", 12, Night.Text));
-        if (rule.Supersedes is not null) stack.Children.Add(Link("Replaces " + rule.Supersedes, rule.Supersedes));
+        foreach (var older in scene.Predecessors(rule.Id)) stack.Children.Add(Link("Replaces " + older, older));
         stack.Children.Add(new Border { Height = 1, Background = Night.Line, Margin = new Thickness(0,4) });
         stack.Children.Add(Text("RECEIVED BY", 10, Night.Muted));
         foreach (var delivery in links.Deliveries)

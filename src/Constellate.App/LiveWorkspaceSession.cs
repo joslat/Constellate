@@ -25,7 +25,8 @@ public sealed record LiveWorkspaceStatus(bool Ready, string Message, CodingRunSt
 }
 
 /// <summary>
-/// Owns a fresh private workspace, its host and four original coding contexts. Opening performs no model send.
+/// Owns the selected store lease, fresh run, host and four original coding contexts; never owns a selected repository's files.
+/// Opening performs no model send.
 /// Explicit baseline generation uses two fixed original attempts and stops before executing their source bytes.
 /// The application calls SendAsync only after an explicit human composer Send.
 /// </summary>
@@ -36,6 +37,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
     private MindHost? host;
     private ILiveCodingRun? coding;
     private LiveLedgerSession? ledger;
+    private readonly LiveWorkspaceStorage storage;
     private HttpClient? checkClient;
     private readonly string dotnetPath;
     private const string CheckpointTaskId = "resume-import";
@@ -68,10 +70,11 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         }
     }
 
-    private LiveWorkspaceSession(string run, string workspace, string dotnetPath,
+    private LiveWorkspaceSession(string run, LiveWorkspaceStorage storage, string dotnetPath,
         Func<string, CancellationToken, Task<Constellate.Budget.BudgetReading>>? allowanceReader)
     {
-        RunDirectory = run; DataDirectory = Path.Combine(run, "store"); Workspace = workspace; sourceVersions = new(run); this.dotnetPath = dotnetPath;
+        this.storage = storage;
+        RunDirectory = run; DataDirectory = storage.DataDirectory; Workspace = storage.Workspace; sourceVersions = new(run); this.dotnetPath = dotnetPath;
         this.allowanceReader = allowanceReader ?? Constellate.Budget.StrictCopilotQuotaReader.ReadOwnedAsync;
     }
 
@@ -94,15 +97,31 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         if (OperatingSystem.IsWindows()) Directory.CreateDirectory(run);
         else Directory.CreateDirectory(run, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         LiveWorkspaceOptions.RequireRealDirectory(run);
-        var session = new LiveWorkspaceSession(run, "live:" + Guid.NewGuid().ToString("N"), paths.Dotnet, allowanceReader);
+        LiveWorkspaceStorage storage;
+        try { storage = await LiveWorkspaceStorage.OpenAsync(run, options.WorkspacePath, ct).ConfigureAwait(false); }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            Exception reported = error is OperationCanceledException && ct.IsCancellationRequested ? error : new LiveWorkspaceStartupException(LiveWorkspaceStage.Store);
+            reported.Data["LiveRunDirectory"] = run;
+            throw reported;
+        }
+        var session = new LiveWorkspaceSession(run, storage, paths.Dotnet, allowanceReader);
         var stage = LiveWorkspaceStage.Store;
         try
         {
+            var binding = await SharedMindSourceBinding.OpenAsync(session.Workspace, storage.Checkout, storage.PrivateDirectory, paths.Binary, ct: ct).ConfigureAwait(false);
             session.process = await RelateProcess.StartAsync(new(paths.Binary, session.DataDirectory), ct).ConfigureAwait(false);
             session.ProcessId = session.process.ProcessId; ct.ThrowIfCancellationRequested();
             session.store = await RelateMindStore.OpenAsync(session.process.Driver,
-                new(session.Workspace, MindDirectory: Path.Combine(run, ".mind"), RelateBinaryPath: paths.Binary,
-                    Bootstrap: session.workspaceBootstrap), ct).ConfigureAwait(false);
+                new(session.Workspace, MindDirectory: binding.MindDirectory, RelateBinaryPath: paths.Binary,
+                    Bootstrap: session.workspaceBootstrap, SharedMind: binding), ct).ConfigureAwait(false);
+            var state = await session.store.ReadSharedMindStateAsync(ct).ConfigureAwait(false);
+            var pinned = state.Sources.SingleOrDefault(source => source.Identity.SourceId == binding.Identity.SourceId);
+            if (pinned is not null)
+                binding = await SharedMindSourceBinding.OpenAsync(session.Workspace, storage.Checkout, storage.PrivateDirectory, paths.Binary, pinned.Identity, ct).ConfigureAwait(false);
+            await session.store.ReconcileMindAsync(await binding.CaptureAsync(ct).ConfigureAwait(false), new(binding.Identity, pinned?.Version ?? 0), ct).ConfigureAwait(false);
+            // A fresh observation may unblock an original export; recover before coding scopes exist.
+            await session.store.RecoverExportsAsync(ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested(); stage = LiveWorkspaceStage.Host;
             var scopes = Enum.GetValues<CodingRole>().ToDictionary(role => role, role => new LiveCodingScope(role,
                 "session:" + Guid.NewGuid().ToString("N"), "coding:" + Guid.NewGuid().ToString("N"), Convert.ToHexString(RandomNumberGenerator.GetBytes(32))));
@@ -162,7 +181,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             await session.coding.PrepareAsync(ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
             stage = LiveWorkspaceStage.Ledger;
             session.ledger = await LiveLedgerSession.ConnectAsync(session.store, session.host.Composer, session.Workspace, dispatch,
-                "Live private workspace", ct).ConfigureAwait(false);
+                options.WorkspacePath is null ? "Live private workspace" : "Selected local repository · fresh coding run", ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             if (!session.Status.Ready) throw new IOException("Coding readiness was not confirmed.");
             return session;
@@ -248,9 +267,12 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             try { client.Dispose(); } catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         await Close(host).ConfigureAwait(false);
         await Close(store).ConfigureAwait(false);
-        await Close(process).ConfigureAwait(false);
+        var processClosed = process is null;
+        try { if (process is not null) await process.DisposeAsync().ConfigureAwait(false); processClosed = true; }
+        catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        if (processClosed) storage.Dispose(); // A competing owner cannot start before original process closure is confirmed.
         if (failed) throw new IOException("Live workspace cleanup was not fully confirmed.");
     }
 
-    public override string ToString() => "One owned private live workspace";
+    public override string ToString() => "One live workspace owner";
 }

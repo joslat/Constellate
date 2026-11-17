@@ -1,0 +1,179 @@
+using System.Runtime.Versioning;
+using System.Security.AccessControl;
+using Constellate.Contracts;
+
+namespace Constellate.Store.Relate;
+
+public sealed partial class RelateMindStore
+{
+    private sealed record PublicationAccess(byte[]? Parent, byte[]? Directory, UnixFileMode? ParentMode,
+        UnixFileMode? DirectoryMode, bool Existed, IReadOnlyList<PublicationEntryAccess> Directories, IReadOnlyList<PublicationEntryAccess> Files);
+    private sealed record PublicationEntryAccess(string Source, string Target, byte[]? Access, UnixFileMode? Mode);
+
+    private static PublicationAccess CapturePublicationAccess(string directory, MindGraph observed, MindGraph target)
+    {
+        var parent = Path.GetDirectoryName(directory)!;
+        GitWorkspaceDiscovery.RequireRealPath(parent); GitWorkspaceDiscovery.RequireRealPath(directory);
+        var existed = System.IO.Directory.Exists(directory);
+        byte[]? parentAccess = null, access = null; UnixFileMode? parentMode = null, mode = null;
+        if (OperatingSystem.IsWindows())
+        {
+            parentAccess = WindowsDirectoryAccess(parent);
+            if (existed) access = WindowsDirectoryAccess(directory);
+            else
+            {
+                var probe = Path.Combine(parent, ".constellate-access-" + Guid.NewGuid().ToString("N"));
+                System.IO.Directory.CreateDirectory(probe);
+                try { access = WindowsDirectoryAccess(probe); }
+                finally { System.IO.Directory.Delete(probe); } // Exact new empty sibling only; no recursive deletion.
+            }
+        }
+        else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        {
+            parentMode = File.GetUnixFileMode(parent);
+            if (existed) mode = File.GetUnixFileMode(directory);
+            else
+            {
+                var probe = Path.Combine(parent, ".constellate-access-" + Guid.NewGuid().ToString("N"));
+                System.IO.Directory.CreateDirectory(probe);
+                try { mode = File.GetUnixFileMode(probe); }
+                finally { System.IO.Directory.Delete(probe); }
+            }
+        }
+        else throw new PlatformNotSupportedException("Publication metadata is not supported on this platform.");
+        var directories = new List<PublicationEntryAccess>();
+        var parents = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var note in target.Notes)
+            for (var relative = Path.GetDirectoryName(note.RelativePath)?.Replace('\\', '/'); !string.IsNullOrEmpty(relative);
+                 relative = Path.GetDirectoryName(relative)?.Replace('\\', '/')) parents.Add(relative);
+        foreach (var relative in parents.OrderBy(path => path.Count(c => c == '/')).ThenBy(path => path, StringComparer.Ordinal))
+        {
+            var path = Path.Combine(directory, relative.Replace('/', Path.DirectorySeparatorChar));
+            GitWorkspaceDiscovery.RequireRealPath(path);
+            if (!System.IO.Directory.Exists(path)) continue;
+            if (OperatingSystem.IsWindows()) directories.Add(new(relative, relative, WindowsDirectoryAccess(path), null));
+            else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS()) directories.Add(new(relative, relative, null, File.GetUnixFileMode(path)));
+        }
+        var files = new List<PublicationEntryAccess>();
+        var paths = target.Notes.Select(note => (Source: observed.Notes.SingleOrDefault(old => old.Label == note.Label && old.Identity == note.Identity)?.RelativePath,
+            Target: note.RelativePath)).Prepend((Source: (string?)".gitignore", Target: ".gitignore"));
+        foreach (var path in paths)
+        {
+            if (path.Source is null) continue;
+            // Known notes retain their layout. Reject an unexpected ancestor relocation rather
+            // than guessing how to merge the supported source directory policy into another path.
+            if (Path.GetDirectoryName(path.Source) != Path.GetDirectoryName(path.Target)) throw Conflict();
+            var source = Path.Combine(directory, path.Source.Replace('/', Path.DirectorySeparatorChar));
+            GitWorkspaceDiscovery.RequireRealPath(source);
+            if (!File.Exists(source)) continue;
+            if (OperatingSystem.IsWindows()) files.Add(new(path.Source, path.Target, WindowsFileAccess(source), null));
+            else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS()) files.Add(new(path.Source, path.Target, null, File.GetUnixFileMode(source)));
+        }
+        return new(parentAccess, access, parentMode, mode, existed, directories, files);
+    }
+
+    private static bool PublicationAccessMatches(string directory, PublicationAccess access, bool checkParent = true, string? parent = null)
+    {
+        GitWorkspaceDiscovery.RequireRealPath(directory);
+        if (System.IO.Directory.Exists(directory) != access.Existed) return false;
+        if (OperatingSystem.IsWindows())
+        {
+            if (checkParent && !SameAccess(WindowsDirectoryAccess(parent ?? Path.GetDirectoryName(directory)!), access.Parent) ||
+                access.Existed && !SameAccess(WindowsDirectoryAccess(directory), access.Directory)) return false;
+            foreach (var entry in access.Directories)
+            {
+                var path = Path.Combine(directory, entry.Source.Replace('/', Path.DirectorySeparatorChar));
+                GitWorkspaceDiscovery.RequireRealPath(path);
+                if (!System.IO.Directory.Exists(path) || !SameAccess(WindowsDirectoryAccess(path), entry.Access)) return false;
+            }
+            foreach (var file in access.Files)
+            {
+                var path = Path.Combine(directory, file.Source.Replace('/', Path.DirectorySeparatorChar));
+                GitWorkspaceDiscovery.RequireRealPath(path);
+                if (!SameAccess(WindowsFileAccess(path), file.Access)) return false;
+            }
+            return true;
+        }
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        {
+            if (checkParent && File.GetUnixFileMode(parent ?? Path.GetDirectoryName(directory)!) != access.ParentMode ||
+                access.Existed && File.GetUnixFileMode(directory) != access.DirectoryMode) return false;
+            foreach (var entry in access.Directories)
+            {
+                var path = Path.Combine(directory, entry.Source.Replace('/', Path.DirectorySeparatorChar));
+                GitWorkspaceDiscovery.RequireRealPath(path);
+                if (!System.IO.Directory.Exists(path) || File.GetUnixFileMode(path) != entry.Mode) return false;
+            }
+            foreach (var file in access.Files)
+            {
+                var path = Path.Combine(directory, file.Source.Replace('/', Path.DirectorySeparatorChar));
+                GitWorkspaceDiscovery.RequireRealPath(path);
+                if (File.GetUnixFileMode(path) != file.Mode) return false;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private static void ApplyPublicationAccess(string stage, PublicationAccess access)
+    {
+        GitWorkspaceDiscovery.RequireRealPath(stage);
+        if (OperatingSystem.IsWindows())
+        {
+            // The outer GUID-owned envelope stays private. This inner owned parent supplies
+            // the checked destination inheritance policy without exposing stage contents or
+            // asking Windows to inherit the private envelope's unrelated access rules.
+            var parentPolicy = new DirectorySecurity();
+            parentPolicy.SetSecurityDescriptorBinaryForm(access.Parent!, AccessControlSections.Access);
+            parentPolicy.SetAccessRuleProtection(isProtected: true, preserveInheritance: true);
+            new DirectoryInfo(Path.GetDirectoryName(stage)!).SetAccessControl(parentPolicy);
+            var policy = new DirectorySecurity(); policy.SetSecurityDescriptorBinaryForm(access.Directory!, AccessControlSections.Access);
+            new DirectoryInfo(stage).SetAccessControl(policy);
+            if (!SameAccess(WindowsDirectoryAccess(stage), access.Directory)) throw Conflict();
+            foreach (var entry in access.Directories)
+            {
+                var path = Path.Combine(stage, entry.Target.Replace('/', Path.DirectorySeparatorChar));
+                var directoryPolicy = new DirectorySecurity(); directoryPolicy.SetSecurityDescriptorBinaryForm(entry.Access!, AccessControlSections.Access);
+                new DirectoryInfo(path).SetAccessControl(directoryPolicy);
+                if (!SameAccess(WindowsDirectoryAccess(path), entry.Access)) throw Conflict();
+            }
+            foreach (var file in access.Files)
+            {
+                var path = Path.Combine(stage, file.Target.Replace('/', Path.DirectorySeparatorChar));
+                var filePolicy = new FileSecurity(); filePolicy.SetSecurityDescriptorBinaryForm(file.Access!, AccessControlSections.Access);
+                new FileInfo(path).SetAccessControl(filePolicy);
+                if (!SameAccess(WindowsFileAccess(path), file.Access)) throw Conflict();
+            }
+        }
+        else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        {
+            File.SetUnixFileMode(stage, access.DirectoryMode!.Value);
+            foreach (var entry in access.Directories)
+            {
+                var path = Path.Combine(stage, entry.Target.Replace('/', Path.DirectorySeparatorChar));
+                File.SetUnixFileMode(path, entry.Mode!.Value);
+                if (File.GetUnixFileMode(path) != entry.Mode) throw Conflict();
+            }
+            foreach (var file in access.Files) File.SetUnixFileMode(Path.Combine(stage, file.Target.Replace('/', Path.DirectorySeparatorChar)), file.Mode!.Value);
+            if (File.GetUnixFileMode(stage) != access.DirectoryMode) throw Conflict();
+            foreach (var file in access.Files)
+                if (File.GetUnixFileMode(Path.Combine(stage, file.Target.Replace('/', Path.DirectorySeparatorChar))) != file.Mode) throw Conflict();
+        }
+        else throw Conflict();
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static byte[] WindowsDirectoryAccess(string path) => CheckedAccess(new DirectoryInfo(path).GetAccessControl(AccessControlSections.Access));
+    [SupportedOSPlatform("windows")]
+    private static byte[] WindowsFileAccess(string path) => CheckedAccess(new FileInfo(path).GetAccessControl(AccessControlSections.Access));
+    [SupportedOSPlatform("windows")]
+    private static byte[] CheckedAccess(FileSystemSecurity security)
+    {
+        var bytes = security.GetSecurityDescriptorBinaryForm();
+        if (bytes.Length > 8192 || new RawSecurityDescriptor(bytes, 0).DiscretionaryAcl is null) throw Conflict();
+        return bytes;
+    }
+    [SupportedOSPlatform("windows")]
+    private static bool SameAccess(byte[] actual, byte[]? expected) => expected is not null &&
+        new RawSecurityDescriptor(actual, 0).GetSddlForm(AccessControlSections.Access) == new RawSecurityDescriptor(expected, 0).GetSddlForm(AccessControlSections.Access);
+}

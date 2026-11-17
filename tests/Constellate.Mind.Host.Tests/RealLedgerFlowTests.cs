@@ -111,12 +111,19 @@ public sealed class RealLedgerFlowTests(ITestOutputHelper output)
         var ct = deadline.Token;
         var root = RepositoryRoot();
         var binary = FindBinary(root);
-        var run = Path.Combine(root, ".relate", "integration", Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(run);
-        await using var process = await RelateProcess.StartAsync(new(binary, Path.Combine(run, "store")), ct);
+        await using var repository = await OwnedSourceRepositoryAsync(root, ct);
+        var run = repository.Workspace;
+        var source = await SharedMindSourceBinding.OpenAsync(Workspace, run,
+            repository.PathFor(".relate/mind-reads"), binary, ct: ct);
+        await using var process = await RelateProcess.StartAsync(new(binary, repository.PathFor(".relate/store")), ct);
         await using var store = await RelateMindStore.OpenAsync(process.Driver, new(Workspace,
-            MindDirectory: Path.Combine(run, ".mind"), RelateBinaryPath: binary,
-            Bootstrap: new("Checkpoint integration", [new(TaskId, "Recover all 24 rows")], [new(HarnessId.Copilot, "GitHub Copilot")])), ct);
+            MindDirectory: source.MindDirectory, RelateBinaryPath: binary,
+            Bootstrap: new("Checkpoint integration", [new(TaskId, "Recover all 24 rows")], [new(HarnessId.Copilot, "GitHub Copilot")]),
+            SharedMind: source), ct);
+        await store.ReconcileMindAsync(await source.CaptureAsync(ct), new(source.Identity, 0), ct);
+        var initialSource = Assert.Single((await store.ReadSharedMindStateAsync(ct)).Sources);
+        Assert.Equal(source.Identity, initialSource.Identity);
+        Assert.Null(initialSource.Identity.BaselineCommit); Assert.Null(initialSource.Identity.BaselineTree);
         Assert.Empty(await store.ListDecisionsAsync(null, ct)); // Startup metadata creates no approved rules.
         MindHost? host = null;
         try
@@ -209,6 +216,53 @@ public sealed class RealLedgerFlowTests(ITestOutputHelper output)
             output.WriteLine($"Isolated evidence directory: {run}");
         }
         finally { if (host is not null) await host.DisposeAsync(); }
+    }
+
+    [Fact]
+    public async Task RealHostRetainsCommittedApprovalAndRecoversAfterOwnedPublicationIoFailure()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        var ct = deadline.Token; var root = RepositoryRoot(); var binary = FindBinary(root);
+        await using var repository = await OwnedSourceRepositoryAsync(root, ct);
+        var source = await SharedMindSourceBinding.OpenAsync(Workspace, repository.Workspace,
+            repository.PathFor(".relate/mind-reads"), binary, ct: ct);
+        await using var process = await RelateProcess.StartAsync(new(binary, repository.PathFor(".relate/store")), ct);
+        await using var store = await RelateMindStore.OpenAsync(process.Driver, new(Workspace,
+            MindDirectory: source.MindDirectory, RelateBinaryPath: binary,
+            Bootstrap: new("Publication failure integration", [new(TaskId, "Recover rows")], [new(HarnessId.Copilot, "GitHub Copilot")]),
+            SharedMind: source), ct);
+        await store.ReconcileMindAsync(await source.CaptureAsync(ct), new(source.Identity, 0), ct);
+        await using var host = await MindHost.StartAsync(store, Options(), ct);
+        await StartSessionAsync(host.Address, 1, "Implementer", true, ct);
+        await using var agent = await McpAgent.StartAsync(host.Address, "agent-1", ct);
+        var candidate = await agent.ToolAsync<Revision>("propose_revision",
+            new { key = "import.checkpoint", text = "Initial assumption.", evidence = Array.Empty<object>() }, ct);
+        var obstruction = repository.PathFor(".relate/mind-exports");
+        const string marker = "Owned publication obstruction; keep until explicitly removed.";
+        await File.WriteAllTextAsync(obstruction, marker, ct);
+        const string exact = "  Actual composer words: é 🌟.\r\nKept as typed.  ";
+        var at = DateTimeOffset.UtcNow;
+        var approved = await host.Composer.ApproveAsync(candidate.Id, "publication-human-words", exact, at, ct);
+        var before = await AllEventsAsync(store, ct);
+        var committed = Assert.Single(before, item => item.Event.Kind == SceneKind.InputAnswered);
+        Assert.Equal(ExportStatus.Pending, committed.Metadata.Export);
+        Assert.Equal(exact, committed.Event.Payload.GetProperty("Interaction").GetProperty("text").GetString());
+        Assert.Equal(exact, approved.Text);
+        Assert.Equal(approved, Assert.Single(await store.ListDecisionsAsync(TaskId, ct)).Head);
+        Assert.Equal(marker, await File.ReadAllTextAsync(obstruction, ct));
+        Assert.False(Directory.Exists(source.MindDirectory));
+
+        File.Delete(obstruction); // Only this owned test obstruction is removed before retrying the original intent.
+        await store.RecoverExportsAsync(ct);
+        var after = await AllEventsAsync(store, ct);
+        var recovered = Assert.Single(after, item => item.Event.Kind == SceneKind.InputAnswered);
+        Assert.Equal(ExportStatus.Succeeded, recovered.Metadata.Export);
+        Assert.Equal(committed.Receipt, recovered.Receipt);
+        Assert.Equal(SceneEventJson.Serialize(committed.Event), SceneEventJson.Serialize(recovered.Event));
+        Assert.Equal(before.Count, after.Count);
+        Assert.True(Directory.Exists(source.MindDirectory));
+        Assert.Equal(approved, await host.Composer.ApproveAsync(candidate.Id, "publication-human-words", exact, at, ct));
+        Assert.Equal(approved, Assert.Single(await store.ListDecisionsAsync(TaskId, ct)).Head);
     }
 
     private static async Task<LoopEvidence> RunCheckpointLoopAsync(MindHost host, RelateMindStore store, string run, CancellationToken ct)
@@ -424,6 +478,23 @@ public sealed class RealLedgerFlowTests(ITestOutputHelper output)
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
             if (File.Exists(Path.Combine(directory.FullName, "Constellate.slnx"))) return directory.FullName;
         throw new InvalidOperationException("Run this integration test from a Constellate checkout.");
+    }
+
+    private static async Task<WorkspaceInitializationTests.Repository> OwnedSourceRepositoryAsync(string root, CancellationToken ct)
+    {
+        var temporaryBase = Path.Combine(root, ".relate", "host-source-integration");
+        Directory.CreateDirectory(temporaryBase);
+        var repository = await WorkspaceInitializationTests.Repository.CreateAsync(temporaryBase);
+        try
+        {
+            var discovered = await GitWorkspaceDiscovery.DiscoverAsync(repository.Workspace, ct);
+            Assert.Equal(repository.Workspace, discovered.Checkout);
+            Assert.Equal(repository.Workspace, discovered.Home);
+            Directory.CreateDirectory(repository.PathFor(".relate"));
+            await File.WriteAllTextAsync(repository.PathFor(".relate/.gitignore"), "*\n", ct);
+            return repository;
+        }
+        catch { await repository.DisposeAsync(); throw; }
     }
 
     private static string FindBinary(string root)

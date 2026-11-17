@@ -14,6 +14,23 @@ namespace Constellate.App.Tests;
 
 public sealed class LiveLedgerTests
 {
+    [Fact]
+    public async Task LifecycleFenceDefersLaterTailAndRejectsMissingPrefixOrRegressedVersionWithoutWrites()
+    {
+        var records = SampleRecords(); var probe = new LifecycleProbe(records) { State = new(1, 1, [], [], []) };
+        await using var live = await ConnectProbe(probe);
+        Assert.Single(live.Controller.Document.Records); Assert.Equal(1, live.Controller.Scene.Seq);
+        probe.State = new(2, 3, [], [], []);
+        Assert.True(await live.RefreshAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(3, live.Controller.Document.Records.Count);
+        probe.State = new(1, 3, [], [], []);
+        Assert.False(await live.RefreshAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(3, live.Controller.Document.Records.Count); Assert.False(live.Controller.FeedAvailable);
+        var incomplete = new LifecycleProbe(records) { State = new(3, 4, [], [], []) };
+        await Assert.ThrowsAsync<InvalidDataException>(() => ConnectProbe(incomplete));
+        Assert.Equal(0, probe.Writes); Assert.Equal(0, incomplete.Writes);
+    }
+
     [AvaloniaFact]
     public async Task TypedSendPreservesExactWordsThroughActualHostAndStoreAndReplayCannotApprove()
     {
@@ -270,7 +287,7 @@ public sealed class LiveLedgerTests
     }
 
     // Narrow read-page fault probe, not a second ledger: every domain operation fails.
-    private sealed class ReadProbe(RecordedEvent[] items) : IMindStore, IAsyncDisposable
+    private class ReadProbe(RecordedEvent[] items) : IMindStore, IAsyncDisposable
     {
         public RecordedEvent[] Items { get; set; } = items;
         public bool Block { get; set; }
@@ -315,6 +332,13 @@ public sealed class LiveLedgerTests
         public Task<Evidence> ReadEvidenceAsync(string checkId, CancellationToken ct) => throw new NotSupportedException();
         public Task<IReadOnlyList<RevisionRecipient>> FindRecipientsAsync(string revisionId, CancellationToken ct) => throw new NotSupportedException();
         public ValueTask DisposeAsync() { Disposed = true; return ValueTask.CompletedTask; }
+    }
+
+    private sealed class LifecycleProbe(RecordedEvent[] items) : ReadProbe(items), ISharedMindLifecycle
+    {
+        public SharedMindState State { get; set; } = new(0, 0, [], [], []);
+        public Task<SharedMindState> ReadSharedMindStateAsync(CancellationToken ct) { ct.ThrowIfCancellationRequested(); return Task.FromResult(State); }
+        public Task<MindLoadResult> ReconcileMindAsync(MindSnapshot snapshot, MindSourceContext source, CancellationToken ct) => throw new NotSupportedException();
     }
 
     // Injects one delivery failure between real durable capture and real approval; contains no ledger state.

@@ -7,5 +7,6 @@
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
     <ProjectReference Include="../Constellate.Contracts/Constellate.Contracts.csproj" />
     <ProjectReference Include="../Constellate.Mind/Constellate.Mind.csproj" />
+    <ProjectReference Include="../Constellate.Store.Relate/Constellate.Store.Relate.csproj" />
   </ItemGroup>
 </Project>

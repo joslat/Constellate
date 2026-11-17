@@ -10,8 +10,10 @@ namespace Constellate.App;
 public sealed class WorkspaceCanvas(ReplayController controller) : Control
 {
     private readonly List<(Rect Bounds, string Id)> _targets = [];
+    private readonly List<string> _ruleCaptions = [];
     private const double SceneWidth = 1000, SceneHeight = 550;
     public IReadOnlyList<string> VisibleNodeIds => _targets.Select(target => target.Id).ToArray();
+    internal IReadOnlyList<string> VisibleRuleCaptions => _ruleCaptions.AsReadOnly();
     public string? PathGuidance => controller.Selection is not null && controller.Scene.Trace(controller.Selection).Count > 0
         ? null : ReplayNarrative.For(controller.Scene).PassingPathGuidance;
 
@@ -20,14 +22,17 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
         base.Render(context);
         context.FillRectangle(Night.Ground, new Rect(Bounds.Size));
         _targets.Clear();
+        _ruleCaptions.Clear();
         if (Bounds.Width <= 0 || Bounds.Height <= 0) return;
         using var scale = context.PushTransform(Matrix.CreateScale(Bounds.Width / SceneWidth, Bounds.Height / SceneHeight));
         var scene = controller.Scene;
         if (scene.Rules.Count == 0 && scene.Sessions.Count == 0)
         { Text(context, "No rule or session observations at this clock position.", 70, 110, 14, Night.Muted); return; }
         var rules = scene.Rules.Values.Where(rule => rule.Key == "import.checkpoint").ToArray();
-        var previous = rules.FirstOrDefault();
-        var current = rules.LastOrDefault();
+        var head = scene.Heads.GetValueOrDefault("import.checkpoint") is { } headId ? scene.Rules.GetValueOrDefault(headId) : null;
+        var current = scene.PendingProposals.LastOrDefault(rule => rule.Key == "import.checkpoint") ?? head ?? rules.LastOrDefault();
+        var previous = current?.Id != head?.Id ? head : current is null ? null : scene.Predecessors(current.Id)
+            .Select(id => scene.Rules.GetValueOrDefault(id)).FirstOrDefault(rule => rule is not null) ?? current;
         var selectedPath = controller.Selection is not null && scene.Checks.ContainsKey(controller.Selection)
             ? scene.Trace(controller.Selection).ToHashSet(StringComparer.Ordinal) : [];
         var stale = scene.StaleHolders("import.checkpoint").Select(session => session.Id).ToHashSet(StringComparer.Ordinal);
@@ -43,6 +48,7 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
         foreach (var delivery in scene.Deliveries)
         {
             if (!positions.TryGetValue(delivery.Session, out var x) || !scene.Rules.TryGetValue(delivery.Revision, out var given) || given.Key != "import.checkpoint") continue;
+            if (delivery.Revision != previous?.Id && delivery.Revision != current?.Id) continue;
             var ruleX = delivery.Revision == previous?.Id ? 160 : 570;
             var highlight = selectedPath.Contains(delivery.Packet);
             var isStale = stale.Contains(delivery.Session);
@@ -55,24 +61,27 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
         if (previous is not null)
         {
             Rule(context, previous, 160, ruleY, previous.State == "superseded", false);
-            Text(context, previous.State == "superseded" ? "R1  replaced" : "R1  an assumption", 184, ruleY - 17, 13, Night.Secondary);
+            var caption = previous.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim" :
+                previous.State == "superseded" ? "R1  replaced" : "R1  an assumption";
+            _ruleCaptions.Add(caption); Text(context, caption, 184, ruleY - 17, 13, Night.Secondary);
             Text(context, previous.Text ?? "Wording not reported", 184, ruleY + 5, 11, Night.Muted, width: 330);
             if (previous.State == "superseded") Line(context, new Point(184, ruleY - 6), new Point(201, ruleY - 6), Night.Strong);
         }
         if (current is not null && current.Id != previous?.Id)
         {
             Rule(context, current, 570, ruleY, false, selectedPath.Contains(current.Id));
-            Text(context, current.State == "proposed" ? "R2  proposed · waits on you" : "R2  said by you, " + (current.At is { } at ? ReplayTime.Short(at) : "time not reported"), 594, ruleY - 17, 13, Night.Text);
+            var caption = current.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim" : current.State == "proposed" ? "R2  proposed · waits on you" : "R2  said by you, " + (current.At is { } at ? ReplayTime.Short(at) : "time not reported");
+            _ruleCaptions.Add(caption); Text(context, caption, 594, ruleY - 17, 13, Night.Text);
             Text(context, current.Text ?? "Proposal wording not reported", 594, ruleY + 5, 11, Night.Secondary, width: 330);
             if (current.State == "proposed" && current.Proposer is not null && positions.TryGetValue(current.Proposer, out var proposerX))
             {
                 Line(context, new Point(570, ruleY + 16), new Point(proposerX, sessionY - 42), Night.Amber, 1.5, true);
                 Text(context, "proposes", 610, 185, 10, Night.Secondary, true);
             }
-            if (current.Supersedes is not null)
+            if (scene.Predecessors(current.Id).Count > 0)
             {
                 Line(context, new Point(530, ruleY), new Point(382, ruleY), Night.Strong);
-                Text(context, "REPLACES", 410, ruleY - 22, 10, Night.Muted);
+                Text(context, scene.Predecessors(current.Id).Count == 1 ? "REPLACES" : "REPLACES " + scene.Predecessors(current.Id).Count, 410, ruleY - 22, 10, Night.Muted);
             }
             if (current.WordsId is not null && scene.Words.TryGetValue(current.WordsId, out var words) && selectedPath.Contains(words.Id))
             {

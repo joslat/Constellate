@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "f87d6f96090d7daa1ae655d93083eb95d65efcf7a558bb78f177a02aa43c3873",
-  "updatedAt": "2026-11-17T05:15:12.1620526+00:00",
+  "sourceFingerprint": "df0e60da0d37e43c83ca14c0b764d0809298971c1e940678a18b10c459e2ebb6",
+  "updatedAt": "2026-11-17T06:11:09.6361401+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 remains the sole active package. Main prerequisites passCI44016950772 at2deaf74: eachOS1,512/0/0/build/freshness plusWindows58. Core92/Host209/App3ca5e1a312 local gates close. Publisher2a10d677 affected27/both source rechecks close; rebuilt final full13479 is live. Main stays schema1; coherent runtime/publication integration, file approval/reopen/live proof remain open. C7/F8 stay blocked.",
+  "summary": "B7 remains the sole active package. Coherent schema2 source/build/reviews close. Corrected App35037 passes313; with ten unchanged suites, local scoped coverage is1,568/0/0 (original failed full retained). Authored replay17369 passes all21/24rowtrace/noUI/child51440absent. Final33 hashes match. Reviewed commit/push and exact all-platformCI are next; integration/file approval/reopen/live proof remain open. C7/F8 blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -18,13 +18,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "8682a83",
+    "revision": "786a458 staged source",
     "platform": "Windows",
-    "command": "dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger \"console;verbosity=minimal\"",
-    "passed": 1498,
+    "command": "Original40362: dotnet test Constellate.slnx --configuration Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none; changed App35037: dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-build --no-restore --blame-hang-timeout 5m --blame-hang-dump-type none",
+    "passed": 1568,
     "failed": 0,
     "skipped": 0,
-    "note": "Reviewed guarded composer8682a83: full95612 passes11suites1,498/0/0 and replay75055/noUI/child29268absent. CI44007974186 ends Win/mac1,498 green, Linux1,497/1 fixture failure. New Main source/A4 checks52815 pass Store75/realHost3; replay79640 passes/noUI/child41588absent. Reviewed fixture correction ab1a3f5 passes Main launcher52. These targeted results are not a new full-solution total. Core92/caller work is isolated; full B7/live and Memory feature remain open.",
+    "note": "COMBINED LOCAL COVERAGE, not one successful full command: original40362 has1,567pass/1duplicate-fixturefail; all ten other suites pass unchanged. Fixture-only786a458 + both rechecks and complete App35037/313 closes that case. Aggregate current coverage1,568/0/0; original failure retained. Build0warnings/errors; authored replay17369 passes21/24trace/noUI/exactchild51440absent. All33 source hashes match. New all-platformCI, full B7/live and actual Memory feature remain open.",
     "suites": [
       [
         "Contracts",
@@ -32,7 +32,7 @@
       ],
       [
         "Store",
-        64
+        117
       ],
       [
         "Mind",
@@ -40,7 +40,7 @@
       ],
       [
         "Host",
-        208
+        209
       ],
       [
         "AHP recorder",
@@ -52,7 +52,7 @@
       ],
       [
         "App",
-        297
+        313
       ],
       [
         "Checks",
@@ -116,8 +116,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Finish B7 startup through four explicit checkpoints",
-      "reason": "Prerequisite gates pass eachOS1,512; Core92/Host209/App312 local gates close. Publisher2a10d677 affected27/both source rechecks close; original rebuilt full13479 is live. Coherent runtime/publication/caller integration, file approval and restart/clone proof follow its local gate. B7 completion does not close the live phase."
+      "title": "Verify coherent B7 runtime and caller integration",
+      "reason": "Local scoped coverage1,568/0/0 (ten unchanged suites + complete corrected App313), source reviews/build and authored replay all pass on frozen33path source. Commit/push reviewed integration and retain new exact all11-suite Windows/macOS/Linux CI. Original failed full stays recorded. File approval/editor/restart/clone work remains after this integration checkpoint."
     },
     {
       "task": "C7",
@@ -134,11 +134,11 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Main prerequisites pass eachOS1,512; Core92/Host209/App312 local gates close. Publisher2a10d677 affected27/both source rechecks close with directory/Git-binding/layout findings resolved. Rebuilt final full13479 is live before local publisher acceptance. Main stays schema1; coherent runtime/publication/caller integration and file approval follow those gates.",
+      "summary": "Local Store117 at reviewed2a10d677 + evidencee827824 closes lifecycle/publisher gate. Root stages that exact Store tree with reviewed schema2/Host/App; snapshot equality/whitespace checks pass. Caller wiring and integrated solution/replay/reviews/platform proof remain. Whole A and full B7 stay open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "R7 source closed at2a10d677; final full13479 live",
-        "design": "R7 source closed at2a10d677; no required findings; full pending",
+        "correctness": "local R7 gate closed:2a10d677/both source reviews/full117",
+        "design": "local R7 gate closed; Root integration/caller/platform pending",
         "report": "reviews/2026-11-17-source-bound-publisher.md"
       },
       "tasks": [
@@ -255,7 +255,7 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Guarded composer/source/A4 gates pass eachOS1,509. Host caller6665c7d plus reviewed pointer fixcc6edf1 passes209 tests and closes local reviews. Main/schema2/App integration, full per-source publication and file approval remain B7 work.",
+      "summary": "Reviewed Host6665c7d/pointer209 local gate closes. Root stages the exact Host tree with reviewed Store117/App312/schema2; trusted fresh-reconciliation recovery wiring and integrated checks are active B7 work. File-candidate approval and full live-loop proof remain separate.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Host adapter/pointer reviews and combined209 closed; Main/platform pending",
@@ -333,7 +333,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "One A/B/D package. EachOS1,512 closes Main prerequisites; Core92/Host209/App3ca5e1a312 local gates close. Publisher2a10d677 affected27/both source rechecks close; rebuilt final full13479 is live. Coherent runtime/publication/caller integration, file approval and restart/clone proof follow. Actual live-story acceptance remains separate.",
+          "detail": "One A/B/D package. Local Store117/Host209/App312 and source reviews close. Root stages exact schema2/runtime/callers together; fresh reconciliation→explicit recovery wiring and integrated build/tests/replay/reviews/CI follow. File approval and restart/clone proof remain. Actual live-story acceptance is separate.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -343,7 +343,10 @@
             "tracks/A-shared-mind-lifecycle-increment.md",
                      "reviews/2026-11-17-shared-mind-store.md",
                      "reviews/2026-11-17-writer-sidecar-ignore.md",
-                     "reviews/2026-11-17-sessionless-composer-contract.md"
+            "reviews/2026-11-17-sessionless-composer-contract.md",
+            "reviews/2026-11-17-source-bound-publisher.md",
+            "reviews/2026-11-17-app-workspace-startup.md",
+            "reviews/2026-11-17-startup-integration.md"
           ],
           "dependsOn": [
             "B5",
@@ -2488,7 +2491,7 @@
       "title": "Live Copilot loop",
       "state": "active",
       "tracks": "A / B / C / D / E / F / H",
-      "reason": "Current phase needs actual Copilot four-chat/user/source evidence, full B7 startup and F8 independent account comparison. Prerequisite CI44013107870 passes1,509 on each OS. Core92/Host209 local gates close; App review corrections and source-bound publisher work are active within B7, followed by integrated runtime, file approval and reopen proofs. C7 quota/F8 evidence blockers remain; later phases wait.",
+      "reason": "This phase requires actual Copilot four-chat/source/user evidence, full B7 startup/publication/file approval/reopen and F8 independent account comparison. Component increments and prerequisite CI do not close it. Current task/review outcomes are recorded above; C7/F8 blockers and the live exit gate must clear before later phases.",
       "dependsOn": [
         "backend"
       ]

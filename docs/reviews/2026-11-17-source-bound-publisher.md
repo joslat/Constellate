@@ -168,6 +168,25 @@ publisher-reviewed-full.trx/log/exit. Source hashes and clean state match before
 terminal full result is claimed yet. Local publisher acceptance, Root coherent Main/runtime/
 caller integration, platforms and full B7 remain open until their corresponding evidence.
 
+## Local publisher gate accepted
+
+Original13479 rebuilds reviewed source2a10d677 and terminates exit0:117passed/0failed/0skipped,
+console3minutes27seconds, saved TRX208.4986378seconds. Exact command in Store worktree:
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --logger "trx;LogFileName=publisher-reviewed-full.trx" --results-directory .relate/publisher-review --logger "console;verbosity=minimal"
+```
+
+Root independently reads total117/passed117/failed0/Completed, all22 publisher cases and no
+publisher failures. The95 existing Store cases also pass. Seven source/test and schema hashes
+remain unchanged. Evidence-only note commit `e827824ae875388ddf09319cc72b471546d03483`,
+parent2a10d677, changes only MindPublisher.md; note SHA82E8AA2F7098F9816C63C209B5C0538C3799B8ECCD76F8BB7B49F8F9A562188C.
+Tree/index/whitespace are clean and no original test process remains live.
+
+With both closed source reviews, the local R7 publisher increment is accepted. Root now stages
+the coherent schema/Store/Host/App [integration](2026-11-17-startup-integration.md). Its caller
+wiring, solution/replay/platform/Unix evidence, file-candidate approval and full B7 remain open.
+
 Only controlled owned repositories and the pinned Relate binary are involved. No actual Root
 store/data/ACL, native Copilot/model/auth/UI, reference project or external publication is exercised
 by these tests. No result is inferred for the new directory-repair cases or Unix behavior on Windows.

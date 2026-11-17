@@ -514,3 +514,69 @@ no check was repeated for this documentation-only result update. Five Unix-only 
 Windows guards; no new Unix execution is claimed. Actual runner acceptance and full B7
 remain open pending independent source rechecks and changed-source CI. No Root file/ACL,
 SDK/model/runtime, user profile or native UI was changed by the owner.
+
+## Shared Git discovery and Core-based Host callers
+
+This bounded B7 integration uses the separately reviewed source and transaction Core prepared
+by Root at `c7e9fd5`. Host adds one acyclic project reference to Store.Relate and calls its public
+read-only `GitWorkspaceDiscovery.DiscoverAsync` from `WorkspaceInitialization.PlanAsync`.
+The duplicate Host repository/common-directory/linked-worktree validator and Git subprocess
+implementation are removed. A typed discovery conflict is translated to the existing fixed
+`initialization_conflict` input error. The shared implementation retains actual checkout/home
+binding, forward/common/back-pointer validation, physical-path checks, bounded original Git
+task joins, disabled ambient Git configuration and branch validation. Init still performs no
+store open, reconciliation, session binding or model call. Its target bytes, writer-sidecar
+ignore, configured_unbound response, static four-tool handoff and publication/ACL/race policies
+are unchanged.
+
+The real Host checkpoint-loop caller now creates a fresh owned fixture Git repository using
+the existing test factory's fixed `git init --template=` and disabled ambient configuration.
+It asserts that shared discovery selects exactly that fixture as both checkout and home,
+rather than inheriting the enclosing real repository. Private fixture stores/readbacks live
+under its ignored `.relate`; original owners close before the fixture cleanup runs. An explicit
+`SharedMindSourceBinding` and real empty-baseline reconciliation pin the source before the
+scripted HTTP/MCP loop. The first rules still come from actual tool proposals; metadata and
+source registration create no approved rules. All prior exact-word, successful-export, control,
+measured-check, stale-holder, provenance, canonical receipt and helper-retry assertions remain.
+
+A new real Host test obstructs the owned `.relate/mind-exports` directory with a regular file.
+The valid pinned binary and source reach actual publication I/O failure after the composer
+approval commits. It requires Pending export, the exact Unicode/CRLF/outer-space sentence,
+unchanged obstruction and installed approved head. Removing only that test obstruction lets
+the same source-bound original intent recover to Succeeded without new canonical events or a
+changed receipt. Composer retry returns the same approval. No invalid binary, bypassed source
+guard, file-candidate approval or synthetic receipt is used to manufacture this boundary.
+
+### Verification and limits
+
+Durable TRX, console logs and exit-code files are retained in this worktree's ignored
+`.relate/host-core-adaptation`. The existing real-loop test first reproduced the integration
+failure as original `89695`: exit1,0passed/1failed, at the verified-source startup guard. Its
+TRX run duration was1.8712s. This is caller adaptation to the new fail-closed precondition;
+the Store guard was not weakened.
+
+Adding the project reference required restore. The first affected command's implicit restore
+and then an explicit private-config restore both failed to read the sandbox-inaccessible
+normal NuGet configuration, before compilation/tests. Those setup failures are retained and
+are not behavioral REDs. The same explicit restore ran with normal owner access and succeeded
+(`5782ff`); no package version, user configuration or tracked NuGet setting changed. The
+temporary configuration is ignored. Subsequent test commands use the restored assets:
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore -p:UsedAvaloniaProducts= --filter "FullyQualifiedName~RealLedgerFlowTests|FullyQualifiedName~WorkspaceInitializationTests|FullyQualifiedName~WindowsAccessDiagnosticsTests" --logger "trx;LogFileName=host-core-affected-v2.trx" --results-directory .relate/host-core-adaptation --logger "console;verbosity=minimal"
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-build --no-restore --logger "trx;LogFileName=host-core-full.trx" --results-directory .relate/host-core-adaptation --logger "console;verbosity=minimal"
+```
+
+Affected original `82297` settled exit0:114passed/0failed/0skipped,16.0924s between TRX run
+timestamps. Full Host original `58027` settled exit0:209passed/0failed/0skipped,16.4018s between
+TRX timestamps. Each command ran once after the required restore, and saved TRX counters agree
+with the terminal output and saved exit0. The Avalonia property suppresses build telemetry for
+the existing App test dependency; it changes no runtime or test assertion. Five Unix-only
+initialization bodies still return at their Windows guards; actual Unix execution is not claimed.
+
+Protected schema, Store/Contracts source and tests, App and Root configuration remain untouched
+by this Host-only increment. Root owns schema/Main integration. Full R7 publication checkpoints,
+None/file-candidate approval, caller startup beyond these tests, stable App/clone acceptance,
+full solution/replay and changed-source platform CI remain separate. This is not full B7.
+No actual Root init/store/ACL, native Copilot SDK/session/auth/model, generated model source, native UI or reference
+project was read, executed or changed. The real I/O/process tests use controlled fixture data.

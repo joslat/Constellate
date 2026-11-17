@@ -67,15 +67,24 @@ separate; no such runtime integration is inferred from this Main checkpoint.
 Current-source authored replay43956 exits0 with21 committed/Applied events, onlychat1 stale,
 the passing24-row check/expected provenance/exact words and UiInitialized=false. Owner-context
 CIM confirms exact Relate child46296 absent. This does not qualify actual Copilot source.
-The Store owner now implements R7 per-source publication in its clean prepared branch; None/file
-approval remains the following increment. Main schema2/caller/platform and full B7 stay open.
+R7 per-source publication closes local117 with both source reviews. Root now stages exact
+reviewed schema2/Store/Host/App snapshots together and adds the independently reviewed startup
+recovery wiring (genuine RED then green1). Full build passes0warnings/errors. Original integrated
+full40362 terminates1:1,567passed/1failed/0skipped, solely an obsolete linked-import fixture.
+Owned diagnostic confirms duplicate manual Revision projections after real exports. Fixture-only
+tree786a458 preserves all assertions and passes both rechecks/targeted2; complete changed App
+35037 then passes313/0/0. With ten unchanged passing suites, local scoped coverage is1,568/0/0;
+this is not relabelled as one successful full command. Authored replay17369 passes21events/
+24rowtrace/exactwords/noUI and exact child51440 is absent. All33 source hashes match. Reviewed
+commit/push/new platform CI are next before accepting this integration; full B7 remains open;
+file-candidate approval is the following increment. [Integration evidence](reviews/2026-11-17-startup-integration.md).
 [Contract evidence](reviews/2026-11-17-sessionless-composer-contract.md).
 
 | B7 checkpoint | Current state |
 |---|---|
 | Safe configuration and explicit restoration contracts | Prerequisites accepted across all platforms; newer pointer bounds reviewed/local13 |
 | Trusted source loading, reconciliation and schema migration | Core92/Host209/App3ca5e1a312 local gates closed; coherent Main/schema2/runtime/publication integration and platforms pending |
-| Source-bound publication | Corrected2a10d677/affected27 and both source rechecks close; rebuilt final full13479 is live before local publisher acceptance |
+| Source-bound publication | Local publisher gate closed:2a10d677/both reviews/final117; evidence e827824. Coherent Root integration is now active |
 | Real file-edit composer approval | Required after runtime and source-bound publication prerequisites |
 | Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
 

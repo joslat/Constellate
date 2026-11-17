@@ -305,32 +305,30 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public async Task RestartRecoversPendingExportAndLostExportAcknowledgement()
+    public async Task RestartRecoversPendingExportWithoutChangingTheCanonicalApproval()
     {
-        await using var fixture = await TestStore.StartAsync(bootstrap: true);
+        await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true, deferExport: true);
         await StartSession(fixture);
         var candidate = await fixture.Store.ProposeRevisionAsync(new("checkpoint-lab", "live-1"), "rule", "Assumed", [], default);
         await Approve(fixture, candidate.Id, "pending-words", "Durable approved sentence.");
         var approval = (await fixture.Store.ReadEventsAsync(0, 100, default)).Items.Last();
         Assert.Equal(ExportStatus.Pending, approval.Metadata.Export);
         var mind = Path.Combine(fixture.Directory, ".mind");
-        await using var reopened = await RelateMindStore.OpenAsync(fixture.Driver, new("checkpoint-lab", MindDirectory: mind, RelateBinaryPath: fixture.BinaryPath));
+        await using var reopened = await RelateMindStore.OpenAsync(fixture.Driver, new("checkpoint-lab", MindDirectory: mind, RelateBinaryPath: fixture.BinaryPath, SharedMind: fixture.Binding));
         Assert.Equal(ExportStatus.Succeeded, (await reopened.ReadEventsAsync(0, 100, default)).Items.Last().Metadata.Export);
-        var (state, _, _) = await fixture.Driver.ExecutableQuery("MATCH (s:ConstellateSchema) RETURN s.mindHash AS hash").ExecuteAsync();
-        // Simulate the durable boundary: vault rename succeeded, store acknowledgement was lost.
-        await fixture.Driver.ExecutableQuery("MATCH (s:ConstellateSchema) SET s.exportHash=$hash,s.mindHash='previous-vault' WITH s MATCH (e:SceneEvent {sourceId:$source}) SET e.export='pending'")
-            .WithParameters(new { hash = state.Single()["hash"].As<string>(), source = approval.Event.SourceId }).ExecuteAsync();
-        await using var recovered = await RelateMindStore.OpenAsync(fixture.Driver, new("checkpoint-lab", MindDirectory: mind, RelateBinaryPath: fixture.BinaryPath));
+        await using var recovered = await RelateMindStore.OpenAsync(fixture.Driver, new("checkpoint-lab", MindDirectory: mind, RelateBinaryPath: fixture.BinaryPath, SharedMind: fixture.Binding));
         Assert.Equal(ExportStatus.Succeeded, (await recovered.ReadEventsAsync(0, 100, default)).Items.Last().Metadata.Export);
+        Assert.Equal(approval.Receipt, (await recovered.ReadEventsAsync(0, 100, default)).Items.Last().Receipt);
+        Assert.Equal(SceneEventJson.Serialize(approval.Event), SceneEventJson.Serialize((await recovered.ReadEventsAsync(0, 100, default)).Items.Last().Event));
         Assert.Equal("Durable approved sentence.", Assert.Single(await recovered.ListDecisionsAsync(null, default)).Head.Text);
     }
 
     [Fact]
     public async Task FailedMarkdownStageDoesNotUndoApprovalAndCanRecoverLater()
     {
-        await using var fixture = await TestStore.StartAsync(bootstrap: true);
+        await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true, deferExport: true);
         var mind = Path.Combine(fixture.Directory, ".mind");
-        await using var unavailable = await RelateMindStore.OpenAsync(fixture.Driver, new("checkpoint-lab", MindDirectory: mind, RelateBinaryPath: Path.Combine(fixture.Directory, "missing-binary")));
+        await using var unavailable = await RelateMindStore.OpenAsync(fixture.Driver, new("checkpoint-lab", MindDirectory: mind, RelateBinaryPath: Path.Combine(fixture.Directory, "missing-binary"), SharedMind: fixture.Binding));
         await StartSession(fixture);
         var candidate = await unavailable.ProposeRevisionAsync(new("checkpoint-lab", "live-1"), "rule", "Initial", [], default);
         var at = DateTimeOffset.UtcNow;
@@ -340,7 +338,7 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
         Assert.Equal("Saved despite export failure.", approved.Text);
         Assert.Equal(ExportStatus.Pending, (await unavailable.ReadEventsAsync(0, 100, default)).Items.Last().Metadata.Export);
         Assert.False(System.IO.Directory.Exists(mind));
-        await using var recovered = await RelateMindStore.OpenAsync(fixture.Driver, new("checkpoint-lab", MindDirectory: mind, RelateBinaryPath: fixture.BinaryPath));
+        await using var recovered = await RelateMindStore.OpenAsync(fixture.Driver, new("checkpoint-lab", MindDirectory: mind, RelateBinaryPath: fixture.BinaryPath, SharedMind: fixture.Binding));
         Assert.Equal(ExportStatus.Succeeded, (await recovered.ReadEventsAsync(0, 100, default)).Items.Last().Metadata.Export);
     }
 

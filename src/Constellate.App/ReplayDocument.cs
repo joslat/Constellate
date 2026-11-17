@@ -14,6 +14,7 @@ public sealed class ReplayDocument
     public IReadOnlyList<RecordedEvent> Records { get; } = Array.Empty<RecordedEvent>();
     public long LastSequence => Events.Count == 0 ? 0 : Events[^1].Seq;
     private readonly IReadOnlySet<string>? _projectedSources;
+    private SharedMindState? sharedMind;
 
     private ReplayDocument(IEnumerable<SceneEvent> events, string? emptyWorkspace = null)
     {
@@ -41,7 +42,8 @@ public sealed class ReplayDocument
         return new ReplayDocument(records.ToArray(), origin);
     }
 
-    internal static ReplayDocument Connected(string workspace, RecordedEvent[] records) => new(records, ReplayOrigin.ConnectedLedger, workspace);
+    internal static ReplayDocument Connected(string workspace, RecordedEvent[] records, SharedMindState? mind = null) =>
+        new(records, ReplayOrigin.ConnectedLedger, workspace) { sharedMind = mind };
 
     private ReplayDocument(RecordedEvent[] records, ReplayOrigin origin, string? emptyWorkspace = null) : this(records.Select(item => item.Event), emptyWorkspace)
     {
@@ -98,11 +100,19 @@ public sealed class ReplayDocument
             scene.Apply(item, _projectedSources is null || _projectedSources.Contains(item.SourceId));
         return scene;
     }
+
+    internal ReplayScene LiveAtFence()
+    {
+        var scene = new ReplayScene(Workspace);
+        foreach (var item in Events) scene.Apply(item, _projectedSources is null || _projectedSources.Contains(item.SourceId));
+        if (sharedMind is not null) scene.Import(sharedMind, ProjectedEvents.ToArray());
+        return scene;
+    }
 }
 
 public sealed record RuleNode(string Id, string Key, string? Text, string? Basis, string State,
     DateTimeOffset? At, string? Proposer = null, string? Evidence = null, string? WordsId = null,
-    string? Supersedes = null);
+    string? Supersedes = null, IReadOnlyList<SharedMindOrigin>? ImportedOrigins = null);
 public sealed record SessionNode(string Id, string? Role, HarnessId Harness, DateTimeOffset Started,
     DateTimeOffset? Ended = null, string? Task = null);
 public sealed record DeliveryNode(string Packet, string Session, string Revision, string Basis, DateTimeOffset At);
@@ -131,13 +141,92 @@ public sealed class ReplayScene(string workspace)
     public IEnumerable<RuleNode> PendingProposals => Rules.Values.Where(rule => rule.State == "proposed" &&
         rule.Proposer is not null && Heads.GetValueOrDefault(rule.Key) != rule.Id && !ResolvedCandidates.Contains(rule.Id));
     private readonly HashSet<Observed> _bases = [];
+    private readonly Dictionary<string, IReadOnlyList<string>> predecessors = new(StringComparer.Ordinal);
+
+    internal IReadOnlyList<string> Predecessors(string revision) => predecessors.GetValueOrDefault(revision) ?? Array.Empty<string>();
+
+    private void SetPredecessors(string revision, IEnumerable<string> older) =>
+        predecessors[revision] = Array.AsReadOnly(older.Order(StringComparer.Ordinal).ToArray());
+
+    internal IReadOnlySet<string> Ancestors(string revision)
+    {
+        var visited = new HashSet<string>(StringComparer.Ordinal) { revision };
+        var pending = new Stack<string>(Predecessors(revision));
+        while (pending.TryPop(out var id))
+            if (visited.Add(id)) foreach (var older in Predecessors(id)) pending.Push(older);
+        visited.Remove(revision);
+        return visited;
+    }
+
+    internal void Import(SharedMindState state, IReadOnlyList<SceneEvent> canonicalPrefix)
+    {
+        var composedHeads = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var imported in state.ImportedClaims)
+        {
+            var source = state.Sources.SingleOrDefault(source => source.Identity.SourceId == imported.SourceId);
+            if (source?.Identity.BaselineCommit is not { } commit || source.Identity.Workspace != Workspace)
+                throw new InvalidDataException("Imported source scope is unavailable.");
+            var graph = imported.Claims;
+            // Each immutable source may describe a different historical head/state. Compare only
+            // after composing that source with the same actual canonical prefix, never by picking
+            // one source's newer-looking claim as current authority.
+            var claimed = new ReplayScene(Workspace);
+            var revisions = graph.Revisions.ToDictionary(revision => revision.Id, StringComparer.Ordinal);
+            foreach (var decision in graph.Decisions)
+            {
+                claimed.Heads.Add(decision.Key, decision.Head);
+                var pending = new Stack<string>(); pending.Push(decision.Head); var visited = new HashSet<string>(StringComparer.Ordinal);
+                while (pending.TryPop(out var id))
+                {
+                    if (!visited.Add(id)) continue;
+                    var revision = revisions[id]; var older = graph.Supersedes.Where(edge => edge.Newer == id).Select(edge => edge.Older).ToArray();
+                    foreach (var old in older) pending.Push(old);
+                    var origin = new SharedMindOrigin(imported.SourceId, commit, imported.SnapshotDigest, imported.ImportId, revision.State);
+                    var rule = new RuleNode(id, decision.Key, revision.Text, revision.Basis, revision.State, revision.At,
+                        Supersedes: older.Length == 1 ? older[0] : null, ImportedOrigins: Array.AsReadOnly(new[] { origin }));
+                    claimed.Rules.Add(id, rule);
+                    claimed.SetPredecessors(id, older);
+                }
+            }
+            foreach (var observed in canonicalPrefix) claimed.Apply(observed, true);
+            var keys = graph.Decisions.Select(decision => decision.Key).ToHashSet(StringComparer.Ordinal);
+            foreach (var key in keys)
+            {
+                var head = claimed.Heads[key];
+                if (composedHeads.TryGetValue(key, out var existingHead) && existingHead != head)
+                    throw new InvalidDataException("Imported heads conflict with the canonical prefix.");
+                // A baseline-free first InputNeeded is an assumption only for an unimported
+                // key. The independently composed imported key may still have its prior head.
+                composedHeads[key] = Heads[key] = head;
+            }
+            foreach (var rule in claimed.Rules.Values.Where(rule => keys.Contains(rule.Key)))
+            {
+                var known = predecessors.TryGetValue(rule.Id, out var existingOlder);
+                if (claimed.predecessors.TryGetValue(rule.Id, out var reportedOlder))
+                {
+                    if (known && !existingOlder!.SequenceEqual(reportedOlder))
+                        throw new InvalidDataException("Imported revision ancestry conflicts with the canonical prefix.");
+                    if (!known) SetPredecessors(rule.Id, reportedOlder);
+                }
+                var older = Predecessors(rule.Id);
+                var combined = rule;
+                if (Rules.TryGetValue(rule.Id, out var existing))
+                {
+                    if (existing with { ImportedOrigins = null, Supersedes = null } != rule with { ImportedOrigins = null, Supersedes = null })
+                        throw new InvalidDataException("Imported revision claims conflict with the canonical prefix.");
+                    var origins = (existing.ImportedOrigins ?? []).Concat(rule.ImportedOrigins ?? []).Distinct().ToArray();
+                    combined = rule with { Supersedes = older.Count == 1 ? older[0] : null,
+                        ImportedOrigins = origins.Length == 0 ? null : Array.AsReadOnly(origins) };
+                }
+                Rules[rule.Id] = combined;
+            }
+        }
+    }
 
     public IReadOnlyList<SessionNode> StaleHolders(string key)
     {
         if (!Heads.TryGetValue(key, out var head)) return [];
-        var history = new HashSet<string>(StringComparer.Ordinal);
-        var next = Rules.GetValueOrDefault(head)?.Supersedes;
-        while (next is not null && history.Add(next)) next = Rules.GetValueOrDefault(next)?.Supersedes;
+        var history = Ancestors(head);
         return Sessions.Values.Where(session =>
             Deliveries.Any(delivery => delivery.Session == session.Id && history.Contains(delivery.Revision)) &&
             !Deliveries.Any(delivery => delivery.Session == session.Id && delivery.Revision == head)).ToArray();
@@ -170,6 +259,8 @@ public sealed class ReplayScene(string workspace)
                 if (p.TryGetProperty("Revision", out var initial) && p.TryGetProperty("Decision", out var decision))
                 {
                     var node = Rule(initial, Required(decision, "key"));
+                    if (!predecessors.ContainsKey(node.Id)) SetPredecessors(node.Id, []);
+                    node = node with { ImportedOrigins = Rules.GetValueOrDefault(node.Id)?.ImportedOrigins };
                     Rules[node.Id] = node;
                     Heads[node.Key] = node.Id;
                 }
@@ -205,6 +296,8 @@ public sealed class ReplayScene(string workspace)
             case SceneKind.InputNeeded when p.TryGetProperty("Revision", out var candidate):
                 var proposed = Rule(candidate, Required(p.GetProperty("Decision"), "key")) with
                 { Proposer = Optional(p, "PROPOSED_BY"), Evidence = EvidenceId(p) };
+                proposed = proposed with { ImportedOrigins = Rules.GetValueOrDefault(proposed.Id)?.ImportedOrigins,
+                    Supersedes = Rules.GetValueOrDefault(proposed.Id)?.Supersedes };
                 Rules[proposed.Id] = proposed;
                 // An applied first proposal is the installed assumption; later proposals leave HEAD alone.
                 Heads.TryAdd(proposed.Key, proposed.Id);
@@ -216,11 +309,18 @@ public sealed class ReplayScene(string workspace)
                 var candidateId = p.TryGetProperty("Candidate", out var candidateRef) ? Required(candidateRef, "id") : approved.Id;
                 var oldProposal = Rules.GetValueOrDefault(candidateId);
                 var previousHead = Heads.GetValueOrDefault(approved.Key);
-                approved = approved with { WordsId = words.Id, Supersedes = previousHead != approved.Id ? previousHead : Optional(p, "SUPERSEDES"),
+                if (!predecessors.TryGetValue(approved.Id, out var replaced))
+                {
+                    var prior = previousHead != approved.Id ? previousHead : Optional(p, "SUPERSEDES");
+                    if (prior is not null) SetPredecessors(approved.Id, [prior]);
+                    replaced = Predecessors(approved.Id);
+                }
+                approved = approved with { WordsId = words.Id, Supersedes = replaced.Count == 1 ? replaced[0] : null,
+                    ImportedOrigins = Rules.GetValueOrDefault(approved.Id)?.ImportedOrigins,
                     Proposer = Optional(p, "PROPOSED_BY") ?? oldProposal?.Proposer, Evidence = EvidenceId(p) ?? oldProposal?.Evidence };
                 ResolvedCandidates.Add(candidateId);
-                if (approved.Supersedes is not null && Rules.TryGetValue(approved.Supersedes, out var old))
-                    Rules[old.Id] = old with { State = "superseded" };
+                foreach (var oldId in replaced)
+                    if (Rules.TryGetValue(oldId, out var old)) Rules[old.Id] = old with { State = "superseded" };
                 Rules[approved.Id] = approved;
                 Heads[approved.Key] = approved.Id;
                 break;
