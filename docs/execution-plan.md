@@ -6,19 +6,25 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**Active package: B7 non-destructive initialization and connector configuration (first source slice).**
+**Active package: B7 trusted-local restoration contract and stable reopening. Configuration slice accepted.**
 C7 actual source is blocked by an observed provider quota rejection. The live Copilot phase is
 still open; later additions remain planned. Follow the [dependency map](dependencies.md) and
 [dashboard](progress.html). No whole track or actual live loop is accepted as complete.
 
-- Latest full CI checkpoint be3c6b1: [CI43972294710](https://github.com/joslat/Constellate/actions/runs/43972294710)
-  attempt1 completes success. Windows133667286510, macOS133667287084 and Linux133667287094 each
-  have decoded11suites1,373/0/0 plus build/freshness, including Host129. Exact command:
+The concrete [R1–R8 restoration supplement](contract-decisions-mind-restore.md) is drafted and
+in both independent read-only reviews. It covers historical imported provenance, the trusted
+pinned Git baseline, atomic source-bound identity, sessionless file candidates and real composer
+approval, source-bound export recovery and stable reopen acceptance. Executable contracts and
+A implementation wait for closed policy reviews. The progress source fingerprint includes it.
+
+- Latest full CI checkpoint d5ea0c3: [CI43990552428](https://github.com/joslat/Constellate/actions/runs/43990552428)
+  attempt1 completes success. Windows133729699668, macOS133729699643 and Linux133729699223 each
+  have decoded11suites1,438/0/0 plus build/freshness, including Host194. Exact command:
   `dotnet test Constellate.slnx --configuration Release --no-build -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger "trx;LogFilePrefix=ci"`.
-  Memory's one test remains scaffold coverage. The subsequent inherited-ACL repair below still
-  needs fresh integrated/platform acceptance; those source tests postdate this checkpoint.
-- Latest `./demo/replay.ps1 -Verify -Moment Passing`, original70419, exits0 with21 Applied authored
-  events, only chat1 stale, the expected provenance trace and UiInitialized=false. Exact child44164 is absent.
+  Windows also passes the initialization prerequisite58/0/0. Configuration slice acceptance is
+  closed with both source reviews and documented sharing/late-marker limits. Memory1 remains scaffold.
+- Latest `./demo/replay.ps1 -Verify -Moment Passing`, original32214, exits0 with21 committed/Applied authored
+  events, only chat1 stale, the expected provenance trace and UiInitialized=false. Exact child68468 is absent.
   This is authored replay evidence, not an actual harness or recovery-check execution.
 - The corrected private qualification helper closes both reviews, builds with0 warnings/errors
   and passes nine pure cases. One actual invocation (original55491, terminal2) prepares four
@@ -119,6 +125,19 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   private main. Original [CI43990552428](https://github.com/joslat/Constellate/actions/runs/43990552428),
   attempt1, is live at that exact SHA: Windows133729699668, macOS133729699643, Linux133729699223.
   Retain those jobs. All local test/replay handles are terminal; actual corrected acceptance is pending.
+  Windows133729699668 now passes the targeted initialization prerequisite and proceeds to full
+  solution tests. macOS/Linux are also running full tests. Exact diagnostic counts/decoded logs
+  and all-platform outcomes remain pending; configuration acceptance is not yet closed.
+  Original macOS133729699643 completes success: Root decodes11suites1,438/0/0, Host194,
+  build/freshness pass. Windows-only bodies do not execute on macOS. Original Windows/Linux
+  full tests stay live; no current all-platform or full B7 acceptance yet.
+  Original Linux133729699223 then completes11suites1,438/0/0, Host194, build/freshness pass.
+  Only original Windows133729699668 remains live in full tests; no all-platform acceptance yet.
+  Windows133729699668 subsequently completes success. Root decodes11suites1,438/0/0, Host194,
+  build/freshness and initialization58/0/0; original run43990552428 attempt1 at exact d5ea0c3
+  is completed/success. Configuration slice is accepted. Full B7 remains open: Root now records
+  the trusted-local import/reconciliation supplement before A implementation, then D/Root stable
+  home store/workspace reopening under the existing startup audit. No later delivery phase starts.
   [Current permission review](reviews/2026-11-17-inherited-permissions.md),
   [earlier configuration/CI chronology](reviews/2026-11-16-workspace-initialization.md).
   Full B7 still requires `.mind` restoration and stable App store reopening after this repair.
@@ -291,8 +310,8 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Finish the current B7 configuration slice: retain original CI43990552428 for the reviewed pushed
-   backup correction, then verify actual Windows and all-platform acceptance before restoration/stable reopen.
+1. Complete B7's now-eligible trusted-local restoration/reconciliation contract and independent review,
+   then A import implementation and D/Root stable store/workspace reopening with real restart/clone evidence.
    CI43984561184 is terminal: Unix1,386 each; Windows diagnostic5/1/0 is partial evidence.
    Correct only a demonstrated cause, then close platform acceptance before restoration/stable reopen.
 2. C7 remains blocked by the completed fixed-route HTTP402/QuotaExceeded experiment. Resume only

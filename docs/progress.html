@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "76c437ed94ee45a35042c308029c5b46bb88b8254ec37ca34eca75f3edc03ddf",
-  "updatedAt": "2026-11-17T00:49:02.9658108+00:00",
+  "sourceFingerprint": "4792dce8848ef3f1c0a75b744e634cd56e7544fb6e017273b14a68bd867d61fb",
+  "updatedAt": "2026-11-17T01:06:45.1310532+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Current phase: live Copilot. Reviewed backup correction is pushed; acceptance CI running.",
-  "summary": "B7 remains sole active package. Reviewed d5ea0c3 is pushed; original CI43990552428 attempt1 is live on all3 OS. Local a351b28 passes1438/0/0 and authored replay32214 passes all21committed/Applied events with expected trace and child68468 absent. Actual corrected Windows/platform acceptance is pending. Raw buffers/strict prechecks/finalsetter remain; late-marker limit explicit. Full B7/C7/F8 remain open.",
+  "headline": "Current phase: live Copilot. B7 restoration contract drafted; both independent reviews active.",
+  "summary": "B7 remains sole active package. Configuration is accepted: CI43990552428 at d5ea0c3 each OS1438/0/0/build/freshness, Windows58/0/0. Root's R1–R8 restoration draft is in correctness/design review before executable contracts or A implementation: imported provenance, pinned baseline, atomic idempotence, file candidates/composer, source-bound checkpoints and stable reopen. No new store/model/UI action. Full B7/C7/F8 remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -109,15 +109,15 @@
     ]
   },
   "ci": {
-    "revision": "be3c6b1",
-    "passed": 1373,
+    "revision": "d5ea0c3",
+    "passed": 1438,
     "platforms": [
       "Windows",
       "macOS",
       "Linux"
     ],
-    "url": "https://github.com/joslat/Constellate/actions/runs/43972294710",
-    "note": "Last full all-platform pass remains43972294710 atbe3c6b1: each OS11suites1373/0/0 plus build/freshness. Latest terminal43987928758 at2d4a530 has macOS/Linux11suites1411/0/0 each, but Windows30diagnostics pass/1fails and fullsuite skipped. Reviewed backup correction is integrated locally and verifying; corrected Windows/platform acceptance, full B7 and actual source remain open."
+    "url": "https://github.com/joslat/Constellate/actions/runs/43990552428",
+    "note": "Original43990552428 attempt1 at reviewed d5ea0c3 completes success. Root decodes each OS11suites1438/0/0, Host194, build/freshness; Windows also58/0/0 initialization diagnostics. Configuration slice accepted with documented sharing/late-marker limits. Memory1 remains scaffold and Unix guards do not prove Windows semantics. Full B7 restore/reopen, actual source and live loop remain open."
   },
   "gates": [
     {
@@ -152,8 +152,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Correct the measured final-setter marker and collect precise server flag facts",
-      "reason": "Reviewed d5ea0c3 is pushed. Retain original CI43990552428 attempt1: Windows133729699668, macOS133729699643, Linux133729699223, all live. Decode exact test/build/freshness outcomes before platform acceptance; local1438/replay are complete. Backup-only policy preserves other bytes/raw buffers/strict prechecks/finalsetter and documents the late-marker limit. No Root ACL reset/later phase."
+      "title": "Close both reviews of the concrete restoration contract",
+      "reason": "Root drafts R1–R8 in contract-decisions-mind-restore.md after accepted configuration. Both independent reviews check imported history versus composer authority, pinned local baseline, lifecycle port, immutable/atomic source identity, sessionless file candidates, source-bound export and stable reopen. Executable contracts/A implementation wait for reviewed policy. No fabricated sessions/approvals or later-phase work."
     },
     {
       "task": "C7",
@@ -293,9 +293,9 @@
       "summary": "Tools, approval and bridge are verified. B7 remains active: full Windows CI had12 Host failures; new diagnostics reproduce a flag mismatch, while macOS/Linux1386 pass. Controlled local REDs establish a distinct final AutoInherited-marker transition. Bounded correction and server bit evidence precede restoration/stable reopen.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "eeee852 source/privacy closed; platform pending",
-        "design": "eeee852 source/privacy closed; full B7 open",
-        "report": "reviews/2026-11-17-inherited-permissions.md"
+        "correctness": "configuration accepted; restoration draft R1–R8 in review",
+        "design": "configuration accepted; restoration draft R1–R8 in review",
+        "report": "contract-decisions-mind-restore.md"
       },
       "tasks": [
         {
@@ -368,7 +368,7 @@
           "id": "B7",
           "title": "Non-destructive init and connector configuration",
           "status": "active",
-          "detail": "Reviewed eeee852 adds only measured backup inherited-marker loss with exact other bytes/immutable raw buffers; plan/rechecks and finalsetter stay separate, late-marker ambiguity explicit. Both reviews close; local1438/replay/ownedcleanup pass. Reviewed d5ea0c3 is pushed and original CI43990552428 is live for actual Windows acceptance. Full B7 restoration/stable reopen remain open.",
+          "detail": "Configuration slice accepted at reviewed d5ea0c3: both source reviews, local1438/replay and CI43990552428 each OS1438/0/0/build/freshness; Windows diagnostics58/0/0. Sharing/late-marker limits remain documented. Full B7 is open: trusted-local .mind import/reconciliation contract and real child/App stable reopening next. No native harness/model attachment is inferred from configuration.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",

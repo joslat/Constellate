@@ -538,3 +538,43 @@ private buffers/helpers remain excluded. Original
 is observed live at the exact pushed SHA: Windows133729699668, macOS133729699643,
 Linux133729699223. Retain those original jobs. Actual corrected Windows/platform acceptance
 and full B7 remain open. All local test/replay operations are terminal; no Root ACL/init/model/UI.
+
+Original Windows133729699668 subsequently reports the targeted initialization prerequisite
+completed/success and begins the full Test step. Both original Unix jobs are also in full tests.
+This is a verified step outcome, not yet decoded diagnostic counts or a full-platform result.
+Retain the three original jobs; configuration acceptance and full B7 remain open.
+
+Original macOS133729699643 completes success at d5ea0c3. Root reads decoded11-suite logs:
+1,438/0/0, Host194, build/freshness pass. Windows-only bodies return at platform guards on
+macOS; native Unix behavior remains exercised. Original Windows133729699668 and
+Linux133729699223 remain in full tests. No all-platform/configuration/full B7 acceptance yet.
+
+Original Linux133729699223 completes success at d5ea0c3. Root reads decoded11-suite logs:
+1,438/0/0, Host194, build/freshness pass. Windows-only bodies return on Linux, native Unix
+behavior executes. Only original Windows133729699668 remains live in full tests. No complete
+Windows, all-platform, configuration or full B7 acceptance is claimed yet.
+
+## Configuration slice accepted
+
+Original Windows133729699668 completes success at reviewed d5ea0c3. Root decodes exactly11
+suites1,438/0/0, Host194, build/freshness pass. Its separate initialization prerequisite passes
+58/0/0 in3.0207seconds. The actual runner default-inherited failure and local legacy setter
+regression now pass under the narrowly reviewed policies; full Windows source suite is complete.
+
+Read-only run metadata confirms43990552428 attempt1, exact head
+d5ea0c3b0d995a10783238db06c0aca68f47efde, completed/success. macOS133729699643 and
+Linux133729699223 separately prove each11suites1,438/0/0/build/freshness. All original jobs are
+terminal. Memory1 is scaffold; guarded Windows/Unix bodies retain their platform-specific scope.
+
+The coordinator accepts only the B7 configuration slice: both independent source/privacy reviews,
+genuine RED/negative regressions, local integrated1438, authored replay/owned cleanup, actual Root
+byte-idempotent configuration/content reviews and current cross-platform evidence are present.
+Documented transient Move sharing and late inherited-marker-only intent limits remain; acceptance
+does not claim universal filesystem/ACL CAS or broad concurrency equivalence. No Root ACL/init
+repair, model, SDK, native UI or reference action is repeated.
+
+Full B7 is still open. The existing startup audit's next stage is now eligible: Root records and
+independently reviews the trusted-local .mind import/reconciliation supplement, A implements it,
+then D/Root separates stable home store/workspace identity from fresh run/session descriptors
+and proves real child/App reopening/clean clone/hand-edit cases. C7/F8 and all later phases remain
+unchanged; this is not whole-track or actual live-loop acceptance.

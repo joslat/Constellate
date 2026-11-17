@@ -163,6 +163,14 @@ acceptance is next; full B7 restoration/stable reopen still follows configuratio
 Reviewed d5ea0c3 is now pushed; original CI43990552428 attempt1 is live on all3 platforms.
 Preserve Windows133729699668/macOS133729699643/Linux133729699223. Actual corrected platform
 acceptance remains pending; no later B7 restore/reopen stage starts before that acceptance.
+Original CI43990552428 at d5ea0c3 now completes success: Root decodes all3 OS11suites1,438/0/0,
+Host194/build/freshness, plus Windows prerequisite58/0/0. Configuration slice acceptance is closed.
+The next B7 stage is now eligible: Root-reviewed trusted-local .mind import/reconciliation contract,
+then A implementation and D/Root stable home store/workspace reopening. Full B7/live gate stay open.
+Root's concrete [R1–R8 supplement](contract-decisions-mind-restore.md) is now in independent
+correctness/design review before executable contract changes or A implementation. Its scope
+includes the source-bound export baseline and sessionless file-candidate/composer gaps found
+in the read-only source audit. Current phase remains live; no later addition is started.
 The first sandbox Git ownership decline was a separate identity restriction. No global trust
 change, broad grant, recursive reset or historical-ACL reconstruction is used. See the
 [current permission review](reviews/2026-11-17-inherited-permissions.md) and
