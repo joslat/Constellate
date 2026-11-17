@@ -48,6 +48,12 @@ to genuine user words. A later full-loop cohort remains separate.
 Controlled tests use the same helper composition with the existing synthetic CLI seam and real
 Host/Relate/production bridge. They cover explicit dispatch/no accidental invocation and both
 qualified/unavailable outcomes with no generated source execution. Their emitted source remains
-synthetic and cannot establish actual-model acceptance. Compilation/tests, both read-only helper
-reviews and actual inference have not run for this candidate. Root owns serialized runtime and
-will authorize any actual call only after source closure.
+synthetic and cannot establish actual-model acceptance. Both read-only helper source reviews
+closed at a8edd51. The first focused Release run compiled and finished9 passed/1 failed/0 skipped:
+the controlled success case returned unqualified before CLI creation. Its retained private run
+contains only partial Git initialization, no staged ABI, and no model/source/bridge events. Its
+extra controlled-directory nesting produced a239-character workspace path; ordinary Windows Git
+path limits are the leading setup explanation, not an established product defect. The controlled
+test now uses a shorter private owned parent; its strict proof checks are unchanged. This source
+correction awaits execution. Full Hooks and actual inference remain unrun for this helper. Root
+owns serialized runtime and will authorize any actual call only after source closure.

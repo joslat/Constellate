@@ -50,7 +50,9 @@ public sealed class ClaudeSourceQualificationTests
     public async Task ControlledCompositionUsesRealHostAndProductionBridgeButNeverExecutesSource(string mode, bool expected)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(80));
-        var parent = ClaudeCaptureTests.PrivateRoot(); using var output = new StringWriter();
+        // Keep the composed private run below Git for Windows' ordinary path limits.
+        var parent = Path.Combine(StandardCliRunTests.Checkout(), "tests", "Constellate.Recorder.Hooks.Tests", "obj", "q", Guid.NewGuid().ToString("N"));
+        StandardCliQualification.CreatePrivate(parent); using var output = new StringWriter();
         var exit = await ClaudeSourceQualification.RunControlledAsync(mode, parent, output, timeout.Token);
         Assert.Equal(expected ? 0 : 1, exit);
         var root = Assert.Single(Directory.GetDirectories(parent, "qualification-*"));
