@@ -170,8 +170,9 @@ was present, completion ACK absent, and Root subsequently found that exact PID/c
 identity absent. The legacy status did not persist original handle acquisition, exit
 code or owner stop-request facts. Those historical fields remain unreported; neither
 graceful disposal nor a vendor termination mechanism is inferred. The original status
-is unchanged. Both actual reads are now proven; final owned closure/integration remain
-open. The helper-only correction separates verified original exit from the stronger
+is unchanged. At that point both actual reads had been proven, while final owned
+closure/integration remained open. The helper-only correction separates verified
+original exit from the stronger
 disposal acknowledgment, preserving all production/read/correlation behavior.
 
 ## Verification
@@ -268,8 +269,54 @@ All ten pre/post hashes match; only this evidence note changes afterward. Produc
 executable source is unchanged from `4e6795e`. Exact source copies, log, exit, TRX and
 hashes remain ignored in the v7 obj leaf. No actual model mode ran in this verification.
 
-Both final incremental source/helper review closures are required before one separately
-authorized changed-helper Codex probe. The unchanged Claude qualification is retained
-without rerunning it. C14 remains open for final owned closure and integration.
+## Actual qualification evidence
+
+Root ran the following machine-specific commands in normal-owner context from
+`C:/git/joslat/Constellate/.worktrees/recorder`. Both used the separately reviewed
+Release helper and explicit native executable; argv contained no credentials.
+
+Claude, frozen `4aea8c33afe26f17717f59c271d914f33e35fdeb`:
+
+```text
+dotnet tests/Constellate.Recorder.Hooks.Tests/bin/Release/net10.0/Constellate.Recorder.Hooks.Tests.dll --qualify-standard-cli --allow-actual-model claude C:/Users/josla/AppData/Roaming/npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe
+```
+
+Terminal helper exit 0 in 9.6 s: Completed, correlated=true, legacy bridgeClosed=true,
+qualified=true. Configured model was `sonnet`, low effort; native startup reported
+`claude-sonnet-5-5`. Its private evidence remains under
+`obj/actual-standard-cli/qualification-880ce137c2444eb9b2e8c45e47db4680`.
+This actual result remains scoped to that source and the unchanged production Claude
+route/prompt. Claude was not rerun after the Codex-only hint or helper fact split.
+The later scalar shutdown fields are not retroactively populated for this original.
+
+Codex, frozen `0a3907158f80c91007cd394cb9dc862a6374ccb1`, after both final source/helper
+review closures:
+
+```text
+dotnet tests/Constellate.Recorder.Hooks.Tests/bin/Release/net10.0/Constellate.Recorder.Hooks.Tests.dll --qualify-standard-cli --allow-actual-model codex C:/Users/josla/AppData/Roaming/npm/node_modules/@openai/codex/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex.exe
+```
+
+Original 75761 reached terminal helper exit 0: Completed, correlated=true,
+bridgeIdentityMatched=true, bridgeExitObserved=true, bridgeExitCode=1,
+bridgeDisposalAcknowledged=not-reported, bridgeStopRequested=false, qualified=true.
+The verified original bridge physically exited; the cause of exit code 1 and the missing
+ACK are not established. No graceful disposal or vendor termination mechanism is claimed.
+Configured model was `gpt-6.1-sol`, low effort. A serving-model report is not established
+from this exec JSON. Private evidence remains under
+`obj/actual-standard-cli/qualification-e7f4d3a89f8a45dda331222e59a73e20`.
+
+Root independently verified each successful cohort's canonical before/after counts of
+two/four and exactly one observed/applied read_decision ToolReturned for the registered
+harness/session and key `qualification.rule`. Packet, revision and receipt Seq match the
+native correlation, with native and canonical identities kept separate. The helper also
+requires the immutable canonical prefix and exact returned revision. Both isolated actual
+Mind reads and owned process closure now have evidence. Main integration and its relevant
+validation remain Root-owned and pending at this note update.
+
+All failed originals remain retained, including the unchanged false qualification and
+unreported historical shutdown fields for 10025. Initial first-party Claude/ChatGPT login
+checks establish status only; configured/native model labels do not establish serving
+provider, billing route or count of native provider rounds. Raw native/correlation
+artifacts remain private. This note update ran no code, tests or model invocation.
 No native UI, user store, old chat, SDK model,
 source write/full story, B7 repair, C15 work, macOS/Linux execution or hosted CI was run.
