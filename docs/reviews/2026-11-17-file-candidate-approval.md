@@ -1,6 +1,8 @@
 # B7 file-candidate composer approval
 
-17 November 2026. Scope and contract clarification accepted; bounded implementation begins.
+17 November 2026. File-edit composer-approval checkpoint accepted at1244c36 after both reviews,
+real controlled App-owner evidence, complete local verification and exact-source all-platform CI.
+The separate B7 stable-reopen checkpoint remains open. Evidence below is chronological.
 Follow [the bounded brief](../tracks/B-file-candidate-approval-increment.md) and accepted R5–R8.
 
 ## Passed prerequisite
@@ -762,3 +764,133 @@ private=true/defaultbranchmain/cloneURLhttps://github.com/joslat/Constellate.git
 stillcfd5678abd8a2d4dc74aa8007dfa3d30db0cbaa4 matches the accepted remote. Local origin/main
 match the standing reviewed-build push authorization. No force or new publication destination.
 New CI/local outcomes are not claimed before observing their original operations.
+
+## Reviewed push and original complete-source operations
+
+Root commits the reviewed diagnostic/evidence cohort as1244c36511bf5761e39060f34e67a67f3892810c
+and pushes approved private origin/main without force (cfd5678→1244c36). The commit changes
+exactly three Store test/doc paths and four Root evidence/progress files. Source/scope/whitespace
+and destination/branch/ancestor checks pass; working tree is clean before new status metadata.
+
+Root starts new complete local original74556 on that exact reviewed source, preserving the
+original project sequence and diagnostics. It holds the sole local runtime slot through terminal:
+
+```powershell
+dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger "trx;LogFilePrefix=file-approval-reviewed-integration" --results-directory .relate/file-approval-integration/reviewed-full --logger "console;verbosity=minimal"
+```
+
+Unique per-project TRX/log/explicit-exit, source-commit and pre-run258file hashes are saved
+under that ignored directory. No terminal result is yet claimed and no original operation is
+restarted because it is quiet. Source assemblies were compiled by the prior complete10141 and
+new MainStore41615, with only the latter's reviewed test/diagnostic changes since10141.
+
+Authenticated exact-SHA run lookup observes originalCI44080447123attempt1 in_progress at
+1244c36511bf5761e39060f34e67a67f3892810c. Its original Linux134029331972,
+macOS134029332496 and Windows134029332513 jobs are active and all three complete the
+progress-snapshot step successfully. Linux is in Build; other initial setup steps remain active.
+No new test count, build success or platform acceptance is inferred. Preserve all original jobs;
+last accepted platform baseline remainscfd5678. Both local and platform outcomes precede
+file-approval checkpoint acceptance or any stable-reopen package preparation.
+
+OriginalCI44080447123attempt1 subsequently reaches Test on all three original jobs. API step
+records verify Build and progress-freshness success for Linux/macOS/Windows; the Windows
+initialization prerequisite also succeeds. Exact build warnings and test totals still require
+terminal decoded logs; none are inferred. Original local74556 completes Fixture61/0/0 in2m14s
+and starts App; the original process remains live with no overall verdict.
+
+## Linux exact-source CI verifies all1671tests
+
+OriginalLinux134029331972 ofCI44080447123attempt1 completes success. Root decodes its log,
+verifies exact1244c36511bf5761e39060f34e67a67f3892810c, build succeeded/0warnings/0errors and
+progress freshness. After the actual whole-solution Test step, exactly11unique expected
+suite summaries report1,671passed/0failed/0skipped: Fixture61,App328,Budget72,Checks31,
+Contracts169,Memory1(scaffold),Host210,Mind6,Recorder585,Hooks4,Store204. Names/counts match
+the required suite map, with each total equal to passed; no omitted suite is inferred.
+
+The Unix job's skipped Windows-only prerequisite is not Windows initialization proof. Original
+macOS134029332496 and Windows134029332513 remain testing; overall/platform acceptance stays
+pending and the accepted all-platform baseline remainscfd5678. Localoriginal74556 now passes
+App328/0/0 in8m3seconds and continues; no overall local result is yet claimed. No original
+operation is restarted or later preparation begun, and no original timeout fix is inferred.
+
+OriginalmacOS134029332496 now completes success. Root decodes its exact1244c36 log and
+validates all11unique required suite names/counts:1,671passed/0failed/0skipped, build
+0warnings/0errors and progress freshness. The main Test section excludes any separate
+prerequisite counts; no missing suite is inferred. Unix guard returns are not Windows-body
+execution. Windows134029332513 remains testing and overall platform acceptance is pending.
+Localoriginal74556 also passes Host210/0/0 in36seconds and continues; no final local verdict.
+
+Localoriginal74556 now completes Recorder585/0/0 in1m17s and Hooks4/0/0 in12seconds and starts
+Store. Root parses all10unique completed TRX:1,467passed/0failed/skipped/errors/timeouts/
+notExecuted, with every individual outcome Passed. Store's earlier separate204pass is not
+substituted into this command; its current operation and overall verdict remain pending.
+
+## Complete same-context local solution passes1671
+
+Original74556 terminates exit0 on1244c36511bf5761e39060f34e67a67f3892810c. Root independently
+parses all11unique required saved suite TRX, verifies each exact expected total/executed/passed,
+every individual Passed result and0failed/skipped/errors/timeouts/notExecuted. Total1671:
+Fixture61,App328,Budget72,Checks31,Contracts169,Memory1(scaffold),Host210,Mind6,Recorder585,
+Hooks4,Store204. Store completes in5m13seconds. Explicit exit and source-commit files agree;
+all258pre-run hashes remain unchanged, and Git confirms no source/test/fixture drift.
+
+This is one successful complete command in the original project sequence with reviewed
+diagnostics, not combined component coverage. The sole local runtime slot is now released;
+no duplicate/replacement local operation is started. Earlier10141 remains1660passed/1failed
+with unknown timeout cause. Current success is neither an incident fix nor failure-snapshot
+exercise; the same strict query/deadline/assertions remain in force.
+
+CI44080447123attempt1 at exact1244c36 still has originalWindows134029332513 testing; Linux
+andmacOS1671/0/0 are verified. File-approval checkpoint acceptance and following stable-reopen
+preparation remain held until the original Windows outcome and exact logs are inspected.
+
+## Final Windows proof and scoped checkpoint acceptance
+
+OriginalWindows134029332513 and overallCI44080447123attempt1 now complete success at exact
+1244c36511bf5761e39060f34e67a67f3892810c. Root decodes Windows's completed job log, isolates
+the whole-solution Test section and verifies exactly11unique expected names/counts:1671/0/0,
+build0warnings/0errors and progress freshness. The separate initialization step uses NORMAL
+verbosity, so its evidence is TestRunSuccessful/Totaltests58/Passed58 plus58individualPassed
+WindowsAccessDiagnosticsTests lines; it is not a minimal-verbosity Passed! suite summary.
+The first parser rejected that different format and was corrected; no job rerun occurred and
+no test failure is inferred from that observation/parser error. These repeated prerequisite
+executions are not added to the1671whole-solution total.
+
+The fixed Windows report is exactly:
+
+```text
+Native crash capture: attached; no second-chance access violation observed.
+Native debugger startup: exit-before-readiness=not-reported.
+```
+
+This establishes actual debugger readiness/attachment and no observed second-chance AV for
+this single owned alias operation. It does not diagnose/fix prior0xC0000005 or original10141's
+TaskCanceledException, and does not exercise the failure-only snapshot branch. No raw debugger
+output, memory, addresses or transcript is published.
+
+Root verifies Linux134029331972/macOS134029332496/Windows134029332513 decoded logs agree on
+exact source/11suites/1671/0/0/build/freshness, overallattempt1success, and complete local74556
+independently verifies1671/0/0 with unchanged258filemanifest. The required exit evidence is met.
+
+| Brief requirement | Authoritative scoped evidence |
+|---|---|
+|1: file/ordinary target authority without fake proposer |21realStore candidate cases, Host210 integration and both source reviews |
+|2: exact words, authorization and immutable retry | Store retry/staleness cases; Host actualNone composer; App lost-ack/typed route cases |
+|3: fresh source/head/note and concurrent rejection | RealStore stale/unauthorized/cancelled/cross-source/concurrent parameterized cases |
+|4: fresh user-stated revision/actualInteraction/None events | RealStore, Host and actual App-owner canonical/DERIVED_FROM assertions |
+|5: atomic resolution/head/source/lifecycle/receipts | RealStore atomic/competing-approval and interrupted-publication/restart cases |
+|6: dirty A+B preservation and explicit recovery | Multi-note unresolved/reobserve/retry/restart/publication cases in the21 |
+|7: operational live UI/source selection/explicitSend/retry |14App presentation cases and actual owned-window card/Send/publication flow; headless Night design comparison |
+|8: historical isolation and canonical-only fail-closed replay | Store canonical-only negative; App snapshot/history tests; unchanged-source authored replay69051 |
+
+All named source findings have evidence-backed dispositions; the required diagnostic Medium
+is fixed and rechecked by both reviewers. Exact final code/tests and evidence note match the
+accepted Store0bed1f2 and Appdd0fba5 cohorts on Main. Product source matches8cbda45, preserving
+its authored replay proof. No additional unchanged test/replay/CI run is required merely to
+record acceptance metadata.
+
+Root accepts ONLY the file-edit composer-approval checkpoint at1244c36. FullB7, actual live
+Copilot/C7, independentF8, native/manual UI, later additions and whole-track/release acceptance
+remain open. The old native incident stays a documented unresolved risk, not a claimed fix.
+The next eligible checkpoint is the separate R8 stable-reopen/restart/clone/fresh-session scope
+and real-workflow acceptance audit, still within sole activeB7/live phase.

@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "1cea4f17019a3560449ee28b48ad40ddb97bc6762aec032bc8ad752eabb6c988",
-  "updatedAt": "2026-11-17T12:08:35.3170324+00:00",
+  "sourceFingerprint": "d275fb2b42d41f158f86bf070c5b0a02f788c496472f6c5fdf580a351c2ba20a",
+  "updatedAt": "2026-11-17T12:36:44.7113270+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Live Copilot phase · B7 file-edit approval integration.",
-  "summary": "B7 file-approval source and both reviews are complete. Main fullStore41615 passes204/0/0, including alias readback and10controlled diagnostics; all258pre-run files unchanged. App328/Host210 and actual-owner approval already pass. Original10141/1660passed1failed remains preserved with unknown timeout cause. Next: same-context full solution rerun and reviewed-source Windows/macOS/Linux CI. Stable reopening and later phases wait; C7/F8 blocked.",
+  "headline": "Live Copilot phase · B7 stable reopening acceptance.",
+  "summary": "File-edit composer approval is accepted at1244c36: both source reviews, realcontrolled App-owner flow, one complete local1671/0/0 and all3exact-source CI1671/0/0 pass. Windows also verifies58initialization executions and observed debugger attachment/noAV. B7 now proceeds to its separate stable-reopen/clone/fresh-session checkpoint; fullB7/live/wholetracks remain open. Earliernative timeoutcauseunknown; C7/F8 blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -54,21 +54,21 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "8cbda45 + reviewed dd0fba5 App acceptance test",
+    "revision": "1244c36",
     "platform": "Windows",
-    "command": "dotnet test Constellate.slnx --configuration Release --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=file-approval-integrated\" --results-directory .relate/file-approval-integration/full --logger \"console;verbosity=minimal\"",
-    "passed": 1660,
-    "failed": 1,
+    "command": "dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=file-approval-reviewed-integration\" --results-directory .relate/file-approval-integration/reviewed-full --logger \"console;verbosity=minimal\"",
+    "passed": 1671,
+    "failed": 0,
     "skipped": 0,
-    "note": "Original10141 at8cbda45+revieweddd0fba5 terminates1660passed/1failed/0skipped,exit1. Sole oldStorealias cancellation has unknowncause. Newdiagnostic1ac5ee4passesbothreviews, controlled10, nativealias1 and Main fullStore41615/204/0/0 with258sourcesunchanged. Other10projects1467pass in10141; scoped coverage is not relabelled as one successful fullcommand. A new same-context whole-solution run follows on current reviewed source. Memory1 is scaffold.",
+    "note": "Original74556terminatesexit0 at exact1244c36:11unique expected suites/1671individualPassed,0errors/timeouts/notExecuted; all258pre-runfilesunchanged. CI44080447123attempt1 independently verifies1671/0/0 on Windows/macOS/Linux plus build/freshness. Fileapproval checkpoint accepted; earlier10141/1660passed1failed and unknownnativecause remain preserved. Memory1 is scaffold; stable-reopen/fullB7/live acceptance is separate.",
     "suites": [
       [
         "Contracts",
         169
       ],
       [
-        "Store (193 passed; 1 failed)",
-        193
+        "Store",
+        204
       ],
       [
         "Mind",
@@ -109,16 +109,49 @@
     ]
   },
   "ci": {
-    "revision": "cfd5678",
-    "passed": 1624,
+    "revision": "1244c36",
+    "passed": 1671,
     "platforms": [
       "Windows",
       "macOS",
       "Linux"
     ],
-    "url": "https://github.com/joslat/Constellate/actions/runs/44057246390",
-    "note": "Accepted runtime/publication checkpoint: original CI44057246390 attempt1 is terminal success at exact cfd5678. Windows133949651345, Linux133949650905 and macOS133949651356 each verify11suites/1,624/0/0/build0warnings/errors/freshness; Windows also passes58 separate initialization diagnostics. Prior failed CI remains historical. File-edit approval is now eligible; stable reopening follows it. Memory1 is scaffold; full B7/live/whole tracks remain open.",
-    "latest": null
+    "url": "https://github.com/joslat/Constellate/actions/runs/44080447123",
+    "note": "Accepted file-approval source checkpoint: originalCI44080447123attempt1 at exact1244c36511bf5761e39060f34e67a67f3892810c verifies11unique required suites/1671passed/0failed/0skipped, build0warnings/errors/freshness on eachOS. Windows additionally verifies58separate initializationexecutions, notaddedto1671. Currentalias debuggerattachment/noAV observed; originaltimeoutcauseunproved. Stable reopening/fullB7/live remain open.",
+    "latest": {
+      "revision": "1244c36",
+      "headSha": "1244c36511bf5761e39060f34e67a67f3892810c",
+      "runId": 44080447123,
+      "attempt": 1,
+      "status": "passed",
+      "url": "https://github.com/joslat/Constellate/actions/runs/44080447123",
+      "platforms": [
+        {
+          "name": "Linux",
+          "jobId": 134029331972,
+          "status": "passed",
+          "passed": 1671,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "macOS",
+          "jobId": 134029332496,
+          "status": "passed",
+          "passed": 1671,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "Windows",
+          "jobId": 134029332513,
+          "status": "passed",
+          "passed": 1671,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    }
   },
   "gates": [
     {
@@ -153,8 +186,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Verify the reviewed source in a complete run and platform CI",
-      "reason": "Main Store204, App328, Host210 and actual-owner approval pass; diagnostic source reviews are closed. Preserve original1660/1/exit1 and its unknowncause. Run the complete solution with diagnostics in the original project sequence, then require exact reviewed-source CI on Windows/macOS/Linux. Stable reopen/clone/fresh-session acceptance follows only after this checkpoint passes."
+      "title": "Prove stable reopening, clone and fresh-session behavior",
+      "reason": "File-approval exit gate is accepted at1244c36 after both source reviews, actualcontrolledowner flow, complete local1671 and all3CI1671. Begin the separate R8 scope/acceptance audit, using realHost/Relate and automatedheadless workflows. Require its own targeted tests/reviews/integration and UI/workflow review before fullB7 acceptance; no nativeUI/model experiment or later phase is implied."
     },
     {
       "task": "C7",
@@ -174,8 +207,8 @@
       "summary": "New file-approval e6d532c3 passes28/full194/both source reviews. Evidence-only1e85931 copies exactly into Main; all source/test/note/schema hashes match, bounded handoff checks active. Main Host/App/replay/platform acceptance remain; publisher/ACL/Core/schema unchanged. Actual live recovery/memory/release and whole A stay open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "both1ac5ee4 reviews close; controlled10/nativealias1/MainStore204 pass; new complete solution/platform proof pending, originalcauseunknown",
-        "design": "Mediumreceipt-budget finding closed; exactreviewedcode and evidence-only0bed1f2 integrated; no remaining requiredsourcefinding",
+        "correctness": "fileapproval/diagnostic source reviews, actualnativecase, MainStore204/full local1671/all3CI1671 accepted at1244c36; nextB7checkpoint remains",
+        "design": "requiredMedium closed; exactsource/all3platformproof accepted; originalnativecause remainsunknown, no fixclaim",
         "report": "reviews/2026-11-17-file-candidate-approval.md"
       },
       "tasks": [
@@ -297,8 +330,8 @@
       "summary": "Host209 passes locally and on all three platforms in accepted CI44057246390/cfd5678. The runtime/publication prerequisite is accepted. File-candidate composer approval is next within B7; stable reopen and full live-loop proof remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "real None-composer Host regression passes source review and Host210; actual App-owner acceptance1 passes both reviews; unified evidence next",
-        "design": "file-approval integration/source reviews closed without required findings; full B7 remains open",
+        "correctness": "fileapproval Host/Appowner flow and complete local/all3CI1671 accepted; stable-reopen/fresh-session acceptance next",
+        "design": "fileapproval source/contract clarification and integrationreviews closed; fullB7 remainsopen pending separateR8workflow acceptance",
         "report": "reviews/2026-11-17-file-candidate-approval.md"
       },
       "tasks": [
@@ -372,7 +405,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "Only active A/B/D package. File-approval source/actual-owner reviews pass; fullApp328/Host210 and actualowner1 pass. Correcteddiagnostics1ac5ee4 closebothreviews; MainStore41615passes204/0/0 with258filesunchanged. Originalwhole10141/1660passed1failed retained, timeoutcauseunknown. Same-context whole-solution rerun and new exact-source platforms are next; stable reopening/clone/freshsessions remain gated.",
+          "detail": "Only active A/B/D package. File-edit composer approval is accepted at1244c36 with both source reviews, actualcontrolledAppowner approval/publication, full local1671 and all3exact-source CI1671/0/0. Stable reopen/restart/clone/fresh-session checkpoint now enters scope/acceptance audit. It requires its own tests/reviews/integration/workflow proof before fullB7 acceptance. Originalnativecauseunknown; no actualCopilot/nativeUI claim.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -620,8 +653,8 @@
       "summary": "Corrected file-approval725259a passes14/both rechecks; P2 closed. Original full77472 remains326/1/0. Diagnostic25516 proves path_length; Windows-only per-command fixture correction36081 passes targeted1. Exact14path3b7a96e is in both helper reviews, other12 reviewed files unchanged; no new full App pass claimed. Real owner flow/integration/native UI and whole App/B7/live acceptance stay open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "P2, fixture and actual-owner source reviews closed; original10141 full App passes328/0/0; remaining solution/platform evidence pending",
-        "design": "source/retry/helper and actual-owner test reviews closed without required findings; full App328 passes; full B7 remains open",
+        "correctness": "P2/helper/actualowner reviews and App328/full local/all3CI1671 accepted; stable owner reopening/workflow review next",
+        "design": "file-edit operational cards/retry/actualowner source reviews closed; headlessdesign comparison retained, native/manual usability stillunrun",
         "report": "reviews/2026-11-17-file-candidate-approval.md"
       },
       "tasks": [
@@ -1169,6 +1202,34 @@
     }
   ],
   "activity": [
+    {
+      "title": "File-approval checkpoint accepted across all three platforms",
+      "detail": "OriginalCI44080447123attempt1 completesSuccess at exact1244c36. Windows134029332513 log verifies11unique suites/1671/0/0/build0warnings/errors/freshness plus58normal-verbosity initializationpasses. Linux/macOS and complete local74556match1671. Windows fixedreport proves debuggerattached/noAV forobservedaliascase; oldtimeoutcauseunknown. B7stable-reopencheckpoint becomesnext; no wholetrack/livegate signoff."
+    },
+    {
+      "title": "Complete local solution verifies all 1,671 tests",
+      "detail": "Original74556terminalexit0; Root parses11unique expected suites/1671executed/individualPassed,0failed/skipped/errors/timeouts/notExecuted.258pre-runfilesunchanged and exact1244c36 sourcecommitverified. Store204passes in5m13s. Sole localruntime slotreleased. WindowsCIstilltesting; old10141failure remainshistoricalunknowncause."
+    },
+    {
+      "title": "Ten local suites pass; Store is the last active project",
+      "detail": "Original74556 saved10unique Completed suite results verify1467passed/0failed/skipped/errors/timeouts/notExecuted and individualPassed outcomes. Recorder585/Hooks4 nowpass; Storestarted. Linux/macOS1671areverified separately. No overalllocalorWindowsCIverdict yet."
+    },
+    {
+      "title": "macOS joins Linux with all 1,671 tests passing",
+      "detail": "OriginalmacOS134029332496 completesSuccess; Rootdecodes exact1244c36 log and validates11unique expected suites/1671passed/0failed/0skipped/build0warnings/errors/freshness. Windowsstilltesting; overallbaseline remainscfd5678 untilallrequiredgates. Localfull74556Host210passes; overallresultpending."
+    },
+    {
+      "title": "Linux verifies all 1,671 tests on reviewed source",
+      "detail": "Originaljob134029331972 completesSuccess. Root decodes exact1244c36 log:11unique expected suites/1671passed/0failed/0skipped, build0warnings/errors and freshness. Windows/macOS stilltesting; acceptedallplatformbaseline stayscfd5678. LocalApp328passes inoriginal74556, overallstillpending."
+    },
+    {
+      "title": "All three reviewed-source CI builds pass; tests active",
+      "detail": "OriginalCI44080447123attempt1 at1244c36: Linux/macOS/Windows Build and freshness steps succeed; Windowsinitialization prerequisite succeeds. All3Teststeps areinprogress withno reportedfailure orfinalcounts. Localoriginal74556Fixture61passes; Appstillactive. No new acceptance/retry/nextpackage."
+    },
+    {
+      "title": "Reviewed checkpoint pushed; local and three-platform runs active",
+      "detail": "Approvedprivate-main push1244c36 succeeds withoutforce. OriginalCI44080447123attempt1 exactSHA has all3jobs active and freshnesssuccess; no testcounts yet. New localwhole74556 runs originalprojectsequence on same reviewedsource, uniqueartifacts/258filemanifest. No outcome or nextcheckpoint inferred; failed10141 retained."
+    },
     {
       "title": "Main full Store passes all 204 tests",
       "detail": "Original41615terminalexit0,5m41s; Root parsesCompleted204executed/204Passed/0failed/skipped/errors/timeouts, aliasPassed and10diagnosticcases.258sourcefilesunchanged throughterminal. Then only0bed1f2evidencenote adopted; code/testhashes stayfixed. Productsource stillmatches8cbda45. Whole-solution rerun/platformCI follow; originaltimeoutcause remainsunknown."

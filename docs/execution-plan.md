@@ -6,47 +6,43 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**Finish delivery phases in order; A–H are component owners.** The recorded loop and backend
-acceptance gates have passed. The live Copilot phase is active; no whole track is signed off.
-Use the [dependency graph](dependencies.md#delivery-graph) and [interactive task map](progress.html).
+**Finish delivery phases in order; A–H are component owners.** Recorded/backend gates are
+verified; the live Copilot phase remains active. No whole track is signed off. Use the
+[dependency graph](dependencies.md#delivery-graph) and [interactive task map](progress.html).
 
-**B7 shared-mind startup is the only active package.** File-edit composer approval is its present
-checkpoint. Stable reopen, restart/clone and fresh-session acceptance follows this checkpoint.
+**B7 is the only active package. File-edit composer approval is accepted at1244c36.**
+Its separate stable reopen/restart/clone/fresh-session checkpoint is now next, within this
+same live phase. Later additions still wait for the complete live gate.
 
-| Checkpoint | Evidence-backed state | What must happen next |
+| Checkpoint | Current acceptance | Next work |
 |---|---|---|
-| Runtime, source loading and source-bound publication | Accepted at cfd5678; Windows/macOS/Linux each 1,624 passed | Retain prerequisite evidence |
-| File-edit composer approval | Source and both reviews closed; actual App-owner1, full App328/Host210 and Main Store204 pass; coherent build/authored replay pass | Complete a same-context whole-solution rerun and exact reviewed-source platform CI |
-| Stable reopening, restart/clone and fresh sessions | Planned; requires file-approval checkpoint | Its own tests/reviews/integration evidence before full B7 acceptance |
-| Actual four-chat Copilot story | Open; C7 quota rejection before tools/source | Changed supported availability and the saved joint live run |
-| Independent budget comparison | F8 supported same-account/window reference unavailable | Obtain and compare independent evidence |
+| Runtime, source loading and source-bound publication | Accepted prerequisite at cfd5678 | Preserve its scope/evidence |
+| File-edit composer approval | Accepted1244c36: both reviews, real controlled App-owner flow, complete local1671 and eachOS1671/0/0/build/freshness | Preserve accepted source and retained failures |
+| Stable reopening, restart/clone and fresh sessions | Next checkpoint; scope/acceptance audit begins | Its own tests, two reviews, integration and usable-workflow review before full B7 acceptance |
+| Actual four-chat Copilot story | C7 blocked by observed quota rejection before tools/source | Changed supported availability and the saved joint live run |
+| Independent budget comparison | F8 independent supported same-account/window reference missing | Obtain and compare the actual reference |
 
-Original full solution10141 remains a failed run:1,660passed/1failed/0skipped,exit1. The sole
-failure was an existing Markdown alias readback cancellation with empty diagnostic output;
-its cause remains unknown. Corrected test-only diagnostics at1ac5ee4 pass10controlled cases,
-close both source reviews and preserve the original query/deadline/assertions. Instrumented
-alias41866passes1/0/0. Main fullStore41615 then passes204/0/0 in5m41seconds; Root verifies every
-individual result,0errors/timeouts/notExecuted and all258pre-run file hashes unchanged.
-The evidence-only note0bed1f2 is adopted afterward without changing code/tests.
+Original local74556 at exact1244c36511bf5761e39060f34e67a67f3892810c passes11unique suites,
+1,671/0/0,exit0; every individual result and all258pre-run file hashes verify. Original
+[CI44080447123](https://github.com/joslat/Constellate/actions/runs/44080447123) attempt1 is
+terminal success at that exact source. Linux134029331972,macOS134029332496 and
+Windows134029332513 each verify all11required suites/1671passed/0failed/0skipped, build
+0warnings/errors and progress freshness. Windows also verifies58 separate initialization
+executions, not added to1671; its normal-verbosity summary and58individualPassed lines agree.
 
-The native passes establish no original timeout fix or exercised failure-snapshot path. The
-other10projects/1,467tests pass in10141, including App328/Host210. This scoped coverage is not
-labelled one successful complete command. A fresh complete solution run on the reviewed source
-will repeat the original project sequence with diagnostics, alongside reviewed-source CI.
-Production code still matches8cbda45; the prior authored replay69051 therefore covers the same
-product source (21events,24row trace, exact words, UiInitialized=false and owned-child absence).
-No unnecessary unchanged replay rerun is required for test/documentation-only changes.
+Both independent source reviews close; the diagnostic receipt-budget Medium is resolved.
+Controlled10/nativealias1/MainStore204 and the actual App-owner card→Send→canonical approval→
+same-source publication provide scoped evidence. Windows's fixed report observes debugger
+attachment and no second-chance access violation for this alias run. Earlier10141/1660passed/
+1failed remains preserved with unknown native-timeout cause; these passes are not a native fix
+or exercised failure-snapshot path. Production still matches8cbda45, so authored replay69051
+covers the same product source (21events,24row trace,exactwords,UiInitialized=false/ownedchild absent).
 
-Last accepted platform proof remains cfd5678,
-[CI44057246390](https://github.com/joslat/Constellate/actions/runs/44057246390). The newer reviewed
-source is ready for its authorized private-main CI push; no new platform result is yet claimed.
-Commands/hashes/review dispositions and retained failures are in
-[the current evidence report](reviews/2026-11-17-file-candidate-approval.md).
-
-B7 remains eligible while independent C7/F8 inputs are blocked. Later additions wait for the
-complete live gate. A6 needs actual-session evidence; A7 is later memory integration; A9 is
-release. Review closure applies to a frozen increment, and milestone counts do not estimate
-whole-product completion. Native/manual UI and actual Copilot acceptance remain separately open.
+[The current report](reviews/2026-11-17-file-candidate-approval.md) records commands, frozen
+hashes, review dispositions and acceptance scope. The acceptance metadata introduces no code
+change or duplicate CI run. Stable reopening and the broader B7 workflow review still need
+their own evidence. Actual Copilot/native-manual UI and F8 comparison are not inferred.
+A6/A7/A9 retain their later cross-track responsibilities; milestone counts are not product percent.
 
 ## Implementation history — earlier states
 
@@ -568,10 +564,10 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Finish B7 file-approval integration: retain original10141/1660passed/1failed and unknowncause;
-   reviewed diagnostics/nativealias/MainStore204 now pass. Run the complete solution again with
-   diagnostics in the same project sequence, and obtain exact reviewed-source platform CI.
-   Full App328/Host210 and actual App-owner approval are already verified.
+1. Begin the separate B7 stable-reopen/clone/fresh-session acceptance scope audit from accepted
+   file-approval1244c36. Read the approved R8 requirements, map existing coverage and isolate
+   missing realHost/Relate/headless workflow checks. Keep one coherent current checkpoint;
+   preserve accepted source and the original unknown native incident.
 2. Only then begin B7 stable reopen/restart/clone/fresh-session acceptance. Finish its tests,
    two independent reviews, integration and platform evidence before marking B7 complete.
 3. Resume C7 only under changed supported availability with a reviewed bounded actual run. The
