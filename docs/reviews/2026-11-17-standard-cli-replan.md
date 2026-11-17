@@ -315,3 +315,33 @@ Codex-only prompt text, followed by test-helper observation changes. Both latest
 and full Hooks Release73/0/0 are verified. Root proceeds with exact reviewed-source Main
 integration and affected validation before marking C14 complete. This does not accept B7,
 source generation, human composer interaction, the four-session story or native/manual UI.
+
+## Main integration and C14 acceptance
+
+Root integrates the four reviewed source commits and the note-only actual-evidence child on
+Main through 30d48bd4dad823062ac98f8daf70f26e8a280167. All ten owned files match the frozen
+candidate/note exactly. No protected contract or other track source changes. Unique Main
+verification artifacts are `.relate/standard-cli/main-integrated-v1/`, including source commit,
+before/after hashes, command logs/exits, TRX and independently derived verified-results.json.
+
+Executed serially on Windows in normal-owner context:
+
+```powershell
+dotnet build Constellate.slnx --configuration Release --no-restore
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj --configuration Release --no-build --no-restore --logger "trx;LogFileName=main-standard-cli-v1.trx" --results-directory .relate/standard-cli/main-integrated-v1 --blame-hang-timeout 2m --blame-hang-dump-type none
+pwsh -NoProfile -File ./demo/replay.ps1 -Verify -Moment Passing
+```
+
+Original Main execution89815 is terminal exit0. Build:0warnings/0errors. Complete Hooks:73passed/
+0failed/0skipped, all73individual outcomes independently confirmed. Authored replay:exit0,
+21events, onlychat1stale, passing24rows/no missing and exact sentence/provenance. UiInitialized
+is false; normal-owner lookup confirms exact owned child64464 absent. All297tracked source
+hashes are identical before/after/current. This is scoped component/build/authored evidence,
+not a new complete-solution test run or a live four-session source/human workflow.
+
+C14 is accepted: both actual standard-model Mind reads, their separate native/canonical proof,
+owned shutdown, required review fixes/re-review and integrated validation are verified. Failed
+originals stay unchanged. C15 remains behind B7, whose Windows counterexample and scoped platform
+acceptance remain open. No native/manual UI or actual human composer interaction, source
+generation, current-source macOS/Linux execution or hosted CI ran for this increment. No whole
+track, live phase or full delivery goal is complete.

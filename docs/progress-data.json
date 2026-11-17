@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "df410e96c4b84858f22fd43c2127da6c3aeb284e0f6f671eee17219894f66aeb",
-  "updatedAt": "2026-11-17T17:32:11.9362230+00:00",
+  "sourceFingerprint": "f89b8554d3801546ba4c31edcf68a34812459b9a2cac7e15f795a9f9e72ebede",
+  "updatedAt": "2026-11-17T17:41:01.8216081+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Live phase: qualify Claude Code and Codex with standard models.",
-  "summary": "The user selected ordinary Claude Code and Codex models. Both installed CLIs report existing logins; actual model/Mind reads remain unrun. C14 is the active reviewed implementation package. Claude Code will carry the first full story after C14 and B7 pass. Local/native checks replace Actions as needed; the Windows initialization counterexample and platform omissions remain open. No whole track is accepted.",
+  "headline": "Standard-model CLI reads verified; finish the B7 startup gate next.",
+  "summary": "C14 is verified on Main: actual Claude Sonnet and Codex Sol Mind reads, exact canonical receipts, independent reviews, clean Release solution build, 73 passing Hooks tests and no-window authored replay. GitHub Actions and GLM/BYOK are optional for this route. B7 remains open before C15 and the full Claude story. No whole track or live phase is accepted; current-source macOS/Linux and native/manual UI remain unrun.",
   "goal": {
     "status": "active",
     "text": "Deliver tracks A-H autonomously; qualify standard-model CLIs, complete the first live story on Claude Code, preserve full reviews and delivery evidence.",
@@ -24,7 +24,7 @@
     "passed": 1689,
     "failed": 0,
     "skipped": 0,
-    "note": "Run 69383 completed at d0e23a0: 11 suites, 1,689 individual passes, exit 0 and all 282 source hashes unchanged. One Memory test is scaffold coverage. No local tests remain running. Hosted run 44107910687 never started; this local pass does not resolve the earlier hosted Windows initialization failure. Platform, B7 and actual live-workflow acceptance remain open.",
+    "note": "Run 69383 completed at d0e23a0: 11 suites, 1,689 individual passes, exit 0 and all 282 source hashes unchanged. One Memory test is scaffold coverage. No local tests remain running. Hosted run 44107910687 never started; this local pass does not resolve the earlier hosted Windows initialization failure. Platform, B7 and actual live-workflow acceptance remain open. C14 is now separately accepted at Main30d48bd: solution Release build0warnings/errors, Hooks73/0/0 and authored no-window replay pass with297stable source hashes. The1,689 total remains the earlier complete-solution baseline; no new complete-solution total is claimed.",
     "suites": [
       [
         "Contracts",
@@ -140,19 +140,19 @@
   ],
   "next": [
     {
-      "task": "C14",
-      "title": "Qualify standard-model Claude Code and Codex Mind reads",
-      "reason": "Both logins are verified. The brief has both independent reviews; a bounded Hooks adapter and meaningful tests are being implemented before source reviews and actual calls. Use Sonnet low and GPT-6.1 Sol low per run; no GLM setup or global model change."
-    },
-    {
       "task": "B7",
-      "title": "Disposition the Windows initialization counterexample and remaining platform evidence",
-      "reason": "Current local Windows 1,689/0/0 is verified. Actions is optional infrastructure; use available local/native execution. Preserve the unknown hosted refusal rather than treating a provider change as a fix. B7 remains a prerequisite for C15."
+      "title": "Finish startup/reopen acceptance using available local/native evidence",
+      "reason": "C14 is verified. B7 still needs an evidence-backed disposition of the retained Windows initialization counterexample and required scoped platform/workflow proof. Actions is optional; preserve unknowns and required data-integrity behavior."
     },
     {
       "task": "C15",
-      "title": "Capture the first Claude Code checkpoint story after prerequisites pass",
-      "reason": "Planned only. Requires both C14 and B7 acceptance before implementation/preparation. Keep the four real sessions, control exporter, genuine composer approval, recovery checks and provenance."
+      "title": "Complete the first Claude Code source and checkpoint workflow after B7",
+      "reason": "C14 predecessor now passes. B7 must also pass before C15 implementation or active preparation. Preserve actual four sessions, the control exporter, genuine exact-word composer approval, source/check identity and provenance."
+    },
+    {
+      "task": "C12",
+      "title": "Keep full Codex/Copilot attachment in its ordered later phase",
+      "reason": "C14 proves small Mind reads only. Full lifecycle/source/UI support and Copilot quota/comparison requirements remain tracked behind their phase gates."
     }
   ],
   "tracks": [
@@ -431,11 +431,11 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "C14 standard-model Claude Code/Codex qualification is active after both plan reviews. Existing logins are verified; no model call has run. Claude Code is first for the full live story. Preserve Copilot tests and quota failure for later attachment.",
+      "summary": "C14 standard-model Claude Code/Codex Mind reads are verified and integrated. Main Hooks73 passes; existing AHP585 evidence is retained. C15 first-Claude capture waits for B7. Copilot capture remains later quota-blocked work; no full other-harness attachment or whole-track acceptance is inferred.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "C14/C15 plan review closed; one B7 dependency clarification fixed and re-reviewed. Implementation/actual qualification pending.",
-        "design": "Final plan review closed: small owned CLI adapter and existing Host/Relate/stdio contracts; no BYOK framework or full second-harness claim.",
+        "correctness": "C14 plan/source/helper reviews close after required lifecycle fixes. Main Hooks73/0/0, actual native/canonical receipt proof and exact owned closure verified; source/full-story work remains.",
+        "design": "C14 design/privacy reviews close: small CLI boundary, default auth, narrow bundled metadata and separate shutdown facts. Later full connectors remain open.",
         "report": "reviews/2026-11-17-standard-cli-replan.md"
       },
       "tasks": [
@@ -614,8 +614,8 @@
         {
           "id": "C14",
           "title": "Qualify standard-model CLI sessions and Mind reads",
-          "status": "active",
-          "detail": "Both actual normal-model qualifications pass. Claude's unchanged route at 4aea8c3 and Codex at 0a39071 each return the exact canonical packet/revision/receipt with confirmed owned shutdown. Codex records exact bridge exit separately: code1, graceful ACK not reported, owner stop not requested; no cause inferred. V7 full Hooks Release73/0/0 and both reviews close. Main integration/validation is now in progress before C14 acceptance; failed originals remain retained.",
+          "status": "done",
+          "detail": "Accepted Main 30d48bd: all ten files match reviewed candidate/note. Release solution build has zero warnings/errors, complete Hooks 73/0/0 and authored replay exit0/21events/24-row trace; all297source hashes unchanged and no UI initialized. Actual Claude Sonnet read at4aea and final Codex at0a each have exact native/canonical packet/revision/receipt and observed owned shutdown; unknown graceful-disposal facts remain separate. Both reviews and fixes close. This is transport qualification, not full source capture or story.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1201,6 +1201,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "C14 accepted on Main after real-model and local integration evidence",
+      "detail": "Main30d48bd passes Release solution build0warnings/errors, fullHooks73/0/0 and no-window authored replay; all297tracked hashes unchanged, replay child absent. Both actual ordinary-model Mind reads and independent reviews are verified. B7/C15/full-story/platform/native UI remain separate open work."
+    },
     {
       "title": "Both standard-model Mind-read qualifications pass",
       "detail": "Final Codex original75761 exits0 with actual native/canonical read correlation and positive exact bridge exit. Root independently verifies one observed Applied receipt. Graceful ACK is unreported; exit code1 is separate and no cause is inferred. Claude's successful route remains unchanged. Integrate the reviewed ten-file candidate and verify Main before marking C14 done."

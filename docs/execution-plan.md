@@ -10,21 +10,20 @@ not approve contracts or change product scope.
 verified; the first live harness phase remains active. No whole track is signed off. Use the
 [dependency graph](dependencies.md#delivery-graph) and [interactive task map](progress.html).
 
-**C14 is the active implementation package after the user's 17 November replan.** Actions
+**C14 is verified and integrated after the user's 17 November replan.** Actions
 minutes are exhausted this month; the user directed ordinary Claude Code/Codex testing rather
 than GLM setup. Both installed CLIs report existing logins. Use Sonnet low and GPT-6.1 Sol low
 per run, preserving global preferences. Both independent reviews close on the
 [bounded brief](tracks/C-standard-cli-qualification.md); implementation is in the owned recorder
-worktree. Claude Sonnet now passes an actual Mind read with exact native/canonical packet and
-receipt correlation plus owned bridge closure. After an explicit Codex-only JSON key hint,
-Codex also completes the actual read with matching packet/revision/receipt; Root independently
-verifies it. V6 passes 66 Hooks Release tests and both source reviews. Its helper still exits1
-because a combined bridge flag requires a graceful ACK that Codex's run does not supply; the
-exact process identity is absent. Separate physical exit and normal-disposal evidence before
-final cleanup acceptance and Main integration. C14 is not yet complete.
+worktree. Both actual ordinary-model Mind reads now pass native/canonical packet/revision/
+receipt and owned-shutdown checks. Shutdown facts distinguish exact exit, exit code, nullable
+graceful ACK and owner stop request without inventing a cause. Both independent reviews close.
+Main30d48bd has a clean Release solution build, full Hooks73/0/0 and no-window authored replay
+(21 committed events, 24-row trace, exact words). All297tracked source hashes stay unchanged;
+the exact replay child is absent. No new complete-solution test total is claimed.
 
-The first full live story now targets Claude Code. C14's isolated read qualification can proceed
-independently of B7. C15 implementation/preparation waits for both C14 and B7 acceptance.
+The first full live story now targets Claude Code. C14's isolated read qualification is accepted
+independently of B7. C15 implementation/preparation still waits for B7 acceptance.
 Copilot capture C7 and gauge comparison F8 remain tracked for later attachment; their original
 failures are retained. No loop step, human approval requirement, platform claim or date is cut.
 See the [replan review](reviews/2026-11-17-standard-cli-replan.md). The preceding blocked audit is
@@ -69,7 +68,7 @@ work. Test counts are evidence of exercised cases, not a completion percentage.
 |---|---|---|
 | Runtime, source loading and source-bound publication | Accepted prerequisite at cfd5678 | Preserve its scope/evidence |
 | File-edit composer approval | Accepted1244c36: both reviews, real controlled App-owner flow, complete local1671 and eachOS1671/0/0/build/freshness | Preserve accepted source and retained failures |
-| Standard-model CLI qualification | C14 brief has both reviews; both installations/existing logins verified | Implement/review isolated real Mind reads for Claude Code and Codex |
+| Standard-model CLI qualification | C14 accepted: both actual Mind reads, both reviews, Main build/Hooks73/replay | Preserve scoped evidence; finish B7 before C15 |
 | Stable reopening, restart/clone and fresh sessions | Current local1689/0; earlier Unix1685/0; hosted Windows failure retained | Disposition the Windows counterexample and verify required platforms on available environments |
 | Actual first-harness story | C15 planned on Claude Code, after C14 and B7 | Actual source, genuine composer approval, checks and saved joint live run |
 | Copilot capture / budget comparison | C7 quota failure and F8 independent-reference gap retained | Later Copilot attachment/claim evidence; not the first-Claude gate |
@@ -588,7 +587,7 @@ record the 15 November run. These are historical results, not checks rerun on 16
 |---|---|---|---|
 | A Store | Accepted baseline204 tests; reviewed R8 additions integrated, full215 passes | R8 integrated/platform exit | Live persistence/recovery, later memory integration and release snapshot |
 | B Mind host | Host215+Mind6 pass in completed local1689; full B7 open | Windows counterexample disposition and scoped platform/workflow evidence | Actual live tool/composer loop plus startup acceptance |
-| C Recorder |585 AHP+4 helper tests in Main; C14 standard-model CLI adapter active | C14 source reviews and actual Claude/Codex Mind reads; C15 also needs B7 | First Claude source/story; later full Codex/Copilot attachment |
+| C Recorder | C14 actual Claude/Codex Mind reads accepted; Main Hooks73 passes, existing AHP585 retained | C15 needs B7; later attachment keeps its phase gates | First Claude source/story; later full Codex/Copilot attachment |
 | D App | Corrected App330 passes within completed local1689 | B7 exit; C15 actual model/human interaction | Actual live interaction, remaining views and required visual acceptance |
 | E Fixture/checks | Fixture61+Checks31 in accepted Main | C15 actual Claude session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | F3/F4 implementation and actual App acquisition verified;72 tests | F8 independent display comparison; later hand-over phase | Same-account/window gauge agreement; hand-over session reads the mind |
@@ -618,9 +617,9 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 1. Preserve terminal current-source local69383 (11suites/1689individualPassed/282unchanged files),
    reviewed diagnostics and original failed/unstarted CI evidence. No further local repeat is needed.
-2. Finish the bounded C14 adapter/tests, freeze and independently review it, then qualify one real
-   Mind read through each installed standard-model CLI. Preserve separate outcomes and owned
-   shutdown evidence. Existing login alone is not model admission or a successful rule read.
+2. Preserve accepted C14: both actual ordinary-model Mind reads, separate shutdown observations,
+   both independent reviews and Main solution build/Hooks73/authored replay. The earlier full
+   solution1689 remains baseline evidence; do not relabel it as a new-source full suite.
 3. Disposition B7's original Windows initialization counterexample using measured facts and run
    required current-source checks on available local/native environments or runners. Actions
    itself is optional. Preserve platform omissions rather than relabelling old results current.
