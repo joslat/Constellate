@@ -131,3 +131,42 @@ Not rerun: the unchanged packaged helper, solution-wide checks, macOS/Linux CI, 
 creation/binding/recovery. Independent review and a new explicitly scoped controlled live attempt
 remain next steps. B registration/proxy linkage and native hook/MCP identity attestation are not
 claimed by this component. No shared contracts, host APIs, configuration or user sessions changed.
+
+### Refusal-theory cleanup budget after CI44007974186
+
+The coordinator supplied the terminal integration result for `68b6722`: Windows and macOS each
+passed1498/0/0; Linux passed1497 with one failure in this component's
+`UnprovenOrNonemptyChatCannotBecomeABindingButOnlyItsOwnedSessionIsCleanedUp`
+`catalogue-provider` case. Its620ms case failed at `CloseOwnedCoreAsync`'s wait for the original
+`disposeSession` response. The fixture selected500ms shutdown,2s creation/operation and a10s
+outer bound. The production close path links that500ms deadline to the response wait; it retains
+the original response and requires a successful acknowledgement before setting Closed. The
+reported stack identifies the failed deadline-bound wait, not the underlying scheduler delay.
+That delay has not been reproduced locally or assigned a cause.
+
+This refusal/ownership theory now explicitly selects2s shutdown, matching its unchanged2s
+creation/operation budgets. Its10s outer bound, exact rejection assertion, owned-resource
+`disposeSession` check, Closed assertion, direct peer prearming and join of both original tasks
+are unchanged. Shared fixture defaults, every explicit75ms timeout/uncertainty case and all
+production limits/cleanup behavior remain unchanged. No sleep, retry, parallelism change or
+weakened ownership assertion was added. This is bounded test-budget calibration, not a claim
+that the original CI scheduling cause or platform acceptance has been established.
+
+The clean recorder worktree was fast-forwarded from `e5bf6f6` to the coordinator's `1da37fa`
+before editing. No source, generated configuration or other track changed in this increment.
+Durable results are retained under ignored `.relate/ci-shutdown-44007974186`.
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~AgentHostTestSessionLauncherTests --logger "trx;LogFileName=launcher.trx" --results-directory .relate/ci-shutdown-44007974186 --logger "console;verbosity=normal"
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-build --no-restore --logger "trx;LogFileName=recorder.trx" --results-directory .relate/ci-shutdown-44007974186 --logger "console;verbosity=minimal"
+```
+
+The affected class command settled exit0 with52passed/0failed/0skipped,1.4630s (direct terminal
+`6f744e`). It includes the explicit short-deadline, unconfirmed-close, retained-initialization
+and malformed-error cases. The full command ran once as original `56092` and settled exit0
+with585passed/0failed/0skipped (63.5662s between the durable TRX run timestamps; console test
+duration1m2s). Both TRX counter sets independently match their saved exit0 files. No source or
+test changed after the affected-class build; only this verification paragraph was completed.
+The shell also saves each command's console log and exit code beside its TRX. No original or corrected CI was restarted, and no
+solution, packaged-helper, native endpoint, actual Copilot SDK/session/model/authentication,
+reference project or UI action is run by this increment.

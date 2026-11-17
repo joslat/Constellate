@@ -99,7 +99,12 @@ public sealed class AgentHostTestSessionLauncherTests
     [InlineData("invalid-chat-provider")]
     public async Task UnprovenOrNonemptyChatCannotBecomeABindingButOnlyItsOwnedSessionIsCleanedUp(string mismatch)
     {
-        await using var pair = await Pair.CreateAsync();
+        // This theory tests refusal and acknowledged cleanup, not a subsecond shutdown deadline.
+        await using var pair = await Pair.CreateAsync(new()
+        {
+            CreationTimeout = TimeSpan.FromSeconds(2), OperationTimeout = TimeSpan.FromSeconds(2),
+            ShutdownTimeout = TimeSpan.FromSeconds(2)
+        });
         await InitializeClientAsync(pair);
         async Task RespondAsync()
         {
