@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "ec7a0e877306298cad9b81c9030a20e2b707da0080595089c0ca3cd85adcf020",
-  "updatedAt": "2026-11-17T22:22:55.5199291+00:00",
+  "sourceFingerprint": "6892f64773e411eb388449d763d07808a6f16394ebff10d8508e8bd2919acf7a",
+  "updatedAt": "2026-11-17T22:27:56.9892087+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 active: Claude lifecycle and exact source capture.",
-  "summary": "Goal active; recorder component integrated0840c76 after142 passes/both reviews. Main1011011 original97998 builds clean and has10complete suites/1718individual passes; Store/replay remain pending on313 frozen paths. App adapter928a459 closes correctness source review; design requires two test-only privacy/UI-dispatch repairs now underway.14 controlled cases remain unrun; helpera8edd51 has both source reviews closed, controlled tests/model unrun. Reviewed mapping separates C15 technical exit from the following actual four-session cohort in the SAME live phase; all human/recovery/control/stale/provenance requirements remain. Last full baseline1766 and portable B7/native/manual limitations remain.",
+  "summary": "Goal active; integrated Core atMain1011011 passes1933/0/0 in11suites, clean build,313 unchanged hashes and authored no-window replay. Root97998 is terminal. Recorder component0840c76 is integrated; App928a459/2aa6d0f and helpera8edd51 close both source reviews but are excluded from1933. Helper controlled focused/full tests now own the runtime; App controlled checks and actual writer follow. C15 and same-phase actual four-session/human/recovery/provenance cohort remain open, with full portable B7/native/manual obligations retained.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -55,17 +55,17 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "969c687",
+    "revision": "1011011",
     "platform": "Windows",
-    "command": "dotnet test Constellate.slnx --configuration Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=nested-main-v1\" --results-directory .relate/stable-reopen/nested-main-v1 --logger \"console;verbosity=minimal\"",
-    "passed": 1766,
+    "command": "dotnet test Constellate.slnx --configuration Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=integrated-core-v1\" --results-directory .relate/claude-capture/integrated-core-v1 --logger \"console;verbosity=minimal\"",
+    "passed": 1933,
     "failed": 0,
     "skipped": 0,
-    "note": "Original41293 terminalexit0 at exact969c687d9d150af6b6fcbf9ea51cf75f63217719:11unique suites and1766individualPassed results;0failed/skipped. Build0warnings/errors. All297pre/post/current source hashes match. Authored replay21events/24row trace/exactwords passes withUiInitialized=false and reportedchild51664 absent. One Memory test is scaffold coverage. The current verification operation is terminal. Earlier1689 and Unix1685 retain their own historical source scopes; current macOS/Linux, old hosted cause, actual four-session story and native/manual UI remain unverified.",
+    "note": "Original97998 terminal0 at exact10110112796eaada36befa654f9aadc193b9f573:11unique suites/1933individualPassed/0failed/0skipped, build0warnings/errors,313 stable pre/post/current tracked product/config paths. Authored replay21events/24rows/exactwords/control/provenance withUiInitialized=false; reportedchild75232 absent. Memory1 is scaffold. App928a459/2aa6d0f and helpera8edd51 candidates are NOT in this result; their controlled runtime/model remains pending. Current native macOS/Linux, fullB7, actual human/live/native UI remain unrun/open. Earlier1766 at969c687 retains B10 source scope.",
     "suites": [
       [
         "Contracts",
-        169
+        249
       ],
       [
         "Store",
@@ -77,7 +77,7 @@
       ],
       [
         "Host",
-        223
+        241
       ],
       [
         "AHP recorder",
@@ -85,7 +85,7 @@
       ],
       [
         "Hook helper",
-        73
+        142
       ],
       [
         "App",
@@ -196,7 +196,7 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Current Windows Store215 passes within the complete1766-test run at969c687. Earlier Unix runs also passed Store215 on their own source. Current native macOS/Linux and full portable B7 remain open. The earlier hosted Windows Store suite had no verdict after its aggregate timeout; no current hosted jobs ran.",
+      "summary": "Windows Store215 passes within complete1933 at1011011. Earlier Unix runs retain their own source scopes; current native macOS/Linux/full portable B7 remain open. Original hosted Windows Store had no verdict after aggregate timeout; no current hosted jobs ran.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Implementation and solution-wiring reviews close. Current local Store 215 and complete solution 1,689 pass; corrected Release legacy coverage is verified. Current-source hosted acceptance remains open.",
@@ -319,7 +319,7 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Windows usable B10 is accepted after complete current-source verification. Full portable B7 remains open before H6 release, including native OS proof and the unexplained hosted initializer refusal. Actual Claude capture/live workflow comes next.",
+      "summary": "B10 remains accepted Windows startup/reopen evidence; current integrated Main1011011 passes fullHost241 within complete1933. Trusted composer harness and owned bridge producer are reviewed/integrated. Full portable B7 and the actual four-session tool/composer loop remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Final source and concrete dependency reviews closed. Main969c687 fullWindows1766/0/0 includesHost223, all297hashesunchanged; R8twelve-case map and exactword/reopen/freshMCP assertions retained. FullportableB7 remains open.",
@@ -688,7 +688,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Technical capture/controller milestone: recorder142 reviewed/integrated0840c76; App adapter928a459 source-frozen under both reviews,14 new controlled cases unrun; helpera8edd51 source reviews closed, tests/actual writer unrun. Main1011011 original97998: clean build,10suites1718passes, Store/replay pending. Exit also requires reviewed App, integrated checks/replay and one actual writer+Root byte inspection, no source execution. Actual four-session cohort follows; LIVE stays open.",
+          "detail": "Technical capture/controller: recorder0840c76 integrated, Main1011011 complete1933/0/0/build/replay/313stablehashes verified. App928a459/2aa6d0f source reviews close, controlled14 cases pending. Helpera8edd51 source reviews close; controlled focused/full runtime granted, no model yet. Exit still needs reviewed/tested App and one inspected actual writer/receipt/closure; no generated-source execution. Full story cohort follows in SAME live phase.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -709,11 +709,11 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Controlled App330 remains the last complete Windows baseline at969c687. Within C15, the truthful Claude CLI adapter now proceeds against accepted recorder APIs; SDK evidence stays unchanged. Actual model/human workflow, remaining views and native/manual acceptance still need their own evidence.",
+      "summary": "App330 passes within complete1933 at1011011. New C15 Claude adapter928a459/2aa6d0f has both source reviews closed,30 hashes matched, but controlled/runtime/headless checks remain unrun. Actual human/model story, remaining views and native/manual acceptance stay open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "App928a459 correctness source review closes with no required findings; all30 frozen paths match. New14 controlled cases/builds remain unrun, so no runtime or actual-story acceptance yet.",
-        "design": "App928a459 design/privacy requires two test-only repairs: UIThread.Post for the live-window feed dispatcher, and fixed-label Boolean bearer inequality. Author repairs source-only; no other required design finding. Final re-review/runtime pending.",
+        "correctness": "Final App source review closes at928a459/2aa6d0f with no required findings; all30 frozen paths match Root/reviewers. New14 controlled cases/builds remain unrun; no runtime or actual-story acceptance yet.",
+        "design": "Final App design/privacy review closes at2aa6d0f: UIThread.Post test repair retains original shutdown join, Boolean ordinal bearer assertion cannot print credentials. Production unchanged, all30 hashes match. Build/tests/headless/manual/model acceptance remain separate.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
       "tasks": [
@@ -863,7 +863,7 @@
     {
       "id": "E",
       "name": "Fixture and behavior checks",
-      "summary": "Actual recovery and behavior receipts pass through the host and Relate.",
+      "summary": "Fixture61 and Checks31 pass within complete1933 at1011011. C15 actual Claude source still awaits qualification and the later inspected-source live recovery cohort; controlled fixtures are not actual-model behavior evidence.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "publication resilience accepted",
@@ -1262,8 +1262,12 @@
   ],
   "activity": [
     {
-      "title": "App review requires two focused test repairs",
-      "detail": "Correctness source closes on928a459/all30hashes. Design finds a UI-thread dispatch race in the window test and a credential-printing assertion; both receive narrow test-only repairs. No builds/tests/models/UI have run for the App candidate; Root97998 retains runtime."
+      "title": "Integrated Windows core verifies1933 and authored replay",
+      "detail": "Original97998 terminal0 at1011011:11suites1933individualPassed, build0warnings/errors,313stablehashes and authored21event/24row/exactword/provenance replay withUiInitialized=false; reportedchild75232 absent. App/helper candidates excluded. Next runtime: controlled helper checks, then App/actual writer; no live-phase closure."
+    },
+    {
+      "title": "App source re-reviews close after two test repairs",
+      "detail": "Clean child2aa6d0f changes two test lines only; both reviews close and Root confirms all30 frozen hashes. Production unchanged. App builds/tests/headless previews remain unrun; Root97998 still owns the runtime for final Store/replay."
     },
     {
       "title": "Claude App adapter frozen for two source reviews",

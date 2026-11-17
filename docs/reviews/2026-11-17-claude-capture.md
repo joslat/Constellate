@@ -314,3 +314,37 @@ ordinal inequality with a fixed label. All30 frozen hashes match and no further 
 architecture/privacy finding is reported. The author is making only those two source repairs;
 final re-review and all runtime acceptance remain pending. No product-code issue is claimed fixed
 by these test edits, and synthetic cohort/words remain explicitly test-authored.
+
+Clean child2aa6d0f213cf321e6d193cb58fdda5745abcce94 changes only those two test lines.
+Both independent final source reviews close with no required findings. Root also confirms every
+one of the30 fresh manifest paths matches current source in the App worktree's ignored
+`.relate/claude-capture-app-review-v2`. PresentationTests SHA
+C79E410150B80A7F847C917E8EB755D24061EB2078974E76D3E2754987C4B220; WorkflowTests SHA
+99971B98D262D2F8A42A5DCDC6D80BB762E087A664CFD3B62C8A9E507ABA6F90. Production remains unchanged.
+Controlled App build/tests/headless previews remain unrun; source closure is not runtime acceptance.
+
+## Integrated core accepted at1933 on Windows
+
+Root original97998 terminates exit0 at exact Main10110112796eaada36befa654f9aadc193b9f573.
+Build exits0 with0warnings/0errors; all11 unique suites contain1933individualPassed/0failed/
+0skipped. Root independently checks every outcome/counter and all313 pre/post/current tracked
+product/test/fixture/demo/config hashes. Counts: Fixture61/App330/Budget72/Checks31/Contracts249/
+Memory1scaffold/Host241/Mind6/AHP585/Hooks142/Store215. Store takes8m08s; quiet output is not a
+replacement for its now-observed terminal verdict. No original operation remains running.
+
+The same script's authored replay exits0 with21events, only chat1 stale,24rows/no missing,
+exact authored words and provenance, stable control and UiInitialized=false. Root verifies its
+reported child75232 is absent in normal-owner context. This remains authored design evidence,
+not an actual model/check/human recording. Full logs/TRX/exits/313 source copies/manifests,
+the verifier and verified-results.json stay ignored under integrated-core-v1.
+
+```powershell
+dotnet build Constellate.slnx --configuration Release --no-restore
+dotnet test Constellate.slnx --configuration Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger 'trx;LogFilePrefix=integrated-core-v1' --results-directory .relate/claude-capture/integrated-core-v1 --logger 'console;verbosity=minimal'
+./demo/replay.ps1 -Verify -Moment Passing
+```
+
+New App928a459/2aa6d0f and helpera8edd51 source candidates are excluded from this exact source.
+Both have closed source reviews; controlled helper focused/full tests receive the next runtime
+grant, with no inference yet. C15 technical/live phase, full portable B7, current native other-OS,
+actual composer/story and native/manual UI requirements remain open. No GHA run is required.

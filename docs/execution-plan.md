@@ -20,6 +20,14 @@ A trusted composer-harness prerequisite is integrated6e2818a after focused33/ful
 3 stable hashes and both source reviews. The App proof adaptation follows the accepted frozen recorder API;
 no new actual model/source result is claimed. Follow the [capture record](reviews/2026-11-17-claude-capture.md).
 
+**Latest complete integrated Windows checkpoint:1933/0/0 at1011011.** Original97998 is terminal
+exit0: clean Release build,11unique suites, every individual result Passed,313 pre/post/current
+tracked product/config hashes unchanged, and authored replay21events/24rows/exact words/provenance
+with UiInitialized=false. Reported replay child75232 is absent. The new App adapter928a459/2aa6d0f
+and Tests-only writer helpera8edd51 have closed source reviews but are not included in this result;
+their controlled runtime and actual writer qualification still follow. Memory1 remains scaffold
+coverage. Current native macOS/Linux, full B7, actual human/live story and native/manual UI remain open.
+
 **B10 Windows startup/reopen acceptance is verified.** Main969c687 integrates the reviewed
 three-path private-containment increment. Original41293 completes Release build0warnings/errors,
 all11suites1766individualPassed/0failed/0skipped and authored no-window replay. All297pre/post/
@@ -646,8 +654,9 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Preserve terminal current-source41293 at969c687:11suites/1766individualPassed/297unchanged
-   source files, clean build and authored replay with reported child absent. No repeat is needed.
+1. Preserve latest terminal97998 at1011011:11suites/1933individualPassed/313unchanged tracked
+   product/config paths, clean build and authored no-window replay with reported child absent.
+   The earlier969c687/1766 checkpoint retains its B10 scope; do not relabel either source.
 2. Preserve accepted C14: both actual ordinary-model Mind reads, separate shutdown observations,
    both independent reviews and Main solution build/Hooks73/authored replay. The earlier full
    solution1689 remains baseline evidence; do not relabel it as a new-source full suite.
