@@ -21,7 +21,7 @@ internal static class SharedMindValidation
             JsonSerializer.SerializeToUtf8Bytes(snapshot).Length > SharedMindLimits.MaxMaterializedBytes) throw Invalid();
         if (identity.BaselineCommit is null || identity.BaselineTree is null)
         {
-            if (Nodes(baseline) != 0 || baseline.Notes.Count != 0 || snapshot.BaselineDigest != SharedMindSourceBinding.Hash([])) throw Invalid();
+            if (Nodes(baseline) != 0 || baseline.Notes.Count != 0 || snapshot.BaselineDigest != SharedMindSourceBinding.Digest(new Dictionary<string, byte[]>())) throw Invalid();
         }
         return snapshot with { Baseline = baseline, Observed = observed };
     }

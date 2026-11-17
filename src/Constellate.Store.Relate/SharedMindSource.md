@@ -36,6 +36,15 @@ Git symlink/submodule blobs, physical reparse paths, escapes, portable path alia
 UTF-8 and unsupported source files reject before import. Iterative history traversal avoids a
 call-stack limit on a permitted deep history. This cohort does not grant store mutation.
 
+The source digest is domain-separated and frames the file count, each UTF-8 path length and
+each content length as fixed-width little-endian integers before their bytes, in ordinal path
+order. File boundaries cannot be supplied by content, including a valid UTF-8 NUL in a config
+file. The empty file set uses this same framing. Individual note hashes remain hashes of their
+exact bytes. Source timestamps require an explicit numeric offset or `Z` and at most seven
+fractional-second digits; unsupported or malformed values produce a fixed typed input error,
+without including source text or an inner parse exception. No local offset or rounded instant
+is inferred.
+
 ## Pinned reader adaptation and exact preservation
 
 The verified Relate1.0.1 binary cannot open a sidecar-free Markdown copy with `--read-only`:
@@ -87,6 +96,23 @@ The only intervening code change adds refusal of a redirected fixture cleanup ro
 source tests run independently of ledger/server startup. Source/transaction WIP compiled in
 the same project is not exercised or accepted by this filter. No tests are repeated for
 documentation-only evidence updates.
+
+The source-review correction adds one actual-file-set digest collision regression and three
+timestamp cases (malformed private marker, missing offset, unsupported fractional precision).
+Before the correction, the following original command failed all four cases, exit1,
+12.9471 seconds, session `53638`:
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~DigestFramesTheFileSet|FullyQualifiedName~InvalidTimestampsReject" --logger "console;verbosity=normal"
+```
+
+An earlier span-across-await compilation error ran no tests and is not a behavioural RED.
+After the correction, the full source-cohort command above ran once as original `34195`.
+The three timestamp cases were observed passing. Its final output was context-truncated;
+the completed handle is unavailable and no durable result logger was configured, so final
+counts, exit status and duration are not claimed. The unchanged command was not restarted
+to replace that missing evidence. An independent review check remains necessary. The four
+unrelated transaction WIP files were preserved byte-for-byte during this repair.
 
 The earlier lifecycle/schema REDs (two failures, direct terminal `06473e`,3.3017s) and later
 two-case schema/empty-read green (`c77766`,3.4137s) belong to separate transaction WIP, not this

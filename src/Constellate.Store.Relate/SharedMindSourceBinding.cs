@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Buffers.Binary;
 using System.Globalization;
 using System.Security.AccessControl;
 using System.Security.Cryptography;
@@ -229,6 +230,17 @@ public sealed class SharedMindSourceBinding
                 var labels = row.GetProperty(field).EnumerateArray().Select(item => item.GetString()).ToArray();
                 return labels.Length == 1 && labels[0] is "Decision" or "Revision" or "Interaction" ? labels[0]! : throw GitWorkspaceDiscovery.Conflict();
             }
+            static DateTimeOffset Timestamp(JsonElement row)
+            {
+                var reported = Value(row, "at");
+                // Z explicitly reports UTC; an absent offset or sub-tick precision cannot be invented.
+                var normalized = reported.EndsWith('Z') ? reported[..^1] + "+00:00" : reported;
+                if (!DateTimeOffset.TryParseExact(normalized,
+                    ["yyyy-MM-dd'T'HH:mm:sszzz", "yyyy-MM-dd'T'HH:mm:ss.FFFFFFFzzz"], CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out var timestamp))
+                    throw new MindStoreException(MindStoreError.InvalidInput, "Shared-mind timestamp is invalid or has unsupported precision.");
+                return timestamp;
+            }
             foreach (var document in rows.Where(row => row.RootElement.TryGetProperty("labels", out _)))
             {
                 var row = document.RootElement; var label = Label(row, "labels");
@@ -239,8 +251,8 @@ public sealed class SharedMindSourceBinding
                 if (!files.TryGetValue(path, out var content)) throw GitWorkspaceDiscovery.Conflict();
                 notes.Add(new(label, identity, path, Hash(content)));
                 if (label == "Decision") { if (!decisions.TryAdd(identity, (Value(row, "scope"), null))) throw GitWorkspaceDiscovery.Conflict(); }
-                else if (label == "Revision") revisions.Add(new(identity, Value(row, "text"), Value(row, "basis"), Value(row, "state"), DateTimeOffset.Parse(Value(row, "at"), CultureInfo.InvariantCulture)));
-                else interactions.Add(new(identity, Value(row, "author"), Value(row, "text"), DateTimeOffset.Parse(Value(row, "at"), CultureInfo.InvariantCulture)));
+                else if (label == "Revision") revisions.Add(new(identity, Value(row, "text"), Value(row, "basis"), Value(row, "state"), Timestamp(row)));
+                else interactions.Add(new(identity, Value(row, "author"), Value(row, "text"), Timestamp(row)));
             }
             foreach (var document in rows.Where(row => row.RootElement.TryGetProperty("fromLabels", out _)))
             {
@@ -296,8 +308,16 @@ public sealed class SharedMindSourceBinding
     internal static string Digest(IReadOnlyDictionary<string, byte[]> files)
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        hash.AppendData("Constellate.SharedMind.SourceDigest/v1\0"u8);
+        var length = new byte[sizeof(long)];
+        void Frame(long value) { BinaryPrimitives.WriteInt64LittleEndian(length, value); hash.AppendData(length); }
+        Frame(files.Count);
         foreach (var file in files.OrderBy(file => file.Key, StringComparer.Ordinal))
-        { hash.AppendData(Encoding.UTF8.GetBytes(file.Key + "\0")); hash.AppendData(file.Value); }
+        {
+            var path = Encoding.UTF8.GetBytes(file.Key);
+            Frame(path.LongLength); hash.AppendData(path);
+            Frame(file.Value.LongLength); hash.AppendData(file.Value);
+        }
         return Convert.ToHexString(hash.GetHashAndReset());
     }
     private sealed class MaterializationBudget

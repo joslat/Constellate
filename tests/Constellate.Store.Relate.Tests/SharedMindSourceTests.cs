@@ -8,6 +8,62 @@ namespace Constellate.Store.Relate.Tests;
 public sealed class SharedMindSourceTests
 {
     [Fact]
+    public async Task DigestFramesTheFileSetInsteadOfConcatenatingContentAndFollowingPaths()
+    {
+        var binary = TestStore.ResolveBinaryPath();
+        await using var repo = await SourceRepository.CreateAsync();
+        await repo.WriteMindAsync("Known value."); await repo.CommitAsync();
+        var source = await repo.BindAsync(binary);
+        var before = await source.CaptureAsync();
+        var root = source.MindDirectory;
+        using var flattened = new MemoryStream();
+        await flattened.WriteAsync(await File.ReadAllBytesAsync(Path.Combine(root, ".gitignore")));
+        foreach (var relative in new[] { "Decision/rule.md", "Revision/revision.md" })
+        {
+            await flattened.WriteAsync(Encoding.UTF8.GetBytes(relative + "\0"));
+            await flattened.WriteAsync(await File.ReadAllBytesAsync(Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar))));
+        }
+        await File.WriteAllBytesAsync(Path.Combine(root, ".gitignore"), flattened.ToArray());
+        File.Delete(Path.Combine(root, "Decision", "rule.md")); File.Delete(Path.Combine(root, "Revision", "revision.md"));
+        var after = await source.CaptureAsync();
+        Assert.Equal(2, before.Observed.Notes.Count); Assert.Empty(after.Observed.Notes);
+        Assert.NotEqual(before.ObservedDigest, after.ObservedDigest);
+    }
+
+    [Theory]
+    [InlineData("malformed")]
+    [InlineData("missing-offset")]
+    [InlineData("excess-precision")]
+    public async Task InvalidTimestampsRejectWithFixedErrorsAndPreserveSourceAndCleanup(string shape)
+    {
+        var binary = TestStore.ResolveBinaryPath();
+        await using var repo = await SourceRepository.CreateAsync();
+        await repo.WriteMindAsync("Known value.");
+        const string marker = "PRIVATE-SYNTHETIC-AT-MARKER";
+        var timestamp = shape switch
+        {
+            "malformed" => marker,
+            "missing-offset" => "2026-11-16T12:00:00",
+            "excess-precision" => "2026-11-16T12:00:00.123456789+02:00",
+            _ => throw new InvalidOperationException("unknown_fixture_case")
+        };
+        var revision = Path.Combine(repo.Checkout, ".mind", "Revision", "revision.md");
+        var text = await File.ReadAllTextAsync(revision);
+        text = text.Replace("at:\n  __type: datetime\n  value: 2026-11-16T12:00:00+02:00", "at: \"" + timestamp + "\"", StringComparison.Ordinal);
+        await File.WriteAllTextAsync(revision, text, new UTF8Encoding(false));
+        await repo.CommitAsync();
+        var source = await repo.BindAsync(binary);
+        var original = await File.ReadAllBytesAsync(revision);
+        var error = await Record.ExceptionAsync(() => source.CaptureAsync());
+        Assert.NotNull(error);
+        Assert.DoesNotContain(marker, error.ToString(), StringComparison.Ordinal);
+        Assert.Equal(MindStoreError.InvalidInput, Assert.IsType<MindStoreException>(error).Error);
+        var remaining = await File.ReadAllBytesAsync(revision);
+        Assert.True(original.AsSpan().SequenceEqual(remaining), "source_bytes_changed");
+        Assert.Empty(Directory.GetDirectories(repo.PrivateRoot));
+    }
+
+    [Fact]
     public async Task VerifiedUnbornAndCommittedAbsenceRemainDistinctEmptyBaselines()
     {
         var binary = TestStore.ResolveBinaryPath();
