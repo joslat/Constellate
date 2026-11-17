@@ -159,17 +159,17 @@ vm.Script parses its executable script. No browser/native UI or reviewer runtime
 Root commits the reviewed correction and evidence as `a183022e1d5fa94a13c2977b10e9c08102b068d0`
 and pushes without force to the approved private main branch. The tree is clean before push.
 Original [CI44037091547](https://github.com/joslat/Constellate/actions/runs/44037091547), attempt1,
-is now in progress at that exact SHA after the push event:
+now completes with failure at that exact SHA after the push event:
 
 | Platform | Original job | Current observation |
 |---|---|---|
-| Windows | 133882473811 | In progress; no test result yet |
+| Windows | 133882473811 | Failure:11suites/1,577passed/19failed/0skipped |
 | Linux | 133882474232 | Success:11suites/1,596passed/0failed/0skipped |
 | macOS | 133882474382 | Success:11suites/1,596passed/0failed/0skipped |
 
 Retain this original run and jobs. This is a new corrected-source run, not a retry of failed
 44029394578. Local1,596/replay and both source/handoff reviews pass, but all-platform acceptance
-remains pending. No later B7 increment starts while this integration gate is open.
+is not accepted. No later B7 increment starts while this integration gate is open.
 
 Decoded original Linux133882474232 logs confirm exacta183022e1d5fa94a13c2977b10e9c08102b068d0,
 all11 suites/1,596passed/0failed/0skipped, build0warnings/errors and dashboard freshness.
@@ -177,7 +177,31 @@ Counts match Fixture61/App313/Budget72/Checks31/Contracts169/Memory1scaffold/Hos
 Recorder585/Hooks4/Store145. Windows-specific guarded bodies are not native Windows evidence
 on this runner. Decoded original macOS133882474382 logs now also confirm exacta183022,
 all11 unique suites and expected counts/1,596/0/0, build0warnings/errors and freshness.
-Only original Windows133882473811 remains in progress; all-platform acceptance is pending.
+Original Windows133882473811 now terminates failure with all11 suites:
+1,577passed/19failed/0skipped. App has311passed/2failed, Store128passed/17failed; Host now
+passes209, and all other suites pass. This is a terminal assertion failure, not an observation
+timeout. The measured stage repair is retained, but this integrated build is not accepted.
+
+## Remaining Windows refusal: follow-up diagnosis
+
+Most remaining assertions expect Succeeded but get Conflict, or never reach later publication
+probes. The new default-ambient case reports exactly `owned_publication_access:null`: no stage
+setter difference was captured. That does not identify whether refusal precedes that setter
+or occurs at a later guard. Do not attribute all19 failures to one native transition.
+
+The four actual-child restart boundaries, unprotected policy preservation, existing concept/
+nested notes, source-branch guards, dirty-source recovery and two App export cases remain open.
+The prior native readback and Host failures now pass. Original a747/32 and a183/19 failures
+are preserved separately; neither local1,596 nor two successful platforms overrides them.
+
+Root prepares clean `.worktrees/store`, new branch `track/store-publication-guards`, based on
+`e84b96ae796dc8bad4b457cf138528b7efd52378` whose source equals pusheda183022. The previous39065798
+repair branch stays preserved. The Store owner diagnoses the earliest real guard with fixed
+phase/category/control/count/equality facts only; no paths, words, SIDs or raw descriptors.
+Source/preflight/displaced checks stay strict pending measured evidence. No global ACL change,
+Host/App/Contracts/CI edit, unchanged CI rerun, model/UI or reference-project operation is authorized
+by this bounded repair assignment. A genuine owned RED and smallest correct repair, review,
+affected/full and changed-source integration evidence precede acceptance.
 
 Keep source/branch checks, exact words, access protection, durable original receipts, newer
 bytes and publication fences intact. Do not reset workspace/global permissions, copy unrelated

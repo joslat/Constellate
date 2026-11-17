@@ -11,7 +11,13 @@ additions → freeze → release**. A–H are ownership areas contributing to th
 recorded/backend gates are verified; the live phase is active. No whole track is signed off.
 
 **B7 shared-mind startup is the sole active implementation package**, spanning Store, Host and
-App. The writer-sidecar checkpoint is accepted at pusheda7207de: originalCI44004740873 attempt1
+App. **Latest platform gate: failed.** OriginalCI44037091547 attempt1 at a183022 completes
+Windows1,577passed/19failed/0skipped (Store17/App2; Host209 now passes). Linux/macOS each pass
+all11suites/1,596/0/0/build/freshness. Store-owned follow-up diagnosis is active on clean
+track/store-publication-guards at e84b96a. The ambient safe diagnostic is null, so the remaining
+first refusal is unlocated; no permission checks are broadened by assumption. Later B7 work waits.
+
+Earlier evidence: the writer-sidecar checkpoint is accepted at pusheda7207de: originalCI44004740873 attempt1
 completes success, with 1,447 passed / 0 failed / 0 skipped on each of Windows, macOS and Linux,
 plus build/freshness and58 separate Windows initialization diagnostics. Both source reviews and
 local solution/replay pass; replay's UI stays uninitialized and exact child75588 is absent.
@@ -94,7 +100,9 @@ OriginalCI44037091547 attempt1 is live at that exact SHA: Windows133882473811,
 Linux133882474232,macOS133882474382. Original Linux now completes success: decoded exact-SHA
 logs confirm11suites/1,596/0/0 plus build0warnings/errors and dashboard freshness. Original
 macOS also completes the same exact-source11suites/1,596/0/0/build/freshness. Only original
-Windows133882473811 remains live; all-platform acceptance remains pending.
+Windows133882473811 now finishes failure: all11suites/1,577/19/0, Store17/App2; Host209 passes.
+The integration gate remains held. A fresh Store-owned guard diagnosis starts without an
+unchanged source rerun; the default-ambient safe diagnostic is `owned_publication_access:null`.
 The earlier CI cause is not yet confirmed. No unchanged CI rerun or later increment starts.
 Changed-source platforms precede file-candidate
 approval. Full B7 remains open. [Integration evidence](reviews/2026-11-17-startup-integration.md),
@@ -105,7 +113,7 @@ approval. Full B7 remains open. [Integration evidence](reviews/2026-11-17-startu
 |---|---|
 | Safe configuration and explicit restoration contracts | Prerequisites accepted across all platforms; newer pointer bounds reviewed/local13 |
 | Trusted source loading, reconciliation and schema migration | Reviewed runtime is integrated; Linux/macOS pass1,568 each; Windows acceptance failed |
-| Source-bound publication | Reviewed a183022 pushed: build/full1,596/replay pass; originalCI44037091547 active; platform gate pending |
+| Source-bound publication | Reviewed a183022: local1,596/replay pass; CIWindows1,577/19 fails while Linux/macOS pass1,596 each; Store follow-up guard diagnosis active |
 | Real file-edit composer approval | Required after runtime and source-bound publication prerequisites |
 | Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
 
