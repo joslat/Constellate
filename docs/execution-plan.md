@@ -24,8 +24,9 @@ observed-scheduling coverage limit is retained in the report. Host reviews close
 a property-filtered absence oracle and adding its positive control; the corrected targeted run
 44966 passes 2/0. App's corrected clock oracle and valid divergent-source fixture pass 18/0 in
 original 29595. Both App reviews close after the required secret-safe diagnostic correction in
-993dd3fe; its three reviewed paths now match Main exactly. Full Store original 91732 is running
-on the reviewed Main handoff. The complete solution run follows, including the corrected App.
+993dd3fe; its three reviewed paths match Main exactly. Full Store original 91732 passes 215/0/0,
+with all 68 source hashes unchanged. Complete solution original 66181 is now running at
+d478433, including the corrected App; all 282 pre-run source hashes are saved.
 Production is unchanged.
 Full component, integrated and platform acceptance for this R8 checkpoint remain pending.
 
@@ -33,7 +34,7 @@ Full component, integrated and platform acceptance for this R8 checkpoint remain
 |---|---|---|
 | Runtime, source loading and source-bound publication | Accepted prerequisite at cfd5678 | Preserve its scope/evidence |
 | File-edit composer approval | Accepted1244c36: both reviews, real controlled App-owner flow, complete local1671 and eachOS1671/0/0/build/freshness | Preserve accepted source and retained failures |
-| Stable reopening, restart/clone and fresh sessions | Active; targeted Host 2/0 and Store 22/0; corrected App run in progress | Complete tests, both code reviews, integration and usable-workflow review before full B7 acceptance |
+| Stable reopening, restart/clone and fresh sessions | Both reviews close; full Store215/0, targeted Host2/0; integrated solution66181 active | Complete solution, usable-workflow audit and current-source CI before full B7 acceptance |
 | Actual four-chat Copilot story | C7 blocked by observed quota rejection before tools/source | Changed supported availability and the saved joint live run |
 | Independent budget comparison | F8 independent supported same-account/window reference missing | Obtain and compare the actual reference |
 
@@ -549,7 +550,7 @@ record the 15 November run. These are historical results, not checks rerun on 16
 
 | Track | State | Prerequisite | Acceptance evidence required |
 |---|---|---|---|
-| A Store | Accepted baseline204 tests; reviewed R8 additions integrated, full215 verification running | R8 integrated/platform exit | Live persistence/recovery, later memory integration and release snapshot |
+| A Store | Accepted baseline204 tests; reviewed R8 additions integrated, full215 passes | R8 integrated/platform exit | Live persistence/recovery, later memory integration and release snapshot |
 | B Mind host | Accepted baseline210 Host+6 Mind tests; reviewed clone addition integrated, full B7 open | R8 solution/platform and usable-workflow acceptance | Actual live tool/composer loop plus startup acceptance |
 | C Recorder |585 AHP+4 helper tests in main; actual source capture blocked | Changed supported availability after observed HTTP402/QuotaExceeded | Real Copilot events, calls/stops and exact file identities |
 | D App | Accepted baseline328 tests; reviewed R8 reopening tests integrated, corrected-source full run pending | B7 stable reopening; actual model/human interaction | Actual live interaction, remaining views and required visual acceptance |
@@ -579,11 +580,12 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Finish the current B7 stable-reopen/clone/fresh-session acceptance checkpoint. Retain targeted
-   Host 2/0 and Store 22/0 results, finish the corrected App run and resolve both implementation
-   reviews. Preserve accepted source, original failed attempts and the unknown native incident.
-2. Integrate reviewed changes and finish relevant component, solution and platform verification.
-   Review the usable workflow across App, Host and real Relate before marking B7 complete.
+1. Retain and poll original integrated solution 66181 through terminal at reviewed source d478433.
+   Full Store215/0, Host2/0 and all review dispositions remain scoped evidence; do not restart
+   for silence or infer full acceptance. Preserve original failures and the unknown native incident.
+2. If the integrated result passes, verify all per-suite outcomes/source hashes, publish reviewed
+   source to approved private main and inspect the original current-source CI on all three OSes.
+   Finish the twelve-case usable-workflow audit before marking B7 complete.
 3. Resume C7 only under changed supported availability with a reviewed bounded actual run. The
    completed HTTP402/QuotaExceeded attempt is retained; an unchanged retry is not progress.
 4. Obtain F8 supported independent same-account/window display evidence when available.

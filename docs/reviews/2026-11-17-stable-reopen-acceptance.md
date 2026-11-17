@@ -274,7 +274,7 @@ project; the brief records the ownership and prior evidence for reused coverage.
 | 5 | App actual owner journey observes a pending edit, reopens unchanged, explicitly sends exact human words, publishes and reopens twice. FileCandidateApprovalTests verifies obsolete, unauthorized, concurrent and head-competing requests. |
 | 6 | App actual home/linked contention and valid divergent source rejection verify before-coding failure, original child closure, unchanged facts and corrected home recovery. MindPublisherTests verifies source-bound intent recovery and rejects linked retargeting. |
 | 7 | SharedMindLifecycleTests:160/348 check unrelated-note identity, retire/revert and immutable old retries. New FileCandidateApprovalTests:375 actually rejects obsolete B after both B→A→B and B→C→B before approving the new generation. |
-| 8 | FileCandidateApprovalTests:201/321 exercise two dirty notes, actual composer resolutions, publication conflict, surviving disk edits, restart and explicit recovery with unchanged original receipts/results. |
+| 8 | FileCandidateApprovalTests:62 changes/reconciles B after actual A approval while retaining A's result/generation and immutable retry. Cases201/321 exercise two dirty notes, publication conflict, surviving disk edits, restart and explicit recovery with unchanged original receipts/results. |
 | 9 | FileCandidateApprovalTests:405 compares observed lifecycle snapshots with the actual canonical approval fence; scheduling is not exhaustive. App scrubbing excludes current imported/candidate overlays and Return to Live restores them. |
 | 10 | Store unknown-version and source-less/different-source pending-export guards preserve version/Seq/facts. Actual historical writer has a positive v1 write, real migration and same-writer refusal. New real-source scope/Git/missing-object negatives and existing branch-switch publication checks protect writes. |
 | 11 | Actual App composer approval and repeated owner reopens retain H's original approved source claim while live H is superseded and R carries exact human words, separate capture/approval times and real canonical lineage; no resurrected file card or false imported authority. |
@@ -282,3 +282,36 @@ project; the brief records the ownership and prior evidence for reused coverage.
 
 No native/manual usability, actual Copilot/model-produced source, independent F8 account display,
 later collaboration/memory feature or release acceptance is inferred from this matrix.
+
+## Full Store result and integrated run
+
+Root's original full Store 91732 terminates exit 0: 215 passed, 0 failed, 0 skipped in
+5 minutes 53 seconds. Saved TRX is Completed with 215 individual Passed results, zero
+errors/timeouts/notExecuted and saved exit 0. All 68 pre/post tracked source hashes match.
+Artifacts and exact command are above. This includes all 11 new R8 cases and prior Store
+behavior on the integrated reviewed source; it does not establish full solution/platform acceptance.
+
+App integration is saved in local d478433bd35801477c3821df37665c37ff32fb3c. Root confirms that
+the only `src/` differences from accepted 1244c36 are two component Markdown evidence notes;
+all production C# and executable contracts remain unchanged. The existing authored replay proof
+therefore still covers the same product source; it is not relabelled as an actual live recording.
+
+Root complete solution original 66181 is LIVE and holds the sole runtime slot. Exact command:
+
+```powershell
+dotnet test Constellate.slnx -c Release --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger "trx;LogFilePrefix=stable-reopen-reviewed-integration" --results-directory .relate/stable-reopen/reviewed-full --logger "console;verbosity=minimal"
+```
+
+It rebuilds the integrated source and starts the actual fixture suite. Its unique
+`.relate/stable-reopen/reviewed-full/` files retain source-commit d478433, all 282 tracked
+pre-run source hashes, original log, per-suite TRX and eventual exit/post-run hashes. No full
+verdict is inferred from compilation or the earlier targeted runs. Root retains/polls only
+66181 until terminal; no restart from silence or an observation timeout. Component owners have
+no active runtime. No code changes are permitted while this exact-source verification runs.
+
+Read-only GitHub connector evidence confirms the approved destination remains private
+`joslat/Constellate`, default branch main, whose current remote head is still accepted1244c36.
+No new push or CI run has occurred. After successful integrated verification, publish the
+reviewed source without force to that standing-approved destination and verify the original
+new-source CI run on Windows, macOS and Linux. B7 remains open until that evidence and the
+usable-workflow audit meet the exit gate. C7/F8 and the complete live phase remain separate.
