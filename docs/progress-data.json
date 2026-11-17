@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "afdb61486a13db966d8edca439c3f442fe1e454432f82b05059399a2f2d7fdc6",
-  "updatedAt": "2026-11-17T14:51:46.5282594+00:00",
+  "sourceFingerprint": "9e5c27161bda760a45a29d07660cf483b28ef7823d9d9efaa031f9ee03cbb0b8",
+  "updatedAt": "2026-11-17T14:58:07.3274174+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Live Copilot phase ? B7 Windows initialization diagnosis.",
-  "summary": "Reviewed diagnostic4c671155 matches Main and passes focused63/0 plus full Host215/0, with190stable source hashes. Production guard unchanged and original CIcause unknown. Reviewed45minute aggregate CI budget preserves all per-test/assertion bounds. Diagnostic-enabled CI is next (expected1689, not a new full local result). Original Windows1469/1/incompleteStore and Unix1685/0 source scopes stay retained. B7/live remain open; C7/F8 blocked.",
+  "headline": "Live Copilot phase ? B7 local validation; Actions unavailable.",
+  "summary": "Reviewed diagnostic source d0e23a0 is pushed. Original CI44107910687 failed before setup on all3OS: GitHub annotations report account billing/spending restriction; no tests/builds started. Focused63/0 and fullHost215/0 remain verified; old Windows admission cause unknown. Root complete local69383 is running on exact d0e23a0 (expected1689, not a result). B7/platform/live exits stay open; account-side Actions availability, C7 and F8 remain external dependencies.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -83,38 +83,27 @@
     "url": "https://github.com/joslat/Constellate/actions/runs/44080447123",
     "note": "Accepted file-approval source checkpoint: originalCI44080447123attempt1 at exact1244c36511bf5761e39060f34e67a67f3892810c verifies11unique required suites/1671passed/0failed/0skipped, build0warnings/errors/freshness on eachOS. Windows additionally verifies58separate initializationexecutions, notaddedto1671. Currentalias debuggerattachment/noAV observed; originaltimeoutcauseunproved. Stable reopening/fullB7/live remain open.",
     "latest": {
-      "revision": "ba9afa7",
-      "headSha": "ba9afa70b27ad3dc4ddbf963ba03fb3a1592f5c4",
-      "runId": 44097583475,
+      "revision": "d0e23a0",
+      "headSha": "d0e23a01c8696dffbd6526d346a848c342f11e53",
+      "runId": 44107910687,
       "attempt": 1,
-      "status": "failed",
-      "url": "https://github.com/joslat/Constellate/actions/runs/44097583475",
+      "status": "blocked before startup",
+      "url": "https://github.com/joslat/Constellate/actions/runs/44107910687",
       "platforms": [
         {
           "name": "Windows",
-          "jobId": 134088694233,
-          "status": "failed",
-          "passed": 1469,
-          "failed": 1,
-          "skipped": 0,
-          "partial": true,
-          "note": "Ten reported suites only; Store has no verdict after aggregate timeout. Host clone initialization_conflict at displaced-ACL admission; actual descriptor cause unreported."
+          "jobId": 134125227840,
+          "status": "not started"
         },
         {
           "name": "macOS",
-          "jobId": 134088694625,
-          "status": "passed",
-          "passed": 1685,
-          "failed": 0,
-          "skipped": 0
+          "jobId": 134125228384,
+          "status": "not started"
         },
         {
           "name": "Linux",
-          "jobId": 134088694905,
-          "status": "passed",
-          "passed": 1685,
-          "failed": 0,
-          "skipped": 0
+          "jobId": 134125228454,
+          "status": "not started"
         }
       ]
     }
@@ -152,8 +141,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Publish reviewed diagnostic-enabled CI and inspect actual Windows evidence",
-      "reason": "All local runtimes are terminal. Diagnostic candidate4c671155 closes both reviews, exactMainhandoff/focused63/0/fullHost215/0/190stable hashes verified. Publish with reviewed45minute aggregate budget to approved private main, then verify new full platform run (expected1689; separateWindows62). Keep originalfailedCI evidence; a diagnostic pass is not an original-cause or production-guard fix."
+      "title": "Complete exact-source local validation while Actions is unavailable",
+      "reason": "Root original69383 is the sole live local runtime at published d0e23a0. Retain through terminal and verify all suites/source hashes. Original diagnosticCI44107910687 ran no steps: all3jobs rejected for account billing/spending restriction. Actions availability must be restored before a justified retry; no account setting or runner/provider change. Original Windows descriptor cause remains unknown; old platform greens do not cover this source."
     },
     {
       "task": "C7",
@@ -296,7 +285,7 @@
       "summary": "Original R8 CI Windows has210Host passes/1clone-case initializer failure; UnixHost211 passes. Displaced-ACL field difference is unknown. Bounded failure diagnostics are active B7 work; no production guard change yet. Separate aggregate budget correction reviewed. Full B7/live/whole-track acceptance remains open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Final diagnostic4c671155 closes both reviews; Root focused63 and full integratedHost215 individual Passed outcomes verified with stable source hashes. CIcause remains unresolved; new platform evidence pending.",
+        "correctness": "Diagnostic code/wiring reviews closed and fullHost215/0 verified; complete local69383 active. New platformCI never started because of account-side availability; originalWindowscause unresolved.",
         "design": "Diagnostic privacy/ownership/source review closed; bounded private snapshots and original exception retained. CI45minute aggregate budget source review and YAML parse pass; production unchanged.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
@@ -371,7 +360,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "Only active package. Original Windows1469/1/incompleteStore retained. Reviewed diagnostics4c671155 integrated exactly; focused63/0/fullMainHost215/0/190stable hashes verified. Productionguard unchanged/causeunknown. Publish diagnostic-enabled CI with reviewed45minute aggregate budget; next full expected1689 is not a localfullclaim. All platform/paired-metadata evidence remains before B7 acceptance; C7/F8 blocked.",
+          "detail": "Only active package. Published diagnostic d0e23a0: focused63/0/fullHost215/0 and bothreviews verified. OriginalCI44107910687 rejected alljobs beforestartup for GitHub account billing/spending availability; no newplatformtests ran. Root complete local69383 is LIVE, expected1689 not yet aresult. Windowsadmissioncauseunknown; full B7 requires restoredActions/newplatformevidence. C7/F8 blocked.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1170,6 +1159,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Diagnostic CI blocked before startup; local integration continues",
+      "detail": "Original44107910687 at pushed d0e23a0 has no job steps/tests: GitHub reports an account billing/spending restriction. Root complete local69383 is active. Diagnostics63/0/fullHost215/0 remain scoped evidence, not a guard repair; no unchanged workflow retry."
+    },
     {
       "title": "Windows R8 failure retained; diagnosis is active",
       "detail": "Original Windows1469/1/incompleteStore is retained. Reviewed test-only failure diagnostics pass63/0 locally; real clone didnotreproduceCI refusal. Productionguard unchanged/causeunknown. Finalfreeze/fullHost/integration and changed-source CI with reviewed45minute budget remain."

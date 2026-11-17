@@ -603,3 +603,40 @@ diagnostic-enabled CI run is meaningful changed-source evidence; it must not be 
 unchanged success retry or proof of a repaired guard. No new full local solution/replay/native/UI/
 SDK/model/account action ran for this test-only change. Product C# is identical to the earlier
 authored replay proof; no current actual Copilot or native/manual acceptance is inferred.
+
+## Diagnostic publication and account-side CI startup block
+
+Reviewed diagnostic source is saved/pushed as d0e23a01c8696dffbd6526d346a848c342f11e53 to the
+reconfirmed approved private joslat/Constellate main, without force. Exact origin/branch/clean
+tree/head/forward-history checks pass; Git reports ba9afa7..d0e23a0. No production C#/project,
+protected contract, actual user store, transcript, credential or raw private snapshot is added.
+
+Original [diagnostic CI44107910687](https://github.com/joslat/Constellate/actions/runs/44107910687)
+attempt1 terminates FAILURE within six seconds, before setup: Windows134125227840,
+macOS134125228384 and Linux134125228454 all have null steps. No test/build/freshness result
+exists for this source. The Windows log endpoint returns404/BlobNotFound. Do not interpret that
+as a tested source failure or reuse the previous Unix counts for this unstarted run.
+
+The connector does not support check-suite/annotation endpoints. Root uses bounded read-only
+`gh api repos/joslat/Constellate/check-suites/119401983241/check-runs`, then each named check's
+`annotations`, with existing authentication. All three failure annotations say the job was not
+started because of account payments or spending limits. The annotation does not identify which
+alternative applies. macOS capacity and Ubuntu-label migration are separate notices, not the
+job-start failure. Observed metadata is saved at
+`.relate/stable-reopen/ci-44107910687/startup-block-observed.json`. No billing/account setting,
+runner pin, provider, authentication flow or repeated workflow attempt is changed.
+
+Restoring Actions availability is an account-side dependency. Root continues the unaffected
+complete local integration verification at exact published d0e23a0. Original69383 is LIVE and
+owns the sole local runtime slot; all original CI is terminal. Exact command:
+
+```powershell
+dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger "trx;LogFilePrefix=clone-init-diagnostic-integration" --results-directory .relate/stable-reopen/diagnostic-reviewed-full --logger "console;verbosity=minimal"
+```
+
+Current assemblies were compiled by the Release build and full Host check; no product source
+changed. Unique log/TRX/exit, source-commit and all tracked pre/post source hashes are retained
+under `.relate/stable-reopen/diagnostic-reviewed-full/`. Retain/poll original69383 through terminal;
+no source edits/restart during the exact-source run. Expected1689 is not a result until verified.
+The earlier Windows descriptor cause is still unknown and full B7/cross-platform acceptance
+remains open. No Actions retry is justified until supported availability changes.

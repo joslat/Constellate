@@ -33,8 +33,10 @@ cloning. Exact descriptor cause is unreported; no policy normalization is justif
 work is reviewed test-only failure diagnostics4c671155, now integrated exactly. Focused63/0 and
 full Main Host215/0 pass, with190 source hashes unchanged; production guard/cause is unchanged/
 unknown. Root's30→45minute aggregate CI budget closes both reviews, preserving every assertion
-and per-test5minute bound. Diagnostic-enabled changed-source CI is next, expected1689 tests;
-that total is not a new complete local result. B7/live/whole-track acceptance stays open.
+and per-test5minute bound. Diagnostic source d0e23a0 is pushed, but original CI44107910687 is
+rejected before any job starts by GitHub account billing/spending availability. No new platform
+tests ran. Root complete local original69383 is active at d0e23a0 (expected1689, not yet a result).
+Restore Actions availability before a justified retry; B7/live/whole-track acceptance stays open.
 
 | Checkpoint | Current acceptance | Next work |
 |---|---|---|
@@ -586,11 +588,12 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Preserve reviewed diagnostics, focused63/0 and full Main Host215/0 with190unchanged files.
-   Publish the exact reviewed package with45minute aggregate CI budget to the approved private main.
-2. Verify the new diagnostic-enabled CI on all three OSes, expected11suites/1689 per OS and
-   separate62 Windows diagnostic prerequisites. Capture actual paired facts if admission fails;
-   never relax the guard from unmeasured hypotheses or overwrite the original failure's scope.
+1. Retain complete local original69383 at published d0e23a0 through terminal, verify every suite
+   and source hash, and preserve the failed/unstarted CI scopes. No source change or restart.
+2. GitHub account-side Actions availability must be restored before a justified platform retry.
+   New CI44107910687 ran no tests; old Windows admission cause remains unknown. After supported
+   availability changes, verify complete11suites/expected1689 plus separate62 Windows prerequisites.
+   Capture paired facts on refusal; do not relax policy from hypotheses or substitute old greens.
 3. Resume C7 only under changed supported availability with a reviewed bounded actual run. The
    completed HTTP402/QuotaExceeded attempt is retained; an unchanged retry is not progress.
 4. Obtain F8 supported independent same-account/window display evidence when available.
