@@ -480,3 +480,18 @@ SHA4DA1120C97612CDF5C5EE0E052622DA9C8E9689607B280D0603EC1E22325365F. All other22
 paths remain unchanged from the actual-run freeze; the post-run evidence note is the only delta.
 It preserves the one-call/synthetic-setup/source-inspection-only limits. App full original87918
 is still active on unchanged839372e, retained exclusively by its author; no full result is claimed.
+
+App full original87918 is now terminal exit0:344passed/0failed/0skipped,9m38s test duration.
+Root parses every individual result and confirms all30 pre/post hashes, plus the focused14/0/0.
+Final b6b0d4e changes only ClaudeCapture.md after tests (SHA
+0AA83A0F1A553BD49F83E85F0094B2947C455B32C16C8C25FB4CB5264D511894); all29 executable/test/project
+paths remain identical. All six owned App commits integrate bd3d90c/8f8817b/f49ca35/0bbae87/
+4156bef/8133d06, and every one of the30 final paths matches Main8133d06029acd4993b30f418e2e85e2f549d8959.
+No model/native UI or actual generated-source behavior ran in those App suites.
+
+Root begins the final integrated C15 check on this source: isolated offline cached restore for
+the changed App project graph, clean Release solution build, real-native-path zero-model headless
+startup verification, complete solution tests and authored replay. Its unique proof directory is
+`.relate/claude-capture/integrated-claude-v1`. This is a new integrated run, not344plus152plus1933.
+C15 stays active until its terminal results and final evidence audit; actual story/human and
+portable/native/manual obligations remain separate. No later phase starts during this check.
