@@ -11,13 +11,19 @@ additions → freeze → release**. A–H are ownership areas contributing to th
 recorded/backend gates are verified; the live phase is active. No whole track is signed off.
 
 **B7 shared-mind startup is the sole active implementation package**, spanning Store, Host and
-App. **Current platform verification is active.** Reviewed correction
+App. **The current platform gate is held by one Windows failure.** Reviewed correction
 1fe658e28240a24779eb60e9fa55d824086d512e is pushed to approved private main. Original
 CI44049215342 attempt1 runs on that exact SHA: Windows133922502962,macOS133922502489 and
 Linux133922503046. Original Linux completes success: decoded exact-source logs confirm
 11suites/1,624/0/0 plus build0warnings/errors and dashboard freshness. Original macOS now also
-confirms exact-source11suites/1,624/0/0/build/freshness. Only original Windows133922502962
-remains live; retain it and keep file approval/reopening held until all platforms pass.
+confirms exact-source11suites/1,624/0/0/build/freshness. Original Windows133922502962 now
+terminates failure: all11 suites/1,623passed/1failed/0skipped. The sole failure is
+`PublicationPreservesDirectoryAndExistingConfigurationAccessWithoutAPostInstallSetter(false)`:
+`directory_access_changed` at MindPublisherTests.cs:214 after export Succeeded. Store172,
+App313 and Host209 otherwise pass; build/freshness pass. The exact source cause is unproved.
+Store-owned diagnosis/reproduction is active in the existing isolated worktree. Preserve the
+original run; do not rerun unchanged CI. File approval/reopening remain held until the repair,
+reviews and platform gate pass.
 
 The accepted local correction is reviewed code dde2639 plus note-only55eafd34: affected83,
 complete Store173, both source and handoff reviews, clean Main build96096 and one complete

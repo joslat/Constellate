@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "18d71470a71e7fe043ebe745139df1d0b7b091164094da5f49383f13f9e1e2e6",
-  "updatedAt": "2026-11-17T08:56:00.8119324+00:00",
+  "sourceFingerprint": "4a84713ba460b1263618e93a4bd70576c26c06e7f7287e85b527d8a37f6c82dc",
+  "updatedAt": "2026-11-17T09:14:58.2243961+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 is the only active package. Reviewed1fe658e/originalCI44049215342: Linux and macOS each pass all11suites/1,624/0/0/build/freshness. Only original Windows remains live. Local full1,624/replay/cleanup/both source and handoff reviews pass. Prior failed CI stays historical. File approval/reopening wait for all-platform acceptance; no whole track is complete. C7/F8 remain blocked.",
+  "summary": "B7 is the only active package. Original CI44049215342 at reviewed1fe658e is terminal: Linux/macOS each1,624/0/0; Windows1,623/1/0. The sole failure is unprotected directory access preservation after successful publication. Store-owned diagnosis is active; cause is not yet proved. Local full1,624/replay/reviews remain separate evidence. File approval/reopening stay held; no whole track is complete. C7/F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -117,16 +117,16 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/44016950772",
-    "note": "This is the last accepted all-platform build. Prior failures stay historical. New1fe658e/original44049215342: Linux133922503046 and mac133922502489 each complete11suites/1,624/0/0/build/freshness; only Windows133922502962 remains live. Local full/replay stay separate; all-platform acceptance pending. Memory1 is scaffold; full B7/live open.",
+    "note": "This remains the last accepted all-platform build. Latest1fe658e/original44049215342 is terminal failure: Linux/macOS each1,624/0/0; Windows1,623/1/0, solely Store unprotected directory access preservation. All builds/freshness pass. Store diagnosis is active; source cause unproved. Local full/replay stay separate; file approval/reopen held. Memory1 is scaffold; full B7/live open.",
     "latest": {
       "revision": "1fe658e",
       "headSha": "1fe658e28240a24779eb60e9fa55d824086d512e",
       "runId": 44049215342,
       "attempt": 1,
-      "status": "running",
+      "status": "failed",
       "url": "https://github.com/joslat/Constellate/actions/runs/44049215342",
       "platforms": [
-        { "name": "Windows", "jobId": 133922502962, "status": "running", "passed": null, "failed": null, "skipped": null },
+        { "name": "Windows", "jobId": 133922502962, "status": "failed", "passed": 1623, "failed": 1, "skipped": 0 },
         { "name": "Linux", "jobId": 133922503046, "status": "passed", "passed": 1624, "failed": 0, "skipped": 0 },
         { "name": "macOS", "jobId": 133922502489, "status": "passed", "passed": 1624, "failed": 0, "skipped": 0 }
       ]
@@ -165,8 +165,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Verify reviewed topology build across platforms",
-      "reason": "OriginalCI44049215342/1fe658e Linux133922503046 and mac133922502489 each pass11suites/1,624/0/0/build/freshness. Retain only remaining original Windows133922502962 through terminal. Local full/replay/both reviews pass; all-platform acceptance pending. Prior failures retained; file approval/reopen wait."
+      "title": "Resolve the remaining Windows access-preservation failure",
+      "reason": "Original CI44049215342 at1fe658e is terminal. Windows133922502962 has1,623/1/0: PublicationPreservesDirectoryAndExistingConfigurationAccessWithoutAPostInstallSetter(false), directory_access_changed at line214, after export Succeeded. Linux/macOS each1,624/0/0. Store-owned diagnosis/reproduction is active; cause unproved. Preserve exact source/backup checks and do not rerun unchanged CI. File approval/reopen wait."
     },
     {
       "task": "C7",
@@ -183,11 +183,11 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Reviewed1fe658e passes83/full173 Store, complete1,624/replay/both reviews. OriginalCI44049215342 Linux/macOS each pass11suites/1,624; only Windows remains live. Prior failures retained; whole A/B7 remain open.",
+      "summary": "Reviewed1fe658e passes local83/full173 Store/full1,624/replay/reviews. Terminal CI44049215342: Linux/macOS1,624/0/0; Windows1,623/1/0, solely unprotected directory access preservation. Store diagnosis is active; whole A/B7 remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "source and handoff reviews closed; affected83/full173 pass at dde2639/55eafd34",
-        "design": "source/handoff reviews closed; Main build/full1,624/replay pass; new platforms pending",
+        "design": "prior source/handoff reviews closed; local full/replay pass; current Windows access-preservation failure requires diagnosis and renewed repair review",
         "report": "reviews/2026-11-17-windows-publication.md"
       },
       "tasks": [
@@ -304,10 +304,10 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Host209 passes in the complete new local1,624 run. Reviewed1fe658e is now in original all-platformCI44049215342 with results pending. Earlier all-platform Host209 and failed Store/App candidate stay historical. File-candidate approval and full live-loop proof remain planned.",
+      "summary": "Host209 passes locally and on all three platforms in terminal CI44049215342. The shared package gate remains held by one Windows Store access-preservation failure. File-candidate approval and full live-loop proof remain planned.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Host/caller reviews closed; new localHost209 passes; current platforms pending",
+        "correctness": "Host/caller reviews closed; Host209 passes locally and on all three current platforms; shared Store integration gate held",
         "design": "startup and repair handoff reviews closed; full B7 remains open",
         "report": "reviews/2026-11-17-host-core-adapter.md"
       },
@@ -382,7 +382,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "One A/B/D package. Reviewed1fe658e passes83/full173 Store/full1,624 solution/cleanbuild/replay/both reviews. OriginalCI44049215342 attempt1 Linux/macOS each pass11suites/1,624/0/0/build/freshness; only original Windows133922502962 remains live. Prior a18319failure stays historical. File approval/restart/clone wait for all-platform gate; actual live-story evidence stays separate.",
+          "detail": "One A/B/D package. Reviewed1fe658e passes local83/full173 Store/full1,624/cleanbuild/replay/reviews. Original CI44049215342 attempt1 is terminal: Linux/macOS each1,624/0/0; Windows1,623/1/0. Sole failure: unprotected directory access changed after publication Succeeded. Store-owned diagnosis/reproduction is active; cause unproved. File approval/restart/clone wait for all-platform gate; actual live-story evidence stays separate.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -626,10 +626,10 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Reviewed startup/import/view and caller integration passes App313 in the complete new local1,624 run. Corrected Store dependency is pushed as1fe658e; original current all-platform CI is active with results pending. Prior a183Windows2App failures remain historical. Whole App/B7/live/native-manual acceptance stay open.",
+      "summary": "Reviewed startup/import/view and caller integration passes App313 locally and on all three platforms in terminal CI44049215342. The shared package gate remains held by one Windows Store access-preservation failure. Prior App failures stay historical; whole App/B7/live/native-manual acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "startup/caller/handoff reviews closed; new localApp313 passes; current CI pending",
+        "correctness": "startup/caller/handoff reviews closed; App313 passes locally and on all three current platforms; shared Store integration gate held",
         "design": "reviewed startup increment closed; full App and B7 acceptance remain",
         "report": "reviews/2026-11-17-app-workspace-startup.md"
       },
@@ -1178,6 +1178,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "Same Windows assertion reproduces with unchanged permission entries",
+      "detail": "Owner original53305 is terminal1passed/1failed/exit1; Root independently reads saved TRX/exit. Same fixture positively creates legacy unprotected root. Export succeeds; directory and config controls32772→33796(+AI1024),6ACE→6/full ordered rawACL equal; protected case passes. Local assertion inconsistency is measured, not original CI attribution. Test-only correction and stage-to-installed checks are active; production/source/displaced guards unchanged."
+    },
+    {
+      "title": "Windows completes with one remaining Store access assertion",
+      "detail": "Original CI44049215342 attempt1 exact1fe658e is terminal failure. Windows133922502962:11suites/1,623/1/0; only unprotected directory access preservation fails after successful publication, directory_access_changed at MindPublisherTests.cs:214. App313/Host209 and Store172 pass. Linux/macOS each1,624/0/0; all builds/freshness pass. Exact cause unproved; isolated Store diagnosis active. No unchanged rerun or later increment."
+    },
     {
       "title": "Checked-topology Linux and macOS each pass1,624",
       "detail": "Original mac133922502489 now completes success alongside Linux133922503046 in44049215342 attempt1. Both decoded exact1fe658e logs confirm11unique suites/1,624/0/0/build0warnings/errors and freshness. Retain only remaining original Windows133922502962; no native Windows/all-platform verdict inferred."

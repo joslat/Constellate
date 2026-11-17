@@ -407,12 +407,44 @@ Keep source/branch checks, exact words, access protection, durable original rece
 bytes and publication fences intact. Do not reset workspace/global permissions, copy unrelated
 Host machinery, weaken conflict tests, change account/security settings or retry unchanged CI.
 
+### Terminal topology platform result: one remaining Windows failure
+
+Original CI44049215342 attempt1 at exact1fe658e28240a24779eb60e9fa55d824086d512e
+terminates failure. Root reads original Windows133922502962 decoded logs: all11 unique suites
+complete with1,623passed/1failed/0skipped. Only Store fails (172passed/1failed); App313 and
+Host209 pass, as do every other suite. Build has0warnings/errors and progress freshness passes.
+Linux/macOS each retain the verified1,624/0/0 verdict above. This is not all-platform acceptance.
+
+The sole failing case is
+`MindPublisherTests.PublicationPreservesDirectoryAndExistingConfigurationAccessWithoutAPostInstallSetter(protectedPolicy: False)`.
+Its error is `directory_access_changed`, at MindPublisherTests.cs:214, after the preceding
+export-Succeeded assertion passes. The protected-policy case passes. The original runner log
+does not report the exact descriptor difference, so no cause or harmless normalization is
+inferred. Root preserves this original terminal result and assigns the existing isolated Store
+owner a narrow diagnosis/reproduction, followed by a reviewed correction if required. No
+unchanged CI rerun, source/backup ACL weakening or later B7 increment is authorized by this result.
+
+### Same-assertion controlled reproduction
+
+Owner original53305 terminates exit1,1passed/1failed in17seconds, retaining
+`.relate/publication-assertion/published-access-red.trx`, log and exit file in the isolated
+Store worktree. Root independently reads the saved TRX and exit. The SAME existing test now
+positively creates an unprotected legacy root without changing its ambient parent. Publication
+succeeds, then its old exact-SDDL assertion fails. Safe diagnostics show BOTH directory and
+configuration control32772→33796 (+AutoInherited1024),6ACE→6 with the full ordered rawACL equal.
+The protected-policy case passes. This establishes a local assertion inconsistency with the
+already accepted narrowly measured stage-setter semantics; the original CI descriptor shape
+remains unreported. A test-only correction is in progress, requiring independent full rawACL/
+all-other-control checks and stage-to-installed observations, not generic ACL normalization.
+Production and strict source/displaced checks remain unchanged. No green result is inferred yet.
+
 ## Remaining acceptance
 
 The bounded correction, affected/full Store checks and both source/handoff reviews are closed.
 The latest repair is integrated; build, original full82934/1,624 and authored replay62553 pass. Publish
 the reviewed build and complete a changed-source platform run before integration acceptance.
-No current platform success is yet inferred.
+The current exact-source platform run now fails only the Windows assertion recorded above;
+Store diagnosis is active. Local success does not close that gate.
 Actual Copilot,
 file-candidate approval, full B7, whole-track acceptance and native
 manual UI checks remain unrun or open as recorded in the main tracker.
