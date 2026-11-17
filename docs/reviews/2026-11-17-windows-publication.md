@@ -521,6 +521,13 @@ build; test counts and platform verdicts are not reported. Retain the original j
 terminal. This is a changed-source run, not a rerun of failed44049215342. All-platform acceptance
 and dependent B7 work remain held.
 
+Original Linux133949650905 now completes success in44057246390 attempt1. Root decodes its log
+and verifies exact cfd5678abd8a2d4dc74aa8007dfa3d30db0cbaa4, all11 unique expected suites and
+counts:1,624passed/0failed/0skipped, build0warnings/errors and progress freshness. Store173,
+App313, Host209 and Memory1scaffold are included. Windows-only guarded bodies on Unix do not
+prove native Windows behavior. Original Windows133949651345 and macOS133949651356 remain
+active; retain them through terminal. No all-platform acceptance or later B7 work is inferred.
+
 ## Remaining acceptance
 
 The production correction is integrated; original full82934/1,624 and authored replay62553

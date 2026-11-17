@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "661aa668f633932c1ccf42f21bf842b050ca2d4c6ed70359095f127459bd5d4d",
-  "updatedAt": "2026-11-17T09:38:39.5342563+00:00",
+  "sourceFingerprint": "5972143d477a928d06276abedf26b29ba5ba7b7cd8a6150cbe58d93b8bc7c5d2",
+  "updatedAt": "2026-11-17T09:47:26.5165657+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 is the only active package. Reviewed cfd5678 is pushed; original CI44057246390 is active on Windows, macOS and Linux, with test results not reported yet. The test-only correction passes affected83/fullStore173/Main2/authored replay and both source/handoff reviews. Production/schema are unchanged. Prior failed CI stays recorded; file approval/reopening stay held. No whole track is complete; C7/F8 remain blocked.",
+  "summary": "B7 is the only active package. Original CI44057246390 at reviewed cfd5678: Linux passes all 1,624 tests, build and freshness; original Windows/macOS jobs remain active. Local affected83/fullStore173/Main2/replay and both source/handoff reviews pass. Production/schema are unchanged. Prior failed CI stays recorded; file approval/reopening stay held. No whole track is complete; C7/F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -81,7 +81,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/44016950772",
-    "note": "This remains the last accepted all-platform build. Reviewed cfd5678 starts original CI44057246390 attempt1; all three original jobs are active and test results are unreported. Prior1fe/CI44049215342 remains historical: Unix1,624/0/0, Windows1,623/1/0. The test-only correction passes affected83/fullStore173/Main2/replay/reviews; production is unchanged. File approval/reopen stay held. Memory1 is scaffold; full B7/live open.",
+    "note": "This remains the last accepted all-platform build. Reviewed cfd5678/original CI44057246390 attempt1: Linux133949650905 passes all11suites/1,624/0/0/build/freshness. Original Windows133949651345 and macOS133949651356 remain active; their results are unreported. Prior failedCI stays historical. Local affected83/fullStore173/Main2/replay/reviews pass; production is unchanged. File approval/reopen stay held. Memory1 is scaffold; full B7/live open.",
     "latest": {
       "revision": "cfd5678",
       "headSha": "cfd5678abd8a2d4dc74aa8007dfa3d30db0cbaa4",
@@ -91,7 +91,7 @@
       "url": "https://github.com/joslat/Constellate/actions/runs/44057246390",
       "platforms": [
         { "name": "Windows", "jobId": 133949651345, "status": "running", "passed": null, "failed": null, "skipped": null },
-        { "name": "Linux", "jobId": 133949650905, "status": "running", "passed": null, "failed": null, "skipped": null },
+        { "name": "Linux", "jobId": 133949650905, "status": "passed", "passed": 1624, "failed": 0, "skipped": 0 },
         { "name": "macOS", "jobId": 133949651356, "status": "running", "passed": null, "failed": null, "skipped": null }
       ]
     }
@@ -130,7 +130,7 @@
     {
       "task": "B7",
       "title": "Verify the original corrected-source platform run",
-      "reason": "Reviewed cfd5678 is pushed to approved private main. Original CI44057246390 attempt1 is active: Windows133949651345, Linux133949650905, macOS133949651356. Retain these jobs through terminal; test results are unreported. Affected83/fullStore173/Main2/replay/both reviews pass; production/schema unchanged. Prior full1,624 and failedCI stay historical. File approval/reopen wait for all-platform acceptance."
+      "reason": "Original CI44057246390 attempt1 at reviewed cfd5678: Linux133949650905 passes11suites/1,624/0/0/build/freshness. Retain original Windows133949651345 and macOS133949651356 through terminal; their test results are unreported. Local affected83/fullStore173/Main2/replay/both reviews pass; production/schema unchanged. Prior failedCI stays historical. File approval/reopen wait for all-platform acceptance."
     },
     {
       "task": "C7",
@@ -147,7 +147,7 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Reviewed test-only correction is pushed as cfd5678. Affected83/fullStore173/Main2/replay and both source/handoff reviews pass; production/schema are unchanged. Original CI44057246390 is active on all three platforms with results unreported. Prior failedCI stays recorded; whole A/B7 stay open.",
+      "summary": "Reviewed cfd5678 passes local affected83/fullStore173/Main2/replay/both reviews. Original CI44057246390 Linux passes all1,624/build/freshness; original Windows/macOS remain active. Production/schema unchanged; prior failedCI stays recorded. Whole A/B7 stay open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "current test-only source and handoff reviews closed; affected83/full173/Main2/replay pass; new platforms required",
@@ -346,7 +346,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "One A/B/D package. Reviewed correction cfd5678 is pushed; original CI44057246390 attempt1 is active on Windows/Linux/macOS, results unreported. Affected83/fullStore173/Main2/authored replay and both source/handoff reviews pass. Source/backup/installed==stage stay exact; production/schema unchanged. Prior CI44049215342's Windows1,623/1 stays historical. File approval/restart/clone wait for all-platform acceptance.",
+          "detail": "One A/B/D package. Original CI44057246390 attempt1 at reviewed cfd5678: Linux passes11suites/1,624/0/0/build/freshness; original Windows/macOS remain active with results unreported. Local affected83/fullStore173/Main2/replay/both reviews pass. Source/backup/installed==stage stay exact; production/schema unchanged. Prior failedCI stays historical. File approval/restart/clone wait for all-platform acceptance.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1142,6 +1142,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Corrected-assertion Linux run passes all 1,624 tests",
+      "detail": "Original Linux133949650905 completes success in44057246390 attempt1. Decoded exact cfd5678 logs confirm11unique expected suites/1,624/0/0/build0warnings/errors and freshness. Counts include Store173/App313/Host209/Memory1scaffold. Retain original Windows133949651345/macOS133949651356; Unix guarded bodies do not prove native Windows behavior or all-platform acceptance."
+    },
     {
       "title": "Reviewed test correction pushed; original platform CI starts",
       "detail": "Final metadata review closes no-findings on exact six files. Private origin/main reconfirmed; cfd5678abd8a2d4dc74aa8007dfa3d30db0cbaa4 pushes without force. Original push CI44057246390 attempt1 starts at that SHA: Win133949651345/Linux133949650905/mac133949651356. First observation all active in setup/restore/build; no tests reported. Retain originals; prior failedCI/localfull scopes preserved."
