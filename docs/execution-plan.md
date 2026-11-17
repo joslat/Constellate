@@ -53,8 +53,9 @@ and a truthful first-rule caption, including the genuine pending-head regression
 production focused14 and full53451/311 pass. Correctness closes the four original findings but
 requires preserving valid branching ancestry previously dropped by scalar predecessors. App's
 DAG repair210b9a6 passes affected47/full312. Final endpoint guard3ca5e1a passes affected23 and
-both source rechecks close with no required findings. Final current-source full is released
-after those rechecks; its result precedes local App acceptance/integration. Earlier runs remain
+both source rechecks close with no required findings. Final full60119 then passes312/0/0,
+with unchanged reviewed code/test hashes and evidence-only note commit0e05baa. The local App
+startup/import/view increment is accepted; Main/platform and full App/B7 remain open. Earlier runs remain
 scoped to their exact source; design acceptance is not inferred.
 Reviewed Main2deaf74 is now pushed to the approved private destination. Original
 [CI44016950772](https://github.com/joslat/Constellate/actions/runs/44016950772) attempt1 completes success
@@ -73,8 +74,8 @@ approval remains the following increment. Main schema2/caller/platform and full 
 | B7 checkpoint | Current state |
 |---|---|
 | Safe configuration and explicit restoration contracts | Prerequisites accepted across all platforms; newer pointer bounds reviewed/local13 |
-| Trusted source loading, reconciliation and schema migration | Core92/Host209 local gates closed; App3ca5e1a source reviews/affected23 close, final current-source full and coherent Main/schema2 integration pending |
-| Source-bound publication | Pre-repair297ee18/full112; directory/Git-binding repair focused4 passes, supported nested-layout successful publication/new freeze/full/final rechecks required |
+| Trusted source loading, reconciliation and schema migration | Core92/Host209/App3ca5e1a312 local gates closed; coherent Main/schema2/runtime/publication integration and platforms pending |
+| Source-bound publication | Corrected2a10d677/affected27 and both source rechecks close; rebuilt final full13479 is live before local publisher acceptance |
 | Real file-edit composer approval | Required after runtime and source-bound publication prerequisites |
 | Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
 

@@ -118,6 +118,56 @@ relevant ancestor policy. Successful publication/capture/reconciliation with ret
 is required before final freeze. This preserves R2/R7 scope rather than declaring valid nested
 input unsupported. No actual Root store, user data or reference repository is involved.
 
+Owner's strengthened nested-layout requirement then fails as84238 (0passed/1failed) under the
+interim guard. Corrected native producer/readback64872 passes1/0/0,exit0,12seconds: private
+nested original and successor names/layout/access, actual session-proposal approval, successful
+export, exact history/words and subsequent capture/reconciliation. New versions use the known
+decision/head namespace; logical identities/words stay separate from projected filenames.
+This proves successful supported input for that case. Final affected verification for the full
+correction, immutable freeze, both rechecks and final full remain required; earlier green4
+predates this extension. No unexecuted Unix assertions or whole R7 acceptance are inferred.
+
+## Final corrected source freeze and affected verification
+
+Owner freezes `2a10d677a8380c8c3a8468e176ddafe5e1bf4fbf`, parent297ee18, exactly four correction
+paths and eight total publisher paths againstcc6edf1. Tree/index are clean; scope/whitespace
+checks pass. Corrected affected61705 terminates exit0:27passed/0failed/0skipped,
+TRX243.2233seconds. Root reads publisher-repaired-affected.trx: total27/passed27/failed0/
+Completed, including all22 publisher cases and no publisher failures. Five additional export/
+integrity cases also pass. Final full is held for both narrow source rechecks, now active.
+
+| Corrected path | SHA256 |
+|---|---|
+| MindExport.cs | 78EF9C45B4764E0B4DBB47B916B9BA3E2C1693791CB74A60689F5BF661404DA9 |
+| MindPublicationAccess.cs | D3C4043D5F8911619AFEF7A3A872D34647064E2EE060746495DBFF183AC36771 |
+| MindPublisherTests.cs | F178E842C5E0E741EAF12206C3D033C3B03B7B3A4FC8FC9E0034C5EB2C5B4E86 |
+| MindPublisher.md | A195D184869C608351919D319F1DC358218E434070642F4FEF58D4309ECF77FC |
+
+Other prior source/schema hashes remain unchanged. One explanatory C# comment follows the
+affected build; the final full will rebuild exact reviewed source. No original process remains
+live, and no unchanged full is started before review closure. Scope and platform limitations,
+caller integration and no file-candidate approval/full B7 claim remain as above.
+
+## Corrected source reviews closed; final full running
+
+Correctness and design independently close source review at2a10d677 with no required findings.
+They verify the four correction hashes, cumulative eight-path scope, clean tree/index and
+whitespace, read the saved RED/27-pass evidence, and confirm both P2 dispositions. Directory
+policies are preserved before files on original/staged/displaced paths; nested name/layout
+support is retained. Fresh immutable Git binding guards recovery, moves/restoration and
+acknowledgement, followed by a content recheck. Helpers remain private/cohesive without Host
+coupling or a new framework. No atomic Git/filesystem guarantee is invented.
+
+The accepted scope preserves existing note paths/access. First-created notes use checked
+concept/root creation policy; the review requires no additional cross-label ACL propagation
+rule. Reviewers run no tests/builds/native/UI/model/reference operations.
+
+Root releases final current-source full after both closures. Owner starts original13479 on
+unchanged reviewed2a10d677, rebuilds exact source, and retains that live handle with unique
+publisher-reviewed-full.trx/log/exit. Source hashes and clean state match before start. No
+terminal full result is claimed yet. Local publisher acceptance, Root coherent Main/runtime/
+caller integration, platforms and full B7 remain open until their corresponding evidence.
+
 Only controlled owned repositories and the pinned Relate binary are involved. No actual Root
 store/data/ACL, native Copilot/model/auth/UI, reference project or external publication is exercised
 by these tests. No result is inferred for the new directory-repair cases or Unix behavior on Windows.

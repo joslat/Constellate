@@ -185,4 +185,25 @@ Main/platform/B7 and actual Copilot/native acceptance remain separate.
 Owner starts final unchanged-source full as original60119 after both source closures, retaining
 that handle. All seven reviewed hashes and clean tree/index match before start. Command uses
 --no-build/--no-restore with normal console and unique workspace-startup-reviewed-full.trx plus
-log/exit files. No source/test edit or terminal result is reported yet.
+log/exit files. That original run subsequently exits0 as recorded below.
+
+## Local startup/import/view gate accepted
+
+Original60119 terminates exit0 on reviewed source3ca5e1a:312passed/0failed/0skipped,
+console4.7852minutes (TRX00:04:47.1266540). Exact final command from the App worktree:
+
+```powershell
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-build --no-restore --logger "console;verbosity=normal" --logger "trx;LogFileName=workspace-startup-reviewed-full.trx" --results-directory .relate/app-startup-review
+```
+
+Root independently reads the saved TRX total312/passed312/failed0/Completed and verifies all
+six reviewed source/test hashes unchanged. Only the evidence note changes after the run.
+Owner commits that note as `0e05baab362b81e21fac76665790fc47092f423e`, parent3ca5e1a, exactly
+WorkspaceStartup.md, clean tree/index and diff-check0. Its SHA is
+B4AEFE9751387369894F784B1164C92FD663308CAFE947D0560F267CB8496887. Durable TRX SHA is
+641E47D8B26F850EF87EA93C35768B7627CD8FAF3D5E7BF75F205C31C1E85B14.
+
+Together with both closed source rechecks, this accepts the local startup/import/view increment.
+It does not accept the whole App track, new publisher/caller integration, Main/schema2, Unix
+permission execution, changed-source platform CI, actual Copilot or native/manual UI behavior.
+No original test handle remains live and no unchanged run is repeated for the prose commit.
