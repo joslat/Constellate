@@ -11,7 +11,9 @@ public interface IMindStore
     Task<Revision> ProposeRevisionAsync(
         SessionRef by, string key, string text, EvidenceRef[] evidence, CancellationToken ct);
 
-    // Composer only. Retry identity is (bound workspace, candidate revision id, Interaction id).
+    // Composer only. Candidate is a session-proposal Revision or a host-created MindFileCandidate.
+    // Retry identity is (bound workspace, candidate id, trusted composer Interaction id).
+    // File candidates always create a fresh user-stated Revision; their operational record is not a Revision.
     Task<Revision> ApproveRevisionAsync(string revisionId, InteractionRef yourWords, CancellationToken ct);
 
     // Live Seq=0; trusted replay is selected by application configuration, never an event field.

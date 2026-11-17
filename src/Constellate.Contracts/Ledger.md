@@ -99,7 +99,7 @@ Only the trusted composer approves. A recorded user turn is evidence of words, n
 authority. The accepted Interaction text becomes the rule with no trimming, Unicode normalization,
 newline replacement or model rewrite.
 
-Approval identity is (bound workspace, candidate revision id, trusted composer Interaction id).
+Approval identity is (bound workspace, candidate id, trusted composer Interaction id).
 Authorize first, then resolve a prior committed approval before testing the old expected head.
 An identical retry returns its original resulting revision even after HEAD moves. Changed words
 under that identity conflict.
@@ -113,6 +113,17 @@ is a fresh result identity. Omission means Candidate.id = Revision.id, preservin
 fixture. Resolve candidate/expected head first, then create a fresh result only when the original
 candidate was ever HEAD or issued; otherwise finalize that candidate. Copy its proposer/evidence
 to the result and leave historical words/basis untouched. Candidate never grants authority.
+
+Those finalization rules describe session-proposal Revisions. A host-created `MindFileCandidate`
+is instead an operational observation of an edited note, with no proposed Revision, Session,
+Harness or Check. The same composer-only operation can name its candidate id. It verifies the
+bound source, current note generation/content, active candidate and expected head transactionally,
+then always creates a fresh user-stated Revision from the trusted Interaction's exact words.
+The real session-null `HarnessId.None` approval names Candidate and includes no invented proposer
+or evidence. Candidate/note resolution and the canonical head/approval commit atomically; the
+immutable original approval result is resolved before checking current staleness on retry.
+Other unresolved edits keep publication blocked and retain their disk bytes. See
+[the accepted restoration policy](../../docs/contract-decisions-mind-restore.md#r6-sessionless-composer-approval-and-truthful-projection).
 
 ## Event format and persistence
 

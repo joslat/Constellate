@@ -81,7 +81,7 @@ agent-inferred assumption with state proposed and IsHead = true. With an existin
 at least one valid Check, return IsHead = false and leave that head unchanged. Show absence of
 initial evidence plainly. An assumption never replaces a user-stated rule by itself.
 
-The trusted composer calls ApproveRevisionAsync with candidate revision and recorded human
+The trusted composer calls ApproveRevisionAsync with a candidate id and recorded human
 InteractionRef. The interaction belongs to this workspace and supplies exact words. A trusted
 TurnEnded capture records words only; it does not approve. The authored InputAnswered approval
 form can atomically record its seed Interaction and head transition.
@@ -90,7 +90,7 @@ original capture time, which may be earlier than the approval but cannot be late
 TurnEnded Interaction.at equals its own envelope At by instant.
 
 Persist expected head. Confirmation of an installed assumption expects that assumption's own head.
-Approval conflicts with intervening work. Identity is (workspace, candidate revision id, trusted
+Approval conflicts with intervening work. Identity is (workspace, candidate id, trusted
 composer Interaction id). Authorize first, then resolve an existing committed approval before
 rechecking the old expected head. Identical retries return the original resulting revision;
 changed words under the identity conflict.
@@ -99,6 +99,14 @@ A revision ever used as HEAD or issued in a Packet has immutable text and basis.
 correction of an assumption creates a new revision and supersedes the old, even before delivery.
 A pending candidate never used as HEAD or issued may be finalized under its candidate id.
 Retain earlier packets, proposer/evidence and DERIVED_FROM history.
+
+The candidate may also be a host-created operational `MindFileCandidate`, not a Revision or
+agent proposal. The existing operation checks its source/note generation/content/active status
+and expected head, and always creates a fresh user-stated Revision from actual trusted composer
+words. Its real approval is sessionless with `HarnessId.None`, explicit Candidate and no invented
+proposer/evidence. Candidate/note resolution commits with the canonical approval/head; identical
+retries return that immutable result before current-head checks. Unresolved edits still block
+whole-vault publication. This adds no model tool, public approval route or caller-selected source.
 
 Approval atomically records pending export intent. The working-store decision stays approved if
 .mind/ export fails. Expose pending/conflict, retry the same revision idempotently and detect manual

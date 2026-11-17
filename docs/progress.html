@@ -36,10 +36,10 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "f484537f5502189cbd2746f7ff21497f575c5f8b223df5fbb732e532314e4d06",
-  "updatedAt": "2026-11-17T10:10:29.4674974+00:00",
+  "sourceFingerprint": "de6dfde5dc985501becede98aed93afdaa18551ab0ba756e415088a9ce197566",
+  "updatedAt": "2026-11-17T10:17:44.9209734+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Live Copilot phase · B7 file-edit approval is next.",
+  "headline": "Live Copilot phase · B7 file-edit approval implementation.",
   "summary": "B7 is the only active package. Runtime/publication integration is accepted at reviewed cfd5678: original CI44057246390 passes all 1,624 tests on each of Windows, macOS and Linux, plus build/freshness and 58 separate Windows diagnostics. Local Store/Main/replay and both source/handoff reviews pass. File-edit composer approval is next, then stable reopening. No whole track is complete; C7/F8 remain blocked.",
   "goal": {
     "status": "active",
@@ -165,8 +165,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Implement file-edit approval through the human composer",
-      "reason": "The runtime/publication prerequisite now passes at reviewed cfd5678: original CI44057246390 is terminal success, all three platforms1,624/0/0/build/freshness, Windows58 diagnostics, local Store/Main/replay and both reviews. Proceed with the existing approved file-candidate identity/exact-human-words/approval-publication checkpoint. Stable reopen/clone/fresh-session acceptance follows; actual live-story evidence stays separate."
+      "title": "Implement and verify file-candidate composer approval",
+      "reason": "Runtime/publication is accepted at cfd5678/all3×1,624. Both independent scope/comment/prose reviews close without findings; existing executable contracts suffice. Store implements operational approval/resolution; App implements typed live selection and trusted None-composer routing against those contracts. Real write integration follows accepted Store behavior. New code reviews/tests/integration/platform evidence remain; stable reopening follows this checkpoint."
     },
     {
       "task": "C7",
@@ -186,8 +186,8 @@
       "summary": "Runtime/publication checkpoint accepted at cfd5678: local Store173/Main2/replay/both reviews and original all-platform CI44057246390,1,624/0/0 each, pass. Native Windows58 diagnostics pass. File-edit approval is next within B7; actual live recovery/memory/release and whole A remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "runtime/publication and test-only source/handoff reviews closed; local Store173/Main2/replay and all3platform1,624 pass",
-        "design": "runtime/publication and test-only source/handoff design/privacy reviews closed; current platform prerequisite accepted; full track remains open",
+        "correctness": "runtime/publication accepted; file-approval scope review closed; new Store implementation correctness review pending",
+        "design": "runtime/publication accepted; file-approval scope design/privacy closed; new implementation review pending",
         "report": "reviews/2026-11-17-windows-publication.md"
       },
       "tasks": [
@@ -307,7 +307,7 @@
       "summary": "Host209 passes locally and on all three platforms in accepted CI44057246390/cfd5678. The runtime/publication prerequisite is accepted. File-candidate composer approval is next within B7; stable reopen and full live-loop proof remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Host/caller reviews closed; Host209 passes locally and on all three accepted current platforms; file-edit approval review remains",
+        "correctness": "Host209/current platform prerequisite accepted; file-approval scope review closed; real composer integration/code review remains",
         "design": "startup and repair handoff reviews closed; full B7 remains open",
         "report": "reviews/2026-11-17-host-core-adapter.md"
       },
@@ -382,7 +382,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "One A/B/D package. Runtime/publication prerequisite accepted at cfd5678: original CI44057246390 attempt1 succeeds, eachOS11suites/1,624/0/0/build/freshness, Windows58 diagnostics; local Store173/Main2/replay/both reviews pass. Source/backup/installed==stage stay exact. File-edit approval through the human composer is next; stable reopen/clone/fresh-session acceptance follows. Full B7/live/whole tracks remain open and prior failedCI stays historical.",
+          "detail": "One A/B/D package. Runtime/publication prerequisite accepted at cfd5678/all3×1,624 plus Windows58 diagnostics. File-approval scope/contract-prose reviews both close without findings; existing executable shapes suffice. Store approval/resolution and App typed live selection/None-composer routing now enter bounded implementation; real write integration consumes accepted Store behavior. New code reviews/tests/platform proof remain. Stable reopening follows; full B7/live/whole tracks remain open.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -629,7 +629,7 @@
       "summary": "Reviewed startup/import/view and caller integration passes App313 locally and on all three platforms in accepted CI44057246390/cfd5678. Runtime/publication prerequisites are accepted; file-candidate composer approval is next. Whole App/B7/live/native-manual acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "startup/caller/handoff reviews closed; App313 passes locally and on all three accepted current platforms; file-edit approval review remains",
+        "correctness": "App313/current platform prerequisite accepted; file-approval scope review closed; new App implementation/code review remains",
         "design": "reviewed startup increment closed; full App and B7 acceptance remain",
         "report": "reviews/2026-11-17-app-workspace-startup.md"
       },
@@ -1178,6 +1178,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both file-approval scope reviews close; bounded implementation begins",
+      "detail": "Independent correctness host_caller_correctness and design/privacy lifecycle_design_review close the frozen contract comments/prose and file-approval brief without required findings. Existing API/typed shapes/enum/schema/fixture remain unchanged. Selected-source admission, operational target kinds, stable exact-word retries and truthful replay boundaries are explicit. No runtime checks ran for docs/comments; Store/App implementation gets its own tests/reviews/integration proof."
+    },
+    {
+      "title": "Next B7 file-approval checkpoint scoped after accepted platforms",
+      "detail": "Read-only Store/App audits identify missing file-candidate resolution/approval and typed live selection/owner None route. Root drafts bounded B-file-candidate-approval-increment plus three comment/prose clarifications; no executable API/schema/fixture change. Selected-source admission, reopen-only discovery, separate operational cards and retained target-kind/route retries are explicit. Two scope reviews are next; no implementation/model/nativeUI run is claimed."
+    },
     {
       "title": "All three platforms pass; runtime/publication checkpoint accepted",
       "detail": "Original CI44057246390 attempt1 is terminal success at exact cfd5678abd8a2d4dc74aa8007dfa3d30db0cbaa4. Decoded Windows133949651345/Linux133949650905/mac133949651356 logs each prove11unique suites/1,624/0/0/build0warnings/errors/freshness; Windows adds58 separate passing diagnostics. This accepts only the runtime/publication prerequisite. File-edit composer approval becomes eligible; stable reopening follows. Whole B7/live/tracks remain open; no new model/nativeUI run is inferred."

@@ -30,6 +30,13 @@ publication prerequisite, including its test-only correction. The original run i
 no unchanged rerun is started.
 **Proceed next with file-edit approval through the human composer, then stable reopen/clone/
 fresh-session acceptance.** Full B7, the live gate and whole-track acceptance remain open.
+The [bounded file-approval brief](tracks/B-file-candidate-approval-increment.md) and existing-
+contract comment/prose clarification now close both independent correctness/design reviews. No new
+executable API is required. Keep selected-source admission, startup/reopen-based discovery,
+separate operational presentation and immutable exact-word retries explicit. Implementation
+now starts in owned Store/App worktrees against existing contracts, with real write integration
+after Store behavior is accepted. New code reviews/tests/integration/platform proof remain;
+[scope evidence](reviews/2026-11-17-file-candidate-approval.md).
 
 The preceding original CI44049215342 attempt1 at1fe658e28240a24779eb60e9fa55d824086d512e is
 terminal failure. Linux133922503046 and macOS133922502489 each pass11suites/1,624/0/0 plus
