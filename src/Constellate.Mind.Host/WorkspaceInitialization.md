@@ -324,3 +324,46 @@ using the full Release/`--no-restore`/console-normal command above. It includes 
 closed-message assertions that avoid dumping descriptor values. Both originals are
 terminal; no tests were repeated for this documentation-only result update. No actual
 Root ACL or other files were changed, and the five Unix-only bodies still return on Windows.
+
+## Windows runner comparison diagnostics (no policy change)
+
+Original Windows CI job `133696634301` at `7c539ed` retained 12 Host failures before the
+post-replacement callback. Selected log inspection found no descriptor-shape diagnostics;
+it does not establish whether the difference is control flags, generic-mask mapping,
+inheritance, ACE content or something else. A later-C fixture whose callback was never
+reached is not evidence that C was overwritten. Production comparison, restoration,
+concurrent-change refusal and private recovery remain byte-identical in this diagnostic slice.
+
+`WindowsAccessDiagnosticsTests.DefaultInheritedInitReportsOnlyFixedComparisonFactsOnFailure`
+creates one ordinary default-inherited target and calls real Plan/Apply. On failure it
+reads this owned fixture's already-private expected/displaced descriptor snapshots before
+normal cleanup, then emits a fixed JSON summary: availability/failure enums, null/protection
+facts, control flags, ACL revisions/counts/inherited counts, ordered type/flags/SID/mask
+equality, diagnostic file-generic-mask equality, supported-shape and other-payload equality.
+Unknown/missing/unsupported facts remain unavailable/null. No SID, SDDL, GUID, mask/opaque
+payload, private path or raw exception is serialized. Inputs are bounded to 64 KiB and 64
+ACEs per descriptor. Raw buffers remain private during classification; ordinary fixture
+cleanup still removes them, with no raw artifact upload or durable CI-audit claim.
+
+The mapping comparison follows the public Windows
+[generic access-right model](https://learn.microsoft.com/en-us/windows/win32/secauthz/generic-access-rights)
+and [FILE_GENERIC definitions](https://github.com/microsoft/win32metadata/blob/main/generation/WinSDK/RecompiledIdlHeaders/um/winnt.h).
+It is diagnostic only: it neither normalizes the production comparison nor proves effective
+access or a server root cause. ACE order/flags, deny types, SIDs and object/opaque metadata
+are not discarded. Pure control/generic/SID/deny cases and missing/invalid/privacy cases
+exercise the classifier without granting filesystem authority.
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~WindowsAccessDiagnosticsTests --logger "console;verbosity=normal"
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --logger "console;verbosity=normal"
+```
+
+Affected original 24439 settled exit 0 with 6 passed/0 failed/0 skipped (1.12 seconds).
+The default-inherited native case passes on this Windows machine, so it does not reproduce
+the server failure. Full Host original 73020 settled exit 0 with 142 passed/0 failed/
+0 skipped (11.67 seconds), including snapshot-read error shielding added after the
+focused run. Both original processes are terminal; no tests were repeated for the final
+documentation-only result update. The five Unix-only bodies still return on Windows;
+the new diagnostic cases are Windows-only and return on other platforms.
+Production must remain unchanged until a reviewed changed-source CI run supplies actual
+runner facts; neither a normalization nor a Windows acceptance claim is made here.
