@@ -7,9 +7,10 @@ internal static class Program
         var init = args is ["init", "--workspace", _];
         var direct = args is ["bridge", "--connection", _];
         var environment = args is ["bridge", "--connection-env", _];
-        if (!init && !direct && !environment)
+        var owned = args is ["bridge-owned", "--connection-env", _];
+        if (!init && !direct && !environment && !owned)
         {
-            await Console.Error.WriteLineAsync("Usage: Constellate.Mind.Host init --workspace PATH | bridge --connection PATH | bridge --connection-env NAME");
+            await Console.Error.WriteLineAsync("Usage: Constellate.Mind.Host init --workspace PATH | bridge --connection PATH | bridge --connection-env NAME | bridge-owned --connection-env NAME");
             return 2;
         }
         using var shutdown = new CancellationTokenSource();
@@ -26,8 +27,9 @@ internal static class Program
             }
             else
             {
-                var path = environment ? ConnectionFromEnvironment(args[2]) : args[2];
-                await StdioBridge.RunAsync(path, shutdown.Token);
+                var path = environment || owned ? ConnectionFromEnvironment(args[2]) : args[2];
+                if (owned) await OwnedStdioBridge.RunAsync(path, shutdown.Token);
+                else await StdioBridge.RunAsync(path, shutdown.Token);
             }
             return 0;
         }
