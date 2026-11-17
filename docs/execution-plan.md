@@ -26,11 +26,10 @@ after owner92/0/0. Isolated App and Host callers are being adapted before Main s
 Original source remains untouched; no full runtime,
 composer/publication or reopening acceptance is inferred. [Store evidence](reviews/2026-11-17-shared-mind-store.md).
 
-**A4 is reopened within B7.** An actual legacy-export file-set collision bypasses its old conflict
-hash. The isolated repairf6fdb95/1da37fa has both source reviews, Main75 Store/3 real Host tests
-and authored replay passed; platform proof remains pending. The reopened work is assigned to the active live phase and made a
-direct B7 prerequisite. Earlier recorded export checks remain historical; no milestone is kept
-verified while this confirmed regression is open. This is a repair, not another active package.
+**A4's reopened integrity repair is now closed.** Its isolated correctionf6fdb95/1da37fa passes
+both reviews, Main75 Store/3 real Host/authored replay and originalCI44013107870: each OS
+11suites/1,509/0/0 plus build/freshness. The concrete collision now conflicts without overwriting
+the edited vault. Earlier failures stay recorded; full source-bound R7 publication is separate.
 
 Root's guarded sessionless-composer prerequisite at8682a83 passes169 Contract and208 Host tests,
 both independent source reviews, full solution95612 (1,498/0/0) and authored replay75055 with
@@ -40,17 +39,21 @@ OriginalCI44007974186 attempt1 at68b6722 is terminal: Windows/macOS each1,498/0/
 1,497/1/0, solely a controlled Recorder cleanup fixture. All build/freshness and new Contracts/
 Host cases pass. The reviewed test-only correctione3202b7/ab1a3f5 passes launcher52 on Main and
 ownerRecorder585 without changing production deadlines. New corrected-source platform proof
-is next before downstream None adoption. The original scheduling cause remains unconfirmed.
+subsequently passes in44013107870 as recorded below. The original scheduling cause remains unconfirmed.
 
-Reviewed Main74bffed is now pushed with source/A4 code and the test-only correction. Original
-CI44013107870 attempt1 is live: Windows133804540633, macOS133804540627, Linux133804540360.
-All three pass freshness; keep these original jobs. New platform acceptance remains pending.
+Reviewed Main74bffed originalCI44013107870 attempt1 completes success: Windows133804540633,
+macOS133804540627 and Linux133804540360 each11suites/1,509/0/0/build/freshness, Windows58 extra
+diagnostics. This accepts the composer/source/A4/fixture prerequisite gates. A newer central
+pointer-bound fix212b266 passes13 focused tests and both reviews; isolated Host basecc6edf1 with
+that fix passes fullHost209/0/0 (original63563). App final-source full verification is in progress.
+The Store owner now implements R7 per-source publication in its clean prepared branch; None/file
+approval remains the following increment. Main schema2/caller/platform and full B7 stay open.
 [Contract evidence](reviews/2026-11-17-sessionless-composer-contract.md).
 
 | B7 checkpoint | Current state |
 |---|---|
-| Safe configuration and explicit restoration contracts | Earlier slices accepted; guarded None prerequisite in review |
-| Trusted source loading, reconciliation and schema migration | Source/A4 on Main with75 tests; Core92 reviews closed; isolated App/Host adapters active; platforms pending |
+| Safe configuration and explicit restoration contracts | Prerequisites accepted across all platforms; newer pointer bounds reviewed/local13 |
+| Trusted source loading, reconciliation and schema migration | Core92/Host209 reviews and local proofs closed; App final verification; coherent Main/schema2 integration pending |
 | Real file-edit composer approval and source-bound publication | Required next after its contract/runtime prerequisites |
 | Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
 

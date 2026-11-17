@@ -45,9 +45,9 @@ B7 has verified B5/C2/C13 predecessors and the passed backend gate; it does not 
 Working on B7 therefore advances this phase without starting a later addition or hiding C7.
 
 A4 is reopened as an explicit live-phase repair within B7 after a real export-integrity
-counterexample. Its isolated fix is reviewed/on Main with75 Store/3 Host/replay passed; platform proof remains. A4 is now a
-direct B7 prerequisite; repair it before B7 acceptance. Earlier recorded checks remain historical
-evidence and milestone counts may decrease when a required defect is found.
+counterexample. Its isolated fix now passes reviews/Main75 Store/3 Host/replay and eachOS1,509 CI.
+A4's repair closes and remains a direct B7 prerequisite. Earlier failures stay historical; full R7
+publication is separate. Milestone counts may decrease when a required defect is found.
 
 ## Delivery graph
 

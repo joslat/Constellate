@@ -44,3 +44,20 @@ Correctness reads the saved TRX; neither reviewer executes tests/builds/native a
 The correction must be applied to the isolated Host base and the resulting Host behavior checked
 before its gate closes. Main/Core/App/platform integration and full R7/None file approval/B7
 remain separate unfinished obligations.
+
+Root commits the independently reviewed shared correction on Main as212b266, then applies ONLY
+its three source/project/test paths to the isolated Host/Core base as
+`cc6edf18a91639d145213b7ccd6e5db6539cee64`. Host candidate6665c7d remains byte-identical.
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal" --logger "trx;LogFileName=host-pointer-full.trx" --results-directory .relate/host-pointer-verification
+```
+
+Original63563 terminates exit0:209passed/0failed/0skipped,15seconds, with durable TRX in the
+isolated worktree. This closes the local Host adapter/P2 gate. It is not Main schema2 or App/
+platform/full B7 acceptance. Main still uses schema1 until coordinated caller integration.
+
+Root preserves old Store branch0c6a845 and prepares its clean worktree on track/store-publisher
+atcc6edf1 for the next R7 publisher cohort. Its scope is source-bound intent/checkpoint/dirty-vault
+protection, not the next sessionless file-candidate approval increment. App startup remains
+independently assigned within the same B7 package.
