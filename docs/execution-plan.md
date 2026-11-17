@@ -12,7 +12,11 @@ verified; the live Copilot phase remains active. No whole track is signed off. U
 
 **B7 is the only active package. File-edit composer approval is accepted at1244c36.**
 Its separate stable reopen/restart/clone/fresh-session checkpoint is now next, within this
-same live phase. Later additions still wait for the complete live gate.
+same live phase. Later additions still wait for the complete live gate. The
+[bounded R8brief](tracks/B-stable-reopen-acceptance.md) and
+[read-only scope audit](reviews/2026-11-17-stable-reopen-acceptance.md) map all12requirements
+now close both correctness/design scope reviews without required findings. Owned implementation
+assignments follow; actual fixture compilation/runtime and final code reviews remain required.
 
 | Checkpoint | Current acceptance | Next work |
 |---|---|---|
