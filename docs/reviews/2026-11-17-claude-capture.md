@@ -495,3 +495,14 @@ startup verification, complete solution tests and authored replay. Its unique pr
 `.relate/claude-capture/integrated-claude-v1`. This is a new integrated run, not344plus152plus1933.
 C15 stays active until its terminal results and final evidence audit; actual story/human and
 portable/native/manual obligations remain separate. No later phase starts during this check.
+
+Integrated original91238 has restore0/build0/startup0,0warnings/errors and323 frozen paths.
+Headless startup against the real installed native path reports Ready,zero starts/role results,
+null SDK Coding/Recording,not-reported native turns/tail and successful owner disposal, with
+UiInitialized=false/ModelExecuted=false. The first suite reports Fixture61passed; App is active.
+No combined test total or replay verdict is claimed yet. Both independent final technical
+source/evidence audits are conditionally clear; one Low stale current-checkpoint paragraph is
+corrected and re-reviewed. The original private actual case was inaccessible to the correctness
+reviewer's sandbox; that audit explicitly relies on Root's recorded independent byte inspection
+and audited retained verifier. No privacy boundary is bypassed. Terminal integrated proof remains
+the outstanding C15 technical condition; full LIVE/platform/native/manual/goal acceptance is not implied.

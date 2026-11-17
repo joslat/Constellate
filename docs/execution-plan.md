@@ -6,35 +6,35 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**Current work: C15 Claude lifecycle and exact source capture.** The saved goal controller is
-active again. CO1/CO2 and CO3 primitive wire are accepted with both source reviews and249
-Contracts tests. Corrected recorder source passes focused74/fullHooks142 tests, with24
-pre/post hashes unchanged; Root independently verifies the individual outcomes. Both final
-source reviews close task-only Fixer/UTF-8, initial-assumption head/read/overlap binding,
-literal native time and flush/disposal lifetime. The earlier Unicode RED stays preserved.
-Author freezes8cf146e/6745810 are integrated141ce0e/0840c76; all24 final paths match Main,
-with only the evidence note changed after tests. App adaptation and the opt-in actual writer
-qualification are the next two owned parts of this same package. Integrated checks follow.
-Reviewed Host lifetime producer is integrated627d46a with focused30/fullHost236 passing.
-A trusted composer-harness prerequisite is integrated6e2818a after focused33/fullHost241 passes,
-3 stable hashes and both source reviews. The App proof adaptation follows the accepted frozen recorder API;
-no new actual model/source result is claimed. Follow the [capture record](reviews/2026-11-17-claude-capture.md).
+**Current work: final integrated C15 technical verification.** The goal controller is active.
+Reviewed recorder/helper/App changes are integrated through8133d06. Their component suites pass
+Hooks152 and App344 with stable23/30 source manifests; both independent source review rounds and
+all required repairs close. ONE actual Sonnet-low writer captures983 immutable bytes,17 exact
+native frames,one correlated delivery/Applied file and positively owned CLI/bridge closure.
+Root inspects the bytes; source behavior is NOT executed and the Mind setup is explicitly synthetic.
+This does not prove the following actual four-session/human story. Historical failures stay retained.
+
+Root original91238 now verifies combined Main6fefdae: isolated offline cached restore, Release
+build0warnings/errors and real-native-path ZERO-model headless startup all exit0. Startup has
+zero canonical starts, null SDK facts and confirmed owner disposal. Complete solution tests are
+active on323 frozen product/config paths; authored replay follows. C15 stays active until the
+terminal combined verdict and final evidence audit. See the [capture record](reviews/2026-11-17-claude-capture.md).
 
 **Latest complete integrated Windows checkpoint:1933/0/0 at1011011.** Original97998 is terminal
 exit0: clean Release build,11unique suites, every individual result Passed,313 pre/post/current
 tracked product/config hashes unchanged, and authored replay21events/24rows/exact words/provenance
-with UiInitialized=false. Reported replay child75232 is absent. The new App adapter928a459/2aa6d0f
-and Tests-only writer helpera8edd51 have closed source reviews but are not included in this result;
-their controlled runtime and actual writer qualification still follow. Memory1 remains scaffold
+with UiInitialized=false. Reported replay child75232 is absent. The newer App344/Hook152 component
+suites and actual983-byte writer qualification have separate frozen-source evidence and are NOT
+added to1933. The current combined91238 verdict is pending. Memory1 remains scaffold
 coverage. Current native macOS/Linux, full B7, actual human/live story and native/manual UI remain open.
 
 **B10 Windows startup/reopen acceptance is verified.** Main969c687 integrates the reviewed
 three-path private-containment increment. Original41293 completes Release build0warnings/errors,
 all11suites1766individualPassed/0failed/0skipped and authored no-window replay. All297pre/post/
-current source hashes agree; reported replay child51664 is absent. Both source and concrete
+then-current source hashes agree; reported replay child51664 is absent. Both source and concrete
 dependency reviews close. All12R8 journeys are mapped. Strict admission stays unchanged, the
 earlier stronger-expectation REDs remain preserved, and the old hosted cause is still unknown.
-C15 is now the next eligible package; full portable B7 remains open before H6 release.
+B10 released the now-active C15 package; full portable B7 remains open before H6 release.
 See the [bounded record](reviews/2026-11-17-nested-initializer.md).
 The earlier blocked controller state is resolved by the resumed goal. Continue without routine
 user prompts; standing build approval remains sufficient.
@@ -624,11 +624,11 @@ record the 15 November run. These are historical results, not checks rerun on 16
 
 | Track | State | Prerequisite | Acceptance evidence required |
 |---|---|---|---|
-| A Store | Accepted baseline204 tests; reviewed R8 additions integrated, full215 passes | R8 integrated/platform exit | Live persistence/recovery, later memory integration and release snapshot |
-| B Mind host | B10 accepted; current fullWindows1766 includes reviewed Host223; full portable B7 open | C15 now eligible; full B7 remains before H6 | Actual live tool/composer loop plus portable release acceptance |
-| C Recorder | C14 actual Claude/Codex Mind reads accepted; Main Hooks73 passes, existing AHP585 retained | C15 needs C14/B10/D5; later attachment keeps its phase gates | First Claude source/story; later full Codex/Copilot attachment |
-| D App | App330 passes in current completeWindows1766 | C15 actual model/human interaction | Actual live interaction, remaining views and required visual acceptance |
-| E Fixture/checks | Fixture61+Checks31 in accepted Main | C15 actual Claude session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
+| A Store | Store215 passes within complete1933 at1011011; combined verification pending | C15 technical exit, then joint actual cohort; portable B7 before release | Live persistence/recovery, later memory integration and release snapshot |
+| B Mind host | Host241 within1933; owned bridge/composer selection reviewed; B10 accepted, full B7 open | Final C15, actual B8 cohort, full B7 before H6 | Actual live tool/composer loop plus portable release acceptance |
+| C Recorder | Hooks152 component passes; one actual983-byte writer qualified/inspected; AHP585 retained | Combined C15 verdict, then actual C8 cohort; later harness phase gates stay | Actual full story; later complete Codex/Copilot attachment |
+| D App | Reviewed App344 integrated8133d06; headless views compared; combined verdict pending | C15 technical exit, then actual D6 interaction | Actual live interaction, remaining views and native/manual acceptance |
+| E Fixture/checks | Fixture61+Checks31 in1933; actual983-byte source captured but unexecuted | Actual inspected-source cohort AFTER C15 | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | F3/F4 implementation and actual App acquisition verified;72 tests | F8 independent display comparison; later hand-over phase | Same-account/window gauge agreement; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
 | H Demo/submission | Initial one-command authored replay integrated/tested | Live recording; freeze for final packaging | New-user run, inspectable snapshot, platform builds and submission artifacts |
