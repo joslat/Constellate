@@ -8,9 +8,13 @@ not approve contracts or change product scope.
 
 **Current work: C15 Claude lifecycle and exact source capture.** The saved goal controller is
 active again. CO1/CO2 and CO3 primitive wire are accepted with both source reviews and249
-Contracts tests. Track C implements framing/receipts/fixed-role source capture; reviewed Host
-lifetime producer is integrated627d46a with focused30/fullHost236 passing and stable hashes.
-The App proof adaptation follows the frozen recorder API in this package;
+Contracts tests. The first recorder freeze8cf146e passes focused47/fullHooks115 tests, with23
+pre/post hashes unchanged; Root independently verifies the individual outcomes. Both reviews
+require fixes before acceptance: task-only Fixer input, initial-assumption head/read binding,
+literal native time and flush/disposal lifetime. The author is repairing those within C15.
+Reviewed Host lifetime producer is integrated627d46a with focused30/fullHost236 passing.
+A trusted composer-harness prerequisite is integrated6e2818a after focused33/fullHost241 passes,
+3 stable hashes and both source reviews. The App proof adaptation follows the accepted frozen recorder API;
 no new actual model/source result is claimed. Follow the [capture record](reviews/2026-11-17-claude-capture.md).
 
 **B10 Windows startup/reopen acceptance is verified.** Main969c687 integrates the reviewed

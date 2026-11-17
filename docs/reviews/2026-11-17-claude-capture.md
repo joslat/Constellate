@@ -124,3 +124,56 @@ inspection/check/approval/stale/provenance checks. Shared-file composer remains 
 recorder's frozen result must expose actual quiescence-before-source-read and end/FileWritten
 timestamps/order; no synthetic idle/deletion/server facts are acceptable. App implementation
 waits for that concrete API handoff inside this same C15 package.
+
+## First recorder freeze and required review repairs
+
+Recorder author freeze8cf146e330fe61847d8e83c5fafdb528a8c7ef1d changes17 owned paths, after
+consuming the shared contracts and production producer. Compile-only v1/v2 failures were test
+fixture diagnostics (CS4014 explicit task discard and xUnit2012 assertion form), preserved with
+no test result claimed. Original19376 v3 is terminal exit0, focused47passed/0failed/0skipped.
+Original12127 full-v4 is terminal exit0, full Hooks115passed/0failed/0skipped. These counts overlap.
+Root independently parses every individual TRX outcome and confirms all23 pre/post hashes per
+run; the final freeze differs from executed source only in the component evidence note. Evidence
+is in the ROOT ignored `.relate/claude-source-capture/c15-v3` and `c15-full-v4`, not the worktree.
+
+Both read-only source reviews require repairs before acceptance:
+
+- Medium: Fixer user input includes caller instructions and action hints. Make the actual stdin
+  exactly the task ID; reject arbitrary Fixer instructions and test hint injection.
+- Medium: admitted recording retries can outlive cached disposal. Reject post-close flushes,
+  register admitted originals under the close lock, and join them before recorder disposal.
+- Required: a concurrent head can turn an initial-assumption proposal into a non-head candidate.
+  Require IsHead=true and bind the subsequent actual read to that acknowledged revision.
+- Required: converting a reported native timestamp through DateTimeOffset rewrites its literal
+  offset/precision. Preserve the validated native representation or reject it explicitly.
+
+The note must also scope post-CLI bridge-stop ordering to the observer's own explicit stop;
+existing C14 whole-process-tree cancellation can stop descendants sooner. Review initially
+questioned listing-based absence, then withdrew that finding after confirming v1 returns all
+workspace heads. Do not require a redundant not_found read to repair the distinct head race.
+The author is making these changes source-only. No new actual model/source or C15 acceptance
+follows from the green candidate tests; both final re-reviews and affected checks remain open.
+
+### Trusted composer harness prerequisite
+
+Root's Host worktree branch track/host-composer-harness adds a trusted MindHostOptions selection,
+default Copilot, and passes it only to the existing in-process ComposerService. Known None stays
+valid for shared-file composition; no model/protocol approval route is added. Three changed
+source/test files are separately reviewed. Focused v1 executes33tests:29pass/4fail because the
+new fixture used a workspace other than LedgerDouble's fixed checkpoint-lab. Corrected v2 is
+terminal exit0,33passed/0failed/0skipped. Root verifies every outcome and all3 pre/post/current
+hashes. The full Host v3 original89173 is terminal exit0,241passed/0failed/0skipped; Root confirms
+all241 individual outcomes and all3 pre/post/current hashes unchanged. Both independent source
+reviews close with no required findings. Author765e4d584e9277aff386d95acd3890803f568d57 is
+integrated Main6e2818a. Logs, TRX, source snapshots, exits and manifests
+are in the Host worktree's ignored `.relate/composer-harness-v1`, v2 and v3. No whole-solution
+total, real Relate composer story or actual human approval is inferred from this component test.
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj --configuration Release --no-restore --logger 'trx;LogFileName=composer-harness-v3.trx' --results-directory .relate/composer-harness-v3 --logger 'console;verbosity=minimal'
+```
+
+Reviewed and executed SHA256 values: MindHostOptions.cs
+B95FC6AD4E31C973D3FC05D6FB29D0FE18DB38734B92DA375C4866F95C85473F, MindHost.cs
+8F4B7C96B4B6054B83D6B659D1AB728BC5E19EDAC842BE500CD1B1CBB82675DD, ComposerHarnessTests.cs
+7E475B7B88B7D88069936164D2203CEA2AE5786ACC972E235077B3650D0207A8. The runtime slot is released.

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "94b2959e9ec7c47fc99a204b5dd6daf11ead7bc219687c01e46fe26ef62df34d",
-  "updatedAt": "2026-11-17T21:33:05.9443248+00:00",
+  "sourceFingerprint": "918eadd20f181d276023d29a043f0be5fa07a2eec445fb86b9f30f1ee4e8b3db",
+  "updatedAt": "2026-11-17T21:47:03.6580477+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 active: Claude lifecycle and exact source capture.",
-  "summary": "Goal active; C15 recorder implementation continues. CO1/CO2 and CO3 wire are reviewed with Contracts249/0/0. Production bridge-owned producer is integrated627d46a after focused30/fullHost236 passes, stable source hashes and both reviews, including real original-child/MCP/EOF proof. Recorder consumer/framing/receipt/source tests and truthful App adaptation remain in progress; no actual new model/source or whole-solution result is claimed. B10 baseline1766 remains at969c687; full portable B7 and actual human/live/native UI acceptance remain open.",
+  "summary": "Goal active; C15 first recorder freeze8cf146e passes focused47/fullHooks115 with23 stable pre/post hashes. Independent reviews require task-only Fixer input, initial-assumption head/read binding, literal native time and flush/disposal repairs; fixes are underway. Host producer627d46a remains accepted. Trusted composer-harness option is integrated6e2818a after focused33/fullHost241 passes,3 stable hashes and both source reviews. No actual new model/source or whole-solution result is claimed. B10 baseline1766 remains at969c687; portable B7 and actual human/live/native UI remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -455,8 +455,8 @@
       "summary": "C14 actual standard-model Mind reads and B10 Windows startup/reopen are verified. C15 actual Claude lifecycle/source capture is now active, beginning with bounded source/protocol and contract review. The four-session story remains unfinished; later Copilot/Codex attachment keeps its phase gates.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "C14 and reviewed C15 CO1/CO2/CO3 contracts verified. Production Host bridge producer closes both reviews and passes236. Recorder consumer/frame/source candidate remains in implementation and needs its own frozen review and actual qualification.",
-        "design": "C15 scope preserves raw/native/authority distinctions and uses a narrow production bridge with no Tests or Hooks-to-Host dependency. Recorder/App evidence adaptation remains open; no SDK facts may be fabricated for Claude.",
+        "correctness": "First recorder freeze8cf146e: fullHooks115/0/0,23 unchanged pre/post hashes. Required Fixer task-only and flush/disposal lifetime repairs are in progress; final re-review and actual source qualification remain open.",
+        "design": "Required initial-assumption head/read binding and literal native timestamp preservation join task-only separation. Listing-based absence finding was withdrawn after checking v1 ALL-head semantics. Keep narrow SDK-vs-CLI evidence cases; final source re-review remains open.",
         "report": "reviews/2026-11-17-claude-capture.md"
       },
       "tasks": [
@@ -652,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Active recorder implementation: immutable raw frames, fixed-role CLI permissions, exact Host receipts and post-quiescence source snapshots. CO contracts249 pass with both reviews. Root production bridge is under focused verification; App proof adaptation follows in this package. No actual new model/source result yet.",
+          "detail": "First recorder freeze8cf146e has focused47/fullHooks115 passing,23 stable source hashes and independent review findings being fixed. Task-only Fixer, head/read race, literal native time and flush/disposal are required repairs. Accepted production Host bridge627d46a and reviewed composer-harness prerequisite support the following App adaptation. Actual new model/source remains unrun.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "C15 candidate verified; review fixes underway",
+      "detail": "Root parses47/115 overlapping component passes and23 stable pre/post hashes. Both reviews require task-only input, head/read binding, literal native time and flush/disposal repairs. Trusted composer-harness focused33/fullHost241 pass with3 stable hashes; both reviews close and source is integrated6e2818a."
+    },
     {
       "title": "Production owned bridge verified and integrated",
       "detail": "Authorbf2cef5 integrated627d46a. Focused30/0/0 andfullHost236/0/0, four unchanged source hashes, actual child/MCPfourtools/EOF and both source reviews closed. Recorder consumer/source work continues; no actual model run or new full-solution total."
