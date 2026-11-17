@@ -397,3 +397,19 @@ artifact ID/digest to FailedImporter before native launch, followed by canonical
 No Core API or contract expansion is needed. A new freeze/re-review precedes App verification.
 Meanwhile the reviewed shorter-fixture helper receives the serialized focused/full controlled
 runtime grant on unchanged1b4b678; no actual model or generated-source execution is included.
+
+Corrected focused-v2 original58122 is terminal exit0,10passed/0failed/0skipped. Full Hooks-v3
+original42306 then terminates exit0,152passed/0failed/0skipped. Root independently parses every
+outcome and all23 pre/post hashes for each run. Final note-only childcd6aeab has only the evidence
+note changed after tests; all23 final paths match the recorder worktree and integrated Main5ed3d85.
+The authored helper/test/note chain is explicitly integrated43c8b0d/5544bab/4261ae2/5ed3d85;
+production source is unchanged. Main1011011's complete1933 remains the last whole-solution source,
+not1933plus ten. Original9/1 and measured Git reproduction stay preserved.
+
+The separate actual-call gate is now satisfied for ONE Sonnet-low source qualification using
+the reviewed production runner/Host/Relate and existing native Claude login. Root starts one
+explicit opt-in helper invocation from the tested recorder worktree, retaining the original
+outer process and private proof. It captures one real importer source against labelled synthetic
+Mind setup, then Root inspects immutable bytes. No generated-source execution, human approval,
+full story or native UI is included. App ac705c8's narrow compile-repair source re-reviews also
+close with unchanged prelaunch evidence/source validation; its runtime checks still follow.
