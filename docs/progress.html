@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "58f58931f9c0c5f8292b3dc65d04b32e36dcdf9c61248c4cb9e940aac6c38fe8",
-  "updatedAt": "2026-11-17T13:32:53.7930207+00:00",
+  "sourceFingerprint": "d1baa3781a7a2237364b30d653f6907ecf927e77c614c249fe5b87c2a4106b43",
+  "updatedAt": "2026-11-17T13:42:36.6439872+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 stable reopening acceptance.",
-  "summary": "B7 stable reopening remains the only active package. Store, Host and App close both independent reviews after test-oracle/diagnostic fixes. Reviewed changes are integrated at d478433; production is unchanged. Full Store original 91732 passes 215/0 with 68 unchanged source hashes. Complete solution original 66181 is running with 282 saved source hashes, including corrected App and full Host. Current-source CI and B7 acceptance remain pending. Accepted baseline stays 1244c36 / 1,671 per platform; C7/F8 remain blocked.",
+  "summary": "B7 stable reopening remains the only active package. All three code reviews are closed and source is integrated at d478433, with production unchanged. Full Store91732 passes215/0. Complete solution66181 is still running: corrected App330 and Fixture61/Budget72/Checks31/Contracts169/Memory1 pass; Host is next. Current-source CI and full B7 acceptance remain pending. Accepted baseline stays1244c36 /1,671 per platform; C7/F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -405,7 +405,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "Only active package. All Store/Host/App review findings are closed and reviewed paths integrated at d478433. Full Store91732 passes215/0 with68 source hashes unchanged. Complete solution66181 is LIVE, sole Root runtime, with282 pre-run hashes. Preserve original until terminal; current-source CI and twelve-case workflow exit remain before B7 acceptance. Production unchanged. Baseline1244c36 /1,671 remains accepted; live C7/F8 still blocked.",
+          "detail": "Only active package. All Store/Host/App review findings closed and source integrated at d478433. Full Store91732 passes215/0 with68 unchanged hashes. Original complete solution66181 is LIVE: corrected App330 plus Fixture61/Budget72/Checks31/Contracts169/Memory1 passed; Host running next. Preserve original and282 source hashes; current-source CI and twelve-case exit remain before B7 acceptance. Production unchanged; C7/F8 still blocked.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -652,11 +652,11 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Recorded views and controlled approval are accepted at baseline1244c36 (328 App tests). R8 candidate993dd3fe closes both reviews and matches Main exactly. Complete solution66181 now verifies the corrected source; prior targeted18/0 stays tied to its older hash. Native/manual UI and actual live acceptance remain open.",
+      "summary": "Recorded views and controlled approval are accepted at baseline1244c36. Reviewed R8 candidate993dd3fe matches Main exactly; full corrected App330 passes within active solution66181. Current controlled Memory/passing renders were compared with designs25/21. Low disabled-search wording is deferred to G1; integrated/platform, native/manual and actual live acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Closed at 993dd3fe without required findings; exact three-path Main handoff verified. Corrected-source full solution pending.",
-        "design": "Closed at 993dd3fe after required Low privacy fix; Boolean overlap assertion retains freshness without printing a bearer. Full integrated/platform acceptance pending.",
+        "correctness": "Closed at993dd3fe; corrected Main App330 individual Passed results verified. Full solution66181 and platform acceptance remain pending.",
+        "design": "Required R8 findings closed at993dd3fe. Current controlled Memory render compared with design25; no required rendering change. Low disabled-search wording deferred to G1. Full integrated/platform verification remains pending.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
       "tasks": [
@@ -1024,7 +1024,7 @@
           "id": "G1",
           "title": "AgentMemory package on the same store",
           "status": "planned",
-          "detail": "Reuse the existing compatibility evidence; mind host remains the writer.",
+          "detail": "Reuse the existing compatibility evidence; mind host remains the writer. During Ask the mind integration, replace the disabled Memory search placeholder with truthful availability for live/replay modes (Low wording finding at MemoryView.cs:30). This is future scope, not active implementation.",
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [

@@ -315,3 +315,61 @@ No new push or CI run has occurred. After successful integrated verification, pu
 reviewed source without force to that standing-approved destination and verify the original
 new-source CI run on Windows, macOS and Linux. B7 remains open until that evidence and the
 usable-workflow audit meet the exit gate. C7/F8 and the complete live phase remain separate.
+
+## Current controlled visual comparison
+
+During original 66181, Root reads the newly generated Memory/file-edit PNG and current design
+preview `docs/mockups/25-memory-a-decision.png` using local image inspection. The actual PNG
+was written at 13:34:18 UTC, after this run started. It comes from
+FileCandidatePresentationTests.FileInspectorShowsObservedFactsAndNoInventedProposerBasisOrTime,
+whose explicit controller fixture is labelled controlled lifecycle/no harness attached. This is
+a controlled presentation render, not the actual App-owner/Relate journey or a native screenshot.
+
+The navy surfaces, selected paper-white outline, mono identities, row/history grouping, fixed
+side panel and pinned composer follow the current Memory design. Imported history and the
+operational edit are visibly separate. Missing harness/usage/delivery/check facts say not
+reported; the borrowed fixture's Send stays disabled with its explicit reason. Different
+example text and item counts are fixture observations, not attempts to invent the mockup's
+sessions or percentages. This comparison identifies no required R8 rendering change.
+
+One Low wording limitation is deferred at MemoryView.cs:30: the disabled search input says
+“unavailable in this recording” even in this connected fixture. Track G's future Ask the mind
+integration should supply the actual available/unavailable state and replace this placeholder.
+The input is visibly disabled and no recall capability is claimed or executed; this does not
+block the required B7 opening/approval/reopening behavior. No production edit or new runtime is
+made during the exact-source verification. Native/manual usability remains unrun.
+
+An exact PNG copy and source/design provenance are retained under ignored
+`.relate/stable-reopen/ui-review/file-edit-controlled-d478433.{png,json}`. PNG SHA-256 is
+01F484D792780F24055C757FC4E246FC90BBE55DFC8560F48F63976FBDA7FDEF; test-source SHA-256 is
+CC4849F144DEE5D14DD8F8F23E8F7332A5EE654270C0342498DB40519AFE4DC7. The image review is
+evidence of the observed render only; it does not turn the still-running App/full suite green.
+
+Root also compares the newly generated controlled passing workflow with current design21.
+The R1 failed check and R2 passing check occupy their actual file/session paths; the selected
+white path reaches the issued R2 and human words. Importer and Proposer both remain stale when
+the controlled recording has not issued them R2; no mockup-only delivery, live-session halo,
+AgentEval mark or quota percentage is invented. Actual rapid timestamps and ended sessions
+remain visible. Inspector provenance can scroll while the composer stays pinned. This is the
+existing public-action test with deliberately inspected test-authored source, actual
+Relate/HTTP/MCP/checks and headless rendering, not actual Copilot output. The exact image and
+manifest are `.relate/stable-reopen/ui-review/passing-controlled-d478433.{png,json}`; image
+SHA-256 is 2CEAD4538860FF096FADB516721ABD93BFB2DDBAE7EBA59FB74FDACA1F20CC6D.
+
+Root's bounded workflow source audit reads LiveWorkspaceSession.OpenAsync/CloseAsync,
+ComposerService and the fixed four-tool dispatcher/catalogue. Startup binds/reconciles the
+source and recovers exports before creating fresh coding scopes. Close retains Host/Store while
+original coding/check work drains and releases the home lease after confirmed process closure.
+Composer capture preserves supplied words and its own capability; agent tools have no approval
+route. This identifies no additional required change. It is a coordinating source audit,
+supplementing the already closed independent implementation reviews, not another executed test.
+
+## Integrated App component result
+
+Within original full solution 66181, App now terminates successfully: 330 passed, 0 failed,
+0 skipped in 7 minutes 30 seconds. Root independently verifies the saved App TRX is Completed,
+has exactly 330 individual Passed outcomes and zero errors/timeouts/notExecuted. The actual
+owner/reopen and valid divergent-source cases both pass on the secret-safe corrected source.
+Fixture61, Budget72, Checks31, Contracts169 and Memory1scaffold also pass their component steps.
+Host is running next. The overall original is still LIVE; no full-solution exit or current-source
+platform success is claimed. The source manifest remains the fixed 282-file pre-run snapshot.

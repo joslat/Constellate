@@ -26,7 +26,8 @@ a property-filtered absence oracle and adding its positive control; the correcte
 original 29595. Both App reviews close after the required secret-safe diagnostic correction in
 993dd3fe; its three reviewed paths match Main exactly. Full Store original 91732 passes 215/0/0,
 with all 68 source hashes unchanged. Complete solution original 66181 is now running at
-d478433, including the corrected App; all 282 pre-run source hashes are saved.
+d478433; corrected App330, Fixture61, Budget72, Checks31, Contracts169 and Memory1scaffold
+have passed their component steps, with Host running next. All 282 pre-run source hashes are saved.
 Production is unchanged.
 Full component, integrated and platform acceptance for this R8 checkpoint remain pending.
 
@@ -553,7 +554,7 @@ record the 15 November run. These are historical results, not checks rerun on 16
 | A Store | Accepted baseline204 tests; reviewed R8 additions integrated, full215 passes | R8 integrated/platform exit | Live persistence/recovery, later memory integration and release snapshot |
 | B Mind host | Accepted baseline210 Host+6 Mind tests; reviewed clone addition integrated, full B7 open | R8 solution/platform and usable-workflow acceptance | Actual live tool/composer loop plus startup acceptance |
 | C Recorder |585 AHP+4 helper tests in main; actual source capture blocked | Changed supported availability after observed HTTP402/QuotaExceeded | Real Copilot events, calls/stops and exact file identities |
-| D App | Accepted baseline328 tests; reviewed R8 reopening tests integrated, corrected-source full run pending | B7 stable reopening; actual model/human interaction | Actual live interaction, remaining views and required visual acceptance |
+| D App | Accepted baseline328 tests; reviewed R8 tests integrated and full App330 passes within active solution66181 | B7 integrated/platform exit; actual model/human interaction | Actual live interaction, remaining views and required visual acceptance |
 | E Fixture/checks | Fixture61+Checks31 in accepted main | C7 actual session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | F3/F4 implementation and actual App acquisition verified;72 tests | F8 independent display comparison; later hand-over phase | Same-account/window gauge agreement; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
