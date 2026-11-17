@@ -57,3 +57,23 @@ The [concrete C15 brief](../tracks/C-claude-capture-increment.md) records the fi
 permissions, exact-byte source proof, production bridge-lifetime gap and App capability/evidence
 adaptation. Track C can implement its owned source/tests after the protected contract handoff.
 Root owns the production bridge and App/shared integration. No actual new model run occurred.
+
+## CO3 primitive wire handoff
+
+Both scope reviews close after requiring atomic publication of BOTH signal files through a
+closed private temporary file and non-overwriting rename. Pre-status policy freeze is
+F4D416634E66C00AF2383F8727FADF3B5C1EBFEC9F1AEFD19E8629B2052A27D2. Both executable wire reviews
+close with no required findings on CliBridgeLifetime.cs SHA
+C9A4EAF46F05DA46011010D319EDAD19AD50655C559F241A7ACCD631524B97AA and CliBridgeContractTests.cs
+SHA184001C96E935E0FB2154691D526DA1953FE722C677035A5E6B5B5E57998FBEF.
+
+```powershell
+dotnet test tests/Constellate.Contracts.Tests/Constellate.Contracts.Tests.csproj --configuration Release --no-restore --logger 'trx;LogFileName=bridge-contracts-v1.trx' --results-directory .relate/claude-capture/bridge-contracts-v1 --logger 'console;verbosity=minimal'
+```
+
+Original command terminates249passed/0failed/0skipped, exit0. Root verifies all249individual
+outcomes and both pre/post/current hashes unchanged. Unique source copies/TRX/log/exit/compact
+verified-results.json remain in the ignored directory above. Twelve new tests prove shared
+shape/required fields/type/privacy, not operational ownership or valid native identity. Host
+producer, recorder consumer, actual positive-process/MCP handoff and source qualification remain
+unverified. No new full-solution total, model or UI run is claimed. Full portable B7 stays open.

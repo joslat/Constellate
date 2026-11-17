@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "e15e8215bd126a1d9647f820aef092e61ed76dc3739b1d410546d857452a78a2",
-  "updatedAt": "2026-11-17T21:06:14.2413505+00:00",
+  "sourceFingerprint": "345bcb78e7d7815cdfaf51b9f3958b290564253932d42488d3d2841cca40f7b8",
+  "updatedAt": "2026-11-17T21:16:12.5176951+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 active: Claude lifecycle and exact source capture.",
   "summary": "Goal controller active. B10 remains verified at969c687 with fullWindows1766/build/replay and reviews. C15 now has an accepted CO1/CO2 contract increment: Contracts237/0/0 (68new), four stable hashes and both executable reviews. This is not a new full-solution total or actual Claude source capture. The recorder implementation, production bridge-lifetime composition and truthful App adaptation are next in the same package. Full portable B7 and actual human/live/native UI acceptance remain open.",
