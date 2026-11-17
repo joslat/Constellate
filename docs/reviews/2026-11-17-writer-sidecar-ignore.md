@@ -64,3 +64,10 @@ in the owner-context CIM check. This is authored replay; it executes no recovery
 
 New changed-source platform verification remains next. No loader, actual Copilot or full B7
 acceptance is claimed. No original source, Root ACL/init or UI action runs for this correction.
+
+Reviewed source and evidence are pushed througha7207de1ac232c5668cb41fff3273f9b791294ee to
+the already-approved private main branch. Original
+[CI44004740873](https://github.com/joslat/Constellate/actions/runs/44004740873), attempt1, is
+in progress at that exact SHA. Its original jobs are Windows133777201869, macOS133777201932
+and Linux133777201584. All three have passed dashboard freshness; platform test results remain
+pending. Retain these jobs rather than launch another run because live logs are unavailable.

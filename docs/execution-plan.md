@@ -19,7 +19,9 @@ probe; production loader and transaction tests are underway. Original source fil
 Runtime reviews and full integration remain outstanding. A separate exact writer-sidecar ignore
 fix passes both source reviews, all 52 initialization tests and the full local solution at3f7adcd:
 1,447 passed, 0 failed, 0 skipped. Authored replay30295 passes with UI uninitialized and exact
-child75588 absent. Changed-source CI is next; the last all-platform checkpoint remains5f71a04/1,446.
+child75588 absent. Revieweda7207de is pushed; originalCI44004740873 attempt1 is live on Windows
+133777201869, macOS133777201932 and Linux133777201584. All pass freshness; test results are pending.
+The last verified all-platform checkpoint remains5f71a04/1,446.
 See [the sidecar correction evidence](reviews/2026-11-17-writer-sidecar-ignore.md).
 
 | B7 checkpoint | Current state |
