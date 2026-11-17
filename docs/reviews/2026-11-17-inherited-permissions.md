@@ -318,3 +318,61 @@ assess a purpose-specific final-setter allowance for that measured change with a
 and other controls exact. Prepublication and displaced-backup checks remain strict. A minimal
 fixed bit-delta diagnostic extension is still needed before any server-backup accommodation.
 No production correction is accepted yet; source and negative regressions must be frozen/reviewed.
+
+Both independent advisors support the bounded final-setter policy, subject to frozen-code review.
+Root independently reads Microsoft's [automatic propagation](https://learn.microsoft.com/en-us/windows/win32/secauthz/automatic-propagation-of-inheritable-aces)
+and [descriptor controls](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-descriptor-control):
+the supported setters convert to the current inheritance model and set AutoInherited0x0400;
+the documentation describes preserving descriptor semantics. This corroborates the measured
+final-only marker addition, not the server's changed ACE flags. The allowance requires non-null,
+unprotected legacy expected state, one-way addition of only0x0400, every other control bit and
+full raw ordered ACL bytes exact. Reverse/removal/protected/null/AUTO_INHERIT_REQ/other bits and
+any ACE-byte change must reject. Owner proceeds with those regressions plus safe fixed bit-delta
+diagnostics; plan/rechecks/displaced admission remain strict. No effective-access, owner/group/
+SACL equivalence, server fix or full acceptance is claimed by this design advice.
+
+Owner implements the final-only predicate in WorkspaceInitialization.cs and extends the existing
+WindowsAccessDiagnosticsTests with the native regression, strict preflight/backup conflict cases,
+negative final-setter changes and fixed inherited-lost/added/other-flag diagnostics. First corrected
+scoped command terminates0:31 passed/0 failed/0 skipped,1.7588seconds (chunk4fee32, no live session):
+
+`dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~WindowsAccessDiagnosticsTests --logger "console;verbosity=normal"`
+
+The genuine controlled legacy final-setter RED is green. Two real concurrent marker-change cases
+still conflict at preflight and backup admission; the final-only allowance is not used there.
+Server3-to1 remains unresolved: the new fixed bit facts need changed-source CI. Full Host,
+component documentation, immutable freeze and both independent source reviews remain next.
+
+Owner's final original runs are terminal: affected91578 exits0,82/0/0,11.0857seconds;
+full Host24866 exits0,167/0/0,11.1763seconds. No live worker test handle remains.
+
+Affected command:
+`dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~WorkspaceInitializationTests|FullyQualifiedName~WindowsAccessDiagnosticsTests" --logger "console;verbosity=normal"`
+
+Full command:
+`dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-build --no-restore --logger "console;verbosity=normal"`
+
+The candidate is exactly WorkspaceInitialization.cs, WindowsAccessDiagnosticsTests.cs and
+WorkspaceInitialization.md; whitespace0 and native Unix helper unchanged atSHA256
+243CCE9BD455476246ED50905B89BD78F75C63FA558B68CD026197177DEEA3FC. Immutable commit and
+both independent final reviews precede Root integration/changed-source CI. The server backup
+failure remains unresolved and strict; no actual Root ACL, harness/model, UI or reference action.
+
+Owner freezes8db0736ca9974c9b8a9f1a7cfe318203b7bd0c35 againstfc4ec1c: exactly the three
+owned paths above, clean tree/index and whitespace0. Root independently verifies those facts
+and the SHA256 hashes: initializer1A23AF137E0CD1BEB666579FF8A28EDD6092DB47B9F13CD1164364125B9F1CCF,
+diagnosticsBAD755C0CD664E83C90A4EF8137CCE9BADAC4390D397DEC3E4D47E9844390B10,
+componentdocA3EEA8328D2730064A6DED01B2D45A7FC538CB5756CFDE09AEC896BB790316A8.
+Both independent read-only final code/privacy reviews are activated; no acceptance is inferred
+from earlier design advice. Owner tests are terminal; no new model/UI/Root ACL action runs.
+
+Both final independent reviews close8db0736 with no required findings. Correctness/privacy
+(contract_tool_review) and design/privacy (lifecycle_design_review) independently verify the
+exact commit/three hashes/scope/clean/index/whitespace. The only changed production call is
+after the retained publisher's setter; strict preflight/recheck/backup call sites remain unchanged.
+The purpose-specific fallback is non-null/unprotected/no-inherit-request legacy to only+AI,
+with exact other controls and full raw ordered ACL bytes. Native RED, negative byte/control
+matrix and both real marker-conflict cases bound it. Fixed diagnostic booleans/counts remain
+private-safe; docs retain the unexplained server backup transition and prior sharing/recovery/C
+limits. Reviewers run no tests/runtime actions. Root integration/solution/replay and new runner
+facts remain separate acceptance work; full B7 is not complete.

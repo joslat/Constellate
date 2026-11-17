@@ -72,6 +72,11 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   All original CI43984561184 jobs are terminal. Owner's first two controlled legacy-shape cases
   fail at a distinct final-publisher boundary while displaced descriptors remain exact3-to3;
   they are not server reproduction. Production remains unchanged pending bounded evidence.
+  The third fixture removes the invented ordering difference and proves only the final setter's
+  AutoInherited1024 addition with every ordered ACL byte exact. Both independent advisors support
+  a final-only unprotected/non-null legacy-to-marker allowance, corroborated by Microsoft automatic
+  propagation/control documentation. Owner implements it with negative regressions and fixed
+  server flag-delta facts. Plan/recheck/backup comparisons remain strict; server3-to1 stays open.
   [Current permission review](reviews/2026-11-17-inherited-permissions.md),
   [earlier configuration/CI chronology](reviews/2026-11-16-workspace-initialization.md).
   Full B7 still requires `.mind` restoration and stable App store reopening after this repair.
@@ -244,8 +249,8 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Finish the current B7 configuration slice: reproduce the Windows displaced inherited-flag
-   transition and correct only the demonstrated boundary, preserving real concurrent ACL changes.
+1. Finish the current B7 configuration slice: correct the measured final-setter marker transition
+   with negative regressions, then collect precise server flag-delta facts before any backup correction.
    CI43984561184 is terminal: Unix1,386 each; Windows diagnostic5/1/0 is partial evidence.
    Correct only a demonstrated cause, then close platform acceptance before restoration/stable reopen.
 2. C7 remains blocked by the completed fixed-route HTTP402/QuotaExceeded experiment. Resume only
