@@ -32,7 +32,7 @@ public enum SceneKind
 [JsonConverter(typeof(StrictStringEnumConverter<HarnessId>))]
 public enum HarnessId
 {
-    Copilot, ClaudeCode, Codex
+    Copilot, ClaudeCode, Codex, None
 }
 
 [JsonConverter(typeof(StrictStringEnumConverter<Observed>))]

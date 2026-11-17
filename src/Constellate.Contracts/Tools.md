@@ -106,6 +106,11 @@ mind changes before overwrite. A failed projection is not a rolled-back approval
 
 ## POST /events
 
+Every public source binds a reported Copilot/ClaudeCode/Codex harness. `HarnessId.None` cannot
+be registered or selected through ingress; it is reserved for trusted sessionless human composer
+words and file-candidate approval observations. The recognized shape or enum value grants no
+host, composer or approval authority. There is no new tool, approval route or harness selector.
+
 Body: SceneEvent with stable SourceId, Seq, At, Workspace, Session, Harness, Kind, How and object
 Payload. [Ledger.md](Ledger.md#fixed-loop-payload-schemas) specifies projected payload allowlists.
 All nine envelope properties are required; Session is present as null for workspace observations.

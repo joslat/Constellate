@@ -49,6 +49,34 @@ public sealed class RecordingReplayTests
     }
 
     [Theory]
+    [InlineData(false, ProjectionDisposition.Applied)]
+    [InlineData(false, ProjectionDisposition.RawOnly)]
+    [InlineData(true, ProjectionDisposition.Applied)]
+    [InlineData(true, ProjectionDisposition.RawOnly)]
+    public async Task NoneHistoryRetainsItsContentAndDispositionWithoutComposerAuthority(bool approval, ProjectionDisposition projection)
+    {
+        var port = new ReplayPort();
+        var at = new DateTimeOffset(2026, 11, 17, 12, 30, 0, TimeSpan.FromHours(1));
+        const string exact = "  Exact café words.\r\nPreserve these.  ";
+        var payload = approval ? JsonSerializer.SerializeToElement(new
+        {
+            Decision = new { key = "rule" }, Candidate = new { id = "file-candidate" },
+            Revision = new { id = "fresh-result", text = exact, basis = "user-stated", state = "approved", at },
+            Interaction = new { id = "words", author = "you", text = exact, at }
+        }) : JsonSerializer.SerializeToElement(new { Interaction = new { id = "words", author = "you", text = exact, at } });
+        var observed = new SceneEvent(5, "host:recorded-composer", at, "workspace", null, HarnessId.None,
+            approval ? SceneKind.InputAnswered : SceneKind.TurnEnded, Observed.Observed, payload);
+        var output = Assert.Single(await RecordingReplay.LoadRecordedAsync(port, "workspace", [Record(observed, projection)]));
+        Assert.Equal(SceneEventJson.Serialize(observed), SceneEventJson.Serialize(output.Event));
+        Assert.Equal(projection, output.Metadata.Projection);
+        var call = Assert.Single(port.Calls);
+        call.Context.ValidateScope(call.Event);
+        Assert.False(call.Context.Capabilities.HasFlag(EventCapabilities.ComposerWords));
+        Assert.True(call.Context.Capabilities.HasFlag(EventCapabilities.HostIdentity));
+        if (projection == ProjectionDisposition.RawOnly) Assert.Equal(EventCapabilities.HostIdentity, call.Context.Capabilities);
+    }
+
+    [Theory]
     [InlineData("workspace")]
     [InlineData("sequence")]
     [InlineData("zero")]

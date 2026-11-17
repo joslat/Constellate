@@ -18,6 +18,9 @@ public static class SceneEventValidation
             Invalid("Event contains an unknown enum value.");
         if (observed.Payload.ValueKind != JsonValueKind.Object) Invalid("Payload must be an object.");
         SceneEventJson.RejectDuplicateProperties(observed.Payload);
+        if (observed.Harness == HarnessId.None && (observed.Session is not null ||
+            observed.Kind is not (SceneKind.TurnEnded or SceneKind.InputAnswered)))
+            Invalid("No-harness observations are limited to sessionless composer words and approval.");
     }
 
     /// <returns>True for a defined loop payload; false for a retained raw-only payload.</returns>
@@ -25,6 +28,17 @@ public static class SceneEventValidation
     {
         ValidateEnvelope(observed);
         var payload = observed.Payload;
+        if (observed.Harness == HarnessId.None)
+        {
+            if (payload.TryGetProperty("Native", out _) || !payload.TryGetProperty("Interaction", out var human) ||
+                human.ValueKind != JsonValueKind.Object || !IsString(human, "author", "you"))
+                Invalid("A no-harness observation requires recognized human composer words.");
+            if (observed.Kind == SceneKind.InputAnswered &&
+                (!payload.TryGetProperty("Decision", out _) || !payload.TryGetProperty("Revision", out _) ||
+                 !payload.TryGetProperty("Candidate", out _) || payload.TryGetProperty("PROPOSED_BY", out _) ||
+                 payload.TryGetProperty("SUPPORTED_BY", out _)))
+                Invalid("A no-harness approval requires a file candidate without session/evidence assertions.");
+        }
         // Native observations never select the legacy tool-delivery or composer-word grammar.
         if (payload.TryGetProperty("Native", out var native))
         {

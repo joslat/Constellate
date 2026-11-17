@@ -21,7 +21,8 @@ public sealed class SourceRegistration
             throw new ArgumentException("A source bearer secret must contain at least 16 characters.", nameof(token));
         SceneEventValidation.Identifier(owner);
         if (session is not null) SceneEventValidation.Identifier(session);
-        if (!Enum.IsDefined(harness)) throw new ArgumentException("Unknown harness.", nameof(harness));
+        if (!Enum.IsDefined(harness) || harness == HarnessId.None)
+            throw new ArgumentException("A public source requires a reported harness.", nameof(harness));
         const EventCapabilities external = EventCapabilities.Lifecycle | EventCapabilities.Files |
             EventCapabilities.Checks | EventCapabilities.Words;
         if ((capabilities & ~external) != 0)

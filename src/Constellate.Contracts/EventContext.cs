@@ -14,6 +14,8 @@ public sealed record EventContext(
             throw new MindStoreException(MindStoreError.InvalidInput, "Unknown event authority.");
         if (Capabilities.HasFlag(EventCapabilities.ComposerWords) && !Capabilities.HasFlag(EventCapabilities.Words))
             throw new MindStoreException(MindStoreError.InvalidInput, "Composer words provenance requires words capture authority.");
+        if (Harness == HarnessId.None && !Capabilities.HasFlag(EventCapabilities.HostIdentity))
+            throw new MindStoreException(MindStoreError.Forbidden, "No-harness observations require trusted host identity.");
         if (observed.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal)
             && !Capabilities.HasFlag(EventCapabilities.HostIdentity))
             throw new MindStoreException(MindStoreError.Forbidden, "Host event identities are reserved.");
@@ -23,6 +25,7 @@ public sealed record EventContext(
     public bool CanProject(SceneEvent observed)
     {
         if (!SceneEventValidation.ValidatePayload(observed)) return false;
+        if (observed.Harness == HarnessId.None && !Capabilities.HasFlag(EventCapabilities.HostIdentity)) return false;
         var required = observed.Kind switch
         {
             SceneKind.SettingsChanged => EventCapabilities.Bootstrap,

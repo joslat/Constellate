@@ -116,6 +116,16 @@ to the result and leave historical words/basis untouched. Candidate never grants
 
 ## Event format and persistence
 
+`HarnessId.None` is an explicit unreported harness, appended after the existing enum values.
+It is valid only for recognized session-null human composer words and file-candidate approval
+payloads. Those approvals require Candidate and forbid PROPOSED_BY/SUPPORTED_BY assertions;
+the actual operational candidate/head/fresh-result checks remain the store's responsibility.
+None never describes bootstrap, sessions, tools, files, checks, Native or unrecognized raw events.
+It creates no Harness or Session node and grants no capability. Trusted HostIdentity is required
+in addition to the ordinary Words/Approval projection capabilities. Public source registration
+rejects None. Presentation replay can retain its applied/raw-only history without ComposerWords;
+this does not reconstruct missing lifecycle/source context or original composer authority.
+
 Format v1 uses PascalCase envelope fields and exact string enum names. SourceId is a stable
 source-event identity. Reject unknown/numeric enums, malformed or unknown envelope fields,
 duplicate JSON object properties and non-object Payload. SceneEvent.cs is the enum allowlist.

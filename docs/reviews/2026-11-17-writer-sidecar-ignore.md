@@ -71,3 +71,9 @@ the already-approved private main branch. Original
 in progress at that exact SHA. Its original jobs are Windows133777201869, macOS133777201932
 and Linux133777201584. All three have passed dashboard freshness; platform test results remain
 pending. Retain these jobs rather than launch another run because live logs are unavailable.
+
+All original jobs then complete successfully. Root decodes each job log and verifies the exact
+source SHA, build/freshness and all 11 suites: 1,447 passed, 0 failed, 0 skipped on each OS,
+including Contracts131 and Host195. Windows separately reports58/58 initialization diagnostics
+passed. Run44004740873 attempt1 is completed/success at exacta7207de. This closes the writer-ignore
+slice's platform acceptance; newer None/composer and Store source/runtime candidates remain separate.

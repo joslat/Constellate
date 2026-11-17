@@ -130,3 +130,33 @@ cohort is the actual compatibility evidence. Root reads both through the GitHub 
 
 A is released to implement and test this adapter in its loader. Policy closure accepts no
 production loader, transactional reconciliation, migration, composer/export or App reopening.
+
+## Frozen source seam and required corrections
+
+A freezes source-onlyb23e9240b27b93e44187694bc5bb8a0d0cef09ea, parent Root schema07dc0df.
+Its six committed paths are GitWorkspaceDiscovery.cs, SharedMindSourceBinding.cs,
+SharedMindValidation.cs, SharedMindSource.md, SharedMindSourceTests.cs and TestStore.cs.
+Owner's exact source filter54078 terminates exit0:6passed/0failed/0skipped,15.3207seconds.
+It opens owned Git/private pinned-CLI copies, no working ledger/server. Four transaction WIP
+files are uncommitted and excluded: RelateMindStore.cs, LedgerProjection.cs,
+SharedMindLifecycle.cs and SharedMindLifecycleTests.cs. No full runtime acceptance is inferred.
+
+Both independent source reviews require two fixes before acceptance:
+
+| Finding | Evidence and required disposition |
+|---|---|
+| Integrity: ambiguous digest framing | Path+NUL+raw content has no content/count framing. A normal three-file source hashes identically to a one-file .gitignore containing the concatenated encoding; UTF8 NUL is accepted and metadata-only graph is allowed. Final source recheck can miss a structural change. Use unambiguous framing and a deterministic noncollision regression. |
+| Low privacy: malformed timestamp error | DateTimeOffset.Parse receives source-derived n.at and can embed it in FormatException. Reject with a fixed typed validation error; test a marker, unchanged source and private-copy cleanup. Do not invent missing-offset or unsupported-precision values. |
+
+Correctness supplies the explicit pre-hash digest counterexample; design concurs. Neither reviewer
+runs tests/builds/native actions and neither reads the four transaction WIP files. A is assigned
+the two corrections, preserving that WIP byte-for-byte, then a terminal narrow rerun and frozen
+correction for both rechecks. The source seam remains unaccepted.
+
+The owner reproduces both defects before the correction: original53638 terminates exit1,
+4failed/0passed/0skipped,12.9471seconds, using the filter
+`FullyQualifiedName~DigestFramesTheFileSet|FullyQualifiedName~InvalidTimestampsReject`.
+The digest pair collides before framing; a malformed timestamp leaks its synthetic marker;
+missing-offset and unsupported fractional precision are accepted by the old parser. A preceding
+test compilation error is corrected and is not counted as a behavioral RED. Transaction WIP
+hashes are captured and unchanged. Corrected source results and both rechecks remain required.

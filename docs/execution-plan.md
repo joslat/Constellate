@@ -11,24 +11,28 @@ additions → freeze → release**. A–H are ownership areas contributing to th
 recorded/backend gates are verified; the live phase is active. No whole track is signed off.
 
 **B7 shared-mind startup is the sole active implementation package**, spanning Store, Host and
-App. Configuration and typed lifecycle contracts are accepted, with main checkpoint5f71a04
-passing1,446 tests on each of Windows, macOS and Linux. The older Windows permission failures
-are resolved. Current Store work is isolated and unmerged: two focused lifecycle tests pass.
-The empty-private-engine loader policy has both reviews closed after a bounded byte/value-preserving
-probe; production loader and transaction tests are underway. Original source files are untouched.
-Runtime reviews and full integration remain outstanding. A separate exact writer-sidecar ignore
-fix passes both source reviews, all 52 initialization tests and the full local solution at3f7adcd:
-1,447 passed, 0 failed, 0 skipped. Authored replay30295 passes with UI uninitialized and exact
-child75588 absent. Revieweda7207de is pushed; originalCI44004740873 attempt1 is live on Windows
-133777201869, macOS133777201932 and Linux133777201584. All pass freshness; test results are pending.
-The last verified all-platform checkpoint remains5f71a04/1,446.
-See [the sidecar correction evidence](reviews/2026-11-17-writer-sidecar-ignore.md).
+App. The writer-sidecar checkpoint is accepted at pusheda7207de: originalCI44004740873 attempt1
+completes success, with 1,447 passed / 0 failed / 0 skipped on each of Windows, macOS and Linux,
+plus build/freshness and58 separate Windows initialization diagnostics. Both source reviews and
+local solution/replay pass; replay's UI stays uninitialized and exact child75588 is absent.
+Older Windows permission failures are resolved. [Sidecar evidence](reviews/2026-11-17-writer-sidecar-ignore.md).
+
+Store source seamb23e924 passes six focused owned Git/private-CLI cases, but both source reviews
+require digest-framing and timestamp-privacy fixes. A is correcting them before acceptance.
+The separate transaction WIP is unreviewed. Original source remains untouched; no full runtime,
+composer/publication or reopening acceptance is inferred. [Store evidence](reviews/2026-11-17-shared-mind-store.md).
+
+Root's guarded sessionless-composer prerequisite passes169 Contract and208 Host tests. Both
+independent source reviews close without required findings. It preserves existing default/retry and replay
+authority, adds no public approval route, and implements no operational file-candidate approval.
+Full solution/replay/platform checks for this new candidate are next.
+[Contract evidence](reviews/2026-11-17-sessionless-composer-contract.md).
 
 | B7 checkpoint | Current state |
 |---|---|
-| Safe configuration and explicit restoration contracts | Accepted for their stated scope |
-| Trusted source loading, reconciliation and schema migration | In progress; source-copy compatibility unresolved |
-| Real file-edit composer approval and source-bound publication | Required next within B7 |
+| Safe configuration and explicit restoration contracts | Earlier slices accepted; guarded None prerequisite in review |
+| Trusted source loading, reconciliation and schema migration | Source digest/privacy fixes required; transaction WIP unreviewed |
+| Real file-edit composer approval and source-bound publication | Required next after its contract/runtime prerequisites |
 | Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
 
 C7 is blocked by observed HTTP402/QuotaExceeded before model tools/source. F8 is blocked by
