@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "512ff6502e94af4626293f60b6467bc26f675de6311f20c72948e8430b286f19",
-  "updatedAt": "2026-11-17T14:22:16.3070685+00:00",
+  "sourceFingerprint": "e742da14f81d7b77f8ec1b43b146228103c3bb93ab2f89cdfb227718f3650cfd",
+  "updatedAt": "2026-11-17T14:36:52.4333971+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Live Copilot phase · B7 stable reopening acceptance.",
-  "summary": "Original CI44097583475 attempt1 at reviewed ba9afa7: Linux and macOS each verify all11suites/1,685passed/0failed/0skipped, build0warnings/errors, fixtureRelease and freshness. Windows is the only Test step still running. Local1,685/0 and corrected Release mapping remain separately verified. B7 remains the only active package; its platform exit and the live phase stay open, C7/F8 blocked.",
+  "headline": "Live Copilot phase ? B7 Windows initialization diagnosis.",
+  "summary": "Original CI44097583475 at ba9afa7 is terminal failure. Linux/macOS each verify1,685/0/0; Windows reports1,469passed/1failed across ten suites, with Store unreported after the30minute aggregate cutoff. The clone case fails at actual initialization displaced-ACL admission, before cloning; descriptor cause unknown. Bounded Host test diagnostics are active; no production guard change. Reviewed CI45minute aggregate budget preserves all assertions/per-test5m. B7/live remain open; C7/F8 blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -123,13 +123,18 @@
       "headSha": "ba9afa70b27ad3dc4ddbf963ba03fb3a1592f5c4",
       "runId": 44097583475,
       "attempt": 1,
-      "status": "running",
+      "status": "failed",
       "url": "https://github.com/joslat/Constellate/actions/runs/44097583475",
       "platforms": [
         {
           "name": "Windows",
           "jobId": 134088694233,
-          "status": "running"
+          "status": "failed",
+          "passed": 1469,
+          "failed": 1,
+          "skipped": 0,
+          "partial": true,
+          "note": "Ten reported suites only; Store has no verdict after aggregate timeout. Host clone initialization_conflict at displaced-ACL admission; actual descriptor cause unreported."
         },
         {
           "name": "macOS",
@@ -147,8 +152,7 @@
           "failed": 0,
           "skipped": 0
         }
-      ],
-      "checkedAt": "2026-11-17T14:21:14Z"
+      ]
     }
   },
   "gates": [
@@ -184,8 +188,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Verify the original R8 platform run before B7 acceptance",
-      "reason": "Verified wait: original Windows134088694233 remains in Test at14:21UTC, CI44097583475 attempt1/ba9afa7. Its in-progress downloadable log returned404/BlobNotFound, not a terminal test result. Linux/macOS each verified11suites/1,685/0/0 and Release/build/freshness. Continue checking the original Windows job until terminal, then verify its complete log and separate diagnostics before B7 acceptance. No restart or local runtime."
+      "title": "Measure Windows initialization failure before changing its guard",
+      "reason": "Original CI is terminal: Windows1469/1 plus unknown Store verdict, Unix1685/0 each. Author bounded test-only expected/raw-displaced failure diagnostics before owned cleanup; fixed scalar logs/private raw buffers and original exception. Freeze/review, then one local runtime. Root45minute aggregate budget closes both reviews but does not fix Host. No unchanged retry or broad ACL relaxation; full changed-source Windows/CI remains required."
     },
     {
       "task": "C7",
@@ -202,7 +206,7 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Reviewed R8 Store acceptance is integrated; full Store215 passes standaloneRelease and within complete local1,685. The small fixture solution-mapping correction closes both reviews and passes actual full Release build plus legacy1/0 probe. Immutable historical inputs/production unchanged; new-source platform and B7/live/later integration remain open.",
+      "summary": "Local Store215 and Unix215 pass, but current Windows Store result is unreported because its suite was cut off by the overall30minute CI budget. Reviewed45minute budget is local/unpublished. No Store/native failure cause inferred; B7 Host diagnosis and full Windows proof remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Implementation and two-file wiring reviews closed; fullStore215, complete local1,685 and correctedRelease legacy1/0 verified. Platform pending.",
@@ -325,11 +329,11 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Full integrated Host211 and complete local1,685 pass with both reviews closed. Corrected fixture solution wiring passes fullRelease build/affectedlegacy probe. Current-source CI and full B7/live/whole-track acceptance remain open.",
+      "summary": "Original R8 CI Windows has210Host passes/1clone-case initializer failure; UnixHost211 passes. Displaced-ACL field difference is unknown. Bounded failure diagnostics are active B7 work; no production guard change yet. Separate aggregate budget correction reviewed. Full B7/live/whole-track acceptance remains open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Closed at9755F5E4; corrected targeted2/0 and full integrated Host211 pass. Whole solution/platform pending.",
-        "design": "Closed at 9755F5E4; shared fixed query has a real Session/Packet/events positive control. Reuse disclosure verified; production unchanged.",
+        "correctness": "Prior R8 source/wiring reviews closed; new actual Windows initializer counterexample remains open. Test-only paired-metadata diagnostic audit active; no guard relaxation justified.",
+        "design": "CI30?45 aggregate budget exact-source review closed, preserving all per-test/assertion/privacy bounds. Host safe diagnostic plan accepted; implementation reviews pending.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
       "tasks": [
@@ -403,7 +407,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "Only active package. Local1,685/0, corrected Release build/legacy1/0 and both source/wiring reviews verified. Original CI44097583475 at ba9afa7 verifies Linux+macOS each11suites/1,685/0/0, build/freshness/fixtureRelease. Only Windows remains in Test. Twelve-case B7 exit still requires its actual exact-source result; C7/F8 blocked.",
+          "detail": "Only active package. Original CI44097583475/ba9afa7 failed: Unix1685/0 each, Windows1469/1 across ten suites; Store unknown after30min cutoff. New clone test fails at real initializer displaced-ACL guard214, before Relate/cloning; actual field difference unreported. Host-owned test-only diagnostics active; no production policy change. Reviewed45minute aggregate budget local/unpublished. Must measure/fix/review/verify complete changed-source CI; C7/F8 blocked.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1202,6 +1206,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Windows R8 failure retained; diagnosis is active",
+      "detail": "Original CI44097583475 terminal: Windows1469/1, Store unreported after aggregate timeout. Actual clone initialization fails at displaced-ACL admission; exact cause unreported. Safe test-only diagnostics and reviewed45minute CI budget are current work; no unchanged rerun or guard weakening."
+    },
     {
       "title": "R8 reviewed source is in current CI",
       "detail": "Original CI44097583475 at published ba9afa7 verifies Linux/macOS each11suites/1,685/0/0 plus corrected fixtureRelease/build/freshness. Windows is still testing; B7 remains open."

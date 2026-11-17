@@ -477,3 +477,45 @@ A further verified wait confirms Windows134088694233 still in Test at14:21UTC on
 attempt. One in-progress log read returned HTTP404/BlobNotFound; the job metadata remains live,
 so that response is not a test-failure or terminal-cleanup observation. Wait for terminal metadata
 before fetching its complete log. No source, runtime, CI restart or acceptance change is made.
+
+## Original Windows failure — current repair checkpoint
+
+Original CI44097583475 attempt1 is now terminal FAILURE at ba9afa7. Linux/macOS each remain
+verified1685/0/0; Windows134088694233 reports ten completed suite summaries with1,469passed/
+1failed/0skipped. Store has NO verdict: the overall Test step hits its30minute limit after Store
+starts. Do not add an inferred Store count, treat cancellation as a Store pass, or retry unchanged.
+Windows's separate initialization prerequisite actually passes58/58, with58 individual Passed
+lines; those are not added to the main-suite count. Full decoded Windows log and scoped observed
+summary are saved in `.relate/stable-reopen/ci-44097583475/windows-134088694233.{decoded.log,observed.json}`.
+
+The actual test failure is CleanGitCloneRestoresPublishedWordsAsImportedHistoryForAFreshMcpClient:
+InvalidDataException `initialization_conflict`, WorkspaceInitialization.ReplaceWindowsAsync:214,
+called by the real initializer at RealLedgerFlowTests:122. It occurs before Relate, approval or
+cloning. Source establishes rejection by displaced-backup ACL admission, before the retained
+publisher-handle setter. It does not report which descriptor field differs. Target1 `.mind/.gitignore`
+is the source-supported likely changed existing file; existing diagnostics primarily report
+target2 AGENTS under different ancestry. Paired actual CI descriptors were not retained before
+owned fixture disposal. A permission-policy cause or admissible normalization remains UNPROVED.
+
+The independent reviews agree on diagnostics first: compare immutable expected access with raw
+`.replaced.access` captured before privacy protection, emit only fixed bounded scalar comparison
+facts, and preserve original failures. No raw descriptors/SDDL/SIDs/paths/tokens/words are printed
+or uploaded. Author stable_reopen_app_audit is assigned the Host-owned worktree from740ac9d,
+preserving its old branch, for a test-only initializer failure wrapper, existing diagnostic-helper
+extension/meaningful tests and component note. Production guards, Contracts and actual Root data
+remain untouched. Raw evidence may be copied byte-exact only to a positively owned private ignored
+diagnostic leaf. No actual helper/runtime result is claimed yet.
+
+The separate measured aggregate-budget issue has a minimal Root correction: CI Test timeout30→45
+minutes plus one comment. Both exact source reviews close without findings at workflowSHA256
+6F8ECEBCC90D6998AE28AB5E59CFD8EB534B6BFD91A2047C7E90E8C49C967484. All11suites, serialized
+solution command, per-test5minute hang bound, no dumps, matrix/permissions/native reporting and
+all assertions remain unchanged. App330 actually passes in16m26 on this runner, versus11m02 in
+the accepted prior run; this is an aggregate budget correction, not a Host repair or proof that
+Store hung. The change is local/unpublished and must accompany reviewed changed-source evidence.
+
+The final native report is `not reported (no unique safe result)` and startup exit-before-readiness
+is not reported because there is no completed unique Store TRX. No recurrence, cause or fix of
+the older native incident is inferred. All original CI is terminal; no local runtime is active.
+Current B7 work is this bounded Windows initialization diagnosis, not a later phase or whole-track
+acceptance. New actual platform verification remains required after a reviewed meaningful change.

@@ -53,7 +53,8 @@ jobs:
         # The complete solution test below still runs after this prerequisite passes.
         run: dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj --configuration Release --no-build --no-restore --filter FullyQualifiedName~WindowsAccessDiagnosticsTests --logger "console;verbosity=normal"
       - name: Test
-        timeout-minutes: 30
+        timeout-minutes: 45
+        # The complete Windows suite exceeded 30 minutes; retain the per-test hang bound below.
         # Bound project-level resource overlap; tests retain their own concurrency coverage.
         # End an individual hung test without collecting memory dumps.
         run: dotnet test Constellate.slnx --configuration Release --no-build -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger "trx;LogFilePrefix=ci"

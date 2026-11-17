@@ -25,17 +25,20 @@ inside the Release solution. Both independent reviews approve one ordinary solut
 the corrected evidence note, with immutable code/resources/aliasing unchanged. Actual full Release
 build72922 now uses the fixture's Release path with0warnings/0errors; the affected legacy runtime
 probe passes1/0/0, and all282 revised-source hashes stay equal. Production C# is unchanged.
-Reviewed ba9afa7 is pushed without force to the approved private main. Original
-[CI44097583475](https://github.com/joslat/Constellate/actions/runs/44097583475) attempt1 is running
-at that exact SHA on Windows134088694233, macOS134088694625 and Linux134088694905. All three
-freshness steps pass. Linux and macOS each verify all11suites/1685passed/0failed/0skipped, clean
-build and the fixture's Release output. Windows is still testing. B7 and the live gate remain open.
+Original [CI44097583475](https://github.com/joslat/Constellate/actions/runs/44097583475) attempt1
+at pushed ba9afa7 is terminal failure: Unix each1685/0/0, Windows1469passed/1failed across ten
+reported suites and no Store verdict before the30minute aggregate cutoff. The clone case fails
+at actual initialization, WorkspaceInitialization:214 displaced-ACL admission, before Relate or
+cloning. Exact descriptor cause is unreported; no policy normalization is justified yet. Current
+work is a bounded test-only failure diagnostic in the Host worktree. Root's30→45minute aggregate
+CI budget correction closes both reviews while preserving all assertions/per-test5minute bounds.
+No new source is pushed or runtime started. B7/live/whole-track acceptance stays open.
 
 | Checkpoint | Current acceptance | Next work |
 |---|---|---|
 | Runtime, source loading and source-bound publication | Accepted prerequisite at cfd5678 | Preserve its scope/evidence |
 | File-edit composer approval | Accepted1244c36: both reviews, real controlled App-owner flow, complete local1671 and eachOS1671/0/0/build/freshness | Preserve accepted source and retained failures |
-| Stable reopening, restart/clone and fresh sessions | Local1685/0, both reviews and Release correction verified; original CI44097583475 running | Verify exact-source current CI before full B7 acceptance |
+| Stable reopening, restart/clone and fresh sessions | Local/Unix1685/0; original Windows initializer failure + aggregate cutoff retained | Measure descriptor admission, repair from evidence and verify complete changed-source CI |
 | Actual four-chat Copilot story | C7 blocked by observed quota rejection before tools/source | Changed supported availability and the saved joint live run |
 | Independent budget comparison | F8 independent supported same-account/window reference missing | Obtain and compare the actual reference |
 
@@ -581,13 +584,12 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Retain original CI44097583475 attempt1 at pushed ba9afa7 until terminal; all three platform
-   jobs: Linux/macOS1685/0 verified, Windows still testing; freshness passes on all. No local
-   runtime remains. Preserve complete local1685/0,
-   corrected Release build0warnings/errors and actual legacy1/0 proof at their recorded scopes.
-2. Verify decoded original CI logs: exact SHA, all11suites/1685 per OS, build/freshness and separate
-   Windows diagnostics. Finish the twelve-case usable-workflow exit before marking B7 complete.
-   Preserve original failures and the unknown native incident; no unchanged success retry.
+1. Finish and independently review bounded Host test-only initializer failure diagnostics. Grant
+   one serialized local runtime only after its exact scope is frozen. Capture safe expected/raw-
+   displaced comparisons before owned cleanup; no broad ACL normalization without measurement.
+2. Integrate reviewed diagnostics/correction with the reviewed45minute aggregate CI budget,
+   preserve original1469/1/incompleteStore evidence and obtain complete changed-source platform
+   results. Do not accept B7 from Unix/local greens or infer a native cause from missing Store TRX.
 3. Resume C7 only under changed supported availability with a reviewed bounded actual run. The
    completed HTTP402/QuotaExceeded attempt is retained; an unchanged retry is not progress.
 4. Obtain F8 supported independent same-account/window display evidence when available.
