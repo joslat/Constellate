@@ -472,3 +472,8 @@ each with `.decoded.log` and `.verified.json`. Decoded log newlines are normaliz
 the authoritative original source is each named GitHub job. No duplicate fetch, test or CI run
 is required to resume their verification. Windows134088694233 is freshly confirmed in its Test
 step on the same original attempt, with no terminal result or failed step yet reported.
+
+A further verified wait confirms Windows134088694233 still in Test at14:21UTC on the original
+attempt. One in-progress log read returned HTTP404/BlobNotFound; the job metadata remains live,
+so that response is not a test-failure or terminal-cleanup observation. Wait for terminal metadata
+before fetching its complete log. No source, runtime, CI restart or acceptance change is made.
