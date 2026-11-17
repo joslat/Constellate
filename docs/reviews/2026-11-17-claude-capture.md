@@ -225,3 +225,27 @@ Main. The only final-vs-executed delta is ClaudeSourceCapture.md, SHA
 687F92F0924A3784C2023439DFE292B7FA876E912B7ABE3EF85B7A9F4D93A0D5. This accepts the recorder
 component source, its142-test suite and closed reviews, not full C15 or the live phase. App
 integration and one opt-in actual writer composition can now proceed within this package.
+
+## Integrated core verification and remaining C15 work
+
+Root original97998 is running against clean Main10110112796eaada36befa654f9aadc193b9f573.
+Release solution build is terminal exit0 with0warnings/0errors. The original complete-solution
+test command remains active; no aggregate result is claimed. Source copies and313 tracked
+product/test/fixture/demo/config hashes, commands/logs/exits/TRX live in ignored
+`.relate/claude-capture/integrated-core-v1`. After successful tests the same script runs the
+authored no-window replay. Root owns the sole runtime slot and retains its original handle;
+the two downstream authors are source-only in their separate owned worktrees.
+
+The first integrated suite, CheckpointLab.Tests, reports61passed/0failed/0skipped; Root parses
+all61 individual outcomes. The App suite is currently running on the same original operation.
+This partial result does not replace the last complete1766 baseline or establish a new total.
+Root also reads the local19-now-a-waiting design reference; it is a design preview, not a
+running-App screenshot. No desktop/browser automation or native UI is involved.
+
+Track D's fresh App branch adapts the explicit SDK/CLI evidence cases and trusted launch,
+authority split, composer attribution and harness labels. Track C's fresh qualification branch
+adds a small explicit opt-in helper for one real Claude writer with production Host/Relate,
+private receipts/source and owned closure. It must stop before generated-source compilation;
+Root inspects those exact bytes first. The initial qualification may use explicitly synthetic
+Mind setup and cannot stand for the actual four-session or human-composer story. Both candidates
+need independent reviews and their affected checks. No model or native UI has run in this work.
