@@ -35,6 +35,13 @@ Both executable-contract reviews now close, including the narrow nullable-baseli
 verified unborn/missing-subtree is absent, Git errors are not absence, and real imported Origin
 still requires a recorded commit. Contracts131/0/0 passes again. Full integrated verification,
 replay and new reviewed-source CI remain before downstream use; A/B/D behavior is not implemented.
+Root freezes the reviewed typed/absence contract at fdef978; original full solution80575 is
+live under the normal owner context. Retain that operation. Integrated counts/replay/platform
+acceptance for the new contract are pending; configuration's1438 result remains separately scoped.
+Original80575 then terminates0:11suites1,446/0/0, Contracts131. Authored replay10131 exits0:
+all21committed/Applied events, onlychat1stale, passing24-row check/expectedtrace/exactwords,
+UiInitialized=false; normal-owner CIM confirms exactchild46956 absent. Reviewed push/new CI
+is next before downstream implementation. No import/migration/model/UI action is claimed.
 
 - Latest full CI checkpoint d5ea0c3: [CI43990552428](https://github.com/joslat/Constellate/actions/runs/43990552428)
   attempt1 completes success. Windows133729699668, macOS133729699643 and Linux133729699223 each

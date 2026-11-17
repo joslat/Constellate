@@ -100,3 +100,23 @@ Both independent narrow rechecks close with no required findings and matching ha
 Verified absence, required actual imported-origin commit and all prior policy/code closures stand.
 No reviewer tests/runtime/actions. The typed contract is source-accepted; full integrated tests,
 authored replay and reviewed changed-source CI remain separate before downstream reliance.
+
+Root freezes reviewed typed/absence code at fdef978d0d2832a17b07dbc367e769473a12c8e1.
+Original full solution80575 is live under normal owner context:
+
+`dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger "console;verbosity=minimal"`
+
+Retain this original operation. No current full-solution/replay/platform result for the new
+contract is inferred from the prior configuration1438 checkpoint. No import/migration/model/UI.
+
+Original integrated80575 terminates0 at fdef978: exactly11suites, Fixture61/App297/Budget72/
+Checks31/Contracts131/Memory1(scaffold)/Host194/Mind6/AHP585/Hooks4/Store64, total1,446/0/0.
+The exact command above ran against the reviewed typed contract. Prior full build is0warnings/errors.
+
+`./demo/replay.ps1 -Verify -Moment Passing` original10131 terminates0. Root decodes complete
+JSON privately: Origin Authored design preview,21events, all receipts committed/projections
+Applied, onlychat1stale, passing24-row check and expected exact-word provenance, UiInitialized=false.
+Normal-owner read-only CIM confirms exactchild46956 absent. No raw canonical receipt array or
+private local data path is committed. This is not an actual recovery/harness execution.
+All Root local test/build/replay operations are terminal. Reviewed push/new platform acceptance
+remains before downstream use; schema2/import/composer/reopen are not implemented by these shapes.
