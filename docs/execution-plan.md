@@ -108,6 +108,13 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   Corrected policy27/0/0, affected109/0/0 and full Host194/0/0 are terminal; no worker test
   remains live. Raw buffers stay immutable and all other ordered bytes are exact. Three-path
   freeze and both final reviews precede Root integration/solution/replay/changed-source CI.
+  Frozen eeee852 closes both final reviews with no required findings. Root merge a351b28
+  preserves the exact3 reviewed paths; original full solution91920 is live. Retain that run;
+  integrated result, authored replay and corrected Windows/platform acceptance remain pending.
+  Original91920 now terminates0:11suites1,438/0/0, Host194. Authored replay32214 exits0 with
+  all21committed/Applied events, onlychat1stale, passing row24 check, expected trace/exactwords,
+  UiInitialized=false; normal-owner CIM confirms exact child68468 absent. No Root ACL/init,
+  harness/model, UI or reference action runs. Reviewed push/new Windows acceptance is next.
   [Current permission review](reviews/2026-11-17-inherited-permissions.md),
   [earlier configuration/CI chronology](reviews/2026-11-16-workspace-initialization.md).
   Full B7 still requires `.mind` restoration and stable App store reopening after this repair.
@@ -280,8 +287,8 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Finish the current B7 configuration slice: correct only the measured displaced inherited-marker
-   loss with bounded positive/negative regressions, then freeze/review/integrate/verify the candidate.
+1. Finish the current B7 configuration slice: publish the reviewed integrated backup correction
+   (1,438 local tests/authored replay), then verify actual Windows and all-platform acceptance.
    CI43984561184 is terminal: Unix1,386 each; Windows diagnostic5/1/0 is partial evidence.
    Correct only a demonstrated cause, then close platform acceptance before restoration/stable reopen.
 2. C7 remains blocked by the completed fixed-route HTTP402/QuotaExceeded experiment. Resume only

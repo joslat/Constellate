@@ -154,6 +154,12 @@ Original Unix full jobs remain live; no corrected Windows/full B7 acceptance yet
 Both Unix jobs later complete: macOS133720794365/Linux133720794153 each11suites1,411/0/0,
 Host167 and build/freshness. All original43987928758 jobs are terminal. Owner has one controlled
 descriptor-policy RED for the measured loss; corrected runner/full B7 acceptance remains pending.
+Candidate eeee852 then passes27 policy/109 affected/194 Host, closes both final source reviews,
+and is integrated byte-identically at a351b28. Original full solution91920 is live; retain it.
+Replay and actual changed-source Windows acceptance remain separate from source review.
+Original91920 then completes11suites1,438/0/0, Host194. Authored replay32214 passes21committed/
+Applied events/expected stale+trace facts/noUI, exactchild68468 absent. Reviewed push/new runner
+acceptance is next; full B7 restoration/stable reopen still follows configuration acceptance.
 The first sandbox Git ownership decline was a separate identity restriction. No global trust
 change, broad grant, recursive reset or historical-ACL reconstruction is used. See the
 [current permission review](reviews/2026-11-17-inherited-permissions.md) and

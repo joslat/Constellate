@@ -508,3 +508,24 @@ and final section disclose late-marker intent may be restored to planned policy.
 capability/framework/raw diagnostic output or broad ACL-CAS/effective-access/internal-cause claim.
 Reviewers perform no tests/runtime actions. Integration and changed-source Windows acceptance
 remain separate; full B7 remains open.
+
+Root records closed review evidence at2bfbe4f and merges eeee852 at
+a351b28470fbd53cea948d45abebc8b276bdb148. All three integrated paths are byte-identical to
+the reviewed candidate; there is no other source/test change. Original full solution91920
+is live under normal owner context:
+
+`dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger "console;verbosity=minimal"`
+
+Retain that original operation; no integrated result, replay or corrected runner acceptance
+is claimed yet. No actual Root ACL/init, harness/model, UI or reference-project action runs.
+
+Original full91920 terminates0 at a351b28: exactly11 suites, Fixture61/App297/Budget72/Checks31/
+Contracts123/Memory1(scaffold)/Host194/Mind6/AHP585/Hooks4/Store64;1,438/0/0 total. Exact command
+is above. This is complete local integrated verification, not actual Windows runner acceptance.
+
+`./demo/replay.ps1 -Verify -Moment Passing` original32214 terminates0. Root retains the complete
+output privately and decodes the full JSON: Origin Authored design preview,21events, every receipt
+committed and projection Applied, onlychat1stale, passing row24 check, expected trace/exactwords,
+UiInitialized=false. Normal-owner read-only CIM confirms exact Relate child68468 absent. No raw
+canonical receipt array or local data path is added to Git. This command executes no harness or
+recovery check. All Root local test/replay handles are terminal; reviewed push/new CI is next.
