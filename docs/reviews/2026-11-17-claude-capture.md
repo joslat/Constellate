@@ -375,3 +375,11 @@ the test-only b8a476d and note-only evidence update. Both narrow source re-revie
 source-v3 manifest hashes match. Corrected controlled tests are still unrun. App focused/headless
 verification receives the free serialized slot while that small correction is reviewed; C remains
 source-only until the App original terminates. No actual inference has occurred.
+
+App focused r1 original72800 terminates exit1 before test execution: NETSDK1004 says the newly
+referenced Hooks project has no project.assets.json in this App worktree. All30 pre/post hashes
+match; no TRX/tests or product compile-defect verdict is claimed. Evidence is in the App worktree's
+ignored `.relate/claude-app-focused-20261117-r1`. A fresh grant permits cached/offline restore
+against an owned empty local feed with NuGetAudit=false, then one unchanged-source focused
+attempt only if restore succeeds. No new package version, online fallback, full suite, model or
+native UI is authorized by that preparation. The App owner retains the serialized runtime.

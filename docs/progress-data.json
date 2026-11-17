@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "44d549c71017280a08a8305c7196a840f873abbf0147474b09ab0b6c4b0c7e72",
-  "updatedAt": "2026-11-17T22:34:34.8076169+00:00",
+  "sourceFingerprint": "8462ba740739163084757f8e3cd99f514a20840630e1cdcf60c1a5b63c2521c5",
+  "updatedAt": "2026-11-17T22:35:47.5523388+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 active: Claude lifecycle and exact source capture.",
-  "summary": "Goal active; Main1011011 complete1933/0/0/build/replay/313stablehashes remains accepted. App928a459/2aa6d0f source reviews close and focused controlled/headless verification now owns the runtime. Helper9/1 was before CLI creation; an equal-length native Git-only reproduction confirms the overly nested fixture path limit. Test-only short private parent1b4b678 closes both source re-reviews; corrected helper tests/model remain unrun. C15 technical exit and following actual same-phase four-session/human/check/provenance cohort remain open; portable B7/native/manual limitations retained.",
+  "summary": "Goal active; Main1011011 complete1933/0/0/build/replay/313stablehashes remains accepted. App928a459/2aa6d0f source reviews close and first focus stopped before tests because the new Hooks reference lacks restored assets. Offline cached restore plus unchanged-source focus now owns the runtime. Helper9/1 was before CLI creation; an equal-length native Git-only reproduction confirms the overly nested fixture path limit. Test-only short private parent1b4b678 closes both source re-reviews; corrected helper tests/model remain unrun. C15 technical exit and following actual same-phase four-session/human/check/provenance cohort remain open; portable B7/native/manual limitations retained.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -673,7 +673,7 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "App330 passes within complete1933 at1011011. New C15 Claude adapter928a459/2aa6d0f has both source reviews closed,30 hashes matched, but controlled/runtime/headless checks remain unrun. Actual human/model story, remaining views and native/manual acceptance stay open.",
+      "summary": "App330 passes in complete1933 at1011011. New adapter928a459/2aa6d0f closes both source reviews/all30hashes. Focusedr1 stops before tests at missing new Hooks assets; offline cached restore+focusedr2 follows. No new App test/headless/model/manual acceptance yet.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Final App source review closes at928a459/2aa6d0f with no required findings; all30 frozen paths match Root/reviewers. New14 controlled cases/builds remain unrun; no runtime or actual-story acceptance yet.",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Preparing cached assets for the new App reference",
+      "detail": "App original72800 exits1 before tests/TRX:NETSDK1004 missing Hooks project.assets.json.30sourcehashes unchanged. Fresh offline-cache restore + unchanged-source focused run is granted, with no new package versions/online fallback/model/UI. C helper stays frozen until App terminal."
+    },
     {
       "title": "Measured fixture path failure; narrow correction re-reviewed",
       "detail": "Equal-length239-char Git-only reproduction exits1 with Filename-too-long; no CLI/model starts. Original9/1 evidence retained. Test-only short private parent1b4b678 preserves strict proof/private ACLs; both source re-reviews close. App focused/headless now owns serialized runtime; corrected helper tests follow."
