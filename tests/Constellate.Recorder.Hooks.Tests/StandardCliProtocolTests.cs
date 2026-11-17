@@ -149,6 +149,21 @@ public sealed class StandardCliProtocolTests
         Assert.Null(protocol.Observation);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CodexDecisionIdAliasIsRejectedAtStartAndCompletion(bool completed)
+    {
+        var frames = Frames(StandardCliHarness.Codex).ToArray();
+        var protocol = new CliMindReadProtocol(StandardCliHarness.Codex, "qualification.rule");
+        protocol.Accept(frames[0]);
+        if (completed) protocol.Accept(frames[1]);
+        var frame = frames[completed ? 2 : 1].Replace("\"key\":", "\"decision_id\":", StringComparison.Ordinal);
+        Assert.Equal("standard_cli_protocol_invalid", Assert.Throws<InvalidDataException>(() => protocol.Accept(frame)).Message);
+        Assert.True(protocol.Failed);
+        Assert.Null(protocol.Observation);
+    }
+
     [Fact]
     public void GreetingFinalAnswerAndTerminalToolDoNotSupplyMindReadProof()
     {

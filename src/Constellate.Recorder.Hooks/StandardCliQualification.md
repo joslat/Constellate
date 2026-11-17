@@ -11,6 +11,9 @@ bearer remains in a named child environment variable. The descriptor contains no
 The prompt supplies only the decision key and an instruction to read it. The generated
 synthetic assumption exists in fixture memory and the private store, outside the empty
 workspace; it is not in the prompt, tool description or accessible workspace files.
+The Codex controller supplies the argument grammar as one JSON object serialized from
+that validated requested key. It gives no rule words, packet/revision answer or bearer.
+Claude's prompt bytes remain unchanged from its successful qualification.
 
 The executable is an explicit trusted absolute native path. The npm Claude wrapper was
 read to identify its installed native executable; it is not executed through a shell.
@@ -137,6 +140,22 @@ are removed. No custom provider, base URL, routing/auth change, automatic fallba
 controller retry replaces them. These retained failures are startup counterexamples,
 not auth/quota verdicts or proof of serving availability.
 
+At frozen `4aea8c3`, Root's changed-source Claude probe qualified: terminal exit 0 in
+9.6 s, Completed, correlated=true, bridgeClosed=true and qualified=true. Canonical
+before/after counts were two/four, with exactly one ToolReturned. This actual evidence
+is distinct from the synthetic suite and from model/provider serving assertions.
+
+The separate Codex probe at that source exited 1 in 9.3 s with InvalidProtocol and no
+packet. Its native started item named the correct server/tool and supplied the requested
+decision value under `decision_id`, with no required `key`; it had no native tool result.
+The Host schema/dispatcher and parser continue to require exactly `key`, with no alias.
+The controller previously named the decision/tool without giving argument grammar.
+Only Codex's hint now includes an exact JSON arguments object. The synthetic Codex child
+checks that object from actual stdin and uses its key for the real bridge call; an
+alternate-key integration case prevents silent hardcoding. Explicit alias rejection
+remains covered at both native started and completed items. This is a bounded prompt
+correction, not an auth/quota verdict or a guarantee of the next model's behavior.
+
 ## Verification
 
 Windows normal-owner focused Debug v2:
@@ -198,7 +217,24 @@ All prior lifecycle and real Host/bridge cases still pass. Nine pre/post hashes 
 this following note-only evidence update leaves all executable/config hashes unchanged.
 Exact source copies, log, exit, TRX and hashes remain ignored in the v5 obj leaf.
 
-Both final changed-source reviews, new changed-source actual probes and C14 acceptance
-remain pending. The v5 test command invokes no actual model mode.
+The v5 result covers `4aea8c3` and predates the Codex-only schema-hint correction.
+
+Windows normal-owner Codex-hint full Hooks Release v6 (original 50470, terminal exit 0):
+
+```text
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj --configuration Release --no-restore --logger 'trx;LogFileName=standard-cli-v6-codex-hint-release.trx' --results-directory <obj/standard-cli-verification/v6-codex-hint-release> --blame-hang-timeout 2m --blame-hang-dump-type none
+Passed 66, failed 0, skipped 0; exit 0; duration 13 s.
+```
+
+All 66 individual TRX outcomes are Passed. Five added cases cover two serialized-key
+hint variants (including quote/Unicode escaping), alias rejection at native start and
+completion, and an alternate-key stdin-to-real-Host/bridge journey. The original Claude
+prompt byte assertion and all prior cases pass. All nine pre/post hashes match; only
+this evidence note changes afterward. Exact source copies, log, exit, TRX and hashes
+remain ignored in the v6 obj leaf. This command invokes no actual model mode.
+
+Both final incremental source reviews remain pending, followed by one separately
+authorized changed-source Codex probe. The unchanged Claude qualification is retained
+without rerunning it. C14 remains open until Codex qualifies.
 No native UI, user store, old chat, SDK model,
 source write/full story, B7 repair, C15 work, macOS/Linux execution or hosted CI was run.

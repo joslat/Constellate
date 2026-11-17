@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Constellate.Contracts;
 using Constellate.Mind.Host;
 using ModelContextProtocol.Client;
 
@@ -18,13 +19,22 @@ internal static class SyntheticCliProgram
         {
             var mode = args[1];
             if (mode == "wait") { await Task.Delay(Timeout.InfiniteTimeSpan); return 0; }
-            _ = await Console.In.ReadToEndAsync();
+            var prompt = await Console.In.ReadToEndAsync();
             if (mode == "flood") { for (var i = 0; i < 1000; i++) await Console.Error.WriteAsync(new string('x', 1024)); return 0; }
             if (mode == "invalid") { Console.WriteLine("{invalid"); await Task.Delay(Timeout.InfiniteTimeSpan); return 0; }
             if (mode == "fail") { Console.Error.WriteLine("synthetic-private-error"); return 3; }
             if (mode != "read") return 2;
             var claude = args[2] == "claude";
             var promptKey = "qualification.rule";
+            if (!claude)
+            {
+                // Exercise the actual controller stdin rather than silently substituting a fixed request key.
+                using var hint = JsonDocument.Parse(prompt.Split('\n').Single(line => line.StartsWith('{')));
+                var arguments = hint.RootElement;
+                if (arguments.ValueKind != JsonValueKind.Object || arguments.EnumerateObject().Count() != 1 ||
+                    !arguments.TryGetProperty("key", out var key)) return 6;
+                promptKey = key.GetString()!; SceneEventValidation.Identifier(promptKey);
+            }
             var environment = StdioClientTransportOptions.GetDefaultEnvironmentVariables();
             environment[StandardCliLaunch.ConnectionVariable] = Environment.GetEnvironmentVariable(StandardCliLaunch.ConnectionVariable);
             environment[StandardCliLaunch.TokenVariable] = Environment.GetEnvironmentVariable(StandardCliLaunch.TokenVariable);

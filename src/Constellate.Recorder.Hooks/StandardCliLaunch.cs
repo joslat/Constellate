@@ -49,7 +49,10 @@ public sealed class StandardCliLaunch
     public string Directory { get; }
     public string WorkspaceDirectory { get; }
     internal string Configuration { get; }
-    internal string Prompt => "Read decision " + options.Key + " using the constellate read_decision tool. Use no other tools. Report the received revision identifier.";
+    internal string Prompt => options.Harness == StandardCliHarness.Codex
+        ? "Call the constellate server's read_decision tool once with exactly this JSON arguments object:\n" +
+            JsonSerializer.Serialize(new { key = options.Key }) + "\nUse no other tools. Report the revision identifier from the returned packet."
+        : "Read decision " + options.Key + " using the constellate read_decision tool. Use no other tools. Report the received revision identifier.";
     internal StandardCliOptions Options => options;
 
     private StandardCliLaunch(StandardCliOptions options, string directory)

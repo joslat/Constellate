@@ -33,6 +33,7 @@ public sealed class StandardCliRunTests
         Assert.False(launch.Prompt.Contains("Keep café", StringComparison.Ordinal));
         if (harness == StandardCliHarness.ClaudeCode)
         {
+            Assert.Equal("Read decision qualification.rule using the constellate read_decision tool. Use no other tools. Report the received revision identifier.", launch.Prompt);
             Assert.Contains("sonnet", args); Assert.Contains("low", args); Assert.Contains("--restricted", args);
             var deny = Array.IndexOf(args, "--disallowedTools");
             Assert.True(deny >= 0);
@@ -50,6 +51,22 @@ public sealed class StandardCliRunTests
             Assert.All(start.Environment.Keys, name => Assert.Contains(name, new[] { "PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "USERPROFILE", "HOME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "CODEX_HOME", StandardCliLaunch.ConnectionVariable, StandardCliLaunch.TokenVariable }, StringComparer.OrdinalIgnoreCase));
         }
         if (!OperatingSystem.IsWindows()) Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(launch.Directory));
+    }
+
+    [Theory]
+    [InlineData("qualification.rule")]
+    [InlineData("qualification.\"café\"\\boundary")]
+    public async Task CodexControllerHintContainsOnlyTheSerializedRequestedKey(string requestedKey)
+    {
+        var binding = StandardCliProtocolTests.Binding();
+        var launch = await PrepareAsync(StandardCliHarness.Codex, "fail", binding: binding, decisionKey: requestedKey);
+        var hint = Assert.Single(launch.Prompt.Split('\n'), line => line.StartsWith('{'));
+        using var document = JsonDocument.Parse(hint);
+        var property = Assert.Single(document.RootElement.EnumerateObject());
+        Assert.Equal("key", property.Name);
+        Assert.Equal(requestedKey, property.Value.GetString());
+        Assert.False(new[] { binding.Token, binding.Grant, binding.Workspace, binding.Session, binding.Endpoint.AbsoluteUri,
+            "Synthetic assumption", "revision:", "packet:" }.Any(value => launch.Prompt.Contains(value, StringComparison.Ordinal)), "controller-hint-sensitive-value");
     }
 
     [Theory]
@@ -155,15 +172,17 @@ public sealed class StandardCliRunTests
     }
 
     [Theory]
-    [InlineData(StandardCliHarness.ClaudeCode)]
-    [InlineData(StandardCliHarness.Codex)]
-    public async Task SyntheticNativeEventsMatchOneActualBridgeHostPacketAndImmutableCanonicalPrefix(StandardCliHarness harness)
+    [InlineData(StandardCliHarness.ClaudeCode, "qualification.rule")]
+    [InlineData(StandardCliHarness.Codex, "qualification.rule")]
+    [InlineData(StandardCliHarness.Codex, "qualification.alternate")]
+    public async Task SyntheticNativeEventsMatchOneActualBridgeHostPacketAndImmutableCanonicalPrefix(StandardCliHarness harness, string decisionKey)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60)); var ct = timeout.Token;
-        await using var fixture = await RealFixture.StartAsync(harness, ct);
+        await using var fixture = await RealFixture.StartAsync(harness, ct, decisionKey: decisionKey);
         var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
         Assert.DoesNotContain(before, item => item.Event.Session == "canonical-cli-session");
-        var launch = await PrepareAsync(harness, "read", binding: fixture.Binding);
+        var launch = await PrepareAsync(harness, "read", binding: fixture.Binding, decisionKey: decisionKey);
+        Assert.False(new[] { fixture.Rule.Text, fixture.Rule.Id, fixture.Binding.Token }.Any(value => launch.Prompt.Contains(value, StringComparison.Ordinal)), "controller-hint-sensitive-value");
         await using var run = new OwnedStandardCliRun(launch);
         var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var bridge = StandardCliQualification.ObserveBridgeAsync(launch.Directory, finished.Task, ct);
@@ -185,7 +204,7 @@ public sealed class StandardCliRunTests
         var observation = Assert.IsType<CliMindReadObservation>(result.Observation);
         Assert.NotEqual(fixture.Binding.Session, observation.NativeSession);
         var after = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
-        var receipt = CliMindReadCorrelation.Require(observation, fixture.Binding, harness, "qualification.rule", fixture.Rule, before, after);
+        var receipt = CliMindReadCorrelation.Require(observation, fixture.Binding, harness, decisionKey, fixture.Rule, before, after);
         Assert.Equal(before.Count + 2, after.Count);
         Assert.Equal(receipt, Assert.Single(after, item => item.Event.Kind == SceneKind.ToolReturned).Receipt);
         Assert.Equal(fixture.Rule.Text, observation.Packet.Includes.Single().Text);
@@ -194,9 +213,9 @@ public sealed class StandardCliRunTests
     }
 
     private static Task<StandardCliLaunch> PrepareAsync(StandardCliHarness harness, string mode, TimeSpan? timeout = null,
-        int limit = 1_048_576, StandardCliBinding? binding = null) => StandardCliLaunch.PrepareAsync(new(harness, Dotnet(), Dotnet(),
+        int limit = 1_048_576, StandardCliBinding? binding = null, string decisionKey = "qualification.rule") => StandardCliLaunch.PrepareAsync(new(harness, Dotnet(), Dotnet(),
             typeof(MindHost).Assembly.Location, Path.Combine(Checkout(), "tests", "Constellate.Recorder.Hooks.Tests", "obj", "standard-cli-private"),
-            "qualification.rule", binding ?? StandardCliProtocolTests.Binding())
+            decisionKey, binding ?? StandardCliProtocolTests.Binding())
         {
             Timeout = timeout ?? TimeSpan.FromSeconds(25), CaptureByteLimit = limit,
             ExecutablePrefix = [typeof(SyntheticCliProgram).Assembly.Location, "--synthetic-cli", mode, harness == StandardCliHarness.ClaudeCode ? "claude" : "codex"]
@@ -228,7 +247,7 @@ public sealed class StandardCliRunTests
         public StandardCliBinding Binding { get; } = binding;
         public Revision Rule { get; } = rule;
 
-        public static async Task<RealFixture> StartAsync(StandardCliHarness cli, CancellationToken ct, string? storeDirectory = null)
+        public static async Task<RealFixture> StartAsync(StandardCliHarness cli, CancellationToken ct, string? storeDirectory = null, string decisionKey = "qualification.rule")
         {
             var root = Checkout();
             var binary = Environment.GetEnvironmentVariable("CONSTELLATE_RELATE_BINARY");
@@ -250,7 +269,7 @@ public sealed class StandardCliRunTests
                 await store.RecordAsync(new(0, "synthetic-setup-start", DateTimeOffset.UtcNow, workspace, "synthetic-setup", harness,
                     SceneKind.SessionStarted, Observed.Observed, JsonSerializer.SerializeToElement(new { })),
                     new(workspace, "synthetic-setup", harness, "synthetic-fixture", Observed.Observed, EventCapabilities.Lifecycle), ct);
-                var rule = await store.ProposeRevisionAsync(new(workspace, "synthetic-setup"), "qualification.rule",
+                var rule = await store.ProposeRevisionAsync(new(workspace, "synthetic-setup"), decisionKey,
                     "Synthetic assumption: keep café 🌟.\r\nFresh value " + Convert.ToHexString(RandomNumberGenerator.GetBytes(24)), [], ct);
                 var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
                 host = await MindHost.StartAsync(store, new(workspace, [new SourceRegistration(token, "synthetic-cli-owner", session, harness, EventCapabilities.Lifecycle, true)]), ct);
