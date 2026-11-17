@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "fd94fe25028e79021c383dba89f7adbc9cb4182712dea09cdebddb57ed0a2118",
-  "updatedAt": "2026-11-17T00:47:43.6168923+00:00",
+  "sourceFingerprint": "76c437ed94ee45a35042c308029c5b46bb88b8254ec37ca34eca75f3edc03ddf",
+  "updatedAt": "2026-11-17T00:49:02.9658108+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Current phase: live Copilot. Reviewed backup correction passes1,438 tests and authored replay.",
-  "summary": "B7 remains sole active package. Both reviews close eeee852; Root merge a351b28 passes11suites1438/0/0, Host194. Authored replay32214 exits0 with21committed/Applied events, expected stale/trace facts and exact child68468 absent. Reviewed push/new Windows acceptance is next. Raw buffers/strict prechecks/finalsetter remain, late-marker ambiguity explicit. Full B7/C7/F8 remain open.",
+  "headline": "Current phase: live Copilot. Reviewed backup correction is pushed; acceptance CI running.",
+  "summary": "B7 remains sole active package. Reviewed d5ea0c3 is pushed; original CI43990552428 attempt1 is live on all3 OS. Local a351b28 passes1438/0/0 and authored replay32214 passes all21committed/Applied events with expected trace and child68468 absent. Actual corrected Windows/platform acceptance is pending. Raw buffers/strict prechecks/finalsetter remain; late-marker limit explicit. Full B7/C7/F8 remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -153,7 +153,7 @@
     {
       "task": "B7",
       "title": "Correct the measured final-setter marker and collect precise server flag facts",
-      "reason": "Both reviews close eeee852; Root a351b28 passes1438/0/0 and authored replay32214 passes21committed/Applied events with exactchild absent. Publish reviewed source/evidence to approved private main, then retain new original Windows CI for actual acceptance. Backup-only policy preserves other bytes/raw buffers/strict prechecks/finalsetter; late-marker limit documented. No Root ACL reset/later phase."
+      "reason": "Reviewed d5ea0c3 is pushed. Retain original CI43990552428 attempt1: Windows133729699668, macOS133729699643, Linux133729699223, all live. Decode exact test/build/freshness outcomes before platform acceptance; local1438/replay are complete. Backup-only policy preserves other bytes/raw buffers/strict prechecks/finalsetter and documents the late-marker limit. No Root ACL reset/later phase."
     },
     {
       "task": "C7",
@@ -368,7 +368,7 @@
           "id": "B7",
           "title": "Non-destructive init and connector configuration",
           "status": "active",
-          "detail": "Reviewed eeee852 adds only measured backup inherited-marker loss with exact other bytes/immutable raw buffers; plan/rechecks and finalsetter stay separate, late-marker ambiguity explicit. Both reviews close. Root a351b28 passes11suites1438/0/0 and authored21-event replay/trace/ownedcleanup. Corrected Windows/platform acceptance is next; full B7 restoration/stable reopen remain open.",
+          "detail": "Reviewed eeee852 adds only measured backup inherited-marker loss with exact other bytes/immutable raw buffers; plan/rechecks and finalsetter stay separate, late-marker ambiguity explicit. Both reviews close; local1438/replay/ownedcleanup pass. Reviewed d5ea0c3 is pushed and original CI43990552428 is live for actual Windows acceptance. Full B7 restoration/stable reopen remain open.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",

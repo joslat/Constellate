@@ -160,6 +160,9 @@ Replay and actual changed-source Windows acceptance remain separate from source 
 Original91920 then completes11suites1,438/0/0, Host194. Authored replay32214 passes21committed/
 Applied events/expected stale+trace facts/noUI, exactchild68468 absent. Reviewed push/new runner
 acceptance is next; full B7 restoration/stable reopen still follows configuration acceptance.
+Reviewed d5ea0c3 is now pushed; original CI43990552428 attempt1 is live on all3 platforms.
+Preserve Windows133729699668/macOS133729699643/Linux133729699223. Actual corrected platform
+acceptance remains pending; no later B7 restore/reopen stage starts before that acceptance.
 The first sandbox Git ownership decline was a separate identity restriction. No global trust
 change, broad grant, recursive reset or historical-ACL reconstruction is used. See the
 [current permission review](reviews/2026-11-17-inherited-permissions.md) and

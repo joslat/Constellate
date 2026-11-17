@@ -529,3 +529,12 @@ committed and projection Applied, onlychat1stale, passing row24 check, expected 
 UiInitialized=false. Normal-owner read-only CIM confirms exact Relate child68468 absent. No raw
 canonical receipt array or local data path is added to Git. This command executes no harness or
 recovery check. All Root local test/replay handles are terminal; reviewed push/new CI is next.
+
+Root commits complete integrated evidence at d5ea0c3b0d995a10783238db06c0aca68f47efde.
+`git push origin main` exits0 to the approved private destination without force, publishing
+2d4a530..d5ea0c3. Only the reviewed three Host paths and shared public evidence/tracker change;
+private buffers/helpers remain excluded. Original
+[CI43990552428](https://github.com/joslat/Constellate/actions/runs/43990552428), attempt1,
+is observed live at the exact pushed SHA: Windows133729699668, macOS133729699643,
+Linux133729699223. Retain those original jobs. Actual corrected Windows/platform acceptance
+and full B7 remain open. All local test/replay operations are terminal; no Root ACL/init/model/UI.
