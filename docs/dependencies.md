@@ -127,32 +127,28 @@ Readiness combines three independent checks: unfinished direct predecessors, an 
 gate, and an external blocker. Absence of a blocker never marks a task complete or starts it
 automatically. The task map is planning/readiness information, not a scheduler or a runtime trace.
 
-## Current work and small plan refinements
+## B7 checkpoints and status ownership
 
-**Current:** recorded/backend acceptance is verified; the live Copilot phase remains open.
-B7 startup is the sole active package, spanning A/B/D. Integrated prerequisite source/A4/composer
-and fixture code passes CI44013107870 at74bffed: 1,509 tests on each OS plus build/freshness.
-The isolated transaction core closes both reviews and92 Store tests; the Host adapter with
-reviewed pointer bounds passes209. The App candidate passes307, but its independent reviews
-require four corrections: source-history composition, operational exclusion, private new-store
-directories and a truthful imported-rule caption. Those corrections are active. Store's
-source-bound publisher is another bounded increment within B7, based on the accepted Core/Host
-source; it does not depend on the App corrections. Main remains schema1 pending coherent
-runtime/caller integration. Neither isolated test totals nor a green prerequisite CI closes B7.
+The [execution tracker current checkpoint](execution-plan.md#current-checkpoint) records current
+integration evidence. The [dashboard](progress.html), generated from progress-data.json, records
+current task/review/blocker states. This dependency map defines order and scope; it does not
+duplicate changing commit IDs, test totals or candidate statuses here. Detailed results belong
+in the linked review reports. Neither isolated test totals nor prerequisite CI alone closes B7.
 
-The remaining B7 order is explicit:
+B7 startup spans A/B/D. Its Store publisher can proceed independently of App correction work
+once its Core/Host prerequisites pass. Compatible runtime and callers must be integrated
+together; schema changes alone do not establish a working application.
 
-| Checkpoint | Status and exit evidence |
+| Checkpoint | Required exit evidence |
 |---|---|
-| Source loading, reconciliation and migration | Core/Host local gates accepted; fix and re-review App, then integrate the compatible schema/Core/Host/App and verify the integrated result |
+| Source loading, reconciliation and migration | Review and verify Core/Host/App, then integrate the compatible schema/Core/Host/App and verify the integrated result |
 | Source-bound publication | Implement/review dirty-vault protection and durable per-source retry/recovery; independent of App corrections after its Core prerequisites |
 | File-edit composer approval | After runtime and publication prerequisites, prove real candidate identity, exact human words and approval/publication semantics |
 | Stable reopen and fresh sessions | Prove restart/clone/reopen without invented history or automatic approval, then close B7 with integrated/platform evidence |
 
-Only work with passed direct prerequisites is eligible. B7 still advances the current live phase
-while C7 and F8 remain externally blocked. After B7, the next live-story acceptance work still
-needs C7's actual captured source; no later addition starts merely because B7 passes.
-The [execution tracker](execution-plan.md#current-checkpoint) is the current snapshot.
+Only work with passed direct prerequisites is eligible. B7 may advance the live phase while
+independent C7 or F8 inputs are blocked. Live-story acceptance still needs actual captured
+source and the independent gauge comparison; no later addition starts merely because B7 passes.
 
 The plan benefits from clearer checkpoints inside this package, rather than alphabetic whole-track
 completion. Keep one implementation package active; review and integrate each working increment,
@@ -162,7 +158,7 @@ provenance behavior stay in scope; optional additions stay behind the live gate.
 ### Earlier implementation chronology
 
 The following entries retain evidence of earlier transitions, including failures subsequently
-resolved. They are not current waiting conditions; the snapshot above takes precedence.
+resolved. They are not current waiting conditions; the linked current checkpoint takes precedence.
 
 The current work package is B7, not a move to the next delivery phase. Configuration/fixture
 source has both reviews closed and CI43972294710 atbe3c6b1 verifies1,373/0/0 on each OS.

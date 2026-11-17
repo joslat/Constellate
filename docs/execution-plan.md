@@ -47,17 +47,20 @@ Reviewed Main74bffed originalCI44013107870 attempt1 completes success: Windows13
 macOS133804540627 and Linux133804540360 each11suites/1,509/0/0/build/freshness, Windows58 extra
 diagnostics. This accepts the composer/source/A4/fixture prerequisite gates. A newer central
 pointer-bound fix212b266 passes13 focused tests and both reviews; isolated Host basecc6edf1 with
-that fix passes fullHost209/0/0 (original63563). App candidate5ac5147 passes307/0/0, but both
-reviews require source-history composition/origin retention, operational exclusion, private
-new-store directories and a truthful first-rule caption; owner corrections are active.
+that fix passes fullHost209/0/0 (original63563). App's corrected candidated0ecc1e freezes
+source-history composition/origin retention, operational exclusion, private new-store directories
+and a truthful first-rule caption, including the genuine pending-head regression. Stable
+production focused14 and full53451/311 pass. Correctness closes the four original findings but
+requires preserving valid branching ancestry currently dropped by scalar predecessors. App's
+bounded DAG repair, new freeze/full and both rechecks precede integration. Earlier runs remain
+scoped to their exact source; design acceptance is not inferred.
 Reviewed Main2deaf74 is now pushed to the approved private destination. Original
-[CI44016950772](https://github.com/joslat/Constellate/actions/runs/44016950772) attempt1 is live
+[CI44016950772](https://github.com/joslat/Constellate/actions/runs/44016950772) attempt1 completes success
 at exact2deaf74a19aa9d54efe742e06ea41927440acf95: Windows133817045174,
-macOS133817044946 and Linux133817045279. This verifies the newer pointer correction; retain
-these original jobs. No new platform result or isolated Core/App/Host acceptance is inferred.
-macOS133817044946 and Linux133817045279 now each complete11suites/1,512passed/0failed/0skipped
-plus build/freshness at the exact pushed SHA. Windows remains its original live job;
-all-platform acceptance waits.
+macOS133817044946 and Linux133817045279 each confirm11suites/1,512passed/0failed/0skipped
+plus build/freshness; Windows also passes58 initialization diagnostics. This closes the newer
+pointer correction's platform gate. Isolated schema2/Core/Host/App/publisher acceptance remains
+separate; no such runtime integration is inferred from this Main checkpoint.
 Current-source authored replay43956 exits0 with21 committed/Applied events, onlychat1 stale,
 the passing24-row check/expected provenance/exact words and UiInitialized=false. Owner-context
 CIM confirms exact Relate child46296 absent. This does not qualify actual Copilot source.
@@ -68,8 +71,8 @@ approval remains the following increment. Main schema2/caller/platform and full 
 | B7 checkpoint | Current state |
 |---|---|
 | Safe configuration and explicit restoration contracts | Prerequisites accepted across all platforms; newer pointer bounds reviewed/local13 |
-| Trusted source loading, reconciliation and schema migration | Core92/Host209 reviews and local proofs closed; four App corrections/rechecks and coherent Main/schema2 integration pending |
-| Source-bound publication | Store implementation active on accepted Core/Host base; dirty-vault and durable retry/recovery proofs required |
+| Trusted source loading, reconciliation and schema migration | Core92/Host209 local gates closed; App branching-history repair/new freeze/full/rechecks and coherent Main/schema2 integration pending |
+| Source-bound publication | Store seven-file code freeze; full82341 and design review active, correctness review required |
 | Real file-edit composer approval | Required after runtime and source-bound publication prerequisites |
 | Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
 

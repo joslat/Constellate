@@ -65,14 +65,21 @@ independently assigned within the same B7 package.
 ## Main pointer platform verification
 
 Reviewed Main2deaf74a19aa9d54efe742e06ea41927440acf95 is pushed without force to the approved
-private main branch. Original CI44016950772 attempt1 starts Windows133817045174,
-macOS133817044946 and Linux133817045279. Retain those jobs; platform acceptance is pending.
+private main branch. Original CI44016950772 attempt1 completes success: Windows133817045174,
+macOS133817044946 and Linux133817045279 all close successfully.
 This run includes the central pointer fix and documentation, not the isolated schema2/Core/
 Host adapter/App/publisher implementation. Earlier74bffed platform evidence remains separate.
 
-Decoded original macOS133817044946 and Linux133817045279 logs each confirm the exact pushed SHA,11 suites/1,512passed/
+Decoded original Windows133817045174, macOS133817044946 and Linux133817045279 logs each confirm
+the exact pushed SHA,11 suites/1,512passed/
 0failed/0skipped, build0warnings/errors and dashboard freshness. Store78 includes the three
-new pointer cases. Windows is still its original live job; no all-platform result yet.
+new pointer cases. Windows additionally passes58 initialization diagnostics (normal console
+summary Total tests58/Passed58 and successful initialization step). The pointer platform gate
+is closed; isolated Core/Host/App and full B7 acceptance remain open. Exact full-suite command:
+
+```powershell
+dotnet test Constellate.slnx --configuration Release --no-build -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger "trx;LogFilePrefix=ci"
+```
 
 Root also runs `./demo/replay.ps1 -Verify -Moment Passing` against this Main source. Original
 43956 terminates exit0:21 authored events all have committed receipts and Applied projection,
