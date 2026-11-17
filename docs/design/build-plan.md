@@ -6,6 +6,14 @@ This tab is the plan for the build, from Monday 16 November to the submission on
 
 ## The plan in short
 
+**17 November execution amendment:** the user confirmed that GitHub Actions minutes are
+exhausted for the month and directed using standard models in Claude Code and Codex. Follow
+the [reviewed CLI package](../tracks/C-standard-cli-qualification.md) and current execution
+tracker: qualify both with small Mind reads, complete the first live story on Claude Code,
+and keep full other-harness attachment in the later ordered phase. Local/native checks can
+replace hosted runner execution. The loop, platform requirements and fixed dates are unchanged.
+The original Copilot-first schedule below is historical where that amendment supersedes it.
+
 - **One loop first.** A rule is assumed, a check fails, an agent proposes a change, you approve it in your own words, a fresh chat reads the new rule, the check passes, and the path back to your words is on screen. Everything else waits until this works on one harness, GitHub Copilot.
 - **Contracts first, then eight tracks, most of them side by side.** The tracks share five small contracts and nothing else, so each can be built in its own worktree by its own agent session.
 - **Four fixed dates.** Friday 20 November: the loop runs from recorded events. Friday 27 November: the loop runs live on one harness, or the fallback entry is chosen. Friday 4 December: freeze. Thursday 10 December: submit, a day before the deadline.

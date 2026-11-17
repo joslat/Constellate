@@ -63,3 +63,20 @@ This authorizes publishing reviewed Constellate build commits to that establishe
 repository for integration and cross-platform CI without repeated destination questions.
 Preserve the existing secret/transcript/local-artifact exclusions and review requirements.
 It does not authorize publishing to another destination or sending messages to other people.
+
+## Local validation and standard-model harness order
+
+On 17 November the user confirmed that GitHub Actions are exhausted for the month and asked
+about Claude Code, Codex and GLM/BYOK. After confirming GLM is configured in VS Code chat, the
+user explicitly directed:
+
+> but we can use Claude Code as is with a normal model not too advanced to test and with codex with a normal model too
+
+Proceed with ordinary-model Claude Code and Codex qualification using existing logins. Use
+Sonnet at low effort and GPT-6.1 Sol at low reasoning effort per run; leave global preferences
+unchanged. Complete the first actual checkpoint story on Claude Code. Preserve Copilot and its
+failed evidence for later attachment; GLM/BYOK setup is optional. Hosted Actions is not a required
+service: equivalent local/native verification is valid, with honest source/OS scope and retained
+failures. Required platform execution, actual human approval and fixed dates remain in force.
+See the [bounded implementation brief](tracks/C-standard-cli-qualification.md) and
+[review record](reviews/2026-11-17-standard-cli-replan.md).

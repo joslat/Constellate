@@ -29,10 +29,16 @@ Do not ask the user to reapprove work covered by that delegation. Later user ins
 
 ## 2. Work in dependency order
 
-Complete the recorded loop first, then the live Copilot loop, then the additions in the build
+Complete the recorded loop first, then the first live harness loop, then the additions in the build
 plan. Use one worktree per track. Implementation agents may work independently only within
 their assigned source and test folders. The coordinating agent owns shared wiring and
 integration, and handles changes that cross track boundaries explicitly.
+
+The user's 17 November direction selects ordinary Claude Code and Codex models instead of
+waiting for Copilot quota or GLM setup. Follow the reviewed
+[standard CLI qualification](tracks/C-standard-cli-qualification.md): two small Mind-read
+qualifications, then the first complete story on Claude Code after C14 and B7 pass. Keep full
+other-harness attachment behind the ordered additions. This changes harness order, not the loop.
 
 Tracks A-H name owners, not alphabetical execution phases. Use the explicit
 [delivery/dependency map](dependencies.md) and dashboard predecessors/gates to choose eligible work.
@@ -113,6 +119,13 @@ integrated result. Exercise a real Relate binary for persistence behavior. Compa
 with the current screens above “Earlier set” in the Screens design and record those comparisons.
 A successful compilation alone does not establish completion.
 
+GitHub Actions is optional execution infrastructure. While its monthly allowance is exhausted,
+run required checks locally or on another available runner, recording exact source, OS,
+commands and outcomes. Native execution is required for an OS acceptance claim; cross-compilation
+alone is insufficient. Keep required platform acceptance before claiming those platforms shipped.
+Preserve and disposition known counterexamples; a local pass does not explain the earlier
+hosted Windows initialization refusal. Do not wait for Actions to reset before eligible work.
+
 Integrate daily as the build plan specifies. A day closes only when the recorded story still
 replays on the integration branch once the replay exists. Before that, report the missing replay
 acceptance explicitly. At each milestone, audit the whole loop across track boundaries, including
@@ -143,7 +156,7 @@ design data until a real recording replaces them.
 | Date (2026, Europe/Zurich) | Gate |
 |---|---|
 | 20 November | The loop from recorded events |
-| 27 November | The live Copilot loop, or the build plan's Relate Lens fallback |
+| 27 November | The first live harness loop (Claude Code), or the build plan's Relate Lens fallback |
 | 4 December | Feature freeze and a fresh recording on the frozen build |
 | 10 December | Submission |
 

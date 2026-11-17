@@ -2,7 +2,14 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: C7 actual source is quota-blocked. One fixed-route qualification ended; no retry follows.
+Current 17 November direction: C14 standard-model Claude Code/Codex Mind-read qualification is
+the active implementation package. Both CLI installations and existing logins are verified;
+the [bounded brief](C-standard-cli-qualification.md) has both independent plan reviews. Actual
+model reads remain unrun. C15 first-Claude source/story work waits for C14 and B7. Preserve
+Copilot C7 and its quota rejection for later attachment; GLM/BYOK is not a prerequisite.
+
+The following Copilot evidence remains scoped history, not the current first-harness schedule.
+C7 actual source is quota-blocked. One fixed-route qualification ended; no retry follows.
 Current integrated recorder has585 AHP+4 Hooks tests. Candidate e5bf6f6 passes both reviews;
 Root merge2aadb89 passes local11suites1328/0/0 and authored replay. Publishedb3caf23 current
 CI43953575912 passes11suites1328/0/0 plusfreshness on Windows,macOS,Linux; source accepted. Earlier

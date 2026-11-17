@@ -40,7 +40,7 @@
   'use strict';
   const data = JSON.parse(document.getElementById('progress-data').textContent);
   const labels = {done:'Verified',active:'In progress',review:'In review',blocked:'Blocked',planned:'Planned',deferred:'Deferred'};
-  const phases = {recorded:'Recorded loop',live:'Live Copilot',collaboration:'Ordered additions',release:'Release'};
+  const phases = {recorded:'Recorded loop',live:'First live harness',collaboration:'Ordered additions',release:'Release'};
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const badge = status => `<span class="badge ${status}"><span class="dot"></span>${labels[status]}</span>`;
   const safeHref = href => /^(?:\.\.\/|[a-zA-Z0-9_-])[^:\\]*$/.test(href) || href.startsWith('https://github.com/joslat/Constellate/') ? href : '#';

@@ -29,13 +29,20 @@ below; do not repeatedly stop for approval of delegated work. Record material de
 review/verify changes. Preserve the product's human composer-approval semantics, core loop,
 truthful observations and read-only reference policy.
 
+On 17 November the user confirmed hosted Actions minutes are exhausted and directed standard-model
+Claude Code and Codex testing. The first live loop now targets Claude Code, with small Codex
+qualification in the same phase; preserve Copilot for later attachment. Required verification can
+run locally or on another available runner. Follow `docs/tracks/C-standard-cli-qualification.md`
+and its review record; preserve unresolved failures and genuine platform acceptance requirements.
+
 Keep docs/progress-data.json and docs/progress.html current after each material update, following
 execution rule7. The user clarified that computer use was not requested; do not initiate UI
 automation or native UI launches without a later explicit request. Continue repository work/tests.
 
 ## The loop
 
-Everything else waits until this works on one harness, GitHub Copilot.
+Everything else waits until this works on one harness, now Claude Code under the user's
+17 November replan. The authored Copilot replay remains labelled as authored evidence.
 
 1. Chat 1 reads `import.checkpoint` and receives revision 1, an assumption. It writes `ImportBatch.cs`.
 2. Chat 2 reads `summary.format` and writes `SummaryExport.cs`. It is the control.

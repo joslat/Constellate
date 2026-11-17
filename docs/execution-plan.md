@@ -7,21 +7,28 @@ not approve contracts or change product scope.
 ## Current checkpoint
 
 **Finish delivery phases in order; A–H are component owners.** Recorded/backend gates are
-verified; the live Copilot phase remains active. No whole track is signed off. Use the
+verified; the first live harness phase remains active. No whole track is signed off. Use the
 [dependency graph](dependencies.md#delivery-graph) and [interactive task map](progress.html).
 
-**Delivery goal blocked on external inputs.** The third consecutive audit confirms the same
-Actions startup restriction with no newer run, all jobs terminal and no eligible independent
-task. C7 also needs changed supported Copilot availability; F8 needs an independent supported
-same-account/window budget reference. No tests or jobs remain running. The scope and fixed gates
-are unchanged; resume when a supported external change permits meaningful work. See the
-[blocked audit](reviews/2026-11-17-stable-reopen-acceptance.md#delivery-goal-blocked-audit).
+**C14 is the active implementation package after the user's 17 November replan.** Actions
+minutes are exhausted this month; the user directed ordinary Claude Code/Codex testing rather
+than GLM setup. Both installed CLIs report existing logins. Use Sonnet low and GPT-6.1 Sol low
+per run, preserving global preferences. Both independent reviews close on the
+[bounded brief](tracks/C-standard-cli-qualification.md); implementation is in the owned recorder
+worktree. Actual model/Mind reads, adapter acceptance and source reviews remain unrun/open.
 
-**B7 remains the current package and is blocked on hosted validation.** At reviewed source
+The first full live story now targets Claude Code. C14's isolated read qualification can proceed
+independently of B7. C15 implementation/preparation waits for both C14 and B7 acceptance.
+Copilot capture C7 and gauge comparison F8 remain tracked for later attachment; their original
+failures are retained. No loop step, human approval requirement, platform claim or date is cut.
+See the [replan review](reviews/2026-11-17-standard-cli-replan.md). The preceding blocked audit is
+historical after this new direction; it is not a reason to stop eligible qualification work.
+
+**B7 remains open on its Windows counterexample and remaining platform evidence.** At reviewed source
 d0e23a0, the complete local Windows run passed all 1,689 tests across 11 suites, with no failures
 or skips. All 282 tracked source hashes were unchanged. Correctness and design reviews close;
 the focused diagnostics and full Host suite also pass. The production guard is unchanged.
-Native/manual UI and the actual Copilot checkpoint workflow remain unrun.
+Native/manual UI and the actual first-harness checkpoint workflow remain unrun.
 
 Latest [diagnostic CI44107910687](https://github.com/joslat/Constellate/actions/runs/44107910687)
 at d0e23a0 is terminal with no job steps/tests: GitHub annotations report account-side Actions
@@ -31,10 +38,11 @@ admission refused before cloning, and the30minute aggregate limit expired. Exact
 is still unknown. Current local green is not a reproduced cause or policy fix. See the
 [R8 evidence/audit](reviews/2026-11-17-stable-reopen-acceptance.md) and its twelve-case mapping.
 
-No runtime remains live. Restore Actions availability before a justified original-source retry;
-collect paired diagnostic facts if admission fails. C7/F8 and their dependent cohort remain
-blocked, C9 needs B7, and later additions stay behind the live gate. No whole track or goal is
-complete, no deadline moves, and no old platform greens substitute for this source's validation.
+Actions is optional execution infrastructure. Use available local/native environments or runners
+for required checks; current-source OS claims still require actual matching execution. The
+hosted Windows refusal needs an evidence-backed disposition, not an invented cause or guard
+relaxation. C9/C15 need B7, and later additions stay behind the live gate. No whole track or goal
+is complete, no deadline moves, and no old platform greens substitute for current validation.
 
 ### Product assessment and review timing
 
@@ -45,7 +53,7 @@ usable review surfaces; they do not establish an actual model-produced workflow.
 
 Review each working increment now, using independent correctness/design reviews and integration
 checks through real process boundaries. Continue comparing controlled rendered views with the
-current designs. At the live-phase exit, review the complete four-chat workflow from launch to
+current designs. At the live-phase exit, review the complete four-session workflow from launch to
 passing check, including the control exporter, exact approval, stale holders and provenance.
 Native interaction/usability and current-source cross-platform checks remain separate acceptance
 requirements. Memory recall, hand-over, expanded harness support and delivery packaging are later
@@ -55,9 +63,10 @@ work. Test counts are evidence of exercised cases, not a completion percentage.
 |---|---|---|
 | Runtime, source loading and source-bound publication | Accepted prerequisite at cfd5678 | Preserve its scope/evidence |
 | File-edit composer approval | Accepted1244c36: both reviews, real controlled App-owner flow, complete local1671 and eachOS1671/0/0/build/freshness | Preserve accepted source and retained failures |
-| Stable reopening, restart/clone and fresh sessions | Current local1689/0; earlier Unix1685/0; hosted Windows failure retained and current hosted jobs unstarted | Restore Actions availability, measure descriptor admission and verify current-source platforms |
-| Actual four-chat Copilot story | C7 blocked by observed quota rejection before tools/source | Changed supported availability and the saved joint live run |
-| Independent budget comparison | F8 independent supported same-account/window reference missing | Obtain and compare the actual reference |
+| Standard-model CLI qualification | C14 brief has both reviews; both installations/existing logins verified | Implement/review isolated real Mind reads for Claude Code and Codex |
+| Stable reopening, restart/clone and fresh sessions | Current local1689/0; earlier Unix1685/0; hosted Windows failure retained | Disposition the Windows counterexample and verify required platforms on available environments |
+| Actual first-harness story | C15 planned on Claude Code, after C14 and B7 | Actual source, genuine composer approval, checks and saved joint live run |
+| Copilot capture / budget comparison | C7 quota failure and F8 independent-reference gap retained | Later Copilot attachment/claim evidence; not the first-Claude gate |
 
 Original local74556 at exact1244c36511bf5761e39060f34e67a67f3892810c passes11unique suites,
 1,671/0/0,exit0; every individual result and all258pre-run file hashes verify. Original
@@ -572,10 +581,10 @@ record the 15 November run. These are historical results, not checks rerun on 16
 | Track | State | Prerequisite | Acceptance evidence required |
 |---|---|---|---|
 | A Store | Accepted baseline204 tests; reviewed R8 additions integrated, full215 passes | R8 integrated/platform exit | Live persistence/recovery, later memory integration and release snapshot |
-| B Mind host | Full Host211+Mind6 pass in completed local1685; full B7 open | R8 platform and usable-workflow exit | Actual live tool/composer loop plus startup acceptance |
-| C Recorder |585 AHP+4 helper tests in main; actual source capture blocked | Changed supported availability after observed HTTP402/QuotaExceeded | Real Copilot events, calls/stops and exact file identities |
-| D App | Full corrected App330 passes within completed local1685 | B7 platform exit; actual model/human interaction | Actual live interaction, remaining views and required visual acceptance |
-| E Fixture/checks | Fixture61+Checks31 in accepted main | C7 actual session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
+| B Mind host | Host215+Mind6 pass in completed local1689; full B7 open | Windows counterexample disposition and scoped platform/workflow evidence | Actual live tool/composer loop plus startup acceptance |
+| C Recorder |585 AHP+4 helper tests in Main; C14 standard-model CLI adapter active | C14 source reviews and actual Claude/Codex Mind reads; C15 also needs B7 | First Claude source/story; later full Codex/Copilot attachment |
+| D App | Corrected App330 passes within completed local1689 | B7 exit; C15 actual model/human interaction | Actual live interaction, remaining views and required visual acceptance |
+| E Fixture/checks | Fixture61+Checks31 in accepted Main | C15 actual Claude session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | F3/F4 implementation and actual App acquisition verified;72 tests | F8 independent display comparison; later hand-over phase | Same-account/window gauge agreement; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
 | H Demo/submission | Initial one-command authored replay integrated/tested | Live recording; freeze for final packaging | New-user run, inspectable snapshot, platform builds and submission artifacts |
@@ -603,14 +612,17 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 1. Preserve terminal current-source local69383 (11suites/1689individualPassed/282unchanged files),
    reviewed diagnostics and original failed/unstarted CI evidence. No further local repeat is needed.
-2. Restore account-side Actions availability before a justified platform retry at reviewed d0e23a0.
-   Verify expected11suites/1689 per OS and separate62 Windows diagnostics; measure any refusal.
-   C7/F8 require their own changed supported inputs. Do not skip prerequisites or later-phase gates.
-3. Resume C7 only under changed supported availability with a reviewed bounded actual run. The
-   completed HTTP402/QuotaExceeded attempt is retained; an unchanged retry is not progress.
-4. Obtain F8 supported independent same-account/window display evidence when available.
-5. Complete and save the actual four-chat source/user/check story and its joint acceptances.
-   Pass the live phase before starting sub-agents, worktrees, a second harness or later additions.
+2. Finish the bounded C14 adapter/tests, freeze and independently review it, then qualify one real
+   Mind read through each installed standard-model CLI. Preserve separate outcomes and owned
+   shutdown evidence. Existing login alone is not model admission or a successful rule read.
+3. Disposition B7's original Windows initialization counterexample using measured facts and run
+   required current-source checks on available local/native environments or runners. Actions
+   itself is optional. Preserve platform omissions rather than relabelling old results current.
+4. Only after C14 and B7 acceptance, implement C15 Claude Code capture and complete/save the actual
+   four-session source/human/check/provenance cohort. No C15 active preparation before both pass.
+5. Preserve later C7 Copilot capture and F8 independent account-reference requirements. Their
+   failures do not block first-Claude qualification; do not retry unchanged rejected requests.
+   Pass the live phase before full sub-agents, worktrees, other-harness attachment or later additions.
 
 All eight track briefs now exist, including [C](tracks/C-recorder.md),
 [F](tracks/F-budget-and-handover.md), [G](tracks/G-memory.md) and
@@ -625,8 +637,8 @@ then repeat at each usable workflow and phase exit. Do not wait for every view t
 review the
 implemented recorded views and controlled interactions during the current checkpoint, using
 the existing real App/Host/Relate integration tests and headless design comparisons. Preserve
-the distinction between a controlled coding connector and actual Copilot execution. Resolve the
-current readback failure before advancing its dependent acceptance.
+the distinction between a controlled coding connector and actual harness execution. Disposition
+the current Windows initialization counterexample before advancing dependent B7 acceptance.
 
 At B7's exit, review the complete available workflow across opening an existing mind, observing
 an edit, selecting/approving exact words, publishing, closing/reopening and fresh-session reads.

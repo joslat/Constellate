@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "b9d2a450dae305cdb0ef5934b433c8cf0715fab7108bc34868f714850cf05b8b",
-  "updatedAt": "2026-11-17T15:28:54.3449108+00:00",
+  "sourceFingerprint": "60e28b6ab8c4433b7b7e3d48c0e5316dea1651c39c3d7ceec58dce79052a8954",
+  "updatedAt": "2026-11-17T16:33:56.1648448+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Delivery blocked: external inputs needed for the live Copilot phase.",
-  "summary": "Delivery is blocked after three consecutive external-blocker audits. The recorded/backend loop and controlled desktop workflows have integration coverage; all 1,689 current local Windows tests pass. Current-source hosted jobs never started because of an account-side Actions restriction. Actual Copilot capture needs changed supported quota availability, and budget comparison needs an independent account reference. No eligible independent task or running job remains; no whole track is accepted.",
+  "headline": "Live phase: qualify Claude Code and Codex with standard models.",
+  "summary": "The user selected ordinary Claude Code and Codex models. Both installed CLIs report existing logins; actual model/Mind reads remain unrun. C14 is the active reviewed implementation package. Claude Code will carry the first full story after C14 and B7 pass. Local/native checks replace Actions as needed; the Windows initialization counterexample and platform omissions remain open. No whole track is accepted.",
   "goal": {
-    "status": "blocked",
-    "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
+    "status": "active",
+    "text": "Deliver tracks A-H autonomously; qualify standard-model CLIs, complete the first live story on Claude Code, preserve full reviews and delivery evidence.",
     "rules": "execution-rules.md",
     "authority": "build-authority.md"
   },
@@ -118,10 +118,10 @@
     },
     {
       "id": "live",
-      "title": "Live Copilot loop",
+      "title": "First live harness loop",
       "date": "2026-11-27",
       "state": "open",
-      "note": "Four actual chats, a saved run and the user's rule provenance. Relate Lens fallback remains available at the gate."
+      "note": "First full story on Claude Code after C14 and B7; actual human approval, source/check provenance and saved run. Fixed 27 November gate."
     },
     {
       "id": "freeze",
@@ -140,19 +140,19 @@
   ],
   "next": [
     {
+      "task": "C14",
+      "title": "Qualify standard-model Claude Code and Codex Mind reads",
+      "reason": "Both logins are verified. The brief has both independent reviews; a bounded Hooks adapter and meaningful tests are being implemented before source reviews and actual calls. Use Sonnet low and GPT-6.1 Sol low per run; no GLM setup or global model change."
+    },
+    {
       "task": "B7",
-      "title": "Restore Actions availability for current-source platform validation",
-      "reason": "Local verification is complete. GitHub rejected run 44107910687 before startup for account billing/spending availability. After availability is restored, verify the reviewed source on Windows, macOS and Linux, and inspect the preserved diagnostic facts if initialization refuses. The production guard remains unchanged; dependent phases wait for acceptance."
+      "title": "Disposition the Windows initialization counterexample and remaining platform evidence",
+      "reason": "Current local Windows 1,689/0/0 is verified. Actions is optional infrastructure; use available local/native execution. Preserve the unknown hosted refusal rather than treating a provider change as a fix. B7 remains a prerequisite for C15."
     },
     {
-      "task": "C7",
-      "title": "Resume actual source only when availability changes",
-      "reason": "The single reviewed fixed-route attempt returned quota HTTP402 before tools/source. Preserve it and stop this experiment; no unchanged retry, model fallback or billing/account change."
-    },
-    {
-      "task": "F8",
-      "title": "Obtain an independent supported account-display comparison",
-      "reason": "The gauge and actual acquisition are verified; supported same-account/window reference evidence remains unavailable. The full live gate stays open."
+      "task": "C15",
+      "title": "Capture the first Claude Code checkpoint story after prerequisites pass",
+      "reason": "Planned only. Requires both C14 and B7 acceptance before implementation/preparation. Keep the four real sessions, control exporter, genuine composer approval, recovery checks and provenance."
     }
   ],
   "tracks": [
@@ -229,12 +229,12 @@
           "id": "A6",
           "title": "Exercise complete live persistence/recovery",
           "status": "planned",
-          "detail": "Requires the actual session and approval/capture path.",
+          "detail": "Requires the actual Claude Code session, approval/capture and recovery cohort after C14/B7/C15 prerequisites.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
             "A5",
-            "C7",
+            "C15",
             "D4",
             "E5"
           ],
@@ -360,7 +360,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "blocked",
-          "detail": "Blocked on hosted validation. Reviewed source d0e23a0 passes all 1,689 local tests with 282 source hashes unchanged. Run 44107910687 never started because of an account-side Actions restriction. The earlier hosted Windows initialization refusal remains unresolved and its Store suite had no verdict. Production guard is unchanged. Restore Actions availability and obtain current-source platform evidence; actual Copilot and budget-comparison gates remain separate.",
+          "detail": "Current local Windows 1,689 tests pass. The earlier hosted Windows initialization refusal remains unresolved and current macOS/Linux execution is missing. Required evidence can run locally or on another runner; Actions availability is not a product dependency. C14 isolated Mind-read qualification may proceed; C15 waits for B7 acceptance.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -389,10 +389,11 @@
           ],
           "requiresGate": "backend",
           "blocker": {
-            "reason": "GitHub Actions rejected all current-source jobs before setup for an account billing/spending restriction. The prior hosted Windows initializer refusal lacks paired metadata; current local success does not reproduce or resolve it. No new platform tests ran.",
-            "unblocksWhen": "Restore supported Actions availability through the account, then run the reviewed diagnostic source with complete three-platform tests and separate Windows prerequisites. Read fixed paired facts if admission refuses; repair only from measured evidence. Do not substitute prior-source platform greens or weaken the guard.",
+            "reason": "The earlier Windows initialization counterexample lacks matching paired descriptor facts and an evidence-backed disposition. Current-source native platform acceptance remains incomplete. Monthly Actions exhaustion limits one runner provider, not local verification.",
+            "unblocksWhen": "Obtain an evidence-backed disposition of the Windows counterexample and required scoped execution using available local/native environments or runners. Preserve unresolved platform omissions and do not infer a fix from the existing local pass. GitHub Actions itself need not be restored.",
             "evidence": [
-              "reviews/2026-11-17-stable-reopen-acceptance.md"
+              "reviews/2026-11-17-stable-reopen-acceptance.md",
+              "reviews/2026-11-17-standard-cli-replan.md"
             ]
           }
         },
@@ -400,12 +401,12 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "planned",
-          "detail": "The backend exit gate and D10 public workflow implementation are verified. The complete four-chat run still needs actual captured source, the user's real composer approval, passing checks and saved live evidence. C7's quota rejection prevents that run; it remains part of the joint live acceptance work.",
+          "detail": "Requires actual Claude Code source/capture, genuine composer approval, passing checks and saved live evidence. C14 and B7 precede C15; controlled source tests alone do not close the joint live cohort.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
             "B6",
-            "C7",
+            "C15",
             "D4",
             "E5",
             "D10"
@@ -430,12 +431,12 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Reviewed fixture correction ab1a3f5 passes Main52/owner585 and all-platformCI44013107870 withRecorder585 each. Original500ms failure/scheduling uncertainty remains recorded; production deadlines/refusal/ownership are unchanged. Actual capture stays separately blocked by observed HTTP402/QuotaExceeded.",
+      "summary": "C14 standard-model Claude Code/Codex qualification is active after both plan reviews. Existing logins are verified; no model call has run. Claude Code is first for the full live story. Preserve Copilot tests and quota failure for later attachment.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "test-only correction closed/Main52/platformRecorder585 pass",
-        "design": "test-only correction closed; original timing cause unconfirmed",
-        "report": "reviews/2026-11-17-ahp-cleanup-fixture.md"
+        "correctness": "C14/C15 plan review closed; one B7 dependency clarification fixed and re-reviewed. Implementation/actual qualification pending.",
+        "design": "Final plan review closed: small owned CLI adapter and existing Host/Relate/stdio contracts; no BYOK framework or full second-harness claim.",
+        "report": "reviews/2026-11-17-standard-cli-replan.md"
       },
       "tasks": [
         {
@@ -523,10 +524,10 @@
         },
         {
           "id": "C7",
-          "title": "Turns, tools, stops and exact file capture",
+          "title": "Copilot turns, tools, stops and exact file capture",
           "status": "blocked",
-          "detail": "One actual fixed-route qualification ended terminal exit 2: four prepared contexts, one acknowledged Importer send, matched quota error HTTP 402, no model MCP calls or file callbacks. Original execution/drain and owned closure settled; exact process scopes are empty. The execution remains Unconfirmed and no source was captured. Preserve all attempts; no retry, fallback or new candidate.",
-          "phase": "live",
+          "detail": "One actual fixed-route qualification ended terminal exit 2: four prepared contexts, one acknowledged Importer send, matched quota error HTTP 402, no model MCP calls or file callbacks. Original execution/drain and owned closure settled; exact process scopes are empty. The execution remains Unconfirmed and no source was captured. Preserve all attempts; no retry, fallback or new candidate. The user selected Claude Code for the first live story on 17 November. Retain this Copilot-specific requirement in the later attachment phase; its quota rejection does not block C14/C15.",
+          "phase": "collaboration",
           "evidence": [
             "reviews/2026-11-16-source-generation-probe.md",
             "reviews/2026-11-16-copilot-model-availability.md",
@@ -536,7 +537,7 @@
             "C13",
             "D5"
           ],
-          "requiresGate": "backend",
+          "requiresGate": "worktrees",
           "blocker": {
             "reason": "The ordinary fixed-route, readback-gated request returned HTTP 402 / QuotaExceeded before model Mind-tool work or source capture. The default-route rejection and all five original attempts are retained. This does not establish rejection of every model or the account billing regime.",
             "unblocksWhen": "A changed, supported availability condition permits a newly reviewed ordinary Copilot source run that yields correlated Mind work, an Applied file receipt, verified immutable bytes and confirmed owned closure. Do not retry the unchanged request or automatically choose another candidate or alter billing/account settings.",
@@ -550,11 +551,11 @@
           "id": "C8",
           "title": "Save the first complete live story",
           "status": "planned",
-          "detail": "Capture four real chats; retain honest origin and source versions.",
+          "detail": "Capture four real Claude Code sessions; retain honest origin, native observations and immutable source versions.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
-            "C7",
+            "C15",
             "D10",
             "E5"
           ],
@@ -581,7 +582,7 @@
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [
-            "C7"
+            "C15"
           ],
           "requiresGate": "live"
         },
@@ -593,21 +594,55 @@
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [
-            "C7"
+            "C15"
           ],
           "requiresGate": "subagents"
         },
         {
           "id": "C12",
-          "title": "Claude Code and Codex attachment",
+          "title": "Complete Codex and Copilot attachment",
           "status": "planned",
-          "detail": "Second harness first, then Codex's tools-level path.",
+          "detail": "Claude Code is the first full harness. Expand Codex beyond its small C14 read qualification and retain Copilot full capture/attachment requirements in this ordered phase.",
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [
-            "C9"
+            "C9",
+            "C7"
           ],
           "requiresGate": "worktrees"
+        },
+        {
+          "id": "C14",
+          "title": "Qualify standard-model CLI sessions and Mind reads",
+          "status": "active",
+          "detail": "Both CLI installations and existing logins are verified. The final brief closes both independent plan reviews. A small owned-process Hooks adapter is being implemented in the recorder worktree; frozen source reviews and both actual model/Mind-read outcomes remain required. No model call has run.",
+          "phase": "live",
+          "evidence": [
+            "tracks/C-standard-cli-qualification.md",
+            "reviews/2026-11-17-standard-cli-replan.md"
+          ],
+          "dependsOn": [
+            "B5",
+            "A5"
+          ],
+          "requiresGate": "backend"
+        },
+        {
+          "id": "C15",
+          "title": "Record Claude Code lifecycle, tools and exact source",
+          "status": "planned",
+          "detail": "After C14 and B7 acceptance only, implement actual Claude Code observations/source capture and contribute to the shared four-session/human/check/provenance cohort. No implementation or active preparation before both predecessors pass.",
+          "phase": "live",
+          "evidence": [
+            "tracks/C-standard-cli-qualification.md",
+            "reviews/2026-11-17-standard-cli-replan.md"
+          ],
+          "dependsOn": [
+            "C14",
+            "B7",
+            "D5"
+          ],
+          "requiresGate": "backend"
         }
       ]
     },
@@ -691,7 +726,7 @@
           "dependsOn": [
             "D4",
             "D10",
-            "C7"
+            "C15"
           ],
           "requiresGate": "backend"
         },
@@ -836,12 +871,12 @@
           "id": "E6",
           "title": "Check the actual live session-produced source",
           "status": "planned",
-          "detail": "Actual model-source qualification awaits C7 quota availability. The separate publication-resilience repair is reviewed/integrated; Fixture61 and full solution1257/0/0 pass. Original denial actor remains unknown. Controlled source tests do not close this actual-model milestone.",
+          "detail": "Check actual Claude Code session-produced source through the reviewed inspection/check runner. Requires C15. Controlled source tests and existing local suite counts do not prove this actual-model milestone.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
             "E5",
-            "C7",
+            "C15",
             "D5"
           ],
           "requiresGate": "backend"
@@ -952,15 +987,15 @@
           "id": "F8",
           "title": "Compare the gauge with supported Copilot account output",
           "status": "blocked",
-          "detail": "Required same-account/observation-window independent display comparison. Actual App acquisition is verified, but native account match and independent displayed agreement remain unproved. Connector lacks billing routes; existing CLI GETs return404 without proving cause. No computer use is authorized.",
-          "phase": "live",
+          "detail": "Required same-account/observation-window independent display comparison. Actual App acquisition is verified, but native account match and independent displayed agreement remain unproved. Connector lacks billing routes; existing CLI GETs return404 without proving cause. No computer use is authorized. This Copilot-specific comparison no longer blocks the first Claude Code story; no gauge-match claim is made until this evidence exists.",
+          "phase": "collaboration",
           "evidence": [
             "reviews/2026-11-16-observed-allowance.md"
           ],
           "dependsOn": [
             "F4"
           ],
-          "requiresGate": "backend",
+          "requiresGate": "worktrees",
           "blocker": {
             "reason": "No supported independently acquired same-account/current-window display reference is available. The connector cannot fetch those billing routes and existing authenticated CLI report GETs return404; neither identifies cause or establishes native account match.",
             "unblocksWhen": "Obtain a supported same-account/observation-window Copilot account reference and compare actual values, preserving units and time. User-provided source output or another already-authorized supported read can supply evidence; SDK-to-SDK equality and the App snapshot alone cannot.",
@@ -1166,6 +1201,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Standard-model Claude Code and Codex selected; Actions optional",
+      "detail": "User changed harness priority. Both CLI/login status checks pass. C14 plan has correctness/design closure at final CC26CC3E; implementation starts in the clean recorder worktree. B7 counterexample remains open, C15 waits for C14/B7, and actual calls remain unrun."
+    },
     {
       "title": "Delivery goal blocked after the third external-input audit",
       "detail": "Read-only GitHub checks confirm no newer run and all three diagnostic jobs terminal without steps. Dependency checks find no independent eligible task. Actions availability, supported Copilot source-route availability or an independent budget reference must change before meaningful work can resume. Current local 1,689/0/0, full scope and fixed gates are preserved."
@@ -2874,10 +2913,10 @@
     },
     {
       "id": "live",
-      "title": "Live Copilot loop",
+      "title": "First live harness loop",
       "state": "active",
       "tracks": "A / B / C / D / E / F / H",
-      "reason": "This phase requires actual Copilot four-chat/source/user evidence, full B7 startup/publication/file approval/reopen and F8 independent account comparison. Component increments and prerequisite CI do not close it. Current task/review outcomes are recorded above; C7/F8 blockers and the live exit gate must clear before later phases.",
+      "reason": "Claude Code is first under the 17 November user replan. Requires C14/C15, B7 acceptance, the actual four-session/user/check/provenance cohort and a saved recording. Copilot-specific capture/quota comparison are retained for later attachment, not prerequisites for the Claude story.",
       "dependsOn": [
         "backend"
       ]

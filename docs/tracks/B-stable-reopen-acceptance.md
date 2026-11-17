@@ -143,7 +143,11 @@ concrete exception before the fixture is created, and final implementation revie
 Freeze each owned final diff with hashes and commands/results. Obtain independent correctness
 and design reviews, fix required findings and re-review. Integrate compatible source only,
 verify meaningful affected/full components and the complete solution on the integrated result,
-retain authored replay proof for matching product source, and require current-source platform CI.
+retain authored replay proof for matching product source, and require current-source platform
+execution evidence. GitHub Actions is optional infrastructure under the user's 17 November
+direction; available local/native environments or another runner can execute the same required
+checks. Do not infer native OS execution from cross-compilation. Preserve and disposition the
+known hosted Windows counterexample; a runner-provider change is not a repair.
 Audit all twelve R8 cases and the usable open→edit→approve→publish→reopen/fresh-read workflow.
 Do not accept from isolated greens or from the two principal happy paths alone.
 

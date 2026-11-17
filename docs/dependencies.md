@@ -19,6 +19,14 @@ G's later retrieval/indexing layer.
 
 ## How work is selected
 
+The user's 17 November replan changes the first live harness to Claude Code, with a small
+standard-model Codex qualification in the same phase. GitHub Actions is optional runner
+infrastructure; required checks may run locally or on other available environments. See the
+[reviewed bounded package](tracks/C-standard-cli-qualification.md). C14 is isolated Mind-read
+qualification; C15 source/story implementation waits for both C14 and B7 acceptance. Copilot
+capture C7 and its independent gauge comparison F8 remain later requirements and preserve their
+original failures, without blocking the first-Claude story. No dates or core loop steps move.
+
 Finish one usable delivery phase before starting its successor. Within that phase, select the
 smallest package that removes the next obstacle to demonstrating the complete loop. Its owner
 implements it, two independent reviewers check correctness and design, and the coordinator
@@ -36,25 +44,18 @@ and evidence; planned tasks instead explain their predecessors and delivery phas
 
 | Open work | Why it belongs later | What releases it |
 |---|---|---|
-| A6: live persistence/recovery | Needs actual captured sessions, file versions and checks | C7's live source evidence, then the joint live run |
+| A6: live persistence/recovery | Needs actual captured sessions, file versions and checks | C15's actual Claude source evidence, then the joint live run |
 | A7: same-store memory | Tests the memory integration, not the core ledger alone | The ordered memory phase and G1/G2 |
-| B8 / C8 / D6 / E6 | Different checks on the same real checkpoint story | Actual source generation, followed by the four-chat run |
+| B8 / C8 / D6 / E6 | Different checks on the same real checkpoint story | C14 and B7, then C15 capture and the four-session Claude run |
 | C10-C12 | Add orchestration, worktrees and another harness | Each previous delivery phase passes first |
 | A9 / H4-H8 | Turn the frozen product into a reproducible release | Feature freeze and the release prerequisites |
 
-Parallelization is a permitted implementation technique inside the active package; it is not
-the reason for starting later features. Do not keep unrelated features active to make every
-track appear busy. The complete live story remains the phase priority. Its bounded source
-experiment has ended in provider quota rejection; B7 initialization is the remaining package
-within this same phase that can advance independently of C7 when its required validation is
-available. Its current blocker and acceptance state belong in the execution tracker. Preserve
-failed evidence and do not repeat an unchanged rejected request. The required independent gauge
-comparison remains separately open.
-
-C7 is task-blocked by the observed quota rejection. Its blocker clears only with actual source/
-capture evidence under changed supported availability, not a catalogue entry or a green test.
-B7 has verified B5/C2/C13 predecessors and the passed backend gate; it does not depend on C7.
-Working on B7 therefore advances this phase without starting a later addition or hiding C7.
+Keep one active implementation package. C14 advances the current phase using installed,
+logged-in standard-model CLIs and existing accepted Host/Relate/stdio transport. Its isolated
+test-store reads do not qualify B7 or close the live gate. The full C15 workflow remains behind
+B7's evidence-based acceptance. Preserve B7's Windows counterexample and missing platform proof;
+do not treat replacement of Actions as a source repair. C7's original quota rejection also stays
+visible; no unchanged rejected Copilot request is retried.
 
 An accepted component is reopened when a real counterexample contradicts its acceptance.
 A4's export-integrity repair is an example: it stayed inside the live phase and had to pass its
@@ -70,18 +71,21 @@ flowchart TD
     Recorded --> Backend[H9: integrated backend acceptance]
     Backend --> UI[D10: public live workflow]
     Backend --> Gauge[F3/F4: observed Copilot gauge]
-    Gauge --> Comparison[F8: independent account-display comparison]
-    Backend --> Actual[Actual Copilot source and four-chat run]
+    Gauge --> Comparison[F8: later Copilot account-display comparison]
+    Backend --> CLI[C14: small Claude and Codex Mind-read qualification]
     Backend --> Init[B7: safe initialization and stable reopen]
     Init --> Live
-    Quota[C7: source-route qualification] --> Actual
+    CLI --> Actual[C15: actual Claude source and four-session run]
+    Init --> Actual
     UI --> Actual
-    Actual --> Cohort[A6/B8/C7/C8/D6/E6: joint live evidence]
+    Actual --> Cohort[A6/B8/C8/D6/E6: joint live evidence]
     Cohort --> Live[Live gate: 27 November]
-    Comparison --> Live
+    Comparison --> Claim[Verified Copilot account-match claim]
     Live --> Runs[C10: sub-agents and runs]
     Runs --> Worktrees[C11: parallel worktrees]
-    Worktrees --> Harness[C12: second harness]
+    Worktrees --> Copilot[C7: later Copilot source capture]
+    Worktrees --> Harness[C12: complete Codex and Copilot attachment]
+    Copilot --> Harness
     Harness --> Handover[F5/F6/B9: budgets and hand-over]
     Handover --> Memory[G/A7/D8: same-store memory]
     Memory --> Presence[D11: Presence]
@@ -92,7 +96,7 @@ flowchart TD
 These arrows express delivery policy. Within a phase, direct technical predecessors determine
 which components can be worked on safely. Same-run acceptance tasks consume one actual evidence
 set; they do not require one another's whole-task completion in a circular order. For example,
-B6/C6, A6/B8/C8/D6/E6 and G4/D8 are joint verification cohorts.
+B6/C6, A6/B8/C15/C8/D6/E6 and G4/D8 are joint verification cohorts.
 
 Fixed gates do not move. Optional additions can advance only when verified or explicitly cut
 under the documented cut order. A cut is recorded as such; it is never counted as shipped work.
@@ -110,7 +114,7 @@ see its direct predecessors and successors. Each task also shows its required ph
 - **Blocked:** a concrete missing input, with a reason, unblock condition and evidence.
 - **Deferred:** an explicit policy/scope choice or superseded route, not an active critical-path blocker.
 
-C7 is blocked after bounded source-route qualification. Both the earlier default-route rejection
+C7 remains blocked for the later Copilot attachment after bounded source-route qualification. Both the earlier default-route rejection
 and the separately reviewed fixed-route attempt are retained. The latter prepares four contexts
 but receives HTTP402/QuotaExceeded before model Mind calls or source capture. It is terminal
 with original operations and owned closure settled. This does not prove every model unavailable;
@@ -147,9 +151,11 @@ together; schema changes alone do not establish a working application.
 | File-edit composer approval | After runtime and publication prerequisites, prove real candidate identity, exact human words and approval/publication semantics |
 | Stable reopen and fresh sessions | Prove restart/clone/reopen without invented history or automatic approval, then close B7 with integrated/platform evidence |
 
-Only work with passed direct prerequisites is eligible. B7 may advance the live phase while
-independent C7 or F8 inputs are blocked. Live-story acceptance still needs actual captured
-source and the independent gauge comparison; no later addition starts merely because B7 passes.
+Only work with passed direct prerequisites is eligible. C14 can advance while B7, later Copilot
+C7 or F8 inputs remain open. C15 waits for C14 and B7. The first-Claude live story still requires
+actual captured source and genuine human approval; no later addition starts merely because a
+read qualification or B7 passes. F8 is required for a Copilot account-match claim, not a Claude
+story. Keep unsupported usage facts labelled not reported rather than fabricating them.
 
 The plan benefits from clearer checkpoints inside this package, rather than alphabetic whole-track
 completion. Keep one implementation package active; review and integrate each working increment,
