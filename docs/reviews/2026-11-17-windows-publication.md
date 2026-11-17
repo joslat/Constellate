@@ -281,6 +281,19 @@ or unknown ancestors must not be restored over; repeated conflict must preserve 
 same original receipt and canonical event. These checks and affected verification are in progress;
 no correction is accepted and frozen reviews/full/integration remain pending.
 
+The fresh read-only correction86916 now terminates8passed/0failed/0skipped,exit0,1m2s.
+The five genuine boundary REDs pass with no setters or equality broadening. Root independently
+reads late-readonly-guards-green.trx:8executed/8passed/0failed/0error/0timeout/0notExecuted,
+outcomeCompleted. Final assertions additionally cover isolated-parent retry and explicit owned
+SourceRestore followed by stale-wrapper discard/new-wrapper recovery, preserving later carrier
+policy and original receipt/canonical event.
+
+Original82147 now runs the final affected publisher+Windows+five-existing-case filter with
+unique publication-guards-affected.trx/log/exit files. Source/tests stay frozen while it is live.
+The candidate has exactly four owned paths: MindExport.cs, MindPublicationAccess.cs,
+WindowsPublicationTests.cs and MindPublisher.md. On green the owner commits and reports hashes
+for both final source reviews. Full Store and integration remain held until those gates close.
+
 Keep source/branch checks, exact words, access protection, durable original receipts, newer
 bytes and publication fences intact. Do not reset workspace/global permissions, copy unrelated
 Host machinery, weaken conflict tests, change account/security settings or retry unchanged CI.

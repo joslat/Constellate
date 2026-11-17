@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "c88f2be5be51ea61dc2f66aa64e70418648a3a6ecb878b92060ed0a63ea55683",
-  "updatedAt": "2026-11-17T08:05:17.1799660+00:00",
+  "sourceFingerprint": "623d728b8ed7c605af19ec7b77c3ae9f1e081df67b5e71b5f067706eac47822b",
+  "updatedAt": "2026-11-17T08:08:09.4495409+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 is the only active package. Current CI still has19 Windows failures; Linux/macOS pass1,596 each. Creation passes5 and positive-parent cases pass3. Isolated98893 now reproduces5 genuine late parent/carrier/fence-restoration failures after verified actor changes. Owner adds fresh read-only boundary checks with strict comparisons unchanged. Affected green/freeze/reviews/full/new CI remain before acceptance; file approval/reopening wait. C7/F8 stay blocked.",
+  "summary": "B7 is the only active package. Current CI still has19 Windows failures; Linux/macOS pass1,596 each. Fresh read-only guard correction86916 passes8 cases after5 genuine boundary REDs; comparisons remain strict. Final affected82147 is live on frozen source/tests, then commit/both reviews/full Store/integration/new CI. No repair accepted and file approval/reopening wait. C7/F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -130,7 +130,7 @@
     {
       "task": "B7",
       "title": "Preserve source access through the backup move",
-      "reason": "Original98893 is terminal0pass/5genuinefail: positive isolated parent/carrier changes bypass late publication/restore guards. Add fresh read-only metadata checks at move/ACK/fallback boundaries, preserving later policy/same receipt/canonical. Then affectedgreen/freeze/both reviews/full Store/integration/new CI. No setter or equality broadening; currentCI19failure retained."
+      "reason": "Fresh read-only correction86916 passes8/0/0 after the5 genuine guard REDs. Retain final affected82147 through terminal on frozen code/tests; on green commit/hash for both final reviews, then full Store/integration/new CI. Same receipt/canonical and later policy preserved; no setter/equality broadening. CurrentCI19failure retained."
     },
     {
       "task": "C7",
@@ -147,11 +147,11 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Current CI has17 Windows Store failures. Checked-parent creation5 and positive-parent3 pass; isolated98893 now confirms5 genuine late metadata/fallback failures. Owner adds fresh read-only boundary checks; strict source/carrier equality unchanged. Affected/frozen reviews/full remain; whole A/B7 and exact CI attribution stay open.",
+      "summary": "Current CI has17 Windows Store failures. Fresh read-only guard correction passes8 after5 genuine boundary REDs; final affected82147 runs on frozen four-path candidate. Strict source/carrier equality unchanged. Commit/both reviews/full/integration remain; whole A/B7 and exact CI attribution stay open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "unfrozen topology findings confirmed by5 genuine boundary REDs; correction/final review pending",
-        "design": "prior stage repair reviewed; remaining Windows guard diagnosis active",
+        "correctness": "five boundary REDs now8-case green; final affected82147 live before frozen review",
+        "design": "four-path backup topology candidate frozen during affected82147; final review pending",
         "report": "reviews/2026-11-17-windows-publication.md"
       },
       "tasks": [
@@ -1142,6 +1142,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Read-only guard correction passes8; final affected run is active",
+      "detail": "Original86916 exits0/8passed/0failed/0skipped after five genuine guard REDs; saved TRX independently confirmed. Same-receipt/policy recovery assertions expanded. Final affected82147 is live with frozen4path source/tests; commit/hash/both reviews/full Store/integration/new CI remain. No setters or comparator widening."
+    },
     {
       "title": "Five genuine late-metadata and restore failures reproduced",
       "detail": "Original98893 exits1/0pass5fail/39s after positive noninheriting parent/carrier changes with protected accessible source data. All five expectConflict but reachSucceeded, confirming correctness boundary findings. Owner adds fresh read-only move/ACK/restore checks; no setter/equality widening. Prior actor fixture failures remain excluded."
