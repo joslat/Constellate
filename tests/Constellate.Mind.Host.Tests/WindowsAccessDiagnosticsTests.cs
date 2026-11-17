@@ -1,13 +1,188 @@
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text.Json;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Constellate.Mind.Host.Tests;
 
-/// <summary>Evidence only. No production permission decision uses this comparison or its generic mapping.</summary>
-public sealed class WindowsAccessDiagnosticsTests
+/// <summary>Fixed comparison evidence and narrowly scoped final-setter verification. Diagnostic mapping grants nothing.</summary>
+public sealed class WindowsAccessDiagnosticsTests(ITestOutputHelper output)
 {
+    [Fact]
+    public async Task ControlledLegacyInheritedShapeSurvivesRealPrivateBackupReplacement()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var repo = await WorkspaceInitializationTests.Repository.CreateAsync();
+        var before = await CreateLegacyTargetAsync(repo);
+        var target = repo.PathFor("AGENTS.md");
+        output.WriteLine("legacy_before:" + JsonSerializer.Serialize(Describe(before, before)));
+        var error = await Record.ExceptionAsync(async () => await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync());
+        var runs = Runs(repo.PathFor(".relate/init"));
+        var expected = runs.Length == 1 ? ReadSnapshot(Path.Combine(runs[0], "2.windows-expected-access")) : null;
+        var observed = runs.Length == 1 ? ReadSnapshot(Path.Combine(runs[0], "2.replaced.access")) : null;
+        var comparison = Describe(expected, observed);
+        output.WriteLine("legacy_after:" + JsonSerializer.Serialize(comparison));
+        output.WriteLine("legacy_publisher:" + JsonSerializer.Serialize(Describe(expected,
+            new FileInfo(target).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm())));
+        Assert.True(error is null, "controlled_legacy_init:" + JsonSerializer.Serialize(comparison));
+        Assert.True(comparison.ExactAccessSddlEqual);
+        Assert.Contains("<!-- constellate:begin -->", File.ReadAllText(target));
+        Assert.Equal(0, await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync());
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static async Task<byte[]> CreateLegacyTargetAsync(WorkspaceInitializationTests.Repository repo)
+    {
+        var target = repo.PathFor("AGENTS.md");
+        var parent = new DirectorySecurity();
+        parent.SetSecurityDescriptorSddlForm($"D:P(A;OICI;FA;;;{WindowsIdentity.GetCurrent().User!.Value})(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)", AccessControlSections.Access);
+        new DirectoryInfo(repo.Workspace).SetAccessControl(parent);
+        var access = new FileSecurity();
+        var templatePath = repo.PathFor("owned-inherited-template");
+        await File.WriteAllTextAsync(templatePath, "Synthetic inheritance template.");
+        var legacy = new RawSecurityDescriptor(new FileInfo(templatePath).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm(), 0);
+        legacy.SetFlags(legacy.ControlFlags & ~ControlFlags.DiscretionaryAclAutoInherited);
+        var legacyBytes = new byte[legacy.BinaryLength];
+        legacy.GetBinaryForm(legacyBytes, 0);
+        access.SetSecurityDescriptorBinaryForm(legacyBytes, AccessControlSections.Access);
+        using (var file = new FileInfo(target).Create(FileMode.CreateNew, FileSystemRights.FullControl, FileShare.None, 4096, FileOptions.None, access))
+        {
+            file.Write(System.Text.Encoding.UTF8.GetBytes("Synthetic legacy-inherited instructions.\n"));
+            file.Flush(flushToDisk: true);
+        }
+        return new FileInfo(target).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SetterMarkerAllowanceCannotAdmitAConcurrentPreflightOrBackupChange(bool afterRecheck)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var repo = await WorkspaceInitializationTests.Repository.CreateAsync();
+        var before = await CreateLegacyTargetAsync(repo);
+        var target = repo.PathFor("AGENTS.md");
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        void ChangeAccess()
+        {
+            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("windows_test_only");
+            var access = new FileSecurity(); access.SetSecurityDescriptorBinaryForm(before, AccessControlSections.Access);
+            new FileInfo(target).SetAccessControl(access);
+            var changed = new FileInfo(target).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+            var facts = Describe(before, changed);
+            Assert.False(facts.ExactAccessSddlEqual);
+            Assert.True(WorkspaceInitializationPlan.MatchesRestoredWindowsAccess(changed, before));
+        }
+        if (!afterRecheck) ChangeAccess();
+        await Assert.ThrowsAsync<InvalidDataException>(() => plan.ApplyAsync(CancellationToken.None, (id, boundary) =>
+        {
+            if (afterRecheck && id == 2 && boundary == WorkspaceInitializationPlan.Boundary.BeforePublish) ChangeAccess();
+        }));
+        Assert.False(File.Exists(repo.PathFor("CLAUDE.md")));
+        if (!afterRecheck) Assert.False(Directory.Exists(repo.PathFor(".relate")));
+        else
+        {
+            var run = Assert.Single(Runs(repo.PathFor(".relate/init")));
+            Assert.True(File.Exists(Path.Combine(run, "incomplete")));
+            Assert.False(Describe(ReadSnapshot(Path.Combine(run, "2.windows-expected-access")),
+                ReadSnapshot(Path.Combine(run, "2.replaced.access"))).ExactAccessSddlEqual);
+            Assert.True(new FileInfo(Path.Combine(run, "2.replaced")).GetAccessControl().AreAccessRulesProtected);
+        }
+    }
+
+    [Theory]
+    [InlineData("exact-legacy", true)]
+    [InlineData("exact-current", true)]
+    [InlineData("exact-protected", true)]
+    [InlineData("setter-addition", true)]
+    [InlineData("reverse", false)]
+    [InlineData("protected", false)]
+    [InlineData("null", false)]
+    [InlineData("inherit-request", false)]
+    [InlineData("other-control", false)]
+    [InlineData("inherited-flag", false)]
+    [InlineData("other-ace-flag", false)]
+    [InlineData("order", false)]
+    [InlineData("sid", false)]
+    [InlineData("mask", false)]
+    [InlineData("generic-only", false)]
+    [InlineData("deny", false)]
+    [InlineData("opaque", false)]
+    [InlineData("object", false)]
+    public void FinalSetterVerificationAllowsOnlyTheMeasuredOneWayMarkerConversion(string change, bool matches)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var original = new RawSecurityDescriptor("D:(A;ID;FR;;;WD)(A;ID;FW;;;AU)");
+        var observed = new RawSecurityDescriptor("D:AI(A;ID;FR;;;WD)(A;ID;FW;;;AU)");
+        switch (change)
+        {
+            case "exact-legacy": observed.SetFlags(original.ControlFlags); break;
+            case "exact-current": original.SetFlags(observed.ControlFlags); break;
+            case "exact-protected":
+                original.SetFlags(original.ControlFlags | ControlFlags.DiscretionaryAclProtected);
+                observed.SetFlags(original.ControlFlags); break;
+            case "setter-addition": break;
+            case "reverse": original.SetFlags(observed.ControlFlags); observed.SetFlags(observed.ControlFlags & ~ControlFlags.DiscretionaryAclAutoInherited); break;
+            case "protected":
+                original.SetFlags(original.ControlFlags | ControlFlags.DiscretionaryAclProtected);
+                observed.SetFlags(observed.ControlFlags | ControlFlags.DiscretionaryAclProtected); break;
+            case "null": original.DiscretionaryAcl = null; observed.DiscretionaryAcl = null; break;
+            case "inherit-request":
+                original.SetFlags(original.ControlFlags | ControlFlags.DiscretionaryAclAutoInheritRequired);
+                observed.SetFlags(observed.ControlFlags | ControlFlags.DiscretionaryAclAutoInheritRequired); break;
+            case "other-control": observed.SetFlags(observed.ControlFlags | ControlFlags.DiscretionaryAclDefaulted); break;
+            case "inherited-flag": observed.DiscretionaryAcl![0].AceFlags &= ~AceFlags.Inherited; break;
+            case "other-ace-flag": observed.DiscretionaryAcl![0].AceFlags |= AceFlags.InheritOnly; break;
+            case "order":
+                var first = observed.DiscretionaryAcl![0]; var second = observed.DiscretionaryAcl[1];
+                observed.DiscretionaryAcl[0] = second; observed.DiscretionaryAcl[1] = first; break;
+            case "sid": ((KnownAce)observed.DiscretionaryAcl![0]).SecurityIdentifier = new SecurityIdentifier(WellKnownSidType.AnonymousSid, null); break;
+            case "mask": ((KnownAce)observed.DiscretionaryAcl![0]).AccessMask = (int)FileSystemRights.FullControl; break;
+            case "generic-only": ((KnownAce)observed.DiscretionaryAcl![0]).AccessMask = unchecked((int)0x80000000); break;
+            case "deny": observed.DiscretionaryAcl![0] = new CommonAce(AceFlags.Inherited, AceQualifier.AccessDenied,
+                (int)FileSystemRights.Read, new SecurityIdentifier(WellKnownSidType.WorldSid, null), false, null); break;
+            case "opaque":
+                original.DiscretionaryAcl![0] = new CommonAce(AceFlags.Inherited, AceQualifier.AccessAllowed,
+                    (int)FileSystemRights.Read, new SecurityIdentifier(WellKnownSidType.WorldSid, null), true, [0, 0, 0, 0]);
+                observed.DiscretionaryAcl![0] = new CommonAce(AceFlags.Inherited, AceQualifier.AccessAllowed,
+                    (int)FileSystemRights.Read, new SecurityIdentifier(WellKnownSidType.WorldSid, null), true, [1, 0, 0, 0]); break;
+            case "object":
+                original.DiscretionaryAcl = new RawAcl(GenericAcl.AclRevisionDS, 1);
+                observed.DiscretionaryAcl = new RawAcl(GenericAcl.AclRevisionDS, 1);
+                original.DiscretionaryAcl.InsertAce(0, new ObjectAce(AceFlags.Inherited, AceQualifier.AccessAllowed,
+                    (int)FileSystemRights.Read, new SecurityIdentifier(WellKnownSidType.WorldSid, null), ObjectAceFlags.ObjectAceTypePresent,
+                    Guid.Empty, Guid.Empty, false, null));
+                observed.DiscretionaryAcl.InsertAce(0, new ObjectAce(AceFlags.Inherited, AceQualifier.AccessAllowed,
+                    (int)FileSystemRights.Read, new SecurityIdentifier(WellKnownSidType.WorldSid, null), ObjectAceFlags.ObjectAceTypePresent,
+                    new Guid("00000000-0000-0000-0000-000000000001"), Guid.Empty, false, null)); break;
+            default: throw new InvalidOperationException("unknown_controlled_case");
+        }
+        Assert.Equal(matches, WorkspaceInitializationPlan.MatchesRestoredWindowsAccess(Binary(observed), Binary(original)));
+    }
+
+    [Theory]
+    [InlineData("lost", true, 1, 0)]
+    [InlineData("added", true, 0, 1)]
+    [InlineData("other", false, 1, 0)]
+    [InlineData("same", true, 0, 0)]
+    public void FlagDeltaDiagnosticsSeparateInheritedMarkersFromAllOtherFlagBits(string change, bool otherFlagsEqual, int lost, int added)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var original = change == "added" ? "D:(A;;FR;;;WD)" : "D:(A;ID;FR;;;WD)";
+        var changed = change switch
+        {
+            "lost" => "D:(A;;FR;;;WD)", "added" or "same" => "D:(A;ID;FR;;;WD)",
+            "other" => "D:(A;IO;FR;;;WD)", _ => throw new InvalidOperationException("unknown_controlled_case")
+        };
+        var facts = Describe(Bytes(original), Bytes(changed));
+        Assert.Equal(otherFlagsEqual, facts.OtherFlagBitsEqual);
+        Assert.Equal(otherFlagsEqual && lost + added != 0, facts.OnlyInheritedFlagDifferences);
+        Assert.Equal(lost, facts.LostInheritedCount);
+        Assert.Equal(added, facts.AddedInheritedCount);
+    }
+
     [Fact]
     public async Task DefaultInheritedInitReportsOnlyFixedComparisonFactsOnFailure()
     {
@@ -100,6 +275,10 @@ public sealed class WindowsAccessDiagnosticsTests
         public int? ObservedInheritedCount { get; init; }
         public bool? OrderedTypesEqual { get; init; }
         public bool? OrderedFlagsEqual { get; init; }
+        public bool? OtherFlagBitsEqual { get; init; }
+        public bool? OnlyInheritedFlagDifferences { get; init; }
+        public int? LostInheritedCount { get; init; }
+        public int? AddedInheritedCount { get; init; }
         public bool? OrderedSidsEqual { get; init; }
         public bool? OrderedMasksEqual { get; init; }
         public bool? OrderedFileMappedMasksEqual { get; init; }
@@ -126,6 +305,12 @@ public sealed class WindowsAccessDiagnosticsTests
     private static byte[] Bytes(string sddl)
     {
         var descriptor = new RawSecurityDescriptor(sddl);
+        return Binary(descriptor);
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static byte[] Binary(RawSecurityDescriptor descriptor)
+    {
         var bytes = new byte[descriptor.BinaryLength];
         descriptor.GetBinaryForm(bytes, 0);
         return bytes;
@@ -147,12 +332,16 @@ public sealed class WindowsAccessDiagnosticsTests
             var equalCount = paired && a!.Count == b!.Count;
             var types = equalCount; var flags = equalCount; var sids = equalCount;
             var masks = equalCount; var mapped = equalCount; var other = equalCount; var supported = equalCount;
+            var otherFlagBits = equalCount; var lostInherited = 0; var addedInherited = 0;
             if (equalCount)
             {
                 for (var index = 0; index < a!.Count; index++)
                 {
                     types &= a[index].AceType == b![index].AceType;
                     flags &= a[index].AceFlags == b[index].AceFlags;
+                    otherFlagBits &= ((a[index].AceFlags ^ b[index].AceFlags) & ~AceFlags.Inherited) == 0;
+                    if ((a[index].AceFlags & AceFlags.Inherited) != 0 && (b[index].AceFlags & AceFlags.Inherited) == 0) lostInherited++;
+                    if ((a[index].AceFlags & AceFlags.Inherited) == 0 && (b[index].AceFlags & AceFlags.Inherited) != 0) addedInherited++;
                     if (a[index] is not QualifiedAce x || b[index] is not QualifiedAce y) { supported = false; continue; }
                     sids &= x.SecurityIdentifier.Equals(y.SecurityIdentifier);
                     masks &= x.AccessMask == y.AccessMask;
@@ -175,6 +364,8 @@ public sealed class WindowsAccessDiagnosticsTests
                 ExpectedInheritedCount = a?.Cast<GenericAce>().Count(ace => (ace.AceFlags & AceFlags.Inherited) != 0),
                 ObservedInheritedCount = b?.Cast<GenericAce>().Count(ace => (ace.AceFlags & AceFlags.Inherited) != 0),
                 OrderedTypesEqual = paired ? types : null, OrderedFlagsEqual = paired ? flags : null,
+                OtherFlagBitsEqual = equalCount ? otherFlagBits : null, OnlyInheritedFlagDifferences = equalCount ? !flags && otherFlagBits : null,
+                LostInheritedCount = equalCount ? lostInherited : null, AddedInheritedCount = equalCount ? addedInherited : null,
                 OrderedSidsEqual = supported ? sids : null, OrderedMasksEqual = supported ? masks : null,
                 OrderedFileMappedMasksEqual = supported ? mapped : null, OrderedOtherPayloadEqual = supported ? other : null,
                 SupportedAceShapes = equalCount ? supported : null,
