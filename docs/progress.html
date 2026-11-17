@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "4a84713ba460b1263618e93a4bd70576c26c06e7f7287e85b527d8a37f6c82dc",
-  "updatedAt": "2026-11-17T09:14:58.2243961+00:00",
+  "sourceFingerprint": "6d222bdff5315979152d3c2a1c4b65d6128d95b60fe583072b99a76cecf7cf31",
+  "updatedAt": "2026-11-17T09:36:02.8860390+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 is the only active package. Original CI44049215342 at reviewed1fe658e is terminal: Linux/macOS each1,624/0/0; Windows1,623/1/0. The sole failure is unprotected directory access preservation after successful publication. Store-owned diagnosis is active; cause is not yet proved. Local full1,624/replay/reviews remain separate evidence. File approval/reopening stay held; no whole track is complete. C7/F8 remain blocked.",
+  "summary": "B7 is the only active package. The test-only correction passes affected 83, full Store 173, Main focused 2 and authored replay; both source and handoff reviews close. Production/schema are unchanged. A new reviewed-source platform run is required; the previous CI's one Windows assertion failure stays recorded. File approval/reopening stay held. No whole track is complete; C7/F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -117,7 +117,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/44016950772",
-    "note": "This remains the last accepted all-platform build. Latest1fe658e/original44049215342 is terminal failure: Linux/macOS each1,624/0/0; Windows1,623/1/0, solely Store unprotected directory access preservation. All builds/freshness pass. Store diagnosis is active; source cause unproved. Local full/replay stay separate; file approval/reopen held. Memory1 is scaffold; full B7/live open.",
+    "note": "This remains the last accepted all-platform build. Latest1fe658e/original44049215342 is terminal failure: Linux/macOS each1,624/0/0; Windows1,623/1/0, solely the unprotected directory permission assertion. All builds/freshness pass. Reviewed test-only9831b1a passes focused2/affected83/fullStore173. Original runner descriptor details remain unreported. New integration/platform proof is required; file approval/reopen held. Memory1 is scaffold; full B7/live open.",
     "latest": {
       "revision": "1fe658e",
       "headSha": "1fe658e28240a24779eb60e9fa55d824086d512e",
@@ -165,8 +165,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Resolve the remaining Windows access-preservation failure",
-      "reason": "Original CI44049215342 at1fe658e is terminal. Windows133922502962 has1,623/1/0: PublicationPreservesDirectoryAndExistingConfigurationAccessWithoutAPostInstallSetter(false), directory_access_changed at line214, after export Succeeded. Linux/macOS each1,624/0/0. Store-owned diagnosis/reproduction is active; cause unproved. Preserve exact source/backup checks and do not rerun unchanged CI. File approval/reopen wait."
+      "title": "Publish the reviewed test correction and verify platforms",
+      "reason": "Acceptedfc96283 passes affected83/fullStore173, exact two-path Main integration/focused2, authored replay and both source/handoff reviews. Exact owned replay child68628 is absent; UI stays uninitialized. Production/schema are unchanged. Push to the approved private main and retain its original full platform run. Prior local full1,624 remains at1fe; no new full/platform verdict is inferred. File approval/reopen wait."
     },
     {
       "task": "C7",
@@ -183,11 +183,11 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Reviewed1fe658e passes local83/full173 Store/full1,624/replay/reviews. Terminal CI44049215342: Linux/macOS1,624/0/0; Windows1,623/1/0, solely unprotected directory access preservation. Store diagnosis is active; whole A/B7 remain open.",
+      "summary": "Reviewed test-onlyfc96283 passes affected83/fullStore173, Main focused2/authored replay and both source/handoff reviews. Production/schema are unchanged. A new exact-source platform run is required; prior CI44049215342's one Windows assertion failure stays recorded. Whole A/B7 stay open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "source and handoff reviews closed; affected83/full173 pass at dde2639/55eafd34",
-        "design": "prior source/handoff reviews closed; local full/replay pass; current Windows access-preservation failure requires diagnosis and renewed repair review",
+        "correctness": "current test-only source and handoff reviews closed; affected83/full173/Main2/replay pass; new platforms required",
+        "design": "current test-only source/handoff design/privacy reviews closed; production/schema unchanged; new platform gate held",
         "report": "reviews/2026-11-17-windows-publication.md"
       },
       "tasks": [
@@ -382,7 +382,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "One A/B/D package. Reviewed1fe658e passes local83/full173 Store/full1,624/cleanbuild/replay/reviews. Original CI44049215342 attempt1 is terminal: Linux/macOS each1,624/0/0; Windows1,623/1/0. Sole failure: unprotected directory access changed after publication Succeeded. Store-owned diagnosis/reproduction is active; cause unproved. File approval/restart/clone wait for all-platform gate; actual live-story evidence stays separate.",
+          "detail": "One A/B/D package. Reviewed test-onlyfc96283 passes affected83/fullStore173, Main focused2/authored replay and both source/handoff reviews. Source/backup/installed==stage stay exact; production/schema are unchanged. New reviewed-source platforms are required; prior CI44049215342's Windows1,623/1 verdict stays recorded and original descriptor details remain unreported. File approval/restart/clone wait for all-platform acceptance.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1178,6 +1178,30 @@
     }
   ],
   "activity": [
+    {
+      "title": "Main focused pair and authored replay pass; both handoffs close",
+      "detail": "Original15849 exits0/2/0/0 with saved CompletedTRX/exit. Original27616 authored replay exits0:21committed/applied events, onlychat1stale, passed24/noMissing, chat4/ctx-import-02/checkpoint-r2/exactwords, UiInitialized=false. Owner-context CIM confirms exactchild68628 absent. Whole source/index equals acceptedfc96283 after tests/replay; both independent handoff checks close without findings. Production/schema unchanged. New full platform CI remains required; prior full1,624 is not relabelled."
+    },
+    {
+      "title": "Exact reviewed test and evidence note integrated on Main",
+      "detail": "Acceptedfc96283 is note-only child of9831b1a. Root restores exactly MindPublisherTests.cs and MindPublisher.md; entire index/working src/tests/fixture/demo/CI equals acceptedchild. TestC13FB4B8 and finalnoteCA2E4AA6 match; production/schema are unchanged. Bounded handoff/evidence reviews are active. Main focused pair, authored replay and new platform proof remain; prior full1,624 is not relabelled."
+    },
+    {
+      "title": "Complete Store verification passes all 173 tests",
+      "detail": "Original87329 terminates173/0/0/exit0 in269.1619871sTRX (console4m28s). Root reads saved Completed counters:0errors/timeouts/notExecuted,173individualallPassed,exit0,testC13FB4B8 unchanged. Production/schema remain unchanged. Note-only final evidence follows; Main integration/replay/new CI remain. Prior full1,624 is retained at1fe, not relabelled as a new complete solution run."
+    },
+    {
+      "title": "Reviewed test correction passes all 83 affected publication cases",
+      "detail": "Original15315 terminates83/0/0/exit0 in271.5103503sTRX (console4m30s). Frozen9831b1a changes only MindPublisherTests.cs and componentnote atop55eafd34; reviewed testC13FB4B8 is unchanged and production/schema diff is empty. Note28C9E610 adds review/affected evidence. One fullStore173 command starts; no full/integration/platform verdict is inferred."
+    },
+    {
+      "title": "Both final test-oracle source reviews close without findings",
+      "detail": "Correctness host_caller_correctness and design/privacy lifecycle_design_review independently close frozen testC13FB4B8/note1EAFB889, exact two-path scope atop55eafd34. Full ordered rawACL/every other control and legacy eligibility stay independently checked; source/displaced/installed==stage remain exact; config bytes retained; diagnostics scalar only. No reviewer executions. Original affected15315 remains live; full Store/integration/platform verdicts are not inferred."
+    },
+    {
+      "title": "Phase observations support the narrow test-only correction",
+      "detail": "Original76065 same-case phaseRED terminates1pass/1fail/exit1: source/displaced permissions exact, stage gains onlyAI1024 with rawACL unchanged, installed equals stage exactly, then old original-vs-installed assertion fails. Corrected86171 terminates2/0/0/exit0; Root reads both TRX. Independent test oracle checks full rawACL/every other control and only eligible legacy+AI; installed==stage stays exact. Affected verification/final reviews remain; production unchanged and original CI cause unproved."
+    },
     {
       "title": "Same Windows assertion reproduces with unchanged permission entries",
       "detail": "Owner original53305 is terminal1passed/1failed/exit1; Root independently reads saved TRX/exit. Same fixture positively creates legacy unprotected root. Export succeeds; directory and config controls32772→33796(+AI1024),6ACE→6/full ordered rawACL equal; protected case passes. Local assertion inconsistency is measured, not original CI attribution. Test-only correction and stage-to-installed checks are active; production/source/displaced guards unchanged."

@@ -2,7 +2,9 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using System.Runtime.Versioning;
 using Constellate.Contracts;
+using Neo4j.Driver;
 using Xunit;
 
 namespace Constellate.Store.Relate.Tests;
@@ -186,9 +188,22 @@ public sealed class MindPublisherTests
     public async Task PublicationPreservesDirectoryAndExistingConfigurationAccessWithoutAPostInstallSetter(bool protectedPolicy)
     {
         await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
-        var directory = fixture.Binding!.MindDirectory; Directory.CreateDirectory(directory);
+        var directory = fixture.Binding!.MindDirectory;
+        if (OperatingSystem.IsWindows() && !protectedPolicy)
+        {
+            var template = Path.Combine(fixture.Directory, "owned-access-template"); Directory.CreateDirectory(template);
+            var legacy = new RawSecurityDescriptor(new DirectoryInfo(template).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm(), 0);
+            legacy.SetFlags(legacy.ControlFlags & ~ControlFlags.DiscretionaryAclAutoInherited);
+            var policy = new DirectorySecurity(); policy.SetSecurityDescriptorBinaryForm(DescriptorBytes(legacy), AccessControlSections.Access);
+            new DirectoryInfo(directory).Create(policy);
+            Assert.False(new RawSecurityDescriptor(new DirectoryInfo(directory).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm(), 0)
+                .ControlFlags.HasFlag(ControlFlags.DiscretionaryAclAutoInherited), "controlled_directory_was_not_legacy");
+        }
+        else Directory.CreateDirectory(directory);
         var ignore = Path.Combine(directory, ".gitignore"); await File.WriteAllTextAsync(ignore, "# private controlled config\r\n");
-        string? expectedDirectory = null, expectedFile = null; UnixFileMode? expectedMode = null;
+        byte[]? expectedDirectory = null, expectedFile = null, stagedDirectory = null, stagedFile = null; UnixFileMode? expectedMode = null;
+        var displacedChecked = false;
+        var configurationBytes = await File.ReadAllBytesAsync(ignore);
         if (OperatingSystem.IsWindows())
         {
             if (protectedPolicy)
@@ -198,8 +213,32 @@ public sealed class MindPublisherTests
                     InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
                 new DirectoryInfo(directory).SetAccessControl(policy);
             }
-            expectedDirectory = new DirectoryInfo(directory).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access);
-            expectedFile = new FileInfo(ignore).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+            expectedDirectory = new DirectoryInfo(directory).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+            expectedFile = new FileInfo(ignore).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+            fixture.Store.PublicationProbe = async boundary =>
+            {
+                if (boundary is not (RelateMindStore.PublicationBoundary.BeforeRename or RelateMindStore.PublicationBoundary.OriginalMoved)) return;
+                if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("windows_test_only");
+                await using var session = fixture.Driver.AsyncSession();
+                var rows = await (await session.RunAsync("MATCH (s:SharedMindSource {workspace:$workspace,source:$source}) RETURN s.publication AS intent",
+                    new { workspace = "checkpoint-lab", source = fixture.Binding.Identity.SourceId })).ToListAsync();
+                using var intent = JsonDocument.Parse(Assert.Single(rows)["intent"].As<string>());
+                var ownedPath = intent.RootElement.GetProperty(boundary == RelateMindStore.PublicationBoundary.BeforeRename ? "Stage" : "Backup").GetString()!;
+                Assert.True(GitWorkspaceDiscovery.Inside(ownedPath, Path.Combine(fixture.Directory, ".relate", "mind-exports")), "controlled_access_path_unbound");
+                if (boundary == RelateMindStore.PublicationBoundary.BeforeRename)
+                {
+                    stagedDirectory = new DirectoryInfo(ownedPath).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+                    stagedFile = new FileInfo(Path.Combine(ownedPath, ".gitignore")).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+                    AssertExactAccess(expectedDirectory, new DirectoryInfo(directory).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm(), "source_directory_changed");
+                    AssertExactAccess(expectedFile, new FileInfo(ignore).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm(), "source_configuration_changed");
+                }
+                else
+                {
+                    AssertExactAccess(expectedDirectory, new DirectoryInfo(ownedPath).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm(), "displaced_directory_changed");
+                    AssertExactAccess(expectedFile, new FileInfo(Path.Combine(ownedPath, ".gitignore")).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm(), "displaced_configuration_changed");
+                    displacedChecked = true;
+                }
+            };
         }
         else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
         { expectedMode = protectedPolicy ? UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute : UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute | UnixFileMode.GroupRead | UnixFileMode.GroupExecute;
@@ -211,11 +250,18 @@ public sealed class MindPublisherTests
         Assert.Equal(ExportStatus.Succeeded, (await fixture.Store.ReadEventsAsync(0, 100, default)).Items.Last().Metadata.Export);
         if (OperatingSystem.IsWindows())
         {
-            Assert.True(expectedDirectory == new DirectoryInfo(directory).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access), "directory_access_changed");
-            Assert.True(expectedFile == new FileInfo(ignore).GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access), "configuration_access_changed");
+            var actualDirectory = new DirectoryInfo(directory).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+            var actualFile = new FileInfo(ignore).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+            Assert.NotNull(stagedDirectory); Assert.NotNull(stagedFile); Assert.True(displacedChecked, "displaced_access_not_observed");
+            AssertExactAccess(stagedDirectory, actualDirectory, "installed_directory_drifted_from_stage");
+            AssertExactAccess(stagedFile, actualFile, "installed_configuration_drifted_from_stage");
+            AssertMeasuredStageAccess(expectedDirectory!, stagedDirectory, "directory_stage_access_changed");
+            AssertMeasuredStageAccess(expectedFile!, stagedFile, "configuration_stage_access_changed");
         }
         else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
         { Assert.Equal(expectedMode, File.GetUnixFileMode(directory)); Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(ignore)); }
+        var publishedConfiguration = await File.ReadAllBytesAsync(ignore);
+        Assert.True(configurationBytes.AsSpan().SequenceEqual(publishedConfiguration), "configuration_bytes_changed");
     }
     [Theory]
     [InlineData("IntentCommitted")]
@@ -461,4 +507,39 @@ public sealed class MindPublisherTests
             kind, Observed.Observed, JsonSerializer.SerializeToElement(payload));
     private static EventContext Context(SceneEvent e, EventCapabilities capabilities) =>
         new(e.Workspace, e.Session, e.Harness, "publisher-tests", e.How, capabilities);
+
+    [SupportedOSPlatform("windows")]
+    private static void AssertMeasuredStageAccess(byte[] expected, byte[] staged, string label)
+    {
+        var before = new RawSecurityDescriptor(expected, 0); var after = new RawSecurityDescriptor(staged, 0);
+        var facts = label + ":" + JsonSerializer.Serialize(AccessFacts(expected, staged));
+        Assert.True(before.DiscretionaryAcl is not null && after.DiscretionaryAcl is not null &&
+            AclBytes(before.DiscretionaryAcl).AsSpan().SequenceEqual(AclBytes(after.DiscretionaryAcl)), facts);
+        if (before.ControlFlags == after.ControlFlags) return;
+        Assert.True((before.ControlFlags ^ after.ControlFlags) == ControlFlags.DiscretionaryAclAutoInherited, facts);
+        Assert.False((before.ControlFlags & (ControlFlags.DiscretionaryAclAutoInherited | ControlFlags.DiscretionaryAclProtected |
+            ControlFlags.DiscretionaryAclAutoInheritRequired)) != 0, facts);
+    }
+    [SupportedOSPlatform("windows")]
+    private static void AssertExactAccess(byte[] expected, byte[] actual, string label)
+    {
+        var before = new RawSecurityDescriptor(expected, 0); var after = new RawSecurityDescriptor(actual, 0);
+        Assert.True(before.ControlFlags == after.ControlFlags && before.DiscretionaryAcl is not null && after.DiscretionaryAcl is not null &&
+            AclBytes(before.DiscretionaryAcl).AsSpan().SequenceEqual(AclBytes(after.DiscretionaryAcl)), label + ":" + JsonSerializer.Serialize(AccessFacts(expected, actual)));
+    }
+    [SupportedOSPlatform("windows")]
+    private static object AccessFacts(byte[] expected, byte[] actual)
+    {
+        var before = new RawSecurityDescriptor(expected, 0); var after = new RawSecurityDescriptor(actual, 0);
+        return new { ExpectedControl = (int)before.ControlFlags, ActualControl = (int)after.ControlFlags,
+            ExpectedAceCount = before.DiscretionaryAcl?.Count, ActualAceCount = after.DiscretionaryAcl?.Count,
+            RawAclEqual = before.DiscretionaryAcl is not null && after.DiscretionaryAcl is not null &&
+                AclBytes(before.DiscretionaryAcl).AsSpan().SequenceEqual(AclBytes(after.DiscretionaryAcl)) };
+    }
+    [SupportedOSPlatform("windows")]
+    private static byte[] DescriptorBytes(RawSecurityDescriptor descriptor)
+    { var bytes = new byte[descriptor.BinaryLength]; descriptor.GetBinaryForm(bytes, 0); return bytes; }
+    [SupportedOSPlatform("windows")]
+    private static byte[] AclBytes(RawAcl acl)
+    { var bytes = new byte[acl.BinaryLength]; acl.GetBinaryForm(bytes, 0); return bytes; }
 }

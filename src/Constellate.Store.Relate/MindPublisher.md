@@ -448,3 +448,82 @@ Only this evidence note changed afterward. The local reviewed correction is read
 Main/Host/App integration, replay and corrected-source CI. Those checks and native Unix execution
 are unrun for this cohort; neither local success nor review closure establishes the exact original
 CI cause, full B7, actual Root publication, SDK/model/UI or reference-project behavior.
+
+## Installed-access test oracle alignment
+
+Original CI44049215342 attempt1 at `1fe658e` completed Linux/macOS1,624/0/0 and Windows
+1,623passed/1failed. The sole failure was the unprotected case of
+`PublicationPreservesDirectoryAndExistingConfigurationAccessWithoutAPostInstallSetter`, after
+ExportStatus.Succeeded, at the old literal original/installed ACCESS-SDDL equality assertion.
+Its log contained no descriptor facts, so that original runner delta is not proved. The
+production publisher and all source/displaced/fence/receipt guards remain unchanged from
+accepted `55eafd34fcd3d06952408b6b24b1d69412dbf269` in this test-only correction.
+
+The same unprotected test case now creates an owned legacy directory from its ambient inherited
+template and positively reads back AutoInherited absent. It does not change the caller parent
+or force a protected parent. The protected case and Unix mode setup remain. Original `53305`
+genuinely reproduces the old assertion:1passed/1failed,exit1 (console17s). Directory AND config
+read32772→33796,6→6ACEs, full ordered raw DACL equal. Export succeeded; the protected case passed.
+This is local evidence of an outdated assertion against already accepted native-stage semantics,
+not a new production defect or proof of the original CI's exact descriptor shape.
+
+The same fixture additionally reads the actual post-setter stage at BeforeRename, the original
+source and the actual backup at OriginalMoved, through the existing owned test probe. Source
+and displaced descriptors must remain EXACT in all access controls and full ordered raw DACL.
+Installed root/config must exactly match that actual stage; no rename drift is accepted.
+Original `76065` then reproduces1pass/1fail,exit1 (console18s): source/displaced and installed==
+stage checks pass, both stage/installed deltas are only+AutoInherited1024 with full raw ACLs equal,
+and the old final SDDL assertion still fails. An earlier CS4007 span-across-await fixture compile
+failure ran no tests and is excluded from RED evidence.
+
+Only that stale oracle changes: independent test assertions keep non-null full raw ACL equality
+and every other control bit exact, permitting only the measured one-way stage+AutoInherited
+change when original Protected/AutoInheritRequired/AutoInherited are all absent. They call no
+production comparison helper. Original source, displaced and stage→installed equality stay exact;
+configuration bytes are checked too. Production's protected/malformed/ACE/control negative
+matrix and source/carrier/receipt guards are untouched. Failure facts contain only fixed kinds,
+numeric controls/counts and equality booleans, without SDDL/SID/path/source text.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~PublicationPreservesDirectoryAndExistingConfigurationAccess --logger "trx;LogFileName=published-access-phases-red-v2.trx" --results-directory .relate/publication-assertion --logger "console;verbosity=minimal"
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~PublicationPreservesDirectoryAndExistingConfigurationAccess --logger "trx;LogFileName=published-access-phases-green.trx" --results-directory .relate/publication-assertion --logger "console;verbosity=minimal"
+```
+
+Corrected focused original `86171` settles2passed/0failed/0skipped,exit0 (console18s), retaining
+all phase and exact installed-policy checks. All logs/TRX/explicit exit files are retained under
+the ignored `.relate/publication-assertion`.
+
+Both independent final source reviews close with no required findings at test SHA256
+`C13FB4B8C2B5C4757D93B1C8CA442A91BBFB370D1837F2AD964F3903357C7601` and the then-frozen
+note `1EAFB8894E20B291D1846E91ACEB7A27D1D8DA1FCE00A45610845442C0082AE9`. Correctness and
+design/privacy verify the independent oracle, exact source/displaced/stage→installed checks,
+safe diagnostics, protected/file behavior and two-path scope/whitespace/production equivalence.
+Neither reviewer executes tests; saved phase RED/green are independently read.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~WindowsPublicationTests|FullyQualifiedName~MindPublisherTests|FullyQualifiedName~RestartRecoversPendingExport|FullyQualifiedName~FailedMarkdownStage|FullyQualifiedName~GitIgnoreEditsParticipate|FullyQualifiedName~VaultRecoveryCannotConfuse|FullyQualifiedName~UnsupportedMindFiles" --logger "trx;LogFileName=published-access-affected.trx" --results-directory .relate/publication-assertion --logger "console;verbosity=minimal"
+```
+
+Final affected original `15315` settles83passed/0failed/0skipped,exit0,271.5104s between TRX run
+timestamps (console4m30s). It retains
+the actual phase checks, the protected case and all unchanged Windows negative/race/receipt
+coverage. The reviewed test hash remains unchanged; all production/schema diffs remain empty.
+At this affected checkpoint full Store and corrected-source CI remained pending. No full B7
+or original runner-delta proof is inferred from this test-only correction.
+
+The reviewed test plus affected evidence was frozen in
+`9831b1aff2c98dcf7cd0214156400eab07e55c9b`, an exact two-path child of `55eafd34` with no
+production/schema changes. The following full command rebuilt that unchanged reviewed test:
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --logger "trx;LogFileName=published-access-reviewed-full.trx" --results-directory .relate/publication-assertion --logger "console;verbosity=minimal"
+```
+
+Original `87329` settles173passed/0failed/0skipped,exit0,269.1620s between TRX run timestamps
+(console4m28s). Saved counters, individual outcomes, log and explicit exit agree. Test hash
+`C13FB4B8C2B5C4757D93B1C8CA442A91BBFB370D1837F2AD964F3903357C7601` remains unchanged;
+all production/schema bytes are unchanged from `55eafd34`. Only this evidence note changes
+afterward. Both source reviews remain closed on the same test code; their remaining note-only
+evidence check is separate. Local test correction is ready for integration/platform verification.
+Corrected-source CI and the exact original runner descriptor delta are still unverified; no
+actual Root publication, SDK/model/UI/reference behavior or full B7 acceptance is claimed.

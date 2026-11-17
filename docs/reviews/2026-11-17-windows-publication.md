@@ -438,13 +438,82 @@ remains unreported. A test-only correction is in progress, requiring independent
 all-other-control checks and stage-to-installed observations, not generic ACL normalization.
 Production and strict source/displaced checks remain unchanged. No green result is inferred yet.
 
+Original76065 adds SAME-fixture phase observations and terminates exit1,1passed/1failed in
+18seconds (`published-access-phases-red-v2.trx`). Original source and actual displaced root/config
+access remain exact. Post-setter stage control gains onlyAI1024 with all ordered ACL bytes equal;
+installed access equals the stage exactly. Those assertions pass before the old original-versus-
+installed exact-SDDL oracle fails. Root independently reads the saved TRX failure facts.
+
+The independent test-only oracle now checks nonnull/full ordered rawACL equality, every other
+control flag, and permits only the measured eligible unprotected legacy→+AI transition for stage
+application. Installed==stage remains exact; source/displaced checks stay exact, and configuration
+bytes are preserved. Original86171 terminates exit0,2passed/0failed/0skipped in18seconds
+(`published-access-phases-green.trx`); Root reads its Completed2/0/0 TRX. Production is unchanged.
+Affected verification, final frozen reviews and full Store acceptance remain pending. An initial
+phase-fixture build error (span across await) was corrected before76065; it is not a product RED.
+The local phase proof does not invent the original runner's unreported descriptor difference.
+
+Both independent read-only final source reviews now close without required findings at frozen
+testC13FB4B8C2B5C4757D93B1C8CA442A91BBFB370D1837F2AD964F3903357C7601 and
+note1EAFB8894E20B291D1846E91ACEB7A27D1D8DA1FCE00A45610845442C0082AE9, atop55eafd34.
+Correctness (`host_caller_correctness`) and design/privacy (`lifecycle_design_review`) verify
+the exact two-path scope, unchanged production/schema, independent narrow oracle, exact original/
+displaced and stage→installed assertions, retained configuration bytes and scalar-only diagnostics.
+Reviewers perform no edits/builds/tests/reproductions/runtime actions or handle polling.
+Original affected15315 remains live; full Store and integration/platform outcomes are unclaimed.
+
+Original affected15315 now terminates exit0,83passed/0failed/0skipped in271.5103503seconds
+between saved TRX timestamps (console4m30s). Owner freezes exact two-path test/evidence commit
+9831b1aff2c98dcf7cd0214156400eab07e55c9b atop55eafd34. Reviewed testC13FB4B8 is unchanged;
+note28C9E6103BDC876E0B0009269456AD2F7466B7FA596B6D4A89291E397A694008 adds only completed
+reviews/affected evidence. Production/schema diff is empty. One authorized full Store command
+starts on that unchanged reviewed code, with unique saved artifacts; no full verdict is inferred.
+
+Original full Store87329 terminates exit0,173passed/0failed/0skipped in269.1619871seconds
+between saved TRX timestamps (console4m28s). Root independently reads Completed173/0/0 with
+0errors/timeouts/notExecuted,173 individual all-Passed outcomes and exit0. Reviewed testC13FB4B8
+is unchanged. The final child updates only component evidence after this result; no source or
+test rerun follows. This closes the isolated test-only correction, not Main/platform or B7.
+
+Final local evidence childfc96283a510aeff38830c341c89c6a8694dc2513 changes ONLY MindPublisher.md
+from9831b1a. Final note SHA isCA2E4AA61517D2286C668B2F64FC8BE73D8726AD145C08F777CD7FC15DB5FD1F;
+testC13FB4B8 and all production/schema remain unchanged. Root restores exactly these two accepted
+paths to Main index/working tree and verifies whole src/tests/fixture/demo/CI equality with the
+accepted child. Bounded independent handoff/evidence closure is active. An auxiliary Root hash
+check initially named Store/schema.cypher instead of Contracts/schema.cypher after successful
+restore/equality; the path is corrected, with no schema mutation or test failure implied.
+
+Both independent read-only handoff/evidence reviews close without findings on the exact two
+staged paths. Index/working source equalsfc96283, testC13FB4B8 and protected schemaE8AF remain
+unchanged, and the note-only child truthfully scopes local results and pending platform/B7 gates.
+No reviewer executes builds/tests/reproductions/runtime or handle polling.
+
+Main original15849 rebuilds the copied test and terminates exit0,2passed/0failed/0skipped in
+16seconds console. Saved `main-published-access.trx` is Completed2/0/0 with0errors/timeouts and
+explicit exit0, under ignored `.relate/publication-oracle-integration`.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~PublicationPreservesDirectoryAndExistingConfigurationAccess --logger "trx;LogFileName=main-published-access.trx" --results-directory .relate/publication-oracle-integration --logger "console;verbosity=minimal"
+./demo/replay.ps1 -Verify -Moment Passing
+```
+
+The authored replay is original27616, terminal exit0, retaining replay.log/replay-exit.txt in the
+same ignored directory. Root checks21committed/applied events, onlychat1stale, passing24rows/no
+missing, chat4/ctx-import-02/checkpoint-r2/exact user words andUiInitialized=false. Owner-context
+CIM confirms exact owned Relate child68628 absent. Entire source/index still equalsfc96283 after
+tests/replay. Prior local full82934/1,624 remains scoped to1fe, not a new complete solution run.
+Production and schema are unchanged. Reviewed push and new full platforms remain required.
+
 ## Remaining acceptance
 
-The bounded correction, affected/full Store checks and both source/handoff reviews are closed.
-The latest repair is integrated; build, original full82934/1,624 and authored replay62553 pass. Publish
-the reviewed build and complete a changed-source platform run before integration acceptance.
-The current exact-source platform run now fails only the Windows assertion recorded above;
-Store diagnosis is active. Local success does not close that gate.
+The production correction is integrated; original full82934/1,624 and authored replay62553
+remain scoped to1fe. The subsequent test-only oracle correction passes focused2/affected83/
+fullStore173 with both final source/handoff reviews and Main focused2/authored replay. A new
+changed-source platform run remains. Repeating the full
+local solution solely for a test-only change is unnecessary: production is unchanged, the full
+Store suite covers its modified project, and fresh full platform CI still supplies broad proof.
+The previous exact-source platform run retains its sole Windows assertion failure; it is never
+rerun unchanged or replaced by local counts. Local success does not close the platform gate.
 Actual Copilot,
 file-candidate approval, full B7, whole-track acceptance and native
 manual UI checks remain unrun or open as recorded in the main tracker.

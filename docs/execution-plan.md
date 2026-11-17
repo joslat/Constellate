@@ -11,30 +11,34 @@ additions → freeze → release**. A–H are ownership areas contributing to th
 recorded/backend gates are verified; the live phase is active. No whole track is signed off.
 
 **B7 shared-mind startup is the sole active implementation package**, spanning Store, Host and
-App. **The current platform gate is held by one Windows failure.** Reviewed correction
-1fe658e28240a24779eb60e9fa55d824086d512e is pushed to approved private main. Original
-CI44049215342 attempt1 runs on that exact SHA: Windows133922502962,macOS133922502489 and
-Linux133922503046. Original Linux completes success: decoded exact-source logs confirm
-11suites/1,624/0/0 plus build0warnings/errors and dashboard freshness. Original macOS now also
-confirms exact-source11suites/1,624/0/0/build/freshness. Original Windows133922502962 now
-terminates failure: all11 suites/1,623passed/1failed/0skipped. The sole failure is
-`PublicationPreservesDirectoryAndExistingConfigurationAccessWithoutAPostInstallSetter(false)`:
-`directory_access_changed` at MindPublisherTests.cs:214 after export Succeeded. Store172,
-App313 and Host209 otherwise pass; build/freshness pass. The exact source cause is unproved.
-Store-owned diagnosis/reproduction is active in the existing isolated worktree. Preserve the
-original run; do not rerun unchanged CI. File approval/reopening remain held until the repair,
-reviews and platform gate pass.
+App. **The test-only Windows assertion correction is locally accepted; new platform proof is
+required.** Reviewed test9831b1a plus note-only childfc96283 changes exactly MindPublisherTests.cs
+and its component evidence note. Production and protected schema are unchanged. Both independent
+source reviews and Main handoff checks close without findings. Affected15315 passes83/0/0;
+complete Store87329 passes173/0/0; Main focused15849 passes2/0/0. Saved TRX, logs, exit codes and
+unchanged reviewed test hash independently support these results.
 
-The accepted local correction is reviewed code dde2639 plus note-only55eafd34: affected83,
-complete Store173, both source and handoff reviews, clean Main build96096 and one complete
-solution82934/11suites/1,624/0/0 pass. Authored replay62553 verifies21committed/Applied events,
-24rowtrace/exactwords/UiInitialized=false and exact child41224 absent. Source/index checks match.
-The separate checked backup parent and fresh read-only metadata guards preserve strict source/
-displaced comparisons and original receipts; prior native and late-policy REDs remain documented.
+Authored replay27616 exits0 with21committed/applied events, onlychat1stale, passing24rows/no
+missing and chat4/ctx-import-02/checkpoint-r2/exact user sentence provenance. UiInitialized=false;
+normal-owner CIM confirms exact owned child68628 absent. Entire source/index equals accepted
+fc96283 after verification. A reviewed push and its original full platform run come next.
+**File-edit composer approval and stable reopening remain held until that gate passes.**
 
-The last completed candidate a183022/CI44037091547 failed Windows1,577/19/0 (Store17/App2),
-while Linux/macOS each passed1,596. That failed run is historical, not a result for the new
-correction. Its exact runner cause remains unproved; local1,624 does not replace platform proof.
+The preceding original CI44049215342 attempt1 at1fe658e28240a24779eb60e9fa55d824086d512e is
+terminal failure. Linux133922503046 and macOS133922502489 each pass11suites/1,624/0/0 plus
+build0warnings/errors and dashboard freshness. Windows133922502962 passes1,623 with one failure:
+the unprotected case of `PublicationPreservesDirectoryAndExistingConfigurationAccessWithoutAPostInstallSetter`,
+`directory_access_changed` at old line214 after export Succeeded. App313, Host209 and Store172
+otherwise pass. The original runner's descriptor details remain unreported; no unchanged rerun
+or inferred platform success replaces that result.
+
+The same-case local phase RED shows original source/displaced permissions exact, only the
+already measured stage inheritance marker change, and installed access exactly equal to stage.
+The corrected independent test oracle retains full ordered ACL/every other control checks and
+only that eligible marker transition. Prior complete local solution82934/1,624 and replay62553
+remain scoped to1fe; they are not relabelled as new-source results. Detailed commands, hashes,
+RED/green results and earlier platform history are in the
+[publication evidence](reviews/2026-11-17-windows-publication.md).
 
 Earlier evidence: the writer-sidecar checkpoint is accepted at pusheda7207de: originalCI44004740873 attempt1
 completes success, with 1,447 passed / 0 failed / 0 skipped on each of Windows, macOS and Linux,
