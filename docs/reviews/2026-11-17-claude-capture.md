@@ -359,3 +359,19 @@ ignored `.relate/claude-source-qualification/focused-v1`. No full Hooks run or a
 starts after this failure. The author investigates retained private case evidence and repairs
 the smallest identified boundary before a new freeze/re-review/controlled run. The runtime slot
 is released. This unmerged helper result does not replace Main1011011's complete1933 checkpoint.
+
+Private evidence locates failure before native CLI creation/ABI staging: no model process started,
+canonical before/after stayed at two synthetic setup events, and only partial Git initialization
+exists. One NEW positively owned equal-length239-character Git-only workspace, using identical
+initializer argv/environment, terminates native Git exit1 with Filename-too-long/path-limit
+category. Original process/exit/stdout/stderr settle, no stop is needed, and the original failed
+case remains untouched. This is a measured equal-length fixture reproduction, not a broad
+production long-path diagnosis. Ignored proof is in git-path-diagnostic-v1.
+
+Only the two controlled composition cases now use a shorter fresh private obj/q/GUID parent;
+qualification UUID/ACLs, helper logic, production Git settings and every strict source/receipt/
+closure assertion remain unchanged. Clean final1b4b678294d4ba650c80b47bb55c18a3eb2b4023 follows
+the test-only b8a476d and note-only evidence update. Both narrow source re-reviews close; all23
+source-v3 manifest hashes match. Corrected controlled tests are still unrun. App focused/headless
+verification receives the free serialized slot while that small correction is reviewed; C remains
+source-only until the App original terminates. No actual inference has occurred.
