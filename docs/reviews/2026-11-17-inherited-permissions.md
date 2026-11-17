@@ -255,3 +255,66 @@ six-line CI step and current evidence/tracker are published. Original
 is observed live at the exact pushed SHA: Windows133709255160, macOS133709255117 and
 Linux133709254644. All three pass progress freshness. Retain those original jobs; no new
 Windows classification, full-platform result or full B7 acceptance is claimed yet.
+
+## Original runner diagnostic result
+
+Windows133709255160 ends failure at the new early diagnostic command:6 total,5 passed/1 failed/
+0 skipped,2.73seconds. The full Windows solution step is skipped; this is partial Windows evidence.
+Root reads the decoded original log and retains it privately. The bounded failure facts are:
+
+- Both expected/observed snapshots are available, non-null and unprotected. Access controls32772,
+  ACL revision2 and entry count3 match.
+- Ordered entry types, SIDs, masks, file-mapped masks and other payload match; supported shapes true.
+- Ordered flags differ; inherited-entry count changes from3 to1; exact Access SDDL differs.
+- Failure class is conflict. Precise other differing flag bits and the native transition mechanism
+  are unreported. This does not justify assuming arbitrary ACL differences are representational.
+
+The owner is activated for a controlled reproduction/RED and the smallest evidence-based correction.
+Independent correctness/design advisors inspect the comparison boundary, genuine concurrent ACL
+changes, bound publisher restoration, null rejection and newer-C preservation. Production remains
+unchanged until that work; no actual Root ACL repair/reset, model, SDK, UI or reference action runs.
+Original macOS133709255117 and Linux133709254644 full tests remain live and are retained.
+
+Original macOS133709255117 subsequently completes success. Root reads decoded11-suite logs:
+1,386 passed/0 failed/0 skipped, Host142, build/freshness pass. Six new Windows-only diagnostic
+bodies return on macOS; native Unix behavior remains exercised. Original Linux133709254644
+remains live. Independent read-only correctness/design advice agrees to separate strict
+prepublication and final same-handle checks from any evidence-based displaced-backup predicate.
+Inherited counts alone do not prove the only differing bit; generic-right mapping is already
+equal. The owner first tries a controlled three-ACE inherited fixture and reports bounded bit
+facts. No production permission comparison has changed and no corrected acceptance is claimed.
+
+The first controlled local legacy/unprotected three-entry fixture terminates1 with1 failed
+case (1.24seconds). Its displaced descriptor remains exact: control32772,3 inherited entries,
+all ordered flags/identities/masks/payload equal,0 lost/added inherited markers. Initialization
+rejects at a later boundary. This is a distinct final-publisher symptom, not reproduction of
+the server3-to1 transition. The next bounded observation aligns the owned parent inheritance
+and captures only fixed final-descriptor comparison facts. No production equality changes.
+
+First controlled terminal chunkf954c2:1 failed/1.2449seconds; second terminal chunkbb50be:
+1 failed/1.0300seconds. Neither returns a live session. Both run the exact command:
+
+`dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~ControlledLegacyInheritedShape --logger "console;verbosity=detailed"`
+
+Case: ControlledLegacyInheritedShapeSurvivesRealPrivateBackupReplacement. With the second
+owned parent aligned to three inheritable entries, the displaced descriptor still stays
+exact3-to3. Final publisher comparison instead reports control32772-to33796 (AutoInherited
+added) and ordered SID inequality; other classified fields match. This is not the server
+backup transition. Owner next aligns the legacy child order with an actual inherited template
+from that same parent before one further bounded observation; no production comparison changes.
+
+Original Linux133709254644 completes success. Root reads decoded11-suite logs:1,386/0/0,
+Host142, build/freshness pass. All original CI43984561184 jobs are terminal: macOS/Linux
+full success, Windows partial diagnostic5/1/0 with full solution skipped. Windows-only diagnostic
+bodies do not execute on Unix. No corrected Windows/platform/full B7 acceptance is claimed.
+
+Third bounded native observation uses the same command/case and terminates1,1failed,0.9871s
+(chunka131b1; no live session). The child copies the actual inherited template order from the
+aligned parent and changes only the AutoInherited marker to legacy before CreateFile. Its
+backup remains exact3-to3. The final bound publisher differs only in control32772-to33796:
+DiscretionaryAclAutoInherited1024 is added; every ordered ACE/SID/raw mask/flag/payload matches.
+This is a meaningful distinct final-setter RED, not the server backup transition. Both advisors
+assess a purpose-specific final-setter allowance for that measured change with all ACL bytes
+and other controls exact. Prepublication and displaced-backup checks remain strict. A minimal
+fixed bit-delta diagnostic extension is still needed before any server-backup accommodation.
+No production correction is accepted yet; source and negative regressions must be frozen/reviewed.

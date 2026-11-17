@@ -130,6 +130,16 @@ preserves the exact two-path candidate; owner-context affected build0 warnings/e
 exact diagnostic command6/0/0 pass. Production is unchanged; changed-source runner evidence is next.
 Reviewed1999878 is pushed; original diagnostic CI43984561184 attempt1 is live on all3 platforms
 with dashboard freshness passed. Keep those original jobs; no new test/platform result is claimed.
+Windows133709255160 subsequently ends diagnostic5/1/0, with the full suite skipped. The displaced
+descriptor has matching3 entry types/identities/masks/other payload but inherited count3 to1;
+ordered flags differ. Owner reproduces this bounded transition before changing production,
+with correctness/design advice. Exact other flag bits and mechanism are unreported; no blanket
+normalization or actual Root ACL reset is justified. Unix full jobs remain original and live.
+Original macOS133709255117 then completes11suites1,386/0/0 plus build/freshness; Linux remains
+live. Windows platform-specific diagnostic bodies do not execute on macOS.
+Linux133709254644 subsequently completes11suites1,386/0/0 plus build/freshness. All original
+diagnostic CI jobs are terminal. Controlled local legacy fixtures keep displaced metadata exact
+and expose a distinct final-descriptor symptom; they do not yet reproduce server3-to1.
 The first sandbox Git ownership decline was a separate identity restriction. No global trust
 change, broad grant, recursive reset or historical-ACL reconstruction is used. See the
 [current permission review](reviews/2026-11-17-inherited-permissions.md) and

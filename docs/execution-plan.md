@@ -58,6 +58,20 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   [CI43984561184](https://github.com/joslat/Constellate/actions/runs/43984561184), attempt1,
   is live at that exact SHA: Windows133709255160, macOS133709255117, Linux133709254644.
   All three pass dashboard freshness; tests/results remain pending. Retain these original jobs.
+  Windows133709255160 now ends failure in the targeted diagnostic:5 passed/1 failed/0 skipped;
+  the full Windows suite is skipped. Expected/observed owned displaced descriptors have equal
+  control32772, non-null/unprotected ACLs, revision2 and3 entries; ordered types/SIDs/masks/
+  mapped masks/other payload match. Inherited count changes3 to1 and ordered flags differ.
+  Individual other flag differences and the precise mechanism remain unreported. The owner
+  reproduces the transition before a narrowly justified correction; independent advisors check
+  concurrent ACL preservation. No blanket flag normalization or actual Root ACL write follows.
+  Original macOS133709255117 completes success: decoded11suites1,386/0/0, Host142, build and
+  freshness pass. The six new Windows-only diagnostic bodies return under their platform guard
+  on macOS; this is no Windows acceptance. Original Linux133709254644 is still live.
+  Linux133709254644 then completes success: decoded11suites1,386/0/0, Host142 and build/freshness.
+  All original CI43984561184 jobs are terminal. Owner's first two controlled legacy-shape cases
+  fail at a distinct final-publisher boundary while displaced descriptors remain exact3-to3;
+  they are not server reproduction. Production remains unchanged pending bounded evidence.
   [Current permission review](reviews/2026-11-17-inherited-permissions.md),
   [earlier configuration/CI chronology](reviews/2026-11-16-workspace-initialization.md).
   Full B7 still requires `.mind` restoration and stable App store reopening after this repair.
@@ -230,8 +244,9 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Finish the current B7 configuration slice: retain original diagnostic CI43984561184 and read
-   its Windows evidence; the reviewed diagnostic-only source/CI change is already pushed.
+1. Finish the current B7 configuration slice: reproduce the Windows displaced inherited-flag
+   transition and correct only the demonstrated boundary, preserving real concurrent ACL changes.
+   CI43984561184 is terminal: Unix1,386 each; Windows diagnostic5/1/0 is partial evidence.
    Correct only a demonstrated cause, then close platform acceptance before restoration/stable reopen.
 2. C7 remains blocked by the completed fixed-route HTTP402/QuotaExceeded experiment. Resume only
    under changed supported availability with a newly reviewed bounded run; retain all original evidence.
