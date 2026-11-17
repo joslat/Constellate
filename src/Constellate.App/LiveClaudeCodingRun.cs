@@ -108,7 +108,8 @@ internal sealed class LiveClaudeCodingRun(LiveCodingInputs inputs) : ILiveClaude
                 ? (await inputs.ReadHeads(token).ConfigureAwait(false)).Single(item => item.Key == "import.checkpoint").Head : null;
             var evidence = role == CodingRole.Proposer ? await inputs.ReadEvidence(check!, token).ConfigureAwait(false) : null;
             var source = role is CodingRole.Proposer or CodingRole.Fixer ? inputs.FailedImporter() : null;
-            if (role == CodingRole.Proposer && (source!.ArtifactId != artifact || evidence!.Artifact.Id != artifact))
+            // The recorder binds its opaque source identity and digest to this evidence before launch.
+            if (role == CodingRole.Proposer && evidence!.Artifact.Id != artifact)
                 throw new InvalidDataException("The original failed source association changed.");
             var launch = new StandardCliOptions(StandardCliHarness.ClaudeCode, inputs.ClaudeExecutable!, inputs.Dotnet,
                 inputs.HostDll, inputs.ParentDirectory, role == CodingRole.Control ? "summary.format" : "import.checkpoint",
