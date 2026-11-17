@@ -178,5 +178,16 @@ Decoded original Linux133857384006 logs now confirm the exacta747bfc SHA and all
 1,568passed/0failed/0skipped (Fixture61/App313/Budget72/Checks31/Contracts169/Memory1scaffold/
 Host209/Mind6/Recorder585/Hooks4/Store117), build0warnings/errors and dashboard freshness.
 Decoded original macOS133857384414 logs also confirm exacta747bfc and all11suites/1,568/0/0,
-build0warnings/errors and freshness. Windows remains its original live job; all-platform
-acceptance is still pending.
+build0warnings/errors and freshness.
+
+The original Windows133857384316 job now terminates **failure**: all11 suites report
+1,536passed/32failed/0skipped. Store has28 failures, Host2 and App2. Most ordinary export cases
+return Conflict instead of Succeeded; many later publication probes are consequently not
+reached. The terminal run verdict is failure, not a timeout or accepted integration checkpoint.
+The native debugger reports attach-failed/startup0xD000010A separately; no causal relationship
+to these assertions has been established.
+
+Store-owned diagnosis is now the only active repair within B7. Preserve this original run;
+do not rerun unchanged source. Current platform acceptance remains failed until a reviewed
+correction passes changed-source verification. File approval and later reopening work wait.
+See [the Windows repair record](2026-11-17-windows-publication.md).

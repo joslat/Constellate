@@ -29,18 +29,18 @@
     <section class="gates" id="gates" aria-label="Delivery gates"></section>
     <section class="delivery" aria-labelledby="delivery-heading"><h2 id="delivery-heading">Delivery order, across the tracks</h2><p id="dependency-note"></p><ol class="delivery-flow" id="delivery-flow" aria-label="Phase dependency chain"></ol><div class="dependency-picker"><label for="dependency-task">Explore a task's direct dependencies</label><select id="dependency-task"></select></div><div class="dependency-graph" id="dependency-graph" aria-label="Direct task prerequisite graph"></div><div class="dependency-state" id="dependency-state" aria-live="polite"></div></section>
     <div class="layout"><section aria-labelledby="track-heading"><div class="section-head"><div><h2 id="track-heading">Ownership tracks and milestones</h2><p>A–H group component owners; the phase chain above sets delivery order. Reviews cover named increments. Counts do not estimate effort or whole-product completion.</p></div><button id="expand-all" type="button">Expand all</button></div><div class="toolbar"><input id="search" type="search" placeholder="Find a track, task or evidence…" aria-label="Search tracks and tasks"><select id="track-filter" aria-label="Filter by track"><option value="all">All tracks</option></select></div><div class="filters" id="filters" aria-label="Filter task status"></div><div class="legend" id="legend"></div><div class="tracks" id="tracks"></div></section>
-    <aside class="side" aria-label="Next work and verification"><section class="side-panel"><div class="eyebrow" style="margin-bottom:8px">Critical path</div><h2>What comes next</h2><ol class="next" id="next"></ol></section><section class="side-panel evidence"><h2>Local full-suite checkpoint</h2><p id="test-summary"></p><code id="test-command"></code><div id="suites"></div><p id="test-note"></p></section><section class="side-panel evidence"><h2>Cross-platform checkpoint</h2><div class="ci-tags" id="ci-platforms"></div><p id="ci-summary"></p><a id="ci-link" target="_blank" rel="noopener noreferrer">Open CI evidence ↗</a><div class="constraints" id="constraints"></div></section></aside></div>
+    <aside class="side" aria-label="Next work and verification"><section class="side-panel"><div class="eyebrow" style="margin-bottom:8px">Critical path</div><h2>What comes next</h2><ol class="next" id="next"></ol></section><section class="side-panel evidence"><h2>Local test evidence</h2><p id="test-summary"></p><code id="test-command"></code><div id="suites"></div><p id="test-note"></p></section><section class="side-panel evidence"><h2>Current platform run</h2><div id="ci-latest"></div><h3>Last accepted platform build</h3><div class="ci-tags" id="ci-platforms"></div><p id="ci-summary"></p><a id="ci-link" target="_blank" rel="noopener noreferrer">Open accepted CI evidence ↗</a><div class="constraints" id="constraints"></div></section></aside></div>
     <section class="activity" aria-labelledby="activity-heading"><h2 id="activity-heading">Latest evidence and decisions</h2><div class="activity-grid" id="activity"></div></section>
     <noscript>This dashboard needs JavaScript for local filters and task details. The complete data is available in <a href="progress-data.json">progress-data.json</a> and the narrative is in <a href="execution-plan.md">execution-plan.md</a>.</noscript>
   </main><footer class="footer"><div>Maintained with each implementation, test, review and plan update.<br>Generated from <a href="progress-data.json">the structured progress record</a> · No API calls or tracking.</div><nav id="document-links" aria-label="Project documents"></nav></footer>
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "221a3361e1dd4849c82965e497f590dc60cd7368d1e8984017bfe5191acd21ac",
-  "updatedAt": "2026-11-17T06:23:22.2191083+00:00",
+  "sourceFingerprint": "b14985536e750f46971013ece51a967a2dd71cce7e8503e33727f969f47ae1e0",
+  "updatedAt": "2026-11-17T06:43:01.5632179+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 remains the sole active package. Reviewed schema2 a747bfc: originalCI44029394578 Linux/macOS each complete all11suites/1,568/0/0/build/freshness; Windows remains live. Source reviews/local scoped1,568/authored replay21/24trace/noUI/child51440absent pass; original failed local full retained. All-platform integration acceptance remains pending. File approval/editor/reopen/live proof remain; C7/F8 blocked.",
+  "summary": "B7 is the only active package. The current integrated build passed all 1,568 tests on Linux and macOS, but Windows finished with 1,536 passed and 32 failed. Integration acceptance is held while the Store owner investigates publication conflicts. A bounded inherited-permission regression now reproduces locally; its relation to CI is not yet confirmed. File approval and reopening acceptance follow this repair. No whole track is complete; C7 and F8 retain explicit blockers.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -117,7 +117,17 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/44016950772",
-    "note": "Accepted prior all-platform checkpoint2deaf74: eachOS1,512. New schema2a747bfc/original44029394578: Linux133857384006 and mac133857384414 each complete11suites/1,568/0/0/build/freshness at exactSHA; Win133857384316 remains live. All-platform verdict pending. Local combined coverage/replay separate. Memory1 scaffold; full B7/live open."
+    "note": "This is the last accepted all-platform build. The newer a747bfc run failed on Windows; its results appear separately above. Local combined coverage and authored replay do not override that failure. Memory has one scaffold test; full B7 and the live loop remain open.",
+    "latest": {
+      "revision": "a747bfc",
+      "status": "failed",
+      "url": "https://github.com/joslat/Constellate/actions/runs/44029394578",
+      "platforms": [
+        { "name": "Windows", "status": "failed", "passed": 1536, "failed": 32, "skipped": 0 },
+        { "name": "Linux", "status": "passed", "passed": 1568, "failed": 0, "skipped": 0 },
+        { "name": "macOS", "status": "passed", "passed": 1568, "failed": 0, "skipped": 0 }
+      ]
+    }
   },
   "gates": [
     {
@@ -152,8 +162,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Verify coherent B7 runtime and caller integration",
-      "reason": "Reviewed a747bfc is pushed; retain originalCI44029394578 and Win133857384316/mac133857384414/Linux133857384006. Source reviews/build/scoped local1,568/replay pass. All11-suite exact-commit platform acceptance is next; original local failure remains recorded. File approval/editor/restart/clone work follows this integration checkpoint."
+      "title": "Repair Windows publication before advancing B7",
+      "reason": "Original CI44029394578 is terminal: Windows has 32 failures, Linux and macOS pass all 1,568 tests. Diagnose and repair the earliest publication conflict, review the correction, then verify a changed build. Three bounded inherited-permission cases reproduce locally; equivalence to CI is unconfirmed. File approval, editor and restart/clone work wait for this integration gate."
     },
     {
       "task": "C7",
@@ -170,11 +180,11 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Local Store117 at reviewed2a10d677 + evidencee827824 closes lifecycle/publisher gate. Root stages that exact Store tree with reviewed schema2/Host/App; snapshot equality/whitespace checks pass. Caller wiring and integrated solution/replay/reviews/platform proof remain. Whole A and full B7 stay open.",
+      "summary": "The reviewed publisher passed 117 local tests. Current integrated CI then exposed 28 Store failures on Windows, with related Host/App export failures. Store-owned diagnosis is active within B7; three inherited-permission cases now reproduce locally. Linux/macOS pass. Whole A and B7 remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "local R7 gate closed:2a10d677/both source reviews/full117",
-        "design": "local R7 gate closed; Root integration/caller/platform pending",
+        "correctness": "prior local publisher review closed; Windows repair needs its own review",
+        "design": "prior local publisher review closed; current platform acceptance failed",
         "report": "reviews/2026-11-17-source-bound-publisher.md"
       },
       "tasks": [
@@ -291,11 +301,11 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Reviewed Host6665c7d/pointer209 local gate closes. Root stages the exact Host tree with reviewed Store117/App312/schema2; trusted fresh-reconciliation recovery wiring and integrated checks are active B7 work. File-candidate approval and full live-loop proof remain separate.",
+      "summary": "Reviewed Host startup is integrated with schema2, Store and App. Current Windows CI has two Host export failures while Linux/macOS pass. B7 is held at this integration repair; file-candidate approval and full live-loop proof remain planned.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Host adapter/pointer reviews and combined209 closed; Main/platform pending",
-        "design": "Host adapter/shared discovery closed; Main/caller integration pending",
+        "correctness": "Host adapter and integrated caller reviews closed; Windows acceptance failed",
+        "design": "reviewed startup increment closed; Windows integration repair remains",
         "report": "reviews/2026-11-17-host-core-adapter.md"
       },
       "tasks": [
@@ -369,7 +379,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "One A/B/D package. Local Store117/Host209/App312 and source reviews close. Root stages exact schema2/runtime/callers together; fresh reconciliation→explicit recovery wiring and integrated build/tests/replay/reviews/CI follow. File approval and restart/clone proof remain. Actual live-story acceptance is separate.",
+          "detail": "One A/B/D package. Reviewed runtime and startup recovery are integrated. Current CI: Linux/macOS each pass 1,568 tests; Windows has 32 failures (28 Store, 2 Host, 2 App), mainly publication conflicts. Store diagnosis has a bounded local inherited-permission RED; the CI cause is not confirmed. Repair, review and changed-source verification precede file approval and restart/clone acceptance. Actual live-story evidence is separate.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -382,7 +392,8 @@
             "reviews/2026-11-17-sessionless-composer-contract.md",
             "reviews/2026-11-17-source-bound-publisher.md",
             "reviews/2026-11-17-app-workspace-startup.md",
-            "reviews/2026-11-17-startup-integration.md"
+            "reviews/2026-11-17-startup-integration.md",
+            "reviews/2026-11-17-windows-publication.md"
           ],
           "dependsOn": [
             "B5",
@@ -612,11 +623,11 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Local startup/import/view increment accepted at3ca5e1a: both source reviews closed and final60119 passes312/0/0 on unchanged code. Evidence-only0e05baa is clean. This does not close the whole App track; Main/schema2/publication integration, Unix/platform and actual live/native acceptance remain open.",
+      "summary": "Startup/import/view source reviews and local App313 pass. The integrated Linux/macOS suites also pass; Windows has two App export failures alongside Store/Host failures. B7 integration acceptance is held. Whole App, actual live and native/manual acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "local startup/import/view gate closed at3ca5e1a + final312",
-        "design": "local startup/import/view gate closed; Main/platform pending",
+        "correctness": "startup/import/view and caller reviews closed; Windows acceptance failed",
+        "design": "reviewed startup increment closed; full App and B7 acceptance remain",
         "report": "reviews/2026-11-17-app-workspace-startup.md"
       },
       "tasks": [
@@ -1164,6 +1175,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Windows integration fails; next B7 increment is held",
+      "detail": "Original CI44029394578 at a747bfc finishes failed: Windows 1,536 passed / 32 failed / 0 skipped; Linux and macOS each 1,568 / 0 / 0. Store owns the publication diagnosis. Three bounded inherited-permission cases reproduce locally (original58257); correlation with CI remains unconfirmed. No unchanged CI rerun or later feature starts."
+    },
     {
       "title": "All platforms pass 1,512; current-source replay passes",
       "detail": "OriginalCI44016950772 at2deaf74 completes success: eachOS11suites/1,512/0/0/build/freshness plusWindows58. Authored replay43956 exits0/all21committed+Applied/onlychat1stale/24rowtrace/exactwords/noUI; exact child46296 absent. App corrections and publisher stay active within B7; no whole-track/live acceptance follows."
@@ -2686,7 +2701,7 @@
     [total('done'),'Milestones verified',`${tasks.length} milestones explicitly tracked`,'primary'],
     [total('active') + total('review'),'Active or in review',`${total('blocked')} blocked · ${total('planned')} planned`,''],
     [`${complete} / ${data.tracks.length}`,'Whole tracks signed off','Core increments can pass while later scope remains.',''],
-    [data.checkpoint.passed,'Integrated tests passed',`${data.checkpoint.failed} failed · ${data.checkpoint.skipped} skipped · ${data.checkpoint.platform}`,'primary']
+    [data.checkpoint.passed,'Local tests covered',`${data.checkpoint.failed} unresolved locally · current CI shown separately`,'']
   ];
   document.getElementById('stats').innerHTML = stats.map(([number,label,sub,style]) => `<div class="stat ${style}"><div class="number">${esc(number)}</div><div class="label">${esc(label)}</div><div class="sub">${esc(sub)}</div></div>`).join('');
   document.getElementById('gates').innerHTML = data.gates.map(gate => `<article class="gate ${gate.state}"><div class="date">${new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(gate.date+'T12:00:00Z'))} 2026</div><div class="gate-top"><h3>${esc(gate.title)}</h3><span class="badge ${gate.state === 'verified'?'done':gate.state === 'open'?'active':'planned'}">${gate.state === 'verified'?'Recorded proof':gate.state === 'open'?'Current focus':'Ahead'}</span></div><p>${esc(gate.note)}</p></article>`).join('');
@@ -2731,6 +2746,10 @@
   document.getElementById('test-command').textContent = data.checkpoint.command;
   document.getElementById('suites').innerHTML = data.checkpoint.suites.map(([name,count])=>`<div class="suite"><span>${esc(name)}</span><span>${count}</span></div>`).join('');
   document.getElementById('test-note').textContent = data.checkpoint.note;
+  const latest = data.ci.latest;
+  document.getElementById('ci-latest').innerHTML = latest
+    ? `<p><strong>${esc(latest.revision)}: ${esc(latest.status)}.</strong> Integration acceptance requires all platforms to pass.</p>${latest.platforms.map(result=>`<p><span class="badge ${result.status==='passed'?'done':'blocked'}">${esc(result.name)}: ${esc(result.status)}</span> ${esc(result.passed)} passed / ${esc(result.failed)} failed / ${esc(result.skipped)} skipped</p>`).join('')}<p><a href="${esc(safeHref(latest.url))}" target="_blank" rel="noopener noreferrer">Open current CI evidence</a></p>`
+    : '<p>Not reported.</p>';
   document.getElementById('ci-platforms').innerHTML = data.ci.platforms.map(name=>`<span class="ci-tag">✓ ${esc(name)}</span>`).join('');
   document.getElementById('ci-summary').textContent = `${data.ci.passed} tests at ${data.ci.revision}. ${data.ci.note}`;
   document.getElementById('ci-link').href = safeHref(data.ci.url);

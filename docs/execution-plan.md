@@ -76,17 +76,23 @@ tree786a458 preserves all assertions and passes both rechecks/targeted2; complet
 35037 then passes313/0/0. With ten unchanged passing suites, local scoped coverage is1,568/0/0;
 this is not relabelled as one successful full command. Authored replay17369 passes21events/
 24rowtrace/exactwords/noUI and exact child51440 is absent. All33 source hashes match. Reviewed
-commita747bfc is now pushed to approved private main. OriginalCI44029394578 attempt1 is live at
-exacta747bfcfad45155fb77fdc275b0083ae4e0ec49c: Win133857384316/mac133857384414/Linux133857384006.
-Retain those jobs; current all-platform acceptance is pending and full B7 remains open;
-file-candidate approval is the following increment. [Integration evidence](reviews/2026-11-17-startup-integration.md).
+commita747bfc is now pushed to approved private main. OriginalCI44029394578 attempt1 is terminal
+**failure** at exacta747bfcfad45155fb77fdc275b0083ae4e0ec49c. Linux133857384006 and
+macOS133857384414 each pass all11suites/1,568/0/0 plus build/freshness. Windows133857384316
+finishes1,536passed/32failed/0skipped: Store28, Host2, App2, predominantly publication conflicts.
+**The integration gate is held.** Store-owned diagnosis is active on a clean isolated repair
+branch. Three bounded legacy inherited-permission cases now reproduce locally (original58257,
+0passed/3failed); the CI cause is not yet confirmed. No unchanged CI rerun or later increment
+starts. Repair, independent reviews and changed-source verification precede file-candidate
+approval. Full B7 remains open. [Integration evidence](reviews/2026-11-17-startup-integration.md),
+[Windows repair evidence](reviews/2026-11-17-windows-publication.md).
 [Contract evidence](reviews/2026-11-17-sessionless-composer-contract.md).
 
 | B7 checkpoint | Current state |
 |---|---|
 | Safe configuration and explicit restoration contracts | Prerequisites accepted across all platforms; newer pointer bounds reviewed/local13 |
-| Trusted source loading, reconciliation and schema migration | Core92/Host209/App3ca5e1a312 local gates closed; coherent Main/schema2/runtime/publication integration and platforms pending |
-| Source-bound publication | Local publisher gate closed:2a10d677/both reviews/final117; evidence e827824. Coherent Root integration is now active |
+| Trusted source loading, reconciliation and schema migration | Reviewed runtime is integrated; Linux/macOS pass1,568 each; Windows acceptance failed |
+| Source-bound publication | Prior local117/reviews retained; Windows publication diagnosis is active and blocks the integration gate |
 | Real file-edit composer approval | Required after runtime and source-bound publication prerequisites |
 | Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
 
