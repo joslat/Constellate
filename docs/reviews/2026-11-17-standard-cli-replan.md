@@ -79,3 +79,49 @@ Both reviewers confirm final wiring closure after those corrections, with no rem
 findings. Root runs `./tools/progress/Update-Progress.ps1 -Stamp` followed by `-Check`; output is
 "8 tracks, 71 milestones, 1689 recorded passing tests". `git diff --check` exits 0. Those checks
 verify the planning snapshot and whitespace, not model availability or new implementation.
+
+## C14 implementation evidence in progress
+
+The first normal-owner targeted attempt v1 exits 1 during compilation, before discovery or test
+execution. Production Hooks builds; the test helper needs transport-disposal, xUnit async-Throws
+overload and xUnit2012 assertion corrections. This is not a failing behavioral test or a new
+passing count. The author retains source hashes, log and exit under the recorder worktree's
+`tests/Constellate.Recorder.Hooks.Tests/obj/standard-cli-verification/v1`. No model call occurs.
+The owner is correcting the test-only compile issues before a new uniquely retained attempt.
+
+Original v2 session 65458 subsequently terminates exit 0 in Debug. Exact focused command from
+the recorder worktree (results are scoped to that worktree):
+
+```powershell
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj --no-restore --filter FullyQualifiedName~StandardCli --logger "trx;LogFileName=standard-cli-v2.trx" --results-directory tests/Constellate.Recorder.Hooks.Tests/obj/standard-cli-verification/v2 --blame-hang-timeout 2m
+```
+
+Output: 33 passed, 0 failed, 0 skipped, exit 0. Root independently reads the unique TRX: 33
+executed/individual outcomes, all Passed, no notExecuted; saved exit is 0 and all seven before/
+after manifest entries match byte-for-byte. No worker handle remains live. This is focused
+Debug evidence, not Release, Main integration or an actual model request. The original v1
+compile errors remain recorded. The small opt-in actual/bridge helper is next, followed by
+full Hooks Release and independent frozen source/helper reviews before any model call.
+
+Original full Hooks Release v3 session 80178 then terminates exit 0 with 45/0/0, including the
+four existing helper tests and 41 C14 cases. Exact command from the recorder worktree:
+
+```powershell
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj --configuration Release --no-restore --logger "trx;LogFileName=standard-cli-v3-release.trx" --results-directory tests/Constellate.Recorder.Hooks.Tests/obj/standard-cli-verification/v3-release --blame-hang-timeout 2m --blame-hang-dump-type none
+```
+
+Root independently verifies 45 individual Passed outcomes, zero notExecuted, saved exit 0 and
+all nine before/after source hashes equal. This includes real pinned Relate/Host transport and
+positive bridge-wrapper cleanup tests, not actual model inference. Source copies and original
+logs/TRX/exit remain retained. No v3 handle remains live; its source is preserved before fixes.
+
+Independent source review identifies three required Medium lifecycle findings before any actual
+call. M1: awaiting the observed-start callback directly does not bound a noncooperative callback;
+retain its original task and bound observation separately. M2: bounded exit/stream waits do not
+settle their original tasks, while disposal only joined the finished result; retain and finally
+join original I/O/exit work, including Git setup and the helper's exact observed bridge. M3: starting disposal cancellation before
+publishing its task permits reentrant cancellation callbacks to create a second disposal owner;
+publish the one task first and invoke cancellation outside the lock. Controlled regressions and
+re-review are required. The owner is correcting these findings. Bounded caller observation and
+actual final settlement remain separate claims; forced cancellation of an arbitrary callback is
+not promised. The 45-test result is scoped to the retained pre-fix source, not the pending repair.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "60e28b6ab8c4433b7b7e3d48c0e5316dea1651c39c3d7ceec58dce79052a8954",
-  "updatedAt": "2026-11-17T16:33:56.1648448+00:00",
+  "sourceFingerprint": "8cfceafb7874a33f980ed0f7eda41fbdaebc7bf00f8ce6a7c49138f3d7f7a8a0",
+  "updatedAt": "2026-11-17T16:51:48.3339880+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live phase: qualify Claude Code and Codex with standard models.",
   "summary": "The user selected ordinary Claude Code and Codex models. Both installed CLIs report existing logins; actual model/Mind reads remain unrun. C14 is the active reviewed implementation package. Claude Code will carry the first full story after C14 and B7 pass. Local/native checks replace Actions as needed; the Windows initialization counterexample and platform omissions remain open. No whole track is accepted.",
@@ -615,7 +615,7 @@
           "id": "C14",
           "title": "Qualify standard-model CLI sessions and Mind reads",
           "status": "active",
-          "detail": "Both CLI installations and existing logins are verified. The final brief closes both independent plan reviews. A small owned-process Hooks adapter is being implemented in the recorder worktree; frozen source reviews and both actual model/Mind-read outcomes remain required. No model call has run.",
+          "detail": "The candidate passes all 45 Hooks Release tests at retained v3 source, including real Host/Relate and bridge-closure checks; all nine pre/post hashes match. Independent review finds three required lifecycle corrections, now being fixed and regression-tested before final source review and actual calls. Both actual model/Mind reads remain unrun. Main's 1,689 total is separate baseline evidence.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1201,6 +1201,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "Full Hooks Release passes; review finds lifecycle gaps before actual calls",
+      "detail": "Original v3 Release 80178 is terminal: 45 passed, zero failures/skips and nine stable source hashes. Reviews require independent timeout observation for the startup callback, retention/settlement of original I/O tasks, and one disposal owner under reentrant cancellation. Corrections and regressions precede actual model calls."
+    },
+    {
+      "title": "CLI adapter passes 33 focused tests; actual model reads still unrun",
+      "detail": "Original v2 Debug attempt 65458 exits 0 with all 33 individual outcomes Passed and seven identical pre/post source hashes. V1 remains compile-only. Helper completion, full Hooks Release, independent source reviews and both actual standard-model Mind reads remain required."
+    },
     {
       "title": "Standard-model Claude Code and Codex selected; Actions optional",
       "detail": "User changed harness priority. Both CLI/login status checks pass. C14 plan has correctness/design closure at final CC26CC3E; implementation starts in the clean recorder worktree. B7 counterexample remains open, C15 waits for C14/B7, and actual calls remain unrun."
