@@ -1,10 +1,10 @@
 # Opt-in Claude source qualification
 
-Source-only helper candidate from Main1011011. This Tests-only composition uses production
+Tests-only helper introduced from Main1011011. This composition uses production
 ClaudeCodingRun and production Host.dll bridge-owned. No product references Tests. C14's
 opt-in command, native protocol and production source remain unchanged.
 
-After separate review and runtime authorization, the intended Windows command is:
+After separate review and runtime authorization, Root executed this Windows command:
 
 ```text
 dotnet tests/Constellate.Recorder.Hooks.Tests/bin/Release/net10.0/Constellate.Recorder.Hooks.Tests.dll --qualify-claude-source --allow-actual-model C:/Users/josla/AppData/Roaming/npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe
@@ -40,9 +40,9 @@ completed disposal of the original CLI/Host/store/Relate owners.
 
 The helper STOPS before compilation or execution of generated source. Root must inspect the
 immutable snapshot first. There is no call to a source compiler, recovery runner, check recorder,
-human composer or approval path. Success would prove one actual emitted source version and its
+human composer or approval path. A successful result proves one actual emitted source version and its
 receipt/closure against explicitly synthetic Mind setup; it would not prove the four-session
-story, initial assumption by Chat1, 23/24 or24/24 behavior, human approval, stale query or provenance
+story, initial assumption by Chat1, 23/24 or 24/24 behavior, human approval, stale query or provenance
 to genuine user words. A later full-loop cohort remains separate.
 
 Controlled tests use the same helper composition with the existing synthetic CLI seam and real
@@ -72,6 +72,28 @@ original 42306 ended exit 0 with 152 individual passes, no failures or skips. In
 were checked, and all 23 pre/post source hashes matched for each operation. Exact commands,
 logs, TRX, exits and before-source copies remain in those ignored proof directories. The first
 focused 9/1 result and separate equal-length Git diagnostic remain unchanged. These are
-controlled component results; no actual model was invoked and no generated source was compiled
-or executed. Root owns serialized runtime and will authorize any actual call separately after
-verifying this handoff. Actual source qualification and the four-session loop remain unrun.
+controlled component results; those operations invoked no actual model and compiled or executed
+no generated source.
+
+Root then ran exactly one actual qualification on clean cd6aeab using the command above from the
+same worktree. Original 18267 ended exit 0 and qualified. The configured route was Sonnet-low;
+native init reported `claude-sonnet-5-5`, a reported label rather than independent serving-model
+proof. Root independently verified all 23 pre/post/then-current source hashes unchanged, the
+immutable two-event synthetic setup prefix, one actual owner start, one correlated Mind delivery
+and one Applied file receipt. All 17 retained native frames matched raw stdout slices and canonical
+digests. Original bridge identity/exit were confirmed with exit 0, normal disposal ACK true,
+no stop request and all original owners disposed.
+
+The observed immutable source was 983 bytes with digest
+`sha256:462ed7d94ec193dcc5af728859de51beca56f611571a2ffa6bdea81e62894fb9`.
+Root inspected its actual bytes: the ABI shape and pure state API were present, with an index
+cursor and deduplication. This was source inspection only; compilation, cursor semantics and
+behavior were not exercised. Private script/binary hashes, argv, log, exit and independent results
+remain under Root `.relate/claude-source-qualification/actual-v1/`; the actual case, native output
+and source stay private and unchanged.
+
+This satisfies the actual-writer source/receipt/owned-closure qualification against explicitly
+synthetic Mind setup. It is not the story's actual Chat1 and proves no 23/24 or 24/24 recovery,
+four-session loop, human composer approval or provenance to genuine user words. No generated
+source compilation/execution or native UI ran. App adaptation and full integration acceptance
+remain separate; Root retains serialized runtime authority.
