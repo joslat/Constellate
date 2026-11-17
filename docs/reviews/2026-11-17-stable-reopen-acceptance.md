@@ -431,3 +431,20 @@ the complete suite on the corrected solution. The focused post-wiring probe and 
 the appropriate affected local checks for this declarative mapping change. Existing authored
 replay69051 still covers identical product C#; no actual Copilot or native/manual acceptance is
 inferred. All12R8 assertions and review dispositions are mapped above; platform/B7 exit is pending.
+
+## Reviewed publication and original current-source CI
+
+Root preserves the reviewed correction/evidence in ba9afa70b27ad3dc4ddbf963ba03fb3a1592f5c4.
+Before pushing, the GitHub connector reconfirms private joslat/Constellate and default main;
+local guards verify exact approved origin, main branch, clean tree, reviewed HEAD and descent
+from accepted1244c36. `git push origin HEAD:refs/heads/main` terminates exit0, advancing
+1244c36..ba9afa7 without force. No transcript, credential, `.relate` artifact or reference path
+is added. Production C#/projects and protected contracts remain unchanged from accepted1244c36.
+
+Original [CI44097583475](https://github.com/joslat/Constellate/actions/runs/44097583475), attempt1,
+is LIVE at exact ba9afa70b27ad3dc4ddbf963ba03fb3a1592f5c4. All three actual jobs are in progress:
+Windows134088694233, macOS134088694625 and Linux134088694905. Each dashboard freshness step
+already passes; restore/build/test results are not yet reported. No unchanged rerun is started.
+Root must inspect the original through terminal, verify decoded exact-SHA logs/all11suites and
+1,685 tests per OS plus build/freshness, and keep separate Windows initialization diagnostics.
+No local runtime is active. B7/live/whole-track acceptance remains open while CI is pending.

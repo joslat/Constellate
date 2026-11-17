@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "488a8c4e5b68a0a7537dd15eac3534c19664f6822699c558d5d3a2aff0d2a3e5",
-  "updatedAt": "2026-11-17T13:54:50.9961861+00:00",
+  "sourceFingerprint": "f92a0650201b155312fd777f788580f3761723b827ac3652e1ccbca4cb3b3fce",
+  "updatedAt": "2026-11-17T13:56:52.1696602+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 stable reopening acceptance.",
-  "summary": "B7 stable reopening is the only active package. Original local solution66181 passes all11suites/1,685tests with282 unchanged source hashes. Both implementation and minimal fixture-wiring reviews close. Corrected full Release build72922 has0warnings/errors and actual fixtureRelease output; affected historical-writer probe passes1/0 with282 stable hashes. Production C# is unchanged. Current-source CI is next; full B7/live acceptance remains open and C7/F8 remain blocked.",
+  "summary": "Reviewed R8 source ba9afa7 is pushed to approved private main. Original CI44097583475 attempt1 is running on Windows/macOS/Linux; all three dashboard freshness steps pass, test results pending. Local complete1,685/0 plus corrected Release build0warnings/errors/actual legacy1/0 are verified, with both code/wiring reviews closed and production unchanged. B7 remains the only active package; C7/F8 and the live gate remain blocked/open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -83,36 +83,27 @@
     "url": "https://github.com/joslat/Constellate/actions/runs/44080447123",
     "note": "Accepted file-approval source checkpoint: originalCI44080447123attempt1 at exact1244c36511bf5761e39060f34e67a67f3892810c verifies11unique required suites/1671passed/0failed/0skipped, build0warnings/errors/freshness on eachOS. Windows additionally verifies58separate initializationexecutions, notaddedto1671. Currentalias debuggerattachment/noAV observed; originaltimeoutcauseunproved. Stable reopening/fullB7/live remain open.",
     "latest": {
-      "revision": "1244c36",
-      "headSha": "1244c36511bf5761e39060f34e67a67f3892810c",
-      "runId": 44080447123,
+      "revision": "ba9afa7",
+      "headSha": "ba9afa70b27ad3dc4ddbf963ba03fb3a1592f5c4",
+      "runId": 44097583475,
       "attempt": 1,
-      "status": "passed",
-      "url": "https://github.com/joslat/Constellate/actions/runs/44080447123",
+      "status": "running",
+      "url": "https://github.com/joslat/Constellate/actions/runs/44097583475",
       "platforms": [
         {
-          "name": "Linux",
-          "jobId": 134029331972,
-          "status": "passed",
-          "passed": 1671,
-          "failed": 0,
-          "skipped": 0
+          "name": "Windows",
+          "jobId": 134088694233,
+          "status": "running"
         },
         {
           "name": "macOS",
-          "jobId": 134029332496,
-          "status": "passed",
-          "passed": 1671,
-          "failed": 0,
-          "skipped": 0
+          "jobId": 134088694625,
+          "status": "running"
         },
         {
-          "name": "Windows",
-          "jobId": 134029332513,
-          "status": "passed",
-          "passed": 1671,
-          "failed": 0,
-          "skipped": 0
+          "name": "Linux",
+          "jobId": 134088694905,
+          "status": "running"
         }
       ]
     }
@@ -150,8 +141,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Publish reviewed R8 source and verify three-platform CI",
-      "reason": "All local operations are terminal. Complete local1,685/0, both source/wiring reviews, actual corrected Release build0warnings/errors and affected legacy1/0 are verified with stable source hashes. Preserve the original mixed-fixture-configuration scope. Commit/push reviewed source to the confirmed approved private main destination, inspect the original current-source CI and complete B7 exit only from actual evidence."
+      "title": "Verify the original R8 platform run before B7 acceptance",
+      "reason": "Original CI44097583475 attempt1 is confirmed live at pushed ba9afa7: Windows134088694233,macOS134088694625,Linux134088694905. Freshness passes on each; full results pending. Retain original, inspect exact-SHA decoded logs/all11suites/1,685 per OS/build/freshness and separate Windows diagnostics. No local runtime remains. Do not restart or accept from partial steps; full B7/live remains open."
     },
     {
       "task": "C7",
@@ -369,7 +360,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "Only active package. Complete local66181 terminal11suites/1,685Passed and282unchanged hashes. All implementation/wiring reviews closed; normal solution entry corrects historical-fixtureDebug mapping. Actual fullRelease build72922 passes0warnings/errors; affected legacy1/0 and282stable revised hashes. Production unchanged. Current-source CI/twelve-case gate still required; actual live C7/F8 blocked.",
+          "detail": "Only active package. Reviewed source ba9afa7 pushed to approved private main without force. Complete local1,685/0 with282stable hashes; corrected fullRelease build0warnings/errors plus legacy1/0 and both implementation/wiring reviews verified. Original CI44097583475 attempt1 is LIVE on all3OS; freshness passes, full results pending. All12R8 cases mapped; B7 exit still requires actual current-source platform evidence. C7/F8 remain blocked.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1168,6 +1159,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "R8 reviewed source is in current CI",
+      "detail": "Published ba9afa7 to approved private main. Original CI44097583475 attempt1 runs on all three OSes with freshness passed; results pending. Local1,685/0, reviewed Release mapping/build and actual legacy probe are verified; B7 remains open."
+    },
     {
       "title": "R8 first targeted outcomes recorded; App normal-owner run active",
       "detail": "Root45713terminal1passed/1failed/exit1: existingNonecasepasses, clonefixture stagescypherlitewriter becauseactualinitnotrun; clone/MCPnotreached. ExactfailedsourceC35B1926preserved, fixtureaddsrealinitpendingretest. Appv1noTRX/compile-onlyAvaloniaStatsprofiledenial; v2normal-owner6457compiles/startsadapter, noenv/ACLchange. Store11newcasesawaitnextslot; no productionfixclaim."
