@@ -381,6 +381,20 @@ Copilot source run is inferred from this authored evidence.
 Reviewed commit/push and a new exact-source platform run follow. The approved destination
 remains private joslat/Constellate, branchmain. No later B7 increment starts before that gate.
 
+### Reviewed topology push and original platform run
+
+Root commits the reviewed topology/guard correction and evidence as
+`1fe658e28240a24779eb60e9fa55d824086d512e`, then pushes without force to the approved private
+main branch. The source/index equals55eafd34 and the working tree is clean before push.
+The final metadata review verifies local1,624/replay and pending platform scope; its sole stale
+1,596-current-result sentence is corrected to1,624 before commit. No product source change follows.
+
+Original [CI44049215342](https://github.com/joslat/Constellate/actions/runs/44049215342), attempt1,
+starts on that exact SHA after the push event. Original jobs are Windows133922502962,
+macOS133922502489 and Linux133922503046. The first job observation is Windows in checkout,
+macOS/Linux queued; no test count or platform verdict is reported. Retain these original jobs,
+not a rerun of failed a183022/44037091547. All-platform acceptance remains open.
+
 Keep source/branch checks, exact words, access protection, durable original receipts, newer
 bytes and publication fences intact. Do not reset workspace/global permissions, copy unrelated
 Host machinery, weaken conflict tests, change account/security settings or retry unchanged CI.

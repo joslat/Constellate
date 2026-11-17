@@ -11,22 +11,22 @@ additions → freeze → release**. A–H are ownership areas contributing to th
 recorded/backend gates are verified; the live phase is active. No whole track is signed off.
 
 **B7 shared-mind startup is the sole active implementation package**, spanning Store, Host and
-App. **Latest platform gate: failed.** OriginalCI44037091547 attempt1 at a183022 completes
-Windows1,577passed/19failed/0skipped (Store17/App2; Host209 now passes). Linux/macOS each pass
-all11suites/1,596/0/0/build/freshness. Store-owned follow-up diagnosis is active on clean
-track/store-publication-guards at e84b96a. Owned publisher59218 reproduces DisplacedAccess:
-the private backup move adds Protected and changes raw ACL bytes under a legacy parent.
-A separate checked backup-parent qualification preserves exact source policy. Fresh read-only
-late-policy/fallback guards pass8 cases after5 genuine REDs. Final affected82147 terminates83/0/0
-on unchanged source/tests. Four-path dde2639 closes both final source reviews with no required
-findings. Original complete Store59922 terminates173/0/0 with unchanged hashes/schema; note-only
-child55eafd34 is locally accepted. Root integrates its exact four files, closes both handoff
-checks and builds with0warnings/errors (96096). Original full solution82934 terminates all11
-suites/1,624/0/0; saved TRX/exit and unchanged source checks agree. Authored replay62553 passes
-21committed/Applied events,24rowtrace/exactwords/UiInitialized=false; exact child41224 is absent.
-Reviewed commit/push and new exact-source platforms precede further B7 implementation.
-Original CI attribution is still
-unproved and no source/displaced comparison is broadened. Later B7 work waits.
+App. **Current platform verification is active.** Reviewed correction
+1fe658e28240a24779eb60e9fa55d824086d512e is pushed to approved private main. Original
+CI44049215342 attempt1 runs on that exact SHA: Windows133922502962,macOS133922502489 and
+Linux133922503046. All three jobs are now active; test results are not reported yet.
+Retain these original jobs and keep file approval/reopening work held until this gate passes.
+
+The accepted local correction is reviewed code dde2639 plus note-only55eafd34: affected83,
+complete Store173, both source and handoff reviews, clean Main build96096 and one complete
+solution82934/11suites/1,624/0/0 pass. Authored replay62553 verifies21committed/Applied events,
+24rowtrace/exactwords/UiInitialized=false and exact child41224 absent. Source/index checks match.
+The separate checked backup parent and fresh read-only metadata guards preserve strict source/
+displaced comparisons and original receipts; prior native and late-policy REDs remain documented.
+
+The last completed candidate a183022/CI44037091547 failed Windows1,577/19/0 (Store17/App2),
+while Linux/macOS each passed1,596. That failed run is historical, not a result for the new
+correction. Its exact runner cause remains unproved; local1,624 does not replace platform proof.
 
 Earlier evidence: the writer-sidecar checkpoint is accepted at pusheda7207de: originalCI44004740873 attempt1
 completes success, with 1,447 passed / 0 failed / 0 skipped on each of Windows, macOS and Linux,
@@ -124,7 +124,7 @@ approval. Full B7 remains open. [Integration evidence](reviews/2026-11-17-startu
 |---|---|
 | Safe configuration and explicit restoration contracts | Prerequisites accepted across all platforms; newer pointer bounds reviewed/local13 |
 | Trusted source loading, reconciliation and schema migration | Reviewed runtime is integrated; Linux/macOS pass1,568 each; Windows acceptance failed |
-| Source-bound publication | Reviewed a183022: local1,596/replay pass; CIWindows1,577/19 fails while Linux/macOS pass1,596 each; Store follow-up guard diagnosis active |
+| Source-bound publication | Reviewed1fe658e pushed: local83/full173/solution1,624/replay and both reviews pass; originalCI44049215342 active |
 | Real file-edit composer approval | Required after runtime and source-bound publication prerequisites |
 | Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
 
