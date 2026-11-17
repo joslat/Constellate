@@ -48,11 +48,19 @@ Both reviews cover exact-name scope, actual Git visibility, CRLF/user-comment pr
 idempotence and unchanged fixture process settlement. Neither reviewer edits or executes tests,
 native engine, ACL, model or UI actions. Publication and binding algorithms are unchanged.
 
-Root starts the integrated solution command below as original60147; its result is pending.
-Retain this operation through terminal output.
+Root runs the integrated solution command below as original60147 against the reviewed source
+committed at3f7adcdf4f269cccd1211d3a069066aad4cb38c7. The original operation terminates exit0:
+all 11 suites, 1,447 passed, 0 failed, 0 skipped. Host increases from194 to195; other suite counts
+remain unchanged. Memory's one test is still a scaffold, not feature acceptance.
 
 ```powershell
 dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger "console;verbosity=minimal"
 ```
 
-No new all-platform, replay, loader, actual Copilot or full B7 acceptance is claimed.
+Root then runs `./demo/replay.ps1 -Verify -Moment Passing` as original30295, terminal exit0.
+Decoded output has21committed/Applied authored events, onlychat-1 stale, the expected passing
+24-row check and exact sentence/provenance, and `UiInitialized=false`. Exact child75588 is absent
+in the owner-context CIM check. This is authored replay; it executes no recovery check or harness.
+
+New changed-source platform verification remains next. No loader, actual Copilot or full B7
+acceptance is claimed. No original source, Root ACL/init or UI action runs for this correction.

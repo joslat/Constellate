@@ -17,7 +17,10 @@ are resolved. Current Store work is isolated and unmerged: two focused lifecycle
 The empty-private-engine loader policy has both reviews closed after a bounded byte/value-preserving
 probe; production loader and transaction tests are underway. Original source files are untouched.
 Runtime reviews and full integration remain outstanding. A separate exact writer-sidecar ignore
-fix passes both source reviews and all 52 initialization tests; full solution verification is running.
+fix passes both source reviews, all 52 initialization tests and the full local solution at3f7adcd:
+1,447 passed, 0 failed, 0 skipped. Authored replay30295 passes with UI uninitialized and exact
+child75588 absent. Changed-source CI is next; the last all-platform checkpoint remains5f71a04/1,446.
+See [the sidecar correction evidence](reviews/2026-11-17-writer-sidecar-ignore.md).
 
 | B7 checkpoint | Current state |
 |---|---|

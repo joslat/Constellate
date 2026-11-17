@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "cd36f63989b507acd488450179229555f96ac5b3e7d73a9a268f1d12a7354f11",
-  "updatedAt": "2026-11-17T02:33:18.2821777+00:00",
+  "sourceFingerprint": "98c2944cc207b59334e179393beed0d6aa541080d5b79fc4a12898eb3653989f",
+  "updatedAt": "2026-11-17T02:40:15.9984147+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "Recorded-loop and backend gates are verified. B7 spans Store, Host and App to restore shared rules safely and reopen the same workspace. The empty-private-engine adapter policy passed both reviews; loader and reconciliation tests are underway. The exact writer-sidecar ignore fix passes both source reviews and all 52 initialization tests; full solution verification is running. Original source is untouched. C7/F8 remain separately blocked; later phases have not started.",
+  "summary": "Recorded-loop and backend gates are verified. B7 spans Store, Host and App to restore shared rules safely and reopen the same workspace. The exact writer-sidecar fix passes both reviews, all 52 initialization tests, the full 1,447-test solution and authored replay; changed-source CI is next. The private-loader adapter policy is accepted, while Store runtime tests/reviews remain open. C7/F8 remain separately blocked; later phases have not started.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -54,13 +54,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "fdef978",
+    "revision": "3f7adcd",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger \"console;verbosity=minimal\"",
-    "passed": 1446,
+    "passed": 1447,
     "failed": 0,
     "skipped": 0,
-    "note": "Reviewed fdef978: all 11 suites pass, 1446 passed / 0 failed / 0 skipped. Authored replay10131 exits0 with21committed/Applied events, expected stale holder/provenance/exactwords, UiInitialized=false and child46956 absent. Subsequent CI at5f71a04 verifies1446 on each OS. This is the accepted main baseline; unmerged Store lifecycle work and the actual Copilot loop remain unaccepted. Memory has one scaffold test.",
+    "note": "Reviewed writer-ignore source at3f7adcd: original60147 exits0 with all11suites1,447/0/0, Host195. Authored replay30295 exits0 with21committed/Applied events, expected stale holder/provenance/exactwords, UiInitialized=false and child75588 absent. Changed-source CI is next; prior all-platform5f71a04 remains1,446. Unmerged Store lifecycle work and the actual Copilot loop remain unaccepted. Memory has one scaffold test.",
     "suites": [
       [
         "Contracts",
@@ -76,7 +76,7 @@
       ],
       [
         "Host",
-        194
+        195
       ],
       [
         "AHP recorder",
@@ -290,7 +290,7 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Core tools, approval and bridge are verified. B7 is the active cross-track startup package: configuration and lifecycle contracts have passed reviews and all-platform checks. Store restoration, file-edit approval/export and stable App reopening remain required. Earlier Windows permission failures are resolved; the accepted main baseline has1446 passing tests on each OS.",
+      "summary": "Core tools, approval and bridge are verified. B7 startup remains active. Configuration/contracts passed all-platform checks; the exact writer-ignore amendment now passes both reviews and local1,447/replay, with new CI next. Store restoration, file-edit approval/export and stable App reopening remain required. Earlier Windows permission failures are resolved.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "configuration/contracts and writer-ignore source accepted; Store runtime pending",
@@ -1158,6 +1158,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Reviewed writer-ignore build passes 1,447 tests and authored replay",
+      "detail": "Original full solution60147 terminates0 across all11suites, Host195 and0failures/skips. Replay30295 verifies21authored events, expected stale/provenance facts and no UI; exactchild75588 is absent. Changed-source platform CI is next. Store runtime/fullB7/live proof remain open."
+    },
     {
       "title": "Private-loader policy accepted; exact sidecar exclusion verified locally",
       "detail": "Both reviews close the empty-engine-first R3 adapter sequence; runtime loader acceptance remains open. A real Git visibility regression fails before the exact .cypherlite.writer ignore and passes afterward with all 52 initialization cases. Source reviews and full integration checks follow."
