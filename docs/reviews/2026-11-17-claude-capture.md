@@ -462,3 +462,21 @@ removed. Both final narrow source reviews close, all30 manifests match. Focused 
 is terminal exit0:14passed/0failed/0skipped,30stable pre/post hashes. A conditional grant now runs
 ONE full App Release suite on unchanged source, with original owner retaining its handle. No
 actual model, generated-source behavior or native/manual UI is added by these controlled tests.
+
+### Headless appearance comparison and actual-note integration
+
+Root independently parses all14 focused-r6 outcomes and30 stable pre/post hashes. It copies the
+three rendered PNGs into ignored `.relate/claude-capture/app-preview-r6`, confirming equal source/
+copy hashes, then views the files directly. These are automated headless previews with controlled/
+authored data, not native UI or an actual four-session recording. Against the current local19/21
+design previews, the Night chart frame, main trail, above-rule/below-artifact hierarchy and selected
+check-to-words path remain recognizable. Claude monograms/names replace CP; the ready view has
+zero phantom sessions and no Copilot allowance action, and unknown usage/time remain labelled.
+Canvas/timeline and Inspector are legible at1440x900; full native/manual usability and later view/
+action/polish obligations remain open. No desktop/browser automation is used.
+
+The C-owned actual-result note-only childb7c6fe0 is integrated after Root checks its exact note
+SHA4DA1120C97612CDF5C5EE0E052622DA9C8E9689607B280D0603EC1E22325365F. All other22 recorded
+paths remain unchanged from the actual-run freeze; the post-run evidence note is the only delta.
+It preserves the one-call/synthetic-setup/source-inspection-only limits. App full original87918
+is still active on unchanged839372e, retained exclusively by its author; no full result is claimed.
