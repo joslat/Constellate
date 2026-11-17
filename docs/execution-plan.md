@@ -89,8 +89,11 @@ Root integrates its exact three files; both handoff reviews close and build53452
 0warnings/errors. Original complete solution26246 terminates11suites/1,596/0/0 on unchanged
 integrated source; all saved TRX/exit results agree. Authored replay80478 passes21committed/
 Applied events,24rows/no missing/exacttrace and UiInitialized=false; exact child72348 is absent.
-Reviewed push/new exact-source platforms are next. The earlier CI cause is not yet confirmed.
-No unchanged CI rerun or later increment starts. Changed-source platforms precede file-candidate
+Reviewed correctiona183022e1d5fa94a13c2977b10e9c08102b068d0 is now pushed to approved private main.
+OriginalCI44037091547 attempt1 is live at that exact SHA: Windows133882473811,
+Linux133882474232,macOS133882474382. Retain these jobs; no current platform verdict exists yet.
+The earlier CI cause is not yet confirmed. No unchanged CI rerun or later increment starts.
+Changed-source platforms precede file-candidate
 approval. Full B7 remains open. [Integration evidence](reviews/2026-11-17-startup-integration.md),
 [Windows repair evidence](reviews/2026-11-17-windows-publication.md).
 [Contract evidence](reviews/2026-11-17-sessionless-composer-contract.md).
@@ -99,7 +102,7 @@ approval. Full B7 remains open. [Integration evidence](reviews/2026-11-17-startu
 |---|---|
 | Safe configuration and explicit restoration contracts | Prerequisites accepted across all platforms; newer pointer bounds reviewed/local13 |
 | Trusted source loading, reconciliation and schema migration | Reviewed runtime is integrated; Linux/macOS pass1,568 each; Windows acceptance failed |
-| Source-bound publication | Correction26894b7/evidence39065798 passes55/full145/both reviews; Root build/full1,596/replay pass; new platform gate pending |
+| Source-bound publication | Reviewed a183022 pushed: build/full1,596/replay pass; originalCI44037091547 active; platform gate pending |
 | Real file-edit composer approval | Required after runtime and source-bound publication prerequisites |
 | Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
 

@@ -154,6 +154,23 @@ run and authored replay are distinct from failed prior CI; queued/running platfo
 not reported until actual results exist. Generated HTML matches its template/data, and Node
 vm.Script parses its executable script. No browser/native UI or reviewer runtime operation ran.
 
+## Reviewed push and original changed-source CI
+
+Root commits the reviewed correction and evidence as `a183022e1d5fa94a13c2977b10e9c08102b068d0`
+and pushes without force to the approved private main branch. The tree is clean before push.
+Original [CI44037091547](https://github.com/joslat/Constellate/actions/runs/44037091547), attempt1,
+is now in progress at that exact SHA after the push event:
+
+| Platform | Original job | Current observation |
+|---|---|---|
+| Windows | 133882473811 | In progress; no test result yet |
+| Linux | 133882474232 | In progress; no test result yet |
+| macOS | 133882474382 | In progress; no test result yet |
+
+Retain this original run and jobs. This is a new corrected-source run, not a retry of failed
+44029394578. Local1,596/replay and both source/handoff reviews pass, but all-platform acceptance
+remains pending. No later B7 increment starts while this integration gate is open.
+
 Keep source/branch checks, exact words, access protection, durable original receipts, newer
 bytes and publication fences intact. Do not reset workspace/global permissions, copy unrelated
 Host machinery, weaken conflict tests, change account/security settings or retry unchanged CI.

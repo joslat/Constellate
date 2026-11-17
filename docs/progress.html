@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "2502d087a8fb6f15a686b3a2aacc2fcd481a00fc74aac18227048ace916bece8",
-  "updatedAt": "2026-11-17T07:13:43.6179946+00:00",
+  "sourceFingerprint": "b9f1de9395374ec2c4c454ab3bdc09a998f2d16b93b30884a1ae3a11f53f9b4f",
+  "updatedAt": "2026-11-17T07:15:14.0707135+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 is the only active package. Reviewed Windows repair26894b7/evidence39065798 is integrated: clean build, one complete solution run with1,596 passed/0 failed/0 skipped, and authored replay pass. Both source/handoff reviews close. Publish and verify changed-source CI next; earlier CI retains32 Windows failures. File approval/reopening wait. No whole track is complete; C7/F8 remain blocked.",
+  "summary": "B7 is the only active package. Reviewed Windows correctiona183022 is pushed; originalCI44037091547 attempt1 is active on Windows/Linux/macOS with results not reported yet. Local complete solution1,596/0/0, clean build, authored replay and both source/handoff reviews pass. Prior failed CI is retained. File approval/reopening wait for this platform gate. No whole track is complete; C7/F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -54,7 +54,7 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "39065798 / Main integration",
+    "revision": "a183022",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx --configuration Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=windows-publication-integrated\" --results-directory .relate/windows-publication-integration/full --logger \"console;verbosity=minimal\"",
     "passed": 1596,
@@ -117,15 +117,18 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/44016950772",
-    "note": "This is the last accepted all-platform build. The newer a747bfc run failed on Windows; its results appear separately above. Local combined coverage and authored replay do not override that failure. Memory has one scaffold test; full B7 and the live loop remain open.",
+    "note": "This is the last accepted all-platform build. Failed a747bfc/CI44029394578 remains historical with32 Windows failures. Reviewed correctiona183022/original44037091547 is now active on all3OS; no verdict yet. Local complete1,596/replay do not replace platform evidence. Memory1 is scaffold; full B7/live remain open.",
     "latest": {
-      "revision": "a747bfc",
-      "status": "failed",
-      "url": "https://github.com/joslat/Constellate/actions/runs/44029394578",
+      "revision": "a183022",
+      "headSha": "a183022e1d5fa94a13c2977b10e9c08102b068d0",
+      "runId": 44037091547,
+      "attempt": 1,
+      "status": "running",
+      "url": "https://github.com/joslat/Constellate/actions/runs/44037091547",
       "platforms": [
-        { "name": "Windows", "status": "failed", "passed": 1536, "failed": 32, "skipped": 0 },
-        { "name": "Linux", "status": "passed", "passed": 1568, "failed": 0, "skipped": 0 },
-        { "name": "macOS", "status": "passed", "passed": 1568, "failed": 0, "skipped": 0 }
+        { "name": "Windows", "jobId": 133882473811, "status": "running", "passed": null, "failed": null, "skipped": null },
+        { "name": "Linux", "jobId": 133882474232, "status": "running", "passed": null, "failed": null, "skipped": null },
+        { "name": "macOS", "jobId": 133882474382, "status": "running", "passed": null, "failed": null, "skipped": null }
       ]
     }
   },
@@ -162,8 +165,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Repair Windows publication before advancing B7",
-      "reason": "Original full-solution26246 terminates11suites/1,596/0/0; authored replay80478 passes21events/24rowtrace/noUI/ownedchild72348absent. Exact repair26894b7/evidence39065798 and both source/handoff reviews close. Publish the reviewed build and verify new exact-commit CI; original44029394578 retains32 Windows failures. File approval/editor/reopen wait."
+      "title": "Verify reviewed B7 build across platforms",
+      "reason": "Reviewed a183022 is pushed. Retain originalCI44037091547 attempt1 and Windows133882473811/Linux133882474232/macOS133882474382 through terminal. Local full1,596/0/0, authored replay/cleanup and both reviews pass; platform results are not reported yet. Prior CI32failure remains historical. File approval/editor/reopen wait."
     },
     {
       "task": "C7",
@@ -180,7 +183,7 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Repair26894b7/evidence39065798 passes55 affected/full145/both source and handoff reviews. Exact integration passes build, full1,596 and authored replay. New platform verification is next; earlier Windows CI28 Store failures remain historical. Whole A and B7 remain open.",
+      "summary": "Reviewed correctiona183022 is pushed after55 affected/full145 Store, complete solution1,596, replay and both source/handoff reviews pass. OriginalCI44037091547 is active on all3OS; prior Windows failure remains historical. Whole A and B7 stay open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "repair26894b7 source/handoff reviews closed; affected55/full145 pass",
@@ -379,7 +382,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "One A/B/D package. Correction26894b7/evidence39065798 passes55/full145 Store and both source/handoff reviews. Exact Main integration passes build0warnings/errors, original complete solution26246 with1,596/0/0 and authored replay80478. Publish/new-platform verification remains before file approval/restart/clone acceptance. Prior Windows32 failure stays recorded; actual live-story evidence is separate.",
+          "detail": "One A/B/D package. Reviewed a183022 is pushed after build0warnings/errors, original full26246 with1,596/0/0, replay80478 and both source/handoff reviews pass. OriginalCI44037091547 attempt1 is active on exacta183022 for Windows/Linux/macOS. No platform verdict yet; file approval/restart/clone acceptance wait. Prior Windows32 failure is historical; actual live-story evidence stays separate.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1175,6 +1178,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Reviewed correction pushed; original all-platform CI is active",
+      "detail": "a183022e1d5fa94a13c2977b10e9c08102b068d0 pushes without force to approved private main. OriginalCI44037091547 attempt1 is active: Win133882473811/Linux133882474232/mac133882474382. No test counts or verdict inferred. Local complete1,596/replay/both reviews pass; earlier44029394578 failure retained."
+    },
     {
       "title": "Complete integration passes1,596; authored replay and cleanup pass",
       "detail": "Original26246 exits0 with all11suites/1,596/0/0, independently checked against saved TRX. Original80478 replay passes21committed/Applied events,24rowtrace/exactwords/noUI; normal-owner CIM confirms child72348absent. Source/index remain exact39065798. Reviewed push/new CI are next; no full B7 or live acceptance is inferred."
