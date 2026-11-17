@@ -15,7 +15,13 @@ minutes are exhausted this month; the user directed ordinary Claude Code/Codex t
 than GLM setup. Both installed CLIs report existing logins. Use Sonnet low and GPT-6.1 Sol low
 per run, preserving global preferences. Both independent reviews close on the
 [bounded brief](tracks/C-standard-cli-qualification.md); implementation is in the owned recorder
-worktree. Actual model/Mind reads, adapter acceptance and source reviews remain unrun/open.
+worktree. Claude Sonnet now passes an actual Mind read with exact native/canonical packet and
+receipt correlation plus owned bridge closure. After an explicit Codex-only JSON key hint,
+Codex also completes the actual read with matching packet/revision/receipt; Root independently
+verifies it. V6 passes 66 Hooks Release tests and both source reviews. Its helper still exits1
+because a combined bridge flag requires a graceful ACK that Codex's run does not supply; the
+exact process identity is absent. Separate physical exit and normal-disposal evidence before
+final cleanup acceptance and Main integration. C14 is not yet complete.
 
 The first full live story now targets Claude Code. C14's isolated read qualification can proceed
 independently of B7. C15 implementation/preparation waits for both C14 and B7 acceptance.

@@ -125,3 +125,36 @@ Primary interface references checked on 17 November:
 - [Official OpenAI Codex models](https://learn.chatgpt.com/docs/models?surface=cli)
 
 Installed help and actual observations take precedence over an assumed flag or capability.
+
+## Compatibility amendment from the first two retained attempts
+
+The first Claude startup reports exactly four bundled integration records, each with
+`path=builtin` and `source=<same-name>@builtin`: cc-plugin-agents-md, cc-plugin-telemetry,
+cc-plugin-privacy and cc-plugin-plugin-authoring. The unrelated enabled user plugin is absent,
+and only the fixed Mind read tool/private connected server is offered. The blanket empty-plugin
+check therefore mistakes bundled CLI metadata for unrelated user-plugin activation. Permit
+only these exact name/path/source tuples as startup metadata, retaining rejection of unknown
+names, changed provenance, unrelated plugins, tools and servers. Do not disable these features,
+infer that they are organization-mandatory or claim they have no internal effects. Hook/retry
+and packet/correlation checks stay unchanged. This is an observation-based compatibility
+correction, not a general plugin allowlist or new capability.
+
+The first Codex process rejects `model_providers.openai` overrides because built-in provider
+IDs are reserved. Remove only the two provider retry overrides. Keep the default provider,
+existing saved login, normal model/low effort, managed controls and timeout. No custom provider,
+base URL, auth change, automatic model fallback or controller retry is introduced. One CLI
+invocation may include vendor-native provider rounds/retries; their count is not claimed.
+
+Retain both failed originals, with zero actual Mind reads. Implement only the classifier/launch
+corrections, meaningful metadata/provenance and provider-routing regression cases, and evidence
+notes. Run affected/full Hooks Release and both independent source reviews before a new
+changed-source probe per harness. Do not retry unchanged startup failures or count them as
+auth/quota verdicts. The scope and C15/B7 prerequisites remain unchanged.
+
+The completed Codex read also exposes a helper-only observation issue: physical exact-process
+exit and a normal-disposal ACK were combined in one flag. Require positive same-run identity/
+retained-handle exit for owned shutdown. Persist exit code, nullable matching disposal ACK and
+owner stop-request facts separately; neither an ACK nor a stop request substitutes for actual
+exit. Missing ACK stays not reported, without inferring vendor behavior or graceful disposal.
+Preserve original-operation joins and packet correlation. Historical failed helper outcomes
+remain unchanged; test/review the helper correction before a new actual qualification.

@@ -36,8 +36,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "8cfceafb7874a33f980ed0f7eda41fbdaebc7bf00f8ce6a7c49138f3d7f7a8a0",
-  "updatedAt": "2026-11-17T16:51:48.3339880+00:00",
+  "sourceFingerprint": "6e8da025181f35da014211e707c8c9f96ac40a976fce2d04dbd2f792d23c13d7",
+  "updatedAt": "2026-11-17T17:24:25.7955311+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live phase: qualify Claude Code and Codex with standard models.",
   "summary": "The user selected ordinary Claude Code and Codex models. Both installed CLIs report existing logins; actual model/Mind reads remain unrun. C14 is the active reviewed implementation package. Claude Code will carry the first full story after C14 and B7 pass. Local/native checks replace Actions as needed; the Windows initialization counterexample and platform omissions remain open. No whole track is accepted.",
@@ -651,7 +651,7 @@
           "id": "C14",
           "title": "Qualify standard-model CLI sessions and Mind reads",
           "status": "active",
-          "detail": "The candidate passes all 45 Hooks Release tests at retained v3 source, including real Host/Relate and bridge-closure checks; all nine pre/post hashes match. Independent review finds three required lifecycle corrections, now being fixed and regression-tested before final source review and actual calls. Both actual model/Mind reads remain unrun. Main's 1,689 total is separate baseline evidence.",
+          "detail": "Both normal models now perform actual Mind reads. Claude at 4aea8c3 fully qualifies. Codex at reviewed 4e6795e completes and returns the exact committed packet/revision/receipt, independently verified by Root, but the helper's combined bridge flag is false because no graceful-disposal ACK exists. The exact bridge identity is absent. Separate physical exit from graceful-disposal evidence before C14 cleanup acceptance/Main integration; preserve original exit1 and all prior failures. Full Hooks Release remains 66/0/0 at v6.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1237,6 +1237,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "Codex completes an actual Mind read; cleanup facts need separate labels",
+      "detail": "Root's new-source Codex run reaches Completed/correlated=True with exactly one canonical observed delivery. Packet/revision/receipt match independently. The helper still exits1 because its bridge flag also requires a graceful ACK; that ACK is absent while the exact bridge identity is no longer live. Keep those facts separate and review the narrow cleanup-reporting correction before acceptance."
+    },
+    {
+      "title": "Claude Sonnet passes an actual Mind read; Codex needs an exact argument hint",
+      "detail": "At4aea, Claude exits0 with Completed/correlated/bridgeClosed/qualified all true; Root verifies one observed Applied delivery and matching packet/revision/receipt. Codex reaches read_decision but uses decision_id rather than required key; that original ends unqualified with zero packets. Preserve it; correct only the Codex prompt, then test/review before a changed-source attempt."
+    },
+    {
+      "title": "Actual startup evidence identifies two launcher compatibility corrections",
+      "detail": "Claude's expected bundled metadata triggered an overly broad empty-plugin check; Codex rejects two reserved built-in provider overrides. Both original probes are terminal with zero Mind reads. Preserve default authentication and controls, accept only exact observed bundled tuples, remove the invalid overrides, test and review before changed-source probes."
+    },
     {
       "title": "Full Hooks Release passes; review finds lifecycle gaps before actual calls",
       "detail": "Original v3 Release 80178 is terminal: 45 passed, zero failures/skips and nine stable source hashes. Reviews require independent timeout observation for the startup callback, retention/settlement of original I/O tasks, and one disposal owner under reentrant cancellation. Corrections and regressions precede actual model calls."
