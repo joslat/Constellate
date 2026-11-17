@@ -18,8 +18,9 @@ track/store-publication-guards at e84b96a. Owned publisher59218 reproduces Displ
 the private backup move adds Protected and changes raw ACL bytes under a legacy parent.
 A separate checked backup-parent qualification preserves exact source policy. Fresh read-only
 late-policy/fallback guards pass8 cases after5 genuine REDs. Final affected82147 terminates83/0/0
-on unchanged source/tests. The four-path candidate freezes at dde2639; both final source reviews
-are active before full Store. Original CI attribution is still
+on unchanged source/tests. Four-path dde2639 closes both final source reviews with no required
+findings. Original complete Store59922 is now live on unchanged reviewed code/tests; retain it.
+Original CI attribution is still
 unproved and no source/displaced comparison is broadened. Later B7 work waits.
 
 Earlier evidence: the writer-sidecar checkpoint is accepted at pusheda7207de: originalCI44004740873 attempt1

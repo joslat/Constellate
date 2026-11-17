@@ -314,6 +314,18 @@ preservation, bounded legacy layouts and fail-closed unknown layouts, plus saved
 evidence. No reviewer runtime or edits occur. Design/privacy review remains active; full Store
 is still held until it closes.
 
+The final design/privacy review also closes dde2639 with no required findings. It verifies
+separate stage/displaced subtrees, creation-only copied request/exact readback, immutable
+version2 carrier expectations and read-only existing recovery, explicit bounded legacy paths,
+strict source/displaced comparisons, fresh move/ACK/fallback checks and closed private diagnostics.
+Four hashes/scope/index/clean state/whitespace match before and after review; no reviewer runtime
+or edits occur. Both final source gates are closed.
+
+The owner now runs original59922: complete Store rebuild/tests on clean unchanged dde2639,
+with publication-guards-reviewed-full.trx/log/exit files. Code/test hashes match, rebuild completes
+and tests are live. Preserve that original operation; no source/test edits or extra operations
+occur while it runs. Terminal full evidence, coherent integration/replay and new CI remain pending.
+
 Keep source/branch checks, exact words, access protection, durable original receipts, newer
 bytes and publication fences intact. Do not reset workspace/global permissions, copy unrelated
 Host machinery, weaken conflict tests, change account/security settings or retry unchanged CI.
