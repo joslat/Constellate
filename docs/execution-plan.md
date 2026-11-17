@@ -17,21 +17,23 @@ plus build/freshness and58 separate Windows initialization diagnostics. Both sou
 local solution/replay pass; replay's UI stays uninitialized and exact child75588 is absent.
 Older Windows permission failures are resolved. [Sidecar evidence](reviews/2026-11-17-writer-sidecar-ignore.md).
 
-Store source seamb23e924 passes six focused owned Git/private-CLI cases, but both source reviews
-require digest-framing and timestamp-privacy fixes. A is correcting them before acceptance.
-The separate transaction WIP is unreviewed. Original source remains untouched; no full runtime,
+Store source seamb23e924 plus correction91e51dd closes both rechecks and an independent ten-case
+owned Git/private-CLI run with durable TRX/log/exit code. Digest framing and timestamp privacy
+findings are resolved. Main integration/platform acceptance remains separate. Transaction WIP
+is unreviewed. Original source remains untouched; no full runtime,
 composer/publication or reopening acceptance is inferred. [Store evidence](reviews/2026-11-17-shared-mind-store.md).
 
-Root's guarded sessionless-composer prerequisite passes169 Contract and208 Host tests. Both
-independent source reviews close without required findings. It preserves existing default/retry and replay
+Root's guarded sessionless-composer prerequisite at8682a83 passes169 Contract and208 Host tests,
+both independent source reviews, full solution95612 (1,498/0/0) and authored replay75055 with
+UI uninitialized and exact child29268 absent. It preserves existing default/retry and replay
 authority, adds no public approval route, and implements no operational file-candidate approval.
-Full solution/replay/platform checks for this new candidate are next.
+Changed-source platform CI is next before downstream use.
 [Contract evidence](reviews/2026-11-17-sessionless-composer-contract.md).
 
 | B7 checkpoint | Current state |
 |---|---|
 | Safe configuration and explicit restoration contracts | Earlier slices accepted; guarded None prerequisite in review |
-| Trusted source loading, reconciliation and schema migration | Source digest/privacy fixes required; transaction WIP unreviewed |
+| Trusted source loading, reconciliation and schema migration | Source seam accepted locally; Main/platform integration pending; transaction WIP unreviewed |
 | Real file-edit composer approval and source-bound publication | Required next after its contract/runtime prerequisites |
 | Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
 

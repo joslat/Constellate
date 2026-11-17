@@ -116,10 +116,10 @@ automatically. The task map is planning/readiness information, not a scheduler o
 
 **Current:** recorded/backend acceptance is verified; the live Copilot phase remains open.
 B7 startup is the sole active package, spanning A/B/D. The writer-ignore checkpoint at a7207de
-passes 1,447 tests on each OS. The six-test Store source seam needs digest/privacy review fixes;
-transaction work remains unreviewed. The separate guarded None/composer prerequisite passes
-169 Contract/208 Host tests and both source reviews. Integrated checks are next; no new runtime or
-full B7 acceptance is claimed.
+passes 1,447 tests on each OS. The corrected Store source seam closes both reviews and an
+independent ten-test verification; Main/platform integration and transaction work remain open.
+The separate guarded None/composer prerequisite passes both reviews and local1,498/replay;
+changed-source platform CI is next. No full runtime or B7 acceptance is claimed.
 Next within B7: finish source/reconciliation/migration, then actual file-edit approval/export,
 then stable reopening/restart/clone evidence. C7 and F8 remain separately blocked. Later additions
 remain planned. The [execution tracker](execution-plan.md#current-checkpoint) is the current snapshot.

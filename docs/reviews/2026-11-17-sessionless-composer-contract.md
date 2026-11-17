@@ -71,7 +71,22 @@ findings after verifying all nine hashes, wire compatibility, grammar/authority/
 meaningful ingress/port/replay tests and the documented downstream business boundary. Both reviews
 are source/whitespace only, with no reviewer tests/build/native/ACL/UI/model action. No process is live.
 
-Not run for this amendment yet: full solution, authored replay, new CI, actual file-candidate
-approval/publication, stable App restart/clone, actual Copilot/model or native UI. The accepted
-writer-ignore main checkpoint has separate all-platform1,447-test evidence; it does not accept
-this new candidate. Both reviews, fixes/rechecks and integrated checks precede downstream use.
+The nine-path cohort and records are committed at8682a83243a3280cd6cb2568cbeedc70422931f6.
+Root starts the full solution command as original95612 and retains that live operation:
+
+```powershell
+dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger "console;verbosity=minimal"
+```
+
+Original95612 then terminates exit0: all 11 suites, 1,498 passed, 0 failed, 0 skipped. Contracts
+has169 and Host208; the remaining counts are unchanged. Memory's one test remains a scaffold.
+
+Root runs `./demo/replay.ps1 -Verify -Moment Passing` as original75055, terminal exit0. Decoded
+output has21committed/Applied authored events, onlychat-1 stale, the expected passing24-row check
+and exact provenance sentence, and `UiInitialized=false`. Exact child29268 is absent in the
+owner-context CIM check. This is authored replay, not execution of a harness or recovery check.
+
+New reviewed-source CI is next. Not run for this amendment: actual file-candidate approval/
+publication, stable App restart/clone, actual Copilot/model or native UI. The accepted writer-ignore
+checkpoint has separate all-platform1,447-test evidence; it does not yet supply this amendment's
+platform acceptance. Downstream use still waits for that check.

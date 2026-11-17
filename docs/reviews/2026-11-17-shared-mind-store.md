@@ -160,3 +160,33 @@ The digest pair collides before framing; a malformed timestamp leaks its synthet
 missing-offset and unsupported fractional precision are accepted by the old parser. A preceding
 test compilation error is corrected and is not counted as a behavioral RED. Transaction WIP
 hashes are captured and unchanged. Corrected source results and both rechecks remain required.
+
+## Corrected source seam accepted locally
+
+The owner freezes correction91e51dd2eba92c6929d32487d1738974feb352ed atopb23e924. Exactly four
+paths change: SharedMindSourceBinding.cs, SharedMindValidation.cs, SharedMindSource.md and
+SharedMindSourceTests.cs. Digest framing now includes a domain, fixed-width file count and
+path/content byte lengths, including the empty graph. Revision and Interaction timestamps use
+one fixed-error parser requiring an explicit offset/Z and supported fractional precision.
+
+Both independent rechecks close with no remaining required findings. Design verifies the four
+hashes/scope/whitespace without runtime execution. Correctness verifies those plus unchanged
+excluded transaction WIP hashes and runs exactly one independent frozen-source verification:
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~SharedMindSourceTests --logger "trx;LogFileName=source.trx" --results-directory .relate/source-review-91e51dd --logger "console;verbosity=normal"
+```
+
+Original95846 terminates exit0:10passed/0failed/0skipped,25.9656seconds. Durable source.trx,
+console.log and exit-code.txt remain in the Store worktree's ignored results directory. Root
+independently reads TRX Total/Executed/Passed=10, Failed/NotExecuted=0 and exit code0.
+
+The owner's earlier corrected original34195 has an UNCONFIRMED final exit/count/duration because
+its final output was lost; three visible timestamp passes are partial evidence only. It is not
+counted as a green run and was not restarted. The later independent run above supplies acceptance
+evidence for the changed source. No model/provider experiment is retried.
+
+The six-file source seam plus four-path correction is accepted for its narrow local scope;
+Main integration/platform proof remain separate. No working ledger/server, full Store/lifecycle,
+composer/publication or App reopen is accepted. A resumes its preserved transaction implementation;
+Root retains schema and cross-track integration ownership.

@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "c48917270699ce1258c05bb77fbf1c96b3ee55569250a4f378f76ebed8f5d2cf",
-  "updatedAt": "2026-11-17T02:58:07.7066595+00:00",
+  "sourceFingerprint": "71bd4b7ee2e5cf56fb6932680de5025cc5ccd930f8f7b0615bc5abd52295dd5b",
+  "updatedAt": "2026-11-17T03:07:38.5117488+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 is the sole active package. The writer-sidecar checkpoint is accepted with 1,447 tests on each OS. Store source seam b23e924 needs digest-framing and timestamp-privacy review fixes; owner regressions reproduce both. The separate guarded None/composer prerequisite passes Contracts169/Host208 and both independent source reviews; integrated solution/replay/platform checks are next. Full restoration, approval/export and reopening remain open. C7/F8 stay blocked; later phases wait.",
+  "summary": "B7 is the sole active package. The guarded None/composer prerequisite at8682a83 passes both reviews, the full 1,498-test local solution and authored replay; new platform CI is next. Store source seam b23e924+91e51dd closes both rechecks with independent10/10 proof; transactional reconciliation/migration continues separately. The prior accepted platform checkpoint has1,447 tests per OS. Full restoration, approval/export and reopening remain open. C7/F8 stay blocked; later phases wait.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -54,17 +54,17 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "3f7adcd",
+    "revision": "8682a83",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger \"console;verbosity=minimal\"",
-    "passed": 1447,
+    "passed": 1498,
     "failed": 0,
     "skipped": 0,
-    "note": "Reviewed writer-ignore source at3f7adcd: original60147 exits0 with all11suites1,447/0/0, Host195. Authored replay30295 exits0 with21committed/Applied events, expected stale holder/provenance/exactwords, UiInitialized=false and child75588 absent. CI44004740873 at pusheda7207de now passes1,447 on each OS. New None/composer component results and isolated Store work are not a new integrated total. Actual Copilot loop remains unaccepted; Memory has one scaffold test.",
+    "note": "Reviewed guarded None/composer source at8682a83: original95612 exits0 with all11suites1,498/0/0, Contracts169/Host208. Authored replay75055 exits0 with21committed/Applied events, expected stale/provenance/exactwords, UiInitialized=false and child29268 absent. New platform CI is next. Isolated Store source10/10 is separately accepted, not included in this total; full runtime and actual Copilot loop remain open. Memory has one scaffold test.",
     "suites": [
       [
         "Contracts",
-        131
+        169
       ],
       [
         "Store",
@@ -76,7 +76,7 @@
       ],
       [
         "Host",
-        195
+        208
       ],
       [
         "AHP recorder",
@@ -170,11 +170,11 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Core ledger is verified. Source seam b23e924 passes six focused pinned-CLI/Git tests; both reviews require digest framing and timestamp privacy corrections before acceptance. Transaction implementation is separate unreviewed work. A6 needs actual live evidence, A7 memory and A9 release.",
+      "summary": "Core ledger is verified. Source seam b23e924+91e51dd resolves both findings and closes both rechecks with independent10/10 pinned-CLI/Git proof. Main integration/platform proof remains separate. Transaction reconciliation/migration is in progress and unreviewed; later live, memory and release acceptance remains open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "source seam: digest/privacy corrections required; transaction unreviewed",
-        "design": "source seam: digest/privacy corrections required; transaction unreviewed",
+        "correctness": "source seam closed with independent10/10; transaction unreviewed",
+        "design": "source seam closed after both fixes; transaction unreviewed",
         "report": "reviews/2026-11-17-shared-mind-store.md"
       },
       "tasks": [
@@ -290,10 +290,10 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Core tools, approval and bridge are verified. Writer-ignore checkpoint passes all three platforms with1,447 tests each. The new guarded None/composer prerequisite passes Contracts169/Host208 and both source reviews; integration checks are next. Store restoration, file-edit approval/export and stable reopening remain required within B7.",
+      "summary": "Core tools, approval and bridge are verified. Guarded None/composer prerequisite passes both reviews and local1,498/replay; changed-source platform CI is next. Prior writer-ignore checkpoint passes all three OS with1,447 tests each. Store restoration, real file-edit approval/export and stable reopening remain required within B7.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "None/composer source closed; integrated/platform checks next",
+        "correctness": "None/composer source and local1,498/replay closed; platform check next",
         "design": "None/composer source closed; actual file-candidate runtime remains open",
         "report": "reviews/2026-11-17-sessionless-composer-contract.md"
       },
@@ -368,7 +368,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "One package across A/B/D: configuration/contracts accepted, source/reconciliation/migration in progress, then real file-edit approval/export, then stable restart/clone acceptance. Empty-private-engine policy is accepted; source seam b23e924 needs two review corrections despite six passing focused tests. Root's guarded None/composer prerequisite passes Contracts169/Host208 and both source reviews; integrated checks are next. Prior writer-ignore checkpoint a7207de passes1,447 tests on each OS. Full B7 remains open.",
+          "detail": "One package across A/B/D: configuration/contracts accepted, source/reconciliation/migration in progress, then real file-edit approval/export, then stable restart/clone acceptance. Source seam b23e924+91e51dd closes both rechecks and independent10/10, pending Main integration/platforms. Guarded None/composer prerequisite passes both reviews, local1,498 and authored replay; new CI is next. Prior a7207de platform proof remains1,447 per OS. Full B7 remains open.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1159,6 +1159,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Composer prerequisite passes 1,498 local tests; Store source fixes accepted narrowly",
+      "detail": "Original95612 exits0 across11suites, Contracts169/Host208. Replay75055 passes21authored events/noUI and child29268 is absent. Source correction91e51dd closes both reviews and independent95846 with10/10 durable proof; transaction runtime remains separate. New composer platform verification is next."
+    },
     {
       "title": "Writer checkpoint accepted on all platforms; current B7 reviews remain explicit",
       "detail": "Original CI44004740873 at a7207de passes all11suites/1,447 tests on each OS. Store source reviews find unframed digest ambiguity and malformed-timestamp leakage; owner corrections are required. Root's independent None/composer prerequisite has169 Contract/208 Host tests passing, design closed and correctness pending."
