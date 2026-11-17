@@ -68,39 +68,50 @@ internal sealed class CliEventRecorder : IAsyncDisposable
         catch { integrityFailed = Unavailable = true; throw Invalid(); }
     }
 
-    internal Task<RecordedEvent> FrameEventAsync(CliRetainedFrame frame, SceneKind kind, int? blockIndex = null,
+    internal async Task<RecordedEvent> FrameEventAsync(CliRetainedFrame frame, SceneKind kind, int? blockIndex = null,
         string? toolCall = null, string? toolName = null)
     {
-        if (!frames.TryGetValue(frame.Ordinal, out var original) || !ReferenceEquals(frame, original)) throw Invalid();
-        var json = frame.Json;
-        var cli = new Dictionary<string, object?>
+        SceneEvent observed;
+        try
         {
-            ["protocol"] = "claude-code-stream-json-v1", ["run"] = run, ["ordinal"] = frame.Ordinal,
-            ["receivedAt"] = frame.ReceivedAt, ["frameDigest"] = frame.Digest, ["frameBytes"] = frame.Bytes.Length,
-            ["type"] = RequiredText(json, "type")
-        };
-        Optional("subtype", json, "subtype"); Optional("nativeSessionId", json, "session_id");
-        Optional("parentToolUseId", json, "parent_tool_use_id");
-        if (json.TryGetProperty("uuid", out var id) && id.ValueKind != JsonValueKind.Null)
-        {
-            var text = id.GetString(); if (!Guid.TryParse(text, out var guid) || guid == Guid.Empty) throw Invalid();
-            cli["nativeEventId"] = text;
+            if (!frames.TryGetValue(frame.Ordinal, out var original) || !ReferenceEquals(frame, original)) throw Invalid();
+            var json = frame.Json;
+            var cli = new Dictionary<string, object?>
+            {
+                ["protocol"] = "claude-code-stream-json-v1", ["run"] = run, ["ordinal"] = frame.Ordinal,
+                ["receivedAt"] = frame.ReceivedAt, ["frameDigest"] = frame.Digest, ["frameBytes"] = frame.Bytes.Length,
+                ["type"] = RequiredText(json, "type")
+            };
+            Optional("subtype", json, "subtype"); Optional("nativeSessionId", json, "session_id");
+            Optional("parentToolUseId", json, "parent_tool_use_id");
+            if (json.TryGetProperty("uuid", out var id) && id.ValueKind != JsonValueKind.Null)
+            {
+                var text = id.GetString(); if (!Guid.TryParse(text, out var guid) || guid == Guid.Empty) throw Invalid();
+                cli["nativeEventId"] = text;
+            }
+            if (json.TryGetProperty("timestamp", out var timestamp) && timestamp.ValueKind != JsonValueKind.Null)
+            {
+                if (timestamp.ValueKind != JsonValueKind.String || !timestamp.TryGetDateTimeOffset(out _)) throw Invalid();
+                var literal = timestamp.GetString()!;
+                if (!literal.EndsWith('Z') && !(literal.Length >= 6 && literal[^6] is '+' or '-' && literal[^3] == ':')) throw Invalid();
+                cli["reportedAt"] = timestamp.Clone(); // Keep the reported literal's precision and explicit offset.
+            }
+            if (json.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.Object) Optional("messageId", message, "id");
+            if (blockIndex is not null) cli["blockIndex"] = blockIndex;
+            if (toolCall is not null) cli["toolCallId"] = toolCall;
+            if (toolName is not null) cli["toolName"] = toolName;
+            var source = "cli:frame:" + Hash(run + "\0" + frame.Ordinal + "\0" + kind + "\0" + blockIndex);
+            observed = new(0, source, frame.ReceivedAt, binding.Workspace, binding.Session, HarnessId.ClaudeCode,
+                kind, Observed.Observed, JsonSerializer.SerializeToElement(new { Cli = cli }));
+            SceneEventValidation.ValidatePayload(observed);
+            void Optional(string target, JsonElement value, string field)
+            {
+                if (!value.TryGetProperty(field, out var item) || item.ValueKind == JsonValueKind.Null) return;
+                var text = item.GetString(); SceneEventValidation.Identifier(text); cli[target] = text;
+            }
         }
-        if (json.TryGetProperty("timestamp", out var timestamp) && timestamp.ValueKind != JsonValueKind.Null)
-            cli["reportedAt"] = timestamp.GetDateTimeOffset();
-        if (json.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.Object) Optional("messageId", message, "id");
-        if (blockIndex is not null) cli["blockIndex"] = blockIndex;
-        if (toolCall is not null) cli["toolCallId"] = toolCall;
-        if (toolName is not null) cli["toolName"] = toolName;
-        var source = "cli:frame:" + Hash(run + "\0" + frame.Ordinal + "\0" + kind + "\0" + blockIndex);
-        var observed = new SceneEvent(0, source, frame.ReceivedAt, binding.Workspace, binding.Session, HarnessId.ClaudeCode,
-            kind, Observed.Observed, JsonSerializer.SerializeToElement(new { Cli = cli }));
-        return RecordAsync(observed, ProjectionDisposition.RawOnly);
-        void Optional(string target, JsonElement value, string field)
-        {
-            if (!value.TryGetProperty(field, out var item) || item.ValueKind == JsonValueKind.Null) return;
-            var text = item.GetString(); SceneEventValidation.Identifier(text); cli[target] = text;
-        }
+        catch { integrityFailed = Unavailable = true; throw Invalid(); }
+        return await RecordAsync(observed, ProjectionDisposition.RawOnly);
     }
 
     internal async Task<RecordedEvent> RecordAsync(SceneEvent observed, ProjectionDisposition projection)

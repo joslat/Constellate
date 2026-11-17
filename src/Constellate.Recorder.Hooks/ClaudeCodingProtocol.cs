@@ -19,6 +19,7 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
     private bool discovered;
     private bool definitelyMissing;
     private bool evidenceRead;
+    private Revision? initialRevision;
     internal bool Failed { get; private set; }
     internal bool NativeSessionReported => session is not null;
     internal bool ResultSuccessful { get; private set; }
@@ -133,6 +134,7 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
                     Exact(input, "task"); if (Text(input, "task") != options.TaskId || discovered) throw Invalid(); break;
                 case "read_decision":
                     Exact(input, "key"); if (Text(input, "key") != options.DecisionKey || packets.Count != 0 ||
+                        calls.Values.Any(value => value.Name == "mcp__constellate__propose_revision" && !value.Returned) ||
                         options.Role is ClaudeCodingRole.Importer or ClaudeCodingRole.Fixer && !discovered) throw Invalid(); break;
                 case "read_evidence":
                     Exact(input, "check"); if (Text(input, "check") != options.ExpectedEvidence!.Check.Id || evidenceRead || packets.Count == 0) throw Invalid(); break;
@@ -148,7 +150,8 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
                     {
                         if (!evidenceRead || !importerRead || !apiRead || packets.Count != 1 || references.GetArrayLength() != 1 || Text(references[0], "Check") != options.ExpectedEvidence!.Check.Id) throw Invalid();
                     }
-                    else if (!definitelyMissing || options.InitialAssumption is null || text != options.InitialAssumption || references.GetArrayLength() != 0) throw Invalid();
+                    else if (!definitelyMissing || packets.Count != 0 || calls.Values.Any(value => value.Name == "mcp__constellate__read_decision" && !value.Returned) ||
+                        options.ExpectedRevision is not null || options.InitialAssumption is null || text != options.InitialAssumption || references.GetArrayLength() != 0) throw Invalid();
                     break;
                 default: throw Invalid();
             }
@@ -193,9 +196,10 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
                         break;
                     case "read_decision":
                         var packet = result.Deserialize<Packet>(SceneEventJson.Options) ?? throw Invalid();
+                        var expected = initialRevision ?? options.ExpectedRevision;
                         SceneEventValidation.Identifier(packet.Id);
                         if (packet.Includes is null || packet.Includes.Count != 1 || packet.Includes[0] is null || string.IsNullOrEmpty(packet.Includes[0].Text) ||
-                            options.ExpectedRevision is not null && Json(packet.Includes[0]) != Json(options.ExpectedRevision)) throw Invalid();
+                            expected is not null && Json(packet.Includes[0]) != Json(expected)) throw Invalid();
                         packets.Add(packet); break;
                     case "read_evidence":
                         if (Json(result.Deserialize<Evidence>(SceneEventJson.Options)) != Json(options.ExpectedEvidence)) throw Invalid();
@@ -204,6 +208,11 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
                         var revision = result.Deserialize<Revision>(SceneEventJson.Options) ?? throw Invalid();
                         var text = Text(call.Input, "text");
                         if (revision.Text != text || revision.Basis != "agent-inferred" || revision.State != "proposed") throw Invalid();
+                        if (options.Role is ClaudeCodingRole.Importer or ClaudeCodingRole.Control)
+                        {
+                            if (!revision.IsHead) throw Invalid();
+                            initialRevision = revision;
+                        }
                         SceneEventValidation.Identifier(revision.Id);
                         proposals.Add((revision, text, call.Input.GetProperty("evidence").EnumerateArray().Select(value => Text(value, "Check")).ToArray())); break;
                     default: throw Invalid();

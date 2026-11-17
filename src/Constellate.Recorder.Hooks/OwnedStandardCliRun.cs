@@ -87,7 +87,7 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
             var token = deadline.Token;
             observedStart = Task.Run(() => recordObservedStart(token), CancellationToken.None);
             await observedStart.WaitAsync(token);
-            await child.StandardInput.WriteAsync((launch.Prompt + "\n").AsMemory(), deadline.Token); child.StandardInput.Close();
+            await child.StandardInput.WriteAsync(launch.Stdin.AsMemory(), deadline.Token); child.StandardInput.Close();
             await originalExit.WaitAsync(deadline.Token);
             outcome = child.ExitCode == 0 ? StandardCliOutcome.Completed : StandardCliOutcome.NativeFailure;
         }

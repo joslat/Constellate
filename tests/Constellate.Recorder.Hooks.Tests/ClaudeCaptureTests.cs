@@ -50,6 +50,35 @@ public sealed class ClaudeCaptureTests
         Assert.Equal(bytes, await File.ReadAllBytesAsync(Assert.Single(Directory.GetFiles(Path.Combine(directory, "cli-recording"), "*.frame"))));
     }
 
+    [Theory]
+    [InlineData("2026-11-17T12:34:56.1234567+02:30")]
+    [InlineData("2026-11-17T12:34:56.123456789+01:00")]
+    [InlineData("2026-11-17T12:34:56.123456789Z")]
+    public async Task NativeTimestampLiteralKeepsItsReportedOffsetAndPrecision(string literal)
+    {
+        var sink = new RecordingSink(); var directory = PrivateRoot();
+        await using var recorder = new CliEventRecorder(directory, "run:timestamp", StandardCliProtocolTests.Binding(), sink.Record, TimeSpan.FromSeconds(1));
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(new { type = "assistant", timestamp = literal });
+        var receivedAt = DateTimeOffset.UtcNow;
+        var frame = await recorder.RetainFrameAsync(bytes, 1, receivedAt);
+        var receipt = await recorder.FrameEventAsync(frame, SceneKind.HarnessObserved);
+        Assert.Equal(literal, receipt.Event.Payload.GetProperty("Cli").GetProperty("reportedAt").GetString());
+        Assert.Equal(receivedAt, receipt.Event.At);
+        Assert.Equal(ClaudeSourceCapture.Digest(bytes), receipt.Event.Payload.GetProperty("Cli").GetProperty("frameDigest").GetString());
+    }
+
+    [Theory]
+    [InlineData("2026-11-17T12:34:56.123456789")]
+    [InlineData("not-a-timestamp")]
+    public async Task AmbiguousOrInvalidNativeTimestampRemainsUnconfirmedWithoutAddingLocalOffset(string literal)
+    {
+        var sink = new RecordingSink(); var directory = PrivateRoot();
+        await using var recorder = new CliEventRecorder(directory, "run:timestamp", StandardCliProtocolTests.Binding(), sink.Record, TimeSpan.FromSeconds(1));
+        var frame = await recorder.RetainFrameAsync(JsonSerializer.SerializeToUtf8Bytes(new { type = "assistant", timestamp = literal }), 1, DateTimeOffset.UtcNow);
+        await Assert.ThrowsAsync<InvalidDataException>(() => recorder.FrameEventAsync(frame, SceneKind.HarnessObserved));
+        Assert.Empty(sink.Events); Assert.False(recorder.ReceiptsConfirmed);
+    }
+
     [Fact]
     public async Task LostAcknowledgementRetainsOriginalAndExplicitFlushDoesNotDuplicatePendingSink()
     {
@@ -176,6 +205,31 @@ public sealed class ClaudeCaptureTests
         }
         finally { await run.DisposeAsync(); }
         Assert.Throws<ObjectDisposedException>(() => { _ = run.ExecuteAsync(); });
+    }
+
+    [Theory]
+    [InlineData(ClaudeCodingRole.Importer)]
+    [InlineData(ClaudeCodingRole.Control)]
+    public async Task RealHostInitialAssumptionIsHeadAndItsExactAcknowledgementIsThenRead(ClaudeCodingRole role)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(80)); var ct = timeout.Token;
+        await using var fixture = await StandardCliRunTests.RealFixture.StartAsync(StandardCliHarness.ClaudeCode, ct, decisionKey: "synthetic.other", coding: true);
+        var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
+        var key = role == ClaudeCodingRole.Control ? "summary.format" : "import.checkpoint";
+        const string assumption = "Synthetic initial rule with café 🌟.\r\nLiteral second line.";
+        var options = new ClaudeCodingOptions(LaunchOptions(role == ClaudeCodingRole.Control ? "coding-control-initial" : "coding-initial", fixture.Binding, key, productionBridge: true),
+            role, "qualification", "Discover the relevant synthetic rule and produce the one source file.", Encoding.UTF8.GetBytes("Synthetic signatures only."), fixture.RecordCodingAsync,
+            async token => (await fixture.Store.ReadEventsAsync(0, 1000, token)).Items) { InitialAssumption = assumption };
+        await using var run = new ClaudeCodingRun(options);
+        var result = await run.ExecuteAsync(ct).WaitAsync(TimeSpan.FromSeconds(65)); Assert.Equal(ClaudeCodingState.Closed, result.Facts.State);
+        Assert.True(result.Facts.Bridge is { IdentityMatched: true, ExitObserved: true }); Assert.Equal(1, result.Facts.MindReads);
+        var added = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items.Skip(before.Count).ToArray();
+        var proposed = Assert.Single(added, item => item.Event.Kind == SceneKind.InputNeeded);
+        Assert.Equal(assumption, proposed.Event.Payload.GetProperty("Revision").GetProperty("text").GetString());
+        var delivered = Assert.Single(added, item => item.Event.Kind == SceneKind.ToolReturned && item.Event.Payload.TryGetProperty("tool", out _));
+        Assert.Equal(proposed.Event.Payload.GetProperty("Revision").GetProperty("id").GetString(), delivered.Event.Payload.GetProperty("Revision").GetProperty("id").GetString());
+        Assert.Equal(key, delivered.Event.Payload.GetProperty("key").GetString()); Assert.Equal(ProjectionDisposition.Applied, proposed.Metadata.Projection);
+        var heads = await fixture.Store.ListDecisionsAsync("qualification", ct); Assert.True(Assert.Single(heads, item => item.Key == key).Head.IsHead);
     }
 
     internal static StandardCliOptions LaunchOptions(string mode, StandardCliBinding? binding = null, string key = "import.checkpoint", bool productionBridge = false) => new(StandardCliHarness.ClaudeCode,

@@ -55,6 +55,7 @@ public sealed class StandardCliLaunch
             JsonSerializer.Serialize(new { key = options.Key }) + "\nUse no other tools. Report the revision identifier from the returned packet."
         : "Read decision " + options.Key + " using the constellate read_decision tool. Use no other tools. Report the received revision identifier.");
     internal StandardCliOptions Options => options;
+    internal string Stdin => coding?.Role == ClaudeCodingRole.Fixer ? coding.TaskId : Prompt + "\n";
 
     private StandardCliLaunch(StandardCliOptions options, string directory, ClaudeCodingOptions? coding = null)
     {
@@ -116,6 +117,7 @@ public sealed class StandardCliLaunch
             RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
             StandardOutputEncoding = new UTF8Encoding(false, true), StandardErrorEncoding = new UTF8Encoding(false, true)
         };
+        if (coding?.Role == ClaudeCodingRole.Fixer) start.StandardInputEncoding = new UTF8Encoding(false, true);
         foreach (var arg in options.ExecutablePrefix) start.ArgumentList.Add(arg);
         void Add(params string[] args) { foreach (var arg in args) start.ArgumentList.Add(arg); }
         if (options.Harness == StandardCliHarness.ClaudeCode)
@@ -133,6 +135,7 @@ public sealed class StandardCliLaunch
                 Add(new[] { "read_decision", "list_decisions", "read_evidence", "propose_revision" }.Except(coding.MindTools)
                     .Select(tool => "mcp__constellate__" + tool).ToArray());
                 Add("--permission-mode", "manual", "--permission-prompts", "none", "--disable-slash-commands", "--no-chrome", "--no-session-persistence");
+                if (coding.Role == ClaudeCodingRole.Fixer) Add("--append-system-prompt", ClaudeCodingOptions.FixerPolicy);
             }
             else
             {

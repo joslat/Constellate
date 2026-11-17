@@ -20,7 +20,7 @@ public sealed class ClaudeRoleTests
         var source = new ClaudeSourceInput(input, ClaudeSourceCapture.Digest(baseline), "artifact:failed");
         var rule = role == ClaudeCodingRole.Fixer ? ClaudeCaptureTests.Rule with { Id = "approved-r2", Text = "Human's exact approved words.", Basis = "user-stated", State = "approved" } : ClaudeCaptureTests.Rule;
         var evidence = new Evidence(new("check:failed", false, 17, "after", 23, [17], DateTimeOffset.UtcNow), new("artifact:failed", "ImportBatch.cs", ClaudeSourceCapture.Digest(baseline)));
-        var options = new ClaudeCodingOptions(launchOptions, role, "qualification", "Use only the trusted ABI and the relevant Mind results.",
+        var options = new ClaudeCodingOptions(launchOptions, role, "qualification", role == ClaudeCodingRole.Fixer ? "" : "Use only the trusted ABI and the relevant Mind results.",
             Encoding.UTF8.GetBytes("Fixture ABI signatures only."), sink.Record, _ => Task.FromResult<IReadOnlyList<RecordedEvent>>(sink.Events.ToArray()))
         { ExpectedRevision = rule, FailedImporter = role == ClaudeCodingRole.Control ? null : source, ExpectedEvidence = role == ClaudeCodingRole.Proposer ? evidence : null };
         var launch = await StandardCliLaunch.PrepareCodingAsync(options, default);
@@ -80,5 +80,58 @@ public sealed class ClaudeRoleTests
         await Feed(ClaudeCaptureTests.Use("read", "mcp__constellate__read_decision", new { key = "import.checkpoint" }));
         await Feed(ClaudeCaptureTests.Return("read", new Packet("packet:new", [ClaudeCaptureTests.Rule with { Text = assumption }])));
         Assert.Equal(1, protocol.MindReads); Assert.False(protocol.Complete); // Still requires ABI and completed native Write.
+    }
+
+    [Theory]
+    [InlineData(ClaudeCodingRole.Importer, "not-head")]
+    [InlineData(ClaudeCodingRole.Control, "not-head")]
+    [InlineData(ClaudeCodingRole.Importer, "changed-read")]
+    [InlineData(ClaudeCodingRole.Control, "changed-read")]
+    [InlineData(ClaudeCodingRole.Importer, "changed-read-same-id-text")]
+    [InlineData(ClaudeCodingRole.Control, "changed-read-same-id-text")]
+    [InlineData(ClaudeCodingRole.Importer, "overlap-propose-first")]
+    [InlineData(ClaudeCodingRole.Control, "overlap-propose-first")]
+    [InlineData(ClaudeCodingRole.Importer, "overlap-read-first")]
+    [InlineData(ClaudeCodingRole.Control, "overlap-read-first")]
+    public async Task InitialAbsenceRequiresAnAcknowledgedExactHeadAndNoOverlappingRead(ClaudeCodingRole role, string mutation)
+    {
+        var sink = new ClaudeCaptureTests.RecordingSink(); var key = role == ClaudeCodingRole.Control ? "summary.format" : "import.checkpoint";
+        var launchOptions = ClaudeCaptureTests.LaunchOptions("coding", key: key); const string assumption = "Synthetic initial assumption.";
+        var options = new ClaudeCodingOptions(launchOptions, role, "qualification", "Discover rules.", Encoding.UTF8.GetBytes("ABI."), sink.Record,
+            _ => Task.FromResult<IReadOnlyList<RecordedEvent>>(sink.Events.ToArray())) { InitialAssumption = assumption };
+        var launch = await StandardCliLaunch.PrepareCodingAsync(options, default);
+        await using var recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, TimeSpan.FromSeconds(1));
+        var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask); long ordinal = 0;
+        Task Feed(object value) => protocol.AcceptAsync(JsonSerializer.SerializeToUtf8Bytes(value), ++ordinal, DateTimeOffset.UtcNow);
+        await Feed(new { type = "system", subtype = "init", session_id = "native:initial", tools = options.MindTools.Select(tool => "mcp__constellate__" + tool).Concat(new[] { "Read", "Write" }),
+            plugins = Array.Empty<object>(), mcp_servers = new[] { new { name = "constellate", status = "connected" } } });
+        if (role == ClaudeCodingRole.Importer)
+        { await Feed(ClaudeCaptureTests.Use("list", "mcp__constellate__list_decisions", new { task = "qualification" })); await Feed(ClaudeCaptureTests.Return("list", Array.Empty<object>())); }
+        else
+        { await Feed(ClaudeCaptureTests.Use("absent", "mcp__constellate__read_decision", new { key })); await Feed(ClaudeCaptureTests.Return("absent", new { error = "not_found" }, true)); }
+        var acknowledged = ClaudeCaptureTests.Rule with { Text = assumption, IsHead = mutation != "not-head" };
+        var propose = ClaudeCaptureTests.Use("initial", "mcp__constellate__propose_revision", new { key, text = assumption, evidence = Array.Empty<object>() });
+        var read = ClaudeCaptureTests.Use("read", "mcp__constellate__read_decision", new { key });
+        if (mutation.StartsWith("overlap-", StringComparison.Ordinal))
+        {
+            var readFirst = mutation == "overlap-read-first";
+            await Feed(readFirst ? read : propose);
+            // The transcript returns a same-ID/changed-text packet BEFORE the initial ACK. Reject the second
+            // overlapping start before this unchecked result can become an admitted packet in either direction.
+            var rest = new[] { readFirst ? propose : read, ClaudeCaptureTests.Return("read", new Packet("packet:overlap", [acknowledged with { Text = "same ID, changed literal words" }])), ClaudeCaptureTests.Return("initial", acknowledged) };
+            await Assert.ThrowsAsync<InvalidDataException>(async () => { foreach (var item in rest) await Feed(item); });
+        }
+        else
+        {
+            await Feed(propose);
+            if (mutation == "not-head") await Assert.ThrowsAsync<InvalidDataException>(() => Feed(ClaudeCaptureTests.Return("initial", acknowledged)));
+            else
+            {
+                await Feed(ClaudeCaptureTests.Return("initial", acknowledged)); await Feed(read);
+                var changed = mutation == "changed-read-same-id-text" ? acknowledged with { Text = "same ID, changed literal words" } : acknowledged with { Id = "different-current-head" };
+                await Assert.ThrowsAsync<InvalidDataException>(() => Feed(ClaudeCaptureTests.Return("read", new Packet("packet:changed", [changed]))));
+            }
+        }
+        Assert.True(protocol.Failed); Assert.Equal(0, protocol.MindReads); Assert.Null(protocol.Write);
     }
 }

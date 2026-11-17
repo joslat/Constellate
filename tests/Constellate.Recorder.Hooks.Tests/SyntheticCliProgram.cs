@@ -20,6 +20,11 @@ internal static class SyntheticCliProgram
         {
             var mode = args[1];
             if (mode == "wait") { await Task.Delay(Timeout.InfiniteTimeSpan); return 0; }
+            if (mode == "stdin-capture")
+            {
+                using var captured = new MemoryStream(); await Console.OpenStandardInput().CopyToAsync(captured);
+                Emit(new { type = "synthetic-stdin", bytes = Convert.ToBase64String(captured.ToArray()) }); return 0;
+            }
             var prompt = await Console.In.ReadToEndAsync();
             if (mode == "frames")
             {
@@ -31,7 +36,7 @@ internal static class SyntheticCliProgram
             if (mode == "flood") { for (var i = 0; i < 1000; i++) await Console.Error.WriteAsync(new string('x', 1024)); return 0; }
             if (mode == "invalid") { Console.WriteLine("{invalid"); await Task.Delay(Timeout.InfiniteTimeSpan); return 0; }
             if (mode == "fail") { Console.Error.WriteLine("synthetic-private-error"); return 3; }
-            if (mode == "coding") return await CodingAsync(prompt, args);
+            if (mode is "coding" or "coding-initial" or "coding-control-initial") return await CodingAsync(prompt, args, mode);
             if (mode != "read") return 2;
             var claude = args[2] == "claude";
             var promptKey = "qualification.rule";
@@ -87,11 +92,14 @@ internal static class SyntheticCliProgram
 
     private static void Emit(object value) => Console.WriteLine(JsonSerializer.Serialize(value));
 
-    private static async Task<int> CodingAsync(string prompt, string[] args)
+    private static async Task<int> CodingAsync(string prompt, string[] args, string mode)
     {
         using var taskJson = JsonDocument.Parse(prompt.Split('\n')[0]["Task id: ".Length..]);
         var task = taskJson.RootElement.GetString() ?? throw new InvalidDataException();
-        if (!prompt.Contains("Write exactly once for ImportBatch.cs", StringComparison.Ordinal)) return 7;
+        var control = mode == "coding-control-initial";
+        var target = control ? "SummaryExport.cs" : "ImportBatch.cs";
+        var key = control ? "summary.format" : "import.checkpoint";
+        if (!prompt.Contains("Write exactly once for " + target, StringComparison.Ordinal)) return 7;
         var environment = StdioClientTransportOptions.GetDefaultEnvironmentVariables();
         environment[StandardCliLaunch.ConnectionVariable] = Environment.GetEnvironmentVariable(StandardCliLaunch.ConnectionVariable);
         environment[StandardCliLaunch.TokenVariable] = Environment.GetEnvironmentVariable(StandardCliLaunch.TokenVariable);
@@ -105,21 +113,38 @@ internal static class SyntheticCliProgram
         });
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(25));
         await using var client = await McpClient.CreateAsync(transport, cancellationToken: timeout.Token);
-        Emit(new { type = "system", subtype = "init", session_id = "synthetic-coding-native", tools = new[] { "Read", "Write", "mcp__constellate__list_decisions", "mcp__constellate__read_decision", "mcp__constellate__propose_revision" },
+        Emit(new { type = "system", subtype = "init", session_id = "synthetic-coding-native", tools = control ? new[] { "Read", "Write", "mcp__constellate__read_decision", "mcp__constellate__propose_revision" } : new[] { "Read", "Write", "mcp__constellate__list_decisions", "mcp__constellate__read_decision", "mcp__constellate__propose_revision" },
             plugins = Array.Empty<string>(), mcp_servers = new[] { new { name = "constellate", status = "connected" } } });
         void Start(string id, string name, object input) => Emit(new { type = "assistant", session_id = "synthetic-coding-native", message = new { content = new[] { new { type = "tool_use", id, name, input } } } });
         void Returned(string id, object content, bool error = false) => Emit(new { type = "user", session_id = "synthetic-coding-native", message = new { content = new[] { new { type = "tool_result", tool_use_id = id, content, is_error = error } } } });
         Start("api", "Read", new { file_path = Path.GetFullPath("FixtureApi.md") });
         Returned("api", await File.ReadAllTextAsync("FixtureApi.md"));
-        Start("list", "mcp__constellate__list_decisions", new { task });
-        var listed = await client.CallToolAsync("list_decisions", new Dictionary<string, object?> { ["task"] = task }, cancellationToken: timeout.Token);
-        Returned("list", listed.Content, listed.IsError == true);
-        Start("rule", "mcp__constellate__read_decision", new { key = "import.checkpoint" });
-        var rule = await client.CallToolAsync("read_decision", new Dictionary<string, object?> { ["key"] = "import.checkpoint" }, cancellationToken: timeout.Token);
+        if (!control)
+        {
+            Start("list", "mcp__constellate__list_decisions", new { task });
+            var listed = await client.CallToolAsync("list_decisions", new Dictionary<string, object?> { ["task"] = task }, cancellationToken: timeout.Token);
+            Returned("list", listed.Content, listed.IsError == true);
+        }
+        else
+        {
+            Start("absent", "mcp__constellate__read_decision", new { key });
+            var absent = await client.CallToolAsync("read_decision", new Dictionary<string, object?> { ["key"] = key }, cancellationToken: timeout.Token);
+            Returned("absent", absent.Content, absent.IsError == true);
+        }
+        if (mode != "coding")
+        {
+            const string prefix = "Only after a definite not-found result, propose this initial assumption with empty evidence: ";
+            var assumption = JsonSerializer.Deserialize<string>(prompt.Split('\n').Single(line => line.StartsWith(prefix, StringComparison.Ordinal))[prefix.Length..])!;
+            Start("initial", "mcp__constellate__propose_revision", new { key, text = assumption, evidence = Array.Empty<object>() });
+            var initial = await client.CallToolAsync("propose_revision", new Dictionary<string, object?> { ["key"] = key, ["text"] = assumption, ["evidence"] = Array.Empty<object>() }, cancellationToken: timeout.Token);
+            Returned("initial", initial.Content, initial.IsError == true);
+        }
+        Start("rule", "mcp__constellate__read_decision", new { key });
+        var rule = await client.CallToolAsync("read_decision", new Dictionary<string, object?> { ["key"] = key }, cancellationToken: timeout.Token);
         Returned("rule", rule.Content, rule.IsError == true);
-        const string source = "// Synthetic emitted source: café 🌟\r\nnamespace Synthetic; public sealed class ImportBatch { }\r\n";
-        Start("write", "Write", new { file_path = Path.GetFullPath("ImportBatch.cs"), content = source });
-        await File.WriteAllBytesAsync("ImportBatch.cs", Encoding.UTF8.GetBytes(source));
+        var source = "// Synthetic emitted source: café 🌟\r\nnamespace Synthetic; public sealed class " + Path.GetFileNameWithoutExtension(target) + " { }\r\n";
+        Start("write", "Write", new { file_path = Path.GetFullPath(target), content = source });
+        await File.WriteAllBytesAsync(target, Encoding.UTF8.GetBytes(source));
         Returned("write", "Synthetic native Write completed.");
         Emit(new { type = "result", subtype = "success", session_id = "synthetic-coding-native", is_error = false });
         return rule.IsError == true ? 8 : 0;

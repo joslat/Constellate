@@ -36,4 +36,54 @@ public sealed class ClaudeCodingLifetimeTests
         }
         finally { observer.TrySetResult(new(false, false, null, null, false)); await run.DisposeAsync(); }
     }
+
+    [Fact]
+    public async Task FlushAfterPublishedDisposalCannotAdmitAnotherSinkAttempt()
+    {
+        var calls = 0;
+        var run = FailingStart((_, _) => { Interlocked.Increment(ref calls); return Task.FromException<RecordedEvent>(new IOException("synthetic lost acknowledgement")); });
+        await run.ExecuteAsync().WaitAsync(TimeSpan.FromSeconds(15)); Assert.Equal(1, calls);
+        await run.DisposeAsync();
+        Assert.Throws<ObjectDisposedException>(() => { _ = run.FlushRecordingAsync(); }); Assert.Equal(1, calls);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CloseJoinsAnAlreadyAdmittedNoncooperativeRetryAndRejectsLaterFlushes(bool synchronousEntry)
+    {
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource<RecordedEvent>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var blockingRelease = new ManualResetEventSlim(); SceneEvent? original = null; var calls = 0;
+        var run = FailingStart((value, _) =>
+        {
+            var attempt = Interlocked.Increment(ref calls); original ??= value;
+            if (attempt == 1) return Task.FromException<RecordedEvent>(new IOException("synthetic lost acknowledgement"));
+            Assert.Equal(SceneEventJson.Serialize(original), SceneEventJson.Serialize(value));
+            entered.SetResult();
+            if (synchronousEntry) { blockingRelease.Wait(); return Task.FromResult(ClaudeCaptureTests.RecordingSink.Receipt(value, 1)); }
+            return release.Task;
+        });
+        try
+        {
+            await run.ExecuteAsync().WaitAsync(TimeSpan.FromSeconds(15)); Assert.Equal(1, calls);
+            var flush = run.FlushRecordingAsync(); await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            var close = run.DisposeAsync().AsTask(); Assert.Same(close, run.DisposeAsync().AsTask());
+            Assert.Throws<ObjectDisposedException>(() => { _ = run.FlushRecordingAsync(); });
+            await Assert.ThrowsAsync<InvalidDataException>(() => flush.WaitAsync(TimeSpan.FromSeconds(5)));
+            Assert.False(close.IsCompleted); Assert.Equal(2, calls);
+            release.SetResult(ClaudeCaptureTests.RecordingSink.Receipt(original!, 1)); blockingRelease.Set();
+            await close.WaitAsync(TimeSpan.FromSeconds(10)); Assert.Equal(2, calls);
+        }
+        finally
+        {
+            if (original is not null) release.TrySetResult(ClaudeCaptureTests.RecordingSink.Receipt(original, 1));
+            else release.TrySetException(new InvalidDataException("synthetic setup unavailable"));
+            blockingRelease.Set(); await run.DisposeAsync();
+        }
+    }
+
+    private static ClaudeCodingRun FailingStart(ClaudeEventSink sink) => new(new(ClaudeCaptureTests.LaunchOptions("fail"), ClaudeCodingRole.Importer,
+        "qualification", "Synthetic task.", Encoding.UTF8.GetBytes("ABI."), sink, _ => Task.FromResult<IReadOnlyList<RecordedEvent>>([]))
+    { EventTimeout = TimeSpan.FromSeconds(1), ObserveBridge = (_, _) => Task.FromResult(new ClaudeBridgeExitFacts(false, false, null, null, false)) });
 }

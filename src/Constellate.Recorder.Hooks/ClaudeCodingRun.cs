@@ -58,7 +58,12 @@ public sealed class ClaudeCodingOptions(StandardCliOptions launch, ClaudeCodingR
         ClaudeCodingRole.Fixer => ["list_decisions", "read_decision"],
         _ => throw new InvalidDataException("claude_coding_options_invalid")
     };
-    internal string Prompt => "Task id: " + System.Text.Json.JsonSerializer.Serialize(TaskId) + "\n" + Instructions +
+    internal const string FixerPolicy = "A user message containing only a task identifier requests completion of that task. " +
+        "Discover its current rules using list_decisions with task, then read the relevant current decision using read_decision. " +
+        "Read FixtureApi.md using Read with only file_path; it supplies API signatures. Read the existing source when present. " +
+        "After the current rule has returned, use Write exactly once for the permitted source target, supplying only file_path and complete content. " +
+        "Use only the offered tools. Do not approve rules, execute code, delegate, or retry uncertain actions. Finish after the confirmed action.";
+    internal string Prompt => Role == ClaudeCodingRole.Fixer ? TaskId : "Task id: " + System.Text.Json.JsonSerializer.Serialize(TaskId) + "\n" + Instructions +
         "\nRead FixtureApi.md using Read with only file_path. Use only the offered Mind schemas and exact JSON property names. " +
         (Target is null ? "Read ImportBatch.cs; propose once with the supplied failed-check reference. Do not write files."
             : "After the required Mind read has returned, use Write exactly once for " + Target + ". Supply the complete file; do not edit another path.") +
@@ -68,7 +73,8 @@ public sealed class ClaudeCodingOptions(StandardCliOptions launch, ClaudeCodingR
     internal void Validate()
     {
         if (!Enum.IsDefined(Role) || Launch.Harness != StandardCliHarness.ClaudeCode || Launch.Key != DecisionKey ||
-            FixtureApi.Length is < 1 or > 65536 || string.IsNullOrWhiteSpace(Instructions) || Instructions.Length > 16384 ||
+            FixtureApi.Length is < 1 or > 65536 || Instructions is null ||
+            (Role == ClaudeCodingRole.Fixer ? Instructions.Length != 0 : string.IsNullOrWhiteSpace(Instructions) || Instructions.Length > 16384) ||
             EventTimeout < TimeSpan.FromMilliseconds(10) || EventTimeout > TimeSpan.FromMinutes(1) ||
             Sink is null || ReadCanonical is null || ObserveBridge is null) throw new InvalidDataException("claude_coding_options_invalid");
         SceneEventValidation.Identifier(TaskId);
@@ -87,8 +93,7 @@ public sealed class ClaudeCodingOptions(StandardCliOptions launch, ClaudeCodingR
         if (Role is ClaudeCodingRole.Proposer or ClaudeCodingRole.Fixer && InitialAssumption is not null) throw new InvalidDataException("claude_coding_options_invalid");
         if (InitialAssumption is not null && (string.IsNullOrWhiteSpace(InitialAssumption) || InitialAssumption.Length > ContractLimits.MaxRevisionTextLength ||
             InitialAssumption.Contains(Launch.Binding.Token, StringComparison.Ordinal))) throw new InvalidDataException("claude_coding_options_invalid");
-        if (Instructions.Contains(Launch.Binding.Token, StringComparison.Ordinal) || Role == ClaudeCodingRole.Fixer &&
-            (Instructions.Contains(ExpectedRevision!.Id, StringComparison.Ordinal) || Instructions.Contains(ExpectedRevision!.Text, StringComparison.Ordinal)))
+        if (Instructions.Contains(Launch.Binding.Token, StringComparison.Ordinal))
             throw new InvalidDataException("claude_coding_options_invalid");
         if (new UTF8Encoding(false, true).GetString(FixtureApi).Contains(Launch.Binding.Token, StringComparison.Ordinal)) throw new InvalidDataException("claude_coding_options_invalid");
     }
@@ -239,11 +244,23 @@ public sealed class ClaudeCodingRun : IAsyncDisposable
         options.Launch.Binding.Session, HarnessId.ClaudeCode, scene, Observed.Observed, payload);
 
     /// <summary>Explicit transport reconciliation only; this never starts a second CLI or changes an immutable intent.</summary>
-    public async Task FlushRecordingAsync()
+    public Task FlushRecordingAsync()
     {
-        Task<ClaudeCodingResult>? original; lock (sync) original = execution;
-        if (original is null) throw Invalid(); await original;
-        if (recorder is not null) await recorder.FlushAsync();
+        Task<ClaudeCodingResult> original;
+        TaskCompletionSource completion;
+        lock (sync)
+        {
+            ObjectDisposedException.ThrowIf(disposal is not null, this);
+            original = execution ?? throw Invalid();
+            completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            originals.Add(completion.Task); // Admission and ownership precede any retry/cancellation callback.
+        }
+        _ = CompleteFlushAsync(original, completion); return completion.Task;
+    }
+    private async Task CompleteFlushAsync(Task<ClaudeCodingResult> original, TaskCompletionSource completion)
+    {
+        try { await original; if (recorder is not null) await recorder.FlushAsync(); completion.SetResult(); }
+        catch { completion.SetException(Invalid()); }
     }
     public ValueTask DisposeAsync()
     {
