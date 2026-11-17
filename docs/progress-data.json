@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "b6c4697a07a1e81857258f49462ca1a2bd5574728f1c1ed63d574c9c4068807a",
-  "updatedAt": "2026-11-17T13:26:15.3589149+00:00",
+  "sourceFingerprint": "a5b95f514a810b312d67df65777797cb6ff770142f6e964c61cac33b16ca8463",
+  "updatedAt": "2026-11-17T13:29:33.5958651+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 stable reopening acceptance.",
-  "summary": "Recorded-loop and file-approval gates are accepted. B7 stable reopening remains the only active package. Store closes both reviews; its full Main component run 91732 is active. Host closes both reviews after an absence-oracle correction and passes 2/0 on corrected source. App targeted tests pass 18/0; final reviews identified a required secret-safe assertion diagnostic correction. Production is unchanged. Baseline 1244c36 / 1,671 tests per platform remains accepted; C7 and F8 remain blocked.",
+  "summary": "B7 stable reopening is the only active package. Store, Host and App close both independent code reviews after Host absence-oracle and App secret-safe diagnostic corrections. Reviewed Store and corrected App paths match Main exactly; production is unchanged. Root full Store original 91732 is active; complete solution and current-source CI follow. Prior targeted Host 2/0, Store 22/0 and App 18/0 retain their exact source scopes. Accepted baseline stays 1244c36 / 1,671 per platform; C7/F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -150,8 +150,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Finish stable-reopening tests and workflow reviews",
-      "reason": "Root full Store original 91732 holds the sole runtime slot. Complete the App review and secret-safe assertion correction, re-review/retest it, then integrate exact reviewed App source. Finish relevant full components, solution/workflow and current-source platform evidence before B7 acceptance."
+      "title": "Complete integrated R8 solution and platform verification",
+      "reason": "Root full Store original 91732 holds the sole runtime slot. All three owned diffs close both reviews; corrected App 993dd3fe is integrated byte-exact and awaits runtime. After the Store result, run the complete integrated solution (including full App/Host), audit the twelve-case workflow evidence and obtain current-source CI before accepting B7."
     },
     {
       "task": "C7",
@@ -369,7 +369,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "Only active package. Store 973d9fc closes both reviews; full Main Store original 91732 running. Host source 9755F5E4 closes both reviews and corrected run 44966 passes 2/0. App 29595 passes 18/0; frozen e74af922 is in both reviews with a required secret-safe test-diagnostic correction. Final full components/integration/platform and B7/live acceptance remain pending. Baseline 1244c36 / 1,671 tests stays accepted.",
+          "detail": "Only active package. Store 973d9fc, Host 9755F5E4 and App 993dd3fe close both reviews. Reviewed paths are integrated exactly; production unchanged. Root full Store 91732 running; complete solution including corrected App and current-source platform CI follow. Prior targeted 22/0,2/0,18/0 are source-scoped. All twelve R8 cases have assertion mappings; full B7/live acceptance remains pending. Baseline 1244c36 / 1,671 stays accepted.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -616,11 +616,11 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Recorded views and controlled approval are accepted at 1244c36 (328 App tests). Corrected stable-reopening run 29595 passes 18/0. Frozen candidate e74af922 is in both reviews; design requires secret-safe overlap assertion diagnostics before acceptance. Full App, native/manual UI and actual live acceptance remain open.",
+      "summary": "Recorded views and controlled approval are accepted at baseline 1244c36 (328 App tests). R8 candidate 993dd3fe closes both reviews after the secret-safe diagnostic fix and matches Main across all three owned paths. Prior targeted 18/0 is scoped to its older executable hash; corrected-source full solution remains pending. Native/manual UI and actual live acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Review active at e74af922; saved 18/0 and source hashes independently verified. Final disposition pending.",
-        "design": "Review active; required privacy finding: intersected bearer values must not be printed on an assertion failure. Correction/re-review pending.",
+        "correctness": "Closed at 993dd3fe without required findings; exact three-path Main handoff verified. Corrected-source full solution pending.",
+        "design": "Closed at 993dd3fe after required Low privacy fix; Boolean overlap assertion retains freshness without printing a bearer. Full integrated/platform acceptance pending.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
       "tasks": [

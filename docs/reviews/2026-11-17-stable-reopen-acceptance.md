@@ -235,3 +235,50 @@ dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.
 Unique log/TRX/exit and source-hash manifests use `.relate/stable-reopen/store-full/`.
 No complete result is claimed while the original operation is live. Full App/Host/solution,
 current-source platform checks and final B7/workflow acceptance remain pending.
+
+## App correction review and exact Main handoff
+
+Both App reviews finish at e74af922. Correctness has no required findings. Design/privacy's
+one required Low is the secret-overlap assertion diagnostic described above. The owner fixes
+only the helper and evidence note in explicit child 993dd3fe0d2bec9184aa731d729e7679608f4447.
+Both read-only rechecks close without remaining required findings: the Boolean predicate is
+unchanged, failure output receives only a Boolean and fixed `coding-secret-reused` label, and
+the earlier source limitations/results stay explicit. No child runtime is inferred from e74's
+18 passes.
+
+Root applies both reviewed App commits without committing and verifies exact equality to the
+final candidate across all three owned paths. Main SHA-256 values:
+
+- SelectedWorkspaceTests.cs: 5894F184997A79BAF33BB98E7A31DFFE5BD7CEB496D11FEEDA169DEE1F541223.
+- SelectedWorkspaceReopenTests.cs: BE8869522557FBA065D08D7D37F13A1C199082BF3B680E82A03D0636D1A59575.
+- StableReopen.md: FE9F57CF3AA980A60A26EA73444A2EC0B08FC62EDE4A9B49A1F49CEBEDE7766C.
+
+The reviewed Store handoff and corrected Host test were preserved in local e57e38e. No new
+production source or executable contract was required by this checkpoint. Root's complete
+solution run will cover the corrected App and full Host/Store together; a duplicate focused
+App run is unnecessary before that required integrated run. Full Store original 91732 still
+holds the sole runtime slot until its original terminal result is observed.
+
+## Twelve-case integration audit map
+
+This maps assertions, rather than declaring acceptance from test names. New source still needs
+the complete integrated and platform results. Paths below are under the corresponding test
+project; the brief records the ownership and prior evidence for reused coverage.
+
+| R8 | Actual requirement/oracle in the available tests |
+|---|---|
+| 1 | App SelectedWorkspaceTests and ReopenTests compare original identity/store, full serialized canonical prefix and immutable receipts including actual close acknowledgements; fresh sessions/grants/secrets/directories and old401/new200 on the new protected host. Store SharedMindLifecycleTests:293 performs actual child restart and immutable retry. |
+| 2 | Host RealLedgerFlowTests:115 performs real initialization, approval/export, commit, offline Git clone, genuinely empty Store import and fresh authenticated MCP read. Corrected global runtime-label absence has an actual four-node positive control. |
+| 3 | Host compares exported/imported IDs, exact Unicode/CRLF, offset timestamps, predecessor/derivation history and clone Origin. App preserves imported source claims alongside canonical approval and labels the live overlay; import does not recreate composer authority. |
+| 4 | SharedMindLifecycleTests invalid/cancelled imports, source/head conflicts and restart retries compare unchanged graph/Seq/receipts/source. Existing file retry and publication recovery cases cover immutable retries after later state changes. |
+| 5 | App actual owner journey observes a pending edit, reopens unchanged, explicitly sends exact human words, publishes and reopens twice. FileCandidateApprovalTests verifies obsolete, unauthorized, concurrent and head-competing requests. |
+| 6 | App actual home/linked contention and valid divergent source rejection verify before-coding failure, original child closure, unchanged facts and corrected home recovery. MindPublisherTests verifies source-bound intent recovery and rejects linked retargeting. |
+| 7 | SharedMindLifecycleTests:160/348 check unrelated-note identity, retire/revert and immutable old retries. New FileCandidateApprovalTests:375 actually rejects obsolete B after both B→A→B and B→C→B before approving the new generation. |
+| 8 | FileCandidateApprovalTests:201/321 exercise two dirty notes, actual composer resolutions, publication conflict, surviving disk edits, restart and explicit recovery with unchanged original receipts/results. |
+| 9 | FileCandidateApprovalTests:405 compares observed lifecycle snapshots with the actual canonical approval fence; scheduling is not exhaustive. App scrubbing excludes current imported/candidate overlays and Return to Live restores them. |
+| 10 | Store unknown-version and source-less/different-source pending-export guards preserve version/Seq/facts. Actual historical writer has a positive v1 write, real migration and same-writer refusal. New real-source scope/Git/missing-object negatives and existing branch-switch publication checks protect writes. |
+| 11 | Actual App composer approval and repeated owner reopens retain H's original approved source claim while live H is superseded and R carries exact human words, separate capture/approval times and real canonical lineage; no resurrected file card or false imported authority. |
+| 12 | Existing pinned unborn absence plus new known-commit/no-vault reconciliation retain empty historical authority across later commits. Null-commit/non-null-tree, invented baseline history, real Git errors and a removed pinned blob are rejected without domain/source mutation. |
+
+No native/manual usability, actual Copilot/model-produced source, independent F8 account display,
+later collaboration/memory feature or release acceptance is inferred from this matrix.

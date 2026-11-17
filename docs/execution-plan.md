@@ -23,8 +23,9 @@ restoration and a fresh authenticated MCP read. Store verification passes 22 cas
 observed-scheduling coverage limit is retained in the report. Host reviews close after correcting
 a property-filtered absence oracle and adding its positive control; the corrected targeted run
 44966 passes 2/0. App's corrected clock oracle and valid divergent-source fixture pass 18/0 in
-original 29595; its frozen three-path candidate is in both reviews, with a required test-diagnostic
-privacy correction identified. Full Store original 91732 is running on the reviewed Main handoff.
+original 29595. Both App reviews close after the required secret-safe diagnostic correction in
+993dd3fe; its three reviewed paths now match Main exactly. Full Store original 91732 is running
+on the reviewed Main handoff. The complete solution run follows, including the corrected App.
 Production is unchanged.
 Full component, integrated and platform acceptance for this R8 checkpoint remain pending.
 
@@ -548,10 +549,10 @@ record the 15 November run. These are historical results, not checks rerun on 16
 
 | Track | State | Prerequisite | Acceptance evidence required |
 |---|---|---|---|
-| A Store | Core accepted;64 tests in main. New B7 lifecycle/source work in progress, unmerged | Trusted source loading and coordinated schema/runtime integration | Live persistence/recovery, later memory integration and release snapshot |
-| B Mind host | Core accepted;194 Host+6 Mind tests. Configuration/contracts accepted; full B7 open | B7 Store restoration, composer/export and stable reopening | Actual live tool/composer loop plus startup acceptance |
+| A Store | Accepted baseline204 tests; reviewed R8 additions integrated, full215 verification running | R8 integrated/platform exit | Live persistence/recovery, later memory integration and release snapshot |
+| B Mind host | Accepted baseline210 Host+6 Mind tests; reviewed clone addition integrated, full B7 open | R8 solution/platform and usable-workflow acceptance | Actual live tool/composer loop plus startup acceptance |
 | C Recorder |585 AHP+4 helper tests in main; actual source capture blocked | Changed supported availability after observed HTTP402/QuotaExceeded | Real Copilot events, calls/stops and exact file identities |
-| D App | Recorded views, composer and D10 workflow accepted;297 tests | B7 stable reopening; actual model/human interaction | Actual live interaction, remaining views and required visual acceptance |
+| D App | Accepted baseline328 tests; reviewed R8 reopening tests integrated, corrected-source full run pending | B7 stable reopening; actual model/human interaction | Actual live interaction, remaining views and required visual acceptance |
 | E Fixture/checks | Fixture61+Checks31 in accepted main | C7 actual session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | F3/F4 implementation and actual App acquisition verified;72 tests | F8 independent display comparison; later hand-over phase | Same-account/window gauge agreement; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |

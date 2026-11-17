@@ -15,7 +15,7 @@ using Xunit;
 
 namespace Constellate.App.Tests;
 
-public sealed class SelectedWorkspaceTests(ITestOutputHelper output)
+public sealed partial class SelectedWorkspaceTests(ITestOutputHelper output)
 {
     [AvaloniaFact]
     public async Task ActualAppOwnerApprovesAnObservedFileEditWithExactHumanWordsAndSameSourcePublication()
@@ -28,7 +28,7 @@ public sealed class SelectedWorkspaceTests(ITestOutputHelper output)
         const string originalWords = "Original imported A.";
         const string editedWords = "Observed file B awaits a human sentence.";
         const string exactWords = "  My actual café sentence C.\r\n雪 🧭 e\u0301  ";
-        await WriteMindAsync(repo, originalWords); await GitAsync(repo, "add", ".mind");
+        await WriteCheckpointMindAsync(repo, originalWords); await GitAsync(repo, "add", ".mind");
         await GitAsync(repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "-m", "Controlled App owner source");
         var options = paths.Options with { WorkspacePath = repo };
         var allowanceCalls = 0;
@@ -41,7 +41,7 @@ public sealed class SelectedWorkspaceTests(ITestOutputHelper output)
         await using var initial = await LiveWorkspaceSession.OpenAsync(options, action => Dispatcher.UIThread.Post(action), inputs => initialCoding = new(inputs), ct,
             allowanceReader: NoAccountRead);
         Stage("initial-ready");
-        Assert.True(initial.Status.Ready); Assert.Equal("r1", initial.Controller.Scene.Heads["rule"]);
+        Assert.True(initial.Status.Ready); Assert.Equal("r1", initial.Controller.Scene.Heads[CheckpointRule]);
         Assert.Equal(originalWords, initial.Controller.Scene.Rules["r1"].Text);
         var origin = Assert.Single(initial.Controller.Scene.Rules["r1"].ImportedOrigins!);
         var initialClose = initial.DisposeAsync().AsTask(); await initialClose;
@@ -59,6 +59,14 @@ public sealed class SelectedWorkspaceTests(ITestOutputHelper output)
         LiveWorkspaceTests.ControlledCoding? coding = null;
         var owner = await LiveWorkspaceSession.OpenAsync(options, action => Dispatcher.UIThread.Post(action), inputs => coding = new(inputs), ct,
             allowanceReader: NoAccountRead);
+        try
+        {
+            AssertCanonicalPrefix(WithCloseReceipts(initial, initialCoding!), owner);
+            AssertFreshContexts(initial, initialCoding!, owner, coding!);
+            Stage("unchanged-pending-reopen");
+            (owner, coding) = await ReopenPendingOwnerAsync(owner, coding!, options, NoAccountRead, message => output.WriteLine(message), ct);
+        }
+        catch { await owner.DisposeAsync(); throw; }
         MainWindow? window = null;
         FileCandidateNode file; RecordedEvent[] prefix;
         string resultId; string interactionId; RecordedEvent approval;
@@ -69,7 +77,7 @@ public sealed class SelectedWorkspaceTests(ITestOutputHelper output)
             Assert.True(owner.Status.Ready); Assert.Equal(initial.Workspace, owner.Workspace);
             Assert.Equal(initial.DataDirectory, owner.DataDirectory);
             var controller = owner.Controller;
-            Assert.Equal("r1", controller.Scene.Heads["rule"]); Assert.Equal(originalWords, controller.Scene.Rules["r1"].Text);
+            Assert.Equal("r1", controller.Scene.Heads[CheckpointRule]); Assert.Equal(originalWords, controller.Scene.Rules["r1"].Text);
             file = Assert.Single(controller.Scene.FileCandidates.Values);
             Assert.Equal(origin.SourceId, file.SourceId); Assert.Equal("r1", file.Candidate.ExpectedHead);
             Assert.Equal(editedWords, file.Candidate.ProposedText); Assert.True(file.IsCurrentNote); Assert.True(file.IsPending);
@@ -114,7 +122,7 @@ public sealed class SelectedWorkspaceTests(ITestOutputHelper output)
             Assert.Equal(exactWords, capture.Event.Payload.GetProperty("Interaction").GetProperty("text").GetString());
             Assert.False(approval.Event.Payload.TryGetProperty("PROPOSED_BY", out _)); Assert.False(approval.Event.Payload.TryGetProperty("SUPPORTED_BY", out _));
             Assert.Equal(ExportStatus.Succeeded, approval.Metadata.Export);
-            Assert.Equal(resultId, controller.Scene.Heads["rule"]);
+            Assert.Equal(resultId, controller.Scene.Heads[CheckpointRule]);
             var result = controller.Scene.Rules[resultId];
             Assert.Equal(exactWords, result.Text); Assert.Equal("user-stated", result.Basis); Assert.Equal("approved", result.State);
             Assert.Equal("r1", result.Supersedes); Assert.Equal(interactionId, result.WordsId); Assert.Null(result.Proposer); Assert.Null(result.Evidence);
@@ -164,12 +172,14 @@ public sealed class SelectedWorkspaceTests(ITestOutputHelper output)
         // Actual store readback after the App's original owner/host/drains have closed; no new domain writes.
         var verification = await RelateProcess.StartAsync(new(ReplayBinary.Resolve(null), owner.DataDirectory), ct);
         var verificationPid = verification.ProcessId;
+        string publishedSource = "";
+        string[] publishedCandidates = [];
         Exception? readFailure = null;
         try
         {
             Stage("post-close-readback");
             var (heads, _, _) = await verification.Driver.ExecutableQuery("MATCH (:Decision {key:$key})-[:HEAD]->(r:Revision) RETURN r.id AS id,r.text AS text")
-                .WithParameters(new { key = "rule" }).ExecuteAsync();
+                .WithParameters(new { key = CheckpointRule }).ExecuteAsync();
             Assert.Equal(resultId, Assert.Single(heads)["id"].As<string>()); Assert.Equal(exactWords, heads[0]["text"].As<string>());
             var (events, _, _) = await verification.Driver.ExecutableQuery("MATCH (e:SceneEvent {workspace:$workspace}) RETURN e.json AS json,e.receipt AS receipt ORDER BY e.seq")
                 .WithParameters(new { workspace = owner.Workspace }).ExecuteAsync();
@@ -179,12 +189,14 @@ public sealed class SelectedWorkspaceTests(ITestOutputHelper output)
                 .WithParameters(new { workspace = owner.Workspace }).ExecuteAsync();
             using var source = JsonDocument.Parse(Assert.Single(sources)["payload"].As<string>());
             var data = source.RootElement;
+            publishedSource = data.GetRawText();
             Assert.Equal(file.SourceId, data.GetProperty("Identity").GetProperty("SourceId").GetString()); Assert.False(data.GetProperty("Blocked").GetBoolean());
             Assert.Equal(data.GetProperty("ObservedDigest").GetString(), data.GetProperty("PublishedDigest").GetString());
             var baseline = JsonSerializer.Deserialize<MindGraph>(data.GetProperty("Baseline").GetRawText())!;
             Assert.Equal(originalWords, Assert.Single(baseline.Revisions).Text);
             var (candidates, _, _) = await verification.Driver.ExecutableQuery("MATCH (c:SharedMindFileCandidate {workspace:$workspace}) RETURN c.payload AS payload")
                 .WithParameters(new { workspace = owner.Workspace }).ExecuteAsync();
+            publishedCandidates = candidates.Select(row => row["payload"].As<string>()).Order(StringComparer.Ordinal).ToArray();
             Assert.DoesNotContain(candidates, row => JsonSerializer.Deserialize<MindFileCandidate>(row["payload"].As<string>())!.State == MindFileCandidateState.Pending);
             var (derived, _, _) = await verification.Driver.ExecutableQuery("MATCH (r:Revision {id:$id})-[:DERIVED_FROM]->(i:Interaction) RETURN i.id AS id,i.text AS text")
                 .WithParameters(new { id = resultId }).ExecuteAsync();
@@ -204,7 +216,11 @@ public sealed class SelectedWorkspaceTests(ITestOutputHelper output)
             }
         }
         Assert.Throws<ArgumentException>(() => Process.GetProcessById(verificationPid));
-        output.WriteLine($"Controlled real App/Relate file approval: None capture/approval, exact human sentence, fresh result and same-source export. Owned child PIDs {initial.ProcessId}/{owner.ProcessId}/{verificationPid} absent after joined disposal; controlled close receipts 4+4. No model turn, account read or native/manual UI.");
+        Stage("published-owner-reopen");
+        await AssertPublishedOwnerReopensAsync(owner, coding!, options, NoAccountRead, origin, file,
+            resultId, interactionId, exactWords, approval, publishedSource, publishedCandidates, message => output.WriteLine(message), ct);
+        Assert.Equal(0, allowanceCalls);
+        output.WriteLine($"Controlled real App/Relate file approval and owner reopens: None capture/approval, exact human sentence, same-source export and immutable restart facts. Owned child PIDs {initial.ProcessId}/{owner.ProcessId}/{verificationPid} absent; every original owner joined four close receipts. No model turn, account read or native/manual UI.");
     }
 
     [AvaloniaFact]
@@ -556,23 +572,35 @@ public sealed class SelectedWorkspaceTests(ITestOutputHelper output)
         Assert.True(next.Status.Ready);
     }
 
-    [Fact]
-    public async Task CompetingHomeOwnerFailsBeforeCodingAndLeaseIsReleasedAfterOriginalProcessCloses()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CompetingHomeOwnerFailsBeforeCodingAndLeaseIsReleasedAfterOriginalProcessCloses(bool linkedContender)
     {
         using var paths = new LiveWorkspaceTests.Paths(); var repo = Path.Combine(paths.Root, "repository"); await InitializeAsync(repo);
+        await WriteMindAsync(repo, "Known shared home rule."); await GitAsync(repo, "add", ".mind");
+        await GitAsync(repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "-m", "Known contention source");
         var options = paths.Options with { WorkspacePath = repo };
-        var first = await LiveWorkspaceSession.OpenAsync(options, action => action(), inputs => new LiveWorkspaceTests.ControlledCoding(inputs), TestContext.Current.CancellationToken);
+        if (linkedContender)
+        {
+            var linked = Path.Combine(paths.Root, "linked"); await GitAsync(repo, "worktree", "add", "--quiet", "--detach", linked);
+            options = options with { WorkspacePath = linked };
+        }
+        var first = await LiveWorkspaceSession.OpenAsync(paths.Options with { WorkspacePath = repo }, action => action(), inputs => new LiveWorkspaceTests.ControlledCoding(inputs), TestContext.Current.CancellationToken);
         var created = false;
         try
         {
             var failure = await Assert.ThrowsAsync<LiveWorkspaceStartupException>(() => LiveWorkspaceSession.OpenAsync(options, action => action(),
                 inputs => { created = true; return new LiveWorkspaceTests.ControlledCoding(inputs); }, TestContext.Current.CancellationToken));
             Assert.Equal(LiveWorkspaceStage.Store, failure.Stage); Assert.False(created); Assert.True(first.Status.Ready);
+            Assert.False(failure.Data.Contains("LiveProcessId")); // The shared home lease rejects before another Relate child.
         }
         finally { await first.DisposeAsync(); }
         Assert.Throws<ArgumentException>(() => Process.GetProcessById(first.ProcessId));
         await using var next = await LiveWorkspaceSession.OpenAsync(options, action => action(), inputs => new LiveWorkspaceTests.ControlledCoding(inputs), TestContext.Current.CancellationToken);
         Assert.Equal(first.Workspace, next.Workspace); Assert.True(next.Status.Ready);
+        Assert.Equal(first.DataDirectory, next.DataDirectory);
+        Assert.Equal("Known shared home rule.", next.Controller.Scene.Rules["r1"].Text);
     }
 
     [Fact]
@@ -688,6 +716,11 @@ public sealed class SelectedWorkspaceTests(ITestOutputHelper output)
         Assert.Empty(sessions.Intersect(secondCoding!.Inputs.Scopes.Values.Select(scope => scope.Session)));
         Assert.Equal(prefix.Select(record => record.Receipt), second.Controller.Document.Records.Take(prefix.Length).Select(record => record.Receipt));
         Assert.Equal(12, second.Controller.Document.LastSequence);
+        AssertCanonicalPrefix(WithCloseReceipts(first, firstCoding!), second);
+        AssertFreshContexts(first, firstCoding!, second, secondCoding!);
+        await AssertFreshHostRejectsPreviousBearerAsync(firstCoding!.Inputs, secondCoding!.Inputs, TestContext.Current.CancellationToken);
+        Assert.True(await second.RefreshAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(12, second.Controller.Document.LastSequence); // Discovery authenticates but fabricates no delivery or turn.
         Assert.False((await second.SendAsync("No fabricated pending composer choice", TestContext.Current.CancellationToken)).Saved);
     }
 
