@@ -120,3 +120,12 @@ Normal-owner read-only CIM confirms exactchild46956 absent. No raw canonical rec
 private local data path is committed. This is not an actual recovery/harness execution.
 All Root local test/build/replay operations are terminal. Reviewed push/new platform acceptance
 remains before downstream use; schema2/import/composer/reopen are not implemented by these shapes.
+
+Root commits integrated evidence at5f71a04ea415439351cad322caf0199ceabd524e. `git push origin main`
+exits0 to the already-approved private destination without force, publishing d5ea0c3..5f71a04.
+Only the reviewed contract/data/test/policy/freshness changes and public evidence/tracker are
+included; private sidecars/helpers/transcripts remain excluded. Original
+[CI43997158656](https://github.com/joslat/Constellate/actions/runs/43997158656), attempt1,
+is observed live at that exact SHA: Windows133751924703, macOS133751924405, Linux133751924730.
+Retain those original jobs. Local test/build/replay operations are terminal; no current new
+platform result or downstream implementation is inferred. Full B7 remains open.

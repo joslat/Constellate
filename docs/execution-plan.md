@@ -42,6 +42,11 @@ Original80575 then terminates0:11suites1,446/0/0, Contracts131. Authored replay1
 all21committed/Applied events, onlychat1stale, passing24-row check/expectedtrace/exactwords,
 UiInitialized=false; normal-owner CIM confirms exactchild46956 absent. Reviewed push/new CI
 is next before downstream implementation. No import/migration/model/UI action is claimed.
+Reviewed5f71a04ea415439351cad322caf0199ceabd524e is now pushed without force to approved
+private main. Original [CI43997158656](https://github.com/joslat/Constellate/actions/runs/43997158656)
+attempt1 is live at that exact SHA: Windows133751924703, macOS133751924405, Linux133751924730.
+Retain those original jobs. All Root local operations are terminal; new platform acceptance
+precedes downstream implementation. Full B7 remains open.
 
 - Latest full CI checkpoint d5ea0c3: [CI43990552428](https://github.com/joslat/Constellate/actions/runs/43990552428)
   attempt1 completes success. Windows133729699668, macOS133729699643 and Linux133729699223 each

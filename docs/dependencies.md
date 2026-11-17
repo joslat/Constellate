@@ -171,6 +171,11 @@ Root's concrete [R1–R8 supplement](contract-decisions-mind-restore.md) is now 
 correctness/design review before executable contract changes or A implementation. Its scope
 includes the source-bound export baseline and sessionless file-candidate/composer gaps found
 in the read-only source audit. Current phase remains live; no later addition is started.
+That policy and the typed lifecycle/data contract now close both independent reviews, including
+truthful nullable baseline absence. Root fdef978 passes1,446/0/0 and authored replay10131 with
+all21committed/Applied/expectedtrace/ownedcleanup. Reviewed5f71a04 is pushed; original CI43997158656
+is live on Windows133751924703/macOS133751924405/Linux133751924730. Typed contract platform
+acceptance remains before downstream use. Schema2/reconciliation/composer/reopen are still required.
 The first sandbox Git ownership decline was a separate identity restriction. No global trust
 change, broad grant, recursive reset or historical-ACL reconstruction is used. See the
 [current permission review](reviews/2026-11-17-inherited-permissions.md) and
