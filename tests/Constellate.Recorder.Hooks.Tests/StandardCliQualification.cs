@@ -159,7 +159,7 @@ internal static class StandardCliQualification
         return (await JsonSerializer.DeserializeAsync<T>(file)) ?? throw new InvalidDataException();
     }
 
-    private static async Task WriteNewAsync<T>(string path, T value)
+    internal static async Task WriteNewAsync<T>(string path, T value)
     {
         StandardCliLaunch.RealPath(path);
         var pending = path + ".pending"; StandardCliLaunch.RealPath(pending);
@@ -168,7 +168,7 @@ internal static class StandardCliQualification
         File.Move(pending, path, overwrite: false);
     }
 
-    private static void CreatePrivate(string path)
+    internal static void CreatePrivate(string path)
     {
         StandardCliLaunch.RealPath(path);
         if (Path.Exists(path)) throw new InvalidDataException();

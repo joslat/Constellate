@@ -252,8 +252,9 @@ public sealed class StandardCliRunTests
         public StandardCliBinding Binding { get; } = binding;
         public Revision Rule { get; } = rule;
 
-        public static async Task<RealFixture> StartAsync(StandardCliHarness cli, CancellationToken ct, string? storeDirectory = null, string decisionKey = "qualification.rule", bool coding = false)
+        public static async Task<RealFixture> StartAsync(StandardCliHarness cli, CancellationToken ct, string? storeDirectory = null, string decisionKey = "qualification.rule", bool coding = false, string? hostSetupRule = null)
         {
+            if (hostSetupRule is not null && (!coding || cli != StandardCliHarness.ClaudeCode)) throw new InvalidDataException("synthetic-setup-scope-invalid");
             var root = Checkout();
             var binary = Environment.GetEnvironmentVariable("CONSTELLATE_RELATE_BINARY");
             for (var search = new DirectoryInfo(root); binary is null && search is not null; search = search.Parent)
@@ -271,16 +272,36 @@ public sealed class StandardCliRunTests
                 process = await RelateProcess.StartAsync(new(binary, storeDirectory ?? Path.Combine(root, "tests", "Constellate.Recorder.Hooks.Tests", "obj", "standard-cli-store", Guid.NewGuid().ToString("N"))), ct);
                 store = await RelateMindStore.OpenAsync(process.Driver, new(workspace, Bootstrap:
                     new WorkspaceBootstrap("Synthetic CLI adapter fixture", [new("qualification", "Synthetic native protocol fixture")], [new(harness, harness.ToString())])), ct);
-                await store.RecordAsync(new(0, "synthetic-setup-start", DateTimeOffset.UtcNow, workspace, "synthetic-setup", harness,
-                    SceneKind.SessionStarted, Observed.Observed, JsonSerializer.SerializeToElement(new { })),
-                    new(workspace, "synthetic-setup", harness, "synthetic-fixture", Observed.Observed, EventCapabilities.Lifecycle), ct);
-                var rule = await store.ProposeRevisionAsync(new(workspace, "synthetic-setup"), decisionKey,
-                    "Synthetic assumption: keep café 🌟.\r\nFresh value " + Convert.ToHexString(RandomNumberGenerator.GetBytes(24)), [], ct);
                 var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
                 var observer = coding ? Convert.ToHexString(RandomNumberGenerator.GetBytes(32)) : null;
                 var registrations = new List<SourceRegistration> { new(token, "synthetic-cli-owner", session, harness, coding ? EventCapabilities.None : EventCapabilities.Lifecycle, true) };
                 if (observer is not null) registrations.Add(new(observer, "synthetic-cli-observer", session, harness, EventCapabilities.Lifecycle | EventCapabilities.Files, false));
-                host = await MindHost.StartAsync(store, new(workspace, registrations), ct);
+                Revision rule;
+                if (hostSetupRule is not null)
+                {
+                    var setupToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+                    registrations.Add(new(setupToken, "synthetic-qualification-setup", "synthetic-setup", harness, EventCapabilities.Lifecycle, true));
+                    host = await MindHost.StartAsync(store, new(workspace, registrations), ct);
+                    using var handler = new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false };
+                    using var setup = new HttpClient(handler) { BaseAddress = host.Address };
+                    setup.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", setupToken);
+                    using (var started = await setup.PostAsJsonAsync("events", new SceneEvent(0, "synthetic-setup-start", DateTimeOffset.UtcNow, workspace,
+                        "synthetic-setup", harness, SceneKind.SessionStarted, Observed.Observed, JsonSerializer.SerializeToElement(new { role = "synthetic-qualification-setup", Task = new { id = "qualification" } })), SceneEventJson.Options, ct))
+                        started.EnsureSuccessStatusCode();
+                    using var proposed = await setup.PostAsJsonAsync("tools/propose_revision", new { key = decisionKey, text = hostSetupRule, evidence = Array.Empty<object>() }, SceneEventJson.Options, ct);
+                    proposed.EnsureSuccessStatusCode();
+                    rule = await proposed.Content.ReadFromJsonAsync<Revision>(SceneEventJson.Options, ct) ?? throw new InvalidDataException("synthetic-setup-unavailable");
+                    if (rule.Text != hostSetupRule || rule.Basis != "agent-inferred" || rule.State != "proposed" || !rule.IsHead) throw new InvalidDataException("synthetic-setup-unavailable");
+                }
+                else
+                {
+                    await store.RecordAsync(new(0, "synthetic-setup-start", DateTimeOffset.UtcNow, workspace, "synthetic-setup", harness,
+                        SceneKind.SessionStarted, Observed.Observed, JsonSerializer.SerializeToElement(new { })),
+                        new(workspace, "synthetic-setup", harness, "synthetic-fixture", Observed.Observed, EventCapabilities.Lifecycle), ct);
+                    rule = await store.ProposeRevisionAsync(new(workspace, "synthetic-setup"), decisionKey,
+                        "Synthetic assumption: keep café 🌟.\r\nFresh value " + Convert.ToHexString(RandomNumberGenerator.GetBytes(24)), [], ct);
+                    host = await MindHost.StartAsync(store, new(workspace, registrations), ct);
+                }
                 return new(process, store, host, new(new(host.Address, "mcp"), workspace, session, "grant:" + Guid.NewGuid().ToString("N"), token), rule, token, harness, observer);
             }
             catch

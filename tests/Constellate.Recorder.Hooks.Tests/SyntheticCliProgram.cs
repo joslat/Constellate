@@ -11,6 +11,7 @@ internal static class SyntheticCliProgram
 {
     public static async Task<int> Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "--qualify-claude-source") return await ClaudeSourceQualification.DispatchAsync(args);
         if (args.Length == 3 && args[0] is "bridge" or "bridge-owned" && args[1] == "--connection-env" && args[2] == StandardCliLaunch.ConnectionVariable)
             return await StandardCliQualification.BridgeAsync();
         if (args.Length == 4 && args[0] == "--qualify-standard-cli" && args[1] == "--allow-actual-model" && args[2] is "claude" or "codex")
