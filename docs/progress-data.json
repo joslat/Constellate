@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "dbd795a7607168057a7c8bff0902400a631d93e307483d33a617fe623f77d084",
-  "updatedAt": "2026-11-17T07:59:25.3266120+00:00",
+  "sourceFingerprint": "c88f2be5be51ea61dc2f66aa64e70418648a3a6ecb878b92060ed0a63ea55683",
+  "updatedAt": "2026-11-17T08:05:17.1799660+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 is the only active package. Current CI still has19 Windows failures; Linux/macOS pass1,596 each. Creation correction passes5; topology/recovery91895 finishes10passed/1fixture cleanup failure, including passing legacy-layout and actual restart cases. Owner corrects the permission-revoking fixture and adds final late-policy/unknown-layout cases before freeze/reviews/full verification. Strict comparisons remain; no repair accepted. File approval/reopening wait. C7/F8 stay blocked.",
+  "summary": "B7 is the only active package. Current CI still has19 Windows failures; Linux/macOS pass1,596 each. Creation passes5 and positive-parent cases pass3. Isolated98893 now reproduces5 genuine late parent/carrier/fence-restoration failures after verified actor changes. Owner adds fresh read-only boundary checks with strict comparisons unchanged. Affected green/freeze/reviews/full/new CI remain before acceptance; file approval/reopening wait. C7/F8 stay blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -130,7 +130,7 @@
     {
       "task": "B7",
       "title": "Preserve source access through the backup move",
-      "reason": "Creation13050 passes5; topology91895 is terminal10pass/1fixture-induced Unauthorizedcleanup, not productRED. Correct that actor fixture, finish late-policy/unknown-layout/privacy cases, then freeze/both reviews/full Store/integration/new CI. Source and existingcarrier comparisons stay strict. CurrentCI19failure retained; file approval/editor/reopen wait."
+      "reason": "Original98893 is terminal0pass/5genuinefail: positive isolated parent/carrier changes bypass late publication/restore guards. Add fresh read-only metadata checks at move/ACK/fallback boundaries, preserving later policy/same receipt/canonical. Then affectedgreen/freeze/both reviews/full Store/integration/new CI. No setter or equality broadening; currentCI19failure retained."
     },
     {
       "task": "C7",
@@ -147,10 +147,10 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Current CI has17 Windows Store failures. Checked-parent creation passes5; topology91895 finishes10pass/1permission-revoking fixture cleanup failure. Corrected fixture and final late-policy/unknown-layout cases precede freeze/reviews/full. Strict source/carrier comparisons unchanged; whole A/B7 and exact CI attribution remain open.",
+      "summary": "Current CI has17 Windows Store failures. Checked-parent creation5 and positive-parent3 pass; isolated98893 now confirms5 genuine late metadata/fallback failures. Owner adds fresh read-only boundary checks; strict source/carrier equality unchanged. Affected/frozen reviews/full remain; whole A/B7 and exact CI attribution stay open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "prior stage repair reviewed/local145; current17-case follow-up not yet reviewed",
+        "correctness": "unfrozen topology findings confirmed by5 genuine boundary REDs; correction/final review pending",
         "design": "prior stage repair reviewed; remaining Windows guard diagnosis active",
         "report": "reviews/2026-11-17-windows-publication.md"
       },
@@ -1142,6 +1142,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "Five genuine late-metadata and restore failures reproduced",
+      "detail": "Original98893 exits1/0pass5fail/39s after positive noninheriting parent/carrier changes with protected accessible source data. All five expectConflict but reachSucceeded, confirming correctness boundary findings. Owner adds fresh read-only move/ACK/restore checks; no setter/equality widening. Prior actor fixture failures remain excluded."
+    },
+    {
+      "title": "Positive-parent3 cases pass; isolated boundary reproduction is active",
+      "detail": "Original53104 terminates49/2; two no-op actors are excluded from productRED. Fresh descriptor/positive readback27276 passes3/0/0. Original98893 now tests5 protected-source/nonpropagating late parent/carrier and canonical-fence restore paths from correctness advice. Comparisons unchanged; no final acceptance."
+    },
     {
       "title": "Topology matrix10pass/1fixture failure; late-policy actors are being qualified",
       "detail": "Original91895 is terminal10/1/0: legacy layouts/restarts pass; the failure is fixture-induced Unauthorizedcleanup. Focused53104 is live; two preliminary parent actors performed no write because an unmodified security object had no dirty section. Those are not productREDs. Fresh-descriptor positive readback is required next; comparisons remain strict and final freeze/reviews/full pending."

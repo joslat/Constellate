@@ -258,13 +258,28 @@ are added before the affected freeze. Existing-carrier expectations derive only 
 persisted Access.Parent under explicit LayoutVersion2, with exact control/rawACL equality and
 no live-parent rederivation, recreation or setter. Reviews/full/integration remain pending.
 
-Original53104 is now live for the focused Windows cases. Two preliminary late-parent failures
+Original53104 terminates49passed/2failed,exit1,2m51s for the focused Windows cases. Two late-parent failures
 are traced to an unmodified GetAccessControl object passed back to SetAccessControl: no dirty
 access section means no actual actor write. They are excluded from product RED evidence.
-The owner retains the original operation through terminal before changing fixtures, then will
-use a fresh descriptor and require a positively changed readback before conflict assertions.
-An independent read-only correctness advisory checks topology/recovery scope while final frozen
-source reviews remain pending. Required policy/refusal assertions are not weakened.
+The owner retains this failed output, then uses a fresh descriptor and positively changed readback.
+Corrected original27276 terminates3passed/0failed/0skipped,exit0,24s; root policy, exact words,
+same original receipt and canonical event survive retry. Root independently reads both saved TRX.
+
+Unfrozen correctness advice identifies two further boundaries needing qualified tests: parent/
+carrier changes after the last preflight, and fence/version fallback restoring an exact-content
+backup before metadata checks. Current original98893 runs five fresh nonpropagating/protected-
+source actors: late parent BeforeRename, carrier OriginalMoved/BeforeAcknowledgement, and
+canonical-fence restoration with changed parent/carrier. Original98893 now terminates genuine
+RED:0passed/5failed,exit1,39seconds. Each actor positively changes noninheriting policy while
+protected source/backup data stays accessible. All five expect Conflict but reach Succeeded.
+Root independently reads the five failed results from late-readonly-guards-red.trx; its log and
+exit file are retained. This confirms the two required boundary findings on the local candidate.
+
+The owner adds fresh read-only real-parent/versioned-carrier checks before source, target and
+restore moves and acknowledgement. No setter or comparison tolerance is introduced. Changed
+or unknown ancestors must not be restored over; repeated conflict must preserve later policy,
+same original receipt and canonical event. These checks and affected verification are in progress;
+no correction is accepted and frozen reviews/full/integration remain pending.
 
 Keep source/branch checks, exact words, access protection, durable original receipts, newer
 bytes and publication fences intact. Do not reset workspace/global permissions, copy unrelated
