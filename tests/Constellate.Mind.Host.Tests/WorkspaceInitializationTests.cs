@@ -36,6 +36,24 @@ public sealed class WorkspaceInitializationTests
     }
 
     [Fact]
+    public async Task InitIgnoresExactEngineWriterSidecarButKeepsRuleNotesVisibleToGit()
+    {
+        await using var repo = await Repository.CreateAsync();
+        await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync();
+        await File.WriteAllTextAsync(repo.PathFor(".mind/.cypherlite.writer"), "synthetic engine lease\n");
+        await File.WriteAllTextAsync(repo.PathFor(".mind/rule.md"), "Synthetic shared rule.\n");
+        await File.WriteAllTextAsync(repo.PathFor(".mind/.cypherlite.writer.md"), "Synthetic note with a similar name.\n");
+
+        await repo.GitAsync("check-ignore", "--", ".mind/.cypherlite.writer");
+        var visible = (await repo.GitAsync("ls-files", "--others", "--exclude-standard", "--", ".mind"))
+            .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+        Assert.Contains(".mind/rule.md", visible);
+        Assert.Contains(".mind/.cypherlite.writer.md", visible);
+        Assert.DoesNotContain(".mind/.cypherlite.writer", visible);
+        Assert.Equal(0, await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync());
+    }
+
+    [Fact]
     public async Task MissingEnvironmentHandoffFailsWithoutPrintingItsValueOrSelectingASession()
     {
         await using var repo = await Repository.CreateAsync();
@@ -67,7 +85,7 @@ public sealed class WorkspaceInitializationTests
         Assert.StartsWith("Keep my instructions exactly.\r\n", File.ReadAllText(repo.PathFor("AGENTS.md")));
         Assert.Equal("Personal text.\r\n@AGENTS.md\r\n", File.ReadAllText(repo.PathFor("CLAUDE.md")));
         Assert.Equal("unparsed-existing-hooks\r\n", File.ReadAllText(repo.PathFor(".github/hooks/custom.json")));
-        Assert.Equal("# user comment\r\nother\r\n.cypherlite/\r\n*.lock\r\n", File.ReadAllText(repo.PathFor(".mind/.gitignore")));
+        Assert.Equal("# user comment\r\nother\r\n.cypherlite/\r\n*.lock\r\n.cypherlite.writer\r\n", File.ReadAllText(repo.PathFor(".mind/.gitignore")));
         Assert.Equal(0, await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync());
         Assert.Equal(actual, File.ReadAllBytes(repo.PathFor(".mcp.json")));
     }
@@ -769,7 +787,7 @@ public sealed class WorkspaceInitializationTests
             }
             throw new IOException("Cannot resolve the fixture temporary base.");
         }
-        public async Task GitAsync(params string[] arguments)
+        public async Task<string> GitAsync(params string[] arguments)
         {
             var start = new ProcessStartInfo("git") { WorkingDirectory = Workspace };
             foreach (var key in start.Environment.Keys.Where(key => key.StartsWith("GIT_", StringComparison.OrdinalIgnoreCase)).ToArray()) start.Environment.Remove(key);
@@ -778,6 +796,7 @@ public sealed class WorkspaceInitializationTests
             foreach (var argument in arguments) start.ArgumentList.Add(argument);
             var result = await RunAsync(start);
             Assert.True(result.Exit == 0, "Synthetic Git fixture setup failed.");
+            return result.Output;
         }
         public Task<(int Exit, string Output, string Error)> CliAsync(params string[] arguments) => CliWithEnvironmentAsync(new Dictionary<string, string>(), arguments);
         public Task<(int Exit, string Output, string Error)> CliWithEnvironmentAsync(IReadOnlyDictionary<string, string> environment, params string[] arguments)

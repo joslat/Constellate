@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "6aa617975933f89b498facc729b227bdc6904e62c71d3bde985735cc622030e8",
-  "updatedAt": "2026-11-17T02:08:24.7823235+00:00",
+  "sourceFingerprint": "cd36f63989b507acd488450179229555f96ac5b3e7d73a9a268f1d12a7354f11",
+  "updatedAt": "2026-11-17T02:33:18.2821777+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Current phase: live Copilot. Store lifecycle implementation started; real-store REDs recorded.",
-  "summary": "B7 remains sole active package. Typed contract accepted at5f71a04/all3OS1446. Store owner cleanly FFs its worktree and records2 real-Relate missing-behavior REDs. Root's isolated schema2 commit07dc0df closes both narrow reviews; main schema1 stays unchanged until coordinated runtime/callers. A implements binding/materialization/reconciliation/read fence; composer/export/reopen remain required. No full B7/C7/F8 closure.",
+  "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
+  "summary": "Recorded-loop and backend gates are verified. B7 spans Store, Host and App to restore shared rules safely and reopen the same workspace. The empty-private-engine adapter policy passed both reviews; loader and reconciliation tests are underway. The exact writer-sidecar ignore fix passes both source reviews and all 52 initialization tests; full solution verification is running. Original source is untouched. C7/F8 remain separately blocked; later phases have not started.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -60,7 +60,7 @@
     "passed": 1446,
     "failed": 0,
     "skipped": 0,
-    "note": "Root80575 at reviewed fdef978 terminates0:11suites1446/0/0, Contracts131/Host194. Authored replay10131 exits0:all21committed/Applied, onlychat1stale, expected24-row passing trace/exactwords/UIfalse, exactchild46956absent. Last configurationCI d5ea0c3 eachOS1438 passes; typed contract needs new platform evidence. Full B7/import/schema2/actualsource remain open; Memory1 scaffold.",
+    "note": "Reviewed fdef978: all 11 suites pass, 1446 passed / 0 failed / 0 skipped. Authored replay10131 exits0 with21committed/Applied events, expected stale holder/provenance/exactwords, UiInitialized=false and child46956 absent. Subsequent CI at5f71a04 verifies1446 on each OS. This is the accepted main baseline; unmerged Store lifecycle work and the actual Copilot loop remain unaccepted. Memory has one scaffold test.",
     "suites": [
       [
         "Contracts",
@@ -152,8 +152,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Implement the accepted Store lifecycle under coordinated schema2 ownership",
-      "reason": "Typed contract is accepted after both source reviews/local1446/replay/current all-platform1446. A now owns Store source/tests in its worktree; Root owns protected schema/contract and shared startup wiring. First confirm migration/source-recovery dependencies and affected callers, then meaningful real-store RED→green, reconciliation and immutable receipts. No fabricated approvals or later-phase work."
+      "title": "Finish B7 startup through four explicit checkpoints",
+      "reason": "Configuration/contracts are accepted. Finish trusted source loading, reconciliation and migration; then real file-edit approval/export; then stable reopening with restart/clone evidence. A owns Store implementation and Root coordinates Host/App/contracts. Each increment needs reviews and integration; full B7 acceptance waits for the whole package."
     },
     {
       "task": "C7",
@@ -170,7 +170,7 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Core ledger is verified. A now implements Store lifecycle/source materialization for the active B7 package in its owned worktree; isolated schema2 is reviewed, runtime source is not yet accepted. Actual live and release acceptance remain open.",
+      "summary": "Core ledger is verified. A is contributing source restoration and schema migration to B7 startup. Two focused lifecycle cases pass; the private-loader adapter policy is reviewed after a byte/value-preserving compatibility probe. Production loader and transaction tests are underway; the unmerged runtime is unaccepted. A6 needs actual live evidence, A7 memory and A9 release.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "prior core accepted; B7 lifecycle implementation not yet reviewed",
@@ -290,11 +290,11 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Tools, approval and bridge are verified. B7 remains active: full Windows CI had12 Host failures; new diagnostics reproduce a flag mismatch, while macOS/Linux1386 pass. Controlled local REDs establish a distinct final AutoInherited-marker transition. Bounded correction and server bit evidence precede restoration/stable reopen.",
+      "summary": "Core tools, approval and bridge are verified. B7 is the active cross-track startup package: configuration and lifecycle contracts have passed reviews and all-platform checks. Store restoration, file-edit approval/export and stable App reopening remain required. Earlier Windows permission failures are resolved; the accepted main baseline has1446 passing tests on each OS.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "typed contract/platform + isolated schema closed; Store implementation active",
-        "design": "policy + schema reviewed; coordinated Store/runtime work active",
+        "correctness": "configuration/contracts and writer-ignore source accepted; Store runtime pending",
+        "design": "policy/schema and writer-ignore source accepted; Store runtime pending",
         "report": "reviews/2026-11-17-shared-mind-store.md"
       },
       "tasks": [
@@ -366,9 +366,9 @@
         },
         {
           "id": "B7",
-          "title": "Non-destructive init and connector configuration",
+          "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "Configuration and restoration policy/typed contract accepted. CI43997158656 at5f71a04 eachOS1446/0/0/build/freshness, Windows58/0/0; both reviews/local1446/replay/cleanup pass. Now A Store implementation with Root schema2/source-binding coordination, then composer/App stable reopen. No implemented import/migration/native attachment is inferred from data shapes; full B7 remains open.",
+          "detail": "One package across A/B/D: (1) safe configuration and reviewed lifecycle contract accepted; (2) trusted source loading, reconciliation and schema migration in progress; (3) real file-edit composer approval and source-bound export next; (4) stable workspace reopen/restart/clone acceptance afterward. A bounded empty-engine-first compatibility probe preserves exact text and file bytes; its adapter policy and production loader are not accepted. Two focused lifecycle cases pass; runtime implementation/reviews/integration remain open. Accepted main CI43997158656 at5f71a04 has1446/0/0 on each OS; this does not accept the unmerged increment.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -376,7 +376,8 @@
             "reviews/2026-11-17-inherited-permissions.md",
             "reviews/2026-11-16-shared-mind-startup-audit.md",
             "tracks/A-shared-mind-lifecycle-increment.md",
-            "reviews/2026-11-17-shared-mind-store.md"
+                     "reviews/2026-11-17-shared-mind-store.md",
+                     "reviews/2026-11-17-writer-sidecar-ignore.md"
           ],
           "dependsOn": [
             "B5",
@@ -1157,6 +1158,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "Private-loader policy accepted; exact sidecar exclusion verified locally",
+      "detail": "Both reviews close the empty-engine-first R3 adapter sequence; runtime loader acceptance remains open. A real Git visibility regression fails before the exact .cypherlite.writer ignore and passes afterward with all 52 initialization cases. Source reviews and full integration checks follow."
+    },
+    {
+      "title": "Delivery order and current status reconciled",
+      "detail": "A–H are ownership areas; delivery phases pass in sequence. B7 is the sole active package with four explicit checkpoints. Corrected stale Host/CI summaries and separated historical failures from the accepted1446-test main baseline. C7/F8 reasons, unblock conditions and evidence remain visible; no whole track or live loop is declared complete."
+    },
     {
       "title": "Diagnostic-only candidate freezes with6/142 local checks",
       "detail": "Immutablefc4ec1c changes only new WindowsAccessDiagnosticsTests and component doc; production diff empty. Owner24439 diagnostic6/0/0 and73020 fullHost142/0/0 are terminal. Both reviews cover source plus a Windows-only filtered diagnostic step before the unchanged full suite. No server reproduction/fix or ACL mutation is claimed."

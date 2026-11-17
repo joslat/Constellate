@@ -114,6 +114,25 @@ automatically. The task map is planning/readiness information, not a scheduler o
 
 ## Current work and small plan refinements
 
+**Current:** recorded/backend acceptance is verified; the live Copilot phase remains open.
+B7 startup is the sole active package, spanning A/B/D. Configuration and lifecycle contracts are
+accepted with 1,446 passing tests on each OS at5f71a04. A bounded source-copy probe now preserves
+bytes/values and its adapter policy has both reviews closed. Two focused lifecycle cases pass;
+production loader/transaction tests are underway, and the unmerged runtime remains unaccepted.
+Next within B7: finish source/reconciliation/migration, then actual file-edit approval/export,
+then stable reopening/restart/clone evidence. C7 and F8 remain separately blocked. Later additions
+remain planned. The [execution tracker](execution-plan.md#current-checkpoint) is the current snapshot.
+
+The plan benefits from clearer checkpoints inside this package, rather than alphabetic whole-track
+completion. Keep one implementation package active; review and integrate each working increment,
+then accept the complete phase only when its end-to-end evidence exists. Required recovery and
+provenance behavior stay in scope; optional additions stay behind the live gate.
+
+### Earlier implementation chronology
+
+The following entries retain evidence of earlier transitions, including failures subsequently
+resolved. They are not current waiting conditions; the snapshot above takes precedence.
+
 The current work package is B7, not a move to the next delivery phase. Configuration/fixture
 source has both reviews closed and CI43972294710 atbe3c6b1 verifies1,373/0/0 on each OS.
 Actual owner-identity Root init is byte-idempotent and its generated contents pass both reviews,

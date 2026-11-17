@@ -26,7 +26,7 @@ internal static class WorkspaceConfiguration
         switch (id)
         {
             case 0: addition = MissingLines(text, ["*"], newline); break;
-            case 1: addition = MissingLines(text, [".cypherlite/", "*.lock"], newline); break;
+            case 1: addition = MissingLines(text, [".cypherlite/", "*.lock", ".cypherlite.writer"], newline); break;
             case 2:
                 var block = Begin + newline + Instructions.Replace("\n", newline, StringComparison.Ordinal) + newline + End;
                 var begin = text.IndexOf(Begin, StringComparison.Ordinal);

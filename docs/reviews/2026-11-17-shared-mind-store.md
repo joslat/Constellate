@@ -51,3 +51,82 @@ copies and fixed pinned-Relate queries; no YAML parser/network/model is introduc
 compatibility run has been reported yet. The two original lifecycle REDs remain the only runtime
 outcome at this point. Root starts a read-only App/Host caller integration audit within this same
 B7 package so the eventual schema/runtime/caller result can be coherent before merge.
+
+## Pinned private-copy read-only initialization constraint
+
+Original source-factory test6592 terminates with3 passed/1 failed,16.0639seconds. A changed-format
+single case also terminates1 in4.0172seconds. The checksum-verified pinned1.0.1 CLI reproduces
+the same owned synthetic-copy refusal: `read-only open requires an existing database`. These
+are private-copy observations, not a failed working-store reconciliation. Original live/Git
+`.mind` is never queried or modified. A fixture readonly Git-object cleanup issue was separately
+corrected; it is not represented as another product RED.
+
+The [primary CLI source reference](https://github.com/relatedb/relate/blob/v1.0.1/docs/api/cli/spec.md)
+describes the existing-database read-only boundary. Root reads it via the GitHub connector after
+web cache misses; guide details beyond the actual checksum-pinned CLI observation are not treated
+as available pin capabilities. The actual executable refusal is decisive.
+
+Root records a narrow R3 adapter clarification: in the positively owned exclusive private copy
+only, initialize engine metadata via fixed `RETURN 1 AS initialized` with explicit Markdown/body
+mapping, join the child, prove copied source bytes/file set unchanged apart from known engine
+sidecars/locks, then fixed --read-only fact queries. Any rewritten/new unsupported note fails.
+No original-source engine open, supplied Cypher, working-store graph write or approval occurs.
+Both independent narrow policy rechecks precede relying on this as accepted loader behavior;
+the owner may run the bounded owned-fixture experiment meanwhile. Full core remains unimplemented.
+
+## Latest source-copy preservation result
+
+The owner reports the targeted native warmup case terminates exit1,1failed,4.2472seconds
+(chunk b06e63): `Private shared-mind initialization changed protected source bytes.` Even after
+excluding exact engine metadata and reserved derived views, actual synthetic concept notes
+change: the Decision remains95bytes but differs, and the Revision changes156→157bytes. The
+guard remains strict. No original Git/working source is opened or modified. This is a failed
+compatibility experiment, not source-factory acceptance or permission to normalize imported words.
+
+Separately, the two original lifecycle/schema2 requirements now pass against owned real stores:
+chunk c77766, terminal exit0,2passed/0failed,3.4137seconds. These focused results do not accept
+the incomplete reconciliation, migration, composer/export or reopening behavior.
+
+The next bounded experiment initializes an empty positively owned private Markdown engine,
+joins it, then installs protected synthetic note copies before fixed read-only fact queries.
+Every actual note/configuration byte must remain exact afterward. This is test-only compatibility
+investigation; production reliance requires an explicit reviewed adapter policy and runtime proof.
+
+That empty-engine-first synthetic probe then terminates exit0 (chunk750e14): both children exit0,
+read-only queries report2nodes/1edge/0errors and Decision/Revision/config bytes remain unchanged.
+The expected `n.text` value does not match, so the loader is still unaccepted. The owner is
+investigating the pinned codec's body mapping; no text fallback or source normalization is assumed.
+
+The next inspection rules out the body-property hypothesis: `text` exists and `body` is absent.
+The bare synthetic Markdown body loses outer whitespace in the parsed value despite unchanged
+file bytes. Exporter-compatible frontmatter/body fixtures and exact value checks are still
+required. This is investigation evidence, not an accepted workaround or permission to trim text.
+
+The bounded exporter-compatible cohort then completes successfully: chunk920438,terminal exit0,
+1.3414seconds. Three owned pinned1.0.1 children are retained through closure: create an independent
+synthetic producer with fixed parameterized graph data and explicit `Revision=text;Interaction=text`
+Markdown mapping; initialize an empty private copy with fixed `RETURN 1 AS initialized;`; install
+only node/config copies and read them with fixed `--read-only` fact queries. All children exit0.
+Results include2Revision rows, exact outer-whitespace/Unicode/CRLF value, representable body and
+HEAD/history preservation, and4protected files with unchanged bytes/file set. No original input
+source is engine-opened. This supports selecting an adapter approach; its policy/runtime review
+and production loader integration are still required. Earlier failed sequences remain recorded.
+
+## Accepted private-engine adapter policy
+
+Root replaces the failed warmup-after-copy sequence with empty-engine-first initialization in
+R3. Policy SHA2562C7BB8213D2797790BC24C52D83AF58AFAB8A3AA264627A92804F9E06C008EC4 closes
+both independent correctness/privacy and design/privacy reviews with no required findings.
+The fixed initialization child settles before protected copies are installed; subsequent queries
+are read-only with explicit `Revision=text;Interaction=text`, exact bytes/file set and parsed
+values. Exact engine root entries and reserved derived views are named, never a general prefix
+or Markdown exemption. Original source and working ledger authority remain unchanged.
+
+The [pinned codec ADR](https://github.com/relatedb/relate/blob/v1.0.1/docs/adr/0406-markdown-vault-snapshot-codec.md)
+defines reserved derived view names. The [body-property ADR](https://github.com/relatedb/relate/blob/v1.0.1/docs/adr/0460-markdown-body-properties.md)
+defines explicit per-label mapping and frontmatter preservation for values a bare body cannot
+represent. These proposed design references inform interpretation; the checksum-pinned executable
+cohort is the actual compatibility evidence. Root reads both through the GitHub connector.
+
+A is released to implement and test this adapter in its loader. Policy closure accepts no
+production loader, transactional reconciliation, migration, composer/export or App reopening.

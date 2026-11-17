@@ -6,6 +6,38 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+The delivery sequence is **recorded loop → backend acceptance → live Copilot loop → ordered
+additions → freeze → release**. A–H are ownership areas contributing to these phases. The
+recorded/backend gates are verified; the live phase is active. No whole track is signed off.
+
+**B7 shared-mind startup is the sole active implementation package**, spanning Store, Host and
+App. Configuration and typed lifecycle contracts are accepted, with main checkpoint5f71a04
+passing1,446 tests on each of Windows, macOS and Linux. The older Windows permission failures
+are resolved. Current Store work is isolated and unmerged: two focused lifecycle tests pass.
+The empty-private-engine loader policy has both reviews closed after a bounded byte/value-preserving
+probe; production loader and transaction tests are underway. Original source files are untouched.
+Runtime reviews and full integration remain outstanding. A separate exact writer-sidecar ignore
+fix passes both source reviews and all 52 initialization tests; full solution verification is running.
+
+| B7 checkpoint | Current state |
+|---|---|
+| Safe configuration and explicit restoration contracts | Accepted for their stated scope |
+| Trusted source loading, reconciliation and schema migration | In progress; source-copy compatibility unresolved |
+| Real file-edit composer approval and source-bound publication | Required next within B7 |
+| Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
+
+C7 is blocked by observed HTTP402/QuotaExceeded before model tools/source. F8 is blocked by
+missing supported independent same-account/window display evidence. Each blocker has its reason,
+unblock condition and evidence in the [dashboard](progress.html). B7 does not depend on C7, so
+it can advance the same live phase while that source route is unavailable. Later additions wait.
+See [the dependency map](dependencies.md) for the phase graph and the dashboard for individual
+predecessors/successors. Review closure applies to an identified increment, never all future work
+in its track. Milestone counts are not an estimate of product completion.
+
+## Implementation history — earlier states
+
+The following chronology preserves earlier outcomes. The current checkpoint above takes precedence.
+
 **Active package: B7 trusted-local restoration contract and stable reopening. Configuration slice accepted.**
 C7 actual source is blocked by an observed provider quota rejection. The live Copilot phase is
 still open; later additions remain planned. Follow the [dependency map](dependencies.md) and
@@ -61,6 +93,10 @@ A now implements the [Store lifecycle increment](tracks/A-shared-mind-lifecycle-
 Its owned real-Relate baseline records2 genuine missing-behavior REDs. Root's isolated schema2
 handoff07dc0df has both narrow source reviews closed; main's schema1 remains unchanged until
 runtime/caller integration. [Current implementation evidence](reviews/2026-11-17-shared-mind-store.md).
+Source-factory run then reports3pass/1fail: checksum-pinned1.0.1 cannot open a fresh Markdown
+copy read-only without engine metadata. R3 is clarified for fixed-query cache initialization
+only in the owned private copy, exact source-byte preservation, then real --read-only queries.
+Both narrow policy rechecks precede reliance; no original source/working-ledger write is involved.
 
 - Latest full CI checkpoint5f71a04: [CI43997158656](https://github.com/joslat/Constellate/actions/runs/43997158656)
   attempt1 completes success. Windows133751924703, macOS133751924405 and Linux133751924730 each
@@ -325,12 +361,12 @@ record the 15 November run. These are historical results, not checks rerun on 16
 
 | Track | State | Prerequisite | Acceptance evidence required |
 |---|---|---|---|
-| A Store | Reviewed/integrated;64 tests; actual Windows CDB attachment observed | Current integrated platform verification; later live configuration | Live persistence/recovery and later shared-store integrations |
-| B Mind host | Reviewed/integrated;84 Host+6 Mind tests; scoped bridge and response-built evidence | Actual model tool use and recorder/startup composition | Real chats using the four tools; composer remains human-only |
-| C Recorder | Integrated564 AHP+4 helper tests; fixed diagnostics identify actual QuotaExceeded/HTTP402 before MCP/source | Changed quota availability, actual source tools and file capture | Real Copilot events within a second, with calls/stops and exact file identities |
-| D App | D10/F4 implementation verified; App297, all-platform1307/replay and actual allowance observation | F8 independent display agreement; actual model/human interaction and later app scope | Actual live interaction, remaining views and native/manual acceptance |
-| E Fixture/checks | Reviewed repair; Fixture61+Checks31 pass in accepted1257/0/0 backend gate | Actual session-produced source after supported usable availability | Actual live R1 failure and R2 pass, both reaching the store |
-| F Budget/hand-over | F3/F4 implementation and actual App acquisition verified; current all3platform1307 | F8 independent display comparison blocked; later hand-over additions | Copilot gauge agrees with source; hand-over session reads the mind |
+| A Store | Core accepted;64 tests in main. New B7 lifecycle/source work in progress, unmerged | Trusted source loading and coordinated schema/runtime integration | Live persistence/recovery, later memory integration and release snapshot |
+| B Mind host | Core accepted;194 Host+6 Mind tests. Configuration/contracts accepted; full B7 open | B7 Store restoration, composer/export and stable reopening | Actual live tool/composer loop plus startup acceptance |
+| C Recorder |585 AHP+4 helper tests in main; actual source capture blocked | Changed supported availability after observed HTTP402/QuotaExceeded | Real Copilot events, calls/stops and exact file identities |
+| D App | Recorded views, composer and D10 workflow accepted;297 tests | B7 stable reopening; actual model/human interaction | Actual live interaction, remaining views and required visual acceptance |
+| E Fixture/checks | Fixture61+Checks31 in accepted main | C7 actual session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
+| F Budget/hand-over | F3/F4 implementation and actual App acquisition verified;72 tests | F8 independent display comparison; later hand-over phase | Same-account/window gauge agreement; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
 | H Demo/submission | Initial one-command authored replay integrated/tested | Live recording; freeze for final packaging | New-user run, inspectable snapshot, platform builds and submission artifacts |
 
@@ -355,10 +391,10 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Complete B7's now-eligible trusted-local restoration/reconciliation contract and independent review,
-   then A import implementation and D/Root stable store/workspace reopening with real restart/clone evidence.
-   CI43984561184 is terminal: Unix1,386 each; Windows diagnostic5/1/0 is partial evidence.
-   Correct only a demonstrated cause, then close platform acceptance before restoration/stable reopen.
+1. Finish B7's trusted source loading, reconciliation and migration, then real file-edit approval/export
+   and stable App reopening. Require independent correctness/design reviews, fixes and integrated
+   restart/clone evidence. Configuration and typed-contract platform acceptance are already closed;
+   do not confuse older failed CI in the history with the current accepted1,446-test main baseline.
 2. C7 remains blocked by the completed fixed-route HTTP402/QuotaExceeded experiment. Resume only
    under changed supported availability with a newly reviewed bounded run; retain all original evidence.
 3. Obtain F8 supported independent display evidence when available; do not fabricate account match.

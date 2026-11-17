@@ -97,6 +97,26 @@ queries. Reuse the export/readback mechanism; do not introduce a second YAML/Mar
 parser. The host verifies the binary and creates/cleans only positively owned private paths.
 Never query or modify the user's live Markdown directory as a writable engine store.
 
+Pinned1.0.1 refuses `--read-only` on a fresh Markdown copy without engine metadata, and a writable
+open with notes already installed can rewrite them. Initialize the positively owned exclusive
+private engine directory while it is EMPTY of source concepts/configuration, using only the
+fixed read query `RETURN 1 AS initialized` and explicit Markdown mapping
+`Revision=text;Interaction=text`. Retain/join that child before installing protected source
+copies. From that point use only fixed `--read-only` fact queries with the same explicit mapping.
+Verify the protected file set and every copied concept/configuration byte before and after those
+queries; any unsupported new/modified source file fails closed. Preserve exact parsed rule values
+too, including Unicode, outer whitespace and CRLF represented by the export codec's frontmatter
+when a bare body cannot preserve them. Do not trim, normalize or infer a text fallback.
+
+The exact engine root entries `.cypherlite/`, `.cypherlite.lock` and `.cypherlite.writer` are private
+cache/lease metadata. Reserved view basenames `index.md` and `log.md` at any hierarchy level are
+derived codec output, excluded as graph input; this is no general Markdown/prefix exemption.
+Adapter-owned private ignore/ownership files are infrastructure metadata, never source claims.
+Original reserved views and all other Git/working source files remain untouched. The original
+source is never opened as an engine. This grants no graph-write input, working-ledger mutation
+or approval authority and never permits supplied Cypher. Actual initialization/readback sequence,
+byte/value preservation and cleanup require pinned-binary runtime tests before loader acceptance.
+
 The compatible v1 shared graph contains:
 
 | Record | Preserved data |
