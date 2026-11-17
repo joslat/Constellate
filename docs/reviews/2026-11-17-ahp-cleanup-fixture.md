@@ -41,3 +41,8 @@ Corrected-source run44013107870 attempt1 at74bffed is now live on all three plat
 new reviewed build containing source/A4 code and the test-only change, not a rerun of the old
 failure. Windows133804540633/macOS133804540627/Linux133804540360 are retained; platform acceptance
 remains pending. See [the integrated source/export run](2026-11-17-export-integrity.md).
+
+All original44013107870 jobs subsequently end success. Each platform passes all11suites/1,509
+tests with0failures/skips, including the full585 Recorder cases and build/freshness. This closes
+corrected-source platform verification. It does not establish the scheduling cause of the
+original500ms failure or prove that every timing issue is eliminated.

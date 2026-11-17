@@ -5,5 +5,6 @@
     <ProjectReference Include="../Constellate.Mind/Constellate.Mind.csproj" />
     <EmbeddedResource Include="../Constellate.Contracts/schema.cypher" Link="schema.cypher" />
     <EmbeddedResource Include="../../tools/relate/releases.json" Link="releases.json" />
+    <InternalsVisibleTo Include="Constellate.Store.Relate.Tests" />
   </ItemGroup>
 </Project>

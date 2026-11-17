@@ -45,3 +45,13 @@ Reviewed source/A4 code and the independent test-only fixture correction are pus
 [CI44013107870](https://github.com/joslat/Constellate/actions/runs/44013107870), attempt1, is live:
 Windows133804540633, macOS133804540627 and Linux133804540360. All three pass freshness; retain
 these original jobs through terminal results. No new all-platform or full-solution result is claimed.
+
+All original jobs then complete successfully. Root decodes the exact74bffed source SHA, build,
+freshness and every suite from each job: all11suites/1,509passed/0failed/0skipped on each OS,
+including Store75, Contracts169, Host208 and Recorder585. Windows additionally passes58/58
+initialization diagnostics. Run44013107870 attempt1 is completed/success. A4's repair gate closes;
+the old Linux failure remains historical evidence, with its scheduling cause unconfirmed.
+
+This platform proof also accepts the guarded None/composer prerequisite and reviewed source API.
+It excludes the newer shared-pointer correction and isolated Core/App/Host adapters; those still
+need their own integrated verification before full B7 acceptance.

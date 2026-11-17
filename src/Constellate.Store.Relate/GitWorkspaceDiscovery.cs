@@ -110,8 +110,16 @@ public static class GitWorkspaceDiscovery
     private static async Task<string> PointerAsync(string path, string prefix, CancellationToken ct)
     {
         RequireRealPath(path);
-        if (!File.Exists(path) || new FileInfo(path).Length > 8192) throw Conflict();
-        var text = Text(await File.ReadAllBytesAsync(path, ct)).TrimEnd('\r', '\n');
+        if (!File.Exists(path)) throw Conflict();
+        await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
+            4096, FileOptions.Asynchronous | FileOptions.SequentialScan);
+        return await ReadPointerAsync(stream, prefix, ct);
+    }
+
+    internal static async Task<string> ReadPointerAsync(Stream stream, string prefix, CancellationToken ct)
+    {
+        // The byte budget applies to this opened stream before trimming, independent of stale path metadata.
+        var text = Text(await BoundedBytesAsync(stream, 8192, ct)).TrimEnd('\r', '\n');
         if (!text.StartsWith(prefix, StringComparison.Ordinal) || text.Length == prefix.Length || text.Any(char.IsControl)) throw Conflict();
         return text[prefix.Length..];
     }

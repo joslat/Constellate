@@ -104,3 +104,8 @@ has1,497passed/1failed/0skipped; its single failure is a controlled Recorder cle
 run is failure, so this prerequisite's full platform gate remains open. The separately reviewed
 [test-only correction](2026-11-17-ahp-cleanup-fixture.md) and new source/A4 code need a changed-source
 CI run; the original failure is preserved rather than rerun blindly.
+
+Corrected-source originalCI44013107870 at74bffed now completes success: each OS11suites/1,509/0/0
+with build/freshness, including Contracts169/Host208/Recorder585. The prerequisite's platform
+acceptance is closed. Existing old-harness recordings/defaults stay unchanged; this still does
+not implement file-candidate approval or full source-bound publication.
