@@ -7,9 +7,11 @@ not approve contracts or change product scope.
 ## Current checkpoint
 
 **Current work: C15 Claude lifecycle and exact source capture.** The saved goal controller is
-active again. Root and the Track C author audit native frames, receipt authority, per-file
-permissions and quiescent byte capture. CO1/CO2 are proposed for separate contract reviews;
-no new model/source result is claimed. Follow the [capture record](reviews/2026-11-17-claude-capture.md).
+active again. CO1/CO2 and CO3 primitive wire are accepted with both source reviews and249
+Contracts tests. Track C implements framing/receipts/fixed-role source capture; reviewed Host
+lifetime producer is integrated627d46a with focused30/fullHost236 passing and stable hashes.
+The App proof adaptation follows the frozen recorder API in this package;
+no new actual model/source result is claimed. Follow the [capture record](reviews/2026-11-17-claude-capture.md).
 
 **B10 Windows startup/reopen acceptance is verified.** Main969c687 integrates the reviewed
 three-path private-containment increment. Original41293 completes Release build0warnings/errors,

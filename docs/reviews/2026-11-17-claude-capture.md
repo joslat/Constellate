@@ -77,3 +77,50 @@ verified-results.json remain in the ignored directory above. Twelve new tests pr
 shape/required fields/type/privacy, not operational ownership or valid native identity. Host
 producer, recorder consumer, actual positive-process/MCP handoff and source qualification remain
 unverified. No new full-solution total, model or UI run is claimed. Full portable B7 stays open.
+
+## Host producer and recorder implementation underway
+
+Shared wire handoff28f0b1d is consumed by the recorder (explicit cherry-pick52d89f9); its previous
+C14 branch stays f96f4d9. Track C is implementing its own concrete bridge observer, framing,
+immutable raw intents, role policy, source snapshots and adversarial/real-Host synthetic tests.
+It has not built or executed a model. Root's Host branch track/host-cli-bridge-lifetime begins
+from28f0b1d, with Program.cs, OwnedStdioBridge.cs, StdioBridgeTests.cs and OwnedBridgeProducerTests.cs.
+
+The new producer reserves a persistent exclusive single-attempt marker, validates the original
+private real run/descriptor leaf/ignore, and atomically publishes both metadata signals. Old
+StdioBridge and legacy argv behavior stay intact. A controlled producer seam tests failures;
+an ACTUAL owned child exercises real Host/MCP four tools, original PID/creation/exit, EOF and ACK.
+
+Root v1 terminates during compilation with CS9124: a new fixture property initializes from a
+primary-constructor parameter also captured by methods. No tests/TRX ran. A computed property
+fixes the fixture without changing production. Root original18423 v2 then terminates
+30executed/23passed/7failed/0skipped. All seven failures expect IOException where policy
+correctly throws InvalidDataException (a different exception class); the real child/MCP/EOF
+positive case and all old bridge cases pass. Precise policy-vs-I/O assertions replace that
+incorrect fixture assumption; production remains unchanged. Original1230 v3 is now running.
+Unique logs/TRX/exit/four source snapshots and pre/post hashes remain ignored under the Host
+worktree's `.relate/host-owned-bridge-v1`, v2 and v3. No new full-suite/actual-model claim follows.
+
+### Production bridge producer accepted
+
+Original1230 v3 terminates30passed/0failed/0skipped; Root verifies every outcome and all four
+pre/post/current hashes. Full original22953 v4 then terminates236passed/0failed/0skipped in1m08s,
+with every individual outcome and the same four hashes confirmed. Both operations are terminal.
+Producer and all old bridge modes/MCP tests pass. Scope reviews and final executable correctness/
+design reviews close, including the corrected policy exception assertions. Exact source hashes
+and commands/limits are in src/Constellate.Mind.Host/OwnedStdioBridge.md.
+
+The five-file author freeze isbf2cef59014fe885735e43527bc077fa83fd72af, integrated Main627d46a.
+It includes the actual bridge-owned producer and component evidence, not a Tests dependency.
+The recorder can consume this handoff for production composition. It still must prove its own
+consumer's original identity/creation/exit and exact source snapshots. No new model inference,
+actual source, full-solution total or C15/live acceptance is inferred.
+
+App read-only audit additionally identifies fixed Copilot execution/tool/harness assertions,
+zero-vs-four startup-session assumptions, combined model/observer credentials, default Copilot
+composer, and allowance/canvas harness labels. Adapt through explicit trusted SDK-vs-CLI
+evidence cases; preserve all existing Copilot requirements and common canonical-prefix/head/
+inspection/check/approval/stale/provenance checks. Shared-file composer remains None. The
+recorder's frozen result must expose actual quiescence-before-source-read and end/FileWritten
+timestamps/order; no synthetic idle/deletion/server facts are acceptable. App implementation
+waits for that concrete API handoff inside this same C15 package.

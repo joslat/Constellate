@@ -1,9 +1,9 @@
 # CO3: owned CLI bridge lifetime handoff
 
 17 November 2026. Root-owned C15 integration under standing build authority. CO1/CO2 is accepted
-at3ddaf84. CO3 scope and primitive-wire source reviews close independently; Host/consumer
-executable review and runtime remain pending. This does not claim production bridge ownership
-or an actual model/source run is verified.
+at3ddaf84. CO3 scope, primitive-wire and Host-producer source reviews close independently;
+Host236/0/0 verifies the producer including an actual child/MCP/EOF handoff. Recorder-consumer
+and actual model/source verification remain pending. Metadata alone grants no ownership.
 
 ## Problem and narrow composition
 

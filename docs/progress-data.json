@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "345bcb78e7d7815cdfaf51b9f3958b290564253932d42488d3d2841cca40f7b8",
-  "updatedAt": "2026-11-17T21:16:12.5176951+00:00",
+  "sourceFingerprint": "94b2959e9ec7c47fc99a204b5dd6daf11ead7bc219687c01e46fe26ef62df34d",
+  "updatedAt": "2026-11-17T21:33:05.9443248+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 active: Claude lifecycle and exact source capture.",
-  "summary": "Goal controller active. B10 remains verified at969c687 with fullWindows1766/build/replay and reviews. C15 now has an accepted CO1/CO2 contract increment: Contracts237/0/0 (68new), four stable hashes and both executable reviews. This is not a new full-solution total or actual Claude source capture. The recorder implementation, production bridge-lifetime composition and truthful App adaptation are next in the same package. Full portable B7 and actual human/live/native UI acceptance remain open.",
+  "summary": "Goal active; C15 recorder implementation continues. CO1/CO2 and CO3 wire are reviewed with Contracts249/0/0. Production bridge-owned producer is integrated627d46a after focused30/fullHost236 passes, stable source hashes and both reviews, including real original-child/MCP/EOF proof. Recorder consumer/framing/receipt/source tests and truthful App adaptation remain in progress; no actual new model/source or whole-solution result is claimed. B10 baseline1766 remains at969c687; full portable B7 and actual human/live/native UI acceptance remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -455,9 +455,9 @@
       "summary": "C14 actual standard-model Mind reads and B10 Windows startup/reopen are verified. C15 actual Claude lifecycle/source capture is now active, beginning with bounded source/protocol and contract review. The four-session story remains unfinished; later Copilot/Codex attachment keeps its phase gates.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "C14 plan/source/helper reviews close after required lifecycle fixes. Main Hooks73/0/0, actual native/canonical receipt proof and exact owned closure verified; source/full-story work remains.",
-        "design": "C14 design/privacy reviews close: small CLI boundary, default auth, narrow bundled metadata and separate shutdown facts. Later full connectors remain open.",
-        "report": "reviews/2026-11-17-standard-cli-replan.md"
+        "correctness": "C14 and reviewed C15 CO1/CO2/CO3 contracts verified. Production Host bridge producer closes both reviews and passes236. Recorder consumer/frame/source candidate remains in implementation and needs its own frozen review and actual qualification.",
+        "design": "C15 scope preserves raw/native/authority distinctions and uses a narrow production bridge with no Tests or Hooks-to-Host dependency. Recorder/App evidence adaptation remains open; no SDK facts may be fabricated for Claude.",
+        "report": "reviews/2026-11-17-claude-capture.md"
       },
       "tasks": [
         {
@@ -652,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Active implementation package after C14/B10/D5. CO1/CO2 protected contract accepted with237Contracts tests and both reviews; current bounded brief defines four roles, immutable frames, exact source snapshots and separate bridge/App integration. No new actual Claude source result is claimed yet.",
+          "detail": "Active recorder implementation: immutable raw frames, fixed-role CLI permissions, exact Host receipts and post-quiescence source snapshots. CO contracts249 pass with both reviews. Root production bridge is under focused verification; App proof adaptation follows in this package. No actual new model/source result yet.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1225,6 +1225,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "Production owned bridge verified and integrated",
+      "detail": "Authorbf2cef5 integrated627d46a. Focused30/0/0 andfullHost236/0/0, four unchanged source hashes, actual child/MCPfourtools/EOF and both source reviews closed. Recorder consumer/source work continues; no actual model run or new full-solution total."
+    },
+    {
+      "title": "C15 implementation advancing; bridge positive case runs",
+      "detail": "CO3 primitives accepted at28f0b1d with Contracts249. Root actual owned bridge/fourMCPtools/EOF positive passes; v2 has7 new wrong exception-type assertions, corrected v3 original1230 running. Recorder author writes independent capture code; no model calls."
+    },
     {
       "title": "CLI observation contract verified for C15",
       "detail": "CO1/CO2 preserves Native grammar and canonical authority, raw-only receipt-time frames and positive owned CLI exit. Contracts237/0/0, all four source hashes stable, both executable reviews closed. Whole-solution baseline remains1766 at969; recorder/native source work remains active."
