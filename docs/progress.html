@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "01b7d414b4376b5474a312a9be37034327199724bb07494792981a114ab14dbe",
-  "updatedAt": "2026-11-17T11:12:32.0000467+00:00",
+  "sourceFingerprint": "5a044592011796fb9f01af279aa0a2cba4d47d051951bc63bfffb920b79c5525",
+  "updatedAt": "2026-11-17T11:18:39.4525783+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 file-edit approval integration.",
-  "summary": "B7 is the only active package. Runtime/publication is accepted at cfd5678/all3×1,624 plus58 Windows diagnostics. New Store194/Host210, corrected App14 and all source/helper/handoff reviews pass; App326 plus repaired fixture1 remain explicitly scoped. Coherent Main solution build passes0warnings/errors. Actual controlled App-owner approval is next, then full solution/replay/newplatforms. No whole checkpoint/track completion. C7/F8 remain blocked.",
+  "summary": "B7 is the only active package. Coherent8cbda45 passes clean build/authored replay and component/source gates; App326+fixture1 scoped. First actual App-owner test10996 ends0/1 with generic cleanup-unconfirmed that may mask an earlier failure. Test-only stage/error diagnostics and the required UI-dispatch callback are being corrected before the next targeted run; production unchanged. Unified tests/newplatforms/full checkpoint remain; C7/F8 blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -1178,6 +1178,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "First real-owner attempt fails at cleanup; precise cause remains unproved",
+      "detail": "Original10996TERMINAL0/1/0/exit1,17s; RootreadsFailed1/0errors/timeouts/notExecuted, genericLiveworkspacecleanupunconfirmed. Earlierassertionmaybemasked. Ownerfindsnewtest'sdirectdispatchcallbackviolatesLiveLedgerSessionUIserializationcontract. Nexttest-onlyattemptpreservesoriginalstage/errorbeforeawaitedcloses andusesexistingUIThread.Post seam; no productfix/causeclaim/weakening or newtimeout."
+    },
+    {
+      "title": "Actual controlled App-owner approval acceptance starts on coherent source",
+      "detail": "Original10996builds/startsActualAppOwnerApprovesAnObservedFileEditWithExactHumanWordsAndSameSourcePublication on8cbda45 ownerbranch. Newtest2CC89F02 onlySelectedWorkspaceTests/imports/outputhelper; productionunchanged. Usesactualowner/card/Send/Relate pluspost-closefixeddriverMATCHreads,no fakeapprover or extra writer. Uniqueactual-app-owner-file-approval-v1TRX/log/exit pending; retainoriginal/solelocaltestslot, no verdict or nativeCopilotclaim."
+    },
+    {
+      "title": "Coherent handoff8cbda45 saved; authored replay passes before real-owner test",
+      "detail": "Rootcommitsreviewed20source/test+4evidencepaths as8cbda45 locally(no push). Originalauthoredreplay69051TERMINALexit0:21committed/applied,onlychat1stale,24/noMissing,chat4/ctx-import-02/checkpoint-r2/exactwords,UiInitialized=false; Rootconfirmsownedchild73564absent. ActualApp-ownerflowauthorbranchesfromexacthandoff, test+noteonly, samefileapprovalcheckpoint/no model. Unifiedfullsource/platform proofremain."
+    },
     {
       "title": "Coherent reviewed integration builds clean; actual App-owner flow is next",
       "detail": "BothApphandoffchecksclose nofindings: exact14Appfiles/5Storefiles/RootHostD9 andschemaE8AFpreserved. Originalcombinedbuild42468TERMINALexit0/0warnings/0errors,14.33s. Sourcecohort is reviewed/buildable; component/source-scoped tests are not relabelled as unifiedfull proof. RootprepareslocalcoherentintegrationcommitforcontrolledrealAppownerSend acceptance; fullsolution/replay/newplatforms/fullB7remain."

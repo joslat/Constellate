@@ -455,3 +455,55 @@ Saved combined-build.log/combined-build-exit.txt remain in the ignored integrati
 This proves the assembled reviewed source builds. It does not replace unified tests or the
 actual controlled App-owner Send. Root saves a local coherent handoff before that owner test;
 no incomplete package is pushed for platform CI at this stage.
+
+## Coherent local handoff and authored replay
+
+Root saves reviewed source/evidence as8cbda45ed8824366fa398697497a3ba8a34c1020,20 source/test
+paths plus four Root evidence/progress files. The working tree is clean; no external push occurs.
+This local tested/buildable source handoff is not whole-checkpoint acceptance.
+
+Original authored replay69051 runs on that coherent source and terminates exit0:
+
+```powershell
+./demo/replay.ps1 -Verify -Moment Passing
+```
+
+Root reads21committed/applied authored events, onlychat1stale, passing24rows/no missing and
+chat4/ctx-import-02/checkpoint-r2/the exact user sentence provenance. UiInitialized=false.
+Owner-context CIM confirms exact owned Relate child73564 absent. Logs/exit remain under ignored
+Root integration as authored-replay.log/authored-replay-exit.txt. This remains Authored design
+preview evidence, never actual Copilot or native/manual UI.
+
+App owner preserves previous branch and creates track/app-owner-file-approval from exact8cbda45
+in the same clean App worktree. It now adds a test/component-note-only actual controlled owner
+case: known committed import, owner close, head body edit, reopen/discover operational card,
+actual headless Memory selection and explicit owner-window Send with distinct exact words,
+fresh real None result/canonical receipts/original history/source publication, and actual drains/
+owned child joins. Controlled coding sends no model or quota turn. The reopen serves this edit
+observation only; full R8 stable-reopen/clone acceptance is still the next package. No test result
+is yet claimed; Root releases its slot after replay for this one targeted acceptance operation.
+
+Original actual-owner acceptance10996 now builds and starts on8cbda45 in the owned App branch.
+The filter is ActualAppOwnerApprovesAnObservedFileEditWithExactHumanWordsAndSameSourcePublication;
+artifacts use actual-app-owner-file-approval-v1 under the App ignored result directory. Test
+hash is2CC89F0201CA39DC85991E8171845EE9133D455344E50BD53571E73AE6484AE8. Only the new cohesive
+SelectedWorkspaceTests case and required headless/event/driver imports/output helper change;
+App production is unchanged. Post-close inspection uses fixed driver MATCH reads only, with
+no new MindStore open/reconcile/recovery mutation. The original holds the sole local test slot
+and is retained through terminal. No result, actual Copilot or native/manual UI is inferred yet.
+
+Original10996 now terminates exit1,0passed/1failed/0skipped in17seconds. Root reads saved
+Failed1/0errors/timeouts/notExecuted/exit1; the message is generic "Live workspace cleanup was
+not fully confirmed" at the owner's close. Await-using/finally may mask an earlier assertion,
+so this does not establish a precise approval/export defect. Production and test2CC89F02
+remain unchanged through that operation, and the slot is explicitly released afterward.
+
+The owner proposes bounded test-only diagnosis: fixed progress stages, original exception type
+retained before cleanup, separate safe receipt/HTTP counters and exact owned-child absence,
+always awaiting the original owner/window/context closes. Source also shows this new case used
+direct action=>action while LiveLedgerSession explicitly requires UI-dispatch serialization;
+existing actual UI tests supply Dispatcher.UIThread.Post. Root authorizes correcting that new
+fixture callback through the existing seam together with the safe diagnostics, using proper
+headless dispatcher drainage, not sleeps/deadline changes. The old cleanup failure remains
+unclassified; no causal certainty or production change is inferred. A new unique targeted
+operation follows, preserving every approval/history/cleanup assertion and no model/native UI.
