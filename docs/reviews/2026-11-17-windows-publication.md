@@ -165,7 +165,7 @@ is now in progress at that exact SHA after the push event:
 |---|---|---|
 | Windows | 133882473811 | In progress; no test result yet |
 | Linux | 133882474232 | Success:11suites/1,596passed/0failed/0skipped |
-| macOS | 133882474382 | In progress; no test result yet |
+| macOS | 133882474382 | Success:11suites/1,596passed/0failed/0skipped |
 
 Retain this original run and jobs. This is a new corrected-source run, not a retry of failed
 44029394578. Local1,596/replay and both source/handoff reviews pass, but all-platform acceptance
@@ -175,8 +175,9 @@ Decoded original Linux133882474232 logs confirm exacta183022e1d5fa94a13c2977b10e
 all11 suites/1,596passed/0failed/0skipped, build0warnings/errors and dashboard freshness.
 Counts match Fixture61/App313/Budget72/Checks31/Contracts169/Memory1scaffold/Host209/Mind6/
 Recorder585/Hooks4/Store145. Windows-specific guarded bodies are not native Windows evidence
-on this runner. Original Windows133882473811 and macOS133882474382 remain in progress;
-all-platform acceptance is still pending.
+on this runner. Decoded original macOS133882474382 logs now also confirm exacta183022,
+all11 unique suites and expected counts/1,596/0/0, build0warnings/errors and freshness.
+Only original Windows133882473811 remains in progress; all-platform acceptance is pending.
 
 Keep source/branch checks, exact words, access protection, durable original receipts, newer
 bytes and publication fences intact. Do not reset workspace/global permissions, copy unrelated

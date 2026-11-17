@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "2d93b30bdabdcc3b61844c69415a44f94eed4d59a53f39a16f0dc7697ce80f64",
-  "updatedAt": "2026-11-17T07:23:39.0032565+00:00",
+  "sourceFingerprint": "70e70a57c8ca7eca10c8cde28511b5fa2cf9eac142623a7a5f3690b05e1145e0",
+  "updatedAt": "2026-11-17T07:25:18.7261735+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 is the only active package. Reviewed a183022/originalCI44037091547: Linux completes all11suites/1,596/0/0/build/freshness; original Windows and macOS jobs are still testing. Local complete1,596/replay/both source and handoff reviews pass. Prior failed CI stays recorded. File approval/reopening wait for all-platform acceptance. No whole track is complete; C7/F8 remain blocked.",
+  "summary": "B7 is the only active package. Reviewed a183022/originalCI44037091547: Linux and macOS each complete all11suites/1,596/0/0/build/freshness. Only original Windows is still testing. Local full1,596/replay/both source and handoff reviews pass. Prior failed CI stays recorded. File approval/reopening wait for all-platform acceptance. No whole track is complete; C7/F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -81,7 +81,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/44016950772",
-    "note": "This is the last accepted all-platform build. Failed a747bfc/44029394578 stays historical. New a183022/original44037091547: Linux133882474232 completes11suites/1,596/0/0/build/freshness; Windows/macOS remain live. All-platform verdict pending. Local complete1,596/replay remain separate. Memory1 is scaffold; full B7/live open.",
+    "note": "This is the last accepted all-platform build. Failed a747bfc/44029394578 stays historical. New a183022/original44037091547: Linux133882474232 and mac133882474382 each complete11suites/1,596/0/0/build/freshness; Windows133882473811 remains live. All-platform verdict pending. Local full/replay remain separate. Memory1 is scaffold; full B7/live open.",
     "latest": {
       "revision": "a183022",
       "headSha": "a183022e1d5fa94a13c2977b10e9c08102b068d0",
@@ -92,7 +92,7 @@
       "platforms": [
         { "name": "Windows", "jobId": 133882473811, "status": "running", "passed": null, "failed": null, "skipped": null },
         { "name": "Linux", "jobId": 133882474232, "status": "passed", "passed": 1596, "failed": 0, "skipped": 0 },
-        { "name": "macOS", "jobId": 133882474382, "status": "running", "passed": null, "failed": null, "skipped": null }
+        { "name": "macOS", "jobId": 133882474382, "status": "passed", "passed": 1596, "failed": 0, "skipped": 0 }
       ]
     }
   },
@@ -130,7 +130,7 @@
     {
       "task": "B7",
       "title": "Verify reviewed B7 build across platforms",
-      "reason": "OriginalCI44037091547/a183022: Linux133882474232 passes all11suites/1,596/0/0/build/freshness. Retain original Windows133882473811 and macOS133882474382 through terminal. Local full1,596/replay/both reviews pass; all-platform acceptance remains pending. Prior CI32failure stays historical. File approval/editor/reopen wait."
+      "reason": "OriginalCI44037091547/a183022: Linux133882474232 and mac133882474382 each pass11suites/1,596/0/0/build/freshness. Retain only remaining original Windows133882473811 through terminal. Local full1,596/replay/both reviews pass; all-platform acceptance pending. Prior CI32failure stays historical. File approval/editor/reopen wait."
     },
     {
       "task": "C7",
@@ -147,7 +147,7 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Reviewed correctiona183022 passes55/full145 Store, complete solution1,596/replay/both reviews. OriginalCI44037091547 Linux passes all11suites/1,596; Windows/macOS remain live. Prior Windows failure stays historical. Whole A and B7 remain open.",
+      "summary": "Reviewed correctiona183022 passes55/full145 Store, complete solution1,596/replay/both reviews. OriginalCI44037091547 Linux/macOS each pass11suites/1,596; only Windows remains live. Prior Windows failure stays historical. Whole A and B7 remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "repair26894b7 source/handoff reviews closed; affected55/full145 pass",
@@ -346,7 +346,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "One A/B/D package. Reviewed a183022 passes local build/full1,596/replay/both reviews. OriginalCI44037091547 attempt1 Linux completes11suites/1,596/0/0/build/freshness; original Windows/macOS jobs remain live. File approval/restart/clone acceptance wait for all-platform verification. Prior Windows32 failure stays historical; actual live-story evidence remains separate.",
+          "detail": "One A/B/D package. Reviewed a183022 passes local build/full1,596/replay/both reviews. OriginalCI44037091547 attempt1 Linux/macOS each complete11suites/1,596/0/0/build/freshness; only original Windows133882473811 remains live. File approval/restart/clone acceptance wait for all-platform verification. Prior Windows32 failure stays historical; actual live-story evidence remains separate.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1142,6 +1142,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Linux and macOS each pass1,596; only Windows remains active",
+      "detail": "Original mac133882474382 now completes success alongside Linux133882474232 in44037091547 attempt1. Both decoded exacta183022 logs confirm11unique suites/1,596/0/0/build/freshness. Retain original Win133882473811; no native Windows/all-platform verdict inferred."
+    },
     {
       "title": "Corrected-source Linux passes all1,596 tests",
       "detail": "Original133882474232 completes success in44037091547 attempt1. Decoded logs confirm exacta183022,11suites/1,596/0/0/build0warnings/errors and freshness. Windows133882473811/mac133882474382 remain live; native Windows/all-platform acceptance is not inferred from Linux."
