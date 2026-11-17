@@ -534,3 +534,26 @@ restarting it. A read-only diagnostic agent inspects source/parallelism and prop
 next diagnostic only after original settlement; no source edit, deadline increase or native probe
 has occurred. Earlier Host/AHP and metadata operations were slower than previous runs, but load
 or scheduling causality is not measured. Current C15 technical sign-off is withheld.
+
+### Measured-diagnosis preparation, 18 November local time
+
+Read-only comparison finds all52 Store product/test/config paths byte-identical between the
+previous passing integrated-core-v1 and the current frozen source. The prior passing Store TRX
+contains at most14 overlapping test intervals despite solution-level -m:1. These are test
+intervals, not measured native-process counts. Host and AHP durations increased nonuniformly;
+neither concurrency nor global machine saturation is established as the cause. A contemporaneous
+private OS snapshot records20 logical CPUs, reported load21percent and approximately40GB free
+physical memory at one point; it cannot reconstruct earlier conditions. No unknown process was
+adopted or stopped. Historical hosted Windows initialization refusal remains a separate incident.
+
+The author prepared an UNRUN private serial Git/native-control diagnostic in
+.relate/git-discovery-timeout/diagnostic-v1. It retains the exact five-second budget placement,
+fixed production Git argv/environment and bounded private captures in a fresh short private
+leaf. It is source-equivalent instrumentation, not the production method or xUnit scheduling.
+Both independent source reviews at62182AAB require two Medium repairs: keep the original
+Process/trace/exit/drain owners through final settlement after an observation guard expires;
+make trace writes nonthrowing so cancellation or cleanup logging cannot bypass owned termination
+and joins. The author is repairing only that private script; fresh hash and re-review precede
+execution. Root will retain its outer handle, and no diagnostic/test/model starts before
+original91238 is terminal. Final joining does not extend the child operation budget or promise
+a hard wall-clock bound. No product source, deadline, test assertion or global Git setting changed.

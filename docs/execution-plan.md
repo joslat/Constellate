@@ -17,8 +17,14 @@ This does not prove the following actual four-session/human story. Historical fa
 Root original91238 now verifies combined Main6fefdae: isolated offline cached restore, Release
 build0warnings/errors and real-native-path ZERO-model headless startup all exit0. Startup has
 zero canonical starts, null SDK facts and confirmed owner disposal. Complete solution tests are
-active on323 frozen product/config paths; authored replay follows. C15 stays active until the
-terminal combined verdict and final evidence audit. See the [capture record](reviews/2026-11-17-claude-capture.md).
+active on323 frozen product/config paths. Ten suites have1742 individual passes, but Store now
+reports Git-discovery cancellations under the unchanged five-second budget; no final Store
+verdict exists. C15 acceptance is withheld and authored replay will run only if tests pass.
+Root retains the original operation. Read-only comparison finds all52 Store product/test/config
+paths unchanged from the previous passing run, and14 overlapping Store test intervals in that
+earlier run. Neither fact establishes the current cause. A private serial timing diagnostic is
+source-reviewed, with two required ownership/logging repairs before any execution; it waits for
+the original to settle. See the [capture record](reviews/2026-11-17-claude-capture.md).
 
 **Latest complete integrated Windows checkpoint:1933/0/0 at1011011.** Original97998 is terminal
 exit0: clean Release build,11unique suites, every individual result Passed,313 pre/post/current
@@ -107,7 +113,7 @@ work. Test counts are evidence of exercised cases, not a completion percentage.
 | Standard-model CLI qualification | C14 accepted: both actual Mind reads, both reviews, Main build/Hooks73/replay | Preserve scoped evidence |
 | Windows startup/reopen B10 | Accepted at969c687: all12R8, both reviews, fullWindows1766/0/0/build/replay/297stable hashes | C15 is now eligible; preserve the Windows-only scope |
 | Full portable startup/reopen B7 | OPEN; earlier Unix1685/0 and hosted Windows refusal retained | Current native OS proof and explicit incident disposition before H6 release |
-| Claude capture/controller C15 | ACTIVE; recorder reviewed/integrated, App adapter and actual writer qualification pending | Reviewed App, controlled four-role coverage, integrated checks/replay and one inspected actual source receipt/closure |
+| Claude capture/controller C15 | ACTIVE; reviewed App344/helper152 and actual983-byte writer qualification retained; combined Store Git timeouts prevent acceptance | Settle original91238, measure the Git failure, repair the cause and complete integrated checks/replay with final audits |
 | Actual first-harness story | Planned joint A6/B8/C8/D6/E6 cohort AFTER C15 technical acceptance, within the same live phase | Genuine composer approval,23-to-24 checks,control,stalequery,provenance and saved actual story; H3 also retains frozen-recording duties |
 | Copilot capture / budget comparison | C7 quota failure and F8 independent-reference gap retained | Later Copilot attachment/claim evidence; not the first-Claude gate |
 
