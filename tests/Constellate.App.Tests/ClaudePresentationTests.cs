@@ -49,7 +49,7 @@ public sealed class ClaudePresentationTests
     [AvaloniaFact]
     public void LateReportedStartTimeCannotReassignTheFirstObservedIdentityHue()
     {
-        var scene = new ReplayScene(); var now = DateTimeOffset.UtcNow;
+        var scene = new ReplayScene("claude-presentation-test"); var now = DateTimeOffset.UtcNow;
         scene.Sessions.Add("first", new("first", null, HarnessId.ClaudeCode, now));
         scene.Sessions.Add("late", new("late", null, HarnessId.Copilot, now.AddHours(-1)));
         Assert.Equal(((ISolidColorBrush)Night.Copilot).Color, ((ISolidColorBrush)HarnessPresentation.Brush(HarnessId.ClaudeCode, scene)).Color);

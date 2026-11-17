@@ -159,9 +159,10 @@ public sealed class ClaudeWorkflowTests
     {
         private readonly Dictionary<CodingRole, ClaudeCodingFacts> facts = [];
         private readonly Dictionary<CodingRole, string> runs = [];
+        private readonly Dictionary<CodingRole, string> artifacts = [];
         private long ordinal;
         private bool disposed;
-        internal LiveCodingInputs Inputs { get; } = inputs;
+        internal LiveCodingInputs Inputs => inputs;
         internal string? Fault { get; init; }
         internal int Attempts { get; private set; }
         internal int SourcePosts { get; private set; }
@@ -208,12 +209,13 @@ public sealed class ClaudeWorkflowTests
                 var snapshot = Path.Combine(inputs.ParentDirectory, role + ".cs"); await File.WriteAllBytesAsync(snapshot, bytes, ct);
                 var digest = "sha256:" + Convert.ToHexStringLower(SHA256.HashData(bytes)); var id = "synthetic-cli-source-" + role;
                 var file = new { id, path = role == CodingRole.Control ? "SummaryExport.cs" : "ImportBatch.cs", digest };
-                var payload = role == CodingRole.Fixer ? JsonSerializer.SerializeToElement(new { Artifact = file, SUPERSEDES = inputs.FailedImporter().ArtifactId })
+                var payload = role == CodingRole.Fixer ? JsonSerializer.SerializeToElement(new { Artifact = file, SUPERSEDES = artifacts[CodingRole.Importer] })
                     : JsonSerializer.SerializeToElement(new { Artifact = file });
                 var value = new SceneEvent(0, "synthetic-cli-file-" + role, DateTimeOffset.UtcNow, inputs.Workspace,
                     inputs.Scopes[role].Session, HarnessId.ClaudeCode, SceneKind.FileWritten, Observed.Observed, payload);
                 var receipt = await inputs.EventSink(role, value, ct); SourcePosts++;
                 inputs.ConfirmSource(role, new(value, snapshot, digest, id), receipt);
+                artifacts.Add(role, id);
             }
             await inputs.EventSink(role, new(0, "synthetic-cli-end-" + role, exit, inputs.Workspace, inputs.Scopes[role].Session,
                 HarnessId.ClaudeCode, SceneKind.SessionEnded, Observed.Observed, Fault == "sdk-close"
