@@ -202,14 +202,54 @@ it is not an actual Copilot recording. Native/manual UI, browser/CUA, model/prov
 and reference-project runs are unrun. references.local.md is absent in this worktree, and no
 reference project code is copied or adapted.
 
-## Following real-store acceptance case
+## Controlled real App-owner acceptance
 
-After Store acceptance and coordinated integration, exercise a controlled selected repository
-through the actual App owner: import/export a known head, edit its text outside the closed
-owner, reopen to observe one pending operational card, then explicit composer Send with
-different exact Unicode/CRLF human words. Verify the actual fresh None approval/result,
-source and immutable history, no fabricated proposer/Session/Check, and refreshed candidate
-removal or resolved-but-unpublished state. Use a controlled coding factory with no model send
-and retain/join the actual owned Relate child. This is distinct from native Copilot and the
-following complete stable-reopen/clean-clone package. Do not add a knowingly failing real-store
-case to the component baseline before that dependency is ready.
+The new test/note-only branch track/app-owner-file-approval starts from exact integrated handoff
+8cbda45ed8824366fa398697497a3ba8a34c1020. The prior App branch/freeze is preserved. This handoff
+includes accepted Store behavior and reviewed App/host composition; no production file changes
+are needed for this acceptance case. references.local.md remains absent and no reference code
+is used. The existing controlled coding factory sends no model turn; the quota callback is never
+called. Its actual controlled Session observations remain present, and the approval leaves their
+set unchanged rather than asserting that the real App has no Sessions.
+
+The case commits a known imported head A, opens the actual LiveWorkspaceSession owner, joins its
+close and all four controlled ending receipts, then changes that same source note to B while
+closed. Reopening observes one typed operational candidate with HEAD still A. The headless
+actual owner window selects its Memory card and types a distinct sentence C with outer spaces,
+Unicode and CRLF. Typing/selecting changes no receipt/word fact. One explicit Send-button click
+retains/awaits the original ActionCompletion and verifies a fresh canonical None/session-null
+result from C, exact Interaction/words/DERIVED_FROM, old source origins/history unchanged, no
+fabricated proposer/evidence/check/candidate Revision, refreshed pending-candidate removal and
+same-source guarded publication. Readback checks source bytes through actual capture and stored
+facts through fixed parameterized MATCH queries only after the owner closes; it performs no
+new store initialization, reconciliation, recovery or approval.
+
+```powershell
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore -m:1 --filter FullyQualifiedName~ActualAppOwnerApprovesAnObservedFileEditWithExactHumanWordsAndSameSourcePublication --logger "trx;LogFileName=actual-app-owner-file-approval-v2.trx" --results-directory .relate/app-file-approval --logger "console;verbosity=minimal"
+```
+
+Original10996 with logger actual-app-owner-file-approval-v1.trx terminates exit1,0passed/1failed/
+0skipped,17seconds. It reports only generic cleanup-unconfirmed at the async method exit; cleanup
+can mask an earlier assertion, so no exact underlying cause or product defect is established.
+Its test SHA256 is2CC89F0201CA39DC85991E8171845EE9133D455344E50BD53571E73AE6484AE8.
+The source-backed fixture correction supplies the existing UIThread.Post dispatcher contract
+instead of a direct callback. Fixed stage/original-exception-type diagnostics retain any original
+failure and report cleanup separately while still joining every original close; assertions remain.
+That correction does not retroactively establish the first run's cause.
+
+Changed-fixture original21693 terminates exit0,1passed/0failed/0skipped,19seconds tests. Saved
+Completed TRX independently confirms1executed/1passed,0errors/timeouts/notExecuted and explicit
+exit0. The exact final test SHA256 is8A29CA4CD6D77B8206F89BF231B34DEC9CE78BE4EFD6C91B09E438B6C04F1BA3
+before/after. Its safe TRX stdout reaches every stage through publication and post-close readback,
+records original owned child PIDs21008/30716/51584 absent after joined disposal, both controlled
+close receipt sets4+4, and the second owner's4/4 start/end acknowledgements with fault NotReported.
+Host/store/window/reader closes and controlled receipt drains are awaited before the owned child
+absence checks. Original logs/TRX/exit files share each prefix under ignored
+`.relate/app-file-approval`; both original processes are terminal and the sole test slot is released.
+
+This is controlled real App/host/Relate evidence through automated headless controls, not a native
+Copilot/manual recording. It uses reopening only to observe the edited file and does not accept
+the full R8 stable-reopen/clean-clone package, whole B7, or the live story. The test/note freeze
+requires two independent reviews before adoption. Full App328, integrated solution/platform runs
+and native/manual UI remain unrun for this candidate; the earlier original full327 result stays
+326passed/1failed and its separate targeted fixture correction stays1passed.

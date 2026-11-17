@@ -54,10 +54,11 @@ capture evidence under changed supported availability, not a catalogue entry or 
 B7 has verified B5/C2/C13 predecessors and the passed backend gate; it does not depend on C7.
 Working on B7 therefore advances this phase without starting a later addition or hiding C7.
 
-A4 is reopened as an explicit live-phase repair within B7 after a real export-integrity
-counterexample. Its isolated fix now passes reviews/Main75 Store/3 Host/replay and eachOS1,509 CI.
-A4's repair closes and remains a direct B7 prerequisite. Earlier failures stay historical; full R7
-publication is separate. Milestone counts may decrease when a required defect is found.
+An accepted component is reopened when a real counterexample contradicts its acceptance.
+A4's export-integrity repair is an example: it stayed inside the live phase and had to pass its
+own reviews and integration before dependent B7 work advanced. Current acceptance evidence
+belongs in the execution tracker; earlier failures remain historical. Milestone counts may
+decrease when a required defect is found.
 
 ## Delivery graph
 
@@ -107,15 +108,13 @@ see its direct predecessors and successors. Each task also shows its required ph
 - **Blocked:** a concrete missing input, with a reason, unblock condition and evidence.
 - **Deferred:** an explicit policy/scope choice or superseded route, not an active critical-path blocker.
 
-C7 is blocked after bounded source-route qualification. Its original default-routed request returned
-HTTP402 / QuotaExceeded before MCP/source; that route's rejection remains recorded. The selected
-model and billing regime were unreported, and quota/catalogue metadata proves neither all-model
-rejection nor an admitted alternative. A concrete materially configured standard-route experiment
-must be reviewed before release; no inference is authorized merely by a catalogue list. The
-single candidate metadata read finds Enabled policy and unreported optional tool capability.
-The fixed opt-in/readback code passes all platform checks. One separately reviewed actual attempt
-then prepares four contexts but receives HTTP402/QuotaExceeded before model Mind calls or source.
-It is terminal with original operations/owned closure settled; no retry or new candidate follows. See
+C7 is blocked after bounded source-route qualification. Both the earlier default-route rejection
+and the separately reviewed fixed-route attempt are retained. The latter prepares four contexts
+but receives HTTP402/QuotaExceeded before model Mind calls or source capture. It is terminal
+with original operations and owned closure settled. This does not prove every model unavailable;
+catalogue metadata alone does not prove an alternative admitted. Resume only after a changed,
+supported availability condition and a newly reviewed bounded run; no unchanged retry, automatic
+model fallback or billing/account change follows. See
 [availability](reviews/2026-11-16-copilot-model-availability.md) and
 [the bounded audit](reviews/2026-11-16-copilot-route-qualification.md).
 F8 is blocked because independent supported same-account/window display evidence is unavailable.

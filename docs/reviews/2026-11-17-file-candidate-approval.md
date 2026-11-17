@@ -507,3 +507,100 @@ fixture callback through the existing seam together with the safe diagnostics, u
 headless dispatcher drainage, not sleeps/deadline changes. The old cleanup failure remains
 unclassified; no causal certainty or production change is inferred. A new unique targeted
 operation follows, preserving every approval/history/cleanup assertion and no model/native UI.
+
+## Controlled actual-owner acceptance closes its targeted gate
+
+Original21693, corrected test-only fixture, terminates exit0 with1passed/0failed/0skipped
+in19seconds. Root independently reads the saved Completed TRX, exact test identity, explicit
+exit0 and safe stage/cleanup stdout from actual-app-owner-file-approval-v2 artifacts. Stages
+reach actual Memory-card selection/explicit Send, canonical approval, same-source publication
+and fixed post-close readback. Three owned child PIDs21008/30716/51584 are absent after joined
+closes; both controlled close receipt sets are4+4. Coding/account seams remain controlled;
+no model turn, account read or native/manual UI occurs. Original10996 and its unproved underlying
+failure remain retained. The existing UI-dispatch contract is respected; no production fix is claimed.
+
+Test/note freeze dd0fba5733c0b7086f1123a9f4fee5249e9c6b42 is based on exact8cbda45 and changes
+exactly two paths. Test SHA2568A29CA4CD6D77B8206F89BF231B34DEC9CE78BE4EFD6C91B09E438B6C04F1BA3;
+component note SHA256A79FD130A0A147DD31BF2B7E77020988E5A9385D21F37D419EC5B66A7375B68B.
+Independent correctness and design reviewers each close with no required findings, verify
+both hashes/scope and qualify targeted versus full-suite evidence. They run no tests/builds,
+runtime, UI or Git writes. Assertions establish independent durable outcomes rather than
+reimplementing approval policy; cleanup joins and exact-word/history checks remain.
+
+Root adopts only SelectedWorkspaceTests.cs and FileCandidateApproval.md from that freeze;
+production is unchanged and protected schema remainsE8AF47F9F51C2B3FDC3EC94BA0AFC1083A93DB2926C73DA5155B85C32373A75C.
+One combined solution command follows. This does not yet establish full App328, stable R8
+reopen/clone, new platforms, actual Copilot or full B7/live acceptance.
+
+## Delivery-order clarification
+
+The coordinator makes the current checkpoint concise and archives prior transition narratives
+under implementation history. The dependency map and offline interactive graph remain the
+source of phase/task order. A-H are owners, not an alphabetic schedule: A6 needs actual-session
+outputs from C/E, A7 is later memory acceptance and A9 is release. One active B7 package remains;
+later additions are gated by the complete live story. Blocked C7 and F8 each retain a concrete
+reason, unblock condition and evidence. Review closure is scoped to a frozen increment.
+
+## Unified solution operation
+
+Root starts original10141 after both actual-owner reviews and exact two-path adoption:
+
+```powershell
+dotnet test Constellate.slnx --configuration Release --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger "trx;LogFilePrefix=file-approval-integrated" --results-directory .relate/file-approval-integration/full --logger "console;verbosity=minimal"
+```
+
+The original holds the sole local test slot through terminal. Logs, unique per-suite TRX,
+explicit exit and pre-run source hashes are saved under that ignored result directory.
+No result, replacement process, next checkpoint or new-platform success is inferred.
+
+Original10141 completes its full App project with328passed/0failed/0skipped in6m51seconds.
+The same original command continues through the remaining solution projects; no full solution
+verdict is yet claimed. Earlier326/1 plus targeted1 remain scoped history. The Memory project's
+one passing scaffold is not acceptance of the later Memory feature.
+
+## Original combined run reports a Store readback failure
+
+Ten completed projects report1,467passed/0failed/0skipped with individual saved Completed TRX,
+zero errors/timeouts/notExecuted and matching individual Passed outcomes. Full App328 and
+Host210 are included. Store then reports failure in the existing
+MarkdownNamesDoNotCollideForCaseOrSanitizationAliases: TaskCanceledException at ReadMind's
+child.WaitForExitAsync(deadline.Token), line256; test duration1m16seconds. The readback guard
+is20seconds. Actual CDB environment configuration is absent. The original10141 is still live;
+Root retains it through terminal and does not launch another runtime or infer a final total.
+
+This is not proof of the earlier native access violation or a file-approval defect. No precise
+query/process/stream/fixture cause is established. Root assigns the Store owner bounded
+source-only diagnosis of ReadMind/TestStore/SourceRepository and retained-artifact gaps while
+the original runs; no owner execution/edit or timeout/binary/configuration change is authorized.
+The checkpoint, next stable-reopen package and platform push stay held. Failed evidence remains.
+
+## Original combined solution is terminal; narrow diagnostics assigned
+
+Original10141 terminates exit1. Root independently parses all11unique saved suite TRX and the
+explicit exit file. All1,661tests execute:1,660passed/1failed/0skipped,0errors/timeouts/notExecuted.
+Individual results agree with their counters. Store completes193/1 in6m25seconds; every other
+project passes, including full App328 and Host210. The sole failed alias-readback result has
+empty StdOut and TaskCanceledException at the existing child wait. All257pre-run source/test
+files retain their hashes. The test-runner timeout counter is0; this is a failed test caused by
+its own cancellation guard. Root releases the sole runtime slot; original artifacts are retained.
+
+Store source audit and independent design consultation identify diagnostic gaps, not a cause:
+the timeout skips the post-exit native stream report; finally kills/reaps the original child but
+does not join/snapshot both original drains, and normal SourceRepository cleanup deletes .mind.
+CDB absent is a no-op. Five awaited approvals/exports and teardown contribute to the full1m16
+case duration; it does not measure the query wait alone. Prior0xC0000005 incidents are distinct
+observed outcomes and not proof that this timeout has the same mechanism.
+
+Root authorizes a new Store-owned diagnostic branch from accepted1e85931. Keep ReadMind/callsite
+inline where practical and preserve the20-second deadline, query, strict result assertions,
+original exception/stack, production/Contracts/pin/environment and normal fixture deletion.
+Record fixed phase/timing/pre-kill nullable exit and task states, settle the original child and
+both streams, report cleanup failures separately, and observe actual export states before the
+query. Retain only bounded positively owned protected .mind input files, bounded stream excerpts
+and a fixed manifest in one fresh private ignored directory; publish only opaque/fixed facts.
+Do not retain/move .git, live server stores, auth data or debugger dumps, and do not introduce a
+global retention switch/process framework. A small controlled-task regression is appropriate
+only if needed to establish stream joining/primary-exception preservation. Compile/controlled
+checks may run in the released sole slot; no actual native/alias/fullStore attempt is authorized
+before both independent source reviews and a specific Root slot grant. Stable reopening and
+platform push remain held. The last accepted platform baseline stayscfd5678.

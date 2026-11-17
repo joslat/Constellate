@@ -6,6 +6,61 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**Finish delivery phases in order; A–H are component owners.** The recorded loop and backend
+acceptance gates have passed. The live Copilot phase is active; no whole track is signed off.
+See the [dependency graph](dependencies.md#delivery-graph) and the
+[interactive task map](progress.html) for predecessors, phase gates and blocker evidence.
+
+**B7 shared-mind startup is the only active implementation package.** Its present checkpoint is
+file-edit approval through the human composer, spanning Store, Host and App. Stable reopen,
+restart/clone and fresh-session acceptance is the following B7 checkpoint, not concurrent work.
+
+| Checkpoint | Evidence-backed state | What must happen next |
+|---|---|---|
+| Runtime, source loading and source-bound publication | Accepted at cfd5678; Windows/macOS/Linux each 1,624 passed, no failures/skips | Retain the accepted prerequisite evidence |
+| File-edit composer approval | Production/source reviews closed; Store194, Host210 and focused App14 pass. Coherent build and authored replay pass. Actual controlled App-owner card → Send → canonical approval → same-source publication passes 1/0/0; both independent test reviews close without required findings; reviewed test adopted | Settle the original solution run and diagnose its Store readback failure before platform CI |
+| Stable reopening, restart/clone and fresh sessions | Planned; requires the file-approval checkpoint | Prove its own acceptance before closing B7 |
+| Actual four-chat Copilot story | Open; C7 source generation blocked by observed HTTP402/QuotaExceeded | Changed supported availability, correlated source/tool evidence and the saved joint live run |
+| Independent budget comparison | F8 blocked; supported same-account/window account-display reference unavailable | Obtain and compare the independent reference |
+
+The latest actual-owner test is frozen at dd0fba5733c0b7086f1123a9f4fee5249e9c6b42 on base8cbda45.
+Original21693 terminates with one passed test, zero failed/skipped and exit0 in19seconds.
+It uses automated headless App controls and real Host/Relate, with controlled coding and no
+account/model turn. Exact human words, fresh None approval, history/origins, guarded publication,
+post-close readback, all three owned child exits and both four-receipt drains are verified.
+Both independent source reviews report no required findings. Root adopts exactly the reviewed
+test and component note; production is unchanged. This is not native Copilot/manual UI evidence.
+The preceding10996 cleanup failure remains preserved with its underlying cause unproved.
+
+**The combined solution check holds this checkpoint.** Original10141 is terminal exit1 with
+11unique saved suite results: all1,661tests execute,1,660passed/1failed/0skipped and
+0errors/timeouts/notExecuted. Full App328 and Host210 pass. Store finishes193/1; the sole failure
+is TaskCanceledException while awaiting the existing Markdown alias readback child (ReadMind
+line256,20-second guard; full test duration1m16). Its saved StdOut is empty. CDB configuration
+is absent. All257pre-run source files remain unchanged; no precise cause is inferred.
+
+Root releases the original test slot and assigns the Store owner narrow test-only diagnostics:
+fixed phase/elapsed/pre-cleanup exit and original-stream facts, actual export observations and
+bounded private failure retention. Preserve the original deadline/query/assertions/exception,
+normal fixture cleanup and production. No native attempt follows before both independent source
+reviews. No unchanged retry, binary/configuration change or next checkpoint starts.
+Last accepted all-platform proof remains cfd5678,
+[CI44057246390](https://github.com/joslat/Constellate/actions/runs/44057246390). New-source platform
+acceptance, full B7 and live acceptance remain open. Detailed commands/hashes/results live in
+[the current review report](reviews/2026-11-17-file-candidate-approval.md).
+
+Work on B7 is eligible while independent C7/F8 inputs are blocked. Later additions remain behind
+the live gate. A6 requires actual-session evidence; A7 belongs to later memory integration;
+A9 belongs to release. A closed increment review does not declare its whole track complete.
+Milestone counts measure tracked outcomes, not effort or product percentage.
+
+## Implementation history — earlier states
+
+### Archived checkpoint transitions
+
+These entries preserve earlier evidence and pending states. The current checkpoint above takes
+precedence; historical “next” or “held” statements are not current scheduling instructions.
+
 The delivery sequence is **recorded loop → backend acceptance → live Copilot loop → ordered
 additions → freeze → release**. A–H are ownership areas contributing to these phases. The
 recorded/backend gates are verified; the live phase is active. No whole track is signed off.
@@ -162,7 +217,7 @@ See [the dependency map](dependencies.md) for the phase graph and the dashboard 
 predecessors/successors. Review closure applies to an identified increment, never all future work
 in its track. Milestone counts are not an estimate of product completion.
 
-## Implementation history — earlier states
+### Earlier implementation record
 
 The following chronology preserves earlier outcomes. The current checkpoint above takes precedence.
 
@@ -519,15 +574,17 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Finish B7's trusted source loading, reconciliation and migration, then real file-edit approval/export
-   and stable App reopening. Require independent correctness/design reviews, fixes and integrated
-   restart/clone evidence. Configuration and typed-contract platform acceptance are already closed;
-   do not confuse older failed CI in the history with the current accepted1,446-test main baseline.
-2. C7 remains blocked by the completed fixed-route HTTP402/QuotaExceeded experiment. Resume only
-   under changed supported availability with a newly reviewed bounded run; retain all original evidence.
-3. Obtain F8 supported independent display evidence when available; do not fabricate account match.
-4. Finish actual source/four-chat/user/check evidence and the saved run. Accept the live phase
-   before starting sub-agents, worktrees, the second harness or other later additions.
+1. Resolve the current B7 integration failure. Retain terminal10141/1660passed/1failed; implement
+   and independently review narrow Store readback diagnostics before one bounded native attempt.
+   Fix demonstrated defects, re-review and verify affected integration before a reviewed platform
+   push. The actual App-owner test is already reviewed/adopted and full App328 passes.
+2. Only then begin B7 stable reopen/restart/clone/fresh-session acceptance. Finish its tests,
+   two independent reviews, integration and platform evidence before marking B7 complete.
+3. Resume C7 only under changed supported availability with a reviewed bounded actual run. The
+   completed HTTP402/QuotaExceeded attempt is retained; an unchanged retry is not progress.
+4. Obtain F8 supported independent same-account/window display evidence when available.
+5. Complete and save the actual four-chat source/user/check story and its joint acceptances.
+   Pass the live phase before starting sub-agents, worktrees, a second harness or later additions.
 
 All eight track briefs now exist, including [C](tracks/C-recorder.md),
 [F](tracks/F-budget-and-handover.md), [G](tracks/G-memory.md) and

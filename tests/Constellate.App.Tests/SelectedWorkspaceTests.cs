@@ -3,18 +3,210 @@ using System.Text;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Constellate.Contracts;
 using Constellate.Mind.Host;
 using Constellate.Store.Relate;
 using System.Text.Json;
+using Neo4j.Driver;
 using Xunit;
 
 namespace Constellate.App.Tests;
 
-public sealed class SelectedWorkspaceTests
+public sealed class SelectedWorkspaceTests(ITestOutputHelper output)
 {
+    [AvaloniaFact]
+    public async Task ActualAppOwnerApprovesAnObservedFileEditWithExactHumanWordsAndSameSourcePublication()
+    {
+        var stage = "fixture";
+        void Stage(string value) { stage = value; output.WriteLine("Controlled owner stage=" + value); }
+        using var paths = new LiveWorkspaceTests.Paths();
+        var ct = TestContext.Current.CancellationToken;
+        var repo = Path.Combine(paths.Root, "repository"); await InitializeAsync(repo);
+        const string originalWords = "Original imported A.";
+        const string editedWords = "Observed file B awaits a human sentence.";
+        const string exactWords = "  My actual café sentence C.\r\n雪 🧭 e\u0301  ";
+        await WriteMindAsync(repo, originalWords); await GitAsync(repo, "add", ".mind");
+        await GitAsync(repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "-m", "Controlled App owner source");
+        var options = paths.Options with { WorkspacePath = repo };
+        var allowanceCalls = 0;
+        Task<Constellate.Budget.BudgetReading> NoAccountRead(string _, CancellationToken cancellation)
+        {
+            cancellation.ThrowIfCancellationRequested(); allowanceCalls++;
+            return Task.FromResult(new Constellate.Budget.BudgetReading(DateTimeOffset.UtcNow, [], "Controlled unavailable", Available: false));
+        }
+        LiveWorkspaceTests.ControlledCoding? initialCoding = null;
+        await using var initial = await LiveWorkspaceSession.OpenAsync(options, action => Dispatcher.UIThread.Post(action), inputs => initialCoding = new(inputs), ct,
+            allowanceReader: NoAccountRead);
+        Stage("initial-ready");
+        Assert.True(initial.Status.Ready); Assert.Equal("r1", initial.Controller.Scene.Heads["rule"]);
+        Assert.Equal(originalWords, initial.Controller.Scene.Rules["r1"].Text);
+        var origin = Assert.Single(initial.Controller.Scene.Rules["r1"].ImportedOrigins!);
+        var initialClose = initial.DisposeAsync().AsTask(); await initialClose;
+        Assert.Same(initialClose, initial.DisposeAsync().AsTask());
+        Assert.True(initial.Status.CloseConfirmed(disposalReturned: true));
+        Assert.Throws<ArgumentException>(() => Process.GetProcessById(initial.ProcessId));
+        Assert.Equal(4, initialCoding!.EndAcknowledged); Assert.Equal(1, initialCoding.Closes);
+        Assert.Equal(new[] { "create", "record", "prepare" }, initialCoding.Calls);
+        Stage("initial-closed");
+
+        // Controlled external edit while the actual owner is closed; reopening performs observation only.
+        var notePath = Path.Combine(repo, ".mind", "Revision", "revision.md");
+        var originalNote = await File.ReadAllTextAsync(notePath, ct);
+        await File.WriteAllTextAsync(notePath, originalNote.Replace(originalWords, editedWords, StringComparison.Ordinal), new UTF8Encoding(false), ct);
+        LiveWorkspaceTests.ControlledCoding? coding = null;
+        var owner = await LiveWorkspaceSession.OpenAsync(options, action => Dispatcher.UIThread.Post(action), inputs => coding = new(inputs), ct,
+            allowanceReader: NoAccountRead);
+        MainWindow? window = null;
+        FileCandidateNode file; RecordedEvent[] prefix;
+        string resultId; string interactionId; RecordedEvent approval;
+        Exception? approvalFailure = null;
+        try
+        {
+            Stage("edited-owner-ready");
+            Assert.True(owner.Status.Ready); Assert.Equal(initial.Workspace, owner.Workspace);
+            Assert.Equal(initial.DataDirectory, owner.DataDirectory);
+            var controller = owner.Controller;
+            Assert.Equal("r1", controller.Scene.Heads["rule"]); Assert.Equal(originalWords, controller.Scene.Rules["r1"].Text);
+            file = Assert.Single(controller.Scene.FileCandidates.Values);
+            Assert.Equal(origin.SourceId, file.SourceId); Assert.Equal("r1", file.Candidate.ExpectedHead);
+            Assert.Equal(editedWords, file.Candidate.ProposedText); Assert.True(file.IsCurrentNote); Assert.True(file.IsPending);
+            Assert.DoesNotContain(file.Id, controller.Scene.Rules.Keys); Assert.Empty(controller.Scene.PendingProposals);
+            Assert.Empty(controller.Scene.Words); Assert.Empty(controller.Scene.Checks);
+            prefix = controller.Document.Records.ToArray();
+            var sessions = controller.Scene.Sessions.Keys.Order().ToArray();
+            controller.SetView(ReplayView.Memory);
+            window = App.CreateLiveWindow(owner); window.Show(); Dispatcher.UIThread.RunJobs();
+            Stage("card-ready");
+            var card = window.GetLogicalDescendants().OfType<Button>().Single(button => button.Name == "MemoryFileCandidate0");
+            card.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(ReplaySelectionKind.FileCandidate, controller.SelectionKind); Assert.Equal(file.Id, controller.Selection);
+            Assert.Null(controller.ComposerCandidate); Assert.True(controller.CanCompose); Assert.True(owner.ComposerReadyForSelection);
+            var input = window.GetLogicalDescendants().OfType<TextBox>().Single(box => box.Name == "ComposerInput");
+            var send = window.GetLogicalDescendants().OfType<Button>().Single(button => button.Name == "SendButton");
+            input.Text = exactWords; Dispatcher.UIThread.RunJobs();
+            Assert.Equal(exactWords, input.Text); Assert.True(send.IsEnabled);
+            Assert.Equal(prefix.Select(record => record.Receipt), controller.Document.Records.Select(record => record.Receipt));
+            Assert.Empty(controller.Scene.Words); // Typing/selecting alone has no approval or capture effect.
+            Stage("explicit-send");
+            send.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var originalSend = window.ActionCompletion;
+            await originalSend.WaitAsync(TimeSpan.FromSeconds(30), ct); Dispatcher.UIThread.RunJobs();
+            Stage("send-action-completed");
+            Assert.Equal("Your exact sentence was saved.", controller.ComposerStatus); Assert.Equal("", input.Text);
+            var added = controller.Document.Records.Skip(prefix.Length).ToArray();
+            Assert.Equal(2, added.Length);
+            Assert.All(added, record =>
+            {
+                Assert.Equal(HarnessId.None, record.Event.Harness); Assert.Null(record.Event.Session);
+                Assert.Equal(Observed.Observed, record.Event.How); Assert.Equal(ProjectionDisposition.Applied, record.Metadata.Projection);
+                Assert.Equal("committed", record.Receipt.State);
+            });
+            approval = Assert.Single(added, record => record.Event.Kind == SceneKind.InputAnswered);
+            var capture = Assert.Single(added, record => record.Event.Kind == SceneKind.TurnEnded);
+            resultId = approval.Event.Payload.GetProperty("Revision").GetProperty("id").GetString()!;
+            interactionId = capture.Event.Payload.GetProperty("Interaction").GetProperty("id").GetString()!;
+            Assert.NotEqual(file.Id, resultId); Assert.NotEqual("r1", resultId);
+            Assert.Equal(file.Id, approval.Event.Payload.GetProperty("Candidate").GetProperty("id").GetString());
+            Assert.Equal(interactionId, approval.Event.Payload.GetProperty("Interaction").GetProperty("id").GetString());
+            Assert.Equal(exactWords, capture.Event.Payload.GetProperty("Interaction").GetProperty("text").GetString());
+            Assert.False(approval.Event.Payload.TryGetProperty("PROPOSED_BY", out _)); Assert.False(approval.Event.Payload.TryGetProperty("SUPPORTED_BY", out _));
+            Assert.Equal(ExportStatus.Succeeded, approval.Metadata.Export);
+            Assert.Equal(resultId, controller.Scene.Heads["rule"]);
+            var result = controller.Scene.Rules[resultId];
+            Assert.Equal(exactWords, result.Text); Assert.Equal("user-stated", result.Basis); Assert.Equal("approved", result.State);
+            Assert.Equal("r1", result.Supersedes); Assert.Equal(interactionId, result.WordsId); Assert.Null(result.Proposer); Assert.Null(result.Evidence);
+            Assert.Equal(originalWords, controller.Scene.Rules["r1"].Text); Assert.Equal("superseded", controller.Scene.Rules["r1"].State);
+            Assert.Equal(origin, Assert.Single(controller.Scene.Rules["r1"].ImportedOrigins!));
+            Assert.Equal(exactWords, Assert.Single(controller.Scene.Words.Values).Text);
+            Assert.Equal(sessions, controller.Scene.Sessions.Keys.Order().ToArray()); Assert.Empty(controller.Scene.Checks);
+            Assert.DoesNotContain(file.Id, controller.Scene.Rules.Keys); Assert.DoesNotContain(controller.Scene.FileCandidates.Values, candidate => candidate.IsPending);
+            Assert.False(controller.CanCompose); Assert.False(send.IsEnabled);
+            Stage("canonical-approval-verified");
+            var binding = await SharedMindSourceBinding.OpenAsync(owner.Workspace, repo, Path.Combine(repo, ".relate", "verify-owner-publication"), ReplayBinary.Resolve(null), ct: ct);
+            Assert.Equal(file.SourceId, binding.Identity.SourceId);
+            var published = (await binding.CaptureAsync(ct)).Observed;
+            Assert.Equal(resultId, Assert.Single(published.Decisions).Head);
+            Assert.Equal(exactWords, Assert.Single(published.Revisions, revision => revision.Id == resultId).Text);
+            Assert.Equal(originalWords, Assert.Single(published.Revisions, revision => revision.Id == "r1").Text);
+            Assert.Contains(published.Derivations, edge => edge.Revision == resultId && edge.Interaction == interactionId);
+            Assert.Equal(exactWords, Assert.Single(published.Interactions).Text);
+            Stage("source-publication-verified");
+        }
+        catch (Exception error)
+        {
+            approvalFailure = error;
+            output.WriteLine($"Controlled owner original-failure stage={stage} type={error.GetType().Name}");
+            throw;
+        }
+        finally
+        {
+            Exception? cleanupFailure = null;
+            try { if (window is not null) { window.Close(); await window.ConnectionShutdown; } }
+            catch (Exception error) { cleanupFailure = error; output.WriteLine("Controlled window cleanup-failure type=" + error.GetType().Name); }
+            try { await owner.DisposeAsync(); }
+            catch (Exception error) { cleanupFailure ??= error; output.WriteLine("Controlled owner cleanup-failure type=" + error.GetType().Name); }
+            var absent = false;
+            try { using var child = Process.GetProcessById(owner.ProcessId); }
+            catch (ArgumentException) { absent = true; }
+            output.WriteLine($"Controlled owner cleanup childAbsent={absent} {coding?.ReceiptDiagnostics}");
+            if (approvalFailure is null && cleanupFailure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(cleanupFailure).Throw();
+        }
+        Assert.True(owner.Status.CloseConfirmed(disposalReturned: true));
+        Assert.Throws<ArgumentException>(() => Process.GetProcessById(owner.ProcessId));
+        Assert.Equal(new[] { "create", "record", "prepare" }, coding!.Calls);
+        Assert.Equal(4, coding.StartAcknowledged); Assert.Equal(4, coding.EndAcknowledged); Assert.Equal(1, coding.Closes);
+        Assert.Null(coding.ImporterExecution); Assert.Null(coding.ControlExecution); Assert.Null(coding.ProposerExecution); Assert.Null(coding.FixerExecution);
+        Assert.Equal(0, allowanceCalls);
+
+        // Actual store readback after the App's original owner/host/drains have closed; no new domain writes.
+        var verification = await RelateProcess.StartAsync(new(ReplayBinary.Resolve(null), owner.DataDirectory), ct);
+        var verificationPid = verification.ProcessId;
+        Exception? readFailure = null;
+        try
+        {
+            Stage("post-close-readback");
+            var (heads, _, _) = await verification.Driver.ExecutableQuery("MATCH (:Decision {key:$key})-[:HEAD]->(r:Revision) RETURN r.id AS id,r.text AS text")
+                .WithParameters(new { key = "rule" }).ExecuteAsync();
+            Assert.Equal(resultId, Assert.Single(heads)["id"].As<string>()); Assert.Equal(exactWords, heads[0]["text"].As<string>());
+            var (events, _, _) = await verification.Driver.ExecutableQuery("MATCH (e:SceneEvent {workspace:$workspace}) RETURN e.json AS json,e.receipt AS receipt ORDER BY e.seq")
+                .WithParameters(new { workspace = owner.Workspace }).ExecuteAsync();
+            Assert.Contains(events, row => row["json"].As<string>() == SceneEventJson.Serialize(approval.Event) && row["receipt"].As<string>() == approval.Receipt.Id);
+            Assert.Equal(prefix.Select(record => record.Receipt.Id), events.Take(prefix.Length).Select(row => row["receipt"].As<string>()));
+            var (sources, _, _) = await verification.Driver.ExecutableQuery("MATCH (s:SharedMindSource {workspace:$workspace}) RETURN s.payload AS payload")
+                .WithParameters(new { workspace = owner.Workspace }).ExecuteAsync();
+            using var source = JsonDocument.Parse(Assert.Single(sources)["payload"].As<string>());
+            var data = source.RootElement;
+            Assert.Equal(file.SourceId, data.GetProperty("Identity").GetProperty("SourceId").GetString()); Assert.False(data.GetProperty("Blocked").GetBoolean());
+            Assert.Equal(data.GetProperty("ObservedDigest").GetString(), data.GetProperty("PublishedDigest").GetString());
+            var baseline = JsonSerializer.Deserialize<MindGraph>(data.GetProperty("Baseline").GetRawText())!;
+            Assert.Equal(originalWords, Assert.Single(baseline.Revisions).Text);
+            var (candidates, _, _) = await verification.Driver.ExecutableQuery("MATCH (c:SharedMindFileCandidate {workspace:$workspace}) RETURN c.payload AS payload")
+                .WithParameters(new { workspace = owner.Workspace }).ExecuteAsync();
+            Assert.DoesNotContain(candidates, row => JsonSerializer.Deserialize<MindFileCandidate>(row["payload"].As<string>())!.State == MindFileCandidateState.Pending);
+            var (derived, _, _) = await verification.Driver.ExecutableQuery("MATCH (r:Revision {id:$id})-[:DERIVED_FROM]->(i:Interaction) RETURN i.id AS id,i.text AS text")
+                .WithParameters(new { id = resultId }).ExecuteAsync();
+            Assert.Equal(interactionId, Assert.Single(derived)["id"].As<string>()); Assert.Equal(exactWords, derived[0]["text"].As<string>());
+            var (invented, _, _) = await verification.Driver.ExecutableQuery("MATCH (r:Revision {id:$id}) RETURN count(r) AS count")
+                .WithParameters(new { id = file.Id }).ExecuteAsync();
+            Assert.Equal(0L, Assert.Single(invented)["count"].As<long>());
+        }
+        catch (Exception error) { readFailure = error; output.WriteLine($"Controlled owner original-failure stage={stage} type={error.GetType().Name}"); throw; }
+        finally
+        {
+            try { await verification.DisposeAsync(); }
+            catch (Exception error)
+            {
+                output.WriteLine("Controlled verification cleanup-failure type=" + error.GetType().Name);
+                if (readFailure is null) throw;
+            }
+        }
+        Assert.Throws<ArgumentException>(() => Process.GetProcessById(verificationPid));
+        output.WriteLine($"Controlled real App/Relate file approval: None capture/approval, exact human sentence, fresh result and same-source export. Owned child PIDs {initial.ProcessId}/{owner.ProcessId}/{verificationPid} absent after joined disposal; controlled close receipts 4+4. No model turn, account read or native/manual UI.");
+    }
+
     [AvaloniaFact]
     public async Task ImportedDagRetainsBothStaleBranchesAndAnActualApprovalOverlay()
     {

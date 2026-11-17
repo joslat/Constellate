@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "5a044592011796fb9f01af279aa0a2cba4d47d051951bc63bfffb920b79c5525",
-  "updatedAt": "2026-11-17T11:18:39.4525783+00:00",
+  "sourceFingerprint": "07ad8ae903065c2ea75b805d358de91b749e61bd806801d73425a0f3d9f52d20",
+  "updatedAt": "2026-11-17T11:43:55.5112712+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 file-edit approval integration.",
-  "summary": "B7 is the only active package. Coherent8cbda45 passes clean build/authored replay and component/source gates; App326+fixture1 scoped. First actual App-owner test10996 ends0/1 with generic cleanup-unconfirmed that may mask an earlier failure. Test-only stage/error diagnostics and the required UI-dispatch callback are being corrected before the next targeted run; production unchanged. Unified tests/newplatforms/full checkpoint remain; C7/F8 blocked.",
+  "summary": "B7 is the only active package. Original10141 combined solution is terminal exit1:1,660passed/1failed/0skipped across all11 suites; full App328 and Host210 pass. Sole failure is an existing Store Markdown readback child-wait cancellation; failed StdOut is empty and cause remains unproved. Test-only Store diagnostics are assigned with fixed guards/assertions preserved; no native retry before both source reviews. Platform push and stable reopening stay held; C7/F8 remain independently blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -18,21 +18,21 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "1fe658e",
+    "revision": "8cbda45 + reviewed dd0fba5 App acceptance test",
     "platform": "Windows",
-    "command": "dotnet test Constellate.slnx --configuration Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=publication-topology-integrated\" --results-directory .relate/publication-topology-integration/full --logger \"console;verbosity=minimal\"",
-    "passed": 1624,
-    "failed": 0,
+    "command": "dotnet test Constellate.slnx --configuration Release --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=file-approval-integrated\" --results-directory .relate/file-approval-integration/full --logger \"console;verbosity=minimal\"",
+    "passed": 1660,
+    "failed": 1,
     "skipped": 0,
-    "note": "Historical complete local solution command82934 at1fe exits0:11saved TRX1,624/0/0/Completed with0errors/timeouts. It is not relabelled as a new-source run. Later test-only cfd5678 passes Store173/Main2/replay and original all-platform CI44057246390,1,624/0/0 each. Current platform acceptance is separate below. Full B7/live/Memory remain open.",
+    "note": "Original10141 terminates exit1. All11 unique suites/1,661tests execute:1,660passed/1failed/0skipped,0errors/timeouts/notExecuted. Sole failure: existing Store alias Markdown readback TaskCanceledException at child wait; original StdOut empty, cause unproved. All257 pre-run source files unchanged. This failed current-source run holds the file-approval checkpoint; accepted platform baseline remains cfd5678 separately. Memory1 is scaffold.",
     "suites": [
       [
         "Contracts",
         169
       ],
       [
-        "Store",
-        173
+        "Store (193 passed; 1 failed)",
+        193
       ],
       [
         "Mind",
@@ -40,7 +40,7 @@
       ],
       [
         "Host",
-        209
+        210
       ],
       [
         "AHP recorder",
@@ -52,7 +52,7 @@
       ],
       [
         "App",
-        313
+        328
       ],
       [
         "Checks",
@@ -90,9 +90,30 @@
       "status": "passed",
       "url": "https://github.com/joslat/Constellate/actions/runs/44057246390",
       "platforms": [
-        { "name": "Windows", "jobId": 133949651345, "status": "passed", "passed": 1624, "failed": 0, "skipped": 0 },
-        { "name": "Linux", "jobId": 133949650905, "status": "passed", "passed": 1624, "failed": 0, "skipped": 0 },
-        { "name": "macOS", "jobId": 133949651356, "status": "passed", "passed": 1624, "failed": 0, "skipped": 0 }
+        {
+          "name": "Windows",
+          "jobId": 133949651345,
+          "status": "passed",
+          "passed": 1624,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "Linux",
+          "jobId": 133949650905,
+          "status": "passed",
+          "passed": 1624,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "macOS",
+          "jobId": 133949651356,
+          "status": "passed",
+          "passed": 1624,
+          "failed": 0,
+          "skipped": 0
+        }
       ]
     }
   },
@@ -129,8 +150,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Verify coherent integration and the actual App-owner approval flow",
-      "reason": "Store194/source+handoff reviews, Host210 and corrected App14/source/helper reviews are complete. App's original full326/1 plus repaired fixture target1 are scoped honestly. ExactStore5/App14cohort is now assembled on Main with reviewed Hosttest. Combined build/handoff checks precede the actual controlled owner Send, full solution/authored replay and new platforms. Stable reopening remains the following checkpoint."
+      "title": "Instrument the failed readback before a bounded diagnostic attempt",
+      "reason": "Original10141 is terminal1660/1/0,exit1. Preserve it. The Store owner is adding narrowly scoped test-only phase/exit/stream/export observations and bounded private failure retention. Keep original deadline/query/assertions; no native attempt until both source reviews. Resolve demonstrated defects and required integration evidence before platform push or stable reopening."
     },
     {
       "task": "C7",
@@ -150,8 +171,8 @@
       "summary": "New file-approval e6d532c3 passes28/full194/both source reviews. Evidence-only1e85931 copies exactly into Main; all source/test/note/schema hashes match, bounded handoff checks active. Main Host/App/replay/platform acceptance remain; publisher/ACL/Core/schema unchanged. Actual live recovery/memory/release and whole A stay open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "file-approval source/final handoff checks closed without findings; affected28/full194 pass; Main runtime/Host integration remain",
-        "design": "file-approval source/final handoff design checks closed; full194 pass; publisher/ACL/Core/schema unchanged",
+        "correctness": "file-approval source/handoff and isolated Store194 pass; Main Store193/1 exposes alias-readback cancellation; test-only diagnosis active, cause unproved",
+        "design": "file-approval design and handoff reviews closed; Store194 pass; publisher/ACL/Core/schema unchanged",
         "report": "reviews/2026-11-17-file-candidate-approval.md"
       },
       "tasks": [
@@ -192,10 +213,12 @@
           "status": "done",
           "detail": "Reopened and repaired within B7: framed correction f6fdb95/1da37fa passes both reviews, Main Store75/realHost3/authored replay and originalCI44013107870 with each OS1,509/0/0. The concrete collapsed-file-set regression now conflicts and preserves edits. This closes that repair only; source-bound R7 publication remains B7 work.",
           "phase": "live",
-          "evidence": ["reviews/2026-11-17-export-integrity.md"],
+          "evidence": [
+            "reviews/2026-11-17-export-integrity.md"
+          ],
           "dependsOn": [
             "A2"
-                      ],
+          ],
           "requiresGate": "backend"
         },
         {
@@ -271,9 +294,9 @@
       "summary": "Host209 passes locally and on all three platforms in accepted CI44057246390/cfd5678. The runtime/publication prerequisite is accepted. File-candidate composer approval is next within B7; stable reopen and full live-loop proof remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Host209/current platform prerequisite accepted; file-approval scope review closed; real composer integration/code review remains",
-        "design": "startup and repair handoff reviews closed; full B7 remains open",
-        "report": "reviews/2026-11-17-host-core-adapter.md"
+        "correctness": "real None-composer Host regression passes source review and Host210; actual App-owner acceptance1 passes both reviews; unified evidence next",
+        "design": "file-approval integration/source reviews closed without required findings; full B7 remains open",
+        "report": "reviews/2026-11-17-file-candidate-approval.md"
       },
       "tasks": [
         {
@@ -346,7 +369,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "One A/B/D package. Runtime/publication prerequisite accepted at cfd5678/all3×1,624 plus Windows58 diagnostics. File-approval scope/contract-prose reviews both close without findings; existing executable shapes suffice. Store approval/resolution and App typed live selection/None-composer routing now enter bounded implementation; real write integration consumes accepted Store behavior. New code reviews/tests/platform proof remain. Stable reopening follows; full B7/live/whole tracks remain open.",
+          "detail": "Only active A/B/D package. File-approval source/actual-owner reviews pass; owner test1, full integrated App328 and Host210 pass. Original10141 combined run terminates1660/1/0,exit1; sole existing Store alias-readback child-wait cancellation holds integration. Cause unproved. Narrow test-only diagnostics are assigned; original guards/assertions stay. Platform acceptance and stable reopen/clone remain gated.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -354,20 +377,21 @@
             "reviews/2026-11-17-inherited-permissions.md",
             "reviews/2026-11-16-shared-mind-startup-audit.md",
             "tracks/A-shared-mind-lifecycle-increment.md",
-                     "reviews/2026-11-17-shared-mind-store.md",
-                     "reviews/2026-11-17-writer-sidecar-ignore.md",
+            "reviews/2026-11-17-shared-mind-store.md",
+            "reviews/2026-11-17-writer-sidecar-ignore.md",
             "reviews/2026-11-17-sessionless-composer-contract.md",
             "reviews/2026-11-17-source-bound-publisher.md",
             "reviews/2026-11-17-app-workspace-startup.md",
             "reviews/2026-11-17-startup-integration.md",
-            "reviews/2026-11-17-windows-publication.md"
+            "reviews/2026-11-17-windows-publication.md",
+            "reviews/2026-11-17-file-candidate-approval.md"
           ],
           "dependsOn": [
             "B5",
             "C2",
             "C13",
             "A1",
-                      "A4",
+            "A4",
             "A5"
           ],
           "requiresGate": "backend"
@@ -593,8 +617,8 @@
       "summary": "Corrected file-approval725259a passes14/both rechecks; P2 closed. Original full77472 remains326/1/0. Diagnostic25516 proves path_length; Windows-only per-command fixture correction36081 passes targeted1. Exact14path3b7a96e is in both helper reviews, other12 reviewed files unchanged; no new full App pass claimed. Real owner flow/integration/native UI and whole App/B7/live acceptance stay open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "P2 closed at725259a after genuine0/2 RED,14/0/0 green and source recheck; full App327/real integration remain",
-        "design": "initial and acknowledgement-retry source rechecks closed without findings at725259a/exact13hashes; full App acceptance remains",
+        "correctness": "P2, fixture and actual-owner source reviews closed; original10141 full App passes328/0/0; remaining solution/platform evidence pending",
+        "design": "source/retry/helper and actual-owner test reviews closed without required findings; full App328 passes; full B7 remains open",
         "report": "reviews/2026-11-17-file-candidate-approval.md"
       },
       "tasks": [
@@ -1142,6 +1166,22 @@
     }
   ],
   "activity": [
+    {
+      "title": "Combined solution ends 1,660 passed and one failed",
+      "detail": "Original10141 terminal exit1;11unique saved suite results confirm all1,661tests executed,1,660passed/1failed/0skipped,0errors/timeouts/notExecuted. Sole failure is existing Store alias readback cancellation with empty StdOut.257source files unchanged. Original is retained and slot released; Store owner now implements narrow diagnostics, with no native rerun before both reviews."
+    },
+    {
+      "title": "Integrated Store readback timeout holds the checkpoint",
+      "detail": "Original10141 reports TaskCanceledException at StoreBehaviorTests.ReadMind WaitForExitAsync in the existing alias-names case; duration1m16, configured readback deadline20seconds, CDB absent. Ten finished suites pass1,467; Store/original process still live. Preserve original and obtain precise diagnostics before a fix or platform push."
+    },
+    {
+      "title": "Full integrated App suite passes 328 tests",
+      "detail": "Original10141 completes the App project with328passed/0failed/0skipped in6m51s. The same combined solution command continues through remaining projects. No final solution result, new platform proof or stable-reopen acceptance is inferred."
+    },
+    {
+      "title": "Actual App-owner approval passes; checkpoint integration remains",
+      "detail": "Original21693 completes 1/0/0, exit0: real owner Memory-card selection and explicit Send preserve exact human words, fresh None approval, history/origins and source publication. Three child exits and both four-receipt drains confirmed. Test-only freeze dd0fba5 passes both independent reviews and is adopted on Main. Unified solution/platform checks remain; no stable-reopen/Copilot/native UI acceptance."
+    },
     {
       "title": "First real-owner attempt fails at cleanup; precise cause remains unproved",
       "detail": "Original10996TERMINAL0/1/0/exit1,17s; RootreadsFailed1/0errors/timeouts/notExecuted, genericLiveworkspacecleanupunconfirmed. Earlierassertionmaybemasked. Ownerfindsnewtest'sdirectdispatchcallbackviolatesLiveLedgerSessionUIserializationcontract. Nexttest-onlyattemptpreservesoriginalstage/errorbeforeawaitedcloses andusesexistingUIThread.Post seam; no productfix/causeclaim/weakening or newtimeout."
