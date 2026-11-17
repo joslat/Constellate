@@ -57,6 +57,21 @@ owned case with that same length and identical initializer arguments/environment
 filename-too-long error. Its original process/exit/streams all settled without a stop request;
 the failed test directory was untouched. This measures the bounded fixture failure, not general
 production long-path support. The controlled test now uses a shorter private owned parent; its
-strict proof checks are unchanged. This source correction awaits execution. Full Hooks and actual
-inference remain unrun for this helper. Root
-owns serialized runtime and will authorize any actual call only after source closure.
+strict proof checks are unchanged. Both narrow source re-reviews closed at 1b4b678.
+
+The corrected controlled runs used the frozen 1b4b678 source from
+`C:/git/joslat/Constellate/.worktrees/recorder`, in the normal-owner context:
+
+```text
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj --no-restore -c Release --filter FullyQualifiedName~ClaudeSourceQualification --logger "trx;LogFileName=focused-v2.trx" --results-directory C:/git/joslat/Constellate/.relate/claude-source-qualification/focused-v2 --blame-hang-timeout 5m --blame-hang-dump-type none
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj --no-restore -c Release --logger "trx;LogFileName=full-v3.trx" --results-directory C:/git/joslat/Constellate/.relate/claude-source-qualification/full-v3 --blame-hang-timeout 5m --blame-hang-dump-type none
+```
+
+Focused original 58122 ended exit 0 with 10 individual passes, no failures or skips. Full Hooks
+original 42306 ended exit 0 with 152 individual passes, no failures or skips. Individual TRX results
+were checked, and all 23 pre/post source hashes matched for each operation. Exact commands,
+logs, TRX, exits and before-source copies remain in those ignored proof directories. The first
+focused 9/1 result and separate equal-length Git diagnostic remain unchanged. These are
+controlled component results; no actual model was invoked and no generated source was compiled
+or executed. Root owns serialized runtime and will authorize any actual call separately after
+verifying this handoff. Actual source qualification and the four-session loop remain unrun.
