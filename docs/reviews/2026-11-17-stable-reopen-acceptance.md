@@ -519,3 +519,48 @@ is not reported because there is no completed unique Store TRX. No recurrence, c
 the older native incident is inferred. All original CI is terminal; no local runtime is active.
 Current B7 work is this bounded Windows initialization diagnosis, not a later phase or whole-track
 acceptance. New actual platform verification remains required after a reviewed meaningful change.
+
+## Bounded Host diagnostic implementation and local runs
+
+The owner preserves clean track/mind-host at cc6edf1 and creates track/host-clone-init-diagnostics
+in the Host worktree from exact740ac9d. Exactly three owned paths change: RealLedgerFlowTests.cs,
+WindowsAccessDiagnosticsTests.cs and WorkspaceInitialization.md. Production initializer SHA-256
+remains837F281FE7B994E60424A651E2B088AED964C26AF59432C9D134686E540B883E. The real initializer
+is still called and its exception is rethrown unchanged even when diagnostic capture/output fails.
+The helper reuses the existing fixed-field comparator, adds raw-ACL-byte equality as a Boolean,
+checks all five target IDs, reads at most64KiB through held handles and preserves exact raw copies
+only in a fresh current-user-private ignored diagnostic leaf after owned/GUID/reparse checks.
+No caller archive path, raw descriptor/SDDL/SID/path/token/words or new production admission rule.
+
+Unique originals are serialized and retained under the Host worktree's ignored
+`.relate/host-clone-init-diagnostics-v1`, `-v2` and `-v3`, with logs/TRX/exit/source snapshots and
+four source hashes (two test files, component note and unchanged production initializer).
+
+- Original37042 exits1 during test-project compile, before discovery/TRX: CA1416 flags a controlled
+  callback's Windows-only helper call. An explicit inner OS guard fixes compiler flow analysis;
+  no behavior, assertion, production policy or test result is inferred from that attempt.
+- Original69287 executes63:62passed/1failed. Actual clone passes locally; the sole new archive
+  fixture supplied invalid expected metadata without its observed partner, while the established
+  comparator honestly gives Missing before parsing. Test setup adds the invalid observed partner
+  and exact private archive-byte check; Missing precedence and production code stay unchanged.
+- Corrected original63832 terminates exit0:63executed/63passed/0failed/0skipped in21.899seconds.
+  The actual clone passes21seconds. Privacy, bounds, immutable private copies, redirection refusal,
+  original exception/output-failure shielding and prior native/comparator diagnostics all pass.
+  Owner releases the runtime slot; final independent artifact/hash checking and note-only freeze
+  follow. Local green does NOT reproduce or repair the CI admission failure.
+
+The focused command is:
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~WindowsAccessDiagnosticsTests|FullyQualifiedName~CleanGitCloneRestoresPublishedWordsAsImportedHistoryForAFreshMcpClient" --logger "console;verbosity=normal" --logger "trx;LogFileName=host-clone-init-diagnostics-v3.trx" --results-directory .relate/host-clone-init-diagnostics-v3
+```
+
+Both independent implementation reviews close without required findings at C# hashes
+351ACCD8C9E2733A1A4300CE1C339C2A0AF94BA4F4A72BE9014FE000F26CB6D8 (real integration test) and
+1CB7A8262579043595629BE587EB5F4E352375C1460F539A95859982A92A577C (diagnostic tests/helper).
+The reviewed pre-result note is81ADD7D9D3EC010AE5117F8475CE456C2A419F2479648CCD41578BC7F3B48FA2;
+any final note-only evidence change is recorded separately, without relabelling earlier runs.
+Root's CI-budget YAML also parses successfully with PyYAML:45minute aggregate, same full solution,
+three OSes, serialization and per-test5minute/no-dump bounds. Root saves that reviewed change in
+local4adc58d without pushing an unchanged Host retry. Full Host, exact integration and meaningful
+changed-source CI remain before any new platform acceptance; no production guard fix is claimed.

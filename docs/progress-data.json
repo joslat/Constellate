@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "e742da14f81d7b77f8ec1b43b146228103c3bb93ab2f89cdfb227718f3650cfd",
-  "updatedAt": "2026-11-17T14:36:52.4333971+00:00",
+  "sourceFingerprint": "d26cf546458df1a6444b310589c927aec830683fece206c2b96b53fa8ac11fec",
+  "updatedAt": "2026-11-17T14:45:59.4182248+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase ? B7 Windows initialization diagnosis.",
-  "summary": "Original CI44097583475 at ba9afa7 is terminal failure. Linux/macOS each verify1,685/0/0; Windows reports1,469passed/1failed across ten suites, with Store unreported after the30minute aggregate cutoff. The clone case fails at actual initialization displaced-ACL admission, before cloning; descriptor cause unknown. Bounded Host test diagnostics are active; no production guard change. Reviewed CI45minute aggregate budget preserves all assertions/per-test5m. B7/live remain open; C7/F8 blocked.",
+  "summary": "B7 Windows initialization diagnosis remains active. Original CI44097583475 failed: Unix1685/0 each, Windows1469/1 with Store unreported. Reviewed test-only failure diagnostics now pass focused63/0 locally after preserved compile-only and fixture-setup corrections; actual clone did not reproduce CI refusal. Production guard unchanged, cause unknown. Both diagnostic/CI45minute-budget reviews close. Final freeze/full Host/integration/new CI are next; B7/live remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -152,8 +152,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Measure Windows initialization failure before changing its guard",
-      "reason": "Original CI is terminal: Windows1469/1 plus unknown Store verdict, Unix1685/0 each. Author bounded test-only expected/raw-displaced failure diagnostics before owned cleanup; fixed scalar logs/private raw buffers and original exception. Freeze/review, then one local runtime. Root45minute aggregate budget closes both reviews but does not fix Host. No unchanged retry or broad ACL relaxation; full changed-source Windows/CI remains required."
+      "title": "Freeze and integrate reviewed diagnostics, then collect Windows evidence",
+      "reason": "Owner63832 is terminal63/0; actual local clone passes without reproducing CI. Preserve37042compile-only and6928762/1 fixture error. Final note-only freeze/artifact hashes, full Host and exact Main integration follow under one runtime grant; both source reviews close. Then publish meaningful diagnostics with reviewed45minute CI budget to obtain complete new-source platform evidence. No guard relaxation or claim of a fixed original cause."
     },
     {
       "task": "C7",
@@ -296,8 +296,8 @@
       "summary": "Original R8 CI Windows has210Host passes/1clone-case initializer failure; UnixHost211 passes. Displaced-ACL field difference is unknown. Bounded failure diagnostics are active B7 work; no production guard change yet. Separate aggregate budget correction reviewed. Full B7/live/whole-track acceptance remains open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Prior R8 source/wiring reviews closed; new actual Windows initializer counterexample remains open. Test-only paired-metadata diagnostic audit active; no guard relaxation justified.",
-        "design": "CI30?45 aggregate budget exact-source review closed, preserving all per-test/assertion/privacy bounds. Host safe diagnostic plan accepted; implementation reviews pending.",
+        "correctness": "Diagnostic implementation source closure at351ACCD8/1CB7A826; focused63/0 reported. Original Windows displaced-ACL cause remains unknown; artifact/freeze/full Host/new CI pending.",
+        "design": "Diagnostic privacy/ownership/source review closed; bounded private snapshots and original exception retained. CI45minute aggregate budget source review and YAML parse pass; production unchanged.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
       "tasks": [
@@ -371,7 +371,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "Only active package. Original CI44097583475/ba9afa7 failed: Unix1685/0 each, Windows1469/1 across ten suites; Store unknown after30min cutoff. New clone test fails at real initializer displaced-ACL guard214, before Relate/cloning; actual field difference unreported. Host-owned test-only diagnostics active; no production policy change. Reviewed45minute aggregate budget local/unpublished. Must measure/fix/review/verify complete changed-source CI; C7/F8 blocked.",
+          "detail": "Only active package. Original Windows1469/1/incompleteStore failure retained. Host-owned test-only diagnostics close both reviews and focused63832passes63/0; actualclone localgreen is not aCIcause/fix. Earlier compile-onlyCA1416 and62/1 invalid-pair setup failure preserved. Finalfreeze/fullHost/Mainintegration/newCI with reviewed45minute aggregate budget are next. Productionguard unchanged; C7/F8 blocked.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1172,7 +1172,7 @@
   "activity": [
     {
       "title": "Windows R8 failure retained; diagnosis is active",
-      "detail": "Original CI44097583475 terminal: Windows1469/1, Store unreported after aggregate timeout. Actual clone initialization fails at displaced-ACL admission; exact cause unreported. Safe test-only diagnostics and reviewed45minute CI budget are current work; no unchanged rerun or guard weakening."
+      "detail": "Original Windows1469/1/incompleteStore is retained. Reviewed test-only failure diagnostics pass63/0 locally; real clone didnotreproduceCI refusal. Productionguard unchanged/causeunknown. Finalfreeze/fullHost/integration and changed-source CI with reviewed45minute budget remain."
     },
     {
       "title": "R8 reviewed source is in current CI",
