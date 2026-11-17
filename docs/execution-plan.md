@@ -91,7 +91,9 @@ integrated source; all saved TRX/exit results agree. Authored replay80478 passes
 Applied events,24rows/no missing/exacttrace and UiInitialized=false; exact child72348 is absent.
 Reviewed correctiona183022e1d5fa94a13c2977b10e9c08102b068d0 is now pushed to approved private main.
 OriginalCI44037091547 attempt1 is live at that exact SHA: Windows133882473811,
-Linux133882474232,macOS133882474382. Retain these jobs; no current platform verdict exists yet.
+Linux133882474232,macOS133882474382. Original Linux now completes success: decoded exact-SHA
+logs confirm11suites/1,596/0/0 plus build0warnings/errors and dashboard freshness. Windows and
+macOS remain their original live jobs; all-platform acceptance remains pending.
 The earlier CI cause is not yet confirmed. No unchanged CI rerun or later increment starts.
 Changed-source platforms precede file-candidate
 approval. Full B7 remains open. [Integration evidence](reviews/2026-11-17-startup-integration.md),
