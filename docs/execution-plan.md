@@ -8,10 +8,13 @@ not approve contracts or change product scope.
 
 **Current work: C15 Claude lifecycle and exact source capture.** The saved goal controller is
 active again. CO1/CO2 and CO3 primitive wire are accepted with both source reviews and249
-Contracts tests. The first recorder freeze8cf146e passes focused47/fullHooks115 tests, with23
-pre/post hashes unchanged; Root independently verifies the individual outcomes. Both reviews
-require fixes before acceptance: task-only Fixer input, initial-assumption head/read binding,
-literal native time and flush/disposal lifetime. The author is repairing those within C15.
+Contracts tests. Corrected recorder source passes focused74/fullHooks142 tests, with24
+pre/post hashes unchanged; Root independently verifies the individual outcomes. Both final
+source reviews close task-only Fixer/UTF-8, initial-assumption head/read/overlap binding,
+literal native time and flush/disposal lifetime. The earlier Unicode RED stays preserved.
+Author freezes8cf146e/6745810 are integrated141ce0e/0840c76; all24 final paths match Main,
+with only the evidence note changed after tests. App adaptation and the opt-in actual writer
+qualification are the next two owned parts of this same package. Integrated checks follow.
 Reviewed Host lifetime producer is integrated627d46a with focused30/fullHost236 passing.
 A trusted composer-harness prerequisite is integrated6e2818a after focused33/fullHost241 passes,
 3 stable hashes and both source reviews. The App proof adaptation follows the accepted frozen recorder API;

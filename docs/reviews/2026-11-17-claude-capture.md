@@ -192,3 +192,36 @@ It finds one further initial-flow overlap: a read can return before the pending 
 bypass the exact-revision comparison. Reject overlap in both directions and test out-of-order
 returns, including same-ID changed text. Final re-reviews remain open. No actual model, source
 qualification or acceptance is claimed.
+
+### Corrected focused recorder result
+
+Prepared c15-v6 is explicitly unexecuted; the additional overlap repair uses a fresh
+`c15-v6-overlap` attempt. Fixer alone now selects strict BOM-free UTF-8. Initial proposal/read
+overlap rejects in both start orders, and a subsequent read matches the full acknowledged
+Revision, including same-ID changed text. Original59465 is terminal exit0:74passed/0failed/
+0skipped. Root parses all74 results and confirms all24 pre/post/current hashes unchanged.
+This includes the previously failing Unicode actual-child stdin oracle. Counts overlap earlier
+focused/full suites; do not add them. The earlier v5 RED stays preserved.
+
+Both final correctness and design/privacy source re-reviews close with no required findings on
+Protocol SHA B2A50B39414F249949BE929392ED1F18707860A8A411E4EEC1362A65DFAE155F and Launch SHA
+B1E221205BB25C8A19FF0A41D79BB886B3314B187E84CCA3EB63E54A7C8F9FE7, retaining the v5 Run/Recorder
+closures and24-path manifest. Source reviewers executed no tests/processes/models/UI. One full
+Hooks v7 verification is authorized on unchanged executable source, with unique evidence. App
+integration and actual-model source qualification still follow component acceptance; C15 and the
+live phase remain open. No new whole-solution/platform/human-loop acceptance is inferred.
+
+Full Hooks v7 original77469 is now terminal exit0:142passed/0failed/0skipped. Root independently
+parses all142 outcomes and confirms all24 pre/post hashes unchanged. The suite retains all73 C14
+cases; focused74 overlaps this total. The author is making only the final component evidence
+note update before an immutable commit/manifest handoff. No model/source execution, native UI
+or four-session/human acceptance occurred. Exact command/log/TRX/exit/source manifests remain
+under Root's ignored `.relate/claude-source-capture/c15-full-v7`.
+
+The clean author repair freeze6745810a446dbbb2e5ef4a025a0413398d4c67c4 follows8cf146e. Root
+integrates only those authored commits as141ce0e and0840c76743795246e94d097b79415e2f2c948d1c;
+shared producer/contracts are not applied twice. Every one of the24 final manifest paths matches
+Main. The only final-vs-executed delta is ClaudeSourceCapture.md, SHA
+687F92F0924A3784C2023439DFE292B7FA876E912B7ABE3EF85B7A9F4D93A0D5. This accepts the recorder
+component source, its142-test suite and closed reviews, not full C15 or the live phase. App
+integration and one opt-in actual writer composition can now proceed within this package.
