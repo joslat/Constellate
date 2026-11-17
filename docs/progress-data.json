@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "df0e60da0d37e43c83ca14c0b764d0809298971c1e940678a18b10c459e2ebb6",
-  "updatedAt": "2026-11-17T06:11:09.6361401+00:00",
+  "sourceFingerprint": "9b784213382d40cc6ae8955c8024b077cef14f27a35989067f127da320055b45",
+  "updatedAt": "2026-11-17T06:12:40.9027496+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 remains the sole active package. Coherent schema2 source/build/reviews close. Corrected App35037 passes313; with ten unchanged suites, local scoped coverage is1,568/0/0 (original failed full retained). Authored replay17369 passes all21/24rowtrace/noUI/child51440absent. Final33 hashes match. Reviewed commit/push and exact all-platformCI are next; integration/file approval/reopen/live proof remain open. C7/F8 blocked.",
+  "summary": "B7 remains the sole active package. Reviewed schema2 integration a747bfc is pushed; originalCI44029394578 is live on all3OS. Source/build/reviews, scoped local1,568/0/0 and authored replay21/24trace/noUI/child51440absent pass; original failed full is retained. Exact final platform acceptance remains pending. File approval/editor/reopen/live proof remain open; C7/F8 blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -18,7 +18,7 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "786a458 staged source",
+    "revision": "a747bfc",
     "platform": "Windows",
     "command": "Original40362: dotnet test Constellate.slnx --configuration Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none; changed App35037: dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-build --no-restore --blame-hang-timeout 5m --blame-hang-dump-type none",
     "passed": 1568,
@@ -81,7 +81,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/44016950772",
-    "note": "Original44016950772 attempt1 at exact2deaf74 completes success. Win133817045174/mac133817044946/Linux133817045279 each11suites/1,512/0/0/build/freshness; Store78/Contracts169/Host208/Recorder585. Windows58 diagnostics pass. Pointer/source/A4/composer/fixture gates close. Isolated schema2/Core/App/Host/publisher code is outside this proof. Memory1 is scaffold; full B7/live stays open."
+    "note": "Accepted prior checkpoint44016950772 at2deaf74: eachOS1,512/0/0/build/freshness,Windows58. New reviewed schema2 runtime a747bfc is now pushed: original44029394578 attempt1 LIVE, Win133857384316/mac133857384414/Linux133857384006. No new platform verdict yet. Local combined coverage1,568/replay are separate. Memory1 is scaffold; full B7/live stays open."
   },
   "gates": [
     {
@@ -117,7 +117,7 @@
     {
       "task": "B7",
       "title": "Verify coherent B7 runtime and caller integration",
-      "reason": "Local scoped coverage1,568/0/0 (ten unchanged suites + complete corrected App313), source reviews/build and authored replay all pass on frozen33path source. Commit/push reviewed integration and retain new exact all11-suite Windows/macOS/Linux CI. Original failed full stays recorded. File approval/editor/restart/clone work remains after this integration checkpoint."
+      "reason": "Reviewed a747bfc is pushed; retain originalCI44029394578 and Win133857384316/mac133857384414/Linux133857384006. Source reviews/build/scoped local1,568/replay pass. All11-suite exact-commit platform acceptance is next; original local failure remains recorded. File approval/editor/restart/clone work follows this integration checkpoint."
     },
     {
       "task": "C7",

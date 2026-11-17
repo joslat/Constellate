@@ -76,7 +76,9 @@ tree786a458 preserves all assertions and passes both rechecks/targeted2; complet
 35037 then passes313/0/0. With ten unchanged passing suites, local scoped coverage is1,568/0/0;
 this is not relabelled as one successful full command. Authored replay17369 passes21events/
 24rowtrace/exactwords/noUI and exact child51440 is absent. All33 source hashes match. Reviewed
-commit/push/new platform CI are next before accepting this integration; full B7 remains open;
+commita747bfc is now pushed to approved private main. OriginalCI44029394578 attempt1 is live at
+exacta747bfcfad45155fb77fdc275b0083ae4e0ec49c: Win133857384316/mac133857384414/Linux133857384006.
+Retain those jobs; current all-platform acceptance is pending and full B7 remains open;
 file-candidate approval is the following increment. [Integration evidence](reviews/2026-11-17-startup-integration.md).
 [Contract evidence](reviews/2026-11-17-sessionless-composer-contract.md).
 

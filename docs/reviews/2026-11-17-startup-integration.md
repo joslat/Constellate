@@ -161,3 +161,15 @@ Both source/recheck gates, full build, complete local suite coverage and authore
 closed. Reviewed commit/push and changed-source Windows/macOS/Linux CI are next before this
 integration checkpoint is accepted. This is not actual Copilot, native/manual UI, file-candidate
 approval, editor flow, full B7 or whole-track acceptance.
+
+## Reviewed push and original platform run
+
+Root commits the coherent source plus evidence as `a747bfcfad45155fb77fdc275b0083ae4e0ec49c`
+and pushes without force to the standing-approved private Constellate main branch. The tree is
+clean before push; all33 final source-manifest hashes still match. No intermediate schema-only
+commit is published.
+
+Original [CI44029394578](https://github.com/joslat/Constellate/actions/runs/44029394578),attempt1,
+is in progress at that exact SHA: Windows133857384316,macOS133857384414,Linux133857384006.
+Retain those original jobs; no platform verdict is inferred yet. This full11-suite run will
+provide exact-commit/platform evidence separately from the explicitly combined local coverage.
