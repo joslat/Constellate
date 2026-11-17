@@ -6,13 +6,14 @@ using Avalonia.Media;
 using Avalonia.Controls.Shapes;
 using Avalonia.Threading;
 using Constellate.Budget;
+using Constellate.Contracts;
 
 namespace Constellate.App;
 
 public sealed partial class MainWindow
 {
     private static readonly TimeSpan AllowanceMaxAge = TimeSpan.FromMinutes(5);
-    private readonly TextBlock _unreportedHarness = Label("CP  GitHub Copilot   ·   usage not reported", 12);
+    private readonly TextBlock _unreportedHarness = Label("Harness · not reported   ·   usage not reported", 12);
     private readonly Button _allowanceChip = new() { Name = "AllowanceChip", IsVisible = false, Padding = new Thickness(8, 3), MinHeight = 30 };
     private readonly StackPanel _allowanceDetails = new() { Name = "AllowanceDetails", Spacing = 10 };
     private bool _showAllowance;
@@ -43,6 +44,9 @@ public sealed partial class MainWindow
     internal void RefreshAllowancePresentation(DateTimeOffset now)
     {
         if (_windowClosed) return;
+        var reported = _controller.Scene.Sessions.Values.Select(session => session.Harness).Distinct().Order().ToArray();
+        _unreportedHarness.Text = reported.Length == 0 ? "Harness · not reported   ·   usage not reported"
+            : string.Join(" · ", reported.Select(harness => harness == HarnessId.Copilot ? "CP  GitHub Copilot" : harness.ToString())) + "   ·   usage not reported";
         var current = _workspace is not null && !_controller.IsReplay && !_windowClosed;
         var snapshot = current ? _workspace!.Allowance : null;
         var reading = snapshot?.Reading;

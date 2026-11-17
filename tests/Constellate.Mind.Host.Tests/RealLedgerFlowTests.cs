@@ -24,6 +24,125 @@ public sealed class RealLedgerFlowTests(ITestOutputHelper output)
     private const string ExactWords = "The importer must save each row and its checkpoint together.";
 
     [Fact]
+    public async Task SessionlessComposerApprovesAnObservedFileEditWithoutInventingAProposer()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        var ct = deadline.Token; var root = RepositoryRoot(); var binary = FindBinary(root);
+        await using var repository = await OwnedSourceRepositoryAsync(root, ct);
+        Directory.CreateDirectory(repository.PathFor(".mind/Decision"));
+        Directory.CreateDirectory(repository.PathFor(".mind/Revision"));
+        await File.WriteAllTextAsync(repository.PathFor(".mind/.gitignore"), ".cypherlite/\n*.lock\n", ct);
+        await File.WriteAllTextAsync(repository.PathFor(".mind/Decision/checkpoint.md"), """
+            ---
+            type: Decision
+            name: checkpoint
+            key: import.checkpoint
+            scope: workspace
+            HEAD:
+              - "[[Revision/imported]]"
+            ---
+            """.ReplaceLineEndings("\n") + "\n", ct);
+        const string originalWords = "Original imported checkpoint rule.";
+        var originalNote = """
+            ---
+            type: Revision
+            name: imported
+            id: imported-head
+            basis: tool-observed
+            state: approved
+            at:
+              __type: datetime
+              value: 2026-11-16T12:00:00+01:00
+            text: Original imported checkpoint rule.
+            ---
+            """.ReplaceLineEndings("\n") + "\n";
+        var notePath = repository.PathFor(".mind/Revision/imported.md");
+        await File.WriteAllTextAsync(notePath, originalNote, ct);
+        await repository.GitAsync("add", ".mind");
+        await repository.GitAsync("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "--quiet", "-m", "Controlled imported rule");
+
+        var source = await SharedMindSourceBinding.OpenAsync(Workspace, repository.Workspace,
+            repository.PathFor(".relate/mind-reads"), binary, ct: ct);
+        await using var process = await RelateProcess.StartAsync(new(binary, repository.PathFor(".relate/store")), ct);
+        await using var store = await RelateMindStore.OpenAsync(process.Driver, new(Workspace,
+            MindDirectory: source.MindDirectory, RelateBinaryPath: binary,
+            Bootstrap: new("Controlled file composer", [], []), SharedMind: source), ct);
+        await store.ReconcileMindAsync(await source.CaptureAsync(ct), new(source.Identity, 0), ct);
+        var initial = Assert.Single((await store.ListDecisionsAsync(null, ct)));
+        Assert.Equal("imported-head", initial.Head.Id);
+        Assert.Equal(originalWords, initial.Head.Text);
+        Assert.Empty(await AllEventsAsync(store, ct));
+        const string editedWords = "An observed file edit awaits human approval.";
+        await File.WriteAllTextAsync(notePath, originalNote.Replace(originalWords, editedWords, StringComparison.Ordinal), ct);
+        var checkpoint = Assert.Single((await store.ReadSharedMindStateAsync(ct)).Sources);
+        await store.ReconcileMindAsync(await source.CaptureAsync(ct), new(source.Identity, checkpoint.Version), ct);
+        var candidate = Assert.Single((await store.ReadSharedMindStateAsync(ct)).FileCandidates);
+        Assert.Equal(MindFileCandidateState.Pending, candidate.State);
+        Assert.Equal(editedWords, candidate.ProposedText);
+        Assert.Equal(initial.Head.Id, candidate.ExpectedHead);
+        Assert.Empty(await AllEventsAsync(store, ct));
+
+        await using var host = await MindHost.StartAsync(store, Options(), ct);
+        var composer = new ComposerService(store, Workspace, HarnessId.None);
+        const string humanWords = "  Save café 🧭 rows and checkpoints together.\r\nKeep this exact line.  ";
+        var capturedAt = DateTimeOffset.UtcNow;
+        var approved = await composer.ApproveAsync(candidate.Id, "file-human-words", humanWords, capturedAt, ct);
+        Assert.NotEqual(candidate.Id, approved.Id);
+        Assert.NotEqual(initial.Head.Id, approved.Id);
+        Assert.Equal(humanWords, approved.Text);
+        Assert.Equal("user-stated", approved.Basis);
+        Assert.True(approved.IsHead);
+        var records = await AllEventsAsync(store, ct);
+        Assert.Equal(2, records.Count);
+        Assert.All(records, record =>
+        {
+            Assert.Null(record.Event.Session);
+            Assert.Equal(HarnessId.None, record.Event.Harness);
+            Assert.Equal(Observed.Observed, record.Event.How);
+            Assert.Equal("committed", record.Receipt.State);
+            Assert.Equal(ProjectionDisposition.Applied, record.Metadata.Projection);
+        });
+        var approval = Assert.Single(records, record => record.Event.Kind == SceneKind.InputAnswered);
+        Assert.Equal(candidate.Id, approval.Event.Payload.GetProperty("Candidate").GetProperty("id").GetString());
+        Assert.False(approval.Event.Payload.TryGetProperty("PROPOSED_BY", out _));
+        Assert.False(approval.Event.Payload.TryGetProperty("SUPPORTED_BY", out _));
+        Assert.Equal(ExportStatus.Succeeded, approval.Metadata.Export);
+        Assert.Equal(approved, await composer.ApproveAsync(candidate.Id, "file-human-words", humanWords, capturedAt, ct));
+        var retried = await AllEventsAsync(store, ct);
+        Assert.Equal(records.Select(record => record.Receipt), retried.Select(record => record.Receipt));
+        Assert.Equal(records.Select(record => SceneEventJson.Serialize(record.Event)),
+            retried.Select(record => SceneEventJson.Serialize(record.Event)));
+        Assert.Equal(approved.Id, Assert.Single(await store.ListDecisionsAsync(null, ct)).Head.Id);
+        var state = await store.ReadSharedMindStateAsync(ct);
+        Assert.DoesNotContain(state.FileCandidates, item => item.State == MindFileCandidateState.Pending);
+        var originalClaim = Assert.Single(Assert.Single(state.ImportedClaims).Claims.Revisions);
+        Assert.Equal(originalWords, originalClaim.Text);
+        Assert.Equal("approved", originalClaim.State);
+        var (invented, _, _) = await process.Driver.ExecutableQuery(
+            "MATCH (n) WHERE n:Session OR n:Harness OR n:Check RETURN count(n) AS count").ExecuteAsync();
+        Assert.Equal(0L, Assert.Single(invented)["count"].As<long>());
+        var (revisions, _, _) = await process.Driver.ExecutableQuery("MATCH (r:Revision) RETURN count(r) AS count").ExecuteAsync();
+        Assert.Equal(2L, Assert.Single(revisions)["count"].As<long>());
+        var (derivations, _, _) = await process.Driver.ExecutableQuery(
+            "MATCH (r:Revision)-[:DERIVED_FROM]->(i:Interaction) RETURN r.id AS revision,i.id AS interaction,i.text AS text").ExecuteAsync();
+        var derivation = Assert.Single(derivations);
+        Assert.Equal(approved.Id, derivation["revision"].As<string>());
+        Assert.Equal("file-human-words", derivation["interaction"].As<string>());
+        Assert.Equal(humanWords, derivation["text"].As<string>());
+        var published = await source.CaptureAsync(ct);
+        Assert.Equal(humanWords, Assert.Single(published.Observed.Revisions, item => item.Id == approved.Id).Text);
+        Assert.Equal(originalWords, Assert.Single(published.Observed.Revisions, item => item.Id == initial.Head.Id).Text);
+        var scene = ReplayDocument.FromRecordedEvents(records).At(records[^1].Event.Seq);
+        Assert.Equal(approved.Id, scene.Heads["import.checkpoint"]);
+        Assert.Equal(humanWords, scene.Rules[approved.Id].Text);
+        Assert.Empty(scene.PendingProposals);
+        Assert.Empty(scene.Sessions);
+        Assert.Null(scene.Rules[approved.Id].Proposer);
+        output.WriteLine("Controlled in-process None composer: exact words, fresh result, immutable retry and same-source publication.");
+    }
+
+    [Fact]
     public async Task NativeReferenceContractPreservesRawFactsWithoutDeliveryWordsOrPrematureEnd()
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));

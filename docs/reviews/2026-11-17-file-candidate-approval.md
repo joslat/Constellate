@@ -54,3 +54,404 @@ review outcomes. Owners may now rely on the bounded brief. New implementation re
 and integration acceptance remain required. No runtime
 test is claimed for documentation/comments; the accepted base already has current platform
 proof, and changed implementation will require meaningful new regression/integration evidence.
+
+## Initial requirement regressions
+
+App owner preserves track/app and starts track/app-file-approval from exacte663df3 in its
+existing worktree. Original70946 runs one new existing-API AvaloniaFact on unchanged production;
+it terminates exit1,0passed/1failed/0skipped (150ms test duration). The imported head is visible
+and no file-candidate Revision, Session or Words was fabricated, but no selectable
+MemoryFileCandidate0 card exists. Root independently reads saved Failed1/0/1 TRX and explicit
+exit1 under the ignored App `.relate/app-file-approval/card-red` prefix. This is a genuine
+missing-behavior RED, not a compile/setup failure. App proceeds with implementation afterward.
+The worktree has no references.local.md; no reference code is needed or reused.
+
+Store owner preserves its previous branch and starts track/store-file-approval from the same
+e663df3. Original55152 runs two new real-Store requirements on unchanged production and
+terminates exit1,0passed/2failed/0skipped in16seconds. Both reach actual operational candidate
+approval and fail with "Candidate proposal does not exist" at existing LedgerCommands66.
+The cases cover fresh sessionless result/resolution/no fake nodes and A+B unresolved publication/
+reobservation/retry behavior. Private artifacts use `.relate/file-approval/file-approval-red` in
+the Store worktree. Store proceeds with implementation afterward; no green is inferred.
+
+Root adds SessionlessComposerApprovesAnObservedFileEditWithoutInventingAProposer to the real
+Host integration fixture. It prepares a committed controlled baseline, observes a file edit,
+calls actual ComposerService(None) with different exact Unicode/CRLF human words, and checks
+fresh result/canonical receipts/no fake actors/immutable retry/source publication/read-only
+presentation. It uses existing owned test infrastructure, not a business-logic double. This
+regression is authored but not yet run at this checkpoint. Local build/test operations are
+serialized between Root and both owners; original handles are retained through terminal.
+
+App70946's exact command:
+
+```powershell
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore -m:1 --filter FullyQualifiedName~FileCandidatePresentationTests --logger "trx;LogFileName=card-red.trx" --results-directory .relate/app-file-approval --logger "console;verbosity=minimal"
+```
+
+Its RED test hash isA83B216EFC82486751ED3EF4C0429E6664425B8D7690819291C752A01420F98F.
+Root independently reads Store55152's saved Failed2/0/2 TRX and exit1; both messages identify
+the missing proposal path. App and Store begin source implementation only after their REDs.
+
+Root original3197 now also terminates exit1,0passed/1failed/0skipped,7seconds test duration.
+The real committed baseline import, actual observed file candidate and ComposerService(None)
+word capture succeed; approval fails at LedgerCommands66 with the same missing-proposal error.
+This is a genuine integration RED, not a build/setup failure. Artifacts are retained under
+ignored `.relate/file-approval-integration`: host-file-approval-red.trx, host-red.log and
+host-red-exit.txt. The original RED test file hash is6352A41A3ECF5680273169558BA075217278FB5C5196748B96D41DF0C27C4E67.
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore -m:1 --filter FullyQualifiedName~SessionlessComposerApprovesAnObservedFileEditWithoutInventingAProposer --logger "trx;LogFileName=host-file-approval-red.trx" --results-directory .relate/file-approval-integration --logger "console;verbosity=minimal"
+```
+
+Afterward, Root strengthens only post-approval assertions to query the real DERIVED_FROM edge
+and exact Interaction identity/text. The already failing approval prefix is unchanged; no new
+test execution or green is inferred. Root releases the local test slot to Store, with no Root
+process left live. New code/test reviews and passing/integrated evidence remain required.
+
+## First scoped Store green and Host test-source reviews
+
+Original Store54460 terminates exit0,2passed/0failed/0skipped in24seconds. Root independently
+reads saved `file-approval-first-green.trx`/exit: Completed2/0/0,0errors/timeouts/notExecuted,
+with both actual-workspace-composer and unpublished-resolution/reobservation/retry cases Passed.
+This is initial focused evidence, not full Store or checkpoint acceptance. Store code is not yet
+frozen/reviewed; negative/type/source/race and actual restart/publication coverage are still being
+extended. Publisher/ACL/Core lifecycle and executable Contracts remain untouched in this branch.
+
+Both independent source reviews of Root's new Host integration test close without required
+findings at SHA D9D202576FC0C38B0A1AA55787E569FF7548478E8B2FDD8E5F3472DF92579D90. Correctness
+(`host_caller_correctness`) and design/privacy (`lifecycle_design_review`) verify the single
+119-line Fact, exact words/fresh result/real derivation/no fake actors/immutable receipts/source
+publication, existing owned helpers and reverse await-using cleanup. Neither performs builds,
+tests, runtime, UI or Git writes. The old-hash RED and still-unrun current post-approval assertions
+remain distinct. Store/App implementation has not been accepted by these test-only reviews.
+
+## App focused presentation/routing result
+
+App's first green attempt v1 terminates during test compilation with analyzer xUnit1051:
+new test calls require the current test cancellation token. Production compiles. No tests or
+TRX verdict ran, so this is excluded from behavioral RED/green evidence. The owner fixes only
+the fixture token arguments and runs changed-test v2 with unique artifacts.
+
+Focused v2 terminates exit0,12passed/0failed/0skipped (~1second tests,6.5seconds command). Root
+independently reads `focused-green-v2.trx` and exit: Completed12,0errors/timeouts/notExecuted,
+12 individual all-Passed outcomes. Test hash is5EA9B717BBDC23A831F7E25F35E89D9F67580B7AD4B6A09F7C576BC0A84C2A21.
+The filter remains FileCandidatePresentationTests; artifact logger prefix is focused-green-v2
+under the App worktree's ignored `.relate/app-file-approval`. Cases cover operational card/
+snapshot copy/live-history boundaries, selected-source owner admission, target-kind ID collision,
+retained None/exact-word retries versus legacy Copilot routing, nonpending/stale/resolved state,
+and truthful Inspector facts. The produced image is a controlled headless render; it does not
+claim actual Copilot/native UI. Source freeze/reviews, full App325 and a controlled real-Store
+App composer flow remain required. No broader acceptance is inferred from these port/view tests.
+
+The App owner releases its test slot; Store's original88444 now builds successfully and starts
+14 focused FileCandidateApprovalTests with unique file-approval-expanded-green artifacts.
+Retain that original through terminal. No expanded verdict is reported yet.
+
+## Observed presentation and retry corrections before freeze
+
+The App owner inspects its controlled headless PNG against the existing Night design. It shows
+the separate card/history/Inspector and truthful borrowed-route refusal, but the existing allowance
+header hard-codes GitHub Copilot even when this imported-only snapshot has no reported Session/
+harness facts. The owner changes only that caption to derive reported Session harnesses or
+"Harness · not reported", preserving owned Copilot allowance acquisition. An assertion extends
+the existing Inspector case; case count stays12. This changes source after v2, so its12pass result
+remains pre-caption-fix evidence; focusedv3 is required before freeze. No native UI is launched.
+
+Store's retry audit identifies a concrete boundary: even if its transaction returns the original
+committed file approval before staleness, the old shared outer method calls RecoverExportsAsync
+for every result. A later branch change can therefore make a committed-result retry throw during
+fresh recovery. Root records the narrow R6 disposition: after trusted composer-word authorization,
+an already committed FILE approval retry returns its exact immutable result read-only, without
+fresh source/head/note validation or export recovery. Pending intent/current metadata remain
+durable; explicit recovery remains available. A new file approval still attempts guarded
+publication, and ordinary session-proposal behavior stays unchanged. Do not infer target type
+from an ID prefix or retain mutable outer transaction-attempt state. The owner will reproduce the
+configured-export/later-branch retry failure after original88444 terminates, then fix and recheck
+with new artifacts. No source/test changes occur during the live original. This adds no port,
+schema, tool or new approval authority; final code reviews and regression evidence are required.
+
+## Expanded Store result, retry RED and corrected App result
+
+Original88444 terminates exit0,14passed/0failed/0skipped in2m42s. Root independently reads
+Completed14 with0errors/timeouts/notExecuted,14 individual all-Passed outcomes and saved exit0
+from file-approval-expanded-green artifacts. This includes actual restart/A+B resolved publication
+and the newly added negative/type/cross-source/concurrent/replay cases; it precedes the next
+committed-retry correction and is not full Store acceptance.
+
+Original81683 then reproduces the configured-export/later-branch prior-result requirement:
+exit1,0passed/1failed in13seconds. The original approval committed and published before the
+branch change; its retry reaches outer RecoverExports/binding validation and fails with
+"Shared-mind source could not be verified." Root independently reads Failed1/0/1/exit1 and
+the RecoverExportsAsync stack frame in file-approval-retry-red artifacts. The owner implements
+the accepted narrow FILE-only read-only prior-result return using persisted target provenance;
+ordinary-session recovery is unchanged. New cases cover published and pending prior results,
+both session/file competition orders, and interrupted/cancelled publication across actual restart.
+
+App focusedv3 completes directly (no running session id), exit0,12passed/0failed/0skipped,
+~1second tests/9.1seconds command. Root reads Completed12/0/0 with0errors/timeouts/notExecuted,
+12 all-Passed individual outcomes and explicit exit0 from focused-green-v3 artifacts. Its
+test hash is352F4B6F5DC25F79D0B66CC45C97ADF25FEC6BBF5D02B586333A40E690C27A61. The observed-only
+caption correction is now covered; the owner performs corrected-image read-only QA and prepares
+an exact13-path freeze. No fullApp325 or real-Store App result is inferred.
+
+With the App slot released, original Store90078 builds successfully and starts a proportional
+28-case affected run:21 FileCandidateApprovalTests plus existing issued-assumption retry,
+recorder-word refusal, approval replay, expected-head competition, immutable alias and imported-
+state/read-fence regressions. Unique artifacts use file-approval-affected under the Store worktree.
+Retain the original through terminal; no affected verdict is yet reported. Publisher/ACL production
+code and executable Contracts remain unchanged in this owner branch.
+
+## Store affected pass and App source-review finding
+
+Original Store90078 now terminates exit0,28passed/0failed/0skipped in4m9s. Root independently
+reads Completed28,0errors/timeouts/notExecuted,28 individual all-Passed outcomes and exit0;
+21 outcomes are new file-candidate cases and7 are proportional existing regressions. Published/
+pending read-only prior-result retries, both session/file admission orders and OriginalMoved/
+TargetMoved/cancel-after-commit recovery across actual restart pass. This closes only the
+affected run. Store freezes exact five-path e6d532c3c273d8d4f58011f498714f7b7f56525c atop e663df3
+for both independent source reviews. FullStore194 and coherent integration remain held.
+
+App freezes exact13-path candidate13e505d5c71c933a118c6b37fbdeef2b24e50018 frome663df3. Root
+verifies all13 manifest hashes and App/test-only scope; the worktree is clean. Independent
+design/privacy review closes without required findings, including source and controlled PNG
+inspection. No reviewer runtime/UI automation occurs.
+
+Independent correctness review identifies required P2: LiveLedgerSession131–139 checks current
+CanCompose/ComposerTarget before retained Attempt; catch161 refreshes. After actual approval
+commit plus lost acknowledgement, refresh can resolve/remove the candidate or advance HEAD.
+ReplayController33–36 and MainWindow193–197/LiveWorkflowPresentation49–50 then disable the
+original immutable-result retry even though the error promises the same interaction. Existing
+uncertain-send coverage keeps its snapshot pending and misses this transition. No other required
+finding is reported on the frozen13paths. This remains open, not deferred.
+
+App must reproduce a coherent committed/ACK-lost lifecycle transition and preserve explicit
+original kind/id/actual None route/Interaction/exact words/capture time acknowledgement retry
+without candidate resurrection or fresh obsolete/other-source/borrowed approval. Changed drafts
+or target kinds cannot reuse old authority. App receives the local test slot after Store90078
+terminates. Store performs evidence-only freeze work and both source reviews start on e6d532c3;
+App's repaired source requires both rechecks and meaningful tests. Full App325, actual Store/App
+flow, integrated replay/platforms, full B7/live/whole-track acceptance remain open.
+
+## Store source closure and App acknowledgement repair
+
+Both independent Store source reviews close without required findings at e6d532c3. Correctness
+and design/privacy verify the exact five hashes, fixed parameterized queries/existing writer,
+authority before immutable retry, persistent operational-kind routing, fresh source/note/head
+validation, exact fresh None revision/derivation and atomic resolution/source/lifecycle/canonical
+receipt. Publisher/access/Core/Contracts/schema remain unchanged. Root independently verifies
+the five hashes and protected/publisher/Core/lifecycle scope. No reviewer executes tests/runtime.
+
+Original full Store85857 now rebuilds unchanged reviewed e6d532c3 after clean-tree/hash preflight
+and starts the complete project. Expected194 is not a verdict. Private artifacts share the
+file-approval-reviewed-full prefix under the Store worktree's ignored `.relate/file-approval`.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --logger "trx;LogFileName=file-approval-reviewed-full.trx" --results-directory .relate/file-approval --logger "console;verbosity=minimal"
+```
+
+App's first acknowledgement regression attempt26031/v1 terminates0/2 at unsettled initial
+Send-button setup, before any send. It is not a valid ACK-loss RED. V2 then stops at CS8604
+test compilation with no tests. After fixture-only dispatcher/token/nullability corrections,
+ack-lost-red-v3 genuinely terminates exit1,0passed/2failed (~873ms): both cases have advanced
+HEAD, exact canonical words, available feed and resolved/removed candidate, then fail on the
+retained Send button disabled at old line194. Root reads Failed2/0/2/exit1; source remains13e505
+for this RED. Test hash isCC4849F144DEE5D14DD8F8F23E8F7332A5EE654270C0342498DB40519AFE4DC7.
+
+The narrow repair separates explicit owner-file acknowledgement retry from current fresh-target
+eligibility; Controller.CanCompose remains false for obsolete targets. Original kind/id/actual
+None composer/source/Interaction/exact words/capture time are retained, and the UI labels Retry.
+Changed words, target-kind/id changes, historical mode and automatic refresh do not acquire a
+fresh approval capability or resurrect the candidate. Original ack-lost-green-v1 then terminates
+directly exit0,14passed/0failed/0skipped (~1second tests/8.25seconds command). Root reads
+Completed14/0/0,0errors/timeouts/notExecuted,14 all-Passed individual outcomes and explicit exit0.
+These are controlled boundary/port tests, not real Store/App acceptance. The owner releases its
+test slot for Store85857 and prepares a corrected immutable source freeze. Both App code rechecks,
+full App and actual Store/App owner flow remain required; P2 is not closed solely by this green.
+
+## App correction source closure
+
+The owner freezes corrected725259a7eab936dbf7478d5c33784889cc615916, with13e505 as ancestor.
+It changes five incremental paths (LiveLedgerSession, LiveWorkflowPresentation, MainWindow,
+focused tests and component evidence); aggregate scope remains13 App/test paths frome663df3.
+Root reads the acknowledgement manifest's wrapped Files collection and independently verifies
+all13 hashes, exact freeze identity and five-path increment; the worktree is clean. An initial
+Root manifest check assumed the earlier flat-array format and is corrected without source changes.
+
+Both independent correctness and design/privacy rechecks close without required findings at
+725259a. P2 is now closed by genuine RED/green plus source review: explicit live/connected/
+available-feed owner-file acknowledgement retry retains original source/kind/id/actual None
+composer/words/Interaction/time while fresh CanCompose stays false. It cannot retarget, edit
+words, cross history/source/kind/borrowed boundaries, auto-send or resurrect a candidate. Existing
+Copilot/baseline admission and lifetime/sends serialization remain unchanged. Success/terminal
+conflict clear retained acknowledgement state. Reviewers perform no runtime/UI/Git writes.
+
+Full App327 is authorized after original Store85857 releases the sole local test slot; no
+App full command is yet claimed. FullStore, actual Store/App owner flow, Root Host green,
+integrated replay/current platforms and full B7/live/whole-track acceptance remain separate.
+
+## Complete Store result
+
+Original85857 now terminates exit0,194passed/0failed/0skipped (console4m37s). Root independently
+reads saved Completed194/0errors/timeouts/notExecuted,194 individual all-Passed outcomes,
+21 new file-candidate cases and explicit exit0 from file-approval-reviewed-full artifacts.
+The owner retains the same original throughout, with unchanged reviewed e6d532c3 code/tests;
+only component evidence changes afterward. This closes isolated Store verification, not Main
+or full file-approval checkpoint acceptance. Publisher/ACL/Core/Contracts/schema remain unchanged.
+
+The test slot is explicitly released after terminal. App is granted one complete project run
+on unchanged reviewed725259a, expected327, while Root prepares the exact accepted Store handoff
+without another runtime process. No App full or real integration result is yet reported.
+
+## Exact Store Main handoff and full App operation
+
+Accepted local child1e85931e636bd71db5af17baa2058765248a117c changes only SharedMindApproval.md
+from reviewede6d532c3. Its final note hash is681ABBD3BC61E957C6AFDD5B5DD837054CCF1A69F2F8B6D6BE64F6F4B090ADB3;
+all four source/test hashes and protected schemaE8AF remain unchanged. Root checks child scope,
+then restores exactly the five accepted paths to Main index and working tree. Entire Store
+source/test folders match the accepted child in both places. Across all src/tests/fixture/demo/
+CI, the only additional source difference is the separately reviewed Root Host regressionD9.
+No App source or other track changes are adopted accidentally. Bounded independent handoff/
+evidence checks are active; no integration runtime verdict is inferred from owner194 alone.
+
+Original App full77472 starts on clean unchanged725259a with all13 manifest hashes verified
+before execution. Build succeeds; the suite remains live, expected327 unclaimed. It holds the
+sole local test slot while Root performs source-only integration. No other Root/Store runtime,
+native UI or model activity occurs. Retain the original through terminal.
+
+Both independent final Store handoff/evidence checks now close without required findings.
+Main index/working Store folders exactly match1e85931, code/test/schema hashes remain unchanged,
+and the note-only child accurately limits194 to local controlled Windows component evidence.
+The reviewed Root Host regression is still the sole other source/test delta. No reviewer
+performs builds/tests/runtime/handle polling/Git writes; Main Host/App/replay/platform gates remain.
+
+Original App77472 remains live and reports one observed failure in the existing
+SelectedWorkspaceTests.CanonicalApprovalThenCompatibleLinkedImportKeepsPerSourceOriginsAndActualHead.
+The message is owned_git_fixture_failed at GitAsync529–530/test266, with30seconds test duration.
+This is not a terminal full-suite verdict and its cause is not yet proved. Retain the same
+original through terminal without source/test edits or unchanged rerun; then inspect saved
+TRX/log/exit and the exact safe Git failure before repair. App acceptance remains held. No
+other local runtime is started while this original owns the test slot.
+
+Read-only source narrows that observed failure to `git add .mind` at test266. GitAsync emits
+the fixed assertion only after WaitForExitAsync and both output-drain tasks return; therefore
+the child returned nonzero, rather than this being its cancellation/timeout exception. The
+helper discards numeric exit and stderr, so those facts and the exact cause remain unreported.
+No permission, timing or product-regression cause is invented. Original77472 remains live
+with no extra observed failures; preserve it before any bounded diagnostic or repair.
+
+## Terminal App full result and actual Main Host green
+
+Original App77472 now terminates exit1,326passed/1failed/0skipped (6m53s console). Root reads
+saved Failed327total with all327 executed,0errors/timeouts/notExecuted and exactly one failure:
+the canonical-compatible-linked-import Git-add fixture above. All13 reviewed source hashes
+match before/after, HEAD725259a remains unchanged. Evidence-only childfd98dedab19aca33f9874de45343c4ce4b8dd4d4
+changes only FileCandidateApproval.md; note hashB11114B2AC389D42AD7BAC1BE5E7B0FFAACDAB6511569B7A0603A759F8AB2EBB.
+The numeric Git exit and stderr remain unreported; this is not a full pass or evidence of a
+harmless flake. No unchanged full-suite rerun is made.
+
+After explicit App slot release, Root original80482 runs the already reviewed real Host
+regression against exact integrated Store1e85931. It terminates exit0,1passed/0failed/0skipped,
+12seconds console. Root reads Completed1/0/0/0errors/timeouts/notExecuted and saved exit0;
+Host testD9D20257 and Store index/working source remain unchanged. This verifies actual trusted
+None composer words, a fresh result distinct from the edited text, exact Unicode/CRLF,
+canonical receipts, real DERIVED_FROM, no fake Session/Harness/Check, immutable retry, preserved
+imported history and guarded same-source publication/read-only canonical presentation.
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore -m:1 --filter FullyQualifiedName~SessionlessComposerApprovesAnObservedFileEditWithoutInventingAProposer --logger "trx;LogFileName=host-file-approval-green.trx" --results-directory .relate/file-approval-integration --logger "console;verbosity=minimal"
+```
+
+Artifacts are host-file-approval-green.trx/host-green.log/host-green-exit.txt under the ignored
+Root integration directory. This closes the single integration regression, not full Host/App,
+actual App-owner Send or platform acceptance.
+
+Root then releases its slot and authorizes one changed-diagnostic targeted App fixture run.
+Only GitAsync observability may change: preserve args/environment/deadline/cleanup/assertions,
+report a fixed allowlisted verb/numeric exit/finite stderr category, retain original stdout/
+stderr only in a unique ignored owned-fixture artifact. No production fix, source-path/word
+leak or unchanged full rerun is authorized by missing evidence. Inspect the concrete diagnostic
+before repairing; if the targeted run passes, original cause remains unproved.
+
+## Concrete owned-fixture path diagnostic
+
+The helper-only diagnostic changes SelectedWorkspaceTests.GitAsync observability (+31/-1),
+preserving production, Git arguments/environment/deadline/cleanup and original assertions.
+Original25516 runs only the failing canonical-linked-import fixture and terminates exit1,
+0passed/1failed/0skipped in17seconds. Root reads Failed1/0/1/0errors/timeouts/notExecuted and
+explicit exit1 from linked-import-git-diagnostic-v1 artifacts. Its safe assertion identifies
+verb=add, childexit128, status=nonzero, category=path_length. The private ignored diagnostic
+retains one stderr line containing Filename too long; no raw path or words are printed here.
+The owned repository prefix length150 plus relative entry110 plus separator is261. This proves
+the changed-diagnostic attempt's path-length failure; original77472 discarded its stderr, so
+its precise cause is not retroactively claimed as certain.
+
+Root authorizes a narrow fixture-only remedy: pass core.longpaths=true to the owned test Git
+command, preferably only on Windows, alongside existing per-process settings. Keep all source/
+origin/history/head assertions, App production, user/global/local persisted configuration,
+registry/ACLs and deadlines unchanged. One changed-fixture targeted verification follows with
+unique artifacts, then both independent helper-diff reviews. There is no unchanged full rerun
+or new full327-pass claim; real App-owner flow/Main/replay/platform gates still remain.
+
+## Targeted fixture correction and next full Host gate
+
+Original36081 runs the same canonical-linked-import test with the Windows-only command-scoped
+core.longpaths option and terminates exit0,1passed/0failed/0skipped,27seconds. Root reads
+Completed1/0/0/0errors/timeouts/notExecuted and saved exit0 from linked-import-longpaths-green-v1
+artifacts. All original source/origin/history/head assertions complete. No production/config/
+deadline/cleanup assertion is weakened. This is one targeted fix proof; original77472 stays326/1
+and is not relabelled as a new successful full command.
+
+App freezes3b7a96e6eac71660408ef14eaf6914d7c3b81c17 on fd98deda, exactly two incremental paths:
+SelectedWorkspaceTests helper and FileCandidateApproval.md evidence. Helper hash is
+605372ECC1A241C7CEBF3B85C76991CD3EA2C2A43E11912B0E960244C8EDCE6A;
+note02F9997D8FF1E859AA28D10D938BB28D113AEACA42EA701B2270133A1887077E.
+Aggregate App scope is14 paths frome663df3. Root verifies all14 manifest hashes; the other12
+reviewed production/new-test files are unchanged before/after the targeted run. Both independent
+helper/evidence reviews are active. No App runtime remains active.
+
+After explicit slot release, Root original19161 rebuilds and starts the full Host suite against
+the integrated reviewed Store and Host regression. Expected210 is not yet a verdict. Artifacts
+are host-reviewed-full.trx, host-full.log and host-full-exit.txt under ignored Root integration.
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore -m:1 --logger "trx;LogFileName=host-reviewed-full.trx" --results-directory .relate/file-approval-integration --logger "console;verbosity=minimal"
+```
+
+Retain the original through terminal. Actual App-owner Send, authored replay and corrected-source
+platform evidence remain required before the whole file-approval checkpoint is accepted.
+
+## Reviewed App helper closure and coherent source assembly
+
+Both independent helper/evidence reviews close without required findings at3b7a96e. They
+verify exact two-path scope, all14 hashes, unchanged12 production/new-test files, Windows-only
+command-local Git setting, original args/environment/deadline/assertions/cleanup and bounded
+diagnostics/private ignored raw artifacts. Original full326/1 and targeted1 remain separate;
+no one-command full327 pass is claimed.
+
+Original Root19161 full Host now terminates exit0,210passed/0failed/0skipped,31seconds. Root
+reads Completed210/0errors/timeouts/notExecuted,210 individual all-Passed outcomes and saved
+exit0. Host testD9 and Store1e859 are unchanged. This run uses the old App dependency before
+the following App adoption; it is not relabelled as a unified combined-source solution result.
+
+After terminal, Root restores exactly14 accepted App paths from3b7a96e to Main index/working.
+Entire App source/test folders match the accepted tree; Store folders remain exact1e85931 and
+Root Host regression remainsD9. App source/P2/helper reviews and scoped runtime evidence support
+this source assembly. Both independent bounded App handoff checks are active. One combined
+solution build follows, then actual controlled App-owner Send and unified solution/replay/platform
+evidence. This is still the same file-approval checkpoint; no following stable-reopen package starts.
+
+Both independent final App handoff checks close without required findings: Main App index/
+working exactly matches3b7a96e, Store remains1e85931, Host testD9/schemaE8AF and expected scopes
+are unchanged. Evidence preserves326/1 plus targeted1 and Host210-before-App-adoption scope.
+No reviewer performs runtime/UI/Git writes.
+
+Original coherent build42468 terminates exit0,0warnings/0errors in14.33seconds:
+
+```powershell
+dotnet build Constellate.slnx -c Release --no-restore -m:1 --verbosity minimal
+```
+
+Saved combined-build.log/combined-build-exit.txt remain in the ignored integration directory.
+This proves the assembled reviewed source builds. It does not replace unified tests or the
+actual controlled App-owner Send. Root saves a local coherent handoff before that owner test;
+no incomplete package is pushed for platform CI at this stage.

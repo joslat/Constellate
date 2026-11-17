@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Collections.ObjectModel;
 using Constellate.Contracts;
 
 namespace Constellate.App;
@@ -43,7 +44,25 @@ public sealed class ReplayDocument
     }
 
     internal static ReplayDocument Connected(string workspace, RecordedEvent[] records, SharedMindState? mind = null) =>
-        new(records, ReplayOrigin.ConnectedLedger, workspace) { sharedMind = mind };
+        new(records, ReplayOrigin.ConnectedLedger, workspace) { sharedMind = mind is null ? null : CopyMind(mind) };
+
+    private static SharedMindState CopyMind(SharedMindState state) => state with
+    {
+        Sources = Array.AsReadOnly(state.Sources.Select(source => source with { Notes = Array.AsReadOnly(source.Notes.ToArray()) }).ToArray()),
+        FileCandidates = Array.AsReadOnly(state.FileCandidates.ToArray()),
+        ImportedClaims = Array.AsReadOnly(state.ImportedClaims.Select(imported => imported with
+        {
+            Claims = imported.Claims with
+            {
+                Decisions = Array.AsReadOnly(imported.Claims.Decisions.ToArray()),
+                Revisions = Array.AsReadOnly(imported.Claims.Revisions.ToArray()),
+                Interactions = Array.AsReadOnly(imported.Claims.Interactions.ToArray()),
+                Supersedes = Array.AsReadOnly(imported.Claims.Supersedes.ToArray()),
+                Derivations = Array.AsReadOnly(imported.Claims.Derivations.ToArray()),
+                Notes = Array.AsReadOnly(imported.Claims.Notes.ToArray())
+            }
+        }).ToArray())
+    };
 
     private ReplayDocument(RecordedEvent[] records, ReplayOrigin origin, string? emptyWorkspace = null) : this(records.Select(item => item.Event), emptyWorkspace)
     {
@@ -137,6 +156,9 @@ public sealed class ReplayScene(string workspace)
     public Dictionary<string, ArtifactNode> Artifacts { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, CheckNode> Checks { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, WordsNode> Words { get; } = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, FileCandidateNode> fileCandidates = new(StringComparer.Ordinal);
+    private IReadOnlyDictionary<string, FileCandidateNode>? readOnlyFileCandidates;
+    public IReadOnlyDictionary<string, FileCandidateNode> FileCandidates => readOnlyFileCandidates ??= new ReadOnlyDictionary<string, FileCandidateNode>(fileCandidates);
     public HashSet<string> ResolvedCandidates { get; } = new(StringComparer.Ordinal);
     public IEnumerable<RuleNode> PendingProposals => Rules.Values.Where(rule => rule.State == "proposed" &&
         rule.Proposer is not null && Heads.GetValueOrDefault(rule.Key) != rule.Id && !ResolvedCandidates.Contains(rule.Id));
@@ -220,6 +242,15 @@ public sealed class ReplayScene(string workspace)
                 }
                 Rules[rule.Id] = combined;
             }
+        }
+        foreach (var candidate in state.FileCandidates)
+        {
+            var source = state.Sources.SingleOrDefault(item => item.Identity.SourceId == candidate.SourceId && item.Identity.Workspace == Workspace);
+            var note = source?.Notes.SingleOrDefault(item => item.NoteIdentity == candidate.NoteIdentity);
+            var current = note is not null && note.Generation == candidate.NoteGeneration &&
+                note.ActiveCandidateId == candidate.Id && note.Resolution is null;
+            fileCandidates.Add(candidate.Id, new(candidate, Rules.GetValueOrDefault(candidate.ExpectedHead)?.Key,
+                source?.ObservedDigest, source?.PublishedDigest, note?.ObservedContentDigest, source?.PublicationBlocked, current));
         }
     }
 

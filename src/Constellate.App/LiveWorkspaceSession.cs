@@ -180,7 +180,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             stage = LiveWorkspaceStage.Preparation;
             await session.coding.PrepareAsync(ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
             stage = LiveWorkspaceStage.Ledger;
-            session.ledger = await LiveLedgerSession.ConnectAsync(session.store, session.host.Composer, session.Workspace, dispatch,
+            session.ledger = await LiveLedgerSession.ConnectOwnedAsync(session.store, session.host.Composer, session.Workspace, binding.Identity.SourceId, dispatch,
                 options.WorkspacePath is null ? "Live private workspace" : "Selected local repository · fresh coding run", ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             if (!session.Status.Ready) throw new IOException("Coding readiness was not confirmed.");

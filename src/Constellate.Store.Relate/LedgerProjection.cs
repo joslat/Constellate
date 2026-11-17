@@ -79,7 +79,7 @@ public sealed partial class RelateMindStore
                 await ProposeEventAsync(tx, e);
                 break;
             case SceneKind.InputAnswered:
-                return await ApproveEventAsync(tx, e);
+                return await ApproveEventAsync(tx, e, ct);
             case SceneKind.TurnEnded:
                 if (e.Session is not null) await RequireSession(tx, e.Session, e.Harness);
                 else await RequireWorkspace(tx);
@@ -169,7 +169,7 @@ public sealed partial class RelateMindStore
         await Run(tx, "CREATE (:LedgerProposal {revision:$id,key:$key,expectedHead:$expected})", new { id, key, expected = head?.Id ?? id });
     }
 
-    private async Task<bool> ApproveEventAsync(IAsyncQueryRunner tx, SceneEvent e)
+    private async Task<bool> ApproveEventAsync(IAsyncQueryRunner tx, SceneEvent e, CancellationToken ct)
     {
         var p = e.Payload;
         var key = Text(p.GetProperty("Decision"), "key");
@@ -177,6 +177,9 @@ public sealed partial class RelateMindStore
         var id = Text(r, "id");
         var candidateId = p.TryGetProperty("Candidate", out var candidateRef) ? Text(candidateRef, "id") : id;
         var interaction = Text(p.GetProperty("Interaction"), "id");
+        var file = await FileCandidateAsync(tx, candidateId);
+        if (file is not null) return await ApproveFileEventAsync(tx, e, file, ct);
+        if (e.Harness == HarnessId.None) throw Conflict(); // No canonical-only operational-candidate restoration.
         await Require(tx, "MATCH (r:Revision {id:$id}) RETURN r", candidateId);
         var proposals = await Rows(tx, "MATCH (p:LedgerProposal {revision:$id}) RETURN p.key AS key,p.expectedHead AS expected", new { id = candidateId });
         if (proposals.Count != 1 || proposals[0]["key"].As<string>() != key) throw Error(MindStoreError.Conflict, "Approval has no matching proposal.");

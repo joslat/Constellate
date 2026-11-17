@@ -14,7 +14,7 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
     private const double SceneWidth = 1000, SceneHeight = 550;
     public IReadOnlyList<string> VisibleNodeIds => _targets.Select(target => target.Id).ToArray();
     internal IReadOnlyList<string> VisibleRuleCaptions => _ruleCaptions.AsReadOnly();
-    public string? PathGuidance => controller.Selection is not null && controller.Scene.Trace(controller.Selection).Count > 0
+    public string? PathGuidance => controller.LedgerSelection is not null && controller.Scene.Trace(controller.LedgerSelection).Count > 0
         ? null : ReplayNarrative.For(controller.Scene).PassingPathGuidance;
 
     public override void Render(DrawingContext context)
@@ -33,8 +33,8 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
         var current = scene.PendingProposals.LastOrDefault(rule => rule.Key == "import.checkpoint") ?? head ?? rules.LastOrDefault();
         var previous = current?.Id != head?.Id ? head : current is null ? null : scene.Predecessors(current.Id)
             .Select(id => scene.Rules.GetValueOrDefault(id)).FirstOrDefault(rule => rule is not null) ?? current;
-        var selectedPath = controller.Selection is not null && scene.Checks.ContainsKey(controller.Selection)
-            ? scene.Trace(controller.Selection).ToHashSet(StringComparer.Ordinal) : [];
+        var selectedPath = controller.LedgerSelection is not null && scene.Checks.ContainsKey(controller.LedgerSelection)
+            ? scene.Trace(controller.LedgerSelection).ToHashSet(StringComparer.Ordinal) : [];
         var stale = scene.StaleHolders("import.checkpoint").Select(session => session.Id).ToHashSet(StringComparer.Ordinal);
         const double ruleY = 105, sessionY = 280;
         Text(context, "DECISION", 72, 28, 11, Night.Muted);
@@ -143,7 +143,7 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
         var solid = rule.Basis == "user-stated";
         Shape(context, Diamond(x, y, 14), null, brush, highlight ? 2.5 : 1.5, !solid);
         if (solid) context.DrawEllipse(brush, null, new Point(x, y), 3, 3);
-        if (controller.Selection == rule.Id) Shape(context, Diamond(x, y, 21), null, Night.Text, 1.5);
+        if (controller.LedgerSelection == rule.Id) Shape(context, Diamond(x, y, 21), null, Night.Text, 1.5);
         Target(new Rect(x - 26, y - 28, 360, 68), rule.Id);
     }
     private void Target(Rect bounds, string id) => _targets.Add((bounds, id));

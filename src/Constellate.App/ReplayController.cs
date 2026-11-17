@@ -10,6 +10,9 @@ public sealed class ReplayController
     public ReplayDocument Document { get; private set; }
     public ReplayScene Scene { get; private set; }
     public string? Selection { get; private set; }
+    public ReplaySelectionKind SelectionKind { get; private set; }
+    internal string? LedgerSelection => SelectionKind == ReplaySelectionKind.LedgerItem ? Selection : null;
+    private string? fileApprovalSource;
     public InspectorTab Tab { get; private set; }
     public ReplayView View { get; private set; }
     public bool IsConnected { get; private set; }
@@ -20,14 +23,35 @@ public sealed class ReplayController
     public string? FeedError { get; private set; }
     public string? ComposerStatus { get; private set; }
     public bool IsReplay => !IsConnected || !FollowingLive;
-    public RuleNode? ComposerCandidate => Scene.PendingProposals.FirstOrDefault(rule => rule.Id == Selection);
-    public bool CanCompose => IsConnected && FollowingLive && FeedAvailable && !IsSending && ComposerCandidate is not null;
+    public RuleNode? ComposerCandidate => Scene.PendingProposals.FirstOrDefault(rule => rule.Id == LedgerSelection);
+    public FileCandidateNode? SelectedFileCandidate => SelectionKind == ReplaySelectionKind.FileCandidate && Selection is { } id
+        ? Scene.FileCandidates.GetValueOrDefault(id) : null;
+    internal ComposerTarget? ComposerTarget => SelectionKind == ReplaySelectionKind.FileCandidate
+        ? SelectedFileCandidate is { } file ? new(SelectionKind, file.Id) : null
+        : ComposerCandidate is { } proposal ? new(SelectionKind, proposal.Id) : null;
+    internal bool CanComposeFileCandidate => SelectedFileCandidate is { IsPending: true, IsCurrentNote: true, Key: { } key } file &&
+        fileApprovalSource is not null && file.SourceId == fileApprovalSource && Scene.Heads.GetValueOrDefault(key) == file.Candidate.ExpectedHead;
+    public bool CanCompose => IsConnected && FollowingLive && FeedAvailable && !IsSending &&
+        (SelectionKind == ReplaySelectionKind.FileCandidate ? CanComposeFileCandidate : ComposerCandidate is not null);
     public string ComposerReason => !IsConnected ? "Replay is read-only. Return to a connected live workspace to answer."
         : !FollowingLive ? "Replay is read-only. Return to Live to answer."
         : !FeedAvailable ? "Ledger connection unavailable. Your draft is kept."
         : IsSending ? "Saving your exact sentence…"
+        : SelectionKind == ReplaySelectionKind.FileCandidate ? SelectedFileCandidate is { } file
+            ? FileCandidateReason(file) : "This file edit is not available at the current clock position."
         : ComposerCandidate is null ? "Select a pending proposal to answer."
         : "Send your exact sentence to approve this proposal.";
+
+    public string FileCandidateReason(FileCandidateNode file) => !IsConnected || !FollowingLive
+        ? "Replay is read-only. Return to Live to review file edits."
+        : file.Candidate.State == Constellate.Contracts.MindFileCandidateState.Resolved
+            ? "This file edit was approved. Publication is a separate recorded outcome."
+        : !file.IsPending || !file.IsCurrentNote ? "This file edit is no longer a current pending observation."
+        : file.Key is null ? "The rule for this file edit is not reported."
+        : Scene.Heads.GetValueOrDefault(file.Key) != file.Candidate.ExpectedHead ? "The rule changed. Review the current file edit before approving."
+        : fileApprovalSource is null ? "File approval is unavailable on this borrowed connection."
+        : file.SourceId != fileApprovalSource ? "This source is read-only in the selected workspace."
+        : "Only your explicit Send approves. Your exact sentence becomes a fresh revision.";
     public event EventHandler? Changed;
 
     public ReplayController(ReplayDocument document)
@@ -47,6 +71,15 @@ public sealed class ReplayController
     public void Select(string? id, InspectorTab? tab = null)
     {
         Selection = id;
+        SelectionKind = ReplaySelectionKind.LedgerItem;
+        if (tab is not null) Tab = tab.Value;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void SelectFileCandidate(string id, InspectorTab? tab = null)
+    {
+        Selection = id;
+        SelectionKind = ReplaySelectionKind.FileCandidate;
         if (tab is not null) Tab = tab.Value;
         Changed?.Invoke(this, EventArgs.Empty);
     }
@@ -75,6 +108,7 @@ public sealed class ReplayController
         Scene = Document.At(target?.Seq ?? 0);
         Selection = moment == StoryMoment.Passing ? Scene.Checks.Values.LastOrDefault(check => check.Passed)?.Id
             : Scene.Rules.Values.LastOrDefault(rule => rule.Key == "import.checkpoint")?.Id;
+        SelectionKind = ReplaySelectionKind.LedgerItem;
         Tab = moment == StoryMoment.Waiting ? InspectorTab.Conversation : InspectorTab.Inspector;
         Changed?.Invoke(this, EventArgs.Empty);
     }
@@ -87,8 +121,9 @@ public sealed class ReplayController
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    internal void Connect(string? notice)
+    internal void Connect(string? notice, string? selectedFileSource = null)
     {
+        fileApprovalSource = selectedFileSource;
         IsConnected = FeedAvailable = FollowingLive = true;
         ConnectionNotice = notice;
         Scene = Document.LiveAtFence();

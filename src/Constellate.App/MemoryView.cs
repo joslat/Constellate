@@ -37,7 +37,8 @@ public sealed class MemoryView : Grid
         content.Children.Clear();
         var scene = controller.Scene;
         var decisions = MemoryProjection.Decisions(scene);
-        count.Text = $"{decisions.Count} ledger decisions · {scene.Rules.Count} recorded revisions · {scene.Checks.Count} checks";
+        count.Text = $"{decisions.Count} ledger decisions · {scene.Rules.Count} recorded revisions · {scene.Checks.Count} checks" +
+            (scene.FileCandidates.Count == 0 ? "" : $" · {scene.FileCandidates.Count} current file edits");
         var headings = DecisionColumns();
         var labels = new[] { "KEY", "THE RULE AT THIS MOMENT", "BASIS", "GIVEN TO", "CHECK", "SINCE" };
         for (var column = 0; column < labels.Length; column++)
@@ -47,7 +48,7 @@ public sealed class MemoryView : Grid
         }
         headings.Margin = new Thickness(12,0);
         content.Children.Add(headings);
-        var selectedKey = MemoryProjection.SelectedKey(scene, controller.Selection);
+        var selectedKey = controller.SelectedFileCandidate?.Key ?? MemoryProjection.SelectedKey(scene, controller.LedgerSelection);
         var decisionIndex = 0;
         foreach (var decision in decisions)
         {
@@ -92,6 +93,27 @@ public sealed class MemoryView : Grid
             }
             content.Children.Add(cards);
         }
+        if (scene.FileCandidates.Count > 0)
+        {
+            content.Children.Add(Text("FILE EDITS · CURRENT OBSERVATIONS", 11, Night.Muted));
+            var index = 0;
+            foreach (var file in scene.FileCandidates.Values.OrderBy(item => item.SourceId, StringComparer.Ordinal)
+                .ThenBy(item => item.Candidate.NoteIdentity, StringComparer.Ordinal).ThenBy(item => item.Id, StringComparer.Ordinal))
+            {
+                var stack = new StackPanel { Spacing = 6 };
+                stack.Children.Add(Text("Edited shared file · " + (file.Key ?? "rule not reported"), 13, Night.Text));
+                stack.Children.Add(Text(file.Candidate.ProposedText, 12, Night.Text));
+                stack.Children.Add(Text("Source " + file.SourceId + " · note " + file.Candidate.NoteIdentity + " · generation " + file.Candidate.NoteGeneration, 11, Night.Secondary, true));
+                stack.Children.Add(Text("State: " + file.Candidate.State + " · " + controller.FileCandidateReason(file), 11, Night.Secondary));
+                var selectedFile = controller.SelectionKind == ReplaySelectionKind.FileCandidate && controller.Selection == file.Id;
+                var button = new Button { Name = "MemoryFileCandidate" + index++, Tag = file.Id, Content = stack,
+                    HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                    Padding = new Thickness(12), Background = selectedFile ? Night.Raised : Night.Panel,
+                    BorderBrush = selectedFile ? Night.Text : Night.Strong, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6) };
+                button.Click += (_, _) => controller.SelectFileCandidate(file.Id, InspectorTab.Conversation);
+                content.Children.Add(button);
+            }
+        }
         content.Children.Add(Text("Recipients, files and checks are recorded associations; they do not prove model use. Shared-mind file path, Git review and pin state are not reported.", 11, Night.Muted));
     }
 
@@ -119,7 +141,7 @@ public sealed class MemoryView : Grid
                 stack.Children.Add(Link((check.Passed ? "✓ " : "× ") + check.Id + (check.Rows is null ? " · rows not reported" : $" · {check.Rows} rows"), check.Id));
         }
         if (links.Artifacts.Count == 0) stack.Children.Add(Text("File association not reported", 11, Night.Muted));
-        return new Border { Child = stack, Background = Night.Panel, BorderBrush = pending ? Night.Amber : controller.Selection == rule.Id ? Night.Text : Night.Strong,
+        return new Border { Child = stack, Background = Night.Panel, BorderBrush = pending ? Night.Amber : controller.LedgerSelection == rule.Id ? Night.Text : Night.Strong,
             BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7), Padding = new Thickness(14) };
     }
 

@@ -159,7 +159,7 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
                     Text(context, mark.Label, Math.Min(x + 12, Bounds.Width - 105), y + 51, Night.Secondary, 10, 110);
                 }
                 else Diamond(context, new(x, markerY), brush);
-                if (controller.Selection == mark.Id) context.DrawEllipse(null, new Pen(Night.Text, 1), new(x, markerY), 11, 11);
+                if (controller.LedgerSelection == mark.Id) context.DrawEllipse(null, new Pen(Night.Text, 1), new(x, markerY), 11, 11);
                 if (mark.Kind is TimelineMarkKind.Artifact or TimelineMarkKind.Delivery)
                 {
                     var labelY = mark.Kind == TimelineMarkKind.Artifact ? y + 27 : y - 19;

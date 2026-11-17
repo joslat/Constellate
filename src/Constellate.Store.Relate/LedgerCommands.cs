@@ -60,8 +60,28 @@ public sealed partial class RelateMindStore
             var provenance = await Rows(tx, "MATCH (e:SceneEvent {workspace:$workspace,interaction:$interaction,composerWords:true}) RETURN e.seq AS seq", new { workspace = options.Workspace, interaction = yourWords.Id });
             if (words["author"].As<string>() != "you" || provenance.Count == 0)
                 throw Error(MindStoreError.Forbidden, "Approval requires trusted composer-origin words.");
-            var previous = await Rows(tx, "MATCH (a:LedgerApproval {candidate:$candidate,interaction:$interaction}) RETURN a.snapshot AS snapshot", new { candidate = revisionId, interaction = yourWords.Id });
-            if (previous.Count > 0) return JsonSerializer.Deserialize<Revision>(previous.Single()["snapshot"].As<string>())!;
+            var previous = await Rows(tx, "MATCH (a:LedgerApproval {candidate:$candidate,interaction:$interaction}) RETURN a.snapshot AS snapshot,a.targetKind AS targetKind", new { candidate = revisionId, interaction = yourWords.Id });
+            if (previous.Count > 0)
+            {
+                // Operational retries return the immutable authorized result; explicit recovery owns publication.
+                // The durable target kind, not the candidate ID or current mutable state, selects this behavior.
+                var prior = previous.Single();
+                return (Revision: JsonSerializer.Deserialize<Revision>(prior["snapshot"].As<string>())!, Recover: prior["targetKind"]?.ToString() != "file-candidate");
+            }
+            var file = await FileCandidateAsync(tx, revisionId);
+            if (file is not null)
+            {
+                var (_, key) = await FileCandidateSourceAsync(tx, file);
+                var id = NewId("revision:"); var fileAt = DateTimeOffset.UtcNow;
+                var fileInteraction = new { id = yourWords.Id, author = "you", text = words["text"].As<string>(), at = Date(words["at"]) };
+                var fileEvent = HostEvent(null, HarnessId.None, SceneKind.InputAnswered, new
+                {
+                    Decision = new { key }, Candidate = new { id = revisionId }, SUPERSEDES = file.ExpectedHead,
+                    Revision = new { id, fileInteraction.text, basis = "user-stated", state = "approved", at = fileAt }, Interaction = fileInteraction
+                }, "host:approval:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(revisionId + "\0" + yourWords.Id))).ToLowerInvariant(), fileAt);
+                await RecordHostAsync(tx, fileEvent, EventCapabilities.Approval, ct);
+                return (Revision: new Revision(id, fileInteraction.text, "user-stated", "approved", fileAt, true), Recover: true);
+            }
             var proposal = await Rows(tx, "MATCH (p:LedgerProposal {revision:$candidate}), (r:Revision {id:$candidate})-[:PROPOSED_BY]->(s:Session)-[:RUN_ON]->(h:Harness) RETURN p.key AS key,s.id AS session,h.id AS harness", new { candidate = revisionId });
             if (proposal.Count != 1) throw Error(MindStoreError.NotFound, "Candidate proposal does not exist.");
             var issued = await Rows(tx, "MATCH (:Packet)-[:INCLUDES]->(r:Revision {id:$id}) RETURN count(r) AS count", new { id = revisionId });
@@ -76,10 +96,10 @@ public sealed partial class RelateMindStore
                 Revision = new { id = resultId, interaction.text, basis = "user-stated", state = "approved", at }, Interaction = interaction
             }, source, at);
             await RecordHostAsync(tx, observed, EventCapabilities.Approval, ct);
-            return new Revision(resultId, interaction.text, "user-stated", "approved", at, true);
+            return (Revision: new Revision(resultId, interaction.text, "user-stated", "approved", at, true), Recover: true);
         }, ct);
-        await RecoverExportsAsync(ct);
-        return result;
+        if (result.Recover) await RecoverExportsAsync(ct);
+        return result.Revision;
     }
 
     private async Task RecordHostAsync(IAsyncQueryRunner tx, SceneEvent observed, EventCapabilities capability, CancellationToken ct)

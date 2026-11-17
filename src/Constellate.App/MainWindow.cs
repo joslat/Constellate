@@ -119,7 +119,11 @@ public sealed partial class MainWindow : Window
         var timeBorder = Surface(time, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(timeBorder, 1); center.Children.Add(timeBorder);
         var attentionContent = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(18,0) };
         attentionContent.Children.Add(_attentionText);
-        var inspect = ActionButton("Inspect proposal", () => controller.Select(Pending()?.Id, InspectorTab.Conversation));
+        var inspect = ActionButton("Inspect pending input", () =>
+        {
+            if (Pending() is { } proposal) controller.Select(proposal.Id, InspectorTab.Conversation);
+            else if (PendingFile() is { } file) { controller.SetView(ReplayView.Memory); controller.SelectFileCandidate(file.Id, InspectorTab.Conversation); }
+        });
         inspect.Classes.Add("quiet"); Grid.SetColumn(inspect, 1); attentionContent.Children.Add(inspect);
         _attention = Surface(attentionContent, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(_attention, 2); center.Children.Add(_attention);
 
@@ -171,6 +175,7 @@ public sealed partial class MainWindow : Window
     }
 
     private RuleNode? Pending() => _controller.Scene.PendingProposals.LastOrDefault();
+    private FileCandidateNode? PendingFile() => _controller.Scene.FileCandidates.Values.LastOrDefault(file => file.IsPending);
 
     private void Send()
     {
@@ -185,15 +190,22 @@ public sealed partial class MainWindow : Window
 
     private void RefreshComposer()
     {
-        var enabled = !_windowClosed && !_actionPending && _live is not null && _controller.CanCompose &&
-            (_workspace is null || _workspace.ProposalReadyForComposer);
+        var retryAvailable = _live?.CanRetryFileAcknowledgement == true;
+        var retryOnly = retryAvailable && !_controller.CanCompose;
+        var enabled = !_windowClosed && !_actionPending && _live is not null && (_controller.CanCompose || retryAvailable) &&
+            (_workspace is null || _workspace.ComposerReadyForSelection);
         _input.IsEnabled = enabled;
         _input.IsReadOnly = !enabled;
-        _send.IsEnabled = enabled && !string.IsNullOrWhiteSpace(_input.Text) && _input.Text.Length <= ContractLimits.MaxRevisionTextLength;
-        _composerTitle.Text = _controller.IsReplay ? "COMPOSER · REPLAY" : "COMPOSER · YOUR ANSWER";
+        _send.IsEnabled = enabled && !string.IsNullOrWhiteSpace(_input.Text) && _input.Text.Length <= ContractLimits.MaxRevisionTextLength &&
+            (_controller.CanCompose || _live!.MatchesFileAcknowledgement(_input.Text));
+        _send.Content = retryOnly ? "Retry" : "↑";
+        _composerTitle.Text = _controller.IsReplay ? "COMPOSER · REPLAY" : retryOnly ? "COMPOSER · ACKNOWLEDGEMENT RETRY" : "COMPOSER · YOUR ANSWER";
         _composerState.Text = _controller.ComposerStatus ?? (_controller.IsConnected ? _controller.ComposerReason : "Replay is read-only");
+        if (retryOnly) _composerState.Text = _live!.MatchesFileAcknowledgement(_input.Text ?? "")
+            ? "Retry the original approval acknowledgement with the unchanged sentence. Its interaction and capture time are retained."
+            : "The draft differs from the unconfirmed sentence. Restore its exact text to retry the original acknowledgement.";
         if (_actionPending) _composerState.Text = _actionNotice;
-        else if (_workspace is not null && _controller.CanCompose && !_workspace.ProposalReadyForComposer)
+        else if (_workspace is not null && _controller.CanCompose && !_workspace.ComposerReadyForSelection)
             _composerState.Text = "The proposal has not completed its evidence checks. Your draft is kept.";
         ToolTip.SetTip(_input, _controller.ComposerReason);
     }
@@ -202,6 +214,7 @@ public sealed partial class MainWindow : Window
     {
         var scene = _controller.Scene;
         var pending = Pending();
+        var pendingFile = PendingFile();
         var narrative = ReplayNarrative.For(scene);
         var currentContext = _workspace is not null && !_controller.IsReplay;
         var workspaceName = currentContext ? _workspace!.ConfiguredWorkspaceName : scene.WorkspaceName;
@@ -217,7 +230,7 @@ public sealed partial class MainWindow : Window
         _heading.Text = _controller.View == ReplayView.Memory ? "Workspace mind · " + workspaceName : task ?? workspaceName;
         _breadcrumb.Text = "Constellate  ›  " + workspaceName + (task is null ? "" : "  ›  " + task);
         _subtitle.Text = _controller.View == ReplayView.Timeline ? "Sessions in time order · select a delivery, file or check"
-            : _controller.View == ReplayView.Memory ? "Ledger decisions and revision lineage · workspace scope; task relevance is not reported"
+            : _controller.View == ReplayView.Memory ? "Ledger decisions, revision lineage and current file edits · workspace scope; task relevance is not reported"
             : narrative.Summary;
         if (currentContext && _controller.View == ReplayView.Workspace && scene.Goal is null && scene.Words.Count == 0 && !scene.Checks.Values.Any(check => check.Passed))
             _subtitle.Text = _workspace!.ConfiguredTaskGoal + " · current configured task";
@@ -228,9 +241,10 @@ public sealed partial class MainWindow : Window
         if (currentContext) _source.Text += "\nCurrent configured context · workspace " + _workspace!.Workspace + " · task " + task;
         _clock.Text = ReplayTime.Format(scene.At, seconds: true);
         _updating = true; _scrubber.Maximum = _controller.Document.LastSequence; _scrubber.Value = scene.Seq; _updating = false;
-        _attention.IsVisible = pending is not null;
-        _center.RowDefinitions[2].Height = new GridLength(pending is null ? 0 : 40);
-        _attentionText.Text = pending is null ? "" : "◇  Waiting on you · " + pending.Proposer + " proposes " + pending.Key;
+        _attention.IsVisible = pending is not null || pendingFile is not null;
+        _center.RowDefinitions[2].Height = new GridLength(_attention.IsVisible ? 40 : 0);
+        _attentionText.Text = pending is not null ? "◇  Waiting on you · " + pending.Proposer + " proposes " + pending.Key
+            : pendingFile is not null ? "○  Waiting on you · edited shared file · " + (pendingFile.Key ?? "rule not reported") : "";
         _control.Text = narrative.ControlSummary;
         _canvas.IsVisible = _controller.View == ReplayView.Workspace;
         _timeline.IsVisible = _controller.View == ReplayView.Timeline;
@@ -280,7 +294,12 @@ public sealed partial class MainWindow : Window
             return;
         }
         Section(_controller.Tab.ToString().ToUpperInvariant());
-        if (scene.Rules.TryGetValue(id, out var rule)) RenderRule(rule);
+        if (_controller.SelectionKind == ReplaySelectionKind.FileCandidate)
+        {
+            if (scene.FileCandidates.TryGetValue(id, out var file)) RenderFileCandidate(file);
+            else { DetailTitle(id); Detail("This file edit is not available at the current clock position."); }
+        }
+        else if (scene.Rules.TryGetValue(id, out var rule)) RenderRule(rule);
         else if (scene.Checks.TryGetValue(id, out var check)) RenderCheck(check);
         else if (scene.Sessions.TryGetValue(id, out var session)) RenderSession(session);
         else if (scene.Artifacts.TryGetValue(id, out var artifact))
@@ -343,6 +362,29 @@ public sealed partial class MainWindow : Window
                 Link(delivery.Session + " · " + delivery.Basis, delivery.Packet);
         }
         Section("CONTROL"); Detail(ReplayNarrative.For(scene).ControlSummary);
+    }
+
+    private void RenderFileCandidate(FileCandidateNode file)
+    {
+        Section("EDITED SHARED FILE · " + (file.Key ?? "rule not reported"));
+        DetailTitle(file.Candidate.ProposedText);
+        Detail(file.Id, true);
+        Detail("Operational file edit · not a revision or an agent proposal", name: "FileCandidateKindCaption");
+        Detail("Source: " + file.SourceId, true);
+        Detail("Note: " + file.Candidate.NoteIdentity + " · generation " + file.Candidate.NoteGeneration, true);
+        Detail("State: " + file.Candidate.State);
+        Link("Expected head · " + file.Candidate.ExpectedHead, file.Candidate.ExpectedHead);
+        Detail("Proposed-text digest: " + file.Candidate.TextDigest, true);
+        Detail("Observed-note digest: " + (file.ObservedNoteDigest ?? "not reported"), true);
+        Detail("Observed-source digest: " + (file.ObservedSourceDigest ?? "not reported"), true);
+        Detail("Published-source digest: " + (file.PublishedSourceDigest ?? "not reported"), true);
+        Detail("Publication blocked: " + (file.PublicationBlocked is { } blocked ? blocked ? "yes" : "no" : "not reported"));
+        Detail("Proposer, evidence, basis and observation time: not reported.");
+        if (file.Candidate.ResultRevision is { } result) Link("Approved result · " + result, result);
+        if (file.Candidate.Interaction is { } words) Link("Your recorded approval words", words);
+        Detail(_controller.FileCandidateReason(file));
+        Detail("Approval saves your exact sentence. Publication remains separate and may be blocked by another edit.");
+        Detail("File edits are discovered when this workspace opens; ledger refresh does not reread disk.");
     }
 
     private void RenderCheck(CheckNode check)

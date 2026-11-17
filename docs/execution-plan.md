@@ -12,7 +12,7 @@ recorded/backend gates are verified; the live phase is active. No whole track is
 
 **B7 shared-mind startup is the sole active implementation package**, spanning Store, Host and
 App. **The runtime/publication integration checkpoint is accepted at cfd5678; file-edit composer
-approval is next.** Reviewed test9831b1a plus note-only childfc96283 changes exactly MindPublisherTests.cs
+approval is the active checkpoint.** Reviewed test9831b1a plus note-only childfc96283 changes exactly MindPublisherTests.cs
 and its component evidence note. Production and protected schema are unchanged. Both independent
 source reviews and Main handoff checks close without findings. Affected15315 passes83/0/0;
 complete Store87329 passes173/0/0; Main focused15849 passes2/0/0. Saved TRX, logs, exit codes and
@@ -151,7 +151,7 @@ approval. Full B7 remains open. [Integration evidence](reviews/2026-11-17-startu
 | Safe configuration and explicit restoration contracts | Prerequisites and newer pointer bounds accepted; current all-platform CI passes at cfd5678 |
 | Trusted source loading, reconciliation and schema migration | Integrated runtime accepted at cfd5678; current Windows/macOS/Linux each pass1,624 |
 | Source-bound publication | Reviews/local Store173/Main2/replay and original CI44057246390 all pass; scoped prerequisite accepted |
-| Real file-edit composer approval | Now eligible; next bounded implementation checkpoint, not yet implemented |
+| Real file-edit composer approval | Store194/Host210/App14 and all source/helper/handoff reviews pass; App326+fixture1 scoped, coherent Main build0warnings/errors; actualownerflow/fullsolution/replay/platforms remain |
 | Stable workspace reopen, restart/clone and fresh-session evidence | Follows file-edit approval; required before full B7 acceptance |
 
 C7 is blocked by observed HTTP402/QuotaExceeded before model tools/source. F8 is blocked by

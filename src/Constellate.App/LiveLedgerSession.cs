@@ -12,6 +12,7 @@ public sealed class LiveLedgerSession : IAsyncDisposable
 {
     private readonly IMindStore store;
     private readonly ComposerService composer;
+    private readonly ComposerService? fileComposer;
     private readonly string workspace;
     private readonly Action<Action> dispatch;
     private readonly CancellationTokenSource lifetime = new();
@@ -23,20 +24,38 @@ public sealed class LiveLedgerSession : IAsyncDisposable
     private Task? reader;
     private Task? shutdown;
     private Attempt? attempt;
+    private Attempt? fileAcknowledgement;
     public ReplayController Controller { get; }
     internal IReadOnlyList<RecordedEvent> CanonicalSnapshot => Array.AsReadOnly(Volatile.Read(ref previous).ToArray());
 
-    private sealed record Attempt(string Candidate, string Words, string Interaction, DateTimeOffset CapturedAt);
+    private sealed record Attempt(ComposerTarget Target, ComposerService Route, string Words, string Interaction, DateTimeOffset CapturedAt, string? FileSource);
     public sealed record SendResult(bool Saved, string Message);
 
+    // An acknowledgement retry repeats one explicit capture, never fresh pending-target authority.
+    private Attempt? FileAcknowledgementForSelection
+    {
+        get
+        {
+            var retained = Volatile.Read(ref fileAcknowledgement);
+            return !lifetime.IsCancellationRequested && Controller.IsConnected && Controller.FollowingLive && Controller.FeedAvailable && !Controller.IsSending &&
+                retained is { Target.Kind: ReplaySelectionKind.FileCandidate } && ReferenceEquals(retained.Route, fileComposer) &&
+                Controller.SelectionKind == retained.Target.Kind && Controller.Selection == retained.Target.Id &&
+                (Controller.SelectedFileCandidate is not { } current || current.SourceId == retained.FileSource) ? retained : null;
+        }
+    }
+    internal bool CanRetryFileAcknowledgement => FileAcknowledgementForSelection is not null;
+    internal bool MatchesFileAcknowledgement(string exactWords) => FileAcknowledgementForSelection?.Words == exactWords;
+
     private LiveLedgerSession(IMindStore store, ComposerService composer, string workspace,
-        Action<Action> dispatch, RecordedEvent[] records, string? notice, SharedMindState? mind)
+        Action<Action> dispatch, RecordedEvent[] records, string? notice, SharedMindState? mind,
+        ComposerService? fileComposer = null, string? selectedFileSource = null)
     {
         this.store = store; this.composer = composer; this.workspace = workspace; this.dispatch = dispatch;
+        this.fileComposer = fileComposer;
         previous = records;
         lifecycleVersion = mind?.LifecycleVersion;
         Controller = new(ReplayDocument.Connected(workspace, records, mind));
-        Controller.Connect(notice);
+        Controller.Connect(notice, selectedFileSource);
     }
 
     /// <summary>The trusted application supplies the store and composer for the same workspace.</summary>
@@ -49,6 +68,22 @@ public sealed class LiveLedgerSession : IAsyncDisposable
         SceneEventValidation.Identifier(workspace);
         var snapshot = await ReadSnapshotAsync(store, workspace, ct).ConfigureAwait(false);
         return new(store, composer, workspace, dispatch, snapshot.Records, notice, snapshot.Mind);
+    }
+
+    /// <summary>Only the trusted owner supplies its validated selected source; borrowed connections do not gain this route.</summary>
+    internal static async Task<LiveLedgerSession> ConnectOwnedAsync(IMindStore store, ComposerService composer,
+        string workspace, string selectedFileSource, Action<Action> dispatch, string? notice = null, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(composer);
+        ArgumentNullException.ThrowIfNull(dispatch);
+        SceneEventValidation.Identifier(workspace);
+        SceneEventValidation.Identifier(selectedFileSource);
+        var snapshot = await ReadSnapshotAsync(store, workspace, ct).ConfigureAwait(false);
+        if (snapshot.Mind is null || !snapshot.Mind.Sources.Any(source => source.Identity.SourceId == selectedFileSource && source.Identity.Workspace == workspace))
+            throw new InvalidDataException("The selected shared-mind source is unavailable.");
+        return new(store, composer, workspace, dispatch, snapshot.Records, notice, snapshot.Mind,
+            new ComposerService(store, workspace, HarnessId.None), selectedFileSource);
     }
 
     public void Start(TimeSpan? interval = null)
@@ -109,31 +144,47 @@ public sealed class LiveLedgerSession : IAsyncDisposable
         if (!await sends.WaitAsync(0, ct).ConfigureAwait(false)) return new(false, "A sentence is already being saved.");
         try
         {
-            if (lifetime.IsCancellationRequested || !Controller.CanCompose || Controller.ComposerCandidate is not { } candidate)
-                return new(false, Controller.ComposerReason);
+            var retained = FileAcknowledgementForSelection;
+            var acknowledgement = retained is not null && retained.Words == exactWords;
+            if (lifetime.IsCancellationRequested || (!acknowledgement && !Controller.CanCompose))
+                return new(false, retained is not null ? "Restore the exact unconfirmed sentence to retry its original acknowledgement." : Controller.ComposerReason);
             if (string.IsNullOrWhiteSpace(exactWords) || exactWords.Length > ContractLimits.MaxRevisionTextLength)
                 return new(false, "Enter a sentence of at most 8,000 characters.");
             using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, lifetime.Token);
-            if (attempt is null || attempt.Candidate != candidate.Id || attempt.Words != exactWords)
-                attempt = new(candidate.Id, exactWords, "interaction:" + Guid.NewGuid().ToString("N"), DateTimeOffset.UtcNow);
+            if (acknowledgement) attempt = retained;
+            else
+            {
+                if (Controller.ComposerTarget is not { } target) return new(false, Controller.ComposerReason);
+                var route = target.Kind == ReplaySelectionKind.FileCandidate ? fileComposer : composer;
+                if (route is null) return new(false, "File approval is unavailable on this connection.");
+                if (attempt is null || attempt.Target != target || !ReferenceEquals(attempt.Route, route) || attempt.Words != exactWords)
+                    attempt = new(target, route, exactWords, "interaction:" + Guid.NewGuid().ToString("N"), DateTimeOffset.UtcNow,
+                        target.Kind == ReplaySelectionKind.FileCandidate ? Controller.SelectedFileCandidate!.SourceId : null);
+                Volatile.Write(ref fileAcknowledgement, null);
+            }
+            var saving = attempt!;
             Publish(() => Controller.ComposerState(true, null));
             try
             {
-                await composer.ApproveAsync(attempt.Candidate, attempt.Interaction, attempt.Words, attempt.CapturedAt, cancellation.Token).ConfigureAwait(false);
+                await saving.Route.ApproveAsync(saving.Target.Id, saving.Interaction, saving.Words, saving.CapturedAt, cancellation.Token).ConfigureAwait(false);
                 var refreshed = await RefreshAsync(cancellation.Token).ConfigureAwait(false);
                 var message = refreshed ? "Your exact sentence was saved." : "Your sentence was saved; ledger refresh is unavailable.";
                 attempt = null;
+                Volatile.Write(ref fileAcknowledgement, null);
                 Publish(() => Controller.ComposerState(false, message));
                 return new(true, message);
             }
             catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
             {
+                RetainFileAcknowledgement(saving);
                 const string message = "Saving was interrupted. Check the ledger before retrying; your draft is kept.";
                 Publish(() => Controller.ComposerState(false, message));
                 return new(false, message);
             }
             catch (Exception error)
             {
+                if (error is MindStoreException { Error: MindStoreError.Conflict }) Volatile.Write(ref fileAcknowledgement, null);
+                else RetainFileAcknowledgement(saving);
                 var message = error is MindStoreException { Error: MindStoreError.Conflict }
                     ? "The rule changed before approval. Review the current rule; your draft is kept."
                     : "Approval was not confirmed. Your draft is kept; retry uses the same interaction.";
@@ -144,6 +195,12 @@ public sealed class LiveLedgerSession : IAsyncDisposable
             }
         }
         finally { sends.Release(); }
+    }
+
+    private void RetainFileAcknowledgement(Attempt saving)
+    {
+        if (saving.Target.Kind == ReplaySelectionKind.FileCandidate && ReferenceEquals(saving.Route, fileComposer))
+            Volatile.Write(ref fileAcknowledgement, saving);
     }
 
     private void Publish(Action action)

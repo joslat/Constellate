@@ -41,4 +41,13 @@ public sealed partial class LiveWorkspaceSession
                 ledger!.Controller.ComposerCandidate?.Id == baselineProposal.Event.Payload.GetProperty("Revision").GetProperty("id").GetString();
         }
     }
+
+    internal bool ComposerReadyForSelection
+    {
+        get
+        {
+            lock (sync) return !closed && (ledger!.Controller.SelectionKind == ReplaySelectionKind.FileCandidate
+                ? ledger.Controller.CanComposeFileCandidate || ledger.CanRetryFileAcknowledgement : ProposalReadyForComposer);
+        }
+    }
 }
