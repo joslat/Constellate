@@ -522,3 +522,15 @@ contain1742 individual Passed outcomes with no non-Passed results. Store215 is a
 replay follows. Dashboard Stamp/Check finishes exit0 on the separate metadata operation38093;
 no second test/model operation starts. Full source/terminal verification and both final audit
 closures remain pending before C15 technical acceptance.
+
+### Combined Store setup counterexamples
+
+Original91238 remains active but Store now reports multiple TaskCanceledException failures in
+GitWorkspaceDiscovery.ProcessAsync/BoundedBytesAsync during repository-binding setup, before
+the affected semantic assertions. The fixed Git operation budget is5seconds. Ten earlier suites
+remain1742passed; no Store aggregate or replay verdict exists yet. Do not interpret those partial
+greens as combined acceptance. Root retains the original and preserves all output rather than
+restarting it. A read-only diagnostic agent inspects source/parallelism and proposes a measured
+next diagnostic only after original settlement; no source edit, deadline increase or native probe
+has occurred. Earlier Host/AHP and metadata operations were slower than previous runs, but load
+or scheduling causality is not measured. Current C15 technical sign-off is withheld.
