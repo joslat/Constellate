@@ -24,6 +24,16 @@ smallest package that removes the next obstacle to demonstrating the complete lo
 implements it, two independent reviewers check correctness and design, and the coordinator
 integrates and verifies it. A finished component does not close an unfinished live demonstration.
 
+Think of a track as a team or component owner, and a phase as a usable product outcome. The
+completion rule applies to the phase: we finish and review the recorded loop before accepting
+the live loop, then finish each ordered addition before starting its successor. It does not
+require every future responsibility of the Store owner to be complete before Host work begins.
+
+Review labels apply to the named, frozen increment only. A closed review means that increment's
+findings have dispositions; it does not mean the track has no unfinished or uncertain work.
+No whole track is currently accepted. Blocked tasks must retain a reason, an unblock condition
+and evidence; planned tasks instead explain their predecessors and delivery phase.
+
 | Open work | Why it belongs later | What releases it |
 |---|---|---|
 | A6: live persistence/recovery | Needs actual captured sessions, file versions and checks | C7's live source evidence, then the joint live run |
@@ -120,15 +130,29 @@ automatically. The task map is planning/readiness information, not a scheduler o
 ## Current work and small plan refinements
 
 **Current:** recorded/backend acceptance is verified; the live Copilot phase remains open.
-B7 startup is the sole active package, spanning A/B/D. The writer-ignore checkpoint at a7207de
-passes 1,447 tests on each OS. Reviewed source/A4 code is now on Main with75 Store/3 Host/replay
-passed. Corrected transaction core closes both source reviews and92 Store tests; isolated App/
-Host callers are being adapted. Composer CI44007974186 is terminal with Win/mac1,498 green and
-one Linux fixture failure; a reviewed test-only correction passes Main52 and awaits new platform
-proof. No full runtime or B7 acceptance is claimed.
-Next within B7: finish source/reconciliation/migration, then actual file-edit approval/export,
-then stable reopening/restart/clone evidence. C7 and F8 remain separately blocked. Later additions
-remain planned. The [execution tracker](execution-plan.md#current-checkpoint) is the current snapshot.
+B7 startup is the sole active package, spanning A/B/D. Integrated prerequisite source/A4/composer
+and fixture code passes CI44013107870 at74bffed: 1,509 tests on each OS plus build/freshness.
+The isolated transaction core closes both reviews and92 Store tests; the Host adapter with
+reviewed pointer bounds passes209. The App candidate passes307, but its independent reviews
+require four corrections: source-history composition, operational exclusion, private new-store
+directories and a truthful imported-rule caption. Those corrections are active. Store's
+source-bound publisher is another bounded increment within B7, based on the accepted Core/Host
+source; it does not depend on the App corrections. Main remains schema1 pending coherent
+runtime/caller integration. Neither isolated test totals nor a green prerequisite CI closes B7.
+
+The remaining B7 order is explicit:
+
+| Checkpoint | Status and exit evidence |
+|---|---|
+| Source loading, reconciliation and migration | Core/Host local gates accepted; fix and re-review App, then integrate the compatible schema/Core/Host/App and verify the integrated result |
+| Source-bound publication | Implement/review dirty-vault protection and durable per-source retry/recovery; independent of App corrections after its Core prerequisites |
+| File-edit composer approval | After runtime and publication prerequisites, prove real candidate identity, exact human words and approval/publication semantics |
+| Stable reopen and fresh sessions | Prove restart/clone/reopen without invented history or automatic approval, then close B7 with integrated/platform evidence |
+
+Only work with passed direct prerequisites is eligible. B7 still advances the current live phase
+while C7 and F8 remain externally blocked. After B7, the next live-story acceptance work still
+needs C7's actual captured source; no later addition starts merely because B7 passes.
+The [execution tracker](execution-plan.md#current-checkpoint) is the current snapshot.
 
 The plan benefits from clearer checkpoints inside this package, rather than alphabetic whole-track
 completion. Keep one implementation package active; review and integrate each working increment,

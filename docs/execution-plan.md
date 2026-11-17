@@ -20,9 +20,11 @@ Older Windows permission failures are resolved. [Sidecar evidence](reviews/2026-
 Store source seamb23e924 plus correction91e51dd closes both rechecks and an independent ten-case
 owned Git/private-CLI run with durable TRX/log/exit code. Digest framing and timestamp privacy
 findings are resolved. Source-only Main commits1481245/1a31a55 preserve the current schema/runtime
-hashes and pass all74 Store tests (original98376,25seconds); platform proof is pending.
+hashes and pass all74 Store tests (original98376,25seconds); their later integrated platform
+proof passes in44013107870 below.
 The separate transaction core805a38e plus correction0c6a845 closes both final source reviews
-after owner92/0/0. Isolated App and Host callers are being adapted before Main schema2 integration.
+after owner92/0/0. The isolated Host caller is locally accepted; App review corrections precede
+coherent Main schema2 integration.
 Original source remains untouched; no full runtime,
 composer/publication or reopening acceptance is inferred. [Store evidence](reviews/2026-11-17-shared-mind-store.md).
 
@@ -45,7 +47,9 @@ Reviewed Main74bffed originalCI44013107870 attempt1 completes success: Windows13
 macOS133804540627 and Linux133804540360 each11suites/1,509/0/0/build/freshness, Windows58 extra
 diagnostics. This accepts the composer/source/A4/fixture prerequisite gates. A newer central
 pointer-bound fix212b266 passes13 focused tests and both reviews; isolated Host basecc6edf1 with
-that fix passes fullHost209/0/0 (original63563). App final-source full verification is in progress.
+that fix passes fullHost209/0/0 (original63563). App candidate5ac5147 passes307/0/0, but both
+reviews require source-history composition/origin retention, operational exclusion, private
+new-store directories and a truthful first-rule caption; owner corrections are active.
 The Store owner now implements R7 per-source publication in its clean prepared branch; None/file
 approval remains the following increment. Main schema2/caller/platform and full B7 stay open.
 [Contract evidence](reviews/2026-11-17-sessionless-composer-contract.md).
@@ -53,8 +57,9 @@ approval remains the following increment. Main schema2/caller/platform and full 
 | B7 checkpoint | Current state |
 |---|---|
 | Safe configuration and explicit restoration contracts | Prerequisites accepted across all platforms; newer pointer bounds reviewed/local13 |
-| Trusted source loading, reconciliation and schema migration | Core92/Host209 reviews and local proofs closed; App final verification; coherent Main/schema2 integration pending |
-| Real file-edit composer approval and source-bound publication | Required next after its contract/runtime prerequisites |
+| Trusted source loading, reconciliation and schema migration | Core92/Host209 reviews and local proofs closed; four App corrections/rechecks and coherent Main/schema2 integration pending |
+| Source-bound publication | Store implementation active on accepted Core/Host base; dirty-vault and durable retry/recovery proofs required |
+| Real file-edit composer approval | Required after runtime and source-bound publication prerequisites |
 | Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
 
 C7 is blocked by observed HTTP402/QuotaExceeded before model tools/source. F8 is blocked by
