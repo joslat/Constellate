@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "d84380e8b215554abd0823cafdf7e5ddee2492dca0be9ae0121531e2099c112b",
-  "updatedAt": "2026-11-17T07:53:11.8307458+00:00",
+  "sourceFingerprint": "dbd795a7607168057a7c8bff0902400a631d93e307483d33a617fe623f77d084",
+  "updatedAt": "2026-11-17T07:59:25.3266120+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 is the only active package. Current CI fails19 Windows tests; Linux/macOS pass1,596 each. Owned publisher59218 now reproduces a DisplacedAccess refusal after a legacy-parent backup move changes permission metadata. A separate checked-parent case preserves exact source policy; creation metadata and legacy-intent/race verification are active. Original CI attribution remains unproved and strict source comparisons stay unchanged. File approval/reopening wait; no whole track is complete. C7/F8 remain blocked.",
+  "summary": "B7 is the only active package. Current CI still has19 Windows failures; Linux/macOS pass1,596 each. Creation correction passes5; topology/recovery91895 finishes10passed/1fixture cleanup failure, including passing legacy-layout and actual restart cases. Owner corrects the permission-revoking fixture and adds final late-policy/unknown-layout cases before freeze/reviews/full verification. Strict comparisons remain; no repair accepted. File approval/reopening wait. C7/F8 stay blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -130,7 +130,7 @@
     {
       "task": "B7",
       "title": "Preserve source access through the backup move",
-      "reason": "Real publisher59218 fails at DisplacedAccess; private-parent move adds Protected4096 and changes raw ACL bytes. Checked separate backup-parent native case preserves full source policy. Owner qualifies creation-time metadata handling plus late-policy/old-intent recovery; comparisons stay strict. Current CI19failure retained, original CI attribution unproved. File approval/editor/reopen wait."
+      "reason": "Creation13050 passes5; topology91895 is terminal10pass/1fixture-induced Unauthorizedcleanup, not productRED. Correct that actor fixture, finish late-policy/unknown-layout/privacy cases, then freeze/both reviews/full Store/integration/new CI. Source and existingcarrier comparisons stay strict. CurrentCI19failure retained; file approval/editor/reopen wait."
     },
     {
       "task": "C7",
@@ -147,7 +147,7 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Current CI has17 Windows Store failures. Controlled publisher59218 reproduces DisplacedAccess under an unprotected legacy parent. Separate checked backup-parent qualification preserves source policy; actual creation/race/legacy-intent correction is active, strict comparisons unchanged. Exact CI cause remains unproved; whole A/B7 remain open.",
+      "summary": "Current CI has17 Windows Store failures. Checked-parent creation passes5; topology91895 finishes10pass/1permission-revoking fixture cleanup failure. Corrected fixture and final late-policy/unknown-layout cases precede freeze/reviews/full. Strict source/carrier comparisons unchanged; whole A/B7 and exact CI attribution remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "prior stage repair reviewed/local145; current17-case follow-up not yet reviewed",
@@ -1142,6 +1142,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "Topology matrix10pass/1fixture failure; late-policy actors are being qualified",
+      "detail": "Original91895 is terminal10/1/0: legacy layouts/restarts pass; the failure is fixture-induced Unauthorizedcleanup. Focused53104 is live; two preliminary parent actors performed no write because an unmodified security object had no dirty section. Those are not productREDs. Fresh-descriptor positive readback is required next; comparisons remain strict and final freeze/reviews/full pending."
+    },
+    {
+      "title": "Creation correction passes5; topology and recovery matrix is running",
+      "detail": "Original13050 exits0/5passed/0failed/0skipped in14s; saved TRX independently confirmed. Controlled legacy publisher and ambient/native cases pass with strict source comparisons. LayoutVersion2 names the separate carrier; missing version stays legacy. Original91895 is live for11cases; late-policy/reviews/full/platforms remain pending."
+    },
     {
       "title": "Real publisher refusal reproduced; checked backup-parent qualification succeeds",
       "detail": "Original59218 exits1/0pass1fail at DisplacedAccess with+Protected4096/6ACE/rawACLdiff; stage mismatchnull. New checked-parent native case preserves exact full source policy (overall3pass1retained oldRED). First actual creation candidate36829 is2pass3fail on AI creation metadata; next bounded creation-only representation and legacy-intent/race checks are active. No source comparison relaxed or repair accepted."

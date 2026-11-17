@@ -242,6 +242,30 @@ only a fully checked unmoved legacy intent can be discarded and safely reprepare
 Affected native/publisher/race/legacy-intent checks, immutable source reviews and full/integrated
 verification remain before acceptance. No current correction is accepted or pushed.
 
+The creation-only correction13050 now terminates5passed/0failed/0skipped in14seconds:
+the actual legacy-parent publisher, ambient case and native move qualifiers pass while
+displaced-source comparisons remain strict. Root independently reads logical-parent-creation-green.trx
+as5/0/0/Completed; prior logical-backup-parent-green.trx retains the first candidate's2/3 failure.
+LayoutVersion2 now identifies the separate displaced-parent topology; a missing field denotes
+only the exact legacy layout. Original91895 then terminates10passed/1failed,exit1,57seconds
+in the11-case topology/recovery matrix. Publisher/legacy-layout/actual-child restart cases pass.
+The changed-carrier fixture revoked inherited grants to its backup and hit UnauthorizedAccess
+during owned cleanup; the owner identifies this as fixture-induced and excludes it from product
+RED evidence. Root independently reads11/10/1 and an UnauthorizedAccess/Dispose stack result.
+The fixture is being corrected to isolate the carrier-policy change without revoking data grants;
+required conflict/read-only assertions remain. Unknown-layout and late parent/source/receipt cases
+are added before the affected freeze. Existing-carrier expectations derive only from immutable
+persisted Access.Parent under explicit LayoutVersion2, with exact control/rawACL equality and
+no live-parent rederivation, recreation or setter. Reviews/full/integration remain pending.
+
+Original53104 is now live for the focused Windows cases. Two preliminary late-parent failures
+are traced to an unmodified GetAccessControl object passed back to SetAccessControl: no dirty
+access section means no actual actor write. They are excluded from product RED evidence.
+The owner retains the original operation through terminal before changing fixtures, then will
+use a fresh descriptor and require a positively changed readback before conflict assertions.
+An independent read-only correctness advisory checks topology/recovery scope while final frozen
+source reviews remain pending. Required policy/refusal assertions are not weakened.
+
 Keep source/branch checks, exact words, access protection, durable original receipts, newer
 bytes and publication fences intact. Do not reset workspace/global permissions, copy unrelated
 Host machinery, weaken conflict tests, change account/security settings or retry unchanged CI.
