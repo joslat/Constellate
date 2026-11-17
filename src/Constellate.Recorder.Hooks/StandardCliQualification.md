@@ -99,13 +99,19 @@ The same executable's narrow `bridge --connection-env CONSTELLATE_STANDARD_CONNE
 mode wraps public StdioBridge.RunAsync in-process. It atomically publishes a private
 same-run GUID/PID/creation identity before entry and a completion ACK after successful
 return and disposal. The owner watches only that private file, retains that exact
-process's SafeHandle while live, verifies creation equality, then checks its exact exit
-and ACK. It never enumerates or adopts a process by name or snapshot. A forced cleanup,
-missing identity/ACK or uncertain closure cannot qualify. This independent observation
-does not change the production adapter's descendant claim.
+process's SafeHandle while live and retains the verified run/PID/creation snapshot with
+that handle. It never enumerates or adopts a process by name or a later snapshot.
+Qualification requires that original verified identity and its actual original exit;
+missing positive identity or unobserved exit cannot qualify. Exit code and a nullable
+matching disposal ACK are separate facts. A missing ACK stays not reported and does
+not erase observed exit; it supplies no ownership and establishes no graceful disposal.
+The helper records StopRequested immediately before its own Kill attempt, never as a
+claim about the cause of exit. It still joins the same original exit task through final
+settlement. This independent observation does not change the production adapter's
+descendant claim or packet/receipt requirements.
 
 Private before/after snapshots, native raw streams, correlation and status files stay
-under ignored private runtime leaves. Console output is fixed enum/Boolean facts only;
+under ignored private runtime leaves. Console output contains only fixed scalar facts;
 exceptions, credentials, native text and rule words are not printed. The probe must exit
 successfully after CLI/bridge/Host/store/Relate disposal as well as packet correlation.
 
@@ -155,6 +161,18 @@ checks that object from actual stdin and uses its key for the real bridge call; 
 alternate-key integration case prevents silent hardcoding. Explicit alias rejection
 remains covered at both native started and completed items. This is a bounded prompt
 correction, not an auth/quota verdict or a guarantee of the next model's behavior.
+
+Root's next Codex probe at frozen `4e6795e` proved the read: native Completed and
+correlated=true, canonical two/four with exactly one matching Codex/read_decision
+ToolReturned and separate native/canonical identities. Original helper session 10025
+still exited 1 with bridgeClosed=false and qualified=false. Its bridge start identity
+was present, completion ACK absent, and Root subsequently found that exact PID/creation
+identity absent. The legacy status did not persist original handle acquisition, exit
+code or owner stop-request facts. Those historical fields remain unreported; neither
+graceful disposal nor a vendor termination mechanism is inferred. The original status
+is unchanged. Both actual reads are now proven; final owned closure/integration remain
+open. The helper-only correction separates verified original exit from the stronger
+disposal acknowledgment, preserving all production/read/correlation behavior.
 
 ## Verification
 
@@ -233,8 +251,25 @@ prompt byte assertion and all prior cases pass. All nine pre/post hashes match; 
 this evidence note changes afterward. Exact source copies, log, exit, TRX and hashes
 remain ignored in the v6 obj leaf. This command invokes no actual model mode.
 
-Both final incremental source reviews remain pending, followed by one separately
-authorized changed-source Codex probe. The unchanged Claude qualification is retained
-without rerunning it. C14 remains open until Codex qualifies.
+The v6 result covers `4e6795e` and predates the test-helper-only shutdown fact split.
+
+Windows normal-owner shutdown-facts full Hooks Release v7 (original 60176, terminal exit 0):
+
+```text
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj --configuration Release --no-restore --logger 'trx;LogFileName=standard-cli-v7-shutdown-facts-release.trx' --results-directory <obj/standard-cli-verification/v7-shutdown-facts-release> --blame-hang-timeout 2m --blame-hang-dump-type none
+Passed 73, failed 0, skipped 0; exit 0; duration 14 s.
+```
+
+All 73 individual TRX outcomes are Passed. Seven controlled added cases cover known
+nonzero exit without ACK, the owner's stop attempt followed by original exit, missing
+ownership despite an ACK, all three original-identity mismatches, and mismatched ACK.
+Existing real-bridge cases retain normal matching ACK checks and no-stop assertions.
+All ten pre/post hashes match; only this evidence note changes afterward. Production
+executable source is unchanged from `4e6795e`. Exact source copies, log, exit, TRX and
+hashes remain ignored in the v7 obj leaf. No actual model mode ran in this verification.
+
+Both final incremental source/helper review closures are required before one separately
+authorized changed-helper Codex probe. The unchanged Claude qualification is retained
+without rerunning it. C14 remains open for final owned closure and integration.
 No native UI, user store, old chat, SDK model,
 source write/full story, B7 repair, C15 work, macOS/Linux execution or hosted CI was run.

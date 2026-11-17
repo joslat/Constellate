@@ -9,8 +9,13 @@ namespace Constellate.Recorder.Hooks.Tests;
 /// <summary>Opt-in local probe, outside test discovery. Actual inference requires separate reviewed invocation.</summary>
 internal static class StandardCliQualification
 {
-    private sealed record BridgeIdentity(string Run, int Pid, long CreationTicks);
+    internal sealed record BridgeIdentity(string Run, int Pid, long CreationTicks);
     private sealed record BridgeCompletion(BridgeIdentity Identity, bool Disposed);
+    internal sealed record ObservedBridge(Process Process, BridgeIdentity Identity);
+    internal sealed record BridgeShutdown(bool IdentityMatched, bool ExitObserved, int? ExitCode, bool? DisposalAcknowledged, bool StopRequested)
+    {
+        internal bool OwnedClosed => IdentityMatched && ExitObserved;
+    }
 
     internal static async Task<int> RunAsync(string name, string executable)
     {
@@ -21,7 +26,7 @@ internal static class StandardCliQualification
             var parent = Path.Combine(StandardCliRunTests.Checkout(), "tests", "Constellate.Recorder.Hooks.Tests", "obj", "actual-standard-cli");
             Directory.CreateDirectory(parent); StandardCliLaunch.RealPath(parent);
             var root = Path.Combine(parent, "qualification-" + Guid.NewGuid().ToString("N")); CreatePrivate(root);
-            bool correlated = false; bool bridgeClosed = false; StandardCliResult? result = null;
+            bool correlated = false; var shutdown = new BridgeShutdown(false, false, null, null, false); StandardCliResult? result = null;
             await using (var fixture = await StandardCliRunTests.RealFixture.StartAsync(harness, ct, Path.Combine(root, "store")))
             {
                 var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
@@ -41,8 +46,9 @@ internal static class StandardCliQualification
                     }, ct);
                 }
                 finally { finished.TrySetResult(); }
-                using var observedBridge = await bridge;
-                if (observedBridge is not null) bridgeClosed = await CloseBridgeAsync(observedBridge, launch.Directory);
+                var observedBridge = await bridge;
+                using var retainedBridge = observedBridge?.Process;
+                shutdown = await CloseBridgeAsync(observedBridge, launch.Directory);
                 var after = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
                 await WriteNewAsync(Path.Combine(root, "after.json"), after);
                 if (result.Outcome == StandardCliOutcome.Completed && result.Observation is not null)
@@ -58,9 +64,14 @@ internal static class StandardCliQualification
                     });
                 }
             } // Actual original CLI, bridge, Host, store and pinned Relate disposal precede a successful helper exit.
-            var qualified = correlated && bridgeClosed && result is { ChildClosed: true, PipesDrained: true, Outcome: StandardCliOutcome.Completed };
-            await WriteNewAsync(Path.Combine(root, "status.json"), new { harness = name, outcome = result?.Outcome.ToString(), correlated, bridgeClosed, qualified });
-            Console.WriteLine($"qualification harness={name} outcome={result?.Outcome} correlated={correlated} bridgeClosed={bridgeClosed} qualified={qualified}");
+            var qualified = correlated && shutdown.OwnedClosed && result is { ChildClosed: true, PipesDrained: true, Outcome: StandardCliOutcome.Completed };
+            await WriteNewAsync(Path.Combine(root, "status.json"), new
+            {
+                harness = name, outcome = result?.Outcome.ToString(), correlated,
+                bridgeIdentityMatched = shutdown.IdentityMatched, bridgeExitObserved = shutdown.ExitObserved, bridgeExitCode = shutdown.ExitCode,
+                bridgeDisposalAcknowledged = shutdown.DisposalAcknowledged, bridgeStopRequested = shutdown.StopRequested, qualified
+            });
+            Console.WriteLine($"qualification harness={name} outcome={result?.Outcome} correlated={correlated} bridgeIdentityMatched={shutdown.IdentityMatched} bridgeExitObserved={shutdown.ExitObserved} bridgeExitCode={shutdown.ExitCode?.ToString() ?? "not-reported"} bridgeDisposalAcknowledged={shutdown.DisposalAcknowledged?.ToString() ?? "not-reported"} bridgeStopRequested={shutdown.StopRequested} qualified={qualified}");
             return qualified ? 0 : 1;
         }
         catch { Console.WriteLine("qualification-unavailable"); return 1; }
@@ -86,7 +97,7 @@ internal static class StandardCliQualification
         catch { return 1; } // Protocol stdout/stderr remain reserved; never print exception or return content.
     }
 
-    internal static async Task<Process?> ObserveBridgeAsync(string directory, Task finished, CancellationToken ct)
+    internal static async Task<ObservedBridge?> ObserveBridgeAsync(string directory, Task finished, CancellationToken ct)
     {
         while (!ct.IsCancellationRequested)
         {
@@ -100,7 +111,7 @@ internal static class StandardCliQualification
                 try
                 {
                     process = Process.GetProcessById(identity.Pid);
-                    if (process.StartTime.ToUniversalTime().Ticks == identity.CreationTicks) { _ = process.SafeHandle; return process; }
+                    if (process.StartTime.ToUniversalTime().Ticks == identity.CreationTicks) { _ = process.SafeHandle; return new(process, identity); }
                 }
                 catch { }
                 process?.Dispose(); return null;
@@ -111,22 +122,33 @@ internal static class StandardCliQualification
         return null;
     }
 
-    internal static async Task<bool> CloseBridgeAsync(Process process, string directory)
+    internal static async Task<BridgeShutdown> CloseBridgeAsync(ObservedBridge? observed, string directory, TimeSpan? observationTimeout = null)
     {
+        if (observed is null) return new(false, false, null, null, false);
+        var process = observed.Process; var identity = observed.Identity;
+        // Only the original positively observed handle/snapshot supplies ownership; an ACK cannot supply it.
+        if (identity.Run != Path.GetFileName(directory) || identity.Pid != process.Id ||
+            identity.CreationTicks != process.StartTime.ToUniversalTime().Ticks || process.SafeHandle.IsClosed)
+            return new(false, false, null, null, false);
         var originalExit = process.WaitForExitAsync();
+        var stopRequested = false;
         try
         {
-            await originalExit.WaitAsync(TimeSpan.FromSeconds(10));
-            var completion = await ReadAsync<BridgeCompletion>(Path.Combine(directory, "bridge-complete.json"));
-            return process.ExitCode == 0 && completion.Disposed && completion.Identity.Run == Path.GetFileName(directory) &&
-                completion.Identity.Pid == process.Id && completion.Identity.CreationTicks == process.StartTime.ToUniversalTime().Ticks;
+            await originalExit.WaitAsync(observationTimeout ?? TimeSpan.FromSeconds(10));
         }
         catch
         {
-            try { if (!process.HasExited) process.Kill(); } catch { }
-            return false;
+            try { if (!process.HasExited) { stopRequested = true; process.Kill(); } } catch { }
         }
         finally { await originalExit; } // Retain the exact handle/task until actual exit, even after bounded observation failed.
+        bool? disposalAcknowledged = null;
+        try
+        {
+            var completion = await ReadAsync<BridgeCompletion>(Path.Combine(directory, "bridge-complete.json"));
+            disposalAcknowledged = completion.Identity == identity && completion.Disposed;
+        }
+        catch { /* Missing/unreadable acknowledgment is not reported; it does not erase exact exit observation. */ }
+        return new(true, true, process.ExitCode, disposalAcknowledged, stopRequested);
     }
 
     private static async Task<T> ReadAsync<T>(string path)

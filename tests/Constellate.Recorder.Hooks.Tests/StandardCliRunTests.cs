@@ -194,9 +194,14 @@ public sealed class StandardCliRunTests
             await fixture.StartCliSessionAsync(token);
         }, ct);
         finished.SetResult();
-        using var observedBridge = await bridge;
+        var observedBridge = await bridge;
+        using var retainedBridge = observedBridge?.Process;
         Assert.NotNull(observedBridge);
-        Assert.True(await StandardCliQualification.CloseBridgeAsync(observedBridge, launch.Directory), "owned-bridge-close-unconfirmed");
+        var shutdown = await StandardCliQualification.CloseBridgeAsync(observedBridge, launch.Directory);
+        Assert.True(shutdown.IdentityMatched && shutdown.ExitObserved && shutdown.OwnedClosed, "owned-bridge-close-unconfirmed");
+        Assert.Equal(0, shutdown.ExitCode);
+        Assert.True(shutdown.DisposalAcknowledged);
+        Assert.False(shutdown.StopRequested);
         Assert.Equal(StandardCliOutcome.Completed, result.Outcome);
         Assert.Equal(0, result.ExitCode);
         Assert.True(result.ChildClosed && result.PipesDrained);
