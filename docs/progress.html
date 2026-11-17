@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "58c68b60ee5c2cc710d3b69ab345f160f0f3c28e993fc3eb1484958ad2e9a164",
-  "updatedAt": "2026-11-17T01:39:45.8772921+00:00",
+  "sourceFingerprint": "6aa617975933f89b498facc729b227bdc6904e62c71d3bde985735cc622030e8",
+  "updatedAt": "2026-11-17T02:08:24.7823235+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Current phase: live Copilot. Reviewed typed contract is pushed; platform CI running.",
-  "summary": "B7 remains sole active package. Reviewed5f71a04 is pushed; original CI43997158656 attempt1 is live on all3 OS. Local fdef978 passes1446/0/0, Contracts131, and authored21-event replay/trace/ownedcleanup. Both policy/code/absence reviews close. Platform acceptance precedes downstream implementation; schema2/None/import/reopen are not implemented. Configuration all-platform1438/full B7/C7/F8 remain distinct.",
+  "headline": "Current phase: live Copilot. Store lifecycle implementation started; real-store REDs recorded.",
+  "summary": "B7 remains sole active package. Typed contract accepted at5f71a04/all3OS1446. Store owner cleanly FFs its worktree and records2 real-Relate missing-behavior REDs. Root's isolated schema2 commit07dc0df closes both narrow reviews; main schema1 stays unchanged until coordinated runtime/callers. A implements binding/materialization/reconciliation/read fence; composer/export/reopen remain required. No full B7/C7/F8 closure.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -109,15 +109,15 @@
     ]
   },
   "ci": {
-    "revision": "d5ea0c3",
-    "passed": 1438,
+    "revision": "5f71a04",
+    "passed": 1446,
     "platforms": [
       "Windows",
       "macOS",
       "Linux"
     ],
-    "url": "https://github.com/joslat/Constellate/actions/runs/43990552428",
-    "note": "Original43990552428 attempt1 at reviewed d5ea0c3 completes success. Root decodes each OS11suites1438/0/0, Host194, build/freshness; Windows also58/0/0 initialization diagnostics. Configuration slice accepted with documented sharing/late-marker limits. Memory1 remains scaffold and Unix guards do not prove Windows semantics. Full B7 restore/reopen, actual source and live loop remain open."
+    "url": "https://github.com/joslat/Constellate/actions/runs/43997158656",
+    "note": "Original43997158656 attempt1 at reviewed5f71a04 completes success. EachOS11suites1446/0/0, Contracts131/Host194/build/freshness; Windows also58/0/0 initialization diagnostics. Typed lifecycle contract accepted, not an implemented import/migration. Memory1 remains scaffold; platform guards retain their scope. Full B7 Store/composer/reopen and actual source/live loop remain open."
   },
   "gates": [
     {
@@ -152,8 +152,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Obtain platform acceptance for the reviewed typed contract",
-      "reason": "Reviewed5f71a04 is pushed. Retain original CI43997158656 attempt1: Windows133751924703, macOS133751924405, Linux133751924730, all live. Verify exact suite/build/freshness outcomes before downstream implementation. Local1446/replay are complete. Schema2 migration/source recovery/sessionless composer remain coordinated dependencies; no later phase."
+      "title": "Implement the accepted Store lifecycle under coordinated schema2 ownership",
+      "reason": "Typed contract is accepted after both source reviews/local1446/replay/current all-platform1446. A now owns Store source/tests in its worktree; Root owns protected schema/contract and shared startup wiring. First confirm migration/source-recovery dependencies and affected callers, then meaningful real-store RED→green, reconciliation and immutable receipts. No fabricated approvals or later-phase work."
     },
     {
       "task": "C7",
@@ -170,12 +170,12 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "The core store is reviewed and integrated; live and release integrations remain.",
+      "summary": "Core ledger is verified. A now implements Store lifecycle/source materialization for the active B7 package in its owned worktree; isolated schema2 is reviewed, runtime source is not yet accepted. Actual live and release acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "accepted",
-        "design": "accepted",
-        "report": "reviews/2026-11-16-store-increment.md"
+        "correctness": "prior core accepted; B7 lifecycle implementation not yet reviewed",
+        "design": "prior core accepted; isolated schema reviewed, runtime pending",
+        "report": "reviews/2026-11-17-shared-mind-store.md"
       },
       "tasks": [
         {
@@ -293,9 +293,9 @@
       "summary": "Tools, approval and bridge are verified. B7 remains active: full Windows CI had12 Host failures; new diagnostics reproduce a flag mismatch, while macOS/Linux1386 pass. Controlled local REDs establish a distinct final AutoInherited-marker transition. Bounded correction and server bit evidence precede restoration/stable reopen.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "policy + typed contract/absence correction closed; integration pending",
-        "design": "policy + typed contract/absence correction closed; full B7 open",
-        "report": "reviews/2026-11-17-mind-restoration-contract.md"
+        "correctness": "typed contract/platform + isolated schema closed; Store implementation active",
+        "design": "policy + schema reviewed; coordinated Store/runtime work active",
+        "report": "reviews/2026-11-17-shared-mind-store.md"
       },
       "tasks": [
         {
@@ -368,18 +368,22 @@
           "id": "B7",
           "title": "Non-destructive init and connector configuration",
           "status": "active",
-          "detail": "Configuration slice accepted at reviewed d5ea0c3: both source reviews, local1438/replay and CI43990552428 each OS1438/0/0/build/freshness; Windows diagnostics58/0/0. Sharing/late-marker limits remain documented. Full B7 is open: trusted-local .mind import/reconciliation contract and real child/App stable reopening next. No native harness/model attachment is inferred from configuration.",
+          "detail": "Configuration and restoration policy/typed contract accepted. CI43997158656 at5f71a04 eachOS1446/0/0/build/freshness, Windows58/0/0; both reviews/local1446/replay/cleanup pass. Now A Store implementation with Root schema2/source-binding coordination, then composer/App stable reopen. No implemented import/migration/native attachment is inferred from data shapes; full B7 remains open.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
             "reviews/2026-11-16-workspace-initialization.md",
             "reviews/2026-11-17-inherited-permissions.md",
-            "reviews/2026-11-16-shared-mind-startup-audit.md"
+            "reviews/2026-11-16-shared-mind-startup-audit.md",
+            "tracks/A-shared-mind-lifecycle-increment.md",
+            "reviews/2026-11-17-shared-mind-store.md"
           ],
           "dependsOn": [
             "B5",
             "C2",
-            "C13"
+            "C13",
+            "A1",
+            "A5"
           ],
           "requiresGate": "backend"
         },
@@ -2476,7 +2480,7 @@
       "title": "Live Copilot loop",
       "state": "active",
       "tracks": "A / B / C / D / E / F / H",
-      "reason": "Current phase: actual Copilot source/four-chat/user evidence and saved run, full B7 initialization, plus F8 independent account-display comparison. D10/F3/F4 are verified. B7 is sole active package: reviewed backup correction eeee852 at a351b28 passes1438local/replay; new Windows acceptance is next. Latest terminalCI Unix1411each/Windows30/1partial. Restoration/stable reopen and later additions wait.",
+      "reason": "Current phase: actual Copilot source/four-chat/user evidence and saved run, full B7 initialization, plus F8 independent account-display comparison. D10/F3/F4 are verified. B7 is sole active package: configuration and typed lifecycle contract accepted with eachOS1446 CI. Store/schema2/source recovery, real composer and stable reopen are next within this phase. Later additions wait.",
       "dependsOn": [
         "backend"
       ]

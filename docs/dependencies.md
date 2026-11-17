@@ -176,6 +176,14 @@ truthful nullable baseline absence. Root fdef978 passes1,446/0/0 and authored re
 all21committed/Applied/expectedtrace/ownedcleanup. Reviewed5f71a04 is pushed; original CI43997158656
 is live on Windows133751924703/macOS133751924405/Linux133751924730. Typed contract platform
 acceptance remains before downstream use. Schema2/reconciliation/composer/reopen are still required.
+Typed contract acceptance now closes: original43997158656 at5f71a04 completes success with
+eachOS11suites1,446/0/0/build/freshness and Windows58/0/0. A's Store implementation is eligible
+within B7; protected schema2/contract and shared startup/composer changes stay Root-coordinated.
+One active package remains B7, and full live-phase acceptance is still open.
+The dashboard now explicitly gives full B7 its already-verified A1/A5 core-store predecessors
+and names A's current lifecycle work in track A's summary/review scope. That does not mark A6
+actual-live evidence done or add another active package. Source factory/runtime implementation
+is still unreviewed in the Store worktree; main retains its accepted schema1 behavior.
 The first sandbox Git ownership decline was a separate identity restriction. No global trust
 change, broad grant, recursive reset or historical-ACL reconstruction is used. See the
 [current permission review](reviews/2026-11-17-inherited-permissions.md) and

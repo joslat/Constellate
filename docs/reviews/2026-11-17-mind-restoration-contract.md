@@ -129,3 +129,33 @@ included; private sidecars/helpers/transcripts remain excluded. Original
 is observed live at that exact SHA: Windows133751924703, macOS133751924405, Linux133751924730.
 Retain those original jobs. Local test/build/replay operations are terminal; no current new
 platform result or downstream implementation is inferred. Full B7 remains open.
+
+Original macOS133751924405 completes success at5f71a04. Root decodes11suites1,446/0/0,
+Contracts131/Host194 and build/freshness. Windows-only bodies return on macOS, native Unix
+behavior remains exercised. Windows133751924703 separately passes its initialization
+prerequisite and starts full tests; original Linux133751924730 remains in full tests. No
+all-platform typed-contract acceptance or downstream implementation is claimed yet.
+
+Original Linux133751924730 completes success at5f71a04. Root decodes11suites1,446/0/0,
+Contracts131/Host194 and build/freshness; Windows-only bodies return on Linux. Only original
+Windows133751924703 remains live. No complete new Windows/all-platform or downstream acceptance.
+
+## Typed executable contract accepted
+
+Original Windows133751924703 completes success at5f71a04: Root decodes exactly11suites
+1,446/0/0, Contracts131/Host194, build/freshness and the separate initialization58/0/0
+in5.9179seconds. Earlier live-log archive404 was not a terminal job result; no retry followed.
+Original run metadata confirms43997158656 attempt1, exact head
+5f71a04ea415439351cad322caf0199ceabd524e, completed/success. Original macOS133751924405 and
+Linux133751924730 separately prove each11suites1,446/0/0/build/freshness. All jobs are terminal.
+
+The coordinator accepts the typed contract increment: both independent policy/code/absence
+reviews, Contracts131, full build0warnings/errors, local integrated1446, authored replay/owned
+cleanup and all-platform evidence are present. Memory1 remains scaffold; platform guards are
+not cross-platform execution. No store import, schema2 migration, None-harness approval or
+App reopen behavior is claimed. Those runtime changes remain required for full B7.
+
+A's Store implementation is now eligible under the accepted supplement and typed port. Root
+retains protected schema/contract and shared integration ownership. Review the coordinated
+migration/source-recovery dependencies and affected callers, then implement real-store
+regressions in the owned worktree. C7/F8, actual four-chat evidence and later phases are unchanged.

@@ -47,15 +47,29 @@ private main. Original [CI43997158656](https://github.com/joslat/Constellate/act
 attempt1 is live at that exact SHA: Windows133751924703, macOS133751924405, Linux133751924730.
 Retain those original jobs. All Root local operations are terminal; new platform acceptance
 precedes downstream implementation. Full B7 remains open.
+Original macOS133751924405 now completes11suites1,446/0/0, Contracts131/Host194 and build/
+freshness. Windows133751924703 passes its initialization prerequisite; original Windows/Linux
+full suites remain live. No current all-platform typed-contract acceptance yet.
+Original Linux133751924730 then completes11suites1,446/0/0, Contracts131/Host194 and
+build/freshness. Only original Windows133751924703 remains live; typed-contract gate stays open.
+Windows133751924703 then completes11suites1,446/0/0, Contracts131/Host194/build/freshness,
+plus initialization58/0/0. Run43997158656 attempt1 at exact5f71a04 is completed/success.
+Typed contract acceptance is closed; A's Store source/tests are now eligible under the accepted
+R1–R8 policy, coordinated with Root-owned schema2/contract and shared startup/composer changes.
+No import/migration/reopen behavior is inferred from these accepted data types.
+A now implements the [Store lifecycle increment](tracks/A-shared-mind-lifecycle-increment.md).
+Its owned real-Relate baseline records2 genuine missing-behavior REDs. Root's isolated schema2
+handoff07dc0df has both narrow source reviews closed; main's schema1 remains unchanged until
+runtime/caller integration. [Current implementation evidence](reviews/2026-11-17-shared-mind-store.md).
 
-- Latest full CI checkpoint d5ea0c3: [CI43990552428](https://github.com/joslat/Constellate/actions/runs/43990552428)
-  attempt1 completes success. Windows133729699668, macOS133729699643 and Linux133729699223 each
-  have decoded11suites1,438/0/0 plus build/freshness, including Host194. Exact command:
+- Latest full CI checkpoint5f71a04: [CI43997158656](https://github.com/joslat/Constellate/actions/runs/43997158656)
+  attempt1 completes success. Windows133751924703, macOS133751924405 and Linux133751924730 each
+  have decoded11suites1,446/0/0 plus build/freshness, including Contracts131/Host194. Exact command:
   `dotnet test Constellate.slnx --configuration Release --no-build -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger "trx;LogFilePrefix=ci"`.
   Windows also passes the initialization prerequisite58/0/0. Configuration slice acceptance is
   closed with both source reviews and documented sharing/late-marker limits. Memory1 remains scaffold.
-- Latest `./demo/replay.ps1 -Verify -Moment Passing`, original32214, exits0 with21 committed/Applied authored
-  events, only chat1 stale, the expected provenance trace and UiInitialized=false. Exact child68468 is absent.
+- Latest `./demo/replay.ps1 -Verify -Moment Passing`, original10131, exits0 with21 committed/Applied authored
+  events, only chat1 stale, the expected provenance trace and UiInitialized=false. Exact child46956 is absent.
   This is authored replay evidence, not an actual harness or recovery-check execution.
 - The corrected private qualification helper closes both reviews, builds with0 warnings/errors
   and passes nine pure cases. One actual invocation (original55491, terminal2) prepares four
