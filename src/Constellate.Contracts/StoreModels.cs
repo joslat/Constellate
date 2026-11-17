@@ -7,7 +7,8 @@ public sealed record EvidenceRef(string Check);
 public sealed record InteractionRef(string Id);
 
 public sealed record Revision(
-    string Id, string Text, string Basis, string State, DateTimeOffset At, bool IsHead = false);
+    string Id, string Text, string Basis, string State, DateTimeOffset At, bool IsHead = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SharedMindOrigin? Origin = null);
 public sealed record Packet(string Id, IReadOnlyList<Revision> Includes);
 
 public sealed record StaleHolder(

@@ -24,6 +24,14 @@ Decision, Revision, Interaction or HEAD. Reject conflicting metadata or another 
 changing anything. Preserve that configuration with a recording so an empty replay can initialize
 the same environment. The authored fixture instead carries its metadata in replay bootstrap events.
 
+The approved [shared-mind restoration supplement](../../docs/contract-decisions-mind-restore.md)
+adds a separate trusted lifecycle boundary, [ISharedMindLifecycle](SharedMindContracts.cs), not
+an extension of recorder/model bootstrap authority. Its first executable increment defines data
+and result provenance only. Restoration requires the supplement's coordinated schema2 migration,
+source validation, reconciliation and composer implementation before use; current schema1 startup
+must not infer approval/import authority from these data shapes. Existing IMindStore tools and
+ordinary live bootstrap remain unchanged.
+
 ## Nodes, properties and keys
 
 | Label | Unique identity | Other properties |

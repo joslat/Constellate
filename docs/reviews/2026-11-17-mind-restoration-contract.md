@@ -1,0 +1,74 @@
+# B7 restoration contract review
+
+17 November 2026. Scope: [R1–R8 draft](../contract-decisions-mind-restore.md), the existing
+startup audit, relevant Store/Contracts/App source and the one-line progress-fingerprint path.
+Configuration is accepted at d5ea0c3/CI43990552428, each OS1438/0/0; full B7 remains open.
+No executable contract or downstream implementation is authorized by an unreviewed draft.
+
+Initial draft SHA256: E94275B820B72E04D056D612D30D9FECE507A8531A1D526CB3F2B38EFB073B5D.
+Independent reviewers: contract_tool_review (correctness/authority) and lifecycle_design_review
+(design/privacy). Both are read-only, authored none of this draft and run no tests/CLI/store,
+SDK/model/UI or reference-project actions. Both find required changes before acceptance.
+
+## Findings and revision3 dispositions
+
+| Finding | Evidence / impact | Concrete draft correction | Status |
+|---|---|---|---|
+| Observation identity | Digest-only A→B→A returns the old A result and leaves B active | R4 adds expected checkpoint version to request identity; old retries resolve first without current mutation; new revert retires candidate | Closed in revision3 |
+| Body classification | Strict historical word-link checks reject the allowed edited head body | R3 classifies only permitted body differences first, validates preserved history/other fields and routes text into candidate data | Closed in revision3 |
+| Existing-store compatibility | "Compatible" could silently advance an existing head or guess a legacy baseline | R2/R4 initial install only into empty rule graph; nonempty registration requires every incoming fact and source-key head identical, metadata only | Closed in revision3 |
+| Dirty source versus publication | Approval of A in edited A+B can erase unapproved B on whole-vault export | R7 separates published/observed digests, blocks publication for unresolved edits/conflicts, retains approval and retryable intent | Closed in revision3 |
+| Per-note candidate identity | An unrelated note changes whole-vault digest and can recreate or reopen A | R5 uses per-note/content/head identity, durable approved-note resolution and conservative conflict for changed resolved/unpublished note | Closed in revision3 |
+| View consistency and time | Separate lifecycle/canonical reads can resurrect approved candidate or overlay current heads into historical Replay | R1 adds lifecycle version + canonical Seq fence; coherent current-only overlay, refresh/buffer on mismatch, no current overlay in Replay | Closed in revision3 |
+| Recovery/source binding | Current InitializeAsync recovers before reconciliation; path/hash can point old intent at a new branch | R4/R7 validate durable source/Git binding before any recovery/migration publication; unknown legacy source stays untouched/conflicted | Closed in revision3 |
+| Old-writer schema safety | A version1 writer ignores source-bound metadata and can publish incorrectly | R4 defines supported1→2 migration/new2 stores, preservation/unknown-version refusal and old-writer refusal of2 before writes | Closed in revision3 |
+| Scope routing | Arbitrary preserved scope would be exposed by current workspace-wide reads | R3 accepts workspace scope only; unsupported task/session/personal/unknown scope rejects | Closed in revision3 |
+| Unattributed candidate facts | File edits must not invent an agent basis/proposer to fit current approval joins | R5/R6 use typed operational candidates until real composer approval creates fresh exact-word Revision; None harness limited to genuine sessionless composer observations | Closed in revision3 |
+| Repeated edit episode | B→A→B or B→C→B reuses an obsolete candidate key when head/text return to prior values | R5 includes per-note change generation, stable across unrelated notes; new recurrence gets new ID and obsolete approval remains invalid | Closed in revision3 |
+| Source state versus live state | Real approval supersedes H, conflicting with a claim that every imported live state is immutable | R3/R6 preserve original imported state claim but permit actual authorized live supersession; reconcile/export/reopen acceptance protects both | Closed in revision3 |
+
+Both reviewers consider the separate lifecycle port on the same writer, imported/reported
+baseline provenance, bounded pinned-Relate loader and A/B/D/Root ownership appropriate. They
+accept the static progress-fingerprint addition; it does not include private `.relate` data.
+Both reviewers now close every required finding at the final revision3 hash below.
+
+Revision2 SHA25697F4805CE6D6B1BA840A978330DDA5FF534FEB7CECC584B0F6DE00BCC424E4B4
+closes all initial findings in both reviewers' whole-draft reads. It receives the two narrower
+recurrence/state findings above. Revision3 addresses those without changing the lifecycle-port,
+publication, read-fence, migration, scope or authority approach.
+
+Final policy SHA256B590FDD371D586D4736AC669F921FC36CECAAEB40AF4621C94C89A8F8152A8AE:
+both independent correctness/authority and design/privacy rechecks close with no required
+findings. They verify the recurrence generations, imported-claim/live-state distinction and
+acceptance7/11 while retaining prior publication/identity/read-fence/migration/scope boundaries.
+Source-only document/hash review; no reviewer execution. The coordinator accepts the supplement
+policy under delegated build authority. Executable types/authority/schema amendments still need
+their own review before A/B/D implementation; full B7 and the live gate remain open.
+
+## Verification scope
+
+Documentation/tooling only: Root runs `./tools/progress/Update-Progress.ps1 -Stamp`, then
+`./tools/progress/Update-Progress.ps1 -Check`, and `git diff --check`. Results are recorded with
+the current tracker. No new solution test, import, migration, store write, SDK/model or UI
+execution is claimed for drafting/review. The1438-test result belongs to accepted configuration.
+
+## First executable contract increment — pending code review
+
+Root adds SharedMindContracts.cs (the two-operation lifecycle port and bounded typed source,
+graph, operational candidate/checkpoint/receipt/fence records), optional omitted-when-null
+Revision.Origin, and authority/compatibility notes in Ledger.md/Tools.md. The code stores no
+mind, selects no database/path, publishes no event and exposes no new MCP/HTTP operation.
+Current schema1, HarnessId and composer behavior remain unchanged. Schema2 migration and the
+None-harness/sessionless approval guards are coordinated later requirements before their use;
+this data-only increment does not claim them implemented or full B7 complete.
+
+Contracts verification:
+`dotnet test tests/Constellate.Contracts.Tests/Constellate.Contracts.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"`
+terminates0:131 passed/0 failed/0 skipped. Eight new cases verify old revision JSON/approval
+snapshots omit absent Origin, exact Unicode/CRLF/offset and original-versus-live state roundtrip,
+rejection of authority-shaped origin fields, and strict candidate-state enum decoding.
+
+`dotnet build Constellate.slnx -c Release --no-restore -m:1 --verbosity minimal` original58960
+terminates0 with0 warnings/errors,18.57seconds. No live local test/build process remains.
+Independent executable-contract reviews, relevant integration tests and new platform evidence
+remain pending. No import, migration, store mutation, SDK/model, native UI or reference action.

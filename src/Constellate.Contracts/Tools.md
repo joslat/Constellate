@@ -6,6 +6,14 @@ User-approved on 16 November 2026 through P1–P9 of
 [Ledger.md](Ledger.md) defines payload schemas, graph invariants and trust.
 [IMindStore.cs](IMindStore.cs) defines ten workspace-bound operations and the result records.
 
+Revision results may include optional `Origin` from [SharedMindContracts.cs](SharedMindContracts.cs).
+It identifies reported imported history (source, baseline, digest, import id and original state),
+not a newly observed human approval. `State` is the current live projection and may legitimately
+be superseded after import. Missing Origin means supplemental origin is not reported; it does
+not prove a local approval. Existing results omit Origin when absent. The separate trusted
+ISharedMindLifecycle port is not a model tool or HTTP route; data/provenance fields grant no
+capabilities. See the [restoration policy](../../docs/contract-decisions-mind-restore.md).
+
 ## Dispatch, identity and validation
 
 One mind host dispatches MCP and local HTTP. Authenticated configuration binds the workspace;

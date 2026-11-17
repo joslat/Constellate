@@ -16,6 +16,21 @@ in both independent read-only reviews. It covers historical imported provenance,
 pinned Git baseline, atomic source-bound identity, sessionless file candidates and real composer
 approval, source-bound export recovery and stable reopen acceptance. Executable contracts and
 A implementation wait for closed policy reviews. The progress source fingerprint includes it.
+Initial reviews require concrete observation/per-note identity, dirty-export protection, source
+recovery/migration, read-fence and scope rules. Draft revision2 addresses them; the
+[review report](reviews/2026-11-17-mind-restoration-contract.md) records each disposition pending
+both independent rechecks. No executable contract, migration or import implementation has started.
+Both whole-draft revision2 reviews close the initial findings but identify candidate-episode
+recurrence and immutable-source-state versus real live supersession. Revision3 adds per-note
+change generation and explicit imported-claim/live-state separation with acceptance cases;
+both final rechecks remain before executable contracts or implementation.
+Both final policy reviews now close revision3 at B590FDD…A8AE with no required findings.
+The supplement policy is accepted; Root proceeds to the typed executable contract increment.
+That code still needs its own review before A/B/D implementation or schema2 use.
+Root's first typed increment adds ISharedMindLifecycle/data/origin/fence records and compatible
+optional Revision.Origin plus contract notes. Contracts131/0/0 and solution build0warnings/errors
+are terminal; code freeze and both independent reviews precede downstream use. Schema1/None
+harness/composer behavior are not changed by this increment. No restoration/migration is claimed.
 
 - Latest full CI checkpoint d5ea0c3: [CI43990552428](https://github.com/joslat/Constellate/actions/runs/43990552428)
   attempt1 completes success. Windows133729699668, macOS133729699643 and Linux133729699223 each
