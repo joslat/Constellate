@@ -51,16 +51,51 @@ all other control flags and ordered raw ACL bytes to match. Source/preflight/dis
 remain strict. Both independent reviewers are assessing the proposal; negative-policy and
 source-metadata-race regressions are required before acceptance.
 
+The owner's first corrected run20379 terminates21passed/0failed/0skipped. After adding real
+source-policy races, original29261 terminates27/0/0. Those cases change root, concept-directory
+or configuration policy at IntentCommitted and BeforeRename; strict source/displaced checks
+still reject the change. The owner adds original-receipt retry and default ambient-policy
+coverage, then starts affected operation63572 with durable windows-publication-affected.trx.
+Original63572 now terminates exit0:55passed/0failed/0skipped,214.2967seconds by TRX timestamps.
+It covers28 Windows access cases,22 publisher cases and five existing export/integrity cases.
+Windows-only bodies return at platform guards on Unix; a Unix runner pass does not prove those
+Windows bodies executed.
+
+## Frozen correction and final reviews
+
+The owner freezes `26894b7a2498e9d7009f710300f2fe83010cf0dd` on the isolated repair branch.
+Exactly three files differ from its clean `e23f407` base:
+
+| File | SHA256 |
+|---|---|
+| src/Constellate.Store.Relate/MindPublicationAccess.cs | 2B8C63541A626FC97778E18FAF4A98395502F9FE61CA7D4A5A8722E2CC2F0355 |
+| tests/Constellate.Store.Relate.Tests/WindowsPublicationTests.cs | 2A9FEB60BD2E35B3D630C03D56C724A16955AF0662821EB34F6729EB0A254810 |
+| src/Constellate.Store.Relate/MindPublisher.md | DF5C242429452BBF2860062B6AF68526097454B221EE053B84E63E0529636DA5 |
+
+The owner reports clean tree/index, correct scope and whitespace. Other publisher/source/schema
+code is byte-unchanged. Root separately verifies that Main's source/tests/CI still equal that
+base, so its newer progress commits introduce no source divergence. Root independently checks
+all three full hashes and the saved affected TRX:55executed/55passed/0failed/0error/0timeout/
+0notExecuted, outcomeCompleted.
+
+Both final read-only source reviews now close at26894b7 with no required findings. Correctness
+verifies the narrow predicate, unchanged source/displaced guards and original-receipt/canonical
+recovery with later-policy preservation. Design/privacy verifies cohesion, unchanged buffers,
+stage-only calls, complete negative/race coverage and fixed internal diagnostic facts without
+public API or Host coupling. Both verify exact scope/hashes/whitespace and perform no runtime
+actions. The owner is authorized to run the complete Store suite once on frozen code/tests.
+That result, coherent integration and changed-source platforms remain pending.
+
 Keep source/branch checks, exact words, access protection, durable original receipts, newer
 bytes and publication fences intact. Do not reset workspace/global permissions, copy unrelated
 Host machinery, weaken conflict tests, change account/security settings or retry unchanged CI.
 
 ## Remaining acceptance
 
-Confirm the measured policy difference and its permitted preservation semantics, implement
-the smallest correction, then run affected/full Store checks, independent correctness and
-design reviews, integrated verification and a changed-source platform run. No repair is yet
-accepted. Actual Copilot, file-candidate approval, full B7, whole-track acceptance and native
+The bounded correction, affected checks and both final source reviews are closed. Complete
+full Store verification, integrate the reviewed snapshot, then run integrated checks/replay and
+a changed-source platform run. No repair is yet integrated or platform accepted. Actual Copilot,
+file-candidate approval, full B7, whole-track acceptance and native
 manual UI checks remain unrun or open as recorded in the main tracker.
 
 ## Progress visibility

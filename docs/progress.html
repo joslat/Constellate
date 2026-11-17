@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "b14985536e750f46971013ece51a967a2dd71cce7e8503e33727f969f47ae1e0",
-  "updatedAt": "2026-11-17T06:43:01.5632179+00:00",
+  "sourceFingerprint": "d7070712a70b8ef346f3c64e9fde8ed4e3ac9da8a765a29753fe6cd20d4a6f99",
+  "updatedAt": "2026-11-17T06:50:00.7076837+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 is the only active package. The current integrated build passed all 1,568 tests on Linux and macOS, but Windows finished with 1,536 passed and 32 failed. Integration acceptance is held while the Store owner investigates publication conflicts. A bounded inherited-permission regression now reproduces locally; its relation to CI is not yet confirmed. File approval and reopening acceptance follow this repair. No whole track is complete; C7 and F8 retain explicit blockers.",
+  "summary": "B7 is the only active package. Current integrated CI still has32 Windows failures; Linux/macOS passed1,568 each. Repair26894b7 passes55 affected cases and both final source reviews now close with no required findings. Complete Store verification is next, then integration and changed-source CI. The earlier CI cause remains unconfirmed. File approval and reopening wait. No whole track is complete; C7 and F8 retain explicit blockers.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -163,7 +163,7 @@
     {
       "task": "B7",
       "title": "Repair Windows publication before advancing B7",
-      "reason": "Original CI44029394578 is terminal: Windows has 32 failures, Linux and macOS pass all 1,568 tests. Diagnose and repair the earliest publication conflict, review the correction, then verify a changed build. Three bounded inherited-permission cases reproduce locally; equivalence to CI is unconfirmed. File approval, editor and restart/clone work wait for this integration gate."
+      "reason": "Frozen correction26894b7 passes55/0/0 and both final source reviews close with no required findings. The owner proceeds to full Store on frozen code/tests; then integrate, verify and run changed-source CI. Original44029394578 remains failed with32 Windows failures. File approval, editor and restart/clone work wait."
     },
     {
       "task": "C7",
@@ -180,12 +180,12 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "The reviewed publisher passed 117 local tests. Current integrated CI then exposed 28 Store failures on Windows, with related Host/App export failures. Store-owned diagnosis is active within B7; three inherited-permission cases now reproduce locally. Linux/macOS pass. Whole A and B7 remain open.",
+      "summary": "Three-file repair26894b7 passes affected55/0/0 and both final source reviews close. Full Store verification proceeds on frozen code/tests; integration and changed-source platforms follow. Current CI still has28 Store failures on Windows. Whole A and B7 remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "prior local publisher review closed; Windows repair needs its own review",
-        "design": "prior local publisher review closed; current platform acceptance failed",
-        "report": "reviews/2026-11-17-source-bound-publisher.md"
+        "correctness": "Windows repair26894b7 source review closed; affected55 pass",
+        "design": "Windows repair26894b7 source review closed; full Store/platforms pending",
+        "report": "reviews/2026-11-17-windows-publication.md"
       },
       "tasks": [
         {
@@ -379,7 +379,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "One A/B/D package. Reviewed runtime and startup recovery are integrated. Current CI: Linux/macOS each pass 1,568 tests; Windows has 32 failures (28 Store, 2 Host, 2 App), mainly publication conflicts. Store diagnosis has a bounded local inherited-permission RED; the CI cause is not confirmed. Repair, review and changed-source verification precede file approval and restart/clone acceptance. Actual live-story evidence is separate.",
+          "detail": "One A/B/D package. Current Windows CI has32 failures (Store28, Host2, App2); Linux/macOS pass1,568 each. Correction26894b7 passes55 affected cases and both final source reviews close. Full Store on frozen code/tests, integration and new-platform verification remain. File approval and restart/clone acceptance wait for this gate. Actual live-story evidence is separate.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1175,6 +1175,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Windows repair passes55 affected cases and freezes for review",
+      "detail": "Owner63572 terminates exit0:55/0/0,214.2967seconds. Three-path candidate26894b7 preserves strict source/displaced checks and adds legacy setter, policy-race and original-receipt recovery coverage. Both final reviews are active; full Store/integration/platform acceptance remain pending. Original Windows32 failure stays recorded."
+    },
     {
       "title": "Windows integration fails; next B7 increment is held",
       "detail": "Original CI44029394578 at a747bfc finishes failed: Windows 1,536 passed / 32 failed / 0 skipped; Linux and macOS each 1,568 / 0 / 0. Store owns the publication diagnosis. Three bounded inherited-permission cases reproduce locally (original58257); correlation with CI remains unconfirmed. No unchanged CI rerun or later feature starts."
