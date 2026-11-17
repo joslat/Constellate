@@ -173,3 +173,10 @@ Original [CI44029394578](https://github.com/joslat/Constellate/actions/runs/4402
 is in progress at that exact SHA: Windows133857384316,macOS133857384414,Linux133857384006.
 Retain those original jobs; no platform verdict is inferred yet. This full11-suite run will
 provide exact-commit/platform evidence separately from the explicitly combined local coverage.
+
+Decoded original Linux133857384006 logs now confirm the exacta747bfc SHA and all11suites:
+1,568passed/0failed/0skipped (Fixture61/App313/Budget72/Checks31/Contracts169/Memory1scaffold/
+Host209/Mind6/Recorder585/Hooks4/Store117), build0warnings/errors and dashboard freshness.
+Decoded original macOS133857384414 logs also confirm exacta747bfc and all11suites/1,568/0/0,
+build0warnings/errors and freshness. Windows remains its original live job; all-platform
+acceptance is still pending.
