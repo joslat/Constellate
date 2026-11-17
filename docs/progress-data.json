@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "ea6a44d442761f9bf0c283141bec19866a3e9e55816a8eb5438c8282b21af2a9",
-  "updatedAt": "2026-11-17T07:42:59.4785002+00:00",
+  "sourceFingerprint": "d84380e8b215554abd0823cafdf7e5ddee2492dca0be9ae0121531e2099c112b",
+  "updatedAt": "2026-11-17T07:53:11.8307458+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 is the only active package. OriginalCI44037091547/a183022 finishes failed: Windows1,577 passed/19 failed (Store17/App2; Host passes209). Linux/macOS each pass1,596/build/freshness. Store-owned diagnosis is active: the ambient diagnostic captured no stage mismatch, so the first remaining refusal is unlocated. Local1,596/replay/reviews stay scoped evidence. File approval/reopening wait; no whole track is complete. C7/F8 remain blocked.",
+  "summary": "B7 is the only active package. Current CI fails19 Windows tests; Linux/macOS pass1,596 each. Owned publisher59218 now reproduces a DisplacedAccess refusal after a legacy-parent backup move changes permission metadata. A separate checked-parent case preserves exact source policy; creation metadata and legacy-intent/race verification are active. Original CI attribution remains unproved and strict source comparisons stay unchanged. File approval/reopening wait; no whole track is complete. C7/F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -129,8 +129,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Locate remaining Windows publication refusal",
-      "reason": "OriginalCI44037091547 is terminal failure: Windows1,577/19/0, Store17/App2, while Host209 passes and Linux/macOS pass1,596 each. The default-ambient safe diagnostic is null; earliest guard remains unknown. Store owner works on clean track/store-publication-guards. Measure the boundary, reproduce and repair without weakening source checks; no unchanged rerun. File approval/editor/reopen wait."
+      "title": "Preserve source access through the backup move",
+      "reason": "Real publisher59218 fails at DisplacedAccess; private-parent move adds Protected4096 and changes raw ACL bytes. Checked separate backup-parent native case preserves full source policy. Owner qualifies creation-time metadata handling plus late-policy/old-intent recovery; comparisons stay strict. Current CI19failure retained, original CI attribution unproved. File approval/editor/reopen wait."
     },
     {
       "task": "C7",
@@ -147,7 +147,7 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Current a183022 CI still fails17 Windows Store cases (128pass); Linux/macOS pass145 each. The measured stage repair and local145 remain valid scoped evidence. Follow-up diagnosis targets the earliest remaining guard; ambient diagnostic is null. Whole A and B7 stay open.",
+      "summary": "Current CI has17 Windows Store failures. Controlled publisher59218 reproduces DisplacedAccess under an unprotected legacy parent. Separate checked backup-parent qualification preserves source policy; actual creation/race/legacy-intent correction is active, strict comparisons unchanged. Exact CI cause remains unproved; whole A/B7 remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "prior stage repair reviewed/local145; current17-case follow-up not yet reviewed",
@@ -1142,6 +1142,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "Real publisher refusal reproduced; checked backup-parent qualification succeeds",
+      "detail": "Original59218 exits1/0pass1fail at DisplacedAccess with+Protected4096/6ACE/rawACLdiff; stage mismatchnull. New checked-parent native case preserves exact full source policy (overall3pass1retained oldRED). First actual creation candidate36829 is2pass3fail on AI creation metadata; next bounded creation-only representation and legacy-intent/race checks are active. No source comparison relaxed or repair accepted."
+    },
+    {
+      "title": "Bounded native move reproduces legacy-parent permission metadata change",
+      "detail": "Owner reports exit1/2pass1fail/382ms. Positive before-move source read is unchanged; own private-backup move yields control32772->36868 (+Protected4096),6ACE->6/rawACLdiff. Two current-parent controls pass. Publisher guard and CI attribution remain unproved; strict checks unchanged, finer diagnostics/reproduction active."
+    },
     {
       "title": "Windows CI finishes19 failures; Store follow-up diagnosis starts",
       "detail": "Original44037091547/a183022 is terminal failure: Windows11suites/1,577/19/0 (Store17/App2; Host209pass). Linux/macOS each1,596/0/0/build/freshness. Ambient safe diagnostic is owned_publication_access:null; earliest refusal remains unknown. Clean Store branch track/store-publication-guards starts; no weakened guards, unchanged CI rerun or later increment."

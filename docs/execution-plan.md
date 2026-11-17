@@ -14,8 +14,11 @@ recorded/backend gates are verified; the live phase is active. No whole track is
 App. **Latest platform gate: failed.** OriginalCI44037091547 attempt1 at a183022 completes
 Windows1,577passed/19failed/0skipped (Store17/App2; Host209 now passes). Linux/macOS each pass
 all11suites/1,596/0/0/build/freshness. Store-owned follow-up diagnosis is active on clean
-track/store-publication-guards at e84b96a. The ambient safe diagnostic is null, so the remaining
-first refusal is unlocated; no permission checks are broadened by assumption. Later B7 work waits.
+track/store-publication-guards at e84b96a. Owned publisher59218 reproduces DisplacedAccess:
+the private backup move adds Protected and changes raw ACL bytes under a legacy parent.
+A separate checked backup-parent qualification preserves exact source policy; creation metadata
+handling and legacy-intent/race verification are active. Original CI attribution is still
+unproved and no source/displaced comparison is broadened. Later B7 work waits.
 
 Earlier evidence: the writer-sidecar checkpoint is accepted at pusheda7207de: originalCI44004740873 attempt1
 completes success, with 1,447 passed / 0 failed / 0 skipped on each of Windows, macOS and Linux,

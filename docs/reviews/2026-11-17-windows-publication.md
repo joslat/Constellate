@@ -203,6 +203,45 @@ Host/App/Contracts/CI edit, unchanged CI rerun, model/UI or reference-project op
 by this bounded repair assignment. A genuine owned RED and smallest correct repair, review,
 affected/full and changed-source integration evidence precede acceptance.
 
+The owner's first bounded native move fixture now terminates exit1:2passed/1failed in382ms.
+Under an owned unprotected legacy checkout, the source policy is positively unchanged just
+before Directory.Move; moving it to the private backup changes control32772 to36868
+(Protected4096 added). ACE count stays6, but the ordered raw ACL differs. Ambient/current and
+legacy-source-under-current-parent controls pass. This is a genuine own-move observation,
+not yet a real publisher guard reproduction or proof of the CI cause. Exact operation/command
+and durable artifact details will be added from the owner; no repeat run is requested.
+
+The native move filter is FullyQualifiedName~OwnedDirectoryMoveRetains, with retained
+`.relate/publication-guards/guard-before-move.trx/log/-exit.txt`; that direct terminal operation
+has no numeric session ID. Root independently reads its3executed/2passed/1failed result.
+
+The real publisher now reproduces a first refusal: original59218 terminates exit1,
+0passed/1failed in6seconds, filter FullyQualifiedName~PublicationFromAnOwnedUnprotectedLegacyCheckout.
+Its retained legacy-checkout-publication-red.trx/log/-exit.txt reports DisplacedAccess15,
+AccessMismatch4, root controls32772 to36868 (+Protected4096),6ACE/lostInherited6/gained0,
+other raw ACL bytes unequal, and no stage setter mismatch. Source/pre-move checks passed.
+Root independently reads the failed1-test TRX. This identifies a controlled publisher defect;
+it does not establish the precise original CI descriptor shape or attribute every failure.
+
+Native checked-backup-parent qualification then reports3passed/1failed in444ms. The new
+separate checked-parent case passes exact creation readback and full displaced-source SDDL;
+the retained old private-parent counterexample is the sole failure. Root independently reads
+its4-test TRX. The design keeps the outer GUID envelope private and uses a separate empty
+displaced parent; sharing the stage parent could propagate recovery setters into a backup.
+
+The first actual creation candidate36829 terminates2passed/3failed. The legacy publisher
+case passes, but creation on the ambient shape clears only the parent's AutoInherited flag:
+33796 to32772, ordered ACL equal6/6 and all other controls equal. The next bounded candidate
+copies the original parent descriptor, deliberately requests that creation representation
+with AutoInherited cleared, and requires exact created-parent readback. Original descriptor
+bytes and all source/displaced comparisons remain unchanged. The carrier is created once,
+checked during recovery and never repaired around an existing backup. Old serialized paths,
+installed-target acknowledgements and exact legacy backups must retain their original meaning;
+only a fully checked unmoved legacy intent can be discarded and safely reprepared.
+
+Affected native/publisher/race/legacy-intent checks, immutable source reviews and full/integrated
+verification remain before acceptance. No current correction is accepted or pushed.
+
 Keep source/branch checks, exact words, access protection, durable original receipts, newer
 bytes and publication fences intact. Do not reset workspace/global permissions, copy unrelated
 Host machinery, weaken conflict tests, change account/security settings or retry unchanged CI.
