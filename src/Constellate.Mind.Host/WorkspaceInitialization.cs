@@ -315,7 +315,7 @@ public sealed class WorkspaceInitializationPlan
                     var desired = new FileSecurity();
                     desired.SetSecurityDescriptorBinaryForm(change.Access!, AccessControlSections.Access);
                     publisher.SetAccessControl(desired);
-                    if (!SameWindowsAccess(publisher.GetAccessControl().GetSecurityDescriptorBinaryForm(), change.Access!))
+                    if (!MatchesRestoredWindowsAccess(publisher.GetAccessControl().GetSecurityDescriptorBinaryForm(), change.Access!))
                         throw WorkspaceConfiguration.Conflict();
                 }
             }
@@ -341,6 +341,25 @@ public sealed class WorkspaceInitializationPlan
         var left = new FileSecurity(); left.SetSecurityDescriptorBinaryForm(first, AccessControlSections.Access);
         var right = new FileSecurity(); right.SetSecurityDescriptorBinaryForm(second, AccessControlSections.Access);
         return left.GetSecurityDescriptorSddlForm(AccessControlSections.Access) == right.GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+    }
+
+    [SupportedOSPlatform("windows")]
+    internal static bool MatchesRestoredWindowsAccess(byte[] observed, byte[] expected)
+    {
+        var before = new RawSecurityDescriptor(expected, 0);
+        var after = new RawSecurityDescriptor(observed, 0);
+        if (before.DiscretionaryAcl is not { } original || after.DiscretionaryAcl is not { } restored) return false;
+        if (before.ControlFlags == after.ControlFlags) return SameWindowsAccess(observed, expected);
+
+        // SetSecurityInfo can convert a legacy unprotected DACL to the current inheritance model.
+        // Only FINAL setter verification accepts that one-way marker addition; preflight and backup stay exact.
+        const ControlFlags excluded = ControlFlags.DiscretionaryAclProtected | ControlFlags.DiscretionaryAclAutoInherited |
+            ControlFlags.DiscretionaryAclAutoInheritRequired;
+        if ((before.ControlFlags & excluded) != 0 ||
+            after.ControlFlags != (before.ControlFlags | ControlFlags.DiscretionaryAclAutoInherited)) return false;
+        var originalBytes = new byte[original.BinaryLength]; original.GetBinaryForm(originalBytes, 0);
+        var restoredBytes = new byte[restored.BinaryLength]; restored.GetBinaryForm(restoredBytes, 0);
+        return originalBytes.AsSpan().SequenceEqual(restoredBytes);
     }
 
     private static void ProtectDisplaced(string path)

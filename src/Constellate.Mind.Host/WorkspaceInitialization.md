@@ -6,6 +6,11 @@ neither attachment nor a delivery. Full B7 remains open: operational `.mind` res
 stable existing-workspace App startup, C9 production hooks and actual harness attachment
 still require their separate implementation and evidence.
 
+Current Windows comparison scope: only final handle-setter verification accepts the measured
+one-way AutoInherited conversion described below. Planning, prepublication rechecks and
+displaced-backup admission remain strict. The separate Windows runner inherited-flag loss
+is still unexplained; fixed bit-delta diagnostics acquire evidence without admitting it.
+
 ## API and files
 
 `WorkspaceInitialization.PlanAsync(workspace, ct)` discovers the checkout and home checkout
@@ -325,7 +330,7 @@ closed-message assertions that avoid dumping descriptor values. Both originals a
 terminal; no tests were repeated for this documentation-only result update. No actual
 Root ACL or other files were changed, and the five Unix-only bodies still return on Windows.
 
-## Windows runner comparison diagnostics (no policy change)
+## Initial Windows runner comparison diagnostics (historical, no policy change)
 
 Original Windows CI job `133696634301` at `7c539ed` retained 12 Host failures before the
 post-replacement callback. Selected log inspection found no descriptor-shape diagnostics;
@@ -367,3 +372,73 @@ documentation-only result update. The five Unix-only bodies still return on Wind
 the new diagnostic cases are Windows-only and return on other platforms.
 Production must remain unchanged until a reviewed changed-source CI run supplies actual
 runner facts; neither a normalization nor a Windows acceptance claim is made here.
+
+## Final handle-setter conversion and additional runner facts
+
+Changed-source CI `43984561184`, Windows job `133709255160`, stopped at the early diagnostic
+with 5 passed/1 failed; the complete Windows suite did not run. The default-inherited case
+reported equal control 32772, non-null/unprotected revision-2 DACLs with three ACEs, and an
+inherited count of 3 before replacement versus 1 in the backup. Ordered types, SIDs, raw
+masks and other payload matched, while flags differed. This alone does not establish which
+flag bits changed. The original Linux/macOS jobs each passed 1386/0/0; that is separate from
+Windows acceptance and this new candidate.
+
+Three bounded local observations used the same controlled case and exact command:
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~ControlledLegacyInheritedShape --logger "console;verbosity=detailed"
+```
+
+All were direct terminal results, with no yielded session handle. Each failed one test,
+exit 1: output chunk `f954c2` (1.2449 seconds), `bb50be` (1.0300 seconds), then `a131b1`
+(0.9871 seconds). All backups retained inherited count 3, so none reproduced the server's
+3-to-1 backup transition. The first used a synthetic legacy descriptor; the second aligned
+its parent but still differed in final ordered SIDs. The third copied the actual inherited
+parent order before clearing only the legacy marker. It isolated a final setter RED:
+control 32772 became 33796, adding only `DiscretionaryAclAutoInherited` (0x0400), with exact
+ordered DACL bytes. This distinct observed conversion is not evidence for a backup allowance.
+
+Microsoft documents that [SetSecurityInfo imposes the current inheritance model and marks
+converted descriptors AutoInherited](https://learn.microsoft.com/en-us/windows/win32/secauthz/automatic-propagation-of-inheritable-aces);
+the [control definition](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-descriptor-control)
+identifies that bit as 0x0400. Final publisher verification now accepts the existing exact
+case, or only an unprotected, non-null legacy DACL gaining that one marker, with all other
+control bits and the full serialized raw DACL (revision and ordered ACE bytes) unchanged.
+Required-inheritance/protected inputs cannot use this fallback; reverse/removal and any
+other control, flag, SID, mask, order, deny, object or opaque-data difference reject. This
+is access-only setter verification, not general effective-access equivalence. It changes
+neither owner/group/SACL nor the OS marker to force equality.
+
+The same-object handle, displaced raw descriptor capture/privacy, null guard, later installed
+editor-style C isolation, and measured Move sharing limitation remain unchanged. Two real
+marker-change tests show the final-only allowance cannot authorize a concurrent change at
+preflight or backup admission. The shared `SameWindowsAccess` implementation and its original
+call sites remain strict. No current target-path setter or rollback is added.
+
+Runner diagnostics additionally report fixed `OtherFlagBitsEqual`,
+`OnlyInheritedFlagDifferences`, `LostInheritedCount` and `AddedInheritedCount`. Equal-count
+ordered ACE pairs are required; unavailable comparisons stay null. These diagnostics grant
+nothing, preserve raw snapshots privately, and print no descriptor/SID/opaque value. Synthetic
+lost/added/other/unchanged cases verify the distinction. An initial 31-case green used synthetic
+descriptor literals in theory display names; final tests use closed case names instead, so no
+descriptor text appears in those names. No actual descriptor was printed in that initial run.
+That initial scoped green used the WindowsAccessDiagnosticsTests filter/Release/`--no-restore`/
+console-normal command above: direct terminal chunk `4fee32`, exit 0, 31/0/0 in 1.7588 seconds.
+
+Final affected and full checks use:
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~WorkspaceInitializationTests|FullyQualifiedName~WindowsAccessDiagnosticsTests" --logger "console;verbosity=normal"
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-build --no-restore --logger "console;verbosity=normal"
+```
+
+Affected original `91578` settled exit 0 with 82 passed/0 failed/0 skipped (11.0857 seconds).
+Full Host original `24866` settled exit 0 with 167 passed/0 failed/0 skipped (11.1763 seconds).
+Both original tasks are terminal; no test was repeated for this documentation-only result update.
+This includes the real legacy RED-to-green, negative matrix, inherited/protected/private
+recovery, installed-C and Move-limit assertions. Five Unix-only bodies returned at Windows
+guards, so their reported passes are not Unix execution evidence. New Windows-only bodies
+likewise return on other platforms. The server flag delta remains strict and pending the
+next reviewed changed-source diagnostic CI; no Windows server/full B7 acceptance is claimed.
+No Root file/ACL, SDK/model/runtime, user profile or native UI was changed by the owner.
+The exact three-file candidate still requires independent correctness/design rechecks.
