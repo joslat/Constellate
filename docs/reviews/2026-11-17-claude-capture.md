@@ -293,3 +293,15 @@ This is partial verification and does not replace the last complete1766 baseline
 The same original97998 subsequently has ten complete suites/1718 individual passes, with no
 non-Passed outcomes. AHP585 and Hooks142 also pass at the integrated source. Store215 and the
 authored replay are still running/pending; this remains partial, not a new complete-solution total.
+
+### App adapter frozen for source review
+
+Track D freezes928a45971029e6c5bdb42dce6bbcc565d5197dd3 from1011011 in its owned worktree:
+30 paths/983insertions/94deletions, static diff --check clean. It adds separate SDK/CLI owners and
+facts, split credentials, trusted harness launch/composer/check attribution, same-receipt source
+admission, CLI-specific canonical evidence and actual harness presentation. Fourteen new controlled/
+headless cases include an explicitly synthetic cohort using real Host/Relate and inspected
+test-authored R1/R2; they do not establish actual model or human evidence. Both independent
+source reviews are underway. Exact manifest/source copies are in the App worktree's ignored
+`.relate/claude-capture-app-v1/source-freeze-hashes.json` and `before-source/`. No build, test,
+actual inference, native/manual UI or other-platform result exists for this candidate yet.
