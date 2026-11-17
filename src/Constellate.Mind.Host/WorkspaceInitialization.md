@@ -680,3 +680,41 @@ implementation reviews, full Host, shared integration and changed-source platfor
 required. No additional test run is claimed for this note-only update. Local clone success
 does not establish the CI descriptor delta, root cause or a guard fix; production admission,
 restoration and publisher-handle safety remain unchanged.
+
+### Refused Windows publication: private final containment
+
+The nested-target investigation adds the clone's exact legacy `.mind/.gitignore` shape under
+temporary and repository-local ancestry, with default and controlled legacy inheritance. It
+checks the three exact ignore lines, unchanged unrelated notes, idempotence, original/displaced
+bytes and paired private access snapshots. Four shapes pass in the first native run.
+
+Two controlled late-policy changes initially fail a NEW stronger assertion that the installed
+publisher must retain the concurrent target's policy on refusal. That was beyond the documented
+incomplete-prefix guarantee. Fixed comparison facts show native replacement already changed the
+publisher policy. These REDs are retained; they do not reproduce the old hosted counterexample.
+Review rejects copying the newer policy onto our content: a newer `.mcp.json` may remove private
+data before granting broader access. Combining those different versions would be unsafe.
+
+The chosen final-state contract is conservative. When admission fails or replacement/evidence
+capture throws, the retained publisher object is restricted to a protected current-user-only
+DACL. If replacement installed it, desired bytes can remain installed privately as an incomplete
+prefix. The actual displaced bytes/raw policy and original/desired evidence remain private;
+later targets stop. Successful admission still restores and verifies against the ORIGINAL
+planned policy, with the unchanged comparator. The shared private-policy helper also protects
+the displaced backup. Cleanup acts through the retained publisher handle, never a later user's
+replacement path. A setter/verification failure throws and does not prove containment.
+
+This does not promise uninterrupted confidentiality during native `File.Replace`: Windows can
+merge the target policy before post-replacement checks. Rechecks are not an atomic bytes/policy
+compare-exchange, and no power-loss, hostile-filesystem or all-or-nothing guarantee is added.
+
+Initial v1:68executed/66passed/2failed; narrowed fixed-facts v2:2executed/2failed. v3 runs122
+initializer/diagnostic cases:121passed/1failed because its new null-DACL fixture calls the
+production null-rejecting reader before native publication. The corrected fixture captures raw
+BCL access bytes, preserving the production guard. v4:122passed/0failed/0skipped, exit0;
+all30 pre/post Host hashes agree. Both new changed-content MCP cases and the existing later-C
+replacement cases pass. Artifacts, source snapshots, original exits and TRX remain ignored in
+`.relate/host-nested-init-v1` through `v4`. v4 source subsequently receives a review correction
+to retain the original admitted-policy verification operand. Full Host verification and final
+independent reviews of that corrected source remain pending. No current Unix/body execution,
+whole B7 acceptance, original hosted cause, real credentials, model or native UI is claimed.

@@ -218,14 +218,13 @@ public sealed class WorkspaceInitializationPlan
         {
             try
             {
-                if (restore)
-                {
-                    var desired = new FileSecurity();
-                    desired.SetSecurityDescriptorBinaryForm(change.Access!, AccessControlSections.Access);
-                    publisher.SetAccessControl(desired);
-                    if (!MatchesRestoredWindowsAccess(publisher.GetAccessControl().GetSecurityDescriptorBinaryForm(), change.Access!))
-                        throw WorkspaceConfiguration.Conflict();
-                }
+                // A refused replacement can already have installed our bytes with a native-merged DACL.
+                // Contain that owned object privately; never combine another version's policy with our content.
+                var desired = PrivateWindowsAccess();
+                if (restore) desired.SetSecurityDescriptorBinaryForm(change.Access!, AccessControlSections.Access);
+                publisher.SetAccessControl(desired);
+                if (!MatchesRestoredWindowsAccess(publisher.GetAccessControl().GetSecurityDescriptorBinaryForm(),
+                    restore ? change.Access! : desired.GetSecurityDescriptorBinaryForm())) throw WorkspaceConfiguration.Conflict();
             }
             finally { ProtectDisplaced(replaced); } // Also runs if native replacement or metadata preservation fails.
         }
@@ -310,11 +309,17 @@ public sealed class WorkspaceInitializationPlan
         if (OperatingSystem.IsWindows())
         {
             // Renaming an original preserves its DACL; a private parent alone does not replace broad file access.
-            var security = new FileSecurity();
-            security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
-            security.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl, AccessControlType.Allow));
-            new FileInfo(path).SetAccessControl(security);
+            new FileInfo(path).SetAccessControl(PrivateWindowsAccess());
         }
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static FileSecurity PrivateWindowsAccess()
+    {
+        var security = new FileSecurity();
+        security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        security.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl, AccessControlType.Allow));
+        return security;
     }
 
     private static async Task RequireUnchangedAsync(Change change, CancellationToken ct)

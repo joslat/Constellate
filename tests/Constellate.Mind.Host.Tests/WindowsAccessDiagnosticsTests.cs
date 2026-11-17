@@ -169,9 +169,10 @@ public sealed class WindowsAccessDiagnosticsTests(ITestOutputHelper output)
     }
 
     [SupportedOSPlatform("windows")]
-    private static async Task<byte[]> CreateLegacyTargetAsync(WorkspaceInitializationTests.Repository repo, bool firstExplicit = false)
+    private static async Task<byte[]> CreateLegacyTargetAsync(WorkspaceInitializationTests.Repository repo, bool firstExplicit = false,
+        string relativePath = "AGENTS.md", string contents = "Synthetic legacy-inherited instructions.\n")
     {
-        var target = repo.PathFor("AGENTS.md");
+        var target = repo.PathFor(relativePath);
         var parent = new DirectorySecurity();
         parent.SetSecurityDescriptorSddlForm($"D:P(A;OICI;FA;;;{WindowsIdentity.GetCurrent().User!.Value})(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)", AccessControlSections.Access);
         new DirectoryInfo(repo.Workspace).SetAccessControl(parent);
@@ -186,10 +187,198 @@ public sealed class WindowsAccessDiagnosticsTests(ITestOutputHelper output)
         access.SetSecurityDescriptorBinaryForm(legacyBytes, AccessControlSections.Access);
         using (var file = new FileInfo(target).Create(FileMode.CreateNew, FileSystemRights.FullControl, FileShare.None, 4096, FileOptions.None, access))
         {
-            file.Write(System.Text.Encoding.UTF8.GetBytes("Synthetic legacy-inherited instructions.\n"));
+            file.Write(System.Text.Encoding.UTF8.GetBytes(contents));
             file.Flush(flushToDisk: true);
         }
         return new FileInfo(target).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task NestedLegacyMindIgnorePreservesExactContentAndAccess(bool repositoryLocal, bool legacyAccess)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var repo = await NestedMindRepositoryAsync(repositoryLocal);
+        var target = repo.PathFor(".mind/.gitignore");
+        const string original = ".cypherlite/\n*.lock\n";
+        if (legacyAccess) await CreateLegacyTargetAsync(repo, relativePath: ".mind/.gitignore", contents: original);
+        else await File.WriteAllTextAsync(target, original);
+        var before = WorkspaceInitializationPlan.ReadWindowsAccess(target);
+        var error = await Record.ExceptionAsync(async () => await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync());
+        var summary = DescribeOwnedInitializationFailure(repo, out var archive);
+        var current = WorkspaceInitializationPlan.ReadWindowsAccess(target);
+        output.WriteLine("nested_mind_ignore:" + JsonSerializer.Serialize(new
+        {
+            RepositoryLocal = repositoryLocal, LegacyAccess = legacyAccess, Succeeded = error is null,
+            Recovery = JsonSerializer.Deserialize<JsonElement>(summary), Publisher = Describe(before, current)
+        }));
+        Assert.True(error is null, "nested_mind_initialization_failed:" + summary);
+        Assert.NotNull(archive);
+        Assert.True(before.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(archive!, "1.windows-expected-access"))),
+            "nested_expected_snapshot_changed");
+        Assert.True(WorkspaceInitializationPlan.MatchesDisplacedWindowsAccess(
+            File.ReadAllBytes(Path.Combine(archive!, "1.replaced.access")), before), "nested_displaced_access_rejected");
+        Assert.True(WorkspaceInitializationPlan.MatchesRestoredWindowsAccess(current, before), "nested_publisher_access_changed");
+        var run = Assert.Single(Runs(repo.PathFor(".relate/init")));
+        Assert.Equal(original, await File.ReadAllTextAsync(Path.Combine(run, "1.original")));
+        Assert.Equal(original, await File.ReadAllTextAsync(Path.Combine(run, "1.replaced")));
+        AssertPrivateBackup(Path.Combine(run, "1.replaced"));
+        Assert.Equal(original + ".cypherlite.writer\n", await File.ReadAllTextAsync(target));
+        Assert.True(File.Exists(Path.Combine(run, "complete")));
+        Assert.False(File.Exists(Path.Combine(run, "incomplete")));
+        await AssertUnrelatedMindFilesAsync(repo);
+        Assert.Equal(0, await (await WorkspaceInitialization.PlanAsync(repo.Workspace)).ApplyAsync());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task NestedMindIgnoreRejectsAChangedDisplacedPolicyAndRetainsPrivateRecovery(bool repositoryLocal)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var repo = await NestedMindRepositoryAsync(repositoryLocal);
+        var target = repo.PathFor(".mind/.gitignore");
+        const string original = ".cypherlite/\n*.lock\n";
+        await File.WriteAllTextAsync(target, original);
+        var before = WorkspaceInitializationPlan.ReadWindowsAccess(target);
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        byte[]? concurrent = null;
+        var error = await Record.ExceptionAsync(() => plan.ApplyAsync(CancellationToken.None, (id, boundary) =>
+        {
+            if (id != 1 || boundary != WorkspaceInitializationPlan.Boundary.BeforePublish) return;
+            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("windows_test_only");
+            var changed = new FileSecurity(); changed.SetSecurityDescriptorBinaryForm(before, AccessControlSections.Access);
+            changed.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.WorldSid, null),
+                FileSystemRights.Read, AccessControlType.Allow));
+            new FileInfo(target).SetAccessControl(changed);
+            concurrent = WorkspaceInitializationPlan.ReadWindowsAccess(target);
+        }));
+        var summary = DescribeOwnedInitializationFailure(repo, out var archive);
+        var current = WorkspaceInitializationPlan.ReadWindowsAccess(target);
+        output.WriteLine("nested_mind_rejection:" + JsonSerializer.Serialize(new
+        {
+            RepositoryLocal = repositoryLocal, Recovery = JsonSerializer.Deserialize<JsonElement>(summary),
+            ConcurrentToPublisher = Describe(concurrent, current), ExpectedToPublisher = Describe(before, current)
+        }));
+        Assert.IsType<InvalidDataException>(error);
+        Assert.Equal("initialization_conflict", error!.Message);
+        Assert.NotNull(concurrent);
+        Assert.False(WorkspaceInitializationPlan.MatchesDisplacedWindowsAccess(concurrent!, before));
+        Assert.NotNull(archive);
+        Assert.True(before.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(archive!, "1.windows-expected-access"))),
+            "nested_expected_snapshot_changed");
+        Assert.True(concurrent!.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(archive!, "1.replaced.access"))),
+            "nested_displaced_snapshot_changed");
+        var run = Assert.Single(Runs(repo.PathFor(".relate/init")));
+        Assert.True(File.Exists(Path.Combine(run, "incomplete")));
+        Assert.False(File.Exists(Path.Combine(run, "complete")));
+        Assert.False(File.Exists(Path.Combine(run, "1.applied")));
+        Assert.Equal(original, await File.ReadAllTextAsync(Path.Combine(run, "1.original")));
+        Assert.Equal(original, await File.ReadAllTextAsync(Path.Combine(run, "1.replaced")));
+        AssertPrivateBackup(Path.Combine(run, "1.replaced"));
+        Assert.Equal(original + ".cypherlite.writer\n", await File.ReadAllTextAsync(target));
+        // Failed publication is a private incomplete prefix, not authority to import a newer policy.
+        AssertPrivateBackup(target);
+        Assert.False(File.Exists(repo.PathFor("AGENTS.md")));
+        Assert.False(File.Exists(repo.PathFor("CLAUDE.md")));
+        Assert.False(File.Exists(repo.PathFor(".mcp.json")));
+        await AssertUnrelatedMindFilesAsync(repo);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RejectedMcpReplacementContainsStaleContentWithoutImportingTheNewerVersionsPolicy(bool nullAccess)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var repo = await NestedMindRepositoryAsync(repositoryLocal: true);
+        var target = repo.PathFor(".mcp.json");
+        const string original = "{\"synthetic-secret\":\"owned-private-value\",\"mcpServers\":{}}\n";
+        const string newer = "{\"mcpServers\":{}}\n";
+        await File.WriteAllTextAsync(target, original);
+        var privateAccess = new FileSecurity();
+        privateAccess.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        privateAccess.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl, AccessControlType.Allow));
+        new FileInfo(target).SetAccessControl(privateAccess);
+        var before = WorkspaceInitializationPlan.ReadWindowsAccess(target);
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        byte[]? concurrent = null;
+        var error = await Record.ExceptionAsync(() => plan.ApplyAsync(CancellationToken.None, (id, boundary) =>
+        {
+            if (id != 4 || boundary != WorkspaceInitializationPlan.Boundary.BeforePublish) return;
+            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("windows_test_only");
+            File.WriteAllText(target, newer);
+            var changed = new FileSecurity();
+            if (nullAccess) changed.SetSecurityDescriptorSddlForm("D:NO_ACCESS_CONTROL", AccessControlSections.Access);
+            else
+            {
+                changed.SetSecurityDescriptorBinaryForm(before, AccessControlSections.Access);
+                changed.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.WorldSid, null),
+                    FileSystemRights.Read, AccessControlType.Allow));
+            }
+            new FileInfo(target).SetAccessControl(changed);
+            // Keep null semantics as raw evidence; production planning correctly refuses that policy.
+            concurrent = new FileInfo(target).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+        }));
+        var summary = DescribeOwnedInitializationFailure(repo, out var archive);
+        output.WriteLine("mcp_refusal_containment:" + summary);
+        Assert.IsType<InvalidDataException>(error);
+        Assert.Equal("initialization_conflict", error!.Message);
+        Assert.NotNull(concurrent);
+        Assert.NotNull(archive);
+        Assert.True(concurrent!.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(archive!, "4.replaced.access"))),
+            "mcp_displaced_snapshot_changed");
+        var run = Assert.Single(Runs(repo.PathFor(".relate/init")));
+        Assert.Equal(original, await File.ReadAllTextAsync(Path.Combine(run, "4.original")));
+        Assert.Equal(newer, await File.ReadAllTextAsync(Path.Combine(run, "4.replaced")));
+        Assert.Equal(await File.ReadAllBytesAsync(Path.Combine(run, "4.desired")), await File.ReadAllBytesAsync(target));
+        AssertPrivateBackup(target);
+        AssertPrivateBackup(Path.Combine(run, "4.replaced"));
+        Assert.True(File.Exists(Path.Combine(run, "incomplete")));
+        Assert.False(File.Exists(Path.Combine(run, "complete")));
+        Assert.False(File.Exists(Path.Combine(run, "4.applied")));
+        await AssertUnrelatedMindFilesAsync(repo);
+    }
+
+    private static async Task<WorkspaceInitializationTests.Repository> NestedMindRepositoryAsync(bool repositoryLocal)
+    {
+        string? temporaryBase = null;
+        if (repositoryLocal)
+        {
+            temporaryBase = Path.Combine(RealLedgerFlowTests.RepositoryRoot(), ".relate", "host-source-integration");
+            Directory.CreateDirectory(temporaryBase);
+        }
+        var repo = await WorkspaceInitializationTests.Repository.CreateAsync(temporaryBase);
+        try
+        {
+            Directory.CreateDirectory(repo.PathFor(".relate"));
+            await File.WriteAllTextAsync(repo.PathFor(".relate/.gitignore"), "*\n");
+            Directory.CreateDirectory(repo.PathFor(".mind/Decision"));
+            Directory.CreateDirectory(repo.PathFor(".mind/Revision"));
+            await File.WriteAllTextAsync(repo.PathFor(".mind/Decision/owned.md"), "Synthetic unrelated decision.\r\n");
+            await File.WriteAllTextAsync(repo.PathFor(".mind/Revision/owned.md"), "Synthetic unrelated revision.\r\n");
+            return repo;
+        }
+        catch { await repo.DisposeAsync(); throw; }
+    }
+
+    private static async Task AssertUnrelatedMindFilesAsync(WorkspaceInitializationTests.Repository repo)
+    {
+        Assert.Equal("Synthetic unrelated decision.\r\n", await File.ReadAllTextAsync(repo.PathFor(".mind/Decision/owned.md")));
+        Assert.Equal("Synthetic unrelated revision.\r\n", await File.ReadAllTextAsync(repo.PathFor(".mind/Revision/owned.md")));
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static void AssertPrivateBackup(string path)
+    {
+        var security = new FileInfo(path).GetAccessControl(AccessControlSections.Access);
+        var rules = security.GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<FileSystemAccessRule>().ToArray();
+        Assert.True(security.AreAccessRulesProtected && rules.Length == 1 && rules[0].IdentityReference == WindowsIdentity.GetCurrent().User &&
+            rules[0].AccessControlType == AccessControlType.Allow && rules[0].FileSystemRights == FileSystemRights.FullControl,
+            "nested_backup_is_not_private");
     }
 
     [Theory]
