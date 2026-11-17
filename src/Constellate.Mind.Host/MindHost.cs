@@ -138,7 +138,7 @@ public sealed class MindHost : IAsyncDisposable
         {
             await app.StartAsync(ct);
             var addresses = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
-            return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace), evidenceReads);
+            return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace, options.ComposerHarness), evidenceReads);
         }
         catch { await app.DisposeAsync(); throw; }
     }

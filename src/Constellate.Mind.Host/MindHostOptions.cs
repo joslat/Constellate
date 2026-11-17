@@ -36,9 +36,13 @@ public sealed class SourceRegistration
 
 public sealed record MindHostOptions(string Workspace, IReadOnlyList<SourceRegistration> Sources, int Port = 0)
 {
+    /// <summary>Trusted owner selection for the in-process composer, never a model/protocol argument.</summary>
+    public HarnessId ComposerHarness { get; init; } = HarnessId.Copilot;
+
     internal void Validate()
     {
         SceneEventValidation.Identifier(Workspace);
+        if (!Enum.IsDefined(ComposerHarness)) throw new ArgumentOutOfRangeException(nameof(ComposerHarness));
         if (Port is < 0 or > 65535) throw new ArgumentOutOfRangeException(nameof(Port));
         if (Sources.Count == 0 || Sources.Select(s => s.Owner).Distinct(StringComparer.Ordinal).Count() != Sources.Count)
             throw new ArgumentException("Source owners must be nonempty and unique.", nameof(Sources));
