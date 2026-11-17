@@ -318,3 +318,133 @@ Only this evidence note changed after the run.
 This closes the local reviewed repair. Integrated Host/App/replay and corrected-source platform
 verification are next. The exact original Windows CI cause remains unconfirmed; these local
 results do not attribute the earlier native readback/debugger outputs or establish full B7.
+
+## Remaining Windows displaced-access repair
+
+Later original CI44037091547 attempt1 at `a183022` completed Linux/macOS1,596/0/0, while
+Windows completed1,577passed/19failed (Store17/App2; Host209 passed). Its default owned case
+reported `owned_publication_access:null`, establishing only that the stage-setter mismatch
+snapshot was absent. It did not identify the remaining refusal. The exact runner cause remains
+unconfirmed. This cohort starts from isolated `e84b96ae796dc8bad4b457cf138528b7efd52378`;
+Root source, permissions and data remain untouched.
+
+Fixed internal per-attempt phases and the first refusal now distinguish source/fence/digest,
+parent/source access, stage application, displaced access, target move and acknowledgement.
+Access snapshots contain only closed entry kind, controls/counts, raw-ACL equality and bounded
+inherited-marker counts/other-byte equality. No path, SID, descriptor, user sentence, token or
+exception text enters these diagnostics or any public/ledger contract. Successful no-intent
+and already-succeeded paths are not recorded as refusals. Existing comparison predicates stay
+unchanged; observations do not authorize a write.
+
+Owned qualification first showed a native legacy-checkout move changing32772→36868 with6ACEs.
+The source was positively unchanged immediately before the move. Original `57523` settled3pass/
+1fail; the narrower `guard-before-move.trx` command settled2pass/1fail,exit1,382ms. These are
+owned native-operation observations, not an inferred platform-wide mechanism.
+
+The actual publisher regression `59218` then settled0pass/1fail,exit1 (console6s), with its
+first refusal at DisplacedAccess: root32772→36868,6→6ACEs,6Inherited markers lost/0gained and
+other ACL bytes also different. Source/pre-move checks had passed; stage mismatch remained
+absent. This is the genuine local product RED. It does not prove identical runner causality.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~PublicationFromAnOwnedUnprotectedLegacyCheckout --logger "trx;LogFileName=legacy-checkout-publication-red.trx" --results-directory .relate/publication-guards --logger "console;verbosity=minimal"
+```
+
+Rather than admitting a different source/backup descriptor, the correction uses a separate
+owned empty backup parent beneath the unchanged owner-private GUID envelope. LayoutVersion2
+fixes its path to `displaced/backup`; stage setters remain confined to the separate `target`
+subtree. On Windows the creation request copies the immutable recorded logical-parent DACL/
+controls, deliberately clears AutoInherited in that NEW EMPTY object's request, and demands
+exact raw-DACL/control readback. Original source/parent/displaced comparisons remain strict.
+Existing backup parents are read/checked only; they are never recreated or reset around data.
+The versioned expectation derives solely from persisted Access.Parent bytes, never a fresh
+live-parent lookup. Unix mode setup also precedes the first backed-up child and is read-only
+on recovery; native Unix execution for this changed cohort remains pending.
+
+[Microsoft's new-object DACL documentation](https://learn.microsoft.com/en-us/windows/win32/secauthz/dacl-for-a-new-object)
+warns that parent ACEs can participate in creation. This is why the empty object's actual
+readback must exactly match the deliberate request; there is no universal creation normalizer.
+An initial checked-parent candidate `36829` failed3/pass2 because native creation omitted the
+requested AutoInherited marker on the current-parent cases, despite identical raw ACLs. The
+explicit creation request then passed original `13050`:5/0/0 (console14s), including the real
+legacy publisher, ambient default and native move qualifiers.
+
+Missing LayoutVersion means only the original `backup` path. Unknown versions and contradictory
+paths reject. A still-unmoved legacy intent can be forgotten/reprepared only after exact bound
+source/content/fence/access checks; its private bytes and approval remain. An already displaced
+legacy backup or installed target retains its original path and must satisfy the existing
+checks; unknown policy is preserved and blocked. No old path is silently retargeted.
+
+Expanded topology original `91895` settled10pass/1fail,exit1 (console57s). The changed-carrier
+fixture removed inherited traversal grants from its own unprotected backup and its cleanup
+failed UnauthorizedAccess; that fixture error is excluded from product RED evidence. It was
+corrected to use a protected source so the actor changes only the intended parent. The exact
+owned failed fixture was restored to owner access solely for cleanup and removed; Root data
+was never involved. Focused original `53104` then settled49pass/2fail,exit1 (console2m51s).
+Those two new parent actors handed an UNMODIFIED BCL descriptor back to the setter, so no
+write occurred; they are also fixture failures, not product REDs. Fresh modified descriptors
+and positive changed readback corrected those cases: `27276` passed3/0/0 (console24s), retaining
+actual later source/root/parent policy, exact approval receipt/canonical JSON and explicit retry.
+
+Five further nonpropagating/protected-source requirements genuinely failed in original `98893`:
+0pass/5fail,exit1 (console39s). Late parent BeforeRename, backup parent OriginalMoved/BeforeAck,
+and canonical-fence recovery restore paths incorrectly succeeded despite a positively observed
+policy change. Fresh READ-ONLY checks now precede original/target/restore moves and ACK. Unknown
+later policy is not reset or overwritten; actual backed-up bytes/metadata and the original
+canonical approval/receipt remain. Restoring an original is blocked under unknown parent policy.
+An explicit caller-restored original can discard a stale prepared wrapper only under the same
+source/content/access conditions, retaining that wrapper rather than rewriting its later policy.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~APositivelyChangedNonpropagatingPolicy|FullyQualifiedName~AChangedPolicyBlocksCanonicalFence" --logger "trx;LogFileName=late-readonly-guards-red.trx" --results-directory .relate/publication-guards --logger "console;verbosity=minimal"
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~APositivelyChangedNonpropagatingPolicy|FullyQualifiedName~AChangedPolicyBlocksCanonicalFence|FullyQualifiedName~PublicationFromAnOwnedUnprotectedLegacyCheckout" --logger "trx;LogFileName=late-readonly-guards-green.trx" --results-directory .relate/publication-guards --logger "console;verbosity=minimal"
+```
+
+Original `86916` settled8passed/0failed/0skipped,exit0 (console1m2s). Final coverage also asserts
+successful isolated-parent retry and explicit owned original-restore/new-wrapper recovery,
+without resetting the later backup-parent policy.
+All commands retain TRX/log/explicit exit files under the ignored `.relate/publication-guards`.
+At this focused checkpoint final affected coverage, immutable source rechecks, full Store,
+integration/replay and changed-source platform acceptance remained pending. Windows-only bodies guard-return on Unix and their
+runner pass counts are not Windows proof. No SDK/model/auth/UI/reference project was run.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~WindowsPublicationTests|FullyQualifiedName~MindPublisherTests|FullyQualifiedName~RestartRecoversPendingExport|FullyQualifiedName~FailedMarkdownStage|FullyQualifiedName~GitIgnoreEditsParticipate|FullyQualifiedName~VaultRecoveryCannotConfuse|FullyQualifiedName~UnsupportedMindFiles" --logger "trx;LogFileName=publication-guards-affected.trx" --results-directory .relate/publication-guards --logger "console;verbosity=minimal"
+```
+
+Final affected original `82147` settles83passed/0failed/0skipped,exit0,213.9734s between TRX run
+timestamps (console3m33s). All56
+Windows publication cases, all22 publisher cases and five selected existing export/integrity
+cases pass. This includes successful isolated-parent retry, original-moved restart with unchanged
+backed-up policy, unknown/contradictory layout rejection and explicit caller restore/new-wrapper
+recovery retaining the later carrier policy and original approval receipt/canonical JSON.
+Source/tests remain unchanged after the build; this note alone adds terminal evidence.
+At that affected checkpoint independent final source rechecks and the full run remained held;
+integration/replay and corrected-source platform checks are separate. The original runner
+cause is still unconfirmed despite the genuine local displaced-access regression.
+
+Both final source reviews closed at `dde2639db14ba42ac9f3e9a6233069be8ee6da55` with no
+required remaining findings. Correctness verified the measured backup-topology repair, immutable
+version2 expectation, legacy paths, source/parent/carrier guards at moves/restore/ACK and same-
+receipt recovery. Design/privacy verified the separate subtree, creation-only policy, strict
+comparisons and fixed diagnostics. Both verified all four hashes, scope, clean tree and whitespace;
+neither reviewer executed tests. The saved83-case affected result was independently read.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --logger "trx;LogFileName=publication-guards-reviewed-full.trx" --results-directory .relate/publication-guards --logger "console;verbosity=minimal"
+```
+
+Original `59922` rebuilt the frozen reviewed code and ran once:173passed/0failed/0skipped,
+exit0,224.4712s between TRX run timestamps (console3m43s). All56 Windows publication cases and
+all117 other Store cases passed. Saved log/exit, TRX counters and individual outcomes agree.
+Before/after hashes are unchanged:
+
+- MindExport.cs: `2E98D0E431B9DB4FDFE270AA47FE5AE778DB91FC46BDCFD463DB08862CA804B9`.
+- MindPublicationAccess.cs: `541D547E9951DAB47F9CE8E10EEEAB20FD80EA7F710114B0F9AAD0FCC62C2FDC`.
+- WindowsPublicationTests.cs: `1A5DAF517282E192A85A25EC1E7BA7F576021DBDCCBCF3DF3E2B0618FBDE79A9`.
+- Protected schema: `E8AF47F9F51C2B3FDC3EC94BA0AFC1083A93DB2926C73DA5155B85C32373A75C`.
+
+Only this evidence note changed afterward. The local reviewed correction is ready for coherent
+Main/Host/App integration, replay and corrected-source CI. Those checks and native Unix execution
+are unrun for this cohort; neither local success nor review closure establishes the exact original
+CI cause, full B7, actual Root publication, SDK/model/UI or reference-project behavior.

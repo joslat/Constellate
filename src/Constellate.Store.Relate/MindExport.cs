@@ -12,8 +12,15 @@ public sealed partial class RelateMindStore
     private readonly SemaphoreSlim exporter = new(1, 1);
     internal enum PublicationBoundary { IntentCommitted, BeforeRename, OriginalMoved, TargetMoved, BeforeAcknowledgement }
     internal Func<PublicationBoundary, Task>? PublicationProbe { get; set; }
+    internal enum PublicationGuardPhase { NotReported, Binding, Recover, Prepare, Build, Readback, CaptureAccess, SaveIntent,
+        ValidateIntent, SourceContent, SourceAccess, ApplyAccess, BeforeMove, MoveOriginal, DisplacedContent, DisplacedAccess, MoveTarget, Acknowledge, BackupParent }
+    internal enum PublicationFailureCategory { Conflict, InvalidInput, Io, Access, AccessMismatch, CheckpointVersion,
+        ObservedDigest, CanonicalFence, PendingCandidate, MissingStage, StageDigest, SourceDigest, ExistenceChanged }
+    internal sealed record PublicationGuardFailure(PublicationGuardPhase Phase, PublicationFailureCategory Category, PublicationAccessDifference? Access);
+    internal PublicationGuardPhase LastPublicationPhase { get; private set; }
+    internal PublicationGuardFailure? FirstPublicationFailure { get; private set; }
     private sealed record PublicationIntent(string Id, MindSourceIdentity Source, long SourceVersion, string ExpectedDigest,
-        long CanonicalSeq, string Stage, string Backup, string TargetDigest, MindGraph Target, PublicationAccess Access);
+        long CanonicalSeq, string Stage, string Backup, string TargetDigest, MindGraph Target, PublicationAccess Access, int? LayoutVersion = null);
     private sealed record PublicationPlan(SourceData Source, long Seq, object Data, byte[] Ignore);
 
     public async Task RecoverExportsAsync(CancellationToken ct = default)
@@ -37,9 +44,15 @@ public sealed partial class RelateMindStore
         await exporter.WaitAsync(ct);
         try
         {
+            LastPublicationPhase = PublicationGuardPhase.NotReported;
+            FirstPublicationFailure = null;
+            FirstPublicationAccessDifference = null;
             if (sharedMind is null) throw Conflict();
+            LastPublicationPhase = PublicationGuardPhase.Binding;
             await sharedMind.ValidateAsync(ct);
+            LastPublicationPhase = PublicationGuardPhase.Recover;
             if (await WriteAsync(tx => RecoverPublicationAsync(tx, recorded, ct), ct)) return;
+            LastPublicationPhase = PublicationGuardPhase.Prepare;
             var plan = await WriteAsync(tx => PreparePublicationAsync(tx, recorded, ct), ct);
             if (plan is null) return;
             var root = Path.Combine(Path.GetDirectoryName(sharedMind.MindDirectory)!, ".relate", "mind-exports");
@@ -49,21 +62,27 @@ public sealed partial class RelateMindStore
             var stageParent = Path.Combine(owned, "target");
             Directory.CreateDirectory(stageParent);
             var stage = Path.Combine(stageParent, "stage");
+            LastPublicationPhase = PublicationGuardPhase.Build;
             if (!await WriteMarkdownAsync(stage, plan.Data, Path.Combine(owned, "parameters.json"), ct)) return;
             await File.WriteAllBytesAsync(Path.Combine(stage, ".gitignore"), plan.Ignore, ct);
+            LastPublicationPhase = PublicationGuardPhase.Readback;
             var files = await SharedMindSourceBinding.PublicationFilesAsync(stage, ct);
             var graph = await sharedMind.PublicationGraphAsync(files, ct);
             if (SharedMindValidation.Json(graph with { Notes = [] }) != SharedMindValidation.Json(ExpectedPublicationGraph(plan.Data))) throw Conflict();
+            LastPublicationPhase = PublicationGuardPhase.CaptureAccess;
             var intent = new PublicationIntent(NewId("publication:"), sharedMind.Identity, plan.Source.Version, plan.Source.ObservedDigest,
-                plan.Seq, stage, Path.Combine(owned, "backup"), SharedMindSourceBinding.Digest(files), graph,
-                CapturePublicationAccess(sharedMind.MindDirectory, plan.Source.Observed, graph));
+                plan.Seq, stage, Path.Combine(owned, "displaced", "backup"), SharedMindSourceBinding.Digest(files), graph,
+                CapturePublicationAccess(sharedMind.MindDirectory, plan.Source.Observed, graph), 2);
             if (Encoding.UTF8.GetByteCount(SharedMindValidation.Json(intent)) > SharedMindLimits.MaxMaterializedBytes) throw Conflict();
+            LastPublicationPhase = PublicationGuardPhase.SaveIntent;
             var saved = await WriteAsync(async tx =>
             {
                 await sharedMind.ValidateAsync(ct);
                 var current = await BoundPublicationSourceAsync(tx);
-                if (current.Version != intent.SourceVersion || current.ObservedDigest != intent.ExpectedDigest ||
-                    await CanonicalSeqAsync(tx) != intent.CanonicalSeq || await MindHashAsync(sharedMind.MindDirectory, ct) != intent.ExpectedDigest)
+                if (!PublicationCheck(current.Version == intent.SourceVersion, PublicationFailureCategory.CheckpointVersion) ||
+                    !PublicationCheck(current.ObservedDigest == intent.ExpectedDigest, PublicationFailureCategory.ObservedDigest) ||
+                    !PublicationCheck(await CanonicalSeqAsync(tx) == intent.CanonicalSeq, PublicationFailureCategory.CanonicalFence) ||
+                    !PublicationCheck(await MindHashAsync(sharedMind.MindDirectory, ct) == intent.ExpectedDigest, PublicationFailureCategory.SourceDigest))
                 { await PublicationConflictAsync(tx, recorded.Event.SourceId, current); return false; }
                 await Run(tx, "MATCH (s:SharedMindSource {workspace:$workspace,source:$source}) SET s.publication=$intent",
                     new { workspace = options.Workspace, source = intent.Source.SourceId, intent = SharedMindValidation.Json(intent) });
@@ -75,9 +94,13 @@ public sealed partial class RelateMindStore
             await WriteAsync(tx => RecoverPublicationAsync(tx, recorded, ct), ct);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        { /* Approval is committed; pending intent and untouched backup permit recovery. */ }
+        {
+            FirstPublicationFailure ??= new(LastPublicationPhase, error is UnauthorizedAccessException ? PublicationFailureCategory.Access : PublicationFailureCategory.Io, null);
+            /* Approval is committed; pending intent and untouched backup permit recovery. */
+        }
         catch (MindStoreException error) when (error.Error is MindStoreError.Conflict or MindStoreError.InvalidInput)
         {
+            FirstPublicationFailure ??= new(LastPublicationPhase, error.Error == MindStoreError.InvalidInput ? PublicationFailureCategory.InvalidInput : PublicationFailureCategory.Conflict, null);
             await WriteAsync(async tx => { await PublicationConflictAsync(tx, recorded.Event.SourceId, await SourceAsync(tx, sharedMind!.Identity.SourceId)); return true; }, ct);
         }
         finally { exporter.Release(); }
@@ -101,7 +124,8 @@ public sealed partial class RelateMindStore
         if (row["status"].As<string>() == "succeeded") return null;
         if (row["source"]?.ToString() != source.Identity.SourceId) throw Conflict();
         var files = await SharedMindSourceBinding.PublicationFilesAsync(sharedMind!.MindDirectory, ct);
-        if (SharedMindSourceBinding.Digest(files) != source.ObservedDigest || (await CandidatesAsync(tx, source.Identity.SourceId)).Any(c => c.State == MindFileCandidateState.Pending))
+        if (!PublicationCheck(SharedMindSourceBinding.Digest(files) == source.ObservedDigest, PublicationFailureCategory.SourceDigest) ||
+            !PublicationCheck(!(await CandidatesAsync(tx, source.Identity.SourceId)).Any(c => c.State == MindFileCandidateState.Pending), PublicationFailureCategory.PendingCandidate))
         { await PublicationConflictAsync(tx, recorded.Event.SourceId, source); return null; }
         return new(source, await CanonicalSeqAsync(tx), await ExportSnapshotAsync(tx, source.Observed), files.GetValueOrDefault(".gitignore") ?? ".cypherlite/\n*.lock\n.cypherlite.writer\n"u8.ToArray());
     }
@@ -113,35 +137,73 @@ public sealed partial class RelateMindStore
         var rows = await Rows(tx, "MATCH (s:SharedMindSource {workspace:$workspace,source:$source}) RETURN s.publication AS intent",
             new { workspace = options.Workspace, source = source.Identity.SourceId });
         if (rows.Single()["intent"] is null) return false;
+        LastPublicationPhase = PublicationGuardPhase.ValidateIntent;
         var intent = SharedMindValidation.Parse<PublicationIntent>(rows[0]["intent"].As<string>());
         ValidatePublicationIntent(intent);
         var directory = sharedMind!.MindDirectory;
+        LastPublicationPhase = PublicationGuardPhase.SourceContent;
         var actual = await MindHashAsync(directory, ct);
-        if (source.Version != intent.SourceVersion || source.ObservedDigest != intent.ExpectedDigest) return await AbandonOrBlockAsync();
+        if (!PublicationCheck(source.Version == intent.SourceVersion, PublicationFailureCategory.CheckpointVersion) ||
+            !PublicationCheck(source.ObservedDigest == intent.ExpectedDigest, PublicationFailureCategory.ObservedDigest)) return await AbandonOrBlockAsync();
         if (actual == intent.TargetDigest)
         { var complete = await CompletePublicationAsync(tx, source, intent, recorded.Event.SourceId, ct); return !complete || recorded.Event.Seq <= intent.CanonicalSeq; }
-        if (await CanonicalSeqAsync(tx) != intent.CanonicalSeq || !Directory.Exists(intent.Stage)) return await AbandonOrBlockAsync();
+        if (!PublicationCheck(await CanonicalSeqAsync(tx) == intent.CanonicalSeq, PublicationFailureCategory.CanonicalFence) ||
+            !PublicationCheck(Directory.Exists(intent.Stage), PublicationFailureCategory.MissingStage)) return await AbandonOrBlockAsync();
         if ((await CandidatesAsync(tx, source.Identity.SourceId)).Any(c => c.State == MindFileCandidateState.Pending))
         { await PublicationConflictAsync(tx, recorded.Event.SourceId, source); return true; }
-        if (await MindHashAsync(intent.Stage, ct) != intent.TargetDigest) throw Conflict();
+        if (!PublicationCheck(await MindHashAsync(intent.Stage, ct) == intent.TargetDigest, PublicationFailureCategory.StageDigest)) throw Conflict();
         var metadataDirectory = !Directory.Exists(directory) && Directory.Exists(intent.Backup) ? intent.Backup : directory;
+        LastPublicationPhase = PublicationGuardPhase.SourceAccess;
         if (!PublicationAccessMatches(metadataDirectory, intent.Access, parent: Path.GetDirectoryName(directory)))
         {
             if (actual == source.ObservedDigest && !Directory.Exists(intent.Backup)) await ForgetPreparedIntentAsync(tx, source);
             await PublicationConflictAsync(tx, recorded.Event.SourceId, source); return true;
         }
+        if (LegacyPublicationBackup(intent) && Directory.Exists(directory) && !Directory.Exists(intent.Backup) && actual == intent.ExpectedDigest)
+        {
+            // A positively rechecked, still-unmoved legacy intent can prepare the new topology.
+            // Its private bytes remain; already displaced/installed legacy intents keep their paths.
+            await ForgetPreparedIntentAsync(tx, source);
+            return false;
+        }
+        if (!LegacyPublicationBackup(intent))
+        {
+            LastPublicationPhase = PublicationGuardPhase.BackupParent;
+            if (Directory.Exists(Path.GetDirectoryName(intent.Backup)) && !PublicationBackupParentMatches(Path.GetDirectoryName(intent.Backup)!, intent.Access))
+            {
+                if (actual == source.ObservedDigest && Directory.Exists(directory) && !Directory.Exists(intent.Backup)) await ForgetPreparedIntentAsync(tx, source);
+                await PublicationConflictAsync(tx, recorded.Event.SourceId, source); return true;
+            }
+            PreparePublicationBackupParent(Path.GetDirectoryName(intent.Backup)!, intent.Access);
+        }
+        LastPublicationPhase = PublicationGuardPhase.ApplyAccess;
         ApplyPublicationAccess(intent.Stage, intent.Access); // Only the owned stage is modified, never an installed target.
         if (Directory.Exists(directory))
         {
             if (actual != intent.ExpectedDigest || Directory.Exists(intent.Backup)) return await AbandonOrBlockAsync();
-            if (await MindHashAsync(directory, ct) != intent.ExpectedDigest || !PublicationAccessMatches(directory, intent.Access)) throw Conflict();
+            LastPublicationPhase = PublicationGuardPhase.BeforeMove;
+            if (!PublicationCheck(await MindHashAsync(directory, ct) == intent.ExpectedDigest, PublicationFailureCategory.SourceDigest) || !PublicationAccessMatches(directory, intent.Access)) throw Conflict();
             await ProbeAsync(PublicationBoundary.BeforeRename, ct);
             await sharedMind.ValidateAsync(ct);
-            ct.ThrowIfCancellationRequested();
-            Directory.Move(directory, intent.Backup);
-            if (await MindHashAsync(intent.Backup, ct) != intent.ExpectedDigest || !PublicationAccessMatches(intent.Backup, intent.Access, checkParent: false))
+            if (!PublicationParentsMatch(intent))
             {
-                if (!Directory.Exists(directory)) { await sharedMind.ValidateAsync(ct); Directory.Move(intent.Backup, directory); }
+                if (await MindHashAsync(directory, ct) == source.ObservedDigest && !Directory.Exists(intent.Backup)) await ForgetPreparedIntentAsync(tx, source);
+                await PublicationConflictAsync(tx, recorded.Event.SourceId, source); return true;
+            }
+            ct.ThrowIfCancellationRequested();
+            LastPublicationPhase = PublicationGuardPhase.MoveOriginal;
+            Directory.Move(directory, intent.Backup);
+            LastPublicationPhase = PublicationGuardPhase.DisplacedContent;
+            var displacedDigest = await MindHashAsync(intent.Backup, ct);
+            if (displacedDigest == intent.ExpectedDigest) LastPublicationPhase = PublicationGuardPhase.DisplacedAccess;
+            if (!PublicationCheck(displacedDigest == intent.ExpectedDigest, PublicationFailureCategory.SourceDigest) || !PublicationAccessMatches(intent.Backup, intent.Access, checkParent: false))
+            {
+                if (!Directory.Exists(directory))
+                {
+                    await sharedMind.ValidateAsync(ct);
+                    if (!PublicationParentsMatch(intent)) { await PublicationConflictAsync(tx, recorded.Event.SourceId, source); return true; }
+                    Directory.Move(intent.Backup, directory);
+                }
                 if (Directory.Exists(directory)) await ForgetPreparedIntentAsync(tx, source);
                 await PublicationConflictAsync(tx, recorded.Event.SourceId, source); return true;
             }
@@ -151,6 +213,8 @@ public sealed partial class RelateMindStore
         else if (!Directory.Exists(intent.Backup) && intent.ExpectedDigest != SharedMindSourceBinding.Digest(new Dictionary<string, byte[]>())) throw Conflict();
         ct.ThrowIfCancellationRequested();
         await sharedMind.ValidateAsync(ct);
+        LastPublicationPhase = PublicationGuardPhase.MoveTarget;
+        if (!PublicationParentsMatch(intent)) { await PublicationConflictAsync(tx, recorded.Event.SourceId, source); return true; }
         Directory.Move(intent.Stage, directory);
         await ProbeAsync(PublicationBoundary.TargetMoved, ct);
         await ProbeAsync(PublicationBoundary.BeforeAcknowledgement, ct);
@@ -162,7 +226,13 @@ public sealed partial class RelateMindStore
         async Task<bool> AbandonOrBlockAsync()
         {
             if (!Directory.Exists(directory) && Directory.Exists(intent.Backup) && await MindHashAsync(intent.Backup, ct) == source.ObservedDigest)
-            { await sharedMind.ValidateAsync(ct); ct.ThrowIfCancellationRequested(); Directory.Move(intent.Backup, directory); actual = source.ObservedDigest; }
+            {
+                LastPublicationPhase = PublicationGuardPhase.BeforeMove;
+                await sharedMind.ValidateAsync(ct);
+                if (!PublicationParentsMatch(intent) || !PublicationAccessMatches(intent.Backup, intent.Access, checkParent: false))
+                { await PublicationConflictAsync(tx, recorded.Event.SourceId, source); return true; }
+                ct.ThrowIfCancellationRequested(); Directory.Move(intent.Backup, directory); actual = source.ObservedDigest;
+            }
             if (actual == source.ObservedDigest)
             {
                 await ForgetPreparedIntentAsync(tx, source);
@@ -196,14 +266,19 @@ public sealed partial class RelateMindStore
         var owned = Path.GetDirectoryName(stageParent)!;
         if (Path.GetFileName(stageParent) != "target" || !GitWorkspaceDiscovery.SamePath(Path.GetDirectoryName(owned)!, root) || !Path.GetFileName(owned).StartsWith("publication-", StringComparison.Ordinal) ||
             !Guid.TryParseExact(Path.GetFileName(owned)[12..], "N", out _) || Path.GetFileName(intent.Stage) != "stage" ||
-            !GitWorkspaceDiscovery.SamePath(intent.Backup, Path.Combine(owned, "backup"))) throw Conflict();
+            !(intent.LayoutVersion is null && GitWorkspaceDiscovery.SamePath(intent.Backup, Path.Combine(owned, "backup")) ||
+              intent.LayoutVersion == 2 && GitWorkspaceDiscovery.SamePath(intent.Backup, Path.Combine(owned, "displaced", "backup")))) throw Conflict();
         GitWorkspaceDiscovery.RequireRealPath(root);
         GitWorkspaceDiscovery.RequireRealPath(intent.Stage); GitWorkspaceDiscovery.RequireRealPath(intent.Backup);
     }
 
+    private static bool LegacyPublicationBackup(PublicationIntent intent) => intent.LayoutVersion is null;
+
     private async Task<bool> CompletePublicationAsync(IAsyncQueryRunner tx, SourceData source, PublicationIntent intent, string eventId, CancellationToken ct)
     {
+        LastPublicationPhase = PublicationGuardPhase.Acknowledge;
         await sharedMind!.ValidateAsync(ct);
+        if (!PublicationParentsMatch(intent)) { await PublicationConflictAsync(tx, eventId, source); return false; }
         if (await MindHashAsync(sharedMind.MindDirectory, ct) != intent.TargetDigest)
         { await PublicationConflictAsync(tx, eventId, source); return false; }
         var old = await NotesAsync(tx, source.Identity.SourceId);
@@ -227,8 +302,15 @@ public sealed partial class RelateMindStore
 
     private async Task PublicationConflictAsync(IAsyncQueryRunner tx, string id, SourceData? source)
     {
+        FirstPublicationFailure ??= new(LastPublicationPhase, PublicationFailureCategory.Conflict, null);
         await Run(tx, "MATCH (e:SceneEvent {workspace:$workspace,sourceId:$id}) SET e.export='conflict'", new { workspace = options.Workspace, id });
         if (source is not null && !source.Blocked) { await SaveSourceAsync(tx, source with { Blocked = true }); await BumpLifecycleAsync(tx); }
+    }
+
+    private bool PublicationCheck(bool matches, PublicationFailureCategory category)
+    {
+        if (!matches) FirstPublicationFailure ??= new(LastPublicationPhase, category, null);
+        return matches;
     }
     private static async Task<long> CanonicalSeqAsync(IAsyncQueryRunner tx) =>
         (await Rows(tx, "MATCH (s:ConstellateSchema {id:'constellate-ledger'}) RETURN s.lastSeq AS seq")).Single()["seq"].As<long>();

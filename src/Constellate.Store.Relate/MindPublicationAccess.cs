@@ -6,9 +6,14 @@ namespace Constellate.Store.Relate;
 
 public sealed partial class RelateMindStore
 {
-    internal enum PublicationAccessEntry { Root, Directory, File }
+    internal enum PublicationAccessEntry { Root, Directory, File, Parent, Carrier }
     internal sealed record PublicationAccessDifference(PublicationAccessEntry Entry, int ExpectedControl, int ActualControl,
-        bool RawAclEqual, int ExpectedAceCount, int ActualAceCount);
+        bool RawAclEqual, int ExpectedAceCount, int ActualAceCount)
+    {
+        public int? LostInheritedCount { get; init; }
+        public int? GainedInheritedCount { get; init; }
+        public bool? OtherAclBytesEqual { get; init; }
+    }
     internal PublicationAccessDifference? FirstPublicationAccessDifference { get; private set; }
     private sealed record PublicationAccess(byte[]? Parent, byte[]? Directory, UnixFileMode? ParentMode,
         UnixFileMode? DirectoryMode, bool Existed, IReadOnlyList<PublicationEntryAccess> Directories, IReadOnlyList<PublicationEntryAccess> Files);
@@ -76,25 +81,25 @@ public sealed partial class RelateMindStore
         return new(parentAccess, access, parentMode, mode, existed, directories, files);
     }
 
-    private static bool PublicationAccessMatches(string directory, PublicationAccess access, bool checkParent = true, string? parent = null)
+    private bool PublicationAccessMatches(string directory, PublicationAccess access, bool checkParent = true, string? parent = null)
     {
         GitWorkspaceDiscovery.RequireRealPath(directory);
-        if (System.IO.Directory.Exists(directory) != access.Existed) return false;
+        if (!PublicationCheck(System.IO.Directory.Exists(directory) == access.Existed, PublicationFailureCategory.ExistenceChanged)) return false;
         if (OperatingSystem.IsWindows())
         {
-            if (checkParent && !SameAccess(WindowsDirectoryAccess(parent ?? Path.GetDirectoryName(directory)!), access.Parent) ||
-                access.Existed && !SameAccess(WindowsDirectoryAccess(directory), access.Directory)) return false;
+            if (checkParent && !CheckOriginalWindowsAccess(WindowsDirectoryAccess(parent ?? Path.GetDirectoryName(directory)!), access.Parent, PublicationAccessEntry.Parent) ||
+                access.Existed && !CheckOriginalWindowsAccess(WindowsDirectoryAccess(directory), access.Directory, PublicationAccessEntry.Root)) return false;
             foreach (var entry in access.Directories)
             {
                 var path = Path.Combine(directory, entry.Source.Replace('/', Path.DirectorySeparatorChar));
                 GitWorkspaceDiscovery.RequireRealPath(path);
-                if (!System.IO.Directory.Exists(path) || !SameAccess(WindowsDirectoryAccess(path), entry.Access)) return false;
+                if (!System.IO.Directory.Exists(path) || !CheckOriginalWindowsAccess(WindowsDirectoryAccess(path), entry.Access, PublicationAccessEntry.Directory)) return false;
             }
             foreach (var file in access.Files)
             {
                 var path = Path.Combine(directory, file.Source.Replace('/', Path.DirectorySeparatorChar));
                 GitWorkspaceDiscovery.RequireRealPath(path);
-                if (!SameAccess(WindowsFileAccess(path), file.Access)) return false;
+                if (!CheckOriginalWindowsAccess(WindowsFileAccess(path), file.Access, PublicationAccessEntry.File)) return false;
             }
             return true;
         }
@@ -166,17 +171,125 @@ public sealed partial class RelateMindStore
         else throw Conflict();
     }
 
+    private void PreparePublicationBackupParent(string path, PublicationAccess access)
+    {
+        GitWorkspaceDiscovery.RequireRealPath(path);
+        if (OperatingSystem.IsWindows())
+        {
+            // Native creation produces the legacy marker representation. This is a NEW EMPTY
+            // parent only: keep its full captured DACL/other controls, never rewrite backed-up data.
+            var createdPolicy = PublicationBackupCreationPolicy(access);
+            if (!System.IO.Directory.Exists(path))
+            {
+                var policy = new DirectorySecurity(); policy.SetSecurityDescriptorBinaryForm(createdPolicy, AccessControlSections.Access);
+                new DirectoryInfo(path).Create(policy);
+            }
+        }
+        else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        {
+            if (!System.IO.Directory.Exists(path))
+            {
+                System.IO.Directory.CreateDirectory(path, access.ParentMode!.Value);
+                File.SetUnixFileMode(path, access.ParentMode.Value);
+            }
+        }
+        else throw Conflict();
+        if (!PublicationBackupParentMatches(path, access)) throw Conflict();
+    }
+
+    private bool PublicationParentsMatch(PublicationIntent intent)
+    {
+        var parent = Path.GetDirectoryName(sharedMind!.MindDirectory)!;
+        GitWorkspaceDiscovery.RequireRealPath(parent);
+        if (OperatingSystem.IsWindows())
+        {
+            if (!CheckOriginalWindowsAccess(WindowsDirectoryAccess(parent), intent.Access.Parent, PublicationAccessEntry.Parent)) return false;
+        }
+        else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        {
+            if (!PublicationCheck(File.GetUnixFileMode(parent) == intent.Access.ParentMode, PublicationFailureCategory.AccessMismatch)) return false;
+        }
+        else return false;
+        return LegacyPublicationBackup(intent) || PublicationBackupParentMatches(Path.GetDirectoryName(intent.Backup)!, intent.Access);
+    }
+
+    private bool PublicationBackupParentMatches(string path, PublicationAccess access)
+    {
+        GitWorkspaceDiscovery.RequireRealPath(path);
+        if (!PublicationCheck(System.IO.Directory.Exists(path), PublicationFailureCategory.ExistenceChanged)) return false;
+        if (OperatingSystem.IsWindows())
+        {
+            var expected = PublicationBackupCreationPolicy(access); var actual = WindowsDirectoryAccess(path);
+            if (CreatedWindowsParentAccessMatches(actual, expected)) return true;
+            FirstPublicationFailure ??= new(LastPublicationPhase, PublicationFailureCategory.AccessMismatch,
+                DescribeWindowsAccess(actual, expected, PublicationAccessEntry.Carrier));
+            return false;
+        }
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+            return PublicationCheck(File.GetUnixFileMode(path) == access.ParentMode, PublicationFailureCategory.AccessMismatch);
+        return false;
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static byte[] PublicationBackupCreationPolicy(PublicationAccess access)
+    {
+        var descriptor = new RawSecurityDescriptor(access.Parent!, 0);
+        descriptor.SetFlags(descriptor.ControlFlags & ~ControlFlags.DiscretionaryAclAutoInherited);
+        var bytes = new byte[descriptor.BinaryLength]; descriptor.GetBinaryForm(bytes, 0); return bytes;
+    }
+
+    [SupportedOSPlatform("windows")]
+    internal static bool CreatedWindowsParentAccessMatches(byte[] actual, byte[] expected)
+    {
+        if (actual.Length > 8192 || expected.Length > 8192) return false;
+        RawSecurityDescriptor before, after;
+        try { before = new(expected, 0); after = new(actual, 0); }
+        catch (ArgumentException) { return false; }
+        if (before.ControlFlags != after.ControlFlags || before.DiscretionaryAcl is null || after.DiscretionaryAcl is null) return false;
+        var originalAcl = new byte[before.DiscretionaryAcl.BinaryLength]; before.DiscretionaryAcl.GetBinaryForm(originalAcl, 0);
+        var createdAcl = new byte[after.DiscretionaryAcl.BinaryLength]; after.DiscretionaryAcl.GetBinaryForm(createdAcl, 0);
+        return originalAcl.AsSpan().SequenceEqual(createdAcl);
+    }
     [SupportedOSPlatform("windows")]
     private void CheckAppliedWindowsAccess(byte[] actual, byte[] expected, PublicationAccessEntry entry)
     {
         if (AppliedWindowsAccessMatches(actual, expected)) return;
+        FirstPublicationAccessDifference ??= DescribeWindowsAccess(actual, expected, entry);
+        FirstPublicationFailure ??= new(LastPublicationPhase, PublicationFailureCategory.AccessMismatch, FirstPublicationAccessDifference);
+        throw Conflict();
+    }
+    [SupportedOSPlatform("windows")]
+    private bool CheckOriginalWindowsAccess(byte[] actual, byte[]? expected, PublicationAccessEntry entry)
+    {
+        if (SameAccess(actual, expected)) return true;
+        FirstPublicationFailure ??= new(LastPublicationPhase, PublicationFailureCategory.AccessMismatch,
+            expected is null ? null : DescribeWindowsAccess(actual, expected, entry));
+        return false;
+    }
+    [SupportedOSPlatform("windows")]
+    private static PublicationAccessDifference DescribeWindowsAccess(byte[] actual, byte[] expected, PublicationAccessEntry entry)
+    {
         var before = new RawSecurityDescriptor(expected, 0); var after = new RawSecurityDescriptor(actual, 0);
         static byte[] Bytes(RawAcl acl) { var bytes = new byte[acl.BinaryLength]; acl.GetBinaryForm(bytes, 0); return bytes; }
-        FirstPublicationAccessDifference ??= new(entry, (int)before.ControlFlags, (int)after.ControlFlags,
+        var comparison = new PublicationAccessDifference(entry, (int)before.ControlFlags, (int)after.ControlFlags,
             before.DiscretionaryAcl is not null && after.DiscretionaryAcl is not null &&
             Bytes(before.DiscretionaryAcl).AsSpan().SequenceEqual(Bytes(after.DiscretionaryAcl)),
             before.DiscretionaryAcl?.Count ?? 0, after.DiscretionaryAcl?.Count ?? 0);
-        throw Conflict();
+        if (before.DiscretionaryAcl is not null && after.DiscretionaryAcl is not null &&
+            before.DiscretionaryAcl.Count == after.DiscretionaryAcl.Count)
+        {
+            var lost = 0; var gained = 0;
+            for (var index = 0; index < before.DiscretionaryAcl.Count; index++)
+            {
+                var original = before.DiscretionaryAcl[index]; var observed = after.DiscretionaryAcl[index];
+                if (original.AceFlags.HasFlag(AceFlags.Inherited) && !observed.AceFlags.HasFlag(AceFlags.Inherited)) lost++;
+                if (!original.AceFlags.HasFlag(AceFlags.Inherited) && observed.AceFlags.HasFlag(AceFlags.Inherited)) gained++;
+                original.AceFlags &= ~AceFlags.Inherited; observed.AceFlags &= ~AceFlags.Inherited;
+            }
+            comparison = comparison with { LostInheritedCount = lost, GainedInheritedCount = gained,
+                OtherAclBytesEqual = Bytes(before.DiscretionaryAcl).AsSpan().SequenceEqual(Bytes(after.DiscretionaryAcl)) };
+        }
+        return comparison;
     }
     [SupportedOSPlatform("windows")]
     internal static bool AppliedWindowsAccessMatches(byte[] actual, byte[] expected)

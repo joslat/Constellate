@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "ab353c4dd2da9e3beb8501ae82d599ea91d30055965c09fa7aa3f38af1274a1e",
-  "updatedAt": "2026-11-17T08:15:35.3023720+00:00",
+  "sourceFingerprint": "b63ad7e24f64288d15f4d2bd4120307652bebf4ebd84ae41a39dfb3f42cedf19",
+  "updatedAt": "2026-11-17T08:43:33.8755838+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 is the only active package. Current CI still has19 Windows failures; Linux/macOS pass1,596 each. Frozen correctiondde2639 passes83 affected cases and both final source reviews close with no required findings. Complete Store59922 is live on unchanged reviewed code/tests. Integration/replay/new CI follow terminal success; no repair accepted and file approval/reopening wait. C7/F8 remain blocked.",
+  "summary": "B7 is the only active package. Reviewed correctiondde2639/evidence55eafd34 is integrated: clean build, one complete solution run1,624/0/0, authored replay/cleanup and both source/handoff reviews pass. Publish the reviewed correction and verify new platforms next. Prior CI19Windows failure stays recorded; file approval/reopening wait for that gate. No whole track is complete; C7/F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -18,13 +18,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "a183022",
+    "revision": "55eafd34 / Main integration",
     "platform": "Windows",
-    "command": "dotnet test Constellate.slnx --configuration Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=windows-publication-integrated\" --results-directory .relate/windows-publication-integration/full --logger \"console;verbosity=minimal\"",
-    "passed": 1596,
+    "command": "dotnet test Constellate.slnx --configuration Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=publication-topology-integrated\" --results-directory .relate/publication-topology-integration/full --logger \"console;verbosity=minimal\"",
+    "passed": 1624,
     "failed": 0,
     "skipped": 0,
-    "note": "ONE complete local solution command26246 exits0:11saved TRX1,596/0/0/Completed. Code26894b7/note39065798 match source/index; build0warnings/errors and authored replay80478 pass21/24trace/exactwords/noUI/child72348absent. Subsequent exact-sourceCI44037091547 fails Windows19 while Linux/macOS pass1,596 each. Local success is not platform acceptance. Prior failures stay historical; full B7/live/Memory remain open.",
+    "note": "ONE complete solution command82934 exits0:11saved TRX1,624/0/0/Completed with0errors/timeouts. Reviewed dde2639/note-only55eafd34 match source/index before and after tests. Build96096 has0warnings/errors; authored replay62553 passes21committed/Applied/24rowtrace/exactwords/noUI, exactchild41224absent. Prior a183CI19failure stays historical; new exact-source platforms still required. Full B7/live/Memory remain open.",
     "suites": [
       [
         "Contracts",
@@ -32,7 +32,7 @@
       ],
       [
         "Store",
-        145
+        173
       ],
       [
         "Mind",
@@ -130,7 +130,7 @@
     {
       "task": "B7",
       "title": "Preserve source access through the backup move",
-      "reason": "Frozen4path dde2639 passes83/0/0 and both final source reviews close. Retain original complete Store59922 through terminal on unchanged reviewed code/tests, then integrate/replay/new CI on success. Strict policy/receipt/canonical guarantees retained. CurrentCI19failure remains; file approval/reopen wait."
+      "reason": "Original full82934 terminates11suites/1,624/0/0; authored replay62553 verifies21events/24rowtrace/noUI/child41224absent. Exact source dde2639/evidence55eafd34 and both source/handoff reviews close. Publish reviewed correction and verify new exact-source CI; prior19failure retained. File approval/reopen wait."
     },
     {
       "task": "C7",
@@ -147,11 +147,11 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Current CI has17 Windows Store failures. Frozen4path dde2639 passes83 affected and both final source reviews close. Complete Store59922 is live on unchanged reviewed code/tests; source/carrier equality stays strict. Integration/new CI and whole A/B7 acceptance remain open.",
+      "summary": "Reviewed dde2639/evidence55eafd34 passes83/full173/both source and handoff reviews. Exact Main integration passes clean build, complete1,624 and authored replay/cleanup. Reviewed push/new platforms next; prior CI failures retained. Whole A/B7 remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "final source review closed at dde2639; both findings resolved; affected83 pass",
-        "design": "final source review closed at dde2639; original full59922 live; integration/platforms pending",
+        "correctness": "source and handoff reviews closed; affected83/full173 pass at dde2639/55eafd34",
+        "design": "source/handoff reviews closed; Main build/full1,624/replay pass; new platforms pending",
         "report": "reviews/2026-11-17-windows-publication.md"
       },
       "tasks": [
@@ -1142,6 +1142,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "Full integration1,624 and authored replay pass",
+      "detail": "Original82934 terminates0/all11suites1,624/0/0, savedTRX/source/exit checked. Original62553 replay verifies21committed/Applied/onlychat1stale/24rowtrace/exactwords/noUI; exactchild41224absent. Source/index remain55eafd34. Reviewed push/new CI next; no full B7 or live-source acceptance inferred."
+    },
+    {
+      "title": "Integrated App313 and Host209 pass; Store is the final active suite",
+      "detail": "Same original82934 completes ten suites1,451/0/0, including App313/Host209/Recorder585. Store remains active; no full/replay/platform verdict or combination with owner173 is inferred. Memory1 remains a scaffold check."
+    },
+    {
+      "title": "Reviewed173-test repair integrated; full solution is running",
+      "detail": "Original59922 exits0/173/0/0 on unchanged dde2639. Note-only55eafd34 integrates as exact4paths; both handoff rechecks close. Main build96096 exits0/0warnings/errors. Original full82934 is live; replay/new CI remain. Prior platform failure and full B7 stay open."
+    },
     {
       "title": "Both final source reviews close; full Store verification is active",
       "detail": "Frozen dde2639/83affected passes correctness and design/privacy with no required findings. Exact scope/hashes/strict comparisons/legacy topology and guard fixes verified read-only. Original59922 rebuilds unchanged source/tests and is live with unique reviewed-full artifacts. Integration/replay/new CI remain; no current platform acceptance."
