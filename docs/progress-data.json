@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "623d728b8ed7c605af19ec7b77c3ae9f1e081df67b5e71b5f067706eac47822b",
-  "updatedAt": "2026-11-17T08:08:09.4495409+00:00",
+  "sourceFingerprint": "c29f1578a2ffede1e267193882b3515aaaf4c058085307d2f86818b83be3ae46",
+  "updatedAt": "2026-11-17T08:14:26.7807052+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 is the only active package. Current CI still has19 Windows failures; Linux/macOS pass1,596 each. Fresh read-only guard correction86916 passes8 cases after5 genuine boundary REDs; comparisons remain strict. Final affected82147 is live on frozen source/tests, then commit/both reviews/full Store/integration/new CI. No repair accepted and file approval/reopening wait. C7/F8 remain blocked.",
+  "summary": "B7 is the only active package. Current CI still has19 Windows failures; Linux/macOS pass1,596 each. Frozen correctiondde2639 passes83 affected cases; final correctness closes both guard findings with no required issues. Design/privacy review remains active before full Store/integration/new CI. Strict comparisons unchanged; no repair accepted and file approval/reopening wait. C7/F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -130,7 +130,7 @@
     {
       "task": "B7",
       "title": "Preserve source access through the backup move",
-      "reason": "Fresh read-only correction86916 passes8/0/0 after the5 genuine guard REDs. Retain final affected82147 through terminal on frozen code/tests; on green commit/hash for both final reviews, then full Store/integration/new CI. Same receipt/canonical and later policy preserved; no setter/equality broadening. CurrentCI19failure retained."
+      "reason": "Frozen4path dde2639 passes83/0/0 and final correctness closes both guard findings. Design/privacy remains active; full Store starts only after closure, then integration/new CI. Same receipt/canonical/later policy retained with strict checks. CurrentCI19failure remains; file approval/reopen wait."
     },
     {
       "task": "C7",
@@ -147,11 +147,11 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Current CI has17 Windows Store failures. Fresh read-only guard correction passes8 after5 genuine boundary REDs; final affected82147 runs on frozen four-path candidate. Strict source/carrier equality unchanged. Commit/both reviews/full/integration remain; whole A/B7 and exact CI attribution stay open.",
+      "summary": "Current CI has17 Windows Store failures. Final affected82147 passes83; exact4path correctiondde2639 freezes with both final source reviews active. Strict source/carrier equality unchanged. Full Store/integration/new CI follow; whole A/B7 and exact original CI attribution stay open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "five boundary REDs now8-case green; final affected82147 live before frozen review",
-        "design": "four-path backup topology candidate frozen during affected82147; final review pending",
+        "correctness": "final source review closed at dde2639; both findings resolved; affected83 pass",
+        "design": "final source review active at frozen4path dde2639; full verification pending",
         "report": "reviews/2026-11-17-windows-publication.md"
       },
       "tasks": [
@@ -1142,6 +1142,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Final affected83 pass; exact four-file correction is in both reviews",
+      "detail": "Original82147 exits0/83passed/0failed/0skipped,213.9734s. Candidate dde2639 freezes56Windows+22publisher+5existing coverage; Root verifies all4hashes/scope/whitespace and saved TRX. Both final reviewers active; full Store/integration/new CI remain, no later B7 increment or acceptance."
+    },
     {
       "title": "Read-only guard correction passes8; final affected run is active",
       "detail": "Original86916 exits0/8passed/0failed/0skipped after five genuine guard REDs; saved TRX independently confirmed. Same-receipt/policy recovery assertions expanded. Final affected82147 is live with frozen4path source/tests; commit/hash/both reviews/full Store/integration/new CI remain. No setters or comparator widening."

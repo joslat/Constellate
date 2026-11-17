@@ -288,11 +288,31 @@ outcomeCompleted. Final assertions additionally cover isolated-parent retry and 
 SourceRestore followed by stale-wrapper discard/new-wrapper recovery, preserving later carrier
 policy and original receipt/canonical event.
 
-Original82147 now runs the final affected publisher+Windows+five-existing-case filter with
-unique publication-guards-affected.trx/log/exit files. Source/tests stay frozen while it is live.
-The candidate has exactly four owned paths: MindExport.cs, MindPublicationAccess.cs,
-WindowsPublicationTests.cs and MindPublisher.md. On green the owner commits and reports hashes
-for both final source reviews. Full Store and integration remain held until those gates close.
+Original82147 terminates83passed/0failed/0skipped,exit0,213.9734225seconds by TRX timestamps
+(console3m33s):56 Windows cases,22 publisher cases and five existing export/integrity cases.
+Root independently reads83executed/83passed/0failed/0error/0timeout/0notExecuted, outcomeCompleted.
+Source/tests remain unchanged; the note alone adds final evidence.
+
+The owner freezes `dde2639db14ba42ac9f3e9a6233069be8ee6da55` atop e84b96a on the isolated Store
+branch. Exactly four owned paths differ, and Root independently checks all hashes/scope/whitespace:
+
+| File | SHA256 |
+|---|---|
+| MindExport.cs | 2E98D0E431B9DB4FDFE270AA47FE5AE778DB91FC46BDCFD463DB08862CA804B9 |
+| MindPublicationAccess.cs | 541D547E9951DAB47F9CE8E10EEEAB20FD80EA7F710114B0F9AAD0FCC62C2FDC |
+| WindowsPublicationTests.cs | 1A5DAF517282E192A85A25EC1E7BA7F576021DBDCCBCF3DF3E2B0618FBDE79A9 |
+| MindPublisher.md | 33E9D9DC6365DF8BF2D2B3680CF5023F8477FFC8DA586BC447865CB48AA3F29A |
+
+Both final independent read-only source reviews are active at that exact commit. Full Store
+remains held until required findings close; no live owner build/test is left and no correction
+is yet integrated or platform accepted. Whole B7 and later increments remain open.
+
+The final correctness review now closes dde2639 with no required findings, explicitly closing
+both late-policy and fallback-restoration findings. The reviewer verifies four-path scope,
+hashes/clean state/whitespace, strict metadata fences, later-policy and original-receipt/canonical
+preservation, bounded legacy layouts and fail-closed unknown layouts, plus saved RED/green/83-case
+evidence. No reviewer runtime or edits occur. Design/privacy review remains active; full Store
+is still held until it closes.
 
 Keep source/branch checks, exact words, access protection, durable original receipts, newer
 bytes and publication fences intact. Do not reset workspace/global permissions, copy unrelated
