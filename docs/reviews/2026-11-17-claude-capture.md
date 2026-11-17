@@ -348,3 +348,14 @@ New App928a459/2aa6d0f and helpera8edd51 source candidates are excluded from thi
 Both have closed source reviews; controlled helper focused/full tests receive the next runtime
 grant, with no inference yet. C15 technical/live phase, full portable B7, current native other-OS,
 actual composer/story and native/manual UI requirements remain open. No GHA run is required.
+
+### Controlled writer-helper counterexample retained
+
+Focused helper v1 builds successfully and terminates exit1:10executed/9passed/1failed/0skipped.
+Root parses every result and confirms all23 pre/post hashes unchanged. The explicitly synthetic
+positive composition returns unavailable (helper1 instead of expected0); dispatch guards and
+the synthetic unavailable case pass. Unique logs/TRX/exits/source copies/manifests are in Root's
+ignored `.relate/claude-source-qualification/focused-v1`. No full Hooks run or actual model call
+starts after this failure. The author investigates retained private case evidence and repairs
+the smallest identified boundary before a new freeze/re-review/controlled run. The runtime slot
+is released. This unmerged helper result does not replace Main1011011's complete1933 checkpoint.

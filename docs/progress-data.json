@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "6892f64773e411eb388449d763d07808a6f16394ebff10d8508e8bd2919acf7a",
-  "updatedAt": "2026-11-17T22:27:56.9892087+00:00",
+  "sourceFingerprint": "fe7eaae954488ce839917f904f94e9b47eb4874ee77151d6e8f168c0ed9bbdbf",
+  "updatedAt": "2026-11-17T22:30:20.2313246+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 active: Claude lifecycle and exact source capture.",
-  "summary": "Goal active; integrated Core atMain1011011 passes1933/0/0 in11suites, clean build,313 unchanged hashes and authored no-window replay. Root97998 is terminal. Recorder component0840c76 is integrated; App928a459/2aa6d0f and helpera8edd51 close both source reviews but are excluded from1933. Helper controlled focused/full tests now own the runtime; App controlled checks and actual writer follow. C15 and same-phase actual four-session/human/recovery/provenance cohort remain open, with full portable B7/native/manual obligations retained.",
+  "summary": "Goal active; integrated Core atMain1011011 passes1933/0/0 in11suites, clean build,313 unchanged hashes and authored no-window replay. Root97998 is terminal. Recorder component0840c76 is integrated; App928a459/2aa6d0f and helpera8edd51 close both source reviews but are excluded from1933. Helper focused v1 builds but ends9passed/1failed: synthetic positive returns unavailable.23 pre/post hashes match; author investigates before full/model run. Runtime released; App controlled checks remain pending. C15 and same-phase actual four-session/human/recovery/provenance cohort remain open, with full portable B7/native/manual obligations retained.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -652,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Technical capture/controller: recorder0840c76 integrated, Main1011011 complete1933/0/0/build/replay/313stablehashes verified. App928a459/2aa6d0f source reviews close, controlled14 cases pending. Helpera8edd51 source reviews close; controlled focused/full runtime granted, no model yet. Exit still needs reviewed/tested App and one inspected actual writer/receipt/closure; no generated-source execution. Full story cohort follows in SAME live phase.",
+          "detail": "Technical capture/controller: recorder0840c76 integrated; Main1011011 complete1933/0/0/build/replay/313stablehashes verified. App928a459/2aa6d0f source reviews close, controlled14 cases pending. Helper focusedv1 builds,9pass/1fail positive-composition unavailable,23stablehashes; author investigates, full/model unrun. Exit still needs tested App and one inspected actual writer/receipt/closure. Full actual story follows in SAME live phase.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Controlled helper positive case exposes unavailable boundary",
+      "detail": "Focusedv1 builds;10cases9pass/1fail,23stablehashes independently verified. Positive synthetic realHost/bridge/source composition returns unavailable. Retain evidence and diagnose before full/model; no inference or generated-source execution. Complete Main1933 checkpoint remains scoped/accepted."
+    },
     {
       "title": "Integrated Windows core verifies1933 and authored replay",
       "detail": "Original97998 terminal0 at1011011:11suites1933individualPassed, build0warnings/errors,313stablehashes and authored21event/24row/exactword/provenance replay withUiInitialized=false; reportedchild75232 absent. App/helper candidates excluded. Next runtime: controlled helper checks, then App/actual writer; no live-phase closure."
