@@ -3,10 +3,12 @@
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
 Current 17 November direction: C14 standard-model Claude Code/Codex Mind-read qualification is
-the active implementation package. Both CLI installations and existing logins are verified;
-the [bounded brief](C-standard-cli-qualification.md) has both independent plan reviews. Actual
-model reads remain unrun. C15 first-Claude source/story work waits for C14 and B7. Preserve
-Copilot C7 and its quota rejection for later attachment; GLM/BYOK is not a prerequisite.
+accepted: both actual reads correlate with native/canonical receipts, both source reviews close,
+and Main verifies Release build, Hooks73 and authored no-window replay. C15 source/story work
+waits for C14/B10/D5; B10 is the current Windows startup/reopen checkpoint, while full portable
+B7 remains open before release. See the [bounded brief](C-standard-cli-qualification.md) and
+[reviewed refinement](../reviews/2026-11-17-windows-first-checkpoint.md). Preserve Copilot C7
+and its quota rejection for later attachment; GLM/BYOK is not a prerequisite.
 
 The following Copilot evidence remains scoped history, not the current first-harness schedule.
 C7 actual source is quota-blocked. One fixed-route qualification ended; no retry follows.

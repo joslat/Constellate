@@ -6,6 +6,17 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**B10 Windows startup/reopen acceptance is verified.** Main969c687 integrates the reviewed
+three-path private-containment increment. Original41293 completes Release build0warnings/errors,
+all11suites1766individualPassed/0failed/0skipped and authored no-window replay. All297pre/post/
+current source hashes agree; reported replay child51664 is absent. Both source and concrete
+dependency reviews close. All12R8 journeys are mapped. Strict admission stays unchanged, the
+earlier stronger-expectation REDs remain preserved, and the old hosted cause is still unknown.
+C15 is now the next eligible package; full portable B7 remains open before H6 release.
+See the [bounded record](reviews/2026-11-17-nested-initializer.md).
+The saved goal still has the earlier blocked status; repository work continues without new
+approval, while automatic continuation requires resuming it through the goal controls.
+
 **Finish delivery phases in order; A–H are component owners.** Recorded/backend gates are
 verified; the first live harness phase remains active. No whole track is signed off. Use the
 [dependency graph](dependencies.md#delivery-graph) and [interactive task map](progress.html).
@@ -20,20 +31,22 @@ receipt and owned-shutdown checks. Shutdown facts distinguish exact exit, exit c
 graceful ACK and owner stop request without inventing a cause. Both independent reviews close.
 Main30d48bd has a clean Release solution build, full Hooks73/0/0 and no-window authored replay
 (21 committed events, 24-row trace, exact words). All297tracked source hashes stay unchanged;
-the exact replay child is absent. No new complete-solution test total is claimed.
+the exact replay child is absent. The current B10 full-solution result is separate evidence.
 
 The first full live story now targets Claude Code. C14's isolated read qualification is accepted
-independently of B7. C15 implementation/preparation still waits for B7 acceptance.
+independently of B7. C15 implementation/preparation waits for C14, B10 Windows acceptance and
+D5 under the explicit [Windows-first refinement](reviews/2026-11-17-windows-first-checkpoint.md).
+Full portable B7 remains open before H6 release acceptance; no incident or OS claim is erased.
 Copilot capture C7 and gauge comparison F8 remain tracked for later attachment; their original
 failures are retained. No loop step, human approval requirement, platform claim or date is cut.
 See the [replan review](reviews/2026-11-17-standard-cli-replan.md). The preceding blocked audit is
 historical after this new direction; it is not a reason to stop eligible qualification work.
 
-**B7 remains open on its Windows counterexample and remaining platform evidence.** At reviewed source
-d0e23a0, the complete local Windows run passed all 1,689 tests across 11 suites, with no failures
-or skips. All 282 tracked source hashes were unchanged. Correctness and design reviews close;
-the focused diagnostics and full Host suite also pass. The production guard is unchanged.
-Native/manual UI and the actual first-harness checkpoint workflow remain unrun.
+**Full portable B7 remains open on its Windows counterexample and platform evidence.** The current
+complete Windows result is1766/0/0 at969c687, including Host223/App330/Store215/Hooks73; one
+Memory test is scaffold coverage. Earlier d0e23a0 Windows1689 and ba9afa7 Unix1685 retain their
+own historical scopes. Native/manual UI and the actual first-harness checkpoint story remain
+unrun. The new final-state containment does not explain or repair the old admission refusal.
 
 Latest [diagnostic CI44107910687](https://github.com/joslat/Constellate/actions/runs/44107910687)
 at d0e23a0 is terminal with no job steps/tests: GitHub annotations report account-side Actions
@@ -46,7 +59,8 @@ is still unknown. Current local green is not a reproduced cause or policy fix. S
 Actions is optional execution infrastructure. Use available local/native environments or runners
 for required checks; current-source OS claims still require actual matching execution. The
 hosted Windows refusal needs an evidence-backed disposition, not an invented cause or guard
-relaxation. C9/C15 need B7, and later additions stay behind the live gate. No whole track or goal
+relaxation. C9/C15 need B10's usable Windows evidence; full B7 still gates release. Later additions
+stay behind the live gate. No whole track or goal
 is complete, no deadline moves, and no old platform greens substitute for current validation.
 
 ### Product assessment and review timing
@@ -68,9 +82,10 @@ work. Test counts are evidence of exercised cases, not a completion percentage.
 |---|---|---|
 | Runtime, source loading and source-bound publication | Accepted prerequisite at cfd5678 | Preserve its scope/evidence |
 | File-edit composer approval | Accepted1244c36: both reviews, real controlled App-owner flow, complete local1671 and eachOS1671/0/0/build/freshness | Preserve accepted source and retained failures |
-| Standard-model CLI qualification | C14 accepted: both actual Mind reads, both reviews, Main build/Hooks73/replay | Preserve scoped evidence; finish B7 before C15 |
-| Stable reopening, restart/clone and fresh sessions | Current local1689/0; earlier Unix1685/0; hosted Windows failure retained | Disposition the Windows counterexample and verify required platforms on available environments |
-| Actual first-harness story | C15 planned on Claude Code, after C14 and B7 | Actual source, genuine composer approval, checks and saved joint live run |
+| Standard-model CLI qualification | C14 accepted: both actual Mind reads, both reviews, Main build/Hooks73/replay | Preserve scoped evidence |
+| Windows startup/reopen B10 | Accepted at969c687: all12R8, both reviews, fullWindows1766/0/0/build/replay/297stable hashes | C15 is now eligible; preserve the Windows-only scope |
+| Full portable startup/reopen B7 | OPEN; earlier Unix1685/0 and hosted Windows refusal retained | Current native OS proof and explicit incident disposition before H6 release |
+| Actual first-harness story | C15 planned on Claude Code, after C14/B10/D5 | Actual source, genuine composer approval, checks and saved joint live run |
 | Copilot capture / budget comparison | C7 quota failure and F8 independent-reference gap retained | Later Copilot attachment/claim evidence; not the first-Claude gate |
 
 Original local74556 at exact1244c36511bf5761e39060f34e67a67f3892810c passes11unique suites,
@@ -86,8 +101,9 @@ Controlled10/nativealias1/MainStore204 and the actual App-owner card→Send→ca
 same-source publication provide scoped evidence. Windows's fixed report observes debugger
 attachment and no second-chance access violation for this alias run. Earlier10141/1660passed/
 1failed remains preserved with unknown native-timeout cause; these passes are not a native fix
-or exercised failure-snapshot path. Production still matches8cbda45, so authored replay69051
-covers the same product source (21events,24row trace,exactwords,UiInitialized=false/ownedchild absent).
+or exercised failure-snapshot path. At the accepted1244c36 file-approval checkpoint, production
+matched8cbda45; authored replay69051 covered that source (21events,24row trace,exactwords,
+UiInitialized=false/ownedchild absent). Current969c687 has its own matching replay proof above.
 
 [The current report](reviews/2026-11-17-file-candidate-approval.md) records commands, frozen
 hashes, review dispositions and acceptance scope. The acceptance metadata introduces no code
@@ -586,9 +602,9 @@ record the 15 November run. These are historical results, not checks rerun on 16
 | Track | State | Prerequisite | Acceptance evidence required |
 |---|---|---|---|
 | A Store | Accepted baseline204 tests; reviewed R8 additions integrated, full215 passes | R8 integrated/platform exit | Live persistence/recovery, later memory integration and release snapshot |
-| B Mind host | Host215+Mind6 pass in completed local1689; full B7 open | Windows counterexample disposition and scoped platform/workflow evidence | Actual live tool/composer loop plus startup acceptance |
-| C Recorder | C14 actual Claude/Codex Mind reads accepted; Main Hooks73 passes, existing AHP585 retained | C15 needs B7; later attachment keeps its phase gates | First Claude source/story; later full Codex/Copilot attachment |
-| D App | Corrected App330 passes within completed local1689 | B7 exit; C15 actual model/human interaction | Actual live interaction, remaining views and required visual acceptance |
+| B Mind host | B10 accepted; current fullWindows1766 includes reviewed Host223; full portable B7 open | C15 now eligible; full B7 remains before H6 | Actual live tool/composer loop plus portable release acceptance |
+| C Recorder | C14 actual Claude/Codex Mind reads accepted; Main Hooks73 passes, existing AHP585 retained | C15 needs C14/B10/D5; later attachment keeps its phase gates | First Claude source/story; later full Codex/Copilot attachment |
+| D App | App330 passes in current completeWindows1766 | C15 actual model/human interaction | Actual live interaction, remaining views and required visual acceptance |
 | E Fixture/checks | Fixture61+Checks31 in accepted Main | C15 actual Claude session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | F3/F4 implementation and actual App acquisition verified;72 tests | F8 independent display comparison; later hand-over phase | Same-account/window gauge agreement; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
@@ -615,16 +631,16 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Preserve terminal current-source local69383 (11suites/1689individualPassed/282unchanged files),
-   reviewed diagnostics and original failed/unstarted CI evidence. No further local repeat is needed.
+1. Preserve terminal current-source41293 at969c687:11suites/1766individualPassed/297unchanged
+   source files, clean build and authored replay with reported child absent. No repeat is needed.
 2. Preserve accepted C14: both actual ordinary-model Mind reads, separate shutdown observations,
    both independent reviews and Main solution build/Hooks73/authored replay. The earlier full
    solution1689 remains baseline evidence; do not relabel it as a new-source full suite.
-3. Disposition B7's original Windows initialization counterexample using measured facts and run
-   required current-source checks on available local/native environments or runners. Actions
-   itself is optional. Preserve platform omissions rather than relabelling old results current.
-4. Only after C14 and B7 acceptance, implement C15 Claude Code capture and complete/save the actual
-   four-session source/human/check/provenance cohort. No C15 active preparation before both pass.
+3. Preserve accepted B10 Windows evidence and both reviews. Keep full portable B7
+   and the hosted incident as open before release; Actions is optional. Do not relabel older OS
+   execution or the new final-state containment as an explanation of the hosted refusal.
+4. Only after C14/B10/D5 acceptance, implement C15 Claude Code capture and complete/save the actual
+   four-session source/human/check/provenance cohort. No active preparation before those pass.
 5. Preserve later C7 Copilot capture and F8 independent account-reference requirements. Their
    failures do not block first-Claude qualification; do not retry unchanged rejected requests.
    Pass the live phase before full sub-agents, worktrees, other-harness attachment or later additions.

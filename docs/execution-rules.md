@@ -37,7 +37,9 @@ integration, and handles changes that cross track boundaries explicitly.
 The user's 17 November direction selects ordinary Claude Code and Codex models instead of
 waiting for Copilot quota or GLM setup. Follow the reviewed
 [standard CLI qualification](tracks/C-standard-cli-qualification.md): two small Mind-read
-qualifications, then the first complete story on Claude Code after C14 and B7 pass. Keep full
+qualifications, then the first complete story on Claude Code after C14 and B10 pass. B10 is the
+explicit [Windows usable startup checkpoint](reviews/2026-11-17-windows-first-checkpoint.md);
+full portable B7 and its incident disposition remain required for release. Keep full
 other-harness attachment behind the ordered additions. This changes harness order, not the loop.
 
 Tracks A-H name owners, not alphabetical execution phases. Use the explicit

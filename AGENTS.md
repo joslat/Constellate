@@ -34,6 +34,9 @@ Claude Code and Codex testing. The first live loop now targets Claude Code, with
 qualification in the same phase; preserve Copilot for later attachment. Required verification can
 run locally or on another available runner. Follow `docs/tracks/C-standard-cli-qualification.md`
 and its review record; preserve unresolved failures and genuine platform acceptance requirements.
+The reviewed Windows-first refinement uses B10 for usable startup/reopen acceptance before
+C15/C9, while full portable B7 and the hosted incident remain open for release. See
+`docs/reviews/2026-11-17-windows-first-checkpoint.md`; no dependent work starts before B10 passes.
 
 Keep docs/progress-data.json and docs/progress.html current after each material update, following
 execution rule7. The user clarified that computer use was not requested; do not initiate UI

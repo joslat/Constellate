@@ -87,7 +87,7 @@ remaining qualification explicitly rather than silently treating one pass as two
 
 ## C15: Claude Code source capture and the first live story
 
-After C14 and B7 startup/reopening acceptance, add the necessary lifecycle/turn/tool/file observations for four fresh sequential
+After C14 and B10 Windows startup/reopening acceptance, add the necessary lifecycle/turn/tool/file observations for four fresh sequential
 Claude sessions. Use the existing fixture interfaces, immutable file digests, host receipts and
 reviewed check runner. Permit only the intended fixture edits under normal harness permissions;
 keep source inspection before execution. Missing facts remain not reported. Avoid porting the
@@ -103,10 +103,11 @@ Keep B7's unresolved Windows initialization counterexample visible. Local green 
 that failure, and replacing Actions does not close platform acceptance. B7 and the whole live
 gate still require their own evidence. Full Codex/Copilot attachment, sub-agents, worktrees,
 budget/hand-over, retrieval memory and release work retain ordered predecessors.
-Do not start C15 implementation or active preparation before both predecessors pass. B7 can
-use available local/native execution under the verification policy; GitHub Actions itself is
-not a required provider. Its known Windows counterexample must receive an evidence-backed
-disposition, and required platform omissions remain explicit rather than being relabelled green.
+Do not start C15 implementation or active preparation before C14, B10 and D5 pass. The explicit
+[Windows-first refinement](../reviews/2026-11-17-windows-first-checkpoint.md) preserves full B7
+as an open portable release prerequisite. It can use available local/native execution; GitHub
+Actions is not a required provider. Its incident still needs an evidence-backed disposition;
+platform omissions remain explicit. B10 is Windows usable-workflow evidence only.
 
 ## Verification source and limits
 

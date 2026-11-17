@@ -7,6 +7,13 @@ recordbd91b32030e8a6a303ad1bab0e8053407a9b7825 changes no executable source/test
 Follow [the bounded brief](../tracks/B-stable-reopen-acceptance.md), approved R8/twelve cases,
 execution-rules.md and build-authority.md. Full B7/live/whole-track acceptance is still open.
 
+**Current continuation:** the [nested initializer increment](2026-11-17-nested-initializer.md)
+closes both source reviews and passes full Host223/0/0; Main969c687 complete Windows1766/0/0,
+build/replay/297stable hashes now accept B10. The [reviewed Windows-first refinement](2026-11-17-windows-first-checkpoint.md)
+names B10 as the usable Windows exit for C15/C9. Full portable B7 remains open before H6,
+including native OS evidence and the unexplained hosted refusal. The entries below retain
+chronological earlier pending states; current B10 acceptance is not inferred from them.
+
 ## Read-only source audits
 
 Store author and a separate App auditor inspect current source without edits, builds, tests,
@@ -42,7 +49,7 @@ the Host clone/MCP integration, D the App workflow extensions, A the domain guar
 The historical writer runtime fixture strategy is a separately open concrete source audit;
 no proxy/comment is accepted as its runtime result and no archive/build is performed yet.
 
-## Current disposition
+## Initial disposition (historical)
 
 Scope reviews are closed and owned implementation is active. Actual targeted outcomes and
 execution-context corrections are recorded chronologically below. Final implementation reviews

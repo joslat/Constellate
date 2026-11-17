@@ -97,7 +97,7 @@
   let mode = ['all','open','done','review','blocked'].includes(saved.mode) ? saved.mode : 'all';
   let expanded = new Set(Array.isArray(saved.expanded) ? saved.expanded.filter(id => data.tracks.some(track => track.id === id)) : ['C']);
   document.getElementById('headline').textContent = data.headline;
-  document.getElementById('goal-status').textContent = 'Delivery goal ' + data.goal.status;
+  document.getElementById('goal-status').textContent = 'Build work ' + data.goal.status + ' · saved goal ' + (data.goal.controllerStatus || 'not reported');
   document.getElementById('summary').textContent = data.summary;
   const date = new Date(data.updatedAt);
   document.getElementById('updated').textContent = 'Updated ' + new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:data.timezone}).format(date) + ' · Europe/Zurich · local development snapshot';

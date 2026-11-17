@@ -23,7 +23,9 @@ The user's 17 November replan changes the first live harness to Claude Code, wit
 standard-model Codex qualification in the same phase. GitHub Actions is optional runner
 infrastructure; required checks may run locally or on other available environments. See the
 [reviewed bounded package](tracks/C-standard-cli-qualification.md). C14 is isolated Mind-read
-qualification; C15 source/story implementation waits for both C14 and B7 acceptance. Copilot
+qualification; C15 source/story implementation waits for C14, B10 and D5 acceptance. The
+[explicit Windows-first refinement](reviews/2026-11-17-windows-first-checkpoint.md) keeps full
+portable B7 open before release, instead of coupling every Windows live increment to it. Copilot
 capture C7 and its independent gauge comparison F8 remain later requirements and preserve their
 original failures, without blocking the first-Claude story. No dates or core loop steps move.
 
@@ -46,14 +48,15 @@ and evidence; planned tasks instead explain their predecessors and delivery phas
 |---|---|---|
 | A6: live persistence/recovery | Needs actual captured sessions, file versions and checks | C15's actual Claude source evidence, then the joint live run |
 | A7: same-store memory | Tests the memory integration, not the core ledger alone | The ordered memory phase and G1/G2 |
-| B8 / C8 / D6 / E6 | Different checks on the same real checkpoint story | C14 and B7, then C15 capture and the four-session Claude run |
+| B8 / C8 / D6 / E6 | Different checks on the same real checkpoint story | C14 and B10, then C15 capture and the four-session Claude run |
+| B7: full portable startup/reopen | Current native platform proof and retained incident disposition | B10 functional Windows evidence, then portable release verification before H6 |
 | C10-C12 | Add orchestration, worktrees and another harness | Each previous delivery phase passes first |
 | A9 / H4-H8 | Turn the frozen product into a reproducible release | Feature freeze and the release prerequisites |
 
 Keep one active implementation package. C14 advances the current phase using installed,
 logged-in standard-model CLIs and existing accepted Host/Relate/stdio transport. Its isolated
 test-store reads do not qualify B7 or close the live gate. The full C15 workflow remains behind
-B7's evidence-based acceptance. Preserve B7's Windows counterexample and missing platform proof;
+B10's evidence-based acceptance. Preserve full B7's Windows counterexample and missing platform proof;
 do not treat replacement of Actions as a source repair. C7's original quota rejection also stays
 visible; no unchanged rejected Copilot request is retried.
 
@@ -73,10 +76,11 @@ flowchart TD
     Backend --> Gauge[F3/F4: observed Copilot gauge]
     Gauge --> Comparison[F8: later Copilot account-display comparison]
     Backend --> CLI[C14: small Claude and Codex Mind-read qualification]
-    Backend --> Init[B7: safe initialization and stable reopen]
+    Backend --> Init[B10: Windows usable startup and stable reopen]
     Init --> Live
     CLI --> Actual[C15: actual Claude source and four-session run]
     Init --> Actual
+    Init --> Portable[B7: full portable acceptance and incident disposition]
     UI --> Actual
     Actual --> Cohort[A6/B8/C8/D6/E6: joint live evidence]
     Cohort --> Live[Live gate: 27 November]
@@ -91,6 +95,7 @@ flowchart TD
     Memory --> Presence[D11: Presence]
     Presence --> Freeze[Freeze: 4 December]
     Freeze --> Release[A9/H: snapshot, packages, clean-user replay, submission]
+    Portable --> Release
 ```
 
 These arrows express delivery policy. Within a phase, direct technical predecessors determine
@@ -149,12 +154,13 @@ together; schema changes alone do not establish a working application.
 | Source loading, reconciliation and migration | Review and verify Core/Host/App, then integrate the compatible schema/Core/Host/App and verify the integrated result |
 | Source-bound publication | Implement/review dirty-vault protection and durable per-source retry/recovery; independent of App corrections after its Core prerequisites |
 | File-edit composer approval | After runtime and publication prerequisites, prove real candidate identity, exact human words and approval/publication semantics |
-| Stable reopen and fresh sessions | Prove restart/clone/reopen without invented history or automatic approval, then close B7 with integrated/platform evidence |
+| Stable reopen and fresh sessions | Prove all twelve R8 cases and usable Windows journeys, then accept B10 from current integrated Windows/review/replay evidence |
+| Full portable startup/reopen | B7 remains open after B10; require current native OS proof and an explicit incident disposition before H6 release acceptance |
 
 Only work with passed direct prerequisites is eligible. C14 can advance while B7, later Copilot
-C7 or F8 inputs remain open. C15 waits for C14 and B7. The first-Claude live story still requires
+C7 or F8 inputs remain open. C15 waits for C14, B10 and D5. The first-Claude live story still requires
 actual captured source and genuine human approval; no later addition starts merely because a
-read qualification or B7 passes. F8 is required for a Copilot account-match claim, not a Claude
+read qualification or B10 passes. F8 is required for a Copilot account-match claim, not a Claude
 story. Keep unsupported usage facts labelled not reported rather than fabricating them.
 
 The plan benefits from clearer checkpoints inside this package, rather than alphabetic whole-track

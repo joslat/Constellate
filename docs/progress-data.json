@@ -1,12 +1,13 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "f89b8554d3801546ba4c31edcf68a34812459b9a2cac7e15f795a9f9e72ebede",
-  "updatedAt": "2026-11-17T17:41:01.8216081+00:00",
+  "sourceFingerprint": "fddde877da153e6cc061680e6ae955ea268cd71e99f3e0df78dd7c4ea0dce408",
+  "updatedAt": "2026-11-17T18:33:57.2463764+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Standard-model CLI reads verified; finish the B7 startup gate next.",
-  "summary": "C14 is verified on Main: actual Claude Sonnet and Codex Sol Mind reads, exact canonical receipts, independent reviews, clean Release solution build, 73 passing Hooks tests and no-window authored replay. GitHub Actions and GLM/BYOK are optional for this route. B7 remains open before C15 and the full Claude story. No whole track or live phase is accepted; current-source macOS/Linux and native/manual UI remain unrun.",
+  "headline": "Windows startup/reopen checkpoint verified; Claude source capture is next.",
+  "summary": "B10 is accepted at Main969c687: current Windows Release build0warnings/errors, all11suites1766passed/0failed/0skipped, authored no-window replay and297unchanged source hashes. Both source and concrete scheduling reviews close; all12R8 journeys are mapped. Full portable B7 and the old hosted initializer incident remain OPEN before release. C15 is now eligible for actual Claude lifecycle/file capture and the real four-session loop. No actual live story or native/manual UI is claimed. Saved automatic goal controller remains blocked pending Resume.",
   "goal": {
     "status": "active",
+    "controllerStatus": "blocked",
     "text": "Deliver tracks A-H autonomously; qualify standard-model CLIs, complete the first live story on Claude Code, preserve full reviews and delivery evidence.",
     "rules": "execution-rules.md",
     "authority": "build-authority.md"
@@ -18,13 +19,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "d0e23a0",
+    "revision": "969c687",
     "platform": "Windows",
-    "command": "dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=clone-init-diagnostic-integration\" --results-directory .relate/stable-reopen/diagnostic-reviewed-full --logger \"console;verbosity=minimal\"",
-    "passed": 1689,
+    "command": "dotnet test Constellate.slnx --configuration Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=nested-main-v1\" --results-directory .relate/stable-reopen/nested-main-v1 --logger \"console;verbosity=minimal\"",
+    "passed": 1766,
     "failed": 0,
     "skipped": 0,
-    "note": "Run 69383 completed at d0e23a0: 11 suites, 1,689 individual passes, exit 0 and all 282 source hashes unchanged. One Memory test is scaffold coverage. No local tests remain running. Hosted run 44107910687 never started; this local pass does not resolve the earlier hosted Windows initialization failure. Platform, B7 and actual live-workflow acceptance remain open. C14 is now separately accepted at Main30d48bd: solution Release build0warnings/errors, Hooks73/0/0 and authored no-window replay pass with297stable source hashes. The1,689 total remains the earlier complete-solution baseline; no new complete-solution total is claimed.",
+    "note": "Original41293 terminalexit0 at exact969c687d9d150af6b6fcbf9ea51cf75f63217719:11unique suites and1766individualPassed results;0failed/skipped. Build0warnings/errors. All297pre/post/current source hashes match. Authored replay21events/24row trace/exactwords passes withUiInitialized=false and reportedchild51664 absent. One Memory test is scaffold coverage. The current verification operation is terminal. Earlier1689 and Unix1685 retain their own historical source scopes; current macOS/Linux, old hosted cause, actual four-session story and native/manual UI remain unverified.",
     "suites": [
       [
         "Contracts",
@@ -40,7 +41,7 @@
       ],
       [
         "Host",
-        215
+        223
       ],
       [
         "AHP recorder",
@@ -48,7 +49,7 @@
       ],
       [
         "Hook helper",
-        4
+        73
       ],
       [
         "App",
@@ -121,7 +122,7 @@
       "title": "First live harness loop",
       "date": "2026-11-27",
       "state": "open",
-      "note": "First full story on Claude Code after C14 and B7; actual human approval, source/check provenance and saved run. Fixed 27 November gate."
+      "note": "First full Claude story after C14/B10/D5; actual human approval, source/check provenance and saved run. Full portable B7 remains required before release. Fixed 27 November gate."
     },
     {
       "id": "freeze",
@@ -140,14 +141,14 @@
   ],
   "next": [
     {
-      "task": "B7",
-      "title": "Finish startup/reopen acceptance using available local/native evidence",
-      "reason": "C14 is verified. B7 still needs an evidence-backed disposition of the retained Windows initialization counterexample and required scoped platform/workflow proof. Actions is optional; preserve unknowns and required data-integrity behavior."
+      "task": "C15",
+      "title": "Record actual Claude lifecycle and exact source",
+      "reason": "C14/B10/D5 predecessors now pass. Start the bounded recorder/capture package, review it, verify through owned fixtures and contribute actual source/check facts to the four-session loop. No fabricated human composer approval."
     },
     {
-      "task": "C15",
-      "title": "Complete the first Claude Code source and checkpoint workflow after B7",
-      "reason": "C14 predecessor now passes. B7 must also pass before C15 implementation or active preparation. Preserve actual four sessions, the control exporter, genuine exact-word composer approval, source/check identity and provenance."
+      "task": "B8",
+      "title": "Complete the actual first-Claude four-session checkpoint loop",
+      "reason": "After C15 source/capture, verify importer r1, control exporter, failed recovery, proposal, genuine exact human composer approval, task-only r2 fix, passing24rows and provenance. A6/C8/D6/E6/H3 share that actual cohort."
     },
     {
       "task": "C12",
@@ -159,7 +160,7 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "The current local Store suite passes all 215 tests within the complete 1,689-test run. Earlier Unix runs also passed Store 215. Current-source hosted validation never started; the earlier hosted Windows Store suite had no verdict after the aggregate timeout. The reviewed 45-minute CI budget is published, but has not run on hosted jobs.",
+      "summary": "Current Windows Store215 passes within the complete1766-test run at969c687. Earlier Unix runs also passed Store215 on their own source. Current native macOS/Linux and full portable B7 remain open. The earlier hosted Windows Store suite had no verdict after its aggregate timeout; no current hosted jobs ran.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Implementation and solution-wiring reviews close. Current local Store 215 and complete solution 1,689 pass; corrected Release legacy coverage is verified. Current-source hosted acceptance remains open.",
@@ -282,12 +283,12 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "The complete current-source local run passes 1,689 tests, including Host 215, with both reviews closed. Current hosted CI never started because of account-side Actions availability. The earlier hosted initialization refusal remains unresolved; B7 and the live workflow still require acceptance.",
+      "summary": "Windows usable B10 is accepted after complete current-source verification. Full portable B7 remains open before H6 release, including native OS proof and the unexplained hosted initializer refusal. Actual Claude capture/live workflow comes next.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Diagnostic and wiring reviews close. Focused 63, full Host 215 and complete local 1,689 pass with stable source hashes. Hosted refusal cause remains unknown; current platform jobs never started.",
-        "design": "Diagnostic privacy/ownership/source review closed; bounded private snapshots and original exception retained. CI45minute aggregate budget source review and YAML parse pass; production unchanged.",
-        "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
+        "correctness": "Final source and concrete dependency reviews closed. Main969c687 fullWindows1766/0/0 includesHost223, all297hashesunchanged; R8twelve-case map and exactword/reopen/freshMCP assertions retained. FullportableB7 remains open.",
+        "design": "Private refusal containment and held-object ownership reviewed, native transient-window limits explicit. Windows B10/portableB7 separation and acyclic concrete graph close both reviews; B9 hand-over preserved.",
+        "report": "reviews/2026-11-17-nested-initializer.md"
       },
       "tasks": [
         {
@@ -358,10 +359,10 @@
         },
         {
           "id": "B7",
-          "title": "Safe shared-mind initialization and stable reopening",
+          "title": "Full portable initialization and stable-reopen acceptance",
           "status": "blocked",
-          "detail": "Current local Windows 1,689 tests pass. The earlier hosted Windows initialization refusal remains unresolved and current macOS/Linux execution is missing. Required evidence can run locally or on another runner; Actions availability is not a product dependency. C14 isolated Mind-read qualification may proceed; C15 waits for B7 acceptance.",
-          "phase": "live",
+          "detail": "Full B7 remains OPEN for release. B10 is the separate Windows usable checkpoint; current native platform proof and explicit disposition of the unreproduced hosted Windows initializer refusal remain required before H6. No local pass explains its unknown descriptor cause.",
+          "phase": "release",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
             "reviews/2026-11-16-workspace-initialization.md",
@@ -377,15 +378,12 @@
             "reviews/2026-11-17-windows-publication.md",
             "reviews/2026-11-17-file-candidate-approval.md",
             "tracks/B-stable-reopen-acceptance.md",
-            "reviews/2026-11-17-stable-reopen-acceptance.md"
+            "reviews/2026-11-17-stable-reopen-acceptance.md",
+            "reviews/2026-11-17-nested-initializer.md",
+            "reviews/2026-11-17-windows-first-checkpoint.md"
           ],
           "dependsOn": [
-            "B5",
-            "C2",
-            "C13",
-            "A1",
-            "A4",
-            "A5"
+            "B10"
           ],
           "requiresGate": "backend",
           "blocker": {
@@ -393,7 +391,8 @@
             "unblocksWhen": "Obtain an evidence-backed disposition of the Windows counterexample and required scoped execution using available local/native environments or runners. Preserve unresolved platform omissions and do not infer a fix from the existing local pass. GitHub Actions itself need not be restored.",
             "evidence": [
               "reviews/2026-11-17-stable-reopen-acceptance.md",
-              "reviews/2026-11-17-standard-cli-replan.md"
+              "reviews/2026-11-17-standard-cli-replan.md",
+              "reviews/2026-11-17-windows-first-checkpoint.md"
             ]
           }
         },
@@ -401,7 +400,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "planned",
-          "detail": "Requires actual Claude Code source/capture, genuine composer approval, passing checks and saved live evidence. C14 and B7 precede C15; controlled source tests alone do not close the joint live cohort.",
+          "detail": "Requires actual Claude source/capture, genuine composer approval, passing checks and saved live evidence. C14/B10/D5 precede C15; controlled tests do not close the joint live cohort.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
@@ -425,13 +424,35 @@
             "B8"
           ],
           "requiresGate": "second-harness"
+        },
+        {
+          "id": "B10",
+          "title": "Windows usable startup and stable-reopen acceptance",
+          "status": "done",
+          "detail": "Accepted current Windows B10: all12R8 mapped controlled workflows, both source/scheduling reviews, Main969c687 Release build0warnings/errors, full11suites1766/0/0, authored replay and297stable hashes; exact reported replay child absent. No native/manual UI or actual four-session model story is inferred. Full portable B7 stays open.",
+          "phase": "live",
+          "evidence": [
+            "tracks/B-stable-reopen-acceptance.md",
+            "reviews/2026-11-17-stable-reopen-acceptance.md",
+            "reviews/2026-11-17-nested-initializer.md",
+            "reviews/2026-11-17-windows-first-checkpoint.md"
+          ],
+          "dependsOn": [
+            "B5",
+            "C2",
+            "C13",
+            "A1",
+            "A4",
+            "A5"
+          ],
+          "requiresGate": "backend"
         }
       ]
     },
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "C14 standard-model Claude Code/Codex Mind reads are verified and integrated. Main Hooks73 passes; existing AHP585 evidence is retained. C15 first-Claude capture waits for B7. Copilot capture remains later quota-blocked work; no full other-harness attachment or whole-track acceptance is inferred.",
+      "summary": "C14 standard-model Claude Code/Codex Mind reads are verified on Main; current full Windows1766 includes AHP585 and Hooks73. C15 actual Claude lifecycle/source capture is now eligible after accepted C14/B10/D5. Copilot source capture remains quota-blocked for later attachment; the actual four-session story is still open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "C14 plan/source/helper reviews close after required lifecycle fixes. Main Hooks73/0/0, actual native/canonical receipt proof and exact owned closure verified; source/full-story work remains.",
@@ -570,7 +591,7 @@
           "evidence": [],
           "dependsOn": [
             "C2",
-            "B7"
+            "B10"
           ],
           "requiresGate": "backend"
         },
@@ -631,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "planned",
-          "detail": "After C14 and B7 acceptance only, implement actual Claude Code observations/source capture and contribute to the shared four-session/human/check/provenance cohort. No implementation or active preparation before both predecessors pass.",
+          "detail": "After C14, B10 Windows acceptance and D5 only, implement actual Claude lifecycle/tool/source observations and the shared four-session/human/check/provenance cohort. Full portable B7 stays open before release. No implementation or active preparation until all predecessors pass.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -639,7 +660,7 @@
           ],
           "dependsOn": [
             "C14",
-            "B7",
+            "B10",
             "D5"
           ],
           "requiresGate": "backend"
@@ -649,7 +670,7 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Workspace, Timeline and ledger Memory views have controlled coverage. Current local App 330 and complete solution 1,689 pass; controlled Memory/passing renders were compared with the designs. A minor search-label issue is deferred to G1. Current hosted, native/manual and actual live acceptance remain open.",
+      "summary": "Controlled App330 passes in the current complete Windows1766 at969c687. B10 startup/reopen acceptance is verified; actual Claude model/human interaction, remaining views and native/manual usability still need their own evidence. Earlier1689 remains historical.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Required findings close at 993dd3fe. Current Main App 330 and complete local solution 1,689 pass. Hosted and actual live-workflow acceptance remain open.",
@@ -1201,6 +1222,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "B10 Windows startup/reopen accepted",
+      "detail": "Original41293 terminal0 atMain969c687:build0warnings/errors,11suites1766individualPassed/0failed/0skipped,authoredreplay21events/24rowtrace,UiInitialized=false,297stablehashesandreportedchild51664absent. FullportableB7/hostedincident remainopen; C15noweligible. GoalcontrollerstillblockedpendinguserResume."
+    },
+    {
+      "title": "Reviewed Windows-first startup checkpoint is now B10",
+      "detail": "Preserve B9 hand-over, keep full portable B7 open before H6 release, and rewire C9/C15 only to B10. Current integrated Windows41293 is running; B10 is active, not accepted. Both independent proposal reviews close conditionally on matching concrete records."
+    },
     {
       "title": "C14 accepted on Main after real-model and local integration evidence",
       "detail": "Main30d48bd passes Release solution build0warnings/errors, fullHooks73/0/0 and no-window authored replay; all297tracked hashes unchanged, replay child absent. Both actual ordinary-model Mind reads and independent reviews are verified. B7/C15/full-story/platform/native UI remain separate open work."
@@ -2944,7 +2973,7 @@
       "title": "First live harness loop",
       "state": "active",
       "tracks": "A / B / C / D / E / F / H",
-      "reason": "Claude Code is first under the 17 November user replan. Requires C14/C15, B7 acceptance, the actual four-session/user/check/provenance cohort and a saved recording. Copilot-specific capture/quota comparison are retained for later attachment, not prerequisites for the Claude story.",
+      "reason": "C14 and Windows B10 are verified. C15 must now prove actual Claude lifecycle/source and the four-session/user/check/provenance cohort with saved recording. Full portable B7 stays open before release; controlled Windows acceptance is not the actual live loop.",
       "dependsOn": [
         "backend"
       ]
@@ -3024,7 +3053,7 @@
       "title": "Release / submission",
       "state": "planned",
       "tracks": "A / D / H",
-      "reason": "Frozen recordings, snapshot, packages, clean-user replay, video and submission by10 December.",
+      "reason": "Frozen recordings, full portable B7/native OS acceptance and incident disposition, snapshot, packages, clean-user replay, video and submission by10 December.",
       "dependsOn": [
         "freeze"
       ]

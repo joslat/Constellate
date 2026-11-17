@@ -7,6 +7,13 @@ platforms also verify clean build and progress freshness. Acceptance metadata is
 `bd91b32030e8a6a303ad1bab0e8053407a9b7825`, with identical executable source/tests.
 This is the sole active B7/live-phase checkpoint. No later addition or whole-track acceptance.
 
+**Current scheduling refinement (17 November):** the reviewed
+[Windows-first checkpoint](../reviews/2026-11-17-windows-first-checkpoint.md) names the usable
+Windows R8 exit **B10**. Full portable **B7 remains open** for release and gates H6; it depends
+on B10. C9/C15 depend on B10 after its current integrated Windows build/full tests/replay,
+both reviews and twelve-case workflow audit pass. The acceptance requirements below still
+define full B7; the named subset changes scheduling explicitly, not an unreported platform claim.
+
 Follow [R8 and its twelve cases](../contract-decisions-mind-restore.md#r8-stable-startup-and-acceptance),
 AGENTS.md and execution-rules.md. These are existing requirements, not a new database, service,
 watcher, parser, harness or approval route. Current audits justify acceptance coverage first;
