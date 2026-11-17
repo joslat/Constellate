@@ -10,33 +10,39 @@ not approve contracts or change product scope.
 verified; the live Copilot phase remains active. No whole track is signed off. Use the
 [dependency graph](dependencies.md#delivery-graph) and [interactive task map](progress.html).
 
-**B7 is the only active package. File-edit composer approval is accepted at1244c36.**
-Its stable reopen/restart/clone/fresh-session checkpoint remains in the same live phase. Later
-additions wait for the complete live gate. The [R8 brief](tracks/B-stable-reopen-acceptance.md)
-and [evidence/audit](reviews/2026-11-17-stable-reopen-acceptance.md) map all 12 requirements.
-Both correctness/design implementation reviews close for Store973d9fc, Host9755F5E4 and
-App993dd3fe. Original complete solution66181 at d478433 is terminal exit0: all11 expected suites,
-1,685 individual Passed results,0failed/0skipped and all282 pre/post/current source hashes equal.
-Controlled Memory/passing renders were compared with current designs25/21; native/manual UI and
-actual Copilot remain separate. The read-fence scheduling limit and Low search wording are retained.
+**B7 remains the current package and is blocked on hosted validation.** At reviewed source
+d0e23a0, the complete local Windows run passed all 1,689 tests across 11 suites, with no failures
+or skips. All 282 tracked source hashes were unchanged. Correctness and design reviews close;
+the focused diagnostics and full Host suite also pass. The production guard is unchanged.
+Native/manual UI and the actual Copilot checkpoint workflow remain unrun.
 
-That complete run exposed a Low build inconsistency: the historical fixture defaulted to Debug
-inside the Release solution. Both independent reviews approve one ordinary solution entry plus
-the corrected evidence note, with immutable code/resources/aliasing unchanged. Actual full Release
-build72922 now uses the fixture's Release path with0warnings/0errors; the affected legacy runtime
-probe passes1/0/0, and all282 revised-source hashes stay equal. Production C# is unchanged.
-Original [CI44097583475](https://github.com/joslat/Constellate/actions/runs/44097583475) attempt1
-at pushed ba9afa7 is terminal failure: Unix each1685/0/0, Windows1469passed/1failed across ten
-reported suites and no Store verdict before the30minute aggregate cutoff. The clone case fails
-at actual initialization, WorkspaceInitialization:214 displaced-ACL admission, before Relate or
-cloning. Exact descriptor cause is unreported; no policy normalization is justified yet. Current
-work is reviewed test-only failure diagnostics4c671155, now integrated exactly. Focused63/0 and
-full Main Host215/0 pass, with190 source hashes unchanged; production guard/cause is unchanged/
-unknown. Root's30→45minute aggregate CI budget closes both reviews, preserving every assertion
-and per-test5minute bound. Diagnostic source d0e23a0 is pushed, but original CI44107910687 is
-rejected before any job starts by GitHub account billing/spending availability. No new platform
-tests ran. Root complete local original69383 is active at d0e23a0 (expected1689, not yet a result).
-Restore Actions availability before a justified retry; B7/live/whole-track acceptance stays open.
+Latest [diagnostic CI44107910687](https://github.com/joslat/Constellate/actions/runs/44107910687)
+at d0e23a0 is terminal with no job steps/tests: GitHub annotations report account-side Actions
+billing/spending availability. Original [Windows CI44097583475](https://github.com/joslat/Constellate/actions/runs/44097583475)
+at ba9afa7 retains1469passed/1failed plus no Store verdict: real initializer displaced-ACL
+admission refused before cloning, and the30minute aggregate limit expired. Exact descriptor cause
+is still unknown. Current local green is not a reproduced cause or policy fix. See the
+[R8 evidence/audit](reviews/2026-11-17-stable-reopen-acceptance.md) and its twelve-case mapping.
+
+No runtime remains live. Restore Actions availability before a justified original-source retry;
+collect paired diagnostic facts if admission fails. C7/F8 and their dependent cohort remain
+blocked, C9 needs B7, and later additions stay behind the live gate. No whole track or goal is
+complete, no deadline moves, and no old platform greens substitute for this source's validation.
+
+### Product assessment and review timing
+
+The recorded/backend loop is integrated: real Relate, HTTP/MCP tools, exact-word human approval,
+file/check provenance, recovery and authored replay. The desktop has Workspace, Timeline and
+ledger Memory views, with controlled headless coverage of approval and reopening. These are
+usable review surfaces; they do not establish an actual model-produced workflow.
+
+Review each working increment now, using independent correctness/design reviews and integration
+checks through real process boundaries. Continue comparing controlled rendered views with the
+current designs. At the live-phase exit, review the complete four-chat workflow from launch to
+passing check, including the control exporter, exact approval, stale holders and provenance.
+Native interaction/usability and current-source cross-platform checks remain separate acceptance
+requirements. Memory recall, hand-over, expanded harness support and delivery packaging are later
+work. Test counts are evidence of exercised cases, not a completion percentage.
 
 | Checkpoint | Current acceptance | Next work |
 |---|---|---|
@@ -588,12 +594,11 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Retain complete local original69383 at published d0e23a0 through terminal, verify every suite
-   and source hash, and preserve the failed/unstarted CI scopes. No source change or restart.
-2. GitHub account-side Actions availability must be restored before a justified platform retry.
-   New CI44107910687 ran no tests; old Windows admission cause remains unknown. After supported
-   availability changes, verify complete11suites/expected1689 plus separate62 Windows prerequisites.
-   Capture paired facts on refusal; do not relax policy from hypotheses or substitute old greens.
+1. Preserve terminal current-source local69383 (11suites/1689individualPassed/282unchanged files),
+   reviewed diagnostics and original failed/unstarted CI evidence. No further local repeat is needed.
+2. Restore account-side Actions availability before a justified platform retry at reviewed d0e23a0.
+   Verify expected11suites/1689 per OS and separate62 Windows diagnostics; measure any refusal.
+   C7/F8 require their own changed supported inputs. Do not skip prerequisites or later-phase gates.
 3. Resume C7 only under changed supported availability with a reviewed bounded actual run. The
    completed HTTP402/QuotaExceeded attempt is retained; an unchanged retry is not progress.
 4. Obtain F8 supported independent same-account/window display evidence when available.

@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "9e5c27161bda760a45a29d07660cf483b28ef7823d9d9efaa031f9ee03cbb0b8",
-  "updatedAt": "2026-11-17T14:58:07.3274174+00:00",
+  "sourceFingerprint": "0f1b1879d2898d4442e518bbf1026d984f8c55782678c7ffc7559b95553abff5",
+  "updatedAt": "2026-11-17T15:26:53.3396216+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Live Copilot phase ? B7 local validation; Actions unavailable.",
-  "summary": "Reviewed diagnostic source d0e23a0 is pushed. Original CI44107910687 failed before setup on all3OS: GitHub annotations report account billing/spending restriction; no tests/builds started. Focused63/0 and fullHost215/0 remain verified; old Windows admission cause unknown. Root complete local69383 is running on exact d0e23a0 (expected1689, not a result). B7/platform/live exits stay open; account-side Actions availability, C7 and F8 remain external dependencies.",
+  "headline": "Live Copilot phase: B7 blocked on Actions availability.",
+  "summary": "The recorded/backend loop and controlled desktop workflows have integration coverage. At d0e23a0, all 1,689 local Windows tests pass with no failures or skips. Current-source hosted jobs never started because of an account-side Actions restriction; an earlier hosted Windows initialization failure remains unresolved. B7, actual Copilot capture and the independent budget comparison remain open. No whole track is accepted.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -54,13 +54,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "d478433",
+    "revision": "d0e23a0",
     "platform": "Windows",
-    "command": "dotnet test Constellate.slnx -c Release --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=stable-reopen-reviewed-integration\" --results-directory .relate/stable-reopen/reviewed-full --logger \"console;verbosity=minimal\"",
-    "passed": 1685,
+    "command": "dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=clone-init-diagnostic-integration\" --results-directory .relate/stable-reopen/diagnostic-reviewed-full --logger \"console;verbosity=minimal\"",
+    "passed": 1689,
     "failed": 0,
     "skipped": 0,
-    "note": "Original66181 terminalexit0:11expected suites/1,685individualPassed,0errors/timeouts/notExecuted,282sourcehashes unchanged. Its historical fixture usedDebug; reviewed one-entry mapping correction then passes fullRelease build0warnings/errors and actuallegacy1/0,282stable revised hashes. No post-wiring whole local rerun claimed. CI still accepted1244c36/1,671; current-sourceCI and B7 exit pending. Memory1 remains scaffold. Later test-only diagnostics pass focused63/0 and full Main Host215/0 with190stable hashes. No new complete local solution is claimed; next CI expects1689 with four added Host diagnostic cases. Original Windows admission cause remains unknown.",
+    "note": "Run 69383 completed at d0e23a0: 11 suites, 1,689 individual passes, exit 0 and all 282 source hashes unchanged. One Memory test is scaffold coverage. No local tests remain running. Hosted run 44107910687 never started; this local pass does not resolve the earlier hosted Windows initialization failure. Platform, B7 and actual live-workflow acceptance remain open.",
     "suites": [
       [
         "Contracts",
@@ -76,7 +76,7 @@
       ],
       [
         "Host",
-        211
+        215
       ],
       [
         "AHP recorder",
@@ -177,8 +177,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Complete exact-source local validation while Actions is unavailable",
-      "reason": "Root original69383 is the sole live local runtime at published d0e23a0. Retain through terminal and verify all suites/source hashes. Original diagnosticCI44107910687 ran no steps: all3jobs rejected for account billing/spending restriction. Actions availability must be restored before a justified retry; no account setting or runner/provider change. Original Windows descriptor cause remains unknown; old platform greens do not cover this source."
+      "title": "Restore Actions availability for current-source platform validation",
+      "reason": "Local verification is complete. GitHub rejected run 44107910687 before startup for account billing/spending availability. After availability is restored, verify the reviewed source on Windows, macOS and Linux, and inspect the preserved diagnostic facts if initialization refuses. The production guard remains unchanged; dependent phases wait for acceptance."
     },
     {
       "task": "C7",
@@ -195,10 +195,10 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Local Store215 and Unix215 pass, but current Windows Store result is unreported because its suite was cut off by the overall30minute CI budget. Reviewed45minute budget is local/unpublished. No Store/native failure cause inferred; B7 Host diagnosis and full Windows proof remain open.",
+      "summary": "The current local Store suite passes all 215 tests within the complete 1,689-test run. Earlier Unix runs also passed Store 215. Current-source hosted validation never started; the earlier hosted Windows Store suite had no verdict after the aggregate timeout. The reviewed 45-minute CI budget is published, but has not run on hosted jobs.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Implementation and two-file wiring reviews closed; fullStore215, complete local1,685 and correctedRelease legacy1/0 verified. Platform pending.",
+        "correctness": "Implementation and solution-wiring reviews close. Current local Store 215 and complete solution 1,689 pass; corrected Release legacy coverage is verified. Current-source hosted acceptance remains open.",
         "design": "Implementation and minimal solution-wiring reviews closed. Immutable assets preserved; Low observed-scheduling limit retained. Corrected Release build verified.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
@@ -318,10 +318,10 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Original R8 CI Windows has210Host passes/1clone-case initializer failure; UnixHost211 passes. Displaced-ACL field difference is unknown. Bounded failure diagnostics are active B7 work; no production guard change yet. Separate aggregate budget correction reviewed. Full B7/live/whole-track acceptance remains open.",
+      "summary": "The complete current-source local run passes 1,689 tests, including Host 215, with both reviews closed. Current hosted CI never started because of account-side Actions availability. The earlier hosted initialization refusal remains unresolved; B7 and the live workflow still require acceptance.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Diagnostic code/wiring reviews closed and fullHost215/0 verified; complete local69383 active. New platformCI never started because of account-side availability; originalWindowscause unresolved.",
+        "correctness": "Diagnostic and wiring reviews close. Focused 63, full Host 215 and complete local 1,689 pass with stable source hashes. Hosted refusal cause remains unknown; current platform jobs never started.",
         "design": "Diagnostic privacy/ownership/source review closed; bounded private snapshots and original exception retained. CI45minute aggregate budget source review and YAML parse pass; production unchanged.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
@@ -395,8 +395,8 @@
         {
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
-          "status": "active",
-          "detail": "Only active package. Published diagnostic d0e23a0: focused63/0/fullHost215/0 and bothreviews verified. OriginalCI44107910687 rejected alljobs beforestartup for GitHub account billing/spending availability; no newplatformtests ran. Root complete local69383 is LIVE, expected1689 not yet aresult. Windowsadmissioncauseunknown; full B7 requires restoredActions/newplatformevidence. C7/F8 blocked.",
+          "status": "blocked",
+          "detail": "Blocked on hosted validation. Reviewed source d0e23a0 passes all 1,689 local tests with 282 source hashes unchanged. Run 44107910687 never started because of an account-side Actions restriction. The earlier hosted Windows initialization refusal remains unresolved and its Store suite had no verdict. Production guard is unchanged. Restore Actions availability and obtain current-source platform evidence; actual Copilot and budget-comparison gates remain separate.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -423,7 +423,14 @@
             "A4",
             "A5"
           ],
-          "requiresGate": "backend"
+          "requiresGate": "backend",
+          "blocker": {
+            "reason": "GitHub Actions rejected all current-source jobs before setup for an account billing/spending restriction. The prior hosted Windows initializer refusal lacks paired metadata; current local success does not reproduce or resolve it. No new platform tests ran.",
+            "unblocksWhen": "Restore supported Actions availability through the account, then run the reviewed diagnostic source with complete three-platform tests and separate Windows prerequisites. Read fixed paired facts if admission refuses; repair only from measured evidence. Do not substitute prior-source platform greens or weaken the guard.",
+            "evidence": [
+              "reviews/2026-11-17-stable-reopen-acceptance.md"
+            ]
+          }
         },
         {
           "id": "B8",
@@ -643,11 +650,11 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Full corrected App330 and complete local1,685 pass; both reviews close. Controlled Memory/passing renders compared with designs25/21. Low disabled-search wording deferred to G1. Current-source platform/B7, native/manual and actual live acceptance remain open.",
+      "summary": "Workspace, Timeline and ledger Memory views have controlled coverage. Current local App 330 and complete solution 1,689 pass; controlled Memory/passing renders were compared with the designs. A minor search-label issue is deferred to G1. Current hosted, native/manual and actual live acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Closed at993dd3fe; corrected Main App330 individual Passed results verified. Full solution66181 and platform acceptance remain pending.",
-        "design": "Required R8 findings closed at993dd3fe. Current controlled Memory render compared with design25; no required rendering change. Low disabled-search wording deferred to G1. Full integrated/platform verification remains pending.",
+        "correctness": "Required findings close at 993dd3fe. Current Main App 330 and complete local solution 1,689 pass. Hosted and actual live-workflow acceptance remain open.",
+        "design": "Required R8 findings close at 993dd3fe. Controlled Memory and passing renders were compared with designs 25 and 21. Minor disabled-search wording is deferred to G1. Native/manual usability remains unrun.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
       "tasks": [
@@ -1195,6 +1202,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Current-source local integration passes; hosted gate remains blocked",
+      "detail": "Original69383 at d0e23a0 passes all11suites/1,689individual tests, zero failures/skips and282unchanged source hashes. No runtime remains. GitHubActionsaccount-side availability blocks platform execution; originalWindowsadmissioncause remainsunknown and B7 stays blocked."
+    },
     {
       "title": "Diagnostic CI blocked before startup; local integration continues",
       "detail": "Original44107910687 at pushed d0e23a0 has no job steps/tests: GitHub reports an account billing/spending restriction. Root complete local69383 is active. Diagnostics63/0/fullHost215/0 remain scoped evidence, not a guard repair; no unchanged workflow retry."

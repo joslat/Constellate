@@ -640,3 +640,47 @@ under `.relate/stable-reopen/diagnostic-reviewed-full/`. Retain/poll original693
 no source edits/restart during the exact-source run. Expected1689 is not a result until verified.
 The earlier Windows descriptor cause is still unknown and full B7/cross-platform acceptance
 remains open. No Actions retry is justified until supported availability changes.
+
+Within original69383, Fixture61, App330, Budget72, Checks31, Contracts169 and Memory1scaffold
+now pass; App completes in10m26. Host is next. The original is still LIVE, with no complete
+solution exit/source-hash-after result yet. No source changes or parallel local runtime occur.
+
+Root's read-only eligibility audit checks dependencies.md, C-recorder.md and actual dashboard
+predecessors/blockers. C7 still requires changed supported source-route availability; a catalogue
+or green test cannot clear its retained HTTP402/QuotaExceeded boundary. A6/B8/C8/D6/E6/H3 need
+that actual source/live evidence. C9 requires full B7, and F8 needs an independently supported
+same-account/window display reference. Later additions remain behind the live gate. No later
+implementation or fresh SDK/model/account experiment starts to fill this validation wait.
+Source also confirms allowance reads begin only from the explicit refresh action; selected
+workspace startup/reopen does not initiate that account read. No additional defect is identified.
+
+Original69383 subsequently passes Host215, Mind6, Recorder585 and Hooks4. Root independently
+reads ten unique completed TRX files, all1,474 individual outcomes Passed. Store is the final
+suite still running. No whole-solution exit, complete1689 result or post-run hash comparison
+exists yet. Source remains frozen at published d0e23a0; Actions44107910687 remains terminal
+unstarted rather than a running job or tested-source verdict.
+
+## Complete current-source local result and remaining gate
+
+Original69383 is now terminal exit0 at exact published d0e23a01c8696dffbd6526d346a848c342f11e53.
+Root independently verifies all11expected suites,1,689 individual Passed outcomes,0failed/
+0skipped, Completed summaries, zero errors/timeouts/aborts/notExecuted, saved exit0 and all282
+before/after/current tracked source hashes equal. Final Store passes215 in7m20. Durable summary:
+`.relate/stable-reopen/diagnostic-reviewed-full/verified-results.json`. No local runtime remains.
+Do not poll69383 as live, restart it, add focused runs to its total or relabel the older complete
+1685 result. Current counts: Fixture61, App330, Budget72, Checks31, Contracts169, Memory1scaffold,
+Host215, Mind6, Recorder585, Hooks4, Store215.
+
+This completes available local integration evidence, not the platform/B7 gate. Latest diagnostic
+CI44107910687 ran zero steps because of the account-side Actions startup restriction; original
+hosted Windows44097583475 still has a genuine initializer refusal with unknown paired metadata
+and an incomplete Store verdict. Current local green did not reproduce that refusal. The reviewed
+diagnostic package preserves future evidence without changing the production guard.
+
+B7 is now task-blocked on restored Actions availability and meaningful current-source platform
+execution. C7 remains separately blocked by its observed source-route quota rejection, F8 by
+missing independent account-display evidence, and C9/cohort/later phases retain their explicit
+predecessors. The read-only eligibility audit found no independent eligible implementation to
+start after this completed local check. No billing/account/visibility/runner/provider/auth change,
+fresh SDK/model experiment, blind CI retry, later-phase implementation or scope cut occurred.
+The full A–H delivery objective remains incomplete; a local test total is not goal completion.
