@@ -289,3 +289,7 @@ Integrated97998 meanwhile has eight complete TRX suites with991 individual passe
 App330,Budget72,Checks31,Contracts249,Memory1scaffold,Host241,Mind6. Root parses all outcomes;
 none are non-Passed. AHP/Hooks/Store and authored replay remain pending on the original operation.
 This is partial verification and does not replace the last complete1766 baseline.
+
+The same original97998 subsequently has ten complete suites/1718 individual passes, with no
+non-Passed outcomes. AHP585 and Hooks142 also pass at the integrated source. Store215 and the
+authored replay are still running/pending; this remains partial, not a new complete-solution total.
