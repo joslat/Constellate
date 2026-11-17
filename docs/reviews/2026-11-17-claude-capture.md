@@ -305,3 +305,12 @@ test-authored R1/R2; they do not establish actual model or human evidence. Both 
 source reviews are underway. Exact manifest/source copies are in the App worktree's ignored
 `.relate/claude-capture-app-v1/source-freeze-hashes.json` and `before-source/`. No build, test,
 actual inference, native/manual UI or other-platform result exists for this candidate yet.
+
+Initial App correctness source review closes with no required findings. Design/privacy review
+requires two test-only repairs: Medium inline dispatch in the live-window fixture can invoke UI
+refresh from the periodic feed worker; use Dispatcher.UIThread.Post and retain ConnectionShutdown.
+Low Assert.NotEqual on model/observer bearer strings could print them on failure; use Boolean
+ordinal inequality with a fixed label. All30 frozen hashes match and no further required
+architecture/privacy finding is reported. The author is making only those two source repairs;
+final re-review and all runtime acceptance remain pending. No product-code issue is claimed fixed
+by these test edits, and synthetic cohort/words remain explicitly test-authored.

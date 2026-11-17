@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "1d2118ae8bb74119d0d6359d04c90a9f8bdf5ab5efa1194fa3202d1bf3ef299e",
-  "updatedAt": "2026-11-17T22:20:03.1584950+00:00",
+  "sourceFingerprint": "ec7a0e877306298cad9b81c9030a20e2b707da0080595089c0ca3cd85adcf020",
+  "updatedAt": "2026-11-17T22:22:55.5199291+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 active: Claude lifecycle and exact source capture.",
-  "summary": "Goal active; recorder component integrated0840c76 after142 passes/both reviews. Main1011011 original97998 builds clean and has10complete suites/1718individual passes; Store/replay remain pending on313 frozen paths. App adapter928a459 is source-frozen under both reviews;14 new controlled tests are unrun; helpera8edd51 has both source reviews closed, controlled tests/model unrun. Reviewed mapping separates C15 technical exit from the following actual four-session cohort in the SAME live phase; all human/recovery/control/stale/provenance requirements remain. Last full baseline1766 and portable B7/native/manual limitations remain.",
+  "summary": "Goal active; recorder component integrated0840c76 after142 passes/both reviews. Main1011011 original97998 builds clean and has10complete suites/1718individual passes; Store/replay remain pending on313 frozen paths. App adapter928a459 closes correctness source review; design requires two test-only privacy/UI-dispatch repairs now underway.14 controlled cases remain unrun; helpera8edd51 has both source reviews closed, controlled tests/model unrun. Reviewed mapping separates C15 technical exit from the following actual four-session cohort in the SAME live phase; all human/recovery/control/stale/provenance requirements remain. Last full baseline1766 and portable B7/native/manual limitations remain.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -712,8 +712,8 @@
       "summary": "Controlled App330 remains the last complete Windows baseline at969c687. Within C15, the truthful Claude CLI adapter now proceeds against accepted recorder APIs; SDK evidence stays unchanged. Actual model/human workflow, remaining views and native/manual acceptance still need their own evidence.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Claude adapter928a459 candidate:30 owned paths and14 new controlled cases, source review underway. No build/test/runtime acceptance yet; prior App330 remains verified at its own baseline.",
-        "design": "Claude adapter928a459 source review underway: explicit SDK/CLI facts/owners, split authority, same-receipt source admission and observed harness presentation. Native/manual and actual human/model evidence remain separate.",
+        "correctness": "App928a459 correctness source review closes with no required findings; all30 frozen paths match. New14 controlled cases/builds remain unrun, so no runtime or actual-story acceptance yet.",
+        "design": "App928a459 design/privacy requires two test-only repairs: UIThread.Post for the live-window feed dispatcher, and fixed-label Boolean bearer inequality. Author repairs source-only; no other required design finding. Final re-review/runtime pending.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
       "tasks": [
@@ -1261,6 +1261,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "App review requires two focused test repairs",
+      "detail": "Correctness source closes on928a459/all30hashes. Design finds a UI-thread dispatch race in the window test and a credential-printing assertion; both receive narrow test-only repairs. No builds/tests/models/UI have run for the App candidate; Root97998 retains runtime."
+    },
     {
       "title": "Claude App adapter frozen for two source reviews",
       "detail": "Candidate928a459:30 owned paths,14 new controlled/headless cases unrun. SDK/CLI evidence and authority stay separate; synthetic realHost/Relate/check cohort is labelled test-authored. Both source reviews underway, no build/model/UI. Root97998 still owns runtime."
