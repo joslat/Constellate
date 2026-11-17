@@ -403,3 +403,12 @@ retry follows. The tool truncated a small middle portion of the receipt output, 
 not claim independently decoded all21 Applied details on this invocation. The reported event
 count/stale/check/trace/UI/child facts remain visible and verified. No actual harness/recovery
 execution is claimed. Integrated local acceptance is complete; reviewed changed-source CI is next.
+
+Root commits the complete local evidence at2d4a530ca38cc77ac63ca2d9cbb25926010571a4.
+`git push origin main` terminates0 to the already-approved private destination without force,
+publishing1999878..2d4a530. Only the reviewed three Host paths and shared public progress/evidence
+are changed; no private buffers/helpers enter Git. Original
+[CI43987928758](https://github.com/joslat/Constellate/actions/runs/43987928758), attempt1,
+is observed live at the exact pushed SHA: Windows133720794538, macOS133720794365,
+Linux133720794153. Retain those original jobs. All Root local test/replay operations are terminal.
+No current platform result, server backup fix or full B7 completion is claimed.

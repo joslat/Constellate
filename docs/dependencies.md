@@ -144,6 +144,8 @@ The final-setter-only correction8db0736 now closes both source reviews and Root 
 passes1,411/0/0 across11 suites. Authored replay81814 exits0 with21events, expected stale/trace
 facts, no UI and exactchild56912 absent. Strict prepublication/recheck/backup checks remain.
 Reviewed changed-source CI is next for exact serverflag differences; full B7 stays open.
+Reviewed2d4a530 is now pushed; original CI43987928758 attempt1 is live on all3 OS. Preserve
+Windows133720794538, macOS133720794365 and Linux133720794153; no new platform result yet.
 The first sandbox Git ownership decline was a separate identity restriction. No global trust
 change, broad grant, recursive reset or historical-ACL reconstruction is used. See the
 [current permission review](reviews/2026-11-17-inherited-permissions.md) and

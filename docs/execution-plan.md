@@ -87,6 +87,10 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   passing check/trace/exact words, UiInitialized=false. Separate normal-owner CIM confirms
   exact child56912 absent; sandbox CIM was denied. Reviewed source/evidence push and new
   original runner facts are next. This executes no harness or recovery check.
+  Reviewed2d4a530ca38cc77ac63ca2d9cbb25926010571a4 is pushed without force to approved private
+  main. Original [CI43987928758](https://github.com/joslat/Constellate/actions/runs/43987928758)
+  attempt1 is live at that exact SHA: Windows133720794538, macOS133720794365, Linux133720794153.
+  Retain those jobs. All Root local test/replay handles are terminal; new platform facts remain pending.
   [Current permission review](reviews/2026-11-17-inherited-permissions.md),
   [earlier configuration/CI chronology](reviews/2026-11-16-workspace-initialization.md).
   Full B7 still requires `.mind` restoration and stable App store reopening after this repair.
@@ -259,8 +263,8 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Finish the current B7 configuration slice: publish the reviewed integrated final-setter correction
-   (1,411 local tests/authored replay), then collect precise server flag-delta facts before any backup correction.
+1. Finish the current B7 configuration slice: retain original CI43987928758 for the reviewed pushed
+   correction and collect precise server flag-delta facts before any backup correction.
    CI43984561184 is terminal: Unix1,386 each; Windows diagnostic5/1/0 is partial evidence.
    Correct only a demonstrated cause, then close platform acceptance before restoration/stable reopen.
 2. C7 remains blocked by the completed fixed-route HTTP402/QuotaExceeded experiment. Resume only
