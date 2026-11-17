@@ -533,25 +533,53 @@ cfd5678, all11 unique expected suites/1,624passed/0failed/0skipped, build0warnin
 progress freshness. Only original Windows133949651345 remains active; retain it through terminal.
 Both Unix results are separate from native Windows evidence and all-platform acceptance.
 
+### Terminal current platform success and scoped acceptance
+
+Original CI44057246390 attempt1 now terminates success at exact
+cfd5678abd8a2d4dc74aa8007dfa3d30db0cbaa4. Original Windows133949651345 finishes success; Root
+decodes its log and independently verifies all11 unique expected suites/1,624passed/0failed/
+0skipped, build0warnings/errors and dashboard freshness. The separate initialization command
+also reports58tests/58passed. Linux133949650905 and macOS133949651356 have the same independently
+verified full-suite/build/freshness result. The original run and all three jobs are terminal;
+no timing inference or replacement run supplies this verdict.
+
+With both source/handoff reviews, local affected83/fullStore173/Main2, authored replay27616
+and exact owned-child absence, the runtime/publication integration checkpoint is accepted.
+The corrected test retains independent full ordered ACL/every-other-control/eligibility checks
+and exact source/displaced/stage→installed policy guarantees. Original failed CI remains historical
+without inventing its unreported descriptor shape. This does not close full B7, actual Copilot,
+native/manual UI, Memory or whole-track acceptance. The next eligible B7 checkpoint is operational
+file-candidate approval through the human composer; stable reopen/clone/fresh-session acceptance
+follows. No dependent preparation occurred before the current prerequisite passed.
+
+The independent read-only acceptance-metadata review finds two stale status areas: the main
+tracker's B7 checkpoint table and the earlier progress-display review wording. Root updates
+the table to current scoped cfd5678 acceptance/file approval next, and explicitly labels the
+old display review historical. The reviewer rechecks both and closes them without remaining
+findings. Current JSON/HTML, local-full history, C7/F8 blockers and open B7/live/track scope stay
+consistent. No source changes or new runtime checks are introduced by these metadata fixes.
+
 ## Remaining acceptance
 
 The production correction is integrated; original full82934/1,624 and authored replay62553
 remain scoped to1fe. The subsequent test-only oracle correction passes focused2/affected83/
-fullStore173 with both final source/handoff reviews and Main focused2/authored replay. A new
-changed-source platform run remains. Repeating the full
+fullStore173 with both final source/handoff reviews, Main focused2/authored replay and accepted
+original all-platform CI44057246390/1,624each. Repeating the full
 local solution solely for a test-only change is unnecessary: production is unchanged, the full
 Store suite covers its modified project, and fresh full platform CI still supplies broad proof.
 The previous exact-source platform run retains its sole Windows assertion failure; it is never
-rerun unchanged or replaced by local counts. Local success does not close the platform gate.
+rerun unchanged or replaced by local counts. Current exact-source platform evidence closes the
+runtime/publication prerequisite only.
 Actual Copilot,
 file-candidate approval, full B7, whole-track acceptance and native
 manual UI checks remain unrun or open as recorded in the main tracker.
 
-## Progress visibility
+## Earlier progress-display review (historical)
 
-The dashboard now shows this failed current platform run above the explicitly labelled last
-accepted platform build. Earlier combined coverage remains historical; the latest local result
-now comes from one complete1,624-test solution command. The existing phase
+At that earlier checkpoint, the dashboard showed the then-failed platform run above the
+explicitly labelled last accepted platform build. Subsequent current acceptance at cfd5678 and
+CI44057246390 supersedes that waiting condition; the original failure evidence remains. The
+then-latest local result came from one complete1,624-test solution command. The existing phase
 chain, direct task predecessor/successor explorer and blocker reason/unblock/evidence fields
 remain in place; A-H still identify owners, and no whole track is signed off.
 
@@ -567,4 +595,4 @@ Root docs/dashboard delta: current failure versus prior accepted build/local cov
 B7 remains held, whole-track completion remains false, dependency/blocker records remain intact,
 and the new CI display uses existing value escaping and restricted-link handling. No reviewer
 edits, builds, tests, browser or UI execution occurred. This is a progress-display review,
-not acceptance of the Store correction or current failed platform build.
+not acceptance of the Store correction or then-failed platform build.

@@ -11,8 +11,8 @@ additions → freeze → release**. A–H are ownership areas contributing to th
 recorded/backend gates are verified; the live phase is active. No whole track is signed off.
 
 **B7 shared-mind startup is the sole active implementation package**, spanning Store, Host and
-App. **The test-only Windows assertion correction is locally accepted; new platform proof is
-required.** Reviewed test9831b1a plus note-only childfc96283 changes exactly MindPublisherTests.cs
+App. **The runtime/publication integration checkpoint is accepted at cfd5678; file-edit composer
+approval is next.** Reviewed test9831b1a plus note-only childfc96283 changes exactly MindPublisherTests.cs
 and its component evidence note. Production and protected schema are unchanged. Both independent
 source reviews and Main handoff checks close without findings. Affected15315 passes83/0/0;
 complete Store87329 passes173/0/0; Main focused15849 passes2/0/0. Saved TRX, logs, exit codes and
@@ -22,13 +22,14 @@ Authored replay27616 exits0 with21committed/applied events, onlychat1stale, pass
 missing and chat4/ctx-import-02/checkpoint-r2/exact user sentence provenance. UiInitialized=false;
 normal-owner CIM confirms exact owned child68628 absent. Entire source/index equals accepted
 fc96283 after verification. Reviewed cfd5678abd8a2d4dc74aa8007dfa3d30db0cbaa4 is now pushed
-without force to approved private main. Original CI44057246390 attempt1 runs on that exact SHA:
-Windows133949651345, Linux133949650905 and macOS133949651356. Original Linux now completes
-success: decoded exact-source logs confirm11unique expected suites/1,624/0/0, build0warnings/
-errors and dashboard freshness. Original macOS133949651356 now confirms the same exact-source
-11suites/1,624/0/0/build/freshness. Only original Windows133949651345 remains active with results
-unreported. Retain it through terminal; no unchanged rerun is started.
-**File-edit composer approval and stable reopening remain held until that gate passes.**
+without force to approved private main. Original CI44057246390 attempt1 is now terminal success
+on that exact SHA. Windows133949651345, Linux133949650905 and macOS133949651356 each verify
+11unique expected suites/1,624passed/0failed/0skipped, build0warnings/errors and dashboard freshness.
+Windows also passes58 separate initialization diagnostics. This closes the scoped runtime/
+publication prerequisite, including its test-only correction. The original run is retained;
+no unchanged rerun is started.
+**Proceed next with file-edit approval through the human composer, then stable reopen/clone/
+fresh-session acceptance.** Full B7, the live gate and whole-track acceptance remain open.
 
 The preceding original CI44049215342 attempt1 at1fe658e28240a24779eb60e9fa55d824086d512e is
 terminal failure. Linux133922503046 and macOS133922502489 each pass11suites/1,624/0/0 plus
@@ -140,11 +141,11 @@ approval. Full B7 remains open. [Integration evidence](reviews/2026-11-17-startu
 
 | B7 checkpoint | Current state |
 |---|---|
-| Safe configuration and explicit restoration contracts | Prerequisites accepted across all platforms; newer pointer bounds reviewed/local13 |
-| Trusted source loading, reconciliation and schema migration | Reviewed runtime is integrated; Linux/macOS pass1,568 each; Windows acceptance failed |
-| Source-bound publication | Reviewed1fe658e pushed: local83/full173/solution1,624/replay and both reviews pass; originalCI44049215342 active |
-| Real file-edit composer approval | Required after runtime and source-bound publication prerequisites |
-| Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
+| Safe configuration and explicit restoration contracts | Prerequisites and newer pointer bounds accepted; current all-platform CI passes at cfd5678 |
+| Trusted source loading, reconciliation and schema migration | Integrated runtime accepted at cfd5678; current Windows/macOS/Linux each pass1,624 |
+| Source-bound publication | Reviews/local Store173/Main2/replay and original CI44057246390 all pass; scoped prerequisite accepted |
+| Real file-edit composer approval | Now eligible; next bounded implementation checkpoint, not yet implemented |
+| Stable workspace reopen, restart/clone and fresh-session evidence | Follows file-edit approval; required before full B7 acceptance |
 
 C7 is blocked by observed HTTP402/QuotaExceeded before model tools/source. F8 is blocked by
 missing supported independent same-account/window display evidence. Each blocker has its reason,
