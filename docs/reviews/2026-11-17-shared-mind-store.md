@@ -190,3 +190,29 @@ The six-file source seam plus four-path correction is accepted for its narrow lo
 Main integration/platform proof remain separate. No working ledger/server, full Store/lifecycle,
 composer/publication or App reopen is accepted. A resumes its preserved transaction implementation;
 Root retains schema and cross-track integration ownership.
+
+## Main source-only integration and reopened export repair
+
+Root cherry-picks only the reviewed source commits into Main as1481245 and1a31a55. The schema,
+RelateMindStore.cs and LedgerProjection.cs hashes are equal before/after; isolated schema07dc0df
+and all transaction WIP stay out of Main. Exact six-file integration scope is verified.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --logger "console;verbosity=minimal"
+```
+
+Original98376 terminates exit0:74passed/0failed/0skipped,25seconds. This verifies the reviewed
+source API plus existing Store tests on Main. It is not a new full-solution/platform total or
+transactional lifecycle acceptance. The current composer CI remains its original68b6722 run.
+
+A separately proves the legacy export hash has the same framing defect: original31908 ends
+exit1,1passed/1failed,10.5655seconds, with vault-frame-red.trx retained. Removing exported notes
+and folding their path/NUL/content encoding into .gitignore incorrectly reports export Succeeded.
+This is a required existing export-protection defect, beyond the earlier passing simple cases.
+
+Root therefore reopens A4 as a live-phase regression repair within B7 and adds it as a direct
+B7 prerequisite. Earlier recorded-loop acceptance is historical evidence; the new case must
+pass before A4/B7 close. Verified milestone count intentionally decreases. No scope is cut or
+date moved. A's framed MindHashAsync fix uses the already reviewed source digest helper and
+is independent of migration options; A will isolate it plus the legacy-API regression after its
+current original full Store run settles, preserving other Core WIP.

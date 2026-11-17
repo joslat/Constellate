@@ -19,9 +19,17 @@ Older Windows permission failures are resolved. [Sidecar evidence](reviews/2026-
 
 Store source seamb23e924 plus correction91e51dd closes both rechecks and an independent ten-case
 owned Git/private-CLI run with durable TRX/log/exit code. Digest framing and timestamp privacy
-findings are resolved. Main integration/platform acceptance remains separate. Transaction WIP
-is unreviewed. Original source remains untouched; no full runtime,
+findings are resolved. Source-only Main commits1481245/1a31a55 preserve the current schema/runtime
+hashes and pass all74 Store tests (original98376,25seconds); platform proof is pending.
+The separate transaction candidate805a38e is in independent reviews after owner90/0/0.
+Original source remains untouched; no full runtime,
 composer/publication or reopening acceptance is inferred. [Store evidence](reviews/2026-11-17-shared-mind-store.md).
+
+**A4 is reopened within B7.** An actual legacy-export file-set collision bypasses its old conflict
+hash. The isolated framed-hash repairf6fdb95 has both source reviews closed; Main isolation and
+platform proof are next. The reopened work is assigned to the active live phase and made a
+direct B7 prerequisite. Earlier recorded export checks remain historical; no milestone is kept
+verified while this confirmed regression is open. This is a repair, not another active package.
 
 Root's guarded sessionless-composer prerequisite at8682a83 passes169 Contract and208 Host tests,
 both independent source reviews, full solution95612 (1,498/0/0) and authored replay75055 with
@@ -35,7 +43,7 @@ before downstream use.
 | B7 checkpoint | Current state |
 |---|---|
 | Safe configuration and explicit restoration contracts | Earlier slices accepted; guarded None prerequisite in review |
-| Trusted source loading, reconciliation and schema migration | Source seam accepted locally; Main/platform integration pending; transaction WIP unreviewed |
+| Trusted source loading, reconciliation and schema migration | Source API on Main/74 tests; A4 repair awaiting Main proof; transaction candidate in review |
 | Real file-edit composer approval and source-bound publication | Required next after its contract/runtime prerequisites |
 | Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
 

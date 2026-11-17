@@ -44,6 +44,11 @@ capture evidence under changed supported availability, not a catalogue entry or 
 B7 has verified B5/C2/C13 predecessors and the passed backend gate; it does not depend on C7.
 Working on B7 therefore advances this phase without starting a later addition or hiding C7.
 
+A4 is reopened as an explicit live-phase repair within B7 after a real export-integrity
+counterexample. Its isolated fix is reviewed but still needs Main/platform proof. A4 is now a
+direct B7 prerequisite; repair it before B7 acceptance. Earlier recorded checks remain historical
+evidence and milestone counts may decrease when a required defect is found.
+
 ## Delivery graph
 
 ```mermaid

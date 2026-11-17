@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "56e708832afd80eb0569ea78be54801d10f4a15cfa0ca5d0565fa567a81e6a64",
-  "updatedAt": "2026-11-17T03:10:55.8293501+00:00",
+  "sourceFingerprint": "262d73cd047882c4edc0184e34388f635ac3419d83c909f8524ee9225d1a9d16",
+  "updatedAt": "2026-11-17T03:25:15.9592404+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 is the sole active package. The guarded None/composer prerequisite passes both reviews, local1,498 and authored replay; original CI44007974186 at pushed68b6722 is running on all three OS. Store source seam b23e924+91e51dd closes both rechecks with independent10/10 proof; transactional reconciliation/migration continues separately. Prior verified platform proof remains1,447 per OS. Full restoration, approval/export and reopening remain open. C7/F8 stay blocked; later phases wait.",
+  "summary": "B7 is the sole active package and includes reopened A4 export-integrity repair. Reviewed source API is integrated at1a31a55; Main Store74/0/0 passes, while the newly reproduced legacy export collision still needs its separate fix. Guarded None/composer local1,498/replay passes; original CI44007974186 at68b6722 is running. Source10/10 proof and transaction WIP remain separately scoped. Full restoration, approval/export and reopening stay open; C7/F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -60,7 +60,7 @@
     "passed": 1498,
     "failed": 0,
     "skipped": 0,
-    "note": "Reviewed guarded None/composer source at8682a83: original95612 exits0 with all11suites1,498/0/0, Contracts169/Host208. Authored replay75055 exits0 with21committed/Applied events, expected stale/provenance/exactwords, UiInitialized=false and child29268 absent. Original CI44007974186 at pushed68b6722 is running. Isolated Store source10/10 is separately accepted, not included in this total; full runtime and actual Copilot loop remain open. Memory has one scaffold test.",
+    "note": "Reviewed guarded None/composer at8682a83: original95612 exits0 with all11suites1,498/0/0, Contracts169/Host208. Replay75055 passes/noUI, child29268 absent. Original CI44007974186 at68b6722 is running. New source API at1a31a55 separately passes Main Store74/0/0 (98376); no new full-solution total is inferred. A4 is reopened for a new legacy-export collision regression. Full runtime/live proof stays open; Memory has one scaffold test.",
     "suites": [
       [
         "Contracts",
@@ -170,11 +170,11 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Core ledger is verified. Source seam b23e924+91e51dd resolves both findings and closes both rechecks with independent10/10 pinned-CLI/Git proof. Main integration/platform proof remains separate. Transaction reconciliation/migration is in progress and unreviewed; later live, memory and release acceptance remains open.",
+      "summary": "Source API is reviewed/integrated at1a31a55; independent10/10 and Main Store74/0/0 pass. A4 export protection is reopened after a separate native collision counterexample; its isolated repair is pending. Schema/runtime remain unchanged in Main. Transaction reconciliation/migration is separate unreviewed work.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "source seam closed with independent10/10; transaction unreviewed",
-        "design": "source seam closed after both fixes; transaction unreviewed",
+        "correctness": "source seam closed/Main74 passes; A4 repair and transaction review pending",
+        "design": "source seam closed; A4 repair and transaction review pending",
         "report": "reviews/2026-11-17-shared-mind-store.md"
       },
       "tasks": [
@@ -212,13 +212,14 @@
         {
           "id": "A4",
           "title": "Recoverable shared-mind Markdown export",
-          "status": "done",
-          "detail": "Portable identities, exact text, conflict checks and staged recovery.",
-          "phase": "recorded",
-          "evidence": [],
+          "status": "active",
+          "detail": "Reopened as a live-phase repair within B7: an actual collapsed-file-set counterexample bypasses the legacy unframed export conflict hash. Owner has authored a framed correction and is isolating it from migration WIP. Native green, both reviews and Main integration are still required. Earlier recorded export checks remain historical evidence, not closure of this new regression.",
+          "phase": "live",
+          "evidence": ["reviews/2026-11-17-shared-mind-store.md"],
           "dependsOn": [
             "A2"
-          ]
+                      ],
+          "requiresGate": "backend"
         },
         {
           "id": "A5",
@@ -368,7 +369,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "One package across A/B/D: configuration/contracts accepted, source/reconciliation/migration in progress, then real file-edit approval/export, then stable restart/clone acceptance. Source seam b23e924+91e51dd closes both rechecks and independent10/10, pending Main integration/platforms. Guarded None/composer prerequisite passes both reviews/local1,498/replay; original CI44007974186 is running. Prior a7207de platform proof remains1,447 per OS. Full B7 remains open.",
+          "detail": "One package across A/B/D includes reopened A4 export-integrity repair, then source/reconciliation/migration, real file-edit approval/export and stable restart/clone acceptance. Reviewed source API at1a31a55 passes Main Store74; schema/runtime are unchanged and new platform proof is pending. Guarded None/composer prerequisite passes both reviews/local1,498/replay; original CI44007974186 is running. Full B7 remains open.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -385,6 +386,7 @@
             "C2",
             "C13",
             "A1",
+                      "A4",
             "A5"
           ],
           "requiresGate": "backend"
@@ -1159,6 +1161,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "A4 reopened after native export counterexample; source API integrated",
+      "detail": "Original31908 reproduces a legacy export conflict bypass (1pass/1fail); its framed repair is being isolated under B7. This reopens A4 and reduces verified milestone count rather than hiding a required defect. Main source-only1481245/1a31a55 preserves schema/runtime hashes and passes74 Store tests; transaction/schema2 remains outside Main."
+    },
     {
       "title": "Composer prerequisite passes 1,498 local tests; Store source fixes accepted narrowly",
       "detail": "Original95612 exits0 across11suites, Contracts169/Host208. Replay75055 passes21authored events/noUI and child29268 is absent. Source correction91e51dd closes both reviews and independent95846 with10/10 durable proof; transaction runtime remains separate. New composer platform verification is next."
@@ -2492,7 +2498,7 @@
       "title": "Backend acceptance",
       "state": "verified",
       "tracks": "A / B / C / D / E / H",
-      "reason": "Integrated backend accepted with both independent reviews, passing local and cross-platform tests, and the authored replay. The public live workflow could then proceed.",
+      "reason": "Earlier integrated backend gate passed both reviews, local/platform tests and authored replay. The public live workflow then proceeded. Newly found A4 export-integrity repair is explicit within the current B7 package and must close before live acceptance.",
       "dependsOn": [
         "recorded"
       ]
@@ -2502,7 +2508,7 @@
       "title": "Live Copilot loop",
       "state": "active",
       "tracks": "A / B / C / D / E / F / H",
-      "reason": "Current phase: actual Copilot source/four-chat/user evidence and saved run, full B7 initialization, plus F8 independent account-display comparison. D10/F3/F4 are verified. B7 is sole active package: configuration and typed lifecycle contract accepted with eachOS1446 CI. Store/schema2/source recovery, real composer and stable reopen are next within this phase. Later additions wait.",
+      "reason": "Current phase needs actual Copilot four-chat/user/source evidence and saved run, full B7 startup and F8 independent account comparison. D10/F3/F4 are verified. B7 includes reopened A4 export-integrity repair, reviewed source API integration, transaction/schema migration, real composer and stable reopen. Guarded composer CI44007974186 is running; later phases wait.",
       "dependsOn": [
         "backend"
       ]
