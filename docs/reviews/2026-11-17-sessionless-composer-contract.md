@@ -96,3 +96,11 @@ Original [CI44007974186](https://github.com/joslat/Constellate/actions/runs/4400
 is running at that exact SHA: Windows133787784249, macOS133787784243 and Linux133787783901.
 All three pass freshness; macOS is testing and Windows/Linux are building at the latest read.
 Retain these original jobs. No new platform result is inferred from local1498 or earlier1447 CI.
+
+Those original jobs are now terminal. Root decodes Windows133787784249 and macOS133787784243:
+each has11suites/1,498passed/0failed/0skipped, exact source SHA and build/freshness. Linux133787783901
+has1,497passed/1failed/0skipped; its single failure is a controlled Recorder cleanup fixture's
+500ms acknowledgement wait. Contracts169 and Host208 pass on all three platforms. The overall
+run is failure, so this prerequisite's full platform gate remains open. The separately reviewed
+[test-only correction](2026-11-17-ahp-cleanup-fixture.md) and new source/A4 code need a changed-source
+CI run; the original failure is preserved rather than rerun blindly.

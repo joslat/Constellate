@@ -216,3 +216,33 @@ pass before A4/B7 close. Verified milestone count intentionally decreases. No sc
 date moved. A's framed MindHashAsync fix uses the already reviewed source digest helper and
 is independent of migration options; A will isolate it plus the legacy-API regression after its
 current original full Store run settles, preserving other Core WIP.
+
+The independent A4 repair is now reviewed/integrated and passes Main75 Store/3 real Host tests
+plus authored replay; [its report](2026-11-17-export-integrity.md) keeps that scope separate.
+
+## Transaction core review and correction
+
+Owner core805a38e freezes nine Store-owned paths, excluding full R7 publisher/checkpoints,
+None/file approval and App/Host callers. Owner focused16965 passes19/0/0; full48328 passes90/0/0.
+Both independent reviewers require two Medium fixes: import without a bound Workspace could
+commit orphan revisions/source/result without Decision/HEAD; genuinely new unchanged-digest
+requests could bypass pending candidates' expected-head checks after a real session approval.
+
+Owner reproduces both with actual APIs: original83217 exits1 with2failed/0passed in14.5254seconds.
+Correction0c6a84594866f1d987afb3e855987f53a82ea209 changes exactly SharedMindLifecycle.cs, its tests
+and component note. Exact prior-request return stays first; Workspace validation is transactional
+before additions, and new observations validate pending heads before the unchanged-digest path.
+Original58359 passes2/0/0 in18.5412seconds; corrected full69426 passes92/0/0 in1.7525minutes with
+durable TRX counters re-read. No live process remains.
+
+Both final source/privacy rechecks close with no remaining required findings. They verify the
+three correction hashes/scope/whitespace and exact old retries, atomic no-workspace refusal and
+actual session-approval stale-head rejection. Reviewers run no additional tests/native actions.
+This accepts the first Core slice locally; Main/schema/caller/platform integration remains open.
+
+Root prepares the isolated Host worktree atc7e9fd5 from current Main plus Root-owned schemafc4d453
+and reviewed Core3ae0302/c7e9fd5. Schema hash remains the acceptedE8AF47…3A75C; Main still uses
+schema1. Host owner adapts verified-binding real-ledger callers and shared Git discovery only.
+App owner safely fast-forwards its clean worktree to0c6a845 and implements stable storage/source
+startup and live imported display. Both remain in the single B7 package, use owned/headless tests
+and leave None/file approval and full R7 publication for their later dependency increment.

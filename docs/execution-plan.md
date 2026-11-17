@@ -21,13 +21,14 @@ Store source seamb23e924 plus correction91e51dd closes both rechecks and an inde
 owned Git/private-CLI run with durable TRX/log/exit code. Digest framing and timestamp privacy
 findings are resolved. Source-only Main commits1481245/1a31a55 preserve the current schema/runtime
 hashes and pass all74 Store tests (original98376,25seconds); platform proof is pending.
-The separate transaction candidate805a38e is in independent reviews after owner90/0/0.
+The separate transaction core805a38e plus correction0c6a845 closes both final source reviews
+after owner92/0/0. Isolated App and Host callers are being adapted before Main schema2 integration.
 Original source remains untouched; no full runtime,
 composer/publication or reopening acceptance is inferred. [Store evidence](reviews/2026-11-17-shared-mind-store.md).
 
 **A4 is reopened within B7.** An actual legacy-export file-set collision bypasses its old conflict
-hash. The isolated framed-hash repairf6fdb95 has both source reviews closed; Main isolation and
-platform proof are next. The reopened work is assigned to the active live phase and made a
+hash. The isolated repairf6fdb95/1da37fa has both source reviews, Main75 Store/3 real Host tests
+and authored replay passed; platform proof remains pending. The reopened work is assigned to the active live phase and made a
 direct B7 prerequisite. Earlier recorded export checks remain historical; no milestone is kept
 verified while this confirmed regression is open. This is a repair, not another active package.
 
@@ -35,15 +36,17 @@ Root's guarded sessionless-composer prerequisite at8682a83 passes169 Contract an
 both independent source reviews, full solution95612 (1,498/0/0) and authored replay75055 with
 UI uninitialized and exact child29268 absent. It preserves existing default/retry and replay
 authority, adds no public approval route, and implements no operational file-candidate approval.
-Reviewed68b6722 is pushed; originalCI44007974186 attempt1 is running on Windows133787784249,
-macOS133787784243 and Linux133787783901. All pass freshness; new test outcomes remain pending
-before downstream use.
+OriginalCI44007974186 attempt1 at68b6722 is terminal: Windows/macOS each1,498/0/0; Linux
+1,497/1/0, solely a controlled Recorder cleanup fixture. All build/freshness and new Contracts/
+Host cases pass. The reviewed test-only correctione3202b7/ab1a3f5 passes launcher52 on Main and
+ownerRecorder585 without changing production deadlines. New corrected-source platform proof
+is next before downstream None adoption. The original scheduling cause remains unconfirmed.
 [Contract evidence](reviews/2026-11-17-sessionless-composer-contract.md).
 
 | B7 checkpoint | Current state |
 |---|---|
 | Safe configuration and explicit restoration contracts | Earlier slices accepted; guarded None prerequisite in review |
-| Trusted source loading, reconciliation and schema migration | Source API on Main/74 tests; A4 repair awaiting Main proof; transaction candidate in review |
+| Trusted source loading, reconciliation and schema migration | Source/A4 on Main with75 tests; Core92 reviews closed; isolated App/Host adapters active; platforms pending |
 | Real file-edit composer approval and source-bound publication | Required next after its contract/runtime prerequisites |
 | Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
 

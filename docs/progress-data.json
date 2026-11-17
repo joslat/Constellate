@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "262d73cd047882c4edc0184e34388f635ac3419d83c909f8524ee9225d1a9d16",
-  "updatedAt": "2026-11-17T03:25:15.9592404+00:00",
+  "sourceFingerprint": "8d82f7a11d81780dec03aafc8552b8cc25778695fe78fd27bf60c834be2b00d9",
+  "updatedAt": "2026-11-17T03:50:58.4259280+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 is the sole active package and includes reopened A4 export-integrity repair. Reviewed source API is integrated at1a31a55; Main Store74/0/0 passes, while the newly reproduced legacy export collision still needs its separate fix. Guarded None/composer local1,498/replay passes; original CI44007974186 at68b6722 is running. Source10/10 proof and transaction WIP remain separately scoped. Full restoration, approval/export and reopening stay open; C7/F8 remain blocked.",
+  "summary": "B7 remains the sole active package. Source API and A4 integrity repair are reviewed/on Main: Store75, real Host3 and authored replay pass. Composer CI44007974186 ends Windows/macOS1,498 green but Linux1,497/1 on a controlled cleanup fixture; reviewed test-only correction is integrated with Main52 passing and new platform CI next. Core92 closes both final reviews; App/Host caller integration is underway in isolated worktrees. Full B7/live proof stays open; C7/F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -24,7 +24,7 @@
     "passed": 1498,
     "failed": 0,
     "skipped": 0,
-    "note": "Reviewed guarded None/composer at8682a83: original95612 exits0 with all11suites1,498/0/0, Contracts169/Host208. Replay75055 passes/noUI, child29268 absent. Original CI44007974186 at68b6722 is running. New source API at1a31a55 separately passes Main Store74/0/0 (98376); no new full-solution total is inferred. A4 is reopened for a new legacy-export collision regression. Full runtime/live proof stays open; Memory has one scaffold test.",
+    "note": "Reviewed guarded composer8682a83: full95612 passes11suites1,498/0/0 and replay75055/noUI/child29268absent. CI44007974186 ends Win/mac1,498 green, Linux1,497/1 fixture failure. New Main source/A4 checks52815 pass Store75/realHost3; replay79640 passes/noUI/child41588absent. Reviewed fixture correction ab1a3f5 passes Main launcher52. These targeted results are not a new full-solution total. Core92/caller work is isolated; full B7/live and Memory feature remain open.",
     "suites": [
       [
         "Contracts",
@@ -81,7 +81,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/44004740873",
-    "note": "Original44004740873 attempt1 at exact revieweda7207de completes success. Each OS has11suites1,447/0/0 plus build/freshness, Contracts131/Host195; Windows also passes58 initialization diagnostics. Writer-ignore slice accepted. New None/composer and isolated Store increments are not covered by this platform proof. Memory1 remains scaffold and platform guards keep their scope; full B7/live loop remain open."
+    "note": "Last all-platform success44004740873 at a7207de: each OS11suites1,447/0/0/build/freshness, Windows58 diagnostics. Newer composer44007974186 has Win/mac1,498 green and Linux1,497/1 fixture failure; reviewed correction/new source/A4 code need changed-source CI. This old checkpoint covers none of those later changes. Memory1 is scaffold; full B7/live loop remain open."
   },
   "gates": [
     {
@@ -134,11 +134,11 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Source API is reviewed/integrated at1a31a55; independent10/10 and Main Store74/0/0 pass. A4 export protection is reopened after a separate native collision counterexample; its isolated repair is pending. Schema/runtime remain unchanged in Main. Transaction reconciliation/migration is separate unreviewed work.",
+      "summary": "Reviewed source API/A4 repair are on Main with Store75/realHost3/replay passing; A4 awaits platform verification. Transaction core0c6a845 closes both final reviews with Store92; isolated App/Host callers are being adapted before coherent schema2/Main integration. Main still uses schema1.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "source seam closed/Main74 passes; A4 repair and transaction review pending",
-        "design": "source seam closed; A4 repair and transaction review pending",
+        "correctness": "source/A4/Core reviews closed; Main75/Host3 passes, platforms/callers pending",
+        "design": "source/A4/Core reviews closed; coordinated caller integration active",
         "report": "reviews/2026-11-17-shared-mind-store.md"
       },
       "tasks": [
@@ -176,10 +176,10 @@
         {
           "id": "A4",
           "title": "Recoverable shared-mind Markdown export",
-          "status": "active",
-          "detail": "Reopened as a live-phase repair within B7: an actual collapsed-file-set counterexample bypasses the legacy unframed export conflict hash. Owner has authored a framed correction and is isolating it from migration WIP. Native green, both reviews and Main integration are still required. Earlier recorded export checks remain historical evidence, not closure of this new regression.",
+          "status": "review",
+          "detail": "Reopened within live-phase B7 after a native collapsed-file-set export conflict bypass. Isolated framed correction f6fdb95/1da37fa now passes both source reviews, Main Store75/realHost3 and authored replay; corrected-source platform verification remains required. Earlier simple recorded export checks are historical, not closure of this regression.",
           "phase": "live",
-          "evidence": ["reviews/2026-11-17-shared-mind-store.md"],
+          "evidence": ["reviews/2026-11-17-export-integrity.md"],
           "dependsOn": [
             "A2"
                       ],
@@ -255,10 +255,10 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Core tools, approval and bridge are verified. Guarded None/composer prerequisite passes both reviews/local1,498/replay; CI44007974186 is running. Prior writer-ignore checkpoint passes all three OS with1,447 tests each. Store restoration, real file-edit approval/export and stable reopening remain required within B7.",
+      "summary": "Guarded composer passes local1,498/replay and Win/macCI; Linux fixture failure keeps its full platform gate open. Reviewed fixture fix is on Main. Host source-binding callers/shared Git discovery are being adapted on isolated reviewed Core; source-bound publication, file approval and stable reopening remain required within B7.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "None/composer source and local1,498/replay closed; original platform check running",
+        "correctness": "None/composer source/local proof closed; corrected platform gate pending",
         "design": "None/composer source closed; actual file-candidate runtime remains open",
         "report": "reviews/2026-11-17-sessionless-composer-contract.md"
       },
@@ -333,7 +333,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "One package across A/B/D includes reopened A4 export-integrity repair, then source/reconciliation/migration, real file-edit approval/export and stable restart/clone acceptance. Reviewed source API at1a31a55 passes Main Store74; schema/runtime are unchanged and new platform proof is pending. Guarded None/composer prerequisite passes both reviews/local1,498/replay; original CI44007974186 is running. Full B7 remains open.",
+          "detail": "One A/B/D package: reviewed source/A4 code is on Main with75 Store/3 real Host/replay passing; A4 platform proof pending. Core0c6a845 has both final reviews/92 Store tests, with isolated App/Host adapters active before Main schema2 merge. Composer CI44007974186 ends twoOS1,498 green and Linux1fixture failure; reviewed Main fixture correction awaits new CI. None/file approval, full source-bound publisher and stable restart/clone acceptance remain open.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -389,12 +389,12 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Readiness, recording and fixed-route/readback code are reviewed and verified across platforms. The single reviewed fixed-route source attempt returned HTTP402/QuotaExceeded before tools/source; actual capture awaits changed supported availability.",
+      "summary": "Original composer CI has one Linux controlled-cleanup fixture failure; reviewed test-only budget correction ab1a3f5 passes Main launcher52 and ownerRecorder585, with new platform proof next. Production deadlines/refusal/ownership remain unchanged. Actual capture remains separately blocked by observed HTTP402/QuotaExceeded.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "fixed-route source and bounded evidence accepted",
-        "design": "accepted; actual source capture remains blocked",
-        "report": "reviews/2026-11-16-copilot-route-qualification.md"
+        "correctness": "test-only CI correction closed/Main52 passes; platforms pending",
+        "design": "test-only correction closed; production semantics unchanged",
+        "report": "reviews/2026-11-17-ahp-cleanup-fixture.md"
       },
       "tasks": [
         {
@@ -1125,6 +1125,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "A4 passes isolated Main proof; Core reviews close and fixture CI correction is ready",
+      "detail": "Main75 Store/3 real Host plus replay pass for reviewed source/export repair. Core0c6a845 resolves both findings and owner92 passes; App/Host adapters proceed in isolated worktrees. Original composerCI has Win/mac1,498 and Linux1,497/1; reviewed test-only correction passes Main52 and awaits changed-source CI."
+    },
     {
       "title": "A4 reopened after native export counterexample; source API integrated",
       "detail": "Original31908 reproduces a legacy export conflict bypass (1pass/1fail); its framed repair is being isolated under B7. This reopens A4 and reduces verified milestone count rather than hiding a required defect. Main source-only1481245/1a31a55 preserves schema/runtime hashes and passes74 Store tests; transaction/schema2 remains outside Main."
