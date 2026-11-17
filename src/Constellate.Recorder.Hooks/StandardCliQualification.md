@@ -1,0 +1,151 @@
+# Standard CLI Mind-read qualification
+
+This C14 adapter starts one fresh ordinary CLI process. It is not a complete connector,
+source recorder or checkpoint story. Production Hooks references Contracts only; the
+opt-in probe and real Host/Relate fixture live in Hooks.Tests. No reference-project
+source, SDK inference client, package or public Host API was added.
+
+`StandardCliLaunch.PrepareAsync` creates a current-user-private fresh ignored leaf,
+empty Git workspace, connection descriptor and per-run configuration. The binding's
+bearer remains in a named child environment variable. The descriptor contains no bearer.
+The prompt supplies only the decision key and an instruction to read it. The generated
+synthetic assumption exists in fixture memory and the private store, outside the empty
+workspace; it is not in the prompt, tool description or accessible workspace files.
+
+The executable is an explicit trusted absolute native path. The npm Claude wrapper was
+read to identify its installed native executable; it is not executed through a shell.
+Child environment inheritance is replaced by a small OS/auth-location allowlist.
+API keys, provider URLs, Azure overrides and unrelated automation variables are excluded.
+Existing login/auth files remain in place. This selects the intended saved-login route;
+configured or reported model names are not independent proof of provider serving.
+
+Claude uses `sonnet`, low effort, restricted mode, no user/project/local setting sources,
+an explicit settings file, strict private MCP config, no built-in tool set, and exact
+allow/deny tool rules. The other three Mind tools are explicitly disallowed. Per the
+[Claude CLI reference](https://code.claude.com/docs/en/cli-reference), allowedTools controls
+permission prompting, while bare disallowedTools names remove schemas. EndConversation
+can remain while MCP tools exist. The parser accepts that optional vendor termination
+surface without treating it as a Mind call or packet; no other built-in, foreign MCP or
+plugin surface is accepted. Hook/retry native events fail this bounded qualification.
+
+Codex uses `gpt-6.1-sol`, low reasoning effort, `exec --json --ephemeral`, saved auth with
+`--ignore-user-config`, read-only sandbox, disabled shell/web/app/plugin/memory/agent/hook
+surfaces, and only the private MCP server's read_decision tool. The configured OpenAI
+request/stream retry counts are zero. Neither adapter retries, resumes, falls back,
+uses a permission bypass, changes global settings or changes managed policy. Managed
+controls retain vendor precedence; excluding unrelated user/project automation does
+not establish that mandatory managed automation is absent. Unexpected reported hooks
+or surfaces stop qualification and require inspection of the private evidence.
+
+Native parsing follows [Claude headless events](https://code.claude.com/docs/en/headless)
+and [Codex JSON events](https://learn.chatgpt.com/docs/non-interactive-mode), with
+[Codex configuration](https://learn.chatgpt.com/docs/config-file/config-reference)
+and [model selection](https://learn.chatgpt.com/docs/models?surface=cli) checked against
+installed help (Claude 2.1.326, Codex 0.160.0). Only the native tool-result surface can
+supply a Packet. A greeting, final answer, terminal tool or server initialization cannot.
+Unknown model observations remain null. Native session/call identities are distinct from
+the canonical registration. The adapter performs no identity adoption or store write.
+
+`OwnedStandardCliRun.ExecuteAsync` has one memoized original task. Its trusted callback
+runs after actual Process.Start and before stdin, allowing the owner to record the
+observed lifecycle without inventing a session before launch. This is required because
+the store's ReadDecisionAsync resolves the existing Session/RUN_ON/Harness graph.
+Execute bounds observation of the original start callback independently, including
+noncooperative synchronous entry. A still-pending callback yields cleanup uncertainty.
+The callback, exit and both capture tasks stay retained by this exact owner. Disposal
+publishes its one original task before cancellation can reenter it, then joins every
+original operation through settlement. It can remain pending when an original operation
+ignores cancellation; there is no promise of forced or hard-wall final settlement.
+Git setup and the probe's bridge exit likewise retain/join their original tasks after
+bounded observation and exact-child stop. Each stream is retained
+privately up to the configured bound; excess output is discarded while the owned child
+is stopped and pipes are drained to EOF. A result records exact child/pipes facts and
+retains uncertainty. Descendant closure is explicitly `not reported` by this adapter.
+
+`CliMindReadCorrelation.Require` separately checks an independently read before/after
+canonical event prefix and immutable receipts, one added committed/applied read_decision
+delivery, fixed registration scope/harness, key, packet/revision IDs, and complete exact
+revision JSON including words, Unicode, CRLF, timestamp/offset and optional origin. It
+permits only that registration's observed lifecycle around the read. Missing or changed
+facts cannot become a qualification.
+
+## Probe entrypoint and independent bridge closure
+
+The test executable defaults to exit 2 for unrecognized arguments. Synthetic modes
+never invoke a model. Actual qualification requires this exact opt-in shape after
+independent source/helper review and separate runtime authorization:
+
+```text
+dotnet tests/Constellate.Recorder.Hooks.Tests/bin/Release/net10.0/Constellate.Recorder.Hooks.Tests.dll --qualify-standard-cli --allow-actual-model claude <absolute-native-claude-exe>
+dotnet tests/Constellate.Recorder.Hooks.Tests/bin/Release/net10.0/Constellate.Recorder.Hooks.Tests.dll --qualify-standard-cli --allow-actual-model codex <absolute-codex-exe>
+```
+
+Run sequentially, once each, with existing login. Do not invoke these commands as part
+of build/test or retry a failure implicitly. The probe creates a private fresh ignored
+leaf below Hooks.Tests/obj/actual-standard-cli, an isolated store, and a generated
+explicitly synthetic assumption under a separate synthetic setup session. It performs
+no composer approval and labels no synthetic action as human. The live CLI registration
+has a fresh workspace/session/grant/bearer. The actual lifecycle is recorded only by the
+post-start callback before the prompt.
+
+The same executable's narrow `bridge --connection-env CONSTELLATE_STANDARD_CONNECTION`
+mode wraps public StdioBridge.RunAsync in-process. It atomically publishes a private
+same-run GUID/PID/creation identity before entry and a completion ACK after successful
+return and disposal. The owner watches only that private file, retains that exact
+process's SafeHandle while live, verifies creation equality, then checks its exact exit
+and ACK. It never enumerates or adopts a process by name or snapshot. A forced cleanup,
+missing identity/ACK or uncertain closure cannot qualify. This independent observation
+does not change the production adapter's descendant claim.
+
+Private before/after snapshots, native raw streams, correlation and status files stay
+under ignored private runtime leaves. Console output is fixed enum/Boolean facts only;
+exceptions, credentials, native text and rule words are not printed. The probe must exit
+successfully after CLI/bridge/Host/store/Relate disposal as well as packet correlation.
+
+## Verification
+
+Windows normal-owner focused Debug v2:
+
+```text
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj --no-restore --filter FullyQualifiedName~StandardCli --logger 'trx;LogFileName=standard-cli-v2.trx' --results-directory <obj/standard-cli-verification/v2> --blame-hang-timeout 2m
+Passed 33, failed 0, skipped 0; exit 0; duration 8 s.
+```
+
+That evidence predates the opt-in helper/bridge wrapper, generated fixture values and
+additional negative cases. Seven executable source hashes matched before/after. The
+preceding v1 was compile-only (test helper disposal/xUnit analyzer errors); it is not
+a behavioral failure or passing test count. Original artifacts remain ignored in obj.
+
+Windows normal-owner full Hooks Release v3 (original handle 80178, terminal exit 0):
+
+```text
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj --configuration Release --no-restore --logger 'trx;LogFileName=standard-cli-v3-release.trx' --results-directory <obj/standard-cli-verification/v3-release> --blame-hang-timeout 2m --blame-hang-dump-type none
+Passed 45, failed 0, skipped 0; exit 0; duration 12 s.
+```
+
+All 45 individual TRX outcomes are Passed: four existing tests plus 41 C14 cases.
+Both native formats traversed the real pinned Relate/Host, generated literal assumption,
+generic stdio bridge and positive-identity wrapper/ACK. Nine before/after owned hashes
+matched; this note's following evidence-only update does not change executable source.
+Full artifacts and exact before-source copies are ignored under the stated obj leaf.
+This v3 predates the review-required original-task retention, independent start-callback
+observation and reentrant-disposal corrections; the v3 result is not proof of the
+corrected code.
+
+Windows normal-owner corrected full Hooks Release v4 (original 51123, terminal exit 0):
+
+```text
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj --configuration Release --no-restore --logger 'trx;LogFileName=standard-cli-v4-release.trx' --results-directory <obj/standard-cli-verification/v4-release> --blame-hang-timeout 2m --blame-hang-dump-type none
+Passed 48, failed 0, skipped 0; exit 0; duration 12 s.
+```
+
+All 48 individual TRX results are Passed (four existing, 44 C14). Controlled synchronous
+and asynchronous noncooperative callbacks prove the bounded uncertainty result and the
+same final close remaining pending until the original is deliberately released.
+Cancellation reentry receives that same published close task. Both real Host/bridge
+journeys still pass. All nine before/after hashes match; only this evidence note changes
+afterward. Exact source snapshots, log, exit and TRX remain ignored in the v4 obj leaf.
+
+Actual Claude/Codex inference, both final source/helper reviews and C14 acceptance remain
+pending. No native UI, user store, old chat, SDK model,
+source write/full story, B7 repair, C15 work, macOS/Linux execution or hosted CI was run.

@@ -1,0 +1,274 @@
+using System.Diagnostics;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Constellate.Contracts;
+using Constellate.Mind.Host;
+using Constellate.Store.Relate;
+using Xunit;
+
+namespace Constellate.Recorder.Hooks.Tests;
+
+public sealed class StandardCliRunTests
+{
+    [Theory]
+    [InlineData(StandardCliHarness.ClaudeCode)]
+    [InlineData(StandardCliHarness.Codex)]
+    public async Task LaunchHasOnlyExplicitReadAuthorityAndExistingLoginEnvironment(StandardCliHarness harness)
+    {
+        var launch = await PrepareAsync(harness, "fail");
+        var start = launch.StartInfo(); var args = start.ArgumentList.ToArray();
+        Assert.Equal(launch.WorkspaceDirectory, start.WorkingDirectory);
+        Assert.False(start.UseShellExecute);
+        Assert.True(start.RedirectStandardInput && start.RedirectStandardOutput && start.RedirectStandardError);
+        Assert.False(args.Any(value => value.Contains(StandardCliProtocolTests.Binding().Token, StringComparison.Ordinal)), "bearer-in-argv");
+        Assert.False(start.Environment.Keys.Any(name => name.StartsWith("OPENAI_API", StringComparison.OrdinalIgnoreCase) || name.StartsWith("ANTHROPIC", StringComparison.OrdinalIgnoreCase) || name.StartsWith("AZURE", StringComparison.OrdinalIgnoreCase)), "provider-override-inherited");
+        Assert.DoesNotContain(args, value => value is "--bare" or "--ignore-rules" or "--full-auto" || value.Contains("skip-permissions", StringComparison.Ordinal));
+        Assert.True(Directory.Exists(Path.Combine(launch.WorkspaceDirectory, ".git")));
+        Assert.Empty(Directory.EnumerateFiles(launch.WorkspaceDirectory));
+        var config = await File.ReadAllTextAsync(Path.Combine(launch.Directory, "connection.json"));
+        Assert.False(config.Contains(StandardCliProtocolTests.Binding().Token, StringComparison.Ordinal), "bearer-in-config");
+        Assert.False(launch.Prompt.Contains("Keep café", StringComparison.Ordinal));
+        if (harness == StandardCliHarness.ClaudeCode)
+        {
+            Assert.Contains("sonnet", args); Assert.Contains("low", args); Assert.Contains("--restricted", args);
+            var deny = Array.IndexOf(args, "--disallowedTools");
+            Assert.True(deny >= 0);
+            Assert.Equal(new[] { "mcp__constellate__list_decisions", "mcp__constellate__read_evidence", "mcp__constellate__propose_revision" }, args.Skip(deny + 1).Take(3));
+        }
+        else
+        {
+            Assert.Contains("gpt-6.1-sol", args); Assert.Contains("model_reasoning_effort=\"low\"", args);
+            Assert.Contains("--ignore-user-config", args); Assert.Contains("read-only", args);
+            Assert.Contains("mcp_servers.constellate.enabled_tools=[\"read_decision\"]", args);
+        }
+        if (!OperatingSystem.IsWindows()) Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(launch.Directory));
+    }
+
+    [Theory]
+    [InlineData("wait", StandardCliOutcome.Cancelled)]
+    [InlineData("invalid", StandardCliOutcome.InvalidProtocol)]
+    [InlineData("flood", StandardCliOutcome.CaptureLimit)]
+    [InlineData("fail", StandardCliOutcome.NativeFailure)]
+    public async Task OriginalChildIsJoinedAndPrivateCaptureRemainsBounded(string mode, StandardCliOutcome expected)
+    {
+        var launch = await PrepareAsync(StandardCliHarness.Codex, mode, TimeSpan.FromSeconds(3), 1024);
+        await using var run = new OwnedStandardCliRun(launch);
+        var starts = 0;
+        var original = run.ExecuteAsync(_ => { Interlocked.Increment(ref starts); Assert.NotNull(run.ProcessId); return Task.CompletedTask; });
+        Assert.Same(original, run.ExecuteAsync(_ => throw new InvalidOperationException("must-not-start-twice")));
+        var result = await original.WaitAsync(TimeSpan.FromSeconds(20));
+        Assert.Equal(expected, result.Outcome);
+        Assert.True(result.ChildClosed && result.PipesDrained);
+        Assert.True(result.CallOutcomeUncertain);
+        Assert.Null(result.Observation);
+        Assert.Equal(1, starts);
+        Assert.Equal("not reported", result.DescendantCleanup);
+        foreach (var file in new[] { "stdout.jsonl", "stderr.raw" }) Assert.InRange(new FileInfo(Path.Combine(launch.Directory, file)).Length, 0, 1024);
+        await run.DisposeAsync(); await run.DisposeAsync();
+        Assert.True(original.IsCompletedSuccessfully);
+    }
+
+    [Fact]
+    public async Task CancellationDuringObservedStartPreventsPromptAndJoinsOriginalClose()
+    {
+        var launch = await PrepareAsync(StandardCliHarness.Codex, "wait");
+        var run = new OwnedStandardCliRun(launch);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var original = run.ExecuteAsync(async ct => { entered.SetResult(); await Task.Delay(Timeout.InfiniteTimeSpan, ct); });
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var close = run.DisposeAsync().AsTask();
+        Assert.Same(close, run.DisposeAsync().AsTask());
+        await close.WaitAsync(TimeSpan.FromSeconds(20));
+        var result = await original;
+        Assert.Equal(StandardCliOutcome.Cancelled, result.Outcome);
+        Assert.True(result.ChildClosed && result.PipesDrained);
+        Assert.Equal(0, result.StdoutBytes);
+        Assert.Throws<ObjectDisposedException>(() => { _ = run.ExecuteAsync(_ => Task.CompletedTask); });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task NoncooperativeStartObservationIsBoundedButFinalCloseRetainsOriginalUntilRelease(bool synchronousEntry)
+    {
+        var launch = await PrepareAsync(StandardCliHarness.Codex, "wait", TimeSpan.FromMilliseconds(300));
+        var run = new OwnedStandardCliRun(launch);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var synchronousRelease = new ManualResetEventSlim();
+        var calls = 0;
+        var original = run.ExecuteAsync(_ =>
+        {
+            Interlocked.Increment(ref calls); entered.SetResult();
+            if (synchronousEntry) { synchronousRelease.Wait(); return Task.CompletedTask; }
+            return release.Task; // Deliberately ignores cancellation; the test still owns and eventually releases it.
+        });
+        try
+        {
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            var result = await original.WaitAsync(TimeSpan.FromSeconds(10));
+            Assert.Equal(StandardCliOutcome.CleanupUncertain, result.Outcome);
+            Assert.True(result.ChildClosed && result.PipesDrained);
+            Assert.True(result.CallOutcomeUncertain);
+            var close = run.DisposeAsync().AsTask();
+            Assert.Same(close, run.DisposeAsync().AsTask());
+            Assert.False(close.IsCompleted);
+            release.SetResult(); synchronousRelease.Set();
+            await close.WaitAsync(TimeSpan.FromSeconds(10));
+            Assert.Equal(1, calls);
+            Assert.True(original.IsCompletedSuccessfully);
+        }
+        finally { release.TrySetResult(); synchronousRelease.Set(); await run.DisposeAsync(); }
+    }
+
+    [Fact]
+    public async Task CancellationCallbackReenteringDisposeGetsThePublishedOriginalCloseTask()
+    {
+        var launch = await PrepareAsync(StandardCliHarness.Codex, "wait");
+        var run = new OwnedStandardCliRun(launch);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task? reenteredClose = null; var callbacks = 0;
+        var original = run.ExecuteAsync(async ct =>
+        {
+            using var registration = ct.Register(() => { Interlocked.Increment(ref callbacks); reenteredClose = run.DisposeAsync().AsTask(); });
+            entered.SetResult();
+            await Task.Delay(Timeout.InfiniteTimeSpan, ct);
+        });
+        try
+        {
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            var close = run.DisposeAsync().AsTask();
+            await close.WaitAsync(TimeSpan.FromSeconds(10));
+            Assert.Same(close, reenteredClose);
+            Assert.Equal(1, callbacks);
+            Assert.Equal(StandardCliOutcome.Cancelled, (await original).Outcome);
+        }
+        finally { await run.DisposeAsync(); }
+    }
+
+    [Theory]
+    [InlineData(StandardCliHarness.ClaudeCode)]
+    [InlineData(StandardCliHarness.Codex)]
+    public async Task SyntheticNativeEventsMatchOneActualBridgeHostPacketAndImmutableCanonicalPrefix(StandardCliHarness harness)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60)); var ct = timeout.Token;
+        await using var fixture = await RealFixture.StartAsync(harness, ct);
+        var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
+        Assert.DoesNotContain(before, item => item.Event.Session == "canonical-cli-session");
+        var launch = await PrepareAsync(harness, "read", binding: fixture.Binding);
+        await using var run = new OwnedStandardCliRun(launch);
+        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var bridge = StandardCliQualification.ObserveBridgeAsync(launch.Directory, finished.Task, ct);
+        var result = await run.ExecuteAsync(async token =>
+        {
+            Assert.NotNull(run.ProcessId);
+            using var child = Process.GetProcessById(run.ProcessId.Value);
+            Assert.False(child.HasExited);
+            await fixture.StartCliSessionAsync(token);
+        }, ct);
+        finished.SetResult();
+        using var observedBridge = await bridge;
+        Assert.NotNull(observedBridge);
+        Assert.True(await StandardCliQualification.CloseBridgeAsync(observedBridge, launch.Directory), "owned-bridge-close-unconfirmed");
+        Assert.Equal(StandardCliOutcome.Completed, result.Outcome);
+        Assert.Equal(0, result.ExitCode);
+        Assert.True(result.ChildClosed && result.PipesDrained);
+        Assert.False(result.CallOutcomeUncertain);
+        var observation = Assert.IsType<CliMindReadObservation>(result.Observation);
+        Assert.NotEqual(fixture.Binding.Session, observation.NativeSession);
+        var after = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
+        var receipt = CliMindReadCorrelation.Require(observation, fixture.Binding, harness, "qualification.rule", fixture.Rule, before, after);
+        Assert.Equal(before.Count + 2, after.Count);
+        Assert.Equal(receipt, Assert.Single(after, item => item.Event.Kind == SceneKind.ToolReturned).Receipt);
+        Assert.Equal(fixture.Rule.Text, observation.Packet.Includes.Single().Text);
+        Assert.Equal("agent-inferred", observation.Packet.Includes.Single().Basis);
+        Assert.Equal("not reported", result.DescendantCleanup); // CLI exit is not independent descendant proof.
+    }
+
+    private static Task<StandardCliLaunch> PrepareAsync(StandardCliHarness harness, string mode, TimeSpan? timeout = null,
+        int limit = 1_048_576, StandardCliBinding? binding = null) => StandardCliLaunch.PrepareAsync(new(harness, Dotnet(), Dotnet(),
+            typeof(MindHost).Assembly.Location, Path.Combine(Checkout(), "tests", "Constellate.Recorder.Hooks.Tests", "obj", "standard-cli-private"),
+            "qualification.rule", binding ?? StandardCliProtocolTests.Binding())
+        {
+            Timeout = timeout ?? TimeSpan.FromSeconds(25), CaptureByteLimit = limit,
+            ExecutablePrefix = [typeof(SyntheticCliProgram).Assembly.Location, "--synthetic-cli", mode, harness == StandardCliHarness.ClaudeCode ? "claude" : "codex"]
+        });
+
+    internal static string Dotnet()
+    {
+        var configured = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH");
+        if (configured is not null && Path.IsPathFullyQualified(configured) && File.Exists(configured)) return configured;
+        foreach (var directory in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator))
+        {
+            var candidate = Path.Combine(directory, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
+            if (Path.IsPathFullyQualified(candidate) && File.Exists(candidate)) return candidate;
+        }
+        throw new InvalidOperationException("synthetic-dotnet-unavailable");
+    }
+
+    internal static string Checkout()
+    {
+        for (var path = new DirectoryInfo(AppContext.BaseDirectory); path is not null; path = path.Parent)
+            if (File.Exists(Path.Combine(path.FullName, "Constellate.slnx"))) return path.FullName;
+        throw new InvalidOperationException("synthetic-checkout-unavailable");
+    }
+
+    internal sealed class RealFixture(RelateProcess process, RelateMindStore store, MindHost host, StandardCliBinding binding,
+        Revision rule, string token, HarnessId harness) : IAsyncDisposable
+    {
+        public RelateMindStore Store { get; } = store;
+        public StandardCliBinding Binding { get; } = binding;
+        public Revision Rule { get; } = rule;
+
+        public static async Task<RealFixture> StartAsync(StandardCliHarness cli, CancellationToken ct, string? storeDirectory = null)
+        {
+            var root = Checkout();
+            var binary = Environment.GetEnvironmentVariable("CONSTELLATE_RELATE_BINARY");
+            for (var search = new DirectoryInfo(root); binary is null && search is not null; search = search.Parent)
+            {
+                var candidate = Path.Combine(search.FullName, "lab", "09-agentmemory-on-relate", OperatingSystem.IsWindows() ? "relate.exe" : "relate");
+                if (File.Exists(candidate)) binary = candidate;
+            }
+            if (binary is null) throw new InvalidOperationException("synthetic-relate-unavailable");
+            var harness = cli == StandardCliHarness.Codex ? HarnessId.Codex : HarnessId.ClaudeCode;
+            var workspace = storeDirectory is null ? "synthetic-workspace" : "qualification:" + Guid.NewGuid().ToString("N");
+            var session = storeDirectory is null ? "canonical-cli-session" : "cli:" + Guid.NewGuid().ToString("N");
+            RelateProcess? process = null; RelateMindStore? store = null; MindHost? host = null;
+            try
+            {
+                process = await RelateProcess.StartAsync(new(binary, storeDirectory ?? Path.Combine(root, "tests", "Constellate.Recorder.Hooks.Tests", "obj", "standard-cli-store", Guid.NewGuid().ToString("N"))), ct);
+                store = await RelateMindStore.OpenAsync(process.Driver, new(workspace, Bootstrap:
+                    new WorkspaceBootstrap("Synthetic CLI adapter fixture", [new("qualification", "Synthetic native protocol fixture")], [new(harness, harness.ToString())])), ct);
+                await store.RecordAsync(new(0, "synthetic-setup-start", DateTimeOffset.UtcNow, workspace, "synthetic-setup", harness,
+                    SceneKind.SessionStarted, Observed.Observed, JsonSerializer.SerializeToElement(new { })),
+                    new(workspace, "synthetic-setup", harness, "synthetic-fixture", Observed.Observed, EventCapabilities.Lifecycle), ct);
+                var rule = await store.ProposeRevisionAsync(new(workspace, "synthetic-setup"), "qualification.rule",
+                    "Synthetic assumption: keep café 🌟.\r\nFresh value " + Convert.ToHexString(RandomNumberGenerator.GetBytes(24)), [], ct);
+                var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+                host = await MindHost.StartAsync(store, new(workspace, [new SourceRegistration(token, "synthetic-cli-owner", session, harness, EventCapabilities.Lifecycle, true)]), ct);
+                return new(process, store, host, new(new(host.Address, "mcp"), workspace, session, "grant:" + Guid.NewGuid().ToString("N"), token), rule, token, harness);
+            }
+            catch
+            {
+                try { if (host is not null) await host.DisposeAsync(); }
+                finally { try { if (store is not null) await store.DisposeAsync(); } finally { if (process is not null) await process.DisposeAsync(); } }
+                throw;
+            }
+        }
+
+        public async Task StartCliSessionAsync(CancellationToken ct)
+        {
+            using var client = new HttpClient { BaseAddress = host.Address };
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            using var response = await client.PostAsJsonAsync("events", new SceneEvent(0, "observed-cli-start", DateTimeOffset.UtcNow, Binding.Workspace,
+                Binding.Session, harness, SceneKind.SessionStarted, Observed.Observed, JsonSerializer.SerializeToElement(new { })), SceneEventJson.Options, ct);
+            Assert.True(response.StatusCode == HttpStatusCode.OK, "observed-start-rejected");
+        }
+
+        public async ValueTask DisposeAsync()
+        { try { await host.DisposeAsync(); } finally { try { await Store.DisposeAsync(); } finally { await process.DisposeAsync(); } } }
+    }
+}

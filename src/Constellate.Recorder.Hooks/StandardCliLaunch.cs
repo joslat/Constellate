@@ -1,0 +1,194 @@
+using System.Diagnostics;
+using System.Net;
+using System.Runtime.CompilerServices;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Text;
+using System.Text.Json;
+using Constellate.Contracts;
+
+[assembly: InternalsVisibleTo("Constellate.Recorder.Hooks.Tests")]
+
+namespace Constellate.Recorder.Hooks;
+
+public enum StandardCliHarness { ClaudeCode, Codex }
+
+/// <summary>Trusted application input for one existing registration. It grants no host authority by itself.</summary>
+public sealed class StandardCliBinding(Uri endpoint, string workspace, string session, string grant, string token)
+{
+    public string Workspace { get; } = workspace;
+    public string Session { get; } = session;
+    internal Uri Endpoint { get; } = endpoint;
+    internal string Grant { get; } = grant;
+    internal string Token { get; } = token;
+    public override string ToString() => "One private CLI registration binding";
+}
+
+public sealed class StandardCliOptions(StandardCliHarness harness, string executable, string dotnetExecutable,
+    string bridgeAssembly, string privateParent, string decisionKey, StandardCliBinding binding)
+{
+    public StandardCliHarness Harness { get; } = harness;
+    internal string Executable { get; } = executable;
+    internal string Dotnet { get; } = dotnetExecutable;
+    internal string BridgeAssembly { get; } = bridgeAssembly;
+    internal string PrivateParent { get; } = privateParent;
+    internal string Key { get; } = decisionKey;
+    internal StandardCliBinding Binding { get; } = binding;
+    public TimeSpan Timeout { get; init; } = TimeSpan.FromMinutes(2);
+    public int CaptureByteLimit { get; init; } = 1_048_576;
+    internal IReadOnlyList<string> ExecutablePrefix { get; init; } = [];
+    public override string ToString() => "One bounded standard-model CLI qualification";
+}
+
+/// <summary>Fresh owned files and fixed arguments only. Existing account auth remains with the vendor CLI.</summary>
+public sealed class StandardCliLaunch
+{
+    internal const string ConnectionVariable = "CONSTELLATE_STANDARD_CONNECTION";
+    internal const string TokenVariable = "CONSTELLATE_STANDARD_TOKEN";
+    private readonly StandardCliOptions options;
+    public string Directory { get; }
+    public string WorkspaceDirectory { get; }
+    internal string Configuration { get; }
+    internal string Prompt => "Read decision " + options.Key + " using the constellate read_decision tool. Use no other tools. Report the received revision identifier.";
+    internal StandardCliOptions Options => options;
+
+    private StandardCliLaunch(StandardCliOptions options, string directory)
+    {
+        this.options = options; Directory = directory; WorkspaceDirectory = Path.Combine(directory, "workspace");
+        Configuration = Path.Combine(directory, "mcp.json");
+    }
+
+    public static async Task<StandardCliLaunch> PrepareAsync(StandardCliOptions options, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(options); ArgumentNullException.ThrowIfNull(options.Binding);
+        if (!Enum.IsDefined(options.Harness) || options.Timeout < TimeSpan.FromMilliseconds(100) || options.Timeout > TimeSpan.FromMinutes(3) ||
+            options.CaptureByteLimit is < 1024 or > 4_194_304) throw Invalid();
+        foreach (var file in new[] { options.Executable, options.Dotnet, options.BridgeAssembly })
+            if (!Path.IsPathFullyQualified(file) || !File.Exists(file) || Path.GetExtension(file).Equals(".cmd", StringComparison.OrdinalIgnoreCase)) throw Invalid();
+        SceneEventValidation.Identifier(options.Key); SceneEventValidation.Identifier(options.Binding.Workspace);
+        SceneEventValidation.Identifier(options.Binding.Session); SceneEventValidation.Identifier(options.Binding.Grant);
+        var endpoint = options.Binding.Endpoint;
+        if (!endpoint.IsAbsoluteUri || endpoint.Scheme != "http" || !IPAddress.TryParse(endpoint.Host.Trim('[', ']'), out var ip) ||
+            !IPAddress.IsLoopback(ip) || endpoint.AbsolutePath != "/mcp" || endpoint.UserInfo.Length != 0 || endpoint.Query.Length != 0 || endpoint.Fragment.Length != 0 ||
+            options.Binding.Token.Length is < 16 or > 8192 || options.Binding.Token.Any(char.IsWhiteSpace) || options.Binding.Token.Any(char.IsControl)) throw Invalid();
+        if (!Path.IsPathFullyQualified(options.PrivateParent)) throw Invalid();
+        RealPath(options.PrivateParent); System.IO.Directory.CreateDirectory(options.PrivateParent); RealPath(options.PrivateParent);
+        var run = Path.Combine(options.PrivateParent, "standard-cli-" + Guid.NewGuid().ToString("N")); CreatePrivate(run);
+        var launch = new StandardCliLaunch(options, run); CreatePrivate(launch.WorkspaceDirectory);
+        await WriteAsync(Path.Combine(run, ".gitignore"), "*\n", ct);
+        await WriteAsync(Path.Combine(run, "connection.json"), JsonSerializer.Serialize(new
+        {
+            version = 1, endpoint = endpoint.AbsoluteUri, grantId = options.Binding.Grant, workspace = options.Binding.Workspace,
+            session = options.Binding.Session, tokenVariable = TokenVariable
+        }), ct);
+        var args = new[] { options.BridgeAssembly, "bridge", "--connection-env", ConnectionVariable };
+        await WriteAsync(launch.Configuration, JsonSerializer.Serialize(new { mcpServers = new { constellate = new
+        { command = options.Dotnet, args, env = new Dictionary<string, string> { [ConnectionVariable] = Path.Combine(run, "connection.json") } } } }), ct);
+        await WriteAsync(Path.Combine(run, "settings.json"), "{\"disableAllHooks\":true,\"enabledPlugins\":{},\"autoMemoryEnabled\":false}", ct);
+        await launch.InitializeGitAsync(ct);
+        return launch;
+    }
+
+    internal ProcessStartInfo StartInfo()
+    {
+        var start = new ProcessStartInfo(options.Executable)
+        {
+            WorkingDirectory = WorkspaceDirectory, UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
+            StandardOutputEncoding = new UTF8Encoding(false, true), StandardErrorEncoding = new UTF8Encoding(false, true)
+        };
+        foreach (var arg in options.ExecutablePrefix) start.ArgumentList.Add(arg);
+        void Add(params string[] args) { foreach (var arg in args) start.ArgumentList.Add(arg); }
+        if (options.Harness == StandardCliHarness.ClaudeCode)
+        {
+            Add("--print", "--output-format", "stream-json", "--verbose", "--model", "sonnet", "--effort", "low",
+                "--restricted", "--setting-sources", "", "--settings", Path.Combine(Directory, "settings.json"),
+                "--strict-mcp-config", "--mcp-config", Configuration, "--tools", "", "--allowedTools", "mcp__constellate__read_decision",
+                "--disallowedTools", "mcp__constellate__list_decisions", "mcp__constellate__read_evidence", "mcp__constellate__propose_revision",
+                "--permission-mode", "manual", "--permission-prompts", "none", "--disable-slash-commands", "--no-chrome", "--no-session-persistence");
+        }
+        else
+        {
+            Add("exec", "--json", "--ephemeral", "--ignore-user-config", "--sandbox", "read-only", "--model", "gpt-6.1-sol");
+            void Config(string key, object value) => Add("--config", key + "=" + JsonSerializer.Serialize(value));
+            Config("model_reasoning_effort", "low"); Config("web_search", "disabled"); Config("project_doc_max_bytes", 0);
+            foreach (var feature in new[] { "shell_tool", "apps", "plugins", "memories", "multi_agent", "hooks", "view_image", "goals" }) Config("features." + feature, false);
+            Config("skills.bundled.enabled", false); Config("model_providers.openai.request_max_retries", 0); Config("model_providers.openai.stream_max_retries", 0);
+            Config("mcp_servers.constellate.command", options.Dotnet);
+            Config("mcp_servers.constellate.args", new[] { options.BridgeAssembly, "bridge", "--connection-env", ConnectionVariable });
+            Config("mcp_servers.constellate.env_vars", new[] { ConnectionVariable, TokenVariable });
+            Config("mcp_servers.constellate.enabled_tools", new[] { "read_decision" }); Config("mcp_servers.constellate.required", true);
+            Config("mcp_servers.constellate.tools.read_decision.approval_mode", "auto");
+        }
+        OsEnvironment(start);
+        start.Environment[ConnectionVariable] = Path.Combine(Directory, "connection.json");
+        start.Environment[TokenVariable] = options.Binding.Token;
+        return start;
+    }
+
+    private static void OsEnvironment(ProcessStartInfo start)
+    {
+        start.Environment.Clear();
+        foreach (var name in new[] { "PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "USERPROFILE", "HOME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "CODEX_HOME" })
+            if (Environment.GetEnvironmentVariable(name) is { } value) start.Environment[name] = value;
+    }
+
+    private async Task InitializeGitAsync(CancellationToken ct)
+    {
+        var empty = Path.Combine(Directory, "empty-template"); CreatePrivate(empty);
+        var start = new ProcessStartInfo("git") { WorkingDirectory = WorkspaceDirectory, UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardOutput = true, RedirectStandardError = true };
+        OsEnvironment(start); start.Environment["GIT_CONFIG_NOSYSTEM"] = "1";
+        start.Environment["GIT_CONFIG_GLOBAL"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
+        foreach (var value in new[] { "--no-optional-locks", "-c", "core.fsmonitor=false", "init", "--quiet", "--template=" + empty }) start.ArgumentList.Add(value);
+        using var child = Process.Start(start) ?? throw Invalid();
+        async Task Drain(StreamReader reader)
+        {
+            var buffer = new char[1024]; var total = 0; int read;
+            while ((read = await reader.ReadAsync(buffer)) != 0) { total += read; if (total > 8192) throw Invalid(); }
+        }
+        var stdout = Drain(child.StandardOutput); var stderr = Drain(child.StandardError);
+        var exit = child.WaitForExitAsync(); var settlement = Task.WhenAll(stdout, stderr, exit);
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct); deadline.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            await settlement.WaitAsync(deadline.Token);
+            if (child.ExitCode != 0) throw Invalid();
+        }
+        catch { throw Invalid(); }
+        finally
+        {
+            try { if (!child.HasExited) child.Kill(entireProcessTree: true); } catch { }
+            // Preserve/join the same original exit and streams; timeout does not mean they settled.
+            try { await settlement; } catch { throw Invalid(); }
+        }
+    }
+
+    internal static void RealPath(string path)
+    {
+        for (var current = Path.GetFullPath(path); current is not null; current = Path.GetDirectoryName(current))
+            if (Path.Exists(current) && (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0) throw Invalid();
+    }
+
+    private static void CreatePrivate(string path)
+    {
+        RealPath(path); if (Path.Exists(path)) throw Invalid();
+        if (OperatingSystem.IsWindows())
+        {
+            var security = new DirectorySecurity(); security.SetAccessRuleProtection(true, false);
+            security.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl,
+                InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+            new DirectoryInfo(path).Create(security);
+        }
+        else System.IO.Directory.CreateDirectory(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        RealPath(path);
+    }
+
+    private static async Task WriteAsync(string path, string text, CancellationToken ct)
+    {
+        await using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        await file.WriteAsync(Encoding.UTF8.GetBytes(text), ct); await file.FlushAsync(ct);
+    }
+    private static InvalidDataException Invalid() => new("standard_cli_launch_invalid");
+    public override string ToString() => "One fresh private CLI launch";
+}

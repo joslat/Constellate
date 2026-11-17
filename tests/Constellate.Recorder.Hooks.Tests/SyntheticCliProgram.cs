@@ -1,0 +1,70 @@
+using System.Text.Json;
+using Constellate.Mind.Host;
+using ModelContextProtocol.Client;
+
+namespace Constellate.Recorder.Hooks.Tests;
+
+/// <summary>Explicit test executable modes only. Never invokes a model or discovers an existing process.</summary>
+internal static class SyntheticCliProgram
+{
+    public static async Task<int> Main(string[] args)
+    {
+        if (args.Length == 3 && args[0] == "bridge" && args[1] == "--connection-env" && args[2] == StandardCliLaunch.ConnectionVariable)
+            return await StandardCliQualification.BridgeAsync();
+        if (args.Length == 4 && args[0] == "--qualify-standard-cli" && args[1] == "--allow-actual-model" && args[2] is "claude" or "codex")
+            return await StandardCliQualification.RunAsync(args[2], args[3]);
+        if (args.Length < 3 || args[0] != "--synthetic-cli") return 2;
+        try
+        {
+            var mode = args[1];
+            if (mode == "wait") { await Task.Delay(Timeout.InfiniteTimeSpan); return 0; }
+            _ = await Console.In.ReadToEndAsync();
+            if (mode == "flood") { for (var i = 0; i < 1000; i++) await Console.Error.WriteAsync(new string('x', 1024)); return 0; }
+            if (mode == "invalid") { Console.WriteLine("{invalid"); await Task.Delay(Timeout.InfiniteTimeSpan); return 0; }
+            if (mode == "fail") { Console.Error.WriteLine("synthetic-private-error"); return 3; }
+            if (mode != "read") return 2;
+            var claude = args[2] == "claude";
+            var promptKey = "qualification.rule";
+            var environment = StdioClientTransportOptions.GetDefaultEnvironmentVariables();
+            environment[StandardCliLaunch.ConnectionVariable] = Environment.GetEnvironmentVariable(StandardCliLaunch.ConnectionVariable);
+            environment[StandardCliLaunch.TokenVariable] = Environment.GetEnvironmentVariable(StandardCliLaunch.TokenVariable);
+            var transport = new StdioClientTransport(new StdioClientTransportOptions
+            {
+                Command = Environment.ProcessPath!, Arguments = [typeof(SyntheticCliProgram).Assembly.Location, "bridge", "--connection-env", StandardCliLaunch.ConnectionVariable],
+                InheritEnvironmentVariables = false, EnvironmentVariables = environment, StandardErrorLines = _ => { }, ShutdownTimeout = TimeSpan.FromSeconds(5)
+            });
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            await using var client = await McpClient.CreateAsync(transport, cancellationToken: timeout.Token);
+            if (claude)
+            {
+                Emit(new { type = "system", subtype = "init", session_id = "synthetic-native-claude", model = "synthetic-model",
+                    tools = new[] { "mcp__constellate__read_decision", "EndConversation" }, plugins = Array.Empty<string>(),
+                    mcp_servers = new[] { new { name = "constellate", status = "connected" } } });
+                Emit(new { type = "assistant", session_id = "synthetic-native-claude", message = new { content = new[] {
+                    new { type = "tool_use", id = "synthetic-native-call", name = "mcp__constellate__read_decision", input = new { key = promptKey } } } } });
+            }
+            else
+            {
+                Emit(new { type = "thread.started", thread_id = "synthetic-native-codex" });
+                Emit(new { type = "item.started", item = new { type = "mcp_tool_call", id = "synthetic-native-call", server = "constellate", tool = "read_decision", arguments = new { key = promptKey } } });
+            }
+            var result = await client.CallToolAsync("read_decision", new Dictionary<string, object?> { ["key"] = promptKey }, cancellationToken: timeout.Token);
+            if (claude)
+            {
+                Emit(new { type = "user", session_id = "synthetic-native-claude", message = new { content = new[] {
+                    new { type = "tool_result", tool_use_id = "synthetic-native-call", content = result.Content, is_error = result.IsError == true } } } });
+                Emit(new { type = "result", subtype = "success", session_id = "synthetic-native-claude", is_error = false });
+            }
+            else
+            {
+                Emit(new { type = "item.completed", item = new { type = "mcp_tool_call", id = "synthetic-native-call", server = "constellate", tool = "read_decision",
+                    arguments = new { key = promptKey }, status = "completed", result, error = (string?)null } });
+                Emit(new { type = "turn.completed" });
+            }
+            return result.IsError == true ? 4 : 0;
+        }
+        catch { return 5; } // No exception may disclose connection, bearer or native return text.
+    }
+
+    private static void Emit(object value) => Console.WriteLine(JsonSerializer.Serialize(value));
+}
