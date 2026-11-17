@@ -69,6 +69,15 @@ at the explicitly opened repository's HEAD as its initial baseline. Read it from
 objects; do not fetch, execute repository code/hooks, reset Git, change trust configuration or
 use arbitrary revision text from files. A missing/empty baseline contains no rule facts.
 
+Represent verified absence explicitly: null commit/null tree means positively verified unborn
+HEAD; a known commit/null tree means that exact commit has no selected `.mind` subtree; a known
+commit/tree binds that subtree. Null commit/non-null tree and empty-string sentinels reject.
+Git errors, missing processes and unreadable objects are not proof of absence. Either absence
+case requires a canonical empty baseline graph and no imported Origin claims. Observed working
+content still uses known-fact/candidate/conflict rules; pin the absence checkpoint so a later
+HEAD cannot silently become an authoritative baseline. Actual imported Origin always identifies
+a real recorded source commit.
+
 This policy trusts the selected repository as a source of **reported historical knowledge**.
 Git cleanliness, an author string and a state of `approved` do not authenticate a historical
 human act. Every restored revision carries imported origin with its source, baseline and digest.
@@ -317,6 +326,10 @@ Required evidence before full B7 acceptance:
     state claim remains approved, live H becomes superseded and head R has exact human words.
     Reconcile the pinned baseline, publish and reopen without false mutation/candidate/conflict
     or loss of either source provenance or the real state transition.
+12. Positively verified unborn HEAD and a known commit without `.mind` both open with empty
+    baseline/no invented provenance. Reject null-commit/non-null-tree, Git read errors posing as
+    absence and nonempty historical claims without a commit/tree. Later HEAD creation alone
+    does not promote unknown working graph contents to imported approved history.
 
 Root owns the executable Contracts changes and shared wiring. A owns Store.Relate implementation
 and real-store tests in its worktree. D owns App source/tests in its worktree. Host composer

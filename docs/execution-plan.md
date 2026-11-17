@@ -31,6 +31,10 @@ Root's first typed increment adds ISharedMindLifecycle/data/origin/fence records
 optional Revision.Origin plus contract notes. Contracts131/0/0 and solution build0warnings/errors
 are terminal; code freeze and both independent reviews precede downstream use. Schema1/None
 harness/composer behavior are not changed by this increment. No restoration/migration is claimed.
+Both executable-contract reviews now close, including the narrow nullable-baseline correction:
+verified unborn/missing-subtree is absent, Git errors are not absence, and real imported Origin
+still requires a recorded commit. Contracts131/0/0 passes again. Full integrated verification,
+replay and new reviewed-source CI remain before downstream use; A/B/D behavior is not implemented.
 
 - Latest full CI checkpoint d5ea0c3: [CI43990552428](https://github.com/joslat/Constellate/actions/runs/43990552428)
   attempt1 completes success. Windows133729699668, macOS133729699643 and Linux133729699223 each

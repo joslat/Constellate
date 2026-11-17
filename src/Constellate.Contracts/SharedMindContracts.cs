@@ -13,10 +13,14 @@ public interface ISharedMindLifecycle
     Task<SharedMindState> ReadSharedMindStateAsync(CancellationToken ct);
 }
 
-/// <summary>Verified host bindings, not attestations read from a note. Physical paths stay in private infrastructure.</summary>
+/// <summary>
+/// Verified host bindings, not note attestations. BaselineTree is the selected .mind subtree.
+/// Verified unborn HEAD is null/null; known commit without that subtree is commit/null.
+/// Neither absence nor a Git error grants historical import authority. Physical paths stay private.
+/// </summary>
 public sealed record MindSourceIdentity(
     string Workspace, string SourceId, string RepositoryIdentity, string WorktreeIdentity,
-    string RelativeMindPath, string BaselineCommit, string BaselineTree);
+    string RelativeMindPath, string? BaselineCommit, string? BaselineTree);
 
 /// <summary>The expected source version distinguishes a new observation from an old immutable retry.</summary>
 public sealed record MindSourceContext(MindSourceIdentity Identity, long ExpectedCheckpointVersion);

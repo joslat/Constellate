@@ -72,3 +72,31 @@ rejection of authority-shaped origin fields, and strict candidate-state enum dec
 terminates0 with0 warnings/errors,18.57seconds. No live local test/build process remains.
 Independent executable-contract reviews, relevant integration tests and new platform evidence
 remain pending. No import, migration, store mutation, SDK/model, native UI or reference action.
+
+Root freezes typed candidate4455f326056287bb071c1e139e7aa08d44d4939d against a1add3b.
+The executable review scope is five paths: SharedMindContracts.cs, StoreModels.cs, Ledger.md,
+Tools.md and SharedMindContractTests.cs; the other changes record already reviewed policy and
+current evidence/progress. Worktree/index are clean and whitespace checks pass. Both independent
+read-only code reviews are activated; no downstream use or code acceptance is inferred yet.
+
+Both code reviews close4455f32 with no required findings, verifying all five supplied hashes,
+clean tree/index, whitespace and the typed port/claims/generation/fence/optional-wire scope.
+No reviewer runtime execution. Root then identifies one narrow absence-shape omission: an
+unborn HEAD or known commit without `.mind` needs null provenance, not a fabricated sentinel.
+Both reviewers agree the minimal correction is nullable MindSourceIdentity commit/tree with
+explicit verified combinations, empty-baseline/no-Origin rules and real loader/store acceptance
+tests. Git errors must not become absence; imported Origin's commit remains required. Existing
+closures stand; the source correction and final narrow rechecks are separate below.
+
+Root changes only MindSourceIdentity's two nullable annotations/XML plus the policy's explicit
+absence combinations/acceptance12. SharedMindContracts.cs SHA256
+50F4F770DE14B670177E7C4A73CBCE2505B16C54B6DFA6A2DF8AD383ED5A81B4; policy SHA256
+06742B1451BA344B09D38A13A2FA5233DCF251DFE64B8F8B58BB14BF25FFF440. Other reviewed executable
+paths are unchanged. The same Contracts command reruns terminal0:131/0/0,93ms test time.
+No constructor/property mirror test is added; real unborn/no-vault/invalid-provenance cases
+remain required at the loader/store boundary where they exercise behavior.
+
+Both independent narrow rechecks close with no required findings and matching hashes/whitespace.
+Verified absence, required actual imported-origin commit and all prior policy/code closures stand.
+No reviewer tests/runtime/actions. The typed contract is source-accepted; full integrated tests,
+authored replay and reviewed changed-source CI remain separate before downstream reliance.
