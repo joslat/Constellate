@@ -45,9 +45,11 @@ and evidence; planned tasks instead explain their predecessors and delivery phas
 Parallelization is a permitted implementation technique inside the active package; it is not
 the reason for starting later features. Do not keep unrelated features active to make every
 track appear busy. The complete live story remains the phase priority. Its bounded source
-experiment has ended in provider quota rejection; B7 initialization is now the single active
-eligible package within this same phase. Preserve failed evidence and do not repeat an unchanged
-rejected request. The required independent gauge comparison remains separately open.
+experiment has ended in provider quota rejection; B7 initialization is the remaining package
+within this same phase that can advance independently of C7 when its required validation is
+available. Its current blocker and acceptance state belong in the execution tracker. Preserve
+failed evidence and do not repeat an unchanged rejected request. The required independent gauge
+comparison remains separately open.
 
 C7 is task-blocked by the observed quota rejection. Its blocker clears only with actual source/
 capture evidence under changed supported availability, not a catalogue entry or a green test.

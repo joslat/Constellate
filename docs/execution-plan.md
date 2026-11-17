@@ -10,6 +10,13 @@ not approve contracts or change product scope.
 verified; the live Copilot phase remains active. No whole track is signed off. Use the
 [dependency graph](dependencies.md#delivery-graph) and [interactive task map](progress.html).
 
+**Delivery goal blocked on external inputs.** The third consecutive audit confirms the same
+Actions startup restriction with no newer run, all jobs terminal and no eligible independent
+task. C7 also needs changed supported Copilot availability; F8 needs an independent supported
+same-account/window budget reference. No tests or jobs remain running. The scope and fixed gates
+are unchanged; resume when a supported external change permits meaningful work. See the
+[blocked audit](reviews/2026-11-17-stable-reopen-acceptance.md#delivery-goal-blocked-audit).
+
 **B7 remains the current package and is blocked on hosted validation.** At reviewed source
 d0e23a0, the complete local Windows run passed all 1,689 tests across 11 suites, with no failures
 or skips. All 282 tracked source hashes were unchanged. Correctness and design reviews close;
@@ -48,7 +55,7 @@ work. Test counts are evidence of exercised cases, not a completion percentage.
 |---|---|---|
 | Runtime, source loading and source-bound publication | Accepted prerequisite at cfd5678 | Preserve its scope/evidence |
 | File-edit composer approval | Accepted1244c36: both reviews, real controlled App-owner flow, complete local1671 and eachOS1671/0/0/build/freshness | Preserve accepted source and retained failures |
-| Stable reopening, restart/clone and fresh sessions | Local/Unix1685/0; original Windows initializer failure + aggregate cutoff retained | Measure descriptor admission, repair from evidence and verify complete changed-source CI |
+| Stable reopening, restart/clone and fresh sessions | Current local1689/0; earlier Unix1685/0; hosted Windows failure retained and current hosted jobs unstarted | Restore Actions availability, measure descriptor admission and verify current-source platforms |
 | Actual four-chat Copilot story | C7 blocked by observed quota rejection before tools/source | Changed supported availability and the saved joint live run |
 | Independent budget comparison | F8 independent supported same-account/window reference missing | Obtain and compare the actual reference |
 

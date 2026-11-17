@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "0f1b1879d2898d4442e518bbf1026d984f8c55782678c7ffc7559b95553abff5",
-  "updatedAt": "2026-11-17T15:26:53.3396216+00:00",
+  "sourceFingerprint": "b9d2a450dae305cdb0ef5934b433c8cf0715fab7108bc34868f714850cf05b8b",
+  "updatedAt": "2026-11-17T15:28:54.3449108+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Live Copilot phase: B7 blocked on Actions availability.",
-  "summary": "The recorded/backend loop and controlled desktop workflows have integration coverage. At d0e23a0, all 1,689 local Windows tests pass with no failures or skips. Current-source hosted jobs never started because of an account-side Actions restriction; an earlier hosted Windows initialization failure remains unresolved. B7, actual Copilot capture and the independent budget comparison remain open. No whole track is accepted.",
+  "headline": "Delivery blocked: external inputs needed for the live Copilot phase.",
+  "summary": "Delivery is blocked after three consecutive external-blocker audits. The recorded/backend loop and controlled desktop workflows have integration coverage; all 1,689 current local Windows tests pass. Current-source hosted jobs never started because of an account-side Actions restriction. Actual Copilot capture needs changed supported quota availability, and budget comparison needs an independent account reference. No eligible independent task or running job remains; no whole track is accepted.",
   "goal": {
-    "status": "active",
+    "status": "blocked",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
     "rules": "execution-rules.md",
     "authority": "build-authority.md"
@@ -1166,6 +1166,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Delivery goal blocked after the third external-input audit",
+      "detail": "Read-only GitHub checks confirm no newer run and all three diagnostic jobs terminal without steps. Dependency checks find no independent eligible task. Actions availability, supported Copilot source-route availability or an independent budget reference must change before meaningful work can resume. Current local 1,689/0/0, full scope and fixed gates are preserved."
+    },
     {
       "title": "Current-source local integration passes; hosted gate remains blocked",
       "detail": "Original69383 at d0e23a0 passes all11suites/1,689individual tests, zero failures/skips and282unchanged source hashes. No runtime remains. GitHubActionsaccount-side availability blocks platform execution; originalWindowsadmissioncause remainsunknown and B7 stays blocked."
