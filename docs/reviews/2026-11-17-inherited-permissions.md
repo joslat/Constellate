@@ -412,3 +412,64 @@ are changed; no private buffers/helpers enter Git. Original
 is observed live at the exact pushed SHA: Windows133720794538, macOS133720794365,
 Linux133720794153. Retain those original jobs. All Root local test/replay operations are terminal.
 No current platform result, server backup fix or full B7 completion is claimed.
+
+## Precise server flag delta
+
+Original Windows133720794538 terminates failure in the targeted command:31 total,30 passed/
+1 failed/0 skipped,2.8404seconds. Full Windows solution is skipped; no full-suite result.
+Only DefaultInheritedInitReportsOnlyFixedComparisonFactsOnFailure fails; the real controlled
+legacy final-setter regression and other30 cases pass on this Windows runner.
+
+Root decodes fixed facts from the original log: both descriptors available/non-null/unprotected,
+control32772, revision2,count3. Expected inherited3, observed1. OtherFlagBitsEqual=true,
+OnlyInheritedFlagDifferences=true, LostInheritedCount=2, AddedInheritedCount=0. Ordered types,
+SIDs, raw masks, mapped masks and other payload all equal; supported shapes true. This now proves
+the observed flag difference is inherited-marker loss only. It does not prove actor/native
+mechanism or establish arbitrary ACL equivalence. No raw descriptor/identity/payload is published.
+
+Owner is activated from clean8db0736 for a small purpose-specific displaced-backup policy:
+existing exact case or measured marker loss only, no gains, non-null/unprotected legacy controls
+and exact all other control/ordered ACL bytes. Preflight/rechecks and final-setter policy remain
+separate. Independent correctness/design advice and meaningful positive/negative regressions
+precede freeze/reviews. A last-moment inherited-only edit can be observationally indistinguishable;
+document this limitation rather than claim atomic ACL CAS. No Root ACL/init/model/UI/reference
+actions or blanket sorting/rights/flag normalization. Original Unix full jobs remain live.
+
+Both independent advisors support the bounded backup-only policy, pending code review. Prefer
+exact raw control/ACL equality at this boundary. Loss fallback requires equal legacy controls
+without AutoInherited/AutoInheritRequired/Protected, non-null ACLs, equal revision/count, at least
+one lost inherited marker and zero gains; every other ordered raw byte must match. Compare copies
+only, retaining raw evidence unchanged. Cover mixed loss/gain and all material flags/controls/
+revision/count/order/SID/type/raw-right/object/callback/opaque/null changes. A strict precheck
+marker loss still rejects. Explicitly disclose that a late inherited-only edit can be admitted
+and restored to planned policy; its live intent is not guaranteed preserved. No effective-access,
+atomic-CAS, all-concurrent-edits or exact Windows-internal-cause claim follows.
+
+Original macOS133720794365 completes success at2d4a530. Root reads decoded11-suite logs:
+1,411/0/0, Host167, build/freshness pass. Windows-only diagnostic bodies return on macOS;
+this is no corrected Windows acceptance. Original Linux133720794153 remains live.
+
+Owner runs the controlled policy case RED (chunkc57386, no yielded handle):0 passed/1 failed/
+0 skipped,exit1,0.7165seconds. Exact command:
+
+`dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~BackupAdmissionAcceptsTheObservedTwoLostInheritedMarkers --logger "console;verbosity=normal"`
+
+It supplies the observed three-entry3-to1 shape with all other fields unchanged; the old strict
+comparator refuses it. This is a controlled descriptor-policy reproduction. The actual native
+RED remains original Windows133720794538. Owner implements the advised raw/copy-only predicate
+and negative matrix; no local native reproduction is invented.
+
+Original Linux133720794153 completes success at2d4a530. Root reads decoded11-suite logs:
+1,411/0/0, Host167, build/freshness pass. All original CI43987928758 jobs are terminal:
+macOS/Linux full success; Windows partial30/1/0 and full solution skipped. No new all-platform
+pass, server fix or full B7 acceptance is claimed. No SDK/model/UI/Root ACL actions follow.
+
+Owner's first backup-policy matrix passes26 cases, including the controlled measured-loss RED.
+The combined run (chunkb06ec0, no live handle) ends26 passed/1 failed,exit1,0.9649seconds;
+the extra AnInheritedMarkerLossBeforePreflight fixture cannot construct its intended exact
+native loss-only shape and reports controlled_loss_shape_unavailable before product admission.
+This is a fixture setup failure, not another product/native-server RED. The filter is
+FullyQualifiedName~BackupAdmission|FullyQualifiedName~AnInheritedMarkerLossBeforePreflight.
+Owner replaces that setup with a controlled planned-access snapshot test through the actual
+preflight path; existing genuine concurrent ACL/marker/later-C tests remain. No repeated local
+native-shape search or new framework follows. Full affected/Host/freeze/reviews remain pending.

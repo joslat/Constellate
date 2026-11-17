@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "bc63fa61d0890f20379a34d8feec98d60a048606f6031b5b4c57f8782ed4cee3",
-  "updatedAt": "2026-11-17T00:29:29.8609292+00:00",
+  "sourceFingerprint": "67b5ce4dacfbb5c41ebd308fc8e39fb5be893be7467f8ac075b474410020447e",
+  "updatedAt": "2026-11-17T00:36:38.6279294+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Current phase: live Copilot. Reviewed B7 correction is pushed; new CI is running.",
-  "summary": "B7 remains sole active package. Reviewed2d4a530 is pushed; original CI43987928758 attempt1 is live on all3 OS. Local integrated1411/0/0 and authored21-event replay are complete, exact replay child absent. Finalsetter marker is corrected; strict serverbackup3-to1 remains unresolved pending precise new bit facts. C7/F8/full B7 remain open; no whole track is complete.",
+  "headline": "Current phase: live Copilot. Windows proves inherited-marker loss only; bounded backup correction active.",
+  "summary": "B7 remains sole active package. Original CI43987928758 is terminal: macOS/Linux each11suites1411/0/0/build/freshness; Windows30diagnostics pass/1fails, fullsuite skipped. Default backup loses exactly2 Inherited markers only. Controlled policy RED fails as expected; owner implements the separately advised loss-only predicate and negativecases with explicit late-edit ambiguity. Local1411/replay stay verified; C7/F8/full B7 remain open.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -117,7 +117,7 @@
     {
       "task": "B7",
       "title": "Correct the measured final-setter marker and collect precise server flag facts",
-      "reason": "Reviewed2d4a530 is pushed; retain original CI43987928758 attempt1: Windows133720794538, macOS133720794365, Linux133720794153. All are live; read the new fixed Windows flag facts when terminal. Local1411/replay are complete. Plan/recheck/backup stay strict; server3-to1 remains unresolved. No Root ACL reset or later-phase work."
+      "reason": "Original Windows31tests end30/1/0: only default backup fails, losing2 Inherited markers with zero gained/otherchangedbits and exact entries/controls. Owner/advisors address only this displaced boundary, preserve strict preflight and finalsetter policy, document late inherited-only ambiguity and add negative regressions. Keep original Unix jobs; no Root ACL reset or later-phase work."
     },
     {
       "task": "C7",
@@ -257,8 +257,8 @@
       "summary": "Tools, approval and bridge are verified. B7 remains active: full Windows CI had12 Host failures; new diagnostics reproduce a flag mismatch, while macOS/Linux1386 pass. Controlled local REDs establish a distinct final AutoInherited-marker transition. Bounded correction and server bit evidence precede restoration/stable reopen.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "8db0736 final-setter source closed; server backup open",
-        "design": "8db0736 source/privacy closed; full B7 open",
+        "correctness": "final-setter closed; measured backup-loss policy advice active",
+        "design": "final-setter closed; bounded backup policy advice active",
         "report": "reviews/2026-11-17-inherited-permissions.md"
       },
       "tasks": [

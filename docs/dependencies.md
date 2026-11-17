@@ -146,6 +146,14 @@ facts, no UI and exactchild56912 absent. Strict prepublication/recheck/backup ch
 Reviewed changed-source CI is next for exact serverflag differences; full B7 stays open.
 Reviewed2d4a530 is now pushed; original CI43987928758 attempt1 is live on all3 OS. Preserve
 Windows133720794538, macOS133720794365 and Linux133720794153; no new platform result yet.
+Windows then ends targeted30/1/0 with fullsuite skipped: default backup loses exactly2 inherited
+markers, no gains/otherflag changes, all ordered entries and controls equal. Final-setter native
+regression passes. Owner/advisors implement only a bounded displaced-loss policy, retaining
+strict preflight and separate final verification; late inherited-only ambiguity stays documented.
+Original Unix full jobs remain live; no corrected Windows/full B7 acceptance yet.
+Both Unix jobs later complete: macOS133720794365/Linux133720794153 each11suites1,411/0/0,
+Host167 and build/freshness. All original43987928758 jobs are terminal. Owner has one controlled
+descriptor-policy RED for the measured loss; corrected runner/full B7 acceptance remains pending.
 The first sandbox Git ownership decline was a separate identity restriction. No global trust
 change, broad grant, recursive reset or historical-ACL reconstruction is used. See the
 [current permission review](reviews/2026-11-17-inherited-permissions.md) and

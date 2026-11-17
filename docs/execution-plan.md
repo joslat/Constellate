@@ -91,6 +91,20 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   main. Original [CI43987928758](https://github.com/joslat/Constellate/actions/runs/43987928758)
   attempt1 is live at that exact SHA: Windows133720794538, macOS133720794365, Linux133720794153.
   Retain those jobs. All Root local test/replay handles are terminal; new platform facts remain pending.
+  Windows133720794538 now ends targeted30 passed/1 failed/0 skipped; full solution skipped.
+  Only the default-inherited fixture fails. New facts prove exactly2 lost Inherited markers,
+  0 gained and no other flag-bit changes; control32772, revision2,3 entries/types/SIDs/raw masks/
+  other payload match. The native legacy final-setter case passes. Owner/advisors address only
+  measured displaced-marker loss; preflight and final-setter policies stay separate, genuine
+  other changes reject and the remaining late inherited-only ambiguity must be documented.
+  Both independent advisors support that separate backup-only policy, subject to frozen source
+  review: exact raw control/ordered ACL equality, or identical non-null/unprotected legacy
+  controls with loss-only inherited markers and all other ordered bytes exact. Comparison copies
+  must not mutate raw recovery evidence. Original macOS133720794365 completes11suites1,411/0/0,
+  Host167 plus build/freshness; Windows-only diagnostic bodies are guarded there. Linux stays live.
+  Linux133720794153 also completes11suites1,411/0/0, Host167, build/freshness. All original
+  CI43987928758 jobs are terminal. Owner's controlled measured-loss policy regression runs RED:
+  1failed/exit1; it is a descriptor-policy reproduction, not a new local native reproduction.
   [Current permission review](reviews/2026-11-17-inherited-permissions.md),
   [earlier configuration/CI chronology](reviews/2026-11-16-workspace-initialization.md).
   Full B7 still requires `.mind` restoration and stable App store reopening after this repair.
@@ -263,8 +277,8 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Finish the current B7 configuration slice: retain original CI43987928758 for the reviewed pushed
-   correction and collect precise server flag-delta facts before any backup correction.
+1. Finish the current B7 configuration slice: correct only the measured displaced inherited-marker
+   loss with bounded positive/negative regressions, then freeze/review/integrate/verify the candidate.
    CI43984561184 is terminal: Unix1,386 each; Windows diagnostic5/1/0 is partial evidence.
    Correct only a demonstrated cause, then close platform acceptance before restoration/stable reopen.
 2. C7 remains blocked by the completed fixed-route HTTP402/QuotaExceeded experiment. Resume only
