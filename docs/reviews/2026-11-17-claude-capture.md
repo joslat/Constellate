@@ -383,3 +383,17 @@ ignored `.relate/claude-app-focused-20261117-r1`. A fresh grant permits cached/o
 against an owned empty local feed with NuGetAudit=false, then one unchanged-source focused
 attempt only if restore succeeds. No new package version, online fallback, full suite, model or
 native UI is authorized by that preparation. The App owner retains the serialized runtime.
+
+Offline r2 stops before package lookup because the restricted sandbox cannot read the user's
+NuGet.Config; no tests/TRX or source changes occur. Fresh normal-owner r3 uses an explicit owned
+offline config/empty feed and NuGetAudit=false. Restore exits0 with no package added to that feed.
+Its focused build then exposes CS1061 at LiveClaudeCodingRun.cs111: ClaudeSourceInput deliberately
+keeps input properties internal to Hooks, so App cannot read ArtifactId. No tests/TRX run and all30
+hashes remain unchanged. Original94737 is terminal and released; all three attempts are retained.
+
+The narrow App source repair removes that redundant opaque-property access, retaining the public
+evidence/requested-artifact check. Accepted Core options validation already binds that evidence's
+artifact ID/digest to FailedImporter before native launch, followed by canonical/source checks.
+No Core API or contract expansion is needed. A new freeze/re-review precedes App verification.
+Meanwhile the reviewed shorter-fixture helper receives the serialized focused/full controlled
+runtime grant on unchanged1b4b678; no actual model or generated-source execution is included.
