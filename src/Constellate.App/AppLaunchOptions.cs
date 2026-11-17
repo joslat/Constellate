@@ -1,3 +1,5 @@
+using Constellate.Contracts;
+
 namespace Constellate.App;
 
 public enum AppLaunchMode { Replay, VerifyReplay, Live, VerifyLiveStartup }
@@ -21,7 +23,7 @@ public sealed record AppLaunchOptions(AppLaunchMode Mode, ReplayOptions? Replay,
         {
             var name = args[index];
             if (name is "--live" or "--verify-live-startup") continue;
-            if (name is not ("--dotnet" or "--relate-binary" or "--live-root" or "--workspace")) throw new ArgumentException("Unknown live startup argument.");
+            if (name is not ("--dotnet" or "--relate-binary" or "--live-root" or "--workspace" or "--harness" or "--claude-executable")) throw new ArgumentException("Unknown live startup argument.");
             if (++index >= args.Length || string.IsNullOrWhiteSpace(args[index]) || args[index].StartsWith("--", StringComparison.Ordinal))
                 throw new ArgumentException(name + " requires a value.");
             if (!values.TryAdd(name, args[index])) throw new ArgumentException(name + " cannot be repeated.");
@@ -32,7 +34,16 @@ public sealed record AppLaunchOptions(AppLaunchMode Mode, ReplayOptions? Replay,
             throw new ArgumentException("--live-root requires an absolute path for fresh runs.");
         if (values.TryGetValue("--workspace", out var workspace) && !Path.IsPathFullyQualified(workspace))
             throw new ArgumentException("--workspace requires an absolute selected repository path.");
+        var harness = values.GetValueOrDefault("--harness") switch
+        {
+            null or "copilot" => HarnessId.Copilot, "claude-code" => HarnessId.ClaudeCode,
+            _ => throw new ArgumentException("--harness must be copilot or claude-code.")
+        };
+        var claude = values.GetValueOrDefault("--claude-executable");
+        if (harness == HarnessId.ClaudeCode ? claude is null || !Path.IsPathFullyQualified(claude) : claude is not null)
+            throw new ArgumentException("Claude Code requires --claude-executable with an absolute native executable path.");
         return new(selectors[0] == "--live" ? AppLaunchMode.Live : AppLaunchMode.VerifyLiveStartup, null,
-            new(dotnet, values.GetValueOrDefault("--relate-binary"), values.GetValueOrDefault("--live-root"), values.GetValueOrDefault("--workspace")));
+            new(dotnet, values.GetValueOrDefault("--relate-binary"), values.GetValueOrDefault("--live-root"), values.GetValueOrDefault("--workspace"))
+            { Harness = harness, ClaudeExecutablePath = claude });
     }
 }

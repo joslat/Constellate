@@ -68,7 +68,7 @@ public sealed class LiveWorkspaceTests(ITestOutputHelper output)
             Assert.DoesNotContain(scope.Secret, scope.ToString());
         });
         Assert.True(live.Status.Ready);
-        Assert.Equal("not reported", live.Status.Recording.NativeTailCompleteness);
+        Assert.Equal("not reported", live.Status.Recording!.NativeTailCompleteness);
         Assert.Equal(4, live.Controller.Scene.Sessions.Count);
         Assert.Empty(live.Controller.Scene.Rules);
         Assert.Empty(live.Controller.Scene.Words);

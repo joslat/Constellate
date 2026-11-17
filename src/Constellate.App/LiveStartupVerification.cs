@@ -7,10 +7,10 @@ namespace Constellate.App;
 public static class LiveStartupVerification
 {
     public static Task<int> RunAsync(LiveWorkspaceOptions options, TextWriter output, TextWriter errors, CancellationToken ct = default)
-        => RunAsync(options, output, errors, inputs => new LiveCodingRun(inputs), ct);
+        => RunAsync(options, output, errors, LiveWorkspaceSession.CreateCodingOwner, ct);
 
     internal static async Task<int> RunAsync(LiveWorkspaceOptions options, TextWriter output, TextWriter errors,
-        Func<LiveCodingInputs, ILiveCodingRun> codingFactory, CancellationToken ct = default)
+        Func<LiveCodingInputs, ILiveCodingOwner> codingFactory, CancellationToken ct = default)
     {
         LiveWorkspaceSession? owner = null;
         LiveWorkspaceStatus? startup = null;
@@ -46,7 +46,7 @@ public static class LiveStartupVerification
         var report = new
         {
             Outcome = outcome, Startup = startup,
-            Closed = closed is null ? null : new { closed.Ready, DisposalReturned = disposalReturned, closed.Coding, closed.Recording },
+            Closed = closed is null ? null : new { closed.Ready, DisposalReturned = disposalReturned, closed.Harness, closed.Coding, closed.Recording, closed.Claude },
             PartialStartupCleanup = owner is null ? partialCleanup : "see Closed",
             UiInitialized = false, ModelExecuted = false,
             Notice = "Startup and recording readiness only. No model instruction or approval was sent."

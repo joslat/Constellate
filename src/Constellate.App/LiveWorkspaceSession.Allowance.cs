@@ -20,6 +20,7 @@ public sealed partial class LiveWorkspaceSession
         lock (sync)
         {
             ObjectDisposedException.ThrowIf(closed, this);
+            if (Harness != Constellate.Contracts.HarnessId.Copilot) throw new InvalidOperationException("This account allowance reader belongs to GitHub Copilot.");
             if (allowanceTask is { IsCompleted: false }) return allowanceTask;
             ct.ThrowIfCancellationRequested();
             start = new(TaskCreationOptions.RunContinuationsAsynchronously);

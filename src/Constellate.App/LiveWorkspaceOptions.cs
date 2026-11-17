@@ -1,4 +1,5 @@
 using Constellate.Mind.Host;
+using Constellate.Contracts;
 
 namespace Constellate.App;
 
@@ -6,8 +7,18 @@ namespace Constellate.App;
 public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinaryPath = null, string? RunRoot = null,
     string? WorkspacePath = null)
 {
+    public HarnessId Harness { get; init; } = HarnessId.Copilot;
+    public string? ClaudeExecutablePath { get; init; }
+
     internal (string Binary, string Root, string Dotnet, string HostDll) Validate()
     {
+        if (Harness is not (HarnessId.Copilot or HarnessId.ClaudeCode)) throw new ArgumentException("This live workflow supports Copilot or Claude Code.");
+        if (Harness == HarnessId.ClaudeCode)
+        {
+            var executable = RealFile(ClaudeExecutablePath ?? throw new ArgumentException("Claude Code requires its absolute native executable path."));
+            if (Path.GetExtension(executable).ToLowerInvariant() is ".cmd" or ".ps1" or ".bat") throw new ArgumentException("Claude Code requires its native executable, not a shell wrapper.");
+        }
+        else if (ClaudeExecutablePath is not null) throw new ArgumentException("A Claude executable requires the Claude Code harness.");
         var binary = ReplayBinary.Resolve(RelateBinaryPath);
         var dotnet = RealFile(DotnetPath, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
         var host = RealFile(typeof(MindHost).Assembly.Location, "Constellate.Mind.Host.dll");

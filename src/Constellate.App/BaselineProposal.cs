@@ -1,6 +1,7 @@
 using Constellate.Contracts;
 using Constellate.Mind.Host;
 using Constellate.Recorder.Ahp;
+using Constellate.Recorder.Hooks;
 
 namespace Constellate.App;
 
@@ -8,7 +9,7 @@ public enum BaselineProposalState { NotStarted, VerifyingBaseline, Proposing, Ve
 /// <summary>Independent scalar observations; no candidate words, source, identity, path or native payload.</summary>
 public sealed record BaselineProposalStatus(BaselineProposalState State, BaselineProposalState? StoppedAt = null,
     CodingExecutionFacts? Proposer = null, bool? HostResponseBuilt = null, bool? CanonicalConfirmed = null,
-    bool? ProjectionConfirmed = null)
+    bool? ProjectionConfirmed = null, ClaudeCodingFacts? ProposerCli = null)
 {
     public string SourceConsumption => "not reported";
     public string ClientReceipt => "not reported";
@@ -46,7 +47,7 @@ public sealed partial class LiveWorkspaceSession
 
     private bool CanProposeBaseline => baselineCheckStatus is { State: BaselineCheckState.Recorded, MeasurementAvailable: true, Passed: false,
         ReceiptConfirmed: true, CanonicalConfirmed: true, ProjectionConfirmed: true } &&
-        baselineRecovery is not null && baselineCheckReceipt is not null && coding!.ProposerExecution is null;
+        baselineRecovery is not null && baselineCheckReceipt is not null && Execution(CodingRole.Proposer) is { Copilot: null, Claude: null };
 
     private async Task<IReadOnlyList<RecordedEvent>> ReconcileProposalBaselineAsync(CancellationToken ct)
     {
@@ -85,24 +86,24 @@ public sealed partial class LiveWorkspaceSession
             BaselineProposalEvidence.RequireUntouched(before, session);
             var head = (await store!.ListDecisionsAsync(null, cancellation.Token).ConfigureAwait(false)).Single(item => item.Key == "import.checkpoint").Head.Id;
             stage = BaselineProposalState.Proposing; status = status with { State = stage }; SetBaselineProposal(status);
-            Task<CodingExecutionFacts> execution;
+            Task<LiveCodingExecution> execution;
             lock (sync)
             {
                 cancellation.Token.ThrowIfCancellationRequested(); ObjectDisposedException.ThrowIf(closed, this);
                 started = true;
-                execution = coding!.ExecuteProposerOnceAsync(baselineRecovery!.Recovery.Measurement.Id, BaselineImporter!.Source.ArtifactId, cancellation.Token);
+                execution = ExecuteCodingAsync(CodingRole.Proposer, cancellation.Token, baselineRecovery!.Recovery.Measurement.Id, BaselineImporter!.Source.ArtifactId);
             }
             var facts = await execution.ConfigureAwait(false);
-            status = status with { Proposer = facts }; SetBaselineProposal(status);
+            status = status with { Proposer = facts.Copilot, ProposerCli = facts.Claude }; SetBaselineProposal(status);
             cancellation.Token.ThrowIfCancellationRequested(); BaselineEvidence.RequireExecution(facts);
-            if (facts.EvidenceRead != CodingEvidenceReadState.ConfirmedBeforeProposal)
+            if (facts.Copilot is { EvidenceRead: not CodingEvidenceReadState.ConfirmedBeforeProposal })
                 throw new InvalidDataException("Native evidence completion before proposal was not confirmed.");
             stage = BaselineProposalState.VerifyingProposal; status = status with { State = stage }; SetBaselineProposal(status);
             BaselineProposalEvidence.RequireHostReads(bookmark, host!.EvidenceReads, Workspace, session,
                 baselineRecovery!.Recovery.Measurement.Id, BaselineImporter!.Source.ArtifactId);
             status = status with { HostResponseBuilt = true }; SetBaselineProposal(status);
             var after = await ReconcileProposalBaselineAsync(cancellation.Token).ConfigureAwait(false);
-            var candidate = BaselineProposalEvidence.RequireCandidate(before, after, Workspace, session, head, baselineRecovery.Recovery.Measurement.Id);
+            var candidate = BaselineProposalEvidence.RequireCandidate(before, after, Workspace, session, head, baselineRecovery.Recovery.Measurement.Id, Harness, facts.Claude);
             lock (sync) baselineProposal = candidate;
             status = status with { CanonicalConfirmed = true }; SetBaselineProposal(status);
             BaselineProposalEvidence.RequireProjection(after, Workspace, candidate);
@@ -119,7 +120,8 @@ public sealed partial class LiveWorkspaceSession
         catch (Exception error) when (error is not OutOfMemoryException)
         {
             SetBaselineProposal(status with { State = BaselineProposalState.Unconfirmed, StoppedAt = stage,
-                Proposer = started ? coding?.ProposerExecution ?? status.Proposer : null });
+                Proposer = started ? Execution(CodingRole.Proposer).Copilot ?? status.Proposer : null,
+                ProposerCli = started ? Execution(CodingRole.Proposer).Claude ?? status.ProposerCli : null });
         }
         catch (Exception error) { completion.TrySetException(error); return; }
         completion.TrySetResult(BaselineProposalStatus);

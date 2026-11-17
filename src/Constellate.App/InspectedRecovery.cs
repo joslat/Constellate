@@ -42,7 +42,7 @@ public sealed partial class LiveWorkspaceSession
         await revalidateAuthority(ct).ConfigureAwait(false);
         SetRecovery(attempt, attempt.Status with { State = BaselineCheckState.Recording });
         var artifact = RegisteredArtifact(importerVersion);
-        var receipt = await new CheckRecorder(checkClient!).SubmitAsync(measurement, artifact, Workspace, HarnessId.Copilot, ct).ConfigureAwait(false);
+        var receipt = await new CheckRecorder(checkClient!).SubmitAsync(measurement, artifact, Workspace, Harness, ct).ConfigureAwait(false);
         lock (sync) attempt.Receipt = receipt;
         SetRecovery(attempt, attempt.Status with { ReceiptConfirmed = true });
         var canonical = await ReplaySession.ReadCanonicalAsync(store!, ct).ConfigureAwait(false);

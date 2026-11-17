@@ -21,10 +21,10 @@ internal static class FixedCheckEvidence
 
     internal static void RequireTrace(IReadOnlyList<Provenance> paths, IReadOnlyList<RecordedEvent> canonical,
         RecoveryMeasurement measurement, BaselineSourceVersion importer, FixedSourceApproval approval,
-        string workspace, string fixer, string proposer, string failedCheck)
+        string workspace, string fixer, string proposer, string failedCheck, HarnessId harness = HarnessId.Copilot)
     {
         var packets = canonical.Where(record => record.Event.Workspace == workspace && record.Event.Session == fixer &&
-            record.Event.Harness == HarnessId.Copilot && record.Event.How == Observed.Observed && record.Metadata.Projection == ProjectionDisposition.Applied &&
+            record.Event.Harness == harness && record.Event.How == Observed.Observed && record.Metadata.Projection == ProjectionDisposition.Applied &&
             record.Event.Kind == SceneKind.ToolReturned && record.Event.Seq < importer.Recorded.Event.Seq &&
             record.Event.Payload.TryGetProperty("tool", out var tool) && tool.GetString() == "read_decision" &&
             record.Event.Payload.GetProperty("key").GetString() == "import.checkpoint" &&

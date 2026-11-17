@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Constellate.Contracts;
 using Constellate.Recorder.Ahp;
+using Constellate.Recorder.Hooks;
 
 namespace Constellate.App;
 
@@ -11,6 +12,17 @@ internal sealed class BaselineEvidenceException(BaselineControlAudit audit) : IO
 
 internal static class BaselineEvidence
 {
+    internal static void RequireExecution(LiveCodingExecution facts)
+    {
+        if (facts is { Copilot: not null, Claude: null }) { RequireExecution(facts.Copilot); return; }
+        if (facts is { Copilot: null, Claude: { } cli } && cli.State == ClaudeCodingState.Closed &&
+            cli.ProcessOutcome == StandardCliOutcome.Completed && cli.ProcessStarted && cli.ChildClosed && cli.PipesDrained &&
+            cli.NativeSessionReported && cli.NativeResultSuccessful && cli.MindReads == 1 && cli.RecordingConfirmed &&
+            cli.CliExitObservedAt is not null && cli.Bridge is { IdentityMatched: true, ExitObserved: true } &&
+            (cli.Role == ClaudeCodingRole.Proposer ? cli.FileWrites == 0 && !cli.SourceCaptured : cli.FileWrites == 1 && cli.SourceCaptured)) return;
+        throw new BaselineEvidenceException(BaselineControlAudit.NotReported);
+    }
+
     internal static void RequireExecution(CodingExecutionFacts facts)
     {
         if (facts.State != CodingExecutionState.Closed || !facts.SendAcknowledged || !facts.MessageCorrelated ||
@@ -20,7 +32,8 @@ internal static class BaselineEvidence
     }
 
     internal static void RequireRole(IReadOnlyList<RecordedEvent> records, string session, CodingRole role,
-        DecisionSummary head, IReadOnlyList<BaselineSourceVersion> versions)
+        DecisionSummary head, IReadOnlyList<BaselineSourceVersion> versions, HarnessId harness = HarnessId.Copilot,
+        ClaudeCodingFacts? cli = null)
     {
         var key = role == CodingRole.Importer ? "import.checkpoint" : "summary.format";
         var assumption = role == CodingRole.Importer ? "Save the checkpoint before each row." : "Export a summary of the imported rows.";
@@ -29,6 +42,7 @@ internal static class BaselineEvidence
         if (records.Any(record => record.Event.Payload.TryGetProperty("Interaction", out _)))
             throw new BaselineEvidenceException(BaselineControlAudit.ViolationObserved);
         var scoped = records.Where(record => record.Event.Session == session).ToArray();
+        if (scoped.Any(record => record.Event.Harness != harness)) throw new BaselineEvidenceException(BaselineControlAudit.ViolationObserved);
         var projected = scoped.Where(record => record.Metadata.Projection == ProjectionDisposition.Applied).Select(record => record.Event).ToArray();
         var packets = projected.Where(item => item.Kind == SceneKind.ToolReturned && Text(item.Payload, "tool") == "read_decision").ToArray();
         if (packets.Any(item => Text(item.Payload, "key") != key || Text(item.Payload.GetProperty("Revision"), "id") != head.Head.Id) ||
@@ -37,6 +51,12 @@ internal static class BaselineEvidence
         var produced = versions.Where(version => version.Role == role).ToArray();
         if (produced.Length == 0 || packets.Length == 0 || produced.Any(version => !packets.Any(packet => packet.Seq < version.Recorded.Event.Seq)))
             throw new BaselineEvidenceException(BaselineControlAudit.NotReported);
+
+        if (harness == HarnessId.ClaudeCode)
+        {
+            ClaudeWorkflowEvidence.RequireBaseline(scoped, role, produced[^1].Recorded.Event.Seq, cli);
+            return;
+        }
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var calls = new List<string>();

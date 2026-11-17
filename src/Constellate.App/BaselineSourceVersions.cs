@@ -15,6 +15,13 @@ internal sealed class BaselineSourceVersions(string runDirectory)
     {
         RequireShape(role, source);
         var receipt = await post().ConfigureAwait(false);
+        Confirm(role, source, receipt);
+        return receipt;
+    }
+
+    internal void Confirm(CodingRole role, LiveSourceObservation source, RecordedEvent receipt)
+    {
+        RequireShape(role, source);
         RequireReceipt(source.Event, receipt);
         var version = new BaselineSourceVersion(role, source, receipt);
         lock (sync)
@@ -24,7 +31,6 @@ internal sealed class BaselineSourceVersions(string runDirectory)
                 throw new InvalidDataException("A source identity changed its retained association.");
             versions[source.Event.SourceId] = version;
         }
-        return receipt;
     }
 
     internal async Task<IReadOnlyList<BaselineSourceVersion>> ReconcileAsync(IReadOnlyList<RecordedEvent> records,

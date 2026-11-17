@@ -2,6 +2,7 @@ using System.Text.Json;
 using Constellate.Checks;
 using Constellate.Contracts;
 using Constellate.Recorder.Ahp;
+using Constellate.Recorder.Hooks;
 
 namespace Constellate.App;
 
@@ -21,7 +22,7 @@ internal static class FixedSourceEvidence
     }
 
     internal static FixedSourceApproval RequireApproval(IReadOnlyList<RecordedEvent> accepted, RecordedEvent candidate,
-        IReadOnlyList<RecordedEvent> records, string workspace, string? fixer = null)
+        IReadOnlyList<RecordedEvent> records, string workspace, string? fixer = null, HarnessId harness = HarnessId.Copilot)
     {
         RequirePrefix(accepted, records);
         var added = records.Skip(accepted.Count).ToArray();
@@ -37,7 +38,7 @@ internal static class FixedSourceEvidence
         var mappedCandidate = payload.TryGetProperty("Candidate", out var reference) ? Text(reference, "id") : Text(revision, "id");
         var interaction = payload.GetProperty("Interaction"); var words = Text(interaction, "text"); var approved = Text(revision, "id");
         if (mappedCandidate != id || Text(payload.GetProperty("Decision"), "key") != "import.checkpoint" ||
-            item.Session != candidate.Event.Session || item.Harness != HarnessId.Copilot || item.Workspace != workspace ||
+            item.Session != candidate.Event.Session || item.Harness != harness || item.Workspace != workspace ||
             Text(interaction, "author") != "you" || string.IsNullOrWhiteSpace(words) || words.Length > ContractLimits.MaxRevisionTextLength ||
             Text(revision, "text") != words || Text(revision, "basis") != "user-stated" || Text(revision, "state") != "approved" ||
             string.IsNullOrWhiteSpace(approved) || item.Seq <= candidate.Event.Seq)
@@ -48,7 +49,7 @@ internal static class FixedSourceEvidence
         if (captures.Length != 1) throw new InvalidDataException("The actual composer capture was not confirmed.");
         var captured = captures[0]; var capturedWords = captured.Event.Payload.GetProperty("Interaction");
         BaselineSourceVersions.RequireReceipt(captured.Event with { Seq = 0 }, captured);
-        if (captured.Event.Workspace != workspace || captured.Event.Harness != HarnessId.Copilot || captured.Event.Seq >= item.Seq ||
+        if (captured.Event.Workspace != workspace || captured.Event.Harness != harness || captured.Event.Seq >= item.Seq ||
             Text(capturedWords, "author") != "you" || Text(capturedWords, "text") != words ||
             capturedWords.GetProperty("at").GetDateTimeOffset() != interaction.GetProperty("at").GetDateTimeOffset())
             throw new InvalidDataException("Approval differs from its composer-origin capture.");
@@ -77,11 +78,12 @@ internal static class FixedSourceEvidence
     }
 
     internal static void RequireWrites(IReadOnlyList<RecordedEvent> before, IReadOnlyList<RecordedEvent> after, string workspace,
-        string session, FixedSourceApproval approval, IReadOnlyList<BaselineSourceVersion> versions, string originalImporter)
+        string session, FixedSourceApproval approval, IReadOnlyList<BaselineSourceVersion> versions, string originalImporter,
+        HarnessId harness = HarnessId.Copilot, ClaudeCodingFacts? cli = null)
     {
         RequirePrefix(before, after);
         var added = after.Skip(before.Count).ToArray();
-        if (added.Any(record => record.Event.Session != session || record.Event.Workspace != workspace || record.Event.Harness != HarnessId.Copilot ||
+        if (added.Any(record => record.Event.Session != session || record.Event.Workspace != workspace || record.Event.Harness != harness ||
             record.Event.How != Observed.Observed || record.Event.Kind is SceneKind.InputNeeded or SceneKind.InputAnswered or SceneKind.CheckRecorded ||
             record.Event.Payload.TryGetProperty("Interaction", out _) || record.Metadata.Projection !=
                 (SceneEventValidation.ValidatePayload(record.Event) ? ProjectionDisposition.Applied : ProjectionDisposition.RawOnly) ||
@@ -103,8 +105,13 @@ internal static class FixedSourceEvidence
             previous = file.Source.ArtifactId;
         }
         var close = added.Single(record => record.Event.Kind == SceneKind.SessionEnded);
-        if (Text(close.Event.Payload, "origin") != "owned-delete-ack" || close.Event.Seq <= files[^1].Recorded.Event.Seq)
+        if (Text(close.Event.Payload, "origin") != (harness == HarnessId.ClaudeCode ? "owned-cli-exit" : "owned-delete-ack") || close.Event.Seq <= files[^1].Recorded.Event.Seq)
             throw new InvalidDataException("The original Fixer close was not confirmed after its files.");
+        if (harness == HarnessId.ClaudeCode)
+        {
+            ClaudeWorkflowEvidence.RequireFixer(added, files[^1].Recorded.Event.Seq, cli);
+            return;
+        }
         var calls = new List<string>();
         foreach (var record in added.Where(record => record.Event.Kind == SceneKind.ToolCalled))
         {

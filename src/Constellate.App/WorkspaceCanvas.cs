@@ -99,10 +99,11 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
             var live = session.Ended is null;
             var size = live ? 24 : 13;
             var highlighted = selectedPath.Contains(session.Id);
-            var brush = highlighted ? Night.Text : Night.Copilot;
-            if (live) context.DrawEllipse(null, new Pen(PendingFor(session.Id) ? Night.Amber : Night.Copilot, 2), new Point(x, sessionY), 40, 40);
+            var identity = HarnessPresentation.Brush(session.Harness, scene);
+            var brush = highlighted ? Night.Text : identity;
+            if (live) context.DrawEllipse(null, new Pen(PendingFor(session.Id) ? Night.Amber : identity, 2), new Point(x, sessionY), 40, 40);
             Shape(context, Hexagon(x, sessionY, size), null, brush, live ? 2.5 : 1.5);
-            Text(context, "CP", x - (live ? 9 : 7), sessionY - (live ? 8 : 6), live ? 12 : 9, Night.Text, weight: FontWeight.SemiBold);
+            Text(context, HarnessPresentation.Monogram(session.Harness), x - (live ? 9 : 7), sessionY - (live ? 8 : 6), live ? 12 : 9, Night.Text, weight: FontWeight.SemiBold);
             if (stale.Contains(session.Id)) Badge(context, "worked from R1", x + 22, sessionY - 36, Night.Amber);
             var labelOffset = live ? 22 : 0;
             Target(new Rect(x - 44, sessionY - 44, 88, 144), session.Id);

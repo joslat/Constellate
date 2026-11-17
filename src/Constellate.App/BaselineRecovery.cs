@@ -85,7 +85,7 @@ public sealed partial class LiveWorkspaceSession
         {
             var key = role == CodingRole.Importer ? "import.checkpoint" : "summary.format";
             var head = heads.Single(item => item.Key == key);
-            BaselineEvidence.RequireRole(records, codingSessions[role], role, head, sources);
+            BaselineEvidence.RequireRole(records, codingSessions[role], role, head, sources, Harness, Execution(role).Claude);
             var artifact = role == CodingRole.Importer ? BaselineImporter! : BaselineControl!;
             var criterion = RecordedBehaviorChecks.RuleIssuedBeforeWrite(records, new(Workspace, codingSessions[role]), key, head.Head.Id, artifact.Source.ArtifactId);
             if (criterion.Outcome != BehaviorOutcome.Passed) throw new InvalidDataException("Canonical rule issuance was not confirmed.");

@@ -5,6 +5,7 @@ using System.Text;
 using Constellate.Contracts;
 using Constellate.Mind.Host;
 using Constellate.Recorder.Ahp;
+using Constellate.Recorder.Hooks;
 using Constellate.Store.Relate;
 
 namespace Constellate.App;
@@ -17,11 +18,14 @@ public sealed class LiveWorkspaceStartupException(LiveWorkspaceStage stage)
     public LiveWorkspaceStage Stage { get; } = stage;
 }
 
-public sealed record LiveWorkspaceStatus(bool Ready, string Message, CodingRunStatus Coding, CodingRecordingStatus Recording)
+public sealed record LiveWorkspaceStatus(bool Ready, string Message, CodingRunStatus? Coding, CodingRecordingStatus? Recording,
+    LiveClaudeCodingStatus? Claude = null, HarnessId Harness = HarnessId.Copilot)
 {
     // Existing coding/recording close facts only; this is not an independent quota-runtime process-absence proof.
-    internal bool CloseConfirmed(bool disposalReturned) => disposalReturned && Coding.ShutdownReturned && !Coding.WasUncertain &&
-        !Coding.ObservationOverflowed && Recording.AcceptedObservationsDrained && Recording.ReceiptsConfirmed;
+    internal bool CloseConfirmed(bool disposalReturned) => disposalReturned && (Harness == HarnessId.ClaudeCode
+        ? Coding is null && Recording is null && Claude is { DisposalReturned: true, WasUncertain: false }
+        : Coding is { ShutdownReturned: true, WasUncertain: false, ObservationOverflowed: false } &&
+          Recording is { AcceptedObservationsDrained: true, ReceiptsConfirmed: true });
 }
 
 /// <summary>
@@ -36,13 +40,15 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
     private RelateMindStore? store;
     private MindHost? host;
     private ILiveCodingRun? coding;
+    private ILiveClaudeCodingRun? claudeCoding;
+    private ILiveCodingOwner? codingOwner;
     private LiveLedgerSession? ledger;
     private readonly LiveWorkspaceStorage storage;
     private HttpClient? checkClient;
     private readonly string dotnetPath;
     private const string CheckpointTaskId = "resume-import";
-    private readonly WorkspaceBootstrap workspaceBootstrap = new("Checkpoint Lab", [new(CheckpointTaskId, "Resume the checkpoint import safely")],
-        [new(HarnessId.Copilot, "GitHub Copilot")]);
+    private readonly WorkspaceBootstrap workspaceBootstrap;
+    public HarnessId Harness { get; }
     private readonly Dictionary<CodingRole, HttpClient> clients = [];
     private readonly object sync = new();
     private Task? shutdown;
@@ -59,30 +65,39 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
     {
         get
         {
-            var state = coding!.Status;
-            var recording = coding.RecordingStatus;
-            var ready = !Volatile.Read(ref closed) && baselineTask is null && coding.Prepared && state.Created && !state.WasUncertain &&
-                !state.ObservationOverflowed && recording.Started && recording.StartsCommitted == 4 && !recording.Unavailable && recording.ReceiptsConfirmed &&
-                ledger?.Controller.FeedAvailable == true;
-            return new(ready, ready ? "Four coding contexts prepared." :
+            var state = coding?.Status;
+            var recording = coding?.RecordingStatus;
+            var cli = claudeCoding?.Status;
+            var codingReady = Harness == HarnessId.ClaudeCode
+                ? cli is { Prepared: true, CanonicalStarts: 0, WasUncertain: false, DisposalReturned: false }
+                : state is { Created: true, WasUncertain: false, ObservationOverflowed: false } &&
+                  recording is { Started: true, StartsCommitted: 4, Unavailable: false, ReceiptsConfirmed: true };
+            var ready = !Volatile.Read(ref closed) && baselineTask is null && codingOwner!.Prepared && codingReady && ledger?.Controller.FeedAvailable == true;
+            return new(ready, ready ? Harness == HarnessId.ClaudeCode ? "Ready to start Claude Code sessions." : "Four coding contexts prepared." :
                 closed ? "Live workspace closed; retained observations describe only confirmed receipts." :
-                baselineTask is not null ? "Baseline generation: " + BaselineStatus.State + "." : "Live workspace readiness is unavailable.", state, recording);
+                baselineTask is not null ? "Baseline generation: " + BaselineStatus.State + "." : "Live workspace readiness is unavailable.", state, recording, cli, Harness);
         }
     }
 
-    private LiveWorkspaceSession(string run, LiveWorkspaceStorage storage, string dotnetPath,
+    private LiveWorkspaceSession(string run, LiveWorkspaceStorage storage, string dotnetPath, HarnessId harness,
         Func<string, CancellationToken, Task<Constellate.Budget.BudgetReading>>? allowanceReader)
     {
         this.storage = storage;
+        Harness = harness;
+        workspaceBootstrap = new("Checkpoint Lab", [new(CheckpointTaskId, "Resume the checkpoint import safely")],
+            [new(harness, harness == HarnessId.ClaudeCode ? "Claude Code" : "GitHub Copilot")]);
         RunDirectory = run; DataDirectory = storage.DataDirectory; Workspace = storage.Workspace; sourceVersions = new(run); this.dotnetPath = dotnetPath;
         this.allowanceReader = allowanceReader ?? Constellate.Budget.StrictCopilotQuotaReader.ReadOwnedAsync;
     }
 
     public static Task<LiveWorkspaceSession> OpenAsync(LiveWorkspaceOptions options, Action<Action> dispatch, CancellationToken ct = default)
-        => OpenAsync(options, dispatch, inputs => new LiveCodingRun(inputs), ct);
+        => OpenAsync(options, dispatch, CreateCodingOwner, ct);
+
+    internal static ILiveCodingOwner CreateCodingOwner(LiveCodingInputs inputs) => inputs.Harness == HarnessId.ClaudeCode
+        ? new LiveClaudeCodingRun(inputs) : new LiveCodingRun(inputs);
 
     internal static async Task<LiveWorkspaceSession> OpenAsync(LiveWorkspaceOptions options, Action<Action> dispatch,
-        Func<LiveCodingInputs, ILiveCodingRun> codingFactory, CancellationToken ct = default, HttpMessageHandler? checkHandler = null,
+        Func<LiveCodingInputs, ILiveCodingOwner> codingFactory, CancellationToken ct = default, HttpMessageHandler? checkHandler = null,
         Func<string, CancellationToken, Task<Constellate.Budget.BudgetReading>>? allowanceReader = null)
     {
         ArgumentNullException.ThrowIfNull(options); ArgumentNullException.ThrowIfNull(dispatch); ArgumentNullException.ThrowIfNull(codingFactory);
@@ -105,7 +120,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             reported.Data["LiveRunDirectory"] = run;
             throw reported;
         }
-        var session = new LiveWorkspaceSession(run, storage, paths.Dotnet, allowanceReader);
+        var session = new LiveWorkspaceSession(run, storage, paths.Dotnet, options.Harness, allowanceReader);
         var stage = LiveWorkspaceStage.Store;
         try
         {
@@ -124,13 +139,15 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             await session.store.RecoverExportsAsync(ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested(); stage = LiveWorkspaceStage.Host;
             var scopes = Enum.GetValues<CodingRole>().ToDictionary(role => role, role => new LiveCodingScope(role,
-                "session:" + Guid.NewGuid().ToString("N"), "coding:" + Guid.NewGuid().ToString("N"), Convert.ToHexString(RandomNumberGenerator.GetBytes(32))));
+                "session:" + Guid.NewGuid().ToString("N"), "coding:" + Guid.NewGuid().ToString("N"), Convert.ToHexString(RandomNumberGenerator.GetBytes(32)), options.Harness));
             foreach (var scope in scopes.Values) session.codingSessions.Add(scope.Role, scope.Session);
             var checkSecret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
             var checkRegistration = new SourceRegistration(checkSecret, "baseline-check:" + Guid.NewGuid().ToString("N"), null,
-                HarnessId.Copilot, EventCapabilities.Checks);
+                options.Harness, EventCapabilities.Checks);
+            var registrations = scopes.Values.SelectMany(scope => scope.ObserverRegistration is { } observer
+                ? new[] { scope.Registration, observer } : [scope.Registration]).Append(checkRegistration).ToArray();
             session.host = await MindHost.StartAsync(session.store, new(session.Workspace,
-                scopes.Values.Select(scope => scope.Registration).Append(checkRegistration).ToArray()), ct).ConfigureAwait(false);
+                registrations) { ComposerHarness = options.Harness }, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             session.checkClient = new HttpClient(checkHandler ?? new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false })
             { BaseAddress = session.host.Address, Timeout = TimeSpan.FromSeconds(30) };
@@ -140,11 +157,11 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
                 var client = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false })
                 { BaseAddress = session.host.Address, Timeout = TimeSpan.FromSeconds(20) };
                 session.clients.Add(scope.Role, client);
-                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", scope.Secret);
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", scope.ObserverSecret);
             }
             async Task<RecordedEvent> PostAsync(LiveCodingScope scope, SceneEvent observed, CancellationToken cancellation)
             {
-                if (observed.Workspace != session.Workspace || observed.Session != scope.Session || observed.Harness != HarnessId.Copilot ||
+                if (observed.Workspace != session.Workspace || observed.Session != scope.Session || observed.Harness != session.Harness ||
                     observed.Seq != 0 || observed.How != Observed.Observed)
                     throw new InvalidDataException("Coding observation does not match its fixed application scope.");
                 using var content = new StringContent(SceneEventJson.Serialize(observed), Encoding.UTF8, "application/json");
@@ -171,14 +188,35 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             var codingParent = Path.Combine(run, "coding"); Directory.CreateDirectory(codingParent);
             LiveWorkspaceOptions.RequireRealDirectory(codingParent);
             stage = LiveWorkspaceStage.CodingCreation;
-            session.coding = codingFactory(new(codingParent, session.Workspace, session.TaskId, scopes, paths.Dotnet, paths.HostDll,
-                session.host.Address, EventSink, ArtifactSink));
+            var inputs = new LiveCodingInputs(codingParent, session.Workspace, session.TaskId, scopes, paths.Dotnet, paths.HostDll,
+                session.host.Address, EventSink, ArtifactSink)
+            {
+                Harness = session.Harness, ClaudeExecutable = options.ClaudeExecutablePath,
+                ReadCanonical = token => ReplaySession.ReadCanonicalAsync(session.store!, token),
+                ReadHeads = token => session.store!.ListDecisionsAsync(null, token),
+                ReadEvidence = (check, token) => session.store!.ReadEvidenceAsync(check, token),
+                FailedImporter = () => session.BaselineImporter is { } importer
+                    ? new ClaudeSourceInput(importer.Source.SnapshotPath, importer.Source.Digest, importer.Source.ArtifactId)
+                    : throw new InvalidDataException("The retained failed importer is unavailable."),
+                ConfirmSource = (role, observation, receipt) =>
+                {
+                    if (!scopes.TryGetValue(role, out var scope) || observation.Event.Session != scope.Session ||
+                        observation.Event.Workspace != session.Workspace || observation.Event.Harness != session.Harness)
+                        throw new InvalidDataException("The original CLI source has no fixed application scope.");
+                    session.sourceVersions.Confirm(role, observation, receipt);
+                }
+            };
+            session.codingOwner = codingFactory(inputs);
+            session.coding = session.codingOwner as ILiveCodingRun;
+            session.claudeCoding = session.codingOwner as ILiveClaudeCodingRun;
+            if (session.Harness == HarnessId.ClaudeCode ? session.claudeCoding is null || session.coding is not null : session.coding is null || session.claudeCoding is not null)
+                throw new InvalidDataException("The coding owner does not match the trusted harness.");
             ct.ThrowIfCancellationRequested();
-            await session.coding.CreateAsync(ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
+            await session.codingOwner.CreateAsync(ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
             stage = LiveWorkspaceStage.Recording;
-            await session.coding.StartRecordingAsync(ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
+            await session.codingOwner.StartRecordingAsync(ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
             stage = LiveWorkspaceStage.Preparation;
-            await session.coding.PrepareAsync(ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
+            await session.codingOwner.PrepareAsync(ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
             stage = LiveWorkspaceStage.Ledger;
             session.ledger = await LiveLedgerSession.ConnectOwnedAsync(session.store, session.host.Composer, session.Workspace, binding.Identity.SourceId, dispatch,
                 options.WorkspacePath is null ? "Live private workspace" : "Selected local repository · fresh coding run", ct).ConfigureAwait(false);
@@ -244,7 +282,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             catch (OperationCanceledException) { }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         // C drains files/native observations and retains its original ACK tasks while all receipts remain usable.
-        await Close(coding).ConfigureAwait(false);
+        await Close(codingOwner).ConfigureAwait(false);
         if (baselineTask is not null)
             try { await baselineTask.ConfigureAwait(false); }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }

@@ -31,7 +31,7 @@ public static class Program
             {
                 if (launch.Mode == AppLaunchMode.VerifyLiveStartup)
                     return LiveStartupVerification.RunAsync(launch.Live!, Console.Out, Console.Error, cancellation.Token).GetAwaiter().GetResult();
-                return RunLiveDesktop(launch.Live!, Console.Error, inputs => new LiveCodingRun(inputs),
+                return RunLiveDesktop(launch.Live!, Console.Error, LiveWorkspaceSession.CreateCodingOwner,
                     (owner, token) => BuildLiveAvaloniaApp(owner, token).StartWithClassicDesktopLifetime(args),
                     action => Dispatcher.UIThread.Post(action), cancellation.Token);
             }
@@ -69,7 +69,7 @@ public static class Program
     }
 
     internal static int RunLiveDesktop(LiveWorkspaceOptions options, TextWriter errors,
-        Func<LiveCodingInputs, ILiveCodingRun> codingFactory, Func<LiveWorkspaceSession, CancellationToken, int> desktopLifetime,
+        Func<LiveCodingInputs, ILiveCodingOwner> codingFactory, Func<LiveWorkspaceSession, CancellationToken, int> desktopLifetime,
         Action<Action> dispatch, CancellationToken ct)
     {
         LiveWorkspaceSession? live = null;

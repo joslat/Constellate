@@ -129,12 +129,14 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
             if (lane.SessionId is { } sourceSession) targets.Add((new Rect(0, y - 8, Left - 10, 47), sourceSession));
             if (lane.Started is { } started)
             {
+                var identity = lane.SessionId is { } id && controller.Scene.Sessions.TryGetValue(id, out var session)
+                    ? HarnessPresentation.Brush(session.Harness, controller.Scene) : Night.Muted;
                 var x = X(started);
                 var end = X(lane.Ended ?? model.ObservedThrough ?? started);
                 if (lane.Ended is not null)
-                    context.DrawRectangle(Night.Panel, new Pen(Night.Copilot, 1.5), new Rect(x, y, Math.Max(7, end - x), 21), 4, 4);
+                    context.DrawRectangle(Night.Panel, new Pen(identity, 1.5), new Rect(x, y, Math.Max(7, end - x), 21), 4, 4);
                 else
-                    context.DrawLine(new Pen(Night.Copilot, 1.5, new DashStyle([4,4], 0)), new(x, y + 10), new(Math.Max(x + 7, end), y + 10));
+                    context.DrawLine(new Pen(identity, 1.5, new DashStyle([4,4], 0)), new(x, y + 10), new(Math.Max(x + 7, end), y + 10));
                 if (lane.Ended is null) Text(context, "end not reported", 4, y + 34, Night.Muted, 9, Left - 12);
             }
             var laneMarks = model.Marks.Where(item => item.Lane == lane.Id).ToArray();

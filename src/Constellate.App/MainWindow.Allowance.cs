@@ -46,8 +46,9 @@ public sealed partial class MainWindow
         if (_windowClosed) return;
         var reported = _controller.Scene.Sessions.Values.Select(session => session.Harness).Distinct().Order().ToArray();
         _unreportedHarness.Text = reported.Length == 0 ? "Harness · not reported   ·   usage not reported"
-            : string.Join(" · ", reported.Select(harness => harness == HarnessId.Copilot ? "CP  GitHub Copilot" : harness.ToString())) + "   ·   usage not reported";
-        var current = _workspace is not null && !_controller.IsReplay && !_windowClosed;
+            : string.Join(" · ", reported.Select(harness => HarnessPresentation.Monogram(harness) + "  " + HarnessPresentation.Name(harness))) + "   ·   usage not reported";
+        if (reported.Length == 0 && _workspace is { Harness: HarnessId.ClaudeCode }) _unreportedHarness.Text = "CC  Claude Code · ready to start   ·   usage not reported";
+        var current = _workspace is { Harness: HarnessId.Copilot } && !_controller.IsReplay && !_windowClosed;
         var snapshot = current ? _workspace!.Allowance : null;
         var reading = snapshot?.Reading;
         var gauge = reading is null ? null : BudgetPolicy.Gauge(reading, now, AllowanceMaxAge);

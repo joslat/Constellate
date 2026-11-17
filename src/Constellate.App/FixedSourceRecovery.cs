@@ -87,7 +87,7 @@ public sealed partial class LiveWorkspaceSession
         if (!sources.SequenceEqual(BaselineSources.Concat(FixedSources).OrderBy(version => version.Recorded.Event.Seq)))
             throw new InvalidDataException("The accepted fixed source selection changed.");
         var session = codingSessions[CodingRole.Fixer];
-        FixedSourceEvidence.RequireWrites(evidence.Before, generation, Workspace, session, evidence.Approval, sources, BaselineImporter!.Source.ArtifactId);
+        FixedSourceEvidence.RequireWrites(evidence.Before, generation, Workspace, session, evidence.Approval, sources, BaselineImporter!.Source.ArtifactId, Harness, Execution(CodingRole.Fixer).Claude);
         FixedSourceEvidence.RequireProjectionAndStale(canonical, Workspace, evidence.Approval, sources, BaselineSources,
             codingSessions[CodingRole.Importer], codingSessions[CodingRole.Control], codingSessions[CodingRole.Proposer], session,
             await store!.FindStaleAsync("import.checkpoint", ct).ConfigureAwait(false));
@@ -112,7 +112,7 @@ public sealed partial class LiveWorkspaceSession
             var paths = await store!.TraceAsync(measurement.Id, cancellation.Token).ConfigureAwait(false);
             lock (sync) fixedTrace = Array.AsReadOnly(paths.ToArray()); // Preserve every actual returned path before verification.
             FixedCheckEvidence.RequireTrace(paths, canonical, measurement, inspection.ImporterVersion, inspection.Evidence.Approval,
-                Workspace, codingSessions[CodingRole.Fixer], codingSessions[CodingRole.Proposer], baselineRecovery!.Recovery.Measurement.Id);
+                Workspace, codingSessions[CodingRole.Fixer], codingSessions[CodingRole.Proposer], baselineRecovery!.Recovery.Measurement.Id, Harness);
             lock (sync) fixedTraceConfirmed = true;
             if (!await ledger!.RefreshAsync(cancellation.Token).ConfigureAwait(false)) throw new IOException("Final check presentation refresh was unavailable.");
             lock (sync)

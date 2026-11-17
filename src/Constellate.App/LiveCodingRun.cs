@@ -2,15 +2,21 @@ using System.Collections.ObjectModel;
 using Constellate.Contracts;
 using Constellate.Mind.Host;
 using Constellate.Recorder.Ahp;
+using Constellate.Recorder.Hooks;
 
 namespace Constellate.App;
 
 // The only controlled test seam is the coding lifetime. Store, host, HTTP and receipts stay real.
-internal interface ILiveCodingRun : IAsyncDisposable
+internal interface ILiveCodingOwner : IAsyncDisposable
 {
     Task CreateAsync(CancellationToken ct);
     Task StartRecordingAsync(CancellationToken ct);
     Task PrepareAsync(CancellationToken ct);
+    bool Prepared { get; }
+}
+
+internal interface ILiveCodingRun : ILiveCodingOwner
+{
     Task<CodingExecutionFacts> ExecuteImporterOnceAsync(CancellationToken ct);
     Task<CodingExecutionFacts> ExecuteControlOnceAsync(CancellationToken ct);
     Task<CodingExecutionFacts> ExecuteProposerOnceAsync(string check, string artifact, CancellationToken ct);
@@ -19,19 +25,23 @@ internal interface ILiveCodingRun : IAsyncDisposable
     CodingExecutionFacts? ControlExecution { get; }
     CodingExecutionFacts? ProposerExecution { get; }
     CodingExecutionFacts? FixerExecution { get; }
-    bool Prepared { get; }
     CodingRunStatus Status { get; }
     CodingRecordingStatus RecordingStatus { get; }
 }
 
-internal sealed class LiveCodingScope(CodingRole role, string session, string grant, string secret)
+internal sealed class LiveCodingScope(CodingRole role, string session, string grant, string secret, HarnessId harness = HarnessId.Copilot)
 {
     internal CodingRole Role { get; } = role;
     internal string Session { get; } = session;
     internal string Grant { get; } = grant;
     internal string Secret { get; } = secret;
-    internal SourceRegistration Registration { get; } = new(secret, grant, session, HarnessId.Copilot,
-        EventCapabilities.Lifecycle | EventCapabilities.Files, canUseTools: true);
+    internal HarnessId Harness { get; } = harness;
+    internal string ObserverSecret { get; } = harness == HarnessId.ClaudeCode
+        ? Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)) : secret;
+    internal SourceRegistration Registration { get; } = new(secret, grant, session, harness,
+        harness == HarnessId.Copilot ? EventCapabilities.Lifecycle | EventCapabilities.Files : EventCapabilities.None, canUseTools: true);
+    internal SourceRegistration? ObserverRegistration => Harness == HarnessId.ClaudeCode
+        ? new(ObserverSecret, Grant + ":observer", Session, Harness, EventCapabilities.Lifecycle | EventCapabilities.Files) : null;
     public override string ToString() => "One private fixed coding scope";
 }
 
@@ -46,12 +56,21 @@ internal sealed class LiveCodingInputs(string parentDirectory, string workspace,
     internal CodingEventSink EventSink { get; } = eventSink;
     internal Uri HostAddress { get; } = hostAddress;
     internal LiveSourceSink SourceSink { get; } = sourceSink;
+    internal HarnessId Harness { get; init; } = HarnessId.Copilot;
+    internal string? ClaudeExecutable { get; init; }
+    internal string Dotnet { get; } = dotnet;
+    internal string HostDll { get; } = hostDll;
+    internal Func<CancellationToken, Task<IReadOnlyList<RecordedEvent>>> ReadCanonical { get; init; } = _ => throw new NotSupportedException();
+    internal Func<CancellationToken, Task<IReadOnlyList<DecisionSummary>>> ReadHeads { get; init; } = _ => throw new NotSupportedException();
+    internal Func<string, CancellationToken, Task<Evidence>> ReadEvidence { get; init; } = (_, _) => throw new NotSupportedException();
+    internal Func<ClaudeSourceInput> FailedImporter { get; init; } = () => throw new NotSupportedException();
+    internal Action<CodingRole, LiveSourceObservation, RecordedEvent> ConfirmSource { get; init; } = (_, _, _) => throw new NotSupportedException();
     internal CodingArtifactSink ArtifactSink { get; } = (observation, ct) => sourceSink(new(observation.Event,
         observation.SnapshotPath, observation.Digest, observation.ArtifactId), ct);
     internal CopilotMindBridgeLaunch Launch(CodingRole role)
     {
         var scope = Scopes[role];
-        return new(dotnet, hostDll, new Uri(HostAddress, "mcp"), scope.Grant, Workspace, scope.Session, scope.Secret);
+        return new(Dotnet, HostDll, new Uri(HostAddress, "mcp"), scope.Grant, Workspace, scope.Session, scope.Secret);
     }
     public override string ToString() => "One private live coding startup association";
 }

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Constellate.Contracts;
 using Constellate.Mind.Host;
+using Constellate.Recorder.Hooks;
 
 namespace Constellate.App;
 
@@ -28,14 +29,14 @@ internal static class BaselineProposalEvidence
     }
 
     internal static RecordedEvent RequireCandidate(IReadOnlyList<RecordedEvent> before, IReadOnlyList<RecordedEvent> after,
-        string workspace, string session, string head, string check)
+        string workspace, string session, string head, string check, HarnessId harness = HarnessId.Copilot, ClaudeCodingFacts? cli = null)
     {
         if (after.Count < before.Count || !after.Take(before.Count).Zip(before).All(pair =>
             pair.First.Receipt == pair.Second.Receipt && pair.First.Metadata.Projection == pair.Second.Metadata.Projection &&
             SceneEventJson.Serialize(pair.First.Event) == SceneEventJson.Serialize(pair.Second.Event)))
             throw new InvalidDataException("The canonical baseline prefix changed.");
         var added = after.Skip(before.Count).ToArray();
-        if (added.Any(record => record.Event.Workspace != workspace || record.Event.Session != session || record.Event.Harness != HarnessId.Copilot ||
+        if (added.Any(record => record.Event.Workspace != workspace || record.Event.Session != session || record.Event.Harness != harness ||
             record.Receipt.Workspace != workspace || record.Receipt.SourceId != record.Event.SourceId || record.Receipt.Seq != record.Event.Seq ||
             record.Receipt.Seq <= 0 || string.IsNullOrWhiteSpace(record.Receipt.Id) ||
             record.Event.How != Observed.Observed || record.Metadata.Projection !=
@@ -45,7 +46,7 @@ internal static class BaselineProposalEvidence
             throw new InvalidDataException("Proposal observations escaped their original scope.");
         var candidate = added.Where(record => record.Event.Kind == SceneKind.InputNeeded).Single();
         var close = added.Where(record => record.Event.Kind == SceneKind.SessionEnded).Single();
-        if (Text(close.Event.Payload, "origin") != "owned-delete-ack" || close.Event.Seq <= candidate.Event.Seq)
+        if (Text(close.Event.Payload, "origin") != (harness == HarnessId.ClaudeCode ? "owned-cli-exit" : "owned-delete-ack") || close.Event.Seq <= candidate.Event.Seq)
             throw new InvalidDataException("The original owned Proposer close was not recorded after its proposal.");
         var payload = candidate.Event.Payload; var revision = payload.GetProperty("Revision");
         var id = Text(revision, "id"); var text = Text(revision, "text");
@@ -60,6 +61,11 @@ internal static class BaselineProposalEvidence
         if (packets.Length == 0 || packets.Any(record => Text(record.Event.Payload, "key") != "import.checkpoint" ||
             Text(record.Event.Payload.GetProperty("Revision"), "id") != head || record.Event.Seq >= candidate.Event.Seq))
             throw new InvalidDataException("The unchanged importer head was not issued before proposal.");
+        if (harness == HarnessId.ClaudeCode)
+        {
+            ClaudeWorkflowEvidence.RequireProposer(added, candidate.Event.Seq, cli);
+            return candidate;
+        }
         var calls = new List<string>();
         foreach (var record in added.Where(record => record.Event.Kind == SceneKind.ToolCalled))
         {

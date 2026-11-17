@@ -1,5 +1,6 @@
 using Constellate.Contracts;
 using Constellate.Recorder.Ahp;
+using Constellate.Recorder.Hooks;
 
 namespace Constellate.App;
 
@@ -9,7 +10,8 @@ public enum BaselineControlAudit { NotReported, NoViolationInRetainedEvidence, V
 /// <summary>Scalar observations only. Source bytes, paths, artifact/session identities and instructions stay private.</summary>
 public sealed record BaselineGenerationStatus(BaselineGenerationState State, BaselineGenerationState? StoppedAt = null,
     CodingExecutionFacts? Importer = null, CodingExecutionFacts? Control = null, int? ImporterVersions = null,
-    int? ControlVersions = null, BaselineControlAudit ControlAudit = BaselineControlAudit.NotReported)
+    int? ControlVersions = null, BaselineControlAudit ControlAudit = BaselineControlAudit.NotReported,
+    ClaudeCodingFacts? ImporterCli = null, ClaudeCodingFacts? ControlCli = null)
 {
     public string NativeTailCompleteness => "not reported";
     public string Notice => "Audit covers retained generation observations.";
@@ -62,11 +64,11 @@ public sealed partial class LiveWorkspaceSession
             SetBaseline(new(stage)); cancellation.Token.ThrowIfCancellationRequested();
             var initial = await store!.ListDecisionsAsync(null, cancellation.Token).ConfigureAwait(false);
             if (initial.Count != 0) throw new BaselineEvidenceException(BaselineControlAudit.ViolationObserved);
-            Task<CodingExecutionFacts> execution;
+            Task<LiveCodingExecution> execution;
             lock (sync)
             {
                 cancellation.Token.ThrowIfCancellationRequested(); ObjectDisposedException.ThrowIf(closed, this);
-                importerStarted = true; execution = coding!.ExecuteImporterOnceAsync(cancellation.Token);
+                importerStarted = true; execution = ExecuteCodingAsync(CodingRole.Importer, cancellation.Token);
             }
             var importer = await execution.ConfigureAwait(false);
             cancellation.Token.ThrowIfCancellationRequested(); BaselineEvidence.RequireExecution(importer);
@@ -75,13 +77,13 @@ public sealed partial class LiveWorkspaceSession
             if (heads.Count != 1 || heads[0].Key != "import.checkpoint")
                 throw new BaselineEvidenceException(BaselineControlAudit.ViolationObserved);
             var sources = await sourceVersions.ReconcileAsync(records, new HashSet<CodingRole> { CodingRole.Importer }, cancellation.Token).ConfigureAwait(false);
-            BaselineEvidence.RequireRole(records, codingSessions[CodingRole.Importer], CodingRole.Importer, heads[0], sources);
+            BaselineEvidence.RequireRole(records, codingSessions[CodingRole.Importer], CodingRole.Importer, heads[0], sources, Harness, importer.Claude);
             var originalHead = heads[0].Head;
-            stage = BaselineGenerationState.GeneratingControl; SetBaseline(new(stage, Importer: importer));
+            stage = BaselineGenerationState.GeneratingControl; SetBaseline(new(stage, Importer: importer.Copilot, ImporterCli: importer.Claude));
             lock (sync)
             {
                 cancellation.Token.ThrowIfCancellationRequested(); ObjectDisposedException.ThrowIf(closed, this);
-                controlStarted = true; execution = coding.ExecuteControlOnceAsync(cancellation.Token);
+                controlStarted = true; execution = ExecuteCodingAsync(CodingRole.Control, cancellation.Token);
             }
             var control = await execution.ConfigureAwait(false);
             cancellation.Token.ThrowIfCancellationRequested(); BaselineEvidence.RequireExecution(control);
@@ -91,8 +93,8 @@ public sealed partial class LiveWorkspaceSession
                 heads.SingleOrDefault(head => head.Key == "summary.format") is not { } controlHead)
                 throw new BaselineEvidenceException(BaselineControlAudit.ViolationObserved);
             sources = await sourceVersions.ReconcileAsync(records, new HashSet<CodingRole> { CodingRole.Importer, CodingRole.Control }, cancellation.Token).ConfigureAwait(false);
-            BaselineEvidence.RequireRole(records, codingSessions[CodingRole.Importer], CodingRole.Importer, heads.Single(head => head.Key == "import.checkpoint"), sources);
-            BaselineEvidence.RequireRole(records, codingSessions[CodingRole.Control], CodingRole.Control, controlHead, sources);
+            BaselineEvidence.RequireRole(records, codingSessions[CodingRole.Importer], CodingRole.Importer, heads.Single(head => head.Key == "import.checkpoint"), sources, Harness, importer.Claude);
+            BaselineEvidence.RequireRole(records, codingSessions[CodingRole.Control], CodingRole.Control, controlHead, sources, Harness, control.Claude);
             cancellation.Token.ThrowIfCancellationRequested();
             if (!await ledger!.RefreshAsync(cancellation.Token).ConfigureAwait(false))
                 throw new BaselineEvidenceException(BaselineControlAudit.NotReported);
@@ -101,16 +103,19 @@ public sealed partial class LiveWorkspaceSession
             {
                 cancellation.Token.ThrowIfCancellationRequested(); ObjectDisposedException.ThrowIf(closed, this);
                 baselineSources = sources;
-                baselineStatus = new(BaselineGenerationState.AwaitingSourceInspection, Importer: importer, Control: control,
+                baselineStatus = new(BaselineGenerationState.AwaitingSourceInspection, Importer: importer.Copilot, Control: control.Copilot,
                     ImporterVersions: sources.Count(source => source.Role == CodingRole.Importer),
-                    ControlVersions: sources.Count(source => source.Role == CodingRole.Control), ControlAudit: BaselineControlAudit.NoViolationInRetainedEvidence);
+                    ControlVersions: sources.Count(source => source.Role == CodingRole.Control), ControlAudit: BaselineControlAudit.NoViolationInRetainedEvidence,
+                    ImporterCli: importer.Claude, ControlCli: control.Claude);
             }
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
             SetBaseline(new(BaselineGenerationState.Unconfirmed, stage,
-                importerStarted ? coding?.ImporterExecution : null, controlStarted ? coding?.ControlExecution : null,
-                ControlAudit: error is BaselineEvidenceException evidence ? evidence.Audit : BaselineControlAudit.NotReported));
+                importerStarted ? Execution(CodingRole.Importer).Copilot : null, controlStarted ? Execution(CodingRole.Control).Copilot : null,
+                ControlAudit: error is BaselineEvidenceException evidence ? evidence.Audit : BaselineControlAudit.NotReported,
+                ImporterCli: importerStarted ? Execution(CodingRole.Importer).Claude : null,
+                ControlCli: controlStarted ? Execution(CodingRole.Control).Claude : null));
         }
         catch (Exception error) { completion.TrySetException(error); return; }
         completion.TrySetResult(BaselineStatus);
