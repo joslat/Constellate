@@ -1,0 +1,82 @@
+{
+    "Commit":  "5f71a04ea415439351cad322caf0199ceabd524e",
+    "Repository":  "Constellate",
+    "License":  "Apache-2.0",
+    "LicensePath":  "LICENSE",
+    "LicenseBlob":  "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "SourceFileCount":  7,
+    "Files":  [
+                  {
+                      "SourcePath":  "src/Constellate.Store.Relate/RelateMindStore.cs",
+                      "FileName":  "RelateMindStore.cs",
+                      "Blob":  "d85756e9fcea111b03864694ab26488e0157934b",
+                      "Sha256":  "ADE1197AF919C3D79FE1B36DA53599F9EAFC85AD17EB90CA5AD7A9DB9742C5FF",
+                      "Bytes":  13607,
+                      "Resource":  "LegacyV1.Source.RelateMindStore.cs"
+                  },
+                  {
+                      "SourcePath":  "src/Constellate.Store.Relate/LedgerProjection.cs",
+                      "FileName":  "LedgerProjection.cs",
+                      "Blob":  "dae304bd9747d96b9f2999dab9b21859138f0c08",
+                      "Sha256":  "277C73CCDB24462DA4650E6B6A4007EB8EFC762B4C103ECE2168ABCA4449BC0F",
+                      "Bytes":  21604,
+                      "Resource":  "LegacyV1.Source.LedgerProjection.cs"
+                  },
+                  {
+                      "SourcePath":  "src/Constellate.Store.Relate/LedgerCommands.cs",
+                      "FileName":  "LedgerCommands.cs",
+                      "Blob":  "bcc7661c2d34e4f330a423cddb2352fa4b244015",
+                      "Sha256":  "6486FCCD7D3AABE2427A7EF04EAB63BEE95847F0EA44E2E92C3312B5EC1E2859",
+                      "Bytes":  7090,
+                      "Resource":  "LegacyV1.Source.LedgerCommands.cs"
+                  },
+                  {
+                      "SourcePath":  "src/Constellate.Store.Relate/LedgerReads.cs",
+                      "FileName":  "LedgerReads.cs",
+                      "Blob":  "1e89ee5a1e2b91dbc82aee26b6fb33515c5266ac",
+                      "Sha256":  "30820D1DBFAB814DE65E3879265EE0DFE6003840CDC1AE2850FC063412D9E84C",
+                      "Bytes":  7436,
+                      "Resource":  "LegacyV1.Source.LedgerReads.cs"
+                  },
+                  {
+                      "SourcePath":  "src/Constellate.Store.Relate/MindExport.cs",
+                      "FileName":  "MindExport.cs",
+                      "Blob":  "a0d2023e78130398b2a24cc1ab216dffd1a6ab3a",
+                      "Sha256":  "90F1B46B998C2F2F8416D14CE77E9FC381884ADA255528B0EC026BFAE6AC8577",
+                      "Bytes":  12078,
+                      "Resource":  "LegacyV1.Source.MindExport.cs"
+                  },
+                  {
+                      "SourcePath":  "src/Constellate.Store.Relate/RelateProcess.cs",
+                      "FileName":  "RelateProcess.cs",
+                      "Blob":  "6f273c2df615f56a1fd42993175d25d669169c88",
+                      "Sha256":  "10AA419656899C21D7B4E8644D0E45E66ECC71AAE8EA3E84DDFB1F5534D5B791",
+                      "Bytes":  5621,
+                      "Resource":  "LegacyV1.Source.RelateProcess.cs"
+                  },
+                  {
+                      "SourcePath":  "src/Constellate.Store.Relate/WorkspaceBootstrap.cs",
+                      "FileName":  "WorkspaceBootstrap.cs",
+                      "Blob":  "377375f9759db92b8d759c6f2ce1e7126386b22b",
+                      "Sha256":  "D259287CE6E9364C9FD2B02F8662D7D64FAADD83D86E9817E2B8D9D0B5B709B6",
+                      "Bytes":  3231,
+                      "Resource":  "LegacyV1.Source.WorkspaceBootstrap.cs"
+                  },
+                  {
+                      "SourcePath":  "src/Constellate.Contracts/schema.cypher",
+                      "FileName":  "schema-v1.cypher",
+                      "Blob":  "f4357c42160cbd55f6227d458290031984a12ff3",
+                      "Sha256":  "2E46CC5C5E988FE52201C30A7E1EA284ED360E37112EE04C53130BD00496935B",
+                      "Bytes":  1617,
+                      "Resource":  "Constellate.Store.Relate.schema.cypher"
+                  },
+                  {
+                      "SourcePath":  "tools/relate/releases.json",
+                      "FileName":  "releases-v1.json",
+                      "Blob":  "beb3a8862311e2eaf14612aab00bc5f177d4c4af",
+                      "Sha256":  "48E92C68F34DC6CE6FEFFD9B780A17F6850CA8B9DAE0430A4BB75EB4428F57E0",
+                      "Bytes":  779,
+                      "Resource":  "Constellate.Store.Relate.releases.json"
+                  }
+              ]
+}

@@ -192,3 +192,46 @@ schedule control. Full Store and integrated/platform acceptance are still pendin
 The same independent reviewers now inspect Root's Host clone test at frozen source SHA-256
 B550B546C1AC584FA09FE4727A187F7F5F75D7E50E9FC2199C8A1618C0EBCE85. App original 29595 still
 owns the only runtime slot. Source review and static Git checks do not run another build/test.
+
+## Host review correction and App candidate
+
+Both Host reviewers identify one required Medium test-oracle finding at the old
+RealLedgerFlowTests.cs:203–206. The absence query filtered on `n.workspace`, but Session, Check,
+Artifact, Packet and LedgerApproval do not have that property. Its earlier zero could not
+establish their absence. No production defect is asserted. Root removes that filter in the
+isolated clone store and reuses the same fixed query after the actual fresh session/tool call:
+zero before, four afterward (Session, Packet and two SceneEvents). The positive control makes
+those property-less types visible to the tested predicate.
+
+Both source rechecks close without remaining required findings at SHA-256
+9755F5E4F62CBF98056C4AD752322C563E6AC09D1B63FB6F691D711F043BE02B. Original 44966 uses the
+same targeted command with unique `clone-integration-v3` paths and terminates exit 0:
+2 passed, 0 failed, 0 skipped in 32 seconds. Root independently verifies Completed, both
+individual Passed outcomes, zero errors/timeouts/notExecuted, saved exit 0 and equal pre/current
+source hashes. Earlier v2 remains evidence for its narrower scope. No production code changed.
+
+App original 29595 is now terminal, exit 0: 18 individual Passed outcomes, 0 failed/skipped and
+zero errors/timeouts/notExecuted. Root independently reads its saved TRX and exit. Author freeze
+e74af922f1e135621a0164c3b2121c053854edde has exactly three owned paths; tested C# hashes are
+unchanged and only the component note changes after execution. Both final App reviews are
+active. Design flags a required privacy correction in the new freshness helper: Assert.Empty
+on intersected bearer strings could print a reused secret if that regression occurs. Replace it
+with a Boolean overlap assertion and fixed failure label after the frozen-source review ends.
+This is a test-diagnostic finding, not a reported bearer leak or production defect.
+
+The reviewed Store candidate is applied to Main without committing. Root verifies all 19 paths
+match 973d9fc and all nine historical asset SHA-256 values match provenance. `docs/reuse.md`
+discloses each historical path, first-party Apache-2.0 licence, commit/blob provenance, unchanged
+bytes and current-dependency limits in the same pending integration change. Both Host reviewers
+also check that disclosure without findings.
+
+Root full Store original 91732 holds the sole runtime slot. It restores/builds the nested fixture
+and starts the complete Store component, with no concurrent App/Host runtime. Exact command:
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release -m:1 --logger "trx;LogFileName=store-r8-full-v1.trx" --results-directory .relate/stable-reopen/store-full --logger "console;verbosity=minimal"
+```
+
+Unique log/TRX/exit and source-hash manifests use `.relate/stable-reopen/store-full/`.
+No complete result is claimed while the original operation is live. Full App/Host/solution,
+current-source platform checks and final B7/workflow acceptance remain pending.

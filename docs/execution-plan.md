@@ -20,10 +20,12 @@ now passes both cases, including actual approval, publication, offline Git clone
 restoration and a fresh authenticated MCP read. Store verification passes 22 cases, including
 11 new cases and the actual historical writer's refusal after migration; its frozen candidate
 973d9fc closes both independent source reviews without required findings. The read-fence test's
-observed-scheduling coverage limit is retained in the report. Host source reviews are active.
-App's previous run was 17 passed /
-1 failed because the new test compared capture time with approval time. Its corrected clock
-oracle and valid divergent-source fixture are running in original 29595. Production is unchanged.
+observed-scheduling coverage limit is retained in the report. Host reviews close after correcting
+a property-filtered absence oracle and adding its positive control; the corrected targeted run
+44966 passes 2/0. App's corrected clock oracle and valid divergent-source fixture pass 18/0 in
+original 29595; its frozen three-path candidate is in both reviews, with a required test-diagnostic
+privacy correction identified. Full Store original 91732 is running on the reviewed Main handoff.
+Production is unchanged.
 Full component, integrated and platform acceptance for this R8 checkpoint remain pending.
 
 | Checkpoint | Current acceptance | Next work |

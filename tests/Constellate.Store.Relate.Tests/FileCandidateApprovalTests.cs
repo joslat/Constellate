@@ -369,6 +369,79 @@ public sealed class FileCandidateApprovalTests
         return store.RecordAsync(e, Context(e, EventCapabilities.Lifecycle), default);
     }
 
+    [Theory]
+    [InlineData("Imported A.")]
+    [InlineData("Intervening C.")]
+    public async Task ObsoleteBApprovalCannotAdoptTheNewBGenerationAfterARealRecurrence(string intervening)
+    {
+        await using var f = await FileStore.CreateAsync();
+        await f.Repo.WriteMindAsync("Repeated B."); var first = await f.ObserveAsync();
+        var obsolete = Assert.Single((await f.Store.ReadSharedMindStateAsync(default)).FileCandidates);
+        await f.Repo.WriteMindAsync(intervening); await f.ObserveAsync();
+        await f.Repo.WriteMindAsync("Repeated B."); await f.ObserveAsync();
+        var current = Assert.Single((await f.Store.ReadSharedMindStateAsync(default)).FileCandidates);
+        Assert.NotEqual(obsolete.Id, current.Id); Assert.Equal(obsolete.NoteGeneration + 2, current.NoteGeneration);
+        Assert.Equal(obsolete.ExpectedHead, current.ExpectedHead); Assert.Equal(obsolete.ProposedText, current.ProposedText);
+        await WordsAsync(f.Store, "obsolete-generation-human", "A real human sentence cannot revive an obsolete reference.");
+        var before = JsonSerializer.Serialize(await f.Store.ReadSharedMindStateAsync(default));
+        var events = JsonSerializer.Serialize(await f.Store.ReadEventsAsync(0, 100, default));
+        var actualBytes = (await f.Source.CaptureAsync()).ObservedDigest;
+        Assert.Equal(MindStoreError.Conflict, (await Assert.ThrowsAsync<MindStoreException>(() =>
+            f.Store.ApproveRevisionAsync(obsolete.Id, new("obsolete-generation-human"), default))).Error);
+        Assert.Equal(before, JsonSerializer.Serialize(await f.Store.ReadSharedMindStateAsync(default)));
+        Assert.Equal(events, JsonSerializer.Serialize(await f.Store.ReadEventsAsync(0, 100, default)));
+        Assert.Equal("r1", Assert.Single(await f.Store.ListDecisionsAsync(null, default)).Head.Id);
+        Assert.Equal(actualBytes, (await f.Source.CaptureAsync()).ObservedDigest);
+        Assert.Equal(JsonSerializer.Serialize(first.Result), JsonSerializer.Serialize(await f.Store.ReconcileMindAsync(first.Snapshot, first.Context, default)));
+        Assert.Equal(before, JsonSerializer.Serialize(await f.Store.ReadSharedMindStateAsync(default)));
+        await WordsAsync(f.Store, "current-generation-human", "The current generation gets its own actual approval.");
+        var approved = await f.Store.ApproveRevisionAsync(current.Id, new("current-generation-human"), default);
+        Assert.Equal(approved.Id, Assert.Single(await f.Store.ListDecisionsAsync(null, default)).Head.Id);
+        Assert.Equal(current.Id, Assert.Single((await f.Store.ReadEventsAsync(0, 100, default)).Items,
+            row => row.Event.Kind == SceneKind.InputAnswered).Event.Payload.GetProperty("Candidate").GetProperty("id").GetString());
+    }
+
+    [Fact]
+    public async Task ConcurrentLifecycleReadsNeverPlacePendingFileCandidateAtOrAfterItsActualApprovalFence()
+    {
+        await using var f = await FileStore.CreateAsync();
+        await f.Repo.WriteMindAsync("Observed file B."); await f.ObserveAsync();
+        var candidate = Assert.Single((await f.Store.ReadSharedMindStateAsync(default)).FileCandidates);
+        await WordsAsync(f.Store, "fenced-file-human", "  Actual file approval.\r\nExact words.  ");
+        var before = await f.Store.ReadSharedMindStateAsync(default);
+        var approval = f.Store.ApproveRevisionAsync(candidate.Id, new("fenced-file-human"), default);
+        var reads = Enumerable.Range(0, 8).Select(_ => f.Store.ReadSharedMindStateAsync(default)).ToArray();
+        await Task.WhenAll(reads.Cast<Task>().Append(approval));
+        var approved = await approval;
+        var canonical = (await f.Store.ReadEventsAsync(0, 100, default)).Items;
+        var actual = Assert.Single(canonical, row => row.Event.Kind == SceneKind.InputAnswered);
+        Assert.Equal(approved.Id, actual.Event.Payload.GetProperty("Revision").GetProperty("id").GetString());
+        foreach (var read in reads)
+        {
+            var snapshot = await read;
+            Assert.Equal(snapshot.CanonicalSeq, canonical.Count(row => row.Event.Seq <= snapshot.CanonicalSeq));
+            Assert.Equal(JsonSerializer.Serialize(before.ImportedClaims), JsonSerializer.Serialize(snapshot.ImportedClaims));
+            var observed = Assert.Single(snapshot.FileCandidates);
+            var checkpoint = Assert.Single(Assert.Single(snapshot.Sources).Notes, note => note.NoteIdentity == candidate.NoteIdentity);
+            if (snapshot.CanonicalSeq < actual.Event.Seq)
+            {
+                Assert.Equal(before.LifecycleVersion, snapshot.LifecycleVersion);
+                Assert.Equal(MindFileCandidateState.Pending, observed.State); Assert.Equal(candidate.Id, checkpoint.ActiveCandidateId);
+                Assert.Null(checkpoint.Resolution);
+            }
+            else
+            {
+                Assert.Equal(before.LifecycleVersion + 1, snapshot.LifecycleVersion);
+                Assert.Equal(MindFileCandidateState.Resolved, observed.State); Assert.Equal(approved.Id, observed.ResultRevision);
+                Assert.Null(checkpoint.ActiveCandidateId); Assert.NotNull(checkpoint.Resolution);
+                Assert.Equal(approved.Id, checkpoint.Resolution.ResultRevision);
+                Assert.Equal("fenced-file-human", checkpoint.Resolution.Interaction);
+            }
+        }
+        Assert.Equal(approved, Assert.Single(await f.Store.ListDecisionsAsync(null, default)).Head);
+        Assert.DoesNotContain((await f.Store.ReadSharedMindStateAsync(default)).FileCandidates, item => item.State == MindFileCandidateState.Pending);
+    }
+
     private static Task<RecordedEvent> WordsAsync(RelateMindStore store, string id, string text, bool composer = true)
     {
         var at = DateTimeOffset.UtcNow;

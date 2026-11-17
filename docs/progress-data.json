@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "c40a5617032d98ccbc01afc34cc33b01bf896d4ed1e8ef466aad36fa6881b6f3",
-  "updatedAt": "2026-11-17T13:21:58.3080896+00:00",
+  "sourceFingerprint": "b6c4697a07a1e81857258f49462ca1a2bd5574728f1c1ed63d574c9c4068807a",
+  "updatedAt": "2026-11-17T13:26:15.3589149+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 stable reopening acceptance.",
-  "summary": "The recorded loop and file-approval checkpoint are accepted; the live phase remains open. B7 stable reopening is the only active package. Targeted Host tests pass 2/0 and Store tests pass 22/0, including 11 new cases and real historical-writer refusal. Both Store code reviews close without required findings; Host reviews are active. Corrected App tests are running after a 17/1 test-oracle failure and a malformed negative-fixture correction. Baseline 1244c36 passed 1,671 tests locally and on all three CI platforms. C7 and F8 remain blocked.",
+  "summary": "Recorded-loop and file-approval gates are accepted. B7 stable reopening remains the only active package. Store closes both reviews; its full Main component run 91732 is active. Host closes both reviews after an absence-oracle correction and passes 2/0 on corrected source. App targeted tests pass 18/0; final reviews identified a required secret-safe assertion diagnostic correction. Production is unchanged. Baseline 1244c36 / 1,671 tests per platform remains accepted; C7 and F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -151,7 +151,7 @@
     {
       "task": "B7",
       "title": "Finish stable-reopening tests and workflow reviews",
-      "reason": "App original 29595 holds the sole runtime slot for corrected R8 tests. Host 5900 is terminal 2/0 and Store 45156 is terminal 22/0; Store candidate 973d9fc closes both reviews; Host reviews are active. Finish the App result, final reviews, integrated workflow and platform verification before accepting B7. Review usable journeys now and again at each phase exit; no native UI or actual Copilot result is inferred."
+      "reason": "Root full Store original 91732 holds the sole runtime slot. Complete the App review and secret-safe assertion correction, re-review/retest it, then integrate exact reviewed App source. Finish relevant full components, solution/workflow and current-source platform evidence before B7 acceptance."
     },
     {
       "task": "C7",
@@ -168,7 +168,7 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Store core and file-approval changes are accepted at baseline 1244c36 (204 Store tests). New stable-reopening acceptance passes 22 targeted cases, including 11 new cases and the actual old writer refusing a migrated store. Frozen candidate 973d9fc closes both reviews; full component verification is pending. Live recovery, memory/release integration and whole-track acceptance remain open.",
+      "summary": "Store core and file-approval changes are accepted at baseline 1244c36 (204 Store tests). New stable-reopening acceptance passes 22 targeted cases, including 11 new cases and the actual old writer refusing a migrated store. Frozen candidate 973d9fc closes both reviews; full Main component verification is running as original 91732. Live recovery, memory/release integration and whole-track acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Closed at 973d9fc without required findings; focused 22/0. Low observed-scheduling coverage limit retained; full component/integration/platform checks pending.",
@@ -294,8 +294,8 @@
       "summary": "Host core and file approval are accepted at 1244c36 (210 Host tests in all-platform baseline). Stable-reopening Host tests now pass 2/0, including real publication, offline clone, empty-store restoration and fresh MCP read. Final reviews and full B7/live acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Root Host clone-test review active at B550B546; targeted v2 passes 2/0. Scope closed; final acceptance pending.",
-        "design": "Root Host clone-test design review active at B550B546; shared seed and actual initializer/MCP retained. Production unchanged.",
+        "correctness": "Closed at 9755F5E4 after correcting the runtime-node absence query; corrected Host 44966 passes 2/0. Full component/integration pending.",
+        "design": "Closed at 9755F5E4; shared fixed query has a real Session/Packet/events positive control. Reuse disclosure verified; production unchanged.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
       "tasks": [
@@ -369,7 +369,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "Only active package, spanning Store, Host and App. R8 scope reviews closed. Host v2 passes 2/0; Store 45156 passes 22/0 including 11 new cases, frozen candidate 973d9fc closes both code reviews; Host reviews active. App v3 original 29595 is running corrected timestamp and valid divergent-source fixtures after v2 17/1. Production unchanged. Final reviews, full component/integration/platform evidence and B7/live acceptance remain pending; accepted baseline stays 1244c36 / 1,671 tests.",
+          "detail": "Only active package. Store 973d9fc closes both reviews; full Main Store original 91732 running. Host source 9755F5E4 closes both reviews and corrected run 44966 passes 2/0. App 29595 passes 18/0; frozen e74af922 is in both reviews with a required secret-safe test-diagnostic correction. Final full components/integration/platform and B7/live acceptance remain pending. Baseline 1244c36 / 1,671 tests stays accepted.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -616,11 +616,11 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Recorded views, composer and controlled file-owner approval are accepted at 1244c36 (328 App tests in baseline). Stable-reopening v2 ran 18 cases: 17 passed, 1 failed on a new timestamp oracle. Corrected clock and valid divergent-source fixtures are running as original 29595. Full reviews, native/manual UI and live acceptance remain open.",
+      "summary": "Recorded views and controlled approval are accepted at 1244c36 (328 App tests). Corrected stable-reopening run 29595 passes 18/0. Frozen candidate e74af922 is in both reviews; design requires secret-safe overlap assertion diagnostics before acceptance. Full App, native/manual UI and actual live acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Scope closed; corrected App v3 original 29595 active after v2 17/1. The previous malformed divergent negative is not valid-head rejection evidence.",
-        "design": "Actual App owners and controlled headless interactions retained; no production changes. Final freeze and both implementation reviews pending.",
+        "correctness": "Review active at e74af922; saved 18/0 and source hashes independently verified. Final disposition pending.",
+        "design": "Review active; required privacy finding: intersected bearer values must not be printed on an assertion failure. Correction/re-review pending.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
       "tasks": [

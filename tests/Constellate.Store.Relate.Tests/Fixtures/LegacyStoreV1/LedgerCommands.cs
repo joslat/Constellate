@@ -1,0 +1,110 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Constellate.Contracts;
+using Constellate.Mind;
+using Neo4j.Driver;
+
+namespace Constellate.Store.Relate;
+
+public sealed partial class RelateMindStore
+{
+    public async Task<Packet> ReadDecisionAsync(SessionRef session, string key, CancellationToken ct)
+    {
+        ValidateSessionRef(session);
+        SceneEventValidation.Identifier(key);
+        return await WriteAsync(async tx =>
+        {
+            var harness = await SessionHarnessAsync(tx, session.Session);
+            var revision = await HeadAsync(tx, key) ?? throw Error(MindStoreError.NotFound, "Decision has no head.");
+            var packet = NewId("packet:");
+            var observed = HostEvent(session.Session, harness, SceneKind.ToolReturned, new
+            {
+                tool = "read_decision", key, Packet = new { id = packet }, Revision = new { id = revision.Id }, basis = "tool returned"
+            });
+            await RecordHostAsync(tx, observed, EventCapabilities.ToolDelivery, ct);
+            return new Packet(packet, [revision]);
+        }, ct);
+    }
+
+    public async Task<Revision> ProposeRevisionAsync(SessionRef by, string key, string text, EvidenceRef[] evidence, CancellationToken ct)
+    {
+        ValidateSessionRef(by);
+        SceneEventValidation.Identifier(key);
+        MindPolicy.ValidateText(text);
+        if (evidence is null || evidence.Length > ContractLimits.MaxEvidenceReferences)
+            throw Error(MindStoreError.InvalidInput, "Invalid evidence bounds.");
+        return await WriteAsync(async tx =>
+        {
+            var harness = await SessionHarnessAsync(tx, by.Session);
+            var id = NewId("revision:");
+            var at = DateTimeOffset.UtcNow;
+            var observed = HostEvent(by.Session, harness, SceneKind.InputNeeded, new
+            {
+                Decision = new { key }, Revision = new { id, text, basis = "agent-inferred", state = "proposed", at },
+                PROPOSED_BY = by.Session, SUPPORTED_BY = evidence.Select(item => item.Check).ToArray()
+            }, at: at);
+            await RecordHostAsync(tx, observed, EventCapabilities.Proposals, ct);
+            var row = await Require(tx, "MATCH (r:Revision {id:$id}) RETURN r", id);
+            return RevisionFrom(row["r"].As<INode>(), (await HeadAsync(tx, key))?.Id == id);
+        }, ct);
+    }
+
+    public async Task<Revision> ApproveRevisionAsync(string revisionId, InteractionRef yourWords, CancellationToken ct)
+    {
+        SceneEventValidation.Identifier(revisionId);
+        SceneEventValidation.Identifier(yourWords.Id);
+        var result = await WriteAsync(async tx =>
+        {
+            var words = (await Require(tx, "MATCH (i:Interaction {id:$id}) RETURN i", yourWords.Id))["i"].As<INode>();
+            var provenance = await Rows(tx, "MATCH (e:SceneEvent {workspace:$workspace,interaction:$interaction,composerWords:true}) RETURN e.seq AS seq", new { workspace = options.Workspace, interaction = yourWords.Id });
+            if (words["author"].As<string>() != "you" || provenance.Count == 0)
+                throw Error(MindStoreError.Forbidden, "Approval requires trusted composer-origin words.");
+            var previous = await Rows(tx, "MATCH (a:LedgerApproval {candidate:$candidate,interaction:$interaction}) RETURN a.snapshot AS snapshot", new { candidate = revisionId, interaction = yourWords.Id });
+            if (previous.Count > 0) return JsonSerializer.Deserialize<Revision>(previous.Single()["snapshot"].As<string>())!;
+            var proposal = await Rows(tx, "MATCH (p:LedgerProposal {revision:$candidate}), (r:Revision {id:$candidate})-[:PROPOSED_BY]->(s:Session)-[:RUN_ON]->(h:Harness) RETURN p.key AS key,s.id AS session,h.id AS harness", new { candidate = revisionId });
+            if (proposal.Count != 1) throw Error(MindStoreError.NotFound, "Candidate proposal does not exist.");
+            var issued = await Rows(tx, "MATCH (:Packet)-[:INCLUDES]->(r:Revision {id:$id}) RETURN count(r) AS count", new { id = revisionId });
+            var usedHead = await Rows(tx, "MATCH (r:Revision {id:$id}) WHERE EXISTS { (:Decision)-[:HEAD]->(r) } OR EXISTS { (:Revision)-[:SUPERSEDES]->(r) } RETURN r", new { id = revisionId });
+            var resultId = MindPolicy.ShouldCreateApprovalRevision(usedHead.Count > 0, issued.Single()["count"].As<long>() > 0) ? NewId("revision:") : revisionId;
+            var interaction = new { id = yourWords.Id, author = "you", text = words["text"].As<string>(), at = Date(words["at"]) };
+            var at = DateTimeOffset.UtcNow;
+            var source = "host:approval:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(revisionId + "\0" + yourWords.Id))).ToLowerInvariant();
+            var observed = HostEvent(proposal[0]["session"].As<string>(), HarnessValue(proposal[0]["harness"].As<string>()), SceneKind.InputAnswered, new
+            {
+                Decision = new { key = proposal[0]["key"].As<string>() }, Candidate = new { id = revisionId },
+                Revision = new { id = resultId, interaction.text, basis = "user-stated", state = "approved", at }, Interaction = interaction
+            }, source, at);
+            await RecordHostAsync(tx, observed, EventCapabilities.Approval, ct);
+            return new Revision(resultId, interaction.text, "user-stated", "approved", at, true);
+        }, ct);
+        await RecoverExportsAsync(ct);
+        return result;
+    }
+
+    private async Task RecordHostAsync(IAsyncQueryRunner tx, SceneEvent observed, EventCapabilities capability, CancellationToken ct)
+    {
+        var context = new EventContext(options.Workspace, observed.Session, observed.Harness, "mind-host", Observed.Observed, capability | EventCapabilities.HostIdentity);
+        ValidateContext(observed, context);
+        await RecordInTransactionAsync(tx, observed, context, ct);
+    }
+
+    private SceneEvent HostEvent(string? session, HarnessId harness, SceneKind kind, object payload, string? source = null, DateTimeOffset? at = null) =>
+        new(0, source ?? NewId("host:event:"), at ?? DateTimeOffset.UtcNow, options.Workspace, session, harness, kind, Observed.Observed, JsonSerializer.SerializeToElement(payload));
+
+    private void ValidateSessionRef(SessionRef session)
+    {
+        SceneEventValidation.Identifier(session.Session);
+        if (session.Workspace != options.Workspace) throw Error(MindStoreError.Forbidden, "Session belongs to another workspace.");
+    }
+    private static async Task<HarnessId> SessionHarnessAsync(IAsyncQueryRunner tx, string session)
+    {
+        var row = await Require(tx, "MATCH (s:Session {id:$id})-[:RUN_ON]->(h:Harness) RETURN h.id AS harness", session);
+        return HarnessValue(row["harness"].As<string>());
+    }
+    private static HarnessId HarnessValue(string id) => id switch
+    {
+        "copilot" => HarnessId.Copilot, "claude-code" => HarnessId.ClaudeCode, "codex" => HarnessId.Codex,
+        _ => throw Error(MindStoreError.DataIntegrityError, "Session has an unknown registered harness.")
+    };
+}

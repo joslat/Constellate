@@ -1,0 +1,10 @@
+RelateMindStore.cs -text
+LedgerProjection.cs -text
+LedgerCommands.cs -text
+LedgerReads.cs -text
+MindExport.cs -text
+RelateProcess.cs -text
+WorkspaceBootstrap.cs -text
+schema-v1.cypher -text
+releases-v1.json -text
+provenance.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

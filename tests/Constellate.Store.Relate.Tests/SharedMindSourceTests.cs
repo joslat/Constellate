@@ -223,7 +223,7 @@ public sealed class SharedMindSourceTests
             await GitAsync("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "-m", "Known mind baseline");
         }
 
-        internal async Task GitAsync(params string[] arguments)
+        internal async Task<string> GitAsync(params string[] arguments)
         {
             var start = new ProcessStartInfo("git") { WorkingDirectory = Checkout, UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardOutput = true, RedirectStandardError = true };
@@ -233,7 +233,7 @@ public sealed class SharedMindSourceTests
             using var process = Process.Start(start) ?? throw new IOException("fixture_git_unavailable");
             var output = process.StandardOutput.ReadToEndAsync(); var error = process.StandardError.ReadToEndAsync();
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            try { await process.WaitForExitAsync(deadline.Token); await Task.WhenAll(output, error); Assert.True(process.ExitCode == 0, "fixture_git_failed"); }
+            try { await process.WaitForExitAsync(deadline.Token); await Task.WhenAll(output, error); Assert.True(process.ExitCode == 0, "fixture_git_failed"); return await output; }
             finally
             {
                 if (!process.HasExited) process.Kill(entireProcessTree: true);

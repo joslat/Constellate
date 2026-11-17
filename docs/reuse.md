@@ -95,3 +95,35 @@ empty-session lifecycle. Its sources/DTO documentation informed fresh isolation,
 cleanup code; no SDK source was copied. The separate SDK/CLI licensing and final notice-retention
 requirements above apply to C as well. The first isolated headless probe created/deleted one empty
 session without a prompt or tools; strict binding failed safely and remains unproven.
+
+## 17 November: first-party historical writer acceptance fixture
+
+The test-only fixture at `tests/Constellate.Store.Relate.Tests/Fixtures/LegacyStoreV1/` imports
+nine unchanged assets from this repository's commit `5f71a04ea415439351cad322caf0199ceabd524e`.
+This is Constellate's own Apache-2.0 source; the original `LICENSE` Git blob is
+`261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64`. No external reference-project file is copied.
+
+| Original source path | Fixture file | Changes |
+|---|---|---|
+| `src/Constellate.Store.Relate/RelateMindStore.cs` | `RelateMindStore.cs` | None |
+| `src/Constellate.Store.Relate/LedgerProjection.cs` | `LedgerProjection.cs` | None |
+| `src/Constellate.Store.Relate/LedgerCommands.cs` | `LedgerCommands.cs` | None |
+| `src/Constellate.Store.Relate/LedgerReads.cs` | `LedgerReads.cs` | None |
+| `src/Constellate.Store.Relate/MindExport.cs` | `MindExport.cs` | None |
+| `src/Constellate.Store.Relate/RelateProcess.cs` | `RelateProcess.cs` | None |
+| `src/Constellate.Store.Relate/WorkspaceBootstrap.cs` | `WorkspaceBootstrap.cs` | None |
+| `src/Constellate.Contracts/schema.cypher` | `schema-v1.cypher` | Filename only; bytes unchanged |
+| `tools/relate/releases.json` | `releases-v1.json` | Filename only; bytes unchanged |
+
+The fixture's `provenance.json` records original Git blobs, SHA-256, byte lengths and embedded
+resource names. All nine historical assets retain their exact original blobs. The new test-only
+project compiles the seven source files with a fixed whitelist, a unique assembly name and an
+external alias; schema/release resources retain their original logical names. The outer test
+project excludes the nested source tree from its compile glob. Exact-path attributes preserve
+historical bytes across checkouts. No source is rewritten, stubbed or loaded by a runtime compiler.
+
+The test exercises the actual old writer's positive v1 write, current migration, then the same
+old writer's refusal and unchanged stored facts. It uses current compatible Contracts/Mind and
+the existing Neo4j.Driver 6.3.0 dependency. This proves historical implementation behavior on
+current dependencies, rather than execution of an identical historical release binary. No
+network source fetch, external source path or reference-project execution is introduced.

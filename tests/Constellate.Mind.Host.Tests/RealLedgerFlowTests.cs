@@ -200,9 +200,9 @@ public sealed class RealLedgerFlowTests(ITestOutputHelper output)
         Assert.Equal(humanWords, words.Text); Assert.Equal(capturedAt.ToString("O"), words.At.ToString("O"));
         Assert.Equal(binding.Identity.SourceId, claims.SourceId); Assert.Equal(snapshot.ObservedDigest, claims.SnapshotDigest);
         Assert.Empty(await AllEventsAsync(clonedStore, ct));
-        var (oldRuntime, _, _) = await clonedProcess.Driver.ExecutableQuery(
-            "MATCH (n {workspace:$workspace}) WHERE n:Session OR n:Check OR n:Artifact OR n:Packet OR n:SceneEvent OR n:LedgerApproval RETURN count(n) AS count")
-            .WithParameters(new { workspace = cloneWorkspace }).ExecuteAsync();
+        // This store is isolated; runtime labels such as Session and Packet have no workspace property.
+        const string runtimeNodeCount = "MATCH (n) WHERE n:Session OR n:Check OR n:Artifact OR n:Packet OR n:SceneEvent OR n:LedgerApproval RETURN count(n) AS count";
+        var (oldRuntime, _, _) = await clonedProcess.Driver.ExecutableQuery(runtimeNodeCount).ExecuteAsync();
         Assert.Equal(0L, Assert.Single(oldRuntime)["count"].As<long>());
         var forbidden = await Assert.ThrowsAsync<MindStoreException>(() => clonedStore.ApproveRevisionAsync(approved.Id, new(interactionId), ct));
         Assert.Equal(MindStoreError.Forbidden, forbidden.Error); // Imported author=you is not a new composer capture.
@@ -234,6 +234,8 @@ public sealed class RealLedgerFlowTests(ITestOutputHelper output)
         Assert.Single(actual, item => item.Event.Kind == SceneKind.ToolReturned);
         Assert.All(actual, item => { Assert.Equal(session, item.Event.Session); Assert.Equal(cloneWorkspace, item.Receipt.Workspace); });
         Assert.Empty(originalEventIds.Intersect(actual.Select(item => item.Event.SourceId), StringComparer.Ordinal));
+        var (freshRuntime, _, _) = await clonedProcess.Driver.ExecutableQuery(runtimeNodeCount).ExecuteAsync();
+        Assert.Equal(4L, Assert.Single(freshRuntime)["count"].As<long>()); // Two events plus the actual new Session and Packet.
         output.WriteLine("Controlled portability: actual export/commit/offline Git clone, empty-store imported history and fresh authenticated MCP read; no native Copilot/human recording.");
     }
 
