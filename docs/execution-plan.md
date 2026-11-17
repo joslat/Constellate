@@ -14,8 +14,9 @@ recorded/backend gates are verified; the live phase is active. No whole track is
 App. **Current platform verification is active.** Reviewed correction
 1fe658e28240a24779eb60e9fa55d824086d512e is pushed to approved private main. Original
 CI44049215342 attempt1 runs on that exact SHA: Windows133922502962,macOS133922502489 and
-Linux133922503046. All three jobs are now active; test results are not reported yet.
-Retain these original jobs and keep file approval/reopening work held until this gate passes.
+Linux133922503046. Original Linux completes success: decoded exact-source logs confirm
+11suites/1,624/0/0 plus build0warnings/errors and dashboard freshness. Original Windows/macOS
+remain live. Retain those jobs and keep file approval/reopening held until all platforms pass.
 
 The accepted local correction is reviewed code dde2639 plus note-only55eafd34: affected83,
 complete Store173, both source and handoff reviews, clean Main build96096 and one complete
