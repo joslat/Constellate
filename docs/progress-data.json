@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "0dbb0123b75b9df72a0be28d426dd0d7331e7c5faa0558bc6b398ce08c283312",
-  "updatedAt": "2026-11-17T00:03:34.5729993+00:00",
+  "sourceFingerprint": "ee0d99911a18560d8336125fae8961412d19a796dadfe02d09b874f8ea74d0ee",
+  "updatedAt": "2026-11-17T00:05:01.3288708+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Current phase: live Copilot. B7 diagnostics integrated and locally verified.",
-  "summary": "The recorded phase is verified; the live phase is open. B7 is the only active implementation package. Both reviews close diagnostic-onlyfc4ec1c and its early Windows CI step; Root merge54f1735 builds with0 warnings/errors and passes all6 diagnostics. Production is unchanged. Current CI retains12 Windows Host failures while macOS/Linux1380 pass; changed-source runner evidence is next. C7/F8 remain blocked. No whole track is complete.",
+  "headline": "Current phase: live Copilot. Reviewed B7 diagnostic CI is running.",
+  "summary": "The recorded phase is verified; the live phase is open. B7 is the only active package. Both reviews close its diagnostic-only change; Root affected build has0 warnings/errors and exact diagnostic command6/0/0. Reviewed1999878 is pushed and original CI43984561184 is running on all3 OS, with freshness passed. Production is unchanged; prior Windows12 failures remain unresolved. C7/F8 remain blocked. No whole track is complete.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -116,8 +116,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Obtain Windows runner evidence from reviewed diagnostics",
-      "reason": "Both reviews close; Root integrates the exact two-path candidate at54f1735, affected build0 warnings/errors and exact early-CI command6/0/0. Push changed source and retain the original new CI run. Production is unchanged; no server cause or fix is claimed. Full B7 restore/reopen waits."
+      "title": "Read the original diagnostic CI result and correct a demonstrated cause",
+      "reason": "Reviewed1999878 is pushed. Original CI43984561184 attempt1 has Windows133709255160, macOS133709255117 and Linux133709254644 live; freshness passed on all3. Preserve those jobs and inspect bounded Windows evidence. No cause/fix/platform acceptance is claimed. Full B7 restoration and stable reopen wait."
     },
     {
       "task": "C7",
@@ -332,7 +332,7 @@
           "id": "B7",
           "title": "Non-destructive init and connector configuration",
           "status": "active",
-          "detail": "Windows CI12 Host comparison failures remain. Both independent reviews close diagnostic-onlyfc4ec1c and the early CI step. Root merge54f1735 preserves the exact two-path candidate, builds affected Host with0 warnings/errors and passes the exact diagnostic command6/0/0 under the owner identity. Initial sandbox build was denied its existing Avalonia log. Production is unchanged; changed-source CI is next. Cause/platform/full B7 restore/reopen remain open.",
+          "detail": "Prior Windows CI12 Host comparison failures remain. Both reviews close diagnostic-onlyfc4ec1c and early CI step. Root merge54f1735 builds with0 warnings/errors and exact diagnostics6/0/0 under the owner identity; sandbox build was denied its existing Avalonia log. Reviewed1999878 is pushed; original CI43984561184 attempt1 is live on all3 OS with freshness passed. Production is unchanged. Cause/platform/full B7 restore/reopen remain open.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",

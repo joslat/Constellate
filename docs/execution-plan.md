@@ -54,6 +54,10 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   0 warnings/errors; the exact diagnostic CI command passes6/0/0. Production stays unchanged.
   The initial sandbox build was denied Avalonia's existing log; no ACL/policy change was made.
   Changed-source CI evidence is next; the runner cause and corrected acceptance remain unproved.
+  Reviewed1999878 is now pushed to the approved private main destination. Original
+  [CI43984561184](https://github.com/joslat/Constellate/actions/runs/43984561184), attempt1,
+  is live at that exact SHA: Windows133709255160, macOS133709255117, Linux133709254644.
+  All three pass dashboard freshness; tests/results remain pending. Retain these original jobs.
   [Current permission review](reviews/2026-11-17-inherited-permissions.md),
   [earlier configuration/CI chronology](reviews/2026-11-16-workspace-initialization.md).
   Full B7 still requires `.mind` restoration and stable App store reopening after this repair.
@@ -226,8 +230,8 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Finish the current B7 configuration slice: publish the reviewed, integrated diagnostic-only
-   candidate and early Windows CI step, then obtain changed-source runner evidence.
+1. Finish the current B7 configuration slice: retain original diagnostic CI43984561184 and read
+   its Windows evidence; the reviewed diagnostic-only source/CI change is already pushed.
    Correct only a demonstrated cause, then close platform acceptance before restoration/stable reopen.
 2. C7 remains blocked by the completed fixed-route HTTP402/QuotaExceeded experiment. Resume only
    under changed supported availability with a newly reviewed bounded run; retain all original evidence.

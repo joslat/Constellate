@@ -128,6 +128,8 @@ active; all-platform acceptance stays before `.mind` restoration/stable App star
 Both reviews close diagnostic-onlyfc4ec1c and the early Windows CI prerequisite. Root merge54f1735
 preserves the exact two-path candidate; owner-context affected build0 warnings/errors and the
 exact diagnostic command6/0/0 pass. Production is unchanged; changed-source runner evidence is next.
+Reviewed1999878 is pushed; original diagnostic CI43984561184 attempt1 is live on all3 platforms
+with dashboard freshness passed. Keep those original jobs; no new test/platform result is claimed.
 The first sandbox Git ownership decline was a separate identity restriction. No global trust
 change, broad grant, recursive reset or historical-ACL reconstruction is used. See the
 [current permission review](reviews/2026-11-17-inherited-permissions.md) and

@@ -246,3 +246,12 @@ Independent focused correctness review closes: A-H remain owners spanning sequen
 phases, whole-track flags stay false, B7 stays sole active package and C7/F8 retain explicit
 reason/unblock/evidence fields. Existing dashboard task predecessor/successor graph represents
 those dependencies. This review is read-only; no additional runtime result is claimed.
+
+Root commits the integrated evidence at1999878f3d9e3fa2f15576fbfbc011cb2594e55d. A read-only
+branch check confirms expected prior7c539ed; `git push origin main` exits0 to the approved
+private destination without force. Only the reviewed public diagnostic test/component doc,
+six-line CI step and current evidence/tracker are published. Original
+[CI43984561184](https://github.com/joslat/Constellate/actions/runs/43984561184), attempt1,
+is observed live at the exact pushed SHA: Windows133709255160, macOS133709255117 and
+Linux133709254644. All three pass progress freshness. Retain those original jobs; no new
+Windows classification, full-platform result or full B7 acceptance is claimed yet.
