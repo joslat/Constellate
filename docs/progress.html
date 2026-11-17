@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "be9a66888e8ece0b72c70483943dd5789a9b638bb7802177eeddf2951451fc4a",
-  "updatedAt": "2026-11-17T22:06:29.9225257+00:00",
+  "sourceFingerprint": "4d9d98cb6bb4964bd84c9b3ee78dba710fbaa9032ad268dacbfc1bc7bc5dd60d",
+  "updatedAt": "2026-11-17T22:11:40.7332400+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 active: Claude lifecycle and exact source capture.",
-  "summary": "Goal active; reviewed Claude recorder integrated0840c76. Main1011011 integrated-core original97998 has Release build0warnings/errors; Fixture61 passes and the App suite is active on the same original full run with313 frozen product/config paths. Authored no-window replay follows successful tests. Track D App adapter and Track C opt-in actual-writer helper are source-only within C15 while Root owns the runtime. Recorder142/0/0 and both reviews remain scoped; no new whole-solution/model/source claim. Baseline1766 at969c687 and portable B7/human/live/native UI remain open.",
+  "summary": "Goal active; reviewed Claude recorder integrated0840c76. Main1011011 integrated-core original97998 has Release build0warnings/errors; Fixture61 passes and the App suite is active on the same original full run with313 frozen product/config paths. Authored no-window replay follows successful tests. Track D App adapter is source-only; opt-in writer helpera8edd51 is frozen for review, with both source reviews closed. Controlled tests/model await Root runtime release. Recorder142/0/0 and both reviews remain scoped; no new whole-solution/model/source claim. Baseline1766 at969c687 and portable B7/human/live/native UI remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -688,7 +688,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Recorder accepted/integrated0840c76 after fullHooks142 and both reviews. Integrated Main1011011 original97998: build0warnings/errors, Fixture61 passes, App suite active,313 frozen paths; replay follows. App adapter and opt-in writer helper remain source-only in owned branches. No new actual model/source/story yet.",
+          "detail": "Recorder integrated0840c76 after142 passes and both reviews. Integrated Main1011011 original97998: build0warnings/errors, Fixture61 passes, App suite active,313 frozen paths. Helpera8edd51 is frozen: both source reviews close; tests/model unrun. App adapter remains source-only. Actual source/four-session/human story remains open.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1261,6 +1261,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Opt-in actual-writer helper frozen for review",
+      "detail": "Tests-only a8edd51: six paths, production unchanged. Both source reviews close;23 hashes match. Controlled tests and actual inference are unrun while original97998 holds the runtime. Helper stops before generated-source compilation; App adaptation continues source-only."
+    },
     {
       "title": "Integrated core checks running; App and writer composition proceed",
       "detail": "Original97998 at1011011 builds with0warnings/errors; Fixture61 individual passes verified, App suite active on the same original full run.313 frozen paths, authored no-window replay follows. App and writer helper authors stay source-only. No new whole-solution total/model yet."

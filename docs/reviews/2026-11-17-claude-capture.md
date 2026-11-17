@@ -249,3 +249,15 @@ private receipts/source and owned closure. It must stop before generated-source 
 Root inspects those exact bytes first. The initial qualification may use explicitly synthetic
 Mind setup and cannot stand for the actual four-session or human-composer story. Both candidates
 need independent reviews and their affected checks. No model or native UI has run in this work.
+
+### Opt-in helper frozen for source review
+
+Track C freezes Tests-only candidate a8edd51bbb3c3159639554a2da25bfb9bb566884 from1011011,
+six paths/333additions/9deletions and no production Hooks changes. The helper has explicit
+opt-in/native-file dispatch, synthetic agent-inferred setup through authenticated Host, actual
+production bridge composition and private source/receipt/disposal proof. It stops before source
+compilation/execution. Both correctness and design/privacy source reviews close with no required
+findings. Helper SHA5161D6B094BE51DF2975D3DAF85105467C9611FD5663D7F909EEAD854E1400DD,
+tests SHA3F67508D7343C7F8609C453E9C4AC30E20DDA926323B44C7ECF41A154CC03ED7 and23 paths match
+the frozen manifest in `.relate/claude-source-qualification/source-v1`. Controlled tests and
+actual inference are unrun; the original integrated97998 still owns the runtime slot.
