@@ -113,7 +113,7 @@ public sealed class StandardCliLaunch
             void Config(string key, object value) => Add("--config", key + "=" + JsonSerializer.Serialize(value));
             Config("model_reasoning_effort", "low"); Config("web_search", "disabled"); Config("project_doc_max_bytes", 0);
             foreach (var feature in new[] { "shell_tool", "apps", "plugins", "memories", "multi_agent", "hooks", "view_image", "goals" }) Config("features." + feature, false);
-            Config("skills.bundled.enabled", false); Config("model_providers.openai.request_max_retries", 0); Config("model_providers.openai.stream_max_retries", 0);
+            Config("skills.bundled.enabled", false);
             Config("mcp_servers.constellate.command", options.Dotnet);
             Config("mcp_servers.constellate.args", new[] { options.BridgeAssembly, "bridge", "--connection-env", ConnectionVariable });
             Config("mcp_servers.constellate.env_vars", new[] { ConnectionVariable, TokenVariable });

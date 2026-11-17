@@ -4,7 +4,7 @@ using ModelContextProtocol.Client;
 
 namespace Constellate.Recorder.Hooks.Tests;
 
-/// <summary>Explicit test executable modes only. Never invokes a model or discovers an existing process.</summary>
+/// <summary>Ordinary test discovery uses synthetic modes without a model. A separately authorized explicit opt-in mode can qualify an actual CLI.</summary>
 internal static class SyntheticCliProgram
 {
     public static async Task<int> Main(string[] args)

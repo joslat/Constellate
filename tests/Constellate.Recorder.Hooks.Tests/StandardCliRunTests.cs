@@ -43,6 +43,11 @@ public sealed class StandardCliRunTests
             Assert.Contains("gpt-6.1-sol", args); Assert.Contains("model_reasoning_effort=\"low\"", args);
             Assert.Contains("--ignore-user-config", args); Assert.Contains("read-only", args);
             Assert.Contains("mcp_servers.constellate.enabled_tools=[\"read_decision\"]", args);
+            // Preserve the normal built-in provider/saved login; even a retry-only table overrides a reserved ID.
+            Assert.DoesNotContain(args, value => value.StartsWith("model_provider", StringComparison.Ordinal) ||
+                value.StartsWith("openai_base_url", StringComparison.Ordinal) || value.StartsWith("chatgpt_base_url", StringComparison.Ordinal));
+            Assert.DoesNotContain(args, value => value is "--profile" or "--provider" or "--api-key" or "--base-url" or "--local" or "--oss");
+            Assert.All(start.Environment.Keys, name => Assert.Contains(name, new[] { "PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "USERPROFILE", "HOME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "CODEX_HOME", StandardCliLaunch.ConnectionVariable, StandardCliLaunch.TokenVariable }, StringComparer.OrdinalIgnoreCase));
         }
         if (!OperatingSystem.IsWindows()) Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(launch.Directory));
     }

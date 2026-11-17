@@ -52,7 +52,7 @@ internal sealed class CliMindReadProtocol(StandardCliHarness harness, string key
             if (subtype == "init")
             {
                 if (item.TryGetProperty("model", out var value)) model = value.GetString();
-                if (item.TryGetProperty("plugins", out var plugins) && plugins.GetArrayLength() != 0) throw Invalid();
+                if (item.TryGetProperty("plugins", out var plugins)) CheckBundledPluginMetadata(plugins);
                 if (item.TryGetProperty("tools", out var tools) && tools.EnumerateArray().Any(tool => tool.GetString() is not ("mcp__constellate__read_decision" or "EndConversation"))) throw Invalid();
                 if (item.TryGetProperty("mcp_servers", out var servers) && servers.EnumerateArray().Any(server => Text(server, "name") != "constellate" || Text(server, "status") != "connected")) throw Invalid();
             }
@@ -84,6 +84,20 @@ internal sealed class CliMindReadProtocol(StandardCliHarness harness, string key
         {
             if (item.TryGetProperty("is_error", out var error) && error.GetBoolean() || Text(item, "subtype") != "success") Failed = true;
             completed = true;
+        }
+    }
+
+    private static void CheckBundledPluginMetadata(JsonElement plugins)
+    {
+        if (plugins.ValueKind != JsonValueKind.Array) throw Invalid();
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var plugin in plugins.EnumerateArray())
+        {
+            if (plugin.ValueKind != JsonValueKind.Object || plugin.EnumerateObject().Count() != 3) throw Invalid();
+            var name = Text(plugin, "name");
+            // Observed CLI-bundled provenance only; no capability or absence-of-effects claim.
+            if (name is not ("cc-plugin-agents-md" or "cc-plugin-telemetry" or "cc-plugin-privacy" or "cc-plugin-plugin-authoring") ||
+                Text(plugin, "path") != "builtin" || Text(plugin, "source") != name + "@builtin" || !names.Add(name)) throw Invalid();
         }
     }
 

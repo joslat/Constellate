@@ -25,17 +25,21 @@ allow/deny tool rules. The other three Mind tools are explicitly disallowed. Per
 [Claude CLI reference](https://code.claude.com/docs/en/cli-reference), allowedTools controls
 permission prompting, while bare disallowedTools names remove schemas. EndConversation
 can remain while MCP tools exist. The parser accepts that optional vendor termination
-surface without treating it as a Mind call or packet; no other built-in, foreign MCP or
-plugin surface is accepted. Hook/retry native events fail this bounded qualification.
+surface without treating it as a Mind call or packet. Only the four observed bundled
+plugin provenance tuples described below are accepted as startup metadata. Foreign MCP,
+other tool/plugin surfaces and hook/retry native events fail this bounded qualification.
 
 Codex uses `gpt-6.1-sol`, low reasoning effort, `exec --json --ephemeral`, saved auth with
 `--ignore-user-config`, read-only sandbox, disabled shell/web/app/plugin/memory/agent/hook
-surfaces, and only the private MCP server's read_decision tool. The configured OpenAI
-request/stream retry counts are zero. Neither adapter retries, resumes, falls back,
+surfaces, and only the private MCP server's read_decision tool. The normal built-in
+provider and saved-login route stay unchanged, without provider-table overrides.
+Neither adapter controller retries, resumes, falls back,
 uses a permission bypass, changes global settings or changes managed policy. Managed
 controls retain vendor precedence; excluding unrelated user/project automation does
 not establish that mandatory managed automation is absent. Unexpected reported hooks
 or surfaces stop qualification and require inspection of the private evidence.
+One CLI invocation may perform vendor-native provider rounds/retries; their count is
+not claimed. There is no claim of exactly one HTTP inference request.
 
 Native parsing follows [Claude headless events](https://code.claude.com/docs/en/headless)
 and [Codex JSON events](https://learn.chatgpt.com/docs/non-interactive-mode), with
@@ -102,6 +106,37 @@ under ignored private runtime leaves. Console output is fixed enum/Boolean facts
 exceptions, credentials, native text and rule words are not printed. The probe must exit
 successfully after CLI/bridge/Host/store/Relate disposal as well as packet correlation.
 
+## Retained startup failures and compatibility correction
+
+Root's first actual Claude and Codex probes at frozen `e5c72bf` both exited 1 with
+zero ToolReturned events. Each canonical snapshot grew from two setup events to three
+events, adding only the actually observed CLI SessionStarted. Both remain unqualified;
+bridgeClosed=false is not evidence of graceful bridge disposal.
+
+Claude reported model `claude-sonnet-5-5`, only the private read_decision tool/server,
+and four plugin records: cc-plugin-agents-md, cc-plugin-telemetry, cc-plugin-privacy,
+cc-plugin-plugin-authoring. Each had path `builtin` and source `<same-name>@builtin`.
+The unrelated plugin enabled in user settings was absent. The blanket nonempty-plugin
+guard rejected these bundled records before a Mind read. The compatibility classifier
+permits only these exact tuples, without duplicate records, missing/extra fields or
+provenance changes. This accepts startup metadata only; it grants no new tool, treats
+no plugin as organization-mandatory and claims no absence of internal effects.
+
+The [Claude settings reference](https://code.claude.com/docs/en/settings-reference#disableallhooks)
+distinguishes retained built-in mods from disabled ordinary hooks; its
+[built-in mods documentation](https://code.claude.com/docs/en/plugins/mods/overview#mods-built-into-claude-code)
+identifies agents-md, telemetry and plugin-authoring. Privacy's purpose/mandatory status
+is not established by that table; its exact installed bundled provenance was observed.
+No built-in feature, managed policy or native launch control is disabled by this fix.
+
+Codex's private 217-byte stderr reports that `model_providers` contains reserved built-in
+ID `openai`, which cannot be overridden. The
+[Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
+confirms that restriction. Only the two invalid `model_providers.openai` retry overrides
+are removed. No custom provider, base URL, routing/auth change, automatic fallback or
+controller retry replaces them. These retained failures are startup counterexamples,
+not auth/quota verdicts or proof of serving availability.
+
 ## Verification
 
 Windows normal-owner focused Debug v2:
@@ -144,8 +179,26 @@ and asynchronous noncooperative callbacks prove the bounded uncertainty result a
 same final close remaining pending until the original is deliberately released.
 Cancellation reentry receives that same published close task. Both real Host/bridge
 journeys still pass. All nine before/after hashes match; only this evidence note changes
-afterward. Exact source snapshots, log, exit and TRX remain ignored in the v4 obj leaf.
+afterward before the `e5c72bf` freeze. Exact source snapshots, log, exit and TRX remain
+ignored in the v4 obj leaf. This 48-test evidence belongs to the initial source and
+does not cover the later compatibility classifier/provider correction.
 
-Actual Claude/Codex inference, both final source/helper reviews and C14 acceptance remain
-pending. No native UI, user store, old chat, SDK model,
+Windows normal-owner compatibility full Hooks Release v5 (original 48815, terminal exit 0):
+
+```text
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj --configuration Release --no-restore --logger 'trx;LogFileName=standard-cli-v5-compatibility-release.trx' --results-directory <obj/standard-cli-verification/v5-compatibility-release> --blame-hang-timeout 2m --blame-hang-dump-type none
+Passed 61, failed 0, skipped 0; exit 0; duration 14 s.
+```
+
+All 61 individual TRX outcomes are Passed. The 13 new metadata cases cover the observed
+four bundled tuples, rejection of unknown/malformed/duplicate/changed provenance and
+the requirement for a real native read after startup. Existing Codex launch cases now
+also reject provider/routing/auth selectors and verify the closed environment allowlist.
+All prior lifecycle and real Host/bridge cases still pass. Nine pre/post hashes match;
+this following note-only evidence update leaves all executable/config hashes unchanged.
+Exact source copies, log, exit, TRX and hashes remain ignored in the v5 obj leaf.
+
+Both final changed-source reviews, new changed-source actual probes and C14 acceptance
+remain pending. The v5 test command invokes no actual model mode.
+No native UI, user store, old chat, SDK model,
 source write/full story, B7 repair, C15 work, macOS/Linux execution or hosted CI was run.

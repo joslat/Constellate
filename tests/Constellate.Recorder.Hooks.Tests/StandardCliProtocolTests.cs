@@ -71,6 +71,59 @@ public sealed class StandardCliProtocolTests
         Assert.Null(protocol.Observation);
     }
 
+    [Fact]
+    public void ObservedBundledPluginMetadataDoesNotReplaceTheRequiredNativeMindRead()
+    {
+        var plugins = new[] { "cc-plugin-agents-md", "cc-plugin-telemetry", "cc-plugin-privacy", "cc-plugin-plugin-authoring" }
+            .Select(name => new { name, path = "builtin", source = name + "@builtin" }).ToArray();
+        var protocol = new CliMindReadProtocol(StandardCliHarness.ClaudeCode, "qualification.rule");
+        var frames = Frames(StandardCliHarness.ClaudeCode).ToArray();
+        protocol.Accept(frames[0].Replace("\"plugins\":[]", "\"plugins\":" + Json(plugins), StringComparison.Ordinal));
+        Assert.False(protocol.Failed);
+        Assert.Null(protocol.Observation);
+        foreach (var frame in frames.Skip(1)) protocol.Accept(frame);
+        Assert.Equal(Json(Packet), Json(Assert.IsType<CliMindReadObservation>(protocol.Observation).Packet));
+    }
+
+    [Theory]
+    [InlineData("unknown-name")]
+    [InlineData("user-path")]
+    [InlineData("user-source")]
+    [InlineData("mismatched-source")]
+    [InlineData("missing-name")]
+    [InlineData("missing-path")]
+    [InlineData("missing-source")]
+    [InlineData("not-object")]
+    [InlineData("not-array")]
+    [InlineData("duplicate-record")]
+    [InlineData("duplicate-field")]
+    [InlineData("extra-field")]
+    public void BundledPluginCompatibilityRejectsUnrecognizedOrChangedProvenance(string mutation)
+    {
+        const string name = "cc-plugin-privacy";
+        var record = Json(new { name, path = "builtin", source = name + "@builtin" });
+        var plugins = mutation switch
+        {
+            "unknown-name" => "[" + record.Replace(name, "cc-plugin-unknown", StringComparison.Ordinal) + "]",
+            "user-path" => "[" + Json(new { name, path = "user-installed", source = name + "@builtin" }) + "]",
+            "user-source" => "[" + Json(new { name, path = "builtin", source = name + "@inline" }) + "]",
+            "mismatched-source" => "[" + Json(new { name, path = "builtin", source = "cc-plugin-agents-md@builtin" }) + "]",
+            "missing-name" => "[" + Json(new { path = "builtin", source = name + "@builtin" }) + "]",
+            "missing-path" => "[" + Json(new { name, source = name + "@builtin" }) + "]",
+            "missing-source" => "[" + Json(new { name, path = "builtin" }) + "]",
+            "not-object" => "[null]",
+            "not-array" => record,
+            "duplicate-record" => "[" + record + "," + record + "]",
+            "duplicate-field" => "[" + record.Replace("{", "{\"name\":\"" + name + "\",", StringComparison.Ordinal) + "]",
+            _ => "[" + Json(new { name, path = "builtin", source = name + "@builtin", extra = true }) + "]"
+        };
+        var protocol = new CliMindReadProtocol(StandardCliHarness.ClaudeCode, "qualification.rule");
+        Assert.Equal("standard_cli_protocol_invalid", Assert.Throws<InvalidDataException>(() =>
+            protocol.Accept(Frames(StandardCliHarness.ClaudeCode).First().Replace("\"plugins\":[]", "\"plugins\":" + plugins, StringComparison.Ordinal))).Message);
+        Assert.True(protocol.Failed);
+        Assert.Null(protocol.Observation);
+    }
+
     [Theory]
     [InlineData("server")]
     [InlineData("method")]
