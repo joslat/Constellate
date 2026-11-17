@@ -176,13 +176,9 @@ public sealed partial class RelateMindStore
     }
     private static async Task<string> MindHashAsync(string directory, CancellationToken ct)
     {
-        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        foreach (var file in VaultFiles(directory)
-            .OrderBy(path => Path.GetRelativePath(directory, path), StringComparer.Ordinal))
-        {
-            hash.AppendData(Encoding.UTF8.GetBytes(Path.GetRelativePath(directory, file).Replace('\\', '/') + "\0"));
-            hash.AppendData(await File.ReadAllBytesAsync(file, ct));
-        }
-        return Convert.ToHexString(hash.GetHashAndReset());
+        var files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        foreach (var file in VaultFiles(directory))
+            files.Add(Path.GetRelativePath(directory, file).Replace('\\', '/'), await File.ReadAllBytesAsync(file, ct));
+        return SharedMindSourceBinding.Digest(files);
     }
 }

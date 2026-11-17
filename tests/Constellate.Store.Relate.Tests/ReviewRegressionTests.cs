@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text;
 using Constellate.Contracts;
 using Xunit;
 
@@ -7,6 +8,37 @@ namespace Constellate.Store.Relate.Tests;
 
 public sealed class ReviewRegressionTests
 {
+    [Fact]
+    public async Task VaultRecoveryCannotConfuseDeletedNotesWithTheirBytesAppendedToConfiguration()
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
+        var candidate = await Assumption(fixture, "Initial.");
+        var at = DateTimeOffset.UtcNow;
+        var words = Event(SceneKind.TurnEnded, new { Interaction = new { id = "vault-words", author = "you", text = "Actual sentence.", at } }, at: at);
+        await fixture.Store.RecordAsync(words, Context(words, EventCapabilities.Words | EventCapabilities.ComposerWords), default);
+        await fixture.Store.ApproveRevisionAsync(candidate.Id, new("vault-words"), default);
+        var approval = (await fixture.Store.ReadEventsAsync(0, 100, default)).Items.Last();
+        Assert.Equal(ExportStatus.Succeeded, approval.Metadata.Export);
+        var root = Path.Combine(fixture.Directory, ".mind"); var ignore = Path.Combine(root, ".gitignore");
+        using var collapsed = new MemoryStream();
+        await collapsed.WriteAsync(await File.ReadAllBytesAsync(ignore));
+        var files = Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
+            .Where(path => !Path.GetRelativePath(root, path).StartsWith(".cypherlite", StringComparison.Ordinal) && path != ignore)
+            .OrderBy(path => Path.GetRelativePath(root, path), StringComparer.Ordinal).ToArray();
+        Assert.NotEmpty(files);
+        foreach (var file in files)
+        {
+            await collapsed.WriteAsync(Encoding.UTF8.GetBytes(Path.GetRelativePath(root, file).Replace('\\', '/') + "\0"));
+            await collapsed.WriteAsync(await File.ReadAllBytesAsync(file)); File.Delete(file);
+        }
+        var retained = collapsed.ToArray(); await File.WriteAllBytesAsync(ignore, retained);
+        await fixture.Driver.ExecutableQuery("MATCH (e:SceneEvent {sourceId:$id}) SET e.export='pending'").WithParameters(new { id = approval.Event.SourceId }).ExecuteAsync();
+        await fixture.Store.RecoverExportsAsync();
+        Assert.Equal(ExportStatus.Conflict, (await fixture.Store.ReadEventsAsync(0, 100, default)).Items.Last().Metadata.Export);
+        Assert.Equal(retained, await File.ReadAllBytesAsync(ignore));
+        Assert.All(files, file => Assert.False(File.Exists(file)));
+    }
+
     [Fact]
     public async Task ReplayRetryCannotChangePreservedSequence()
     {
