@@ -49,11 +49,14 @@ Controlled tests use the same helper composition with the existing synthetic CLI
 Host/Relate/production bridge. They cover explicit dispatch/no accidental invocation and both
 qualified/unavailable outcomes with no generated source execution. Their emitted source remains
 synthetic and cannot establish actual-model acceptance. Both read-only helper source reviews
-closed at a8edd51. The first focused Release run compiled and finished9 passed/1 failed/0 skipped:
+closed at a8edd51. The first focused Release run compiled and finished 9 passed/1 failed/0 skipped:
 the controlled success case returned unqualified before CLI creation. Its retained private run
 contains only partial Git initialization, no staged ABI, and no model/source/bridge events. Its
-extra controlled-directory nesting produced a239-character workspace path; ordinary Windows Git
-path limits are the leading setup explanation, not an established product defect. The controlled
-test now uses a shorter private owned parent; its strict proof checks are unchanged. This source
-correction awaits execution. Full Hooks and actual inference remain unrun for this helper. Root
+extra controlled-directory nesting produced a 239-character workspace path. A separate new private
+owned case with that same length and identical initializer arguments/environment exited 1 with a
+filename-too-long error. Its original process/exit/streams all settled without a stop request;
+the failed test directory was untouched. This measures the bounded fixture failure, not general
+production long-path support. The controlled test now uses a shorter private owned parent; its
+strict proof checks are unchanged. This source correction awaits execution. Full Hooks and actual
+inference remain unrun for this helper. Root
 owns serialized runtime and will authorize any actual call only after source closure.
