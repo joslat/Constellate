@@ -1,0 +1,142 @@
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json.Serialization;
+using Constellate.Contracts;
+
+namespace Constellate.Store.Relate;
+
+/// <summary>Trusted local configuration, not a protocol payload or authority selected by note content.</summary>
+public sealed record GitWorkspaceLocation(
+    [property: JsonIgnore] string Checkout,
+    [property: JsonIgnore] string Home,
+    [property: JsonIgnore] string GitDirectory,
+    [property: JsonIgnore] string CommonDirectory,
+    [property: JsonIgnore] string Branch)
+{
+    public override string ToString() => "GitWorkspaceLocation { Validated = true }";
+}
+
+/// <summary>Read-only discovery for the one supported ordinary/linked Git layout. Never invokes repository code.</summary>
+public static class GitWorkspaceDiscovery
+{
+    public static async Task<GitWorkspaceLocation> DiscoverAsync(string directory, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(directory) || directory.Length > 8192 || directory.Any(char.IsControl)) throw Conflict();
+        var requested = Path.GetFullPath(directory);
+        RequireRealPath(requested);
+        if (!Directory.Exists(requested)) throw Conflict();
+        var result = await GitAsync(requested, ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir", "--git-dir"], ct);
+        if (result.Exit != 0) throw Conflict();
+        var lines = Text(result.Bytes).Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r')).ToArray();
+        if (lines.Length != 3 || lines.Any(line => !Path.IsPathFullyQualified(line) || line.Any(char.IsControl))) throw Conflict();
+        var checkout = Path.TrimEndingDirectorySeparator(Path.GetFullPath(lines[0]));
+        var common = Path.TrimEndingDirectorySeparator(Path.GetFullPath(lines[1]));
+        var git = Path.TrimEndingDirectorySeparator(Path.GetFullPath(lines[2]));
+        RequireRealPath(checkout); RequireRealPath(common); RequireRealPath(git);
+        if (!Inside(requested, checkout, allowEqual: true) || Path.GetFileName(common) != ".git" || !Directory.Exists(common)) throw Conflict();
+        var marker = Path.Combine(checkout, ".git"); RequireRealPath(marker);
+        if (Directory.Exists(marker))
+        {
+            if (!SamePath(marker, common) || !SamePath(git, common)) throw Conflict();
+        }
+        else if (File.Exists(marker))
+        {
+            if (!SamePath(Path.GetFullPath(await PointerAsync(marker, "gitdir: ", ct), checkout), git) ||
+                !SamePath(Path.GetDirectoryName(git)!, Path.Combine(common, "worktrees")) ||
+                !SamePath(Path.GetFullPath(await PointerAsync(Path.Combine(git, "commondir"), "", ct), git), common) ||
+                !SamePath(Path.GetFullPath(await PointerAsync(Path.Combine(git, "gitdir"), "", ct), git), marker)) throw Conflict();
+        }
+        else throw Conflict();
+        var symbolic = await GitAsync(checkout, ["symbolic-ref", "--quiet", "HEAD"], ct);
+        var branch = symbolic.Exit == 0 ? Text(symbolic.Bytes).TrimEnd('\r', '\n') : "detached";
+        if (symbolic.Exit is not (0 or 1) || branch.Length == 0 || branch.Any(char.IsControl) ||
+            symbolic.Exit == 0 && !branch.StartsWith("refs/heads/", StringComparison.Ordinal)) throw Conflict();
+        ct.ThrowIfCancellationRequested();
+        return new(checkout, Path.GetDirectoryName(common)!, git, common, branch);
+    }
+
+    internal static async Task<(int Exit, byte[] Bytes)> GitAsync(string checkout, IReadOnlyList<string> arguments, CancellationToken ct,
+        int maxBytes = 32768)
+    {
+        var start = new ProcessStartInfo("git") { UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = checkout };
+        foreach (var key in start.Environment.Keys.Where(key => key.StartsWith("GIT_", StringComparison.OrdinalIgnoreCase)).ToArray()) start.Environment.Remove(key);
+        start.Environment["GIT_CONFIG_NOSYSTEM"] = "1";
+        start.Environment["GIT_CONFIG_GLOBAL"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
+        foreach (var arg in new[] { "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", checkout }.Concat(arguments)) start.ArgumentList.Add(arg);
+        return await ProcessAsync(start, null, maxBytes, TimeSpan.FromSeconds(5), ct, rejectErrors: true);
+    }
+
+    internal static async Task<(int Exit, byte[] Bytes)> ProcessAsync(ProcessStartInfo start, string? input, int maxBytes, TimeSpan timeout, CancellationToken ct,
+        bool rejectErrors = false)
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct); deadline.CancelAfter(timeout);
+        using var child = Process.Start(start) ?? throw Conflict();
+        var stdout = BoundedBytesAsync(child.StandardOutput.BaseStream, maxBytes, deadline.Token);
+        var stderr = BoundedBytesAsync(child.StandardError.BaseStream, 8192, deadline.Token);
+        var write = input is null ? Task.CompletedTask : WriteInputAsync(child, input, deadline.Token);
+        try
+        {
+            await Task.WhenAll(stdout, stderr, write, child.WaitForExitAsync(deadline.Token));
+            deadline.Token.ThrowIfCancellationRequested();
+            if (rejectErrors && (await stderr).Length != 0) throw Conflict();
+            return (child.ExitCode, await stdout);
+        }
+        finally
+        {
+            if (!child.HasExited) child.Kill(entireProcessTree: true);
+            await child.WaitForExitAsync();
+            try { await Task.WhenAll(stdout, stderr, write); } catch { /* Preserve the original failure after joining every owned operation. */ }
+        }
+    }
+
+    private static async Task WriteInputAsync(Process child, string input, CancellationToken ct)
+    {
+        await child.StandardInput.WriteAsync(input.AsMemory(), ct);
+        child.StandardInput.Close();
+    }
+
+    internal static async Task<byte[]> BoundedBytesAsync(Stream stream, int bound, CancellationToken ct)
+    {
+        using var bytes = new MemoryStream(); var buffer = new byte[4096]; int count;
+        while ((count = await stream.ReadAsync(buffer, ct)) != 0)
+        {
+            if (bytes.Length + count > bound) throw Conflict();
+            bytes.Write(buffer, 0, count);
+        }
+        return bytes.ToArray();
+    }
+
+    private static async Task<string> PointerAsync(string path, string prefix, CancellationToken ct)
+    {
+        RequireRealPath(path);
+        if (!File.Exists(path) || new FileInfo(path).Length > 8192) throw Conflict();
+        var text = Text(await File.ReadAllBytesAsync(path, ct)).TrimEnd('\r', '\n');
+        if (!text.StartsWith(prefix, StringComparison.Ordinal) || text.Length == prefix.Length || text.Any(char.IsControl)) throw Conflict();
+        return text[prefix.Length..];
+    }
+
+    internal static void RequireRealPath(string path)
+    {
+        for (var current = Path.GetFullPath(path); current is not null; current = Path.GetDirectoryName(current))
+        {
+            FileAttributes attributes;
+            try { attributes = File.GetAttributes(current); }
+            catch (FileNotFoundException) { continue; }
+            catch (DirectoryNotFoundException) { continue; }
+            if ((attributes & FileAttributes.ReparsePoint) != 0) throw Conflict();
+        }
+    }
+
+    internal static bool SamePath(string first, string second) => string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(first)),
+        Path.TrimEndingDirectorySeparator(Path.GetFullPath(second)), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+    internal static bool Inside(string path, string parent, bool allowEqual = false) => allowEqual && SamePath(path, parent) ||
+        Path.GetFullPath(path).StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(parent)) + Path.DirectorySeparatorChar,
+            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+    internal static string Text(byte[] bytes)
+    {
+        try { return new UTF8Encoding(false, true).GetString(bytes); }
+        catch (DecoderFallbackException) { throw new MindStoreException(MindStoreError.InvalidInput, "Shared-mind source is not valid UTF-8."); }
+    }
+    internal static MindStoreException Conflict() => new(MindStoreError.Conflict, "Shared-mind source could not be verified.");
+}
