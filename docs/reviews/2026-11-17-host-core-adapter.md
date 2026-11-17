@@ -61,3 +61,21 @@ Root preserves old Store branch0c6a845 and prepares its clean worktree on track/
 atcc6edf1 for the next R7 publisher cohort. Its scope is source-bound intent/checkpoint/dirty-vault
 protection, not the next sessionless file-candidate approval increment. App startup remains
 independently assigned within the same B7 package.
+
+## Main pointer platform verification
+
+Reviewed Main2deaf74a19aa9d54efe742e06ea41927440acf95 is pushed without force to the approved
+private main branch. Original CI44016950772 attempt1 starts Windows133817045174,
+macOS133817044946 and Linux133817045279. Retain those jobs; platform acceptance is pending.
+This run includes the central pointer fix and documentation, not the isolated schema2/Core/
+Host adapter/App/publisher implementation. Earlier74bffed platform evidence remains separate.
+
+Decoded original macOS133817044946 and Linux133817045279 logs each confirm the exact pushed SHA,11 suites/1,512passed/
+0failed/0skipped, build0warnings/errors and dashboard freshness. Store78 includes the three
+new pointer cases. Windows is still its original live job; no all-platform result yet.
+
+Root also runs `./demo/replay.ps1 -Verify -Moment Passing` against this Main source. Original
+43956 terminates exit0:21 authored events all have committed receipts and Applied projection,
+onlychat1 is stale, the passing check has24 rows with the expected provenance/exact user words,
+and UiInitialized=false. Owner-context CIM confirms exact Relate child46296 absent. No actual
+Copilot source, native/manual UI or schema2 caller acceptance is inferred from this replay.

@@ -50,6 +50,17 @@ pointer-bound fix212b266 passes13 focused tests and both reviews; isolated Host 
 that fix passes fullHost209/0/0 (original63563). App candidate5ac5147 passes307/0/0, but both
 reviews require source-history composition/origin retention, operational exclusion, private
 new-store directories and a truthful first-rule caption; owner corrections are active.
+Reviewed Main2deaf74 is now pushed to the approved private destination. Original
+[CI44016950772](https://github.com/joslat/Constellate/actions/runs/44016950772) attempt1 is live
+at exact2deaf74a19aa9d54efe742e06ea41927440acf95: Windows133817045174,
+macOS133817044946 and Linux133817045279. This verifies the newer pointer correction; retain
+these original jobs. No new platform result or isolated Core/App/Host acceptance is inferred.
+macOS133817044946 and Linux133817045279 now each complete11suites/1,512passed/0failed/0skipped
+plus build/freshness at the exact pushed SHA. Windows remains its original live job;
+all-platform acceptance waits.
+Current-source authored replay43956 exits0 with21 committed/Applied events, onlychat1 stale,
+the passing24-row check/expected provenance/exact words and UiInitialized=false. Owner-context
+CIM confirms exact Relate child46296 absent. This does not qualify actual Copilot source.
 The Store owner now implements R7 per-source publication in its clean prepared branch; None/file
 approval remains the following increment. Main schema2/caller/platform and full B7 stay open.
 [Contract evidence](reviews/2026-11-17-sessionless-composer-contract.md).
