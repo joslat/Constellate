@@ -25,8 +25,9 @@ fc96283 after verification. Reviewed cfd5678abd8a2d4dc74aa8007dfa3d30db0cbaa4 is
 without force to approved private main. Original CI44057246390 attempt1 runs on that exact SHA:
 Windows133949651345, Linux133949650905 and macOS133949651356. Original Linux now completes
 success: decoded exact-source logs confirm11unique expected suites/1,624/0/0, build0warnings/
-errors and dashboard freshness. Original Windows/macOS remain active with results unreported.
-Retain these originals through terminal; no unchanged rerun is started.
+errors and dashboard freshness. Original macOS133949651356 now confirms the same exact-source
+11suites/1,624/0/0/build/freshness. Only original Windows133949651345 remains active with results
+unreported. Retain it through terminal; no unchanged rerun is started.
 **File-edit composer approval and stable reopening remain held until that gate passes.**
 
 The preceding original CI44049215342 attempt1 at1fe658e28240a24779eb60e9fa55d824086d512e is

@@ -528,6 +528,11 @@ App313, Host209 and Memory1scaffold are included. Windows-only guarded bodies on
 prove native Windows behavior. Original Windows133949651345 and macOS133949651356 remain
 active; retain them through terminal. No all-platform acceptance or later B7 work is inferred.
 
+Original macOS133949651356 now also completes success. Root decodes its log and verifies exact
+cfd5678, all11 unique expected suites/1,624passed/0failed/0skipped, build0warnings/errors and
+progress freshness. Only original Windows133949651345 remains active; retain it through terminal.
+Both Unix results are separate from native Windows evidence and all-platform acceptance.
+
 ## Remaining acceptance
 
 The production correction is integrated; original full82934/1,624 and authored replay62553
