@@ -85,19 +85,29 @@ Do not claim turns, source capture, file execution, full connector support or th
 story from this qualification. If one harness is unavailable, retain its result and replan the
 remaining qualification explicitly rather than silently treating one pass as two.
 
-## C15: Claude Code source capture and the first live story
+## C15: Claude Code capture and controller prerequisite
 
-After C14 and B10 Windows startup/reopening acceptance, add the necessary lifecycle/turn/tool/file observations for four fresh sequential
-Claude sessions. Use the existing fixture interfaces, immutable file digests, host receipts and
-reviewed check runner. Permit only the intended fixture edits under normal harness permissions;
+After C14, B10 Windows startup/reopening and D5 acceptance, add the necessary native lifecycle/
+tool/file observations and controlled coverage for all four Claude roles. Use the existing fixture
+interfaces, immutable file digests, host receipts and reviewed check runner. Permit only the intended fixture edits under normal harness permissions;
 keep source inspection before execution. Missing facts remain not reported. Avoid porting the
 Copilot-specific HTTP gate or all of its SDK abstractions into a different runtime by analogy.
+
+The technical exit is the reviewed recorder and App adapter, controlled four-role coverage,
+integrated checks/authored replay, and one actual bounded writer with exact source receipt/owned
+closure proof and Root byte inspection. That qualification stops before generated-source execution.
+Synthetic setup cannot prove story Chat1's initial-assumption step. Follow the detailed
+[capture brief](C-claude-capture-increment.md); C15 remains active until its own evidence passes.
+
+## Actual first-Claude story after C15
 
 Prove the original sequence: importer reads r1; exporter reads its control rule; recovery measures
 23/24; reviewer proposes; a human approves exact words through the composer; query finds stale
 work; a fresh task-only session reads r2 and fixes the importer; recovery measures 24/24 and the
 selected check traces to the human sentence. Save the actual recording. No scripted rule approval
-is labelled an actual human interaction. A6/B8/C8/D6/E6/H3 consume this same evidence cohort.
+is labelled an actual human interaction. A6/B8/C8/D6/E6 consume this same actual cohort in the
+same live phase. H3 retains the first-live evidence and later frozen-recording obligation. Only
+the complete accepted cohort closes LIVE and unlocks additions; C15 alone does not.
 
 Keep B7's unresolved Windows initialization counterexample visible. Local green does not fix
 that failure, and replacing Actions does not close platform acceptance. B7 and the whole live

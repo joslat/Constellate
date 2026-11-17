@@ -23,7 +23,7 @@ The user's 17 November replan changes the first live harness to Claude Code, wit
 standard-model Codex qualification in the same phase. GitHub Actions is optional runner
 infrastructure; required checks may run locally or on other available environments. See the
 [reviewed bounded package](tracks/C-standard-cli-qualification.md). C14 is isolated Mind-read
-qualification; C15 source/story implementation waits for C14, B10 and D5 acceptance. The
+qualification; C15 capture/controller implementation waits for C14, B10 and D5 acceptance. The
 [explicit Windows-first refinement](reviews/2026-11-17-windows-first-checkpoint.md) keeps full
 portable B7 open before release, instead of coupling every Windows live increment to it. Copilot
 capture C7 and its independent gauge comparison F8 remain later requirements and preserve their
@@ -78,11 +78,11 @@ flowchart TD
     Backend --> CLI[C14: small Claude and Codex Mind-read qualification]
     Backend --> Init[B10: Windows usable startup and stable reopen]
     Init --> Live
-    CLI --> Actual[C15: actual Claude source and four-session run]
+    CLI --> Actual[C15: reviewed capture/controller and one actual writer]
     Init --> Actual
     Init --> Portable[B7: full portable acceptance and incident disposition]
     UI --> Actual
-    Actual --> Cohort[A6/B8/C8/D6/E6: joint live evidence]
+    Actual --> Cohort[A6/B8/C8/D6/E6: actual four-session evidence]
     Cohort --> Live[Live gate: 27 November]
     Comparison --> Claim[Verified Copilot account-match claim]
     Live --> Runs[C10: sub-agents and runs]
@@ -101,7 +101,17 @@ flowchart TD
 These arrows express delivery policy. Within a phase, direct technical predecessors determine
 which components can be worked on safely. Same-run acceptance tasks consume one actual evidence
 set; they do not require one another's whole-task completion in a circular order. For example,
-B6/C6, A6/B8/C15/C8/D6/E6 and G4/D8 are joint verification cohorts.
+B6/C6, A6/B8/C8/D6/E6 and G4/D8 are joint verification cohorts.
+
+C15 is the technical predecessor of the actual live cohort. It requires reviewed recorder/App
+integration, controlled four-role coverage, integrated checks/authored replay and one actual
+bounded writer with exact source receipt/closure proof and Root byte inspection, stopping before
+generated-source execution. Synthetic qualification cannot prove story Chat1's initial-assumption
+step. Then A6/B8/C8/D6/E6 run as one package in the same live phase: genuine human approval,
+23-to-24 recovery, control isolation, stale query, exact-word provenance and saved actual recording
+remain mandatory. H3 consumes first-live recording evidence and retains its later frozen-recording
+obligation. C15 completion alone cannot close LIVE or unlock additions; only the accepted complete
+cohort can. No whole-track, all-harness, portable B7 or native/manual claim follows from C15.
 
 Fixed gates do not move. Optional additions can advance only when verified or explicitly cut
 under the documented cut order. A cut is recorded as such; it is never counted as shipped work.

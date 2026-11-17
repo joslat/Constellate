@@ -261,3 +261,31 @@ findings. Helper SHA5161D6B094BE51DF2975D3DAF85105467C9611FD5663D7F909EEAD854E14
 tests SHA3F67508D7343C7F8609C453E9C4AC30E20DDA926323B44C7ECF41A154CC03ED7 and23 paths match
 the frozen manifest in `.relate/claude-source-qualification/source-v1`. Controlled tests and
 actual inference are unrun; the original integrated97998 still owns the runtime slot.
+
+## Clarified technical milestone and actual cohort boundary
+
+Both independent planning-scope reviews approve a boundary clarification: earlier C15 acceptance
+prose included the whole actual story while the task graph placed that story after C15. C15 now
+means the technical recorder/controller exit: reviewed recorder/App adapter, controlled four-role
+coverage, integrated checks/authored replay, one actual bounded writer with exact receipt/closure
+and Root inspection of immutable bytes, stopping before generated-source execution. This does not
+accept still-pending C15 evidence. Synthetic setup does not prove Chat1's initial-assumption step.
+
+The existing A6/B8/C8/D6/E6 successor tasks form ONE actual four-session package in the SAME live
+phase. Genuine composer words,23-to-24 recovery, independent control, stale query, exact-word
+provenance and saved actual story remain mandatory before LIVE closes or any later addition starts.
+H3 retains both first-live evidence and later frozen-recording duties. No new milestone, contract,
+framework, date change or scope cut is introduced. Full B7/platform/native UI limitations stay open;
+counterexamples reopen affected acceptance. Current brief/dependency graph/task/phase copy are
+updated together; historical evidence scopes stay historical. Reviews are read-only/no execution.
+
+Final concrete mapping reviews close after two Low copy corrections: the older standard-CLI
+brief now separates the C15 technical exit from its successor story, and the current checkpoint
+table labels C15 ACTIVE rather than calling the story C15 planned. Both reviewers find no remaining
+consistency issue. Dashboard Stamp/Check and diff --check pass; no product source/test result is
+created by this clarification.
+
+Integrated97998 meanwhile has eight complete TRX suites with991 individual passes: Fixture61,
+App330,Budget72,Checks31,Contracts249,Memory1scaffold,Host241,Mind6. Root parses all outcomes;
+none are non-Passed. AHP/Hooks/Store and authored replay remain pending on the original operation.
+This is partial verification and does not replace the last complete1766 baseline.

@@ -99,7 +99,8 @@ work. Test counts are evidence of exercised cases, not a completion percentage.
 | Standard-model CLI qualification | C14 accepted: both actual Mind reads, both reviews, Main build/Hooks73/replay | Preserve scoped evidence |
 | Windows startup/reopen B10 | Accepted at969c687: all12R8, both reviews, fullWindows1766/0/0/build/replay/297stable hashes | C15 is now eligible; preserve the Windows-only scope |
 | Full portable startup/reopen B7 | OPEN; earlier Unix1685/0 and hosted Windows refusal retained | Current native OS proof and explicit incident disposition before H6 release |
-| Actual first-harness story | C15 planned on Claude Code, after C14/B10/D5 | Actual source, genuine composer approval, checks and saved joint live run |
+| Claude capture/controller C15 | ACTIVE; recorder reviewed/integrated, App adapter and actual writer qualification pending | Reviewed App, controlled four-role coverage, integrated checks/replay and one inspected actual source receipt/closure |
+| Actual first-harness story | Planned joint A6/B8/C8/D6/E6 cohort AFTER C15 technical acceptance, within the same live phase | Genuine composer approval,23-to-24 checks,control,stalequery,provenance and saved actual story; H3 also retains frozen-recording duties |
 | Copilot capture / budget comparison | C7 quota failure and F8 independent-reference gap retained | Later Copilot attachment/claim evidence; not the first-Claude gate |
 
 Original local74556 at exact1244c36511bf5761e39060f34e67a67f3892810c passes11unique suites,
@@ -653,8 +654,12 @@ solution test or native/model/UI execution is claimed for this documentation cor
 3. Preserve accepted B10 Windows evidence and both reviews. Keep full portable B7
    and the hosted incident as open before release; Actions is optional. Do not relabel older OS
    execution or the new final-state containment as an explanation of the hosted refusal.
-4. Only after C14/B10/D5 acceptance, implement C15 Claude Code capture and complete/save the actual
-   four-session source/human/check/provenance cohort. No active preparation before those pass.
+4. Finish current C15 technical capture/controller acceptance: reviewed App adapter, controlled
+   four-role coverage, integrated checks/authored replay and one actual bounded writer with exact
+   source/receipt/closure proof and Root byte inspection. Do not execute generated source here.
+   Then run the joint A6/B8/C8/D6/E6 four-session source/human/check/provenance cohort in the same
+   live phase. Preserve H3 first-live evidence and its later frozen-recording requirement. Only
+   full cohort acceptance closes LIVE; C15 alone cannot unlock later additions.
 5. Preserve later C7 Copilot capture and F8 independent account-reference requirements. Their
    failures do not block first-Claude qualification; do not retry unchanged rejected requests.
    Pass the live phase before full sub-agents, worktrees, other-harness attachment or later additions.

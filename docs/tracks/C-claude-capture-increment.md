@@ -95,8 +95,17 @@ terminal and save unique logs/TRX/exits/pre-post source hashes. Both independent
 and fixes/re-review precede actual inference. A single owned standard-model writer qualification
 proves real emitted source/receipt/cleanup; it does not close the full loop.
 
-Full C15/live acceptance still needs the original four-session sequence, control exporter,
-23/24 failure, evidence-backed proposal, genuine exact human composer sentence, stale query,
-fresh task-only r2 fix, 24/24 pass and selected-check provenance to those words, saved as actual
-evidence. A6/B8/C8/D6/E6/H3 share that cohort. Full portable B7 and release/native/manual claims
-remain open. No deadline or core loop requirement is cut by this package.
+C15 is the technical capture/controller milestone. Its exit requires the reviewed recorder and
+App adapter, controlled coverage of all four roles, integrated checks and authored replay, and
+one actual bounded writer with exact source/receipt/owned-closure proof and Root inspection of
+the immutable bytes. That qualification stops before generated-source compilation/execution.
+Synthetic Mind setup cannot prove that story Chat1 created/read its initial assumption.
+
+After C15 passes, A6/B8/C8/D6/E6 consume one actual four-session cohort within the SAME live
+phase. They still require the control exporter,23/24 failure, evidence-backed proposal, genuine
+exact human composer sentence, stale query, fresh task-only r2 fix,24/24 pass and selected-check
+provenance to those words, saved as actual evidence. H3 retains the first-live recording evidence
+and its later frozen-recording obligations; its whole task is not completed by this first run.
+Only acceptance of this full cohort closes the LIVE phase and unlocks later additions. C15-done
+does not mean live/story/all-harness acceptance. Full portable B7 and release/native/manual claims
+remain open. A real counterexample reopens affected acceptance. No date or core requirement is cut.
