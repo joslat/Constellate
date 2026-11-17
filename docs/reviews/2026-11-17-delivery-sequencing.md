@@ -30,3 +30,9 @@ The generator reported eight tracks and69 milestones; freshness reported a curre
 The1498 count in that message is the recorded local full-suite checkpoint; the separate
 cross-platform checkpoint has1509 tests per OS. These are not combined or treated as completion.
 Product tests and native/manual UI checks were not run for this documentation-only change.
+
+Later label clarification: the dashboard's older local1,498-test full-suite proof is now headed
+"Local full-suite checkpoint"; the separate cross-platform panel records newer CI1512.
+This avoids presenting the older local result as the latest full result across all environments.
+Neither count includes isolated unpublished App/Core/publisher results. The static heading
+change is regenerated and freshness/whitespace checked; no product behavior changes.

@@ -55,6 +55,69 @@ UsageRead; it is not counted as a production RED or a weakened schema check.
 | MindPublisherTests.cs | F412E43D7CB68825F8C47F14DD3113AD3327C983EFF74DDFA6FA4F074C2A3482 |
 | StoreBehaviorTests.cs | A6B1E3EBF442DD73DECB6DBBA0C844DB1E7E4A6BCEE2BCA27E943FDB0116F0A4 |
 
+## Full result and required design disposition
+
+Original82341 terminates0:112passed/0failed/0skipped,143.4458seconds between saved TRX run
+timestamps. Root independently reads publisher-full-v5.trx: total112/passed112/failed0/Completed;
+all17 MindPublisherTests cases pass. This is pre-directory-policy-fix evidence, not the final
+candidate's acceptance. No run is repeated solely for a focused label or prose update.
+
+The exact tested candidate is now committed as
+`297ee1853b3d09a750385f3a44127c01611f6310`, basecc6edf1, clean/eight-path scope. Seven tested
+code hashes stay unchanged. MindPublisher.md SHA is
+`7BAB5963D7E2F42921737EA096111467D1AEA3B1EC36778E3C3A0B5CA31B1800`, with the directory-policy
+finding explicitly open. Correctness reviews this immutable commit while the owner repairs
+that finding separately; it does not review changing worktree bytes as accepted source.
+
+Design reviewer lifecycle_design_review verifies all seven code hashes before/after and the
+eight-path/whitespace scope. Intent/checkpoint/retry separation is cohesive with no other
+required design/authority findings. One required Medium/P2 remains: MindPublicationAccess
+captures/applies root and file policies but omits existing relevant subdirectories. A supported
+Unix source .mind0755/Revision0700/note0644 would become traversable after a generated
+Revision0755 directory replaces it. This is source reasoning; the reviewer executes nothing.
+
+The owner committed the tested candidate with this finding open and is making a bounded
+RED-first correction. Preserve/recheck existing relevant ancestor/concept policies on the owned stage
+before file policies; preserve the outer private envelope and avoid post-install setters or
+Host coupling. Restrictive-directory/new-file and late-policy-change regressions are required,
+with supported protected Windows policy and guarded Unix-mode cases. Owner/SACL/xattr handling
+is not silently added. New freeze/current-source full and both final rechecks precede acceptance.
+
+## Consolidated correctness disposition
+
+Correctness reviewer host_caller_correctness verifies immutable297ee18's eight hashes,
+whitespace and saved112/0/0/all17 cases. It confirms the known directory-policy P2 and finds
+one additional required P2 at MindExport41/74/108–150: current Git binding is checked before
+native staging/readback but not revalidated at resumed publication before rename/installed-target
+acknowledgement. Stored identity/path/hash/access alone cannot detect the same checkout
+switching branches with identical vault bytes after IntentCommitted. SharedMindSourceBinding's
+branch-dependent identity would reject that change if checked at the publication boundary.
+
+This is source-backed reasoning, not an executed exploit or a claimed native RED. Owner will
+add the owned branch-switch regression, preserve original approval/receipt/intent and newer
+branch bytes, and allow retry only under the original binding. Both source-bound publication
+and required recovery/ack paths need the immutable selected binding revalidated. No other
+required correctness/privacy findings are established; branching supersession edges already
+survive bounded snapshot/export/exact readback and writes use fixed parameterized values.
+The reviewer runs no builds/tests/repros/UI/model/reference operations. Both repairs are
+consolidated before the next freeze/full/final rechecks; caller integration remains separate.
+
+## Owned repair evidence and supported-layout boundary
+
+Owner subsequently establishes genuine controlled regressions: directory-policy2588 fails1case
+with concept_directory_access_broadened; branch-switch60544 fails3cases at IntentCommitted,
+BeforeRename and BeforeAcknowledgement, each incorrectly Succeeded under changed Git binding.
+Combined repair9113 passes4/0/0 in publisher-review-repairs-green.trx. Root independently reads
+total4/passed4/failed0/Completed. No final full/new freeze is inferred from these four cases.
+
+An owned pinned-adapter check then establishes that clean nested logical notes are accepted.
+The interim relocation guard preserves bytes but returns Conflict; that safe interim outcome
+does not satisfy successful publication for already accepted input. Owner will preserve known
+projection names/layout and place new versions in their known decision/head namespace, with
+relevant ancestor policy. Successful publication/capture/reconciliation with retained privacy
+is required before final freeze. This preserves R2/R7 scope rather than declaring valid nested
+input unsupported. No actual Root store, user data or reference repository is involved.
+
 Only controlled owned repositories and the pinned Relate binary are involved. No actual Root
 store/data/ACL, native Copilot/model/auth/UI, reference project or external publication is exercised
-by these tests. No result is inferred for the expanded cases or Unix behavior on Windows.
+by these tests. No result is inferred for the new directory-repair cases or Unix behavior on Windows.

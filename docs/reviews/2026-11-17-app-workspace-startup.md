@@ -122,3 +122,67 @@ must use the same recorded adjacency where the scalar would discard edges. A bou
 Core-accepted DAG regression covers recipients on both branches and an ordinary approval
 overlay. No Store/Contracts or broader graph framework is added. New freeze, affected/full
 verification and both independent rechecks are required. Correctness runs no tests/builds/repros.
+
+## DAG repair freeze awaiting full and rechecks
+
+Actual accepted-DAG regression59620 fails1case before repair,9.5146seconds: Core accepts the
+three-node fork but App returns no old-branch recipients. One scene-owned immutable adjacency
+and traversal now preserves the full predecessor set through imports and actual approvals.
+Source agreement compares full edge sets; it does not union contradictory histories. Timeline,
+ledger Memory view and compact canvas use that same adjacency; scalar compatibility remains
+only for unique parents.
+
+First affected69783 passes33/fails1 in26.6322seconds solely because the Memory fixture had not
+selected its revision card. That setup is corrected without weakening the requirement. Final
+affected79510 passes47/0/0,exit0,1.4859minutes, including actual stale branches, read-only
+adjacency and the affected views. These are controlled fixture facts, not a live harness run.
+
+Owner freezes `210b9a64446efbb72ac486b5b661aa28778b6d60`, parentd0ecc1e, clean/indexempty and
+diff-check0. Six paths change in this commit; cumulative correction has seven including
+LiveWorkspaceStorage. Final full original91047 is live (--no-build/--no-restore after the
+current affected build), durable workspace-dag-full.trx. Both final rechecks remain required.
+
+| New-commit path | SHA256 |
+|---|---|
+| ReplayDocument.cs | 6902C851F596CD749DD2416A58892B18A66D0FD8ADC20965C4150785EC5C4AA1 |
+| TimelineProjection.cs | 90BECB6B0847697E28C6AC95461DDBC5407BDDCF110C4331B945C5D8D9057FCF |
+| MemoryView.cs | F6C9617F5E61E7E13EB53A69EBBF3468794118499AACB5BC54D39A471E4C22E9 |
+| WorkspaceCanvas.cs | 4D3115B69BACCB3AEFCCD195E491B4A532CC13BF1B4649E06FF1664722F2DC4E |
+| SelectedWorkspaceTests.cs | 90EF328F93E7A85342B96ABAE5E355EFDC73CDB2C2E7CA415DF7BAC4DCCE74D7 |
+| WorkspaceStartup.md | 2C311FAE45E32ADB4678D532FA351ECE8D4E5D08DACB35FB1847BA872E272454 |
+
+No Store/Contracts/Host change, new external API, broader graph framework, actual Copilot or
+native/manual UI action is included. The311 result remains pre-DAG evidence only.
+
+## Exact endpoint guard and closed source rechecks
+
+Original91047 terminates0:312/0/0,4.7449minutes, at210b9a6 before the endpoint repair. Root
+reads its saved TRX total312/passed312/failed0/Completed. Correctness and design agree the DAG
+and original corrections are source-correct, but identify one required canvas P2: any delivery
+outside the displayed predecessor was routed from the current-head position. The existing
+test's generic key did not exercise the import.checkpoint canvas path.
+
+Checkpoint-key real-frame regression61280 fails1case,10.1923seconds: packet1 is drawn although
+its H1 revision is not rendered. The narrow guard draws delivery links only for exact visible
+revision IDs; hidden history stays intact in scene and Timeline. Affected70042 passes23/0/0,
+exit0,13.1421seconds. The owner freezes `3ca5e1a20ddb070010db5fa70642c248ca6ef587`, parent210b9a6,
+clean/indexempty/diff-check0. Exactly three paths change:
+
+| Path | SHA256 |
+|---|---|
+| WorkspaceCanvas.cs | 2E3730677A08E8D0AE8A1A58DBCABE278B346DFD7E7F62CA43877817FA0B8664 |
+| SelectedWorkspaceTests.cs | 385425EC1952B588F338F51A6FB60DCA2CE1F0A4020A1FC090242C6E8D06EC8D |
+| WorkspaceStartup.md | EA72F9246CC81BDFB1A7435580FB00A562BFDF8DB1BBA17DA400DB61EE5DFE55 |
+
+Other cumulative code hashes remain unchanged. Both final correctness and design independently
+verify the seven cumulative hashes, manifest4F12EEED52D41A315CBCBBF8B8821FCF87EB92FB3B57B2C04483D45C1529881F,
+scope and whitespace, read the saved RED/23-pass evidence, and close source review with no
+required findings. Neither reviewer executes tests/builds/UI/runtime. The final current-source
+full run was deliberately held until these rechecks closed; Root now releases the owner to run
+it. Its original handle/result is not yet recorded. Pre-guard312 is not substituted for it.
+Main/platform/B7 and actual Copilot/native acceptance remain separate.
+
+Owner starts final unchanged-source full as original60119 after both source closures, retaining
+that handle. All seven reviewed hashes and clean tree/index match before start. Command uses
+--no-build/--no-restore with normal console and unique workspace-startup-reviewed-full.trx plus
+log/exit files. No source/test edit or terminal result is reported yet.

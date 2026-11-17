@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "c809e502b31313ba5c1dd832948822f9401f0ced0fed7d7cebe548d3c04fe0ab",
-  "updatedAt": "2026-11-17T04:44:45.8955930+00:00",
+  "sourceFingerprint": "fe040fc890a3f3d10f0dcf8c50e6dec724f77edbd6e284219c7ce4a788b3e250",
+  "updatedAt": "2026-11-17T05:05:26.9461765+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 remains the sole active package. Main prerequisites passCI44016950772 at2deaf74: eachOS1,512/0/0/build/freshness plusWindows58. Core92/Host209 local gates close. Appd0ecc1e passes311 but recheck requires preserving branching ancestry; bounded repair/new freeze/full/rechecks follow. R7 publisher code is frozen with full verification/design review active. Main stays schema1; runtime/file approval/reopen/live proof remain open. C7/F8 stay blocked.",
+  "summary": "B7 remains the sole active package. Main prerequisites passCI44016950772 at2deaf74: eachOS1,512/0/0/build/freshness plusWindows58. Core92/Host209 local gates close. App3ca5e1a affected23/both source rechecks pass; final current-source full released. Publisher repairs pass focused4; supported nested-layout success/new freeze/full/rechecks remain. Main stays schema1; runtime/file approval/reopen/live proof remain open. C7/F8 stay blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -117,7 +117,7 @@
     {
       "task": "B7",
       "title": "Finish B7 startup through four explicit checkpoints",
-      "reason": "Prerequisite platform gates pass eachOS1,512; Core92/Host209 local gates close. App311 recheck requires preserving valid branching ancestry, then new freeze/full/both rechecks. R7 publisher code is frozen with full/design active and correctness required. Coherent runtime/publication gates precede file-candidate approval; restart/clone/new-session and integrated platform evidence close B7, not the live phase."
+      "reason": "Prerequisite gates pass eachOS1,512; Core92/Host209 local gates close. App3ca5e1a affected23/both source rechecks pass; final full is released. Publisher directory/Git-binding repairs pass focused4; accepted nested layouts must publish successfully before final freeze/full/rechecks. Runtime/publication integration, file approval and restart/clone proof follow. B7 completion does not close the live phase."
     },
     {
       "task": "C7",
@@ -134,12 +134,12 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Pointer/source/A4/composer gates pass eachOS1,512 at2deaf74. Core92/Host209 local gates close. R7 publisher's first two real regressions are RED then green in durable TRX; broader recovery/metadata cases and reviews remain open. Main stays schema1 until App/caller integration; file-candidate approval follows runtime/publication gates.",
+      "summary": "Main prerequisites pass eachOS1,512; Core92/Host209 local gates close. Publisher297ee18/full112 is pre-repair; directory/Git-binding repair focused4 passes. The pinned adapter accepts nested logical notes, so successful private layout-preserving publication is required before final freeze/full/rechecks. Main stays schema1; file approval follows runtime/publication gates.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "source/A4 platform gates closed; Core92 locally accepted; publisher/integrated callers pending",
-        "design": "source/A4/Core reviews closed; coordinated caller integration active",
-        "report": "reviews/2026-11-17-shared-mind-store.md"
+        "correctness": "R7 two P2s: directory policies and post-stage current Git binding",
+        "design": "R7 required Medium subdirectory-policy preservation; no other required findings",
+        "report": "reviews/2026-11-17-source-bound-publisher.md"
       },
       "tasks": [
         {
@@ -333,7 +333,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "One A/B/D package. EachOS1,512 closes Main prerequisites; Core92/Host209 local gates close. Appd0ecc1e passes311 but requires a bounded branching-ancestry repair/new freeze/full/rechecks. R7 publisher is code-frozen with full/design active; correctness review required. Coherent runtime/publication gates precede file-candidate approval; restart/clone/fresh-session proof closes B7. Actual live-story acceptance remains separate.",
+          "detail": "One A/B/D package. EachOS1,512 closes Main prerequisites; Core92/Host209 local gates close. App3ca5e1a affected23/both source rechecks pass, final full released. Publisher repairs pass focused4; supported nested-layout success/new freeze/full/rechecks remain. Runtime/publication integration, file approval and restart/clone proof follow. Actual live-story acceptance remains separate.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -573,11 +573,11 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Appd0ecc1e passes final311 and source recheck closes the four original findings. One required P2 remains: accepted branching SUPERSEDES ancestry is dropped by scalar projection/traversal. A bounded scene-owned adjacency repair/new freeze/full/both rechecks follows, including affected Timeline/Memory consumers. Main/schema2/platform and actual live acceptance stay open.",
+      "summary": "Final App3ca5e1a preserves DAG history and exact rendered delivery endpoints. Genuine endpoint RED then affected23/0/0; both source rechecks close with no required findings. Final current-source full60119 is live after review closure; pre-guard312 is separate. Main/schema2/platform and actual live acceptance stay open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "four original findings closed; required branching-history P2",
-        "design": "DAG repair/new freeze pending before final recheck",
+        "correctness": "closed at3ca5e1a; no required findings; final full pending",
+        "design": "closed at3ca5e1a; no required findings; final full pending",
         "report": "reviews/2026-11-17-app-workspace-startup.md"
       },
       "tasks": [

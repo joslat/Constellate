@@ -51,8 +51,10 @@ that fix passes fullHost209/0/0 (original63563). App's corrected candidated0ecc1
 source-history composition/origin retention, operational exclusion, private new-store directories
 and a truthful first-rule caption, including the genuine pending-head regression. Stable
 production focused14 and full53451/311 pass. Correctness closes the four original findings but
-requires preserving valid branching ancestry currently dropped by scalar predecessors. App's
-bounded DAG repair, new freeze/full and both rechecks precede integration. Earlier runs remain
+requires preserving valid branching ancestry previously dropped by scalar predecessors. App's
+DAG repair210b9a6 passes affected47/full312. Final endpoint guard3ca5e1a passes affected23 and
+both source rechecks close with no required findings. Final current-source full is released
+after those rechecks; its result precedes local App acceptance/integration. Earlier runs remain
 scoped to their exact source; design acceptance is not inferred.
 Reviewed Main2deaf74 is now pushed to the approved private destination. Original
 [CI44016950772](https://github.com/joslat/Constellate/actions/runs/44016950772) attempt1 completes success
@@ -71,8 +73,8 @@ approval remains the following increment. Main schema2/caller/platform and full 
 | B7 checkpoint | Current state |
 |---|---|
 | Safe configuration and explicit restoration contracts | Prerequisites accepted across all platforms; newer pointer bounds reviewed/local13 |
-| Trusted source loading, reconciliation and schema migration | Core92/Host209 local gates closed; App branching-history repair/new freeze/full/rechecks and coherent Main/schema2 integration pending |
-| Source-bound publication | Store seven-file code freeze; full82341 and design review active, correctness review required |
+| Trusted source loading, reconciliation and schema migration | Core92/Host209 local gates closed; App3ca5e1a source reviews/affected23 close, final current-source full and coherent Main/schema2 integration pending |
+| Source-bound publication | Pre-repair297ee18/full112; directory/Git-binding repair focused4 passes, supported nested-layout successful publication/new freeze/full/final rechecks required |
 | Real file-edit composer approval | Required after runtime and source-bound publication prerequisites |
 | Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
 
