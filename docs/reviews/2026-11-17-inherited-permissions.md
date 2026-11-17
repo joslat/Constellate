@@ -376,3 +376,30 @@ matrix and both real marker-conflict cases bound it. Fixed diagnostic booleans/c
 private-safe; docs retain the unexplained server backup transition and prior sharing/recovery/C
 limits. Reviewers run no tests/runtime actions. Root integration/solution/replay and new runner
 facts remain separate acceptance work; full B7 is not complete.
+
+Root records shared review evidence at00a7c02 and merges8db0736 at1980233b2a3cd8b070bce4dbd84b8c06fc185abd.
+The merge changes exactly the three reviewed paths; comparison with the frozen candidate is
+empty for all three. Original full solution84639 is live under normal owner context:
+
+`dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger "console;verbosity=minimal"`
+
+Retain that original operation. No integrated result, replay or new platform acceptance is
+claimed yet; actual Root ACL/init, SDK/model, UI and reference projects are untouched.
+
+Original integrated84639 terminates0. Root decodes exactly11 suites: Fixture61, App297,
+Budget72, Checks31, Contracts123, Memory1(scaffold), Host167, Mind6, AHP585, Hooks4 and Store64;
+total1,411 passed/0 failed/0 skipped. This proves the current local integrated result at1980233,
+not the server backup correction. The exact full command above is unchanged.
+
+`./demo/replay.ps1 -Verify -Moment Passing` original81814 is live on the pinned Relate binary.
+Retain it; no current replay result/child absence is claimed yet. No actual Root initialization/
+ACL operation, SDK/model inference, native UI or reference-project action runs.
+
+Original replay81814 terminates0. Selected decoded facts: Origin Authored design preview,
+EventCount21, onlychat1 stale, passing row24 check and expected provenance/exact words,
+UiInitialized=false, exact owned Relate ProcessId56912. Separate normal-owner CIM returns
+ExactReplayProcessPresent=false (the first sandbox read-only CIM probe was denied). No replay
+retry follows. The tool truncated a small middle portion of the receipt output, so Root does
+not claim independently decoded all21 Applied details on this invocation. The reported event
+count/stale/check/trace/UI/child facts remain visible and verified. No actual harness/recovery
+execution is claimed. Integrated local acceptance is complete; reviewed changed-source CI is next.

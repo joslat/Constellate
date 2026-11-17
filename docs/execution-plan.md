@@ -77,6 +77,16 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   a final-only unprotected/non-null legacy-to-marker allowance, corroborated by Microsoft automatic
   propagation/control documentation. Owner implements it with negative regressions and fixed
   server flag-delta facts. Plan/recheck/backup comparisons remain strict; server3-to1 stays open.
+  Candidate8db0736 passes82 affected/167 full Host and closes both final independent reviews
+  with no required findings. Root merge1980233 changes exactly its3 reviewed paths, byte-identical
+  to the candidate. Original full solution84639 is live under the normal owner identity; retain
+  it. Integration result, authored replay and changed-source CI remain pending.
+  Original84639 now terminates0:11suites1,411/0/0, Host167. Original authored replay81814
+  is live against pinned Relate; retain it. No current replay or corrected platform acceptance yet.
+  Original replay81814 then exits0: Authored design preview,21events, onlychat1stale, expected
+  passing check/trace/exact words, UiInitialized=false. Separate normal-owner CIM confirms
+  exact child56912 absent; sandbox CIM was denied. Reviewed source/evidence push and new
+  original runner facts are next. This executes no harness or recovery check.
   [Current permission review](reviews/2026-11-17-inherited-permissions.md),
   [earlier configuration/CI chronology](reviews/2026-11-16-workspace-initialization.md).
   Full B7 still requires `.mind` restoration and stable App store reopening after this repair.
@@ -249,8 +259,8 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Finish the current B7 configuration slice: correct the measured final-setter marker transition
-   with negative regressions, then collect precise server flag-delta facts before any backup correction.
+1. Finish the current B7 configuration slice: publish the reviewed integrated final-setter correction
+   (1,411 local tests/authored replay), then collect precise server flag-delta facts before any backup correction.
    CI43984561184 is terminal: Unix1,386 each; Windows diagnostic5/1/0 is partial evidence.
    Correct only a demonstrated cause, then close platform acceptance before restoration/stable reopen.
 2. C7 remains blocked by the completed fixed-route HTTP402/QuotaExceeded experiment. Resume only

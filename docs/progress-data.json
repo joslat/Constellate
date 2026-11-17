@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "8c6f4b65e45e9d310cf135543811ce20a266e1a52ac704a7bed32b63ace9a205",
-  "updatedAt": "2026-11-17T00:20:06.3712122+00:00",
+  "sourceFingerprint": "0c5b0df5c3a365727b48ede3541a06b4339787d22c3c81161b5cbe495dcdbc8a",
+  "updatedAt": "2026-11-17T00:28:15.8002872+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Current phase: live Copilot. B7 correction closes both reviews; integration next.",
-  "summary": "B7 remains sole active package. Frozen8db0736 changes exactly3ownedpaths, passes82affected/167full Host and closes both final reviews without required findings. Integration/solution/replay and changed-source CI are next. Strict preflight/backup conflicts remain; server3-to1 is unresolved. Original CI terminal: Unix1386each; Windows5/1partial. C7/F8/full B7 remain open; no whole track is complete.",
+  "headline": "Current phase: live Copilot. Integrated correction passes1,411 tests and authored replay.",
+  "summary": "B7 remains sole active package. Both reviews close8db0736; Root merge1980233 passes11suites1411/0/0, Host167. Authored replay81814 exits0 with21events, expected stale/provenance facts and owned child absent. Reviewed push/new runner bit evidence are next. Plan/recheck/backup remain strict; server3-to1 unresolved. C7/F8/full B7 remain open; no whole track is complete.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -18,13 +18,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "cb91c73",
+    "revision": "1980233",
     "platform": "Windows",
     "command": "dotnet test Constellate.slnx -c Release --no-restore -m:1 --logger \"console;verbosity=minimal\"",
-    "passed": 1380,
+    "passed": 1411,
     "failed": 0,
     "skipped": 0,
-    "note": "Original Root77427 proves11suites1380/0/0; replay74357 passes21Applied/expectedtrace/UIfalse with child36160 absent. Corrected actual init preserves all5 hashes/restored7-inherited access. Current CI43980860058 ends macOS/Linux1380 each but Windows1368passed/12failed at displaced-ACL comparison; platform acceptance reopens. No unchanged rerun or actual Root ACL reset. Memory1 is scaffold; full B7/actual source remain open.",
+    "note": "Original Root84639 terminates0:11suites1411/0/0, Host167, at reviewed merge1980233. Authored replay81814 exits0:21events, onlychat1stale, expected passing trace/exactwords, UIfalse, exactchild56912 absent. Prior diagnosticCI is Unix1386each/Windows5/1partial. Strict serverbackup3-to1/full B7/actualsource remain open; Memory1 is scaffold.",
     "suites": [
       [
         "Contracts",
@@ -40,7 +40,7 @@
       ],
       [
         "Host",
-        136
+        167
       ],
       [
         "AHP recorder",
@@ -117,7 +117,7 @@
     {
       "task": "B7",
       "title": "Correct the measured final-setter marker and collect precise server flag facts",
-      "reason": "Candidate8db0736 closes both final source/privacy reviews with no required findings; affected82/0/0 and fullHost167/0/0 terminal. Integrate exact3ownedpaths, verify solution/replay, then obtain changed-source runner bit facts. Plan/recheck/backup stay strict; server3-to1 remains unresolved. No Root ACL reset or later-phase work."
+      "reason": "Both reviews close8db0736; Root merge1980233 passes1411/0/0 and authored replay81814 exits0 with exactchild absent. Publish reviewed source/evidence to approved private main, then retain the new original CI run for precise serverflag facts. Plan/recheck/backup stay strict; server3-to1 remains unresolved. No Root ACL reset or later-phase work."
     },
     {
       "task": "C7",
@@ -332,7 +332,7 @@
           "id": "B7",
           "title": "Non-destructive init and connector configuration",
           "status": "active",
-          "detail": "Original Windows133709255160 ends diagnostic5/1/0, fullsuite skipped:displaced inherited3-to1, exact other flagbits unreported. Third controlled native RED proves finalpublisher adds only AutoInherited1024 with exact orderedACLbytes. Both advisors support one final-only unprotected legacysetter allowance; owner implements it with negativecases and precise bitdiagnostics. Plan/recheck/backup staystrict. Unix1386each. Full B7 restoration/stable reopen wait.",
+          "detail": "Reviewed8db0736 fixes only measured finalsetter AutoInherited1024 addition with exact othercontrols/rawACLbytes; strictplan/recheck/backup remain. Root merge1980233 passes1411/0/0 and authored replay exits0 with21events/expectedtrace/childabsent. New diagnostics need changed-source runner evidence for unresolved serverbackup3-to1. Previous Unix1386each/Windows5/1partial stay scoped. Both reviews closed; full B7 restoration/stable reopen wait.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",

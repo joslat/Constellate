@@ -140,6 +140,10 @@ live. Windows platform-specific diagnostic bodies do not execute on macOS.
 Linux133709254644 subsequently completes11suites1,386/0/0 plus build/freshness. All original
 diagnostic CI jobs are terminal. Controlled local legacy fixtures keep displaced metadata exact
 and expose a distinct final-descriptor symptom; they do not yet reproduce server3-to1.
+The final-setter-only correction8db0736 now closes both source reviews and Root merge1980233
+passes1,411/0/0 across11 suites. Authored replay81814 exits0 with21events, expected stale/trace
+facts, no UI and exactchild56912 absent. Strict prepublication/recheck/backup checks remain.
+Reviewed changed-source CI is next for exact serverflag differences; full B7 stays open.
 The first sandbox Git ownership decline was a separate identity restriction. No global trust
 change, broad grant, recursive reset or historical-ACL reconstruction is used. See the
 [current permission review](reviews/2026-11-17-inherited-permissions.md) and
