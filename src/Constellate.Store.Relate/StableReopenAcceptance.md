@@ -47,8 +47,9 @@ preserve historical source/manifest bytes across OS checkouts. No historical C# 
 stubbed or namespace-rewritten; no runtime source fetch/archive extraction/compiler/ALC is added.
 The library uses current compatible Contracts/Mind and existing Neo4j.Driver6.3.0. This exercises
 historical implementation source on today's dependencies, not a byte-identical old release binary.
-Its new project needs ordinary restore once; it adds no package version and no solution entry is
-needed because the existing test project references it. Offline execution needs the normal SDK/
+Its new project needs ordinary restore once and adds no package version. The existing test
+project references it, and ordinary solution membership keeps the selected build configuration
+consistent. Offline execution needs the normal SDK/
 package cache. Root owns the corresponding first-party source-list/licence entry in `docs/reuse.md`.
 
 ## Twelve-case acceptance boundary
@@ -95,3 +96,12 @@ Independent frozen-source reviews, full component/integration/replay and changed
 proof remain required. Root's Host clean-clone and D's App-owner journeys have separate evidence
 and are not claimed here. No actual Root store/profile, SDK/model, reference project or native UI
 was used. The historical unexplained native readback incident is not declared fixed.
+
+Root's initial complete solution run66181 passes1,685 tests, but its build log places the fixture
+under Debug despite the solution's Release command. The earlier standalone full Store run
+uses Release and passes215. After preserving that completed original and all282 unchanged
+source hashes, Root adds one normal solution entry and this explanation. Historical source,
+resources, project and aliased reference remain unchanged. Both wiring reviews and actual
+Release mapping verification are required before treating this correction as accepted; the
+initial passing result is not relabelled as corrected-configuration evidence. Full details are
+in docs/reviews/2026-11-17-stable-reopen-acceptance.md.

@@ -11,31 +11,27 @@ verified; the live Copilot phase remains active. No whole track is signed off. U
 [dependency graph](dependencies.md#delivery-graph) and [interactive task map](progress.html).
 
 **B7 is the only active package. File-edit composer approval is accepted at1244c36.**
-Its separate stable reopen/restart/clone/fresh-session checkpoint is active within this
-same live phase. Later additions still wait for the complete live gate. The
-[bounded R8brief](tracks/B-stable-reopen-acceptance.md) and
-[read-only scope audit](reviews/2026-11-17-stable-reopen-acceptance.md) map all 12 requirements.
-Both scope reviews close without required findings. Targeted Host verification
-now passes both cases, including actual approval, publication, offline Git clone, empty-store
-restoration and a fresh authenticated MCP read. Store verification passes 22 cases, including
-11 new cases and the actual historical writer's refusal after migration; its frozen candidate
-973d9fc closes both independent source reviews without required findings. The read-fence test's
-observed-scheduling coverage limit is retained in the report. Host reviews close after correcting
-a property-filtered absence oracle and adding its positive control; the corrected targeted run
-44966 passes 2/0. App's corrected clock oracle and valid divergent-source fixture pass 18/0 in
-original 29595. Both App reviews close after the required secret-safe diagnostic correction in
-993dd3fe; its three reviewed paths match Main exactly. Full Store original 91732 passes 215/0/0,
-with all 68 source hashes unchanged. Complete solution original 66181 is now running at
-d478433; corrected App330, Fixture61, Budget72, Checks31, Contracts169 and Memory1scaffold
-have passed their component steps, with Host running next. All 282 pre-run source hashes are saved.
-Production is unchanged.
-Full component, integrated and platform acceptance for this R8 checkpoint remain pending.
+Its stable reopen/restart/clone/fresh-session checkpoint remains in the same live phase. Later
+additions wait for the complete live gate. The [R8 brief](tracks/B-stable-reopen-acceptance.md)
+and [evidence/audit](reviews/2026-11-17-stable-reopen-acceptance.md) map all 12 requirements.
+Both correctness/design implementation reviews close for Store973d9fc, Host9755F5E4 and
+App993dd3fe. Original complete solution66181 at d478433 is terminal exit0: all11 expected suites,
+1,685 individual Passed results,0failed/0skipped and all282 pre/post/current source hashes equal.
+Controlled Memory/passing renders were compared with current designs25/21; native/manual UI and
+actual Copilot remain separate. The read-fence scheduling limit and Low search wording are retained.
+
+That complete run exposed a Low build inconsistency: the historical fixture defaulted to Debug
+inside the Release solution. Both independent reviews approve one ordinary solution entry plus
+the corrected evidence note, with immutable code/resources/aliasing unchanged. Actual full Release
+build72922 now uses the fixture's Release path with0warnings/0errors; the affected legacy runtime
+probe passes1/0/0, and all282 revised-source hashes stay equal. Production C# is unchanged.
+Current-source three-platform CI is next; B7 and the live gate remain open until their own exits.
 
 | Checkpoint | Current acceptance | Next work |
 |---|---|---|
 | Runtime, source loading and source-bound publication | Accepted prerequisite at cfd5678 | Preserve its scope/evidence |
 | File-edit composer approval | Accepted1244c36: both reviews, real controlled App-owner flow, complete local1671 and eachOS1671/0/0/build/freshness | Preserve accepted source and retained failures |
-| Stable reopening, restart/clone and fresh sessions | Both reviews close; full Store215/0, targeted Host2/0; integrated solution66181 active | Complete solution, usable-workflow audit and current-source CI before full B7 acceptance |
+| Stable reopening, restart/clone and fresh sessions | Both reviews close; complete local1685/0, Release mapping build0warnings/errors + actual legacy1/0 | Publish reviewed source and verify current-source CI before full B7 acceptance |
 | Actual four-chat Copilot story | C7 blocked by observed quota rejection before tools/source | Changed supported availability and the saved joint live run |
 | Independent budget comparison | F8 independent supported same-account/window reference missing | Obtain and compare the actual reference |
 
@@ -552,9 +548,9 @@ record the 15 November run. These are historical results, not checks rerun on 16
 | Track | State | Prerequisite | Acceptance evidence required |
 |---|---|---|---|
 | A Store | Accepted baseline204 tests; reviewed R8 additions integrated, full215 passes | R8 integrated/platform exit | Live persistence/recovery, later memory integration and release snapshot |
-| B Mind host | Accepted baseline210 Host+6 Mind tests; reviewed clone addition integrated, full B7 open | R8 solution/platform and usable-workflow acceptance | Actual live tool/composer loop plus startup acceptance |
+| B Mind host | Full Host211+Mind6 pass in completed local1685; full B7 open | R8 platform and usable-workflow exit | Actual live tool/composer loop plus startup acceptance |
 | C Recorder |585 AHP+4 helper tests in main; actual source capture blocked | Changed supported availability after observed HTTP402/QuotaExceeded | Real Copilot events, calls/stops and exact file identities |
-| D App | Accepted baseline328 tests; reviewed R8 tests integrated and full App330 passes within active solution66181 | B7 integrated/platform exit; actual model/human interaction | Actual live interaction, remaining views and required visual acceptance |
+| D App | Full corrected App330 passes within completed local1685 | B7 platform exit; actual model/human interaction | Actual live interaction, remaining views and required visual acceptance |
 | E Fixture/checks | Fixture61+Checks31 in accepted main | C7 actual session-produced source | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | F3/F4 implementation and actual App acquisition verified;72 tests | F8 independent display comparison; later hand-over phase | Same-account/window gauge agreement; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
@@ -581,12 +577,12 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Retain and poll original integrated solution 66181 through terminal at reviewed source d478433.
-   Full Store215/0, Host2/0 and all review dispositions remain scoped evidence; do not restart
-   for silence or infer full acceptance. Preserve original failures and the unknown native incident.
-2. If the integrated result passes, verify all per-suite outcomes/source hashes, publish reviewed
-   source to approved private main and inspect the original current-source CI on all three OSes.
-   Finish the twelve-case usable-workflow audit before marking B7 complete.
+1. Preserve completed original66181 (11suites/1685passed,282unchanged files), both wiring reviews,
+   corrected Release build72922 (0warnings/errors) and actual legacy1/0 proof. Commit and publish
+   the reviewed source to the confirmed approved private main destination without force.
+2. Inspect the original current-source CI on all three OSes; verify exact SHA, every suite,
+   build and dashboard freshness. Finish the twelve-case usable-workflow exit before marking B7
+   complete. Preserve original failures and the unknown native incident; no unchanged success retry.
 3. Resume C7 only under changed supported availability with a reviewed bounded actual run. The
    completed HTTP402/QuotaExceeded attempt is retained; an unchanged retry is not progress.
 4. Obtain F8 supported independent same-account/window display evidence when available.

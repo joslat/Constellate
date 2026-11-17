@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "d1baa3781a7a2237364b30d653f6907ecf927e77c614c249fe5b87c2a4106b43",
-  "updatedAt": "2026-11-17T13:42:36.6439872+00:00",
+  "sourceFingerprint": "488a8c4e5b68a0a7537dd15eac3534c19664f6822699c558d5d3a2aff0d2a3e5",
+  "updatedAt": "2026-11-17T13:54:50.9961861+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 stable reopening acceptance.",
-  "summary": "B7 stable reopening remains the only active package. All three code reviews are closed and source is integrated at d478433, with production unchanged. Full Store91732 passes215/0. Complete solution66181 is still running: corrected App330 and Fixture61/Budget72/Checks31/Contracts169/Memory1 pass; Host is next. Current-source CI and full B7 acceptance remain pending. Accepted baseline stays1244c36 /1,671 per platform; C7/F8 remain blocked.",
+  "summary": "B7 stable reopening is the only active package. Original local solution66181 passes all11suites/1,685tests with282 unchanged source hashes. Both implementation and minimal fixture-wiring reviews close. Corrected full Release build72922 has0warnings/errors and actual fixtureRelease output; affected historical-writer probe passes1/0 with282 stable hashes. Production C# is unchanged. Current-source CI is next; full B7/live acceptance remains open and C7/F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -18,13 +18,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "1244c36",
+    "revision": "d478433",
     "platform": "Windows",
-    "command": "dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=file-approval-reviewed-integration\" --results-directory .relate/file-approval-integration/reviewed-full --logger \"console;verbosity=minimal\"",
-    "passed": 1671,
+    "command": "dotnet test Constellate.slnx -c Release --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=stable-reopen-reviewed-integration\" --results-directory .relate/stable-reopen/reviewed-full --logger \"console;verbosity=minimal\"",
+    "passed": 1685,
     "failed": 0,
     "skipped": 0,
-    "note": "Original74556terminatesexit0 at exact1244c36:11unique expected suites/1671individualPassed,0errors/timeouts/notExecuted; all258pre-runfilesunchanged. CI44080447123attempt1 independently verifies1671/0/0 on Windows/macOS/Linux plus build/freshness. Fileapproval checkpoint accepted; earlier10141/1660passed1failed and unknownnativecause remain preserved. Memory1 is scaffold; stable-reopen/fullB7/live acceptance is separate.",
+    "note": "Original66181 terminalexit0:11expected suites/1,685individualPassed,0errors/timeouts/notExecuted,282sourcehashes unchanged. Its historical fixture usedDebug; reviewed one-entry mapping correction then passes fullRelease build0warnings/errors and actuallegacy1/0,282stable revised hashes. No post-wiring whole local rerun claimed. CI still accepted1244c36/1,671; current-sourceCI and B7 exit pending. Memory1 remains scaffold.",
     "suites": [
       [
         "Contracts",
@@ -32,7 +32,7 @@
       ],
       [
         "Store",
-        204
+        215
       ],
       [
         "Mind",
@@ -40,7 +40,7 @@
       ],
       [
         "Host",
-        210
+        211
       ],
       [
         "AHP recorder",
@@ -52,7 +52,7 @@
       ],
       [
         "App",
-        328
+        330
       ],
       [
         "Checks",
@@ -150,8 +150,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Complete integrated R8 solution and platform verification",
-      "reason": "Root complete solution original 66181 holds the sole runtime slot at exact reviewed source d478433. Retain and poll it through terminal; do not restart for quiet output. Verify every suite and all 282 source hashes. Then publish reviewed source to the confirmed private approved main destination and inspect original current-source CI before B7 acceptance. Full Store 91732 is terminal 215/0; all reviews are closed."
+      "title": "Publish reviewed R8 source and verify three-platform CI",
+      "reason": "All local operations are terminal. Complete local1,685/0, both source/wiring reviews, actual corrected Release build0warnings/errors and affected legacy1/0 are verified with stable source hashes. Preserve the original mixed-fixture-configuration scope. Commit/push reviewed source to the confirmed approved private main destination, inspect the original current-source CI and complete B7 exit only from actual evidence."
     },
     {
       "task": "C7",
@@ -168,11 +168,11 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Store core baseline204 tests is accepted. Reviewed R8 candidate 973d9fc matches Main; complete integrated Store run 91732 passes 215/0 with all 68 source hashes unchanged. Both reviews close; low observed-scheduling limit remains recorded. Solution/platform acceptance, actual live recovery, later memory/release integration and whole-track acceptance remain open.",
+      "summary": "Reviewed R8 Store acceptance is integrated; full Store215 passes standaloneRelease and within complete local1,685. The small fixture solution-mapping correction closes both reviews and passes actual full Release build plus legacy1/0 probe. Immutable historical inputs/production unchanged; new-source platform and B7/live/later integration remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Closed at 973d9fc; focused22/0 and full Main215/0. Low observed-scheduling limit retained; solution/platform acceptance pending.",
-        "design": "Closed at 973d9fc without required findings; historical source/resources and exact-path metadata verified. No production changes.",
+        "correctness": "Implementation and two-file wiring reviews closed; fullStore215, complete local1,685 and correctedRelease legacy1/0 verified. Platform pending.",
+        "design": "Implementation and minimal solution-wiring reviews closed. Immutable assets preserved; Low observed-scheduling limit retained. Corrected Release build verified.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
       "tasks": [
@@ -291,10 +291,10 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Host core and file approval are accepted at baseline1244c36 (210 Host tests). Reviewed clean-clone addition passes corrected targeted2/0 and both reviews; complete solution66181 is active on integrated d478433. Full B7/live and whole-track acceptance remain open.",
+      "summary": "Full integrated Host211 and complete local1,685 pass with both reviews closed. Corrected fixture solution wiring passes fullRelease build/affectedlegacy probe. Current-source CI and full B7/live/whole-track acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Closed at 9755F5E4 after correcting the runtime-node absence query; corrected Host 44966 passes 2/0. Full component/integration pending.",
+        "correctness": "Closed at9755F5E4; corrected targeted2/0 and full integrated Host211 pass. Whole solution/platform pending.",
         "design": "Closed at 9755F5E4; shared fixed query has a real Session/Packet/events positive control. Reuse disclosure verified; production unchanged.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
@@ -369,7 +369,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "Only active package. All Store/Host/App review findings closed and source integrated at d478433. Full Store91732 passes215/0 with68 unchanged hashes. Original complete solution66181 is LIVE: corrected App330 plus Fixture61/Budget72/Checks31/Contracts169/Memory1 passed; Host running next. Preserve original and282 source hashes; current-source CI and twelve-case exit remain before B7 acceptance. Production unchanged; C7/F8 still blocked.",
+          "detail": "Only active package. Complete local66181 terminal11suites/1,685Passed and282unchanged hashes. All implementation/wiring reviews closed; normal solution entry corrects historical-fixtureDebug mapping. Actual fullRelease build72922 passes0warnings/errors; affected legacy1/0 and282stable revised hashes. Production unchanged. Current-source CI/twelve-case gate still required; actual live C7/F8 blocked.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -616,7 +616,7 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Recorded views and controlled approval are accepted at baseline1244c36. Reviewed R8 candidate993dd3fe matches Main exactly; full corrected App330 passes within active solution66181. Current controlled Memory/passing renders were compared with designs25/21. Low disabled-search wording is deferred to G1; integrated/platform, native/manual and actual live acceptance remain open.",
+      "summary": "Full corrected App330 and complete local1,685 pass; both reviews close. Controlled Memory/passing renders compared with designs25/21. Low disabled-search wording deferred to G1. Current-source platform/B7, native/manual and actual live acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Closed at993dd3fe; corrected Main App330 individual Passed results verified. Full solution66181 and platform acceptance remain pending.",

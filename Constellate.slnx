@@ -21,6 +21,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Constellate.Contracts.Tests/Constellate.Contracts.Tests.csproj" />
     <Project Path="tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj" />
+    <Project Path="tests/Constellate.Store.Relate.Tests/Fixtures/LegacyStoreV1/LegacyStoreV1.csproj" />
     <Project Path="tests/Constellate.Mind.Tests/Constellate.Mind.Tests.csproj" />
     <Project Path="tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj" />
     <Project Path="tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj" />

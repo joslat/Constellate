@@ -373,3 +373,61 @@ owner/reopen and valid divergent-source cases both pass on the secret-safe corre
 Fixture61, Budget72, Checks31, Contracts169 and Memory1scaffold also pass their component steps.
 Host is running next. The overall original is still LIVE; no full-solution exit or current-source
 platform success is claimed. The source manifest remains the fixed 282-file pre-run snapshot.
+
+Original 66181 subsequently passes full Host211, Mind6, Recorder585 and Hooks4. Root reads all
+ten completed TRX files: exactly 1,470 individual Passed results across ten unique expected
+suites. The final Store component is now running; the overall original remains LIVE.
+
+The solution build log reports LegacyStoreV1 under `bin/Debug` although the overall command
+uses Release. Earlier standalone full Store91732 built that fixture under Release and passed215.
+The fixture is not an explicit solution member; no historical source configuration conditionals
+exist. A bounded read-only design assessment identifies a Low build-consistency correction:
+ordinary solution membership, with no hardcoded configuration or MSBuild override. Installed
+SDK target source is consistent with unmapping an absent referenced project's configuration and
+defaulting it to Debug; an exact causal build trace is not claimed.
+
+Root accepts that correction within its existing shared-wiring ownership. After 66181 is terminal
+and all 282 hashes are verified, add one fixture solution entry and correct the component note's
+“no solution entry needed” wording. Freeze that minimal change for both reviews, then verify
+the real Release solution build and affected historical-writer runtime before new-source CI.
+Immutable historical code/resources and the aliased reference stay untouched. This is not a
+domain defect or invalidation of the actual historical-source proof. Nothing is edited or
+restarted while the original fixed-source run remains live.
+
+## Complete local result and corrected Release wiring
+
+Original 66181 is now terminal exit 0. Root independently verifies all 11 expected suites and
+1,685 individual Passed outcomes, 0 failed/skipped, Completed summaries, zero errors/timeouts/
+aborts/notExecuted, saved exit 0 and all 282 before/after/current source hashes equal. The final
+Store step passes215 in5 minutes39 seconds. `.relate/stable-reopen/reviewed-full/verified-results.json`
+retains the independent summary at d478433. Suite counts are Fixture61, App330, Budget72,
+Checks31, Contracts169, Memory1scaffold, Host211, Mind6, Recorder585, Hooks4 and Store215.
+The original runtime slot is released; it must not be polled or rerun as a live operation.
+
+After that verification, Root adds the single ordinary fixture Project entry to Constellate.slnx
+and corrects the Store component evidence note. Both correctness and design reviewers close
+without findings at solutionSHA B3BDB0BF36E65A5F76CB63B3C6977DD6FB909C2F8C52BB8E7F402B56886B9D9C
+and noteSHA 8C7176E729DB16C3CA0B1576DF4C31CBB308A9F82631385B0F42B5C255A8979E. No fixture
+source/resource/project/alias, package or production change is introduced. No new test suite.
+
+Corrected-config verification runs sequentially in the normal owner context:
+
+```powershell
+dotnet build Constellate.slnx -c Release --no-restore -m:1 --verbosity minimal
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-build --no-restore -m:1 --filter "FullyQualifiedName~LegacyWriterRefusalTests" --logger "trx;LogFileName=release-map-v1-legacy.trx" --results-directory .relate/stable-reopen/release-mapping --logger "console;verbosity=minimal"
+```
+
+Build original72922 terminates exit0 in23.13seconds: Build succeeded,0Warning(s),0Error(s),
+and the actual fixture output is `bin/Release/net10.0/Constellate.Store.Relate.LegacyV1Fixture.dll`.
+The affected runtime terminates directly in chunk e1cf3b, exit0,1passed/0failed/0skipped (4seconds
+tests). Saved TRX has one individual Passed outcome. Both exit files are0. All282 revised-source
+hashes match before/after/current. Compared with the completed1685 source, exactly the solution
+and component note differ. No runtime is left active.
+
+Unique build/test logs, TRX, exit files and manifests are under ignored
+`.relate/stable-reopen/release-mapping/`. The1685 result keeps its original configuration scope;
+it is not relabelled as a post-wiring complete local run. New-source platform CI will exercise
+the complete suite on the corrected solution. The focused post-wiring probe and full build are
+the appropriate affected local checks for this declarative mapping change. Existing authored
+replay69051 still covers identical product C#; no actual Copilot or native/manual acceptance is
+inferred. All12R8 assertions and review dispositions are mapped above; platform/B7 exit is pending.
