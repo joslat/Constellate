@@ -413,3 +413,52 @@ outer process and private proof. It captures one real importer source against la
 Mind setup, then Root inspects immutable bytes. No generated-source execution, human approval,
 full story or native UI is included. App ac705c8's narrow compile-repair source re-reviews also
 close with unchanged prelaunch evidence/source validation; its runtime checks still follow.
+
+Root actual outer original18267 is LIVE from clean recorder sourcecd6aeab, using the tested
+Release helper/production assemblies and explicit native Claude executable. Exact argv, source
+commit,23 before hashes and executed-binary digests are retained in ignored
+`.relate/claude-source-qualification/actual-v1`; scalar log/exit/after hashes are written by that
+same original upon settlement. Root owns/polls it, with all other runtime owners held. No result
+is claimed before original completion and private source/receipt/closure verification.
+
+## Actual Claude writer qualification verified
+
+Root original18267 is terminal exit0, ONE configured Sonnet-low invocation from tested source
+cd6aeab01999475a5de226a23cd1619f063b7a26. Native init reports claude-sonnet-5-5; this is a
+reported label, not independent provider/billing attestation. Real Host/Relate and production
+bridge capture one actual983-byte importer source with full digest
+sha256:462ed7d94ec193dcc5af728859de51beca56f611571a2ffa6bdea81e62894fb9.
+
+Root independently verifies all23 before/after/then-current source hashes, preserved two-event
+synthetic setup prefix, ONE new actual canonical start, ONE Mind delivery, ONE exact Applied file
+receipt, distinct native/canonical session IDs and observed CLI exit. All17 retained frames match
+the native stdout byte splits independently, including every canonical raw digest/length; native
+turn IDs and external tail completeness remain not reported. Original CLI/pipes close, bridge
+identity/creation/exit match, bridge exit0/disposal ACKtrue/no stop, and original CLI/Host/store/
+Relate owners dispose. Private verification result/script/binary digests/argv/log/exits are in
+actual-v1; actual native transcript/source/store remain in the ignored current-user-private case.
+
+Root reads the immutable bytes: expected importer ABI/namespace and pure .NET/state-API calls
+are present. The source uses an index-based cursor and duplicate check; no23/24 or24/24 behavior
+is measured or inferred as acceptance. Source is NOT compiled or executed. This labelled synthetic
+Mind setup cannot stand for actual-story Chat1's initial assumption, full four-session evidence,
+genuine composer approval or native UI. C15 still needs tested/integrated App acceptance before
+its technical exit; the later SAME-phase actual cohort still owns the full story.
+
+### App test compile and fixture corrections
+
+App r4 production compiles; test compilation stops at three fixture defects: missing ReplayScene
+workspace, duplicated primary-constructor capture and another opaque input access through an
+invocation chain. Test-only child28de51d fixes these using an explicit synthetic workspace,
+computed Inputs and its own receipt-confirmed artifact mapping. Both narrow source reviews close.
+No tests/TRX run in r4. Actual r5 then executes14cases:9pass/5fail, all30pre/post hashes stable.
+Root parses every outcome; all five negative fault cases are rejected during startup because the
+fake advertises future configured uncertainty before execution. The synthetic full23-to-24 cohort,
+source/authority/startup/headless cases pass, without actual human/model-story acceptance.
+
+Test-only child839372e delays fake uncertainty until an attempted execution and explicitly checks
+Ready/!WasUncertain before every negative case. No production gate or negative assertion is
+removed. Both final narrow source reviews close, all30 manifests match. Focused r6 original45069
+is terminal exit0:14passed/0failed/0skipped,30stable pre/post hashes. A conditional grant now runs
+ONE full App Release suite on unchanged source, with original owner retaining its handle. No
+actual model, generated-source behavior or native/manual UI is added by these controlled tests.
