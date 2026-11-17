@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "11e6e31f4e97feb039fcd356d0cff549f3f32e8e07c44e3d7f092ef5362d46c8",
-  "updatedAt": "2026-11-17T23:22:46.4110386+00:00",
+  "sourceFingerprint": "5a2853a06e9e436b95a6a57a05e42c077197aa13cd7f3dacd1d9d44b6009a35f",
+  "updatedAt": "2026-11-17T23:33:21.8975887+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 active: Claude lifecycle and exact source capture.",
-  "summary": "Goal active; reviewed App344/helper152 and ONE actual Sonnet-low983byte source proof are retained. Combined Main6fefdae original91238 has offline restore0/build0/headlessstartup0,0warnings/errors,323frozenpaths. Startup reports zero sessions/results,null SDK facts,model/UI false and owner disposal. Six suites/758individual passes (including App344) are verified; remaining suites/replay pending, no complete new total yet. Both final technical audits have no remaining source/evidence findings, pending terminal combined proof. C15 and later actual human/story/platform/native obligations stay open.",
+  "summary": "Goal active; reviewed App344/helper152 and one actual Sonnet-low983-byte source proof retained. Combined Main6fefdae original91238 has offline restore0/build0/headlessstartup0,323frozenpaths and 8complete suites/1005 individual passes so far; remaining recorder/Store/replay verdict pending. Final source/evidence audits have no remaining findings; terminal combined proof still gates C15. Last whole checkpoint1933 at1011011 and actual human/story/portable/native/manual obligations remain scoped/open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",

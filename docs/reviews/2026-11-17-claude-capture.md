@@ -511,3 +511,8 @@ Combined91238 now has six complete suites/758 individual Passed outcomes, indepe
 Fixture61/App344/Budget72/Checks31/Contracts249/Memory1scaffold. No non-Passed result is present.
 Host, Mind and both recorder suites, Store and authored replay remain pending on the original
 operation. This partial result does not replace the last complete1933 source checkpoint.
+
+The same original91238 subsequently has eight complete suites/1005 individual passes after
+Host241 and Mind6 also finish. Root records continuation-state.json beside the retained verifier
+with the original runtime handle and pending recorder/Store/replay stages. No non-Passed result
+or complete combined verdict is currently reported; no replacement run starts.
