@@ -199,7 +199,7 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
         var candidate = await fixture.Store.ProposeRevisionAsync(new("checkpoint-lab", "live-1"), "rule", "Assumed", [], default);
         const string words = "  Exact sentence: é 🌟.\r\nSecond line\n\nTrailing spaces.  ";
         var approved = await Approve(fixture, candidate.Id, "literal-markdown", words);
-        var rows = await ReadMind(fixture, "MATCH (r:Revision {id:$id}) RETURN r.id AS id,r.text AS text;", new() { ["id"] = approved.Id });
+        var rows = await ReadMind(fixture, "MATCH (r:Revision {id:$id}) RETURN r.id AS id,r.text AS text;", new() { ["id"] = approved.Id }, reportReadback: output.WriteLine);
         var row = Assert.Single(rows);
         Assert.Equal(approved.Id, row.GetProperty("id").GetString());
         Assert.Equal(words, row.GetProperty("text").GetString());
@@ -218,18 +218,24 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
             var candidate = await fixture.Store.ProposeRevisionAsync(new("checkpoint-lab", "live-1"), keys[index], "Assumed", [], default);
             revisions.Add((await Approve(fixture, candidate.Id, words[index], "Exact text for " + keys[index])).Id);
         }
-        var rows = await ReadMind(fixture, "MATCH (d:Decision)-[:HEAD]->(r:Revision)-[:DERIVED_FROM]->(i:Interaction) RETURN d.key AS key,r.id AS revision,i.id AS words;", reportNativeCrash: output.WriteLine);
+        var rows = await ReadMind(fixture, "MATCH (d:Decision)-[:HEAD]->(r:Revision)-[:DERIVED_FROM]->(i:Interaction) RETURN d.key AS key,r.id AS revision,i.id AS words;", reportNativeCrash: output.WriteLine, reportReadback: output.WriteLine);
         Assert.Equal(keys.Order(StringComparer.Ordinal), rows.Select(row => row.GetProperty("key").GetString()!).Order(StringComparer.Ordinal));
         Assert.Equal(revisions.Order(StringComparer.Ordinal), rows.Select(row => row.GetProperty("revision").GetString()!).Order(StringComparer.Ordinal));
         Assert.Equal(words.Order(StringComparer.Ordinal), rows.Select(row => row.GetProperty("words").GetString()!).Order(StringComparer.Ordinal));
     }
 
     private static async Task<JsonElement[]> ReadMind(TestStore fixture, string query, Dictionary<string, string>? parameters = null,
-        Action<string>? reportNativeCrash = null)
+        Action<string>? reportNativeCrash = null, Action<string>? reportReadback = null)
     {
-        static string Bounded(string value) => value.Length <= 4096
-            ? value : value[..2048] + $"\n[{value.Length - 4096} characters omitted]\n" + value[^2048..];
-
+        var clock = Stopwatch.StartNew();
+        var marks = new List<object>();
+        var phase = ReadbackPhase.Receipts;
+        void Mark(ReadbackPhase next) { phase = next; marks.Add(new { Phase = next, ElapsedMs = clock.ElapsedMilliseconds }); }
+        Mark(ReadbackPhase.Receipts);
+        var receiptFacts = await ObserveReadbackReceiptsAsync(ct => fixture.Store.ReadEventsAsync(0, 100, ct));
+        if (receiptFacts.State != ReadbackReceiptState.Available)
+            SafeReadbackReport(reportReadback, "Native readback receipts: " + JsonSerializer.Serialize(receiptFacts));
+        // Optional diagnostics settle before the original native budget even exists.
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
         var database = Path.Combine(fixture.Directory, ".mind");
         var start = new ProcessStartInfo(fixture.BinaryPath)
@@ -244,39 +250,198 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
             start.ArgumentList.Add("--param");
             start.ArgumentList.Add(parameter.Key + "=" + JsonSerializer.Serialize(parameter.Value));
         }
-        using var child = Process.Start(start)!;
-        var stdout = child.StandardOutput.ReadToEndAsync();
-        var stderr = child.StandardError.ReadToEndAsync();
-        await using var nativeCapture = reportNativeCrash is null ? ReadbackCdbCapture.Disabled()
-            : await ReadbackCdbCapture.TryAttachAsync(child.Id, fixture.Directory, deadline.Token);
+        Process? child = null;
+        Task<string>? stdout = null, stderr = null;
+        ReadbackCdbCapture? nativeCapture = null;
+        Exception? primary = null;
+        bool? exitedBeforeCleanup = null;
+        int? exitBeforeCleanup = null;
+        var failedPhase = phase;
         try
         {
+            Mark(ReadbackPhase.Start);
+            child = Process.Start(start) ?? throw new IOException("readback_start_unavailable");
+            stdout = child.StandardOutput.ReadToEndAsync(); stderr = child.StandardError.ReadToEndAsync();
+            Mark(ReadbackPhase.Attach);
+            nativeCapture = reportNativeCrash is null ? ReadbackCdbCapture.Disabled()
+                : await ReadbackCdbCapture.TryAttachAsync(child.Id, fixture.Directory, deadline.Token);
+            Mark(ReadbackPhase.StdinWrite);
             await child.StandardInput.WriteLineAsync(query);
+            Mark(ReadbackPhase.StdinClose);
             child.StandardInput.Close();
+            Mark(ReadbackPhase.ExitWait);
             await child.WaitForExitAsync(deadline.Token);
+            Mark(ReadbackPhase.Streams);
             var captured = await Task.WhenAll(stdout, stderr);
-            var nativeDiagnostic = await nativeCapture.CompleteAsync();
+            Mark(ReadbackPhase.ExitAssertion);
             Assert.True(child.ExitCode == 0,
-                $"Relate readback exited {child.ExitCode} (0x{unchecked((uint)child.ExitCode):X8}).\n" +
-                $"Binary: {Path.GetFullPath(fixture.BinaryPath)}\nDatabase: {database}\nQuery: {query}\n" +
-                $"stdout:\n{Bounded(captured[0])}\nstderr:\n{Bounded(captured[1])}\n{nativeDiagnostic}" +
-                (nativeCapture.StartupReport.Length == 0 ? "" : "\n" + nativeCapture.StartupReport));
+                $"Relate readback exited {child.ExitCode} (0x{unchecked((uint)child.ExitCode):X8}).");
+            Mark(ReadbackPhase.Json);
             return captured[0].Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line =>
             {
                 using var document = JsonDocument.Parse(line);
                 return document.RootElement.Clone();
             }).ToArray();
         }
+        catch (Exception error) { primary = error; failedPhase = phase; throw; }
         finally
         {
-            try { if (!child.HasExited) { child.Kill(entireProcessTree: true); await child.WaitForExitAsync(); } }
-            finally
+            var beforeOutput = DrainState(stdout); var beforeError = DrainState(stderr);
+            Mark(ReadbackPhase.Cleanup);
+            var completion = await CompleteReadbackAsync(async () =>
             {
-                var diagnostic = await nativeCapture.CompleteAsync();
-                if (diagnostic.Length != 0) reportNativeCrash?.Invoke(diagnostic);
-                if (nativeCapture.StartupReport.Length != 0) reportNativeCrash?.Invoke(nativeCapture.StartupReport);
+                if (child is null) return;
+                exitedBeforeCleanup = child.HasExited;
+                if (exitedBeforeCleanup == true) exitBeforeCleanup = child.ExitCode;
+                else child.Kill(entireProcessTree: true);
+                await child.WaitForExitAsync(); // Retain and reap this original child; cleanup never supplies its acceptance exit.
+            }, stdout, stderr, () => { try { child?.StandardOutput.Dispose(); } finally { child?.StandardError.Dispose(); } });
+            var diagnosticFailed = false;
+            try
+            {
+                if (nativeCapture is not null)
+                {
+                    var diagnostic = await nativeCapture.CompleteAsync();
+                    if (diagnostic.Length != 0) SafeReadbackReport(reportNativeCrash, diagnostic);
+                    if (nativeCapture.StartupReport.Length != 0) SafeReadbackReport(reportNativeCrash, nativeCapture.StartupReport);
+                    await nativeCapture.DisposeAsync();
+                }
             }
+            catch (Exception error) when (error is not OutOfMemoryException) { diagnosticFailed = true; }
+            try { child?.Dispose(); }
+            catch (Exception error) when (error is not OutOfMemoryException) { diagnosticFailed = true; }
+            if (primary is not null)
+            {
+                Mark(ReadbackPhase.Snapshot);
+                var snapshot = child is not null && completion.Reaped
+                    ? await RetainReadbackFailureAsync(fixture, completion) : new ReadbackSnapshot(false, null, null, null);
+                SafeReadbackReport(reportReadback, "Native readback observation: " + JsonSerializer.Serialize(new {
+                    Phase = failedPhase, Failure = primary is OperationCanceledException ? "cancelled" : primary is IOException ? "io" : "other",
+                    ExitedBeforeCleanup = exitedBeforeCleanup, ExitBeforeCleanup = exitBeforeCleanup,
+                    OutputBeforeCleanup = beforeOutput, ErrorBeforeCleanup = beforeError,
+                    OriginalStarted = child is not null, Reaped = child is not null ? completion.Reaped : (bool?)null, completion.CleanupFailed,
+                    completion.ForcedPipeClose, Output = completion.OutputState, Error = completion.ErrorState,
+                    OutputCharacters = completion.Output?.Length, ErrorCharacters = completion.Error?.Length,
+                    CompletedJsonRows = CompletedReadbackRows(completion.Output), DiagnosticFailed = diagnosticFailed,
+                    Receipts = receiptFacts, Snapshot = snapshot, Marks = marks, ElapsedMs = clock.ElapsedMilliseconds }));
+            }
+            if (primary is null && (!completion.Reaped || completion.CleanupFailed || diagnosticFailed))
+                throw new IOException("readback_cleanup_unconfirmed");
         }
+    }
+
+    internal enum ReadbackPhase { Receipts, Start, Attach, StdinWrite, StdinClose, ExitWait, Streams, ExitAssertion, Json, Cleanup, Snapshot }
+    internal enum ReadbackReceiptState { Available, Cancelled, Failed }
+    internal sealed record ReadbackReceiptFacts(ReadbackReceiptState State, bool? Complete, int? Events, int? Approvals,
+        int? Applied, int? Pending, int? Conflict, int? Succeeded, int? Other);
+    internal enum ReadbackDrainState { NotStarted, Pending, Completed, Faulted, Cancelled }
+    internal sealed record ReadbackCompletion(bool Reaped, bool CleanupFailed, bool ForcedPipeClose,
+        ReadbackDrainState OutputState, ReadbackDrainState ErrorState, string? Output, string? Error);
+    private sealed record ReadbackSnapshot(bool Reported, string? Id, int? Files, long? Bytes);
+
+    internal static async Task<ReadbackReceiptFacts> ObserveReadbackReceiptsAsync(Func<CancellationToken, Task<EventPage>> read,
+        TimeSpan? observationBound = null)
+    {
+        using var observation = new CancellationTokenSource(observationBound ?? TimeSpan.FromSeconds(2));
+        try
+        {
+            // Retain and await the same read even when its cancellation is requested; do not abandon it with WaitAsync.
+            var original = read(observation.Token);
+            var page = await original;
+            observation.Token.ThrowIfCancellationRequested();
+            var approvals = page.Items.Where(item => item.Event.Kind == SceneKind.InputAnswered).ToArray();
+            return new(ReadbackReceiptState.Available, page.NextAfterSeq is null, page.Items.Count, approvals.Length,
+                approvals.Count(item => item.Metadata.Projection == ProjectionDisposition.Applied),
+                approvals.Count(item => item.Metadata.Export == ExportStatus.Pending),
+                approvals.Count(item => item.Metadata.Export == ExportStatus.Conflict),
+                approvals.Count(item => item.Metadata.Export == ExportStatus.Succeeded),
+                approvals.Count(item => item.Metadata.Export is not (ExportStatus.Pending or ExportStatus.Conflict or ExportStatus.Succeeded)));
+        }
+        catch (OperationCanceledException) { return new(ReadbackReceiptState.Cancelled, null, null, null, null, null, null, null, null); }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        { return new(ReadbackReceiptState.Failed, null, null, null, null, null, null, null, null); }
+    }
+
+    internal static ReadbackDrainState DrainState(Task<string>? task) => task is null ? ReadbackDrainState.NotStarted
+        : task.IsCompletedSuccessfully ? ReadbackDrainState.Completed : task.IsFaulted ? ReadbackDrainState.Faulted
+        : task.IsCanceled ? ReadbackDrainState.Cancelled : ReadbackDrainState.Pending;
+
+    internal static async Task<ReadbackCompletion> CompleteReadbackAsync(Func<Task> reapOriginal, Task<string>? stdout,
+        Task<string>? stderr, Action closeOriginalPipes, TimeSpan? observationBound = null)
+    {
+        var reaped = false; var failed = false; var forced = false;
+        try { await reapOriginal(); reaped = true; }
+        catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        var originals = new[] { stdout, stderr }.OfType<Task<string>>().ToArray();
+        var joined = Task.WhenAll(originals);
+        try { await joined.WaitAsync(observationBound ?? TimeSpan.FromSeconds(2)); }
+        catch (TimeoutException)
+        {
+            forced = true;
+            try { closeOriginalPipes(); }
+            catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+            // The bound records a cleanup observation, not permission to abandon the original reads.
+            try { await joined; }
+            catch (Exception error) when (error is not OutOfMemoryException) { }
+        }
+        catch (Exception error) when (error is not OutOfMemoryException) { }
+        return new(reaped, failed, forced, DrainState(stdout), DrainState(stderr),
+            stdout?.IsCompletedSuccessfully == true ? stdout.Result : null, stderr?.IsCompletedSuccessfully == true ? stderr.Result : null);
+    }
+
+    private static void SafeReadbackReport(Action<string>? report, string text)
+    { try { report?.Invoke(text); } catch (Exception error) when (error is not OutOfMemoryException) { } }
+
+    private static int? CompletedReadbackRows(string? text)
+    {
+        if (text is null || text.Length > 65536) return null;
+        var lines = text.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        try { foreach (var line in lines) { using var document = JsonDocument.Parse(line); } return lines.Length; }
+        catch (JsonException) { return null; }
+    }
+
+    private static async Task<ReadbackSnapshot> RetainReadbackFailureAsync(TestStore fixture, ReadbackCompletion completion)
+    {
+        try
+        {
+            var database = Path.Combine(fixture.Directory, ".mind");
+            var ownedName = Path.GetFileName(Path.GetDirectoryName(fixture.Directory)!);
+            if (fixture.Binding is null || Path.GetFileName(fixture.Directory) != "repository" ||
+                !ownedName.StartsWith("constellate-mind-source-", StringComparison.Ordinal) ||
+                !Guid.TryParseExact(ownedName["constellate-mind-source-".Length..], "N", out _) ||
+                !GitWorkspaceDiscovery.SamePath(database, fixture.Binding.MindDirectory) || !Directory.Exists(database)) return new(false, null, null, null);
+            using var snapshotDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+            var files = await SharedMindSourceBinding.PublicationFilesAsync(database, snapshotDeadline.Token);
+            var bytes = files.Sum(file => (long)file.Value.Length);
+            if (files.Count is 0 or > 128 || bytes > 1024 * 1024) return new(false, null, null, null);
+            var root = new DirectoryInfo(AppContext.BaseDirectory);
+            while (root is not null && !File.Exists(Path.Combine(root.FullName, "Constellate.slnx"))) root = root.Parent;
+            if (root is null) return new(false, null, null, null);
+            var parent = Path.Combine(root.FullName, ".relate", "readback-failures");
+            GitWorkspaceDiscovery.RequireRealPath(parent); Directory.CreateDirectory(parent);
+            var id = Guid.NewGuid().ToString("N"); var target = Path.Combine(parent, id);
+            if (Directory.Exists(target)) return new(false, null, null, null);
+            SharedMindSourceBinding.CreatePrivate(target);
+            await File.WriteAllTextAsync(Path.Combine(target, "manifest.json"), JsonSerializer.Serialize(new {
+                Complete = false, Stage = "post-failure-post-reap" }), snapshotDeadline.Token);
+            foreach (var file in files)
+            {
+                var path = Path.Combine(target, "protected-mind", file.Key.Replace('/', Path.DirectorySeparatorChar));
+                if (!GitWorkspaceDiscovery.Inside(path, target)) return new(false, null, null, null);
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                await File.WriteAllBytesAsync(path, file.Value, snapshotDeadline.Token);
+            }
+            static string Excerpt(string? text) => text is null ? "" : text.Length <= 4096 ? text : text[..2040] + "\n[omitted]\n" + text[^2040..];
+            await File.WriteAllTextAsync(Path.Combine(target, "stdout.private.txt"), Excerpt(completion.Output), snapshotDeadline.Token);
+            await File.WriteAllTextAsync(Path.Combine(target, "stderr.private.txt"), Excerpt(completion.Error), snapshotDeadline.Token);
+            if (SharedMindSourceBinding.Digest(files) != SharedMindSourceBinding.Digest(await SharedMindSourceBinding.PublicationFilesAsync(database, snapshotDeadline.Token)))
+                return new(false, null, null, null);
+            await File.WriteAllTextAsync(Path.Combine(target, "manifest.json"), JsonSerializer.Serialize(new {
+                Complete = true, Stage = "post-failure-post-reap", Files = files.Count, Bytes = bytes,
+                completion.OutputState, completion.ErrorState, StreamExcerptCharacterLimit = 4096 }), snapshotDeadline.Token);
+            return new(true, id, files.Count, bytes);
+        }
+        catch (Exception error) when (error is not OutOfMemoryException) { return new(false, null, null, null); }
     }
 
     [Fact]

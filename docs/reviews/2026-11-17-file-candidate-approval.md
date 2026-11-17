@@ -604,3 +604,161 @@ only if needed to establish stream joining/primary-exception preservation. Compi
 checks may run in the released sole slot; no actual native/alias/fullStore attempt is authorized
 before both independent source reviews and a specific Root slot grant. Stable reopening and
 platform push remain held. The last accepted platform baseline stayscfd5678.
+
+Root additionally reads only Windows Application Error ID1000 within the failed test's exact
+UTC window plus10seconds on each side (11:35:52.734Z through11:37:28.893Z). No matching
+Application Error records are found. The safe observation is saved in ignored
+full/application-error-observation.json. No system setting changes or native rerun occur.
+This does not identify a cause or rule out a native failure; original query identity/streams
+remain unreported. The diagnostic branch starts at exact1e85931 with all35tracked Store
+source/test files hash-identical to Main, and the author confirms no native execution.
+
+Root also inspects individual UnitTestResult identities in the original10141 TRX: all21
+FileCandidateApprovalTests cases,14FileCandidatePresentationTests cases, the real Host
+SessionlessComposer case and the actual App-owner case execute with Passed outcomes. This
+confirms the new feature regressions pass in the combined run; it does not close integration
+while the distinct existing alias-readback failure remains unexplained.
+
+The isolated diagnostic candidate's first controlled-only operation completes directly with
+exit0,7passed/0failed/0skipped (38ms tests). No yielded session exists. Root independently reads
+Completed7executed/7passed and explicit exit0 from readback-controlled.trx/-exit.txt under the
+Store ignored readback-timeout-diagnostics directory. The new cases use controlled original
+tasks, without Process/Relate/Git/store/source fixtures. This proves narrow stream-joining and
+primary-exception preservation requirements, not a native fix. Three test/documentation paths
+still require a frozen hash manifest and both independent source reviews before a native attempt.
+
+Before final freeze, the owner corrects early-null child facts, incomplete snapshot manifests,
+strict4096-character excerpts and separate readback/CDB reporters so debugger opt-in remains
+alias-only. Earlier controlled passes stay scoped to their versions. A final unique
+readback-controlled-frozen compile/test operation is running; no result or native attempt is inferred.
+
+## Frozen diagnostic source enters both reviews
+
+The owner freezes ca2e88e9a3461bd0e77f6fe752ecf8c943e73db0 on exact1e85931. Root independently
+verifies clean scope and all three SHA256 values: StoreBehaviorTests.cs
+1E2AA8EF7DE9EEA4AAE92E4003C983E260EF07C401F96E5F3937893D8CC38FB3;
+NativeReadbackDiagnostics.md AE2D1669E46A4D24BB44239AAE802AC96F9B18539E876863CF1C3C91E8AA2503;
+ReadbackTimeoutDiagnosticsTests.cs F3FC5E3AE42D5F0776263C1E371DA1E0B86123BFAE5C5CF8B6183CBCEC614B4B.
+Final controlled code/test operation terminates directly in chunk713315,42ms,7/0/0/exit0.
+Root reads the saved readback-controlled-release Completed7 counters/allPassed/explicitexit0,
+0errors/timeouts/notExecuted. Earlier controlled versions remain scoped history. No active
+operation or native execution exists; the sole slot is free.
+
+Separate correctness and design reviewers inspect this immutable freeze without edits/runtime.
+Design reports a required issue at StoreBehaviorTests254–262: the new receipt read is inside
+the original20-second CTS and on the authoritative path, so failure prevents the original native
+query and slowness consumes its budget. Make receipt observation best-effort before the original
+CTS, with unavailable facts on failure, while still running the original operation. This is a
+diagnostic correctness issue, not an explanation of original10141. Both reviews continue; Root
+instructs the owner to wait for the final findings before changing the frozen working source.
+No native attempt is authorized until repair and both re-review closures.
+
+Both immutable ca2e88e source reviews now finish. Correctness verifies all three hashes/scope,
+cleanup/exception/snapshot semantics and final controlled evidence, and reports no required
+finding. Design verifies the same scope and has exactly one required Medium finding: receipt
+observation must be best-effort before the original native20-second CTS. Root accepts it;
+correctness's separate no-findings result does not override that requirement. No other required
+issue is found. Neither reviewer edits or executes anything.
+
+Root releases the owner to repair only that boundary on the same branch, using a small
+independent observation budget and existing cancellation support, retaining original tasks and
+fixed unavailable facts. Add only meaningful failed/held-observation boundary coverage when a
+small seam is needed, then controlled-only verification, final freeze/hashes and both source
+rechecks. Native/alias/fullStore execution remains unauthorized until both closures. Production,
+query/pin/environment and the original native deadline/assertions stay fixed.
+
+## Corrected receipt observation boundary and final rechecks
+
+The corrected freeze is1ac5ee4a7292b549dbc54cae262d4cb3b57c567a atopca2e88e9, still exactly
+three test/documentation paths versus1e85931. Root verifies all three current hashes:
+StoreBehaviorTests.cs6909394F40036343021F5B7A50D2CAF6F73438F17AABC2445A75CBD5431E7D36;
+NativeReadbackDiagnostics.md F93FDBBFD05045C87A32A05726E0F785F72C11F70AAF78F5B3C56E255C88F1A7;
+ReadbackTimeoutDiagnosticsTests.cs0D139C2DC7557C2190FD98E867EFE242AFC0E569152B6223606C0B808EC95B39.
+The source tree/index are clean and production/fixture/demo/CI diffs are empty.
+
+Receipt observation now has its own2-second cancellation policy before the unchanged native
+20-second CTS is constructed. Synchronous/task faults, cancellation or late completion produce
+explicit unavailable/null counts; the same original read remains awaited through terminal.
+No WaitAsync abandonment or new process abstraction is introduced. Three added controlled
+cases cover failed reads and held cancellation/settlement/fresh native-budget creation.
+Final controlled-only originalaeb187 terminates directly,72ms,10/0/0/exit0. Root independently
+reads readback-receipt-isolation Completed10/allPassed/0errors/timeouts/notExecuted and explicit
+exit0. Code/test bytes stay unchanged after that compile/check; subsequent note edits are prose.
+No native/alias/fullStore/snapshot operation has run; the runtime slot is free.
+
+Both independent reviewers now recheck this exact corrected freeze and required-finding
+disposition. Native release waits for both closures; original10141 cause remains unproved and
+its failed full-run evidence remains current. Stable reopening and platform push stay gated.
+
+Both final1ac5ee4 source rechecks now close with no remaining required findings. Correctness
+and design verify the supplied three hashes, clean scope/whitespace, distinct receipt budget,
+retained original read, nullable failure facts and unchanged query/cleanup/snapshot assertions.
+Design explicitly closes the required Medium. No reviewer executes code or modifies files.
+
+Root releases the sole runtime slot to the Store owner for exactly one existing alias-only
+native test on the frozen compiled source, Release/no-build/no-restore, filter
+MarkdownNamesDoNotCollideForCaseOrSanitizationAliases. Use unique readback-instrumented-v1
+TRX/log/exit artifacts, save source hashes and retain the original operation through terminal.
+No CDB/environment/pin/query/deadline/assertion change, automatic retry or fullStore run follows.
+Actual command/handle/result will be reported by its owner; no result is yet claimed. A passing
+attempt is not proof of the original timeout cause/fix or an exercised failure snapshot. Original
+10141/1660passed1failed and prior platform acceptance remain separately recorded.
+
+## Instrumented native pass and Main Store integration
+
+The authorized alias original41866 is terminal exit0,1passed/0failed/0skipped,26seconds. Root
+independently reads its saved one-result Passed TRX/counters and explicit exit0. It passes the
+original native zero-exit/JSON checks and all five key/revision/Interaction identity assertions.
+CDB remains absent without mutation. Exact command in the Store worktree:
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-build --no-restore --filter 'FullyQualifiedName~MarkdownNamesDoNotCollideForCaseOrSanitizationAliases' --logger 'trx;LogFileName=readback-instrumented-v1.trx' --results-directory .relate/readback-timeout-diagnostics --logger 'console;verbosity=minimal'
+```
+
+The original releases its slot after terminal. It does not reproduce or explain original10141,
+establish an incident fix, or exercise failure retention. No additional native case/retry runs.
+Root adopts exactly the accepted three paths from1ac5ee4, verifies the entire Store source/test
+tree matches that freeze and protected schema remainsE8AF47F9F51C2B3FDC3EC94BA0AFC1083A93DB2926C73DA5155B85C32373A75C.
+Production stays unchanged. An author evidence-only note child may follow; Root defers its note
+adoption until the current runtime ends so pre-run manifests remain exact.
+
+Root original41615 now runs the complete Store project on Main, after compiling the integrated
+reviewed source. It holds the sole local runtime slot through terminal:
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger "trx;LogFileName=readback-reviewed-full.trx" --results-directory .relate/file-approval-integration/readback-store-full --logger "console;verbosity=minimal"
+```
+
+Unique TRX/log/explicit-exit and pre-run source hashes are saved in that ignored directory.
+No result is yet claimed. The previous failed unified run remains1660/1; a component pass must
+not be relabelled as a new successful whole-solution command. Platform/fullB7 acceptance and
+stable reopening remain held pending this evidence and the required reviewed-source CI.
+
+## Main Store204 passes; complete-source verification follows
+
+Original41615 terminates exit0,204passed/0failed/0skipped in5m41seconds. Root independently
+parses its Completed TRX:204total/executed/individualPassed,0errors/timeouts/notExecuted and
+explicitexit0. The original alias is Passed and all10new controlled diagnostic cases execute.
+All258pre-run tracked source/test/fixture files retain their hashes through terminal. This
+closes the Main component verification of the accepted diagnostics, not an original-cause fix.
+The original runtime slot is released; no replacement run is launched on an observation timeout.
+
+After terminal/source verification, Root adopts only NativeReadbackDiagnostics.md from the
+owner's evidence-only child0bed1f27356d2614c0726880026619a8aea7e240. Its diff versus1ac5ee4 is
+exactly that note,+22lines; finalnoteSHA25683049243EE5C412E2A972B289769B9C4A2AF048D8BC12B5737FB9130B9C0A3F2.
+Code/test hashes remain6909394F/0D139C2D and the entire Main Store source/test tree matches0bed1f2.
+Root confirms all product source/fixture/demo/tools/CI bytes still match8cbda45 except the App
+component's evidence Markdown. Prior authored replay69051 therefore covers the same production
+source; repeating it solely for test/docs changes is unnecessary.
+
+Other10projects/1467tests passed in original10141, including App328/Host210. Scoped combined
+coverage is not one successful complete command. Root will perform one fresh whole-solution
+run in the original project sequence with diagnostics enabled, to cover the original context,
+and push the reviewed source for exact Windows/macOS/Linux CI. Original10141 remains failed
+with unknowncause and the failure snapshot path remains unexercised; no flaky/fixed claim.
+
+Private destination preflight through authenticated GitHub reads confirms joslat/Constellate,
+private=true/defaultbranchmain/cloneURLhttps://github.com/joslat/Constellate.git; API main ref
+stillcfd5678abd8a2d4dc74aa8007dfa3d30db0cbaa4 matches the accepted remote. Local origin/main
+match the standing reviewed-build push authorization. No force or new publication destination.
+New CI/local outcomes are not claimed before observing their original operations.

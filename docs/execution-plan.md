@@ -8,51 +8,45 @@ not approve contracts or change product scope.
 
 **Finish delivery phases in order; A–H are component owners.** The recorded loop and backend
 acceptance gates have passed. The live Copilot phase is active; no whole track is signed off.
-See the [dependency graph](dependencies.md#delivery-graph) and the
-[interactive task map](progress.html) for predecessors, phase gates and blocker evidence.
+Use the [dependency graph](dependencies.md#delivery-graph) and [interactive task map](progress.html).
 
-**B7 shared-mind startup is the only active implementation package.** Its present checkpoint is
-file-edit approval through the human composer, spanning Store, Host and App. Stable reopen,
-restart/clone and fresh-session acceptance is the following B7 checkpoint, not concurrent work.
+**B7 shared-mind startup is the only active package.** File-edit composer approval is its present
+checkpoint. Stable reopen, restart/clone and fresh-session acceptance follows this checkpoint.
 
 | Checkpoint | Evidence-backed state | What must happen next |
 |---|---|---|
-| Runtime, source loading and source-bound publication | Accepted at cfd5678; Windows/macOS/Linux each 1,624 passed, no failures/skips | Retain the accepted prerequisite evidence |
-| File-edit composer approval | Production/source reviews closed; Store194, Host210 and focused App14 pass. Coherent build and authored replay pass. Actual controlled App-owner card → Send → canonical approval → same-source publication passes 1/0/0; both independent test reviews close without required findings; reviewed test adopted | Settle the original solution run and diagnose its Store readback failure before platform CI |
-| Stable reopening, restart/clone and fresh sessions | Planned; requires the file-approval checkpoint | Prove its own acceptance before closing B7 |
-| Actual four-chat Copilot story | Open; C7 source generation blocked by observed HTTP402/QuotaExceeded | Changed supported availability, correlated source/tool evidence and the saved joint live run |
-| Independent budget comparison | F8 blocked; supported same-account/window account-display reference unavailable | Obtain and compare the independent reference |
+| Runtime, source loading and source-bound publication | Accepted at cfd5678; Windows/macOS/Linux each 1,624 passed | Retain prerequisite evidence |
+| File-edit composer approval | Source and both reviews closed; actual App-owner1, full App328/Host210 and Main Store204 pass; coherent build/authored replay pass | Complete a same-context whole-solution rerun and exact reviewed-source platform CI |
+| Stable reopening, restart/clone and fresh sessions | Planned; requires file-approval checkpoint | Its own tests/reviews/integration evidence before full B7 acceptance |
+| Actual four-chat Copilot story | Open; C7 quota rejection before tools/source | Changed supported availability and the saved joint live run |
+| Independent budget comparison | F8 supported same-account/window reference unavailable | Obtain and compare independent evidence |
 
-The latest actual-owner test is frozen at dd0fba5733c0b7086f1123a9f4fee5249e9c6b42 on base8cbda45.
-Original21693 terminates with one passed test, zero failed/skipped and exit0 in19seconds.
-It uses automated headless App controls and real Host/Relate, with controlled coding and no
-account/model turn. Exact human words, fresh None approval, history/origins, guarded publication,
-post-close readback, all three owned child exits and both four-receipt drains are verified.
-Both independent source reviews report no required findings. Root adopts exactly the reviewed
-test and component note; production is unchanged. This is not native Copilot/manual UI evidence.
-The preceding10996 cleanup failure remains preserved with its underlying cause unproved.
+Original full solution10141 remains a failed run:1,660passed/1failed/0skipped,exit1. The sole
+failure was an existing Markdown alias readback cancellation with empty diagnostic output;
+its cause remains unknown. Corrected test-only diagnostics at1ac5ee4 pass10controlled cases,
+close both source reviews and preserve the original query/deadline/assertions. Instrumented
+alias41866passes1/0/0. Main fullStore41615 then passes204/0/0 in5m41seconds; Root verifies every
+individual result,0errors/timeouts/notExecuted and all258pre-run file hashes unchanged.
+The evidence-only note0bed1f2 is adopted afterward without changing code/tests.
 
-**The combined solution check holds this checkpoint.** Original10141 is terminal exit1 with
-11unique saved suite results: all1,661tests execute,1,660passed/1failed/0skipped and
-0errors/timeouts/notExecuted. Full App328 and Host210 pass. Store finishes193/1; the sole failure
-is TaskCanceledException while awaiting the existing Markdown alias readback child (ReadMind
-line256,20-second guard; full test duration1m16). Its saved StdOut is empty. CDB configuration
-is absent. All257pre-run source files remain unchanged; no precise cause is inferred.
+The native passes establish no original timeout fix or exercised failure-snapshot path. The
+other10projects/1,467tests pass in10141, including App328/Host210. This scoped coverage is not
+labelled one successful complete command. A fresh complete solution run on the reviewed source
+will repeat the original project sequence with diagnostics, alongside reviewed-source CI.
+Production code still matches8cbda45; the prior authored replay69051 therefore covers the same
+product source (21events,24row trace, exact words, UiInitialized=false and owned-child absence).
+No unnecessary unchanged replay rerun is required for test/documentation-only changes.
 
-Root releases the original test slot and assigns the Store owner narrow test-only diagnostics:
-fixed phase/elapsed/pre-cleanup exit and original-stream facts, actual export observations and
-bounded private failure retention. Preserve the original deadline/query/assertions/exception,
-normal fixture cleanup and production. No native attempt follows before both independent source
-reviews. No unchanged retry, binary/configuration change or next checkpoint starts.
-Last accepted all-platform proof remains cfd5678,
-[CI44057246390](https://github.com/joslat/Constellate/actions/runs/44057246390). New-source platform
-acceptance, full B7 and live acceptance remain open. Detailed commands/hashes/results live in
-[the current review report](reviews/2026-11-17-file-candidate-approval.md).
+Last accepted platform proof remains cfd5678,
+[CI44057246390](https://github.com/joslat/Constellate/actions/runs/44057246390). The newer reviewed
+source is ready for its authorized private-main CI push; no new platform result is yet claimed.
+Commands/hashes/review dispositions and retained failures are in
+[the current evidence report](reviews/2026-11-17-file-candidate-approval.md).
 
-Work on B7 is eligible while independent C7/F8 inputs are blocked. Later additions remain behind
-the live gate. A6 requires actual-session evidence; A7 belongs to later memory integration;
-A9 belongs to release. A closed increment review does not declare its whole track complete.
-Milestone counts measure tracked outcomes, not effort or product percentage.
+B7 remains eligible while independent C7/F8 inputs are blocked. Later additions wait for the
+complete live gate. A6 needs actual-session evidence; A7 is later memory integration; A9 is
+release. Review closure applies to a frozen increment, and milestone counts do not estimate
+whole-product completion. Native/manual UI and actual Copilot acceptance remain separately open.
 
 ## Implementation history — earlier states
 
@@ -574,10 +568,10 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Resolve the current B7 integration failure. Retain terminal10141/1660passed/1failed; implement
-   and independently review narrow Store readback diagnostics before one bounded native attempt.
-   Fix demonstrated defects, re-review and verify affected integration before a reviewed platform
-   push. The actual App-owner test is already reviewed/adopted and full App328 passes.
+1. Finish B7 file-approval integration: retain original10141/1660passed/1failed and unknowncause;
+   reviewed diagnostics/nativealias/MainStore204 now pass. Run the complete solution again with
+   diagnostics in the same project sequence, and obtain exact reviewed-source platform CI.
+   Full App328/Host210 and actual App-owner approval are already verified.
 2. Only then begin B7 stable reopen/restart/clone/fresh-session acceptance. Finish its tests,
    two independent reviews, integration and platform evidence before marking B7 complete.
 3. Resume C7 only under changed supported availability with a reviewed bounded actual run. The
@@ -591,6 +585,23 @@ All eight track briefs now exist, including [C](tracks/C-recorder.md),
 [H](tracks/H-demo-and-submission.md). They were added as documentation-only work and checked for
 required sections, links, verification targets and whitespace. Implementation has now begun.
 Use [track-increments.md](track-increments.md) to keep each gate's scope separate from whole-track completion.
+
+### Workflow reviews and integration acceptance
+
+The user reinforced workflow-level integration and UI/code review on17November. Review the
+implemented recorded views and controlled interactions during the current checkpoint, using
+the existing real App/Host/Relate integration tests and headless design comparisons. Preserve
+the distinction between a controlled coding connector and actual Copilot execution. Resolve the
+current readback failure before advancing its dependent acceptance.
+
+At B7's exit, review the complete available workflow across opening an existing mind, observing
+an edit, selecting/approving exact words, publishing, closing/reopening and fresh-session reads.
+Its stable-reopen portion stays behind the current file-approval gate. Use the existing test
+infrastructure to cover missing observable journeys and failure/retry cases; passing isolated
+components alone is insufficient. At the live-phase exit, review the actual four-chat source,
+recorder/check/provenance story and saved recording. Each usable workflow gets both correctness
+and design review plus integration evidence before the next phase; full native/manual usability
+remains separately unrun unless explicitly authorized.
 
 Under the user's delegated replanning authority, reviewed increments are being merged as their
 dependencies become ready during the first delivery session, rather than waiting for one large

@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "07ad8ae903065c2ea75b805d358de91b749e61bd806801d73425a0f3d9f52d20",
-  "updatedAt": "2026-11-17T11:43:55.5112712+00:00",
+  "sourceFingerprint": "1cea4f17019a3560449ee28b48ad40ddb97bc6762aec032bc8ad752eabb6c988",
+  "updatedAt": "2026-11-17T12:08:35.3170324+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 file-edit approval integration.",
-  "summary": "B7 is the only active package. Original10141 combined solution is terminal exit1:1,660passed/1failed/0skipped across all11 suites; full App328 and Host210 pass. Sole failure is an existing Store Markdown readback child-wait cancellation; failed StdOut is empty and cause remains unproved. Test-only Store diagnostics are assigned with fixed guards/assertions preserved; no native retry before both source reviews. Platform push and stable reopening stay held; C7/F8 remain independently blocked.",
+  "summary": "B7 file-approval source and both reviews are complete. Main fullStore41615 passes204/0/0, including alias readback and10controlled diagnostics; all258pre-run files unchanged. App328/Host210 and actual-owner approval already pass. Original10141/1660passed1failed remains preserved with unknown timeout cause. Next: same-context full solution rerun and reviewed-source Windows/macOS/Linux CI. Stable reopening and later phases wait; C7/F8 blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -60,7 +60,7 @@
     "passed": 1660,
     "failed": 1,
     "skipped": 0,
-    "note": "Original10141 terminates exit1. All11 unique suites/1,661tests execute:1,660passed/1failed/0skipped,0errors/timeouts/notExecuted. Sole failure: existing Store alias Markdown readback TaskCanceledException at child wait; original StdOut empty, cause unproved. All257 pre-run source files unchanged. This failed current-source run holds the file-approval checkpoint; accepted platform baseline remains cfd5678 separately. Memory1 is scaffold.",
+    "note": "Original10141 at8cbda45+revieweddd0fba5 terminates1660passed/1failed/0skipped,exit1. Sole oldStorealias cancellation has unknowncause. Newdiagnostic1ac5ee4passesbothreviews, controlled10, nativealias1 and Main fullStore41615/204/0/0 with258sourcesunchanged. Other10projects1467pass in10141; scoped coverage is not relabelled as one successful fullcommand. A new same-context whole-solution run follows on current reviewed source. Memory1 is scaffold.",
     "suites": [
       [
         "Contracts",
@@ -118,40 +118,7 @@
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/44057246390",
     "note": "Accepted runtime/publication checkpoint: original CI44057246390 attempt1 is terminal success at exact cfd5678. Windows133949651345, Linux133949650905 and macOS133949651356 each verify11suites/1,624/0/0/build0warnings/errors/freshness; Windows also passes58 separate initialization diagnostics. Prior failed CI remains historical. File-edit approval is now eligible; stable reopening follows it. Memory1 is scaffold; full B7/live/whole tracks remain open.",
-    "latest": {
-      "revision": "cfd5678",
-      "headSha": "cfd5678abd8a2d4dc74aa8007dfa3d30db0cbaa4",
-      "runId": 44057246390,
-      "attempt": 1,
-      "status": "passed",
-      "url": "https://github.com/joslat/Constellate/actions/runs/44057246390",
-      "platforms": [
-        {
-          "name": "Windows",
-          "jobId": 133949651345,
-          "status": "passed",
-          "passed": 1624,
-          "failed": 0,
-          "skipped": 0
-        },
-        {
-          "name": "Linux",
-          "jobId": 133949650905,
-          "status": "passed",
-          "passed": 1624,
-          "failed": 0,
-          "skipped": 0
-        },
-        {
-          "name": "macOS",
-          "jobId": 133949651356,
-          "status": "passed",
-          "passed": 1624,
-          "failed": 0,
-          "skipped": 0
-        }
-      ]
-    }
+    "latest": null
   },
   "gates": [
     {
@@ -186,8 +153,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Instrument the failed readback before a bounded diagnostic attempt",
-      "reason": "Original10141 is terminal1660/1/0,exit1. Preserve it. The Store owner is adding narrowly scoped test-only phase/exit/stream/export observations and bounded private failure retention. Keep original deadline/query/assertions; no native attempt until both source reviews. Resolve demonstrated defects and required integration evidence before platform push or stable reopening."
+      "title": "Verify the reviewed source in a complete run and platform CI",
+      "reason": "Main Store204, App328, Host210 and actual-owner approval pass; diagnostic source reviews are closed. Preserve original1660/1/exit1 and its unknowncause. Run the complete solution with diagnostics in the original project sequence, then require exact reviewed-source CI on Windows/macOS/Linux. Stable reopen/clone/fresh-session acceptance follows only after this checkpoint passes."
     },
     {
       "task": "C7",
@@ -207,8 +174,8 @@
       "summary": "New file-approval e6d532c3 passes28/full194/both source reviews. Evidence-only1e85931 copies exactly into Main; all source/test/note/schema hashes match, bounded handoff checks active. Main Host/App/replay/platform acceptance remain; publisher/ACL/Core/schema unchanged. Actual live recovery/memory/release and whole A stay open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "file-approval source/handoff and isolated Store194 pass; Main Store193/1 exposes alias-readback cancellation; test-only diagnosis active, cause unproved",
-        "design": "file-approval design and handoff reviews closed; Store194 pass; publisher/ACL/Core/schema unchanged",
+        "correctness": "both1ac5ee4 reviews close; controlled10/nativealias1/MainStore204 pass; new complete solution/platform proof pending, originalcauseunknown",
+        "design": "Mediumreceipt-budget finding closed; exactreviewedcode and evidence-only0bed1f2 integrated; no remaining requiredsourcefinding",
         "report": "reviews/2026-11-17-file-candidate-approval.md"
       },
       "tasks": [
@@ -405,7 +372,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "Only active A/B/D package. File-approval source/actual-owner reviews pass; owner test1, full integrated App328 and Host210 pass. Original10141 combined run terminates1660/1/0,exit1; sole existing Store alias-readback child-wait cancellation holds integration. Cause unproved. Narrow test-only diagnostics are assigned; original guards/assertions stay. Platform acceptance and stable reopen/clone remain gated.",
+          "detail": "Only active A/B/D package. File-approval source/actual-owner reviews pass; fullApp328/Host210 and actualowner1 pass. Correcteddiagnostics1ac5ee4 closebothreviews; MainStore41615passes204/0/0 with258filesunchanged. Originalwhole10141/1660passed1failed retained, timeoutcauseunknown. Same-context whole-solution rerun and new exact-source platforms are next; stable reopening/clone/freshsessions remain gated.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1203,8 +1170,40 @@
   ],
   "activity": [
     {
+      "title": "Main full Store passes all 204 tests",
+      "detail": "Original41615terminalexit0,5m41s; Root parsesCompleted204executed/204Passed/0failed/skipped/errors/timeouts, aliasPassed and10diagnosticcases.258sourcefilesunchanged throughterminal. Then only0bed1f2evidencenote adopted; code/testhashes stayfixed. Productsource stillmatches8cbda45. Whole-solution rerun/platformCI follow; originaltimeoutcause remainsunknown."
+    },
+    {
+      "title": "Instrumented alias passes; Main full Store run starts",
+      "detail": "Original41866terminal1/0/0/exit0,26s, originalzeroexit/JSON/fivekey-revision-Interaction identities pass. No originalcausefix/snapshotclaim. Root adopts exact3reviewed1ac5ee4 paths, entireStorematchesfreeze and protectedschemaunchanged. Main fullStore original41615 holds sole runtime slot; no result yet."
+    },
+    {
+      "title": "Both diagnostic rechecks close; one native attempt released",
+      "detail": "Corrected1ac5ee4 verifies all3hashes/scope/whitespace and both reviewers close without remaining required findings. Receipt observation settles before native20s budget; controlled10pass. Root grants only one instrumented original alias case with unique artifacts, no production/binary/env/deadline change or automatic retry. No native result yet."
+    },
+    {
+      "title": "Receipt-budget repair freezes; both rechecks active",
+      "detail": "Corrected1ac5ee4 keeps exact3test/doc paths, production unchanged and clean tree. Root verifies all3hashes and final controlled10/0/0/exit0 evidence. Best-effort receipt observation finishes before native20s CTS creation and retains the original read. Both independent final rechecks precede one instrumented native attempt; no causefix claim."
+    },
+    {
+      "title": "Both diagnostic reviews finish; one required repair remains",
+      "detail": "Correctness verifies exactca2e88e scope/hashes and reports no required findings. Design requires best-effort receipt observation outside original20s native budget. Root accepts the finding and releases only bounded test/doc repair plus controlled checks. Both final rechecks precede native execution; no original-cause fix is inferred."
+    },
+    {
+      "title": "Diagnostic source review finds intrusive receipt observation",
+      "detail": "Frozen ca2e88e changes exactly3test/doc paths; allhashes independently match. Final controlled release7/0/0/exit0 is verified. Design finds that ReadEventsAsync254–262 can block originalchild/query and subtract native20s budget. Both reviews continue against immutablefreeze; owner waits before repair, no native execution."
+    },
+    {
+      "title": "Seven controlled readback-diagnostic cases pass",
+      "detail": "Root reads Completed7executed/7passed/0failed/exit0 from the Store candidate artifacts. Cases cover original stream joining, primary-exception/stack preservation and separate cleanup faults. No native Relate operation ran. Freeze and both source reviews remain before an instrumented native attempt; original1660/1 stays the current full-solution evidence."
+    },
+    {
+      "title": "Combined run confirms every new file-approval regression passed",
+      "detail": "Root checks original10141 individual results:21Store file-approval cases,14App presentation cases,1real Host composer case and1actual App-owner case allPassed. The independent existing alias-readback failure still holds integration. No new native attempt or scope reduction follows."
+    },
+    {
       "title": "Combined solution ends 1,660 passed and one failed",
-      "detail": "Original10141 terminal exit1;11unique saved suite results confirm all1,661tests executed,1,660passed/1failed/0skipped,0errors/timeouts/notExecuted. Sole failure is existing Store alias readback cancellation with empty StdOut.257source files unchanged. Original is retained and slot released; Store owner now implements narrow diagnostics, with no native rerun before both reviews."
+      "detail": "Original10141 terminal exit1;11unique saved suite results confirm all1,661tests executed,1,660passed/1failed/0skipped,0errors/timeouts/notExecuted. Sole failure is existing Store alias readback cancellation with empty StdOut.257source files unchanged. Original is retained and slot released; Store owner now implements narrow diagnostics, with no native rerun before both reviews. A read-only Application Error ID1000 check finds no matching records in the failed test window; this does not rule out a native cause. The diagnostic branch starts from the exact accepted Store source."
     },
     {
       "title": "Integrated Store readback timeout holds the checkpoint",

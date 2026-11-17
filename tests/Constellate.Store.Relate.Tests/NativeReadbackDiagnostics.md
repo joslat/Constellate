@@ -1,5 +1,117 @@
 # Optional Windows readback crash capture
 
+## Current timeout observations (17 November 2026)
+
+Root's original unified run10141 terminated exit1:11suites/1,660passed/1failed/0skipped. The
+sole failure is the alias readback's `TaskCanceledException` at the original20second exit wait;
+failed test stdout is empty. The1m16s test duration includes five sequential approvals/exports
+and teardown, and does not measure query time alone. No CDB was configured. Root's bounded
+Application Error event observation found no matching record; that does not rule out a native
+issue. The earlier0xC0000005 incidents below remain separate unresolved observations. No cause,
+fixture defect, timing fix or pin/settings change is inferred from this timeout.
+
+The new test-only diagnostics retain the exact original query,20second acceptance token,
+single process, zero-exit check, JSON decoding and business identity assertions. Before native
+start, one best-effort event page observes actual approval receipt/projection/export counts.
+It has its own two-second cancellation policy and settles the original read before the original
+native20second token is created. Faults and cancellation produce fixed unavailable states with
+nullable counts, never fabricated zeros, and still permit the original native query. The same
+read is retained through terminal even if cancellation settlement exceeds that observation bound;
+no `WaitAsync` abandonment is added here. Missing or incomplete facts remain explicit. Fixed Stopwatch marks identify receipt read, process start,
+stdin write/close, exit wait, stream join, assertion, JSON decoding, cleanup and snapshot stages.
+No receipt identities, paths, words or arbitrary errors are added to public diagnostics.
+
+On failure, the pre-cleanup child-exited observation and exit code are nullable and never
+backfilled with the kill/cleanup result. Both original stream-task states are observed before
+cleanup. The exact original child is reaped, then both original reads are joined on every path.
+A two-second cleanup-observation limit closes only their original pipes if needed, and still
+retains/joins those same tasks rather than abandoning them. This is an observation bound, not a
+hard wall on cleanup. Reap/close failures and unavailable/faulted/cancelled reads stay distinct;
+a successful empty stream is not substituted for missing data. An original failure propagates
+by bare rethrow with the same exception and throw site. Cleanup failures cannot replace it;
+cleanup failure after an otherwise successful readback instead fails the test with a fixed message. Diagnostic
+failures are separately classified and do not turn a failed readback into a pass.
+
+The failure summary contains only fixed stage/category/state values, elapsed milliseconds,
+nullable pre-cleanup exit, counts and one opaque snapshot ID when complete. Complete JSON-row
+count is reported only for a fully available valid stream of at most64Ki characters. It is not
+a native-success or query-completion assertion. The strict original exit and identity checks
+remain required. Native nonzero-exit assertions now omit raw stream/path/query text from public
+output; bounded excerpts belong only to the private failure snapshot.
+
+Only after the original owned child is positively reaped may failure retention copy this test's
+positively owned GUID repository's `.mind` protected files. Existing nonredirected source/path
+classification is reused. A fresh private directory under ignored `.relate/readback-failures/`
+holds at most128files/1MiB of protected source plus at most4,096characters per stream excerpt
+and a fixed manifest explicitly labelled `post-failure-post-reap`. It is not a failure-time
+atomic snapshot. Protected-file hashes are rechecked before marking the copy complete. Engine
+cache/sidecars/derived views, `.git`, `.relate`, the live server database, auth stores and debugger
+data are never copied or relocated. A missing, changed, redirected, oversized, unsafe or partial
+copy says not reported; its manifest starts incomplete. Normal fixture deletion remains in force.
+No global retention switch, source mutation, environment change or production change is added.
+
+Seven controlled-task regressions exercise both original reads and reap ownership, held reads
+past the cleanup observation bound, successful/faulted/cancelled states, original exception
+identity/stack under cleanup failure, and forced pipe-close failure. They launch no process,
+Relate, debugger, Git, store or source fixture. The initial controlled command terminated directly
+in tool chunk426993 (no yielded session ID), exit0:7passed/0failed/0skipped,38ms test duration:
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~ReadbackTimeoutDiagnosticsTests' --logger 'trx;LogFileName=readback-controlled.trx' --results-directory .relate/readback-timeout-diagnostics --logger 'console;verbosity=minimal'
+```
+
+The corresponding `.trx`, `.log` and `-exit.txt` remain ignored. This is diagnostic verification,
+not a claimed product RED or resolution of original10141. Final source review, actual native
+instrumentation, alias/full Store execution and changed-source integration/platform proof remain
+pending. No native attempt is authorized before both independent source reviews and Root release.
+
+Before freeze, early/no-child reap facts, incomplete manifests, exact excerpt bounds, alias-only
+CDB opt-in and attempt-both-pipes disposal were tightened by source review. Controlled-only
+rebuilds retained separate artifacts: `readback-controlled-final` (direct chunk e20aa4,7/0/0,
+50ms), `readback-controlled-frozen` (chunk76ced8,7/0/0,41ms), and the final exact code/test source
+`readback-controlled-release` (chunk713315,7/0/0,42ms). Each terminated directly exit0 with no
+yielded session ID. Only the final command's TRX/log stem changes to
+`readback-controlled-release`; its source/tests are frozen afterward and only this evidence note
+is updated. No native child or snapshot path has been exercised by those controlled task cases.
+
+The sections below preserve the earlier optional CDB design and evidence chronologically; their
+historical totals do not replace current verification or establish a cause for the new timeout.
+
+The initial frozen candidate `ca2e88e9` received one required design finding: receipt diagnostics
+were authoritative and charged to the original native20second budget. The bounded correction
+moves them before that token, catches unavailable/faulted observations and uses their own
+cancellation policy. Three additional controlled cases cover synchronous/task faults and a
+held original read whose cancellation is requested before release; no native budget exists
+until that read settles. This is a diagnostic source correction, not an original-incident fix.
+The corrected source compiled and ran only the same controlled class with TRX/log stem
+`readback-receipt-isolation`: direct terminal chunk aeb187 (no yielded session ID), exit0,
+10passed/0failed/0skipped,72ms. The saved TRX has10 individual Passed results and zero errors/
+timeouts/notExecuted. The native code/query/20second token and every production source remain
+unchanged; no native execution or snapshot path ran. Both independent source rechecks remain
+required before a separately authorized instrumented attempt.
+
+Both final rechecks subsequently close `1ac5ee4a7292b549dbc54cae262d4cb3b57c567a` without remaining
+required findings. Root then authorizes exactly one instrumented native alias attempt, with CDB
+verified absent, on that unchanged frozen source:
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-build --no-restore --filter 'FullyQualifiedName~MarkdownNamesDoNotCollideForCaseOrSanitizationAliases' --logger 'trx;LogFileName=readback-instrumented-v1.trx' --results-directory .relate/readback-timeout-diagnostics --logger 'console;verbosity=minimal'
+```
+
+Original41866 terminates exit0:1passed/0failed/0skipped,26seconds console; individual TRX duration
+26.2978812seconds. The saved TRX is Completed with one individual Passed result and zero errors/
+timeouts/notExecuted. It exercises the original zero-native-exit, JSON and all five logical-key/
+Revision/Interaction identity assertions; normal owned-child/fixture cleanup returns. No separate
+OS process-inventory proof is inferred. The same original operation is retained through terminal
+and no fallback, relaunch, second native attempt, full Store run or environment change occurs.
+
+`readback-instrumented-v1.trx`, `.log`, `-exit.txt`, `-before.json` and `-after.json` remain ignored.
+All three reviewed source/note/test hashes match before and after, the tree remains clean and
+production diffs remain empty. Only this evidence paragraph changes afterward. The passing path
+does not exercise the failure-only snapshot, pre-cleanup timeout facts or original incident's
+failure mechanism. Original10141 remains a failed integrated run with unknown cause; this one
+passing attempt establishes neither a timeout fix nor changed-source full/platform acceptance.
+
 This is test-only instrumentation for the unresolved Relate 1.0.1 Windows access violation.
 It does not establish a cause or a fix. Production Store code and the binary pin are unchanged.
 
