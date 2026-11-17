@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "918eadd20f181d276023d29a043f0be5fa07a2eec445fb86b9f30f1ee4e8b3db",
-  "updatedAt": "2026-11-17T21:47:58.9092865+00:00",
+  "sourceFingerprint": "565a6ee37514aba423e8211b45fcfe582b83f80131f0f0ca694743590cfa606a",
+  "updatedAt": "2026-11-17T21:52:41.2464945+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 active: Claude lifecycle and exact source capture.",
-  "summary": "Goal active; C15 first recorder freeze8cf146e passes focused47/fullHooks115 with23 stable pre/post hashes. Independent reviews require task-only Fixer input, initial-assumption head/read binding, literal native time and flush/disposal repairs; fixes are underway. Host producer627d46a remains accepted. Trusted composer-harness option is integrated6e2818a after focused33/fullHost241 passes,3 stable hashes and both source reviews. No actual new model/source or whole-solution result is claimed. B10 baseline1766 remains at969c687; portable B7 and actual human/live/native UI remain open.",
+  "summary": "Goal active; C15 repair v5 original85158 terminates67passed/1failed with24 stable hashes. Actual-child stdin exposes Windows default encoding altering Unicode TaskId; narrow Fixer UTF-8 correction follows. Re-review closes flush lifetime/native-time/stop wording but requires preventing initial proposal/read overlap before acknowledgement. Final checks and reviews remain open. Accepted Host producer627d46a and composer6e2818a retain scoped suites/reviews. No new actual model/source or whole-solution result; B10 baseline1766 at969c687 and portable B7/human/live/native UI omissions remain.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -455,8 +455,8 @@
       "summary": "C14 actual standard-model Mind reads and B10 Windows startup/reopen are verified. C15 actual Claude lifecycle/source capture is now active, beginning with bounded source/protocol and contract review. The four-session story remains unfinished; later Copilot/Codex attachment keeps its phase gates.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "First recorder freeze8cf146e: fullHooks115/0/0,23 unchanged pre/post hashes. Required Fixer task-only and flush/disposal lifetime repairs are in progress; final re-review and actual source qualification remain open.",
-        "design": "Required initial-assumption head/read binding and literal native timestamp preservation join task-only separation. Listing-based absence finding was withdrawn after checking v1 ALL-head semantics. Keep narrow SDK-vs-CLI evidence cases; final source re-review remains open.",
+        "correctness": "V5 repair review closes flush/close lifetime. Required explicit Fixer UTF-8 stdin is demonstrated by a new real-child RED, and initial proposal/read overlap must be prevented before exact head/read binding is complete. Final review remains open.",
+        "design": "Task-only request and fixed non-answer-bearing system policy are separated; initial head/read binding and literal native timestamp fixes are implemented. Final UTF-8/overlap changes and frozen re-review remain open; no synthetic SDK facts.",
         "report": "reviews/2026-11-17-claude-capture.md"
       },
       "tasks": [
@@ -652,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "First recorder freeze8cf146e has focused47/fullHooks115 passing,23 stable source hashes and independent review findings being fixed. Task-only Fixer, head/read race, literal native time and flush/disposal are required repairs. Accepted production Host bridge627d46a and reviewed composer-harness prerequisite support the following App adaptation. Actual new model/source remains unrun.",
+          "detail": "Focused repair v5 original85158 is terminal67passed/1failed,24 stable hashes. Required fixes: explicit Fixer UTF-8 stdin and preventing initial proposal/read overlap. Flush lifetime/literal time/stop wording close re-review. Host bridge627d46a and composer6e2818a are accepted. Final recorder review, App adaptation and actual model/source remain open.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Unicode task-ID regression exposes Windows encoding",
+      "detail": "Focused v5 original85158 terminates67passed/1failed with24 stable hashes; Root parses all68 outcomes. Unicode actual-child input is the only failure. Re-review also requires rejecting initial proposal/read overlap. Originals/evidence preserved; bounded corrections follow, no model."
+    },
     {
       "title": "C15 candidate verified; review fixes underway",
       "detail": "Root parses47/115 overlapping component passes and23 stable pre/post hashes. Both reviews require task-only input, head/read binding, literal native time and flush/disposal repairs. Trusted composer-harness focused33/fullHost241 pass with3 stable hashes; both reviews close and source is integrated6e2818a."

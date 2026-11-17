@@ -177,3 +177,18 @@ Reviewed and executed SHA256 values: MindHostOptions.cs
 B95FC6AD4E31C973D3FC05D6FB29D0FE18DB38734B92DA375C4866F95C85473F, MindHost.cs
 8F4B7C96B4B6054B83D6B659D1AB728BC5E19EDAC842BE500CD1B1CBB82675DD, ComposerHarnessTests.cs
 7E475B7B88B7D88069936164D2203CEA2AE5786ACC972E235077B3650D0207A8. The runtime slot is released.
+
+### Recorder repair verification in progress
+
+All four repairs are frozen with24-path source copies and hashes in Root's ignored
+`.relate/claude-source-capture/c15-v5`. Help-only installed Claude exits0 and confirms the
+append-system-prompt flag; it performs no inference. Focused v5 original85158 is terminal exit1,
+68executed/67passed/1failed/0skipped; all24 pre/post hashes match. Root independently verifies
+every result and the one failure. Its new exact-child-stdin regression exposes a Windows
+encoding defect: the process writer defaults to OEM encoding and alters Unicode task bytes.
+Make the Fixer input explicit UTF-8 and verify again; preserve C14's existing default input
+behavior. Re-review closes flush admission/retained close, literal native time and stop wording.
+It finds one further initial-flow overlap: a read can return before the pending proposal ACK and
+bypass the exact-revision comparison. Reject overlap in both directions and test out-of-order
+returns, including same-ID changed text. Final re-reviews remain open. No actual model, source
+qualification or acceptance is claimed.
