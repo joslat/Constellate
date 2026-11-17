@@ -246,13 +246,13 @@ public sealed class StandardCliRunTests
     }
 
     internal sealed class RealFixture(RelateProcess process, RelateMindStore store, MindHost host, StandardCliBinding binding,
-        Revision rule, string token, HarnessId harness) : IAsyncDisposable
+        Revision rule, string token, HarnessId harness, string? observerToken = null) : IAsyncDisposable
     {
         public RelateMindStore Store { get; } = store;
         public StandardCliBinding Binding { get; } = binding;
         public Revision Rule { get; } = rule;
 
-        public static async Task<RealFixture> StartAsync(StandardCliHarness cli, CancellationToken ct, string? storeDirectory = null, string decisionKey = "qualification.rule")
+        public static async Task<RealFixture> StartAsync(StandardCliHarness cli, CancellationToken ct, string? storeDirectory = null, string decisionKey = "qualification.rule", bool coding = false)
         {
             var root = Checkout();
             var binary = Environment.GetEnvironmentVariable("CONSTELLATE_RELATE_BINARY");
@@ -277,8 +277,11 @@ public sealed class StandardCliRunTests
                 var rule = await store.ProposeRevisionAsync(new(workspace, "synthetic-setup"), decisionKey,
                     "Synthetic assumption: keep café 🌟.\r\nFresh value " + Convert.ToHexString(RandomNumberGenerator.GetBytes(24)), [], ct);
                 var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-                host = await MindHost.StartAsync(store, new(workspace, [new SourceRegistration(token, "synthetic-cli-owner", session, harness, EventCapabilities.Lifecycle, true)]), ct);
-                return new(process, store, host, new(new(host.Address, "mcp"), workspace, session, "grant:" + Guid.NewGuid().ToString("N"), token), rule, token, harness);
+                var observer = coding ? Convert.ToHexString(RandomNumberGenerator.GetBytes(32)) : null;
+                var registrations = new List<SourceRegistration> { new(token, "synthetic-cli-owner", session, harness, coding ? EventCapabilities.None : EventCapabilities.Lifecycle, true) };
+                if (observer is not null) registrations.Add(new(observer, "synthetic-cli-observer", session, harness, EventCapabilities.Lifecycle | EventCapabilities.Files, false));
+                host = await MindHost.StartAsync(store, new(workspace, registrations), ct);
+                return new(process, store, host, new(new(host.Address, "mcp"), workspace, session, "grant:" + Guid.NewGuid().ToString("N"), token), rule, token, harness, observer);
             }
             catch
             {
@@ -295,6 +298,15 @@ public sealed class StandardCliRunTests
             using var response = await client.PostAsJsonAsync("events", new SceneEvent(0, "observed-cli-start", DateTimeOffset.UtcNow, Binding.Workspace,
                 Binding.Session, harness, SceneKind.SessionStarted, Observed.Observed, JsonSerializer.SerializeToElement(new { })), SceneEventJson.Options, ct);
             Assert.True(response.StatusCode == HttpStatusCode.OK, "observed-start-rejected");
+        }
+
+        public async Task<RecordedEvent> RecordCodingAsync(SceneEvent observation, CancellationToken ct)
+        {
+            using var client = new HttpClient { BaseAddress = host.Address };
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", observerToken ?? throw new InvalidOperationException());
+            using var response = await client.PostAsJsonAsync("events", observation, SceneEventJson.Options, ct);
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadFromJsonAsync<RecordedEvent>(SceneEventJson.Options, ct) ?? throw new InvalidDataException();
         }
 
         public async ValueTask DisposeAsync()

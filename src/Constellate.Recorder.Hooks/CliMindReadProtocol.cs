@@ -87,7 +87,7 @@ internal sealed class CliMindReadProtocol(StandardCliHarness harness, string key
         }
     }
 
-    private static void CheckBundledPluginMetadata(JsonElement plugins)
+    internal static void CheckBundledPluginMetadata(JsonElement plugins)
     {
         if (plugins.ValueKind != JsonValueKind.Array) throw Invalid();
         var names = new HashSet<string>(StringComparer.Ordinal);

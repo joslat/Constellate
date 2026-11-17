@@ -21,8 +21,13 @@ public sealed class StandardCliResult(StandardCliOutcome outcome, int? exitCode,
 }
 
 /// <summary>One original process/capture/close task. No resume, fallback, adoption or implicit second attempt.</summary>
-public sealed class OwnedStandardCliRun(StandardCliLaunch launch) : IAsyncDisposable
+public sealed class OwnedStandardCliRun : IAsyncDisposable
 {
+    private readonly StandardCliLaunch launch;
+    private readonly CliFrameConsumer? codingConsumer;
+    public OwnedStandardCliRun(StandardCliLaunch launch) : this(launch, null) { }
+    internal OwnedStandardCliRun(StandardCliLaunch launch, CliFrameConsumer? consumer)
+    { this.launch = launch; codingConsumer = consumer; }
     private readonly object sync = new();
     private readonly CancellationTokenSource lifetime = new();
     private Process? child;
@@ -37,6 +42,7 @@ public sealed class OwnedStandardCliRun(StandardCliLaunch launch) : IAsyncDispos
     private long stdoutBytes;
     private long stderrBytes;
     public int? ProcessId { get; private set; }
+    internal DateTimeOffset? ExitObservedAt { get; private set; }
 
     public Task<StandardCliResult> ExecuteAsync(Func<CancellationToken, Task> recordObservedStart, CancellationToken ct = default)
     {
@@ -62,15 +68,20 @@ public sealed class OwnedStandardCliRun(StandardCliLaunch launch) : IAsyncDispos
     private async Task<StandardCliResult> ExecuteCoreAsync(Func<CancellationToken, Task> recordObservedStart, CancellationToken ct)
     {
         var protocol = new CliMindReadProtocol(launch.Options.Harness, launch.Options.Key);
+        var consumer = codingConsumer ?? new CliFrameConsumer((bytes, _, _) =>
+        {
+            protocol.Accept(new UTF8Encoding(false, true).GetString(bytes.Span).TrimEnd('\r'));
+            return Task.CompletedTask;
+        }, () => protocol.Failed, () => protocol.Observation is not null, () => protocol.Observation);
         var outcome = StandardCliOutcome.StartUnavailable;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct, lifetime.Token); deadline.CancelAfter(launch.Options.Timeout);
         try
         {
             deadline.Token.ThrowIfCancellationRequested();
             child = Process.Start(launch.StartInfo()) ?? throw new IOException(); ProcessId = child.Id;
-            originalStdout = CaptureAsync(child.StandardOutput.BaseStream, "stdout.jsonl", true, protocol);
-            originalStderr = CaptureAsync(child.StandardError.BaseStream, "stderr.raw", false, protocol);
-            originalExit = child.WaitForExitAsync();
+            originalStdout = CaptureAsync(child.StandardOutput.BaseStream, "stdout.jsonl", true, consumer);
+            originalStderr = CaptureAsync(child.StandardError.BaseStream, "stderr.raw", false, consumer);
+            originalExit = ObserveExitAsync(child);
             // The trusted owner records only this observed process start, before sending the first prompt.
             // Retain the original operation even if it ignores cancellation or blocks at synchronous entry.
             var token = deadline.Token;
@@ -96,20 +107,20 @@ public sealed class OwnedStandardCliRun(StandardCliLaunch launch) : IAsyncDispos
         var closed = child is null || child.HasExited;
         var drained = child is null || originalStdout?.IsCompletedSuccessfully == true && originalStdout.Result && originalStderr?.IsCompletedSuccessfully == true && originalStderr.Result;
         if (captureFailure == 1) outcome = StandardCliOutcome.CaptureLimit;
-        else if (captureFailure == 2 || protocol.Failed || outcome == StandardCliOutcome.Completed && protocol.Observation is null) outcome = StandardCliOutcome.InvalidProtocol;
+        else if (captureFailure == 2 || consumer.Failed() || outcome == StandardCliOutcome.Completed && !consumer.Completed()) outcome = StandardCliOutcome.InvalidProtocol;
         if (!closed || !drained || stopUncertain || observedStart is { IsCompleted: false }) outcome = StandardCliOutcome.CleanupUncertain;
-        var observation = outcome == StandardCliOutcome.Completed ? protocol.Observation : null;
+        var observation = outcome == StandardCliOutcome.Completed ? consumer.Observation?.Invoke() : null;
         var result = new StandardCliResult(outcome, closed && child is not null ? child.ExitCode : null, closed, drained,
-            stdoutBytes, stderrBytes, observation, ProcessId is not null && observation is null);
+            stdoutBytes, stderrBytes, observation, ProcessId is not null && (codingConsumer is null ? observation is null : outcome != StandardCliOutcome.Completed));
         return result;
     }
 
-    private async Task<bool> CaptureAsync(Stream source, string name, bool json, CliMindReadProtocol protocol)
+    private async Task<bool> CaptureAsync(Stream source, string name, bool json, CliFrameConsumer consumer)
     {
         try
         {
             await using var file = new FileStream(Path.Combine(launch.Directory, name), FileMode.CreateNew, FileAccess.Write, FileShare.Read);
-            using var line = new MemoryStream(); var buffer = new byte[4096]; long total = 0; int read; var parse = json;
+            using var line = new MemoryStream(); var buffer = new byte[4096]; long total = 0; long ordinal = 0; int read; var parse = json;
             while ((read = await source.ReadAsync(buffer)) != 0)
             {
                 var retain = (int)Math.Min(read, Math.Max(0, launch.Options.CaptureByteLimit - total));
@@ -121,11 +132,11 @@ public sealed class OwnedStandardCliRun(StandardCliLaunch launch) : IAsyncDispos
                 {
                     if (buffer[index] == (byte)'\n')
                     {
-                        if (line.Length > 0)
+                        if (line.Length > 0 || consumer.IncludeEmptyFrames)
                         {
-                            try { protocol.Accept(new UTF8Encoding(false, true).GetString(line.GetBuffer(), 0, (int)line.Length).TrimEnd('\r')); }
+                            try { await consumer.Accept(line.ToArray(), ++ordinal, DateTimeOffset.UtcNow); }
                             catch { protocolFailed(); }
-                            if (protocol.Failed) protocolFailed();
+                            if (consumer.Failed()) protocolFailed();
                         }
                         line.SetLength(0);
                     }
@@ -135,7 +146,7 @@ public sealed class OwnedStandardCliRun(StandardCliLaunch launch) : IAsyncDispos
             }
             if (parse && line.Length != 0)
             {
-                try { protocol.Accept(new UTF8Encoding(false, true).GetString(line.ToArray())); if (protocol.Failed) protocolFailed(); }
+                try { await consumer.Accept(line.ToArray(), ++ordinal, DateTimeOffset.UtcNow); if (consumer.Failed()) protocolFailed(); }
                 catch { protocolFailed(); }
             }
             await file.FlushAsync();
@@ -150,6 +161,9 @@ public sealed class OwnedStandardCliRun(StandardCliLaunch launch) : IAsyncDispos
         try { lock (sync) { if (child is not null && !child.HasExited) child.Kill(entireProcessTree: true); } }
         catch { stopUncertain = true; }
     }
+
+    private async Task ObserveExitAsync(Process original)
+    { await original.WaitForExitAsync(); ExitObservedAt = DateTimeOffset.UtcNow; }
 
     public ValueTask DisposeAsync()
     {
@@ -183,4 +197,15 @@ public sealed class OwnedStandardCliRun(StandardCliLaunch launch) : IAsyncDispos
         catch { completion.SetException(new InvalidDataException("standard_cli_cleanup_unconfirmed")); }
     }
     public override string ToString() => "One original owned CLI process";
+}
+
+/// <summary>Internal frame-consumer seam; process/callback/pipe ownership remains in the original C14 owner.</summary>
+internal sealed class CliFrameConsumer(Func<ReadOnlyMemory<byte>, long, DateTimeOffset, Task> accept,
+    Func<bool> failed, Func<bool> completed, Func<CliMindReadObservation?>? observation = null)
+{
+    internal Func<ReadOnlyMemory<byte>, long, DateTimeOffset, Task> Accept { get; } = accept;
+    internal Func<bool> Failed { get; } = failed;
+    internal Func<bool> Completed { get; } = completed;
+    internal Func<CliMindReadObservation?>? Observation { get; } = observation;
+    internal bool IncludeEmptyFrames { get; init; }
 }

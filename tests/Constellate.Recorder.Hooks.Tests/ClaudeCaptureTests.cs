@@ -1,0 +1,201 @@
+using System.Text;
+using System.Text.Json;
+using Constellate.Contracts;
+using Constellate.Mind.Host;
+using Xunit;
+
+namespace Constellate.Recorder.Hooks.Tests;
+
+public sealed class ClaudeCaptureTests
+{
+    internal static readonly Revision Rule = new("synthetic-r1", "Synthetic literal rule.\r\nCafé 🌟", "agent-inferred", "proposed", DateTimeOffset.Parse("2026-11-17T13:00:00+01:00"), true);
+    internal static readonly Packet Packet = new("synthetic-packet", [Rule]);
+
+    [Fact]
+    public async Task ExactOriginalFramesPreserveCrAndEofAcrossSplitUtf8()
+    {
+        var options = LaunchOptions("frames"); var launch = await StandardCliLaunch.PrepareAsync(options);
+        var actual = new List<byte[]>(); var ordinals = new List<long>();
+        await using var owner = new OwnedStandardCliRun(launch, new CliFrameConsumer((bytes, ordinal, received) =>
+        {
+            Assert.NotEqual(default, received); actual.Add(bytes.ToArray()); ordinals.Add(ordinal); return Task.CompletedTask;
+        }, () => false, () => actual.Count == 2) { IncludeEmptyFrames = true });
+        var result = await owner.ExecuteAsync(_ => Task.CompletedTask).WaitAsync(TimeSpan.FromSeconds(35));
+        Assert.Equal(StandardCliOutcome.Completed, result.Outcome);
+        // Independent byte oracle: LF alone is the delimiter; CR belongs to the first frame, EOF terminates the second.
+        Assert.Equal(Encoding.UTF8.GetBytes("{\"type\":\"system\",\"value\":\"café🌟\"}\r"), actual[0]);
+        Assert.Equal(Encoding.UTF8.GetBytes("{\"type\":\"result\",\"value\":\"fin\"}"), actual[1]);
+        Assert.Equal(new long[] { 1, 2 }, ordinals);
+        Assert.NotNull(owner.ExitObservedAt);
+    }
+
+    [Fact]
+    public async Task OrdinalCannotBeReboundByChangingKindOrBlockIdentity()
+    {
+        var sink = new RecordingSink(); var directory = PrivateRoot();
+        await using var recorder = new CliEventRecorder(directory, "run:one", StandardCliProtocolTests.Binding(), sink.Record, TimeSpan.FromSeconds(1));
+        var at = DateTimeOffset.UtcNow; var bytes = Encoding.UTF8.GetBytes("{\"type\":\"assistant\",\"session_id\":\"native\"}\r");
+        var frame = await recorder.RetainFrameAsync(bytes, 1, at);
+        await recorder.FrameEventAsync(frame, SceneKind.HarnessObserved);
+        await Assert.ThrowsAsync<InvalidDataException>(async () =>
+        {
+            var rebound = await recorder.RetainFrameAsync(Encoding.UTF8.GetBytes("{\"type\":\"user\"}"), 1, at);
+            await recorder.FrameEventAsync(rebound, SceneKind.ToolReturned, 1, "call:changed", "Read");
+        });
+        var recorded = Assert.Single(sink.Events);
+        var cli = recorded.Event.Payload.GetProperty("Cli");
+        Assert.Equal(bytes.Length, cli.GetProperty("frameBytes").GetInt32());
+        Assert.Equal(ClaudeSourceCapture.Digest(bytes), cli.GetProperty("frameDigest").GetString());
+        Assert.False(cli.TryGetProperty("nativeEventId", out _)); Assert.False(cli.TryGetProperty("reportedAt", out _));
+        Assert.Equal(bytes, await File.ReadAllBytesAsync(Assert.Single(Directory.GetFiles(Path.Combine(directory, "cli-recording"), "*.frame"))));
+    }
+
+    [Fact]
+    public async Task LostAcknowledgementRetainsOriginalAndExplicitFlushDoesNotDuplicatePendingSink()
+    {
+        var response = new TaskCompletionSource<RecordedEvent>(TaskCreationOptions.RunContinuationsAsynchronously); var calls = 0;
+        var observation = Start();
+        var recorder = new CliEventRecorder(PrivateRoot(), "run:ack", StandardCliProtocolTests.Binding(), (_, _) => { calls++; return response.Task; }, TimeSpan.FromMilliseconds(30));
+        await Assert.ThrowsAsync<InvalidDataException>(() => recorder.RecordAsync(observation, ProjectionDisposition.Applied));
+        await Assert.ThrowsAsync<InvalidDataException>(() => recorder.FlushAsync()); Assert.Equal(1, calls);
+        var close = recorder.DisposeAsync().AsTask(); Assert.False(close.IsCompleted);
+        response.SetResult(RecordingSink.Receipt(observation, 1)); await close.WaitAsync(TimeSpan.FromSeconds(5));
+        await recorder.FlushAsync(); Assert.Equal(1, calls); Assert.True(recorder.ReceiptsConfirmed);
+    }
+
+    [Theory]
+    [InlineData("scope")]
+    [InlineData("payload")]
+    [InlineData("projection")]
+    public async Task ChangedSuccessfulReceiptIsTerminalAndCannotBeReposted(string mutation)
+    {
+        var calls = 0; var observation = Start();
+        await using var recorder = new CliEventRecorder(PrivateRoot(), "run:bad", StandardCliProtocolTests.Binding(), (value, _) =>
+        {
+            calls++; var receipt = RecordingSink.Receipt(value, 1);
+            return Task.FromResult(mutation switch
+            {
+                "scope" => receipt with { Receipt = receipt.Receipt with { Workspace = "peer" } },
+                "payload" => receipt with { Event = receipt.Event with { Payload = JsonSerializer.SerializeToElement(new { role = "peer" }) } },
+                _ => receipt with { Metadata = receipt.Metadata with { Projection = ProjectionDisposition.RawOnly } }
+            });
+        }, TimeSpan.FromSeconds(1));
+        await Assert.ThrowsAsync<InvalidDataException>(() => recorder.RecordAsync(observation, ProjectionDisposition.Applied));
+        await Assert.ThrowsAsync<InvalidDataException>(() => recorder.FlushAsync()); Assert.Equal(1, calls);
+    }
+
+    [Theory]
+    [InlineData("Read")]
+    [InlineData("Write")]
+    public async Task RolePermissionsUseEditPathRulesAndProductionOwnedBridge(string builtin)
+    {
+        var sink = new RecordingSink(); var options = CodingOptions(sink);
+        var launch = await StandardCliLaunch.PrepareCodingAsync(options, default);
+        var args = launch.StartInfo().ArgumentList.ToArray();
+        Assert.Contains("Read,Write", args); Assert.Contains("Edit(./ImportBatch.cs)", args); Assert.DoesNotContain("Write(./ImportBatch.cs)", args);
+        Assert.Contains("Read(./FixtureApi.md)", args); Assert.Contains("--restricted", args); Assert.Contains("manual", args); Assert.Contains("none", args);
+        Assert.DoesNotContain("--bare", args); Assert.DoesNotContain("Bash", args); Assert.DoesNotContain("Edit", args);
+        using var config = JsonDocument.Parse(await File.ReadAllBytesAsync(launch.Configuration));
+        Assert.Equal("bridge-owned", config.RootElement.GetProperty("mcpServers").GetProperty("constellate").GetProperty("args")[1].GetString());
+        using var settings = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(launch.Directory, "settings.json")));
+        var permissions = settings.RootElement.GetProperty("permissions");
+        Assert.True(permissions.GetProperty("blockReadsOutsideWorkingDirectories").GetBoolean());
+        Assert.True(permissions.GetProperty("blockWritesOutsideWorkingDirectories").GetBoolean());
+        Assert.True(permissions.GetProperty("denyInsteadOfPrompting").GetBoolean());
+        Assert.Equal("FixtureApi.md", Path.GetFileName(ClaudeSourceCapture.ResolveReadPath(launch, options, "FixtureApi.md")));
+        Assert.Throws<InvalidDataException>(() => builtin == "Read" ? ClaudeSourceCapture.ResolveReadPath(launch, options, "../connection.json") : ClaudeSourceCapture.ResolveWritePath(launch, options, "SummaryExport.cs"));
+    }
+
+    [Theory]
+    [InlineData("foreign")]
+    [InlineData("parent")]
+    [InlineData("wrong-key")]
+    [InlineData("duplicate-call")]
+    [InlineData("write-before-read")]
+    [InlineData("result-without-start")]
+    [InlineData("write-error")]
+    [InlineData("outside")]
+    public async Task InvalidNativeActionsNeverProduceACompletedWriteProof(string mutation)
+    {
+        var sink = new RecordingSink(); var options = CodingOptions(sink); var launch = await StandardCliLaunch.PrepareCodingAsync(options, default);
+        await using var recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), options.Launch.Binding, sink.Record, TimeSpan.FromSeconds(1));
+        var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask); long ordinal = 0;
+        Task Feed(object value) => protocol.AcceptAsync(JsonSerializer.SerializeToUtf8Bytes(value), ++ordinal, DateTimeOffset.UtcNow);
+        await Feed(Init());
+        await Assert.ThrowsAsync<InvalidDataException>(async () =>
+        {
+            if (mutation == "parent") { await Feed(new { type = "assistant", parent_tool_use_id = "delegated", message = new { content = Array.Empty<object>() } }); return; }
+            if (mutation == "foreign") { await Feed(Use("foreign", "Bash", new { command = "forbidden" })); return; }
+            if (mutation == "result-without-start") { await Feed(Return("missing", "text")); return; }
+            if (mutation == "write-before-read") { await Feed(Use("write", "Write", new { file_path = "ImportBatch.cs", content = "source" })); return; }
+            await Feed(Use("api", "Read", new { file_path = "FixtureApi.md" })); await Feed(Return("api", "ABI"));
+            if (mutation == "duplicate-call") { await Feed(Use("api", "Read", new { file_path = "FixtureApi.md" })); return; }
+            await Feed(Use("list", "mcp__constellate__list_decisions", new { task = "qualification" }));
+            await Feed(Return("list", new[] { new { Key = "import.checkpoint" } }));
+            await Feed(Use("read", "mcp__constellate__read_decision", mutation == "wrong-key" ? new { key = "peer" } : new { key = "import.checkpoint" }));
+            await Feed(Return("read", Packet));
+            await Feed(Use("write", "Write", new { file_path = mutation == "outside" ? "../ImportBatch.cs" : "ImportBatch.cs", content = "source" }));
+            await Feed(Return("write", "failed", true));
+        });
+        Assert.True(protocol.Failed); Assert.False(protocol.Complete); Assert.Null(protocol.Write);
+    }
+
+    [Fact]
+    public async Task RealHostSyntheticWriterRecordsRawFramesOneExactArtifactAndPhysicalClosure()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(80)); var ct = timeout.Token;
+        await using var fixture = await StandardCliRunTests.RealFixture.StartAsync(StandardCliHarness.ClaudeCode, ct, decisionKey: "import.checkpoint", coding: true);
+        var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
+        var options = new ClaudeCodingOptions(LaunchOptions("coding", fixture.Binding, productionBridge: true), ClaudeCodingRole.Importer, "qualification", "Produce the one synthetic source file for this fixture.",
+            Encoding.UTF8.GetBytes("Synthetic ABI only; no implementation or rule words."), fixture.RecordCodingAsync,
+            async token => (await fixture.Store.ReadEventsAsync(0, 1000, token)).Items) { ExpectedRevision = fixture.Rule };
+        var run = new ClaudeCodingRun(options);
+        try
+        {
+            var original = run.ExecuteAsync(ct); Assert.Same(original, run.ExecuteAsync(ct));
+            var result = await original.WaitAsync(TimeSpan.FromSeconds(65));
+            Assert.Equal(ClaudeCodingState.Closed, result.Facts.State);
+            Assert.True(result.Facts.ChildClosed && result.Facts.PipesDrained && result.Facts.RecordingConfirmed);
+            Assert.True(result.Facts.Bridge is { IdentityMatched: true, ExitObserved: true });
+            Assert.NotNull(result.Facts.CliExitObservedAt);
+            Assert.Equal(1, result.Facts.MindReads); Assert.Equal(1, result.Facts.FileWrites);
+            Assert.Equal("not reported", result.Facts.NativeTurnIds); Assert.Equal("not reported", result.Facts.NativeTailCompleteness);
+            var source = Assert.IsType<ClaudeSourceObservation>(result.Source);
+            var expected = Encoding.UTF8.GetBytes("// Synthetic emitted source: café 🌟\r\nnamespace Synthetic; public sealed class ImportBatch { }\r\n");
+            Assert.Equal(expected, await File.ReadAllBytesAsync(source.SnapshotPath, ct)); Assert.Equal(ClaudeSourceCapture.Digest(expected), source.Digest);
+            var after = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
+            Assert.Equal(before.Select(item => item.Receipt), after.Take(before.Count).Select(item => item.Receipt));
+            var added = after.Skip(before.Count).ToArray();
+            var file = Assert.Single(added, item => item.Event.Kind == SceneKind.FileWritten);
+            Assert.Equal(source.Recorded.Receipt, file.Receipt); Assert.Equal(ProjectionDisposition.Applied, file.Metadata.Projection);
+            Assert.Single(added, item => item.Event.Kind == SceneKind.SessionStarted);
+            var ended = Assert.Single(added, item => item.Event.Kind == SceneKind.SessionEnded && item.Event.Payload.GetProperty("origin").GetString() == "owned-cli-exit");
+            Assert.Equal(result.Facts.CliExitObservedAt, ended.Event.At); Assert.True(ended.Event.Seq > file.Event.Seq); Assert.True(ended.Event.At <= file.Event.At);
+            Assert.Single(added, item => item.Event.Kind == SceneKind.ToolReturned && item.Event.Payload.TryGetProperty("tool", out _));
+            Assert.All(added.Where(item => item.Event.Payload.TryGetProperty("Cli", out _)), item => Assert.Equal(ProjectionDisposition.RawOnly, item.Metadata.Projection));
+        }
+        finally { await run.DisposeAsync(); }
+        Assert.Throws<ObjectDisposedException>(() => { _ = run.ExecuteAsync(); });
+    }
+
+    internal static StandardCliOptions LaunchOptions(string mode, StandardCliBinding? binding = null, string key = "import.checkpoint", bool productionBridge = false) => new(StandardCliHarness.ClaudeCode,
+        StandardCliRunTests.Dotnet(), StandardCliRunTests.Dotnet(), productionBridge ? typeof(MindHost).Assembly.Location : typeof(SyntheticCliProgram).Assembly.Location, PrivateRoot(), key, binding ?? StandardCliProtocolTests.Binding())
+    { Timeout = TimeSpan.FromSeconds(30), ExecutablePrefix = [typeof(SyntheticCliProgram).Assembly.Location, "--synthetic-cli", mode, "claude"] };
+    internal static ClaudeCodingOptions CodingOptions(RecordingSink sink) => new(LaunchOptions("coding"), ClaudeCodingRole.Importer, "qualification", "Synthetic trusted task instructions.",
+        Encoding.UTF8.GetBytes("Synthetic ABI only."), sink.Record, _ => Task.FromResult<IReadOnlyList<RecordedEvent>>(sink.Events.ToArray())) { ExpectedRevision = Rule };
+    internal static string PrivateRoot()
+    { var path = Path.Combine(StandardCliRunTests.Checkout(), "tests", "Constellate.Recorder.Hooks.Tests", "obj", "claude-capture", Guid.NewGuid().ToString("N")); StandardCliLaunch.RealPath(path); Directory.CreateDirectory(path); return path; }
+    private static SceneEvent Start() => new(0, "cli:start:synthetic", DateTimeOffset.UtcNow, StandardCliProtocolTests.Binding().Workspace,
+        StandardCliProtocolTests.Binding().Session, HarnessId.ClaudeCode, SceneKind.SessionStarted, Observed.Observed, JsonSerializer.SerializeToElement(new { }));
+    internal static object Init() => new { type = "system", subtype = "init", session_id = "synthetic-native", tools = new[] { "Read", "Write", "mcp__constellate__list_decisions", "mcp__constellate__read_decision", "mcp__constellate__propose_revision" }, plugins = Array.Empty<object>(), mcp_servers = new[] { new { name = "constellate", status = "connected" } } };
+    internal static object Use(string id, string name, object input) => new { type = "assistant", message = new { content = new[] { new { type = "tool_use", id, name, input } } } };
+    internal static object Return(string id, object content, bool error = false) => new { type = "user", message = new { content = new[] { new { type = "tool_result", tool_use_id = id, content, is_error = error } } } };
+    internal sealed class RecordingSink
+    {
+        internal List<RecordedEvent> Events { get; } = [];
+        internal Task<RecordedEvent> Record(SceneEvent value, CancellationToken _)
+        { var receipt = Events.SingleOrDefault(item => item.Event.SourceId == value.SourceId) ?? Receipt(value, Events.Count + 1); if (!Events.Contains(receipt)) Events.Add(receipt); return Task.FromResult(receipt); }
+        internal static RecordedEvent Receipt(SceneEvent value, long seq) => new(value with { Seq = seq }, new("receipt:" + seq, value.Workspace, value.SourceId, seq),
+            new(value.Payload.TryGetProperty("Cli", out _) ? ProjectionDisposition.RawOnly : ProjectionDisposition.Applied, ExportStatus.NotApplicable, false));
+    }
+}
