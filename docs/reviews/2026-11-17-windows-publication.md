@@ -399,8 +399,9 @@ Original Linux133922503046 now completes success. Decoded logs confirm exact
 1fe658e28240a24779eb60e9fa55d824086d512e, all11 unique suites and expected counts:
 1,624passed/0failed/0skipped, build0warnings/errors and dashboard freshness. Counts include
 Store173/App313/Host209/Memory1scaffold. Windows-only guarded bodies on Linux do not prove
-native Windows behavior. Original Windows133922502962 and macOS133922502489 remain live;
-all-platform acceptance remains pending.
+native Windows behavior. Original macOS133922502489 now also completes success; decoded exact
+1fe658e logs confirm all11 unique expected suites/1,624/0/0, build0warnings/errors and dashboard
+freshness. Only original Windows133922502962 remains live; all-platform acceptance is pending.
 
 Keep source/branch checks, exact words, access protection, durable original receipts, newer
 bytes and publication fences intact. Do not reset workspace/global permissions, copy unrelated
