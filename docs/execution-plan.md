@@ -6,6 +6,11 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**Current work: C15 Claude lifecycle and exact source capture.** The saved goal controller is
+active again. Root and the Track C author audit native frames, receipt authority, per-file
+permissions and quiescent byte capture. CO1/CO2 are proposed for separate contract reviews;
+no new model/source result is claimed. Follow the [capture record](reviews/2026-11-17-claude-capture.md).
+
 **B10 Windows startup/reopen acceptance is verified.** Main969c687 integrates the reviewed
 three-path private-containment increment. Original41293 completes Release build0warnings/errors,
 all11suites1766individualPassed/0failed/0skipped and authored no-window replay. All297pre/post/
@@ -14,8 +19,8 @@ dependency reviews close. All12R8 journeys are mapped. Strict admission stays un
 earlier stronger-expectation REDs remain preserved, and the old hosted cause is still unknown.
 C15 is now the next eligible package; full portable B7 remains open before H6 release.
 See the [bounded record](reviews/2026-11-17-nested-initializer.md).
-The saved goal still has the earlier blocked status; repository work continues without new
-approval, while automatic continuation requires resuming it through the goal controls.
+The earlier blocked controller state is resolved by the resumed goal. Continue without routine
+user prompts; standing build approval remains sufficient.
 
 **Finish delivery phases in order; A–H are component owners.** Recorded/backend gates are
 verified; the first live harness phase remains active. No whole track is signed off. Use the

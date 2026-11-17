@@ -19,6 +19,7 @@ if ($data.schemaVersion -ne 2 -or $data.tracks.Count -ne 8) { throw 'Expected sc
 $sourcePaths = @('src', 'tests', 'fixture', 'demo', 'tools/relate', 'tools/progress', 'docs/reviews', 'docs/tracks',
     'docs/execution-plan.md', 'docs/execution-rules.md', 'docs/dependencies.md', 'docs/build-authority.md', 'docs/reuse.md',
     'docs/contract-decisions-mind-restore.md',
+    'docs/contract-decisions-cli-observations.md',
     'docs/design/build-plan.md', 'AGENTS.md', 'CLAUDE.md', '.mcp.json', '.mind/.gitignore', 'README.md', 'Directory.Build.props', 'global.json',
     'Constellate.slnx', '.github/workflows/ci.yml')
 [string[]]$files = @(& git -C $repo ls-files --cached --others --exclude-standard -- $sourcePaths)

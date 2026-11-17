@@ -6,7 +6,7 @@ namespace Constellate.Contracts;
 /// Shared structural validation for the recorded-loop contract. A recognized payload grants no
 /// projection capability: host authorization and the store's trusted application context decide effects.
 /// </summary>
-public static class SceneEventValidation
+public static partial class SceneEventValidation
 {
     public static void ValidateEnvelope(SceneEvent observed)
     {
@@ -28,6 +28,11 @@ public static class SceneEventValidation
     {
         ValidateEnvelope(observed);
         var payload = observed.Payload;
+        if (payload.TryGetProperty("Cli", out var cli))
+        {
+            CliObservation(observed, cli);
+            return false; // Received CLI frames never select a domain projection or authority grammar.
+        }
         if (observed.Harness == HarnessId.None)
         {
             if (payload.TryGetProperty("Native", out _) || !payload.TryGetProperty("Interaction", out var human) ||
@@ -107,12 +112,19 @@ public static class SceneEventValidation
 
             case SceneKind.SessionEnded:
                 RequireSession(observed);
-                Object(payload, [], ["origin"]);
+                Object(payload, [], ["origin", "exitCode"]);
                 if (payload.TryGetProperty("origin", out _))
                 {
-                    OneOf(payload, "origin", "owned-delete-ack");
-                    if (observed.At == default) Invalid("A deletion acknowledgement requires its observed timestamp.");
+                    OneOf(payload, "origin", "owned-delete-ack", "owned-cli-exit");
+                    if (observed.At == default) Invalid("A lifecycle acknowledgement requires its observed timestamp.");
+                    if (IsString(payload, "origin", "owned-cli-exit"))
+                    {
+                        Object(payload, ["origin", "exitCode"]);
+                        Integer(payload.GetProperty("exitCode"), int.MinValue, int.MaxValue);
+                    }
+                    else if (payload.TryGetProperty("exitCode", out _)) Invalid("Only an owned CLI exit reports an exit code.");
                 }
+                else if (payload.TryGetProperty("exitCode", out _)) Invalid("An exit code requires owned CLI exit provenance.");
                 return true;
 
             case SceneKind.ToolReturned when IsString(payload, "tool", "read_decision"):

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "fddde877da153e6cc061680e6ae955ea268cd71e99f3e0df78dd7c4ea0dce408",
-  "updatedAt": "2026-11-17T18:33:57.2463764+00:00",
+  "sourceFingerprint": "e15e8215bd126a1d9647f820aef092e61ed76dc3739b1d410546d857452a78a2",
+  "updatedAt": "2026-11-17T21:06:14.2413505+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Windows startup/reopen checkpoint verified; Claude source capture is next.",
-  "summary": "B10 is accepted at Main969c687: current Windows Release build0warnings/errors, all11suites1766passed/0failed/0skipped, authored no-window replay and297unchanged source hashes. Both source and concrete scheduling reviews close; all12R8 journeys are mapped. Full portable B7 and the old hosted initializer incident remain OPEN before release. C15 is now eligible for actual Claude lifecycle/file capture and the real four-session loop. No actual live story or native/manual UI is claimed. Saved automatic goal controller remains blocked pending Resume.",
+  "headline": "C15 active: Claude lifecycle and exact source capture.",
+  "summary": "Goal controller active. B10 remains verified at969c687 with fullWindows1766/build/replay and reviews. C15 now has an accepted CO1/CO2 contract increment: Contracts237/0/0 (68new), four stable hashes and both executable reviews. This is not a new full-solution total or actual Claude source capture. The recorder implementation, production bridge-lifetime composition and truthful App adaptation are next in the same package. Full portable B7 and actual human/live/native UI acceptance remain open.",
   "goal": {
     "status": "active",
-    "controllerStatus": "blocked",
+    "controllerStatus": "active",
     "text": "Deliver tracks A-H autonomously; qualify standard-model CLIs, complete the first live story on Claude Code, preserve full reviews and delivery evidence.",
     "rules": "execution-rules.md",
     "authority": "build-authority.md"
@@ -143,7 +143,7 @@
     {
       "task": "C15",
       "title": "Record actual Claude lifecycle and exact source",
-      "reason": "C14/B10/D5 predecessors now pass. Start the bounded recorder/capture package, review it, verify through owned fixtures and contribute actual source/check facts to the four-session loop. No fabricated human composer approval."
+      "reason": "Finish the current C15 audit and contract reviews, implement the scoped capture with tests, qualify one owned actual Claude source run, then integrate the four-session cohort without fabricating approval."
     },
     {
       "task": "B8",
@@ -452,7 +452,7 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "C14 standard-model Claude Code/Codex Mind reads are verified on Main; current full Windows1766 includes AHP585 and Hooks73. C15 actual Claude lifecycle/source capture is now eligible after accepted C14/B10/D5. Copilot source capture remains quota-blocked for later attachment; the actual four-session story is still open.",
+      "summary": "C14 actual standard-model Mind reads and B10 Windows startup/reopen are verified. C15 actual Claude lifecycle/source capture is now active, beginning with bounded source/protocol and contract review. The four-session story remains unfinished; later Copilot/Codex attachment keeps its phase gates.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "C14 plan/source/helper reviews close after required lifecycle fixes. Main Hooks73/0/0, actual native/canonical receipt proof and exact owned closure verified; source/full-story work remains.",
@@ -651,12 +651,15 @@
         {
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
-          "status": "planned",
-          "detail": "After C14, B10 Windows acceptance and D5 only, implement actual Claude lifecycle/tool/source observations and the shared four-session/human/check/provenance cohort. Full portable B7 stays open before release. No implementation or active preparation until all predecessors pass.",
+          "status": "active",
+          "detail": "Active implementation package after C14/B10/D5. CO1/CO2 protected contract accepted with237Contracts tests and both reviews; current bounded brief defines four roles, immutable frames, exact source snapshots and separate bridge/App integration. No new actual Claude source result is claimed yet.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
-            "reviews/2026-11-17-standard-cli-replan.md"
+            "reviews/2026-11-17-standard-cli-replan.md",
+            "reviews/2026-11-17-claude-capture.md",
+            "contract-decisions-cli-observations.md",
+            "tracks/C-claude-capture-increment.md"
           ],
           "dependsOn": [
             "C14",
@@ -1222,6 +1225,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "CLI observation contract verified for C15",
+      "detail": "CO1/CO2 preserves Native grammar and canonical authority, raw-only receipt-time frames and positive owned CLI exit. Contracts237/0/0, all four source hashes stable, both executable reviews closed. Whole-solution baseline remains1766 at969; recorder/native source work remains active."
+    },
+    {
+      "title": "Goal resumed; C15 capture audit active",
+      "detail": "Previous turn completed B10. Current saved controller reports active. Root and author audit existing owned Claude frames, exact-file and canonical receipt boundaries; installedCLI help exits0 without model use. CO1/CO2 proposed for separate reviews."
+    },
     {
       "title": "B10 Windows startup/reopen accepted",
       "detail": "Original41293 terminal0 atMain969c687:build0warnings/errors,11suites1766individualPassed/0failed/0skipped,authoredreplay21events/24rowtrace,UiInitialized=false,297stablehashesandreportedchild51664absent. FullportableB7/hostedincident remainopen; C15noweligible. GoalcontrollerstillblockedpendinguserResume."

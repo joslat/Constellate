@@ -275,6 +275,25 @@ acknowledgement, with origin=owned-delete-ack and its non-default actual observa
 once. Local disposal, idle, turn end, abort or runtime shutdown cannot manufacture that route.
 Legacy empty SessionEnded remains valid. SessionEnded does not accept Native.
 
+### Received CLI observations and owned CLI exit
+
+The reviewed [CO1/CO2 amendment](../../docs/contract-decisions-cli-observations.md) adds a
+separate closed `{Cli:{...}}` payload for ClaudeCode raw TurnStarted, TurnEnded, ToolCalled,
+ToolReturned and HarnessObserved scenes. It never projects, including under All capabilities,
+and cannot mix with Native, lifecycle, artifacts, deliveries, checks or approval words.
+Envelope At is the actual receivedAt, not a synthesized native occurrence time. Optional native
+identifiers/reportedAt remain literal and absent/null when unreported. The immutable private
+frame reference has trusted run, positive ordinal, exact lowercase SHA-256 and byte length;
+the hash excludes LF only and preserves CR/EOF bytes without re-encoding. Raw bytes/transcripts
+stay outside the ledger payload. Store identity remains SourceId/content; the trusted recorder
+enforces one immutable (run,ordinal) before deriving any kind/block events.
+
+Canonical SessionEnded may also use `{origin:"owned-cli-exit",exitCode:<Int32>}` with actual
+non-default observation At and existing Lifecycle authority. It requires positive original
+process/stream/bridge settlement, not stdout success or a stop request. Nonzero exit remains
+nonzero and grants no source-generation success. Existing empty/owned-delete-ack forms, the
+Native GUID/native-time grammar and all delivery/file/check/composer authority remain unchanged.
+
 The InputAnswered forms are disjoint. Approval Revision.text must equal Interaction.text exactly;
 basis is user-stated and state is approved. Validate supplied relationship hints against the stored
 proposal and expected head rather than trusting them to redirect approval. An initial assumption
