@@ -36,3 +36,8 @@ dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.
 Main check terminates exit0:52passed/0failed/0skipped,634ms (direct63d7dc). Corrected-source
 platform CI remains next. No actual SDK/auth/model, UI, reference-project or unchanged provider
 probe occurs. The previous Linux failure and its original job133787783901 remain preserved.
+
+Corrected-source run44013107870 attempt1 at74bffed is now live on all three platforms. This is a
+new reviewed build containing source/A4 code and the test-only change, not a rerun of the old
+failure. Windows133804540633/macOS133804540627/Linux133804540360 are retained; platform acceptance
+remains pending. See [the integrated source/export run](2026-11-17-export-integrity.md).

@@ -41,6 +41,10 @@ OriginalCI44007974186 attempt1 at68b6722 is terminal: Windows/macOS each1,498/0/
 Host cases pass. The reviewed test-only correctione3202b7/ab1a3f5 passes launcher52 on Main and
 ownerRecorder585 without changing production deadlines. New corrected-source platform proof
 is next before downstream None adoption. The original scheduling cause remains unconfirmed.
+
+Reviewed Main74bffed is now pushed with source/A4 code and the test-only correction. Original
+CI44013107870 attempt1 is live: Windows133804540633, macOS133804540627, Linux133804540360.
+All three pass freshness; keep these original jobs. New platform acceptance remains pending.
 [Contract evidence](reviews/2026-11-17-sessionless-composer-contract.md).
 
 | B7 checkpoint | Current state |

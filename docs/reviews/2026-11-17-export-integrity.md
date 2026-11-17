@@ -39,3 +39,9 @@ A4 remains in review until corrected-source platform verification. Main's last f
 is the earlier composer checkpoint's1,498 tests; targeted checks above are not a new solution
 total. Core schema2, source-bound publication, actual Copilot and native UI remain outside this
 repair's acceptance.
+
+Reviewed source/A4 code and the independent test-only fixture correction are pushed through
+`74bffed51039b3fa12c1d6c727a49a768fbf18ed`. Original
+[CI44013107870](https://github.com/joslat/Constellate/actions/runs/44013107870), attempt1, is live:
+Windows133804540633, macOS133804540627 and Linux133804540360. All three pass freshness; retain
+these original jobs through terminal results. No new all-platform or full-solution result is claimed.
