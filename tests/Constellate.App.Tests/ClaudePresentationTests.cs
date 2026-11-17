@@ -16,7 +16,7 @@ public sealed class ClaudePresentationTests
     {
         using var paths = new LiveWorkspaceTests.Paths();
         await using var owner = await LiveWorkspaceSession.OpenAsync(paths.Options with
-            { Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = paths.Options.DotnetPath }, action => action(), TestContext.Current.CancellationToken);
+            { Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = paths.Options.DotnetPath }, action => Dispatcher.UIThread.Post(action), TestContext.Current.CancellationToken);
         var window = App.CreateLiveWindow(owner); window.Show(); Dispatcher.UIThread.RunJobs();
         try
         {

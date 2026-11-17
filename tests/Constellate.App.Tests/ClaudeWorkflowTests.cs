@@ -34,7 +34,7 @@ public sealed class ClaudeWorkflowTests
         using var paths = new LiveWorkspaceTests.Paths(); ControlledClaude? coding = null;
         await using var owner = await Open(paths, value => coding = new(value));
         var scope = coding!.Inputs.Scopes[CodingRole.Importer];
-        Assert.NotEqual(scope.Secret, scope.ObserverSecret);
+        Assert.False(string.Equals(scope.Secret, scope.ObserverSecret, StringComparison.Ordinal), "Model and observer credentials must be distinct.");
         Assert.Equal(EventCapabilities.None, scope.Registration.Capabilities);
         Assert.True(scope.Registration.CanUseTools); Assert.False(scope.ObserverRegistration!.CanUseTools);
         using var model = Http(coding.Inputs, scope.Secret);
