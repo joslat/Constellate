@@ -61,6 +61,7 @@ public sealed class ClaudeWorkflowTests
     {
         using var paths = new LiveWorkspaceTests.Paths(); ControlledClaude? coding = null;
         await using var owner = await Open(paths, value => coding = new(value) { Fault = fault });
+        Assert.True(owner.Status.Ready); Assert.False(owner.Status.Claude!.WasUncertain);
         var result = await owner.GenerateBaselineOnceAsync(TestContext.Current.CancellationToken);
         Assert.Equal(BaselineGenerationState.Unconfirmed, result.State);
         Assert.Equal(1, coding!.Attempts); Assert.Null(result.Importer); Assert.Null(result.Control);
@@ -167,7 +168,7 @@ public sealed class ClaudeWorkflowTests
         internal int Attempts { get; private set; }
         internal int SourcePosts { get; private set; }
         public bool Prepared { get; private set; }
-        public LiveClaudeCodingStatus Status => new(Prepared, Attempts, facts.Count, disposed, Fault is not null);
+        public LiveClaudeCodingStatus Status => new(Prepared, Attempts, facts.Count, disposed, Fault is not null && Attempts > 0);
         public ClaudeCodingFacts? Execution(CodingRole role) => facts.GetValueOrDefault(role);
         public Task CreateAsync(CancellationToken ct) => Task.CompletedTask;
         public Task StartRecordingAsync(CancellationToken ct) => Task.CompletedTask;
