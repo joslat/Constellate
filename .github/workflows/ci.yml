@@ -46,6 +46,12 @@ jobs:
         run: dotnet restore Constellate.slnx
       - name: Build
         run: dotnet build Constellate.slnx --configuration Release --no-restore
+      - name: Verify Windows workspace initialization
+        if: runner.os == 'Windows'
+        timeout-minutes: 10
+        # Show owned descriptor diagnostics before spending time on unrelated suites.
+        # The complete solution test below still runs after this prerequisite passes.
+        run: dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj --configuration Release --no-build --no-restore --filter FullyQualifiedName~WindowsAccessDiagnosticsTests --logger "console;verbosity=normal"
       - name: Test
         timeout-minutes: 30
         # Bound project-level resource overlap; tests retain their own concurrency coverage.

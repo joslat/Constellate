@@ -122,8 +122,9 @@ now closes both reviews with52 affected/136 Host green. A separately reviewed, f
 restores actual Root readability and current parent inheritance without changing any managed
 bytes. Root integrates atcb91c73; original77427 passes1,380/0/0 across all11 suites, replay74357
 passes with owned-child absence and corrected actual init preserves all hashes/access. Reviewed
-checkpoint7c539ed is pushed and original CI43980860058 is live on all three platforms. Current
-platform acceptance remains before `.mind` restoration/stable App startup.
+checkpoint7c539ed CI ends macOS/Linux1,380/0/0 each but Windows1,368passed/12failed, all Host
+displaced-ACL comparisons before later-save callbacks. A bounded runtime/source diagnosis is
+active; all-platform acceptance stays before `.mind` restoration/stable App startup.
 The first sandbox Git ownership decline was a separate identity restriction. No global trust
 change, broad grant, recursive reset or historical-ACL reconstruction is used. See the
 [current permission review](reviews/2026-11-17-inherited-permissions.md) and
@@ -134,6 +135,13 @@ One implementation package is active at a time, with coordinator integration and
 correctness/design reviews. Independent eligible work inside that phase can run in parallel;
 builds sharing outputs are serialized. Public application UI work waits for backend acceptance.
 User-requested documentation/dashboard work does not start that public UI work package.
+
+The user's sequencing concern is valid: a track-first dashboard obscures this delivery order.
+Use the phase chain to answer “where are we?”, the selected task's predecessor graph to answer
+“what must happen first?”, and the open-work cards to answer “why is this waiting?”. A component's
+closed reviews cover that increment only. They do not say that every future task in its track
+has been reviewed, or that the whole track is accepted. Milestone counts are not a product-completion
+percentage. The recorded phase is verified; the live phase is still the active delivery commitment.
 
 The dashboard now separates previously mixed milestones without adding product scope:
 

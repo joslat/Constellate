@@ -44,8 +44,11 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   UIfalse, child36160 absent. Corrected actual Root init remains no-op, preserving all5 managed
   hashes,7-inherited/0-explicit access and one private recovery run. Reviewed checkpoint7c539ed
   is pushed; original [CI43980860058](https://github.com/joslat/Constellate/actions/runs/43980860058)
-  attempt1 is live: Windows133696634301/macOS133696634364/Linux133696633957. Retain original
-  jobs and inspect completed logs before acceptance/further B7 work.
+  attempt1 ends macOS133696634364/Linux133696633957 each1,380/0/0 with build/freshness, but
+  Windows133696634301 ends1,368 passed/12 failed, all Host metadata-comparison cases. Healthy
+  cases stop at ReplaceWindows306 before later-save callbacks; C overwrite is not established.
+  The owner/correctness reviewer diagnose actual descriptor semantics before a bounded source
+  correction or reviewed diagnostic push. No unchanged rerun, check removal or Root ACL reset.
   [Current permission review](reviews/2026-11-17-inherited-permissions.md),
   [earlier configuration/CI chronology](reviews/2026-11-16-workspace-initialization.md).
   Full B7 still requires `.mind` restoration and stable App store reopening after this repair.
@@ -218,11 +221,14 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Audit C7 standard-route qualification and propose a concrete bounded experiment before any
-   new inference; retain provider enforcement and all original evidence.
-2. Obtain F8 supported independent display evidence when available; do not fabricate account match.
-3. Finish actual source/four-chat/user/check evidence and saved run. Later additions wait for the
-   live gate or explicit fixed-gate cuts.
+1. Finish the current B7 configuration slice: integrate the reviewed diagnostic-only candidate
+   and early Windows CI step, verify the affected project and obtain changed-source runner evidence.
+   Correct only a demonstrated cause, then close platform acceptance before restoration/stable reopen.
+2. C7 remains blocked by the completed fixed-route HTTP402/QuotaExceeded experiment. Resume only
+   under changed supported availability with a newly reviewed bounded run; retain all original evidence.
+3. Obtain F8 supported independent display evidence when available; do not fabricate account match.
+4. Finish actual source/four-chat/user/check evidence and the saved run. Accept the live phase
+   before starting sub-agents, worktrees, the second harness or other later additions.
 
 All eight track briefs now exist, including [C](tracks/C-recorder.md),
 [F](tracks/F-budget-and-handover.md), [G](tracks/G-memory.md) and

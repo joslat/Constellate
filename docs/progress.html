@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "eb8cabe2088c28a9941c288d0139dea611cc3158778ed87612b1a887c2c84d47",
-  "updatedAt": "2026-11-16T23:39:05.6928801+00:00",
+  "sourceFingerprint": "d4a8094cbd282a29afea401fdaaa9d01dafdfbd3af31bcba68e79d0ca40a7d03",
+  "updatedAt": "2026-11-17T00:01:50.7586802+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Current phase: live Copilot. B7 permission-repair platform CI is running.",
-  "summary": "Reviewed checkpoint7c539ed is pushed; original CI43980860058 is live on Windows/macOS/Linux. Local Root77427 passes11suites1,380/0/0, replay74357 passes with child36160 absent, and corrected actual init preserves bytes/restored access. Last accepted all-platform CI remains1,373 until current jobs finish. C7/F8 blockers and full B7 restore/reopen remain open.",
+  "headline": "Current phase: live Copilot. B7 diagnostics reviewed; integration next.",
+  "summary": "The recorded phase is verified; the live phase is open. B7 is the only active implementation package. Both independent reviews close its diagnostic-only candidatefc4ec1c and early Windows CI step; local6 diagnostic/142 Host pass, production unchanged. Current CI retains12 Windows Host failures while macOS/Linux1380 pass. C7 quota and F8 comparison blockers remain explicit. No whole track is complete.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -60,7 +60,7 @@
     "passed": 1380,
     "failed": 0,
     "skipped": 0,
-    "note": "Original Root77427 terminates0:11suites1380/0/0, Host136; all3 integrated paths match reviewedf308771. Authored replay74357 exits0:21Applied/onlychat1stale/expectedtrace/UIfalse, exact child36160 absent. Corrected actual init preserves0/5 hashes,7 inherited/0 explicit/unprotected and one recovery run; sandbox read stays restored. Original CI43980860058 at7c539ed is live. Memory1 is scaffold; actual Copilot source/full B7 remain open.",
+    "note": "Original Root77427 proves11suites1380/0/0; replay74357 passes21Applied/expectedtrace/UIfalse with child36160 absent. Corrected actual init preserves all5 hashes/restored7-inherited access. Current CI43980860058 ends macOS/Linux1380 each but Windows1368passed/12failed at displaced-ACL comparison; platform acceptance reopens. No unchanged rerun or actual Root ACL reset. Memory1 is scaffold; full B7/actual source remain open.",
     "suites": [
       [
         "Contracts",
@@ -117,7 +117,7 @@
       "Linux"
     ],
     "url": "https://github.com/joslat/Constellate/actions/runs/43972294710",
-    "note": "Last accepted all-platform43972294710 atbe3c6b1 proves each OS11suites1373/0/0 plus build/freshness. Permission-repair checkpoint7c539ed starts original43980860058 attempt1 on all3 OS; no new platform result is accepted yet. Local1380/replay/actual-Root checks pass. Prior failures stay retained; full B7/actual source remain open."
+    "note": "Last full all-platform suite pass43972294710 atbe3c6b1 proves each OS11suites1373/0/0 plus build/freshness. Current43980860058 at7c539ed ends macOS/Linux1380 each but Windows1368passed/12failed, all Host metadata-comparison cases. New platform acceptance is withheld. Local1380/replay/actual-Root evidence stays scoped; prior failures/full B7/actual source remain open."
   },
   "gates": [
     {
@@ -152,8 +152,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Verify original permission-repair CI43980860058",
-      "reason": "Reviewed7c539ed is pushed to approved private main. Original Windows133696634301/macOS133696634364/Linux133696633957 are live. Retain the original jobs and inspect terminal outcomes/logs; do not restart on observation timeouts. Full B7 restore/reopen follows configuration acceptance."
+      "title": "Integrate reviewed diagnostics and obtain Windows runner evidence",
+      "reason": "Both independent reviewers close candidatefc4ec1c and the early Windows CI step with no required findings. Integrate the two-path diagnostic candidate, verify the affected project, then push changed source for runner evidence. Production is unchanged; no server cause or fix is claimed. Full B7 restore/reopen waits."
     },
     {
       "task": "C7",
@@ -290,11 +290,11 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Tools, approval and bridge are verified. B7 passes current1373-test CI and actual byte-idempotent configuration, but a newly observed Windows inherited-permission regression is under repair. Restore/reopen and the live loop remain open.",
+      "summary": "Tools, approval and bridge are verified. B7 configuration is byte-idempotent locally, but current Windows CI has12 Host comparison failures. Reviewed diagnostic-only evidence is next; restoration, stable reopen and the actual live loop remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "permission source/helper accepted; integration pending",
-        "design": "permission source/helper accepted; full B7 remains open",
+        "correctness": "diagnostic source/CI closed; Windows12 failures open",
+        "design": "diagnostic source/CI closed; full B7 open",
         "report": "reviews/2026-11-17-inherited-permissions.md"
       },
       "tasks": [
@@ -368,7 +368,7 @@
           "id": "B7",
           "title": "Non-destructive init and connector configuration",
           "status": "active",
-          "detail": "Reviewed source/config checkpoint7c539ed is pushed; original CI43980860058 is live on all3 OS. Root77427 passes1380/0/0, replay74357 passes and corrected actual init preserves all5 hashes/restored7-inherited/0-explicit access. Actual Root sandbox read works. Temporary legacy File.Move sharing behavior is documented. Current platforms and full B7 restore/reopen remain open.",
+          "detail": "Windows CI12 Host comparison failures remain. Diagnostic-onlyfc4ec1c adds a safe classifier test and component doc; local6 diagnostic/142 Host pass, production unchanged. Both independent source/early-CI reviews close with no required findings. Integration and changed-source runner evidence are next. No server cause/normalization is claimed; actual Root remains readable. Platform/full B7 restore/reopen acceptance stays open.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1153,6 +1153,22 @@
     }
   ],
   "activity": [
+    {
+      "title": "Diagnostic-only candidate freezes with6/142 local checks",
+      "detail": "Immutablefc4ec1c changes only new WindowsAccessDiagnosticsTests and component doc; production diff empty. Owner24439 diagnostic6/0/0 and73020 fullHost142/0/0 are terminal. Both reviews cover source plus a Windows-only filtered diagnostic step before the unchanged full suite. No server reproduction/fix or ACL mutation is claimed."
+    },
+    {
+      "title": "Windows CI opens12 displaced-ACL comparison failures",
+      "detail": "Original133696634301 is terminal:11suites1368passed/12failed/0skipped, Host124/12 and all other suites pass. Healthy paths stop at ReplaceWindows306; later-C callbacks are not reached, so C corruption is not established. Owner/correctness audit actual descriptor semantics; no unchanged rerun or new Root ACL mutation."
+    },
+    {
+      "title": "Current Linux also passes1,380 checks",
+      "detail": "Original Linux133696633957 completes success at7c539ed. Decoded logs prove11suites1380/0/0, Host136 and build/freshness, matching current macOS. Only original Windows133696634301 remains live; retain it before configuration acceptance."
+    },
+    {
+      "title": "Current macOS permission-repair CI passes1,380 checks",
+      "detail": "Original macOS133696634364 completes success at7c539ed. Decoded logs prove11suites1380/0/0, Host136 and build/freshness. Original Linux133696633957/Windows133696634301 remain live; no all-platform or full B7 acceptance is inferred."
+    },
     {
       "title": "Reviewed checkpoint7c539ed starts original three-platform CI",
       "detail": "Approved private-main push succeeds. Original43980860058 attempt1 is observed live with Windows133696634301/macOS133696634364/Linux133696633957. Source/config/tooling reviews and local1380/replay/actual-Root checks are complete; current platform outcomes remain unproved and prior failures stay retained."
@@ -2460,7 +2476,7 @@
       "title": "Live Copilot loop",
       "state": "active",
       "tracks": "A / B / C / D / E / F / H",
-      "reason": "Current phase: actual Copilot source/four-chat/user evidence and saved run, full B7 initialization, plus F8 independent account-display comparison. D10/F3/F4 are verified. Latest B7 CI passes1373; subsequent permission source/actual-Root repairs are reviewed and need fresh integration/platform evidence before restore/reopen. C7/F8 blockers and later gates remain unchanged.",
+      "reason": "Current phase: actual Copilot source/four-chat/user evidence and saved run, full B7 initialization, plus F8 independent account-display comparison. D10/F3/F4 are verified. B7 is the one active package: current Windows CI has12 Host failures, macOS/Linux1380 pass, and reviewed diagnostics precede a demonstrated correction. Restoration/stable reopen wait. Later additions remain planned.",
       "dependsOn": [
         "backend"
       ]

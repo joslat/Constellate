@@ -1,7 +1,7 @@
 # B7: Windows inherited permission preservation
 
-Status: source and narrowly scoped actual-Root repair CLOSED; integrated/platform verification
-remains pending. This stays within B7; full `.mind` restoration/stable App startup follows it.
+Status: local source/actual-Root repair evidence is retained; current Windows CI metadata
+comparison failures reopen platform acceptance. Full `.mind` restoration/stable startup waits.
 
 ## Accepted evidence and actual configuration
 
@@ -164,3 +164,60 @@ contains public source/tests/configuration/docs/tooling only; private helper/rec
 is observed live at exact pushed SHA: Windows133696634301, macOS133696634364 and Linux133696633957.
 Retain these original jobs. No current-platform result or full B7 completion is claimed. All
 Root local test/replay/init processes are terminal; verification continues on those CI handles.
+
+Current macOS133696634364 completes success at7c539ed. Root reads decoded logs:11 suites,
+1,380/0/0, Host136, build/freshness pass. Native Unix cases execute; Windows-only ACL bodies
+remain platform-guarded on macOS. Original Linux133696633957 and Windows133696634301 are
+still live. Retain them; no current all-platform or full B7 acceptance is claimed yet.
+
+Current Linux133696633957 completes success at7c539ed. Root independently reads decoded logs:
+11 suites,1,380/0/0, Host136 and build/freshness pass. Native Unix cases execute on Linux.
+Only original Windows133696634301 remains live; no current all-platform/full B7 acceptance yet.
+
+## Windows runner descriptor comparison failure
+
+Original Windows133696634301 terminates failure. Root reads decoded11-suite logs:1,368 passed/
+12 failed/0 skipped, all12 in Host (124 passed/12 failed); every other suite passes. Many healthy
+initialization/comment/JSON/prefix cases throw initialization_conflict at ReplaceWindowsAsync306,
+the expected/observed displaced-access comparison. Later-C cases report their callback/save was
+not reached (conflict80131501); that evidence does not establish an installed C was overwritten.
+
+The owner is activated on the unchanged clean f308771 worktree for a bounded diagnosis of actual
+Windows runner descriptor semantics, with independent correctness advice. Normalized inherited/
+control/generic-rights representation versus a genuine metadata change is a hypothesis, not a
+declared cause. Reproduce a meaningful controlled descriptor shape when possible; otherwise use
+a reviewed narrow owned-fixture diagnostic classification before changing behavior. Do not drop
+concurrent ACL checks, broaden authority or rerun unchanged source. Actual Root remains readable
+with intended7-inherited access; the one-file refresh is complete and must not be rerun. All
+three original current jobs are terminal; macOS/Linux1380 success remains separately verified.
+
+The chosen next step is test/component-document diagnostics only, with production comparison/
+restoration byte-identical. One fresh default-inherited existing-file case will classify retained
+snapshots into fixed control/protection/revision/count/type/flag/SID-equality/mask-equivalence
+fields without SDDL, SID, GUID, path, rights payload or raw exception output. Minimum synthetic
+classification/privacy checks cover that output; no classification changes authorization.
+
+Root adds one Windows-only filtered WindowsAccessDiagnosticsTests step after Build and before
+the existing full Test step. This exposes owned diagnostics earlier; the full solution still runs
+when the prerequisite passes. A failed diagnostic run is explicitly partial Windows evidence,
+not an all-suite result. The source/test/tooling diff needs both independent reviews before the
+next changed-source push. No new workflow framework, bypass or unchanged-source rerun is used.
+
+Owner freezes fc4ec1c5c6c363e3da6ddabac1817fde483c24ff versusf308771: exactly the new
+WindowsAccessDiagnosticsTests.cs and component doc, clean tree/index/whitespace0. Root confirms
+production diff empty. Focused original24439 exits0:6/0/0,1.12seconds; fullHost73020 exits0:
+142/0/0,11.67seconds. The real default-inherited case passes locally, so server cause remains
+unknown. Exact diagnostic filter is FullyQualifiedName~WindowsAccessDiagnosticsTests.
+
+Root freezes the six-line CI step at workflow SHA-256
+4B713F3702EBC4EEA2194AAF2B0625A8A115FEF3295DFAF0037AD77853C959FB.
+Both independent source/privacy/CI reviews are activated. No production comparison/restoration,
+actual Root ACL, SDK/model, native UI or reference project is changed by this diagnostic slice.
+
+Both independent reviews now close with no required findings. Correctness (contract_tool_review)
+and design/privacy (lifecycle_design_review) independently verify the exact fc4ec1c two-path
+scope, clean state/whitespace, unchanged production and frozen workflow hash above. Output uses
+only bounded fixed classifications; diagnostic mapping never authorizes production writes.
+The Windows-only prerequisite retains the full suite after success; early failure is partial
+Windows evidence. Reviewers run no tests or runtime actions. Root integration/affected checks
+and changed-source runner evidence are next; the server cause and corrected acceptance remain open.
