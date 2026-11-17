@@ -302,7 +302,7 @@ public sealed class WorkspaceInitializationPlan
                 }
             }
             restore = displaced is not null && new RawSecurityDescriptor(displaced, 0).DiscretionaryAcl is not null &&
-                change.Access is not null && SameWindowsAccess(displaced, change.Access);
+                change.Access is not null && MatchesDisplacedWindowsAccess(displaced, change.Access);
             if (!restore) throw WorkspaceConfiguration.Conflict();
             boundary?.Invoke(change.Id, Boundary.AfterReplace);
         }
@@ -344,6 +344,36 @@ public sealed class WorkspaceInitializationPlan
     }
 
     [SupportedOSPlatform("windows")]
+    internal static bool MatchesDisplacedWindowsAccess(byte[] observed, byte[] expected)
+    {
+        // Independent parsed copies: neither retained raw recovery buffer is normalized or changed.
+        var before = new RawSecurityDescriptor(expected, 0);
+        var after = new RawSecurityDescriptor(observed, 0);
+        if (before.DiscretionaryAcl is not { } original || after.DiscretionaryAcl is not { } displaced) return false;
+        var originalBytes = new byte[original.BinaryLength]; original.GetBinaryForm(originalBytes, 0);
+        var displacedBytes = new byte[displaced.BinaryLength]; displaced.GetBinaryForm(displacedBytes, 0);
+        if (before.ControlFlags == after.ControlFlags && originalBytes.AsSpan().SequenceEqual(displacedBytes)) return true;
+
+        // The measured legacy backup transition loses only Inherited ACE markers. No other byte may differ.
+        const ControlFlags excluded = ControlFlags.DiscretionaryAclProtected | ControlFlags.DiscretionaryAclAutoInherited |
+            ControlFlags.DiscretionaryAclAutoInheritRequired;
+        if ((before.ControlFlags & excluded) != 0 || before.ControlFlags != after.ControlFlags ||
+            original.Revision != displaced.Revision || original.Count != displaced.Count) return false;
+        var lostInherited = false;
+        for (var index = 0; index < original.Count; index++)
+        {
+            var difference = original[index].AceFlags ^ displaced[index].AceFlags;
+            if (difference == 0) continue;
+            if (difference != AceFlags.Inherited || (displaced[index].AceFlags & AceFlags.Inherited) != 0) return false;
+            original[index].AceFlags &= ~AceFlags.Inherited;
+            lostInherited = true;
+        }
+        if (!lostInherited) return false;
+        original.GetBinaryForm(originalBytes, 0);
+        return originalBytes.AsSpan().SequenceEqual(displacedBytes);
+    }
+
+    [SupportedOSPlatform("windows")]
     internal static bool MatchesRestoredWindowsAccess(byte[] observed, byte[] expected)
     {
         var before = new RawSecurityDescriptor(expected, 0);
@@ -352,7 +382,7 @@ public sealed class WorkspaceInitializationPlan
         if (before.ControlFlags == after.ControlFlags) return SameWindowsAccess(observed, expected);
 
         // SetSecurityInfo can convert a legacy unprotected DACL to the current inheritance model.
-        // Only FINAL setter verification accepts that one-way marker addition; preflight and backup stay exact.
+        // Only FINAL setter verification accepts that marker addition; backup uses its separate transition check.
         const ControlFlags excluded = ControlFlags.DiscretionaryAclProtected | ControlFlags.DiscretionaryAclAutoInherited |
             ControlFlags.DiscretionaryAclAutoInheritRequired;
         if ((before.ControlFlags & excluded) != 0 ||
