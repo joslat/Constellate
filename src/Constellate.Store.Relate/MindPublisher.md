@@ -234,3 +234,87 @@ full B7. Solution/Host/App integration, authored replay, changed-source Windows/
 actual file-candidate approval, native SDK/model/UI and Root user-data publication remain unrun
 for this increment. Unix mode assertions have not executed on this Windows host. No additional
 unchanged full run is used to extend that evidence scope.
+
+## Windows integration repair: owned-stage inheritance conversion
+
+The later integrated source `a747bfc` failed original CI44029394578 attempt1 on Windows:
+1,536passed/32failed across all11 suites (Store28, Host2, App2 failures). Linux and macOS each
+passed1,568/0/0. Most Windows export cases returned Conflict before their later publication
+probes. The logs contain no descriptor/earliest-access-guard facts, so the exact runner cause
+is not yet established. A separate native MarkdownNames pipe-close failure and debugger startup
+status are retained without attributing them to an access-policy transition.
+
+The repair starts from clean isolated `e23f407b230e62dabb36ef821ae06825583f4542`, not Root
+user data. Three controlled real-file cases create legacy inherited root/concept/configuration
+access using public BCL creation with supplied security descriptors. The intended descriptors
+are positively read back without AutoInherited. Original `58257` then genuinely failed3/0,
+exit1, under the unchanged stage verification. An earlier missing-Xunit compile failure ran no
+tests and is excluded from RED evidence.
+
+Original `74192` retained the same3 failures with only fixed internal diagnostic facts added:
+root/directory/file entry kind, expected/actual controls32772/33796, full raw DACL equal and
+ACE counts3/3. The earliest local rejection is the owned-stage setter verification, where the
+native setter added only AutoInherited1024. No identity, path, SID, descriptor, source words or
+raw exception appears in those facts; they are not added to ledger/HTTP/MCP contracts.
+
+[Microsoft's automatic-inheritance documentation](https://learn.microsoft.com/en-us/windows/win32/secauthz/automatic-propagation-of-inheritable-aces)
+describes setting AutoInherited when converting security descriptors to the current inheritance
+model. This supports the measured local setter behavior; it does not prove generic effective
+access equivalence or the unobserved runner descriptor shape.
+
+Only owned-stage setter verification now admits exact non-null raw DACL/control equality, or
+an unprotected legacy descriptor gaining only AutoInherited with every other control and every
+ordered raw DACL byte unchanged. A prior AutoInherited/AutoInheritRequired/Protected flag blocks
+the conversion path. Buffers are never normalized or mutated. Original-source, preflight and
+actual-displaced comparisons are unchanged and remain strict. No native ACL API, Host helper,
+installed-target setter, global permission change or exception suppression is introduced.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~LegacyInheritedAccessSurvivesOwnedPublication --logger "trx;LogFileName=legacy-access-red-v2.trx" --results-directory .relate/windows-publication --logger "console;verbosity=minimal"
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~WindowsPublicationTests --logger "trx;LogFileName=stage-setter-green.trx" --results-directory .relate/windows-publication --logger "console;verbosity=minimal"
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~WindowsPublicationTests --logger "trx;LogFileName=stage-source-boundaries.trx" --results-directory .relate/windows-publication --logger "console;verbosity=minimal"
+```
+
+Original `20379` settled21/0/0,exit0 (console22s): the3 real legacy cases plus18 controlled
+predicate cases. Original `29261` settled27/0/0,exit0 (console1m3s) after adding six real
+source marker-only changes at IntentCommitted/BeforeRename across root/concept/configuration.
+They retain actual later source policy and reject publication. Final coverage additionally
+requires the same committed approval receipt/canonical JSON to recover without replacing the
+later policy, plus a default-ambient case that emits only the fixed stage facts if it fails.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~WindowsPublicationTests|FullyQualifiedName~MindPublisherTests|FullyQualifiedName~RestartRecoversPendingExport|FullyQualifiedName~FailedMarkdownStage|FullyQualifiedName~GitIgnoreEditsParticipate|FullyQualifiedName~VaultRecoveryCannotConfuse|FullyQualifiedName~UnsupportedMindFiles" --logger "trx;LogFileName=windows-publication-affected.trx" --results-directory .relate/windows-publication --logger "console;verbosity=minimal"
+```
+
+Original `63572` settled55passed/0failed/0skipped,exit0,214.2967s between TRX run timestamps
+(console3m33s). Its28 Windows access
+cases, all22 publisher cases and five selected existing export/integrity cases passed. Durable
+TRX/log/exit files are under this worktree's ignored `.relate/windows-publication`.
+At this affected checkpoint full Store, independent final source rechecks, coherent integration/
+replay and corrected-source platform evidence remained pending. Windows-specific bodies return at guards on other platforms;
+their runner pass counts do not establish Windows behavior there. Root data/ACLs, native SDK,
+model, UI and reference projects are untouched.
+
+Both independent final source reviews closed at
+`26894b7a2498e9d7009f710300f2fe83010cf0dd` with no required findings. Correctness verified
+the narrow predicate, strict source/displaced guards, real source-race preservation and same
+approval receipt/canonical retry. Design/privacy verified the focused helper, fixed diagnostic
+shape and lack of Host coupling. Both verified the exact three-file hashes/scope/clean tree and
+whitespace; neither reviewer executed tests.
+
+```powershell
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore --logger "trx;LogFileName=windows-publication-reviewed-full.trx" --results-directory .relate/windows-publication --logger "console;verbosity=minimal"
+```
+
+Original `51560` rebuilt the exact reviewed source once and settled145passed/0failed/0skipped,
+exit0,215.9078s between TRX run timestamps (console3m35s). All28 new Windows cases and all117
+existing Store cases passed, including the two Markdown readback cases. Saved counters,
+individual outcomes, log and explicit exit agree. Before/after code SHA256 remains
+`2B8C63541A626FC97778E18FAF4A98395502F9FE61CA7D4A5A8722E2CC2F0355`; test SHA256 remains
+`2A9FEB60BD2E35B3D630C03D56C724A16955AF0662821EB34F6729EB0A254810`. The protected schema
+hash remains `E8AF47F9F51C2B3FDC3EC94BA0AFC1083A93DB2926C73DA5155B85C32373A75C`.
+Only this evidence note changed after the run.
+
+This closes the local reviewed repair. Integrated Host/App/replay and corrected-source platform
+verification are next. The exact original Windows CI cause remains unconfirmed; these local
+results do not attribute the earlier native readback/debugger outputs or establish full B7.

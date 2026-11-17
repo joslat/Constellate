@@ -153,7 +153,7 @@
   document.getElementById('test-note').textContent = data.checkpoint.note;
   const latest = data.ci.latest;
   document.getElementById('ci-latest').innerHTML = latest
-    ? `<p><strong>${esc(latest.revision)}: ${esc(latest.status)}.</strong> Integration acceptance requires all platforms to pass.</p>${latest.platforms.map(result=>`<p><span class="badge ${result.status==='passed'?'done':'blocked'}">${esc(result.name)}: ${esc(result.status)}</span> ${esc(result.passed)} passed / ${esc(result.failed)} failed / ${esc(result.skipped)} skipped</p>`).join('')}<p><a href="${esc(safeHref(latest.url))}" target="_blank" rel="noopener noreferrer">Open current CI evidence</a></p>`
+    ? `<p><strong>${esc(latest.revision)}: ${esc(latest.status)}.</strong> Integration acceptance requires all platforms to pass.</p>${latest.platforms.map(result=>`<p><span class="badge ${result.status==='passed'?'done':result.status==='failed'?'blocked':'active'}">${esc(result.name)}: ${esc(result.status)}</span> ${[result.passed,result.failed,result.skipped].every(Number.isInteger)?`${esc(result.passed)} passed / ${esc(result.failed)} failed / ${esc(result.skipped)} skipped`:'Test results not reported yet.'}</p>`).join('')}<p><a href="${esc(safeHref(latest.url))}" target="_blank" rel="noopener noreferrer">Open current CI evidence</a></p>`
     : '<p>Not reported.</p>';
   document.getElementById('ci-platforms').innerHTML = data.ci.platforms.map(name=>`<span class="ci-tag">✓ ${esc(name)}</span>`).join('');
   document.getElementById('ci-summary').textContent = `${data.ci.passed} tests at ${data.ci.revision}. ${data.ci.note}`;

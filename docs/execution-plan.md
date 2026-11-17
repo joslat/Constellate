@@ -81,9 +81,16 @@ commita747bfc is now pushed to approved private main. OriginalCI44029394578 atte
 macOS133857384414 each pass all11suites/1,568/0/0 plus build/freshness. Windows133857384316
 finishes1,536passed/32failed/0skipped: Store28, Host2, App2, predominantly publication conflicts.
 **The integration gate is held.** Store-owned diagnosis is active on a clean isolated repair
-branch. Three bounded legacy inherited-permission cases now reproduce locally (original58257,
-0passed/3failed); the CI cause is not yet confirmed. No unchanged CI rerun or later increment
-starts. Repair, independent reviews and changed-source verification precede file-candidate
+branch. Three bounded legacy inherited-permission cases reproduce locally (original58257,
+0passed/3failed). The measured stage-setter correction freezes at26894b7, passes affected63572
+with55/0/0 and closes both final source reviews without required findings. Complete Store
+51560 terminates145/0/0 on unchanged reviewed code/tests. Evidence child39065798 is note-only.
+Root integrates its exact three files; both handoff reviews close and build53452 passes with
+0warnings/errors. Original complete solution26246 terminates11suites/1,596/0/0 on unchanged
+integrated source; all saved TRX/exit results agree. Authored replay80478 passes21committed/
+Applied events,24rows/no missing/exacttrace and UiInitialized=false; exact child72348 is absent.
+Reviewed push/new exact-source platforms are next. The earlier CI cause is not yet confirmed.
+No unchanged CI rerun or later increment starts. Changed-source platforms precede file-candidate
 approval. Full B7 remains open. [Integration evidence](reviews/2026-11-17-startup-integration.md),
 [Windows repair evidence](reviews/2026-11-17-windows-publication.md).
 [Contract evidence](reviews/2026-11-17-sessionless-composer-contract.md).
@@ -92,7 +99,7 @@ approval. Full B7 remains open. [Integration evidence](reviews/2026-11-17-startu
 |---|---|
 | Safe configuration and explicit restoration contracts | Prerequisites accepted across all platforms; newer pointer bounds reviewed/local13 |
 | Trusted source loading, reconciliation and schema migration | Reviewed runtime is integrated; Linux/macOS pass1,568 each; Windows acceptance failed |
-| Source-bound publication | Prior local117/reviews retained; Windows publication diagnosis is active and blocks the integration gate |
+| Source-bound publication | Correction26894b7/evidence39065798 passes55/full145/both reviews; Root build/full1,596/replay pass; new platform gate pending |
 | Real file-edit composer approval | Required after runtime and source-bound publication prerequisites |
 | Stable workspace reopen, restart/clone and fresh-session evidence | Required before full B7 acceptance |
 

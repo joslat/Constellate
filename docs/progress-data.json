@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "d7070712a70b8ef346f3c64e9fde8ed4e3ac9da8a765a29753fe6cd20d4a6f99",
-  "updatedAt": "2026-11-17T06:50:00.7076837+00:00",
+  "sourceFingerprint": "2502d087a8fb6f15a686b3a2aacc2fcd481a00fc74aac18227048ace916bece8",
+  "updatedAt": "2026-11-17T07:13:43.6179946+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 is the only active package. Current integrated CI still has32 Windows failures; Linux/macOS passed1,568 each. Repair26894b7 passes55 affected cases and both final source reviews now close with no required findings. Complete Store verification is next, then integration and changed-source CI. The earlier CI cause remains unconfirmed. File approval and reopening wait. No whole track is complete; C7 and F8 retain explicit blockers.",
+  "summary": "B7 is the only active package. Reviewed Windows repair26894b7/evidence39065798 is integrated: clean build, one complete solution run with1,596 passed/0 failed/0 skipped, and authored replay pass. Both source/handoff reviews close. Publish and verify changed-source CI next; earlier CI retains32 Windows failures. File approval/reopening wait. No whole track is complete; C7/F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -18,13 +18,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "a747bfc",
+    "revision": "39065798 / Main integration",
     "platform": "Windows",
-    "command": "Original40362: dotnet test Constellate.slnx --configuration Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none; changed App35037: dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-build --no-restore --blame-hang-timeout 5m --blame-hang-dump-type none",
-    "passed": 1568,
+    "command": "dotnet test Constellate.slnx --configuration Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=windows-publication-integrated\" --results-directory .relate/windows-publication-integration/full --logger \"console;verbosity=minimal\"",
+    "passed": 1596,
     "failed": 0,
     "skipped": 0,
-    "note": "COMBINED LOCAL COVERAGE, not one successful full command: original40362 has1,567pass/1duplicate-fixturefail; all ten other suites pass unchanged. Fixture-only786a458 + both rechecks and complete App35037/313 closes that case. Aggregate current coverage1,568/0/0; original failure retained. Build0warnings/errors; authored replay17369 passes21/24trace/noUI/exactchild51440absent. All33 source hashes match. New all-platformCI, full B7/live and actual Memory feature remain open.",
+    "note": "ONE complete solution command, original26246, exits0: all11 saved TRX confirm1,596/0/0/Completed. Reviewed code26894b7 and note-only39065798 match integrated source/index before and after testing. Build53452 has0warnings/errors; authored replay80478 passes21committed/Applied/24rowtrace/exactwords/noUI, exactchild72348absent. Earlier combined1,568 and failed runs stay historical. New all-platform CI, full B7/live and actual Memory feature remain open.",
     "suites": [
       [
         "Contracts",
@@ -32,7 +32,7 @@
       ],
       [
         "Store",
-        117
+        145
       ],
       [
         "Mind",
@@ -127,7 +127,7 @@
     {
       "task": "B7",
       "title": "Repair Windows publication before advancing B7",
-      "reason": "Frozen correction26894b7 passes55/0/0 and both final source reviews close with no required findings. The owner proceeds to full Store on frozen code/tests; then integrate, verify and run changed-source CI. Original44029394578 remains failed with32 Windows failures. File approval, editor and restart/clone work wait."
+      "reason": "Original full-solution26246 terminates11suites/1,596/0/0; authored replay80478 passes21events/24rowtrace/noUI/ownedchild72348absent. Exact repair26894b7/evidence39065798 and both source/handoff reviews close. Publish the reviewed build and verify new exact-commit CI; original44029394578 retains32 Windows failures. File approval/editor/reopen wait."
     },
     {
       "task": "C7",
@@ -144,11 +144,11 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Three-file repair26894b7 passes affected55/0/0 and both final source reviews close. Full Store verification proceeds on frozen code/tests; integration and changed-source platforms follow. Current CI still has28 Store failures on Windows. Whole A and B7 remain open.",
+      "summary": "Repair26894b7/evidence39065798 passes55 affected/full145/both source and handoff reviews. Exact integration passes build, full1,596 and authored replay. New platform verification is next; earlier Windows CI28 Store failures remain historical. Whole A and B7 remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Windows repair26894b7 source review closed; affected55 pass",
-        "design": "Windows repair26894b7 source review closed; full Store/platforms pending",
+        "correctness": "repair26894b7 source/handoff reviews closed; affected55/full145 pass",
+        "design": "repair source/handoff reviews closed; integrated full1,596/replay pass; platforms pending",
         "report": "reviews/2026-11-17-windows-publication.md"
       },
       "tasks": [
@@ -265,11 +265,11 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Reviewed Host startup is integrated with schema2, Store and App. Current Windows CI has two Host export failures while Linux/macOS pass. B7 is held at this integration repair; file-candidate approval and full live-loop proof remain planned.",
+      "summary": "Reviewed Host startup and corrected Store publication are integrated. Complete Main Host209 passes within full1,596, including both former CI export failures. New exact-source platform verification remains; file-candidate approval and full live-loop proof stay planned.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Host adapter and integrated caller reviews closed; Windows acceptance failed",
-        "design": "reviewed startup increment closed; Windows integration repair remains",
+        "correctness": "Host/caller reviews closed; integrated Host209 passes; new platforms pending",
+        "design": "startup and repair handoff reviews closed; full B7 remains open",
         "report": "reviews/2026-11-17-host-core-adapter.md"
       },
       "tasks": [
@@ -343,7 +343,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "One A/B/D package. Current Windows CI has32 failures (Store28, Host2, App2); Linux/macOS pass1,568 each. Correction26894b7 passes55 affected cases and both final source reviews close. Full Store on frozen code/tests, integration and new-platform verification remain. File approval and restart/clone acceptance wait for this gate. Actual live-story evidence is separate.",
+          "detail": "One A/B/D package. Correction26894b7/evidence39065798 passes55/full145 Store and both source/handoff reviews. Exact Main integration passes build0warnings/errors, original complete solution26246 with1,596/0/0 and authored replay80478. Publish/new-platform verification remains before file approval/restart/clone acceptance. Prior Windows32 failure stays recorded; actual live-story evidence is separate.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -587,10 +587,10 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Startup/import/view source reviews and local App313 pass. The integrated Linux/macOS suites also pass; Windows has two App export failures alongside Store/Host failures. B7 integration acceptance is held. Whole App, actual live and native/manual acceptance remain open.",
+      "summary": "Reviewed startup/import/view and caller integration passes complete Main App313 within full1,596, including both former CI export failures. New platform verification is pending. Whole App, full B7, actual live and native/manual acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "startup/import/view and caller reviews closed; Windows acceptance failed",
+        "correctness": "startup/import/view/caller reviews closed; integrated App313 passes; new CI pending",
         "design": "reviewed startup increment closed; full App and B7 acceptance remain",
         "report": "reviews/2026-11-17-app-workspace-startup.md"
       },
@@ -1139,6 +1139,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "Complete integration passes1,596; authored replay and cleanup pass",
+      "detail": "Original26246 exits0 with all11suites/1,596/0/0, independently checked against saved TRX. Original80478 replay passes21committed/Applied events,24rowtrace/exactwords/noUI; normal-owner CIM confirms child72348absent. Source/index remain exact39065798. Reviewed push/new CI are next; no full B7 or live acceptance is inferred."
+    },
+    {
+      "title": "Integrated App313 and Host209 pass; Store is the final active suite",
+      "detail": "Same original26246 completes ten suites1,451/0/0, including App313/Host209/Recorder585. The four former App/Host export failures pass locally. Store remains active; no full-run/replay/platform acceptance is inferred or combined with owner145. Memory1 remains a scaffold check."
+    },
+    {
+      "title": "Reviewed145-test Store repair integrated; full solution is running",
+      "detail": "Owner51560 passes145/0/0 on unchanged26894b7. Note-only39065798 integrates as exact3paths; both handoff reviews close. Root build53452 exits0/0warnings/errors. Original full-solution26246 is live; retain it before replay/new CI. Earlier Windows32 failure is not overridden and no later phase starts."
+    },
     {
       "title": "Windows repair passes55 affected cases and freezes for review",
       "detail": "Owner63572 terminates exit0:55/0/0,214.2967seconds. Three-path candidate26894b7 preserves strict source/displaced checks and adds legacy setter, policy-race and original-receipt recovery coverage. Both final reviews are active; full Store/integration/platform acceptance remain pending. Original Windows32 failure stays recorded."

@@ -84,7 +84,75 @@ recovery with later-policy preservation. Design/privacy verifies cohesion, uncha
 stage-only calls, complete negative/race coverage and fixed internal diagnostic facts without
 public API or Host coupling. Both verify exact scope/hashes/whitespace and perform no runtime
 actions. The owner is authorized to run the complete Store suite once on frozen code/tests.
-That result, coherent integration and changed-source platforms remain pending.
+Original51560 terminates exit0 on rebuilt clean26894b7:145passed/0failed/0skipped,
+215.9078475seconds by TRX timestamps. All28 Windows cases and117 existing cases pass, including
+both readback cases. Root independently reads145executed/145passed/0failed/0error/0timeout/
+0notExecuted, outcomeCompleted. Code/test hashes and the protected schema remain unchanged.
+Durable windows-publication-reviewed-full.trx/log/exit files agree.
+
+The final owner child `39065798cdbc9759133c9b075db14c018cc23858` changes only the evidence note
+from reviewed26894b7; its note SHA is3D526ED12E24E3F7C948AFD789C71D05DCE793DE8C0B63F2A30AED6C546660B6.
+The local repair gate is accepted; earlier failed CI causation remains unproved.
+
+## Coherent Main integration
+
+Root restores only the accepted three paths from39065798 into Main after full Store passes.
+The entire staged src/tests/fixture/demo/CI content equals that accepted tree. All three repair
+hashes and protected schema match. Both independent read-only handoff rechecks close with no
+findings: index/working source equality, scope, hashes, note-only child and whitespace verified;
+no Core/Contracts/Host/App/fixture/demo/CI drift or new caller behavior. Neither reviewer executes
+tests or runtime actions.
+
+`dotnet build Constellate.slnx --configuration Release --no-restore -m:1 --verbosity minimal`,
+original53452, terminates exit0:0warnings/0errors,21.21seconds. Log and exit file are retained
+under ignored `.relate/windows-publication-integration`.
+
+Original26246 now runs the complete solution on this unchanged integrated source:
+
+```powershell
+dotnet test Constellate.slnx --configuration Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger "trx;LogFilePrefix=windows-publication-integrated" --results-directory .relate/windows-publication-integration/full --logger "console;verbosity=minimal"
+```
+
+Retain that original operation through terminal; unique full.log/full-exit.txt and per-suite
+TRX results are retained. No integrated test outcome is inferred from owner145 or the build.
+Authored replay and reviewed changed-source platform verification follow the terminal result.
+
+During the same original26246, six suites now complete with0failures/0skips: Fixture61,
+App313 (6m37s), Budget72, Checks31, Contracts169 and Memory1scaffold. This is647 passing tests,
+not a full-solution verdict. Both previously failing App export cases pass locally in that
+complete313-test App suite. Host is currently active; remaining suites, the operation exit,
+replay and changed-source CI still precede acceptance. Do not combine owner145 with this
+partial run or relabel it as a successful full command.
+
+The same original26246 subsequently completes Host209, Mind6, Recorder585 and Hooks4, all
+0failed/0skipped. The two former Host export failures pass locally. Ten completed suites now
+total1,451passed; Store is the final active suite. The original command has not yet terminated,
+so neither that partial total nor the prior owner145 is a full integration verdict.
+
+## Terminal local integration and authored replay
+
+Original26246 terminates exit0 with all11 suites:1,596passed/0failed/0skipped. Root reads all11
+saved TRX files independently: every outcomeCompleted, totals equal passes, no failures/errors/
+timeouts/notExecuted. Exact counts are Fixture61/App313/Budget72/Checks31/Contracts169/
+Memory1scaffold/Host209/Mind6/Recorder585/Hooks4/Store145. The final Store suite completes in
+3m32s. This is one successful complete solution command, not the earlier combined1,568 result.
+The original failed local run and failed CI remain historical evidence.
+
+`./demo/replay.ps1 -Verify -Moment Passing`, original80478, terminates exit0 on the same source.
+All21 authored events have committed receipts and Applied projection; onlychat1 is stale.
+The passing check has24 rows/no missing rows and the expected chat4/ctx-import-02/checkpoint-r2
+trace to the exact user sentence. UiInitialized=false. Normal-owner CIM confirms exact owned
+Relate child72348 absent. Root rechecks staged and working source/tests/fixture/demo/CI equality
+with39065798 after tests and replay; no drift or unexpected untracked source appears.
+
+The approved destination remains private joslat/Constellate, default branchmain; origin matches
+the approved URL. Reviewed commit/push and a new exact-commit platform run follow. No actual
+Copilot, model-source capture, native/manual UI, file approval or full B7 acceptance is claimed.
+
+The final metadata/display recheck closes with no required findings: one complete1,596-test
+run and authored replay are distinct from failed prior CI; queued/running platform counts say
+not reported until actual results exist. Generated HTML matches its template/data, and Node
+vm.Script parses its executable script. No browser/native UI or reviewer runtime operation ran.
 
 Keep source/branch checks, exact words, access protection, durable original receipts, newer
 bytes and publication fences intact. Do not reset workspace/global permissions, copy unrelated
@@ -92,16 +160,19 @@ Host machinery, weaken conflict tests, change account/security settings or retry
 
 ## Remaining acceptance
 
-The bounded correction, affected checks and both final source reviews are closed. Complete
-full Store verification, integrate the reviewed snapshot, then run integrated checks/replay and
-a changed-source platform run. No repair is yet integrated or platform accepted. Actual Copilot,
+The bounded correction, affected/full Store checks and both source/handoff reviews are closed.
+The repair is integrated; build, original full26246/1,596 and authored replay80478 pass. Publish
+the reviewed build and complete a changed-source platform run before integration acceptance.
+No current platform success is yet inferred.
+Actual Copilot,
 file-candidate approval, full B7, whole-track acceptance and native
 manual UI checks remain unrun or open as recorded in the main tracker.
 
 ## Progress visibility
 
 The dashboard now shows this failed current platform run above the explicitly labelled last
-accepted platform build. Local combined test coverage has its own label. The existing phase
+accepted platform build. Earlier combined coverage remains historical; the latest local result
+now comes from one complete1,596-test solution command. The existing phase
 chain, direct task predecessor/successor explorer and blocker reason/unblock/evidence fields
 remain in place; A-H still identify owners, and no whole track is signed off.
 

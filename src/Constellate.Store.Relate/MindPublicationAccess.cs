@@ -6,6 +6,10 @@ namespace Constellate.Store.Relate;
 
 public sealed partial class RelateMindStore
 {
+    internal enum PublicationAccessEntry { Root, Directory, File }
+    internal sealed record PublicationAccessDifference(PublicationAccessEntry Entry, int ExpectedControl, int ActualControl,
+        bool RawAclEqual, int ExpectedAceCount, int ActualAceCount);
+    internal PublicationAccessDifference? FirstPublicationAccessDifference { get; private set; }
     private sealed record PublicationAccess(byte[]? Parent, byte[]? Directory, UnixFileMode? ParentMode,
         UnixFileMode? DirectoryMode, bool Existed, IReadOnlyList<PublicationEntryAccess> Directories, IReadOnlyList<PublicationEntryAccess> Files);
     private sealed record PublicationEntryAccess(string Source, string Target, byte[]? Access, UnixFileMode? Mode);
@@ -115,7 +119,7 @@ public sealed partial class RelateMindStore
         return false;
     }
 
-    private static void ApplyPublicationAccess(string stage, PublicationAccess access)
+    private void ApplyPublicationAccess(string stage, PublicationAccess access)
     {
         GitWorkspaceDiscovery.RequireRealPath(stage);
         if (OperatingSystem.IsWindows())
@@ -129,20 +133,20 @@ public sealed partial class RelateMindStore
             new DirectoryInfo(Path.GetDirectoryName(stage)!).SetAccessControl(parentPolicy);
             var policy = new DirectorySecurity(); policy.SetSecurityDescriptorBinaryForm(access.Directory!, AccessControlSections.Access);
             new DirectoryInfo(stage).SetAccessControl(policy);
-            if (!SameAccess(WindowsDirectoryAccess(stage), access.Directory)) throw Conflict();
+            CheckAppliedWindowsAccess(WindowsDirectoryAccess(stage), access.Directory!, PublicationAccessEntry.Root);
             foreach (var entry in access.Directories)
             {
                 var path = Path.Combine(stage, entry.Target.Replace('/', Path.DirectorySeparatorChar));
                 var directoryPolicy = new DirectorySecurity(); directoryPolicy.SetSecurityDescriptorBinaryForm(entry.Access!, AccessControlSections.Access);
                 new DirectoryInfo(path).SetAccessControl(directoryPolicy);
-                if (!SameAccess(WindowsDirectoryAccess(path), entry.Access)) throw Conflict();
+                CheckAppliedWindowsAccess(WindowsDirectoryAccess(path), entry.Access!, PublicationAccessEntry.Directory);
             }
             foreach (var file in access.Files)
             {
                 var path = Path.Combine(stage, file.Target.Replace('/', Path.DirectorySeparatorChar));
                 var filePolicy = new FileSecurity(); filePolicy.SetSecurityDescriptorBinaryForm(file.Access!, AccessControlSections.Access);
                 new FileInfo(path).SetAccessControl(filePolicy);
-                if (!SameAccess(WindowsFileAccess(path), file.Access)) throw Conflict();
+                CheckAppliedWindowsAccess(WindowsFileAccess(path), file.Access!, PublicationAccessEntry.File);
             }
         }
         else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
@@ -162,6 +166,37 @@ public sealed partial class RelateMindStore
         else throw Conflict();
     }
 
+    [SupportedOSPlatform("windows")]
+    private void CheckAppliedWindowsAccess(byte[] actual, byte[] expected, PublicationAccessEntry entry)
+    {
+        if (AppliedWindowsAccessMatches(actual, expected)) return;
+        var before = new RawSecurityDescriptor(expected, 0); var after = new RawSecurityDescriptor(actual, 0);
+        static byte[] Bytes(RawAcl acl) { var bytes = new byte[acl.BinaryLength]; acl.GetBinaryForm(bytes, 0); return bytes; }
+        FirstPublicationAccessDifference ??= new(entry, (int)before.ControlFlags, (int)after.ControlFlags,
+            before.DiscretionaryAcl is not null && after.DiscretionaryAcl is not null &&
+            Bytes(before.DiscretionaryAcl).AsSpan().SequenceEqual(Bytes(after.DiscretionaryAcl)),
+            before.DiscretionaryAcl?.Count ?? 0, after.DiscretionaryAcl?.Count ?? 0);
+        throw Conflict();
+    }
+    [SupportedOSPlatform("windows")]
+    internal static bool AppliedWindowsAccessMatches(byte[] actual, byte[] expected)
+    {
+        if (actual.Length > 8192 || expected.Length > 8192) return false;
+        RawSecurityDescriptor before, after;
+        try { before = new(expected, 0); after = new(actual, 0); }
+        catch (ArgumentException) { return false; }
+        if (before.DiscretionaryAcl is null || after.DiscretionaryAcl is null) return false;
+        var originalAcl = new byte[before.DiscretionaryAcl.BinaryLength]; before.DiscretionaryAcl.GetBinaryForm(originalAcl, 0);
+        var appliedAcl = new byte[after.DiscretionaryAcl.BinaryLength]; after.DiscretionaryAcl.GetBinaryForm(appliedAcl, 0);
+        if (!originalAcl.AsSpan().SequenceEqual(appliedAcl)) return false;
+        if (before.ControlFlags == after.ControlFlags) return true;
+        // Windows may convert a legacy descriptor when applying it to the owned stage.
+        // Admit only that one-way marker addition; original source/backup checks stay exact.
+        const ControlFlags excluded = ControlFlags.DiscretionaryAclProtected | ControlFlags.DiscretionaryAclAutoInheritRequired |
+            ControlFlags.DiscretionaryAclAutoInherited;
+        return (before.ControlFlags & excluded) == 0 &&
+            after.ControlFlags == (before.ControlFlags | ControlFlags.DiscretionaryAclAutoInherited);
+    }
     [SupportedOSPlatform("windows")]
     private static byte[] WindowsDirectoryAccess(string path) => CheckedAccess(new DirectoryInfo(path).GetAccessControl(AccessControlSections.Access));
     [SupportedOSPlatform("windows")]
