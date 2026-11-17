@@ -6,10 +6,11 @@ neither attachment nor a delivery. Full B7 remains open: operational `.mind` res
 stable existing-workspace App startup, C9 production hooks and actual harness attachment
 still require their separate implementation and evidence.
 
-Current Windows comparison scope: only final handle-setter verification accepts the measured
-one-way AutoInherited conversion described below. Planning, prepublication rechecks and
-displaced-backup admission remain strict. The separate Windows runner inherited-flag loss
-is still unexplained; fixed bit-delta diagnostics acquire evidence without admitting it.
+Current Windows comparison scope: planning/prepublication rechecks remain strict. Final
+handle-setter verification accepts only the measured one-way AutoInherited conversion.
+Displaced-backup admission uses raw equality or the separately measured legacy inherited-marker
+loss described in the final section. Its cause is not inferred, and indistinguishable late
+marker-only user edits cannot be promised live preservation.
 
 ## API and files
 
@@ -82,8 +83,8 @@ creation, not an atomic multi-file transaction or atomic visibility of a newly c
 file during an interrupted write. Windows existing files use `File.Replace` with a unique
 retained `.replaced` backup. Publication consumes a separately created/flushed `.publish`
 file; `.desired` remains immutable recovery evidence even after replacement. Windows
-displaced files retain their original DACL when renamed;
-the backup is explicitly restricted to the current user in `finally`, including when
+displaced files can retain inherited access, with the measured marker-only transition below.
+Their actual raw descriptor is captured before the backup is explicitly restricted to the current user in `finally`, including when
 replacement reports an error after creating a backup. The target's own access rules are
 not changed by this backup protection. If backup
 protection itself fails, initialization fails and privacy of that retained backup is
@@ -373,7 +374,10 @@ the new diagnostic cases are Windows-only and return on other platforms.
 Production must remain unchanged until a reviewed changed-source CI run supplies actual
 runner facts; neither a normalization nor a Windows acceptance claim is made here.
 
-## Final handle-setter conversion and additional runner facts
+## Final handle-setter conversion and additional runner facts (8db0736 stage)
+
+This records the preceding candidate. Its strict backup policy and pending flag evidence
+are superseded only by the bounded backup-admission section below; the final-setter policy remains unchanged.
 
 Changed-source CI `43984561184`, Windows job `133709255160`, stopped at the early diagnostic
 with 5 passed/1 failed; the complete Windows suite did not run. The default-inherited case
@@ -442,3 +446,71 @@ likewise return on other platforms. The server flag delta remains strict and pen
 next reviewed changed-source diagnostic CI; no Windows server/full B7 acceptance is claimed.
 No Root file/ACL, SDK/model/runtime, user profile or native UI was changed by the owner.
 The exact three-file candidate still requires independent correctness/design rechecks.
+
+## Measured inherited-marker loss at displaced-backup admission
+
+Changed-source CI `43987928758` at `2d4a530`, Windows job `133720794538`, settled with
+30 passed/1 failed/0 skipped in 2.8404 seconds in the targeted 31-case step. Only the default
+inherited case failed; full Windows tests were skipped. Both controls were 32772, DACLs
+non-null/unprotected, revision 2/count 3, inherited count 3-to-1. The new diagnostics reported
+`OtherFlagBitsEqual=true`, `OnlyInheritedFlagDifferences=true`, `LostInheritedCount=2` and
+`AddedInheritedCount=0`. Ordered types/SIDs/raw rights/other payload were equal. This is actual
+native evidence of only two lost Inherited markers; it does not establish the internal cause.
+The same original macOS/Linux jobs each passed 1411/0/0 including Host167; that is not acceptance
+of this correction on the Windows runner.
+
+Only backup admission changes. Both expected/observed DACLs must be non-null. Exact control
+and serialized raw ACL equality admit the unchanged case, including exact protected/current
+descriptors. The fallback requires equal legacy/unprotected controls, with no AutoInherited
+or AutoInheritRequired bits, equal ACL revision/count, at least one lost Inherited marker
+and no gained marker. It clears only each actually lost expected marker in an independent
+parsed comparison copy, then compares all ordered raw ACL bytes. Other flags, order, type,
+SID, raw rights, deny, callback, object and opaque data remain exact; no sorting or generic
+rights mapping participates. Original expected/observed buffers remain byte-for-byte unchanged.
+The purpose-specific raw comparison is conservatively stricter than SDDL for representations
+that SDDL cannot fully express. Shared preflight/recheck `SameWindowsAccess` is unchanged;
+the final handle-setter predicate is unchanged apart from its explanatory backup-policy comment.
+
+There is an irreducible race limit: a user change after the exact precheck that only loses
+the same inherited markers can be indistinguishable from the measured native transition.
+Such a change can be admitted, and the planned access policy restored to this publisher
+through its original handle. The actual displaced raw policy remains privately retained,
+but live preservation of that late marker-only intent is not promised. This is not an atomic
+ACL compare-and-swap, proof that all metadata conflicts are detected, or general effective-access/
+future-inheritance equivalence. Material ACL changes still reject. No target-path ACL setter,
+rollback over newer C, raw-buffer mutation, null restoration or global flag normalization is added.
+
+The controlled policy RED used:
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~BackupAdmissionAcceptsTheObservedTwoLostInheritedMarkers --logger "console;verbosity=normal"
+```
+
+Direct terminal chunk `c57386` (no yielded handle): exit 1, one failed/zero passed in 0.7165
+seconds, `observed_loss_only_backup_rejected`. This recreates the policy rejection using
+controlled descriptor data; native server reproduction remains the CI evidence above.
+
+An initial additional preflight fixture attempted a local user-save marker-only shape.
+The command below with the old `AnInheritedMarkerLossBeforePreflight` name settled direct
+chunk `b06ec0`: exit 1, 26 passed/1 failed in 0.9649 seconds, `controlled_loss_shape_unavailable`.
+That is fixture-shape failure, not a second product RED. The corrected test supplies a controlled
+prior access snapshot to the real filesystem preflight comparison and proves rejection/no
+managed writes/current bytes+access unchanged. Existing real concurrent access, late-null,
+private recovery and installed-C/error tests remain in the affected/full checks.
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~BackupAdmission|FullyQualifiedName~ControlledPlannedInheritedMarkerLoss" --logger "console;verbosity=normal"
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-build --no-restore --filter "FullyQualifiedName~WorkspaceInitializationTests|FullyQualifiedName~WindowsAccessDiagnosticsTests" --logger "console;verbosity=normal"
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-build --no-restore --logger "console;verbosity=normal"
+```
+
+Policy direct terminal chunk `2da215`: exit 0, 27 passed/0 failed/0 skipped, 0.9009 seconds.
+It covers loss-only/exact cases, balanced loss+gain, every other flag/control, protection,
+AI/AR, null, revision/count/order, SID/raw rights/generic-only/type/object/callback/opaque
+changes and input-buffer immutability. Affected original `43239` settled exit 0 with
+109 passed/0 failed/0 skipped in 10.9969 seconds. Full Host original `1874` settled exit 0
+with 194 passed/0 failed/0 skipped in 11.5987 seconds. Both original processes are terminal;
+no check was repeated for this documentation-only result update. Five Unix-only bodies still return at the
+Windows guards; no new Unix execution is claimed. Actual runner acceptance and full B7
+remain open pending independent source rechecks and changed-source CI. No Root file/ACL,
+SDK/model/runtime, user profile or native UI was changed by the owner.
