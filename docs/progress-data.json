@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "ff630b2d1c57c1c53f12099d415b55afb1c70622efa6cb73d3153d945d851a32",
-  "updatedAt": "2026-11-17T04:11:20.2667537+00:00",
+  "sourceFingerprint": "bec7009ade1fafdc089858b8f463b9eb9c43e69367ded959b25129b74283b1f2",
+  "updatedAt": "2026-11-17T04:17:37.1506792+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 shared-mind startup is the active package.",
-  "summary": "B7 remains the sole active package. Each OS passes1,509 tests at74bffed, closing A4/source/composer/fixture gates. Pointer bounds212b266 passes13/both reviews; isolated Hostcc6edf1 with that fix passes209. Core92 is reviewed; App307 is verifying its final guard. Store R7 per-source publication now proceeds on the reviewed isolated base. Main remains schema1; coherent startup, file approval and full B7/live stay open. C7/F8 remain blocked.",
+  "summary": "B7 remains the sole active package. Each OS passes1,509 at74bffed; pointer bounds13/Core92/Host209 local gates close. App5ac5147 passes307 but reviews require four fixes: multi-source composition/origins, operational ignore, new-store privacy and truthful first-rule caption. Owner corrections and Store R7 per-source publication proceed separately inside B7. Main remains schema1; coherent startup/file approval/full live proof stay open. C7/F8 remain blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -117,7 +117,7 @@
     {
       "task": "B7",
       "title": "Finish B7 startup through four explicit checkpoints",
-      "reason": "Configuration/contracts are accepted. Finish trusted source loading, reconciliation and migration; then real file-edit approval/export; then stable reopening with restart/clone evidence. A owns Store implementation and Root coordinates Host/App/contracts. Each increment needs reviews and integration; full B7 acceptance waits for the whole package."
+      "reason": "Prerequisite/source/A4 platform gates are accepted. Core92/Host209 reviews and local proofs close; App307 is in two reviews before coherent Main schema2/caller integration. R7 source-bound publication proceeds on its isolated reviewed base, followed by file-candidate approval. Full B7 waits for restart/clone/new-session evidence and integrated platform checks."
     },
     {
       "task": "C7",
@@ -573,12 +573,12 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Recorded views, composer and explicit public workflow are reviewed, integrated and verified on all3 platforms. Actual live interaction and later app scope remain open.",
+      "summary": "Earlier views remain accepted. Startup5ac5147 passes307 but both reviews require four fixes: compatible multi-source/origin composition, .relate exclusion, new-store private modes and first imported checkpoint caption. App-only corrections are active before Main/schema2/platform integration; actual live interaction/file approval stays open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "accepted",
-        "design": "accepted",
-        "report": "reviews/2026-11-16-public-live-workflow.md"
+        "correctness": "four required Medium corrections; final rechecks pending",
+        "design": "composition/ignore/privacy/caption corrections required",
+        "report": "reviews/2026-11-17-app-workspace-startup.md"
       },
       "tasks": [
         {
@@ -1125,6 +1125,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "App gate held for four source-backed review findings",
+      "detail": "Frozen5ac5147's307 passes remain historical while owner fixes compatible linked-source composition/origin retention, selected operational exclusion, new-store private modes and fabricated first-rule assumption caption. No review execution or native UI occurred. Core92/Host209 remain separately reviewed; R7 publisher proceeds within B7."
+    },
     {
       "title": "All platforms pass 1,509 tests; shared pointer correction is reviewed",
       "detail": "Original44013107870 at74bffed completes success on all3OS with11suites/1,509/0/0, closing reopened A4 and composer/fixture gates. Host review finds a shared pointer-growth bound issue; Root's opened-stream fix passes13 focused tests/both reviews. Isolated Core/App/Host integration and fullB7 stay open."
