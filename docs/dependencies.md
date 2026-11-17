@@ -119,7 +119,7 @@ B7 startup is the sole active package, spanning A/B/D. The writer-ignore checkpo
 passes 1,447 tests on each OS. The corrected Store source seam closes both reviews and an
 independent ten-test verification; Main/platform integration and transaction work remain open.
 The separate guarded None/composer prerequisite passes both reviews and local1,498/replay;
-changed-source platform CI is next. No full runtime or B7 acceptance is claimed.
+original changed-source CI44007974186 is running. No full runtime or B7 acceptance is claimed.
 Next within B7: finish source/reconciliation/migration, then actual file-edit approval/export,
 then stable reopening/restart/clone evidence. C7 and F8 remain separately blocked. Later additions
 remain planned. The [execution tracker](execution-plan.md#current-checkpoint) is the current snapshot.

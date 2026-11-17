@@ -27,7 +27,9 @@ Root's guarded sessionless-composer prerequisite at8682a83 passes169 Contract an
 both independent source reviews, full solution95612 (1,498/0/0) and authored replay75055 with
 UI uninitialized and exact child29268 absent. It preserves existing default/retry and replay
 authority, adds no public approval route, and implements no operational file-candidate approval.
-Changed-source platform CI is next before downstream use.
+Reviewed68b6722 is pushed; originalCI44007974186 attempt1 is running on Windows133787784249,
+macOS133787784243 and Linux133787783901. All pass freshness; new test outcomes remain pending
+before downstream use.
 [Contract evidence](reviews/2026-11-17-sessionless-composer-contract.md).
 
 | B7 checkpoint | Current state |

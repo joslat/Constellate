@@ -90,3 +90,9 @@ New reviewed-source CI is next. Not run for this amendment: actual file-candidat
 publication, stable App restart/clone, actual Copilot/model or native UI. The accepted writer-ignore
 checkpoint has separate all-platform1,447-test evidence; it does not yet supply this amendment's
 platform acceptance. Downstream use still waits for that check.
+
+The reviewed cohort and evidence are pushed through68b6722921b3b081856760d74caf953f88c1e43a.
+Original [CI44007974186](https://github.com/joslat/Constellate/actions/runs/44007974186), attempt1,
+is running at that exact SHA: Windows133787784249, macOS133787784243 and Linux133787783901.
+All three pass freshness; macOS is testing and Windows/Linux are building at the latest read.
+Retain these original jobs. No new platform result is inferred from local1498 or earlier1447 CI.

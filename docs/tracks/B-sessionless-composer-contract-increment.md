@@ -5,6 +5,11 @@ feature. Root owns Contracts and shared Host wiring; A separately owns actual fi
 approval/publication in Store. Source-baseline acceptance, the real composer and stable reopening
 remain required for full B7.
 
+The guarded prerequisite is implemented at8682a83, with both independent source reviews,
+local solution1,498/0/0 and authored replay passed. Pushed evidence68b6722 is in original
+CI44007974186; platform acceptance remains pending before downstream adoption. See
+[the exact source/command report](../reviews/2026-11-17-sessionless-composer-contract.md).
+
 ## Coherent amendment
 
 - Append `HarnessId.None` after existing values. Keep required strict wire names, no ordinal
