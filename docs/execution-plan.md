@@ -28,7 +28,8 @@ probe passes1/0/0, and all282 revised-source hashes stay equal. Production C# is
 Reviewed ba9afa7 is pushed without force to the approved private main. Original
 [CI44097583475](https://github.com/joslat/Constellate/actions/runs/44097583475) attempt1 is running
 at that exact SHA on Windows134088694233, macOS134088694625 and Linux134088694905. All three
-freshness steps pass; complete platform results are pending. B7 and the live gate remain open.
+freshness steps pass. Linux and macOS each verify all11suites/1685passed/0failed/0skipped, clean
+build and the fixture's Release output. Windows is still testing. B7 and the live gate remain open.
 
 | Checkpoint | Current acceptance | Next work |
 |---|---|---|
@@ -581,7 +582,8 @@ solution test or native/model/UI execution is claimed for this documentation cor
 ## Next actions
 
 1. Retain original CI44097583475 attempt1 at pushed ba9afa7 until terminal; all three platform
-   jobs are active and freshness passes. No local runtime remains. Preserve complete local1685/0,
+   jobs: Linux/macOS1685/0 verified, Windows still testing; freshness passes on all. No local
+   runtime remains. Preserve complete local1685/0,
    corrected Release build0warnings/errors and actual legacy1/0 proof at their recorded scopes.
 2. Verify decoded original CI logs: exact SHA, all11suites/1685 per OS, build/freshness and separate
    Windows diagnostics. Finish the twelve-case usable-workflow exit before marking B7 complete.

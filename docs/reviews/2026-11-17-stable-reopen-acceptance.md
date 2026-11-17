@@ -448,3 +448,27 @@ already passes; restore/build/test results are not yet reported. No unchanged re
 Root must inspect the original through terminal, verify decoded exact-SHA logs/all11suites and
 1,685 tests per OS plus build/freshness, and keep separate Windows initialization diagnostics.
 No local runtime is active. B7/live/whole-track acceptance remains open while CI is pending.
+
+The next original-job readback confirms Build and dashboard freshness succeed on all three
+platforms; Windows, macOS and Linux are each in their Test step. No failure step or terminal
+test result is reported. B7 remains open. Source is still exact ba9afa7/attempt1; no rerun,
+new commit publication, local runtime or source change occurs during this verified CI wait.
+
+Linux134088694905 is now terminal success. Root reads its decoded original job log and verifies
+exact ba9afa70b27ad3dc4ddbf963ba03fb3a1592f5c4, all 11 unique expected suite summaries totaling
+1,685 passed/0failed/0skipped, Build0Warning(s)/0Error(s), current dashboard freshness and actual
+LegacyStoreV1 `bin/Release` output. This is corrected-solution platform evidence, separate from
+the earlier mixed-configuration local complete run. Memory1 remains scaffold. Windows134088694233
+and macOS134088694625 are still in Test on the same original attempt; full B7 acceptance is pending.
+
+macOS134088694625 then terminates success. Its decoded original log independently verifies
+exact ba9afa7, all 11 expected suites totaling1,685passed/0failed/0skipped, build0warnings/errors,
+dashboard freshness and actual fixture Release output. Windows134088694233 is the only job
+still in Test. The original whole run remains in progress; no Windows or B7 result is inferred.
+
+Decoded completed Linux/macOS logs and independent verification summaries are saved locally in
+ignored `.relate/stable-reopen/ci-44097583475/`: `linux-134088694905` and `macos-134088694625`,
+each with `.decoded.log` and `.verified.json`. Decoded log newlines are normalized to LF;
+the authoritative original source is each named GitHub job. No duplicate fetch, test or CI run
+is required to resume their verification. Windows134088694233 is freshly confirmed in its Test
+step on the same original attempt, with no terminal result or failed step yet reported.

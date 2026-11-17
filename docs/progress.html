@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "f92a0650201b155312fd777f788580f3761723b827ac3652e1ccbca4cb3b3fce",
-  "updatedAt": "2026-11-17T13:56:52.1696602+00:00",
+  "sourceFingerprint": "471f2d7e216b3b0e4cbf0e92511a7d125c31d090c89e3fee535fb7234e3f0b2d",
+  "updatedAt": "2026-11-17T14:12:35.2509974+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live Copilot phase · B7 stable reopening acceptance.",
-  "summary": "Reviewed R8 source ba9afa7 is pushed to approved private main. Original CI44097583475 attempt1 is running on Windows/macOS/Linux; all three dashboard freshness steps pass, test results pending. Local complete1,685/0 plus corrected Release build0warnings/errors/actual legacy1/0 are verified, with both code/wiring reviews closed and production unchanged. B7 remains the only active package; C7/F8 and the live gate remain blocked/open.",
+  "summary": "Original CI44097583475 attempt1 at reviewed ba9afa7: Linux and macOS each verify all11suites/1,685passed/0failed/0skipped, build0warnings/errors, fixtureRelease and freshness. Windows is the only Test step still running. Local1,685/0 and corrected Release mapping remain separately verified. B7 remains the only active package; its platform exit and the live phase stay open, C7/F8 blocked.",
   "goal": {
     "status": "active",
     "text": "Finish tracks A–H autonomously, with correctness and design reviews, fixes, integration evidence and release artifacts.",
@@ -134,12 +134,18 @@
         {
           "name": "macOS",
           "jobId": 134088694625,
-          "status": "running"
+          "status": "passed",
+          "passed": 1685,
+          "failed": 0,
+          "skipped": 0
         },
         {
           "name": "Linux",
           "jobId": 134088694905,
-          "status": "running"
+          "status": "passed",
+          "passed": 1685,
+          "failed": 0,
+          "skipped": 0
         }
       ]
     }
@@ -178,7 +184,7 @@
     {
       "task": "B7",
       "title": "Verify the original R8 platform run before B7 acceptance",
-      "reason": "Original CI44097583475 attempt1 is confirmed live at pushed ba9afa7: Windows134088694233,macOS134088694625,Linux134088694905. Freshness passes on each; full results pending. Retain original, inspect exact-SHA decoded logs/all11suites/1,685 per OS/build/freshness and separate Windows diagnostics. No local runtime remains. Do not restart or accept from partial steps; full B7/live remains open."
+      "reason": "Retain original CI44097583475 attempt1 at ba9afa7. Linux134088694905 and macOS134088694625 each verify all11suites/1,685/0/0 with clean build/freshness/fixtureRelease. Windows134088694233 is still in Test. Inspect its terminal decoded exact-SHA log and separate initialization/native diagnostics before B7 acceptance. No local runtime or unchanged retry."
     },
     {
       "task": "C7",
@@ -396,7 +402,7 @@
           "id": "B7",
           "title": "Safe shared-mind initialization and stable reopening",
           "status": "active",
-          "detail": "Only active package. Reviewed source ba9afa7 pushed to approved private main without force. Complete local1,685/0 with282stable hashes; corrected fullRelease build0warnings/errors plus legacy1/0 and both implementation/wiring reviews verified. Original CI44097583475 attempt1 is LIVE on all3OS; freshness passes, full results pending. All12R8 cases mapped; B7 exit still requires actual current-source platform evidence. C7/F8 remain blocked.",
+          "detail": "Only active package. Local1,685/0, corrected Release build/legacy1/0 and both source/wiring reviews verified. Original CI44097583475 at ba9afa7 verifies Linux+macOS each11suites/1,685/0/0, build/freshness/fixtureRelease. Only Windows remains in Test. Twelve-case B7 exit still requires its actual exact-source result; C7/F8 blocked.",
           "phase": "live",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -1197,7 +1203,7 @@
   "activity": [
     {
       "title": "R8 reviewed source is in current CI",
-      "detail": "Published ba9afa7 to approved private main. Original CI44097583475 attempt1 runs on all three OSes with freshness passed; results pending. Local1,685/0, reviewed Release mapping/build and actual legacy probe are verified; B7 remains open."
+      "detail": "Original CI44097583475 at published ba9afa7 verifies Linux/macOS each11suites/1,685/0/0 plus corrected fixtureRelease/build/freshness. Windows is still testing; B7 remains open."
     },
     {
       "title": "R8 first targeted outcomes recorded; App normal-owner run active",
