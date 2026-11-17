@@ -221,3 +221,28 @@ only bounded fixed classifications; diagnostic mapping never authorizes producti
 The Windows-only prerequisite retains the full suite after success; early failure is partial
 Windows evidence. Reviewers run no tests or runtime actions. Root integration/affected checks
 and changed-source runner evidence are next; the server cause and corrected acceptance remain open.
+
+## Integrated diagnostic-only verification
+
+Root commits shared evidence/CI at0495c6f and merges the frozen candidate at54f1735. The merge
+changes exactly the two reviewed paths; both files are byte-identical to fc4ec1c and production
+is unchanged. Initial affected build (original21515) terminates1 because the sandbox cannot
+write Avalonia's existing BuildServices log. No permission/policy/source change follows.
+The same command under the normal owner context terminates0,0 warnings/errors:
+
+`dotnet build tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore -m:1 --verbosity minimal`
+
+The exact new early-CI command then terminates0,6 passed/0 failed/0 skipped,1.07seconds:
+
+`dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj --configuration Release --no-build --no-restore --filter FullyQualifiedName~WindowsAccessDiagnosticsTests --logger "console;verbosity=normal"`
+
+Default-inherited initialization passes locally; no Windows server reproduction or correction
+is claimed. The author's full Host142 pass remains the full affected-project evidence. Root
+does not repeat unchanged unrelated solution suites/replay for this test/doc/CI-only increment.
+No SDK/model, native UI, reference-project action, actual Root ACL write or new initialization runs.
+
+The user's track-order question is reflected in the dependency explanation/current next actions.
+Independent focused correctness review closes: A-H remain owners spanning sequential delivery
+phases, whole-track flags stay false, B7 stays sole active package and C7/F8 retain explicit
+reason/unblock/evidence fields. Existing dashboard task predecessor/successor graph represents
+those dependencies. This review is read-only; no additional runtime result is claimed.

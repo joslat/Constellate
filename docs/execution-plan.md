@@ -49,6 +49,11 @@ still open; later additions remain planned. Follow the [dependency map](dependen
   cases stop at ReplaceWindows306 before later-save callbacks; C overwrite is not established.
   The owner/correctness reviewer diagnose actual descriptor semantics before a bounded source
   correction or reviewed diagnostic push. No unchanged rerun, check removal or Root ACL reset.
+  Both independent reviews now close diagnostic-onlyfc4ec1c and its early Windows CI step.
+  Root integrates the exact two-path candidate at54f1735: affected owner-context build has
+  0 warnings/errors; the exact diagnostic CI command passes6/0/0. Production stays unchanged.
+  The initial sandbox build was denied Avalonia's existing log; no ACL/policy change was made.
+  Changed-source CI evidence is next; the runner cause and corrected acceptance remain unproved.
   [Current permission review](reviews/2026-11-17-inherited-permissions.md),
   [earlier configuration/CI chronology](reviews/2026-11-16-workspace-initialization.md).
   Full B7 still requires `.mind` restoration and stable App store reopening after this repair.
@@ -221,8 +226,8 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Finish the current B7 configuration slice: integrate the reviewed diagnostic-only candidate
-   and early Windows CI step, verify the affected project and obtain changed-source runner evidence.
+1. Finish the current B7 configuration slice: publish the reviewed, integrated diagnostic-only
+   candidate and early Windows CI step, then obtain changed-source runner evidence.
    Correct only a demonstrated cause, then close platform acceptance before restoration/stable reopen.
 2. C7 remains blocked by the completed fixed-route HTTP402/QuotaExceeded experiment. Resume only
    under changed supported availability with a newly reviewed bounded run; retain all original evidence.

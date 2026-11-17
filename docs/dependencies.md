@@ -125,6 +125,9 @@ passes with owned-child absence and corrected actual init preserves all hashes/a
 checkpoint7c539ed CI ends macOS/Linux1,380/0/0 each but Windows1,368passed/12failed, all Host
 displaced-ACL comparisons before later-save callbacks. A bounded runtime/source diagnosis is
 active; all-platform acceptance stays before `.mind` restoration/stable App startup.
+Both reviews close diagnostic-onlyfc4ec1c and the early Windows CI prerequisite. Root merge54f1735
+preserves the exact two-path candidate; owner-context affected build0 warnings/errors and the
+exact diagnostic command6/0/0 pass. Production is unchanged; changed-source runner evidence is next.
 The first sandbox Git ownership decline was a separate identity restriction. No global trust
 change, broad grant, recursive reset or historical-ACL reconstruction is used. See the
 [current permission review](reviews/2026-11-17-inherited-permissions.md) and
