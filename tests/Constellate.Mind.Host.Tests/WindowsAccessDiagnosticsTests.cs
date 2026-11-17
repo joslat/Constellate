@@ -374,6 +374,7 @@ public sealed class WindowsAccessDiagnosticsTests(ITestOutputHelper output)
         Assert.Equal(change != "deny", comparison.OrderedTypesEqual);
         Assert.Equal(change != "generic", comparison.OrderedMasksEqual);
         Assert.True(comparison.OrderedFileMappedMasksEqual);
+        Assert.Equal(change == "control", comparison.RawAclBytesEqual);
         Assert.Equal(change == "control", comparison.ExpectedControl != comparison.ObservedControl);
         var json = JsonSerializer.Serialize(comparison);
         Assert.DoesNotContain("S-1-", json, StringComparison.Ordinal);
@@ -389,8 +390,167 @@ public sealed class WindowsAccessDiagnosticsTests(ITestOutputHelper output)
         Assert.Equal(Availability.Invalid, invalid.State);
         Assert.Null(invalid.ExpectedControl);
         Assert.Null(invalid.OrderedSidsEqual);
+        Assert.Null(invalid.RawAclBytesEqual);
         Assert.DoesNotContain("synthetic-secret", JsonSerializer.Serialize(invalid), StringComparison.Ordinal);
         Assert.Equal(Availability.Missing, Describe(null, secret).State);
+    }
+
+    [Fact]
+    public async Task OwnedInitializationFailureFactsCoverEveryTargetAndRetainOnlyBoundedPrivateRawSnapshots()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var repo = await WorkspaceInitializationTests.Repository.CreateAsync();
+        var recovery = repo.PathFor(".relate/init/" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.GetDirectoryName(recovery)!); CreatePrivateDiagnosticDirectory(recovery);
+        var expected = Bytes("D:(A;ID;FR;;;WD)"); var observed = Bytes("D:AI(A;ID;FR;;;WD)");
+        var invalid = System.Text.Encoding.UTF8.GetBytes("synthetic-private-invalid-access-buffer");
+        await File.WriteAllBytesAsync(Path.Combine(recovery, "1.windows-expected-access"), expected);
+        await File.WriteAllBytesAsync(Path.Combine(recovery, "1.replaced.access"), observed);
+        await File.WriteAllBytesAsync(Path.Combine(recovery, "3.windows-expected-access"), invalid);
+        await File.WriteAllBytesAsync(Path.Combine(recovery, "3.replaced.access"), invalid);
+        await File.WriteAllBytesAsync(Path.Combine(recovery, "4.windows-expected-access"), new byte[65537]);
+        var summary = DescribeOwnedInitializationFailure(repo, out var archive);
+        Assert.False(summary.Contains("S-1-", StringComparison.Ordinal), "diagnostic_sid_leaked");
+        Assert.False(summary.Contains("D:AI", StringComparison.Ordinal), "diagnostic_sddl_leaked");
+        Assert.False(summary.Contains("synthetic-private", StringComparison.Ordinal), "diagnostic_invalid_buffer_leaked");
+        Assert.False(summary.Contains(repo.Root, StringComparison.Ordinal), "diagnostic_path_leaked");
+        using var facts = JsonDocument.Parse(summary);
+        var targets = facts.RootElement.GetProperty("Targets").EnumerateArray().ToArray();
+        Assert.Equal(new[] { 0, 1, 2, 3, 4 }, targets.Select(target => target.GetProperty("Target").GetInt32()));
+        Assert.False(targets[0].GetProperty("ExpectedSnapshotAvailable").GetBoolean());
+        Assert.True(targets[1].GetProperty("Comparison").GetProperty("RawAclBytesEqual").GetBoolean());
+        Assert.NotEqual(targets[1].GetProperty("Comparison").GetProperty("ExpectedControl").GetInt32(),
+            targets[1].GetProperty("Comparison").GetProperty("ObservedControl").GetInt32());
+        Assert.Equal((int)Availability.Invalid, targets[3].GetProperty("Comparison").GetProperty("State").GetInt32());
+        Assert.False(targets[4].GetProperty("ExpectedSnapshotAvailable").GetBoolean());
+        Assert.NotNull(archive);
+        Assert.True(expected.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(archive!, "1.windows-expected-access"))), "expected_archive_changed");
+        Assert.True(observed.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(archive!, "1.replaced.access"))), "observed_archive_changed");
+        Assert.True(invalid.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(archive!, "3.windows-expected-access"))), "invalid_archive_changed");
+        Assert.True(invalid.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(archive!, "3.replaced.access"))), "invalid_observed_archive_changed");
+        Assert.False(File.Exists(Path.Combine(archive!, "4.windows-expected-access")), "oversized_snapshot_was_archived");
+        Assert.True(expected.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(recovery, "1.windows-expected-access"))), "expected_original_changed");
+        Assert.True(observed.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(recovery, "1.replaced.access"))), "observed_original_changed");
+        var security = new DirectoryInfo(archive!).GetAccessControl(AccessControlSections.Access);
+        var rules = security.GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<FileSystemAccessRule>().ToArray();
+        Assert.True(security.AreAccessRulesProtected && rules.Length == 1 && rules[0].IdentityReference == WindowsIdentity.GetCurrent().User,
+            "diagnostic_archive_is_not_private");
+        foreach (var file in Directory.GetFiles(archive!))
+        {
+            var access = new FileInfo(file).GetAccessControl(AccessControlSections.Access).GetAccessRules(true, true, typeof(SecurityIdentifier))
+                .Cast<FileSystemAccessRule>().ToArray();
+            Assert.True(access.Length == 1 && access[0].IdentityReference == WindowsIdentity.GetCurrent().User,
+                "diagnostic_snapshot_is_not_private");
+        }
+    }
+
+    [Fact]
+    public async Task OwnedInitializationFailureDiagnosticsRejectANestedRecoveryRedirectBeforeReadingItsOwnedDecoy()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var repo = await WorkspaceInitializationTests.Repository.CreateAsync();
+        var decoy = Path.Combine(repo.Root, "owned-recovery-decoy"); Directory.CreateDirectory(decoy);
+        var run = Path.Combine(decoy, Guid.NewGuid().ToString("N")); CreatePrivateDiagnosticDirectory(run);
+        var original = Bytes("D:(A;;FR;;;WD)"); var source = Path.Combine(run, "1.windows-expected-access");
+        await File.WriteAllBytesAsync(source, original);
+        Directory.CreateDirectory(repo.PathFor(".relate")); var redirected = repo.PathFor(".relate/init");
+        await repo.JunctionAsync(redirected, decoy);
+        try
+        {
+            var error = Record.Exception(() =>
+            {
+                if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("windows_test_only");
+                _ = DescribeOwnedInitializationFailure(repo, out _);
+            });
+            Assert.True(error is InvalidDataException, "redirected_recovery_was_not_rejected");
+            Assert.True(original.AsSpan().SequenceEqual(File.ReadAllBytes(source)), "owned_decoy_snapshot_changed");
+        }
+        finally { Directory.Delete(redirected); } // Remove only the known owned junction, never recurse into its decoy.
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CloneInitializationKeepsItsOriginalFailureWhenDiagnosticsOrOutputFail(bool failOutput)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var repo = await WorkspaceInitializationTests.Repository.CreateAsync();
+        await File.WriteAllTextAsync(repo.PathFor("AGENTS.md"), "<!-- constellate:begin -->\nmalformed managed block\n");
+        var recovery = repo.PathFor(".relate/init/controlled-not-an-owned-recovery-id");
+        Directory.CreateDirectory(Path.GetDirectoryName(recovery)!); CreatePrivateDiagnosticDirectory(recovery);
+        await File.WriteAllBytesAsync(Path.Combine(recovery, "2.windows-expected-access"), Bytes("D:(A;;FR;;;WD)"));
+        var lines = new List<string>();
+        var original = await Record.ExceptionAsync(() => RealLedgerFlowTests.InitializeCloneWorkspaceAsync(repo, line =>
+        {
+            lines.Add(line); if (failOutput) throw new IOException("synthetic-private-output-fault");
+        }, CancellationToken.None));
+        Assert.IsType<InvalidDataException>(original);
+        Assert.Equal("initialization_conflict", original!.Message);
+        Assert.True(lines.Count == 1 && lines[0] == "owned-initialization-diagnostics-unavailable", "diagnostic_failure_not_shielded");
+        Assert.True("<!-- constellate:begin -->\nmalformed managed block\n" == await File.ReadAllTextAsync(repo.PathFor("AGENTS.md")), "fixture_original_bytes_changed");
+        Assert.False(File.Exists(repo.PathFor("CLAUDE.md")));
+    }
+
+    [SupportedOSPlatform("windows")]
+    internal static string DescribeOwnedInitializationFailure(WorkspaceInitializationTests.Repository repository, out string? archive)
+    {
+        archive = null;
+        var workspace = Path.GetFullPath(repository.Workspace); var owned = Path.GetFullPath(repository.Root);
+        if (!string.Equals(Path.GetDirectoryName(workspace), owned, StringComparison.OrdinalIgnoreCase) ||
+            !Path.GetFileName(owned).StartsWith("constellate-init-", StringComparison.Ordinal))
+            throw new InvalidOperationException("owned_diagnostic_scope_unavailable");
+        WorkspaceInitialization.RealPath(workspace);
+        var parent = Path.Combine(RealLedgerFlowTests.RepositoryRoot(), ".relate", "host-init-diagnostics");
+        WorkspaceInitialization.RealPath(parent);
+        var init = Path.Combine(workspace, ".relate", "init"); WorkspaceInitialization.RealPath(init);
+        var runs = Runs(init); string? run = runs.Length == 1 ? runs[0] : null;
+        if (run is not null)
+        {
+            if (!string.Equals(Path.GetDirectoryName(Path.GetFullPath(run)), init, StringComparison.OrdinalIgnoreCase) ||
+                !Guid.TryParseExact(Path.GetFileName(run), "N", out _)) throw new InvalidOperationException("owned_recovery_scope_unavailable");
+            WorkspaceInitialization.RealPath(run);
+        }
+        var samples = Enumerable.Range(0, 5).Select(id =>
+        {
+            var expectedPath = run is null ? null : Path.Combine(run, id + ".windows-expected-access");
+            var observedPath = run is null ? null : Path.Combine(run, id + ".replaced.access");
+            if (expectedPath is not null) WorkspaceInitialization.RealPath(expectedPath);
+            if (observedPath is not null) WorkspaceInitialization.RealPath(observedPath);
+            return (Id: id, Expected: expectedPath is null ? null : ReadSnapshot(expectedPath), Observed: observedPath is null ? null : ReadSnapshot(observedPath));
+        }).ToArray();
+        if (samples.Any(sample => sample.Expected is not null || sample.Observed is not null))
+        {
+            Directory.CreateDirectory(parent); WorkspaceInitialization.RealPath(parent);
+            archive = Path.Combine(parent, Guid.NewGuid().ToString("N")); CreatePrivateDiagnosticDirectory(archive);
+            foreach (var sample in samples)
+            {
+                if (sample.Expected is not null) PreserveSnapshot(Path.Combine(archive, sample.Id + ".windows-expected-access"), sample.Expected);
+                if (sample.Observed is not null) PreserveSnapshot(Path.Combine(archive, sample.Id + ".replaced.access"), sample.Observed);
+            }
+        }
+        return JsonSerializer.Serialize(new
+        {
+            UniqueRecoveryAvailable = run is not null, PrivateSnapshotsPreserved = archive is not null,
+            Targets = samples.Select(sample => new { Target = sample.Id, ExpectedSnapshotAvailable = sample.Expected is not null,
+                ObservedSnapshotAvailable = sample.Observed is not null, Comparison = Describe(sample.Expected, sample.Observed) }).ToArray()
+        });
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static void CreatePrivateDiagnosticDirectory(string path)
+    {
+        WorkspaceInitialization.RealPath(path);
+        if (Path.Exists(path)) throw new InvalidOperationException("diagnostic_directory_is_not_fresh");
+        var security = new DirectorySecurity(); security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        security.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl,
+            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+        new DirectoryInfo(path).Create(security); WorkspaceInitialization.RealPath(path);
+    }
+
+    private static void PreserveSnapshot(string path, byte[] bytes)
+    {
+        using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        file.Write(bytes); file.Flush(flushToDisk: true);
     }
 
     private enum Availability { Missing, Invalid, TooLarge, Available }
@@ -422,6 +582,7 @@ public sealed class WindowsAccessDiagnosticsTests(ITestOutputHelper output)
         public bool? OrderedOtherPayloadEqual { get; init; }
         public bool? SupportedAceShapes { get; init; }
         public bool? ExactAccessSddlEqual { get; init; }
+        public bool? RawAclBytesEqual { get; init; }
     }
 
     private static string[] Runs(string path)
@@ -433,7 +594,13 @@ public sealed class WindowsAccessDiagnosticsTests(ITestOutputHelper output)
 
     private static byte[]? ReadSnapshot(string path)
     {
-        try { return File.Exists(path) && new FileInfo(path).Length <= 65536 ? File.ReadAllBytes(path) : null; }
+        try
+        {
+            if (!File.Exists(path)) return null;
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            if (file.Length > 65536) return null;
+            var bytes = new byte[(int)file.Length]; file.ReadExactly(bytes); return bytes;
+        }
         catch (IOException) { return null; }
         catch (UnauthorizedAccessException) { return null; }
     }
@@ -466,6 +633,13 @@ public sealed class WindowsAccessDiagnosticsTests(ITestOutputHelper output)
             var b = right.DiscretionaryAcl;
             if (a?.Count > 64 || b?.Count > 64) return new() { State = Availability.TooLarge };
             var paired = a is not null && b is not null;
+            bool? rawAclEqual = null;
+            if (paired)
+            {
+                var leftAcl = new byte[a!.BinaryLength]; a.GetBinaryForm(leftAcl, 0);
+                var rightAcl = new byte[b!.BinaryLength]; b.GetBinaryForm(rightAcl, 0);
+                rawAclEqual = leftAcl.AsSpan().SequenceEqual(rightAcl);
+            }
             var equalCount = paired && a!.Count == b!.Count;
             var types = equalCount; var flags = equalCount; var sids = equalCount;
             var masks = equalCount; var mapped = equalCount; var other = equalCount; var supported = equalCount;
@@ -506,6 +680,7 @@ public sealed class WindowsAccessDiagnosticsTests(ITestOutputHelper output)
                 OrderedSidsEqual = supported ? sids : null, OrderedMasksEqual = supported ? masks : null,
                 OrderedFileMappedMasksEqual = supported ? mapped : null, OrderedOtherPayloadEqual = supported ? other : null,
                 SupportedAceShapes = equalCount ? supported : null,
+                RawAclBytesEqual = rawAclEqual,
                 ExactAccessSddlEqual = first.GetSecurityDescriptorSddlForm(AccessControlSections.Access) == second.GetSecurityDescriptorSddlForm(AccessControlSections.Access)
             };
         }

@@ -30,9 +30,11 @@ at pushed ba9afa7 is terminal failure: Unix each1685/0/0, Windows1469passed/1fai
 reported suites and no Store verdict before the30minute aggregate cutoff. The clone case fails
 at actual initialization, WorkspaceInitialization:214 displaced-ACL admission, before Relate or
 cloning. Exact descriptor cause is unreported; no policy normalization is justified yet. Current
-work is a bounded test-only failure diagnostic in the Host worktree. Root's30→45minute aggregate
-CI budget correction closes both reviews while preserving all assertions/per-test5minute bounds.
-No new source is pushed or runtime started. B7/live/whole-track acceptance stays open.
+work is reviewed test-only failure diagnostics4c671155, now integrated exactly. Focused63/0 and
+full Main Host215/0 pass, with190 source hashes unchanged; production guard/cause is unchanged/
+unknown. Root's30→45minute aggregate CI budget closes both reviews, preserving every assertion
+and per-test5minute bound. Diagnostic-enabled changed-source CI is next, expected1689 tests;
+that total is not a new complete local result. B7/live/whole-track acceptance stays open.
 
 | Checkpoint | Current acceptance | Next work |
 |---|---|---|
@@ -584,12 +586,11 @@ solution test or native/model/UI execution is claimed for this documentation cor
 
 ## Next actions
 
-1. Finish and independently review bounded Host test-only initializer failure diagnostics. Grant
-   one serialized local runtime only after its exact scope is frozen. Capture safe expected/raw-
-   displaced comparisons before owned cleanup; no broad ACL normalization without measurement.
-2. Integrate reviewed diagnostics/correction with the reviewed45minute aggregate CI budget,
-   preserve original1469/1/incompleteStore evidence and obtain complete changed-source platform
-   results. Do not accept B7 from Unix/local greens or infer a native cause from missing Store TRX.
+1. Preserve reviewed diagnostics, focused63/0 and full Main Host215/0 with190unchanged files.
+   Publish the exact reviewed package with45minute aggregate CI budget to the approved private main.
+2. Verify the new diagnostic-enabled CI on all three OSes, expected11suites/1689 per OS and
+   separate62 Windows diagnostic prerequisites. Capture actual paired facts if admission fails;
+   never relax the guard from unmeasured hypotheses or overwrite the original failure's scope.
 3. Resume C7 only under changed supported availability with a reviewed bounded actual run. The
    completed HTTP402/QuotaExceeded attempt is retained; an unchanged retry is not progress.
 4. Obtain F8 supported independent same-account/window display evidence when available.

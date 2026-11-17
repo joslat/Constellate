@@ -564,3 +564,42 @@ Root's CI-budget YAML also parses successfully with PyYAML:45minute aggregate, s
 three OSes, serialization and per-test5minute/no-dump bounds. Root saves that reviewed change in
 local4adc58d without pushing an unchanged Host retry. Full Host, exact integration and meaningful
 changed-source CI remain before any new platform acceptance; no production guard fix is claimed.
+
+## Exact diagnostic handoff and full Host check
+
+Final diagnostic candidate4c67115570445878b21e0fe7ba18e70058761eaf is clean with exactly the
+three authorized paths. Both independent final rechecks close without findings; C# hashes stay
+351ACCD8.../1CB7A826..., production837F281F... is unchanged, and only the post-run evidence note
+changes to700719EA291147692D5857D52BC81D82EE99950D0DC9529983930DC1C930E534.
+Root independently reads the saved v3 TRX:63 individual Passed, Completed and exit0; all four
+before/after hashes match. This remains local diagnostic qualification, not a reproduced CI cause.
+
+Root applies the exact three reviewed files to Main and verifies zero diff against the candidate
+for those paths plus their explicit SHA-256 values. Full Host original97827 is LIVE in the sole
+local runtime slot, using normal owner context and unique artifacts under ignored
+`.relate/stable-reopen/host-diagnostic-full/`. Exact command:
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore -m:1 --logger "trx;LogFileName=host-diagnostic-full-v1.trx" --results-directory .relate/stable-reopen/host-diagnostic-full --logger "console;verbosity=minimal"
+```
+
+The original log, eventual TRX/exit and all relevant pre/post source hashes are retained. No
+component-owner full duplicate runs; only Root retains/polls97827 through terminal. No source
+changes while it runs. Root's reviewed45minute CI budget is already saved locally in4adc58d;
+no new push or CI rerun has occurred. Next-source platform evidence must remain distinct from
+the failed ba9afa7 original and cannot imply a repaired admission policy without observations.
+
+Full Main Host original97827 terminates exit0:215passed/0failed/0skipped in51seconds. Root
+independently verifies215 individual Passed outcomes, Completed, zero errors/timeouts/aborts/
+notExecuted, saved exit0 and all190 pre/post/current relevant source hashes equal. The initializer
+still hashes837F281F...; no production policy changed. Independent verification summary is
+`.relate/stable-reopen/host-diagnostic-full/verified-results.json`. The runtime slot is released.
+
+The next publication combines reviewed diagnostic candidate4c671155 and reviewed45minute aggregate
+CI budget. Four added diagnostic cases make expected full Host215 and full solution1689; that
+1689 is an expected next-CI total, NOT a new complete local result. The prior local1685 command,
+failed original Windows1469/1/incompleteStore and Unix1685 source scopes remain intact. A new
+diagnostic-enabled CI run is meaningful changed-source evidence; it must not be described as an
+unchanged success retry or proof of a repaired guard. No new full local solution/replay/native/UI/
+SDK/model/account action ran for this test-only change. Product C# is identical to the earlier
+authored replay proof; no current actual Copilot or native/manual acceptance is inferred.

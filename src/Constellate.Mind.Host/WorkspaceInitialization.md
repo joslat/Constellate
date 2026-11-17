@@ -580,3 +580,103 @@ None/file-candidate approval, caller startup beyond these tests, stable App/clon
 full solution/replay and changed-source platform CI remain separate. This is not full B7.
 No actual Root init/store/ACL, native Copilot SDK/session/auth/model, generated model source, native UI or reference
 project was read, executed or changed. The real I/O/process tests use controlled fixture data.
+
+## Clone initializer failure diagnostics (diagnostic candidate)
+
+17 November2026. Base `740ac9dc45a5ef1380d175620d250127b723373b`, preserving the old clean
+Host branch at `cc6edf18`. Original CI44097583475/Windows134088694233 fails the new clone
+journey at RealLedgerFlowTests122, before clone/Store/MCP. The stack identifies
+ReplaceWindowsAsync214: File.Replace has returned, the actual raw displaced access snapshot
+has been captured at208–209, and backup admission rejects before the AfterReplace callback
+or retained-publisher restoration221–227. Private backup protection still runs in finally.
+The installed file may already contain the desired bytes; this is not a before-write rejection.
+
+The source fixture makes target1 (`.mind/.gitignore`) the likely existing-file replacement:
+its home `.relate/.gitignore` already contains `*`, its shared-mind ignore has the legacy two
+lines, and AGENTS/CLAUDE/MCP files are absent. This is source-supported inference; the original
+runner target and descriptor facts were not recorded and the fixture was disposed. Existing
+default-inherited diagnostics read only target2 and cannot resolve this new failure. The
+observed runner cause remains unknown; the publisher's separate AutoInherited setter rule is
+not evidence for any new backup allowance.
+
+This three-path test-only slice wraps only the clone journey's real initializer. On Windows
+failure, before Repository disposal, it reports actual availability/comparison facts for all
+target IDs0–4 using the existing bounded classifier. The new RawAclBytesEqual Boolean compares
+the entire serialized ACL; controls, revisions/counts, inherited deltas and ordered equality
+remain separate facts. No diagnostic comparison grants initialization authority.
+
+Only existing expected/raw-displaced access buffers of at most64KiB are copied byte-for-byte
+with create-new files into a fresh protected current-user-only leaf under this checkout's
+ignored `.relate/host-init-diagnostics`. The diagnostic derives that root from the test checkout,
+not a caller-selected archive path. Owned fixture/recovery ancestry, GUID recovery scope and
+nested reparsepoints are checked before reads. Original raw buffers remain unchanged; raw
+buffers are never uploaded or printed. Console output contains only fixed JSON property names,
+numeric target IDs, closed availability values, flags/counts and equality/delta facts. It contains
+no descriptor/SDDL/SID/path/token/words or raw exception. If evidence capture fails, a fixed
+`owned-initialization-diagnostics-unavailable` label is emitted; output failure is also shielded,
+and a bare throw retains the original initializer exception.
+
+Controlled tests cover all target IDs, invalid/oversized/missing buffers, private archive/file
+access and byte identity, nested recovery redirection, privacy and original exception shielding.
+They supply only owned synthetic descriptors/fixtures and do not claim a native reproduction
+of the runner failure. Existing native inherited/protected/null/concurrent/installed-C tests and
+both production access comparators are unchanged. No production/API/contract/CI/environment,
+global/profile ACL, native UI, SDK/model or reference-project change belongs to this slice.
+
+Source editing and read-only `git diff --check` ran. Proposed serialized runtime:
+Release/normal-owner/no-restore targeted
+`WindowsAccessDiagnosticsTests|CleanGitCloneRestoresPublishedWordsAsImportedHistoryForAFreshMcpClient`
+with unique logs/TRX/exit and pre/post hashes, retaining its original process through terminal.
+A local green would qualify the diagnostic tests, not establish the CI cause or a production
+fix. Both independent reviews and changed-source platform evidence remain required. Root owns
+the separate reviewed CI step-budget adjustment and shared integration.
+
+Original diagnostic v1, session37042, terminates exit1 during compilation before test discovery
+or TRX creation. CA1416 requires a Windows check inside the new Record.Exception callback even
+though its containing test already returns on other platforms. All four pre/post source hashes
+agree; log/exit/source snapshots remain in ignored `.relate/host-clone-init-diagnostics-v1`.
+The test-only correction adds the same explicit callback Windows guard used by existing race
+tests. No diagnostic/production predicate changes and no test/product RED or executed count
+is inferred. Corrected-source compilation and runtime were pending Root's serialized grant at
+that checkpoint.
+
+Original diagnostic v2, session69287, compiles and terminates exit1:63executed/62passed/1failed/
+0skipped in25.4744seconds. The actual clone journey passes locally in24seconds; this does not
+reproduce or explain the CI admission failure. All existing comparator/native/default cases and
+the new nested-redirect/diagnostic-output/original-exception shielding cases pass. One new
+controlled archive fixture incorrectly expects Invalid from an invalid expected buffer with a
+missing observed partner. The existing classifier intentionally returns Missing when either
+partner is unavailable. The correction supplies the invalid observed partner as well and
+checks its private byte-exact archive; it changes no Missing precedence, diagnostic predicate,
+production guard or other assertion. Saved TRX/exit and all four unchanged pre/post hashes
+agree; exact v2 source/log/artifacts remain under `.relate/host-clone-init-diagnostics-v2`.
+This is a test-fixture failure, not a product RED. Corrected v3 runtime was then unrun.
+
+### Corrected focused diagnostic verification
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~WindowsAccessDiagnosticsTests|FullyQualifiedName~CleanGitCloneRestoresPublishedWordsAsImportedHistoryForAFreshMcpClient' --logger 'console;verbosity=normal' --logger 'trx;LogFileName=host-clone-init-diagnostics-v3.trx' --results-directory .relate/host-clone-init-diagnostics-v3
+```
+
+Original normal-owner v3, session63832, terminates exit0:63executed/63passed/0failed/0skipped in
+21.8990seconds. Saved TRX counters, all63individual outcomes, console summary and exit-code.txt
+agree. The actual clone journey passes in21seconds. New archive/privacy/bounds/byte-identity
+and nested-redirect cases pass, as do both diagnostic/output-failure shielding cases. Existing
+backup matrix25, final-setter matrix18, flag-delta4, classifier4, concurrent setter2 and remaining
+native/default/legacy/preflight/privacy cases all pass. These are Windows assertions; no new
+Unix body execution is claimed by this local run.
+
+All four pre/post hashes agree. Frozen C# hashes exercised by v3:
+
+- `RealLedgerFlowTests.cs`: `351ACCD8C9E2733A1A4300CE1C339C2A0AF94BA4F4A72BE9014FE000F26CB6D8`
+- `WindowsAccessDiagnosticsTests.cs`: `1CB7A8262579043595629BE587EB5F4E352375C1460F539A95859982A92A577C`
+- Unchanged production `WorkspaceInitialization.cs`: `837F281FE7B994E60424A651E2B088AED964C26AF59432C9D134686E540B883E`
+
+Unique v1/v2/v3 logs, exit files, TRX when tests ran, four pre/post hashes and before-source
+snapshots remain ignored under `.relate/host-clone-init-diagnostics-v*`. The v3 directory also
+contains the decoded individual-outcomes.json; no raw security buffer was printed/uploaded.
+Only this component evidence note changes after v3. Read-only diff checks pass. Both final
+implementation reviews, full Host, shared integration and changed-source platform results remain
+required. No additional test run is claimed for this note-only update. Local clone success
+does not establish the CI descriptor delta, root cause or a guard fix; production admission,
+restoration and publisher-handle safety remain unchanged.

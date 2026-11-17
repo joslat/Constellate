@@ -119,7 +119,7 @@ public sealed class RealLedgerFlowTests(ITestOutputHelper output)
         await using var repository = await OwnedSourceRepositoryAsync(root, ct);
         var (originalWords, notePath, originalNote) = await SeedImportedHeadAsync(repository, ct);
         // Exercise the real portable setup before export/commit, including the writer-sidecar exclusion.
-        await (await WorkspaceInitialization.PlanAsync(repository.Workspace, ct)).ApplyAsync(ct);
+        await InitializeCloneWorkspaceAsync(repository, output.WriteLine, ct);
         const string humanWords = "  Preserve café 🧭 rows and checkpoints.\r\nKeep exact cloned words.  ";
         const string interactionId = "clone-human-words";
         var capturedAt = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(5.5));
@@ -689,11 +689,28 @@ public sealed class RealLedgerFlowTests(ITestOutputHelper output)
         return (await response.Content.ReadFromJsonAsync<T>(SceneEventJson.Options, ct))!;
     }
 
-    private static string RepositoryRoot()
+    internal static string RepositoryRoot()
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
             if (File.Exists(Path.Combine(directory.FullName, "Constellate.slnx"))) return directory.FullName;
         throw new InvalidOperationException("Run this integration test from a Constellate checkout.");
+    }
+
+    internal static async Task InitializeCloneWorkspaceAsync(WorkspaceInitializationTests.Repository repository,
+        Action<string> report, CancellationToken ct)
+    {
+        try { await (await WorkspaceInitialization.PlanAsync(repository.Workspace, ct)).ApplyAsync(ct); }
+        catch
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                string diagnostic;
+                try { diagnostic = WindowsAccessDiagnosticsTests.DescribeOwnedInitializationFailure(repository, out _); }
+                catch { diagnostic = "owned-initialization-diagnostics-unavailable"; }
+                try { report(diagnostic); } catch { } // Neither evidence capture nor a test-output failure replaces the original initializer exception.
+            }
+            throw;
+        }
     }
 
     private static async Task<WorkspaceInitializationTests.Repository> OwnedSourceRepositoryAsync(string root, CancellationToken ct)
