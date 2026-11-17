@@ -36,8 +36,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "6e8da025181f35da014211e707c8c9f96ac40a976fce2d04dbd2f792d23c13d7",
-  "updatedAt": "2026-11-17T17:24:25.7955311+00:00",
+  "sourceFingerprint": "df410e96c4b84858f22fd43c2127da6c3aeb284e0f6f671eee17219894f66aeb",
+  "updatedAt": "2026-11-17T17:32:11.9362230+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Live phase: qualify Claude Code and Codex with standard models.",
   "summary": "The user selected ordinary Claude Code and Codex models. Both installed CLIs report existing logins; actual model/Mind reads remain unrun. C14 is the active reviewed implementation package. Claude Code will carry the first full story after C14 and B7 pass. Local/native checks replace Actions as needed; the Windows initialization counterexample and platform omissions remain open. No whole track is accepted.",
@@ -651,7 +651,7 @@
           "id": "C14",
           "title": "Qualify standard-model CLI sessions and Mind reads",
           "status": "active",
-          "detail": "Both normal models now perform actual Mind reads. Claude at 4aea8c3 fully qualifies. Codex at reviewed 4e6795e completes and returns the exact committed packet/revision/receipt, independently verified by Root, but the helper's combined bridge flag is false because no graceful-disposal ACK exists. The exact bridge identity is absent. Separate physical exit from graceful-disposal evidence before C14 cleanup acceptance/Main integration; preserve original exit1 and all prior failures. Full Hooks Release remains 66/0/0 at v6.",
+          "detail": "Both actual normal-model qualifications pass. Claude's unchanged route at 4aea8c3 and Codex at 0a39071 each return the exact canonical packet/revision/receipt with confirmed owned shutdown. Codex records exact bridge exit separately: code1, graceful ACK not reported, owner stop not requested; no cause inferred. V7 full Hooks Release73/0/0 and both reviews close. Main integration/validation is now in progress before C14 acceptance; failed originals remain retained.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1237,6 +1237,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both standard-model Mind-read qualifications pass",
+      "detail": "Final Codex original75761 exits0 with actual native/canonical read correlation and positive exact bridge exit. Root independently verifies one observed Applied receipt. Graceful ACK is unreported; exit code1 is separate and no cause is inferred. Claude's successful route remains unchanged. Integrate the reviewed ten-file candidate and verify Main before marking C14 done."
+    },
     {
       "title": "Codex completes an actual Mind read; cleanup facts need separate labels",
       "detail": "Root's new-source Codex run reaches Completed/correlated=True with exactly one canonical observed delivery. Packet/revision/receipt match independently. The helper still exits1 because its bridge flag also requires a graceful ACK; that ACK is absent while the exact bridge identity is no longer live. Keep those facts separate and review the narrow cleanup-reporting correction before acceptance."

@@ -282,3 +282,36 @@ original joins, model routes, prompts, permissions and packet/receipt checks are
 The old status did not record observer acquisition, exit code or owner stop request, so those
 historical fields stay unreported; original10025 remains qualified=False. Controlled helper
 tests and both source reviews precede one changed-helper actual Codex qualification.
+
+Both reviewers approve the shutdown-fact scope and final four-path helper/test/note diff.
+No production source changes. Exact helper SHA is E200C693; the one retained exit task and
+positive identity snapshot remain mandatory. Controlled cases include known nonzero exit
+without ACK, owner stop request plus actual exit, missing ownership despite ACK, each identity
+component mismatch and mismatched ACK. Prior real Host journeys still check normal ACK/no stop.
+
+Frozen clean child is 0a3907158f80c91007cd394cb9dc862a6374ccb1. Full Hooks Release v7 original
+60176 terminates exit0 with 73/0/0, same command/flags and unique
+`standard-cli-v7-shutdown-facts-release.trx` / `obj/standard-cli-verification/v7-shutdown-facts-release`.
+Root independently confirms 73 individual Passed, zero notExecuted, saved exit0, ten matching
+pre/post hashes and ten matching final hashes. Only note evidence changes afterward. Source
+reviews close at final helper/test hashes; normal model reads still need their own actual
+outcomes. The final changed-helper Codex probe will record exact exit and nullable ACK separately;
+the successful Claude route remains unchanged and its earlier actual evidence is retained.
+
+## Final actual Codex qualification succeeds
+
+Root invokes one new changed-helper Codex probe at 0a39071. Original execution 75761 is terminal
+exit0: Completed/correlated=True/bridgeIdentityMatched=True/bridgeExitObserved=True/
+bridgeExitCode=1/bridgeDisposalAcknowledged=not-reported/bridgeStopRequested=False/qualified=True.
+Private root is `obj/actual-standard-cli/qualification-e7f4d3a89f8a45dda331222e59a73e20`.
+Root independently verifies canonical before2/after4, exactly one observed Applied Codex
+read_decision receipt, matching packet/revision/receipt Seq/canonical session and distinct native
+session. The exact bridge exited; its code1 does not explain why, and no graceful-disposal ACK
+or owner stop request is invented. Original10025 remains failed with its historical unknowns.
+
+Both ordinary-model actual Mind reads now have native/canonical evidence and owned shutdown.
+Claude's actual success at 4aea8c3 applies to its unchanged route; later production changes are
+Codex-only prompt text, followed by test-helper observation changes. Both latest source reviews
+and full Hooks Release73/0/0 are verified. Root proceeds with exact reviewed-source Main
+integration and affected validation before marking C14 complete. This does not accept B7,
+source generation, human composer interaction, the four-session story or native/manual UI.
