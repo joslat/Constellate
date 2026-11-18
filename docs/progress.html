@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "42a80279fa94b954caa1f731a43a8d2b50b525cd63b944d7af378df67b88f6d7",
-  "updatedAt": "2026-11-18T03:05:18.1356961+00:00",
+  "sourceFingerprint": "24a6dd37c97ee1d29114244064f808577ffdb19cb0ece3cc68d9b5f3dfad29cc",
+  "updatedAt": "2026-11-18T03:16:37.0243942+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Reviewed diagnostics integrated; Store workload running.",
-  "summary": "Diagnostic candidate315100c passed both source reviews and five focused checks, then integrated as Main73326de with all six hashes unchanged. Root now runs the complete218-case Store workload; build passed and327 source files are anchored. The earlier worktree preflight started no tests because of one CRLF/LF difference. Whole-solution1,957/2, unrun replay and C15 remain open; actual four-session work has not started.",
+  "headline": "Store218 passes; whole-solution gate remains open.",
+  "summary": "The reviewed Main diagnostics pass all218 Store tests. Root verifies327 source copies/hashes,3 unchanged loaded binaries and all linked case identities. No production timeout was reproduced, so earlier failures remain an open availability incident. Fresh full1,962 tests, startup, authored replay and reviewed failure-contract/risk dispositions still gate C15. No runtime or actual four-session cohort is active.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -196,7 +196,7 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Reviewed timeout diagnostics are integrated on Main after five focused passes. Root95895 now runs all218 Store cases against327 anchored source files and unchanged reviewed bytes. The earlier two timeouts remain unexplained; policy/C15 acceptance is still open.",
+      "summary": "The reviewed diagnostics now pass all218 Store tests on Main, with stable source and loaded binaries. Earlier Git-wait failures remain an open repeatability incident. Fresh whole-solution verification and failure-contract/risk review still gate C15; portable B7 and release evidence remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Both source reviews close, and Root verifies five focused passes with stable source and controlled cancellation/cleanup output. Complete218-case workload evidence is pending; the historical failure cause remains unknown.",
@@ -397,7 +397,7 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "blocked",
-          "detail": "Full B7 remains OPEN for release. B10 is the separate Windows usable checkpoint; current native platform proof and explicit disposition of the unreproduced hosted Windows initializer refusal remain required before H6. No local pass explains its unknown descriptor cause.",
+          "detail": "Full B7 remains OPEN for release. B10 is the separate Windows usable checkpoint; current native platform proof and explicit disposition of the unreproduced hosted Windows initializer refusal remain required before H6. No local pass explains its unknown descriptor cause. Native Git repeatability also remains open: see reviews/2026-11-18-native-process-repeatability.md; current portable workload evidence and explicit release risk disposition are required.",
           "phase": "release",
           "evidence": [
             "tracks/B-workspace-initialization-increment.md",
@@ -688,7 +688,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Whole-solution result remains1,957 passed/2 Store failures; App346 passes. Reviewed diagnostics integrate73326de after5 focused passes. Root95895 now runs complete Store218 with327 anchored source files; build0. Whole Main1962/replay proof and historical failure disposition remain open. Actual cohort inactive.",
+          "detail": "Main73326de: Store218 passes with327 stable source copies and3 loaded binaries. Earlier full run remains1,957/2 and timeouts are unexplained. Fresh whole1962/startup/replay plus reviewed failure-contract/risk dispositions are required. No runtime active; actual cohort inactive.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1206,7 +1206,7 @@
           "id": "H6",
           "title": "Fresh-user or clean-machine replay run",
           "status": "planned",
-          "detail": "Record the actual environment and result; do not claim a person ran it without evidence.",
+          "detail": "Record the actual environment and result; do not claim a person ran it without evidence. Include the open native Git repeatability incident and retain any failed attempt; a quiet pass does not establish its cause.",
           "phase": "release",
           "evidence": [],
           "dependsOn": [
@@ -1261,6 +1261,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Complete Store218 pass independently verified",
+      "detail": "Root95895 terminal0:218 passed,none failed/skipped in7.9421min; clean build2.84s. All327 source copies/hashes and3 loaded binaries stable;215 legacy tuples+3 new cases linked; effective/peak4. Only controlled diagnostic outputs, no production incident reproduced. Whole1962/startup/replay and failure-contract/risk review remain; open incident tracked for A/B7/H6."
+    },
     {
       "title": "Main diagnostics integrated; complete Store workload starts",
       "detail": "Owned preflight stopped before tests on one solution-file line-ending mismatch; evidence preserved. Root integrates reviewed six files as73326de with exact hashes and no normalization. All327 Main source hashes match the strict anchor. Root95895 is live: build passed, complete Store218 active, three loaded binary digests retained. No full-solution or causal acceptance yet."

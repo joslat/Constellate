@@ -1123,3 +1123,19 @@ freezes all327 anchored source copies/hashes and captures actual-loaded three bi
 before tests and afterward. Build exits0; full Store tests are active. Evidence:
 .relate/git-discovery-timeout/actual-observations-v1/main-store-workload-v1.
 No historical cause or C15/whole-solution acceptance follows a focused or quiet Store pass.
+Root95895 is observed TERMINAL0. Full Main Store218/0/0 completes in7.9421minutes after build
+2.84seconds/0warnings/errors. Root's strict Verify-MainStore.ps1 checks218 canonical linked
+identities, exact215 legacy full tuples plus3 new cases,327 anchored pre/post/current source
+hashes/saved copies/current inventory,3 actual-loaded binary digests stable before/after/current,
+normal-log effective4/peak4 and no filter/scheduling override. Only the two expected controlled
+cancellation outputs appear; no production timeout incident is reproduced. Root report:
+.relate/git-discovery-timeout/actual-observations-v1/main-store-workload-v1/verified-store-results.json.
+
+Both bounded acceptance-decision reviews agree historical causal closure is not an additional
+C15 technical-exit criterion. They require a fresh complete1962/startup/authored-replay pass and
+explicit reviewed failure-contract/risk dispositions. Historical red attempts stay red; missing
+historical cleanup facts stay unreported. Correctness maps the enclosing Store-state guarantees
+against existing source/negative evidence, requesting a deterministic boundary check if needed.
+The open incident draft is docs/reviews/2026-11-18-native-process-repeatability.md. Its release
+owners are Track A/B7/H6 and an actual-cohort recurrence stops affected acceptance. A quiet Store
+pass is current component proof, not a repair or cause. No next-phase work starts.
