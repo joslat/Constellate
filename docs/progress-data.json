@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "11876ac77f89afa38fb46d431cf4f7c4001eb7e9bab47b0b17f14da43b570fb2",
-  "updatedAt": "2026-11-18T03:22:03.9507798+00:00",
+  "sourceFingerprint": "3cfc59721d1f7004f5d412c76279874371330a6f484208c3d89a31d4dda47376",
+  "updatedAt": "2026-11-18T03:26:07.7541436+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Store218 passes; whole-solution gate remains open.",
-  "summary": "All218 Store tests pass on reviewed Main diagnostics, with327 source files and3 loaded binaries unchanged. Both risk-design and failure-contract audits now close: existing negative tests cover preserved state, words, pending intent, receipts and cleanup. The availability incident remains open. Fresh complete1,962 tests, startup and authored replay still gate C15; no runtime or actual cohort is active.",
+  "headline": "Complete1,962-test verification is running.",
+  "summary": "Both protocol reviews and failure-contract/risk audits clear the fresh Main verification. Root10166 now runs restore, build, zero-model startup, all1,962 expected tests and authored replay on327 frozen source files. The earlier Store218 pass is separate component evidence; the native availability incident remains open. C15 and the actual four-session cohort remain unaccepted until terminal proof.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -652,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Main73326de: Store218 passes with327 stable source copies and3 loaded binaries. Earlier full run remains1,957/2 and timeouts are unexplained. Fresh whole1962/startup/replay plus reviewed failure-contract/risk dispositions are required. No runtime active; actual cohort inactive.",
+          "detail": "Store218 and both source/failure-contract/risk reviews pass. Root10166 is now running the fresh complete1,962-test/startup/authored-replay protocol on327 frozen source files. Runtime acceptance is pending. The native availability incident stays open and the actual cohort remains inactive.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Reviewed full1,962-test protocol starts on Main",
+      "detail": "Both source reviews clear runA4CD842F/verifier48436E87 and open-risk reportF6113387. Root10166 is live on b2a0316/code73326de, with327 anchored files and pinned218-case Store reference. Expected1,962 is not a result. Five successful stages and strict final audit are required; no actual cohort starts before C15 acceptance."
+    },
     {
       "title": "Failure-contract and risk dispositions clear for full verification",
       "detail": "No new boundary test is required: capture/approval cancellation negatives preserve facts, exact words, pending publication and original receipts/counts. Controlled helper cases prove current owned cleanup; historical OS facts remain unknown. The availability incident stays open for A/B7/H6 and recurrence stops actual-cohort acceptance. Fresh full1962/startup/replay remains mandatory."

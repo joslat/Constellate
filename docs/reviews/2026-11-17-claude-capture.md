@@ -1155,3 +1155,22 @@ Risk-design review closes original59245637 scope with no findings. Its unchanged
 not-a-fix/full-verification/release-owner/cohort-stop conditions remain. The report now includes
 the correctness mapping above; the incident is still OPEN. C15 remains gated by fresh complete
 1962/startup/authored replay and final evidence, with no new quiet-run/cause assumption.
+Both final full-protocol source reviews close without required findings at run
+A4CD842F12EB24290CB68017BE78EF91334BCE83EBC4F3DBFCFB28A22880C3F4 and verifier
+48436E874BD1F4CAA3DA115BA6C497BE994AEBBCF0E9E2B1F9D8DC19850C7946. All327 current
+hashes match archived323 plus the nine exact reviewed amendments. The pinned all218-Passed
+Store reference E3F1843E9FAD0D9C1F3383278EF7A661C4FF210D729BB3751878D0A6C57C3000
+preserves the component's independently audited215 legacy identities plus3 new cases. Five
+zero exits, eleven unique suites/1962 all-individual passes, normalized full identity linkage,
+source copies/current inventory, effective4, exact startup/replay facts and mandatory original
+runtime identity/Root terminal observation remain. Initial offline restore and source stability
+are the scope; the authored replay wrapper can rebuild/restore, with no whole-protocol binary
+identity or network-free claim. Risk reportF6113387 also closes design scope after correctness
+mapping; the availability incident stays OPEN and actual-cohort recurrence stops acceptance.
+
+Root starts the reviewed normal-owner complete protocol on Sourceb2a03168d5f0407fc6abace0409d6c6daeaa27da,
+code73326de. Original10166 is ROOT-owned LIVE, recorded in the case; no concurrent operation.
+Evidence: .relate/claude-capture/integrated-observed-process-v1. Expected1962 is still a criterion,
+not a result. Root will retain this original through terminal and only then run the frozen
+verifier with its observed10166 identity. Any failure preserves red evidence and withholds
+C15. Actual four-session work is inactive until the technical gate is accepted.
