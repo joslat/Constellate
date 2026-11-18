@@ -22,6 +22,7 @@ $sourcePaths = @('src', 'tests', 'fixture', 'demo', 'tools/relate', 'tools/progr
     'docs/contract-decisions-cli-observations.md',
     'docs/contract-decisions-cli-bridge.md',
     'docs/contract-decisions-subagents.md',
+    'docs/contract-decisions-reset-balances.md',
     'docs/design/build-plan.md', 'AGENTS.md', 'CLAUDE.md', '.mcp.json', '.mind/.gitignore', 'README.md', 'Directory.Build.props', 'global.json',
     'Constellate.slnx', '.github/workflows/ci.yml')
 [string[]]$files = @(& git -C $repo ls-files --cached --others --exclude-standard -- $sourcePaths)

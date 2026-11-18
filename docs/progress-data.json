@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "2f5e4ef14eb5318358926d131072999bf2a0af19ddd55f0a1006c149fb69cc84",
-  "updatedAt": "2026-11-18T18:05:27.1026554+00:00",
+  "sourceFingerprint": "edc035ccf25e0293ef7287da6cccdbe2d4fb407fc83986e5530300d3d7993bd5",
+  "updatedAt": "2026-11-18T18:12:59.7684702+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Allowance UI accepted; manual Claude reset balances come next.",
-  "summary": "D15 passes both final audits, clean integrated build and 62 affected App tests. Real Claude/Codex reads through the App pass 33 inner checks with inspected headless frames. The private helper's outer teardown failure remains preserved; a zero-account probe reproduces it and verifies normal asynchronous cleanup. F9 manual balances precede hand-over in the same active phase.",
+  "headline": "Manual-balance contract accepted; persistence and entry UI next.",
+  "summary": "D15 accepted/pushed14e8985. F9 RB1 passes341 contract tests (26new) and both independent audits. A historical-sequence clarification is resolved. The contract gate now permits narrow Host/Store persistence and App entry/display. Entered data stays distinct from vendor reports; hand-over follows F9 in the same budget phase.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -142,8 +142,8 @@
   "next": [
     {
       "task": "F9",
-      "title": "Persist explicitly entered Claude reset balances on Relate",
-      "reason": "D15 is accepted. Review the minimal Contracts/Host/App boundary, then implement user-entered count, kind, expiry and basis/date before user-started hand-over."
+      "title": "Implement manual-balance persistence and entry UI",
+      "reason": "Both RB1 contract audits closed and341 cases pass. Add the app-only Host route, existing-ledger persistence and explicit App save/clear; verify reopen, canonical history fences and owner closure."
     }
   ],
   "tracks": [
@@ -1230,12 +1230,13 @@
         {
           "id": "F9",
           "title": "User-entered Claude reset balances on Relate",
-          "status": "planned",
-          "detail": "Preserve explicit entered count, kind, expiry and recorded basis/date. Coordinate reviewed Contracts/Host/App plumbing; only the host writes Relate. No automatic reset or spending. Implement after D15, before hand-over.",
+          "status": "active",
+          "detail": "RB1 contract accepted by both audits;341/0/0 including26new. Historical balances use the selected canonical prefix. Narrow Store/Host persistence and explicit App entry/display are next. Existing ledger preserves count/clear, kind, expiry and user-entered basis/date. No automatic reset/spending. Real-Relate reopen and App integration remain pending.",
           "phase": "collaboration",
           "evidence": [
-            "tracks/D-allowance-windows.md",
-            "tracks/F-budget-and-handover.md"
+            "tracks/F-entered-reset-balances.md",
+            "contract-decisions-reset-balances.md",
+            "reviews/2026-11-18-entered-reset-balances.md"
           ],
           "dependsOn": [
             "D15"
@@ -1439,6 +1440,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both RB1 contract audits close; F9 implementation gate opens",
+      "detail": "No remaining required findings. Low history ambiguity resolved in docs: Applied entries at/before selected Seq only; later saves/clears cannot overlay earlier views.341/0/0 and unchanged code pins accepted. App/Host/Store implementation is eligible within the same active package."
+    },
+    {
+      "title": "F9 contract passes341 tests and enters two audits",
+      "detail": "RB1 uses existing SettingsChanged/canonical history with internal app-only authority.26new cases cover count0/clear/Int64, closed grammar, explicit timestamp offsets and capability/scope boundaries. Downstream Store/Host/App code has not started. D15 committed/pushed14e8985; hand-over remains later."
+    },
     {
       "title": "D15 accepted with both audits and bounded integration evidence",
       "detail": "Repaired cancellation publication has genuine RED/GREEN. Integrated62/0/0, clean build, stable pins and actual default App readers/33 inner checks pass. Raw actual helper exit-1 remains; zero-account probe391801C7 reproduces sync disposal and verifies two async paths exit0. Both final audits close. F9 is next; budget/hand-over phase stays active."
@@ -3998,7 +4007,7 @@
       "title": "Budgets / hand-over",
       "state": "active",
       "tracks": "B / D / F",
-      "reason": "Same active budget/hand-over phase: F5 readers and D15 App windows/reported resets accepted; next F9 manual balances, then B9/F6/D7 transfer. Memory and presence remain later.",
+      "reason": "Same active budget/hand-over phase: F5 readers and D15 App windows/reported resets accepted; F9 manual-balance contract review active, then B9/F6/D7 transfer. Memory and presence remain later.",
       "dependsOn": [
         "second-harness"
       ]

@@ -41,6 +41,10 @@ public sealed record EventContext(
     {
         if (!SceneEventValidation.ValidatePayload(observed)) return false;
         if (observed.Harness == HarnessId.None && !Capabilities.HasFlag(EventCapabilities.HostIdentity)) return false;
+        if (observed.Payload.TryGetProperty("resetBalanceProtocol", out _))
+            return NormalizedHow == Observed.Observed && SourceOwner == "constellate-reset-balances" &&
+                observed.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal) &&
+                Capabilities.HasFlag(EventCapabilities.EnteredResetBalances | EventCapabilities.HostIdentity);
         var required = observed.Kind switch
         {
             SceneKind.SettingsChanged => EventCapabilities.Bootstrap,
@@ -114,7 +118,8 @@ public enum EventCapabilities
     HostIdentity = 1 << 11,
     Runs = 1 << 12,
     Worktrees = 1 << 13,
-    All = (1 << 14) - 1
+    EnteredResetBalances = 1 << 14,
+    All = (1 << 15) - 1
 }
 
 /// <summary>Host-derived identities, never native hook JSON or model-selected authority.</summary>

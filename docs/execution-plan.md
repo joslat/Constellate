@@ -28,6 +28,9 @@ D15 passes both final audits, integrated build/62 affected cases and33 inner act
 checks. Its original private helper teardown fails and remains preserved; the independent zero-account
 probe reproduces synchronous disposal and verifies both asynchronous cleanup paths exit normally.
 No original scope is removed. B9/F6/D7 hand-over follows those steps; the phase stays active.
+F9 is now the sole active package. Its [RB1 contract](contract-decisions-reset-balances.md) passes
+341 contract tests (26new) and both independent audits, including a clarified historical-sequence
+fence. Narrow Host/Store persistence and App entry/display follow; see [the brief](tracks/F-entered-reset-balances.md).
 See [the bounded brief](tracks/F-multi-harness-allowance.md) and
 [the review record](reviews/2026-11-18-nullable-allowance.md).
 Memory and presence remain later; no whole-track/portable/release acceptance follows.

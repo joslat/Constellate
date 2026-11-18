@@ -339,6 +339,25 @@ Historical unrecognized Run payloads and raw-only receipts stay raw-only. The de
 not a reported workflow or immediate-spawner relation; response stops do not establish success.
 Unknown kinds are invalid.
 
+## Entered Claude reset balances (RB1)
+
+`SettingsChanged` may select the closed `resetBalanceProtocol: "claude-user-reset-v1"`
+payload defined in [RB1](../../docs/contract-decisions-reset-balances.md). It contains exactly
+`ResetBalance: { kind, count, expiry, expiresAt, basis, enteredAt }`. Kind is five-hour, weekly
+or fable; count is a nonnegative Int64 or explicit null to clear that kind. Zero is a known
+entered balance. Expiry is not-reported, at or non-expiring, with a timestamp only for at.
+Basis is user-entered; enteredAt exactly matches the captured envelope timestamp including offset.
+The envelope is sessionless ClaudeCode / Observed / nondefault timestamp.
+
+Recognition is not authority. Applied disposition requires the internal EnteredResetBalances and
+HostIdentity capabilities, observed normalization, reserved host SourceId and trusted owner
+constellate-reset-balances. Public registration masks are unchanged. Bootstrap/Words/Approval
+alone cannot grant this authority. Applied entries update only canonical setting state: no rule,
+packet, approval, delivery, session, story node or .mind export is created. Preserve history; the
+last applied canonical sequence wins per workspace/kind, including a clear. Raw-only events never
+supply balances. Clock expiry changes presentation, never the saved count. This workspace entry
+does not establish vendor account identity or current inventory.
+
 ## Authored story and acceptance
 
 Fixture How is Inferred. Preserve all seed dates, domain ids, exact sentences and relationships.
