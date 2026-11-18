@@ -1110,3 +1110,53 @@ Unblock by supplying the exact replacement sentence requested in the pending tex
 That sentence goes verbatim through the existing composer; then the SAME owner proceeds to
 task-only Fixer/source inspection/24row check/provenance/whole close. No build approval is
 outstanding. No further automatic status cycles or duplicate questions are needed.
+The user explicitly approves the quoted correction and directs go-ahead. Root records the actual approval reply and selection-by-reference separately; the sentence was assistant-proposed/user-approved, not self-authored typing. Original61641 is positively re-polled live. ONLY the exact selected sentence is submitted through04: The importer must save each row and its checkpoint together. Capture102 and approval103 are committed/applied and exact; user-stated/approvedR2 is confirmed before separate05task-onlyFixer. The human blocker is resolved; no run restart or invented user wording.
+
+ActualFixer completes on SAME61641:4starts/4results/WasUncertainfalse,1current-rulepacket/1write/838capturedbytes at130, digestfc12b1b1304674f6fd8fa673ba3fecfadc12a4706f27ef2ff1b600e6a86363f2,14nativeframes/Sonnet5-5/CLI2.1.327. CLI/pipes/bridgeACK close positively; canonical/projection/stale confirmations true. Root reads allfixedsource, matches nativeWrite, confirms single durable row+cursor commit and unchangedControl22e27609..., saves inspection then publishes only06-run-fixed. Measurement/provenance/wholeclose are pending; no generated source edit.
+
+## Actual5 completes23-to24 with approved-word provenance and positive whole close
+
+Root original61641 is observed TERMINAL0 and releases the sole runtime slot. The SAME owner
+completes all four actual native roles and six immutable commands. Final check records24rows,
+no missing/duplicate/incorrect payloads at unchanged17/Before (interruptedexit17/resumedexit0);
+the original Control remains24 with unchanged source. Trace/stale/receipt/canonical/projection
+confirmations aretrue. Selecting the passing check saves a six-node path to approved interaction;
+actual stale query contains BOTH originalImporter and Proposer holdingR1, with the initial
+artifact's failed check. No authored21-event/one-stale-holder shape is forced onto this recording.
+
+Closure reportscompleted/CloseConfirmedtrue, final evidence saved/disposal returned, all
+command handles closed/validated,4starts/4results/WasUncertainfalse and all4CLI/bridgeACKs true.
+Canonical export contains132 contiguous committed records. Root independently checks330source
+and101launch-binary pre/post/current hashes, all three generated sources against nativeWrite
+bytes, approved text/capture102/approval103, original Control, both measurements, returned trace/
+selected path/stale holders and immutable commands. Private verified-completed.json SHA
+FE9F1634ADC37850BE263FB2383172350ACE449840B5BA263746EBF2C2738552.
+No source edit, new cohort, model resend or merged earlier outcome was used.
+
+Human provenance is explicit approval of the quoted wording by reference, NOT a claim that the
+user typed that whole sentence. The private selection sidecar preserves the actual reply; native
+independent human origin remains not reported. Native turn/tail completeness/model understanding
+and native/manual UI remain unreported/unrun. The deliberately seeded unsafe policy remains
+labelled as such. Two final actual-source/evidence audits are requested before shared milestone/
+LIVE acceptance; no new implementation phase starts yet. Full2003 remains unrun; accepted
+relevant202 and unchanged component evidence stay separate.
+Final independent design/evidence audit closes with no required findings and supports shared A6/B8/C8/D6/E6/LIVE acceptance for current Windows/headless Claude scope. It verifies FE9F1634, unchangedControl,23→24samefault, approved-by-reference provenance, both stale holders, six-node selected path and positive wholeclose. Full2003/platform/nativeUI/freeze/release remain open. The single final correctness audit is still pending; no dependent implementation has started.
+
+## Shared actual cohort and LIVE accepted
+
+Both final independent correctness and design/evidence audits close with NO required findings.
+Correctness independently matches all four native stdout frame digests to recorded observations
+with zero mismatches, source/artifact bytes, measurements, Control, approval102/103, stale query,
+selected path and whole close. No additional unchanged suite rerun or approval round is required.
+
+Root accepts shared A6/B8/C8/D6/E6 and the first LIVE phase for CURRENT WINDOWS/HEADLESS CLAUDE,
+source6d24d6cb/proofFE9F1634. This is the first saved actual four-session story, with a deliberately
+supplied unsafe assumption and explicitly user-approved wording by reference. It is not a claim
+of self-authored typing, native UI footage, independent native human-origin proof or spontaneously
+discovered model error. All prior failed/non-story outcomes remain retained. Acceptance combines
+this actual proof with already accepted relevant202/unchanged component evidence; full2003 is unrun.
+
+The fixed27 November gate is met early, not moved. C10 sub-agents/runs is now eligible; no dependent
+implementation began before this acceptance. Full portableB7, native Git incident disposition,
+currentmacOSLinux, native/manualUI, frozen recording H3, later additions and release/submission
+remain unfinished. Whole A-H completion is not claimed.
