@@ -645,3 +645,24 @@ Root assigns the existing Host owner source/tests only in a fresh preserved Host
 branch. Two source reviews gate any test/build execution; final scoped evidence reviews gate
 technical acceptance. No new model is authorized. This remains the sole active B8/LIVE package;
 no later-phase work or genuine human sentence is manufactured.
+## Host interoperability source freeze
+
+Owner preserves the old Host branch765e4d5 and freezes fresh track/host-mcp-structured-compat
+atcddef2457e6b33e17f3f1682694e97338614ef97, based ona666f93. Exactly two files,115 additions/
+3deletions,330source paths, clean worktree/diff check. MindHost.cs hash
+FF084803B1816AC5974037FFB09B20970E87A63033AB5672FBC41360A3EF0632;
+StdioBridgeTests.cs hash9BC305730C94B04E2ED31EDC2C8B81E57227C05998BC2C066AEA64A0ABCDB69D.
+The production change is one conditional expression. New two-case bool theory
+LegacyRawHttpAndOwnedStdioOmitStructuredArraysAndPreserveObjectResults exercises explicit
+2025-11-25 rawHTTP and actual ownedstdio: empty/nonempty exact array text, optional structured
+field absent, unchanged object packet/error and flags, equal four-tool/no-outputSchema catalogue,
+identity/end0/drains/ACK and no pending operations. Fixture empty-list switch defaultsfalse.
+
+Independent design source review closes with no required findings; correctness review remains
+pending. No build/test/model is run. Expected Host243 (241legacy+2new), Hooks154 and relevantApp34
+would be431 scoped; full1989 is unrun. Prior actual3 is the retained real old-encoder failure;
+no source toggling or unchanged model rerun is needed to manufacture a regression.
+
+Root prepares unexecuted scoped runner/verifier drafts using the accepted identity helpers,
+330source anchoring and prior complete/scoped suite baselines. Product/manifest/runner/new-case
+pins remain placeholders; protocol reviews and focused source verification precede integration.
