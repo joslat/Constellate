@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "cc2c0277836f3bbb723a63ae3b4dd4df750d7ae21a0eec7582f90cdac5771e5a",
-  "updatedAt": "2026-11-18T07:14:32.3653387+00:00",
+  "sourceFingerprint": "7d2ed2cbff083dd8ba9cbc4eb15e4bd57528747fd5f49c7a17207700a86c3a48",
+  "updatedAt": "2026-11-18T07:15:05.8594347+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Host source reviews passed; focused wire checks starting.",
-  "summary": "Both independent source reviews are clear. The Host owner has one focused build/two-case test grant; broader integration remains gated. Actual3 and earlier outcomes stay retained, with no new model authorization.",
+  "headline": "Focused Host build failed; diagnosing before tests.",
+  "summary": "The first focused build exits1 and no tests run. Its source/evidence are retained; the owner is preserving compiler diagnostics before repair. Source reviews remain recorded, but wire behavior and broader integration are still unproved. No model is active.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1224,6 +1224,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Focused Host build failed before tests",
+      "detail": "Owner invocation terminal1/no session; build1/testsUNRUN/sourceStable. Private d8665048 preserved; diagnosis next, no automatic retry/model."
+    },
     {
       "title": "Host source reviews closed; focused checks granted",
       "detail": "Correctness/design clear atcddef245; owner retains focused build/two wire cases. Scoped QA design review clear; final pins/evidence pending. No actual model."

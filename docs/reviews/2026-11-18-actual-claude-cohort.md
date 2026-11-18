@@ -679,3 +679,12 @@ without required findings. Final commit/manifest/runner/case pins and correctnes
 review remain pending. Expected two-file330source manifest SHA
 35F95FB58CECAA985A9A75A036BE125261354576ACE07CA248C8C9886E1AD941.
 No new actual model is authorized; first outcomes and human-composer gate remain unchanged.
+## First focused build failed before test execution
+
+The author's granted original invocation completes immediately TERMINAL1 without a session
+handle. Build exits1; the two tests are UNRUN. SourceStable=true. The sole runtime slot is
+released. Fresh private evidence .worktrees/mind-host/.relate/mcp-structured-focused-v1-d8665048,
+runner7EC5B2156D3102C78496F88D3EF224A0D79411A02CB60FF4D9105FC5488BC806.
+The owner preserves compiler diagnostics, original argv/stage exits, source copies and bounded
+outputs before any repair. No implicit restore/retry/source edit/model occurs. Cause/disposition
+is pending; source-review closure alone does not establish executable acceptance.
