@@ -929,3 +929,23 @@ or additional feature is authorized. Freeze/source hashes and both final source 
 runtime. Any added cases change expected suite totals explicitly. The timing samples establish
 setup dominance, not the cause of28229; fresh source/protocol anchors and complete integrated
 tests/replay still gate policy/C15 acceptance and following actual-story work.
+
+The App owner freezesb09bca7fd5abd409d54160b24898404d39bf64eb (parent368defdf), only
+BaselineGenerationTests.cs/134insertions/31deletions, digest
+FC2BF9176900EAEAFC8E37928A4D37306292C6CB1BDE8CD8C87AE601B2CD73CA. The local typed
+handshake publishes Prepared after actual Open, blocks at StartHandoff, and the shared private
+observer arms the unchanged10s readiness window before releasing that gate. All existing5s/10s
+held assertions, release of both gates, SAMEscenario/close/generation joins and workspace cleanup
+remain. Two new controlled Facts exercise this exact orchestration: early IOException identity
+and unexpected-success rejection; cancellation with an original scenario deliberately held at
+drain, proving observation cannot finish before it drains. No generic framework/product change.
+Both independent final source reviews close with no required findings; hash/diff scope agrees.
+
+Root grants only a normal-owner Release build and four affected cases: the existing held-close
+assertion-failure and ordinary close/cancel/drain cases, plus the two new negatives. Keep the
+same -m:1/five-minute no-dump guard/normal output and no scheduling/deadline override, model or
+UI. Retain one original through terminal, all individual results/milestones and source hashes.
+The expected new totals are346App/1959solution, not observed pass counts. Focused qualification
+followed by complete fresh Main verification/replay covers all tests; do not automatically run
+another full owned-App suite. Original1956/1 and all prior diagnostics stay retained, with its
+cause unproved. A fresh approved App-source/protocol anchor is required before acceptance.

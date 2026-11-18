@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "7918dd34293fc888d24553517a7ba49194c3e999fbb7250ce013c285ba3aa5e1",
-  "updatedAt": "2026-11-18T01:57:57.3753683+00:00",
+  "sourceFingerprint": "1df0134bbe897c7121326277388cd531bb33e85a436afcce3a0b6b9f07bc96b4",
+  "updatedAt": "2026-11-18T02:08:08.1669369+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 verification found an App fixture timeout.",
-  "summary": "The App diagnostic passes all 344 cases; measured setup grows from 4.925 to 8.895 seconds under load. Both decision reviews approve completing real setup before arming the unchanged ten-second behavioral window. The App owner is implementing a small start gate and controlled fault/cancellation checks, preserving production limits, assertions and original-task cleanup. Original cause remains unproved. Main's 1,956/1 result, replay gap and C15/policy acceptance stay open; last complete green baseline is 1,933 tests.",
+  "summary": "The App correction is frozen and clears both final source reviews. It completes real setup before arming the same ten-second handoff window, with a start gate and two controlled fault/cancellation tests. Build and four affected cases are now running; expected totals become 346 App and 1,959 solution tests, pending execution. Original cause remains unproved. Main's earlier 1,956/1 result, replay gap and C15/policy acceptance stay open; last complete green baseline is 1,933 tests.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1261,6 +1261,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "App boundary correction closes final source reviews",
+      "detail": "Candidateb09bca7f/FC2BF917:onefile134insertions/31deletions. Both reviews close:PreparedafterrealOpen,existing10sobserverbeforestartgate,allheldassertions/5s10sbounds/originaldrains retained. Two negativeFacts useactualorchestration for faultidentity/earlysuccess rejection/cancellationhelddrain. Owner24175 has build+4affectedcases,no schedulingoverride. Expected346App/1959full are pendingruntime,notpassedcounts; fullMain/replay stillrequired."
+    },
     {
       "title": "Both reviews approve separating setup and behavior observation",
       "detail": "Decision reviews approve scope only: signalpreparedafteractualOpen, armSAME10shandoffbeforestartgateallowswork, propagateSAMEscenariofault/rejectearlysuccess, releasebothgates andretainoriginaljoinsoneveryfailure/cancellation. Addcontrollednegativeproof;keep5s/10sassertions/productbudgets/ct/hang. OwnerimplementsoneApptestfile,freshfreeze/source reviews/runtime/integratedanchorstillrequired. No causal/C15/policyacceptance."

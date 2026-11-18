@@ -98,8 +98,11 @@ handoff observation, then release a small start gate so work cannot outrun the o
 App owner now implements that test-only change with controlled setup-fault/cancellation negative
 proof. Every failure must release both preparation and held-receipt gates, then join original
 tasks before cleanup. Production startup budgets, framework cancellation, global hang protection
-and subsequent5s/10s assertions remain. Source freeze/final reviews precede runtime; observed
-near-limit setup is not a claimed original cause. Evidence is
+and subsequent5s/10s assertions remain. Candidateb09bca7f/FC2BF917 freezes one test file,
+134insertions/31deletions, with two added controlled Facts; both final source reviews close
+without required findings. Expected totals become346App/1959solution, pending execution.
+Owner original24175 now has the sole build/four-affected-case slot, with no scheduling/deadline
+override. Observed near-limit setup is not a claimed original cause. Evidence is
 .relate/claude-capture/integrated-policy-v1. Complete Main proof/final audits still gate policy/C15
 acceptance; the actual four-session cohort remains behind C15.
 
