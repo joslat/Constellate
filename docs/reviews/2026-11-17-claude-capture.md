@@ -818,3 +818,12 @@ Store JSON4 without CLI overrides, zero-model startup and authored replay/proven
 checks. It cannot accept the current App-failed run. A future App repair needs a fresh reviewed
 source anchor/refreeze; there is no automatic allowance or manufactured success. This source
 review is proof preparation, not policy/C15/phase or whole-goal acceptance.
+
+The same original subsequently completes ten suites:1741Passed/1Failed/0other, with Host241,
+Mind6,AHP585 and Hooks152 individually passed. Store is the remaining active suite; no terminal
+whole verdict exists. The copied Main runner JSON still hashes7A475B6A, but Root finds no
+adapter/Starting/thread-setting lines in this minimal-verbosity full log. Do not infer effective
+thread settings from an absent log. A later strict successful gate must retain observable
+diagnostics (normal verbosity if needed), actual Store overlap and copied configuration proof;
+it needs its own source/protocol anchor after any App repair. The current known-failed gate is
+not weakened or reported successful.
