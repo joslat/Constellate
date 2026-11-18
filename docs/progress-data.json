@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "676af2e4e38c0b13bbc732c24e5ffb54df3311aca9537c53d7f65dc982cb77c3",
-  "updatedAt": "2026-11-18T15:49:53.2983767+00:00",
+  "sourceFingerprint": "e9905f8454d18769d7eb03e4e7dbdae4e5341f7ed2b05fcfc4021970a436b6e1",
+  "updatedAt": "2026-11-18T16:20:13.1922510+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Nullable allowance integration accepted; vendor readers are next.",
-  "summary": "Both component and integration audits closed with no findings. Clean solution build,101 Budget checks and25 headless App allowance checks preserve unknown values, literal zero/false and strict Copilot parsing. Offline Codex isolation passed. Vendor reader implementation and live zero-inference quota qualification remain ahead; F5 and the budget/hand-over phase are still active.",
+  "headline": "Claude allowance reader accepted; Codex reader is next.",
+  "summary": "Both final audits closed the Claude increment. Clean integrated build,137 Budget checks and one pinned native usage-only read verify two literal windows with normal parent/pipe closure. No user/model request ran; missing values and unknown vendor startup/freshness remain explicit. F5 stays active for Codex, reset hearts and later hand-over.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -142,8 +142,8 @@
   "next": [
     {
       "task": "F5",
-      "title": "Implement and review bounded Claude/Codex allowance readers",
-      "reason": "Nullable model and truthful App compatibility are accepted. Use verified metadata/schema and startup boundaries, test owned readers before one zero-inference usage qualification per vendor."
+      "title": "Implement the bounded Codex allowance reader",
+      "reason": "Claude source, integration and native evidence gates are closed. Use installed0.160 schemas and F5-I1 inventory/disable-map/effective-config checks, fixture tests and both audits before one native usage-only read."
     }
   ],
   "tracks": [
@@ -1142,11 +1142,12 @@
           "id": "F5",
           "title": "Claude / Codex readers and reset hearts",
           "status": "active",
-          "detail": "F5-A accepted:101 Budget/25 App allowance checks, clean solution build, both component and integration audits. Missing fields stay not reported; literal0/false and strict Copilot parsing preserved. Codex isolation verified offline; F5-B vendor readers/tests/reviews next, then bounded live zero-inference reads. Hearts and hand-over remain later in this active phase.",
+          "detail": "F5-A and F5-B1 Claude accepted by both audits. Genuine3-failure RED then137 green, clean solution build, stable pins, matching Release fixture. Single nativeClaude2.1.327 usage acquisition:2windows, parentexit0/pipesclosed/no force; no user/model request. Missing counters/flags/accountscope staynull, vendorstartup/freshness unknown. Codex reader uses verified offline isolation next; its account read, reset hearts and hand-over remain open.",
           "phase": "collaboration",
           "evidence": [
             "tracks/F-multi-harness-allowance.md",
             "reviews/2026-11-18-nullable-allowance.md",
+            "reviews/2026-11-18-claude-usage.md",
             "tracks/F-budget-and-handover.md"
           ],
           "dependsOn": [

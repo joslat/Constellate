@@ -9,8 +9,10 @@ currently blocked by unavailable supported reference output; it is not counted p
 account/reset/session attribution remains unreported where unsupported. C7's quota-bound source
 route remains separate open work. The first Claude live story, sub-agent/worktree phases and
 bounded Codex tools-read phase have since passed their gates. On18November this is the next
-sole phase: F5 starts supported Claude/Codex source analysis; hand-over implementation follows
-verified reader/policy scope. Memory/presence stay later.
+sole phase. F5-A nullable observations/App compatibility and F5-B1 Claude usage are now accepted:
+137 current Budget cases, clean integrated build and a single native usage-only read with both
+final audits closed. The Codex reader is next using the verified offline startup boundary;
+hearts and hand-over follow accepted readers. Memory/presence stay later.
 F owns Budget, D owns App rendering and the coordinator handles explicit cross-boundary wiring. Use the existing track/budget worktree. Follow [track-increments.md](../track-increments.md)
 and the two independent review rounds in [execution-rules.md](../execution-rules.md).
 

@@ -3,7 +3,11 @@ namespace Constellate.Budget;
 /// <summary>Literal allowance observations. Null means not reported, independently for each field.</summary>
 public sealed record BudgetWindow(string Key, long? EntitlementRequests, long? UsedRequests,
     double? RemainingPercentage, DateTimeOffset? ResetsAt, bool? Unlimited, double? Overage,
-    bool? OverageAllowed, bool? UsageAllowedWhenExhausted);
+    bool? OverageAllowed, bool? UsageAllowedWhenExhausted)
+{
+    /// <summary>An optional literal source label, independent of a canonical model identity.</summary>
+    public string? DisplayLabel { get; init; }
+}
 
 public sealed record BudgetReading(DateTimeOffset ReadAt, IReadOnlyList<BudgetWindow> Windows,
     string Source = "Copilot account.getQuota", bool Available = true, bool FieldPresenceVerified = false,

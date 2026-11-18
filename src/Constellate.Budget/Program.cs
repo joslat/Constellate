@@ -7,6 +7,26 @@ internal static class Program
 {
     public static async Task<int> Main(string[] args)
     {
+        if (args.FirstOrDefault() == "--read-claude-usage")
+        {
+            if (args is not ["--read-claude-usage", "--executable", var executable, "--state-directory", var directory] ||
+                !Path.IsPathFullyQualified(executable) || !Path.IsPathFullyQualified(directory))
+            {
+                await Console.Error.WriteLineAsync("Usage: Constellate.Budget --read-claude-usage --executable ABSOLUTE_NATIVE_PATH --state-directory ABSOLUTE_PRIVATE_PATH");
+                return 2;
+            }
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            try
+            {
+                var result = await ClaudeUsageReader.ReadOwnedAsync(executable, directory, ct: deadline.Token);
+                await Console.Error.WriteLineAsync(result.Reading.Available ? "Claude control-only allowance acquired; vendor startup activity and backend freshness unverified."
+                    : "Claude usage unavailable; no allowance values substituted.");
+                await Console.Out.WriteLineAsync(JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
+                return result.Reading.Available ? 0 : 1;
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            { await Console.Error.WriteLineAsync("claude_usage_not_reported"); return 1; }
+        }
         if (args is not [var mode, "--state-directory", var state] ||
             mode is not ("--read-copilot-quota" or "--read-copilot-quota-strict") || !Path.IsPathFullyQualified(state))
         {

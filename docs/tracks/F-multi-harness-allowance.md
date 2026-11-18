@@ -81,11 +81,32 @@ Use private cwd/settings, bounded capture/correlation/cancellation and retained 
 process/pipe settlement. Physical exit, numeric exit and graceful acknowledgements are distinct.
 Do not add implicit retries or inference fallback.
 
+**F5-C1 Claude startup scope:** installed help and the published SDK confirm that private
+`disableAllHooks`/safe mode disable ordinary customizations while retaining administrator-managed
+hooks/plugins. Only the administrator's managed tier can disable those hooks. See
+[the vendor's hook hierarchy](https://code.claude.com/docs/en/hooks#disable-or-remove-hooks).
+Do not modify or bypass that policy, copy authentication into an isolated profile, or claim
+hook-free initialization. The reader may use normal vendor-managed authentication and policy
+with a private cwd, safe mode, empty tools, strict empty MCP and private disabled local hooks.
+Its only outbound protocol requests are initialization and one `get_usage(skip_behaviors:true)`;
+it never sends a user message or a model/tool operation. Test and qualify that bounded request
+sequence. Unexpected model/tool frames fail acquisition. Report managed startup activity as
+unverified rather than equating control-only requests with proof that no vendor-internal activity
+occurred. This narrows an overstrong coordinator requirement, not the product's usage semantics;
+mandatory vendor policy is not an application feature to disable. No live read has run yet.
+
 After adapters, tests and both source audits pass, qualify one bounded zero-inference usage
 read per vendor. Record literal acquired fields and unknowns, source/version/argv, ownership,
 sanitized evidence and unrun limits. A schema or login status is not an actual allowance read.
 
 ## Later in this same phase
+
+F5-B1 Claude is accepted by both final audits:137 Budget cases, clean integrated solution build
+and one pinned native2.1.327 usage-only acquisition of two windows, parent exit0 and settled pipes.
+No user/model request was sent. Missing counters/permissions/account scope stay null and managed
+startup/backend freshness remain unverified. See [the evidence](../reviews/2026-11-18-claude-usage.md).
+The next bounded increment is the Codex reader using the established F5-I1 startup boundary;
+its actual account read has not run. Neither reader acceptance nor this partial milestone closes F5.
 
 User-entered Claude reset balances need explicit basis/date and approved persistence semantics.
 The App then renders supported windows/hearts and the user-started hand-over sheet. Those

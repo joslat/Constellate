@@ -4,6 +4,8 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="ControlCliFixture/**/*.cs" />
+    <ProjectReference Include="ControlCliFixture/Constellate.Budget.ControlFixture.csproj" ReferenceOutputAssembly="false" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4">
@@ -12,4 +14,10 @@
     </PackageReference>
     <ProjectReference Include="../../src/Constellate.Budget/Constellate.Budget.csproj" />
   </ItemGroup>
+  <Target Name="CopyUsageControlFixture" AfterTargets="Build">
+    <ItemGroup>
+      <UsageControlFixture Include="ControlCliFixture/bin/$(Configuration)/$(TargetFramework)/Constellate.Budget.ControlFixture.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(UsageControlFixture)" DestinationFolder="$(OutDir)ControlCliFixture" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

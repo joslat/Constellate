@@ -28,6 +28,7 @@
     <Project Path="tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj" />
     <Project Path="tests/Constellate.Checks.Tests/Constellate.Checks.Tests.csproj" />
     <Project Path="tests/Constellate.Budget.Tests/Constellate.Budget.Tests.csproj" />
+    <Project Path="tests/Constellate.Budget.Tests/ControlCliFixture/Constellate.Budget.ControlFixture.csproj" />
     <Project Path="tests/Constellate.Memory.Tests/Constellate.Memory.Tests.csproj" />
     <Project Path="tests/Constellate.App.Tests/Constellate.App.Tests.csproj" />
   </Folder>
