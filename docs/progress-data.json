@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "3f781703f636af636ebceeecbdddaf6a6c4effc49f9360979b1299a9bc86f8d1",
-  "updatedAt": "2026-11-18T01:30:57.0801133+00:00",
+  "sourceFingerprint": "9afc35e315ed96aba8c27916f28ee522b80121b8e632cd1e781f99fbb3a686a4",
+  "updatedAt": "2026-11-18T01:34:49.0597835+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 verification found an App fixture timeout.",
-  "summary": "The integrated run finished with 1,956 passed and one App fixture-handoff timeout. Store passed all 215 cases with peak test overlap four; all 324 frozen source hashes match. Replay did not run after the failure. A test-only App diagnostic is now being prepared in its owned worktree, retaining existing deadlines, assertions and cleanup. C15 and policy acceptance stay open. Last complete green baseline: 1,933 tests; the actual live workflow remains pending.",
+  "summary": "The integrated run finished with 1,956 passed and one App fixture-handoff timeout. Store passed all 215 cases with peak overlap four; all 324 source hashes match. Replay did not run. The one-file App diagnostic now closes both source reviews and enters build/isolated qualification with unchanged deadlines, assertions and cleanup. A quiet pass will not establish a fix. C15/policy acceptance stay open. Last complete green baseline: 1,933 tests; actual live workflow remains pending.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "App fixture diagnostic closes reviews and receives isolated slot",
+      "detail": "Candidate368defdf/F76E226D changes only BaselineGenerationTests.cs,33insertions/4deletions. Both reviews close: SAMEscenario readiness race/current10s guard/fixed guardedmilestones;all5s/10s bounds,lifetimeassertions,originaldrainsandcleanup retained. Owner receives Releasebuild plusONEexistingfocusedcase, unchanged scheduling, fullTRXmilestones/sourcehashes/originalterminal required. No fix/integration/acceptance claimed."
+    },
     {
       "title": "Integrated run finishes with one App failure; diagnosis starts",
       "detail": "Original28229 terminal1:all11suites1,956Passed1Failed0Skipped;only App fixture-handofftimeout,Store215Pass/peak4,324anchoredpre/post/currenthashes stable. ReplayNOTRUN. Rootusesseparatefailureverifier,notstrictsuccesschecker. FreshAppbranchfrom189b329 preservesb6b0d4e; source-only boundeddiagnostic retainsdeadlines/assertions/joins andaddsready/scenario fault distinction plusfixedmilestones. No newruntime or acceptance."

@@ -78,7 +78,10 @@ the original operations; no production ownership defect or global load cause is 
 The clean owned App worktree now has fresh branchtrack/app-handoff-diagnostic from Main189b329,
 preserving oldb6b0d4e. Its bounded test-only diagnostic will expose scenario faults and four fixed
 monotonic setup milestones without changing existing10s/5s/10s budgets, assertions or final
-drains. Source freeze/reviews precede runtime; no new App run has started. Evidence is
+drains. One-file diagnostic368defdf/F76E226D freezes33insertions/4deletions; both independent
+source reviews close without required findings. The App owner now receives the sole build/
+single-case runtime slot, with unchanged scheduling and complete milestone output retained.
+An isolated pass is diagnostic evidence, not a fix. Evidence is
 .relate/claude-capture/integrated-policy-v1. Complete Main proof/final audits still gate policy/C15
 acceptance; the actual four-session cohort remains behind C15.
 

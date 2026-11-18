@@ -849,3 +849,22 @@ Keep current10s/5s/10s bounds, every held-receipt/lifetime assertion, finally re
 joins and workspace cleanup. Diagnostic output must not bypass cleanup; do not print paths,
 credentials or raw exception messages. Source freeze and independent review precede runtime.
 No production change, blind deadline increase, causal fix or C15/policy acceptance is claimed.
+
+The App owner freezes diagnostic368defdf2f4afb16411878806dfa82e62b421ef7, parent189b329,
+only BaselineGenerationTests.cs/33insertions/4deletions, file
+F76E226D57EA21F1CBC56338A6B5ADB679446731678B62F10217102ED4420539. Root's diff/hash agrees.
+The readiness wait races the SAME scenario within the original10seconds, awaits an early
+scenario fault and explicitly fails impossible successful completion before readiness. Four
+fixed monotonic milestone writes and bounded failure-type/task-state output are guarded;
+all held-receipt/workspace/one-original assertions,5s/10s waits, release→scenario→close/original
+joins and cleanup remain. Both independent source reviews close without required findings.
+This adds discrimination, not timing-neutrality or a causal fix.
+
+Root grants the App owner the sole normal-owner runtime slot for a Release App-test-project
+build and ONE exact isolated existing held-close case with --no-build --no-restore/-m:1,
+the five-minute no-dump guard and normal output. No scheduling override or full-App/model/UI
+run is authorized in this increment. Retain original handle through terminal, source pre/post
+hashes and all milestone output, including passing-test TRX stdout. An assets-missing failure
+may use one minimal offline cached restore with the original failure preserved. Root will select
+the next controlled-load check from evidence; an isolated quiet pass cannot disposition the
+original integrated timeout or accept C15/policy.
