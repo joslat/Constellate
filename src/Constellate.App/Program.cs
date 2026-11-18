@@ -18,7 +18,7 @@ public static class Program
         }
         if (launch.Mode == AppLaunchMode.VerifyReplay)
             return ReplayVerification.RunAsync(args, Console.Out, Console.Error).GetAwaiter().GetResult();
-        if (launch.Mode is AppLaunchMode.Live or AppLaunchMode.VerifyLiveStartup)
+        if (launch.Mode is AppLaunchMode.Live or AppLaunchMode.VerifyLiveStartup or AppLaunchMode.RunLiveCohort)
         {
             using var cancellation = new CancellationTokenSource();
             ConsoleCancelEventHandler cancel = (_, signal) =>
@@ -29,6 +29,12 @@ public static class Program
             Console.CancelKeyPress += cancel;
             try
             {
+                if (launch.Mode == AppLaunchMode.RunLiveCohort)
+                {
+                    try { return LiveCohortRun.RunAsync(launch.Live!, launch.AllowActualModel, Console.Out, cancellation.Token).GetAwaiter().GetResult(); }
+                    catch (Exception error) when (error is not OutOfMemoryException)
+                    { Console.Error.WriteLine("The headless cohort launch was not confirmed."); return 1; }
+                }
                 if (launch.Mode == AppLaunchMode.VerifyLiveStartup)
                     return LiveStartupVerification.RunAsync(launch.Live!, Console.Out, Console.Error, cancellation.Token).GetAwaiter().GetResult();
                 return RunLiveDesktop(launch.Live!, Console.Error, LiveWorkspaceSession.CreateCodingOwner,

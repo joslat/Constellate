@@ -27,9 +27,10 @@ A/B7/H6. Historical failed runs remain failed; missing historical OS facts remai
 **Active package: B8, the actual first-Claude cohort**, consumed jointly by A6/C8/D6/E6 in the
 SAME live phase. All predecessors are done. The opt-in headless entry and controlled flow are
 implemented in the App worktree and source-reviewed; the complete controlled flow passes.
-Two executed focused scopes remain20passed/2failed: first ACL restoration, then an overstrict
-managed-descriptor assertion exposed after cleanup was repaired. The next bounded work is its
-fixture-only correction and re-review; see the [current B8 review](reviews/2026-11-18-actual-claude-cohort.md).
+Two failed focused scopes are retained. After fixture-only repairs and both independent reviews,
+the same22focused cases now pass, including both Windows installation/rejection/restoration
+sequences and the complete controlled flow. Root integrates the exact6reviewed files; fresh
+full-solution/startup/authored-replay verification is next. See the [B8 review](reviews/2026-11-18-actual-claude-cohort.md).
 The [B8 entry brief](tracks/B-actual-claude-cohort.md) governs integration and actual execution.
 No actual cohort session has started; the complete solution still needs fresh integration proof.
 The actual cohort must retain

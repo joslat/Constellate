@@ -194,3 +194,20 @@ protected/current-owner, SAME classifier rejection, no receipts, unchanged paren
 cleanup remain. Runtime proof is pending. Root grants ONE fresh same22-case build/test under
 the unchanged focused protocol; App owner alone retains/polls the original through terminal.
 All older RED leaves remain. Full integration, actual model and native UI are not in this grant.
+## Focused pass and exact-source integration
+
+Owner original98014 is terminal0 and releases the runtime slot. At733f68a6, Release App.Tests
+build exits0 with0warnings/errors in8.42seconds; same22focused cases finish22Passed/0Failed/
+0Skipped in31.0171seconds. Root independently verifies22unique result/execution identities,
+all individual Passed, both complete fixed Windows installed/rejected/restored sequences and
+all6reviewed source hashes. Controlled full flow passes17seconds; both cancel/close variants
+pass. Evidence:.worktrees/app/.relate/b8-cohort-733-focused-owner-v1-02838e6e, runnerD4CBE480F40C2B576BD89DEF602913709B99F187A87F1FFB6C0EF2D4A1923FA4.
+This establishes the controlled negative/privacy requirements, not independent human origin.
+All earlier failed attempts remain retained.
+
+Root integrates exactly the6reviewed source/test files with matching byte hashes. Both source
+reviews and the same-package integration protocol draft close with no required findings.
+The protocol adapts the accepted C15 five-stage method to330anchored source paths and expected
+1984tests/11suites (App368/Store218), retaining strict identity/outcome/reference checks.
+Final commit/runner pins are still required before launch. Main's accepted1962 baseline stays
+the last complete result until this fresh verification finishes. No actual model/UI/story has run.

@@ -1,0 +1,355 @@
+using System.Diagnostics;
+using System.Runtime.Versioning;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Text;
+using System.Text.Json;
+using Constellate.Contracts;
+using Xunit;
+
+namespace Constellate.App.Tests;
+
+public sealed class LiveCohortTests(ITestOutputHelper diagnostics)
+{
+    [Theory]
+    [InlineData("opt-in")]
+    [InlineData("duplicate")]
+    [InlineData("workspace")]
+    [InlineData("copilot")]
+    [InlineData("conflict")]
+    [InlineData("binary")]
+    [InlineData("unknown")]
+    public void CohortAdmissionRejectsUntrustedOrImplicitExecutionBeforeOpening(string fault)
+    {
+        using var paths = new LiveWorkspaceTests.Paths();
+        var args = Arguments(paths);
+        switch (fault)
+        {
+            case "opt-in": args.Remove("--allow-actual-model"); break;
+            case "duplicate": args.Add("--allow-actual-model"); break;
+            case "workspace": args.AddRange(["--workspace", paths.Root]); break;
+            case "copilot": args[args.IndexOf("claude-code")] = "copilot"; break;
+            case "conflict": args.Add("--verify-live-startup"); break;
+            case "binary": args[args.IndexOf("--relate-binary") + 1] = "relative"; break;
+            default: args.Add("--fake-coding"); break;
+        }
+        Assert.Throws<ArgumentException>(() => AppLaunchOptions.Parse(args.ToArray()));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(paths.Root));
+    }
+
+    [Fact]
+    public void CohortOptInDoesNotAlterOrdinaryStartupOrReplay()
+    {
+        using var paths = new LiveWorkspaceTests.Paths();
+        var cohort = AppLaunchOptions.Parse(Arguments(paths).ToArray());
+        Assert.Equal(AppLaunchMode.RunLiveCohort, cohort.Mode); Assert.True(cohort.AllowActualModel);
+        var startup = AppLaunchOptions.Parse(["--verify-live-startup", "--dotnet", paths.Options.DotnetPath]);
+        Assert.Equal(AppLaunchMode.VerifyLiveStartup, startup.Mode); Assert.False(startup.AllowActualModel);
+        Assert.Equal(AppLaunchMode.Replay, AppLaunchOptions.Parse([]).Mode);
+        Assert.Throws<ArgumentException>(() => { _ = LiveCohortRun.RunAsync(cohort.Live!, false, TextWriter.Null, TestContext.Current.CancellationToken); });
+        Assert.Empty(Directory.EnumerateFileSystemEntries(paths.Root));
+    }
+
+    [Theory]
+    [InlineData("duplicate")]
+    [InlineData("extra")]
+    [InlineData("stage")]
+    [InlineData("nonce")]
+    [InlineData("digest")]
+    [InlineData("oversized")]
+    [InlineData("utf8")]
+    [InlineData("type")]
+    public void ExactCommandShapeRejectsAdverseInput(string fault)
+    {
+        var expected = new Dictionary<string, string> { ["run"] = "r", ["stage"] = "run-baseline", ["nonce"] = "n", ["action"] = "run-baseline", ["importerDigest"] = "i", ["controlDigest"] = "c" };
+        var changed = new Dictionary<string, string>(expected);
+        if (fault == "extra") changed.Add("path", "replacement.cs");
+        if (fault is "stage" or "nonce") changed[fault] = "wrong";
+        if (fault == "digest") changed["importerDigest"] = "wrong";
+        var json = JsonSerializer.Serialize(changed);
+        if (fault == "duplicate") json = "{\"run\":\"r\"," + json[1..];
+        if (fault == "type") json = json.Replace("\"nonce\":\"n\"", "\"nonce\":true", StringComparison.Ordinal);
+        var bytes = fault == "oversized" ? new byte[LiveCohortControl.MaxCommandBytes + 1] : fault == "utf8" ? [byte.MaxValue] : Encoding.UTF8.GetBytes(json);
+        var error = Record.Exception(() => LiveCohortControl.Decode(bytes, expected, false));
+        Assert.NotNull(error); Assert.True(error is InvalidDataException or JsonException or DecoderFallbackException);
+    }
+
+    [Fact]
+    public async Task FutureAndNonFileCommandsFailClosedAndAcceptedBytesCannotBeOverwritten()
+    {
+        using var paths = new LiveWorkspaceTests.Paths();
+        await using (var control = new LiveCohortControl(paths.Root))
+        {
+            await LiveCohortControl.PublishAsync(Path.Combine(control.DirectoryPath, "02-run-baseline.command.json"), "{}"u8.ToArray(), TestContext.Current.CancellationToken);
+            await Assert.ThrowsAsync<InvalidDataException>(() => control.WaitAsync("start", null, TestContext.Current.CancellationToken));
+        }
+        var second = Path.Combine(paths.Root, "second"); Directory.CreateDirectory(second);
+        await using (var control = new LiveCohortControl(second))
+        {
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+            var wait = control.WaitAsync("start", null, cancellation.Token);
+            try
+            {
+                var request = await RequestAsync(second, "01-start", wait);
+                Directory.CreateDirectory(request.Replace(".request.json", ".command.json", StringComparison.Ordinal));
+                await Assert.ThrowsAsync<InvalidDataException>(() => wait);
+            }
+            finally { cancellation.Cancel(); try { await wait; } catch (InvalidDataException) { } catch (OperationCanceledException) { } }
+        }
+        var third = Path.Combine(paths.Root, "third"); Directory.CreateDirectory(third);
+        await using (var control = new LiveCohortControl(third))
+        {
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+            var wait = control.WaitAsync("start", null, cancellation.Token);
+            try
+            {
+                var request = await RequestAsync(third, "01-start", wait);
+                var command = await CommandAsync(request);
+                await wait;
+                Assert.Equal(await File.ReadAllBytesAsync(command, TestContext.Current.CancellationToken),
+                    await File.ReadAllBytesAsync(request.Replace(".request.json", ".accepted.bytes", StringComparison.Ordinal), TestContext.Current.CancellationToken));
+                await Assert.ThrowsAsync<IOException>(() => LiveCohortControl.PublishAsync(command, "{}"u8.ToArray(), TestContext.Current.CancellationToken));
+                try { await File.WriteAllTextAsync(command, "{}", TestContext.Current.CancellationToken); } catch (IOException) { }
+                var currentBytes = await File.ReadAllBytesAsync(command, TestContext.Current.CancellationToken);
+                var acceptedBytes = await File.ReadAllBytesAsync(request.Replace(".request.json", ".accepted.bytes", StringComparison.Ordinal), TestContext.Current.CancellationToken);
+                var intact = currentBytes.AsSpan().SequenceEqual(acceptedBytes);
+                if (intact) await control.ValidateAsync(null, TestContext.Current.CancellationToken);
+                else await Assert.ThrowsAsync<InvalidDataException>(() => control.ValidateAsync(null, TestContext.Current.CancellationToken));
+            }
+            finally { cancellation.Cancel(); try { await wait; } catch (OperationCanceledException) { } }
+        }
+    }
+
+    [Fact]
+    public async Task WindowsOwnedNullDaclDirectoryIsNotClassifiedAsPrivate()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var paths = new LiveWorkspaceTests.Paths();
+        var ancestor = Path.Combine(paths.Root, "owned-private-parent"); LiveCohortControl.CreatePrivate(ancestor);
+        var parentBefore = new DirectoryInfo(ancestor).GetAccessControl().GetSecurityDescriptorBinaryForm();
+        var control = new LiveCohortControl(ancestor);
+        var target = new DirectoryInfo(control.DirectoryPath);
+        var original = target.GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+        try
+        {
+            var changed = new DirectorySecurity(); changed.SetSecurityDescriptorBinaryForm(ProtectedNullDacl(), AccessControlSections.Access);
+            target.SetAccessControl(changed); // Only the fresh owned child simulates the unsupported descriptor.
+            AssertInstalledNullDacl(target.GetAccessControl());
+            NullDaclMilestone("directory-installed");
+            await Assert.ThrowsAsync<InvalidDataException>(() => control.ValidateAsync(null, TestContext.Current.CancellationToken));
+            NullDaclMilestone("directory-rejected");
+        }
+        finally
+        {
+            try { await control.DisposeAsync(); }
+            finally
+            {
+                var restored = new DirectorySecurity();
+                restored.SetSecurityDescriptorBinaryForm(original, AccessControlSections.Access);
+                target.SetAccessControl(restored);
+                Assert.NotNull(new RawSecurityDescriptor(target.GetAccessControl().GetSecurityDescriptorBinaryForm(), 0).DiscretionaryAcl);
+                Assert.Equal(parentBefore, new DirectoryInfo(ancestor).GetAccessControl().GetSecurityDescriptorBinaryForm());
+                NullDaclMilestone("directory-restored");
+            }
+        }
+    }
+
+    [Fact]
+    public async Task WindowsOwnedNullDaclCommandIsRejectedBeforeItCanAdvanceTheStage()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var paths = new LiveWorkspaceTests.Paths();
+        var ancestor = Path.Combine(paths.Root, "owned-private-parent"); LiveCohortControl.CreatePrivate(ancestor);
+        var parentBefore = new DirectoryInfo(ancestor).GetAccessControl().GetSecurityDescriptorBinaryForm();
+        var control = new LiveCohortControl(ancestor);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var wait = control.WaitAsync("start", null, cancellation.Token);
+        byte[]? original = null; string? target = null;
+        try
+        {
+            var request = await RequestAsync(ancestor, "01-start", wait);
+            using var document = JsonDocument.Parse(await File.ReadAllTextAsync(request, TestContext.Current.CancellationToken));
+            var fields = document.RootElement.GetProperty("Expected").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetString()!);
+            target = Path.Combine(control.DirectoryPath, ".tmp-owned-null-command");
+            await File.WriteAllBytesAsync(target, JsonSerializer.SerializeToUtf8Bytes(fields), TestContext.Current.CancellationToken);
+            original = new FileInfo(target).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+            var changed = new FileSecurity(); changed.SetSecurityDescriptorBinaryForm(ProtectedNullDacl(), AccessControlSections.Access);
+            new FileInfo(target).SetAccessControl(changed);
+            AssertInstalledNullDacl(new FileInfo(target).GetAccessControl());
+            var published = request.Replace(".request.json", ".command.json", StringComparison.Ordinal);
+            File.Move(target, published, overwrite: false); target = published;
+            AssertInstalledNullDacl(new FileInfo(target).GetAccessControl());
+            NullDaclMilestone("command-installed");
+            await Assert.ThrowsAsync<InvalidDataException>(() => wait);
+            Assert.Empty(control.Receipts);
+            NullDaclMilestone("command-rejected");
+        }
+        finally
+        {
+            cancellation.Cancel();
+            try { try { await wait; } catch (InvalidDataException) { } catch (OperationCanceledException) { } }
+            finally
+            {
+                try { await control.DisposeAsync(); }
+                finally
+                {
+                    var restorationConfirmed = false;
+                    if (original is not null && target is not null && File.Exists(target))
+                    {
+                        var restored = new FileSecurity();
+                        restored.SetSecurityDescriptorBinaryForm(original, AccessControlSections.Access);
+                        new FileInfo(target).SetAccessControl(restored);
+                        Assert.NotNull(new RawSecurityDescriptor(new FileInfo(target).GetAccessControl().GetSecurityDescriptorBinaryForm(), 0).DiscretionaryAcl);
+                        restorationConfirmed = true;
+                    }
+                    Assert.Equal(parentBefore, new DirectoryInfo(ancestor).GetAccessControl().GetSecurityDescriptorBinaryForm());
+                    if (restorationConfirmed) NullDaclMilestone("command-restored");
+                }
+            }
+        }
+    }
+
+    private void NullDaclMilestone(string value)
+    {
+        try { diagnostics.WriteLine("Controlled Windows null-DACL milestone=" + value); }
+        catch { } // Observation must not bypass the original fixture cleanup.
+    }
+    [SupportedOSPlatform("windows")]
+    private static byte[] ProtectedNullDacl()
+    {
+        // Same B7 late-null fixture mechanism, with protection retained so the old directory classifier would admit it.
+        var descriptor = new RawSecurityDescriptor("D:NO_ACCESS_CONTROL");
+        descriptor.SetFlags(descriptor.ControlFlags | ControlFlags.DiscretionaryAclPresent | ControlFlags.DiscretionaryAclProtected);
+        var bytes = new byte[descriptor.BinaryLength]; descriptor.GetBinaryForm(bytes, 0); return bytes;
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static void AssertInstalledNullDacl(FileSystemSecurity policy)
+    {
+        var raw = new RawSecurityDescriptor(policy.GetSecurityDescriptorBinaryForm(), 0);
+        // .NET GetBinaryForm clears PRESENT for its crafted NULL-DACL replacement.
+        // Verify the raw null ACL itself; production rejects absent and null DACLs.
+        Assert.True(raw.ControlFlags.HasFlag(ControlFlags.DiscretionaryAclProtected));
+        Assert.Null(raw.DiscretionaryAcl); // Empty non-null ACLs do not establish this unrestricted shape.
+        var owner = policy.GetOwner(typeof(SecurityIdentifier));
+        Assert.NotNull(owner);
+        Assert.Equal(WindowsIdentity.GetCurrent().User!.Value, owner.Value);
+    }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CancellationAtStartPauseClosesTheSameOwnerWithoutAnyCodingAttempt(bool outputFailure)
+    {
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        ClaudeWorkflowTests.ControlledClaude? coding = null;
+        var output = new StringWriter();
+        var run = LiveCohortRun.RunControlledAsync(Options(paths), output, inputs => coding = new(inputs), cancellation.Token);
+        try
+        {
+            var request = await RequestAsync(paths.Root, "01-start", run);
+            if (outputFailure)
+                await LiveCohortControl.PublishAsync(Path.Combine(Path.GetDirectoryName(request)!, "evidence", "final.facts.json"), "{}"u8.ToArray(), TestContext.Current.CancellationToken);
+            Assert.NotNull(coding); Assert.Equal(0, coding.Attempts); Assert.Equal(0, coding.SourcePosts);
+        }
+        finally { cancellation.Cancel(); Assert.Equal(outputFailure ? 1 : 130, await run); }
+        Assert.True(coding!.Status.DisposalReturned);
+        using var report = JsonDocument.Parse(output.ToString());
+        Assert.Equal(outputFailure ? "unconfirmed" : "cancelled", report.RootElement.GetProperty("Outcome").GetString());
+        Assert.True(report.RootElement.GetProperty("CloseConfirmed").GetBoolean());
+        Assert.False(report.RootElement.GetProperty("UiInitialized").GetBoolean());
+        Assert.DoesNotContain(paths.Root, output.ToString(), StringComparison.Ordinal);
+        AssertOwnedRelateClosed(paths.Root);
+    }
+
+    [Fact]
+    public async Task ControlledCompleteFlowKeepsInspectionAndSyntheticComposerPausesDistinct()
+    {
+        // Synthetic CLI observations and words; real Host, Relate, original sources and public check runner.
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        ClaudeWorkflowTests.ControlledClaude? coding = null;
+        var output = new StringWriter();
+        var run = LiveCohortRun.RunControlledAsync(Options(paths), output, inputs => coding = new(inputs), cancellation.Token);
+        const string words = "  Synthetic café 🧭 e\u0301\r\nKeep whitespace.  ";
+        try
+        {
+            await CommandAsync(await RequestAsync(paths.Root, "01-start", run));
+            var baseline = await RequestAsync(paths.Root, "02-run-baseline", run);
+            Assert.Equal(2, coding!.Attempts);
+            Assert.Empty(Directory.EnumerateDirectories(paths.Root, "baseline-check-*", SearchOption.AllDirectories));
+            var evidence = Path.Combine(Path.GetDirectoryName(baseline)!, "evidence");
+            Assert.Equal(BaselineRecoveryTests.ControlledImporter, await File.ReadAllTextAsync(Path.Combine(evidence, "baseline-importer.cs"), TestContext.Current.CancellationToken));
+            Assert.Equal(BaselineRecoveryTests.ControlledExporter, await File.ReadAllTextAsync(Path.Combine(evidence, "baseline-control.cs"), TestContext.Current.CancellationToken));
+            await CommandAsync(baseline);
+            var propose = await RequestAsync(paths.Root, "03-propose", run);
+            Assert.Equal(2, coding.Attempts);
+            await CommandAsync(propose);
+            var approve = await RequestAsync(paths.Root, "04-approve", run);
+            Assert.Equal(3, coding.Attempts);
+            using (var request = JsonDocument.Parse(await File.ReadAllTextAsync(approve, TestContext.Current.CancellationToken)))
+                Assert.False(request.RootElement.GetProperty("Expected").TryGetProperty("text", out _));
+            await CommandAsync(approve, words);
+            var fix = await RequestAsync(paths.Root, "05-fix", run);
+            Assert.Equal(3, coding.Attempts); // Saving words did not implicitly start the Fixer.
+            using (var approval = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(evidence, "approval.json"), TestContext.Current.CancellationToken)))
+            {
+                Assert.True(approval.RootElement.GetProperty("CanonicalMatch").GetBoolean());
+                Assert.Equal(words, approval.RootElement.GetProperty("Capture").GetProperty("Event").GetProperty("Payload").GetProperty("Interaction").GetProperty("text").GetString());
+            }
+            await CommandAsync(fix);
+            var fixedRun = await RequestAsync(paths.Root, "06-run-fixed", run);
+            Assert.Equal(4, coding.Attempts);
+            Assert.Empty(Directory.EnumerateDirectories(paths.Root, "fixed-check-*", SearchOption.AllDirectories));
+            Assert.Equal(FixedSourceRecoveryTests.FixedImporter, await File.ReadAllTextAsync(Path.Combine(evidence, "fixed-importer.cs"), TestContext.Current.CancellationToken));
+            await CommandAsync(fixedRun);
+            Assert.Equal(0, await run);
+            using var selected = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(evidence, "selected-result.json"), TestContext.Current.CancellationToken));
+            Assert.Equal(words, selected.RootElement.GetProperty("ReturnedTrace")[0].GetProperty("Words").GetString());
+            Assert.Equal(6, selected.RootElement.GetProperty("Path").GetArrayLength());
+            Assert.Equal(4, coding.Attempts); Assert.Equal(3, coding.SourcePosts); Assert.True(coding.Status.DisposalReturned);
+            AssertOwnedRelateClosed(paths.Root);
+            Assert.DoesNotContain(words, output.ToString(), StringComparison.Ordinal);
+            Assert.DoesNotContain(paths.Root, output.ToString(), StringComparison.Ordinal);
+            using var report = JsonDocument.Parse(output.ToString());
+            Assert.Equal("controlled-synthetic", report.RootElement.GetProperty("SourceRun").GetString());
+            Assert.False(report.RootElement.GetProperty("StrictSourceRun").GetBoolean());
+            Assert.True(report.RootElement.GetProperty("CloseConfirmed").GetBoolean());
+        }
+        finally { cancellation.Cancel(); await run; }
+    }
+
+    private static LiveWorkspaceOptions Options(LiveWorkspaceTests.Paths paths) => paths.Options with
+    { Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = paths.Options.DotnetPath, RelateBinaryPath = ReplayBinary.Resolve(null) };
+    private static List<string> Arguments(LiveWorkspaceTests.Paths paths) => ["--run-live-cohort", "--allow-actual-model", "--dotnet", paths.Options.DotnetPath,
+        "--relate-binary", ReplayBinary.Resolve(null), "--live-root", paths.Root, "--harness", "claude-code", "--claude-executable", paths.Options.DotnetPath];
+
+    private static async Task<string> RequestAsync(string root, string name, Task run)
+    {
+        while (true)
+        {
+            var request = Directory.EnumerateFiles(root, name + ".request.json", SearchOption.AllDirectories).SingleOrDefault();
+            if (request is not null) return request;
+            if (run.IsCompleted) { await run; throw new InvalidOperationException("The cohort ended before the expected pause."); }
+            await Task.Delay(20, TestContext.Current.CancellationToken);
+        }
+    }
+    private static async Task<string> CommandAsync(string request, string? text = null)
+    {
+        using var document = JsonDocument.Parse(await File.ReadAllTextAsync(request, TestContext.Current.CancellationToken));
+        var fields = document.RootElement.GetProperty("Expected").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetString()!);
+        if (text is not null) fields.Add("text", text);
+        var path = request.Replace(".request.json", ".command.json", StringComparison.Ordinal);
+        await LiveCohortControl.PublishAsync(path, JsonSerializer.SerializeToUtf8Bytes(fields), TestContext.Current.CancellationToken);
+        return path;
+    }
+    private static void AssertOwnedRelateClosed(string root)
+    {
+        var file = Directory.EnumerateFiles(root, "closure.json", SearchOption.AllDirectories).Single();
+        using var closure = JsonDocument.Parse(File.ReadAllText(file));
+        Assert.True(closure.RootElement.GetProperty("CloseConfirmed").GetBoolean());
+        Assert.True(closure.RootElement.GetProperty("CommandHandlesClosed").GetBoolean());
+        var pid = closure.RootElement.GetProperty("RelateProcessId").GetInt32();
+        Assert.Throws<ArgumentException>(() => Process.GetProcessById(pid));
+    }
+}

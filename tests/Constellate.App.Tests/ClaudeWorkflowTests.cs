@@ -156,7 +156,7 @@ public sealed class ClaudeWorkflowTests
     }
     private static StringContent Content(SceneEvent value) => new(SceneEventJson.Serialize(value), Encoding.UTF8, "application/json");
 
-    private sealed class ControlledClaude(LiveCodingInputs inputs) : ILiveClaudeCodingRun
+    internal sealed class ControlledClaude(LiveCodingInputs inputs) : ILiveClaudeCodingRun
     {
         private readonly Dictionary<CodingRole, ClaudeCodingFacts> facts = [];
         private readonly Dictionary<CodingRole, string> runs = [];
