@@ -688,3 +688,19 @@ runner7EC5B2156D3102C78496F88D3EF224A0D79411A02CB60FF4D9105FC5488BC806.
 The owner preserves compiler diagnostics, original argv/stage exits, source copies and bounded
 outputs before any repair. No implicit restore/retry/source edit/model occurs. Cause/disposition
 is pending; source-review closure alone does not establish executable acceptance.
+## Missing-assets disposition and cached verification grant
+
+Root independently reads the preserved NETSDK1004: the Host worktree lacks Hooks project.assets.json
+through the App reference. This is a missing verification prerequisite, not an observed compiler
+defect in the two-file repair. Build1/0warnings/1error/7.07seconds; no TRX or test outcomes.
+Owner preserves two stable source copies/hashes, clean cddef245 and32bounded outputs, explicitly
+not evidence of a successful new compilation. No source change is indicated.
+
+Root grants one fresh owner runner on the SAME reviewed bytes: initial cached offline Host.Tests
+graph restore with cleared remote sources/empty local feed/NuGetAudit=false, then only on success
+the same Release/no-restore build and exact two cases. Preserve the first failed case. No network,
+global settings, retries, model or native UI. Author retains the sole original runtime to terminal.
+
+Both independent scoped-QA reviews close without required findings at draft runnerED4A1A2D,
+verifierD9DA9F15 and accepted helperE4F691E9. Final substitutions remain gated on the focused
+case identities/source integration; no broader execution or actual inference is authorized yet.

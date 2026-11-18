@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "7d2ed2cbff083dd8ba9cbc4eb15e4bd57528747fd5f49c7a17207700a86c3a48",
-  "updatedAt": "2026-11-18T07:15:05.8594347+00:00",
+  "sourceFingerprint": "0e39d2729c09f57c1f17064d4e8a5d4619b4c99d9babd2e57d8a4034e26dd8db",
+  "updatedAt": "2026-11-18T07:15:55.5333599+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Focused Host build failed; diagnosing before tests.",
-  "summary": "The first focused build exits1 and no tests run. Its source/evidence are retained; the owner is preserving compiler diagnostics before repair. Source reviews remain recorded, but wire behavior and broader integration are still unproved. No model is active.",
+  "headline": "Missing build assets identified; cached restore then wire tests.",
+  "summary": "NETSDK1004 came from missing worktree restore assets. Source is unchanged; one fresh offline-cache restore/build/two-case run is granted. Both source and scoped-protocol reviews are clear. Integration and any new actual model remain gated.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1224,6 +1224,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Missing-assets cause verified; offline verification granted",
+      "detail": "NETSDK1004/no tests in retained d8665048. Same cddef245 bytes; one cached restore/build/exact2 grant. Both QA draft reviews close; no source change or model retry."
+    },
     {
       "title": "Focused Host build failed before tests",
       "detail": "Owner invocation terminal1/no session; build1/testsUNRUN/sourceStable. Private d8665048 preserved; diagnosis next, no automatic retry/model."
