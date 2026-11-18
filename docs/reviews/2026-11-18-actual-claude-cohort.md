@@ -574,3 +574,4 @@ plus1exact new case,61stablefixture tuples and330unchanged source copies/current
 No scheduling/deadline/retry override, actual model or native UI. Root alone polls81849 through
 terminal. Scope stays separate from full1984 and unchanged Hooks154/scoped187 evidence.
 Actual1failure and actual2valid24 remain unchanged. New prospective inference is still gated.
+Partial81849 observation: initial restore/build/startup exit0; all61fixture cases pass in1.9715minutes. FullApp369 remains active; replay and430/330source acceptance are pending.
