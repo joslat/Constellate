@@ -7,7 +7,13 @@ not approve contracts or change product scope.
 ## Current checkpoint
 
 **The recorded loop, first live loop and minimal sub-agent phase are accepted on current Windows/headless scope.**
-The sole next phase is C11 worktree sessions; its bounded scope is being read before implementation.
+The sole active phase is worktree sessions: C17 contract review, then A10 persistence and D13
+bands, B11 trusted host binding/Stop notification, and C11 actual two-session integration.
+The [bounded brief](tracks/C-worktree-sessions.md) and [WT1 decision](contract-decisions-worktrees.md)
+define the scope. The refined contract suite passes315/0/0 (27additional total); both independent
+[source reviews](reviews/2026-11-18-worktree-contracts.md) are closed. Solution build has0warnings/errors
+and authored no-UI real-Relate replay passes21events/24rows. A10 and D13 are now eligible to
+implement in parallel. No worktree native/model run has begun.
 
 The actual four-session checkpoint story remains accepted:23/24 before the explicitly approved correction,24/24 after, unchanged control, exact approved words, both stale R1 holders, selected six-node provenance and positive owned closure. A6/B8/C8/D6/E6 are done for that scope.
 
@@ -17,7 +23,13 @@ The final pure/headless App checks preserve the original132-event story and proj
 
 The native metadata rejection and tray/provenance overlap were reproduced and fixed. Original partial native attempts are retained, never repaired or reused. Full App385 is pre-layout-fix evidence; current affected checks are separate. No current full-solution count, native UI, macOS/Linux or independent child capability/outcome attestation is claimed. Full A-H delivery, portable B7, release repeatability, frozen recording and submission remain open.
 
-The sub-agents exit gate is verified; only now may C11 preparation begin. Other-harness, budget, memory and presence additions retain their later phase gates. D7 remains the later budget/hand-over sheet. Fixed dates and cut order have not moved. See [dependencies](dependencies.md), [presentation checks](reviews/2026-11-18-observed-subagent-presentation.md) and [execution rules](execution-rules.md).
+The sub-agents exit gate is verified. Worktree scope keeps one home-store owner/Host/lease,
+immutable observed folder/branch snapshots and old recordings' original layout. Stop notifications
+request a real `read_decision`; they issue no packet and cannot clear staleness themselves.
+Other-harness, budget, memory and presence additions retain their later phase gates. D7 remains
+the later budget/hand-over sheet. Fixed dates and cut order have not moved. See
+[dependencies](dependencies.md), [presentation checks](reviews/2026-11-18-observed-subagent-presentation.md)
+and [execution rules](execution-rules.md).
 
 ### Prior entry and repair evidence
 

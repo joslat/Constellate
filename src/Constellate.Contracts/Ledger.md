@@ -9,6 +9,10 @@ story's domain ids, exact words, dates, properties and topology.
 
 ## Ownership and invariants
 
+The [WT1 worktree observation supplement](../../docs/contract-decisions-worktrees.md) adds
+trusted `WorktreeObserved` checkout associations and immutable session label snapshots. It
+does not change workspace/store identity, delivery semantics or the ten-operation store port.
+
 The mind host is the only writer. Track A uses fixed Cypher and value parameters; agent text or
 payload names never select executable statements. B/Host authenticates sources and the composer
 boundary; B/Mind owns pure workflow policy. A enforces transactional invariants and authorized

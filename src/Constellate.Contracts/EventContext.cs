@@ -8,6 +8,9 @@ public sealed record EventContext(
     /// <summary>Trusted host binding for one observed root-session group; never event input.</summary>
     public RunEventBinding? Run { get; init; }
 
+    /// <summary>Trusted local checkout observation, never supplied by recorder/model JSON.</summary>
+    public WorktreeEventBinding? Worktree { get; init; }
+
     public void ValidateScope(SceneEvent observed)
     {
         SceneEventValidation.Identifier(SourceOwner);
@@ -29,6 +32,8 @@ public sealed record EventContext(
             if (!MatchesRun(observed))
                 throw new MindStoreException(MindStoreError.Forbidden, "Event does not match its trusted run binding.");
         }
+        if (Worktree is not null && !MatchesWorktree(observed))
+            throw new MindStoreException(MindStoreError.Forbidden, "Event does not match its trusted checkout binding.");
     }
 
     /// <summary>Structural recognition grants no authority. Unsupported kinds remain raw-only.</summary>
@@ -40,6 +45,8 @@ public sealed record EventContext(
         {
             SceneKind.SettingsChanged => EventCapabilities.Bootstrap,
             SceneKind.SessionStarted or SceneKind.SessionEnded => EventCapabilities.Lifecycle,
+            SceneKind.WorktreeObserved when NormalizedHow == Observed.Observed && MatchesWorktree(observed)
+                => EventCapabilities.Worktrees,
             SceneKind.RunStarted or SceneKind.RunMemberStarted or SceneKind.RunMemberEnded or SceneKind.RunEnded
                 when NormalizedHow == Observed.Observed && MatchesRun(observed) => EventCapabilities.Runs,
             SceneKind.FileWritten => EventCapabilities.Files,
@@ -72,6 +79,18 @@ public sealed record EventContext(
             child.GetString() == Run.MemberSession;
     }
 
+    private bool MatchesWorktree(SceneEvent observed) => Worktree is not null && Session is not null &&
+        observed.Kind == SceneKind.WorktreeObserved && observed.Session == Session && observed.Workspace == Workspace &&
+        observed.Harness == Harness && observed.At.EqualsExact(Worktree.ObservedAt) && Is(observed, "worktreeProtocol", "worktree-v1") &&
+        observed.Payload.TryGetProperty("Worktree", out var checkout) && checkout.ValueKind == System.Text.Json.JsonValueKind.Object &&
+        Matches(checkout, "id", Worktree.Id) && Matches(checkout, "repository", Worktree.Repository) &&
+        Matches(checkout, "folder", Worktree.Folder) && Matches(checkout, "branch", Worktree.Branch);
+
+    private static bool Matches(System.Text.Json.JsonElement value, string name, string? expected) =>
+        value.TryGetProperty(name, out var property) && (expected is null
+            ? property.ValueKind == System.Text.Json.JsonValueKind.Null
+            : property.ValueKind == System.Text.Json.JsonValueKind.String && property.GetString() == expected);
+
     private static bool Is(SceneEvent observed, string key, string value) =>
         observed.Payload.TryGetProperty(key, out var property)
         && property.ValueKind == System.Text.Json.JsonValueKind.String && property.GetString() == value;
@@ -94,8 +113,12 @@ public enum EventCapabilities
     Bootstrap = 1 << 10,
     HostIdentity = 1 << 11,
     Runs = 1 << 12,
-    All = (1 << 13) - 1
+    Worktrees = 1 << 13,
+    All = (1 << 14) - 1
 }
 
 /// <summary>Host-derived identities, never native hook JSON or model-selected authority.</summary>
 public sealed record RunEventBinding(string RunId, string? MemberSession = null);
+
+/// <summary>Opaque machine-local identities and observed display labels; no absolute paths or authority on the wire.</summary>
+public sealed record WorktreeEventBinding(string Id, string Repository, string Folder, string? Branch, DateTimeOffset ObservedAt);

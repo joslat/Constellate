@@ -71,6 +71,9 @@ public static partial class SceneEventValidation
             Invalid("A harness observation requires its native reference.");
         switch (observed.Kind)
         {
+            case SceneKind.WorktreeObserved:
+                return WorktreeObservation(observed);
+
             case SceneKind.RunStarted or SceneKind.RunMemberStarted or SceneKind.RunMemberEnded or SceneKind.RunEnded:
                 return RunObservation(observed);
 

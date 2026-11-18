@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "2a1a62573e6315b436255469a37b98de3c96c1601ad4f4e2b6bffdf4a2d436ee",
-  "updatedAt": "2026-11-18T11:46:17.2689057+00:00",
+  "sourceFingerprint": "4c0110a7ff19a2b6b09702059faff978557ae9eb924fbb446272e5e12d83dcac",
+  "updatedAt": "2026-11-18T12:00:28.5497145+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Sub-agent phase accepted. Next: worktree sessions.",
-  "summary": "C10, C16 and D12 are complete for the reviewed minimal Windows/headless scope. Native Start/Stop, receipts, current App views and original checkpoint compatibility pass both final reviews. The worktree phase is now eligible; its scope is being read before implementation. Full A-H release remains open.",
+  "headline": "Worktree contract accepted; persistence and bands are next.",
+  "summary": "C17 passed both independent contract reviews,315 contract cases, a clean solution build and authored no-UI real-Relate replay. A10 persistence and D13 bands are eligible in this same phase. B11 and C11 follow; no worktree native/model run has begun.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -141,14 +141,14 @@
   ],
   "next": [
     {
-      "task": "C11",
-      "title": "Define and complete the worktree-session phase",
-      "reason": "Its prerequisite sub-agent phase is accepted. Read the checkout identity, stale-band and next-stop delivery requirements, then implement/review/test the smallest coherent slice before the next phase."
+      "task": "A10",
+      "title": "Persist observed checkout snapshots",
+      "reason": "Accepted C17 enables fixed parameterized persistence and real Relate ownership/replay tests."
     },
     {
-      "task": "C12",
-      "title": "Keep full Codex/Copilot attachment in its ordered later phase",
-      "reason": "C14 proves small Mind reads only. Full lifecycle/source/UI support and Copilot quota/comparison requirements remain tracked behind their phase gates."
+      "task": "D13",
+      "title": "Show checkout bands in the App",
+      "reason": "Independent of A10 after accepted C17; then join B11/C11 host and actual Stop/read integration before closing this phase."
     }
   ],
   "tracks": [
@@ -274,6 +274,20 @@
             "A5"
           ],
           "requiresGate": "freeze"
+        },
+        {
+          "id": "A10",
+          "title": "Persist observed worktree/session snapshots",
+          "status": "planned",
+          "detail": "Fixed parameterized Worktree/IN_WORKTREE projection, immutable labels, ownership, replay and real Relate tests. No new database/store port.",
+          "phase": "collaboration",
+          "evidence": [
+            "tracks/C-worktree-sessions.md"
+          ],
+          "dependsOn": [
+            "C17"
+          ],
+          "requiresGate": "subagents"
         }
       ]
     },
@@ -451,6 +465,21 @@
             "A5"
           ],
           "requiresGate": "backend"
+        },
+        {
+          "id": "B11",
+          "title": "Bind worktree roots and notify stale roots at Stop",
+          "status": "planned",
+          "detail": "Validated common-home checkout bindings under one owner/lease; authenticated root Stop notifications. Actual read_decision remains the sole packet issuance on that path.",
+          "phase": "collaboration",
+          "evidence": [
+            "tracks/C-worktree-sessions.md"
+          ],
+          "dependsOn": [
+            "A10",
+            "C17"
+          ],
+          "requiresGate": "subagents"
         }
       ]
     },
@@ -621,12 +650,13 @@
         {
           "id": "C11",
           "title": "Parallel sessions in worktrees",
-          "status": "active",
-          "detail": "Next ordered phase is eligible after the verified sub-agents gate. Read the bounded worktree design/track contracts and define observed checkout/session identity and presentation scope before implementation. No worktree-feature model run or implementation has begun.",
+          "status": "planned",
+          "detail": "Final worktree-phase integration: two live roots in linked checkouts share one Host/store; a stale root Stop requests a real read_decision and native/canonical R2 receipt. Depends on the reviewed contract, persistence, host and bands. No worktree model run yet.",
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [
-            "C15"
+            "B11",
+            "D13"
           ],
           "requiresGate": "subagents"
         },
@@ -691,6 +721,23 @@
             "C10"
           ],
           "requiresGate": "live"
+        },
+        {
+          "id": "C17",
+          "title": "Review observed checkout and Stop/read contracts",
+          "status": "done",
+          "detail": "WT1 accepted after independent correctness/design finding closure.315/0/0 (27additional total), Release solution build0warnings/errors24.02s, authored no-UI replay21events/24rows. Only contract prerequisite is complete; downstream worktree phase remains open.",
+          "phase": "collaboration",
+          "evidence": [
+            "contract-decisions-worktrees.md",
+            "tracks/C-worktree-sessions.md",
+            "reviews/2026-11-18-worktree-contracts.md"
+          ],
+          "dependsOn": [
+            "C16",
+            "D12"
+          ],
+          "requiresGate": "subagents"
         }
       ]
     },
@@ -862,6 +909,20 @@
             "C10"
           ],
           "requiresGate": "live"
+        },
+        {
+          "id": "D13",
+          "title": "Show worktree bands and stale delivery state",
+          "status": "planned",
+          "detail": "Applied sequence-fenced checkout projection, folder/branch snapshots, truthful unknowns and selection. Preserve trays and original checkpoint provenance; headless comparison required.",
+          "phase": "collaboration",
+          "evidence": [
+            "tracks/C-worktree-sessions.md"
+          ],
+          "dependsOn": [
+            "C17"
+          ],
+          "requiresGate": "subagents"
         }
       ]
     },
@@ -1268,6 +1329,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "C17 worktree contract accepted",
+      "detail": "Both source reviews close; exact timestamp/detached/history refinements resolved.315/0/0, solution build0warnings/errors, authored no-UI Relate replay21events/24rows. A10/D13 eligible; no worktree model run or whole-phase claim."
+    },
+    {
+      "title": "C11 split into concrete dependency-ordered work",
+      "detail": "C17 contract review -> A10 persistence and D13 bands -> B11 host binding/Stop notification -> C11 actual integration. First contract suite313 passes; timestamp/detached refinements pending. No new model/native UI/Relate feature execution."
+    },
     {
       "title": "Sub-agent phase exit accepted; worktree phase eligible",
       "detail": "Both final workflow reviews closed. C10/C16/D12 done on aa41780; actual Start/Stop/receipts/cleanup and current App/core132 compatibility verified. C11 scope reading starts now; no later addition is active."
@@ -3678,8 +3747,8 @@
       "id": "worktrees",
       "title": "Parallel worktrees",
       "state": "active",
-      "tracks": "C / D",
-      "reason": "Sub-agents phase exit passed. C11 scope reading/planning is active; source/model implementation has not begun. This phase must finish before other-harness attachment.",
+      "tracks": "A / B / C / D",
+      "reason": "C17 contract accepted. A10 persistence and D13 bands are eligible; B11 trusted roots/Stop notification follows, then C11 real two-checkout Stop/read acceptance. One phase/home-store owner; later additions wait.",
       "dependsOn": [
         "subagents"
       ]

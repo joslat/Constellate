@@ -5,6 +5,29 @@ Tracks A-H name ownership boundaries, not eight consecutive phases. The original
 to develop together against approved contracts. The [execution rules](execution-rules.md)
 require each delivery phase to pass its exit gate before dependent work starts.
 
+## Current worktree phase
+
+The minimal sub-agent phase is accepted at `aa41780` / `e27271a`. The next phase is bounded by
+[C11's brief](tracks/C-worktree-sessions.md) and [WT1](contract-decisions-worktrees.md).
+
+```mermaid
+flowchart LR
+    Accepted[Sub-agent phase accepted] --> C17[C17: reviewed checkout contract]
+    C17 --> A10[A10: real-store snapshot persistence]
+    C17 --> D13[D13: bands and selection]
+    A10 --> B11[B11: trusted roots and Stop notification]
+    C17 --> B11
+    B11 --> C11[C11: actual two-session Stop to read]
+    D13 --> C11
+    C11 --> Exit[Worktree phase integration and two reviews]
+    Exit --> Later[Other-harness phase]
+```
+
+One home-store owner/Host/lease serves both checkouts. Stop only requests a real rule read;
+notification alone cannot create a delivery or clear stale state. Contract review C17 is accepted;
+A10 and D13 are now eligible. Worktree model execution has not begun. The HTML tracker uses
+these same task predecessors. Acceptance of any one component does not close the phase.
+
 ## Why A can still have open work
 
 A1-A5 supply the core store used by the recorded loop; A8 supplies bounded diagnostics.
