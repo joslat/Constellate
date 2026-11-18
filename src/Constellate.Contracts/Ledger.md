@@ -328,7 +328,11 @@ contract input consistently reports invalid_input; request-size violations retai
 
 Other declared variants without a defined grammar accept bounded raw object payloads with raw-only disposition.
 Do not invent their domain effects or display unknown observations. Add a reviewed contract
-supplement before projecting Run, continuation/hand-over, budget or other later feature payloads.
+supplement before projecting continuation/hand-over, budget or other later feature payloads.
+Run observations now have the additive [SG1/SG2 supplement](../../docs/contract-decisions-subagents.md):
+only explicit runProtocol=observed-subagents-v1 payloads with trusted root/group/member binding project.
+Historical unrecognized Run payloads and raw-only receipts stay raw-only. The derived group is
+not a reported workflow or immediate-spawner relation; response stops do not establish success.
 Unknown kinds are invalid.
 
 ## Authored story and acceptance

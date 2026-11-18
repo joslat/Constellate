@@ -71,6 +71,9 @@ public static partial class SceneEventValidation
             Invalid("A harness observation requires its native reference.");
         switch (observed.Kind)
         {
+            case SceneKind.RunStarted or SceneKind.RunMemberStarted or SceneKind.RunMemberEnded or SceneKind.RunEnded:
+                return RunObservation(observed);
+
             case SceneKind.SettingsChanged when HasAny(payload, "Workspace", "Task", "Harness", "Decision", "Revision"):
                 Object(payload, [], ["Workspace", "Task", "Harness", "Decision", "Revision"]);
                 if (payload.TryGetProperty("Workspace", out var workspace))

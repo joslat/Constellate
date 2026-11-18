@@ -6,7 +6,23 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**The B8 headless entry is accepted on current Windows; the LIVE phase remains active.**
+**The LIVE phase is accepted on current Windows/headless Claude. C10/D12 is the sole active phase.**
+The actual four-session story passed: 23/24 before the explicitly approved correction, 24/24
+after, unchanged control, exact approved words, both stale R1 holders, selected-check provenance
+and positive owned closure. Both independent final reviews accepted evidence FE9F1634 on
+6d24d6cb. A6/B8/C8/D6/E6 are done for this scope. Native UI, current macOS/Linux and frozen
+release recording remain open; no whole-track completion is implied.
+
+The next increment is [observed sub-agent groups](contract-decisions-subagents.md): C10 capture
+and D12 presentation, with the smallest Claude-only C9 hook slice. Its additive SG1/SG2 contract
+now passes Contracts **288/0/0** (39 new cases). Design review caught and corrected legacy
+Run-bearing raw compatibility using an explicit protocol discriminator; both final reviews
+are closed with no remaining required findings. Store/Host/Recorder implementation may now rely
+on SG1/SG2. No new model call or native UI ran. D7 remains the
+later budget/hand-over sheet. Worktree, other-harness, budget and memory additions have not started.
+
+### Prior entry and repair evidence
+
 The human blocker is resolved. Both final audits accept the first actual four-session LIVE phase on current Windows/headless Claude; direct user-authorized work continues to the next ordered phase. The goal controller last reported blocked and cannot be resumed by the status tool. Root original80819 is terminal0 at source
 ed30065c72f2ae5e4c68aa66634c8c3b70f027b4. All five stages exit0: initial cached offline
 restore, Release build, zero-model startup, complete solution tests and authored replay.
@@ -24,7 +40,7 @@ sequences, controlled real-Host/Relate/check flow and close variants. All earlie
 are retained. C15's accepted1962-test checkpoint and inspected actual-writer proof remain valid
 predecessor evidence; they do not substitute for the new actual cohort.
 
-**Sole active package: B8, the actual first-Claude cohort**, consumed jointly by A6/C8/D6/E6.
+**Prior package: B8, the actual first-Claude cohort**, consumed jointly by A6/C8/D6/E6.
 All predecessors are done. The [bounded protocol](tracks/B-actual-claude-cohort.md) and
 [review record](reviews/2026-11-18-actual-claude-cohort.md) govern one actual cohort next.
 Actual1 owner45276 is retained terminal1: initial proposal followed by Write without successful

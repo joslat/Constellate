@@ -19,6 +19,13 @@ G's later retrieval/indexing layer.
 
 ## How work is selected
 
+The LIVE gate passed on18 November with the actual four-session Claude cohort and both final
+reviews. The sole next phase is C10 capture plus **D12 observed sub-agent presentation**, governed
+by [SG1/SG2](contract-decisions-subagents.md). D7 is budget/hand-over and stays later. C10's
+technical capture precedes D12 consumption; their joint acceptance closes the sub-agents gate.
+Shared Store/Host work is part of that same phase, not another addition. A small Claude-only
+C9 hook adapter does not close all of C9. Other additions remain behind this phase's exit gate.
+
 The user's 17 November replan changes the first live harness to Claude Code, with a small
 standard-model Codex qualification in the same phase. GitHub Actions is optional runner
 infrastructure; required checks may run locally or on other available environments. See the

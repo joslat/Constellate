@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "1b6ba872c5a2fa5191fc6b892a0734117a9885db19c48e15e3b9128b6b598f64",
-  "updatedAt": "2026-11-18T09:47:49.2106952+00:00",
+  "sourceFingerprint": "047d9ff54bed5f157262dd81fe0e9c52e8a1b1d612241f99d2ae688deb23009c",
+  "updatedAt": "2026-11-18T10:05:03.0355882+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "First live phase accepted:23→24. Next: sub-agents/runs.",
-  "summary": "Bothfinalreviews accepted the real four-session Claude story and sharedA6/B8/C8/D6/E6. The next ordered phase is now eligible; the plan has not skipped ahead. FullA-H, nativeUI/platforms, frozen recording and release remain open.",
+  "headline": "Live phase complete; sub-agent implementation starting.",
+  "summary": "SG1/SG2 contracts are accepted after both final reviews and Contracts288/0/0. C10 now proceeds to Store/Host/Recorder implementation; D12 follows its technical capture. No later addition or new model call has started.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -178,8 +178,8 @@
   "next": [
     {
       "task": "C10",
-      "title": "Implement and verify sub-agents and runs",
-      "reason": "LIVEgate nowpassed; derive bounded C10/D7 scope from current design/contracts and start the next ordered phase. No later worktrees/second-harness/memory phase starts first."
+      "title": "Complete the observed sub-agent phase",
+      "reason": "Both SG1/SG2 contract reviews closed. Implement the bounded Store/Host/Recorder capture, then D12 presentation and combined integration/reviews. Joint phase acceptance precedes later additions."
     },
     {
       "task": "C12",
@@ -641,10 +641,13 @@
         {
           "id": "C10",
           "title": "Sub-agents and workflow runs",
-          "status": "planned",
-          "detail": "First ordered addition after the live gate.",
+          "status": "active",
+          "detail": "SG1/SG2 accepted: Contracts288/0/0,39newcases; both independent final reviews closed. Explicit protocol preserves historical raw records. Next implement trusted hook ingress, fixed Store projection and receipt/reopen tests. D12 presentation and joint integration remain open.",
           "phase": "collaboration",
-          "evidence": [],
+          "evidence": [
+            "contract-decisions-subagents.md",
+            "reviews/2026-11-18-observed-subagent-contracts.md"
+          ],
           "dependsOn": [
             "C15"
           ],
@@ -863,6 +866,20 @@
             "D1"
           ],
           "requiresGate": "memory"
+        },
+        {
+          "id": "D12",
+          "title": "Observed sub-agent and run presentation",
+          "status": "planned",
+          "detail": "C10 facts feed an anchored root-session tray, child hexes, timeline bracket and read-only inspector. Unknown workflow, phases, immediate spawner, outcomes, model and rules say not reported. Combined C10/D12 acceptance gates the next addition; D7 stays budget/hand-over.",
+          "phase": "collaboration",
+          "evidence": [
+            "contract-decisions-subagents.md"
+          ],
+          "dependsOn": [
+            "C10"
+          ],
+          "requiresGate": "live"
         }
       ]
     },
@@ -1269,6 +1286,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both sub-agent contract reviews closed",
+      "detail": "Legacy compatibility finding resolved;39newcases andContracts288/0/0. SG1/SG2accepted for downstream Store/Host/Recorder implementation, not wholefeature acceptance."
+    },
+    {
+      "title": "Review caught and fixed historical raw Run compatibility",
+      "detail": "Explicit protocol discriminator prevents new grammar from rejecting old raw records.39newcases; Contracts288/0/0. Final correctness re-review closed; design disposition pending."
+    },
+    {
+      "title": "Observed sub-agent contracts pass; reviews underway",
+      "detail": "31new contract cases; fullContracts280/0/0. D12 explicitly names the App work; D7 remains budget/hand-over. No downstream implementation/model/native UI yet."
+    },
     {
       "title": "Actual live phase accepted; five shared milestones done",
       "detail": "Bothauditsclear/FE9F1634 at6d24d6cb. A6/B8/C8/D6/E6done, LIVEverifiedearly18Novwithdateunchanged. NexteligibleC10; fullplan/releaseunfinished."
@@ -3588,9 +3617,9 @@
     {
       "id": "subagents",
       "title": "Sub-agents / runs",
-      "state": "planned",
-      "tracks": "C / D",
-      "reason": "Only after the live loop gate.",
+      "state": "active",
+      "tracks": "A / B / C / D",
+      "reason": "C10/D12 active after LIVE. SG1/SG2 accepted with288contractpasses and bothfinalreviews. Store/Host/Recorder implementation is next; feature integration and App acceptance remain open.",
       "dependsOn": [
         "live"
       ]

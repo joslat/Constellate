@@ -5,6 +5,9 @@ public sealed record EventContext(
     string Workspace, string? Session, HarnessId Harness, string SourceOwner,
     Observed NormalizedHow, EventCapabilities Capabilities)
 {
+    /// <summary>Trusted host binding for one observed root-session group; never event input.</summary>
+    public RunEventBinding? Run { get; init; }
+
     public void ValidateScope(SceneEvent observed)
     {
         SceneEventValidation.Identifier(SourceOwner);
@@ -19,6 +22,13 @@ public sealed record EventContext(
         if (observed.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal)
             && !Capabilities.HasFlag(EventCapabilities.HostIdentity))
             throw new MindStoreException(MindStoreError.Forbidden, "Host event identities are reserved.");
+        if (Run is not null)
+        {
+            SceneEventValidation.Identifier(Run.RunId);
+            if (Run.MemberSession is not null) SceneEventValidation.Identifier(Run.MemberSession);
+            if (!MatchesRun(observed))
+                throw new MindStoreException(MindStoreError.Forbidden, "Event does not match its trusted run binding.");
+        }
     }
 
     /// <summary>Structural recognition grants no authority. Unsupported kinds remain raw-only.</summary>
@@ -30,6 +40,8 @@ public sealed record EventContext(
         {
             SceneKind.SettingsChanged => EventCapabilities.Bootstrap,
             SceneKind.SessionStarted or SceneKind.SessionEnded => EventCapabilities.Lifecycle,
+            SceneKind.RunStarted or SceneKind.RunMemberStarted or SceneKind.RunMemberEnded or SceneKind.RunEnded
+                when NormalizedHow == Observed.Observed && MatchesRun(observed) => EventCapabilities.Runs,
             SceneKind.FileWritten => EventCapabilities.Files,
             SceneKind.CheckRecorded => EventCapabilities.Checks,
             SceneKind.InputNeeded => EventCapabilities.Proposals,
@@ -41,6 +53,23 @@ public sealed record EventContext(
             _ => EventCapabilities.None
         };
         return required != EventCapabilities.None && Capabilities.HasFlag(required);
+    }
+
+    private bool MatchesRun(SceneEvent observed)
+    {
+        if (Run is null || Session is null || observed.Session != Session || observed.Workspace != Workspace ||
+            !Is(observed, "runProtocol", "observed-subagents-v1") ||
+            observed.Harness != Harness || observed.Kind is not (SceneKind.RunStarted or SceneKind.RunMemberStarted or
+                SceneKind.RunMemberEnded or SceneKind.RunEnded) ||
+            !observed.Payload.TryGetProperty("Run", out var run) || run.ValueKind != System.Text.Json.JsonValueKind.Object ||
+            !run.TryGetProperty("id", out var id) || id.ValueKind != System.Text.Json.JsonValueKind.String ||
+            id.GetString() != Run.RunId || Run.RunId == Session) return false;
+        if (observed.Kind is not (SceneKind.RunMemberStarted or SceneKind.RunMemberEnded))
+            return Run.MemberSession is null;
+        return Run.MemberSession is not null && Run.MemberSession != Session && Run.MemberSession != Run.RunId &&
+            observed.Payload.TryGetProperty("Member", out var member) && member.ValueKind == System.Text.Json.JsonValueKind.Object &&
+            member.TryGetProperty("id", out var child) && child.ValueKind == System.Text.Json.JsonValueKind.String &&
+            child.GetString() == Run.MemberSession;
     }
 
     private static bool Is(SceneEvent observed, string key, string value) =>
@@ -64,5 +93,9 @@ public enum EventCapabilities
     Approval = 1 << 9,
     Bootstrap = 1 << 10,
     HostIdentity = 1 << 11,
-    All = (1 << 12) - 1
+    Runs = 1 << 12,
+    All = (1 << 13) - 1
 }
+
+/// <summary>Host-derived identities, never native hook JSON or model-selected authority.</summary>
+public sealed record RunEventBinding(string RunId, string? MemberSession = null);
