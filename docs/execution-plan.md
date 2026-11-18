@@ -10,8 +10,13 @@ not approve contracts or change product scope.
 The worktree phase is also accepted on that scoped basis. C17 contract, A10 persistence,
 D13 bands, B11 trusted host binding/Stop notification and C18 public native helper passed their
 reviews and checks. C19's V3 preparation, C11 actual two-session replacement reads and matching
-App replay now pass both final phase reviews. The next sole phase is the second harness;
-bounded Codex scope analysis is active. Budgets, memory and presence remain gated.
+App replay now pass both final phase reviews. The bounded second-harness phase is also accepted:
+C20's native Codex R2 read/physical closure, D14's wrapped-label/caption-hit repair, current64
+affected tests, clean build/authored replay and85 final App assertions/four actual-input renders
+pass both final audits at e8f3b3a. The private command retains its unconfirmed bridge-sidecar
+outcome; see the explicit [evidence disposition](reviews/2026-11-18-codex-shared-mind.md).
+The sole active phase is budgets/hand-over, beginning with F5 supported-source analysis.
+Memory and presence remain later; no whole-track/portable/release acceptance follows.
 The [bounded brief](tracks/C-worktree-sessions.md) and [WT1 decision](contract-decisions-worktrees.md)
 define the scope. The refined contract suite passes315/0/0 (27additional total); both independent
 [source reviews](reviews/2026-11-18-worktree-contracts.md) are closed. The integrated

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "d90489924f50673d33527a98e1f60b23e7c6f522cf0a18eb5553a30a61b53be5",
-  "updatedAt": "2026-11-18T14:03:45.7453711+00:00",
+  "sourceFingerprint": "eebd8e9fb31f0d7c5d361eed2d57d55e3238c3bdfab019f0148eb9ba9822944b",
+  "updatedAt": "2026-11-18T15:15:03.0559174+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Worktree phase accepted; second-harness scope is next.",
-  "summary": "Both final reviews accept actual two-root R1→R2 reads, stale2→1→0, positive cleanup and matching App120checks/four labelled headless renders. C11 and C19 are done for Windows/nativeCLI/headless scope. Only second-harness scope analysis is active; later additions stay gated.",
+  "headline": "Second harness accepted; budgets and hand-over are next.",
+  "summary": "Both finalaudits closeC20/D14: exactnativeCodexR2read/physicalclosure, currentApp64checks/build/replay and85actual-inputassertions/fourheadlessrenders. RawUNCONFIRMED/bridge1/unknownACK preserved. F5supported-sourceanalysis is the onlyactivepackage; no memory/presence work yet.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -25,7 +25,7 @@
     "passed": 1984,
     "failed": 0,
     "skipped": 0,
-    "note": "Root80819 terminal0/alled30065 source:11unique suites1984/0/0,fullnormalized identity links,330anchoredprepostcurrent/savedsource stable, exactStore218reference/effective4. Build0warnings/errors16.55s; initialcachedoffline restore, zero-modelstartup+ownedclose, authored21event24rowreplay/UIfalse/childabsent. Report4F573FD3. Memory1scaffold. Both finalentry evidence reviews closed; technicalentryaccepted; actualfour-role/humanstory/currentmacOSLinux/nativeUI/fullB7/repeatabilityincident remainopen. Latest prompt repairbcf0e45 separately verifies187scoped passes (Hooks154/App33),330stable source copies/build/startup/authoredreplay and bothfinalreviews. Full1986 was not rerun; actual45276 remainsfailed and LIVEopen. Prospective6a3f0cb separately verifies430scoped passes (fullApp369/Fixture61),330stable source files/build/startup/replay and bothfinalaudits; full1987 is unrun. Actual2valid24 is retained; one prospective actual outcome is authorized. Host-only interoperability at8feadc45 separately verifies431 scoped passes (Host243/Hooks154/App34),330 stable source/build/startup/authored replay/report655CEF4A and bothfinalaudits. Full1989 is unrun; one fresh source-versioned actual observation is authorized. Recorder read-order/key routing at6d24d6cb separately verifies202scoped passes (Hooks168/App34),330stable source/build/startup/replay/reportC9AADD66 and bothfinalaudits. Host243 remainsseparate; full2003 unrun. Onefreshactual5 authorized.",
+    "note": "Historical complete Windows baseline ed30065:11unique suites1984passed/0failed/0skipped,330stable sources, build0warnings/errors; Memory1 remains a scaffold. The complete suite was not rerun after later increments. Later actualClaude23→24story, sub-agent/worktree phases and nativeCodexread have separately scoped accepted evidence. Latestintegratede8f3b3a build/current64Appchecks/authoredreplay pass; finalactual-inputcurrentAppframes remain. Do not sum component results into a new whole-suite count.",
     "suites": [
       [
         "Contracts",
@@ -141,9 +141,9 @@
   ],
   "next": [
     {
-      "task": "C20",
-      "title": "Define the smallest supported Codex attachment",
-      "reason": "Reuse accepted C14 transport for a real cross-harness rule read and current App view; record the bounded scope before new implementation or provider execution."
+      "task": "F5",
+      "title": "Inspect supported Claude and Codex budget sources",
+      "reason": "Verify available reported windows/reset metadata through installed code and primary documentation. Define minimal reader scope with honest unknowns before implementation."
     }
   ],
   "tracks": [
@@ -435,7 +435,7 @@
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [
-            "C12",
+            "C20",
             "B8"
           ],
           "requiresGate": "second-harness"
@@ -484,12 +484,12 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "The first actual Claude checkpoint story and minimal sub-agent capture are accepted. Current worktree Stop/helper code is accepted; V3 private qualification preparation passes, while actual replacement delivery remains unconfirmed.",
+      "summary": "FirstactualClaude story, observedsub-agents, worktrees andboundedCodextools-readphase accepted. CurrentC20/D14finalaudits closed; rawbridgeunknowns remainexplicit. BroaderC9/C12attachment andCopilotquota-boundC7 stillopen.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Worktree phase final correctness audit closed without required findings: exact native/canonical R1+R2 reads for both roots, immutable receipts/pins, positive original cleanup, App120prefix/readonly checks and four renders. C18fullHooks251 stays accepted component evidence.",
-        "design": "Final worktree design/workflow audit closed without required findings. Metadata does not create delivery; controlled composer is labelled, snapshots immutable, unknowns truthful. Both phase reviews accept only Windows/nativeCLI/headless scope.",
-        "report": "reviews/2026-11-18-worktree-native-qualification.md"
+        "correctness": "FinalC20/D14phase auditclosed: exactnative/canonicalread,physicalclosure,immutablecopies/inputs,64currentApptests,85actual-inputassertions/4rendersverified. No required findings remain forscope.",
+        "design": "Finalphase auditclosed: sourceclaims/history/nativeacceptance separated, rawfalseflags/unknowns preserved; measuredrole/hitlayout andreadonlyfences verified. Broaderattachment/release remain open.",
+        "report": "reviews/2026-11-18-codex-shared-mind.md"
       },
       "tasks": [
         {
@@ -662,14 +662,15 @@
         },
         {
           "id": "C12",
-          "title": "Complete Codex and Copilot attachment",
+          "title": "Complete broader Codex and Copilot attachment",
           "status": "planned",
-          "detail": "Claude Code is the first full harness. Expand Codex beyond its small C14 read qualification and retain Copilot full capture/attachment requirements in this ordered phase.",
+          "detail": "C20 supplies the minimum ordered second-harness tools-level outcome. Broader lifecycle/file adapters and Copilot capture remain open; retain C7quota402 and C9support obligations. Neither is a prerequisite for C20.",
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [
             "C9",
-            "C7"
+            "C7",
+            "C20"
           ],
           "requiresGate": "worktrees"
         },
@@ -774,10 +775,12 @@
         {
           "id": "C20",
           "title": "Read a Claude-origin rule from a fresh Codex session",
-          "status": "active",
-          "detail": "Scope analysis only after worktree exit. Reuse accepted C14 ordinary-model native read/owned lifecycle to prove cross-harness delivery from the real shared Relate mind; inspect smallest viable runner and App evidence before implementation. Copilot quota/capture remains separate C7/C12 work.",
+          "status": "done",
+          "detail": "AcceptedboundedWindowssecond-harnessphase at e8f3b3a afterbothfinalaudits: exactnativeR2read/physicalclosure(C20-N1/rawUNCONFIRMEDretained), safeactualstate3copyrecovery, mode/hashguards, currentApp85assertions/4headlessrenders. Rawbridge1/ACK+countersunknown preserved. FullC9/C12/nativeGUI/portable/release remain separate.",
           "phase": "collaboration",
           "evidence": [
+            "tracks/C-second-harness.md",
+            "reviews/2026-11-18-codex-shared-mind.md",
             "tracks/C-standard-cli-qualification.md"
           ],
           "dependsOn": [
@@ -791,12 +794,12 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Recorded/live views, observed sub-agent trays and checkout bands are accepted. Current affected58 plus original132/native/partial compatibility pass; full App was not rerun. Budget/hand-over, memory search, Presence and native visual acceptance remain later work.",
+      "summary": "Recorded/live/trays/worktree views andD14wrappedrole/caption-hitfix accepted. Current64affectedtests/build/replay and85actual-inputpresentationchecks/fourrenders passbothfinalaudits. Budget/hand-over/memory/Presence/nativeGUIremainlater.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Current accepted D13 source has58affected checks plus preserved original132/native6/partial5 compatibility. Matching worktree actual13recording passes120checks with correctstale2→1→0,exactwords,readonlyselection and four inspected headless renders. Both finalphase audits closed; no current fullAppsuite claim.",
-        "design": "Two physical checkout bands preserve root snapshots, trays and original layout. Current approval/final renders inspected by both final reviewers and Root; no fabricated task outcome/telemetry. Native/manual UI remains unrun.",
-        "report": "reviews/2026-11-18-worktree-native-qualification.md"
+        "correctness": "D14and C20actualpresentation accepted afterbothfinalaudits;64currenttests/85readonlyassertions/4matchingrenders, source/runtime/inputhashesverified. CurrentwholeAppsuite notrerun.",
+        "design": "Roleclock/captionhitpadding separation/shortgeometry/trays verified. Importedsourceclaim/exactwords/oneCXdelivery/unknowntelemetry remaintruthful. NativeGUIandlaterUIfeatures remain.",
+        "report": "reviews/2026-11-18-codex-shared-mind.md"
       },
       "tasks": [
         {
@@ -971,6 +974,20 @@
             "C17"
           ],
           "requiresGate": "subagents"
+        },
+        {
+          "id": "D14",
+          "title": "Keep wrapped session roles clear of the clock",
+          "status": "done",
+          "detail": "Acceptede8f3b3a afterbothsource/finalphaseaudits. Roleclock andcaption-hitREDs fixed; currentRoot64/0/0/64unique,0W/Ebuild/authored21-24UIFalse replay, samefrozenchecker85actual-inputassertions/4currentheadlessframes pass. Anchors/centers/shortrolepixels/legacyrenderpreserved. No fullApp/nativeGUI/otherOS claim.",
+          "phase": "collaboration",
+          "evidence": [
+            "reviews/2026-11-18-codex-shared-mind.md"
+          ],
+          "dependsOn": [
+            "D13"
+          ],
+          "requiresGate": "worktrees"
         }
       ]
     },
@@ -1124,12 +1141,14 @@
         {
           "id": "F5",
           "title": "Claude / Codex readers and reset hearts",
-          "status": "planned",
-          "detail": "After earlier additions; unknown/manual resets remain distinct.",
+          "status": "active",
+          "detail": "NextsolephaseafteracceptedC20/D14. Supported-source/capabilityanalysis forClaude/Codexreaders first; inspectexistingstrictBudgetpolicy, installed/documentedquota surfaces andmanualresetbasis beforeimplementation. No inference/reset/paidusage/accountchange planned; unavailablevalues remainnotreported.",
           "phase": "collaboration",
-          "evidence": [],
+          "evidence": [
+            "tracks/F-budget-and-handover.md"
+          ],
           "dependsOn": [
-            "C12",
+            "C20",
             "F2"
           ],
           "requiresGate": "second-harness"
@@ -1377,6 +1396,54 @@
     }
   ],
   "activity": [
+    {
+      "title": "Second-harnessphaseaccepted; F5sourceanalysisbegins",
+      "detail": "BothfinalC20/D14auditsclosed:64currenttests/85actualpresentationassertions/4renders/build/replay/nativeexactread+physicalclosure. NativecommandrawUNCONFIRMEDandbridgeunknowns preserved. Onlybudget-sourceanalysisactive; laterphasesgated."
+    },
+    {
+      "title": "FinalcurrentactualApp85checks/fourrenderspass",
+      "detail": "Samefrozenchecker66EE/source5unchanged, currentApp9B154E52onlyasset substitution, all9actualinputs unchanged. Roleclock/readonlyfences/importedwords/oneCXpacket/unknowns correct. RootviewsWorkspace/Memory; bothfinalphaseaudits closing."
+    },
+    {
+      "title": "CurrentintegratedApp64/build/replaypass",
+      "detail": "Root28975terminal0 at e8f3b3a:0W/Ebuild21.28s,64uniqueaffectedpasses,authored21/24/UIFalse replay,3stablesourcehashes. ReviewedcheckerawaitscurrentDLL9B154E52andfouractualrecovered-inputrenders; no whole-suite/nativeGUI claim."
+    },
+    {
+      "title": "ReviewedD14Appfixintegratede8f3b3a",
+      "detail": "BothP2sourceclosures,64authorchecks, exact3filecommit0dc1a61withnote-onlystatusupdate. Root28975owns currentbuild/affected64/noUIreplay; nextmechanicalDLLsubstitution/fouractualheadlessrenders; no newmodel."
+    },
+    {
+      "title": "Actualstate3copyrecoverypasses; D14hitregressionidentified",
+      "detail": "Zero-modelhelper: threeguards/copytypedread/cleanup pass, exactcanonical3/state3, original5store+19casefilehashesunchanged. D14initial63greenstillhascaption-hitpaddingP2; minimalfix/pointerregression underway, no newmodel."
+    },
+    {
+      "title": "ActualCodexreadaccepted; privatewrapperoutcomeretainedunconfirmed",
+      "detail": "Root37982exit1atoptionalbridgecompletiongate AFTER exactnative/canonicalcorrelation. Bothauditsaccept oneR2read+parent0/pipes/observedbridgeexit1/positivebackendlease; ACK/countersunknown. No modelresend; D14/Apprecovery remain samephase."
+    },
+    {
+      "title": "One hash-bound actual Codex read released",
+      "detail": "Bothprep auditsaccept18checks/realzero-modelpass; Rootchecks280pins+20inputs, fixedoriginaldigest andevidencehashes, thenone-shotgrant+actualRoot37982. No nativeoutcome claimed; D14Appworktree remainsindependent."
+    },
+    {
+      "title": "C20guardrepairsverify; visualinspectionopensD14",
+      "detail": "Final22297terminal0:18checks/realzero-modelpass/positivecleanup/300pinscurrent. Rootchecksaccepted132digest. Headlesssynthetic72datacheckspassbutwrappedroleoverlapsclock; D14Appfixsamephase, notphaseacceptance."
+    },
+    {
+      "title": "Both C20 source reviews identify two bounded evidence fixes",
+      "detail": "Private monotonic/caller-cancellation successguard and fixedaccepted132digest needed; nootherrequiredsourcefindings. Zero-model import/native-format read/correlation reached; wrongAppWordsId expectation corrected. No actualCodex/modelgrant."
+    },
+    {
+      "title": "C20 frozen for review; first compile setup correction recorded",
+      "detail": "Tenprivatefiles, no productdelta. Initialprepare72583exit1: transportfactory declaredasyncdisposable; no tests/dry/modelran. One declaration corrected,9sourcehashesunchanged; matchingprep and bothsourceaudits active."
+    },
+    {
+      "title": "Align hand-over dependencies with the scoped second-harness gate",
+      "detail": "Review caught one stale graph edge through fullC12. Graph and B9/F5 now depend on minimumC20; C7quota and broaderC12 remain explicit later obligations. No scope is marked shipped or new provider call made."
+    },
+    {
+      "title": "C20 scope fixed around supported import and existing Codex adapter",
+      "detail": "Fresh private operationalhome receives approved .mind snapshot from acceptedClaude story; original unbornGitHEAD is preserved, new baseline explicitlyqualification-created. Imported provenance is separate from new nativeCXdelivery; no originalstore or presentation-replay upgrade."
+    },
     {
       "title": "Worktree phase accepted after both final audits",
       "detail": "C11done: two native roots receiveR2,stale2→1→0,originalcleanup positive,App120/fourrenders pass. Both reviewers close withoutrequired findings. C20scope is next; budgets/memory/presence remain gated."
@@ -3864,9 +3931,9 @@
     {
       "id": "second-harness",
       "title": "Second harness",
-      "state": "active",
+      "state": "verified",
       "tracks": "B / C / D",
-      "reason": "C20 bounded Codex scope analysis after accepted worktree phase. FirstClaudeorigin→Codextools-level read; Copilot quota/capture remains visible and is not a Codex prerequisite.",
+      "reason": "AcceptedC20/D14 at e8f3b3a: exactnativeCodexR2read/physicalclosure, source/recovery/guards, current64/build/replay and85actualAppchecks/4renders passbothfinalaudits. RawUNCONFIRMED/bridge1/unknowns retained; no fullattachment/GUI/portable claim.",
       "dependsOn": [
         "worktrees"
       ]
@@ -3874,9 +3941,9 @@
     {
       "id": "handover",
       "title": "Budgets / hand-over",
-      "state": "planned",
+      "state": "active",
       "tracks": "B / D / F",
-      "reason": "Only after the second harness. Optional reset/hearts follow the fixed cut order.",
+      "reason": "F5supportedClaude/Codexbudget-sourceanalysis only aftersecond-harnessgatepassed. Reader/policy scopeprecedes hand-overimplementation; userchoices/resetspending/unknowns preserved.",
       "dependsOn": [
         "second-harness"
       ]

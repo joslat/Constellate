@@ -24,7 +24,9 @@ flowchart LR
     C18 --> C11[C11: actual two-session Stop to read]
     C19 --> C11
     C11 --> Exit[Worktree phase integration and two reviews]
-    Exit --> Later[Other-harness phase]
+    Exit --> C20[C20: Claude-origin rule read by fresh Codex]
+    C14[Accepted C14: owned CLI read] --> C20
+    C20 --> Later[Budget and hand-over phase]
 ```
 
 One home-store owner/Host/lease serves both checkouts. Stop only requests a real rule read;
@@ -35,6 +37,25 @@ C11 actual two-root R1→R2 delivery passes with stale2→1→0 and positive cle
 App120 checks/four labelled headless renders and both final phase reviews. See the
 [final evidence](reviews/2026-11-18-worktree-native-qualification.md). The shared exit gate is
 verified; second-harness scope analysis is now eligible. Budget, memory and presence remain later.
+
+## Current second-harness phase
+
+[C20](tracks/C-second-harness.md) reuses the accepted ordinary-model Codex read adapter and
+supported published-mind import. It proves a fresh native Codex read of the rule exported by
+the accepted Claude story, plus truthful current App delivery. Original history stays separate;
+no presentation replay gains operational authority. Both source/evidence reviews passed before
+actual execution. The retained V1 command is unconfirmed at its extra bridge-sidecar gate; both
+final audits accept the exact native read and observed physical closure under
+[C20-N1](reviews/2026-11-18-codex-shared-mind.md). Unknown graceful acknowledgement/counters
+stay unknown. A verified cold-store copy supplies actual App state at sequence3 without altering
+original data or replay authority. D14's caption hit repair, current64 checks/build/replay and
+85 actual-input App assertions/four inspected renders pass both final phase audits. This bounded
+phase is verified; no further model run is needed. Budget/hand-over source analysis is next.
+
+C12 retains broader attachment and Copilot capture requirements; C7's original quota failure
+does not block this minimum second-harness outcome. This is the17November harness-order amendment
+applied to the build plan's tools-level Codex scope, not a claim that C7/C9/C12 are complete.
+Budget readers/hand-over are the next phase; no later implementation is active.
 
 ## Why A can still have open work
 
@@ -130,15 +151,18 @@ flowchart TD
     Comparison --> Claim[Verified Copilot account-match claim]
     Live --> Runs[C10: sub-agents and runs]
     Runs --> Worktrees[C11: parallel worktrees]
-    Worktrees --> Copilot[C7: later Copilot source capture]
-    Worktrees --> Harness[C12: complete Codex and Copilot attachment]
+    Worktrees --> Second[C20: Codex reads a Claude-origin rule]
+    CLI --> Second
+    Worktrees --> Copilot[C7: later Copilot source capture / quota blocked]
+    Second --> Harness[C12: broader Codex and Copilot attachment / later]
     Copilot --> Harness
-    Harness --> Handover[F5/F6/B9: budgets and hand-over]
+    Second --> Handover[F5/F6/B9: budgets and hand-over]
     Handover --> Memory[G/A7/D8: same-store memory]
     Memory --> Presence[D11: Presence]
     Presence --> Freeze[Freeze: 4 December]
     Freeze --> Release[A9/H: snapshot, packages, clean-user replay, submission]
     Portable --> Release
+    Harness --> Release
 ```
 
 These arrows express delivery policy. Within a phase, direct technical predecessors determine
