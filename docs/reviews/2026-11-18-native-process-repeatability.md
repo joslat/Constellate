@@ -44,12 +44,16 @@ These results establish current capability and diagnostic behavior, not historic
 
 ## Acceptance and remaining work
 
-Correctness review of the enclosing failure contract is pending. It must identify existing
-source/negative evidence for unavailable propagation, canonical words/history, pending publication
-state, absence of false capture/publication success and owned cleanup. If evidence is missing,
-add the smallest deterministic boundary check before acceptance. Do not infer historical runtime
-facts from current source or controlled tests.
+The bounded correctness audit closes with no required finding or new boundary test. Its basis:
 
+- [Capture](../../src/Constellate.Store.Relate/SharedMindSourceBinding.cs#L68) yields a snapshot only after both materializations and revalidation. The failed baseline read precedes replacement-store opening/reconciliation. [Unavailable Git history tests](../../tests/Constellate.Store.Relate.Tests/StableSourceAcceptanceTests.cs#L71) check unchanged state, events, heads, bytes and pinned identity, then capture after restoration.
+- [Approval](../../src/Constellate.Store.Relate/LedgerCommands.cs#L57) commits before export recovery. Validation cancellation propagates; the current publication transaction rolls back, the exporter semaphore releases, and prior durable words/intent remain. [Acknowledgement](../../src/Constellate.Store.Relate/MindExport.cs#L277) requires revalidation and the exact target digest. A target can have moved before a later failure without a succeeded acknowledgement.
+- [Cancellation after durable intent](../../tests/Constellate.Store.Relate.Tests/MindPublisherTests.cs#L330) verifies propagated cancellation, Pending export, exact committed words and later recovery with unchanged receipt/count. [Actual-child restart tests](../../tests/Constellate.Store.Relate.Tests/MindPublisherTests.cs#L272) cover four durable publication boundaries. The retained concurrent-edit test checks the original receipt through recovery.
+- [Current process cleanup](../../src/Constellate.Store.Relate/GitWorkspaceDiscovery.cs#L116) retains kill/reap/drain ownership; the two new actual-helper controls assert joined originals. Fixture failure uses nested disposal attempts. These are current code/controlled-case guarantees; historical OS cleanup is still unreported, and exceptional cleanup can itself fail.
+
+This closes the failure-contract mapping, not the availability incident, historical cause or
+repeatability claim. The design risk review also closes its scope: failed attempts/unknowns,
+mandatory verification and release/cohort stop conditions remain explicit.
 C15 stays OPEN until fresh frozen complete1,962-test verification, zero-model startup, authored
 replay and the explicit failure-contract/risk dispositions pass their review. A green Store
 component run alone does not satisfy that condition. Root-cause discovery is not an additional

@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "24a6dd37c97ee1d29114244064f808577ffdb19cb0ece3cc68d9b5f3dfad29cc",
-  "updatedAt": "2026-11-18T03:16:37.0243942+00:00",
+  "sourceFingerprint": "11876ac77f89afa38fb46d431cf4f7c4001eb7e9bab47b0b17f14da43b570fb2",
+  "updatedAt": "2026-11-18T03:22:03.9507798+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Store218 passes; whole-solution gate remains open.",
-  "summary": "The reviewed Main diagnostics pass all218 Store tests. Root verifies327 source copies/hashes,3 unchanged loaded binaries and all linked case identities. No production timeout was reproduced, so earlier failures remain an open availability incident. Fresh full1,962 tests, startup, authored replay and reviewed failure-contract/risk dispositions still gate C15. No runtime or actual four-session cohort is active.",
+  "summary": "All218 Store tests pass on reviewed Main diagnostics, with327 source files and3 loaded binaries unchanged. Both risk-design and failure-contract audits now close: existing negative tests cover preserved state, words, pending intent, receipts and cleanup. The availability incident remains open. Fresh complete1,962 tests, startup and authored replay still gate C15; no runtime or actual cohort is active.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1261,6 +1261,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Failure-contract and risk dispositions clear for full verification",
+      "detail": "No new boundary test is required: capture/approval cancellation negatives preserve facts, exact words, pending publication and original receipts/counts. Controlled helper cases prove current owned cleanup; historical OS facts remain unknown. The availability incident stays open for A/B7/H6 and recurrence stops actual-cohort acceptance. Fresh full1962/startup/replay remains mandatory."
+    },
     {
       "title": "Complete Store218 pass independently verified",
       "detail": "Root95895 terminal0:218 passed,none failed/skipped in7.9421min; clean build2.84s. All327 source copies/hashes and3 loaded binaries stable;215 legacy tuples+3 new cases linked; effective/peak4. Only controlled diagnostic outputs, no production incident reproduced. Whole1962/startup/replay and failure-contract/risk review remain; open incident tracked for A/B7/H6."

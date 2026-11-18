@@ -1139,3 +1139,19 @@ against existing source/negative evidence, requesting a deterministic boundary c
 The open incident draft is docs/reviews/2026-11-18-native-process-repeatability.md. Its release
 owners are Track A/B7/H6 and an actual-cohort recurrence stops affected acceptance. A quiet Store
 pass is current component proof, not a repair or cause. No next-phase work starts.
+The bounded enclosing failure-contract audit closes with no required finding or new test.
+Capture cannot yield a replacement snapshot until complete materialization/revalidation;
+UnavailableGitHistoryCannotBecomeAbsenceOrReplaceEstablishedFacts preserves state/events/heads/
+source bytes/pinned identity across Git errors, missing blob and invalid absence. Approval
+commits before export recovery; validation cancellation propagates, skips acknowledgement,
+rolls back the current publication transaction and releases the semaphore while prior durable
+words/intent remain. CancellationAfterDurableIntentKeepsCommittedApprovalAndCanRecoverWithoutResending
+and OriginalSourceIntentRecoversAcrossActualChildRestart cover Pending/exact words/same receipt
+and count across cancellation/four durable interruptions. Success ack requires validation and
+exact target digest. Current process controls establish owned cleanup; historical OS cleanup
+stays unreported and exceptional cleanup can fail. Source references are in the incident report.
+
+Risk-design review closes original59245637 scope with no findings. Its unchanged red/unknown/
+not-a-fix/full-verification/release-owner/cohort-stop conditions remain. The report now includes
+the correctness mapping above; the incident is still OPEN. C15 remains gated by fresh complete
+1962/startup/authored replay and final evidence, with no new quiet-run/cause assumption.
