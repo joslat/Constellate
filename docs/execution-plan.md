@@ -45,9 +45,10 @@ ProcessAsync method returns exit0/zero bytes under .NET10.0.14 in84ms, its Task 
 assembly digests unchanged. This is one non-Git control at a later time, not a runtime-version
 cause or a disposition of55 failures. Root original24286 runs the complete Store215 suite with
 default scheduling and unchanged323 frozen source paths; production Git cancellations already
-recur, final aggregate pending. Root retains the original. A complete-same-suite experimental
-four-thread arm is being specified for after its settlement, with explicit setting/overlap/hash
-checks. It is a test-resource experiment, not a permanent cap or established cause.
+recur, final aggregate pending. Root retains the original. Both independent reviews close the
+complete-same-suite experimental four-thread protocol at55E0542E, with explicit setting/overlap/
+case-identity/hash checks. That arm is unrun and waits for original settlement. It is a
+test-resource experiment, not a permanent cap or established cause.
 See the [capture record](reviews/2026-11-17-claude-capture.md).
 
 **Latest complete integrated Windows checkpoint:1933/0/0 at1011011.** Original97998 is terminal
