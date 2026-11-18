@@ -129,3 +129,23 @@ exact1insertion/1deletion, clean scope and testhashD6FE9B4F7C85D29CE07C281D807BE
 other5 remainCEC. Twenty-two cases/broader368/1984/330 are still unrun criteria.
 Root grants one fresh same-scope build plus22focused cases, with all earlier RED evidence
 retained and no silent retry/restore/full suite/model/UI. Owner alone retains/polls the original.
+## First executed focused result:20passed/2failed
+
+Owner original27543 is terminal1 and releases the slot. Source6b2 build succeeds in6.77seconds
+with0warnings/errors. All22focused cases execute:20Passed/2Failed/0Skipped in29.4767seconds.
+Evidence:.worktrees/app/.relate/b8-cohort-6b2-focused-owner-v1-eb4085f6/results/b8-cohort-6b2-22.trx.
+The controlled complete real-Host/Relate/check flow passes (17seconds), as do both cancellation/
+close variants. No actual model or native UI runs, and no restore/retry/source edit occurs.
+
+Both failures are in the NULL-DACL tests' finally restoration assertions: directory line146
+and command line192 expect a non-null restored raw DACL. Those finally failures can mask a
+prior body failure; therefore installed-shape/classifier proof is NOT claimed. Root separately
+reads the two TRX errors. The working hypothesis is that reapplying an unchanged retrieved
+ObjectSecurity does not mark Access as modified; that cause is not yet verified by a new run.
+
+Root assigns source-only owned-fixture repair: use a fresh DirectorySecurity/FileSecurity
+loaded with the captured original binary descriptor and Access section, preserve actual NULL
+shape and SAME-classifier assertions, and keep private-parent checks. Add fixed bounded stage
+milestones or preserve primary error plus cleanup failure so a subsequent failure is unambiguous.
+No raw path/SID/descriptor/error/words output or generic framework. Freeze/re-review before a
+new same22-case grant. All earlier RED cases stay unchanged; actual cohort remains unstarted.
