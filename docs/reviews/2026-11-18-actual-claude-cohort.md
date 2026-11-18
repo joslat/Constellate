@@ -717,3 +717,14 @@ Assert.Single, retaining the same single SSE-data-line selection, substring and 
 or transport semantics change, analyzer suppression or weaker assertion. Owner must preserve
 all first-result evidence before source editing, then freeze the one-line fix. Both quick source
 re-reviews precede any new build/test. Current wire behavior remains unproved; no model runs.
+## Analyzer correction re-reviewed; same focused checks granted
+
+Source-only ec0e63aba90190837aacf5a91da2a0fda0faec87 changes one line to the xUnit predicate
+overload; test hash79181A73A63EF98E28AE8E75610746F351680BC3E38D03EAF991D3B4B712A10D.
+Production FF084803 and case counts stay unchanged. Both quick independent source reviews
+close with no findings. Root updates only the declared test hash in the unexecuted QA draft;
+new330source manifestB0748F251182108B0F8A5D2177F68B06DD53893A96A25FD2DC12987C890BDFFB.
+
+Root grants ONE fresh same focused build/two-case run with cached assets/no restore and the
+unchanged flags. The author owns the sole original runtime through terminal. No source toggling,
+extra test scope, retry, model or UI. Both earlier failed focused cases stay immutable.

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "0e1e46e003ec9cd31fa08420272cf5b982e694925b25f69aa98ec395e5329260",
-  "updatedAt": "2026-11-18T07:17:17.9907266+00:00",
+  "sourceFingerprint": "b37875c94d69c5b3ada8ceee607ab24712783a2a581cf8b8eb5c88991fb49ce9",
+  "updatedAt": "2026-11-18T07:18:15.9970727+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Cached restore passed; correcting test analyzer error.",
-  "summary": "The next build stops at xUnit2031 in the new SSE test helper; tests remain unrun. A one-line predicate-overload correction is authorized, followed by quick source re-review. The production repair is unchanged; prior failures and integration gates remain.",
+  "headline": "Test analyzer correction reviewed; focused wire checks granted.",
+  "summary": "Both reviewers cleared the equivalent one-line test correction. A fresh same build/two-case run is granted with restored assets; prior failures remain retained. Integration and any actual model remain gated.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1224,6 +1224,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "One-line analyzer correction cleared",
+      "detail": "ec0e63ab/test79181A73; both re-reviews closed. Production unchanged; fresh same focused run granted. No broader execution/model."
+    },
     {
       "title": "Focused build found xUnit analyzer error",
       "detail": "61022terminal1: offline restore0/build1/testsUNRUN. xUnit2031 at299; one-line equivalent predicate correction authorized after evidence preservation. No model."
