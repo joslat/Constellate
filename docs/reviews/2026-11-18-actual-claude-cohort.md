@@ -122,3 +122,10 @@ Root authorizes only passing TestContext.Current.CancellationToken to that exist
 preserving synchronous opt-in rejection and all production behavior/case counts. Freeze/review
 the one-line delta before another same-scope grant; do not disable the analyzer or rerun silently.
 '
+One-line test-token repair6b2f71bcc8c6f93b2339d40ed924f8a0eaca4555 passes both quick
+changed-source reviews. It adds TestContext.Current.CancellationToken to the false-opt-in
+RunAsync assertion, preserving synchronous rejection and production behavior. Root verifies
+exact1insertion/1deletion, clean scope and testhashD6FE9B4F7C85D29CE07C281D807BECA96CA7B2DE5CBE59C9212784AFA3F5FF8B;
+other5 remainCEC. Twenty-two cases/broader368/1984/330 are still unrun criteria.
+Root grants one fresh same-scope build plus22focused cases, with all earlier RED evidence
+retained and no silent retry/restore/full suite/model/UI. Owner alone retains/polls the original.

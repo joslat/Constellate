@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "76499f09c3e53ec3aca523dfecfab358388c4b99d497dc0988d333bfbddf5b13",
-  "updatedAt": "2026-11-18T04:48:25.7167683+00:00",
+  "sourceFingerprint": "2b56260e00c81995037ed7149e96ade16990ea61f5924e63394bd7f86988356d",
+  "updatedAt": "2026-11-18T04:50:47.4860498+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "B8 App compiles; test-token analyzer fix remains.",
-  "summary": "The second B8 build compiles App, then stops on one xUnit analyzer error: an opt-in rejection assertion omits its cancellation token. No tests or native workflow/model/UI started. A one-line test fix is assigned with reviews before another focused run. Main remains the accepted1,962-test checkpoint; actual cohort and broader integration remain unrun.",
+  "headline": "B8 token fix reviewed; fresh focused run authorized.",
+  "summary": "Both reviews clear6b2f71b, a one-line test-token fix with production code unchanged. The owner has one fresh build and the same22focused cases; results are pending. Two earlier compile failures remain recorded and ran no tests. Main C15 stays accepted at1,962/0/0; actual cohort, native UI and broader integration remain unrun.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -395,7 +395,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "Second build compiles App; one xUnit1051 test-token omission stops App.Tests before execution. One-line test fix is assigned for re-review. All22candidate cases, actual cohort and broader1984 verification remain unrun; C15 baseline1962 unaffected.",
+          "detail": "One-line test-token fix6b2f71b passes both re-reviews. One fresh build/same22focused cases authorized; production unchanged, earlier RED evidence retained. No focused result or actual cohort yet; broader368/1984/330 are unrun criteria.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
@@ -1221,6 +1221,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Test-token fix cleared; same focused scope authorized",
+      "detail": "Both reviewers close the one-line6b2f71b delta. Production code and22case count are unchanged. Root verifies hashes and grants one fresh build/22focused cases while preserving both prior RED commands. No actual inference/UI/full-suite grant."
+    },
     {
       "title": "Second build reaches tests; one token omission stops compilation",
       "detail": "App compiles. App.Tests reports xUnit1051 at the false-opt-in assertion (build6.59s,0warnings/1error). No tests started. Preserve both RED cases, add the test token without changing behavior, and review the one-line delta before a same-scope run."
