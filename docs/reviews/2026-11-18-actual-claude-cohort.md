@@ -1067,3 +1067,31 @@ routing, original source inspection, genuine exact human composer and task-only 
 Stop/retain the first failure/non-story; no closed-owner reuse or merged attempts. The unchanged
 runner receives only mechanical source/proof/manifest/fresh-root substitutions; no extra
 reviewer round is needed for those bindings. No human words have yet been provided.
+## Fresh actual5 explicitly started
+
+Reviewedf066f2bf944c51b374f5d8d80ff20788665c5ae1 pushes0 to approved private main/[skip ci].
+Root mechanically checks exactly six unchanged-runner bindings and opens sole original61641:
+runner16723C6D737067C101C81758896395B17DAE40F0D8299C6D2322933D248E71DC,
+product6d24d6cb/proofC9AADD66/manifestC018F408/freshb8-actual-v5. Positive initial readiness
+isReadytrue/0starts/0results/WasUncertainfalse/UI=false. Root saves proof before publishing
+ONLY01-start for importer/control. Source execution, human words and Fixer remain unacknowledged.
+Retain this first outcome; previous actual owners remain closed and must not be reused.
+Actual5 reaches02 with2successful native writers/packets/writes and positive CLI/pipes/bridgeACK closure. Root reads all960importer/551control bytes, matches native Write and immutable digests (56b54a36.../22e27609...), saves agent-inspection proof and publishes only02-run-baseline. Source is unchanged; actual measurement pending. Original61641 remains held; no human or Fixer input.
+
+Actual5 baseline again records23/24missing17 at unchanged17/Before; original artifact56b54a36..., all receipt/canonical/projection confirmations true and independentControl24. Root saves measured proof and publishes only03-propose. This is the first outcome of the current source-versioned cohort, not a merged story. Original61641 stays held; no human approval/Fixer.
+
+## Actual5 Proposer succeeds; genuine human sentence requested
+
+Same original61641 reaches04-approve. Third actual native session succeeds, receives1rule packet,
+writes no files and closes CLI/pipes/bridge with positiveACK. HostResponseBuilt/canonical/
+projection confirmations aretrue; WasUncertain=false. InputNeeded candidate
+revision:47f96a30f30f453484c30a4621591e3d is committed/applied at94 and supported by exact failed
+checkobserved-17-before:15fca48ba2ed4c34866492f7d8d9fbd9; fresh export reaches101.
+The proposal remains an agent-inferred candidate, not a human-approved head.
+
+Root requests the user's exact correction sentence through the text question UI. This is the
+product's required human composer input, preserved verbatim, not a build approval. No04approval/
+05Fixer command is published. Original61641 remains held across the pause. Two read-only partial
+evidence audits use immutable proposed snapshots while waiting; they are not another advancement
+gate. Native turn/tail completeness and model understanding remain not reported.
+Read-only partial correctness audit finds no required issue: immutable proposed export101 binds r1at18→packet22→artifact36/check70; Proposer packet83 carries the sameR1 and candidate94 supports that exact check/artifact. No InputAnswered/Interaction/Fixer exists; three child/bridge closures are positive and the whole original owner remains intentionally open. This audit is not another advancement gate; genuine word handling proceeds when the requested reply arrives.
