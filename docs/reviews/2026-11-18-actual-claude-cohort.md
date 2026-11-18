@@ -331,3 +331,30 @@ minimal prompt scope, two meaningful negative cases and the proposed proportiona
 full affected Hooks suite plus33relevant App cases/build/startup/authoredreplay, anchored to
 the fresh1984 whole-solution baseline. Both final reviewers must accept that scope; a scoped
 pass will not be labelled a new whole-solution pass. No runtime/model grant accompanies this brief.
+
+## Read-back repair source reviewed; focused grant
+
+Recorder candidate9a535f45848cc3febf29e756f22bc4a4e5cf61de preserves3a3105a and changes
+exactly two existing files versus440a694 (42insertions/2deletions). Prompt CB862D355EEDAE4CBE9EB28EB3456770DCD474F3D55D66C60A6165E3BB6A0DE8
+requires a successful rule packet and explicit same-key read_decision after initial proposal.
+Fixer task-only input, guards, tools, Host, contracts, deadlines and permissions stay unchanged.
+Tests097A29E9D3EB9571AE2F3C0923B2E21F55FC49882B8459FED2A480898550EF81
+add Importer/Control negatives: successful ABI read and exact initial-head ACK precede an
+attempted Write with no packet, which is rejected without capture/delivery authority.
+Existing real-Host positive bootstrap cases are unchanged. A static xUnit2 compatibility risk
+was caught before execution and corrected by one default token line; no build RED is claimed.
+
+Both independent source/design reviews and the one-line re-reviews close without findings.
+The proposed proportional QA scope is accepted by both. Draft-verifier review found three
+required pre-execution defects: missing backslash normalization, unescaped build-summary
+parentheses, and omission of hidden TRX enumeration. Root fixes these and the literal App-class
+filter; both re-reviews close at verifier89215102497A2FB40314D84706ABDFA9F59AAD841E5BF8959B5ABB476BB6D71F.
+No product guard is weakened. Draft source/commit/run/name pins remain unfilled and unexecuted.
+
+Root grants ONE normal-owner Release Hooks.Tests build without restore, then ONLY the6focused
+new-negative/definite-absence/real-Host-bootstrap cases, no rebuild/restore/retry/scheduling or
+deadline override, normal console, unique TRX and existing five-minute no-dump hang guard.
+The author retains and polls its original runtime through terminal; Root does not adopt it.
+Preserve exact6identities/counters and both source hashes. A missing cache/build error stops
+before tests and is retained. No full suite, model or native UI grant. All actual45276 evidence
+and uncertainty remain; whole1986 is an unrun expectation, not a reported result.
