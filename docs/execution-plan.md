@@ -68,7 +68,8 @@ Root original28229 now verifies that complete source:324 frozen paths with only 
 two-file delta from the prior323 set. Offline cached restore, clean Release build and zero-model
 headless startup exit0; complete solution tests are active. App now reports TimeoutException in
 BaselineGenerationTests.AssertionFailureDuringHeldCloseRetainsWorkspaceUntilOriginalTasksActuallyDrain
-at line115, waiting10seconds for fixture handoff. No final App/solution aggregate exists yet;
+at line115, waiting10seconds for fixture handoff. App is now terminal343passed/1failed; six
+completed suites total757passed/1failed/0other. The whole-solution aggregate remains pending;
 authored replay will not run if tests fail. Root retains original28229 and freezes product/test
 source. Read-only diagnosis finds this guard includes real startup/importer admission/initial
 close, and an early scenario fault can be masked by an unsignalled handoff. Cleanup still joins

@@ -796,3 +796,8 @@ publication plus task states at failure. No paths, credentials or raw exception 
 needed. If real setup is then measured beyond10seconds, move the behavior-specific observation
 budget after positively completed setup; do not blindly enlarge deadlines. No production or
 test source is edited while this complete verification is live. C15/policy acceptance remains open.
+
+Root subsequently parses all six completed TRX files:Fixture61/App343passed+1failed/Budget72/
+Checks31/Contracts249/Memory1scaffold, total757Passed/1Failed/0other. The App verdict is now
+terminal; the whole original28229 remains live through Host and subsequent projects. These
+partial totals do not replace the last complete1933 baseline, and no replay or acceptance follows.
