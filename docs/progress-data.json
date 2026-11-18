@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "1235158cd8aded1cf4661341b4b1ef6a5d4116e231496e87fb46a43d0dd45c21",
-  "updatedAt": "2026-11-18T00:53:45.2671469+00:00",
+  "sourceFingerprint": "7132edf12c65cf08471393cfc97d37141dbf25ad0fa0277b99a6a3530836bef4",
+  "updatedAt": "2026-11-18T01:04:45.1176808+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Store failures hold C15 verification.",
-  "summary": "The four-thread Store experiment passed all 215 cases; the default rerun had 203 passed and 12 Git timeout failures. The minimal Store-only runner configuration now closes both source reviews. Its build and focused checks will confirm JSON loading without thread-count overrides; full integration and replay follow. This establishes a passing condition, not the earlier cause or a reliability guarantee. C15 stays open; last complete green baseline is 1,933 tests and the actual live workflow remains pending.",
+  "headline": "C15: complete integrated verification is running.",
+  "summary": "The Store-only runner candidate is reviewed, its JSON loading is verified, and it is integrated on Main. The complete 324-file source is now under verification: cached restore, Release build and zero-model startup pass; solution tests are running, then authored replay if they pass. The earlier 55/12 Store failures remain recorded; the four-thread experiment passed all 215 cases. C15 acceptance is pending. Last complete green baseline: 1,933 tests; the actual live workflow remains next.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -143,7 +143,7 @@
     {
       "task": "C15",
       "title": "Record actual Claude lifecycle and exact source",
-      "reason": "Finish C15 technical acceptance by resolving Store verification: complete the reviewed 215-case resource experiment, then any justified reviewed repair/policy and whole integrated checks with authored replay. App, controlled roles and the inspected actual writer have separate accepted evidence. The actual four-session cohort follows C15."
+      "reason": "Finish C15 technical acceptance: the 215-case resource experiment and focused JSON qualification pass, both policy source reviews close, and Main now runs complete integrated checks and authored replay. Await its terminal proof and final audits before accepting the policy/C15. The actual four-session cohort follows."
     },
     {
       "task": "B8",
@@ -160,12 +160,12 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "The default Store rerun has 203 passed and 12 Git timeout failures. The four-thread experiment passes the same 215 cases with unchanged source and binaries. Candidate runner configuration 8f5659af closes both source reviews; effective-JSON and full integrated checks remain. Full portable B7 and the original hosted incident stay open.",
+      "summary": "The four-thread experiment passes all 215 Store cases; default failures remain recorded. The Store-only JSON policy closes both reviews and focused loading checks, then integrates on Main5ea6f4e. Complete integrated verification is active; policy acceptance remains pending. Full portable B7 and the original hosted incident stay open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Source reviews close for the two-file runner candidate after all 215 cases pass the four-thread experiment. The focused JSON-loading qualification and complete Main checks/replay remain; default failures and proof-gap repairs are retained. Full portable acceptance and the original hosted incident remain open.",
+        "correctness": "Source reviews close and Root verifies the focused JSON-loading qualification: build0,2Passed,effective4,no scheduling CLI override. Main complete checks/replay remain active; default failures and verifier repairs stay recorded. Full portable acceptance and the original hosted incident remain open.",
         "design": "Both source reviews accept minimal assembly-local JSON/copy placement as a bounded native-fixture budget. Parallel collections, assertions and product deadlines remain unchanged. Full runtime/integration evidence still gates policy adoption; no causal or optimality claim is made.",
-        "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
+        "report": "reviews/2026-11-17-claude-capture.md"
       },
       "tasks": [
         {
@@ -652,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Combined6fefdae retains 1,902 passed/55 failed and replay unrun. Default Store24286 finishes203/12/0; four-thread14139 passes215/0/0 with peak4/exact215identities/323sourcepaths/3binaries stable. Candidate8f5659af changes only Store runnerJSON/csproj; both source reviews close. Owner has build/focused-test slot to prove JSON4 without CLI overrides. Full Main tests/replay still gate policy/C15 acceptance; actual cohort waits.",
+          "detail": "Store experiment14139 passes215/0/0; candidate8f5659af closes both source reviews and owner55551 build/focused2/JSON4 checks. Root verifies evidence and integrates exact2files on Main5ea6f4e. Original28229 now checks324frozenpaths:restore/build/startup0,fulltestsactive,replayfollows. Earlier combined1,902/55 and default203/12 remain retained. No policy/C15 acceptance until terminal integrated proof/final audits; actual cohort waits.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Runner configuration qualifies and integrates; full verification starts",
+      "detail": "Owner55551 terminal0:build0warnings/errors,2individualPassed,effective4 from byte-identicalJSON with diagnostic-only CLI,2sourcehashes stable. Root independently verifies and integrates candidate8f5659af as5ea6f4e. Original28229 freezes324paths/onlyreviewed2filedelta;offline restore/build/zero-modelstartup0,fullsolutiontestsactive,replayconditional. Policy/C15 acceptance pending; no pooled component total."
+    },
     {
       "title": "Minimal Store runner candidate closes both source reviews",
       "detail": "Candidate8f5659af: exactly2files/5insertions; JSON7A475B6A/csproj458EA691. No required correctness/design findings. Store owner receives sole build/focused2case slot, with diagnostic messages only and no CLI thread/collection override, to prove the copied JSON supplies4. Full integration/replay remain before policy/C15 adoption; no product C#, assertions or global settings changed."

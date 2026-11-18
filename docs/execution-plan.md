@@ -58,11 +58,18 @@ optimal bound, reliability guarantee or causal explanation of the earlier failur
 A minimal Store-only runner-policy candidate is frozen at8f5659af in the owned Store worktree,
 fresh branchtrack/store-test-resource-budget from Main4f583ad; old973d9fc branch is preserved.
 Exactly two files/five insertions add xunit.runner.json and its Store test-csproj copy item.
-Both independent source reviews close without required findings. The Store owner now has the
-sole build/focused-test slot to prove copied JSON supplies4 without CLI thread overrides.
-That runtime qualification and complete Main integration/replay remain required before
-policy/C15 acceptance. No product C#, assertion, contract or global runner setting changes;
-the actual four-session cohort remains behind C15.
+Both independent source reviews close without required findings. Owner original55551 is now
+terminal0: Release build0warnings/errors/no restore, both existing focused cases Passed, copied
+JSON byte-identical and effective4 confirmed with diagnostic-only CLI options. Root independently
+parses the outcomes, source/output hashes, unchanged source and original exits; the slot releases.
+
+Candidate integrates on Main5ea6f4e with exactly the two reviewed files and matching hashes.
+Root original28229 now verifies that complete source:324 frozen paths with only the reviewed
+two-file delta from the prior323 set. Offline cached restore, clean Release build and zero-model
+headless startup exit0; complete solution tests are active, authored replay follows only if they
+pass. Evidence is .relate/claude-capture/integrated-policy-v1. Complete Main proof and final audits
+still gate policy/C15 acceptance. No product C#, assertion, contract or global runner setting
+changes; the actual four-session cohort remains behind C15.
 
 The result-verifier review caught and repaired two proof gaps: duplicated manifest paths could
 hide omitted source, and three theory rows share a truncated display name. Refrozen verifier

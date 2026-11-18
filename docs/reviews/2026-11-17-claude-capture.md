@@ -743,3 +743,29 @@ Require both individual Passed outcomes, effective parallel-on[4threads], stable
 source and original terminal ownership. Minimal offline cached restore is allowed only if
 assets are missing, with the initial failure retained. Full Main checks/replay still follow;
 no permanent policy or C15 acceptance is inferred from source review or focused qualification.
+
+Owner qualification original55551 is terminal exit0 and releases its runtime slot. Private
+evidence is .worktrees/store/.relate/store-policy-qualification-v1-4873e673. One Release build
+finishes in1.96s/0warnings/errors with no restore needed. Both exact focused cases individually
+pass (1.606s/12.578s), console total13.786s,0failed/skipped. Source/output JSON digest is
+7A475B6A; both reviewed source hashes agree before/after/current. The exact command supplies
+only xUnit.DiagnosticMessages=true; diagnostic output confirms parallel-on[4threads]. Root
+independently parses all three exit files, both TRX results/names/counters, command/config
+evidence, copied file bytes and reviewed source hashes. This proves effective JSON loading only.
+
+Root cherry-picks the exact reviewed two-file candidate onto clean Main as
+5ea6f4ef99dff97d4f651b631adadd79188fecd1. Both resulting source hashes match the candidate.
+The original default and four-thread binary manifests also compare equal; changed scheduling
+did not hide a binary difference. No product C#, test case/assertion, contract or global setting
+changes. This is integration of a candidate policy, not acceptance before the full gate.
+
+Root original28229 now runs the complete integrated verification in a fresh owner-private
+.relate/claude-capture/integrated-policy-v1. Its saved run-verification.ps1 records324 unique
+source/config paths and byte copies. Root independently compares the new manifest against the
+prior323 anchor: only the reviewed test csproj and new runner JSON differ. Offline cached App
+graph restore, Release solution build and actual-native-path zero-model headless startup all
+exit0. Complete solution tests run with -m:1, the same five-minute no-dump hang guard and only
+xUnit.DiagnosticMessages=true; no CLI scheduling override substitutes for JSON. Authored Passing
+replay follows only if all tests pass. Same-owner post hashes and stage exits are retained at
+terminal. No new whole-solution pass, causal repair, policy/C15 sign-off, actual four-session
+story or current native other-OS/UI acceptance is inferred while that original is active.
