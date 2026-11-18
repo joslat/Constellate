@@ -7,6 +7,44 @@ namespace Constellate.Mind.Host.Tests;
 public sealed class RecordingReplayTests
 {
     [Fact]
+    public async Task AppliedHandoverHistoryRestoresOnlyItsRecordedRoleWhileRawAndAuthoredStayRaw()
+    {
+        var request = Event(1, SceneKind.HandoffRequested, new
+        {
+            handoverProtocol = "handover-v1", Handoff = new
+            {
+                id = "handoff:1", task = "task", goal = "Resume the selected task.", from = "source", to = "recipient", targetHarness = "ClaudeCode",
+                Git = new { repository = "repo:1", folder = "checkout", branch = "main", commit = new string('a', 40), dirty = false, dirtyOverride = false },
+                note = "", transcript = (object?)null
+            }
+        }) with { SourceId = "host:handoff-request:1", Session = "source", How = Observed.Observed };
+        var context = Event(2, SceneKind.ToolReturned, new { handoverProtocol = "handover-v1", tool = "read_handover", Handoff = new { id = "handoff:1" },
+            requiredKeys = Array.Empty<string>(), basis = "tool returned" }) with { SourceId = "host:handoff-context:1", Session = "recipient", Harness = HarnessId.ClaudeCode, How = Observed.Observed };
+        var continued = Event(3, SceneKind.SessionContinued, new { handoverProtocol = "handover-v1", Handoff = new { id = "handoff:1" },
+            Context = new { sourceId = context.SourceId }, Packets = Array.Empty<object>(), basis = "tool returned" })
+            with { SourceId = "host:handoff-continued:1", Session = "recipient", Harness = HarnessId.ClaudeCode, How = Observed.Observed };
+        foreach (var observed in new[] { request, context, continued })
+        {
+            var port = new ReplayPort();
+            Assert.Equal(ProjectionDisposition.Applied, Assert.Single(await RecordingReplay.LoadRecordedAsync(port, "workspace", [Record(observed, ProjectionDisposition.Applied)])).Metadata.Projection);
+            Assert.Equal("constellate-handover", Assert.Single(port.Calls).Context.SourceOwner);
+            Assert.True(port.Calls[0].Context.Capabilities.HasFlag(EventCapabilities.Bootstrap));
+            Assert.False(port.Calls[0].Context.Capabilities.HasFlag(EventCapabilities.ComposerWords));
+            foreach (var recorded in new[] { false, true })
+            {
+                var restricted = new ReplayPort();
+                var result = recorded ? await RecordingReplay.LoadRecordedAsync(restricted, "workspace", [Record(observed, ProjectionDisposition.RawOnly)]) :
+                    await RecordingReplay.LoadAuthoredAsync(restricted, "workspace", [observed]);
+                Assert.Equal(ProjectionDisposition.RawOnly, Assert.Single(result).Metadata.Projection);
+            }
+            var invalid = new ReplayPort();
+            await Assert.ThrowsAsync<MindStoreException>(() => RecordingReplay.LoadRecordedAsync(invalid, "workspace",
+                [Record(observed with { SourceId = "external:impossible" }, ProjectionDisposition.Applied)]));
+            Assert.Empty(invalid.Calls);
+        }
+    }
+
+    [Fact]
     public async Task AppliedRecordedResetBalanceRestoresWithoutUpgradingRawOrAuthoredInput()
     {
         var at = DateTimeOffset.UnixEpoch;

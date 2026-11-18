@@ -1,0 +1,248 @@
+using System.Text.Json;
+using Constellate.Contracts;
+using Constellate.Store.Relate;
+
+namespace Constellate.Mind.Host;
+
+public enum HandoffPhase { Available, Prepared, Authorized, LaunchAdmitted, RecipientStarted, ContextIssued, ReadConfirmed }
+public sealed record HandoffStatus(string? Id, HandoffPhase Phase, bool RecipientEnded, bool OwnerClosed);
+public sealed record HandoffPacket(string Key, string Id);
+public sealed record HandoffContext(JsonElement Handoff, string WorkingDirectory, string ContextSourceId, IReadOnlyList<string> RequiredKeys);
+
+/// <summary>Immutable captured App action. It is not a process-start or recipient-delivery fact.</summary>
+public sealed class HandoffAttempt
+{
+    internal HandoffService Owner { get; }
+    internal SceneEvent Request { get; }
+    internal HandoffGitStamp Git { get; }
+    public string Id => Details.GetProperty("id").GetString()!;
+    public JsonElement Details => Request.Payload.GetProperty("Handoff");
+    public string SourceSession => Request.Session!;
+    public string RecipientSession => Details.GetProperty("to").GetString()!;
+    public DateTimeOffset CapturedAt => Request.At;
+    internal HandoffAttempt(HandoffService owner, SceneEvent request, HandoffGitStamp git) { Owner = owner; Request = request; Git = git; }
+    public override string ToString() => "One captured hand-over action";
+}
+
+/// <summary>App-owned authorization and recipient reads. No method that starts/confirms a hand-over is mapped to a transport.</summary>
+public sealed class HandoffService : IAsyncDisposable
+{
+    internal const string Owner = "constellate-handover";
+    private readonly IMindStore store;
+    private readonly string workspace;
+    private readonly HandoffConfiguration configuration;
+    private readonly SourceRegistration recipient;
+    private readonly Dictionary<string, HarnessId> sources;
+    private readonly object sync = new();
+    private readonly SemaphoreSlim serial = new(1, 1);
+    private readonly CancellationTokenSource lifetime = new();
+    private readonly List<Task> operations = [];
+    private HandoffAttempt? current;
+    private RecordedEvent? authorization;
+    private SceneEvent? startedEvent;
+    private SceneEvent? endedEvent;
+    private SceneEvent? contextEvent;
+    private SceneEvent? continuationEvent;
+    private HandoffContext? context;
+    private RecordedEvent? confirmation;
+    private bool admitted, started, contextIssued, ended, closed;
+    private Task? shutdown;
+
+    internal HandoffService(IMindStore store, string workspace, HandoffConfiguration configuration, IReadOnlyList<SourceRegistration> registrations)
+    {
+        this.store = store; this.workspace = workspace; this.configuration = configuration;
+        configuration.Validate(registrations);
+        recipient = registrations.Single(source => source.Owner == configuration.RecipientOwner);
+        sources = configuration.SourceSessions.ToDictionary(id => id,
+            id => registrations.First(source => source.Session == id && source.CanUseTools).Harness, StringComparer.Ordinal);
+    }
+
+    public HandoffStatus Status
+    {
+        get { lock (sync) return new(current?.Id, confirmation is not null ? HandoffPhase.ReadConfirmed : contextIssued ? HandoffPhase.ContextIssued :
+            started ? HandoffPhase.RecipientStarted : admitted ? HandoffPhase.LaunchAdmitted : authorization is not null ? HandoffPhase.Authorized :
+            current is not null ? HandoffPhase.Prepared : HandoffPhase.Available, ended, closed); }
+    }
+    public HandoffContext? IssuedContext { get { lock (sync) return contextIssued ? context : null; } }
+    internal bool IsRecipient(SourceRegistration caller) => ReferenceEquals(caller, recipient);
+
+    public Task<HandoffAttempt> CaptureAsync(string sourceSession, string exactNote, bool allowDirty = false, CancellationToken ct = default) => Run(async token =>
+    {
+        if (current is not null) throw Conflict("This owner's captured action is retained; reopen to prepare another.");
+        if (!sources.TryGetValue(sourceSession, out var sourceHarness)) throw Forbidden();
+        if (!configuration.SourceIsQuiescent(sourceSession)) throw Conflict("The owned source still has work in flight.");
+        ArgumentNullException.ThrowIfNull(exactNote);
+        var stamp = await HandoffGitStamp.CaptureAsync(configuration.Checkout, allowDirty, token).ConfigureAwait(false);
+        var id = "handoff:" + Guid.NewGuid().ToString("N");
+        var observed = Event(SceneKind.HandoffRequested, sourceSession, sourceHarness, stamp.ObservedAt, "handoff-request", id,
+            new { handoverProtocol = "handover-v1", Handoff = new { id, task = configuration.TaskId, goal = configuration.Goal,
+                from = sourceSession, to = recipient.Session, targetHarness = recipient.Harness.ToString(), Git = stamp.ToPayload(), note = exactNote,
+                transcript = (object?)null } });
+        var attempt = new HandoffAttempt(this, observed, stamp);
+        lock (sync) { Publish(token); current = attempt; }
+        return attempt;
+    }, ct);
+
+    public Task<RecordedEvent> AuthorizeAsync(HandoffAttempt attempt, CancellationToken ct = default) => Run(async token =>
+    {
+        RequireCurrent(attempt);
+        if (authorization is not null) return authorization;
+        var saved = await RecordAsync(attempt.Request, EventCapabilities.Handovers, token).ConfigureAwait(false);
+        lock (sync) { Publish(token); authorization = saved; }
+        return saved;
+    }, ct);
+
+    /// <summary>One launch admission after confirmed authorization and fresh Git/source checks. Never starts a process.</summary>
+    public Task AdmitLaunchAsync(HandoffAttempt attempt, CancellationToken ct = default) => Run(async token =>
+    {
+        RequireCurrent(attempt);
+        if (authorization is null) throw Forbidden();
+        if (admitted) throw Conflict("The original launch admission is already consumed.");
+        if (!configuration.SourceIsQuiescent(attempt.SourceSession)) throw Conflict("The owned source still has work in flight.");
+        await attempt.Git.RevalidateAsync(token).ConfigureAwait(false);
+        if (!configuration.SourceIsQuiescent(attempt.SourceSession)) throw Conflict("The owned source still has work in flight.");
+        lock (sync) { Publish(token); admitted = true; }
+        return true;
+    }, ct);
+
+    /// <summary>Trusted owner callback after positive native process start, before sending the task id.</summary>
+    public Task<RecordedEvent> ObserveStartedAsync(HandoffAttempt attempt, DateTimeOffset observedAt, CancellationToken ct = default) => Run(async token =>
+    {
+        RequireCurrent(attempt);
+        if (!admitted || observedAt == default) throw Forbidden();
+        if (startedEvent is not null && !startedEvent.At.EqualsExact(observedAt)) throw Conflict("The original start capture is immutable.");
+        startedEvent ??= Event(SceneKind.SessionStarted, recipient.Session!, recipient.Harness, observedAt, "handoff-start", attempt.Id,
+            new { role = "Handoff recipient", Task = new { id = configuration.TaskId } });
+        var saved = await RecordAsync(startedEvent, EventCapabilities.Lifecycle, token).ConfigureAwait(false);
+        lock (sync) { Publish(token); started = true; }
+        return saved;
+    }, ct);
+
+    /// <summary>Trusted owner callback for an actually observed exit; absence of this fact stays unreported.</summary>
+    public Task<RecordedEvent> ObserveEndedAsync(HandoffAttempt attempt, DateTimeOffset observedAt, CancellationToken ct = default) => Run(async token =>
+    {
+        RequireCurrent(attempt);
+        if (!started || observedAt == default) throw Forbidden();
+        if (endedEvent is not null && !endedEvent.At.EqualsExact(observedAt)) throw Conflict("The original exit capture is immutable.");
+        endedEvent ??= Event(SceneKind.SessionEnded, recipient.Session!, recipient.Harness, observedAt, "handoff-end", attempt.Id, new { });
+        var saved = await RecordAsync(endedEvent, EventCapabilities.Lifecycle, token).ConfigureAwait(false);
+        lock (sync) { Publish(token); ended = true; }
+        return saved;
+    }, ct);
+
+    internal Task<object> CallAsync(SourceRegistration caller, string name, JsonElement arguments, CancellationToken ct) => Run<object>(async token =>
+    {
+        if (!IsRecipient(caller) || authorization is null || !started || ended) throw Forbidden();
+        if (name == "read_handover")
+        {
+            WireInput.Object(arguments, "task");
+            if (WireInput.Text(arguments, "task") != configuration.TaskId) throw Forbidden();
+            if (context is null)
+            {
+                var decisions = await store.ListDecisionsAsync(configuration.TaskId, token).ConfigureAwait(false);
+                var keys = decisions.Select(decision => decision.Key).Order(StringComparer.Ordinal).ToArray();
+                if (keys.Length > ContractLimits.MaxPacketRevisions || keys.Distinct(StringComparer.Ordinal).Count() != keys.Length)
+                    throw Conflict("The task rule scope cannot be represented by one bounded context.");
+                contextEvent = Event(SceneKind.ToolReturned, recipient.Session!, recipient.Harness, DateTimeOffset.UtcNow, "handoff-context", current!.Id,
+                    new { handoverProtocol = "handover-v1", tool = "read_handover", Handoff = new { id = current.Id }, requiredKeys = keys, basis = "tool returned" });
+                context = new(current.Details, current.Git.Checkout, contextEvent.SourceId, Array.AsReadOnly(keys));
+            }
+            await RecordAsync(contextEvent!, EventCapabilities.Handovers, token).ConfigureAwait(false);
+            lock (sync) { Publish(token); contextIssued = true; }
+            return context!;
+        }
+        if (name != "read_decision") throw Forbidden();
+        WireInput.Object(arguments, "key"); var key = WireInput.Text(arguments, "key");
+        if (!contextIssued || !context!.RequiredKeys.Contains(key, StringComparer.Ordinal)) throw Forbidden();
+        return await store.ReadDecisionAsync(new(workspace, recipient.Session!), key, token).ConfigureAwait(false);
+    }, ct);
+
+    /// <summary>Only the trusted owner supplies results already correlated with native context and canonical packets. No protocol route.</summary>
+    public Task<RecordedEvent> ConfirmNativeReadsAsync(HandoffAttempt attempt, string observedContextSourceId,
+        IReadOnlyList<HandoffPacket> observedPackets, CancellationToken ct = default)
+    {
+        var packets = observedPackets.Select(packet => new HandoffPacket(packet.Key, packet.Id)).OrderBy(packet => packet.Key, StringComparer.Ordinal).ToArray();
+        return Run(async token =>
+        {
+            RequireCurrent(attempt);
+            if (!started || !contextIssued || observedContextSourceId != context!.ContextSourceId ||
+                !packets.Select(packet => packet.Key).SequenceEqual(context.RequiredKeys, StringComparer.Ordinal)) throw Forbidden();
+            var payload = new { handoverProtocol = "handover-v1", Handoff = new { id = attempt.Id }, Context = new { sourceId = observedContextSourceId },
+                Packets = packets.Select(packet => new { key = packet.Key, id = packet.Id }).ToArray(), basis = "tool returned" };
+            var candidate = Event(SceneKind.SessionContinued, recipient.Session!, recipient.Harness, DateTimeOffset.UtcNow,
+                "handoff-continued", attempt.Id, payload);
+            if (continuationEvent is not null && continuationEvent.Payload.GetRawText() != candidate.Payload.GetRawText())
+                throw Conflict("The original native receipt capture is immutable.");
+            continuationEvent ??= candidate;
+            if (confirmation is not null) return confirmation;
+            var saved = await RecordAsync(continuationEvent, EventCapabilities.Handovers, token).ConfigureAwait(false);
+            lock (sync) { Publish(token); confirmation = saved; }
+            return saved;
+        }, ct);
+    }
+
+    private SceneEvent Event(SceneKind kind, string session, HarnessId harness, DateTimeOffset at, string identityKind, string id, object payload)
+    {
+        var observed = new SceneEvent(0, MindDispatcher.StableIdentity(identityKind, workspace, id), at, workspace, session, harness,
+            kind, Observed.Observed, JsonSerializer.SerializeToElement(payload));
+        SceneEventValidation.ValidatePayload(observed); return observed;
+    }
+    private async Task<RecordedEvent> RecordAsync(SceneEvent observed, EventCapabilities capability, CancellationToken ct)
+    {
+        var saved = await store.RecordAsync(observed, new(workspace, observed.Session, observed.Harness, Owner, Observed.Observed,
+            capability | EventCapabilities.HostIdentity), ct).ConfigureAwait(false);
+        if (saved.Metadata.Projection != ProjectionDisposition.Applied || saved.Metadata.Export != ExportStatus.NotApplicable ||
+            string.IsNullOrWhiteSpace(saved.Receipt.Id) || saved.Receipt.Id.Length > ContractLimits.MaxIdentifierLength ||
+            saved.Receipt.Workspace != workspace || saved.Receipt.SourceId != observed.SourceId || saved.Receipt.Seq != saved.Event.Seq ||
+            saved.Event.Seq <= 0 || saved.Event.SourceId != observed.SourceId || !saved.Event.At.EqualsExact(observed.At) ||
+            SceneEventJson.CanonicalContent(saved.Event, saved.Event.How) != SceneEventJson.CanonicalContent(observed, observed.How))
+            throw new MindStoreException(MindStoreError.DataIntegrityError, "The hand-over receipt does not match its captured fact.");
+        return saved;
+    }
+    private void RequireCurrent(HandoffAttempt attempt)
+    { if (!ReferenceEquals(attempt.Owner, this) || !ReferenceEquals(attempt, current)) throw Forbidden(); }
+    private void Publish(CancellationToken ct)
+    { ct.ThrowIfCancellationRequested(); ObjectDisposedException.ThrowIf(closed, this); }
+    private Task<T> Run<T>(Func<CancellationToken, Task<T>> operation, CancellationToken ct)
+    {
+        lock (sync)
+        {
+            Publish(ct);
+            var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var original = Task.Run(async () =>
+            {
+                await gate.Task.ConfigureAwait(false);
+                using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, lifetime.Token);
+                await serial.WaitAsync(linked.Token).ConfigureAwait(false);
+                try
+                {
+                    var result = await operation(linked.Token).ConfigureAwait(false);
+                    lock (sync) { Publish(linked.Token); return result; }
+                }
+                finally { serial.Release(); }
+            });
+            operations.Add(original); gate.SetResult(); return original;
+        }
+    }
+    public ValueTask DisposeAsync()
+    {
+        lock (sync)
+        {
+            if (shutdown is not null) return new(shutdown);
+            closed = true; var originals = operations.ToArray();
+            shutdown = Task.Run(async () =>
+            {
+                try { await lifetime.CancelAsync().ConfigureAwait(false); }
+                finally
+                {
+                    try { await Task.WhenAll(originals).ConfigureAwait(false); }
+                    catch (Exception error) when (error is not OutOfMemoryException) { /* Original operation outcomes stay with their callers. */ }
+                    finally { lifetime.Dispose(); serial.Dispose(); }
+                }
+            });
+            return new(shutdown);
+        }
+    }
+    private static MindStoreException Forbidden() => new(MindStoreError.Forbidden, "Hand-over is unavailable in this scope or state.");
+    private static MindStoreException Conflict(string message) => new(MindStoreError.Conflict, message);
+}

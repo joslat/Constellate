@@ -13,7 +13,8 @@ internal sealed class TestStore(RelateProcess process, RelateMindStore store, st
     public string BinaryPath { get; } = binaryPath;
     public SharedMindSourceBinding? Binding { get; } = binding;
 
-    public static async Task<TestStore> StartAsync(bool replay = false, bool bootstrap = false, bool export = false, bool deferExport = false)
+    public static async Task<TestStore> StartAsync(bool replay = false, bool bootstrap = false, bool export = false, bool deferExport = false,
+        WorkspaceBootstrap? bootstrapMetadata = null)
     {
         var root = TestCheckout();
         var binary = ResolveBinaryPath();
@@ -24,7 +25,7 @@ internal sealed class TestStore(RelateProcess process, RelateMindStore store, st
         {
             var binding = repository is null ? null : await repository.BindAsync(binary);
             process = await RelateProcess.StartAsync(new(binary, Path.Combine(directory, ".relate", "store")));
-            var metadata = bootstrap ? new WorkspaceBootstrap("Checkpoint Lab", [new("resume-import", "Recover rows")], [new(HarnessId.Copilot, "GitHub Copilot")]) : null;
+            var metadata = bootstrapMetadata ?? (bootstrap ? new WorkspaceBootstrap("Checkpoint Lab", [new("resume-import", "Recover rows")], [new(HarnessId.Copilot, "GitHub Copilot")]) : null);
             var store = await RelateMindStore.OpenAsync(process.Driver, new("checkpoint-lab", replay, binding?.MindDirectory, export && !deferExport ? binary : null, metadata, binding));
             if (binding is not null) await store.ReconcileMindAsync(await binding.CaptureAsync(), new(binding.Identity, 0), default);
             return new(process, store, directory, binary, repository, binding);

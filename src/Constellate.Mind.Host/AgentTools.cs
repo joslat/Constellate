@@ -18,6 +18,13 @@ internal static class AgentTools
             ["key", "text", "evidence"], false)
     ];
 
+    public static readonly Tool[] HandoffDefinitions =
+    [
+        Create("read_handover", "Read this recipient's explicitly authorized task goal, exact note and context; records context issuance, not a rule packet.",
+            """{"task":{"type":"string","minLength":1,"maxLength":256}}""", ["task"], false),
+        Definitions.Single(tool => tool.Name == "read_decision")
+    ];
+
     private static Tool Create(string name, string description, string properties, string[] required, bool readOnly)
     {
         return new Tool

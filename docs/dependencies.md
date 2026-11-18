@@ -80,8 +80,10 @@ F5, D15 and F9 are accepted; F9 is committed/pushed at c6924ad with current inte
 checks, build/authored replay and both final audits. The next sole package is
 [B9/F6/D7 hand-over](tracks/B-user-started-handover.md), starting with contract/adapter analysis
 before dependent implementation. HO1 is now accepted after385 contract cases and both audits.
-B9's Git/Host/Store foundation comes first; the explicitly added C21 exposes the missing native
-task adapter before D7. F6 is its pure policy counterpart, not an automatic transfer. F9 preserves the entered count's basis/date and the host-only
+B9's Git/Host/Store foundation is now accepted with42 Store/Git and104 Host cases, both final
+audits, clean solution build and authored no-UI replay. C21's separate native task adapter is
+next before F6/D7; the budget phase stays active. F6 is its pure policy counterpart, not an
+automatic transfer. F9 preserves the entered count's basis/date and the host-only
 Relate writer; it is not an implicit reset action. Optional Codex reset spending
 remains F7 with its original cut priority. Memory/presence remain gated on this phase's exit.
 

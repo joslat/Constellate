@@ -7,13 +7,16 @@ using Constellate.Mind;
 namespace Constellate.Mind.Host;
 
 /// <summary>One protocol-independent dispatcher shared by HTTP and the official MCP SDK.</summary>
-public sealed class MindDispatcher(IMindStore store, string workspace)
+public sealed class MindDispatcher(IMindStore store, string workspace, HandoffService? handoffs = null)
 {
     public async Task<object> CallAsync(SourceRegistration caller, string name, JsonElement arguments, CancellationToken ct)
     {
         if (!caller.CanUseTools || caller.Session is null)
             throw new MindStoreException(MindStoreError.Forbidden, "This source cannot call agent tools.");
         ct.ThrowIfCancellationRequested();
+        if (handoffs?.IsRecipient(caller) == true)
+            return await handoffs.CallAsync(caller, name, arguments, ct);
+        if (name == "read_handover") throw new MindStoreException(MindStoreError.Forbidden, "Hand-over is unavailable in this scope.");
         var session = new SessionRef(workspace, caller.Session);
         switch (name)
         {

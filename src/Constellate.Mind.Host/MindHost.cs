@@ -23,15 +23,16 @@ public sealed class MindHost : IAsyncDisposable
     public Uri Address { get; }
     public ComposerService Composer { get; }
     public EnteredResetBalanceService ResetBalances { get; }
+    public HandoffService? Handoffs { get; }
     private readonly EvidenceReadObservations evidenceReads;
     private readonly ClaudeSubagentObservations subagents;
     private readonly WorktreeObservations worktrees;
     /// <summary>Bounded historical MCP response construction facts; no client-receipt or durable-replay claim.</summary>
     public EvidenceReadSnapshot EvidenceReads => evidenceReads.Snapshot();
 
-    private MindHost(WebApplication application, Uri address, ComposerService composer, EnteredResetBalanceService resetBalances, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents, WorktreeObservations worktrees)
+    private MindHost(WebApplication application, Uri address, ComposerService composer, EnteredResetBalanceService resetBalances, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents, WorktreeObservations worktrees, HandoffService? handoffs)
     {
-        _application = application; Address = address; Composer = composer; ResetBalances = resetBalances; this.evidenceReads = evidenceReads; this.subagents = subagents; this.worktrees = worktrees;
+        _application = application; Address = address; Composer = composer; ResetBalances = resetBalances; this.evidenceReads = evidenceReads; this.subagents = subagents; this.worktrees = worktrees; Handoffs = handoffs;
     }
 
     public static async Task<MindHost> StartAsync(IMindStore store, MindHostOptions options, CancellationToken ct = default)
@@ -50,27 +51,35 @@ public sealed class MindHost : IAsyncDisposable
             server.Listen(IPAddress.Loopback, options.Port);
             server.Limits.MaxRequestBodySize = ContractLimits.MaxIngressBytes;
         });
-        var dispatcher = new MindDispatcher(store, options.Workspace);
+        var handoffs = options.Handoff is null ? null : new HandoffService(store, options.Workspace, options.Handoff, sources);
+        var dispatcher = new MindDispatcher(store, options.Workspace, handoffs);
         var subagents = new ClaudeSubagentObservations(store, dispatcher, options.Workspace, sources);
         var evidenceReads = new EvidenceReadObservations();
         var helpers = new HelperAdapter(store, dispatcher, options.Workspace);
         var registry = sources.ToDictionary(s => s.Owner, StringComparer.Ordinal);
-        SourceRegistration Caller(ClaimsPrincipal? principal) => principal?.Identity?.IsAuthenticated == true &&
-            principal.FindFirstValue(ClaimTypes.NameIdentifier) is { } owner && registry.TryGetValue(owner, out var registration)
-                ? registration : throw new MindStoreException(MindStoreError.Unauthorized, "Authentication is required.");
+        SourceRegistration Caller(ClaimsPrincipal? principal, bool allowHandoff = false)
+        {
+            var registration = principal?.Identity?.IsAuthenticated == true &&
+                principal.FindFirstValue(ClaimTypes.NameIdentifier) is { } owner && registry.TryGetValue(owner, out var found)
+                    ? found : throw new MindStoreException(MindStoreError.Unauthorized, "Authentication is required.");
+            if (!allowHandoff && handoffs?.IsRecipient(registration) == true)
+                throw new MindStoreException(MindStoreError.Forbidden, "This recipient can use only its hand-over read tools.");
+            return registration;
+        }
 
         builder.Services.AddMcpServer()
             .WithHttpTransport(transport => transport.SessionMode = HttpServerSessionMode.Stateless)
             .WithListToolsHandler((request, cancellation) =>
             {
-                if (!Caller(request.User).CanUseTools) throw new MindStoreException(MindStoreError.Forbidden, "Agent tools are unavailable.");
-                return ValueTask.FromResult(new ListToolsResult { Tools = AgentTools.Definitions });
+                var caller = Caller(request.User, allowHandoff: true);
+                if (!caller.CanUseTools) throw new MindStoreException(MindStoreError.Forbidden, "Agent tools are unavailable.");
+                return ValueTask.FromResult(new ListToolsResult { Tools = handoffs?.IsRecipient(caller) == true ? AgentTools.HandoffDefinitions : AgentTools.Definitions });
             })
             .WithCallToolHandler(async (request, cancellation) =>
             {
                 try
                 {
-                    var caller = Caller(request.User);
+                    var caller = Caller(request.User, allowHandoff: true);
                     var parameters = request.Params ?? throw new MindStoreException(MindStoreError.InvalidInput, "Tool arguments are required.");
                     var arguments = JsonSerializer.SerializeToElement(parameters.Arguments ?? new Dictionary<string, JsonElement>());
                     var result = await dispatcher.CallAsync(caller, parameters.Name, arguments, cancellation);
@@ -116,7 +125,7 @@ public sealed class MindHost : IAsyncDisposable
 
         app.MapPost("/tools/{name}", async (string name, HttpContext context) =>
         {
-            var caller = Caller(context.User);
+            var caller = Caller(context.User, allowHandoff: true);
             var arguments = WireInput.Parse(await BodyAsync(context));
             return Results.Json(await dispatcher.CallAsync(caller, name, arguments, context.RequestAborted), SceneEventJson.Options);
         });
@@ -154,9 +163,14 @@ public sealed class MindHost : IAsyncDisposable
             await app.StartAsync(ct);
             var addresses = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
             return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace, options.ComposerHarness),
-                new EnteredResetBalanceService(store, options.Workspace), evidenceReads, subagents, worktrees);
+                new EnteredResetBalanceService(store, options.Workspace), evidenceReads, subagents, worktrees, handoffs);
         }
-        catch { await app.DisposeAsync(); throw; }
+        catch
+        {
+            try { if (handoffs is not null) await handoffs.DisposeAsync(); }
+            finally { await app.DisposeAsync(); }
+            throw;
+        }
     }
 
     /// <summary>Trusted application observation of positive original-root closure. Never a hook/model route or active-count heuristic.</summary>
@@ -202,7 +216,11 @@ public sealed class MindHost : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        await _application.StopAsync();
-        await _application.DisposeAsync();
+        try { if (Handoffs is not null) await Handoffs.DisposeAsync(); }
+        finally
+        {
+            try { await _application.StopAsync(); }
+            finally { await _application.DisposeAsync(); }
+        }
     }
 }

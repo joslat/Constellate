@@ -60,6 +60,9 @@ public static class RecordingReplay
             if (item.Expected == ProjectionDisposition.Applied && IsEnteredResetBalance(item.Event) &&
                 !item.Event.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal))
                 throw Invalid("An applied entered balance requires its recorded reserved host identity.");
+            if (item.Expected == ProjectionDisposition.Applied && IsHandover(item.Event) &&
+                !item.Event.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal))
+                throw Invalid("An applied hand-over requires its recorded reserved host identity.");
             if (item.Expected == ProjectionDisposition.Applied && (IsRun(item.Event) || item.Event.Kind == SceneKind.WorktreeObserved) && item.Event.How != Observed.Observed)
                 throw Invalid("Applied run history requires its observed normalization.");
             if (Encoding.UTF8.GetByteCount(SceneEventJson.Serialize(item.Event)) > ContractLimits.MaxIngressBytes)
@@ -77,6 +80,8 @@ public static class RecordingReplay
             // Bootstrap remains in TrustedReplay; the live store refuses it, so this is no live writer.
             if (item.Expected == ProjectionDisposition.Applied && IsEnteredResetBalance(observed))
                 context = context with { SourceOwner = EnteredResetBalanceService.Owner };
+            if (item.Expected == ProjectionDisposition.Applied && IsHandover(observed))
+                context = context with { SourceOwner = HandoffService.Owner };
             if (item.Expected == ProjectionDisposition.Applied && IsRun(observed))
                 context = context with { Run = new(observed.Payload.GetProperty("Run").GetProperty("id").GetString()!,
                     observed.Kind is SceneKind.RunMemberStarted or SceneKind.RunMemberEnded
@@ -111,6 +116,7 @@ public static class RecordingReplay
 
     private static bool IsEnteredResetBalance(SceneEvent observed) => observed.Kind == SceneKind.SettingsChanged &&
         observed.Payload.TryGetProperty("resetBalanceProtocol", out _);
+    private static bool IsHandover(SceneEvent observed) => observed.Payload.TryGetProperty("handoverProtocol", out _);
 
     private static MindStoreException Invalid(string message) => new(MindStoreError.InvalidInput, message);
     private static bool IsRun(SceneEvent observed) => observed.Kind is SceneKind.RunStarted or SceneKind.RunMemberStarted or SceneKind.RunMemberEnded or SceneKind.RunEnded;

@@ -180,9 +180,11 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
             exportSource = export == ExportStatus.Pending ? sharedMind?.Identity.SourceId : null,
             at = canonical.At.ToString("O"), composerWords = applied && context.Capabilities.HasFlag(EventCapabilities.ComposerWords),
             interaction = applied && canonical.Kind == SceneKind.TurnEnded && canonical.Payload.TryGetProperty("Interaction", out var words) ? Text(words, "id") : null,
-            checkId = applied && canonical.Kind == SceneKind.CheckRecorded ? Text(canonical.Payload.GetProperty("Check"), "id") : null
+            checkId = applied && canonical.Kind == SceneKind.CheckRecorded ? Text(canonical.Payload.GetProperty("Check"), "id") : null,
+            packetId = applied && canonical.Kind == SceneKind.ToolReturned && canonical.Payload.TryGetProperty("tool", out var tool) && tool.GetString() == "read_decision"
+                ? Text(canonical.Payload.GetProperty("Packet"), "id") : null
         };
-        await Run(tx, "CREATE (e:SceneEvent {workspace:$workspace,sourceId:$source,seq:$seq,json:$json,content:$content,owner:$owner,receipt:$receipt,projection:$projection,export:$export,late:$late,at:datetime($at),composerWords:$composerWords}) SET e.interaction=$interaction,e.checkId=$checkId,e.exportSource=$exportSource", values);
+        await Run(tx, "CREATE (e:SceneEvent {workspace:$workspace,sourceId:$source,seq:$seq,json:$json,content:$content,owner:$owner,receipt:$receipt,projection:$projection,export:$export,late:$late,at:datetime($at),composerWords:$composerWords}) SET e.interaction=$interaction,e.checkId=$checkId,e.exportSource=$exportSource,e.packetId=$packetId", values);
         await Run(tx, "MATCH (s:ConstellateSchema {id:'constellate-ledger'}) SET s.lastSeq=$seq, s.lastAt=CASE WHEN s.lastAt IS NULL OR s.lastAt < datetime($at) THEN datetime($at) ELSE s.lastAt END", values);
         return new(canonical, new(id, options.Workspace, canonical.SourceId, seq), new(applied ? ProjectionDisposition.Applied : ProjectionDisposition.RawOnly, export, late));
     }

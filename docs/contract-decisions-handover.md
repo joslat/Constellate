@@ -55,6 +55,12 @@ identity/branch/commit/status before launch; drift refuses launch. This is a poi
 not an exclusive repository lock or a snapshot of uncommitted file bytes. Never stash/commit/
 switch/modify Git implicitly. A note is context, not a route to approval or a filesystem command.
 
+Supported prerequisite: local Git and the selected checkout's Git policy are trusted and quiescent
+during capture/revalidation. Concurrent config/include/attributes/index-policy mutation is unsupported.
+Discovered filters/gitlinks are refused before status under that prerequisite. This is not an
+untrusted-repository execution sandbox or an exclusive policy lock; a later drift check does not
+prevent a concurrent policy change from engaging a filter in the intervening status process.
+
 2. Existing **SessionStarted** records positive native process start, from the trusted owner
    callback before stdin. Planned recipient ids alone never draw a session. The recipient's private
    tool registration has no external lifecycle/write/approval capability.

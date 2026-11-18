@@ -12,6 +12,11 @@ public sealed partial class RelateMindStore
         ct.ThrowIfCancellationRequested();
         var p = e.Payload;
         var common = new { workspace = options.Workspace, session = e.Session, at = e.At.ToString("O") };
+        if (p.TryGetProperty("handoverProtocol", out _))
+        {
+            await ProjectHandoffAsync(tx, e);
+            return true;
+        }
         switch (e.Kind)
         {
             case SceneKind.SettingsChanged:

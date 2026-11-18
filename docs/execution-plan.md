@@ -35,10 +35,14 @@ fence. Host/Store persistence is accepted and pushed at ec58355: both final audi
 App entry/display and recorded replay repair pass both final audits, current integrated build,
 71 affected App cases and authored no-UI replay, with14 stable pins. See [the acceptance record](reviews/2026-11-18-entered-reset-balances.md).
 B9/F6/D7 user-started hand-over is next in this same active phase; memory/presence remain gated.
-B9 contract/adapter analysis is now active under [the bounded brief](tracks/B-user-started-handover.md).
-HO1's continuation contract now passes385 tests and both audits, including the required trusted
-task-goal correction. B9 Git/Host/Store foundation is next; planned C21 makes the task-only native
-adapter dependency explicit before D7, with F6 pure policy alongside. No downstream acceptance yet.
+B9 foundation is accepted under [the bounded brief](tracks/B-user-started-handover.md).
+HO1's continuation contract passes385 tests and both audits, including the required trusted
+task-goal correction. Store/Git42 checks and both component audits close. Initial Host99, solution
+build and authored no-UI replay pass, but final review found late-read cancellation, stale source
+readiness across awaited Git validation and recipient credential aliases. Five regression cases
+reproduce the findings; narrow repairs pass104 unique checks and both final review rechecks close.
+Current solution build and authored no-UI replay pass with23 stable source pins. C21 is next,
+then F6/D7 in this same package. No native transfer or whole-phase acceptance yet.
 See [the bounded brief](tracks/F-multi-harness-allowance.md) and
 [the review record](reviews/2026-11-18-nullable-allowance.md).
 Memory and presence remain later; no whole-track/portable/release acceptance follows.

@@ -128,7 +128,7 @@ internal sealed class LedgerDouble : IMindStore
                 if (_words.TryGetValue(interactionId, out var old) && old.Text != text) throw Error(MindStoreError.Conflict);
                 _words.TryAdd(interactionId, (text, context.Capabilities.HasFlag(EventCapabilities.ComposerWords)));
                 break;
-            case SceneKind.ToolReturned:
+            case SceneKind.ToolReturned when payload.TryGetProperty("Packet", out _):
                 var included = payload.GetProperty("Revision");
                 var ids = included.ValueKind == JsonValueKind.Array ? included.EnumerateArray().Select(v => v.GetProperty("id").GetString()!).ToArray()
                     : [included.GetProperty("id").GetString()!];

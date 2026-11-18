@@ -6,6 +6,7 @@ namespace Constellate.Store.Relate;
 
 public sealed partial class RelateMindStore
 {
+    private const string DecisionHeadsQuery = "MATCH (w:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision)-[:HEAD]->(r:Revision) RETURN d.key AS key,r ORDER BY key";
     public async Task<EventPage> ReadEventsAsync(long afterSeq, int pageSize, CancellationToken ct)
     {
         if (afterSeq < 0 || pageSize < 1 || pageSize > ContractLimits.MaxEventPageSize)
@@ -23,7 +24,7 @@ public sealed partial class RelateMindStore
             var tasks = await ReadAsync("MATCH (w:Workspace {id:$workspace})-[:HAS_TASK]->(t:Task {id:$task}) RETURN t", new { workspace = options.Workspace, task = taskId }, ct);
             if (tasks.Count == 0) throw Error(MindStoreError.NotFound, "Task is not registered in this workspace.");
         }
-        var rows = await ReadAsync("MATCH (w:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision)-[:HEAD]->(r:Revision) RETURN d.key AS key,r ORDER BY key", new { workspace = options.Workspace }, ct);
+        var rows = await ReadAsync(DecisionHeadsQuery, new { workspace = options.Workspace }, ct);
         if (rows.GroupBy(row => row["key"].As<string>()).Any(group => group.Count() > 1))
             throw Error(MindStoreError.DataIntegrityError, "Decision has multiple heads.");
         return rows.Select(row =>

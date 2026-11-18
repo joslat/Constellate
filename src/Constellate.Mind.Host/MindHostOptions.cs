@@ -44,6 +44,7 @@ public sealed record MindHostOptions(string Workspace, IReadOnlyList<SourceRegis
     public HarnessId ComposerHarness { get; init; } = HarnessId.Copilot;
     /// <summary>Trusted existing owner's ordinary Git home; this does not attest the injected store's OS lease/path.</summary>
     public string? WorktreeHome { get; init; }
+    public HandoffConfiguration? Handoff { get; init; }
 
     internal void Validate()
     {
@@ -65,5 +66,6 @@ public sealed record MindHostOptions(string Workspace, IReadOnlyList<SourceRegis
         if (Sources.Where(s => s.Session is not null).GroupBy(s => s.Session!, StringComparer.Ordinal)
             .Any(group => group.Select(s => s.Harness).Distinct().Skip(1).Any()))
             throw new ArgumentException("A registered session must bind one harness.", nameof(Sources));
+        Handoff?.Validate(Sources);
     }
 }

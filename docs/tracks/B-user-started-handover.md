@@ -4,13 +4,14 @@
 next sole package in the same budgets/hand-over phase. Memory/presence remain gated. Follow
 the application Budget/Hand-over design, mockup28 and the standing execution rules.
 
-## Current step: settle the boundary before implementation
+## Current step: task-only recipient after the accepted foundation
 
-Root is inventorying the actual trusted Host/Git/recipient launch APIs and drafting the continuation
-contract. The separate App owner supplies a read-only adapter inventory. Existing fixed-key CLI
-qualification is not automatically a public task transfer. At entry SessionContinued was only
-an enum member; the HO1 contract candidate now defines its grammar, pending both audits. No downstream implementation or
-native model run starts before the bounded contract receives both independent audits.
+HO1 is accepted with385 contract cases and both audits. B9's Git/Host/Store foundation is now
+accepted:42 Store/Git cases,104 Host cases, both independent final reviews, clean solution build
+and authored no-UI replay. Five genuine Host RED cases are retained with passing narrow repairs.
+The next C21 adapter must be a separate generic task-only ordinary-Claude recipient; existing
+fixed-key qualification and the checkpoint-specific Fixer remain distinct. F6 policy and D7 sheet
+follow in this same package. No native recipient, App transfer or phase acceptance is inferred.
 
 The minimum result is an explicit action from the owned current-live sheet that starts a fresh
 recipient in a different supported coding harness, and verifies that it reads the current mind
@@ -26,6 +27,8 @@ observed recipient start and observed rule delivery; never infer task success or
 - Observe Git through the trusted selected checkout, with a committed named branch and a fresh
   status check. Refuse uncommitted files unless the user explicitly overrides for that action.
   Recheck before launch; never stash, commit, switch branches or overwrite user files implicitly.
+  Local Git/configuration must be trusted and quiescent; concurrent config/include/attributes/
+  index-policy changes are unsupported. The observation is not a repository-code sandbox.
 - Select only a supported coding destination. An account-only allowance reader creates no coding
   attachment. Keep source/destination, task/workspace and fresh registration identities bound.
 - Preserve the exact editable note as context, separate from rule approval. Keep transcript pointers
