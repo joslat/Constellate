@@ -892,3 +892,22 @@ owner retains one original through terminal, all outcomes, target TRX milestones
 hashes. This uses the owned-worktree path and different prior load/verbosity conditions from
 Main's original; do not claim equivalence or automatically retry. Next action follows that
 evidence. C15/policy/whole integrated/replay acceptance and actual human story remain open.
+
+Owner original26133 is now terminal exit0 and releases the runtime slot. Complete App output is
+344Passed/0Failed/0Skipped in10.8152minutes, with no rebuild/restore/retry and unchanged F76E226D
+source. The owner verifies all344 definitions/results/entries and canonical unique IDs/linkages;
+Root independently parses344 unique linked Passed results/counters, the target once, source
+pre/post/current hashes and target stdout. Target duration is9.2365653s; milestones are
+Open8895ms/importer8897ms/Dispose8898ms/ready8898ms. All original held-receipt/lifetime/task-join/
+workspace-removal assertions pass. No outer failure diagnostics execute. Evidence is
+.worktrees/app/.relate/app-handoff-diagnostic-full-owner-v1-e046cf46.
+
+Against isolated Open4925ms→ready4941ms, the additional observed full-App time is before Open
+returns. This near-limit setup sample neither reproduces nor explains the original Main timeout;
+worktree/load/verbosity/diagnostic conditions remain different. Root requests independent
+correctness/design assessment of a structural boundary correction: complete actual fixture Open
+positively, retaining original scenario-fault propagation and joins, then begin the SAME ten-second
+ready/handoff observation. Existing product startup limits, framework cancellation, five-minute
+hang protection and all5s/10s behavioral/drain assertions stay intact. No such edit/runtime has
+started; this proposal must be judged against the test's held-close lifetime requirement rather
+than used as a blind deadline increase or claim of original-cause repair.

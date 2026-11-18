@@ -86,10 +86,17 @@ The failure-output path is unexercised; this quiet pass does not explain the int
 An initial evidence-ACL preparation failure precedes all dotnet work and is preserved separately;
 a new actual-normal-owner private leaf fixes preparation without changing old ACLs.
 
-The App owner now receives the sole slot for ONE complete344-case App diagnostic run on the
-same frozen source, with no filter, scheduling/deadline override, rebuild or model/UI. Original
-milestones/source hashes/full outcomes remain required; changed worktree/load/verbosity are
-reported conditions, not assumed causal equivalence. Evidence is
+The complete App diagnostic original26133 is now terminal0:344passed/0failed/0skipped in
+10.8152minutes on unchanged source/binaries, without rebuild/restore/retry. Root independently
+verifies344 unique linked outcomes and target stdout: Open8895ms, importer8897ms, Dispose/ready
+8898ms; target9.2366s. Compared with isolated Open4925ms, additional observed time is before
+Open returns. No failure diagnostic branch runs, and the original Main timeout remains unexplained.
+
+Both independent reviewers are assessing a structural test-boundary correction: positively
+complete fixture Open with original-fault propagation, then apply the SAME ten-second handoff
+window and unchanged held-receipt/drain limits. Production startup budgets, framework cancellation,
+global hang protection and all original-task cleanup remain. No such source change or new run
+has started yet; observed near-limit setup is not a claimed cause. Evidence is
 .relate/claude-capture/integrated-policy-v1. Complete Main proof/final audits still gate policy/C15
 acceptance; the actual four-session cohort remains behind C15.
 
