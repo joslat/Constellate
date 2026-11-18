@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "76c87f577f7c1fffdedab2f1c2dbdc8361bb03431fd621d2f1113e0468eddf98",
-  "updatedAt": "2026-11-18T11:21:50.0521091+00:00",
+  "sourceFingerprint": "2a1a62573e6315b436255469a37b98de3c96c1601ad4f4e2b6bffdf4a2d436ee",
+  "updatedAt": "2026-11-18T11:46:17.2689057+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Tray and native-stop parser fixes verified; native confirmation next.",
-  "summary": "The diagnostic run identified an extra effort metadata object on Stop events; the parser now ignores it safely. Current integrated checks pass92/92 and both source/evidence reviews are closed. The tray preserves artifact/check visibility. Fresh native confirmation and actual-record App projection remain before phase exit.",
+  "headline": "Sub-agent phase accepted. Next: worktree sessions.",
+  "summary": "C10, C16 and D12 are complete for the reviewed minimal Windows/headless scope. Native Start/Stop, receipts, current App views and original checkpoint compatibility pass both final reviews. The worktree phase is now eligible; its scope is being read before implementation. Full A-H release remains open.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -177,9 +177,9 @@
   ],
   "next": [
     {
-      "task": "C16",
-      "title": "Finish the native capture and App tray phase",
-      "reason": "Run one fresh native observation on the reviewed parser correction, then project the retained native recording and original132-event story through the current App. Finish final phase evidence before the next addition."
+      "task": "C11",
+      "title": "Define and complete the worktree-session phase",
+      "reason": "Its prerequisite sub-agent phase is accepted. Read the checkout identity, stale-band and next-stop delivery requirements, then implement/review/test the smallest coherent slice before the next phase."
     },
     {
       "task": "C12",
@@ -657,8 +657,8 @@
         {
           "id": "C11",
           "title": "Parallel sessions in worktrees",
-          "status": "planned",
-          "detail": "Then prove stale bands and delivery at the next stop.",
+          "status": "active",
+          "detail": "Next ordered phase is eligible after the verified sub-agents gate. Read the bounded worktree design/track contracts and define observed checkout/session identity and presentation scope before implementation. No worktree-feature model run or implementation has begun.",
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [
@@ -715,8 +715,8 @@
         {
           "id": "C16",
           "title": "Native fixed-child hook qualification",
-          "status": "active",
-          "detail": "V2 diagnostics observed both callbacks with matching root/agent; production rejected Stop because its extra effort object was unknown. The ignored-metadata correction has a genuine failing regression and39passing affected tests. Current integrated92checks and both reviews are clear. Original V1/V2 remain unconfirmed and unchanged; fresh source-versioned native confirmation is next.",
+          "status": "done",
+          "detail": "Accepted on aa41780 after both final workflow reviews: one actual fixed child, Start/Stop, two matching durable receipts, six Applied records and positive owned CLI/Host/Store/Relate closure. Real App model/headless views and prefix/read-only behavior pass; V1/V2 remain unconfirmed history. Child capability/outcome attestation is not reported.",
           "phase": "collaboration",
           "evidence": [
             "contract-decisions-subagents.md",
@@ -887,8 +887,8 @@
         {
           "id": "D12",
           "title": "Observed sub-agent and run presentation",
-          "status": "review",
-          "detail": "Technical presentation accepted after both final reviews: current App51, Hooks39 and real-Relate Host2 pass with349stable source paths. P2 is resolved: core trail pixel crops and original artifact/check pointer selection remain intact, including dense no-fit fallback. Full App385 is pre-fix evidence. Actual132/native-record App verification remains.",
+          "status": "done",
+          "detail": "Accepted after both final reviews: current App51/Hooks39/real-Relate Host2=92passes,349stable source files, corrected composite trail visibility/selection and real-record pure/headless views. Original132 and newnative6 remain unchanged; partial5 keeps unknown Stop. Native UI and current full-App/full-solution repeats are unrun.",
           "phase": "collaboration",
           "evidence": [
             "contract-decisions-subagents.md",
@@ -1304,6 +1304,22 @@
     }
   ],
   "activity": [
+    {
+      "title": "Sub-agent phase exit accepted; worktree phase eligible",
+      "detail": "Both final workflow reviews closed. C10/C16/D12 done on aa41780; actual Start/Stop/receipts/cleanup and current App/core132 compatibility verified. C11 scope reading starts now; no later addition is active."
+    },
+    {
+      "title": "Actual recordings pass current App model and headless views",
+      "detail": "Root13789/35148 terminal0: original132, freshnative6 andpartial5 independentlyprojected, allinputhashesunchanged. Exactwords/stale2/trace6/23→24 andnativepointerreadonlyverified. Fourheadlessrenderssaved; nativeUIunrun."
+    },
+    {
+      "title": "Fresh native sub-agent qualification passes",
+      "detail": "V3 original command terminal0/ACTUAL_PASSED, one observed child and Start/Stop, matching receipts, no timeout/overflow/cleanup errors. Original partial attempts stay unchanged. Recorded-App/core132 verification remains before phase exit."
+    },
+    {
+      "title": "Corrected source is committed and ready for native confirmation",
+      "detail": "aa41780 includes reviewed App tray/P2 and ignored-effort repair. Current92checks and349source hashes verified; V3 build0warnings/errors plus zero-model checks pass. One native observation authorized on this new source."
+    },
     {
       "title": "Native stop cause reproduced and corrected; current92checks pass",
       "detail": "Stop callback included ignored effort metadata, rejected by the old key list. Regression now39green; tray correction51green and real-Relate2green. Both integrated reviews closed,349sourcehashesverified. Fresh native proof remains."
@@ -3687,9 +3703,9 @@
     {
       "id": "subagents",
       "title": "Sub-agents / runs",
-      "state": "active",
+      "state": "verified",
       "tracks": "A / B / C / D",
-      "reason": "Backend and presentation/parser technical increments are accepted. Fresh C16 native proof and actual-record App integration remain; the joint phase gate is open.",
+      "reason": "Accepted minimal Windows/headless C10+C16+D12 ataa41780: actual1child/StartStop/2receipts/positiveclose, current92checks andoriginal132/native6/partial5 Appintegration, bothfinalworkflowreviewsclosed. No later platform/release claim.",
       "dependsOn": [
         "live"
       ]
@@ -3697,9 +3713,9 @@
     {
       "id": "worktrees",
       "title": "Parallel worktrees",
-      "state": "planned",
+      "state": "active",
       "tracks": "C / D",
-      "reason": "Only after sub-agents / runs work.",
+      "reason": "Sub-agents phase exit passed. C11 scope reading/planning is active; source/model implementation has not begun. This phase must finish before other-harness attachment.",
       "dependsOn": [
         "subagents"
       ]

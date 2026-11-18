@@ -76,3 +76,72 @@ reviews close without required findings. Fresh integrated/native proof remains r
 The App's full385/0/0 run completed on pre-correction7ac8decc. Its P2 fix4628f990 and51 affected
 checks preserve all core-trail pixel crops and original artifact/check pointer selection. Both
 source-review rechecks close; current integrated verification is running before phase acceptance.
+
+## Fresh corrected-source observation
+
+On reviewed sourceaa4178040df384eccf6b19db99f831823719505b, V3 preserves V1/V2, keeps the
+same diagnostic forwarding and bounded parent/child configuration, and uses the corrected parser.
+Build0warnings/errors, synthetic forwarding checks and a fresh real zero-model dry run passed.
+Root granted one actual attempt:
+
+```powershell
+dotnet .relate/subagents/native-qualification-v3/bin/Release/net10.0/Qualification.dll --actual
+```
+
+The original command returned **exit0, ACTUAL_PASSED**. Native CLI2.1.327 exited0, one fixed
+child Agent call, root identity matched, zero unexpected tool surfaces after exact alias handling,
+reported Sonnet5-5. Original exit/pipes, group end, Host/Store disposal and captured original
+Relate exit are positive; no timeout, overflow or cleanup failure.
+
+The retained actual case is
+`.relate/subagents/native-qualification-v3/actual-7dffd60727d446b0a26ba624fddc5f27/`.
+It has one distinct observed member, one Start and one Stop, two immutable hook intents with
+matching canonical receipts and no temporary outbox files. Six Applied records include root
+lifecycle and explicit observer closure. Stop is a response observation, not a manufactured
+child process end or task outcome. Child available-tool declarations remain not reported;
+configured child tools are empty. No Mind delivery, approval, file or check was fabricated.
+
+App projection of this retained recording and the original132-event story, plus final scoped
+evidence review, remain before shared phase acceptance. No native UI/window or other OS was run.
+
+## Recorded App integration
+
+Root's private read-only checker loads three separate immutable inputs: original actual132,
+fresh V3 actual6, and prior unconfirmed V2 partial5. It does not merge stories or append events.
+Pure App projection passes: original baseline23/missing17, passing24, both stale holders,
+six-node provenance and exact approved words; new group/member stop/closure, prefix fence,
+no inherited delivery/lifecycle facts; old missing Stop remains not reported. All input SHA256s
+match before/after.
+
+Root13789 terminal0 built and ran that public-API model check. Root35148 terminal0 then built
+and ran the same checks with Avalonia's headless backend, actual pointer selection and four
+saved renders: native Workspace/Timeline, original132 passing check and partial missing Stop.
+The native member selects as a read-only ObservedMember; Inspector shows reported stop and
+no inherited Mind delivery. Original approved words are visible. No desktop/native window or
+computer-use automation was launched. Final headless build0warnings/errors10.99s.
+
+Private reproduction:
+
+```powershell
+pwsh -NoProfile -File .relate/subagents/projection-verification-v1/render-run.ps1
+```
+
+The source, exact argv, logs and two successful result objects are retained there. Four PNGs
+are in `bin/Release/net10.0/Rendered/`. Root inspected the controlled composite and actual native
+Workspace render; both reviewers are completing the final phase-evidence assessment. An initial
+private checker compile referenced an internal selection method; it was corrected to public
+model APIs and real headless pointer events. Production source and input recordings were unchanged.
+
+## Phase acceptance
+
+Both final independent workflow evidence reviews are closed with no required findings.
+Correctness independently checked sanitized native facts, both proxy/forwarding triples,
+retained intent hashes and exact canonical receipts, six Applied records, the source grant,
+all three immutable input hashes and all four headless images. Design independently inspected
+the native/partial/core renders and confirmed the truthful read-only presentation.
+
+The minimal Windows observed-subagent phase is **accepted on aa41780**: C10 backend,
+C16 fixed-child native qualification and D12 App presentation. The next ordered worktree phase
+is now eligible. Source receipts/data remain unchanged; V1/V2 remain unconfirmed historical cases.
+This does not imply native UI, current macOS/Linux, a new full-solution suite, arbitrary child
+confinement, independently attested child capabilities/outcomes or a completed A–H release.

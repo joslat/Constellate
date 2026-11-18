@@ -6,39 +6,18 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**The LIVE phase is accepted on current Windows/headless Claude. The sub-agent phase is active: C10 done; C16/D12 remain.**
-The actual four-session story passed: 23/24 before the explicitly approved correction, 24/24
-after, unchanged control, exact approved words, both stale R1 holders, selected-check provenance
-and positive owned closure. Both independent final reviews accepted evidence FE9F1634 on
-6d24d6cb. A6/B8/C8/D6/E6 are done for this scope. Native UI, current macOS/Linux and frozen
-release recording remain open; no whole-track completion is implied.
+**The recorded loop, first live loop and minimal sub-agent phase are accepted on current Windows/headless scope.**
+The sole next phase is C11 worktree sessions; its bounded scope is being read before implementation.
 
-The next increment is [observed sub-agent groups](contract-decisions-subagents.md): C10 capture
-and D12 presentation, with the smallest Claude-only C9 hook slice. Its additive SG1/SG2 contract
-now passes Contracts **288/0/0** (39 new cases). Design review caught and corrected legacy
-Run-bearing raw compatibility using an explicit protocol discriminator; both final reviews
-are closed with no remaining required findings. Store/Host/Recorder implementation may now rely
-on SG1/SG2. No new model call or native UI ran. D7 remains the
-later budget/hand-over sheet. Worktree, other-harness, budget and memory additions have not started.
+The actual four-session checkpoint story remains accepted:23/24 before the explicitly approved correction,24/24 after, unchanged control, exact approved words, both stale R1 holders, selected six-node provenance and positive owned closure. A6/B8/C8/D6/E6 are done for that scope.
 
-C10 technical source is now integrated for verification: Store231real-Relate passes, Host115
-managed passes and Recorder38controlled passes. Root's combined controlled capture/HTTP/Store/
-reopen/replay workflow passes. Three source-review findings are fixed (live-fixture setup,
-dedicated positive tool filter and durable closure before the first child). Full Host285/Hooks206
-passed before the last narrow fix; final affected34managed+2realintegration cases pass36/0/0
-with345stable source paths. Both final technical reviews are closed; the capture backend
-increment is accepted. See the [technical record](reviews/2026-11-18-observed-subagent-capture.md).
-Actual native hooks are explicit C16; D12 presentation also remains open. Both depend on the
-accepted C10 backend, so their independent work can now proceed within the same phase. Neither
-unlocks the next addition alone. No whole-phase acceptance is implied by these components.
+C10 backend, C16 native qualification and D12 presentation are now done for the minimal [observed sub-agent phase](reviews/2026-11-18-observed-subagent-native.md) ataa41780. One actual fixed child produced Start/Stop and two matching durable receipts, with positive owned cleanup. Current integrated92tests (App51/Hooks39/real-Relate Host2),349stable source paths and both technical reviews support the source.
 
-D12 and the ignored-effort Recorder correction are now accepted as a technical increment after
-both final reviews and current integrated92passes (App51/Hooks39/real-Relate Host2),349stable
-source paths and a clean solution build. The tray/core-path occlusion is fixed with pixel and
-pointer regression evidence. Full App385 remains scoped pre-fix evidence. Fresh native C16 and
-actual132/native-record-to-App verification remain required before the shared phase exit.
-See [presentation evidence](reviews/2026-11-18-observed-subagent-presentation.md) and
-[native observations](reviews/2026-11-18-observed-subagent-native.md).
+The final pure/headless App checks preserve the original132-event story and project the new actual6-event recording correctly; the old partial5-event recording still says stop not reported. All three input hashes are unchanged. Both final correctness/design workflow evidence reviews are closed without required findings.
+
+The native metadata rejection and tray/provenance overlap were reproduced and fixed. Original partial native attempts are retained, never repaired or reused. Full App385 is pre-layout-fix evidence; current affected checks are separate. No current full-solution count, native UI, macOS/Linux or independent child capability/outcome attestation is claimed. Full A-H delivery, portable B7, release repeatability, frozen recording and submission remain open.
+
+The sub-agents exit gate is verified; only now may C11 preparation begin. Other-harness, budget, memory and presence additions retain their later phase gates. D7 remains the later budget/hand-over sheet. Fixed dates and cut order have not moved. See [dependencies](dependencies.md), [presentation checks](reviews/2026-11-18-observed-subagent-presentation.md) and [execution rules](execution-rules.md).
 
 ### Prior entry and repair evidence
 
