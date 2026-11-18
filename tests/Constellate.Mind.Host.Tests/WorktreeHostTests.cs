@@ -204,6 +204,34 @@ public sealed class WorktreeHostTests
         Assert.Single(port.Ledger.Events);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task MismatchedEventSourceCannotConfirmCheckoutEvenWithItsOriginalReceipt(bool canonicalRead)
+    {
+        await using var repo = await WorkspaceInitializationTests.Repository.CreateAsync();
+        var binding = await WorktreeObservationBinding.DiscoverAsync(repo.Workspace, repo.Workspace, DateTimeOffset.UtcNow);
+        var port = new StopPort(); var observer = Observer(binding);
+        await using var host = await MindHost.StartAsync(port, new(Workspace, [observer]) { WorktreeHome = repo.Workspace });
+        await port.StartAsync(); var original = await host.ObserveWorktreeAsync(observer);
+        if (canonicalRead)
+        {
+            port.AlterCheckoutReadSource = true;
+            port.Decisions = [Decision("changed", "approved", "user-stated")]; port.StaleKeys.Add("changed");
+            using var client = Client(host); using var response = await client.PostAsJsonAsync("hooks/claude/stop", Stop());
+            Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+            Assert.Equal(0, port.DecisionQueries);
+        }
+        else
+        {
+            port.AlterReceipt = result => result with { Event = result.Event with { SourceId = "different-source" } };
+            var error = await Assert.ThrowsAsync<MindStoreException>(() => host.ObserveWorktreeAsync(observer));
+            Assert.Equal(MindStoreError.DataIntegrityError, error.Error);
+        }
+        Assert.Equal(original.Receipt, Assert.Single(port.Ledger.Events, item => item.Event.Kind == SceneKind.WorktreeObserved).Receipt);
+        Assert.Equal(2, port.Ledger.Events.Count); Assert.Equal(0, port.ReadDecisionCalls);
+    }
+
     [Fact]
     public async Task UnsafeOrOverlongLabelsAreRefusedRatherThanTruncatedAndLinkedCheckoutCannotBeTheHome()
     {
@@ -247,6 +275,7 @@ public sealed class WorktreeHostTests
         internal Func<Task>? BeforeStale { get; set; }
         internal bool LoseNextWorktreeReceipt { get; set; }
         internal Func<RecordedEvent, RecordedEvent>? AlterReceipt { get; set; }
+        internal bool AlterCheckoutReadSource { get; set; }
         internal Task StartAsync(bool raw = false) => AddAsync(SceneKind.SessionStarted, new { }, raw ? EventCapabilities.None : EventCapabilities.Lifecycle);
         internal async Task AddAsync(SceneKind kind, object payload, EventCapabilities capabilities = EventCapabilities.Lifecycle, RunEventBinding? run = null, string session = "root")
         {
@@ -261,7 +290,12 @@ public sealed class WorktreeHostTests
             { LoseNextWorktreeReceipt = false; throw new IOException("Controlled lost receipt."); }
             return AlterReceipt is null ? result : AlterReceipt(result);
         }
-        public Task<EventPage> ReadEventsAsync(long afterSeq, int pageSize, CancellationToken ct) => Ledger.ReadEventsAsync(afterSeq, pageSize, ct);
+        public async Task<EventPage> ReadEventsAsync(long afterSeq, int pageSize, CancellationToken ct)
+        {
+            var page = await Ledger.ReadEventsAsync(afterSeq, pageSize, ct);
+            return !AlterCheckoutReadSource ? page : page with { Items = page.Items.Select(item => item.Event.Kind == SceneKind.WorktreeObserved
+                ? item with { Event = item.Event with { SourceId = "different-source" } } : item).ToArray() };
+        }
         public Task<IReadOnlyList<DecisionSummary>> ListDecisionsAsync(string? taskId, CancellationToken ct) { DecisionQueries++; return Task.FromResult(Decisions); }
         public async Task<IReadOnlyList<StaleHolder>> FindStaleAsync(string key, CancellationToken ct)
         {

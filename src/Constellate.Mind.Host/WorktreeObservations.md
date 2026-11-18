@@ -38,7 +38,12 @@ identity hashes its validated Git directory. Paths use uppercase on Windows for 
 are `repo:` and `worktree:`. Neither identity contains branch. They are machine-local identifiers,
 separate from branch-sensitive shared-mind restoration identities. Absolute paths stay private.
 
-The sealed binding captures folder, branch and exact actual observation time. Branch drops only
+The sealed binding retains the trusted caller's observation timestamp and the folder/branch
+labels captured by DiscoverAsync. That Git observation may precede process launch or
+ObserveWorktreeAsync. It does not attest the model's start-time/current branch, working
+directory or use of that checkout.
+Later physical revalidation retains the original labels/time rather than making those claims.
+Branch drops only
 Git's `refs/heads/` prefix; a positively detached HEAD becomes an explicit JSON null. Contract
 validation refuses unsafe or overlong labels without truncation. Retain the original binding
 for retry/Host/native-store reopen: a branch change does not replace its labels or timestamp.
@@ -142,6 +147,24 @@ controlled real-Relate flow. All eight final code/test paths match before/after/
 The component note is the only path updated afterward. Full-suite and focused TRX/source
 manifests are retained under the corresponding private results directories; Root requested
 reuse of the pre-policy full run plus this final affected delta rather than another full run.
+
+The final source review found that canonical content comparison deliberately excludes SourceId.
+The receipt helper also needs the returned Event.SourceId to equal the expected event identity,
+independently of Receipt.SourceId. Two regressions preserve the original valid receipt and change
+only Event.SourceId, once on the observation return and once on Stop's canonical checkout read.
+Original17459 terminates1:0passed,2failed,0skipped,4.5337s (silent acknowledgement and HTTP200
+instead of rejection). The explicit event-source guard closes both uses of the same helper.
+The prior53 and full313 results above are pre-event-source-repair evidence.
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~WorktreeHostTests|FullyQualifiedName~RecordingReplayTests|FullyQualifiedName~PublicRegistrationCannotGrantComposerReplayOrHostPrivileges' --logger 'console;verbosity=normal' --logger 'trx;LogFileName=b11-event-source-fixed.trx' --results-directory .relate/worktrees/b11-event-source-fixed
+```
+
+Original83061 terminates0:54passed,0failed,0skipped,36.3132s. All eight code/test source hashes
+match before/after/current; only this note is updated afterward. These final affected cases use
+controlled managed HTTP/replay and owned Git fixtures, including both wrong-event-source paths.
+The unchanged positive real-Store path reuses the earlier controlled real-Relate flow; no new
+native Relate or full-suite run was needed for this narrow identity guard.
 
 No models, actual Claude/native harness callbacks,
 native GUI, reference execution or new platform acceptance is claimed by this package. The

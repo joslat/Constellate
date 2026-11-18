@@ -152,7 +152,8 @@ internal sealed class WorktreeObservations(IMindStore store, string workspace, I
     private static void RequireReceipt(RecordedEvent? result, SceneEvent observed)
     {
         if (result?.Event is null || result.Receipt is null || result.Metadata is null || result.Receipt.Seq <= 0 ||
-            result.Event.Seq != result.Receipt.Seq || result.Receipt.SourceId != observed.SourceId || result.Receipt.Workspace != observed.Workspace ||
+            result.Event.Seq != result.Receipt.Seq || result.Event.SourceId != observed.SourceId ||
+            result.Receipt.SourceId != observed.SourceId || result.Receipt.Workspace != observed.Workspace ||
             string.IsNullOrWhiteSpace(result.Receipt.Id) || result.Metadata.Projection != ProjectionDisposition.Applied ||
             result.Event.How != Observed.Observed || !result.Event.At.EqualsExact(observed.At) ||
             SceneEventJson.CanonicalContent(result.Event, Observed.Observed) != SceneEventJson.CanonicalContent(observed, Observed.Observed))
