@@ -41,7 +41,7 @@ array-valued MCP structuredContent. Zero rule packets, confirmed writes, capture
 checks; scenario ordering remains unobserved. CLI child/pipes and bridge identity/exit0/owned
 closure are observed, but ACKnull and aggregate CloseConfirmed=false/uncertainty stay retained.
 Private failure proof863147CC verifies330source and101binary pre/post/current hashes. Never
-poll/resend these terminal owners. Root79594 now retains the fresh actual4 owner; earlier owners remain terminal and must not be polled.
+poll/resend these terminal owners. Root79594 is now terminal1 after the Proposer read-order guard; all closed owners must not be polled or resent.
 
 **The Host interoperability repair is technically accepted on current Windows at8feadc45.**
 Both source and final evidence reviews close without required findings. Root91293 is terminal0;
@@ -51,12 +51,19 @@ source hashes/copies/current inventory. Release build has0warnings/errors; zero-
 closes positively and the authored replay passes. Full1989 is unrun. The
 [bounded brief](tracks/B-mcp-structured-result-compatibility.md) records the transport-only scope.
 
-**Active: one fresh source-versioned actual cohort**, after reviewed build sync and both binding reviews.
-Root79594 is live. Ready/zero starts/results/UI=false were verified before explicit generation under the unchanged prospective inclusive-row-ID scenario.
-Retain all earlier outcomes and stop/preserve the first failure/non-story; no unchanged resampling.
-Keep source inspection before execution, actual23/24check, isolated Control, evidence-backed
-proposal, genuine human composer sentence, fresh task-only Fixer, stale query and provenance.
-No human sentence has been supplied. Whole actual story and LIVE remain open.
+**Actual4 retained a measured23-row baseline, then stopped at the Proposer read-order guard.**
+Original79594 is terminal1. Its actual importer/control sources are captured and agent-inspected;
+the unchanged17/Before check records23/24missing17 with all receipt layers confirmed and the
+independent Control still24. The third native session reads the ABI/source and actual check
+before a rule packet; the observer requires the packet before evidence and stops the session.
+No proposal candidate, human approval or Fixer. Source330/binary101 bindings are stable,
+proof93A78C1C. Physical child/pipes/bridge exit is observed; ACKnull/globalclosefalse remain.
+
+**Next: bounded read-order diagnosis inside B8.** Three read-only reviews assess allowing scoped
+rule/evidence reads in either order while retaining all requirements before proposal. No new
+model or implementation is authorized yet. Preserve the first outcome and all prior failures/
+valid24; do not force hidden observer order by unchanged sampling. The exact genuine human
+sentence, task-only Fixer,24-row result, stale query, provenance and whole closure remain open.
 
 Authored replay stays labelled Authored design preview:21events/24rows/exact words/control/
 stale holder/provenance toYou; UI=false. It may restore/build implicitly; no whole-protocol

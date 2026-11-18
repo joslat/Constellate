@@ -871,3 +871,30 @@ not a spontaneously discovered model mistake.
 Root publishes ONLY current03-propose for the evidence-backed third native session. No human
 sentence, approval or Fixer command has been supplied. Same original owner stays live across
 the upcoming genuine human pause; all earlier actual outcomes remain unchanged.
+## Actual4 terminal at Proposer read order; first outcome retained
+
+Root original79594 is observed TERMINAL1 and releases its slot; NEVER poll/resend it. Its
+actual two source captures and measured23/24missing17/control24/canonical67 remain valid.
+No proposal candidate, human sentence, approval or Fixer is confirmed. Final export reaches79.
+Private verified-failure.json SHA
+93A78C1C4956B5C3709A4A6280E8FFBA17AEC1ED6B6A18B074F2161434584A41
+independently verifies330source and101launch-binary pre/post/current hashes and all first facts.
+
+Proposer's8native frames show successful ReadAPI, ReadImporter, then correctly keyed
+read_evidence returning the actual23-row/missing17 evidence before any read_decision packet.
+Native streamF42E967EF76D49E2AC5925132CB963294EE7E12D38A96D1B65FA7587CC6E5855;
+stderr0, CLI2.1.327/Sonnet5-5. The observer rejects the evidence call at
+ClaudeCodingProtocol.Start because packets.Count==0. Native successful completion is not
+observed; do not invent a later rule read/proposal or claim model understanding/compliance.
+
+Final evidence saved/disposal returned/commands validated/handles closed aretrue. CLI child/
+pipes and matching bridge exit0/owned close are observed. ACKnull, aggregateCloseConfirmedfalse
+and WasUncertaintrue remain; physical closure facts do not establish the missing ACK or a leak.
+The reported Relate PID is absent at verification. All earlier outcomes remain unchanged.
+
+Three independent read-only diagnoses now assess whether requiring rule-before-evidence is a
+product requirement or an unnecessary observer ordering constraint. The product requires both
+reads before a supported proposal. A candidate narrow repair could permit either order while
+keeping exact scoped evidence validation and all proposal prerequisites (one rule packet,
+evidence, ABI/source reads), completion/canonical checks and genuine human authority. No source,
+test, model retry or relaxed guard is yet authorized. This remains SAME B8/LIVE; no phase advance.
