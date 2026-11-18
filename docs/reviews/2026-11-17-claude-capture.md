@@ -968,3 +968,22 @@ verbosity must preserve effective Store four-thread diagnostics. Keep the old9F5
 and all failed evidence unchanged. The replay wrapper may rebuild/restore implicitly; this
 protocol claims stable source, not whole-protocol binary byte identity. Complete integration,
 authored replay and final audits still gate policy/C15. Original failure cause remains unproved.
+Both independent fresh-protocol source reviews close with no required findings at run
+F11934A4D0DF1472C77748B0B737C0B3A6D784E0E922384D2A6426A76FB07565 and verifier
+E9EA53E7D21E355B038CC54ACCEB9EBBB1F2130204E7B976C6EE786B3A71534F. Their direct
+predecessor comparison uses a Root-made identical source-only copy of the old run script
+(732CC3C6); old private evidence/ACLs are unchanged. Runtime changes are only source commit,
+case prefix and normal console verbosity. The verifier adds the reviewed App file to the exact
+archived323-plus-Store amendment, changes expected App346/total1959, and binds the mandatory
+original runtime ID to Root's private record and explicit terminal observation. Strict five
+stage exits, eleven unique suites/all individual results and identity linkage, Store215 stable
+case tuples, canonical source/copy/inventory checks, startup, effective4 policy and authored
+replay checks remain. This is initial offline restore-stage proof and source stability; the
+replay wrapper may implicitly restore/build, so no binary-identity/network-free replay claim.
+
+Root starts ONLY the reviewed normal-owner protocol at sourcef5eba59d1ad85f988b887a77c33b4fb853958b81:
+`.relate/claude-capture/integrated-held-close-v1/run-verification.ps1`. Original68007 is LIVE,
+Root-owned and recorded in the new evidence leaf. Offline restore exits0; subsequent build,
+zero-model startup, complete solution tests and authored replay are sequenced. No source scope
+change or second runtime is allowed. Root will observe this same original terminal, then run
+the frozen verifier and perform final acceptance audits. Counts1959/346 remain criteria only.

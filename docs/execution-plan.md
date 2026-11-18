@@ -7,6 +7,12 @@ not approve contracts or change product scope.
 ## Current checkpoint
 
 **Current work: final integrated C15 technical verification.** The goal controller is active.
+Root original68007 is LIVE on sourcef5eba59 (reviewed App577888f/FC2BF917). Both independent
+protocol reviews close: runF11934A4 and verifierE9EA53E7 bind exactly three reviewed file
+amendments against archived323; expected346App/1959solution are pending. Offline restore
+exits0; Release build, zero-model startup, complete tests and authored replay are sequenced.
+Root retains the original handle; no concurrent runtime or successor cohort work.
+
 Reviewed recorder/helper/App changes are integrated through8133d06. Their component suites pass
 Hooks152 and App344 with stable23/30 source manifests; both independent source review rounds and
 all required repairs close. ONE actual Sonnet-low writer captures983 immutable bytes,17 exact

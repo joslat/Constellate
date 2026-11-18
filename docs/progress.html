@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "796cee6504e68c9605fe834a947563363489510adf1b32892fa7e7204d3e3722",
-  "updatedAt": "2026-11-18T02:12:27.6639745+00:00",
+  "sourceFingerprint": "3343e99a42b83cd52a84245b7d521f2c9d88dcb1eb4babd05c19b1800bb38ddd",
+  "updatedAt": "2026-11-18T02:16:40.7508800+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Reviewed App correction integrated; full verification next.",
-  "summary": "The App correction passed all four focused checks, including controlled faults and cancellation, and now matches reviewed source on main (577888f). A fresh complete run must verify 346 App / 1,959 solution tests, zero-model startup and authored replay. The earlier 1,956/1 failure stays retained with its cause unproved. C15 and the following actual four-session story remain open; the last complete green baseline is 1,933 tests.",
+  "headline": "Full integrated verification is running.",
+  "summary": "The reviewed App correction is integrated and its four focused checks pass. Both verification-script reviews close. Main now runs the complete 1,959-test Windows protocol, zero-model startup and authored replay; offline restore passed. Expected App count is 346. C15 stays open until terminal results and final audits; the actual human/four-session story follows. Earlier failures remain retained; last complete green baseline is 1,933 tests.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -688,7 +688,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Reviewed Store policy integrates5ea6f4e; reviewed App boundary correction integrates577888f/FC2BF917. Owner24175 terminal0:build0warnings/errors,4focusedPassed including controlled faults/cancellation and held same-task drain. Fresh integrated346App/1959solution,startup,replay and final audits pending; earlier1956/1 retained,causeunproved. Actual cohort remains behind C15.",
+          "detail": "Main577888f/FC2BF917 reviewed App correction and Store5ea6f4e policy integrated. Four focused checks pass; both fresh protocol reviews close. Root68007LIVE/sourcef5eba59:restore0;build/zero-model startup/complete346App+1959solution/authoredreplay pending terminal proof. Earlier1956/1 retained,causeunproved. C15 acceptance and actual cohort remain pending.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1261,6 +1261,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Reviewed correction integrated; complete Windows gate starts",
+      "detail": "Main577888f/FC2BF917 matches reviewed source. Owner24175 terminal0:buildclean/4focusedPassed/negativefaults+cancellation+sameoriginaldrain. Both new protocol reviews close(runF11934A4/verifierE9EA53E7),exact324paths/3amendments. Root68007LIVE/sourcef5eba59:restore0;build/startup/full1959/replay sequenced. Counts346App/1959pending;no successorcohort/no causalclaim."
+    },
     {
       "title": "App boundary correction closes final source reviews",
       "detail": "Candidateb09bca7f/FC2BF917:onefile134insertions/31deletions. Both reviews close:PreparedafterrealOpen,existing10sobserverbeforestartgate,allheldassertions/5s10sbounds/originaldrains retained. Two negativeFacts useactualorchestration for faultidentity/earlysuccess rejection/cancellationhelddrain. Owner24175 has build+4affectedcases,no schedulingoverride. Expected346App/1959full are pendingruntime,notpassedcounts; fullMain/replay stillrequired."
