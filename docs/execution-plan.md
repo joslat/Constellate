@@ -41,7 +41,7 @@ optimality or reliability guarantee. The [native repeatability incident](reviews
 remains open for A/B7/H6; historical missing process facts remain unreported. Full portableB7,
 hosted initializer disposition,current macOS/Linux,native/manual UI,whole LIVE/whole-track
 acceptance,later additions and release/submission remain open. No computer use is authorized.
-No runtime is active. Original45276 and all failed evidence are retained; do not resend it. Overall close confirmation stays false. The reviewed and verified repair now clears one fresh actual attempt2. Its actual behavior and genuine-human step remain unproved.
+Root original30961 now owns fresh actual attempt2: positive zero-model readiness is verified and its explicit start command is published. Original45276 and all failed evidence remain retained; do not resend them. Overall close confirmation stays false. The reviewed and verified repair now clears one fresh actual attempt2. Its actual behavior and genuine-human step remain unproved.
 
 Latest affected-integration result: **bcf0e45 /187scoped/0failed/0skipped** (Hooks154/App33),
 verified reportSHA26F2A010288AB512E6121FE660B2E17DE7C65AE581658946290774B3ABDB9DF9.

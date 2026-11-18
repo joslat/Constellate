@@ -445,3 +445,17 @@ source versions before each local-run acknowledgment, and await genuine exact hu
 words before approval/Fixer. No prompt/permission/provider/global-setting fallback or hidden
 retry. Preserve actual non-story/uncertain outcomes and all stale holders. Overall LIVE,
 actual model compliance/human story, portable B7, manual UI and release acceptance remain open.
+## Fresh actual attempt2 opened and explicitly started
+
+Reviewed Maind4b73dae5a83fc96830de985b0508ffe614c7bb7 pushes successfully to the approved
+private main with [skip ci]. Root opens ONE fresh actual cohort on corrected productbcf0e45,
+using normal CLI execution and short owned runtime state. It is separately bound to scoped
+proof26F2A010, source manifest7CDD4183 and runner9E158573BDEF6F4493CD074215853DD38FF7F41AA70E88EA29C0DB6C64257C37.
+All330source paths and launch binaries are pinned before the process enters the workflow.
+
+Root original30961 is LIVE and owns the sole slot. Positive initial facts are Readytrue,
+CanonicalStarts0/RoleResults0/WasUncertainfalse/UI=false. After verifying them, Root atomically
+publishes only the current nonce-bound01-start command. Importer/control generation is requested
+on Sonnet-low; no source execution or human approval text is acknowledged. The same original
+owner must remain across later source/genuine-human pauses. Failed45276 remains unchanged.
+No new model success/compliance, measured recovery or whole LIVE acceptance is yet claimed.
