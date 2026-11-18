@@ -325,3 +325,9 @@ SHA7FA17CDCEF38D3AB2C2B9BF05DFF591FC3A7928FD4FEB2E60CE13B3C4671B8F2.
 Root assigns diagnosis/minimal central prompt correction with regression coverage in the owned
 Recorder folder, followed by both source reviews and verification before any new actual attempt.
 The actual story/LIVE remain open; accepted1984 technical proof is unchanged. No runtime is active.
+
+The [bounded repair brief](../tracks/C-bootstrap-readback-repair.md) records TrackC ownership,
+minimal prompt scope, two meaningful negative cases and the proposed proportionate verification:
+full affected Hooks suite plus33relevant App cases/build/startup/authoredreplay, anchored to
+the fresh1984 whole-solution baseline. Both final reviewers must accept that scope; a scoped
+pass will not be labelled a new whole-solution pass. No runtime/model grant accompanies this brief.

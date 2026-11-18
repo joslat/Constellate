@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "18f7b7ed7e1194c6d133c668901ea88ed36f76712abacc0a87e7cbf3de8276e5",
-  "updatedAt": "2026-11-18T05:42:04.3390130+00:00",
+  "sourceFingerprint": "eca40d1936b18be0cf331c7e4a13db83807b08f121239a48d0c402f97609c633",
+  "updatedAt": "2026-11-18T05:44:31.8203390+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Actual attempt retained; bootstrap read-back prompt gap under repair.",
-  "summary": "The first actual importer proposes its initial assumption, then attempts Write without reading the new rule packet. The recorder stops capture as required. Original45276 exits1; source/binaries are unchanged, no source behavior ran, and full close confirmation stays false. The same B8 package now repairs the missing prompt instruction; no automatic resend.",
+  "summary": "Actual attempt1 is retained as failed after a missing rule-packet read-back; no source behavior ran. A bounded TrackC prompt repair is assigned in its preserved Recorder worktree. Verification covers the full affected producer and controlled App workflow; the1984 full baseline remains distinct. No actual resend or new model run is authorized yet.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -400,7 +400,8 @@
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
             "reviews/2026-11-18-actual-claude-cohort.md",
-            "reviews/2026-11-18-native-process-repeatability.md"
+            "reviews/2026-11-18-native-process-repeatability.md",
+            "tracks/C-bootstrap-readback-repair.md"
           ],
           "dependsOn": [
             "B6",
@@ -1221,6 +1222,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Bounded bootstrap prompt repair assigned",
+      "detail": "Recorderworktree freshbranch fromMain440a694; preserveoldb7/App733. Central non-Fixer prompt plus2synthetic negative cases; no guard/Host/contract/model changes. Both source/evidence reviews and proportionate integration gates required before newactual attempt."
+    },
     {
       "title": "Actual attempt1 retained as failed",
       "detail": "Root45276terminal1: first importer skips successful rule read-back after initialproposal; protocol blocks Write/capture. No localsourceexecution/humaninput.330source+101binariesstable; overallcloseunconfirmed remains. Same-package prompt repair next, no quietresend."
