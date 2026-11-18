@@ -14,15 +14,17 @@ and every earlier outcome; no retroactive success or implicit resend.
 Three read-only source/architecture diagnoses agree: product semantics require the rule and
 failed check before proposal, without ordering those independent reads. App
 ClaudeWorkflowEvidence.RequireProposer already enforces that boundary. Remove only the
-packets.Count==0 prerequisite from read_evidence admission. Keep the current prompt/scenario;
+packets.Count==0 prerequisite from read_evidence admission. Keep the scenario;
 do not force a hidden observer sequence into model instructions.
 
 ## Scope and authority retained
 
 The Hooks source owner uses a fresh preserved branch from current Main in the Recorder worktree.
-Production scope is ClaudeCodingProtocol.cs only. Tests belong to Hooks.Tests: ClaudeRoleTests.cs,
+Production scope is ClaudeCodingProtocol.cs plus the Proposer-only routing instruction in ClaudeCodingRun.cs. Tests belong to Hooks.Tests: ClaudeRoleTests.cs,
 with narrow test-only SyntheticCliProgram.cs and StandardCliRunTests.cs extensions for a real Host/owned bridge route.
-The existing test Host setup may opt into Files|Checks only when supplied controlled evidence, posting file/check observations through existing Host endpoints. Defaults and all154 legacy case identities remain unchanged; no direct store writes or approval scope. Identify/freeze all four paths and counts before execution; no new production framework/packages.
+The Proposer prompt currently omits its decision key while offering no list_decisions route. Supply read_decision JSON with the known key and the existing check routing; require both successful reads before proposing, with either order valid. This is routing metadata: do not include expected rule words/revision IDs, target counts/fault, generated code or future human text. Fixer input/policy and scenario words remain unchanged. The controlled native Host test must derive its read/proposal key from the actual prompt rather than a hardcoded test key.
+
+The existing test Host setup may opt into Files|Checks only when supplied controlled evidence, posting file/check observations through existing Host endpoints. Defaults and all154 legacy case identities remain unchanged; no direct store writes or approval scope. Identify/freeze all five paths and counts before execution; no new production framework/packages.
 
 Preserve exact check-ID/full Evidence matching, duplicate/read/role scope guards, expected
 revision/one successful packet, API/source reads and completed evidence before proposing with

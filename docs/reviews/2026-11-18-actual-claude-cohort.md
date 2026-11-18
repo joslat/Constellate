@@ -916,3 +916,20 @@ ownership is assigned before both independent source reviews; no runtime or mode
 Root assigns source-only Hooks implementation in a fresh preserved Recorder branch from Main839906b: ClaudeCodingProtocol.cs and Hooks.Tests, with a narrow test-only synthetic CLI route if needed. No build/test/model is authorized before the frozen diff and both source reviews. Unchanged Host243 evidence may stay separate; planned integration is full affected Hooks plus App34/build/startup/replay, with exact counts frozen after implementation.
 
 Owner preserves74fb and freezes a fresh Recorder branch track/claude-proposer-read-order from839906b (source-only work ongoing). Existing real-Host setup lacks file/check grant needed for a supported proposal. Root authorizes a fourth existing test path, StandardCliRunTests.cs, for opt-in controlled Evidence via existing Host file/check endpoints and Files|Checks setup scope only when supplied; defaults/legacy154 identities unchanged. This reuses the Host writer rather than creating direct store writes or a new framework. Production remains one guard clause; tests/CLI are controlled. No runtime/model grant.
+
+## Additional inspected routing gap; Proposer-only metadata amendment
+
+Before freezing, Root and the source owner inspect all native input routes. Proposer has no
+list_decisions tool; its coding prompt replaces the qualification prompt that normally names
+the key. App instructions, generic tool schemas and staged ABI/source provide no guaranteed
+decision-key route. InitialAssumption isnull, so the bootstrap key instruction is absent.
+This is a separate static input gap, not a claim about what the stopped actual4 would do next.
+
+Root amends the bounded source scope to FIVE existing paths: the four declared files plus
+ClaudeCodingRun.cs. Add only Proposer read_decision routing JSON with the known DecisionKey,
+keep the existing exact-check route and say both reads must succeed before proposal in either
+order. Do not expose rule words, expected revision IDs, fault/counts, code or future human text;
+Fixer/task-only policy and scenario stay unchanged. The controlled realHost native CLI must
+derive its read/proposal key from that prompt, avoiding a hardcoded route in the test.
+All14planned new cases may remain; expectedHooks168/scoped202 are UNRUN pending source freeze.
+Both complete independent source reviews still gate execution; no new actual model is granted.
