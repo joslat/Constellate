@@ -84,3 +84,17 @@ through terminal, preserving exits/source hashes/full results and raw-null/contr
 proof. Root does not poll/adopt that owner handle. No full App/solution/model/nativeUI grant.
 A controlled pass cannot prove actual sessions or independent human origin. Main1962 stays the
 accepted baseline until fresh integrated verification. The actual cohort is still unstarted.
+## First build RED: no tests started
+
+The approved owner command completes terminal1 immediately (completion chunk2c827f; no live
+session ID allocated). Evidence: .worktrees/app/.relate/b8-cohort-focused-owner-v1-e06c210f,
+runner0B88DDAC5C56A2F3D222E63B995F453298FAF96AB8ABFC49897981B4E7E3F5E6.
+Release build fails in4.68seconds with0warnings/10errors: two CS8602 nullable GetOwner dereferences
+and eight CA1416 Windows API diagnostics inside ACE Any lambdas where platform flow is not
+retained. Tests/TRX/Host/Relate/check worker/model/UI do NOT run; no restore or retry occurs.
+The original exits/logs and source manifests stay retained; runtime slot releases.
+
+Root authorizes only a narrow source repair: reject null owner safely and replace the lambda
+with platform-proven direct enumeration or an appropriately Windows-annotated local helper.
+Do not disable warnings, relax privacy or change tests/budgets. Freeze/review the changed source
+before the next explicit same-focused-scope runtime grant. Main's accepted1962 remains unchanged.

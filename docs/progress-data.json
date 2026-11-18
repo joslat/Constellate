@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "25e0ecb630482dc8002b834e016378dd1a35be65cf7bfd476982dbed264f2720",
-  "updatedAt": "2026-11-18T04:41:35.0942343+00:00",
+  "sourceFingerprint": "fdc39c56d2d4491c6d10be4f7f3dde16e01718125731d1dc0dcbbf42e3f4bdfd",
+  "updatedAt": "2026-11-18T04:43:27.4571932+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "B8 privacy fix reviewed; focused checks authorized.",
-  "summary": "Both re-reviews close the null-DACL finding in ece532e. The App owner has one build and22-focused-test slot; results are pending. Expected broader totals368 App/1,984 solution are unrun. Main C15 remains accepted at1,962/0/0. No actual cohort, genuine human input or native UI has run; LIVE and availability/portable obligations remain open.",
+  "headline": "B8 first build failed; narrow compiler repair underway.",
+  "summary": "The first B8 build stopped with10compiler/analyzer errors and no tests started: nullable owner reads and Windows API use inside lambdas. The owner is making a narrow source repair without weakening privacy or warning settings. No Host/model/UI run occurred. The accepted Main baseline remains1,962/0/0; B8 and the actual cohort remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -395,7 +395,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "Repaired ece532e closes both source reviews and the required null-DACL privacy finding. Owner has one Release build/22focused-case slot, results pending. Expected App368/full1984 are unrun. Actual cohort has not started and needs later integrated/runtime gates plus genuine user words.",
+          "detail": "First focused command stops at build:10errors, no tests/Host/model/UI started. Owner repairs nullable-owner/platform-analysis issues in the privacy guard, preserving strict ACL rules and22candidate cases. Changed-source reviews precede the next runtime grant; actual cohort unstarted.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
@@ -1221,6 +1221,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "First B8 build RED retained before tests",
+      "detail": "Build fails4.68s with0warnings/10errors (2nullable-owner,8Windows-platform analyzer errors). Original command is terminal1; no tests or native workflow/model started. Fix is limited to null-safe owner rejection and platform-proven ACE enumeration, followed by refreeze/re-review and the same focused scope."
+    },
     {
       "title": "B8 privacy finding closes in source; focused slot granted",
       "detail": "Both reviewers verify explicit raw-DACL-present/non-null admission and two owned Windows regressions with descriptor-shape checks/restoration. Six repaired hashes match. Owner may run one Release build and22new controlled cases only; broader integration and actual-model gates remain closed."
