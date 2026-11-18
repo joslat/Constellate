@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "db92bddf59017c65377dc81014cf54c76fd0bfc669c7f465d3ead15edbb0426a",
-  "updatedAt": "2026-11-18T04:13:34.4966545+00:00",
+  "sourceFingerprint": "90acbecfba8a8545799d6b758ad444d50e1b145aeb908852dd8d3664a73e30b6",
+  "updatedAt": "2026-11-18T04:17:56.4385957+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 accepted; headless actual-cohort entry is being built.",
   "summary": "The verified Windows baseline remains1,962/0/0. Both reviews clear the B8 protocol. The App owner is implementing the narrow explicit headless entry and controlled tests, reusing the existing workflow and composer. It retains one owner across source inspection and genuine human input; no new runtime or actual cohort session is authorized yet. LIVE, availability, portable B7 and native/manual UI remain open.",
@@ -1220,6 +1220,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Reviewed C15 checkpoint pushed to private main",
+      "detail": "Push succeeds atc511dae to the already approved private joslat/Constellate main branch. The HEAD contains[skip ci] while hosted Actions allowance is exhausted. Local1962-test proof remains the current Windows checkpoint; no hosted/other-platform result is claimed. B8 code remains isolated and in progress."
+    },
     {
       "title": "B8 protocol reviews close; App implementation assigned",
       "detail": "Correctness and design/privacy reviews close C2E28F8A with no required findings. Scope: one opt-in headless composition, fixed private atomic stage commands, existing source/check/composer/Fixer/provenance APIs, genuine external-word binding and original-owner cleanup. App owner receives isolated source/test assignment; source freeze, reviews and controlled/integrated checks precede actual inference."

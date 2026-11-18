@@ -1216,3 +1216,13 @@ admission/command/word/cancellation/no-implicit-execution and complete-flow cove
 source/counts and obtain both source reviews before any build/test/native slot. No actual model,
 source execution or UI is granted. The current verified baseline remains1962 atb2a0316; B8 and
 whole LIVE remain active/open, with the repeatability incident and later obligations retained.
+Reviewed repository sync: Root confirms the connected joslat/Constellate repository is private,
+with push permission, and the local remote matches the standing approved destination. No private
+.relate evidence or references.local.md is tracked. GitHub's
+connector cannot push the local commit history, so Root uses ordinary Git with interactive
+credential/UI prompts disabled. No pre-push/custom hook is configured. The reviewed C15 source
+and current governance/progress push successfully from remoted0e23a0 to c511daef38e5b0ae0f28bf8d0d6773090e5dcef0.
+The HEAD commit includes[skip ci] under the documented push-workflow instruction; no hosted
+verification or other-platform acceptance is claimed. B8 source implementation is still isolated
+in the App worktree and was not part of that reviewed checkpoint push. Standing destination
+approval was used without asking the user again. The active goal and App implementation continue.
