@@ -487,3 +487,29 @@ ontology and deliberately unsafe seed policy explicit before new inference. It i
 experiment replan, not a repair/reclassification of actual2 or a naturally discovered model bug.
 No new source/inference occurs until the bounded amendment is implemented, frozen, independently
 reviewed and verified; one fresh outcome will be retained with the same non-story stop.
+## Prospective scenario source frozen and reviewed
+
+App candidate d8585b2f934fcc268ad8ae75a4c0c1c5b4e4937b changes3existing App files
+(43insertions/6deletions). The exact187-character preregistered Claude seed is centralized
+for generation and exact harness-aware admission. Legacy Copilot and independent Control words
+remain intact. Shared Importer/Fixer ABI defines inclusive row IDs/zero/strict-greater resume
+without prescribing write order or giving target counts/fault-row/code/future-human-answer hints.
+Task-only Fixer, guards, permissions, source selection, measurement and original lifetimes stay.
+
+The controlled producer uses the current seed. Its positive case verifies canonical agent-
+inferred creation then actual read delivery, unchanged Control and absence of human words.
+One new negative supplies the old Claude seed despite Closed/read1/write1 facts and verifies
+no Control/inspection/check/new attempt, followed by positive original-owner closure.
+Root's fixture API documentation separately matches the neutral convention and discloses the
+valid old24 result. Both independent source/design/document/scope reviews close without findings.
+All four byte hashes are pinned in the private inclusive-source-v1 freeze; SourcePaths330.
+
+Root grants ONE normal-owner Release App.Tests build without restore, then ONLY all12
+ClaudeWorkflowTests with no rebuild/restore/retry/override, normal console, unique TRX and
+existing five-minute no-dump hang guard. The App owner retains/polls its original until terminal;
+Root never adopts it. Preserve3App pre/post/copy/current hashes and exact12identity/counter proof.
+The Root fixture doc is not in that older worktree and is separately verified at integration.
+No model/native UI/full suite grant. After focused acceptance, proposed Root integration is
+fullApp369+Fixture61=430, whole build/startup/authored replay and330source anchoring to the
+exact4-file amendment. Retain accepted full1984 and Hooks154/scoped187 separately; no full1987
+claim. Both final evidence reviews precede one new prospective actual outcome.
