@@ -43,9 +43,9 @@ closure are observed, but ACKnull and aggregate CloseConfirmed=false/uncertainty
 Private failure proof863147CC verifies330source and101binary pre/post/current hashes. Never
 poll/resend these terminal owners. No actual-model runtime is active; focused verification owns the runtime slot only while running.
 
-**Next: verify integrated Host MCP interoperability inside B8**, under the
+**Active: verify integrated Host MCP interoperability inside B8**, under the
 [bounded brief](tracks/B-mcp-structured-result-compatibility.md). Keep exact JSON text, retain
-object structured output and omit the optional field for arrays. Two source reviews, focused
+object structured output and omit the optional field for arrays. Both source reviews and focused2 pass are recorded. Root91293 now owns the scoped431-case build/startup/replay verification at8feadc45, with final source/evidence acceptance pending. The protocol includes
 raw-wire regression tests and scoped Host/Hooks/App integration plus build/startup/replay and
 final evidence reviews precede technical acceptance. No new actual model is yet authorized.
 All prospective scenario inputs, source-inspection gates, actual23/24check, genuine human

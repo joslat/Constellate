@@ -745,3 +745,25 @@ approved predecessor plus those two amendments; manifestB0748F25. No scenario/gu
 changes. The source is ready for final scoped-QA pins, not technical or actual-story acceptance.
 Next run remains431 scoped (Host243/Hooks154/App34), whole build/startup/authored replay,
 330stable source/copies and both final evidence audits. Full1989 and new inference are unrun.
+## Focused evidence complete; scoped Host integration started
+
+Owner31635's final preserved proof confirms2Passed/0Failed/0Skipped in2.3193seconds, all normalized
+unique GUID/result-definition-entry links and every adverse counter0, two pre/post/current/saved
+source hashes stable, clean ec0e63ab and34bounded managed output copies/hashes. Wire and closure
+proof is assertion-backed; raw controlled wire frames were not exported. Both RED leaves remain.
+
+Both final pin reviews close with no findings. Only declared substitutions and reviewed test-hash
+correction differ from cleared drafts. Integrated source8feadc45ae0afe133799d256b4d29a344613ab29;
+manifestB0748F251182108B0F8A5D2177F68B06DD53893A96A25FD2DC12987C890BDFFB;
+runner9774BEE7D8B9097AAF101ABB13243DD106B837A5DE878120F13F02DF1828C489;
+verifier0A119D3AB8A4A85C93E0CD620F3DAB887BDC9F0190C6E5858DEE46743C6B1694;
+accepted helperE4F691E9AFF96CCE4465DED4BF4E75181801E2E1E7C3E6C8B9615A42C92923ED.
+
+Root starts and retains sole original91293 with:
+& ./.relate/actual-claude-cohort/integrated-mcp-compat-v1/run-scoped.ps1
+Seven sequential stages: initial cached offline whole restore, Release build, zero-model startup,
+fullHost243, fullHooks154, relevantApp34 and authored replay. Frozen verifier requires431
+individualPassed/complete links/all adverse counters0, all241legacyHost tuples plus exactly2
+new wire cases,154stableHooks/34stableApp identities and330stable source/copies/current inventory.
+No retry, scheduling/deadline override, actual model or native UI. Root alone polls91293 to terminal.
+Full1989, technical acceptance and any further actual model remain unrun/gated.
