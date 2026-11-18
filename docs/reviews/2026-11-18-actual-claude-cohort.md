@@ -60,3 +60,27 @@ for directory and file, plus owned Windows negative cases that verify the instal
 shape before the same admission check and restore only owned fixture ACLs in finally. Empty
 non-null DACLs remain distinct from unrestricted null DACLs. The App owner preserves9c/579 and
 will provide a new freeze/counts for both changed-source reviews. No build/test/model/UI grant.
+## Repaired source and first focused runtime grant
+
+Candidate ece532eea123482c8ff376158f2bccea459e184b preserves9c/579 and changes only Control/Tests
+in the follow-up:106insertions. Both classifiers now inspect RawSecurityDescriptor first and
+require DiscretionaryAclPresent plus non-null DiscretionaryAcl before owner/ACE classification.
+Two owned Windows Facts install and verify actual protected/current-owner NULL descriptors,
+then assert the SAME admission rejects them. The command is current-stage/valid-nonce JSON;
+no receipt may advance. Finally joins the original wait, closes control handles, restores only
+the owned child descriptor and checks the private ancestor stayed unchanged. Empty non-null
+ACLs are not mistaken for unrestricted null. These are source conclusions, not runtime proof.
+
+Root hashes all6paths; Control2DC386836D0E7F64C9B50F2649B1DCB6149C9B91DB4DF0EB02FA4E62DF49C388
+and Tests9F00FBAEAB8D6932384C1B9F2226F8705F9D16A1867B5CF16A4AEFC636814A68 match; other4 are unchanged.
+Both independent re-reviews close the required Medium with no new findings; prior non-ACL
+closures remain. Full candidate6paths/796insertions/8deletions,3new source files;22expanded new
+cases imply expected App368/full1984/futureMain330 source paths, all broader counts unrun.
+
+Root grants the App owner ONLY one normal-owner ReleaseApp.Tests build without restore, then
+all22LiveCohortTests with no rebuild/restore/retry/scheduling/deadline override, normal console,
+unique TRX and standard five-minute no-dump hang protection. Owner retains/polls the original
+through terminal, preserving exits/source hashes/full results and raw-null/controlled-flow
+proof. Root does not poll/adopt that owner handle. No full App/solution/model/nativeUI grant.
+A controlled pass cannot prove actual sessions or independent human origin. Main1962 stays the
+accepted baseline until fresh integrated verification. The actual cohort is still unstarted.

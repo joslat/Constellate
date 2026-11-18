@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "41890fc4d15cc8388c3d0c89e20be995310fb696dd3530ba150368e365e87eab",
-  "updatedAt": "2026-11-18T04:38:59.3047738+00:00",
+  "sourceFingerprint": "25e0ecb630482dc8002b834e016378dd1a35be65cf7bfd476982dbed264f2720",
+  "updatedAt": "2026-11-18T04:41:35.0942343+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "B8 source review found a Windows privacy defect.",
-  "summary": "C15 remains accepted at1,962/0/0. Both reviews of the new B8 entry are complete, with one required privacy defect: Windows null/absent DACLs can pass the private command check. The owner is repairing that guard and adding owned negative cases before refreeze/re-review. No new runtime or actual cohort has started; LIVE and portable/native UI obligations remain open.",
+  "headline": "B8 privacy fix reviewed; focused checks authorized.",
+  "summary": "Both re-reviews close the null-DACL finding in ece532e. The App owner has one build and22-focused-test slot; results are pending. Expected broader totals368 App/1,984 solution are unrun. Main C15 remains accepted at1,962/0/0. No actual cohort, genuine human input or native UI has run; LIVE and availability/portable obligations remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -395,7 +395,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "Both9c1f510 source reviews finish with one required Windows null/absent-DACL privacy finding. Owner is repairing the guard and adding owned directory/file regressions; updated freeze/counts and both re-reviews follow. No runtime or actual model session has run. Main C15 baseline remains1962/0/0.",
+          "detail": "Repaired ece532e closes both source reviews and the required null-DACL privacy finding. Owner has one Release build/22focused-case slot, results pending. Expected App368/full1984 are unrun. Actual cohort has not started and needs later integrated/runtime gates plus genuine user words.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
@@ -1221,6 +1221,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "B8 privacy finding closes in source; focused slot granted",
+      "detail": "Both reviewers verify explicit raw-DACL-present/non-null admission and two owned Windows regressions with descriptor-shape checks/restoration. Six repaired hashes match. Owner may run one Release build and22new controlled cases only; broader integration and actual-model gates remain closed."
+    },
     {
       "title": "B8 reviews finish with one required repair",
       "detail": "Correctness and design agree on the null/absent-DACL admission defect and find no additional material issue in9c1f510. The owner now adds positive raw-DACL admission and owned Windows directory/file negatives. Updated source/counts and both re-reviews precede any test/model grant. Current Main remains the accepted1962-test baseline."
