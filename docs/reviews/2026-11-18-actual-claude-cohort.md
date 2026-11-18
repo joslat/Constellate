@@ -1002,3 +1002,19 @@ Both quick independent re-reviews close with no findings. Root grants ONE fresh 
 test run on5515 with identical flags, no restore/retry/model/UI/other cases. Owner retains its
 original runtime; first58018 remains immutable. Current corrected runtime/candidate acceptance
 and202integration are pending; the old casing cause is still qualified.
+## Corrected focused14 pass; five reviewed files integrated
+
+Owner original87214 is observed TERMINAL0 and releases its slot. At5515de63, Release Hooks.Tests
+build has0warnings/errors in4.28seconds; the exact14cases pass. Root independently runs the
+accepted Read-Trx helper against the terminal TRX, confirming14individualPassed, all normalized
+GUID/result-definition-entry/test-list links/all adverse counters0 and fourteen exact new names.
+TRX444185B032B2770733148A489575EE42C5C684C0B2023DE8E0E3FC418727DBB2;
+runner002872FC51D50A033FA0BF5413BEB898A2F186B2D9EE61E1AC2ABA0F241A4F77.
+The passing controlled native case establishes evidence-first→rule→supported canonical candidate
+with original owned CLI/bridge closure. Owner final source/native/output preservation is pending
+at this update. Earlier58018failure/native68 remain immutable; old request casing remains inference.
+
+Root integrates exactly the five reviewed files; all330source bytes match the accepted Host
+predecessor plus these five amendments. ManifestC018F408977C94F3D87D302222C2F9734F194EDCD4D1321BC49AB8109B04395E.
+Final202-case QA pins/reviews are next (fullHooks168/App34/build/startup/authored replay/source).
+Unchanged Host243 stays separate in655CEF4A; full2003 and any new actual model are UNRUN.

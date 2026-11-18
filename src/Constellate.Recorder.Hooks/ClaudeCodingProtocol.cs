@@ -137,7 +137,7 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
                         calls.Values.Any(value => value.Name == "mcp__constellate__propose_revision" && !value.Returned) ||
                         options.Role is ClaudeCodingRole.Importer or ClaudeCodingRole.Fixer && !discovered) throw Invalid(); break;
                 case "read_evidence":
-                    Exact(input, "check"); if (Text(input, "check") != options.ExpectedEvidence!.Check.Id || evidenceRead || packets.Count == 0) throw Invalid(); break;
+                    Exact(input, "check"); if (Text(input, "check") != options.ExpectedEvidence!.Check.Id || evidenceRead) throw Invalid(); break;
                 case "propose_revision":
                     Exact(input, "key", "text", "evidence");
                     if (Text(input, "key") != options.DecisionKey || proposals.Count != 0 || calls.Values.Any(value => value.Name == name)) throw Invalid();

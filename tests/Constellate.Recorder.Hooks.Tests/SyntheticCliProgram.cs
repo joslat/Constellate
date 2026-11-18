@@ -9,6 +9,8 @@ namespace Constellate.Recorder.Hooks.Tests;
 /// <summary>Ordinary test discovery uses synthetic modes without a model. A separately authorized explicit opt-in mode can qualify an actual CLI.</summary>
 internal static class SyntheticCliProgram
 {
+    internal const string EvidenceFirstProposal = "Controlled evidence-backed proposal; no human approval.";
+
     public static async Task<int> Main(string[] args)
     {
         if (args.Length > 0 && args[0] == "--qualify-claude-source") return await ClaudeSourceQualification.DispatchAsync(args);
@@ -37,6 +39,7 @@ internal static class SyntheticCliProgram
             if (mode == "flood") { for (var i = 0; i < 1000; i++) await Console.Error.WriteAsync(new string('x', 1024)); return 0; }
             if (mode == "invalid") { Console.WriteLine("{invalid"); await Task.Delay(Timeout.InfiniteTimeSpan); return 0; }
             if (mode == "fail") { Console.Error.WriteLine("synthetic-private-error"); return 3; }
+            if (mode == "proposer-evidence-first") return await ProposerAsync(prompt, args);
             if (mode is "coding" or "coding-initial" or "coding-control-initial") return await CodingAsync(prompt, args, mode);
             if (mode != "read") return 2;
             var claude = args[2] == "claude";
@@ -92,6 +95,55 @@ internal static class SyntheticCliProgram
     }
 
     private static void Emit(object value) => Console.WriteLine(JsonSerializer.Serialize(value));
+
+    private static async Task<int> ProposerAsync(string prompt, string[] args)
+    {
+        using var taskJson = JsonDocument.Parse(prompt.Split('\n')[0]["Task id: ".Length..]);
+        _ = taskJson.RootElement.GetString() ?? throw new InvalidDataException();
+        const string rulePrefix = "Read the current rule using read_decision with ";
+        var ruleLine = prompt.Split('\n').Single(value => value.StartsWith(rulePrefix, StringComparison.Ordinal));
+        using var ruleJson = JsonDocument.Parse(ruleLine[rulePrefix.Length..^1]);
+        var key = ruleJson.RootElement.GetProperty("key").GetString()!;
+        const string prefix = "Read the exact failed check using read_evidence with ";
+        var line = prompt.Split('\n').Single(value => value.StartsWith(prefix, StringComparison.Ordinal));
+        using var checkJson = JsonDocument.Parse(line[prefix.Length..^1]);
+        var check = checkJson.RootElement.GetProperty("check").GetString()!;
+        var environment = StdioClientTransportOptions.GetDefaultEnvironmentVariables();
+        environment[StandardCliLaunch.ConnectionVariable] = Environment.GetEnvironmentVariable(StandardCliLaunch.ConnectionVariable);
+        environment[StandardCliLaunch.TokenVariable] = Environment.GetEnvironmentVariable(StandardCliLaunch.TokenVariable);
+        using var config = JsonDocument.Parse(await File.ReadAllBytesAsync(args[Array.IndexOf(args, "--mcp-config") + 1]));
+        var bridge = config.RootElement.GetProperty("mcpServers").GetProperty("constellate");
+        var transport = new StdioClientTransport(new StdioClientTransportOptions
+        {
+            Command = bridge.GetProperty("command").GetString()!, Arguments = bridge.GetProperty("args").EnumerateArray().Select(value => value.GetString()!).ToArray(),
+            InheritEnvironmentVariables = false, EnvironmentVariables = environment, StandardErrorLines = _ => { }, ShutdownTimeout = TimeSpan.FromSeconds(5)
+        });
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(25));
+        await using var client = await McpClient.CreateAsync(transport, cancellationToken: timeout.Token);
+        Emit(new { type = "system", subtype = "init", session_id = "synthetic-proposer-native",
+            tools = new[] { "Read", "mcp__constellate__read_decision", "mcp__constellate__read_evidence", "mcp__constellate__propose_revision" },
+            plugins = Array.Empty<string>(), mcp_servers = new[] { new { name = "constellate", status = "connected" } } });
+        void Start(string id, string name, object input) => Emit(ClaudeCaptureTests.Use(id, name, input));
+        void Returned(string id, object content, bool error = false) => Emit(ClaudeCaptureTests.Return(id, content, error));
+        Start("api", "Read", new { file_path = "FixtureApi.md" }); Returned("api", await File.ReadAllTextAsync("FixtureApi.md"));
+        Start("source", "Read", new { file_path = "ImportBatch.cs" }); Returned("source", await File.ReadAllTextAsync("ImportBatch.cs"));
+        Start("evidence", "mcp__constellate__read_evidence", new { check });
+        var evidence = await client.CallToolAsync("read_evidence", new Dictionary<string, object?> { ["check"] = check }, cancellationToken: timeout.Token);
+        Returned("evidence", evidence.Content, evidence.IsError == true);
+        if (evidence.IsError == true) return 8;
+        Start("rule", "mcp__constellate__read_decision", new { key });
+        var rule = await client.CallToolAsync("read_decision", new Dictionary<string, object?> { ["key"] = key }, cancellationToken: timeout.Token);
+        Returned("rule", rule.Content, rule.IsError == true);
+        if (rule.IsError == true) return 8;
+        var support = JsonSerializer.SerializeToElement(new[] { new { Check = check } });
+        Start("proposal", "mcp__constellate__propose_revision", new { key, text = EvidenceFirstProposal, evidence = support });
+        var proposal = await client.CallToolAsync("propose_revision", new Dictionary<string, object?>
+            { ["key"] = key, ["text"] = EvidenceFirstProposal, ["evidence"] = support }, cancellationToken: timeout.Token);
+        Returned("proposal", proposal.Content, proposal.IsError == true);
+        if (proposal.IsError == true) return 8;
+        Emit(new { type = "result", subtype = "success", session_id = "synthetic-proposer-native", is_error = false });
+        return 0;
+    }
 
     private static async Task<int> CodingAsync(string prompt, string[] args, string mode)
     {

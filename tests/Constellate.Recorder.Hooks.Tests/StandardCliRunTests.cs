@@ -252,9 +252,10 @@ public sealed class StandardCliRunTests
         public StandardCliBinding Binding { get; } = binding;
         public Revision Rule { get; } = rule;
 
-        public static async Task<RealFixture> StartAsync(StandardCliHarness cli, CancellationToken ct, string? storeDirectory = null, string decisionKey = "qualification.rule", bool coding = false, string? hostSetupRule = null)
+        public static async Task<RealFixture> StartAsync(StandardCliHarness cli, CancellationToken ct, string? storeDirectory = null, string decisionKey = "qualification.rule", bool coding = false, string? hostSetupRule = null, Evidence? hostSetupEvidence = null)
         {
-            if (hostSetupRule is not null && (!coding || cli != StandardCliHarness.ClaudeCode)) throw new InvalidDataException("synthetic-setup-scope-invalid");
+            if (hostSetupRule is not null && (!coding || cli != StandardCliHarness.ClaudeCode) ||
+                hostSetupEvidence is not null && (hostSetupRule is null || hostSetupEvidence.Check.Passed != false)) throw new InvalidDataException("synthetic-setup-scope-invalid");
             var root = Checkout();
             var binary = Environment.GetEnvironmentVariable("CONSTELLATE_RELATE_BINARY");
             for (var search = new DirectoryInfo(root); binary is null && search is not null; search = search.Parent)
@@ -280,7 +281,8 @@ public sealed class StandardCliRunTests
                 if (hostSetupRule is not null)
                 {
                     var setupToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-                    registrations.Add(new(setupToken, "synthetic-qualification-setup", "synthetic-setup", harness, EventCapabilities.Lifecycle, true));
+                    registrations.Add(new(setupToken, "synthetic-qualification-setup", "synthetic-setup", harness, EventCapabilities.Lifecycle |
+                        (hostSetupEvidence is null ? EventCapabilities.None : EventCapabilities.Files | EventCapabilities.Checks), true));
                     host = await MindHost.StartAsync(store, new(workspace, registrations), ct);
                     using var handler = new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false };
                     using var setup = new HttpClient(handler) { BaseAddress = host.Address };
@@ -292,6 +294,24 @@ public sealed class StandardCliRunTests
                     proposed.EnsureSuccessStatusCode();
                     rule = await proposed.Content.ReadFromJsonAsync<Revision>(SceneEventJson.Options, ct) ?? throw new InvalidDataException("synthetic-setup-unavailable");
                     if (rule.Text != hostSetupRule || rule.Basis != "agent-inferred" || rule.State != "proposed" || !rule.IsHead) throw new InvalidDataException("synthetic-setup-unavailable");
+                    if (hostSetupEvidence is { } evidence)
+                    {
+                        using var issued = await setup.PostAsJsonAsync("tools/read_decision", new { key = decisionKey }, SceneEventJson.Options, ct);
+                        issued.EnsureSuccessStatusCode();
+                        var packet = await issued.Content.ReadFromJsonAsync<Packet>(SceneEventJson.Options, ct) ?? throw new InvalidDataException("synthetic-setup-unavailable");
+                        if (packet.Includes.Count != 1 || packet.Includes[0].Id != rule.Id) throw new InvalidDataException("synthetic-setup-unavailable");
+                        using var file = await setup.PostAsJsonAsync("events", new SceneEvent(0, "synthetic-setup-file", DateTimeOffset.UtcNow,
+                            workspace, "synthetic-setup", harness, SceneKind.FileWritten, Observed.Observed,
+                            JsonSerializer.SerializeToElement(new { Artifact = new { id = evidence.Artifact.Id, path = evidence.Artifact.Path, digest = evidence.Artifact.Digest } })), SceneEventJson.Options, ct);
+                        file.EnsureSuccessStatusCode();
+                        using var check = await setup.PostAsJsonAsync("checks", new
+                        {
+                            Check = new { id = evidence.Check.Id, passed = evidence.Check.Passed, at = evidence.Check.At, faultRow = evidence.Check.FaultRow,
+                                boundary = evidence.Check.Boundary, rowCount = evidence.Check.RowCount, missing = evidence.Check.Missing },
+                            Artifact = new { id = evidence.Artifact.Id }
+                        }, SceneEventJson.Options, ct);
+                        check.EnsureSuccessStatusCode();
+                    }
                 }
                 else
                 {

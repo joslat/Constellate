@@ -8,6 +8,147 @@ namespace Constellate.Recorder.Hooks.Tests;
 public sealed class ClaudeRoleTests
 {
     [Theory]
+    [InlineData("evidence-first")]
+    [InlineData("overlap-evidence-first-return-evidence")]
+    [InlineData("overlap-evidence-first-return-rule")]
+    [InlineData("overlap-rule-first-return-evidence")]
+    [InlineData("overlap-rule-first-return-rule")]
+    [InlineData("proposal-before-returns")]
+    [InlineData("proposal-before-rule-return")]
+    [InlineData("proposal-before-evidence-return")]
+    [InlineData("wrong-check")]
+    [InlineData("wrong-artifact")]
+    [InlineData("wrong-evidence")]
+    [InlineData("wrong-support")]
+    [InlineData("wrong-rule")]
+    public async Task ProposerIndependentReadsRequireExactSuccessfulInputsBeforeProposal(string sequence)
+    {
+        // These are synthetic observer frames; rejecting one says nothing about an already-issued Host call.
+        var sink = new ClaudeCaptureTests.RecordingSink();
+        var launchOptions = ClaudeCaptureTests.LaunchOptions("coding");
+        var bytes = Encoding.UTF8.GetBytes("// Controlled failed source, never executed.\r\n");
+        var input = Path.Combine(launchOptions.PrivateParent, "failed-input.cs"); await File.WriteAllBytesAsync(input, bytes);
+        var source = new ClaudeSourceInput(input, ClaudeSourceCapture.Digest(bytes), "artifact:failed");
+        var evidence = new Evidence(new("check:failed", false, 17, "before", 23, [17], DateTimeOffset.UnixEpoch),
+            new(source.ArtifactId, "ImportBatch.cs", source.Digest));
+        var options = new ClaudeCodingOptions(launchOptions, ClaudeCodingRole.Proposer, "qualification", "Inspect the rule and exact failed check.",
+            Encoding.UTF8.GetBytes("Synthetic ABI signatures only."), sink.Record,
+            _ => Task.FromResult<IReadOnlyList<RecordedEvent>>(sink.Events.ToArray()))
+        { ExpectedRevision = ClaudeCaptureTests.Rule, ExpectedEvidence = evidence, FailedImporter = source };
+        var launch = await StandardCliLaunch.PrepareCodingAsync(options, default);
+        await using var recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, TimeSpan.FromSeconds(1));
+        var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask); long ordinal = 0;
+        Task Feed(object value) => protocol.AcceptAsync(JsonSerializer.SerializeToUtf8Bytes(value), ++ordinal, DateTimeOffset.UtcNow);
+        Task RuleStart() => Feed(ClaudeCaptureTests.Use("rule", "mcp__constellate__read_decision", new { key = "import.checkpoint" }));
+        Task EvidenceStart(string check) => Feed(ClaudeCaptureTests.Use("evidence", "mcp__constellate__read_evidence", new { check }));
+        Task RuleReturn(Revision rule) => Feed(ClaudeCaptureTests.Return("rule", new Packet("packet:proposer", [rule])));
+        Task EvidenceReturn(Evidence returned) => Feed(ClaudeCaptureTests.Return("evidence", returned));
+        Task Propose(string check) => Feed(ClaudeCaptureTests.Use("proposal", "mcp__constellate__propose_revision",
+            new { key = "import.checkpoint", text = "Controlled proposal, never human approval.", evidence = new[] { new { Check = check } } }));
+        await Feed(new { type = "system", subtype = "init", session_id = "native:independent-reads",
+            tools = options.MindTools.Select(tool => "mcp__constellate__" + tool).Append("Read"),
+            plugins = Array.Empty<object>(), mcp_servers = new[] { new { name = "constellate", status = "connected" } } });
+        await Feed(ClaudeCaptureTests.Use("api", "Read", new { file_path = "FixtureApi.md" })); await Feed(ClaudeCaptureTests.Return("api", "Synthetic ABI"));
+        await Feed(ClaudeCaptureTests.Use("source", "Read", new { file_path = "ImportBatch.cs" })); await Feed(ClaudeCaptureTests.Return("source", "Controlled source"));
+        var success = sequence == "evidence-first" || sequence.StartsWith("overlap-", StringComparison.Ordinal);
+        if (sequence == "wrong-check") await Assert.ThrowsAsync<InvalidDataException>(() => EvidenceStart("check:foreign"));
+        else if (sequence is "wrong-artifact" or "wrong-evidence")
+        {
+            await EvidenceStart(evidence.Check.Id);
+            var changed = sequence == "wrong-artifact" ? evidence with { Artifact = evidence.Artifact with { Id = "artifact:foreign" } }
+                : evidence with { Check = evidence.Check with { RowCount = 22 } };
+            await Assert.ThrowsAsync<InvalidDataException>(() => EvidenceReturn(changed));
+        }
+        else if (sequence == "wrong-rule")
+        {
+            await EvidenceStart(evidence.Check.Id); await EvidenceReturn(evidence); await RuleStart();
+            await Assert.ThrowsAsync<InvalidDataException>(() => RuleReturn(ClaudeCaptureTests.Rule with { Id = "foreign-rule" }));
+        }
+        else if (sequence.StartsWith("proposal-before-", StringComparison.Ordinal))
+        {
+            await EvidenceStart(evidence.Check.Id); await RuleStart();
+            if (sequence == "proposal-before-rule-return") await EvidenceReturn(evidence);
+            if (sequence == "proposal-before-evidence-return") await RuleReturn(ClaudeCaptureTests.Rule);
+            await Assert.ThrowsAsync<InvalidDataException>(() => Propose(evidence.Check.Id));
+            Assert.Equal(sequence == "proposal-before-evidence-return" ? 1 : 0, protocol.MindReads);
+        }
+        else
+        {
+            if (sequence.StartsWith("overlap-", StringComparison.Ordinal))
+            {
+                if (sequence.StartsWith("overlap-rule-first-", StringComparison.Ordinal)) { await RuleStart(); await EvidenceStart(evidence.Check.Id); }
+                else { await EvidenceStart(evidence.Check.Id); await RuleStart(); }
+                if (sequence.EndsWith("-evidence", StringComparison.Ordinal)) { await EvidenceReturn(evidence); await RuleReturn(ClaudeCaptureTests.Rule); }
+                else { await RuleReturn(ClaudeCaptureTests.Rule); await EvidenceReturn(evidence); }
+            }
+            else { await EvidenceStart(evidence.Check.Id); await EvidenceReturn(evidence); await RuleStart(); await RuleReturn(ClaudeCaptureTests.Rule); }
+            if (sequence == "wrong-support") await Assert.ThrowsAsync<InvalidDataException>(() => Propose("check:foreign"));
+            else
+            {
+                await Propose(evidence.Check.Id);
+                await Feed(ClaudeCaptureTests.Return("proposal", ClaudeCaptureTests.Rule with { Id = "candidate:new", Text = "Controlled proposal, never human approval.", IsHead = false }));
+                await Feed(new { type = "result", subtype = "success", is_error = false });
+                Assert.True(protocol.Complete); Assert.Equal(1, protocol.MindReads);
+            }
+        }
+        Assert.Equal(!success, protocol.Failed); Assert.Equal(success, protocol.Complete); Assert.Null(protocol.Write);
+        Assert.DoesNotContain(sink.Events, item => item.Metadata.Projection == ProjectionDisposition.Applied);
+        Assert.Throws<InvalidDataException>(() => protocol.RequireCanonical([], sink.Events)); // Native frames alone grant no canonical candidate authority.
+    }
+    [Fact]
+    public async Task ControlledEvidenceFirstProposerUsesRealHostOwnedBridgeAndCanonicalCandidate()
+    {
+        // Native frames and the failed measurement are controlled data; Host, Relate, observer and bridge are real.
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(80)); var ct = timeout.Token;
+        var bytes = Encoding.UTF8.GetBytes("// Controlled failed importer; no generated code executes.\r\n");
+        var digest = ClaudeSourceCapture.Digest(bytes); const string artifact = "artifact:controlled-failed";
+        var setup = new Evidence(new("check:controlled-failed", false, 17, "before", 23, [17], DateTimeOffset.UtcNow),
+            new(artifact, "ImportBatch.cs", digest));
+        await using var fixture = await StandardCliRunTests.RealFixture.StartAsync(StandardCliHarness.ClaudeCode, ct,
+            decisionKey: "import.checkpoint", coding: true, hostSetupRule: "Controlled importer assumption, never human approval.", hostSetupEvidence: setup);
+        var evidence = await fixture.Store.ReadEvidenceAsync(setup.Check.Id, ct);
+        Assert.Equal(JsonSerializer.Serialize(setup, SceneEventJson.Options), JsonSerializer.Serialize(evidence, SceneEventJson.Options));
+        var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
+        var launchOptions = ClaudeCaptureTests.LaunchOptions("proposer-evidence-first", fixture.Binding, productionBridge: true);
+        var input = Path.Combine(launchOptions.PrivateParent, "failed-input.cs"); await File.WriteAllBytesAsync(input, bytes, ct);
+        var source = new ClaudeSourceInput(input, digest, artifact);
+        var options = new ClaudeCodingOptions(launchOptions,
+            ClaudeCodingRole.Proposer, "qualification", "Inspect the rule, source and exact failed check before proposing.",
+            Encoding.UTF8.GetBytes("Controlled ABI signatures only."), fixture.RecordCodingAsync,
+            async token => (await fixture.Store.ReadEventsAsync(0, 1000, token)).Items)
+        { ExpectedRevision = fixture.Rule, ExpectedEvidence = evidence, FailedImporter = source };
+        await using var run = new ClaudeCodingRun(options);
+        var original = run.ExecuteAsync(ct); Assert.Same(original, run.ExecuteAsync(ct));
+        var result = await original.WaitAsync(TimeSpan.FromSeconds(65));
+        Assert.Equal(ClaudeCodingState.Closed, result.Facts.State); Assert.True(result.Facts.RecordingConfirmed);
+        Assert.True(result.Facts.ChildClosed); Assert.True(result.Facts.PipesDrained);
+        Assert.True(result.Facts.Bridge is { IdentityMatched: true, ExitObserved: true, DisposalAcknowledged: true, OwnedClosed: true });
+        Assert.Equal(1, result.Facts.MindReads); Assert.Equal(0, result.Facts.FileWrites); Assert.False(result.Facts.SourceCaptured); Assert.Null(result.Source);
+        var after = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
+        Assert.Equal(before.Select(item => item.Receipt), after.Take(before.Count).Select(item => item.Receipt));
+        var added = after.Skip(before.Count).ToArray();
+        var evidenceCall = Assert.Single(added, item => item.Event.Kind == SceneKind.ToolCalled && item.Event.Payload.TryGetProperty("Cli", out var cli) &&
+            cli.GetProperty("toolName").GetString() == "mcp__constellate__read_evidence");
+        var ruleCall = Assert.Single(added, item => item.Event.Kind == SceneKind.ToolCalled && item.Event.Payload.TryGetProperty("Cli", out var cli) &&
+            cli.GetProperty("toolName").GetString() == "mcp__constellate__read_decision");
+        Assert.True(evidenceCall.Event.Seq < ruleCall.Event.Seq);
+        var delivered = Assert.Single(added, item => item.Event.Kind == SceneKind.ToolReturned && item.Event.Payload.TryGetProperty("tool", out _));
+        Assert.Equal(fixture.Rule.Id, delivered.Event.Payload.GetProperty("Revision").GetProperty("id").GetString());
+        var candidate = Assert.Single(added, item => item.Event.Kind == SceneKind.InputNeeded);
+        Assert.Equal(ProjectionDisposition.Applied, candidate.Metadata.Projection); Assert.True(delivered.Event.Seq < candidate.Event.Seq);
+        Assert.Equal(SyntheticCliProgram.EvidenceFirstProposal, candidate.Event.Payload.GetProperty("Revision").GetProperty("text").GetString());
+        Assert.Equal(fixture.Binding.Session, candidate.Event.Payload.GetProperty("PROPOSED_BY").GetString());
+        Assert.Equal(evidence.Check.Id, Assert.Single(candidate.Event.Payload.GetProperty("SUPPORTED_BY").EnumerateArray()).GetString());
+        Assert.Equal(fixture.Rule.Id, Assert.Single(await fixture.Store.ListDecisionsAsync("qualification", ct)).Head.Id);
+        Assert.DoesNotContain(added, item => item.Event.Kind == SceneKind.FileWritten || item.Event.Payload.TryGetProperty("Interaction", out _));
+        var started = Assert.Single(added, item => item.Event.Kind == SceneKind.SessionStarted);
+        var ended = Assert.Single(added, item => item.Event.Kind == SceneKind.SessionEnded);
+        Assert.True(started.Event.Seq < candidate.Event.Seq); Assert.True(candidate.Event.Seq < ended.Event.Seq);
+        Assert.Equal("owned-cli-exit", ended.Event.Payload.GetProperty("origin").GetString()); Assert.Equal(result.Facts.CliExitObservedAt, ended.Event.At);
+        await run.DisposeAsync();
+        Assert.Throws<ObjectDisposedException>(() => { _ = run.ExecuteAsync(); });
+    }
+    [Theory]
     [InlineData(ClaudeCodingRole.Control)]
     [InlineData(ClaudeCodingRole.Proposer)]
     [InlineData(ClaudeCodingRole.Fixer)]

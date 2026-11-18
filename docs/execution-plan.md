@@ -59,7 +59,7 @@ before a rule packet; the observer requires the packet before evidence and stops
 No proposal candidate, human approval or Fixer. Source330/binary101 bindings are stable,
 proof93A78C1C. Physical child/pipes/bridge exit is observed; ACKnull/globalclosefalse remain.
 
-**Next: bounded read-order diagnosis inside B8.** Three read-only reviews assess allowing scoped
+**Next: verify the integrated read-order repair inside B8.** Three diagnoses support allowing scoped
 rule/evidence reads in either order while retaining all requirements before proposal. No new
 model or implementation is authorized yet. Preserve the first outcome and all prior failures/
 valid24; do not force hidden observer order by unchanged sampling. The exact genuine human

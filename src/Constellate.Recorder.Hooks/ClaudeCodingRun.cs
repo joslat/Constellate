@@ -70,7 +70,9 @@ public sealed class ClaudeCodingOptions(StandardCliOptions launch, ClaudeCodingR
         (InitialAssumption is null ? "" : "\nOnly after a definite not-found result, propose this initial assumption with empty evidence: " + JsonSerializer.Serialize(InitialAssumption) +
             "\nAfter the successful proposal acknowledgement, call read_decision again with " + JsonSerializer.Serialize(new { key = DecisionKey }) +
             " and wait for its successful current-rule packet before Write. A not-found error or proposal response is not that packet.") +
-        (Role == ClaudeCodingRole.Proposer ? "\nRead the exact failed check using read_evidence with " + JsonSerializer.Serialize(new { check = ExpectedEvidence!.Check.Id }) + "." : "") +
+        (Role == ClaudeCodingRole.Proposer ? "\nRead the current rule using read_decision with " + JsonSerializer.Serialize(new { key = DecisionKey }) + "." +
+            "\nRead the exact failed check using read_evidence with " + JsonSerializer.Serialize(new { check = ExpectedEvidence!.Check.Id }) + "." +
+            "\nBoth reads must successfully return before propose_revision; either read order is valid." : "") +
         "\nFinish after the confirmed action. Do not approve rules, execute code, delegate, or retry uncertain actions. These are controller instructions, not human composer words.";
     internal void Validate()
     {
