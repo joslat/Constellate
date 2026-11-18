@@ -21,8 +21,8 @@ do not force a hidden observer sequence into model instructions.
 
 The Hooks source owner uses a fresh preserved branch from current Main in the Recorder worktree.
 Production scope is ClaudeCodingProtocol.cs only. Tests belong to Hooks.Tests: ClaudeRoleTests.cs,
-with one narrow test-only synthetic CLI extension if needed for a real Host/owned bridge route.
-Identify/freeze all paths and counts before execution; no new production framework/packages.
+with narrow test-only SyntheticCliProgram.cs and StandardCliRunTests.cs extensions for a real Host/owned bridge route.
+The existing test Host setup may opt into Files|Checks only when supplied controlled evidence, posting file/check observations through existing Host endpoints. Defaults and all154 legacy case identities remain unchanged; no direct store writes or approval scope. Identify/freeze all four paths and counts before execution; no new production framework/packages.
 
 Preserve exact check-ID/full Evidence matching, duplicate/read/role scope guards, expected
 revision/one successful packet, API/source reads and completed evidence before proposing with
