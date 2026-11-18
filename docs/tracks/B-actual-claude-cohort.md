@@ -39,7 +39,10 @@ execution after inspection, not an OS sandbox.
 Each immutable bounded UTF-8 JSON command is created once, bound to this run/stage and its current
 nonce. Accept only the fixed action/fields, exact stage and expected source digests; reject duplicate
 keys, extra fields, redirects, oversized/changed files and stale/prefilled future-stage commands.
-Keep commands as private evidence, never consume the same one twice or normalize its text. Read
+Keep commands as private evidence, never consume the same one twice or normalize its text.
+The operator writes a fresh private sibling temporary file, flushes/closes it, then atomically
+publishes the expected command filename without overwrite. Never expose a partially written
+command as ready; retain its exact published bytes/digest and reject later changes. Read
 cancellation must settle its original operation before close. Reuse existing private-path/JSON
 helpers where appropriate; no watcher/server/queue framework. A simple bounded polling wait is
 sufficient. An implementation may simplify names/shape without changing these boundaries.

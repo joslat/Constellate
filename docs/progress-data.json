@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "781177a8fb84c1801fd1802e408a5a1888ba548c5a22b761c2ef5e68d6260781",
-  "updatedAt": "2026-11-18T04:06:44.4959702+00:00",
+  "sourceFingerprint": "77fb5c1809d8ae22c076b650d93235b93a5eeb631ff20837fe33c68976d91f22",
+  "updatedAt": "2026-11-18T04:07:46.9244208+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 accepted; actual-cohort entry is under protocol review.",
   "summary": "The current Windows baseline is verified1,962/0/0. B8 is the sole active package: existing workflow APIs cover the story, but a narrow headless entry must retain one owner across source review and genuine human input. Its bounded protocol is drafted for two reviews; no source change or actual cohort session has started. LIVE, native availability, portable B7 and native/manual UI remain open.",
