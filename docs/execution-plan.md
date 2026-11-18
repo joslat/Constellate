@@ -27,7 +27,7 @@ predecessor evidence; they do not substitute for the new actual cohort.
 **Sole active package: B8, the actual first-Claude cohort**, consumed jointly by A6/C8/D6/E6.
 All predecessors are done. The [bounded protocol](tracks/B-actual-claude-cohort.md) and
 [review record](reviews/2026-11-18-actual-claude-cohort.md) govern one actual cohort next.
-The first actual owner45276 is terminal1: initial proposal was followed by Write without a successful rule read-back. The recorder fails closed; source capture and actual story acceptance stop. The central prompt repair is reviewed, passes focused6 and is integrated; scoped Hooks154/App33/build/startup/replay verification is next. Preserve actual importer/control source,23/24failure,
+The first actual owner45276 is terminal1: initial proposal was followed by Write without a successful rule read-back. The recorder fails closed; source capture and actual story acceptance stop. The central prompt repairbcf0e45 is accepted after focused6 and scoped187/build/startup/replay/330hash verification plus both final evidence reviews. One fresh actual cohort is authorized after reviewed build sync. Preserve actual importer/control source,23/24failure,
 evidence-backed proposal,genuine exact composer words,fresh task-onlyr2fix,24/24pass,stale query,
 selected-check provenance and saved actual evidence. Root inspects every generated source before
 explicitly acknowledging local execution. A non-story/uncertain result is retained and stops
@@ -41,7 +41,11 @@ optimality or reliability guarantee. The [native repeatability incident](reviews
 remains open for A/B7/H6; historical missing process facts remain unreported. Full portableB7,
 hosted initializer disposition,current macOS/Linux,native/manual UI,whole LIVE/whole-track
 acceptance,later additions and release/submission remain open. No computer use is authorized.
-No runtime is active. Original45276 and all failed evidence are retained; do not resend it. Overall close confirmation stays false. A new actual attempt requires the reviewed and verified repair.
+No runtime is active. Original45276 and all failed evidence are retained; do not resend it. Overall close confirmation stays false. The reviewed and verified repair now clears one fresh actual attempt2. Its actual behavior and genuine-human step remain unproved.
+
+Latest affected-integration result: **bcf0e45 /187scoped/0failed/0skipped** (Hooks154/App33),
+verified reportSHA26F2A010288AB512E6121FE660B2E17DE7C65AE581658946290774B3ABDB9DF9.
+This supplements the1984 complete baseline; no full1986 rerun is claimed.
 
 ### Retained earlier verification history
 Root original68007 is TERMINAL exit1 on sourcef5eba59 (App577888f/FC2BF917). All11 suites

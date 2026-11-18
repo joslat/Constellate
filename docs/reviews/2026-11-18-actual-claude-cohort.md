@@ -420,3 +420,28 @@ complete identity linkage, all152unchanged legacy Hooks cases plus2exact new cas
 App cases from the prior full suite,330unchanged anchored source copies/current inventory,
 and positive startup/replay facts. These are scoped results; full1984baseline remains separate.
 Root alone polls24253 through terminal. New actual inference is still unauthorized.
+## Scoped187 verified; prompt repair accepted
+
+Root original24253 is observed TERMINAL0; all six stages exit0. Frozen verifier2628D8EC
+executes successfully with -OriginalRuntimeId24253 -OriginalRuntimeTerminalObserved and creates
+verified-scoped-results.json, SHA26F2A010288AB512E6121FE660B2E17DE7C65AE581658946290774B3ABDB9DF9.
+It confirms187individualPassed/0Failed/0Skipped: Hooks154 (14.9169seconds) and relevantApp33
+(50.2512seconds), complete normalized identity linkages, all152legacy Hooks full tuples plus
+the2exact new cases, all33existing App full tuples,330unchanged anchored source hashes/copies/
+current inventory, clean whole build, initial cached offline restore, zero-model startup and
+positive owner closure, and correctly labelled authored21event/24row replay with reported child
+absent/UI=false. The exact source isbcf0e450cd8ff241372b542044f67328ddc2a72a.
+
+Both final independent correctness and design/evidence audits close without required findings.
+Root accepts the bounded prompt repair/current-Windows technical requirements. Full1984 at
+ed30065 remains the accepted whole-solution baseline; full1986 was not run or claimed.
+Actual45276 and focused61322 remain failed; their original uncertainty is not reclassified.
+
+Root explicitly authorizes ONE fresh actual cohort (attempt2) after reviewed build sync.
+This follows a concrete reviewed source correction with verified affected integration; it is
+not a resend/resampling of unchanged45276. Use fresh private state and ordinary Sonnet-low,
+retain one original owner, require zero-start readiness before start, inspect both original
+source versions before each local-run acknowledgment, and await genuine exact human composer
+words before approval/Fixer. No prompt/permission/provider/global-setting fallback or hidden
+retry. Preserve actual non-story/uncertain outcomes and all stale holders. Overall LIVE,
+actual model compliance/human story, portable B7, manual UI and release acceptance remain open.
