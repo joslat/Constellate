@@ -6,50 +6,42 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**C15 technical checkpoint accepted on current Windows; the LIVE phase remains active.**
-The goal controller is active. Root observed original10166 TERMINAL0 at sourceb2a03168
-(code73326de). All five stages exit0: cached offline restore, clean Release build, zero-model
-startup, complete tests and authored replay. The frozen verifier confirms **1,962 passed,
-0 failed, 0 skipped across11 unique suites**, complete normalized identity linkage,327 unchanged
-source hashes/copies/current inventory and the exact218-case Store reference. Replay is labelled
-Authored design preview:21events,24rows,exact words,control,stale holder and provenance; UI=false.
-Both final correctness and design/evidence reviews close without required findings. This joins
-the reviewed recorder/App/controlled-role code and prior inspected983-byte actual-writer proof.
+**The B8 headless entry is accepted on current Windows; the LIVE phase remains active.**
+The goal controller remains active. Root original80819 is terminal0 at source
+ed30065c72f2ae5e4c68aa66634c8c3b70f027b4. All five stages exit0: initial cached offline
+restore, Release build, zero-model startup, complete solution tests and authored replay.
+The frozen verifier confirms **1,984 passed, 0 failed, 0 skipped across11 unique suites**,
+complete normalized test identities and linkages,330unchanged anchored source hashes/copies/
+current inventory and the exact218-case Store reference. Build has0warnings/errors. Memory1
+remains a scaffold test. Both final independent correctness and design/evidence reviews close
+with no required findings. This accepts the entry and controlled requirements, not the actual story.
 
-Current complete Windows baseline: **b2a0316 /1,962/0/0**, verified record
-`.relate/claude-capture/integrated-observed-process-v1/verified-integrated-results.json`
-(SHA E401BD914730AD4C5AA98A0EDB67D75976D4311EBD0B929926246BC0322412D5).
-The Store four-worker policy is qualified as a bounded local test resource policy; no cause,
-optimality or reliability guarantee is inferred. The native repeatability incident remains OPEN
-in [its reviewed disposition](reviews/2026-11-18-native-process-repeatability.md), assigned to
-A/B7/H6. Historical failed runs remain failed; missing historical OS facts remain unreported.
+Current complete Windows baseline: **ed30065 /1,984/0/0**. Private verified record:
+.relate/actual-claude-cohort/integrated-entry-v1/verified-integrated-results.json,
+SHA4F573FD311B4D37DBD7436FEB08CCECDA62EF2240FDA1867A855901C00F36BBC.
+The same22focused cases pass, including both complete Windows installed/rejected/restored
+sequences, controlled real-Host/Relate/check flow and close variants. All earlier failed attempts
+are retained. C15's accepted1962-test checkpoint and inspected actual-writer proof remain valid
+predecessor evidence; they do not substitute for the new actual cohort.
 
-**Active package: B8, the actual first-Claude cohort**, consumed jointly by A6/C8/D6/E6 in the
-SAME live phase. All predecessors are done. The opt-in headless entry and controlled flow are
-implemented in the App worktree and source-reviewed; the complete controlled flow passes.
-Two failed focused scopes are retained. After fixture-only repairs and both independent reviews,
-the same22focused cases now pass, including both Windows installation/rejection/restoration
-sequences and the complete controlled flow. Root integrates the exact6reviewed files; fresh
-full-solution/startup/authored-replay verification is next. See the [B8 review](reviews/2026-11-18-actual-claude-cohort.md).
-The [B8 entry brief](tracks/B-actual-claude-cohort.md) governs integration and actual execution.
-No actual cohort session has started; the complete solution still needs fresh integration proof.
-The actual cohort must retain
-actual importer/control source,23/24failure,evidence-backed proposal,genuine exact composer
-words,fresh task-only r2fix,24/24pass,stalequery,selected-check provenance and the saved actual
-story. Inspect generated source before compiling/running it. Any unavailable/uncertain outcome
-stops affected acceptance; no automatic new model attempt turns it into a successful story.
-No native/manual UI or computer use is authorized. Full portable B7/current macOS/Linux,
-whole LIVE/whole-track acceptance and later additions remain open. Root original80819 is terminal0; all stages pass and final entry evidence reviews are under### Latest B8 entry verification
+**Sole active package: B8, the actual first-Claude cohort**, consumed jointly by A6/C8/D6/E6.
+All predecessors are done. The [bounded protocol](tracks/B-actual-claude-cohort.md) and
+[review record](reviews/2026-11-18-actual-claude-cohort.md) govern one actual cohort next.
+No actual cohort session has started yet. Preserve actual importer/control source,23/24failure,
+evidence-backed proposal,genuine exact composer words,fresh task-onlyr2fix,24/24pass,stale query,
+selected-check provenance and saved actual evidence. Root inspects every generated source before
+explicitly acknowledging local execution. A non-story/uncertain result is retained and stops
+affected acceptance; no automatic resampling creates a successful story.
 
-Sourceed30065c now verifies1984Passed/0Failed/0Skipped across11suites,330anchored unchanged
-source paths/copies/current inventory, build0warnings/errors, zero-model startup and authored
-replay. Root original80819 is terminal0; no runtime is active. ReportSHA4F573FD311B4D37DBD7436FEB08CCECDA62EF2240FDA1867A855901C00F36BBC
-is recorded in the [B8 review](reviews/2026-11-18-actual-claude-cohort.md). Both final independent
-source/evidence audits are underway. This is the latest complete test result; the1962C15 result
-above remains its accepted predecessor. Technical entry acceptance and the actual story are distinct.
-B8actual/A6/C8/D6/E6 and LIVE remain open; no actual cohort has started.
-way.
-
+Authored replay stays labelled Authored design preview:21events,24rows,exact words,control,
+stale holder and provenance toYou; UI=false. The run confirms its reported child is absent.
+Replay may restore/build implicitly; no whole-protocol binary identity/network-free claim follows.
+The Store four-worker policy remains a bounded local resource policy, without a cause,
+optimality or reliability guarantee. The [native repeatability incident](reviews/2026-11-18-native-process-repeatability.md)
+remains open for A/B7/H6; historical missing process facts remain unreported. Full portableB7,
+hosted initializer disposition,current macOS/Linux,native/manual UI,whole LIVE/whole-track
+acceptance,later additions and release/submission remain open. No computer use is authorized.
+No runtime is active at this checkpoint.
 ### Retained earlier verification history
 Root original68007 is TERMINAL exit1 on sourcef5eba59 (App577888f/FC2BF917). All11 suites
 finish1957passed/2failed/0skipped: Store213/2, the other ten1744/0, including App346 and all

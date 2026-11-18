@@ -108,3 +108,15 @@ invented automatic approval deadline. Preserve existing per-operation budgets.
 
 The overarching A-H goal stays active. Portable B7, current other-platform/native/manual proof,
 repeatability risk, later ordered additions and release/submission remain unfinished.
+## Resolved entry invocation
+
+The reviewed implementation uses the following explicit headless mode after its technical
+verification gate. Replace each path with a trusted absolute path on the current machine:
+
+    dotnet src/Constellate.App/bin/Release/net10.0/Constellate.App.dll --run-live-cohort --allow-actual-model --dotnet "<absolute dotnet executable>" --relate-binary "<absolute pinned Relate executable>" --harness claude-code --claude-executable "<absolute native Claude executable>" --live-root "<owned private root for fresh cohort state>"
+
+This opts into actual inference. It opens fresh state and waits for its first trusted operator
+command; opening alone sends no model task. The six immutable per-stage commands are start,
+run-baseline,propose,approve,fix,run-fixed. Approval requires the new genuine human reply, kept
+exactly; no example rule text or automatic command publisher is supplied. Preserve the same
+original process across pauses. Normal replay/startup modes do not opt into this cohort.

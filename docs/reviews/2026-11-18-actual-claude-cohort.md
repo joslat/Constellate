@@ -121,7 +121,6 @@ change occurs before preserving the second failure; the first case stays unchang
 Root authorizes only passing TestContext.Current.CancellationToken to that existing test call,
 preserving synchronous opt-in rejection and all production behavior/case counts. Freeze/review
 the one-line delta before another same-scope grant; do not disable the analyzer or rerun silently.
-'
 One-line test-token repair6b2f71bcc8c6f93b2339d40ed924f8a0eaca4555 passes both quick
 changed-source reviews. It adds TestContext.Current.CancellationToken to the false-opt-in
 RunAsync assertion, preserving synchronous rejection and production behavior. Root verifies
@@ -258,3 +257,18 @@ pending those audits; B8actual/A6/C8/D6/E6/LIVE remain open. No actual cohort, g
 composer input, native/manual UI or current macOS/Linux execution is claimed. Native Git
 repeatability/full portableB7/hosted initializer incidents remain open. Historical RED results
 are retained. No new runtime is active.
+## Technical-entry acceptance and next actual cohort
+
+Both final independent correctness and design/evidence reviews close ated30065c with no
+required findings. They read the frozen integrated report/source and focused Windows/full-flow
+proof; neither reruns tests/models or edits source. Root accepts ONLY B8's headless technical
+entry/current-Windows requirements. B8actual/A6/C8/D6/E6 and LIVE remain open. No view changed;
+the prior C15 controlled visual comparison remains scoped as recorded, with native/manual UI unrun.
+
+Root authorizes ONE actual cohort under the existing bounded protocol and ordinary Sonnet-low
+route, after the reviewed build sync. Use fresh private state, one original owner, explicit start,
+both source-inspection acknowledgments and a genuine external human sentence through the existing
+composer. No prefill/model approval/autofixer/resend/resampling/global setting or permission
+bypass. Retain every role/receipt/raw frame/source/check/word/provenance/closure privately.
+Root owns and retains its original runtime; the author/reviewers receive no execution grant.
+An absent human sentence remains a product-input pause, not an inferred build approval.
