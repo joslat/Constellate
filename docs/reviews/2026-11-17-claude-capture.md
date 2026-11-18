@@ -673,3 +673,36 @@ explicit confounds. A changed-condition pass cannot prove reliability/causation;
 Store-only policy placement needs its own reviews and complete combined verification/replay.
 Original24286 remains active with observed Git cancellations and no final aggregate. The reviewed
 four-thread experiment is unrun; no new test/model/native probe or phase starts at this review exit.
+
+### Verified default result, proof repairs and active four-thread arm
+
+Original24286 is terminal exit1:203Passed/12Failed/0Skipped in13m28s. All12 failures explicitly
+include production GitWorkspaceDiscovery.GitAsync; no fixture Git or cleanup IOException is
+reported in this run. Root verifies all215 case identities, peak14 test-interval overlap and
+323 unchanged pre/post/current source paths, anchored to integrated-claude-v1's original manifest.
+The three binary hashes captured while this default run was active still match afterward; this
+is an active-run observation, not a retroactive pre-default binary manifest. Exact metadata and
+verified-arm.json are retained under gdt-6231f264/store-default-v2.
+
+The private verifier's independent source review catches two required proof-validity gaps at
+D0915A4A:323 rows alone could contain duplicate/omitted paths or an unanchored changed baseline;
+display names alone collapse three IncompleteOrUnusableCaptureNeverClaimsAStack theory rows.
+The archived215 results have only213 distinct display names. Before using this verifier, Root
+repairs both: canonical unique repository-relative paths and exact original323-path/hash anchor;
+215 unique result/definition testIds, complete one-to-one linkage and full testId/assembly/class/
+method/definition-name/result-name tuples. An independent read-only audit of both archived
+terminal Store runs confirms all215 full tuples match, including the three distinct collapsed-row
+testIds, while no executionIds match. Per-run executionIds are excluded from cross-run identity.
+Re-review closes both findings at1BDB723EDF65AFF0133DB40F82DA2EB3F01800024A5BDC2F4835422EF68D69CB.
+Root's actual verifier command exits0 with Outcome=verified-failure/203/12/0, Same215CaseIdentities
+true, peak14 and zero source changes; verifier exit0 validates evidence, not a passing test arm.
+
+After that terminal validation, Root starts the reviewed complete four-thread arm as original14139.
+Its normal diagnostic startup explicitly reports adapter3.1.4/.NET10.0.14,215 cases to run and
+parallel collections on[4threads]. No case filter, skip, source edit, product deadline change or
+automatic retry is introduced. Source323 and Store/Contracts/test assembly digests are recorded
+before/after by the same owner; fresh private output is gdt-6231f264/store-four-v1. The pre-run
+point snapshot reports20 logical CPUs/load32percent,42566568KB free physical memory and795
+processes, with no other Root build/test/model runtime. These are one-point observations, not
+historical saturation or native-process-count evidence. Original14139 is active; no aggregate,
+permanent policy, causal repair, whole integrated verdict, replay or C15 acceptance is inferred.

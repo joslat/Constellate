@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "c1108d7253e187adfad05786fed8edc13d5b0817fcea2ed841931f6598ea8be7",
-  "updatedAt": "2026-11-18T00:28:08.0742180+00:00",
+  "sourceFingerprint": "6e6c299b943f34c4150f00c6dcd48d45b0af8b0fbd597cef8caf8bf717d05757",
+  "updatedAt": "2026-11-18T00:40:29.0269807+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "C15 active: Claude lifecycle and exact source capture.",
-  "summary": "Goal active; fullStore215 original24286 is live and productionGit cancellations recur under default scheduling, final count pending. Earlier isolated1pass/subset2passes eacharm/actual-methodnet10control84ms stay scoped; combined91238 terminal1902/55/0 retained. Both reviews close the same215case experimental4thread protocol55E0542E; unrun until original settlement. No permanent cap/cause claim. All323paths frozen, deadlines/assertions unchanged; C15/replay/actual cohort remain open and last full green1933 separate.",
+  "headline": "Store failures hold C15 verification.",
+  "summary": "C15 is held by recurring Git timeouts in Store tests. The default rerun finished with 203 passed and 12 failed; the reviewed four-thread comparison is now running all 215 cases. Its startup confirms the intended setting. Source, product deadlines and assertions are unchanged. This is an experiment, with no permanent policy or cause established. Last complete green baseline: 1,933 tests. Integration replay and the actual live workflow remain pending.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -143,7 +143,7 @@
     {
       "task": "C15",
       "title": "Record actual Claude lifecycle and exact source",
-      "reason": "Finish C15 technical acceptance: reviewed App adapter, controlled four-role coverage, integrated checks/authored replay and one actual bounded writer with exact receipt/closure and Root byte inspection. Stop before generated-source execution; the actual four-session cohort follows."
+      "reason": "Finish C15 technical acceptance by resolving Store verification: complete the reviewed 215-case resource experiment, then any justified reviewed repair/policy and whole integrated checks with authored replay. App, controlled roles and the inspected actual writer have separate accepted evidence. The actual four-session cohort follows C15."
     },
     {
       "task": "B8",
@@ -160,11 +160,11 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Windows Store215 passes within complete1933 at1011011. Earlier Unix runs retain their own source scopes; current native macOS/Linux/full portable B7 remain open. Original hosted Windows Store had no verdict after aggregate timeout; no current hosted jobs ran.",
+      "summary": "The latest default Store rerun has 203 passed and 12 Git timeout failures. The same 215 cases now run with four experimental test threads. Earlier green Store coverage remains scoped to its source; full portable B7 and the original hosted incident stay open. No permanent concurrency policy is accepted yet.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Implementation and solution-wiring reviews close. Current local Store 215 and complete solution 1,689 pass; corrected Release legacy coverage is verified. Current-source hosted acceptance remains open.",
-        "design": "Implementation and minimal solution-wiring reviews closed. Immutable assets preserved; Low observed-scheduling limit retained. Corrected Release build verified.",
+        "correctness": "Accepted source reviews remain closed. Current integrated and default Store runs expose Git timeouts; the four-thread arm is pending. Result-verifier proof gaps are repaired and re-reviewed. Full portable acceptance and the original hosted incident remain open.",
+        "design": "Existing design and immutable assets are preserved. The reviewed experiment keeps all cases and product deadlines. Any permanent Store-only resource policy requires its own placement reviews and complete integration verification.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
       "tasks": [
@@ -455,7 +455,7 @@
       "summary": "C14 actual Claude/Codex Mind reads and B10 Windows acceptance are retained. C15 recorder/helper/App are reviewed and integrated; App344/helper152 pass separately and one actual Sonnet-low writer captures983bytes with exact receipt/17frame/owned-close proof. Combined Store Git timeouts prevent technical acceptance. The actual human/four-session story follows that gate.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "All required source findings close at v6-overlap. Root independently verifies corrected focused74/fullHooks142 individual passes and24 stable hashes. Final note freeze/Main integration and actual source/story acceptance remain open; prior Unicode RED retained.",
+        "correctness": "Recorder, helper and App source reviews close. Hooks152/App344 have frozen component evidence and one actual 983-byte writer is qualified. Integrated Store failures hold C15; the actual four-session human story remains pending. Historical failures are retained.",
         "design": "Final design/privacy source re-review closes with no required findings: task-only stdin/fixed policy, initial head/read and overlap binding, literal native time and joined flush lifetime. No generic framework or fabricated SDK facts. Runtime and actual-story scope remain separate.",
         "report": "reviews/2026-11-17-claude-capture.md"
       },
@@ -652,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Combined6fefdae original91238 terminal1:1902/55/0;Store160/55/0;323hashes stable;restore/build/startup0;replay not run. Later isolated/subset/net10method controls pass with scoped evidence. FullStore215 original24286 remains live and Git cancellations recur; final aggregate pending. Both reviews close experimental215case4thread protocol55E0542E, unrun until original settlement. No permanent cap/deadline/assertion changes or C15 acceptance; actual cohort waits.",
+          "detail": "Combined source6fefdae retains 1,902 passed/55 failed with replay unrun. Default Store rerun24286 now finishes 203/12/0; all 12 failures are production Git cancellations, peak overlap14 and exact215 case identities/323 frozen paths verified. Reviewed four-thread arm14139 is active; startup confirms 215 cases and four threads. No permanent cap, deadline/assertion changes or C15 acceptance; the actual cohort waits.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Default Store result verified; four-thread arm starts",
+      "detail": "Original24286 terminal1:203 passed/12 failed/0 skipped in13m28s; all12 productionGit. Verifier1BDB723E checks exact stable215 identities, peak14 and323 anchored unique paths. Its two proof gaps close after re-review, including three truncated-name theory rows. Original14139 now runs the reviewed same215 case experiment; diagnostic startup confirms four threads. No policy adoption or cause claim."
+    },
     {
       "title": "Complete-suite resource experiment closes both reviews",
       "detail": "Protocol55E0542E has no required correctness/design findings. After original24286 terminal, compare exact215case identities/theory arguments/multiplicity, diagnostic effective settings, peak<=4testintervals and stablebinaries/323hashes. Four remains experimental; verbosity/timeconditions remain confounds. Permanent Store-only policy still needs separate reviewed placement and fullintegration/replay. No new runtime or policy adoption."

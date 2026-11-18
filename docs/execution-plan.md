@@ -43,12 +43,22 @@ zero-byte reads do not establish EOF or actual child lifetime. Both reviews now 
 private .NET10 probe; offline restore/build exit0 with0warnings/errors. The actual frozen
 ProcessAsync method returns exit0/zero bytes under .NET10.0.14 in84ms, its Task terminal and both
 assembly digests unchanged. This is one non-Git control at a later time, not a runtime-version
-cause or a disposition of55 failures. Root original24286 runs the complete Store215 suite with
-default scheduling and unchanged323 frozen source paths; production Git cancellations already
-recur, final aggregate pending. Root retains the original. Both independent reviews close the
-complete-same-suite experimental four-thread protocol at55E0542E, with explicit setting/overlap/
-case-identity/hash checks. That arm is unrun and waits for original settlement. It is a
-test-resource experiment, not a permanent cap or established cause.
+cause or a disposition of55 failures. Default Store original24286 is now terminal1:
+203passed/12failed/0skipped in13m28s; all12 are production Git-discovery cancellations. Root
+verifies the same215 full case identities, peak14 overlapping test intervals and323 frozen
+source paths. The separately observed active-run binary digests remain unchanged afterward.
+
+Both reviews close experimental protocol55E0542E. Root original14139 now runs the same215-case
+four-thread arm; startup explicitly reports215 cases and parallel collections on/4threads.
+Source/binary pre/post manifests and machine point conditions are retained. Its verdict remains
+pending; this is a test-resource experiment, not a permanent cap or established cause.
+
+The result-verifier review caught and repaired two proof gaps: duplicated manifest paths could
+hide omitted source, and three theory rows share a truncated display name. Refrozen verifier
+1BDB723E now checks canonical unique paths against the original323-path/hash anchor and complete
+stable-testId/assembly/class/method/definition/result-name tuples with one-to-one definition
+linkage. An independent archived audit confirms all215 identities stable across the earlier
+green and failed runs, while their executionIds differ. Both findings close before use.
 See the [capture record](reviews/2026-11-17-claude-capture.md).
 
 **Latest complete integrated Windows checkpoint:1933/0/0 at1011011.** Original97998 is terminal
