@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "12776a76f43a6d75230596834caa9e63b050c309893e3f1e5b57456011a5a886",
-  "updatedAt": "2026-11-18T02:29:31.0176389+00:00",
+  "sourceFingerprint": "3bb6e40ea1e3b520f55174d3bd176119b27d9694b9d1451430a2fa8d120f84dc",
+  "updatedAt": "2026-11-18T02:39:04.0890796+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Full integrated verification is running.",
-  "summary": "The complete Windows run is active. Six completed suites pass: fixture61, App346, Budget72, Checks31, Contracts249 and Memory1(scaffold), with no reported failures. Restore, clean build and zero-model startup passed; Host and remaining recorder/store suites are pending. Both final audits have no required findings conditional on full1,959-test/replay proof. C15 and the actual human/four-session story remain open.",
+  "headline": "Store timeouts keep the integrated gate open.",
+  "summary": "The current complete Windows run reports two Store Git-process cancellations despite the observed four-worker policy. It is still active; final counts are pending and replay has not run. The other ten suites passed, including App346 and all affected regressions. Root retains the original run and is inspecting the timeout boundary. C15 stays open; no next-cohort work starts and no cause or reliability guarantee is claimed.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -652,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Reviewed App577888f/FC2BF917 and Store5ea6f4e integrated. Root68007LIVE:restore/build/startup0;fixture61/App346/Budget72/Checks31/Contracts249/Memory1scaffold pass. Host/recorders/Store/full1959/authoredreplay pending. Final audits conditionalno-findings. Earlierfailuresretained,causeunproved;actualcohort behindC15.",
+          "detail": "Root68007stillLIVE:ten suites pass including App346/AHP585/Hooks152. Store reports2Git5s cancellations despite effective4confirmed. Finalcounts pending,replayunrun;Rootretainsoriginal. ReviewedAppcorrection passes;Storepolicy/C15acceptance withheld. Actualcohort staysinactive;diagnosticproposalunderreadonlyreview.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1226,8 +1226,16 @@
   ],
   "activity": [
     {
-      "title": "Full App suite passes346; six suites complete",
-      "detail": "Original68007LIVE:fixture61/App346/Budget72/Checks31/Contracts249/Memory1scaffold completedPassed,no reportedfailures. Host tests nowrun;recorder/store/replay remain. All4affectedAppcasesPassed in fullcontext;newcombinedgreen notclaimeduntilall11/sourceproof/replay verified."
+      "title": "Store reports two timeouts despite observed four-worker policy",
+      "detail": "Original68007stillLIVE:CanonicalOnlyReplayCannotInventTheMissingOperationalCandidateOrImportedBaseline and FinalCheckToRenameEditIsRetainedInItsActualDisplacedDirectory failwithTaskCanceledException/GitWorkspaceDiscovery.ProcessAsync80WaitForExitAsync/finally89. All10othersuitespass;finalStore/fullcounts pending,replayunrun. Preserveevidence;readonlydiagnosticproposal assessesactualtimeoutstage,no blinddeadline/cap/retry. Policy/C15notaccepted."
+    },
+    {
+      "title": "Both recorder suites pass; Store is final active suite",
+      "detail": "Original68007LIVE:tencompleted suites allpass,includingAHP585/Hooks152. Store215 starts with effectiveparallelcollectionson/4threads observed in normal log;noCLI schedulingoverride. Authoredreplay and strictfinalverifier stillpending. No fullgate or actualstory acceptance yet."
+    },
+    {
+      "title": "Eight suites pass; recorder verification is active",
+      "detail": "Original68007LIVE:fixture61/App346/Budget72/Checks31/Contracts249/Memory1scaffold/Host241/Mind6 completedPassed. Recorder tests active;Store/replay remain. Fullall11/sourceproof/replay required before newcombinedgreen or C15 acceptance."
     },
     {
       "title": "Affected held-close regressions pass in the full run",

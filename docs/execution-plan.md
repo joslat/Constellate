@@ -7,7 +7,10 @@ not approve contracts or change product scope.
 ## Current checkpoint
 
 **Current work: final integrated C15 technical verification.** The goal controller is active.
-Root original68007 is LIVE on sourcef5eba59 (reviewed App577888f/FC2BF917). Both independent
+Root original68007 is LIVE and now reports two Store Git-process cancellations despite effective4;
+all ten other suites passed, including App346. Final counts are pending; replay has not run.
+No success acceptance or successor work. Read-only review considers narrow actual-timeout-stage
+diagnostics; no blind timeout increase, further cap or retry. Sourcef5eba59 (reviewed App577888f/FC2BF917). Both independent
 protocol reviews close: runF11934A4 and verifierE9EA53E7 bind exactly three reviewed file
 amendments against archived323; expected346App/1959solution are pending. Offline restore,
 Release build0warnings/errors and zero-model startup exit0. Complete solution tests are running;

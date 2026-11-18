@@ -1006,3 +1006,15 @@ model, UI or successor preparation.
 Root independently reads the completed startup/build stages: build exits0 in20.70seconds with
 0warnings/errors; startup outcome verified, Readytrue, UI/modelfalse, zero canonical starts/role
 results and both disposal owners returned. Original68007 remains live in complete solution tests.
+While original68007 remains live, Store reports two TaskCanceledExceptions at production
+GitWorkspaceDiscovery.ProcessAsync80 (WaitForExitAsync), cleanup frame89. Cases:
+FileCandidateApprovalTests.CanonicalOnlyReplayCannotInventTheMissingOperationalCandidateOrImportedBaseline
+(BaselineFilesAsync118/fixtureCreate477), and
+MindPublisherTests.FinalCheckToRenameEditIsRetainedInItsActualDisplacedDirectory
+(DiscoverAsync28/recovery). Normal output positively confirms Store parallel collections on with
+4threads. Thus the reviewed policy does not guarantee reliability; no causal conclusion or
+further cap/deadline change follows. Ten other suites pass, including all346App cases. Final
+Store/combined counts remain pending and replay has not run. Root retains the same original.
+Both reviewers receive a bounded read-only next-diagnostic question: expose actual production
+timeout stages safely while retaining original tasks/cleanup, without a generic framework,
+retry or blind deadline change. C15 technical acceptance and the next actual cohort remain open.
