@@ -98,3 +98,16 @@ Root authorizes only a narrow source repair: reject null owner safely and replac
 with platform-proven direct enumeration or an appropriately Windows-annotated local helper.
 Do not disable warnings, relax privacy or change tests/budgets. Freeze/review the changed source
 before the next explicit same-focused-scope runtime grant. Main's accepted1962 remains unchanged.
+Compiler repair cec6411e604c07be744e17e391fa0e31418227e0 changes only Control/Test-helper:
+13insertions/5deletions versusECE. Production explicitly rejects a null owner and iterates ACEs
+directly inside the proven Windows branch; the test asserts non-null owner before comparing SID.
+No warning suppression, ACL relaxation, new case or business behavior change. Root hashes all6
+paths; ControlDD9DF82A6FD59C71C1DE65827A97C3B33F3E96A24BD547E1E0C83FC631B5B878 and
+TestsF30992E424BB3665CEAE8FC33DFD81273E1A90DE2F59CD6B0AD805874A811CE0 match; other4 unchanged.
+Both changed-source re-reviews close without findings; prior source/privacy closures stand.
+
+Root grants one fresh normal-owner Release build and the SAME22LiveCohortTests only, without
+restore/retry/overrides/model/UI. Owner retains/polls its original to terminal; Root does not
+poll/adopt it. The first failed build and39 copied potentially stale dependency/output files
+remain labelled as failed-build evidence, not ECE products. Final broad totals368/1984 and330
+source paths remain criteria. No actual cohort or human input exists yet.

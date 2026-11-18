@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "fdc39c56d2d4491c6d10be4f7f3dde16e01718125731d1dc0dcbbf42e3f4bdfd",
-  "updatedAt": "2026-11-18T04:43:27.4571932+00:00",
+  "sourceFingerprint": "0d02812c065eb99bddbbbdea37ce2f17f0a71c1cc38b337c9eaa18b17480ad71",
+  "updatedAt": "2026-11-18T04:46:59.0410715+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "B8 first build failed; narrow compiler repair underway.",
-  "summary": "The first B8 build stopped with10compiler/analyzer errors and no tests started: nullable owner reads and Windows API use inside lambdas. The owner is making a narrow source repair without weakening privacy or warning settings. No Host/model/UI run occurred. The accepted Main baseline remains1,962/0/0; B8 and the actual cohort remain open.",
+  "headline": "B8 compiler fix reviewed; focused build/tests restart authorized.",
+  "summary": "Both reviews clear the narrow compiler fixcec6411, preserving privacy and all22candidate cases. One fresh Release build and the same focused scope are authorized; results are pending. The earlier failed build stays recorded and no tests ran in it. Main baseline remains1,962/0/0; actual sessions, human input, native UI and broader integration are unrun.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -395,7 +395,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "First focused command stops at build:10errors, no tests/Host/model/UI started. Owner repairs nullable-owner/platform-analysis issues in the privacy guard, preserving strict ACL rules and22candidate cases. Changed-source reviews precede the next runtime grant; actual cohort unstarted.",
+          "detail": "Compiler fixcec6411 passes both source reviews. One new Release build and the same22focused cases are authorized; no results yet. Earlier buildRED retained, privacy semantics and cases unchanged. Main baseline1962 remains; actual cohort and broader1984 integration are unrun.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
@@ -1221,6 +1221,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Narrow compiler fix passes both source reviews",
+      "detail": "Null-owner checks and guarded ACE enumeration replace the compile failures without warnings suppression or privacy changes. Root verifies six hashes. Owner receives one fresh build plus the same22focused cases; no automatic retry/full suite/model grant. First RED evidence retained."
+    },
     {
       "title": "First B8 build RED retained before tests",
       "detail": "Build fails4.68s with0warnings/10errors (2nullable-owner,8Windows-platform analyzer errors). Original command is terminal1; no tests or native workflow/model started. Fix is limited to null-safe owner rejection and platform-proven ACE enumeration, followed by refreeze/re-review and the same focused scope."
