@@ -229,3 +229,7 @@ still1962. No actual model inference, native UI or actual four-role story is par
 Partial integrated observation: Release build0warnings/errors16.55seconds, zero-model startup0,
 and App368Passed/0Failed/0Skipped. First6suites complete; original80819 remains active in Host/
 remaining solution checks. This is not complete1984/replay/actual-story acceptance.
+
+Partial observation:10of11suites now complete without failed results, including Host241,
+Mind6,AHP585 andHooks152. Root80819 retains the original Store218 run; replay and complete
+source/identity verification remain pending. No full acceptance is inferred.
