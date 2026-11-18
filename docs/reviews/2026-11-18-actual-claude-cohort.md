@@ -838,3 +838,36 @@ retry or source mutation occurred. That correction is retained in root-zero-star
 
 The unchanged prospective unsafe policy and neutral ABI remain. Earlier actual1failure,
 actual2valid24 and actual3schemafailure are immutable; retain this first new outcome as well.
+## Actual4 source capture inspected; fixed baseline execution acknowledged
+
+Same Root79594 reaches02-run-baseline with2native starts/results and WasUncertain=false. Both
+writers report success/closed child/drained pipes and matching bridge identity/exit0/owned close/
+disposal ACKtrue; each has1rule packet/1confirmed write/1captured source. Native CLI reports
+Sonnet5-5/version2.1.327. Importer20frames/890bytes/digest522ceebc73d5846fc7d3fe89c53799663e448011bfa9ef9cfa81eaa0e84ddac4/
+canonical36; Control14frames/611bytes/digest6cf96653d1bb5808eac651526cc4b378a86ca0149cd9ab58c95156777775384c/
+canonical65. These are actual native sources, not substituted test artifacts.
+
+Root reads BOTH complete sources and matches every byte to each native Write and immutable
+artifact digest. Importer performs the supplied cursor-first separate commit; Control is a pure
+ID-sorted summary. No process/network/reflection or arbitrary file access is observed in either.
+This is agent inspection, not human inspection or an OS sandbox claim. Private
+root-baseline-inspection.json records the proof. A read-only PowerShell span-extension mistake
+is corrected to full byte equality before any command publication; no model/source retry.
+
+Root publishes only current digest-bound02-run-baseline after inspection. Original source,
+row17/Before boundary, evaluator and Control remain unchanged. Measurement is pending; no
+expected count is claimed as observed and no human text is supplied. Root79594 remains owned.
+## Actual4 measured baseline is23/24, missing17; Proposer requested
+
+Same original79594 reaches03-propose after the unchanged row17/Before check. Root verifies
+MeasuredPassedfalse/Rows23/Missing[17]/Cursor24, interruptedexit17/resumedexit0, no duplicate
+or incorrect payload rows, summaryrows=23;first=1;last=24. The independent Control remains
+rows=24;first=1;last=24 with its original source digest. Check/receipt canonical sequence67
+is committed and returned/canonical/projected confirmations are alltrue. Actual artifact digest
+522ceebc... is bound, not a replay/source substitution. Private root-baseline-measurement.json
+retains the facts. This observes consequences of the deliberately supplied unsafe assumption,
+not a spontaneously discovered model mistake.
+
+Root publishes ONLY current03-propose for the evidence-backed third native session. No human
+sentence, approval or Fixer command has been supplied. Same original owner stays live across
+the upcoming genuine human pause; all earlier actual outcomes remain unchanged.
