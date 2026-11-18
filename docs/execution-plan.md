@@ -51,7 +51,11 @@ context/two own current rule packets/one hand-over link and positive original-re
 All 31 runtime pins remain unchanged, and both final native-evidence audits close without required
 findings. C21 is accepted for that bounded receipt scope. F6 now supplies the pure recommendation
 policy; D7 owns the sheet and explicit user Start. The tracker/graph make this split and C21→F6
-sequence explicit. Public App transfer, task completion and whole-phase acceptance remain open.
+sequence explicit. C21 is now pushed at a343a05. F6 is accepted under
+[its pure-policy brief](tracks/F-handover-policy.md): both final audits, full Budget 246,
+current clean solution build/authored no-UI replay and 31 stable source pins. Its genuine missing-
+timestamp regression is fixed. D7's sheet/explicit Start is the next sole milestone.
+Public App transfer, task completion and whole-phase acceptance remain open.
 See [the bounded brief](tracks/F-multi-harness-allowance.md) and
 [the review record](reviews/2026-11-18-nullable-allowance.md).
 Memory and presence remain later; no whole-track/portable/release acceptance follows.

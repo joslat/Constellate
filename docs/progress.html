@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "b5bc30312ec20026e5357c9bd2fd93153296b33cdc7374730e3341ed08121b91",
-  "updatedAt": "2026-11-18T20:33:02.7788669+00:00",
+  "sourceFingerprint": "3000e2356fcd192d8369bb6165d64fd3d33924a979c1b53e6e6ec228575a10da",
+  "updatedAt": "2026-11-18T20:50:40.6465934+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "C21 accepted; recommendation policy is next.",
-  "summary": "Both final C21 audits close: Recorder 167 / Host 140, clean build/authored replay and one actual task-only recipient with two rule reads, one hand-over link and positive owned cleanup. Donor/task/input are controlled; task success is not reported. F6 pure policy is next, then D7 sheet/action in this same budget phase.",
+  "headline": "F6 accepted; hand-over sheet and Start are next.",
+  "summary": "Both final F6 audits close with full Budget 246, clean build/authored no-UI replay and 31 stable pins; the genuine default-stop regression is fixed. B9 and C21 are already accepted. D7 now supplies the sheet and explicit owned Start before the budget phase can close. No F6 account/model/reset/UI action ran.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -177,9 +177,9 @@
   ],
   "next": [
     {
-      "task": "F6",
-      "title": "Implement pure hand-over recommendation policy",
-      "reason": "B9 and C21 are accepted with both final audits. Compare observed allowances among supported destinations, explain unknowns and keep Start/reset actions with their owners; D7 supplies the sheet and explicit action."
+      "task": "D7",
+      "title": "Implement the hand-over sheet and owned Start action",
+      "reason": "B9, C21 and F6 are accepted with both final audits. Wire trusted task/Git/note/current-rule receipt and pure proposals into the owned-live App flow, verify read-only history and original-task cleanup, then close the shared budget phase review."
     }
   ],
   "tracks": [
@@ -1240,10 +1240,13 @@
         {
           "id": "F6",
           "title": "Pure hand-over recommendation policy",
-          "status": "planned",
-          "detail": "After accepted B9/C21, compare observed allowances among supported different-harness recipients, preserve unknown/expired/reported confidence and explain the recommendation. No automatic transfer, account probe, reset or model call; D7 owns rendering and explicit Start.",
+          "status": "done",
+          "detail": "Accepted pure policy: both final audits, full Budget 246, clean solution build/authored no-UI replay and 31 stable pins. Strict trigger, ordered observed options and unknown/manual evidence preserved; default-stop RED 0/1 fixed. No action authority, account/model/reset/UI call. D7 and shared phase exit remain.",
           "phase": "collaboration",
-          "evidence": [],
+          "evidence": [
+            "tracks/F-handover-policy.md",
+            "reviews/2026-11-18-handover-policy.md"
+          ],
           "dependsOn": [
             "F5",
             "D15",
@@ -1501,6 +1504,26 @@
     }
   ],
   "activity": [
+    {
+      "title": "F6 accepted after both final integration audits",
+      "detail": "The timestamp guard closes the sole Low finding. Full Budget 246, current clean build/authored replay and 31 stable pins are independently verified. Policy only returns proposals/reasons; no actions occur. D7 sheet/explicit owned Start is next, with shared phase integration/reviews still required."
+    },
+    {
+      "title": "F6 guard verified with current 246-case integration",
+      "detail": "Both source audits close the default-timestamp finding. Root 25363 exits 0: build 0 warnings/errors in 18.33 s, Budget 246 passes, authored no-UI replay and 31 stable pins. Result F223D660 / TRX 28847E8D. Final evidence reviews remain; no model/account/reset/UI or D7 work."
+    },
+    {
+      "title": "F6 default-stop review finding reproduced before acceptance",
+      "detail": "Component 245 and pre-fix integrated 49649 pass build/replay, but review catches an unreported default date triggering a proposal. Focused RED 0/1, 27 ms against unchanged production is retained. Tiny nondefault guard is under full verification; old evidence remains immutable and D7 stays planned."
+    },
+    {
+      "title": "F6 worktree preserved; small policy API agreed",
+      "detail": "Nine accepted F5-B2 paths preserved in one targeted stash 8c64511a; old branch/four stashes/evidence retained. New policy branch starts at a343a05. Clarify trusted route capability, positive reported room and qualified fresh manual reset evidence without inventing expiry. Pure implementation/tests begin; no actions or D7 work."
+    },
+    {
+      "title": "a343a05 pushed; F6 pure policy begins",
+      "detail": "C21 passes its full bounded gate before the next milestone. Budget owner preserves accepted F5-B2 worktree state, then implements design-ordered suggestions from observed values. Root records the F6 brief. No provider/account/reset/model/UI operation or D7 implementation is part of this slice."
+    },
     {
       "title": "C21 accepted after both final native evidence audits",
       "detail": "Both auditors verify actual context/two full native packets against canonical receipts, one continuation, unchanged pins and positive original cleanup. Current Recorder 167 / Host 140 and build/replay pass. Scope remains controlled donor/task, receipt only. Clarify F6 as pure policy and D7 as sheet/action, with explicit C21→F6 sequencing."
@@ -4128,7 +4151,7 @@
       "title": "Budgets / hand-over",
       "state": "active",
       "tracks": "B / C / D / F",
-      "reason": "F5/D15/F9, B9 foundation and bounded C21 native receipt are accepted with both final audits. F6 pure recommendation policy and D7 sheet/owned Start remain in this phase; memory/presence stay later.",
+      "reason": "F5/D15/F9, B9, bounded C21 and F6 policy are accepted with both final audits. D7 sheet/owned Start and shared integration/reviews remain in this phase; memory/presence stay later.",
       "dependsOn": [
         "second-harness"
       ]

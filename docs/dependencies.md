@@ -84,8 +84,9 @@ before dependent implementation. HO1 is now accepted after385 contract cases and
 B9's Git/Host/Store foundation is now accepted with42 Store/Git and104 Host cases, both final
 audits, clean solution build and authored no-UI replay. C21's separate task-only recipient is also
 accepted with both final audits, current Recorder 167 / Host 140, build/replay and one actual
-receipt qualification from a controlled donor. F6's pure recommendation policy is next, followed
-by D7's sheet/action; the budget phase stays active. This sequencing now has an explicit C21→F6
+receipt qualification from a controlled donor. F6's pure recommendation policy is also accepted
+with full Budget 246, both final audits and current build/replay. D7's sheet/action is next; the
+budget phase stays active. This sequencing has an explicit C21→F6
 edge. F6 supplies policy for D7 and never performs an
 automatic transfer. F9 preserves the entered count's basis/date and the host-only
 Relate writer; it is not an implicit reset action. Optional Codex reset spending

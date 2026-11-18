@@ -4,14 +4,17 @@
 next sole package in the same budgets/hand-over phase. Memory/presence remain gated. Follow
 the application Budget/Hand-over design, mockup28 and the standing execution rules.
 
-## Current step: task-only recipient after the accepted foundation
+## Current step: D7 sheet and explicit owned Start
 
 HO1 is accepted with385 contract cases and both audits. B9's Git/Host/Store foundation is now
 accepted:42 Store/Git cases,104 Host cases, both independent final reviews, clean solution build
 and authored no-UI replay. Five genuine Host RED cases are retained with passing narrow repairs.
-The next C21 adapter must be a separate generic task-only ordinary-Claude recipient; existing
-fixed-key qualification and the checkpoint-specific Fixer remain distinct. F6 policy and D7 sheet
-follow in this same package. No native recipient, App transfer or phase acceptance is inferred.
+C21's separate generic task-only ordinary-Claude recipient is also accepted with Recorder 167 /
+Host 140, both final audits, build/replay and one actual receipt qualification from a controlled
+donor. Fixed-key qualification and the checkpoint Fixer remain distinct. F6's pure policy is
+accepted with full Budget 246, both final audits and build/replay. D7 now owns the sheet and explicit
+Start, followed by shared phase integration/reviews. Public App transfer and phase acceptance are
+still open; native task success, file editing and a second donor model were not inferred.
 
 The minimum result is an explicit action from the owned current-live sheet that starts a fresh
 recipient in a different supported coding harness, and verifies that it reads the current mind
