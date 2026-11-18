@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "ad79a371731e169865122a81a2a557c0df83b4c6bc32bcc35dc87c859cde7e4d",
-  "updatedAt": "2026-11-18T12:25:57.3809074+00:00",
+  "sourceFingerprint": "f5bf5cdc55a760bceacb39edfb306ebf26b1fb87eadc1e5b1b6906eb7f1682e7",
+  "updatedAt": "2026-11-18T12:49:56.3250566+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Persistence and bands accepted; Host Stop support in progress.",
-  "summary": "C17/A10/D13 are accepted at870963a:315 contract cases,250 Store cases,58 App cases, both component reviews and current original132/native/partial compatibility. The original story render is byte-identical. B11 trusted roots/Stop notifications is active; C11 actual two-session qualification and later additions remain gated.",
+  "headline": "Worktree backend and bands accepted; native adapter is next.",
+  "summary": "C17/A10/D13/B11 are accepted at6f255f1. Current Host55 real-Git/Relate/MCP cases, clean build, authored replay and both reviews pass after receipt repair. C11 now implements the opt-in native Stop adapter; two actual model roots wait for reviewed bounded launch preparation. Later phases remain gated.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -141,14 +141,14 @@
   ],
   "next": [
     {
-      "task": "B11",
-      "title": "Validate checkout roots and request stale rule reads at Stop",
-      "reason": "A10 passed its integrated gate; the Host owner is implementing scoped checkout observations, read-only Stop notifications and recorded replay. No packet is issued by a notification."
+      "task": "C11",
+      "title": "Implement and qualify the native Stop adapter",
+      "reason": "B11 and D13 passed. Build/test/review the opt-in helper, then qualify two normal-model roots with controlled rule change and actual MCP replacement receipts. No provider run has started."
     },
     {
-      "task": "C11",
-      "title": "Qualify two actual sessions at a rule-change stop",
-      "reason": "Wait for B11 to pass. Then implement the native adapter and verify the actual Stop notification, real rule-read receipt, two bands and owned cleanup before closing the worktree phase."
+      "task": "C12",
+      "title": "Keep the next harness phase planned",
+      "reason": "Other-harness implementation waits until actual native worktree Stop/read, current App integration and both final phase audits pass."
     }
   ],
   "tracks": [
@@ -295,7 +295,7 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Mind tools, composer and first live host are accepted. B11 trusted checkout/Stop notification implementation is active; full portable B7 and later hand-over work remain.",
+      "summary": "Mind tools, composer, first live host and worktree root/Stop backend are accepted. Current affected55 includes real Git/Relate/MCP; prior full313 is pre-repair. Full portable B7 and later hand-over remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Final source and concrete dependency reviews closed. Main969c687 fullWindows1766/0/0 includesHost223, all297hashesunchanged; R8twelve-case map and exactword/reopen/freshMCP assertions retained. FullportableB7 remains open.",
@@ -470,11 +470,13 @@
         {
           "id": "B11",
           "title": "Bind worktree roots and notify stale roots at Stop",
-          "status": "active",
-          "detail": "Trusted owner-home/observer binding and read-only Stop route are in implementation on track/worktree-root-host. Initial route/replay RED is retained; first29 managed cases pass. Expanded real-Git/fake-store checks are running. Real-Relate integration and both source/evidence reviews remain; no model/GUI run.",
+          "status": "done",
+          "detail": "Accepted6f255f1: both reviews close P2 receipt and snapshot-time findings. Final54 author checks and Root55 (including current real Git/Relate/MCP flow), nine stable source paths, solution build0warnings/errors27.09s and authored no-UI replay21/24 pass. Prior full313 stays pre-repair. Native adapter/qualification remains C11.",
           "phase": "collaboration",
           "evidence": [
-            "tracks/C-worktree-sessions.md"
+            "tracks/C-worktree-sessions.md",
+            "contract-decisions-worktree-stop.md",
+            "reviews/2026-11-18-worktree-host.md"
           ],
           "dependsOn": [
             "A10",
@@ -651,8 +653,8 @@
         {
           "id": "C11",
           "title": "Parallel sessions in worktrees",
-          "status": "planned",
-          "detail": "Final worktree-phase integration: two live roots in linked checkouts share one Host/store; a stale root Stop requests a real read_decision and native/canonical R2 receipt. Depends on the reviewed contract, persistence, host and bands. No worktree model run yet.",
+          "status": "active",
+          "detail": "Prerequisites C17/A10/D13/B11 accepted. Implement/test/review explicit opt-in native Stop helper/profile first, preserving hook-disabled checkpoint paths. Then bounded two-root Sonnet-low qualification: controlled rule change, actual Stop-to-MCP receipts, two bands, stale transitions and owned cleanup. No provider run or actual-run grant yet.",
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [
@@ -1331,6 +1333,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "B11 accepted; C11 native adapter starts",
+      "detail": "Main6f255f1 passes Root55/current real Git-Relate-MCP, nine stable source paths, solution build0warnings/errors and authored replay. Both reviews close receipt/timing findings. Provider work still waits for native adapter/controller review and zero-model checks under standing authority."
+    },
     {
       "title": "Worktree persistence and presentation foundations accepted",
       "detail": "Main870963a: A10full250/bothreviews/integratedbuild+replay; D13bothreviews/Root58/eightstablepaths/currentrecordingcompatibility. Original132PNGbyte-identical. B11nowactive withfirst29managedpasses; actualworktreeStop/readgate staysopen."
@@ -3770,7 +3776,7 @@
       "title": "Parallel worktrees",
       "state": "active",
       "tracks": "A / B / C / D",
-      "reason": "C17/A10/D13 accepted: contracts, Store250, App58 and original132/native/partial compatibility. B11 trusted roots/Stop notification is active; C11 native two-checkout Stop/read qualification waits. No later addition is active.",
+      "reason": "C17/A10/D13/B11 accepted. Current Host55, Store250, App58, original-recording compatibility and both component reviews pass. C11 native hook adapter now active; actual two-root provider qualification and final phase audits remain. Later additions stay gated.",
       "dependsOn": [
         "subagents"
       ]

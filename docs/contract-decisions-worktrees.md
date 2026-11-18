@@ -43,8 +43,10 @@ the same immutable receipt can be retried after root closure with matching curre
 Check binding/owner/repository access before returning a privileged duplicate receipt.
 
 Before every observation/privileged retry the host freshly validates the physical checkout/admin
-and expected home/common-directory binding. A new observation captures the current labels/time;
-an immutable retry retains its original trusted folder/branch/time even if the branch has since
+and expected home/common-directory binding. Fresh Git discovery captures the labels and its
+trusted observation instant; this may precede process start or the later association write.
+It does not attest the model's start-time/current branch or prove branch use. Observation and
+immutable retry retain that original trusted folder/branch/time even if the branch has since
 changed. It never substitutes current labels into old event content. Missing/repointed physical
 bindings are refused; a branch change alone does not revoke access to that original receipt.
 One owner,

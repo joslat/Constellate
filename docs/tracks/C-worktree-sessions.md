@@ -76,6 +76,32 @@ or child-stop steering is added. No native support or completion follows from th
 - Both independent reviews close required findings; affected integration/replay checks pass on
   the integrated source. No native GUI launch or current macOS/Linux claim is part of this phase.
 
+## C11 native package, after B11 acceptance
+
+C17/A10/D13/B11 are accepted; [B11 evidence](../reviews/2026-11-18-worktree-host.md) is on
+product source6f255f1. C11 now implements the explicit opt-in Claude root Stop helper/profile and
+tests before any provider run. Preserve the older hook-disabled checkpoint launcher/protocol.
+Normalize actual callbacks to WT2; match native root and configured working directory, retain
+no assistant words/transcript paths, send once, and print only validated hook response JSON.
+Use exec-form command/args and existing owner-only file/security patterns. No shell interpolation,
+agent approval, queued delivery or public enrollment route is added.
+
+Then qualify two actual normal-model Claude roots in a fresh owned Git fixture with two linked
+checkouts and one Host/store/lease. The first may genuinely propose the controlled initial rule;
+both must read it through MCP. A test-controlled composer change while both native Stop callbacks
+are held creates the replacement. Release the callbacks and require native-correlated real MCP
+replacement packets for both roots, stale transitions and two App bands. Mark the rule change as
+controlled test data; it is no new human approval or replacement for the original actual132 story.
+No artifacts/checks/task success are inferred from this read qualification.
+
+Use bounded Sonnet/low runs, at most two roots/six turns each and120s native execution deadline
+per root, with original process/pipe ownership and positive cleanup. Cleanup joins are not a hard
+total deadline. A consumed/failed attempt remains immutable; do not silently resend. The new
+controller/launch surface needs independent source review and zero-model checks before its one
+explicit actual-run grant. The coordinator issues that grant autonomously under the user's
+existing normal-model test authority; it needs no new user prompt. No provider run is authorized
+by this brief's status alone.
+
 ## Owners
 
 Root owns contracts, shared wiring, integration, evidence and tracker. Track A owns persistence;

@@ -8,8 +8,8 @@ not approve contracts or change product scope.
 
 **The recorded loop, first live loop and minimal sub-agent phase are accepted on current Windows/headless scope.**
 The sole active phase is worktree sessions. C17 contract, A10 persistence and D13 bands are
-accepted; B11 trusted host binding/Stop notification is active. C11 actual two-session integration
-waits for B11. No later addition is active.
+accepted. B11 trusted host binding/Stop notification is also accepted; C11 native adapter and
+actual two-session qualification are now active. No later addition is active.
 The [bounded brief](tracks/C-worktree-sessions.md) and [WT1 decision](contract-decisions-worktrees.md)
 define the scope. The refined contract suite passes315/0/0 (27additional total); both independent
 [source reviews](reviews/2026-11-18-worktree-contracts.md) are closed. The integrated
@@ -17,7 +17,11 @@ define the scope. The refined contract suite passes315/0/0 (27additional total);
 App58/0/0, both component source/evidence reviews, clean build/authored replay and current
 original132/native6/partial5 headless compatibility checks. Exact words and six-node provenance
 remain intact; the original132 passing render is byte-identical. No worktree native/model run
-has begun. B11 uses the existing owner/store/lease; Stop only requests an actual rule read.
+has begun. [B11](reviews/2026-11-18-worktree-host.md) now passes both reviews and Root's current
+55-case real-Git/Relate/MCP integration, clean build and authored replay. Its receipt identity
+finding was reproduced in two paths and fixed. Product source6f255f1 uses the existing owner/store/
+lease; Stop only requests an actual rule read. C11 starts with the native hook adapter; model
+qualification waits for its reviewed bounded launch/controller. No actual worktree provider run yet.
 
 The actual four-session checkpoint story remains accepted:23/24 before the explicitly approved correction,24/24 after, unchanged control, exact approved words, both stale R1 holders, selected six-node provenance and positive owned closure. A6/B8/C8/D6/E6 are done for that scope.
 

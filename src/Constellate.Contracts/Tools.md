@@ -217,6 +217,14 @@ timestamp inconsistencies and invalid row ranges; request-size failures retain p
 Cancellation is not success. Before-commit cancellation prevents effects. A lost reply
 or interruption around commit is uncertain until the same identity is retried, not proof of rollback.
 
+## Worktree root Stop
+
+The separately approved [WT2 root-Stop callback](../../docs/contract-decisions-worktree-stop.md)
+is an authenticated, opt-in observer route, not a model tool or helper recall. It requests a real
+`read_decision` for changed keys, creates no Packet/Delivery itself and cannot approve. The
+existing four tools and their issuance semantics remain unchanged. Its trusted physical/root
+binding, closed payload, recursion guard and16-key/8192-byte reason limits are specified there.
+
 ## AgentMemory helper adapter
 
 This is the inspected three-call helper subset, not full AM-CODING/1 service compatibility.

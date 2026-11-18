@@ -25,7 +25,8 @@ flowchart LR
 
 One home-store owner/Host/lease serves both checkouts. Stop only requests a real rule read;
 notification alone cannot create a delivery or clear stale state. C17, A10 and D13 are accepted;
-B11 is active and C11 actual integration waits for it. Worktree model execution has not begun. The HTML tracker uses
+B11 is also accepted after current55-case integration and both reviews. C11 native adapter/
+qualification is active; worktree model execution has not begun. The HTML tracker uses
 these same task predecessors. Acceptance of any one component does not close the phase.
 
 ## Why A can still have open work
