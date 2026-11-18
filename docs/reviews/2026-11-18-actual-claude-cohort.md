@@ -666,3 +666,16 @@ no source toggling or unchanged model rerun is needed to manufacture a regressio
 Root prepares unexecuted scoped runner/verifier drafts using the accepted identity helpers,
 330source anchoring and prior complete/scoped suite baselines. Product/manifest/runner/new-case
 pins remain placeholders; protocol reviews and focused source verification precede integration.
+## Both source reviews closed; focused execution granted
+
+Correctness and design reviewers independently closecddef245 with no required findings and
+matching stable hashes. Root grants the author one fresh focused Host.Tests Release build/
+two-new-case execution in its own worktree, no restore/retry/model/UI/source toggling. The
+author retains/polls its own original runtime; Root does not adopt it. Actual3 supplies the
+real old-encoder counterexample. Scoped integration remains unstarted.
+
+The draft seven-stage431-case QA uses accepted verifier helpers; design/protocol review closes
+without required findings. Final commit/manifest/runner/case pins and correctness protocol
+review remain pending. Expected two-file330source manifest SHA
+35F95FB58CECAA985A9A75A036BE125261354576ACE07CA248C8C9886E1AD941.
+No new actual model is authorized; first outcomes and human-composer gate remain unchanged.

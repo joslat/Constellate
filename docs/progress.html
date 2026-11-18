@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "8f1325f474e0bd813541fee413e25704b57d94cf3c2e9b2ba2679a79388ba68c",
-  "updatedAt": "2026-11-18T07:13:32.7316714+00:00",
+  "sourceFingerprint": "cc2c0277836f3bbb723a63ae3b4dd4df750d7ae21a0eec7582f90cdac5771e5a",
+  "updatedAt": "2026-11-18T07:14:32.3653387+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Host compatibility candidate frozen; reviews and wire checks next.",
-  "summary": "A one-expression Host repair plus two raw HTTP/owned stdio cases is frozen. Design source review is clear; correctness/protocol review and focused execution are pending. Actual3 remains a retained transport failure; no new model is running or authorized.",
+  "headline": "Host source reviews passed; focused wire checks starting.",
+  "summary": "Both independent source reviews are clear. The Host owner has one focused build/two-case test grant; broader integration remains gated. Actual3 and earlier outcomes stay retained, with no new model authorization.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1260,6 +1260,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Host source reviews closed; focused checks granted",
+      "detail": "Correctness/design clear atcddef245; owner retains focused build/two wire cases. Scoped QA design review clear; final pins/evidence pending. No actual model."
+    },
     {
       "title": "Two-file Host compatibility candidate frozen",
       "detail": "cddef245; one production conditional plus two raw-wire cases. Design review clear, correctness and QA reviews pending. Expected431 scoped tests remain unrun; actual3 unchanged."
