@@ -7,25 +7,36 @@ not approve contracts or change product scope.
 ## Current checkpoint
 
 **The recorded loop, first live loop and minimal sub-agent phase are accepted on current Windows/headless scope.**
-The sole active phase is worktree sessions. C17 contract, A10 persistence and D13 bands are
-accepted. B11 trusted host binding/Stop notification and C18 public native helper are accepted.
-C19 private controller compilation/zero-model preparation is active; C11 actual two-session
-qualification waits for its reviews. No later addition is active.
+The worktree phase is also accepted on that scoped basis. C17 contract, A10 persistence,
+D13 bands, B11 trusted host binding/Stop notification and C18 public native helper passed their
+reviews and checks. C19's V3 preparation, C11 actual two-session replacement reads and matching
+App replay now pass both final phase reviews. The next sole phase is the second harness;
+bounded Codex scope analysis is active. Budgets, memory and presence remain gated.
 The [bounded brief](tracks/C-worktree-sessions.md) and [WT1 decision](contract-decisions-worktrees.md)
 define the scope. The refined contract suite passes315/0/0 (27additional total); both independent
 [source reviews](reviews/2026-11-18-worktree-contracts.md) are closed. The integrated
 [foundation](reviews/2026-11-18-worktree-foundation.md) at870963a includes full Store250/0/0,
 App58/0/0, both component source/evidence reviews, clean build/authored replay and current
 original132/native6/partial5 headless compatibility checks. Exact words and six-node provenance
-remain intact; the original132 passing render is byte-identical. No worktree native/model run
-has begun. [B11](reviews/2026-11-18-worktree-host.md) now passes both reviews and Root's current
+remain intact; the original132 passing render is byte-identical.
+[B11](reviews/2026-11-18-worktree-host.md) passes both reviews and Root's current
 55-case real-Git/Relate/MCP integration, clean build and authored replay. Its receipt identity
 finding was reproduced in two paths and fixed. Product source6f255f1 uses the existing owner/store/
 lease; Stop only requests an actual rule read. [C18](reviews/2026-11-18-worktree-native-adapter.md)
 is accepted at91a7693 after both reviews closed its cancellation fix, current fullHooks251/0/0,
-clean solution build and authored no-UI replay. C19 may now compile and run zero-model checks
-under its exclusive fixture lease. C11 provider qualification still waits for controller source
-reviews and zero-model preparation. No actual worktree provider run yet.
+clean solution build and authored no-UI replay. The [C19 controller](reviews/2026-11-18-worktree-controller.md)
+has passed its V3 build,20 parser/8 deadline/2 startup/8 proxy checks and real zero-model fixture.
+[Actual V1/V2](reviews/2026-11-18-worktree-native-qualification.md) are consumed and immutable:
+V1 exposed the empty-stdin window; V2 reached both initial native reads and Stop/helper feedback,
+then rejected an expected notification before replacement reads. All original ownership and
+backend cleanup settled. A distinct V3 run received final narrow reviews and a hash-bound grant,
+then passed actual replacement delivery and final acceptance: Root13754 terminal0,
+two native roots each receiving exact R1 and R2 packets, stale2→1→0, two physical bands,
+four retained proxy exits0, both parents exit0/pipes joined and positive backend/lease cleanup.
+All92 pins stay unchanged. The frozen App verifier passes120 assertions and four inspected
+headless renders on the matching13-record input. Both final correctness/design workflow reviews
+are closed without remaining required findings. Controlled composer input is no new human
+approval, and delivery does not attest model use or task success. V1/V2 remain retained failures.
 
 The actual four-session checkpoint story remains accepted:23/24 before the explicitly approved correction,24/24 after, unchanged control, exact approved words, both stale R1 holders, selected six-node provenance and positive owned closure. A6/B8/C8/D6/E6 are done for that scope.
 
@@ -35,7 +46,7 @@ The final pure/headless App checks preserve the original132-event story and proj
 
 The native metadata rejection and tray/provenance overlap were reproduced and fixed. Original partial native attempts are retained, never repaired or reused. Full App385 is pre-layout-fix evidence; current affected checks are separate. No current full-solution count, native UI, macOS/Linux or independent child capability/outcome attestation is claimed. Full A-H delivery, portable B7, release repeatability, frozen recording and submission remain open.
 
-The sub-agents exit gate is verified. Worktree scope keeps one home-store owner/Host/lease,
+The sub-agents and worktree exit gates are verified. Worktree scope keeps one home-store owner/Host/lease,
 immutable observed folder/branch snapshots and old recordings' original layout. Stop notifications
 request a real `read_decision`; they issue no packet and cannot clear staleness themselves.
 Other-harness, budget, memory and presence additions retain their later phase gates. D7 remains

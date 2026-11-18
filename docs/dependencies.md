@@ -5,7 +5,7 @@ Tracks A-H name ownership boundaries, not eight consecutive phases. The original
 to develop together against approved contracts. The [execution rules](execution-rules.md)
 require each delivery phase to pass its exit gate before dependent work starts.
 
-## Current worktree phase
+## Accepted worktree phase
 
 The minimal sub-agent phase is accepted at `aa41780` / `e27271a`. The next phase is bounded by
 [C11's brief](tracks/C-worktree-sessions.md) and [WT1](contract-decisions-worktrees.md).
@@ -30,10 +30,11 @@ flowchart LR
 One home-store owner/Host/lease serves both checkouts. Stop only requests a real rule read;
 notification alone cannot create a delivery or clear stale state. C17, A10 and D13 are accepted;
 B11 is also accepted after current55-case integration and both reviews. C18 is accepted after
-current fullHooks251 and both reviews. C19 compilation/proxy/zero-model checks are active;
-C11 actual qualification remains planned. The dotted API-readiness edge is now satisfied.
-Worktree model execution has not begun. The HTML tracker uses
-these same task predecessors. Acceptance of any one component does not close the phase.
+current fullHooks251 and both reviews. C19 V3 compilation/proxy/zero-model preparation is accepted.
+C11 actual two-root R1→R2 delivery passes with stale2→1→0 and positive cleanup, followed by current
+App120 checks/four labelled headless renders and both final phase reviews. See the
+[final evidence](reviews/2026-11-18-worktree-native-qualification.md). The shared exit gate is
+verified; second-harness scope analysis is now eligible. Budget, memory and presence remain later.
 
 ## Why A can still have open work
 
@@ -47,7 +48,7 @@ The same distinction applies to every track: verified components, current-phase 
 and whole-track completion are separate claims. D3's ledger Memory view is also distinct from
 G's later retrieval/indexing layer.
 
-## How work is selected
+## Selection history and standing rules
 
 The LIVE gate passed on18 November with the actual four-session Claude cohort and both final
 reviews. The sole next phase is C10 capture plus **D12 observed sub-agent presentation**, governed

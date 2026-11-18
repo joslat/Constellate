@@ -4,6 +4,13 @@ The sub-agent phase passed on 18 November at `aa41780`, with acceptance recorded
 `e27271a`. This is the next delivery phase under [execution rule 2](../execution-rules.md).
 Other-harness attachment, budgets, memory and presence remain later phases.
 
+**Accepted18 November2026:** C17/A10/D13/B11/C18/C19 and actual C11 pass their scoped checks
+and both final reviews. Two native roots receive R1 and R2, stale2→1→0; matching App120 checks
+and four labelled headless renders pass. See the
+[phase acceptance](../reviews/2026-11-18-worktree-native-qualification.md). The following scope
+and acceptance criteria remain the record of what was built. Native GUI/portable/release proof
+remain outside this acceptance; the next sole phase is the second harness.
+
 ## Outcome and boundaries
 
 Two independently observed root sessions in two linked Git checkouts share the home checkout's
@@ -80,9 +87,9 @@ or child-stop steering is added. No native support or completion follows from th
 
 C17/A10/D13/B11 are accepted; [B11 evidence](../reviews/2026-11-18-worktree-host.md) is on
 product source6f255f1. [C18](../reviews/2026-11-18-worktree-native-adapter.md) is accepted on
-source91a7693 after current fullHooks251 and both reviews. C19 may compile and run the bounded
-private controller's proxy/zero-model checks against that API. C11's actual provider run still
-waits for controller reviews and preparation. Preserve
+source91a7693 after current fullHooks251 and both reviews. C19's bounded private controller and
+C11's actual provider run also passed their checks and both final phase reviews; see the
+acceptance above. The following records their launch requirements. Preserve
 the older hook-disabled checkpoint launcher/protocol.
 Normalize actual callbacks to WT2; match native root and configured working directory, retain
 no assistant words/transcript paths, send once, and print only validated hook response JSON.
