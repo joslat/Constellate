@@ -101,8 +101,11 @@ tasks before cleanup. Production startup budgets, framework cancellation, global
 and subsequent5s/10s assertions remain. Candidateb09bca7f/FC2BF917 freezes one test file,
 134insertions/31deletions, with two added controlled Facts; both final source reviews close
 without required findings. Expected totals become346App/1959solution, pending execution.
-Owner original24175 now has the sole build/four-affected-case slot, with no scheduling/deadline
-override. Observed near-limit setup is not a claimed original cause. Evidence is
+Owner original24175 is terminal0: clean Release build and all four affected cases Passed, with
+both negative paths observed, complete identity linkage and stableFC2BF917 source. Root independently
+checks the four outcomes/negative stdout/hash, then integrates both reviewed commits as8b95cac
+and577888f. Fresh complete346App/1959solution verification and authored replay are next; no
+scheduling/deadline override. Observed near-limit setup is not a claimed original cause. Evidence is
 .relate/claude-capture/integrated-policy-v1. Complete Main proof/final audits still gate policy/C15
 acceptance; the actual four-session cohort remains behind C15.
 

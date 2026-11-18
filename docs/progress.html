@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "1df0134bbe897c7121326277388cd531bb33e85a436afcce3a0b6b9f07bc96b4",
-  "updatedAt": "2026-11-18T02:08:08.1669369+00:00",
+  "sourceFingerprint": "796cee6504e68c9605fe834a947563363489510adf1b32892fa7e7204d3e3722",
+  "updatedAt": "2026-11-18T02:12:27.6639745+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "C15 verification found an App fixture timeout.",
-  "summary": "The App correction is frozen and clears both final source reviews. It completes real setup before arming the same ten-second handoff window, with a start gate and two controlled fault/cancellation tests. Build and four affected cases are now running; expected totals become 346 App and 1,959 solution tests, pending execution. Original cause remains unproved. Main's earlier 1,956/1 result, replay gap and C15/policy acceptance stay open; last complete green baseline is 1,933 tests.",
+  "headline": "Reviewed App correction integrated; full verification next.",
+  "summary": "The App correction passed all four focused checks, including controlled faults and cancellation, and now matches reviewed source on main (577888f). A fresh complete run must verify 346 App / 1,959 solution tests, zero-model startup and authored replay. The earlier 1,956/1 failure stays retained with its cause unproved. C15 and the following actual four-session story remain open; the last complete green baseline is 1,933 tests.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -61,7 +61,7 @@
     "passed": 1933,
     "failed": 0,
     "skipped": 0,
-      "note": "Original97998 terminal0 at exact10110112796eaada36befa654f9aadc193b9f573:11unique suites/1933individualPassed/0failed/0skipped, build0warnings/errors,313stable hashes. Authored replay21events/24rows/exactwords/control/provenance withUiInitialized=false;reportedchild75232absent. Memory1 is scaffold. Later App344/helper152/actual983byte writer have separate frozen-source proofs; newer combined91238 fails1902/55/0 and does not replace this green baseline. Current native macOS/Linux, fullB7, actual human/live/native UI remain open. Earlier1766at969c687 retains B10 source scope.",
+    "note": "Original97998 terminal0 at exact10110112796eaada36befa654f9aadc193b9f573:11unique suites/1933individualPassed/0failed/0skipped, build0warnings/errors,313stable hashes. Authored replay21events/24rows/exactwords/control/provenance withUiInitialized=false;reportedchild75232absent. Memory1 is scaffold. Later App344/helper152/actual983byte writer have separate frozen-source proofs; newer combined91238 fails1902/55/0 and does not replace this green baseline. Current native macOS/Linux, fullB7, actual human/live/native UI remain open. Earlier1766at969c687 retains B10 source scope.",
     "suites": [
       [
         "Contracts",
@@ -688,7 +688,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Store experiment/focused JSON checks pass; reviewed policy integrates5ea6f4e. Complete original28229 terminal1:1,956passed/1failed,App343/1,Store215/0 peak4,324sourcehashes stable;restore/build/startup0,replayunrun. App fixture diagnostic now starts in ownedworktree:observe ready with SAMEscenario/fixedsetupmilestones,retain10s/5s/10s bounds/held-drain assertions/joins. No runtime yet; source reviews then focused evidence. Policy/C15 acceptance and actual cohort remain pending.",
+          "detail": "Reviewed Store policy integrates5ea6f4e; reviewed App boundary correction integrates577888f/FC2BF917. Owner24175 terminal0:build0warnings/errors,4focusedPassed including controlled faults/cancellation and held same-task drain. Fresh integrated346App/1959solution,startup,replay and final audits pending; earlier1956/1 retained,causeunproved. Actual cohort remains behind C15.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",

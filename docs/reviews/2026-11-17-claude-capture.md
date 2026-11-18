@@ -949,3 +949,22 @@ The expected new totals are346App/1959solution, not observed pass counts. Focuse
 followed by complete fresh Main verification/replay covers all tests; do not automatically run
 another full owned-App suite. Original1956/1 and all prior diagnostics stay retained, with its
 cause unproved. A fresh approved App-source/protocol anchor is required before acceptance.
+
+Owner original24175 is TERMINAL0 and releases the sole runtime slot. Evidence:
+.worktrees/app/.relate/app-held-close-stage-focused-owner-v1-47397fa2. Release build takes1:28.78
+with0warnings/errors; four exact affected cases all Passed/0failed/0skipped in12.3382seconds.
+Both early failure kinds (IOException/exact identity and unexpected-success FailException) and
+handoff cancellation are observed. Negative assertions prove both gates release and the SAME
+original scenario drains before observation ends. Held target milestones are Open4013ms,
+importer4013ms, Dispose/ready4014ms. Owner verifies canonical unique IDs/full result-definition-
+entry linkage and pre/post/currentFC2BF917; Root separately parses four outcomes, bounded negative
+stdout and current hash. No retry, restore, full owned-App repeat, UI or model occurs.
+
+Root cherry-picks the diagnostic and final correction as8b95cac and577888f; exact integrated
+FC2BF917 matches the reviewed file. The expected whole counts are346App/1959solution. Fresh
+Main verification must use a new approved source/protocol anchor permitting exactly this App
+file plus the earlier Store csproj/JSON amendments against the archived323. Normal console
+verbosity must preserve effective Store four-thread diagnostics. Keep the old9F5D347A verifier
+and all failed evidence unchanged. The replay wrapper may rebuild/restore implicitly; this
+protocol claims stable source, not whole-protocol binary byte identity. Complete integration,
+authored replay and final audits still gate policy/C15. Original failure cause remains unproved.
