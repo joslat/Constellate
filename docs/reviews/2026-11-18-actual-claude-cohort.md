@@ -233,3 +233,28 @@ remaining solution checks. This is not complete1984/replay/actual-story acceptan
 Partial observation:10of11suites now complete without failed results, including Host241,
 Mind6,AHP585 andHooks152. Root80819 retains the original Store218 run; replay and complete
 source/identity verification remain pending. No full acceptance is inferred.
+
+## Complete integrated verification:1984passed
+
+Root observes original80819 TERMINAL0; the slot releases. All5stages exit0. Frozen verifier
+runs successfully with -OriginalRuntimeId80819 -OriginalRuntimeTerminalObserved and creates
+verified-integrated-results.json, SHA4F573FD311B4D37DBD7436FEB08CCECDA62EF2240FDA1867A855901C00F36BBC.
+It checks1984individualPassed/0Failed/0Skipped across11unique suites, normalized nonempty GUID
+result/definition/entry linkages, all adverse counters0,330unchanged pre/post/current source
+hashes with saved copies/current canonical inventory, and the exact218-case Store reference.
+Source ised30065c72f2ae5e4c68aa66634c8c3b70f027b4. Build0warnings/errors16.55seconds;
+initial cached offline restore and actual-native-path zero-model startup pass with positive
+owner closure. Store uses the unchanged copied7A policy/effective4/parallel collections on;
+no CLI scheduling override. Its218cases pass in5.7419minutes; no reliability/cause claim follows.
+
+Suites: Fixture61/App368/Budget72/Checks31/Contracts249/Memory1(scaffold)/Host241/Mind6/
+AHP585/Hooks152/Store218. Authored replay remains labelled Authored design preview:
+21events,24rows,exact words,unchanged control,one authored stale holder and provenance toYou;
+UI=false and its reported child is absent. Replay may restore/build implicitly; this is source
+stability and initial offline-restore evidence, not whole-protocol binary identity/network proof.
+
+Both final independent source/evidence audits are now assigned. Technical entry acceptance is
+pending those audits; B8actual/A6/C8/D6/E6/LIVE remain open. No actual cohort, genuine human
+composer input, native/manual UI or current macOS/Linux execution is claimed. Native Git
+repeatability/full portableB7/hosted initializer incidents remain open. Historical RED results
+are retained. No new runtime is active.

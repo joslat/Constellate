@@ -39,7 +39,16 @@ words,fresh task-only r2fix,24/24pass,stalequery,selected-check provenance and t
 story. Inspect generated source before compiling/running it. Any unavailable/uncertain outcome
 stops affected acceptance; no automatic new model attempt turns it into a successful story.
 No native/manual UI or computer use is authorized. Full portable B7/current macOS/Linux,
-whole LIVE/whole-track acceptance and later additions remain open. Root original80819 currently owns the sole full integration runtime; results are pending.
+whole LIVE/whole-track acceptance and later additions remain open. Root original80819 is terminal0; all stages pass and final entry evidence reviews are under### Latest B8 entry verification
+
+Sourceed30065c now verifies1984Passed/0Failed/0Skipped across11suites,330anchored unchanged
+source paths/copies/current inventory, build0warnings/errors, zero-model startup and authored
+replay. Root original80819 is terminal0; no runtime is active. ReportSHA4F573FD311B4D37DBD7436FEB08CCECDA62EF2240FDA1867A855901C00F36BBC
+is recorded in the [B8 review](reviews/2026-11-18-actual-claude-cohort.md). Both final independent
+source/evidence audits are underway. This is the latest complete test result; the1962C15 result
+above remains its accepted predecessor. Technical entry acceptance and the actual story are distinct.
+B8actual/A6/C8/D6/E6 and LIVE remain open; no actual cohort has started.
+way.
 
 ### Retained earlier verification history
 Root original68007 is TERMINAL exit1 on sourcef5eba59 (App577888f/FC2BF917). All11 suites
