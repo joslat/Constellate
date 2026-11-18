@@ -1079,3 +1079,25 @@ full Store/solution, model or UI is granted. Quiet focused cases cannot establis
 cause or fix. A later integrated source anchor must include the three new diagnostic files
 (327 total paths) and all nine explicitly reviewed amendments versus the original323; old
 E9EA53E7 is intentionally scoped to the earlier324-source run and cannot accept this candidate.
+Owner original19308 is observed terminal0 and releases the slot. Release Store.Tests build
+exits0 with0warnings/errors in2.97seconds; exact focused five cases all Passed/0failed/0skipped
+in13.1362seconds. Evidence: .worktrees/store/.relate/process-observation-focused-owner-v1-450f5d92.
+Owner verifies full canonical result/definition/execution/entry linkage, counters, effective4,
+copied JSON7A and six stable hashes. Root independently verifies five exact names, all links and
+counters, original ID/stage exits/protocolF3759B5E, clean build and six pre/post/current hashes.
+Root record: .relate/git-discovery-timeout/actual-observations-v1/verified-focused.json.
+
+Actual controlled deadline case: Start returns11ms, failure observed507ms, cleanup finishes544ms;
+caller-cancel case: Start69ms, failure503ms, cleanup553ms. Both record linked cancellation,
+canceled original stdout/stderr/exit tasks, completed write, child not exited before stop,
+stop requested, original cleanup reap completed/exitCode-1 and joined cleanup. The safe-format
+case passes original-error/absent-field/privacy/unavailable Data/output checks. Both historical
+wrapped cases pass in isolation without failure output. This qualifies instrumentation, not
+historical cause or reliability. No retry, restore, full Store/solution, model or UI occurred.
+
+Root now grants ONE full Store218 workload on the same315100c binaries, without filter,
+rebuild/restore/retry/source change/scheduling override. Capture327 canonical source paths
+anchored to old324 plus the exact six candidate amendments, three binary pre/post/current
+hashes, copied JSON/effective4 and all218 outcomes/links/targeted diagnostic output. Owner keeps
+and polls its original through terminal; Root does not adopt it. No further operation is granted.
+A quiet pass cannot close historical cause/C15; complete Main1962/replay still gates acceptance.
