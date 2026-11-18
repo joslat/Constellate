@@ -12,6 +12,7 @@ public sealed partial class MainWindow : Window
 {
     private readonly ReplayController _controller;
     private readonly WorkspaceCanvas _canvas;
+    private readonly ScrollViewer _workspaceScroll;
     private readonly TimelineView _timeline;
     private readonly MemoryView _memory;
     private readonly Grid _stage;
@@ -94,7 +95,8 @@ public sealed partial class MainWindow : Window
         header.Children.Add(_heading); header.Children.Add(_subtitle); header.Children.Add(_source);
         stage.Children.Add(header);
         var views = new Grid();
-        views.Children.Add(_canvas); views.Children.Add(_timeline); views.Children.Add(_memory);
+        _workspaceScroll = new ScrollViewer { Content = _canvas, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        views.Children.Add(_workspaceScroll); views.Children.Add(_timeline); views.Children.Add(_memory);
         Grid.SetRow(views, 1); stage.Children.Add(views);
         var footer = _footer = new StackPanel { Margin = new Thickness(36,8,24,0), Spacing = 9 };
         footer.Children.Add(_control);
@@ -247,6 +249,9 @@ public sealed partial class MainWindow : Window
             : pendingFile is not null ? "○  Waiting on you · edited shared file · " + (pendingFile.Key ?? "rule not reported") : "";
         _control.Text = narrative.ControlSummary;
         _canvas.IsVisible = _controller.View == ReplayView.Workspace;
+        _workspaceScroll.IsVisible = _canvas.IsVisible;
+        _workspaceScroll.VerticalScrollBarVisibility = scene.Worktrees.Bands.Count > 0 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+        _canvas.Height = scene.Worktrees.Bands.Count > 0 ? _canvas.ContentHeight : double.NaN;
         _timeline.IsVisible = _controller.View == ReplayView.Timeline;
         _memory.IsVisible = _controller.View == ReplayView.Memory;
         _footer.IsVisible = _controller.View == ReplayView.Workspace;
@@ -413,6 +418,14 @@ public sealed partial class MainWindow : Window
         Detail("Started " + ReplayTime.Format(session.Started));
         Detail("Ended: " + ReplayTime.Format(session.Ended));
         Detail("Explicit task: " + (session.Task ?? "not reported"));
+        if (_controller.Scene.Worktrees.Sessions.TryGetValue(session.Id, out var checkout))
+        {
+            Section("OBSERVED CHECKOUT SNAPSHOT"); Detail(checkout.Caption);
+            Detail("Physical checkout: " + checkout.Id, true); Detail("Repository: " + checkout.Repository, true);
+            Detail("Observed: " + ReplayTime.Format(checkout.ObservedAt));
+            Detail("Folder and branch are this session's immutable observation, not current Git state.");
+        }
+        else Detail("Worktree, folder and branch: not reported.");
         foreach (var group in _controller.Scene.Runs.Groups.Where(group => group.RootSession == session.Id))
             ObservedLink(group.Counts + " · derived ROOT grouping", group.Id);
         Section("GIVEN");

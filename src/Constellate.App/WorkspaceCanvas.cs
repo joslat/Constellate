@@ -7,12 +7,13 @@ using Avalonia.Media;
 namespace Constellate.App;
 
 /// <summary>One vector scene, using the same presentation state as the native Inspector.</summary>
-public sealed class WorkspaceCanvas(ReplayController controller) : Control
+public sealed partial class WorkspaceCanvas(ReplayController controller) : Control
 {
     private readonly List<(Rect Bounds, string Id, ReplaySelectionKind Kind)> _targets = [];
     private readonly List<string> _ruleCaptions = [];
     private readonly List<Rect> _trayBounds = [];
-    private const double SceneWidth = 1000, SceneHeight = 550;
+    private const double SceneWidth = 1000;
+    private double SceneHeight => ContentHeight;
     public IReadOnlyList<string> VisibleNodeIds => _targets.Select(target => target.Id).ToArray();
     internal IReadOnlyList<string> VisibleRuleCaptions => _ruleCaptions.AsReadOnly();
     public Point? PositionOf(string id) => _targets.Where(target => target.Id == id).Select(target =>
@@ -40,27 +41,27 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
         var selectedPath = controller.LedgerSelection is not null && scene.Checks.ContainsKey(controller.LedgerSelection)
             ? scene.Trace(controller.LedgerSelection).ToHashSet(StringComparer.Ordinal) : [];
         var stale = scene.StaleHolders("import.checkpoint").Select(session => session.Id).ToHashSet(StringComparer.Ordinal);
-        const double ruleY = 105, sessionY = 280;
+        const double ruleY = 105;
         if (rules.Length > 0)
         { Text(context, "DECISION", 72, 28, 11, Night.Muted); Text(context, "import.checkpoint", 154, 28, 12, Night.Text, true); }
         else Text(context, "OBSERVED SESSIONS", 72, 28, 11, Night.Muted);
 
         var sessions = scene.Sessions.Values.Where(session => !scene.Runs.Members.ContainsKey(session.Id)).OrderBy(session => session.Started).ToArray();
-        var positions = new Dictionary<string, double>(StringComparer.Ordinal);
-        for (var i = 0; i < sessions.Length; i++) positions[sessions[i].Id] = 140 + i * 220;
-        Line(context, new Point(70, sessionY), new Point(948, sessionY), Night.Line, 1.5);
+        var positions = SessionPositions(context, sessions);
 
         foreach (var delivery in scene.Deliveries)
         {
-            if (!positions.TryGetValue(delivery.Session, out var x) || !scene.Rules.TryGetValue(delivery.Revision, out var given) || given.Key != "import.checkpoint") continue;
+            if (!positions.TryGetValue(delivery.Session, out var position) || !scene.Rules.TryGetValue(delivery.Revision, out var given) || given.Key != "import.checkpoint") continue;
+            var x = position.X; var sessionY = position.Y;
             if (delivery.Revision != previous?.Id && delivery.Revision != current?.Id) continue;
             var ruleX = delivery.Revision == previous?.Id ? 160 : 570;
             var highlight = selectedPath.Contains(delivery.Packet);
             var isStale = stale.Contains(delivery.Session);
             var brush = highlight ? Night.Text : isStale ? Night.Amber : Night.Strong;
             Line(context, new Point(ruleX, ruleY + 14), new Point(x, sessionY - 24), brush, highlight ? 2 : 1, isStale);
-            Text(context, delivery.Packet, (ruleX + x) / 2 + 8, 195 + (delivery.Revision == current?.Id ? -16 : 0), 10, highlight ? Night.Text : Night.Muted, true, width: 170, singleLine: true);
-            Target(new Rect((ruleX + x) / 2, 180, 145, 26), delivery.Packet);
+            var captionY = scene.Worktrees.Bands.Count == 0 ? 195 : (ruleY + sessionY) / 2;
+            Text(context, delivery.Packet, (ruleX + x) / 2 + 8, captionY + (delivery.Revision == current?.Id ? -16 : 0), 10, highlight ? Night.Text : Night.Muted, true, width: 170, singleLine: true);
+            Target(new Rect((ruleX + x) / 2, captionY - 15, 145, 26), delivery.Packet);
         }
 
         if (previous is not null)
@@ -80,7 +81,7 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
             Text(context, current.Text ?? "Proposal wording not reported", 594, ruleY + 5, 11, Night.Secondary, width: 330);
             if (current.State == "proposed" && current.Proposer is not null && positions.TryGetValue(current.Proposer, out var proposerX))
             {
-                Line(context, new Point(570, ruleY + 16), new Point(proposerX, sessionY - 42), Night.Amber, 1.5, true);
+                Line(context, new Point(570, ruleY + 16), new Point(proposerX.X, proposerX.Y - 42), Night.Amber, 1.5, true);
                 Text(context, "proposes", 610, 185, 10, Night.Secondary, true);
             }
             if (scene.Predecessors(current.Id).Count > 0)
@@ -100,7 +101,8 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
 
         foreach (var session in sessions)
         {
-            var x = positions[session.Id];
+            var position = positions[session.Id]; var x = position.X; var sessionY = position.Y;
+            var trailOffset = sessionY - 280;
             var live = session.Ended is null;
             var size = live ? 24 : 13;
             var highlighted = selectedPath.Contains(session.Id);
@@ -118,24 +120,30 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
             Text(context, session.Role ?? "role not reported", x - 75, sessionY + 51 + labelOffset, 12, Night.Secondary, width: 170);
             Text(context, ReplayTime.Short(session.Started) + (session.Ended is null ? " · end not reported" : " to " + ReplayTime.Short(session.Ended.Value)),
                 x - 62, sessionY + 72 + labelOffset, 10, Night.Muted, true);
+            if (scene.Worktrees.Bands.Count > 0)
+            {
+                Text(context, scene.Worktrees.Sessions.GetValueOrDefault(session.Id)?.Caption ?? "Worktree not reported",
+                    x - 75, sessionY + 112, 9, Night.Secondary, width: 195, singleLine: true);
+                Target(new Rect(x - 75, sessionY + 108, 195, 22), session.Id);
+            }
 
             foreach (var artifact in scene.Artifacts.Values.Where(file => file.Session == session.Id))
             {
                 var pathBrush = selectedPath.Contains(artifact.Id) ? Night.Text : stale.Contains(session.Id) ? Night.Amber : Night.Secondary;
-                Line(context, new Point(x, sessionY + 96 + labelOffset), new Point(x, 419), pathBrush, highlighted ? 2 : 1);
-                context.DrawEllipse(Night.Ground, new Pen(pathBrush, 1.5), new Point(x, 427), 8, 8);
-                Text(context, artifact.Id, x + 17, 419, 10, Night.Secondary, true, width: 180, singleLine: true);
-                Target(new Rect(x - 12, 411, 210, 32), artifact.Id);
+                Line(context, new Point(x, sessionY + (scene.Worktrees.Bands.Count > 0 ? 140 : 96 + labelOffset)), new Point(x, 419 + trailOffset), pathBrush, highlighted ? 2 : 1);
+                context.DrawEllipse(Night.Ground, new Pen(pathBrush, 1.5), new Point(x, 427 + trailOffset), 8, 8);
+                Text(context, artifact.Id, x + 17, 419 + trailOffset, 10, Night.Secondary, true, width: 180, singleLine: true);
+                Target(new Rect(x - 12, 411 + trailOffset, 210, 32), artifact.Id);
                 foreach (var check in scene.Checks.Values.Where(check => check.Artifact == artifact.Id))
                 {
-                    Line(context, new Point(x, 436), new Point(x, 485), pathBrush, highlighted ? 2 : 1);
+                    Line(context, new Point(x, 436 + trailOffset), new Point(x, 485 + trailOffset), pathBrush, highlighted ? 2 : 1);
                     var state = check.Passed ? Night.Green : Night.Red;
-                    context.DrawRectangle(null, new Pen(state, 2), new Rect(x - 8, 489, 16, 16), 2, 2);
-                    Text(context, check.Passed ? "✓" : "×", x - 6, 486, 15, Night.Text);
-                    if (selectedPath.Contains(check.Id)) context.DrawRectangle(null, new Pen(Night.Text, 1), new Rect(x - 14, 483, 28, 28), 5, 5);
-                    Text(context, check.FaultRow is null ? "Fault location not reported" : "Stopped at row " + check.FaultRow, x + 18, 483, 11, Night.Secondary);
-                    Text(context, (check.Rows?.ToString(CultureInfo.InvariantCulture) ?? "not reported") + " rows · " + ReplayTime.Short(check.At), x + 18, 503, 10, Night.Muted, true);
-                    Target(new Rect(x - 16, 481, 216, 48), check.Id);
+                    context.DrawRectangle(null, new Pen(state, 2), new Rect(x - 8, 489 + trailOffset, 16, 16), 2, 2);
+                    Text(context, check.Passed ? "✓" : "×", x - 6, 486 + trailOffset, 15, Night.Text);
+                    if (selectedPath.Contains(check.Id)) context.DrawRectangle(null, new Pen(Night.Text, 1), new Rect(x - 14, 483 + trailOffset, 28, 28), 5, 5);
+                    Text(context, check.FaultRow is null ? "Fault location not reported" : "Stopped at row " + check.FaultRow, x + 18, 483 + trailOffset, 11, Night.Secondary);
+                    Text(context, (check.Rows?.ToString(CultureInfo.InvariantCulture) ?? "not reported") + " rows · " + ReplayTime.Short(check.At), x + 18, 503 + trailOffset, 10, Night.Muted, true);
+                    Target(new Rect(x - 16, 481 + trailOffset, 216, 48), check.Id);
                 }
             }
         }
@@ -148,7 +156,7 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
                 RunTray(context, siblings.FirstOrDefault(group => group.Id == selected) ?? siblings[0], rootX, siblings);
             }
         if (PathGuidance is { } guidance)
-            Text(context, guidance, 70, 540, 11, Night.Muted);
+            Text(context, guidance, 70, SceneHeight - 10, 11, Night.Muted);
     }
 
     private bool PendingFor(string session) => controller.Scene.PendingProposals.Any(rule => rule.Proposer == session);
@@ -162,22 +170,25 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
         if (controller.LedgerSelection == rule.Id) Shape(context, Diamond(x, y, 21), null, Night.Text, 1.5);
         Target(new Rect(x - 26, y - 28, 360, 68), rule.Id);
     }
-    private void RunTray(DrawingContext context, ObservedGroupNode group, double rootX, IReadOnlyList<ObservedGroupNode> siblings)
+    private void RunTray(DrawingContext context, ObservedGroupNode group, Point root, IReadOnlyList<ObservedGroupNode> siblings)
     {
         // The original artifact/check trail has priority. A dense canvas keeps group access in
         // the root Inspector/timeline rather than placing an opaque panel over provenance.
-        const double y = 392, width = 190, height = 148;
+        var rootX = root.X; var y = root.Y + 112;
+        const double width = 190, height = 148;
+        var banded = controller.Scene.Worktrees.Bands.Count > 0;
+        var leftEdge = banded ? 64 : 8; var rightEdge = banded ? 946 : SceneWidth - 8;
         var occupied = _targets.Select(target => target.Bounds).Concat(_trayBounds).ToArray();
-        var lefts = new[] { Math.Clamp(rootX - 93, 8, SceneWidth - width - 8), 8d }
-            .Concat(occupied.Select(bounds => bounds.Right + 8)).Where(left => left >= 8 && left + width <= SceneWidth - 8)
+        var lefts = new[] { Math.Clamp(rootX - 93, leftEdge, rightEdge - width), (double)leftEdge }
+            .Concat(occupied.Select(bounds => bounds.Right + 8)).Where(left => left >= leftEdge && left + width <= rightEdge)
             .Distinct().OrderBy(left => Math.Abs(left + 93 - rootX));
         var available = lefts.Select(left => new Rect(left, y, width, height))
             .Where(bounds => occupied.All(item => !bounds.Inflate(4).Intersects(item))).ToArray();
         if (available.Length == 0) return;
         var bounds = available[0]; var x = bounds.X; _trayBounds.Add(bounds);
         var identity = HarnessPresentation.Brush(group.Harness, controller.Scene);
-        Line(context, new(rootX, 390), new(x + 93, 390), identity, dashed: true);
-        Line(context, new(x + 93, 390), new(x + 93, y), identity);
+        Line(context, new(rootX, y - 2), new(x + 93, y - 2), identity, dashed: true);
+        Line(context, new(x + 93, y - 2), new(x + 93, y), identity);
         context.DrawRectangle(Night.Panel, new Pen(controller.SelectionKind == ReplaySelectionKind.ObservedRun && controller.Selection == group.Id ? Night.Text : Night.Line, 1),
             bounds, 6, 6);
         Text(context, group.Members.Count == 0 ? "OBSERVER · NO CHILD STARTS" : "OBSERVED SUB-AGENTS", x + 8, y + 7, 9, Night.Secondary, width: width - 16);

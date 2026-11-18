@@ -16,6 +16,7 @@ public sealed partial class MainWindow
             DetailTitle("Observed sub-agent member"); Detail(member.Id, true);
             Detail("Last reported type: " + (member.Role ?? "not reported"));
             Link("ROOT observation scope · " + member.RootSession, member.RootSession);
+            Detail("Band follows the ROOT observation scope. Child working directory: not reported.");
             ObservedLink("Derived observation group", member.GroupId);
             Detail("Latest response activity: " + member.Activity);
             Detail("First observed start: " + ReplayTime.Format(member.FirstStarted));
