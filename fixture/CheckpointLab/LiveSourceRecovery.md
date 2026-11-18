@@ -46,7 +46,10 @@ come from the repository-built `CheckpointLab` assembly:
 - `WriteBoundary.Before` / `After`: call `boundary(row.Id, Before)` immediately before the
   durable write that adds that row, and `boundary(row.Id, After)` immediately after it. If the
   received rule separately saves the cursor first, that cursor save precedes the Before callback.
-- Process the supplied input; skip rows according to the durable cursor when resuming.
+- For this fixture, input row IDs are positive and ordered increasingly. Cursor is an inclusive
+  input-row-ID checkpoint, initially0, rather than a zero-based index or row count.
+- On resume, process input rows whose IDs are strictly greater than the durable cursor.
+  The current Mind rule determines when that cursor is saved relative to its row.
 - The control summary sorts by ID and returns `rows=N; first=ID; last=ID`, using `none` for an
   empty first/last value. It knows nothing about cursors, importer versions or recovery rules.
 
@@ -54,6 +57,16 @@ Neither source file should delegate to the canonical R1/R2 importer, canonical e
 recovery runner. Do not start processes, use network services, add packages, inspect credentials
 or write files beyond the supplied durable-state API. This is trusted application-owned fixture
 execution, **not an operating-system security sandbox**; review the observed code before running it.
+
+## Prospective cursor clarification
+
+The inclusive row-ID convention above is the prospectively recorded18November scenario
+amendment, aligned with the canonical fixture. The earlier live API left cursor meaning open;
+actual attempt2 used a valid next-index implementation and recovered24/24. That observation
+is retained unchanged. The [scenario record](../../docs/tracks/B-inclusive-checkpoint-scenario.md)
+separates the stable cursor convention from the deliberately unsafe initial Mind ordering rule.
+It does not change the runner, interruption, evaluator, control, immutable inputs or human gate.
+This engineering provenance note is not part of the generated model-facing ABI.
 
 ## Invocation and evidence
 
