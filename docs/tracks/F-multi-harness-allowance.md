@@ -1,0 +1,93 @@
+# F5: reported allowance across harnesses
+
+18November2026. The second-harness phase passed both final audits at779c49d. This is the
+first implementation package in the budget/hand-over phase. Follow
+[execution rules](../execution-rules.md) and [track F](F-budget-and-handover.md). Memory,
+presence, hand-over launch and reset spending remain later work.
+
+## F5-A: nullable observations and unchanged Copilot guarantees
+
+The installed schemas expose percentage-only windows. Existing `BudgetWindow` requires
+Copilot request counts and flags, which cannot be invented for other sources. In the existing
+Budget project, make request counts, remaining percentage, unlimited and overage fields
+nullable. Optional duration/display label may be added without changing current constructor
+call sites. Do not introduce a parallel gauge framework or a provider class hierarchy.
+
+- Null means not reported. Literal zero/false remain literal observations.
+- Gauge only a valid reported percentage. Keep the tightest eligible window and80% threshold.
+  Unknown unlimited status does not manufacture unlimited entitlement; known unlimited retains
+  its existing no-percentage presentation.
+- Validate every present number; never clamp malformed source data or convert missing data to0.
+  Counter deltas need both literal counts, comparable entitlement/account/source/period and
+  the existing verified reset boundary. Percentage-only input cannot become request counts.
+- Keep strict Copilot acquisition's required original-field/type checks unchanged. Nullable
+  domain fields do not relax vendor parsing or grant original-field attestation to typed defaults.
+- Preserve acquisition age, unknown backend freshness, literal reset dates and the distinction
+  between a usable reset time and proof that a stopped session recovered.
+
+F owns only `src/Constellate.Budget/` and its tests in the clean `track/budget` worktree, now
+based on779c49d. Build/test that component; do not edit App consumers. Root coordinates minimal
+nullable formatting compatibility after this API is independently reviewed, before integration.
+Main remains buildable during component work. No Contracts, ledger or provider operation changes.
+
+Meaningful tests establish percent-only gauges with unknown counters/flags, null versus literal
+zero, malformed present values, no invented session deltas, retained known-count deltas and all
+existing strict Copilot regressions. Both correctness/design reviews close findings before
+dependent App changes consume the amended API.
+
+Both independent F5-A correctness/design audits closed with no required findings on18November
+at freeze1276F9CD. The component has101 passing cases (29new), unchanged strict Copilot readers
+and a clean component build. Root integrated minimal App formatting compatibility; its25 headless
+allowance checks and both integration audits pass, with a clean solution build. The combined
+increment is accepted; F5-B readers are next. See
+[the review record](../reviews/2026-11-18-nullable-allowance.md).
+
+## F5-B: vendor adapters after verified startup boundaries
+
+Use small vendor-specific parsers/readers. Percentage acquisition and original-field provenance
+are separate from account permission, credit balances and earned resets. Ordinary usage
+permission, spend controls and individual limits must retain their own optional meaning; do not
+map them to Copilot's overage permission. No permission follows from elapsed reset dates.
+
+Codex's documented local app-server has percentage windows, optional meter buckets and reset
+inventory; authoritative count can exceed the supplied detail rows. Credit “unlimited” is not
+quota unlimited. See [official protocol](https://learn.chatgpt.com/docs/app-server).
+Installed0.160 schemas are the exact version binding. Claude's published SDK0.3.327 declares
+experimental `get_usage(skip_behaviors:true)`; qualify it against installed2.1.327 before claiming
+runtime support. Status-line values need an API response and cannot establish fresh zero-inference
+acquisition. Claude reset counts remain unreported until explicitly entered by a user.
+
+The Codex exec-only ignore-config flag is unavailable on app-server. An offline no-auth probe
+also proves `mcp_servers={}` does not clear inherited entries. Preserve those outcomes. The next
+offline check used vendor MCP inventory and explicit disabling. Quoted dotted CLI key paths
+failed startup. A single TOML inline-table value, with quoted names and `enabled=false`, then
+disabled simple/dotted/quoted entries while preserving inherited transports. The no-auth
+fixture's canary did not run; original processes exited0/pipes joined and effective features
+were disabled. Preserve all three outcomes; live account access is still unqualified.
+
+**F5-I1 startup boundary:** inventory configured names using vendor metadata, construct one
+merge-disable map, start an owned account-only app-server with private cwd/known disabled
+features, then verify effective configuration before the usage read. Every discovered/current
+MCP entry must be disabled; a new enabled entry or changed effective policy makes acquisition
+unavailable, with no implicit retry. Never log/persist inventory environment or headers. Account
+identity from the quota reply may establish an opaque scope when reported; do not request extra
+identity fields unnecessarily. Keep authentication vendor-managed; never copy credentials or
+change global configuration. The real-profile boundary still needs the later reviewed reader
+qualification; offline success alone is not account availability.
+
+Only initialize/config metadata and the required usage read belong to a reader. No thread/turn,
+tool, login, reset consumption, paid-usage change or notification/email operation is permitted.
+Use private cwd/settings, bounded capture/correlation/cancellation and retained original
+process/pipe settlement. Physical exit, numeric exit and graceful acknowledgements are distinct.
+Do not add implicit retries or inference fallback.
+
+After adapters, tests and both source audits pass, qualify one bounded zero-inference usage
+read per vendor. Record literal acquired fields and unknowns, source/version/argv, ownership,
+sanitized evidence and unrun limits. A schema or login status is not an actual allowance read.
+
+## Later in this same phase
+
+User-entered Claude reset balances need explicit basis/date and approved persistence semantics.
+The App then renders supported windows/hearts and the user-started hand-over sheet. Those
+packages depend on accepted reader/policy boundaries. No reset is spent automatically, paid
+usage remains opt-in, and the clean-branch rule/fresh task-only mind read remain required.

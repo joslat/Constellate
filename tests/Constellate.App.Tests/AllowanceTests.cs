@@ -65,6 +65,47 @@ public sealed class AllowanceTests
     }
 
     [AvaloniaTheory]
+    [InlineData(null)]
+    [InlineData(62.5)]
+    public async Task MissingWindowFieldsAreReportedIndependentlyWithoutInventingCountsOrFlags(double? remaining)
+    {
+        var reading = Reported() with { Windows = [new("percent-only", null, null, remaining, null, null, null, null, null)] };
+        await using var fixture = await Case.Open((_, _) => Task.FromResult(reading));
+        var window = App.CreateLiveWindow(fixture.Owner); window.Show(); Settle();
+        try
+        {
+            OpenAllowance(window); var before = Events(fixture.Owner); await ClickRefresh(window);
+            Assert.Contains("Reported remaining: " + (remaining is null ? "not reported" : "62.5%") +
+                " · entitlementRequests: not reported · usedRequests: not reported", Labels(window));
+            Assert.Contains("Unlimited: not reported · overage: not reported.", Labels(window));
+            Assert.Contains("Overage allowed: not reported · usage allowed when exhausted: not reported.", Labels(window));
+            Assert.Contains(Labels(window), text => text.StartsWith("Source reset date: not reported", StringComparison.Ordinal));
+            Assert.Contains(remaining is null ? "not reported" : "37.5% used", Text(Find<Button>(window, "AllowanceChip")), StringComparison.Ordinal);
+            Assert.Equal(remaining is null ? 0 : 1, Named<Avalonia.Controls.Shapes.Rectangle>(window, "AccountTotalFill").Count());
+            Assert.Equal(before, Events(fixture.Owner));
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+    }
+
+    [AvaloniaFact]
+    public async Task LiteralZeroAndFalseWindowFieldsRemainVisible()
+    {
+        var reading = Reported() with { Windows = [new("literal-zero", 0, 0, 0, null, false, 0, false, false)] };
+        await using var fixture = await Case.Open((_, _) => Task.FromResult(reading));
+        var window = App.CreateLiveWindow(fixture.Owner); window.Show(); Settle();
+        try
+        {
+            OpenAllowance(window); var before = Events(fixture.Owner); await ClickRefresh(window);
+            Assert.Contains("Reported remaining: 0% · entitlementRequests: 0 · usedRequests: 0", Labels(window));
+            Assert.Contains("Unlimited: no · overage: 0.", Labels(window));
+            Assert.Contains("Overage allowed: no · usage allowed when exhausted: no.", Labels(window));
+            Assert.Contains("100% used", Text(Find<Button>(window, "AllowanceChip")), StringComparison.Ordinal);
+            Assert.Equal(before, Events(fixture.Owner));
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+    }
+
+    [AvaloniaTheory]
     [InlineData("stale", "read expired")]
     [InlineData("future", "not reported")]
     [InlineData("unavailable", "unavailable")]

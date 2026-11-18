@@ -100,8 +100,8 @@ public sealed partial class MainWindow
             foreach (var window in reading.Windows)
             {
                 AllowanceText(window.Key, title: true);
-                AllowanceText("Reported remaining: " + Number(window.RemainingPercentage) + "% · entitlementRequests: " + window.EntitlementRequests.ToString(CultureInfo.InvariantCulture) +
-                    " · usedRequests: " + window.UsedRequests.ToString(CultureInfo.InvariantCulture));
+                AllowanceText("Reported remaining: " + Percentage(window.RemainingPercentage) + " · entitlementRequests: " + (window.EntitlementRequests?.ToString(CultureInfo.InvariantCulture) ?? "not reported") +
+                    " · usedRequests: " + (window.UsedRequests?.ToString(CultureInfo.InvariantCulture) ?? "not reported"));
                 AllowanceText("Unlimited: " + YesNo(window.Unlimited) + " · overage: " + Number(window.Overage) + ".");
                 AllowanceText("Overage allowed: " + YesNo(window.OverageAllowed) + " · usage allowed when exhausted: " + YesNo(window.UsageAllowedWhenExhausted) + ".");
                 AllowanceText("Source reset date: " + (window.ResetsAt is { } raw ? Timestamp(raw) : "not reported") + " · source metadata only.");
@@ -112,7 +112,8 @@ public sealed partial class MainWindow
     private void AllowanceText(string text, bool title = false) => _allowanceDetails.Children.Add(new TextBlock
     { Text = text, FontSize = title ? 11 : 12, FontWeight = title ? FontWeight.SemiBold : FontWeight.Normal,
         Foreground = title ? Night.Text : Night.Secondary, TextWrapping = TextWrapping.Wrap, LineHeight = 19 });
-    private static string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
-    private static string YesNo(bool value) => value ? "yes" : "no";
+    private static string Number(double? value) => value?.ToString("0.##", CultureInfo.InvariantCulture) ?? "not reported";
+    private static string Percentage(double? value) => value is null ? "not reported" : Number(value) + "%";
+    private static string YesNo(bool? value) => value switch { true => "yes", false => "no", null => "not reported" };
     private static string Timestamp(DateTimeOffset value) => value.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture);
 }

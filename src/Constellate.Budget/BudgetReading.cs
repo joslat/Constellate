@@ -1,8 +1,9 @@
 namespace Constellate.Budget;
 
-public sealed record BudgetWindow(string Key, long EntitlementRequests, long UsedRequests,
-    double RemainingPercentage, DateTimeOffset? ResetsAt, bool Unlimited, double Overage,
-    bool OverageAllowed, bool UsageAllowedWhenExhausted);
+/// <summary>Literal allowance observations. Null means not reported, independently for each field.</summary>
+public sealed record BudgetWindow(string Key, long? EntitlementRequests, long? UsedRequests,
+    double? RemainingPercentage, DateTimeOffset? ResetsAt, bool? Unlimited, double? Overage,
+    bool? OverageAllowed, bool? UsageAllowedWhenExhausted);
 
 public sealed record BudgetReading(DateTimeOffset ReadAt, IReadOnlyList<BudgetWindow> Windows,
     string Source = "Copilot account.getQuota", bool Available = true, bool FieldPresenceVerified = false,
@@ -32,12 +33,12 @@ public static class BudgetPolicy
             return new(GaugeState.NotReported, null, null, null, null, "Current allowance not reported.");
         if (!current.FieldPresenceVerified)
             return new(GaugeState.NotReported, null, null, null, null, "Source field presence not confirmed.");
-        var window = current.Windows.Where(Valid).Where(item => !item.Unlimited)
+        var window = current.Windows.Where(Valid).Where(item => item.Unlimited is not true && item.RemainingPercentage is not null)
             .OrderBy(item => item.RemainingPercentage).ThenBy(item => item.Key, StringComparer.Ordinal).FirstOrDefault();
-        if (window is null)
+        if (window is not { RemainingPercentage: { } remaining })
             return new(GaugeState.NotReported, null, null, null, null,
-                current.Windows.Any(item => Valid(item) && item.Unlimited) ? "Unlimited entitlement reported; no percentage gauge." : "Allowance not reported.");
-        var percentage = 100 - window.RemainingPercentage;
+                current.Windows.Any(item => Valid(item) && item.Unlimited is true) ? "Unlimited entitlement reported; no percentage gauge." : "Allowance not reported.");
+        var percentage = 100 - remaining;
         var usableReset = current.ResetSemanticsVerified && window.ResetsAt > now ? window.ResetsAt : null;
         long? before = null;
         long? added = null;
@@ -47,11 +48,12 @@ public static class BudgetPolicy
         {
             var priors = baseline.Windows.Where(item => item.Key == window.Key).Take(2).ToArray();
             var prior = priors.Length == 1 ? priors[0] : null;
-            if (prior is not null && Valid(prior) && !prior.Unlimited && prior.ResetsAt == window.ResetsAt &&
-                prior.EntitlementRequests == window.EntitlementRequests && prior.UsedRequests <= window.UsedRequests)
+            if (prior is not null && Valid(prior) && prior.Unlimited is false && window.Unlimited is false && prior.ResetsAt == window.ResetsAt &&
+                prior.EntitlementRequests is { } entitlement && window.EntitlementRequests == entitlement &&
+                prior.UsedRequests is { } priorUsed && window.UsedRequests is { } used && priorUsed <= used)
             {
-                before = prior.UsedRequests;
-                added = window.UsedRequests - prior.UsedRequests;
+                before = priorUsed;
+                added = used - priorUsed;
             }
         }
         // Exhaustion is not proof that a session stopped. The connector reports that separately.
@@ -62,7 +64,8 @@ public static class BudgetPolicy
     }
 
     public static bool Valid(BudgetWindow window) => !string.IsNullOrWhiteSpace(window.Key) &&
-        double.IsFinite(window.RemainingPercentage) && double.IsFinite(window.Overage) &&
-        window.UsedRequests >= 0 && window.Overage >= 0 && window.RemainingPercentage is >= 0 and <= 100 &&
-        (window.Unlimited ? window.EntitlementRequests >= -1 : window.EntitlementRequests >= 0);
+        (window.RemainingPercentage is not { } remaining || double.IsFinite(remaining) && remaining is >= 0 and <= 100) &&
+        (window.Overage is not { } overage || double.IsFinite(overage) && overage >= 0) &&
+        (window.UsedRequests is not { } used || used >= 0) &&
+        (window.EntitlementRequests is not { } entitlement || entitlement >= (window.Unlimited is true ? -1 : 0));
 }

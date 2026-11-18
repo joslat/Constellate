@@ -15,7 +15,11 @@ C20's native Codex R2 read/physical closure, D14's wrapped-label/caption-hit rep
 affected tests, clean build/authored replay and85 final App assertions/four actual-input renders
 pass both final audits at e8f3b3a. The private command retains its unconfirmed bridge-sidecar
 outcome; see the explicit [evidence disposition](reviews/2026-11-18-codex-shared-mind.md).
-The sole active phase is budgets/hand-over, beginning with F5 supported-source analysis.
+The sole active phase is budgets/hand-over. F5-A's nullable model and minimal App compatibility
+passed both reviews, solution build,101 Budget and25 headless allowance checks. F5-B's bounded
+vendor readers are next; offline Codex isolation is established, live quota reads remain unrun.
+See [the bounded brief](tracks/F-multi-harness-allowance.md) and
+[the review record](reviews/2026-11-18-nullable-allowance.md).
 Memory and presence remain later; no whole-track/portable/release acceptance follows.
 The [bounded brief](tracks/C-worktree-sessions.md) and [WT1 decision](contract-decisions-worktrees.md)
 define the scope. The refined contract suite passes315/0/0 (27additional total); both independent
