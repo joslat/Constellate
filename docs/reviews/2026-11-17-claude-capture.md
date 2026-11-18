@@ -801,3 +801,20 @@ Root subsequently parses all six completed TRX files:Fixture61/App343passed+1fai
 Checks31/Contracts249/Memory1scaffold, total757Passed/1Failed/0other. The App verdict is now
 terminal; the whole original28229 remains live through Host and subsequent projects. These
 partial totals do not replace the last complete1933 baseline, and no replay or acceptance follows.
+
+The separate source-only complete-gate verifier is now reviewed but UNRUN. Initial434936EB has
+one required Medium (raw GUID casing could evade unique-ID proof) and two required Low findings
+(OfflineRestore fact needed approved command/config binding; hidden files could evade saved-file/
+feed checks). All three close on9F5D347A5C9518D65CC408560CBD88DD1670A9E816EB9CFE224124FF9D870FCE:
+nonempty GUIDs are canonicalized before maps/sets/linkage/tuples; current-run protocol732CC3C6
+and configEF6AA613 are pinned; enumeration includes hidden/system entries. Original source is
+preserved. Both independent narrow re-reviews report no remaining required findings. No active
+case/log read, parser probe or execution is performed by author/reviewers.
+
+The strict checker requires Root's actual original-terminal observation before case reads,
+all five zero stage exits and1957 individual Passed results across11 unique suites, complete
+identity/linkage checks, the exact reviewed324-path source amendment and saved copies, effective
+Store JSON4 without CLI overrides, zero-model startup and authored replay/provenance/owned-child
+checks. It cannot accept the current App-failed run. A future App repair needs a fresh reviewed
+source anchor/refreeze; there is no automatic allowance or manufactured success. This source
+review is proof preparation, not policy/C15/phase or whole-goal acceptance.

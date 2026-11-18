@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "722fe9722dc09620ca26a68dd8e151faca86e1566ac6b16175682fee19c908d0",
-  "updatedAt": "2026-11-18T01:16:30.5712034+00:00",
+  "sourceFingerprint": "a7b667a4c3906b734d3d4a40811759baf4463d2bbc57aa591e759cce43203033",
+  "updatedAt": "2026-11-18T01:22:11.7830619+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 verification found an App fixture timeout.",
   "summary": "The Store runner candidate is reviewed and integrated, but App finishes with 343 passed and one fixture-handoff timeout. Six completed suites total 757 passed and one failed; the full run remains active. The guard includes real startup and may hide an earlier setup fault; cause is unproved. Source stays frozen until the original finishes, then a bounded fixture diagnostic follows. C15/replay acceptance stay open. Last complete green baseline: 1,933 tests; the actual live workflow remains pending.",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Strict complete-gate verifier closes source review",
+      "detail": "Private verifier9F5D347A closes both reviews after GUID canonicalization, approved offline protocol/config binding and hidden/system file enumeration fixes. It remains unrun and requires five zero exits plus all1,957 outcomes, source324 and replay checks before reporting. Current App-failed run cannot be accepted; any later App source repair requires a fresh anchor/refreeze. Original28229 remains live."
+    },
     {
       "title": "Integrated App verdict confirmed; whole run continues",
       "detail": "Root parses six completed TRX files:Fixture61/App343+1failure/Budget72/Checks31/Contracts249/Memory1scaffold, total757Passed1Failed0other. App timeout remains the only completed-suite failure. Original28229 continues Host/remaining projects; no whole verdict or replay. Keep source324 frozen and prepare bounded diagnostic only after terminal."
