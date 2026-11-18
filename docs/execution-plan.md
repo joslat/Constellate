@@ -41,11 +41,16 @@ optimality or reliability guarantee. The [native repeatability incident](reviews
 remains open for A/B7/H6; historical missing process facts remain unreported. Full portableB7,
 hosted initializer disposition,current macOS/Linux,native/manual UI,whole LIVE/whole-track
 acceptance,later additions and release/submission remain open. No computer use is authorized.
-Root original30961 is terminal1 as a valid non-story: actual inspected source recovers24/24 and the whole owner closes positively. The old words allowed a safe next-index cursor. The prospectively recorded inclusive-row-ID scenario amendment is the next bounded work; no new inference is authorized before its review/verification gate. Original45276 and all failed evidence remain retained; do not resend them. Overall close confirmation stays false. The reviewed and verified repair now clears one fresh actual attempt2. Its actual behavior and genuine-human step remain unproved.
+Root original30961 is terminal1 as a valid non-story: actual inspected source recovers24/24 and the whole owner closes positively. The old words allowed a safe next-index cursor. The prospectively recorded inclusive-row-ID scenario is technically accepted at6a3f0cb after430affected tests,330source verification and both final audits. Root authorizes one fresh bounded observation after sync, preserving the first outcome. Original45276 and all failed evidence remain retained; do not resend them. Overall close confirmation stays false. The reviewed and verified repair now clears one fresh actual attempt2. Its actual behavior and genuine-human step remain unproved.
 
 Latest affected-integration result: **bcf0e45 /187scoped/0failed/0skipped** (Hooks154/App33),
 verified reportSHA26F2A010288AB512E6121FE660B2E17DE7C65AE581658946290774B3ABDB9DF9.
 This supplements the1984 complete baseline; no full1986 rerun is claimed.
+
+Latest prospective verification: **6a3f0cb /430scoped/0failed/0skipped** (fullApp369/Fixture61),
+reportSHA331FBD7AC71AD553AFD2FE5983A212C23F3B378A064769343CB634CEFFD90620; both final audits closed.
+This supplements the earlier baseline evidence. Full1987 is unrun; actual2valid24 is preserved.
+No runtime is currently active; one reviewed prospective actual cohort is authorized next.
 
 ### Retained earlier verification history
 Root original68007 is TERMINAL exit1 on sourcef5eba59 (App577888f/FC2BF917). All11 suites

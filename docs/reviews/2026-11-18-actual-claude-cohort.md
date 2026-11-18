@@ -575,3 +575,30 @@ No scheduling/deadline/retry override, actual model or native UI. Root alone pol
 terminal. Scope stays separate from full1984 and unchanged Hooks154/scoped187 evidence.
 Actual1failure and actual2valid24 remain unchanged. New prospective inference is still gated.
 Partial81849 observation: initial restore/build/startup exit0; all61fixture cases pass in1.9715minutes. FullApp369 remains active; replay and430/330source acceptance are pending.
+
+## Prospective scenario technical gate accepted
+
+Root original81849 is observed TERMINAL0; every stage exits0. Frozen verifierCC6AB8B1 runs
+successfully with the original-terminal flag and creates verified-scenario-results.json,
+SHA331FBD7AC71AD553AFD2FE5983A212C23F3B378A064769343CB634CEFFD90620.
+It confirms430Passed/0Failed/0Skipped: fullApp369(7.5102minutes) plus fullFixture61(1.9715minutes),
+complete normalized identities/linkages,368legacyApp tuples plus1exact new admission case,
+61stablefixture tuples and330unchanged anchored source bytes/copies/current inventory.
+Whole Release build, initial cached offline restore, zero-model startup with positive owner
+closure and authored21event/24row replay with reported child absent/UI=false all pass.
+Both final independent source/evidence audits close without required findings at6a3f0cbb.
+
+Root accepts ONLY current-Windows technical readiness of the preregistered scenario. The exact
+187-character deliberately unsafe Mind seed and neutral row-ID semantics are preserved; the
+fault, evaluator, Control, immutable sources, genuine human and task-only Fixer are unchanged.
+Full1984 and accepted Hooks154/scoped187 stay separate; full1987 is not run or claimed.
+Actual1 remains failed and actual2 remains valid24/non-story with its original positive close.
+
+Root now authorizes ONE fresh scenario-versioned actual cohort after reviewed build sync.
+It observes the first outcome under the prospectively fixed inputs; no unchanged resampling,
+code substitution, moved fault, scoring change, automatic approval or hidden retry. Keep ordinary
+Sonnet-low, fresh private state and one original owner, zero-start verification before explicit
+start, source inspection before local execution and a genuine exact human reply before Fixer.
+Retain another failure/non-story and stop affected acceptance. This demonstrates consequences of
+a deliberately seeded policy if observed, not a spontaneously discovered model mistake.
+Actual model compliance, human correction, full story/LIVE, platforms/nativeUI/release stay open.
