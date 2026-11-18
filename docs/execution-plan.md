@@ -43,13 +43,20 @@ closure are observed, but ACKnull and aggregate CloseConfirmed=false/uncertainty
 Private failure proof863147CC verifies330source and101binary pre/post/current hashes. Never
 poll/resend these terminal owners. No actual-model runtime is active; focused verification owns the runtime slot only while running.
 
-**Active: verify integrated Host MCP interoperability inside B8**, under the
-[bounded brief](tracks/B-mcp-structured-result-compatibility.md). Keep exact JSON text, retain
-object structured output and omit the optional field for arrays. Both source reviews and focused2 pass are recorded. Root91293 now owns the scoped431-case build/startup/replay verification at8feadc45, with final source/evidence acceptance pending. The protocol includes
-raw-wire regression tests and scoped Host/Hooks/App integration plus build/startup/replay and
-final evidence reviews precede technical acceptance. No new actual model is yet authorized.
-All prospective scenario inputs, source-inspection gates, actual23/24check, genuine human
-composer sentence, fresh task-only Fixer, stale query and provenance requirements remain.
+**The Host interoperability repair is technically accepted on current Windows at8feadc45.**
+Both source and final evidence reviews close without required findings. Root91293 is terminal0;
+all seven stages pass. Frozen proof655CEF4A verifies **431 scoped tests, 0 failed, 0 skipped**:
+Host243, Hooks154 and relevantApp34, complete stable identities/counters and330unchanged
+source hashes/copies/current inventory. Release build has0warnings/errors; zero-model startup
+closes positively and the authored replay passes. Full1989 is unrun. The
+[bounded brief](tracks/B-mcp-structured-result-compatibility.md) records the transport-only scope.
+
+**Next: one fresh source-versioned actual cohort**, after reviewed build sync and runner binding.
+Root authorizes the first observation under the unchanged prospective inclusive-row-ID scenario.
+Retain all earlier outcomes and stop/preserve the first failure/non-story; no unchanged resampling.
+Keep source inspection before execution, actual23/24check, isolated Control, evidence-backed
+proposal, genuine human composer sentence, fresh task-only Fixer, stale query and provenance.
+No human sentence has been supplied. Whole actual story and LIVE remain open.
 
 Authored replay stays labelled Authored design preview:21events/24rows/exact words/control/
 stale holder/provenance toYou; UI=false. It may restore/build implicitly; no whole-protocol

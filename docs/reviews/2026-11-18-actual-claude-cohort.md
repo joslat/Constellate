@@ -789,3 +789,23 @@ Both independent final source/evidence audits are requested. Root has NOT yet ac
 technical gate or authorized another model. The retained complete1984 baseline and earlier
 scoped187/430 remain separate; full1989, actual human/story, currentmacOSLinux, native/manualUI
 and release acceptance are unrun/open. All actual and focused counterexamples remain unchanged.
+## Host interoperability technical gate accepted
+
+Both independent final source/evidence audits close with no required findings at8feadc45 and
+proof655CEF4A. Root accepts ONLY current-Windows technical interoperability:431 scoped passes,
+330source anchoring, clean build/startup/authored replay and assertion-backed HTTP/stdio wire
+and owned-closure proof. Earlier complete1984 and scoped187/430 evidence remain separate.
+Full1989, currentmacOSLinux, native/manualUI, actual story/LIVE and release remain unaccepted.
+
+The repair addresses actual3's observed transport mismatch before any rule packet/source/policy
+measurement. Both reviewers support eligibility for ONE fresh source-versioned actual cohort.
+Root now authorizes that one observation after reviewed build sync and runner binding: same
+preregistered inclusive-row-ID scenario, deliberately unsafe Mind assumption, neutral ABI,
+Sonnet-low, strict observers and unchanged actual row17/Before scoring. Preserve all outcomes;
+no resending closed owners, source editing, fault movement, hidden retry or unchanged sampling.
+
+Use fresh private state and one original owner. Verify zero starts before explicit start; inspect
+all actual captured source/digests before acknowledging local execution. Preserve Control,
+evidence-backed Proposer, genuine exact human composer words before task-only Fixer, stale
+holders and selected-check provenance. Stop/preserve the first failure/non-story. No genuine
+human sentence has been provided. This remains the SAME B8/LIVE package, not a phase advance.
