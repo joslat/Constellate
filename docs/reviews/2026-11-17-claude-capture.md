@@ -1018,3 +1018,18 @@ Store/combined counts remain pending and replay has not run. Root retains the sa
 Both reviewers receive a bounded read-only next-diagnostic question: expose actual production
 timeout stages safely while retaining original tasks/cleanup, without a generic framework,
 retry or blind deadline change. C15 technical acceptance and the next actual cohort remain open.
+Root observes original68007 TERMINAL exit1 and releases the runtime slot. All11 unique suites
+finish1957passed/2failed/0skipped: Store213/2; other ten1744/0, including App346, Hooks152 and
+AHP585. Store duration8.0804minutes, effective4 diagnostic and peak4 overlapping test intervals.
+Restore/build/zero-model startup exit0; replay stays unrun (stage-1; no replay-exit file).
+Both failing cases are TaskCanceledException at ProcessAsync80/89; their fail log entries are
+adjacent at Store elapsed6:17.29/6:17.30, which alone establishes no cause.
+
+Root's new private verify-failure.ps1 uses the closed strict TRX identity/linkage helpers and
+checks1959 canonical unique test/execution IDs, every suite's counts, the exact reviewed
+three-file source amendment,324 pre/post/current hashes and saved source copies, canonical
+current inventory and Store intervals. It exits0 with Outcome=verified-failure, not test success:
+.relate/claude-capture/integrated-held-close-v1/verified-failure.json. The success verifier is
+not used to accept this failed run. Original/failure evidence stays retained. App's correction
+passes its full346 suite, but policy/C15 acceptance remains withheld. Reviewers assess the
+smallest safe diagnostic for actual production timeout stage; no new runtime/edit/retry begins.

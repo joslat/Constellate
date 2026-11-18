@@ -7,19 +7,17 @@ not approve contracts or change product scope.
 ## Current checkpoint
 
 **Current work: final integrated C15 technical verification.** The goal controller is active.
-Root original68007 is LIVE and now reports two Store Git-process cancellations despite effective4;
-all ten other suites passed, including App346. Final counts are pending; replay has not run.
-No success acceptance or successor work. Read-only review considers narrow actual-timeout-stage
-diagnostics; no blind timeout increase, further cap or retry. Sourcef5eba59 (reviewed App577888f/FC2BF917). Both independent
-protocol reviews close: runF11934A4 and verifierE9EA53E7 bind exactly three reviewed file
-amendments against archived323; expected346App/1959solution are pending. Offline restore,
-Release build0warnings/errors and zero-model startup exit0. Complete solution tests are running;
-authored replay follows only if all tests pass.
-Six suites now complete: fixture61/App346/Budget72/Checks31/Contracts249/Memory1scaffold all
-pass with no reported failures. Host is active; recorder/Store/replay remain. Root retains the original handle; no concurrent runtime or successor cohort work.
-Both final cross-boundary audits report conditional no required findings. Only terminal
-source-bound full-suite/startup/authored-replay proof can satisfy their C15 technical condition.
-
+Root original68007 is TERMINAL exit1 on sourcef5eba59 (App577888f/FC2BF917). All11 suites
+finish1957passed/2failed/0skipped: Store213/2, the other ten1744/0, including App346 and all
+four affected regressions. Restore/build/zero-model startup exit0; replay does NOT run after
+failed tests. Root verifies all1959 unique linked identities,324 anchored pre/post/current
+hashes, saved source copies/current canonical inventory, and peak4 Store test intervals.
+Two failures are production Git-process cancellations despite the observed four-worker policy.
+This counterexample prevents Store-policy/C15 acceptance. No causal explanation or further
+cap/deadline/retry follows. Both otherwise-clear cross-boundary audits retain their unmet
+runtime condition. The next bounded work is actual-timeout-stage diagnostics/repair in this
+same C15 package; the actual four-session cohort remains inactive. Root owns the released
+runtime slot. Evidence: .relate/claude-capture/integrated-held-close-v1/verified-failure.json.
 Reviewed recorder/helper/App changes are integrated through8133d06. Their component suites pass
 Hooks152 and App344 with stable23/30 source manifests; both independent source review rounds and
 all required repairs close. ONE actual Sonnet-low writer captures983 immutable bytes,17 exact

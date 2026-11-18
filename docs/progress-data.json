@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "3bb6e40ea1e3b520f55174d3bd176119b27d9694b9d1451430a2fa8d120f84dc",
-  "updatedAt": "2026-11-18T02:39:04.0890796+00:00",
+  "sourceFingerprint": "f5343e48bc4005d51dc9a474bff0a624b864b28676aefe91dd1a439b1ffd52e7",
+  "updatedAt": "2026-11-18T02:41:58.6164941+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Store timeouts keep the integrated gate open.",
-  "summary": "The current complete Windows run reports two Store Git-process cancellations despite the observed four-worker policy. It is still active; final counts are pending and replay has not run. The other ten suites passed, including App346 and all affected regressions. Root retains the original run and is inspecting the timeout boundary. C15 stays open; no next-cohort work starts and no cause or reliability guarantee is claimed.",
+  "headline": "Complete run:1,957 passed;2 Store timeouts remain.",
+  "summary": "Original68007 is terminal1: all11 suites finish1,957passed/2failed/0skipped. Store213/2 fails at the Git process-wait boundary despite observed4workers; App346 and all other suites pass. Root verifies all1,959 linked identities and324 unchanged source files/copies. Restore/build/startup passed; replay did not run. C15 stays open while narrow timeout diagnostics are reviewed; actual four-session work remains inactive.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -652,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Root68007stillLIVE:ten suites pass including App346/AHP585/Hooks152. Store reports2Git5s cancellations despite effective4confirmed. Finalcounts pending,replayunrun;Rootretainsoriginal. ReviewedAppcorrection passes;Storepolicy/C15acceptance withheld. Actualcohort staysinactive;diagnosticproposalunderreadonlyreview.",
+          "detail": "Root68007TERMINAL1:1957/2/0;Store213/2 productionGitcancelsdespiteeffective4. Allother1744passincludingApp346/AHP585/Hooks152. 1959linkedidentities/324anchoredsourcecopiesstable;restore/build/startup0,replayunrun. Appcorrection passes;Storepolicy/C15held. Narrowtimeoutstage diagnosisnext;actualcohortinactive.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Terminal integrated result verified:1957/2/0",
+      "detail": "Root68007terminal1;Store213/2,allother1744pass. Strictlinkedidentities1959,324anchoredpre/post/current+savedcopies/inventory stable;Storepeak4. Replayunrunafterfailedtests. Originalcauseunproved;Storepolicy/C15held. Nextboundedactualtimeoutstagediagnosticproposal,notfurthercap/deadline/retry."
+    },
     {
       "title": "Store reports two timeouts despite observed four-worker policy",
       "detail": "Original68007stillLIVE:CanonicalOnlyReplayCannotInventTheMissingOperationalCandidateOrImportedBaseline and FinalCheckToRenameEditIsRetainedInItsActualDisplacedDirectory failwithTaskCanceledException/GitWorkspaceDiscovery.ProcessAsync80WaitForExitAsync/finally89. All10othersuitespass;finalStore/fullcounts pending,replayunrun. Preserveevidence;readonlydiagnosticproposal assessesactualtimeoutstage,no blinddeadline/cap/retry. Policy/C15notaccepted."
