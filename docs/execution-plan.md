@@ -59,11 +59,18 @@ before a rule packet; the observer requires the packet before evidence and stops
 No proposal candidate, human approval or Fixer. Source330/binary101 bindings are stable,
 proof93A78C1C. Physical child/pipes/bridge exit is observed; ACKnull/globalclosefalse remain.
 
-**Next: verify the integrated read-order repair inside B8.** Three diagnoses support allowing scoped
-rule/evidence reads in either order while retaining all requirements before proposal. No new
-model or implementation is authorized yet. Preserve the first outcome and all prior failures/
-valid24; do not force hidden observer order by unchanged sampling. The exact genuine human
-sentence, task-only Fixer,24-row result, stale query, provenance and whole closure remain open.
+**The recorder read-order/key-routing repair is accepted technically on current Windows at6d24d6cb.**
+The rule and failed-check reads may complete in either order; all proposal prerequisites remain.
+Proposer receives its decision-key routing value. Both source reviews, fixture corrections,
+focused14 and final evidence reviews close. Root47690 terminal0/proofC9AADD66 verifies
+**202 scoped passes, 0 failures, 0 skipped** (Hooks168/App34),330stable source copies/identities,
+clean build/startup/authored replay. Host243 remains separate; full2003 is unrun.
+
+**Next: one fresh source-versioned actual5 observation after reviewed sync.** Keep the same
+unsafe assumption/neutral ABI/fixed fault and retain its first outcome. Mechanically rebind the
+unchanged runner; no additional pin-approval round. Inspect all actual source before execution,
+obtain genuine human words before Fixer, and verify24rows/stale holders/provenance/closure.
+Actual4's measured23-row baseline and failed Proposer remain retained. Whole LIVE is open.
 
 Authored replay stays labelled Authored design preview:21events/24rows/exact words/control/
 stale holder/provenance toYou; UI=false. It may restore/build implicitly; no whole-protocol

@@ -1018,3 +1018,52 @@ Root integrates exactly the five reviewed files; all330source bytes match the ac
 predecessor plus these five amendments. ManifestC018F408977C94F3D87D302222C2F9734F194EDCD4D1321BC49AB8109B04395E.
 Final202-case QA pins/reviews are next (fullHooks168/App34/build/startup/authored replay/source).
 Unchanged Host243 stays separate in655CEF4A; full2003 and any new actual model are UNRUN.
+## Integrated read-order202 verification started; coordination reduced
+
+Both final pin audits close with no findings at clean source6d24d6cb82570cf4790b14cb7200bfb3620b26c3.
+Root starts and retains sole original47690:
+& ./.relate/actual-claude-cohort/integrated-read-order-v1/run-scoped.ps1
+Runner37B551A8/verifier8D8B9714/manifestC018F408/helperE4F691E9 bind330source paths,
+five amendments and202expected tests (fullHooks168/App34). Initial cached restore/build/
+zero-model startup/tests/authored replay run sequentially; no model/UI. Root alone polls47690.
+
+Owner87214 final preservation confirms14Passed/0Failed/0Skipped in10.4163seconds, all exact
+names/normalized GUID/result links/counters, five stable source pre/post/current/copies and
+sixteen managed/seventy-one native output copies. Twelve controlled native frames reach
+successful evidence→rule→proposal/result with bridgeACKtrue; all candidate/lifecycle assertions
+are reached. Earlier58018 remains failed; its request casing cause remains inference.
+
+The user challenges the pace. Root acknowledges excessive repeated pin reviews and documentation
+commits compounded genuine integration defects/test-fixture mistakes. Execution rules now make
+coordination proportional: retain independent correctness/design/finding closure and meaningful
+integration gates, combine final evidence review, mechanically check unchanged runner bindings,
+reuse unchanged evidence and batch documentation commits. No acceptance or test requirement is waived.
+## Integrated202 passes; one combined final evidence review
+
+Root original47690 is observed TERMINAL0 and releases its slot; all six stages exit0. Frozen
+Verify-ReadOrder.ps1 -OriginalRuntimeId47690 -OriginalRuntimeTerminalObserved exits0 and writes
+verified-read-order-results.json SHAC9AADD66F19C9BA2EA26FD4EE45F949F37C36CC5E65E5057BBED535E327C1B17.
+At6d24d6cb this verifies202Passed/0Failed/0Skipped (fullHooks168/App34), all154legacyHook tuples
+plus14exactnewcases/stable34App, complete normalized identity links/global uniqueness/adverse
+counters0,330stable source pre/post/current/copies/inventory, build0warnings/errors17.32seconds,
+initial cached offline restore, zero-model startup/positive close and authored21event/24row
+replay/exact words/control/onlychat1stale/provenance/UI=false/reported child absent.
+
+Both final independent evidence audits are requested in ONE combined round. No extra unchanged
+binding review or broad rerun is planned without a concrete finding. Host243/655CEF4A and
+complete1984 remain separate; full2003/currentmacOSLinux/nativeUI/actual story remain unrun/open.
+All earlier actual and controlled failures are retained. Root has not yet granted another model.
+## Read-order/routing technical gate accepted; one fresh actual observation authorized
+
+Both independent final audits close with no required findings at6d24d6cb/proofC9AADD66.
+Root accepts ONLY current-Windows technical behavior:202scoped passes,330stable source,
+clean build/startup/authored replay, supported controlled proposal and positive original owned
+closure. Unchanged Host243/655 and complete1984 stay separate; full2003/currentmacOSLinux/
+nativeUI/actual story/LIVE remain unaccepted. All prior counterexamples/inferences are preserved.
+
+Root authorizes ONE fresh source-versioned actual5 cohort after reviewed build sync. Keep the
+preregistered unsafe seed/neutral ABI, fixed17/Before measurement, strict guards, Proposer key
+routing, original source inspection, genuine exact human composer and task-only Fixer.
+Stop/retain the first failure/non-story; no closed-owner reuse or merged attempts. The unchanged
+runner receives only mechanical source/proof/manifest/fresh-root substitutions; no extra
+reviewer round is needed for those bindings. No human words have yet been provided.

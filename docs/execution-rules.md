@@ -114,6 +114,18 @@ A review is complete when findings have evidence-backed dispositions. A claim of
 without findings or an explicit scope and no-findings result is insufficient. If an independent
 review cannot run, record the missing review and continue other eligible work; do not claim it ran.
 
+### Proportionate coordination
+
+After the18 November pace review, batch each increment around one meaningful behavior change.
+Keep the two independent correctness/design reviews and evidence-backed finding closure.
+Combine final verification evidence into those reviews; do not add separate reviewer approval
+rounds for unchanged runners, declared hash substitutions or routine documentation updates.
+The coordinator checks those mechanically. Reuse accepted component evidence when source and
+behavior are unchanged. Repeat checks only for changed code, failures or concrete unresolved
+concerns. Maintain progress after material changes, but batch Git documentation commits with
+the increment instead of committing every partial observation. This preserves the gates while
+reducing coordination overhead; it does not waive required tests or truthful limitations.
+
 ## 6. Verify integration before marking a track complete
 
 Run the track's acceptance tests, relevant solution tests and the checkpoint replay against the
