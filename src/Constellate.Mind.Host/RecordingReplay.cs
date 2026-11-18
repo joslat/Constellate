@@ -57,6 +57,8 @@ public static class RecordingReplay
                 throw Invalid("Recording workspace, positive sequence order or source identity is invalid.");
             if (item.Expected == ProjectionDisposition.Applied && !recognized)
                 throw Invalid("The current schema cannot restore an asserted applied projection.");
+            if (item.Expected == ProjectionDisposition.Applied && IsRun(item.Event) && item.Event.How != Observed.Observed)
+                throw Invalid("Applied run history requires its observed normalization.");
             if (Encoding.UTF8.GetByteCount(SceneEventJson.Serialize(item.Event)) > ContractLimits.MaxIngressBytes)
                 throw new MindStoreException(MindStoreError.PayloadTooLarge, "Recording event exceeds its bound.");
             previous = item.Event.Seq;
@@ -68,6 +70,10 @@ public static class RecordingReplay
             var observed = item.Event;
             var capability = item.Expected == ProjectionDisposition.RawOnly ? EventCapabilities.HostIdentity : TrustedReplay;
             var context = new EventContext(workspace, observed.Session, observed.Harness, SourceOwner, observed.How, capability);
+            if (item.Expected == ProjectionDisposition.Applied && IsRun(observed))
+                context = context with { Run = new(observed.Payload.GetProperty("Run").GetProperty("id").GetString()!,
+                    observed.Kind is SceneKind.RunMemberStarted or SceneKind.RunMemberEnded
+                        ? observed.Payload.GetProperty("Member").GetProperty("id").GetString() : null) };
             var recorded = await store.RecordAsync(observed, context, ct);
             ValidateReceipt(recorded, observed, MindStoreError.DataIntegrityError);
             if (!recorded.Event.At.EqualsExact(observed.At) ||
@@ -91,5 +97,6 @@ public static class RecordingReplay
     }
 
     private static MindStoreException Invalid(string message) => new(MindStoreError.InvalidInput, message);
+    private static bool IsRun(SceneEvent observed) => observed.Kind is SceneKind.RunStarted or SceneKind.RunMemberStarted or SceneKind.RunMemberEnded or SceneKind.RunEnded;
     private sealed record ReplayItem(SceneEvent Event, ProjectionDisposition? Expected);
 }

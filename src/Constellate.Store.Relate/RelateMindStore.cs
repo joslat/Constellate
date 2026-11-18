@@ -123,6 +123,9 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
     private async Task<RecordedEvent> RecordInTransactionAsync(IAsyncQueryRunner tx, SceneEvent observed, EventContext context, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
+        // Run/member ownership is current authorization, including access to an old receipt.
+        if (context.CanProject(observed) && IsRunObservation(observed))
+            await ValidateRunAccessAsync(tx, observed, context);
         var previous = await Rows(tx, "MATCH (e:SceneEvent {workspace:$workspace,sourceId:$source}) RETURN e", new { workspace = options.Workspace, source = observed.SourceId });
         var content = SceneEventJson.CanonicalContent(observed, context.NormalizedHow);
         if (previous.Count != 0)

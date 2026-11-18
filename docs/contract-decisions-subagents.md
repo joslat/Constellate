@@ -64,6 +64,10 @@ owners/workspaces and changed-body retries. A known member may resume/stop again
 belongs to membership, not SessionEnded. Stop-before-start and observations after group end fail
 without partial effects. RunEnded requires an actual explicit owner observation, initially
 positive owned root closure, never a count heuristic. Missing child stops stay missing.
+Positive owner closure must also seal an observer that has not seen a child: record its stable
+attachment group and close it with zero members. This retains the close boundary across restart
+without inventing child activity. Group-open/end are two operations; a partial acknowledgement
+is uncertain, and retries preserve the original close timestamp.
 
 Add a unique Run identity constraint. Keep parameterized fixed Cypher, Host-only writes, existing
 schema migration rules and ten store operations. Use ReadEventsAsync for presentation/replay,

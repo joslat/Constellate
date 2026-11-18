@@ -6,6 +6,67 @@ namespace Constellate.Mind.Host.Tests;
 
 public sealed class RecordingReplayTests
 {
+    [Theory]
+    [InlineData(SceneKind.RunStarted)]
+    [InlineData(SceneKind.RunMemberStarted)]
+    [InlineData(SceneKind.RunMemberEnded)]
+    [InlineData(SceneKind.RunEnded)]
+    public async Task AppliedRecordedRunRestoresOnlyItsExplicitTrustedBinding(SceneKind kind)
+    {
+        var member = kind is SceneKind.RunMemberStarted or SceneKind.RunMemberEnded;
+        var payload = new Dictionary<string, object>
+        {
+            ["runProtocol"] = "observed-subagents-v1",
+            ["Run"] = kind == SceneKind.RunStarted ? new { id = "group", origin = "derived-session-group" } : new { id = "group" }
+        };
+        if (member) payload["Member"] = new { id = "child" };
+        var observed = Event(1, kind, payload) with { How = Observed.Observed, Harness = HarnessId.ClaudeCode };
+        var port = new ReplayPort();
+        var restored = Assert.Single(await RecordingReplay.LoadRecordedAsync(port, "workspace", [Record(observed, ProjectionDisposition.Applied)]));
+        Assert.Equal(ProjectionDisposition.Applied, restored.Metadata.Projection);
+        Assert.Equal(new RunEventBinding("group", member ? "child" : null), Assert.Single(port.Calls).Context.Run);
+    }
+
+    [Theory]
+    [InlineData(SceneKind.RunStarted)]
+    [InlineData(SceneKind.RunMemberStarted)]
+    [InlineData(SceneKind.RunMemberEnded)]
+    [InlineData(SceneKind.RunEnded)]
+    public async Task RawOnlyRecordedRunNeverAcquiresRunAuthority(SceneKind kind)
+    {
+        var payload = new Dictionary<string, object> { ["runProtocol"] = "observed-subagents-v1",
+            ["Run"] = kind == SceneKind.RunStarted ? new { id = "group", origin = "derived-session-group" } : new { id = "group" } };
+        if (kind is SceneKind.RunMemberStarted or SceneKind.RunMemberEnded) payload["Member"] = new { id = "child" };
+        var observed = Event(1, kind, payload) with { How = Observed.Observed, Harness = HarnessId.ClaudeCode };
+        var port = new ReplayPort();
+        var restored = Assert.Single(await RecordingReplay.LoadRecordedAsync(port, "workspace", [Record(observed, ProjectionDisposition.RawOnly)]));
+        Assert.Equal(ProjectionDisposition.RawOnly, restored.Metadata.Projection); Assert.Null(Assert.Single(port.Calls).Context.Run);
+        Assert.Equal(EventCapabilities.HostIdentity, port.Calls[0].Context.Capabilities);
+    }
+
+    [Fact]
+    public async Task HistoricalAuthoredRunMarkerRemainsRawAndCannotRestoreAnAppliedRun()
+    {
+        var observed = Event(1, SceneKind.RunStarted, new { Run = new { id = "historical-group" }, extra = "historical payload" });
+        var port = new ReplayPort();
+        Assert.Equal(ProjectionDisposition.RawOnly, Assert.Single(await RecordingReplay.LoadAuthoredAsync(port, "workspace", [observed])).Metadata.Projection);
+        Assert.Null(Assert.Single(port.Calls).Context.Run);
+        var invalid = new ReplayPort();
+        await Assert.ThrowsAsync<MindStoreException>(() => RecordingReplay.LoadRecordedAsync(invalid, "workspace", [Record(observed, ProjectionDisposition.Applied)]));
+        Assert.Empty(invalid.Calls);
+    }
+
+    [Fact]
+    public async Task ReportedAppliedRunFailsWholeInputValidationBeforeAppend()
+    {
+        var first = Event(1, SceneKind.SessionStarted, new { });
+        var invalid = Event(2, SceneKind.RunStarted, new { runProtocol = "observed-subagents-v1", Run = new { id = "group", origin = "derived-session-group" } });
+        var port = new ReplayPort();
+        await Assert.ThrowsAsync<MindStoreException>(() => RecordingReplay.LoadRecordedAsync(port, "workspace",
+            [Record(first, ProjectionDisposition.Applied), Record(invalid, ProjectionDisposition.Applied)]));
+        Assert.Empty(port.Calls);
+    }
+
     [Fact]
     public async Task AuthoredReplayUsesPrivateAuthorityAndPreservesHowOffsetAndSequenceWithoutComposerProvenance()
     {

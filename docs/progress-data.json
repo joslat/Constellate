@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "047d9ff54bed5f157262dd81fe0e9c52e8a1b1d612241f99d2ae688deb23009c",
-  "updatedAt": "2026-11-18T10:05:03.0355882+00:00",
+  "sourceFingerprint": "243179431d79e43883ab09e66b9f6f92c64430f89dc052c72717b7b15dcf04e1",
+  "updatedAt": "2026-11-18T10:35:24.9483672+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Live phase complete; sub-agent implementation starting.",
-  "summary": "SG1/SG2 contracts are accepted after both final reviews and Contracts288/0/0. C10 now proceeds to Store/Host/Recorder implementation; D12 follows its technical capture. No later addition or new model call has started.",
+  "headline": "Sub-agent capture backend accepted; native qualification next.",
+  "summary": "Both technical correctness/design reviews are closed after36affected passes and345verified source paths. Contracts288, Store231 and earlier integrated Host285/Hooks206 remain scoped evidence. C10 now needs native fixed-child qualification; D12 and joint phase acceptance remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -142,8 +142,8 @@
   "next": [
     {
       "task": "C10",
-      "title": "Complete the observed sub-agent phase",
-      "reason": "Both SG1/SG2 contract reviews closed. Implement the bounded Store/Host/Recorder capture, then D12 presentation and combined integration/reviews. Joint phase acceptance precedes later additions."
+      "title": "Qualify the bounded native sub-agent capture",
+      "reason": "Technical backend is accepted. Prepare one fixed custom parent limited to the named no-tools child, Sonnet/low, private hooks and empty MCP. Verify actual hooks/closure and retain the outcome before D12 and joint phase acceptance."
     },
     {
       "task": "C12",
@@ -606,11 +606,12 @@
           "id": "C10",
           "title": "Sub-agents and workflow runs",
           "status": "active",
-          "detail": "SG1/SG2 accepted: Contracts288/0/0,39newcases; both independent final reviews closed. Explicit protocol preserves historical raw records. Next implement trusted hook ingress, fixed Store projection and receipt/reopen tests. D12 presentation and joint integration remain open.",
+          "detail": "Technical capture increment accepted: both final reviews closed/T1-T3resolved,36/0/0affected incl2realRelatejourneys and345verifiedsourcepaths; priorfullHost285/Hooks206 andStore231 retained. Next qualifyone nativefixedchild withnotools/boundedturns underSonnet/low, thenD12. No actualnativehooksuccessclaimed.",
           "phase": "collaboration",
           "evidence": [
             "contract-decisions-subagents.md",
-            "reviews/2026-11-18-observed-subagent-contracts.md"
+            "reviews/2026-11-18-observed-subagent-contracts.md",
+            "reviews/2026-11-18-observed-subagent-capture.md"
           ],
           "dependsOn": [
             "C15"
@@ -1250,6 +1251,34 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both final sub-agent technical reviews closed",
+      "detail": "T1-T3resolved;36/0/0affected incl2realRelatejourneys and345sourcehashesverified. Capturebackendaccepted; nativefixed-childqualificationnext, D12/jointphasegateopen."
+    },
+    {
+      "title": "Durable root-close regression fixed and verified",
+      "detail": "RealRelateRED14611expected409/got200; correction9b895a1 nowRoot5233terminal0:36/0/0=34managed+2realjourneys,build0warnings/345stablepaths. Bothfinaltechnicalreviewsclosing."
+    },
+    {
+      "title": "Integrated Host285 and Hooks206 pass; lifecycle edge caught",
+      "detail": "Root88202terminal0/build0warnings/345stablepaths. FullHostincludescontrolledcheckpointloop and new hook/outbox/reopen/replaycase. Reviewrequiresdurableclosebeforefirstchild; smallHostfix/newrealregression underway. Native/model/UIremainunrun."
+    },
+    {
+      "title": "Recorder synthetic hook checks pass33/33",
+      "detail": "Release build0warnings/errors after correcting a local test-helper reference (initial CS0117 retained). Parser/outbox/fakeHTTP and command+args preservation covered; actual installed CLI compatibility remains unrun. Full Store12674 still live."
+    },
+    {
+      "title": "First real-Relate sub-agent checks pass",
+      "detail": "Store41959 terminal0:12/12 focused passes; build0warnings/errors,6stablepre/postfiles. Full Store12674 now owns nativelease after adding canonical replay regression; expected231 is not a result."
+    },
+    {
+      "title": "C10 Store tests started; Host regressions reproduced",
+      "detail": "Store41959 owned native focused run follows clean build. Host74523 terminal1:5failed/1passed confirms absent-route and applied-Run replay gaps before implementation; fixes underway. Recorder uses opt-in executable entry."
+    },
+    {
+      "title": "C10 source implementation active in three isolated owners",
+      "detail": "Store/Host/Recorder share accepted129aa99 contracts. Root applied SG2 Run uniqueness constraint; real Store tests pending. Reviewed main pushed f066f2b to129aa99 with skip-ci; no hosted CI claim."
+    },
     {
       "title": "Both sub-agent contract reviews closed",
       "detail": "Legacy compatibility finding resolved;39newcases andContracts288/0/0. SG1/SG2accepted for downstream Store/Host/Recorder implementation, not wholefeature acceptance."
@@ -3583,7 +3612,7 @@
       "title": "Sub-agents / runs",
       "state": "active",
       "tracks": "A / B / C / D",
-      "reason": "C10/D12 active after LIVE. SG1/SG2 accepted with288contractpasses and bothfinalreviews. Store/Host/Recorder implementation is next; feature integration and App acceptance remain open.",
+      "reason": "Technicalbackendacceptedwithbothreviews/36affectedpasses. C10nativequalification,D12andjointphaseacceptance remainopen. Lateradditionsremainplanned.",
       "dependsOn": [
         "live"
       ]

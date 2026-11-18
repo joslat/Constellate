@@ -17,7 +17,7 @@ using Xunit.Abstractions;
 namespace Constellate.Mind.Host.Tests;
 
 /// <summary>Controlled scripted clients, real transports/store/check processes; no harness or human recording is claimed.</summary>
-public sealed class RealLedgerFlowTests(ITestOutputHelper output)
+public sealed partial class RealLedgerFlowTests(ITestOutputHelper output)
 {
     private const string Workspace = "checkpoint-lab";
     private const string TaskId = "resume-import";

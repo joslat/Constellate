@@ -21,6 +21,15 @@ are closed with no remaining required findings. Store/Host/Recorder implementati
 on SG1/SG2. No new model call or native UI ran. D7 remains the
 later budget/hand-over sheet. Worktree, other-harness, budget and memory additions have not started.
 
+C10 technical source is now integrated for verification: Store231real-Relate passes, Host115
+managed passes and Recorder38controlled passes. Root's combined controlled capture/HTTP/Store/
+reopen/replay workflow passes. Three source-review findings are fixed (live-fixture setup,
+dedicated positive tool filter and durable closure before the first child). Full Host285/Hooks206
+passed before the last narrow fix; final affected34managed+2realintegration cases pass36/0/0
+with345stable source paths. Both final technical reviews are closed; the capture backend
+increment is accepted. See the [technical record](reviews/2026-11-18-observed-subagent-capture.md).
+Actual native hooks and D12 remain open. No whole-phase acceptance is implied by these components.
+
 ### Prior entry and repair evidence
 
 The human blocker is resolved. Both final audits accept the first actual four-session LIVE phase on current Windows/headless Claude; direct user-authorized work continues to the next ordered phase. The goal controller last reported blocked and cannot be resumed by the status tool. Root original80819 is terminal0 at source

@@ -12,6 +12,8 @@ public sealed class SourceRegistration
     public HarnessId Harness { get; }
     public EventCapabilities Capabilities { get; }
     public bool CanUseTools { get; }
+    /// <summary>Trusted opt-in observer configuration, never supplied by hook/model JSON.</summary>
+    public ClaudeSubagentObserverBinding? SubagentObserver { get; init; }
     internal byte[] TokenHash { get; }
 
     public SourceRegistration(string token, string owner, string? session, HarnessId harness,
@@ -46,6 +48,9 @@ public sealed record MindHostOptions(string Workspace, IReadOnlyList<SourceRegis
         if (Port is < 0 or > 65535) throw new ArgumentOutOfRangeException(nameof(Port));
         if (Sources.Count == 0 || Sources.Select(s => s.Owner).Distinct(StringComparer.Ordinal).Count() != Sources.Count)
             throw new ArgumentException("Source owners must be nonempty and unique.", nameof(Sources));
+        if (Sources.Any(source => source.SubagentObserver is not null &&
+            (source.Harness != HarnessId.ClaudeCode || source.Session is null || source.CanUseTools || source.Capabilities != EventCapabilities.None)))
+            throw new ArgumentException("A subagent observer requires its own Claude root binding without tools or external event capabilities.", nameof(Sources));
         if (Sources.Select(s => Convert.ToHexString(s.TokenHash)).Distinct(StringComparer.Ordinal).Count() != Sources.Count)
             throw new ArgumentException("Every source requires a distinct bearer secret.", nameof(Sources));
         if (Sources.Where(s => s.Session is not null).GroupBy(s => s.Session!, StringComparer.Ordinal)

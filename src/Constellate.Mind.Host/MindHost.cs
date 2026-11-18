@@ -23,12 +23,13 @@ public sealed class MindHost : IAsyncDisposable
     public Uri Address { get; }
     public ComposerService Composer { get; }
     private readonly EvidenceReadObservations evidenceReads;
+    private readonly ClaudeSubagentObservations subagents;
     /// <summary>Bounded historical MCP response construction facts; no client-receipt or durable-replay claim.</summary>
     public EvidenceReadSnapshot EvidenceReads => evidenceReads.Snapshot();
 
-    private MindHost(WebApplication application, Uri address, ComposerService composer, EvidenceReadObservations evidenceReads)
+    private MindHost(WebApplication application, Uri address, ComposerService composer, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents)
     {
-        _application = application; Address = address; Composer = composer; this.evidenceReads = evidenceReads;
+        _application = application; Address = address; Composer = composer; this.evidenceReads = evidenceReads; this.subagents = subagents;
     }
 
     public static async Task<MindHost> StartAsync(IMindStore store, MindHostOptions options, CancellationToken ct = default)
@@ -44,6 +45,7 @@ public sealed class MindHost : IAsyncDisposable
             server.Limits.MaxRequestBodySize = ContractLimits.MaxIngressBytes;
         });
         var dispatcher = new MindDispatcher(store, options.Workspace);
+        var subagents = new ClaudeSubagentObservations(store, dispatcher, options.Workspace, sources);
         var evidenceReads = new EvidenceReadObservations();
         var helpers = new HelperAdapter(store, dispatcher, options.Workspace);
         var registry = sources.ToDictionary(s => s.Owner, StringComparer.Ordinal);
@@ -118,6 +120,11 @@ public sealed class MindHost : IAsyncDisposable
             var observed = SceneEventJson.Deserialize(await BodyAsync(context));
             return Results.Json(await dispatcher.RecordAsync(caller, observed, context.RequestAborted), SceneEventJson.Options);
         });
+        app.MapPost("/hooks/claude/subagents", async (HttpContext context) =>
+        {
+            var caller = Caller(context.User);
+            return Results.Json(await subagents.ObserveAsync(caller, WireInput.Parse(await BodyAsync(context)), context.RequestAborted), SceneEventJson.Options);
+        });
         app.MapPost("/checks", async (HttpContext context) =>
         {
             var caller = Caller(context.User);
@@ -138,10 +145,14 @@ public sealed class MindHost : IAsyncDisposable
         {
             await app.StartAsync(ct);
             var addresses = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
-            return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace, options.ComposerHarness), evidenceReads);
+            return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace, options.ComposerHarness), evidenceReads, subagents);
         }
         catch { await app.DisposeAsync(); throw; }
     }
+
+    /// <summary>Trusted application observation of positive original-root closure. Never a hook/model route or active-count heuristic.</summary>
+    public Task<RecordedEvent?> ObserveSubagentRootClosedAsync(SourceRegistration observer, DateTimeOffset observedAt, CancellationToken ct = default) =>
+        subagents.RootClosedAsync(observer, observedAt, ct);
 
     private static CallToolResult McpResult(object value, bool error = false)
     {

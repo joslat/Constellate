@@ -180,7 +180,7 @@ public sealed class HostFlowTests
     [Fact]
     public void PublicRegistrationCannotGrantComposerReplayOrHostPrivileges()
     {
-        foreach (var authority in new[] { EventCapabilities.Approval, EventCapabilities.ComposerWords, EventCapabilities.Bootstrap, EventCapabilities.HostIdentity, EventCapabilities.ToolDelivery })
+        foreach (var authority in new[] { EventCapabilities.Approval, EventCapabilities.ComposerWords, EventCapabilities.Bootstrap, EventCapabilities.HostIdentity, EventCapabilities.ToolDelivery, EventCapabilities.Runs })
             Assert.Throws<ArgumentException>(() => new SourceRegistration("a-long-test-token", "external", "chat-1", HarnessId.Copilot, authority));
     }
 
