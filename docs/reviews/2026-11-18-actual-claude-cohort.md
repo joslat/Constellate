@@ -767,3 +767,25 @@ individualPassed/complete links/all adverse counters0, all241legacyHost tuples p
 new wire cases,154stableHooks/34stableApp identities and330stable source/copies/current inventory.
 No retry, scheduling/deadline override, actual model or native UI. Root alone polls91293 to terminal.
 Full1989, technical acceptance and any further actual model remain unrun/gated.
+Partial91293: cached restore/build/startup each exit0; fullHost remains active. Scope/replay/final acceptance pending.
+
+## Scoped Host integration passes; final evidence audits pending
+
+Root original91293 is observed TERMINAL0 and releases its slot. All seven stage exits are0.
+Frozen Verify-Interop.ps1 -OriginalRuntimeId91293 -OriginalRuntimeTerminalObserved exits0,
+writing verified-interop-results.json SHA
+655CEF4A34BE3CD3180A4C44537A763E2AE5CD0BCDB4EA7C19CD8DF361B2A465.
+
+At8feadc45 this verifies431Passed/0Failed/0Skipped: fullHost243, fullHooks154 and relevantApp34.
+All241legacyHost full tuples plus2exact new cases,154Hooks/34App stable identities, complete
+normalized GUID/result-definition-entry/test-list linkages/global uniqueness/all adverse
+counters0,330unchanged pre/post/current source hashes/copies/current inventory. Whole Release
+build has0warnings/errors in15.94seconds. Initial cached offline restore, zero-model startup
+with positive owner close and authored21event/24row replay/exact words/control/onlychat1stale/
+provenance toYou/UI=false/reported child absent all pass. Replay may implicitly restore/build;
+no whole-protocol binary-identity/network-free claim follows.
+
+Both independent final source/evidence audits are requested. Root has NOT yet accepted the
+technical gate or authorized another model. The retained complete1984 baseline and earlier
+scoped187/430 remain separate; full1989, actual human/story, currentmacOSLinux, native/manualUI
+and release acceptance are unrun/open. All actual and focused counterexamples remain unchanged.
