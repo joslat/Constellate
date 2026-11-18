@@ -8,8 +8,20 @@ internal static class Program
         return await RunAsync(args, Console.OpenStandardInput(), Console.Error, cancellation.Token);
     }
 
-    internal static async Task<int> RunAsync(string[] args, Stream input, TextWriter error, CancellationToken ct)
+    internal static async Task<int> RunAsync(string[] args, Stream input, TextWriter error, CancellationToken ct, TextWriter? output = null, HttpClient? stopClient = null)
     {
+        if (args.Length > 0 && args[0] == "claude-root-stop-hook")
+        {
+            try
+            {
+                if (args is not ["claude-root-stop-hook", "--config", _]) throw ClaudeRootStopHook.Invalid();
+                var hook = await ClaudeRootStopHookLaunch.OpenAsync(args[2], ct);
+                var result = stopClient is null ? await hook.HandleAsync(input, ct) : await hook.HandleAsync(input, stopClient, ct);
+                await (output ?? Console.Out).WriteLineAsync(result); return 0;
+            }
+            catch (Exception exception) when (exception is not OutOfMemoryException and not StackOverflowException)
+            { await error.WriteLineAsync("claude_root_stop_unconfirmed"); return 1; }
+        }
         try
         {
             var capture = args is ["claude-subagent-hook", "--config", _];
