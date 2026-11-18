@@ -15,7 +15,9 @@ public sealed partial class RelateMindStore
         switch (e.Kind)
         {
             case SceneKind.SettingsChanged:
-                await BootstrapAsync(tx, e);
+                // RB1 is canonical workspace setting state, not bootstrap or a story graph entity.
+                if (p.TryGetProperty("resetBalanceProtocol", out _)) await RequireWorkspace(tx);
+                else await BootstrapAsync(tx, e);
                 break;
             case SceneKind.SessionStarted:
                 await RequireWorkspace(tx);

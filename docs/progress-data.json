@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "edc035ccf25e0293ef7287da6cccdbe2d4fb407fc83986e5530300d3d7993bd5",
-  "updatedAt": "2026-11-18T18:12:59.7684702+00:00",
+  "sourceFingerprint": "0cb3b083b3283193708e953f8f87b7584126fba14087b7e532c82158ed97694e",
+  "updatedAt": "2026-11-18T18:20:42.9941934+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Manual-balance contract accepted; persistence and entry UI next.",
-  "summary": "D15 accepted/pushed14e8985. F9 RB1 passes341 contract tests (26new) and both independent audits. A historical-sequence clarification is resolved. The contract gate now permits narrow Host/Store persistence and App entry/display. Entered data stays distinct from vendor reports; hand-over follows F9 in the same budget phase.",
+  "headline": "Manual balances: backend checks pass; entry UI verification next.",
+  "summary": "RB1 contract accepted with341 tests. Minimal Host/Store source has no required source-review findings;36 Host and35 real-Relate Store tests pass with stable pins, including owned process restart/readback. The same auditors are closing evidence. App entry/history/cancellation checks follow within this F9 package; hand-over and later phases stay gated.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -1231,7 +1231,7 @@
           "id": "F9",
           "title": "User-entered Claude reset balances on Relate",
           "status": "active",
-          "detail": "RB1 contract accepted by both audits;341/0/0 including26new. Historical balances use the selected canonical prefix. Narrow Store/Host persistence and explicit App entry/display are next. Existing ledger preserves count/clear, kind, expiry and user-entered basis/date. No automatic reset/spending. Real-Relate reopen and App integration remain pending.",
+          "detail": "RB1 accepted:341 cases and both audits. Backend36 Host/35 Store checks pass, including owned Relate restart/exact readback; both source audits clear, final evidence closing. App explicit entry/history/cancel/join implementation active within F9. Historical balances use selected Applied prefix. No vendor/model request or reset spending; App integration/reviews pending.",
           "phase": "collaboration",
           "evidence": [
             "tracks/F-entered-reset-balances.md",
@@ -1440,6 +1440,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "F9 backend passes36 Host and35 Store checks",
+      "detail": "Five before/after/current pins match. Real Relate owned child restart restores all five exact events/receipts/metadata through paged readback. Count/zero/clear/raw-only/current authority/conflict/workspace rollback and original adjacent flows pass. Both source audits have no required findings; final evidence closure pending. App remains active in F9."
+    },
     {
       "title": "Both RB1 contract audits close; F9 implementation gate opens",
       "detail": "No remaining required findings. Low history ambiguity resolved in docs: Applied entries at/before selected Seq only; later saves/clears cannot overlay earlier views.341/0/0 and unchanged code pins accepted. App/Host/Store implementation is eligible within the same active package."

@@ -30,3 +30,35 @@ Both auditors verified all seven pins in freeze-v3-docs.json (SHA475C8806 prefix
 
 The contract gate passes; Store/Host/App implementation is next. Real Relate persistence/reopen, App input/lifetime checks, integrated
 solution build, current otherOS and native UI remain unrun for F9. D15 evidence is unchanged.
+
+## Backend increment
+
+Root implements the explicit cross-track Host/Store integration named in the brief. The new
+EnteredResetBalanceService captures a validated immutable action with a generated reserved id,
+Host timestamp and fixed user-entered basis; Capture writes nothing. Save reuses that original
+event and only the internal entry authority. The service is exposed on the app-owned MindHost,
+with no added network route/tool/registration permission. Store's narrow SettingsChanged branch
+requires the workspace before its ordinary atomic canonical append; it creates no story entity,
+approval or .mind export. The two independent backend source audits report no required findings.
+
+Current affected Host tests pass **36/0/0**,995ms, including3new and existing composer/sessionless/
+HTTP/MCP flows. Current real-Relate Store tests pass **35/0/0**,1m12s, including3new, owned process restart,
+paged exact readback, independent kinds/zero/clear/Int64, canonical order versus entry date,
+raw-only/duplicate-authority/conflict and missing workspace rollback. Both TRX files have complete
+unique identities (36/35), with0errors/timeouts/unexecuted. All five before/after/current pins are
+identical. Host TRX A14F2EA13D1B59FB97D558B1BE0C9D59558B4D68189B48A43472524063DD89D6;
+Store TRX F3031235B6F2BEDD7443247E96C54E8D3D6FFBD557CE90FC87941006E1A9CC1F.
+The same source auditors are closing final evidence. App implementation proceeds independently
+within F9 and has not passed its acceptance gate.
+
+```powershell
+dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-restore -m:1 --filter 'FullyQualifiedName~EnteredResetBalanceServiceTests|FullyQualifiedName~HostFlowTests|FullyQualifiedName~SessionlessComposerTests|FullyQualifiedName~ComposerHarnessTests' --logger 'trx;LogFileName=host.trx' --results-directory .relate/reset-balances/backend-v3 --logger 'console;verbosity=minimal'
+dotnet test tests/Constellate.Store.Relate.Tests/Constellate.Store.Relate.Tests.csproj -c Release --no-restore -m:1 --filter 'FullyQualifiedName~EnteredResetBalanceTests|FullyQualifiedName~CheckpointStoryTests|FullyQualifiedName~StoreBehaviorTests|FullyQualifiedName~ReviewRegressionTests' --logger 'trx;LogFileName=store.trx' --results-directory .relate/reset-balances/backend-v3 --logger 'console;verbosity=minimal'
+```
+
+The initial test-only obsolete async Assert.Throws overload compilation failure is retained in
+the execution record. Backend-v2 then has35pass/1fail: a capNone public source is normalized
+Reported and the closed Observed-only grammar rejects400, while the test expected raw retention.
+V3 uses the existing public Words capability to exercise normalized Observed input without any
+manual-entry authority. Production is unchanged. This is a corrected test setup, not a production
+RED/GREEN claim. The new public source still receives raw-only, not an authoritative balance.

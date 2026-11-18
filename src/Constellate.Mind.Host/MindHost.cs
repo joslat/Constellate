@@ -22,15 +22,16 @@ public sealed class MindHost : IAsyncDisposable
     private readonly WebApplication _application;
     public Uri Address { get; }
     public ComposerService Composer { get; }
+    public EnteredResetBalanceService ResetBalances { get; }
     private readonly EvidenceReadObservations evidenceReads;
     private readonly ClaudeSubagentObservations subagents;
     private readonly WorktreeObservations worktrees;
     /// <summary>Bounded historical MCP response construction facts; no client-receipt or durable-replay claim.</summary>
     public EvidenceReadSnapshot EvidenceReads => evidenceReads.Snapshot();
 
-    private MindHost(WebApplication application, Uri address, ComposerService composer, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents, WorktreeObservations worktrees)
+    private MindHost(WebApplication application, Uri address, ComposerService composer, EnteredResetBalanceService resetBalances, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents, WorktreeObservations worktrees)
     {
-        _application = application; Address = address; Composer = composer; this.evidenceReads = evidenceReads; this.subagents = subagents; this.worktrees = worktrees;
+        _application = application; Address = address; Composer = composer; ResetBalances = resetBalances; this.evidenceReads = evidenceReads; this.subagents = subagents; this.worktrees = worktrees;
     }
 
     public static async Task<MindHost> StartAsync(IMindStore store, MindHostOptions options, CancellationToken ct = default)
@@ -152,7 +153,8 @@ public sealed class MindHost : IAsyncDisposable
         {
             await app.StartAsync(ct);
             var addresses = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
-            return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace, options.ComposerHarness), evidenceReads, subagents, worktrees);
+            return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace, options.ComposerHarness),
+                new EnteredResetBalanceService(store, options.Workspace), evidenceReads, subagents, worktrees);
         }
         catch { await app.DisposeAsync(); throw; }
     }
