@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "7c0e8ec2caf35cd0e641007ee447e90dcbc8d1d4854e6f5978cce826d936d0c7",
-  "updatedAt": "2026-11-18T02:47:15.4379865+00:00",
+  "sourceFingerprint": "484cda076987cc6472fb5e3fbe010eaef796b2775aed4481319e4fc17b025bd6",
+  "updatedAt": "2026-11-18T02:52:43.7041289+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Diagnosing two Store process timeouts.",
-  "summary": "The full Windows run finished1,957passed/2failed/0skipped; App346 and both recorders pass. Two Store Git waits cancel under the unchanged five-second budget, with their precise delay still unknown. Both reviews approve narrow safe timing/task-state diagnostics in the actual runner; implementation is active, no new runtime yet. Source hashes are stable and replay remains unrun. C15 stays open before the actual human/four-session cohort.",
+  "summary": "The full Windows run finished 1,957 passed, 2 failed, none skipped; App346 and both recorder suites pass. The exact Store Git-wait delay remains unknown. A six-file diagnostic candidate is frozen and awaiting both source reviews. It adds three controlled test cases; expected next totals of218 Store/1,962 solution are unrun criteria. C15 stays open, replay remains unrun, and the actual four-session cohort has not started.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -688,7 +688,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Complete run 68007: 1,957 passed, 2 failed, none skipped. Both failures are Store Git waits; all 346 App tests pass. The exact delay is unknown. Safe diagnostics are being added to the actual runner, with two targeted failure-output wrappers and controlled cleanup tests. Final source reviews and fresh runtime proof follow. Replay and C15 acceptance remain open; the actual cohort has not started.",
+          "detail": "Complete run:1,957 passed,2 Store Git-wait failures,none skipped. App346 passes. Candidate315100c adds safe diagnostics at the actual process boundary; both final source reviews are pending. Three new controlled cases give expected Store218/full1962, unrun. Replay and C15 acceptance remain open; actual cohort is inactive.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1261,6 +1261,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Timeout diagnostic source frozen for independent reviews",
+      "detail": "Candidate315100c: six owned files,250 insertions/10 deletions, matching Root hashes. Original process deadline, cancellation, failure and cleanup are retained. Two targeted failure-output wrappers and three new controlled cases are unrun; expected Store218/full1962. Both source reviews requested before any runtime grant."
+    },
     {
       "title": "Actual process-boundary diagnostics approved; implementation starts",
       "detail": "Both scope reviews clear bounded observation only:original6parameterAPI/5s-beforeStart/deadlines/ct/barethrow/ownedjoins retained;fixedsafe Start/failure/cleanup/taskstate/existingHasExited facts attachedbest-effort. Twofailure-onlyFactwrappers+smallactualmethod/format tests;othercasesmayremainunreported. FreshownedStorebranch preserves8f5659af;no runtimegrant. No cause/fix claim or successorwork."

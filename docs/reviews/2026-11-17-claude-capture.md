@@ -1051,3 +1051,14 @@ actual-method deadline/caller-cancel/cleanup and safe-format/absent-field covera
 fresh freeze, both independent source reviews, explicit serialized runtime grant and fresh
 same-workload evidence. No runtime is currently active or granted. This adds observability,
 not an asserted repair or new product framework. Actual four-session work remains inactive.
+Store diagnostics candidate freezes315100cbd74ea9ef7e8cb1dc530f2abe63cb47b6 on clean
+track/store-process-observations, parent725f6f5. Six owned files,250insertions/10deletions.
+Root independently reads the diff and hashes all six files; source manifest is retained at
+.relate/git-discovery-timeout/actual-observations-v1/source-freeze.json. Actual helperD80024FC
+and typed recordFD21231E preserve the six-parameter signature,5s placement, original failure
+and existing joins. Two existing failing Facts wrap a shared failure-only formatter; three
+new controlled cases give expected Store218/solution1962, not observed counts. Scope includes
+linked-canceled await-boundary failures after a child was obtained; pre-Start throws, unrelated
+errors and untargeted Facts remain outside this diagnostic output. No actual timer-fire, EOF,
+native lifetime or scheduling cause is inferred. Both final source reviews are requested.
+No build, tests, restore, native control, model or UI has run on this candidate; no runtime grant.
