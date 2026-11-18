@@ -1201,3 +1201,18 @@ execution path and freeze a bounded protocol before actual sessions. No actual c
 model call or generated-source execution has yet occurred. Genuine composer words and all
 actual story requirements remain; no computer use/native UI is authorized. Later additions
 remain behind the accepted complete LIVE cohort. The overarching goal stays ACTIVE.
+B8 protocol reviews close C2E28F8A22D6BDD273D5991FC4AD25AF7465FC51259F505A2B0779FAEAC9E0C6
+with no required findings. Correctness confirms one retained owner, explicit opt-in, separate
+source/run acknowledgements, immutable bound commands, genuine external text through existing
+composer and positive canonical approval rather than Saved alone. Design/privacy confirms the
+finite file channel is proportionate to cancellable pauses, adds no remote/model approval route
+or generic runtime, and keeps private source/words/evidence and unknown human origin explicit.
+These are plan reviews, not implementation or actual-model acceptance.
+
+Root assigns the App owner only App source/tests in a fresh preserved worktree branch from
+Main247974b. Existing public backend APIs and original once-tasks supply the behavior; no new
+Host/Contracts/recorder authority or model prompt policy is planned. Add meaningful controlled
+admission/command/word/cancellation/no-implicit-execution and complete-flow coverage. Freeze
+source/counts and obtain both source reviews before any build/test/native slot. No actual model,
+source execution or UI is granted. The current verified baseline remains1962 atb2a0316; B8 and
+whole LIVE remain active/open, with the repeatability incident and later obligations retained.

@@ -26,7 +26,10 @@ A/B7/H6. Historical failed runs remain failed; missing historical OS facts remai
 
 **Active package: B8, the actual first-Claude cohort**, consumed jointly by A6/C8/D6/E6 in the
 SAME live phase. All predecessors are done. Start by checking the existing execution path and
-freezing a bounded cohort protocol; no actual cohort session has started yet. It must retain
+freezing a bounded cohort protocol; no actual cohort session has started yet.
+The reviewed [B8 entry brief](tracks/B-actual-claude-cohort.md) now clears both protocol reviews.
+The App owner implements only its opt-in headless composition and controlled tests in a fresh
+owned branch. No runtime is granted before the source freeze and independent source reviews. It must retain
 actual importer/control source,23/24failure,evidence-backed proposal,genuine exact composer
 words,fresh task-only r2fix,24/24pass,stalequery,selected-check provenance and the saved actual
 story. Inspect generated source before compiling/running it. Any unavailable/uncertain outcome
