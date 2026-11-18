@@ -68,14 +68,17 @@ Root original28229 now verifies that complete source:324 frozen paths with only 
 two-file delta from the prior323 set. Offline cached restore, clean Release build and zero-model
 headless startup exit0; complete solution tests are active. App now reports TimeoutException in
 BaselineGenerationTests.AssertionFailureDuringHeldCloseRetainsWorkspaceUntilOriginalTasksActuallyDrain
-at line115, waiting10seconds for fixture handoff. App is terminal343passed/1failed; ten
-completed suites total1741passed/1failed/0other. Store is the remaining active suite. The whole-solution aggregate remains pending;
-authored replay will not run if tests fail. Root retains original28229 and freezes product/test
-source. Read-only diagnosis finds this guard includes real startup/importer admission/initial
+at line115, waiting10seconds for fixture handoff. Original28229 is now terminal1:
+all11 suites1956passed/1failed/0skipped, App343/1 and Store215/0 with observed peak4. All324
+anchored pre/post/current source hashes match. Authored replay did NOT run after the failed
+tests. The success verifier is not invoked to accept a failed run. Read-only diagnosis finds
+the App guard includes real startup/importer admission/initial
 close, and an early scenario fault can be masked by an unsignalled handoff. Cleanup still joins
 the original operations; no production ownership defect or global load cause is established.
-After original settlement, the next bounded check will expose scenario faults and fixed setup
-milestones without changing existing budgets/drains. Evidence is
+The clean owned App worktree now has fresh branchtrack/app-handoff-diagnostic from Main189b329,
+preserving oldb6b0d4e. Its bounded test-only diagnostic will expose scenario faults and four fixed
+monotonic setup milestones without changing existing10s/5s/10s budgets, assertions or final
+drains. Source freeze/reviews precede runtime; no new App run has started. Evidence is
 .relate/claude-capture/integrated-policy-v1. Complete Main proof/final audits still gate policy/C15
 acceptance; the actual four-session cohort remains behind C15.
 

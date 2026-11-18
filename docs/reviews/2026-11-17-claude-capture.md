@@ -827,3 +827,25 @@ thread settings from an absent log. A later strict successful gate must retain o
 diagnostics (normal verbosity if needed), actual Store overlap and copied configuration proof;
 it needs its own source/protocol anchor after any App repair. The current known-failed gate is
 not weakened or reported successful.
+
+### Complete integrated failure preserved; owned App diagnostic starts
+
+Original28229 is terminal exit1: restore0/build0/startup0/test1/replay-1. Root independently
+parses all11 expected suites and1957 individual outcomes:1956Passed/1Failed/0Skipped. App is
+343/1; every other suite passes, including Store215 with observed peak4 test intervals. The
+only failed case is the fixture-handoff timeout already recorded. Unique canonical result/
+definition identities link completely per suite, counters agree, and the324 unique source paths
+match the fixed prior323 anchor amended only by the reviewed csproj/JSON hashes, as well as
+post/current hashes. Private verify-failure.ps1 exits0 with Outcome=verified-failure; this
+validates the counterexample, not acceptance. Replay does NOT run after test failure. The strict
+success verifier is UNRUN and cannot convert this result to green.
+
+Root inspects clean owned App worktree track/app-claude-capture atb6b0d4e, then creates fresh
+track/app-handoff-diagnostic from current Main189b329, preserving the old branch. The App owner
+now prepares a test-only diagnostic limited to BaselineGenerationTests.cs: observe ready beside
+the SAME scenario Task and surface an early scenario fault, add only fixed monotonic Open-return/
+importer-Entered/Dispose-return/ready-publication milestones and bounded task states on failure.
+Keep current10s/5s/10s bounds, every held-receipt/lifetime assertion, finally release, original
+joins and workspace cleanup. Diagnostic output must not bypass cleanup; do not print paths,
+credentials or raw exception messages. Source freeze and independent review precede runtime.
+No production change, blind deadline increase, causal fix or C15/policy acceptance is claimed.

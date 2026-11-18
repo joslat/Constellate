@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "36ed6fb0a1f348fd82f26abb6425197311ac9a0ebedfdc6231897b565ec16475",
-  "updatedAt": "2026-11-18T01:24:17.0126242+00:00",
+  "sourceFingerprint": "3f781703f636af636ebceeecbdddaf6a6c4effc49f9360979b1299a9bc86f8d1",
+  "updatedAt": "2026-11-18T01:30:57.0801133+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 verification found an App fixture timeout.",
-  "summary": "The Store runner candidate is reviewed and integrated, but App finishes with 343 passed and one fixture-handoff timeout. Ten completed suites total 1,741 passed and one failed; Store is still running. The guard includes real startup and may hide an earlier setup fault; cause is unproved. Source stays frozen until the original finishes, then a bounded fixture diagnostic follows. C15/replay acceptance stay open. Last complete green baseline: 1,933 tests; the actual live workflow remains pending.",
+  "summary": "The integrated run finished with 1,956 passed and one App fixture-handoff timeout. Store passed all 215 cases with peak test overlap four; all 324 frozen source hashes match. Replay did not run after the failure. A test-only App diagnostic is now being prepared in its owned worktree, retaining existing deadlines, assertions and cleanup. C15 and policy acceptance stay open. Last complete green baseline: 1,933 tests; the actual live workflow remains pending.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -652,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Store experiment215/0/0 and focused JSON qualification pass; reviewed policy integrates5ea6f4e. Complete original28229 has restore/build/startup0 but App BaselineGenerationTests times out at fixture handoff line115; final aggregate pending. Read-only diagnosis separates setup/fault masking from held-drain assertions. Keep324sourcepaths frozen and original alive; bounded fixture diagnostic follows terminal. No policy/C15 acceptance or actual cohort yet.",
+          "detail": "Store experiment/focused JSON checks pass; reviewed policy integrates5ea6f4e. Complete original28229 terminal1:1,956passed/1failed,App343/1,Store215/0 peak4,324sourcehashes stable;restore/build/startup0,replayunrun. App fixture diagnostic now starts in ownedworktree:observe ready with SAMEscenario/fixedsetupmilestones,retain10s/5s/10s bounds/held-drain assertions/joins. No runtime yet; source reviews then focused evidence. Policy/C15 acceptance and actual cohort remain pending.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Integrated run finishes with one App failure; diagnosis starts",
+      "detail": "Original28229 terminal1:all11suites1,956Passed1Failed0Skipped;only App fixture-handofftimeout,Store215Pass/peak4,324anchoredpre/post/currenthashes stable. ReplayNOTRUN. Rootusesseparatefailureverifier,notstrictsuccesschecker. FreshAppbranchfrom189b329 preservesb6b0d4e; source-only boundeddiagnostic retainsdeadlines/assertions/joins andaddsready/scenario fault distinction plusfixedmilestones. No newruntime or acceptance."
+    },
     {
       "title": "Ten integrated suites complete; Store remains active",
       "detail": "Root parses ten completed TRX files:1,741Passed1Failed0other, including Host241/Mind6/AHP585/Hooks152. App343/1 remains the only completed-suite failure; Store is active under original28229. Copied policy JSON matches7A475B6A, but this minimal-verbosity full log emits no runner-setting lines; future strict effective-setting proof must use observable diagnostics rather than assume them. No whole verdict, replay or acceptance."
