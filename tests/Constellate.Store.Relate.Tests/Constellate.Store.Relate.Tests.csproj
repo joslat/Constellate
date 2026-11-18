@@ -16,6 +16,7 @@
     <ProjectReference Include="../../src/Constellate.Store.Relate/Constellate.Store.Relate.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../demo/seed.cypher" Link="Story/seed.cypher" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../demo/checkpoint-story.events.jsonl" Link="Story/checkpoint-story.events.jsonl" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../lab/09-agentmemory-on-relate/received.cypher" Link="Story/received.cypher" CopyToOutputDirectory="PreserveNewest" />
