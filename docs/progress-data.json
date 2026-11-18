@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "90acbecfba8a8545799d6b758ad444d50e1b145aeb908852dd8d3664a73e30b6",
-  "updatedAt": "2026-11-18T04:22:41.6231892+00:00",
+  "sourceFingerprint": "4123987936d113bc2528b330fc689af18580b10f0a288087587399066fda4259",
+  "updatedAt": "2026-11-18T04:27:40.6366875+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 accepted; headless actual-cohort entry is being built.",
   "summary": "The verified Windows baseline remains1,962/0/0. Both reviews clear the B8 protocol. The App owner is implementing the narrow explicit headless entry and controlled tests, reusing the existing workflow and composer. It retains one owner across source inspection and genuine human input; no new runtime or actual cohort session is authorized yet. LIVE, availability, portable B7 and native/manual UI remain open.",
@@ -395,10 +395,11 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "Both protocol reviews close. App owner implements the narrow opt-in headless cohort entry and controlled tests in its owned worktree, retaining one owner and genuine exact human input through the existing composer. No build/test/model runtime is granted before source freeze and reviews. Actual cohort has not started.",
+          "detail": "Headless entry draft is being repaired before source-gate review: close all command handles before final closure reporting and preserve cleanup after evidence-write errors. Initial57937cb is superseded; final freeze/counts pending. No runtime/model run is authorized. Same B8 package and genuine-human boundary remain.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
+            "reviews/2026-11-18-actual-claude-cohort.md",
             "reviews/2026-11-18-native-process-repeatability.md"
           ],
           "dependsOn": [
@@ -1220,6 +1221,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Draft closure-report inconsistency found and repair underway",
+      "detail": "Root finds closure.json could report completion before command handles close. The owner supersedes initial57937cb with close-before-report ordering, explicit handle closure and nested cleanup, plus an export-failure variant of the cancellation test. This is source-only; no runtime or actual cohort has run. Final counts/freeze and two reviews remain."
+    },
     {
       "title": "Headless cohort draft adds controlled coverage",
       "detail": "The isolated App draft contains the opt-in entry, two cohort files and controlled helper reuse. Nineteen candidate cases cover options, command validation/immutability, pause cancellation/close and one real Host/Relate/check flow with synthetic source/words. Nothing has run; final source freeze/counts and both source reviews remain. Main baseline stays1962/0/0."

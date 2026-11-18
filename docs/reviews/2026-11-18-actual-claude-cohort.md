@@ -1,0 +1,30 @@
+# B8 headless actual-cohort entry: review and evidence
+
+18 November2026. Current status: source implementation in the owned App worktree; final freeze
+and source reviews pending. No build, tests, native control, actual model or UI run is authorized.
+The accepted Main checkpoint remains C15/b2a0316:1,962/0/0 with startup/authored replay.
+
+The [bounded protocol](../tracks/B-actual-claude-cohort.md), hashC2E28F8A22D6BDD273D5991FC4AD25AF7465FC51259F505A2B0779FAEAC9E0C6,
+passes independent correctness and design/privacy plan reviews. The existing APIs supply every
+workflow action; only one explicit opt-in headless composition and its trusted local stage
+commands are new. One owner, source inspection before execution, exact externally supplied
+human words, no model approval route/retry and positive cleanup remain mandatory.
+
+## Informal draft finding before source-gate review
+
+Root reads the mutable draft and finds that closure.json is written before command-handle
+disposal. If that disposal fails, the private record could say completed while final stdout
+and exit correctly say cleanup-unconfirmed. This is a real reporting inconsistency, not an
+observed runtime failure. Location: LiveCohortRun.RunCoreAsync final cleanup block.
+
+The App owner had just frozen57937cb and agrees to supersede it with a narrow follow-up:
+join/dispose all retained command handles before the final closure record, add an explicit
+handles-closed fact, and nest finally blocks so evidence-write failures cannot bypass original
+owner/control cleanup. Extend the existing cancel-at-start case with a prefilled-output failure
+variant to exercise original owner closure after export failure. The initial19-case draft is
+unrun; final counts/hashes remain pending. Preserve57937cb and all source history.
+
+Both final source reviews will cover the repaired freeze, not the superseded draft. Runtime
+remains ungranted. This package is B8 within the SAME live phase, consumed jointly by A6/C8/D6/E6;
+the actual cohort has not started. Native/manual UI, portable B7 and the native repeatability
+incident remain open. Genuine human origin cannot be inferred from a local input file.
