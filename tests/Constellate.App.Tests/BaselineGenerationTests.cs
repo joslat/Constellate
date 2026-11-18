@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -9,7 +10,7 @@ using Xunit;
 
 namespace Constellate.App.Tests;
 
-public sealed class BaselineGenerationTests
+public sealed class BaselineGenerationTests(ITestOutputHelper output)
 {
     [Fact]
     public async Task OneOriginalWorkflowGeneratesIndependentRecordedVersionsAndStopsBeforeSourceExecution()
@@ -106,13 +107,25 @@ public sealed class BaselineGenerationTests
     [Fact]
     public async Task AssertionFailureDuringHeldCloseRetainsWorkspaceUntilOriginalTasksActuallyDrain()
     {
+        var elapsed = Stopwatch.StartNew();
+        void Milestone(string value)
+        {
+            try { output.WriteLine($"Controlled held-close milestone={value} elapsedMs={elapsed.ElapsedMilliseconds}"); }
+            catch { }
+        }
         var ready = new TaskCompletionSource<BlockedClose>(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var scenario = CloseBlockedGenerationAsync(ready, release);
+        var scenario = CloseBlockedGenerationAsync(ready, release, Milestone);
         BlockedClose? fixture = null; Exception? failure = null;
         try
         {
-            fixture = await ready.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            await Task.WhenAny(ready.Task, scenario).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            if (!ready.Task.IsCompleted)
+            {
+                await scenario;
+                Assert.Fail("Controlled close scenario completed before publishing ready.");
+            }
+            fixture = await ready.Task;
             await fixture.Coding.CancellationSeen.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
             await fixture.Coding.FinalEndReceiptEntered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
             var drain = await fixture.Coding.CloseDrain.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
@@ -121,6 +134,17 @@ public sealed class BaselineGenerationTests
             Assert.False(fixture.Close.IsCompleted);
             Assert.True(Directory.Exists(fixture.Paths.Root));
             Assert.False(fixture.Coding.FinalEndReceiptReturned);
+        }
+        catch (Exception error)
+        {
+            try
+            {
+                output.WriteLine($"Controlled held-close failureType={error.GetType().Name} elapsedMs={elapsed.ElapsedMilliseconds} " +
+                    $"ready={ready.Task.Status} scenario={scenario.Status} close={fixture?.Close.Status.ToString() ?? "not reported"} " +
+                    $"original={fixture?.Original.Status.ToString() ?? "not reported"}");
+            }
+            catch { }
+            throw;
         }
         finally
         {
@@ -140,16 +164,21 @@ public sealed class BaselineGenerationTests
 
     private sealed record BlockedClose(LiveWorkspaceTests.Paths Paths, BaselineCoding Coding, Task Close, Task Original);
 
-    private static async Task CloseBlockedGenerationAsync(TaskCompletionSource<BlockedClose>? ready = null, TaskCompletionSource? release = null)
+    private static async Task CloseBlockedGenerationAsync(TaskCompletionSource<BlockedClose>? ready = null, TaskCompletionSource? release = null,
+        Action<string>? milestone = null)
     {
         using var paths = new LiveWorkspaceTests.Paths(); BaselineCoding? coding = null;
         await using var owner = await LiveWorkspaceSession.OpenAsync(paths.Options, action => action(),
             inputs => coding = new(inputs) { BlockImporter = true, ReleaseFinalEndReceipt = release ?? new(TaskCreationOptions.RunContinuationsAsynchronously) }, TestContext.Current.CancellationToken);
+        milestone?.Invoke("open-returned");
         var original = owner.GenerateBaselineOnceAsync(TestContext.Current.CancellationToken);
         await coding!.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        milestone?.Invoke("importer-entered");
         coding.HoldFinalEndReceipt = ready is not null;
         var close = owner.DisposeAsync().AsTask();
+        milestone?.Invoke("dispose-call-returned");
         ready?.TrySetResult(new(paths, coding, close, original));
+        milestone?.Invoke("ready-published");
         try
         {
             await coding.CancellationSeen.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
