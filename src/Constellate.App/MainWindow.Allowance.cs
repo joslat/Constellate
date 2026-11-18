@@ -13,28 +13,24 @@ namespace Constellate.App;
 public sealed partial class MainWindow
 {
     private static readonly TimeSpan AllowanceMaxAge = TimeSpan.FromMinutes(5);
+    private static readonly HarnessId[] AllowanceSources = [HarnessId.Copilot, HarnessId.ClaudeCode, HarnessId.Codex];
     private readonly TextBlock _unreportedHarness = Label("Harness · not reported   ·   usage not reported", 12);
     private readonly Button _allowanceChip = new() { Name = "AllowanceChip", IsVisible = false, Padding = new Thickness(8, 3), MinHeight = 30 };
     private readonly StackPanel _allowanceDetails = new() { Name = "AllowanceDetails", Spacing = 10 };
+    private HarnessId _allowanceSource = HarnessId.Copilot;
+    private ComboBox? _allowanceSourcePicker;
     private bool _showAllowance;
     private DispatcherTimer? _allowanceClock;
-    private (AllowanceSnapshot? Snapshot, bool Current, bool Details, bool Busy, bool Feed,
+    private (AllowanceSnapshot? Snapshot, HarnessId Source, bool Current, bool Details, bool Busy, bool Feed,
         bool Future, bool Expired, DateTimeOffset? Reset)? _allowancePresentation;
 
     private void StartAllowanceClock()
     {
         if (_workspace is null || _windowClosed) return;
         _allowanceClock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        // Local acquisition-age presentation only. This never starts a read or touches the ledger.
-        _allowanceClock.Tick += (_, _) => TickAllowanceClock(DateTimeOffset.UtcNow);
-        _allowanceClock.Start();
+        _allowanceClock.Tick += (_, _) => TickAllowanceClock(DateTimeOffset.UtcNow); _allowanceClock.Start();
     }
-
-    internal void TickAllowanceClock(DateTimeOffset now)
-    {
-        RefreshAllowancePresentation(now);
-    }
-
+    internal void TickAllowanceClock(DateTimeOffset now) => RefreshAllowancePresentation(now);
     private void RenderAllowance(DateTimeOffset now)
     {
         RefreshAllowancePresentation(now);
@@ -47,69 +43,114 @@ public sealed partial class MainWindow
         var reported = _controller.Scene.Sessions.Values.Select(session => session.Harness).Distinct().Order().ToArray();
         _unreportedHarness.Text = reported.Length == 0 ? "Harness · not reported   ·   usage not reported"
             : string.Join(" · ", reported.Select(harness => HarnessPresentation.Monogram(harness) + "  " + HarnessPresentation.Name(harness))) + "   ·   usage not reported";
-        if (reported.Length == 0 && _workspace is { Harness: HarnessId.ClaudeCode }) _unreportedHarness.Text = "CC  Claude Code · ready to start   ·   usage not reported";
-        var current = _workspace is { Harness: HarnessId.Copilot } && !_controller.IsReplay && !_windowClosed;
-        var snapshot = current ? _workspace!.Allowance : null;
+        var current = _workspace is not null && !_controller.IsReplay;
+        var snapshot = current ? _workspace!.AllowanceFor(_allowanceSource) : null;
         var reading = snapshot?.Reading;
         var gauge = reading is null ? null : BudgetPolicy.Gauge(reading, now, AllowanceMaxAge);
-        var presentation = (snapshot, current, _showAllowance, _actionPending, _controller.FeedAvailable,
-            reading is not null && reading.ReadAt > now, reading is not null && now - reading.ReadAt > AllowanceMaxAge, gauge?.UsableResetAt);
+        var expired = reading is not null && now - reading.ReadAt > AllowanceMaxAge;
+        var future = reading is not null && reading.ReadAt > now;
+        var presentation = (snapshot, _allowanceSource, current, _showAllowance, _actionPending, _controller.FeedAvailable, future, expired, gauge?.UsableResetAt);
         if (_allowancePresentation == presentation) return;
         _allowancePresentation = presentation;
         _unreportedHarness.IsVisible = !current; _allowanceChip.IsVisible = current;
-        _allowanceDetails.IsVisible = current && _showAllowance;
-        _allowanceDetails.Children.Clear();
+        _allowanceDetails.IsVisible = current && _showAllowance; _allowanceDetails.Children.Clear(); _allowanceSourcePicker = null;
         if (!current) { _allowanceChip.Content = null; return; }
-        var used = snapshot!.Pending ? null : gauge?.UsedPercentage;
-        var state = snapshot.Pending ? "reading…" : snapshot.Cancelled ? "read interrupted" : reading is null ? "not reported" :
-            !reading.Available ? "unavailable" : now >= reading.ReadAt && now - reading.ReadAt > AllowanceMaxAge ? "read expired" :
-            used is null ? "not reported" : "account " + Number(used.Value) + "% used · reset " + (gauge!.UsableResetAt is null ? "—" : "reported");
+        var source = _allowanceSource;
+        var valid = snapshot is { Pending: false, Cancelled: false } && reading is { Available: true, FieldPresenceVerified: true } && !future && !expired;
+        var used = valid ? gauge?.UsedPercentage : null;
+        var state = snapshot!.Pending ? "reading…" : snapshot.Cancelled ? "read interrupted" : snapshot.Report?.ConfigurationNeeded is true ? "configuration needed" :
+            reading is null ? "not reported" : !reading.Available ? "unavailable" : expired ? "read expired" : used is null ? "not reported" :
+            "account " + Number(used) + "% used · reset " + (gauge!.UsableResetAt is null ? "—" : "reported");
         var contents = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
-        contents.Children.Add(Label("CP · " + state, 12));
-        var meter = new Grid { Name = "AllowanceMeter", Width = 64, Height = 5, VerticalAlignment = VerticalAlignment.Center };
-        meter.Children.Add(new Rectangle { Stroke = Night.Muted, StrokeThickness = used is null ? 1 : 0,
-            StrokeDashArray = used is null ? new Avalonia.Collections.AvaloniaList<double> { 2, 2 } : null,
-            Fill = used is null ? Brushes.Transparent : Night.Line });
-        if (used is not null) meter.Children.Add(new Rectangle { Name = "AccountTotalFill", Width = used.Value * .64, Height = 5,
-            HorizontalAlignment = HorizontalAlignment.Left, Fill = gauge!.State == GaugeState.Low ? Night.Amber : Night.Secondary });
-        if (used is not null) meter.Children.Add(new Line { StartPoint = new Point(51.2, -1), EndPoint = new Point(51.2, 6), Stroke = Night.Muted, StrokeThickness = 1 });
-        contents.Children.Add(meter); _allowanceChip.Content = contents;
-        ToolTip.SetTip(_allowanceChip, "GitHub Copilot · reported account total, without a session split. Select for source details and explicit refresh.");
+        contents.Children.Add(Label(HarnessPresentation.Monogram(source) + " · " + state, 12));
+        contents.Children.Add(AllowanceMeter(used, gauge?.State, "AllowanceMeter", "AccountTotalFill", 64, source));
+        _allowanceChip.Content = contents;
+        ToolTip.SetTip(_allowanceChip, HarnessPresentation.Name(source) + " account report; select for windows and explicit refresh.");
         if (!_allowanceDetails.IsVisible) return;
-        AllowanceText("GITHUB COPILOT · ACCOUNT ALLOWANCE", title: true);
-        WorkflowButton("RefreshAllowanceButton", "Refresh account allowance", () => BeginLiveAction("Reading reported account allowance…", async ct =>
+        AllowanceText("ACCOUNT ALLOWANCE", title: true);
+        var picker = new ComboBox { Name = "AllowanceSourceSelector", ItemsSource = AllowanceSources.Select(HarnessPresentation.Name).ToArray(),
+            SelectedIndex = Array.IndexOf(AllowanceSources, source), HorizontalAlignment = HorizontalAlignment.Stretch, IsEnabled = !_actionPending && _controller.FeedAvailable };
+        _allowanceSourcePicker = picker;
+        picker.SelectionChanged += (_, _) =>
         {
-            var original = _workspace!.RefreshAllowanceAsync(ct);
-            RefreshAllowancePresentation(DateTimeOffset.UtcNow);
-            await original.ConfigureAwait(false); return null;
-        }), parent: _allowanceDetails);
+            if (!ReferenceEquals(_allowanceSourcePicker, picker) || _windowClosed || _actionPending || _controller.IsReplay || !_controller.FeedAvailable || picker.SelectedIndex < 0) return;
+            _allowanceSource = AllowanceSources[picker.SelectedIndex]; Refresh(this, EventArgs.Empty);
+        };
+        _allowanceDetails.Children.Add(picker);
+        AllowanceText(source == _workspace!.Harness ? "Account report · coding account match unverified." : "Account report only · no coding attachment added.");
+        WorkflowButton("RefreshAllowanceButton", "Refresh account allowance", () =>
+        {
+            if (_allowanceSource != source) return;
+            BeginLiveAction("Reading reported account allowance…", async ct =>
+            {
+                var original = _workspace!.RefreshAllowanceAsync(source, ct);
+                RefreshAllowancePresentation(DateTimeOffset.UtcNow);
+                await original.ConfigureAwait(false); return null;
+            });
+        }, enabled: !snapshot.Pending, parent: _allowanceDetails);
         AllowanceText(snapshot.Pending ? "Reading allowance. Previous values are not current." : snapshot.Cancelled ? "Read interrupted; current allowance not reported." :
+            snapshot.Report?.ConfigurationNeeded is true ? "Configure this account reader's native executable before refreshing. No login was started." :
             reading is null ? "Allowance not read. Refresh to request a report." : !reading.Available ? "Allowance unavailable. No values substituted." :
-            now < reading.ReadAt ? "Acquisition time is in the future; current allowance not reported." : now - reading.ReadAt > AllowanceMaxAge
-                ? "Acquisition is older than five minutes; current allowance not reported." : gauge!.UsedPercentage is not null
-                    ? "Reported account allowance." : gauge.Notice ?? "Allowance not reported.");
+            future ? "Acquisition time is in the future; current allowance not reported." : expired ? "Acquisition is older than five minutes; current allowance not reported." :
+            used is not null ? "Reported account allowance." : gauge?.Notice ?? "Allowance not reported.");
         AllowanceText("Separate default logged-in account report; match to coding account is unverified. Backend freshness is unverified.");
         AllowanceText("Account total is unsplit. Used before this session: not reported. Added by this session: not reported.");
-        AllowanceText("Usable reset: " + (gauge?.UsableResetAt is { } reset ? Timestamp(reset) : "not reported") + ".");
+        AllowanceText("Usable reset: " + (gauge?.UsableResetAt is { } reset && valid ? Timestamp(reset) : "not reported") + ".");
+        if (valid)
+        {
+            if (reading!.Windows.Count == 0) AllowanceText("Windows: not reported.");
+            foreach (var window in reading.Windows) RenderAllowanceWindow(window, source);
+        }
+        if (source == HarnessId.Codex) RenderReportedResets(valid ? snapshot.Report?.Codex : null);
+        else if (source == HarnessId.ClaudeCode) AllowanceText("Resets you hold: not reported. Claude Code does not supply this balance.");
+        if (valid) RenderAllowanceExtras(snapshot.Report!, source);
         if (reading is not null && !snapshot.Pending)
         {
-            AllowanceText("Source: " + reading.Source);
-            AllowanceText("Acquired: " + Timestamp(reading.ReadAt) + " · local age limit: five minutes.");
-            AllowanceText("Original fields verified: " + (reading.FieldPresenceVerified ? "yes" : "not confirmed") + ". Reset semantics: " + (reading.ResetSemanticsVerified ? "verified" : "not verified") + ".");
-            if (reading.Windows.Count == 0) AllowanceText("Windows: not reported.");
-            foreach (var window in reading.Windows)
+            var details = new StackPanel { Spacing = 6 };
+            AllowanceText("Source: " + reading.Source, parent: details); AllowanceText("Acquired: " + Timestamp(reading.ReadAt) + " · local age limit: five minutes.", parent: details);
+            AllowanceText("Original fields verified: " + (reading.FieldPresenceVerified ? "yes" : "not confirmed") + ". Reset semantics: " + (reading.ResetSemanticsVerified ? "verified" : "not verified") + ".", parent: details);
+            if (valid) foreach (var window in reading.Windows)
             {
-                AllowanceText(window.Key, title: true);
                 AllowanceText("Reported remaining: " + Percentage(window.RemainingPercentage) + " · entitlementRequests: " + (window.EntitlementRequests?.ToString(CultureInfo.InvariantCulture) ?? "not reported") +
-                    " · usedRequests: " + (window.UsedRequests?.ToString(CultureInfo.InvariantCulture) ?? "not reported"));
-                AllowanceText("Unlimited: " + YesNo(window.Unlimited) + " · overage: " + Number(window.Overage) + ".");
-                AllowanceText("Overage allowed: " + YesNo(window.OverageAllowed) + " · usage allowed when exhausted: " + YesNo(window.UsageAllowedWhenExhausted) + ".");
-                AllowanceText("Source reset date: " + (window.ResetsAt is { } raw ? Timestamp(raw) : "not reported") + " · source metadata only.");
+                    " · usedRequests: " + (window.UsedRequests?.ToString(CultureInfo.InvariantCulture) ?? "not reported"), parent: details);
+                AllowanceText("Unlimited: " + YesNo(window.Unlimited) + " · overage: " + Number(window.Overage) + ".", parent: details);
+                AllowanceText("Overage allowed: " + YesNo(window.OverageAllowed) + " · usage allowed when exhausted: " + YesNo(window.UsageAllowedWhenExhausted) + ".", parent: details);
+                AllowanceText("Source reset date: " + (window.ResetsAt is { } raw ? Timestamp(raw) : "not reported") + " · source metadata only.", parent: details);
             }
+            _allowanceDetails.Children.Add(new Expander { Name = "AllowanceSourceDetails", Header = "Source details", Content = details, HorizontalAlignment = HorizontalAlignment.Stretch });
         }
     }
 
-    private void AllowanceText(string text, bool title = false) => _allowanceDetails.Children.Add(new TextBlock
+    private void RenderAllowanceWindow(BudgetWindow window, HarnessId source)
+    {
+        var card = new StackPanel { Spacing = 6, Margin = new Thickness(0, 6) };
+        var title = window.DisplayLabel ?? window.Key;
+        if (source == HarnessId.Codex) title = (window.DisplayLabel is { } label ? label + " · " : "") +
+            (window.Key.EndsWith("/secondary", StringComparison.Ordinal) ? "Secondary window" : "Primary window");
+        else if (source == HarnessId.ClaudeCode) title = window.DisplayLabel is { } model ? "7 days · " + model : window.Key switch
+        { "five_hour" => "5 hours", "seven_day" => "7 days", "seven_day_oauth_apps" => "7 days · apps", "seven_day_opus" => "7 days · Opus", "seven_day_sonnet" => "7 days · Sonnet", _ => title };
+        AllowanceText(title, title: true, parent: card);
+        var used = BudgetPolicy.Valid(window) && window.Unlimited is not true && window.RemainingPercentage is { } remaining ? 100 - remaining : (double?)null;
+        card.Children.Add(AllowanceMeter(used, used >= 80 ? GaugeState.Low : GaugeState.Plenty, "AllowanceWindowMeter", "AllowanceWindowFill", 272, source));
+        AllowanceText(used is null ? "Percentage not reported." : Number(used) + "% used · " + Percentage(window.RemainingPercentage) + " left", parent: card);
+        AllowanceText("Reported reset: " + (window.ResetsAt is { } reset ? Timestamp(reset) : "not reported"), parent: card);
+        _allowanceDetails.Children.Add(new Border { BorderBrush = Night.Line, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(0, 0, 0, 8), Child = card });
+    }
+
+    private static Grid AllowanceMeter(double? used, GaugeState? state, string name, string fillName, double width, HarnessId source)
+    {
+        var meter = new Grid { Name = name, Width = width, Height = 5, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+        meter.Children.Add(new Rectangle { Stroke = Night.Muted, StrokeThickness = used is null ? 1 : 0,
+            StrokeDashArray = used is null ? new Avalonia.Collections.AvaloniaList<double> { 2, 2 } : null, Fill = used is null ? Brushes.Transparent : Night.Line });
+        if (used is not null) meter.Children.Add(new Rectangle { Name = fillName, Width = used.Value * width / 100, Height = 5,
+            HorizontalAlignment = HorizontalAlignment.Left, Fill = state == GaugeState.Low ? Night.Amber : AccountColor(source) });
+        if (used is not null) meter.Children.Add(new Line { StartPoint = new Point(width * .8, -1), EndPoint = new Point(width * .8, 6), Stroke = Night.Muted, StrokeThickness = 1 });
+        return meter;
+    }
+
+    private static IBrush AccountColor(HarnessId source) => source switch
+    { HarnessId.Copilot => Night.Copilot, HarnessId.ClaudeCode => new SolidColorBrush(Color.Parse("#d95926")), _ => new SolidColorBrush(Color.Parse("#199e70")) };
+    private void AllowanceText(string text, bool title = false, StackPanel? parent = null) => (parent ?? _allowanceDetails).Children.Add(new TextBlock
     { Text = text, FontSize = title ? 11 : 12, FontWeight = title ? FontWeight.SemiBold : FontWeight.Normal,
         Foreground = title ? Night.Text : Night.Secondary, TextWrapping = TextWrapping.Wrap, LineHeight = 19 });
     private static string Number(double? value) => value?.ToString("0.##", CultureInfo.InvariantCulture) ?? "not reported";

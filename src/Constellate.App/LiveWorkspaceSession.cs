@@ -79,15 +79,17 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         }
     }
 
-    private LiveWorkspaceSession(string run, LiveWorkspaceStorage storage, string dotnetPath, HarnessId harness,
-        Func<string, CancellationToken, Task<Constellate.Budget.BudgetReading>>? allowanceReader)
+    private LiveWorkspaceSession(string run, LiveWorkspaceStorage storage, string dotnetPath, LiveWorkspaceOptions options,
+        Func<string, CancellationToken, Task<Constellate.Budget.BudgetReading>>? allowanceReader,
+        Func<HarnessId, string, CancellationToken, Task<AllowanceReport>>? accountAllowanceReader)
     {
         this.storage = storage;
-        Harness = harness;
+        Harness = options.Harness;
+        var harness = Harness;
         workspaceBootstrap = new("Checkpoint Lab", [new(CheckpointTaskId, "Resume the checkpoint import safely")],
             [new(harness, harness == HarnessId.ClaudeCode ? "Claude Code" : "GitHub Copilot")]);
         RunDirectory = run; DataDirectory = storage.DataDirectory; Workspace = storage.Workspace; sourceVersions = new(run); this.dotnetPath = dotnetPath;
-        this.allowanceReader = allowanceReader ?? Constellate.Budget.StrictCopilotQuotaReader.ReadOwnedAsync;
+        InitializeAllowance(options, allowanceReader, accountAllowanceReader);
     }
 
     public static Task<LiveWorkspaceSession> OpenAsync(LiveWorkspaceOptions options, Action<Action> dispatch, CancellationToken ct = default)
@@ -98,7 +100,8 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
 
     internal static async Task<LiveWorkspaceSession> OpenAsync(LiveWorkspaceOptions options, Action<Action> dispatch,
         Func<LiveCodingInputs, ILiveCodingOwner> codingFactory, CancellationToken ct = default, HttpMessageHandler? checkHandler = null,
-        Func<string, CancellationToken, Task<Constellate.Budget.BudgetReading>>? allowanceReader = null)
+        Func<string, CancellationToken, Task<Constellate.Budget.BudgetReading>>? allowanceReader = null,
+        Func<HarnessId, string, CancellationToken, Task<AllowanceReport>>? accountAllowanceReader = null)
     {
         ArgumentNullException.ThrowIfNull(options); ArgumentNullException.ThrowIfNull(dispatch); ArgumentNullException.ThrowIfNull(codingFactory);
         ct.ThrowIfCancellationRequested();
@@ -120,7 +123,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             reported.Data["LiveRunDirectory"] = run;
             throw reported;
         }
-        var session = new LiveWorkspaceSession(run, storage, paths.Dotnet, options.Harness, allowanceReader);
+        var session = new LiveWorkspaceSession(run, storage, paths.Dotnet, options, allowanceReader, accountAllowanceReader);
         var stage = LiveWorkspaceStage.Store;
         try
         {
@@ -277,8 +280,8 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         try { baselineLifetime.Cancel(); }
         catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         // The quota adapter returns only after its original disposal path settles. It exposes no independent runtime-close ACK.
-        if (allowanceTask is not null)
-            try { await allowanceTask.ConfigureAwait(false); }
+        foreach (var originalAllowance in AllowanceTasks())
+            try { await originalAllowance.ConfigureAwait(false); }
             catch (OperationCanceledException) { }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         // C drains files/native observations and retains its original ACK tasks while all receipts remain usable.

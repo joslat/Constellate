@@ -42,7 +42,7 @@ public sealed partial class MainWindow : Window
     public Task ConnectionShutdown { get; private set; } = Task.CompletedTask;
 
     internal MainWindow(LiveWorkspaceSession workspace) : this(workspace.Controller, workspace.Ledger)
-    { _workspace = workspace; Refresh(this, EventArgs.Empty); }
+    { _workspace = workspace; _allowanceSource = workspace.Harness; Refresh(this, EventArgs.Empty); }
 
     public MainWindow(ReplayController controller, LiveLedgerSession? live = null)
     {

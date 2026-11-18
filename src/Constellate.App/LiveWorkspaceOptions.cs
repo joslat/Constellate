@@ -9,6 +9,9 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
 {
     public HarnessId Harness { get; init; } = HarnessId.Copilot;
     public string? ClaudeExecutablePath { get; init; }
+    public string? ClaudeAllowanceExecutablePath { get; init; }
+    public string? CodexAllowanceExecutablePath { get; init; }
+    public string? AllowanceStateRoot { get; init; }
 
     internal (string Binary, string Root, string Dotnet, string HostDll) Validate()
     {

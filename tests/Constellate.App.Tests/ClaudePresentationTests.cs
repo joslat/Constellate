@@ -12,16 +12,21 @@ namespace Constellate.App.Tests;
 public sealed class ClaudePresentationTests
 {
     [AvaloniaFact]
-    public async Task ClaudeReadyScopeShowsItsActualHarnessWithoutOfferingCopilotAllowance()
+    public async Task ClaudeReadyScopeOffersItsOwnUnreportedAllowanceWithoutAutomaticRead()
     {
         using var paths = new LiveWorkspaceTests.Paths();
+        var accountReads = 0;
         await using var owner = await LiveWorkspaceSession.OpenAsync(paths.Options with
-            { Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = paths.Options.DotnetPath }, action => Dispatcher.UIThread.Post(action), TestContext.Current.CancellationToken);
+            { Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = paths.Options.DotnetPath }, action => Dispatcher.UIThread.Post(action),
+            LiveWorkspaceSession.CreateCodingOwner, TestContext.Current.CancellationToken,
+            accountAllowanceReader: (_, _, _) => { accountReads++; return Task.FromResult(new AllowanceReport(new(DateTimeOffset.UtcNow, [], Available: false))); });
         var window = App.CreateLiveWindow(owner); window.Show(); Dispatcher.UIThread.RunJobs();
         try
         {
-            Assert.False(Assert.Single(window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "AllowanceChip").IsVisible);
-            Assert.Contains(window.GetLogicalDescendants().OfType<TextBlock>(), label => label.Text?.Contains("CC  Claude Code", StringComparison.Ordinal) == true);
+            var chip = Assert.Single(window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "AllowanceChip");
+            Assert.True(chip.IsVisible); Assert.Equal(HarnessId.ClaudeCode, owner.Harness); Assert.Equal(0, accountReads);
+            Assert.Contains(chip.GetLogicalDescendants().OfType<TextBlock>(), label => label.Text?.Contains("CC · not reported", StringComparison.Ordinal) == true);
+            Assert.DoesNotContain(chip.GetLogicalDescendants().OfType<TextBlock>(), label => label.Text?.StartsWith("CP", StringComparison.Ordinal) == true);
             Assert.DoesNotContain(window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "RefreshAllowanceButton");
             Capture(window, "claude-ready-headless.png");
         }

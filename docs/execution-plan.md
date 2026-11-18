@@ -22,8 +22,11 @@ both final audits closed. F5-B2 Codex then passed 182 Budget cases, integrated b
 changed-code native acquisition, with both final audits closed. The original bootstrap failure
 is preserved in [its evidence record](reviews/2026-11-18-codex-usage.md). App allowance windows,
 reset presentation and later hand-over remain in this same active phase.
-The tracker now separates completed F5 readers from active
-[D15 views/reported resets](tracks/D-allowance-windows.md) and planned F9 manual Claude balances.
+The tracker separates completed F5 readers and accepted
+[D15 views/reported resets](reviews/2026-11-18-allowance-windows.md) from next F9 manual Claude balances.
+D15 passes both final audits, integrated build/62 affected cases and33 inner actual-account-through-App
+checks. Its original private helper teardown fails and remains preserved; the independent zero-account
+probe reproduces synchronous disposal and verifies both asynchronous cleanup paths exit normally.
 No original scope is removed. B9/F6/D7 hand-over follows those steps; the phase stays active.
 See [the bounded brief](tracks/F-multi-harness-allowance.md) and
 [the review record](reviews/2026-11-18-nullable-allowance.md).

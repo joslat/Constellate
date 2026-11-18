@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "0acdb61883812e04c7c276f5bbaadf3d431f1ae296ff100067ea4f233d3303ee",
-  "updatedAt": "2026-11-18T17:10:18.1650651+00:00",
+  "sourceFingerprint": "2f5e4ef14eb5318358926d131072999bf2a0af19ddd55f0a1006c149fb69cc84",
+  "updatedAt": "2026-11-18T18:05:27.1026554+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Both allowance readers are accepted; App windows and resets are next.",
-  "summary": "The repaired Codex native call succeeded with both processes and pipes settled. Both final audits, the clean solution build and all 182 Budget tests pass. F5 now clearly means the completed readers; D15 owns visible allowance/reset inventory and F9 retains manual Claude balances. The budget/hand-over phase remains active, with no model prompt or native UI launch.",
+  "headline": "Allowance UI accepted; manual Claude reset balances come next.",
+  "summary": "D15 passes both final audits, clean integrated build and 62 affected App tests. Real Claude/Codex reads through the App pass 33 inner checks with inspected headless frames. The private helper's outer teardown failure remains preserved; a zero-account probe reproduces it and verifies normal asynchronous cleanup. F9 manual balances precede hand-over in the same active phase.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -141,9 +141,9 @@
   ],
   "next": [
     {
-      "task": "D15",
-      "title": "Integrate reported allowance windows and reset inventory in the App",
-      "reason": "F5 source, integration and native gates passed. Finish the current UI package and its two reviews before manual balance persistence and hand-over; keep this same delivery phase active."
+      "task": "F9",
+      "title": "Persist explicitly entered Claude reset balances on Relate",
+      "reason": "D15 is accepted. Review the minimal Contracts/Host/App boundary, then implement user-entered count, kind, expiry and basis/date before user-started hand-over."
     }
   ],
   "tracks": [
@@ -995,11 +995,12 @@
         {
           "id": "D15",
           "title": "Allowance windows and reported reset inventory",
-          "status": "active",
-          "detail": "Consume accepted F5 readers in the existing App allowance flow. Keep account reports distinct from coding attachment, preserve unknown values and show Codex count/expiry basis without deriving counts from rows. Explicit refresh, isolated source state, joined cancellation, replay/history guards and headless integration review. Manual Claude entry remains F9.",
+          "status": "done",
+          "detail": "Both final audits closed; integrated build 0 warnings/errors and 62 unique affected tests pass with stable pins. Actual Claude/Codex default-reader refreshes pass 33 inner checks and inspected headless frames. Original outer helper exit-1 is retained; zero-account proof reproduces synchronous teardown hang and both guarded async paths exit0 with settled pipes. No model prompt/native UI/reset spending; manual balances and hand-over remain.",
           "phase": "collaboration",
           "evidence": [
             "tracks/D-allowance-windows.md",
+            "reviews/2026-11-18-allowance-windows.md",
             "reviews/2026-11-18-claude-usage.md",
             "reviews/2026-11-18-codex-usage.md"
           ],
@@ -1438,6 +1439,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "D15 accepted with both audits and bounded integration evidence",
+      "detail": "Repaired cancellation publication has genuine RED/GREEN. Integrated62/0/0, clean build, stable pins and actual default App readers/33 inner checks pass. Raw actual helper exit-1 remains; zero-account probe391801C7 reproduces sync disposal and verifies two async paths exit0. Both final audits close. F9 is next; budget/hand-over phase stays active."
+    },
     {
       "title": "F5domain101passandofflinestartupboundaryestablished",
       "detail": "SourceNullablecandidate29new+72existingBudgetchecks green. OfflineV3singleTOMLmerge-disablesall3canarynames/features, markerabsent/processes0/cleanupclear; no realprofile/account/model. APIreviews/readerimplementation remain; no furtherisolationprobeplanned."
@@ -3993,7 +3998,7 @@
       "title": "Budgets / hand-over",
       "state": "active",
       "tracks": "B / D / F",
-      "reason": "Same active budget/hand-over phase: F5 readers verified; D15 App windows/reported resets active; F9 manual balances then B9/F6/D7 transfer. Memory and presence remain later.",
+      "reason": "Same active budget/hand-over phase: F5 readers and D15 App windows/reported resets accepted; next F9 manual balances, then B9/F6/D7 transfer. Memory and presence remain later.",
       "dependsOn": [
         "second-harness"
       ]
