@@ -293,3 +293,35 @@ All actual state/raw frames/source/commands stay in private evidence. Root retai
 source and genuine-human pauses; no reopening/resend/resampling. No native UI is launched.
 The actual story and LIVE are unfinished. The initial executor refusal does not explain the
 separate historical Git/hosted initializer incidents, which remain open.
+## Actual attempt1 fails closed: missing bootstrap read-back
+
+Root original45276 is TERMINAL1 and the slot releases. The importer alone starts; Control,
+baseline execution, evidence Proposer, human composer and Fixer do not run. Native init reports
+claude-sonnet-5-5 / CLI2.1.327 and MCP connected. The retained20frames show: list rules; read ABI;
+keyed read returns not_found; initial assumption proposal returns; then Write is attempted
+WITHOUT a subsequent successful read_decision packet. The observer reports InvalidProtocol,
+RulePacketsReceived0/ConfirmedFileWrites0/SourceCapturedfalse. A keyed read was attempted;
+zero MindReads here means zero delivered successful packets, not zero calls.
+
+The central prompt says the required read must return but does not explicitly require a
+successful packet/read-back after proposing the first assumption. The existing protocol
+correctly requires a packet before Write. This is a bounded prompt/bootstrap gap to repair;
+do not weaken the guard or turn proposal acknowledgment into delivery. Existing real Host
+initial-assumption tests already exercise the correct head/acknowledgment/read-back route.
+
+Final evidence is saved. Owner disposal returns; original CLI ChildClosed/PipesDrained and
+bridge IdentityMatched/ExitObserved0/OwnedClosed are true. Bridge DisposalAcknowledged is NULL;
+WasUncertaintrue and overall CloseConfirmedfalse/Outcomecleanup-unconfirmed remain. Root
+observes the reported owned Relate ID absent; that does not manufacture a missing ACK.
+Command handles close and consumed bytes validate. Root independently verifies all330
+pre/post/current source bytes and101 launch binaries unchanged. No ImportBatch working file
+is found, no baseline-run command/check directory exists, and no source behavior/human words
+are executed/supplied. Preserve this failed attempt; no native/model retry occurs.
+
+Private verified failure:
+.relate/actual-claude-cohort/actual-story-v1/verified-failure.json
+SHA7FA17CDCEF38D3AB2C2B9BF05DFF591FC3A7928FD4FEB2E60CE13B3C4671B8F2.
+
+Root assigns diagnosis/minimal central prompt correction with regression coverage in the owned
+Recorder folder, followed by both source reviews and verification before any new actual attempt.
+The actual story/LIVE remain open; accepted1984 technical proof is unchanged. No runtime is active.
