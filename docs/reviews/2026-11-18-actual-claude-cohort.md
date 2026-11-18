@@ -982,3 +982,23 @@ runner6DBE7580B42D0F647ABA06D907CAF5FB698B2582043F7A1522247C996EBBA7E9.
 Author preserves original logs/argv/outcomes/five source copies/hashes and bounded managed
 outputs before editing. Read-only diagnosis inspects retained native captures, bridge receipts
 and canonical records. No rerun/restore/source correction/model is yet authorized.
+## Controlled proposal request diagnosed; exact support encoding re-reviewed
+
+Owner preserves58018 fully before edit:14unique test/execution GUID pairs/full links,13unitPass/
+1realHostFail/all counters, five source pre/post/current/copies stable and16bounded outputs.
+Sixty-eight native evidence files are privately copied/hashed. Eleven native frames show
+read_evidence success before read_decision success, then propose_revision returning
+is_error=true/error=invalid_input. Bridge identity/DisposedACKtrue and owned-cli-exit8 are
+retained. No successful result frame; later candidate/lifecycle assertions were not reached.
+
+The emitted frame has uppercaseCheck; actual MCP request bytes were not retained. Anonymous
+object serialization through the SDK is a source-backed explanation for shape mismatch, not
+an observed request-wire fact. Keep this distinction. Fixture-only5515de630563228bb61a071d322b154e784f13e0
+pre-serializes the support array once to JsonElement and feeds that SAME exact-case value to
+both emitted observation and SDK arguments. One line/one file; no production, guard/assertion,
+other source or count changes. Synthetic hash8501E7885AB147C933F75EE21A19D260356075DF947A650684F598EB14300C7B.
+
+Both quick independent re-reviews close with no findings. Root grants ONE fresh SAME14 build/
+test run on5515 with identical flags, no restore/retry/model/UI/other cases. Owner retains its
+original runtime; first58018 remains immutable. Current corrected runtime/candidate acceptance
+and202integration are pending; the old casing cause is still qualified.

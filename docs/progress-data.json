@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "a1b3e72b575ec194c64a6e0478f3a1fce3628320dc6d10693360d86e44072888",
-  "updatedAt": "2026-11-18T07:59:34.2148920+00:00",
+  "sourceFingerprint": "899e86c7299c53c9fb8c65d62bc056d3a22c07f37a2c3d70b650f049644edc3a",
+  "updatedAt": "2026-11-18T08:02:23.7709254+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Focused14:13 passed; controlled Host case needs diagnosis.",
-  "summary": "The focused build passed with0warnings/errors. All13 observer cases passed; the realHost/bridge case returned Unconfirmed instead of Closed and failed. Its first evidence is retained; native/canonical diagnosis precedes any correction.202integration and actual models remain gated.",
+  "headline": "Controlled payload correction reviewed; same14 checks granted.",
+  "summary": "Retained native output confirms evidence-first and rule reads succeeded; proposal received invalid_input. The test helper now sends one pre-serialized exact support value. Both re-reviews passed; one fresh same14 build/test run is granted. Production and actual-model gates remain unchanged.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Controlled support payload fixed and re-reviewed",
+      "detail": "5515de63/Synthetic8501E788; oneJsonElementsharedwithEmit+SDK, exactCheckshape. Nativeinvalid_inputobserved; oldwirecasingcauseinferredonly. Bothreviewsclose; same14grant/no model."
+    },
     {
       "title": "Focused14 retained13pass/1failure",
       "detail": "Author58018terminal1/build0warnerrors7.86s; all13observercasesPass, controlledHostcaseUnconfirmedfails123. Preserveallfirstevidence; read-onlydiagnosis/no retry/model."
