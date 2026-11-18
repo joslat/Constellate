@@ -704,3 +704,16 @@ global settings, retries, model or native UI. Author retains the sole original r
 Both independent scoped-QA reviews close without required findings at draft runnerED4A1A2D,
 verifierD9DA9F15 and accepted helperE4F691E9. Final substitutions remain gated on the focused
 case identities/source integration; no broader execution or actual inference is authorized yet.
+## Cached restore passed; focused compiler analyzer finding retained
+
+Owner original61022 is observed TERMINAL1 and releases its slot. Initial offline cached restore
+exits0; build exits1; tests remain UNRUN. Same source hashes are stable. Evidence
+.worktrees/mind-host/.relate/mcp-structured-focused-v2-12031971; runner
+53A39CC6662F49D7E8EADB044FC1A437D9AC0CE592621F97E274DE8EBF34149B.
+
+Root independently reads xUnit2031 at StdioBridgeTests299: filtered Where before Assert.Single
+violates the enabled analyzer. Required minimal correction is the predicate overload of
+Assert.Single, retaining the same single SSE-data-line selection, substring and Trim. No production
+or transport semantics change, analyzer suppression or weaker assertion. Owner must preserve
+all first-result evidence before source editing, then freeze the one-line fix. Both quick source
+re-reviews precede any new build/test. Current wire behavior remains unproved; no model runs.

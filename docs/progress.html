@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "0e39d2729c09f57c1f17064d4e8a5d4619b4c99d9babd2e57d8a4034e26dd8db",
-  "updatedAt": "2026-11-18T07:15:55.5333599+00:00",
+  "sourceFingerprint": "0e1e46e003ec9cd31fa08420272cf5b982e694925b25f69aa98ec395e5329260",
+  "updatedAt": "2026-11-18T07:17:17.9907266+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Missing build assets identified; cached restore then wire tests.",
-  "summary": "NETSDK1004 came from missing worktree restore assets. Source is unchanged; one fresh offline-cache restore/build/two-case run is granted. Both source and scoped-protocol reviews are clear. Integration and any new actual model remain gated.",
+  "headline": "Cached restore passed; correcting test analyzer error.",
+  "summary": "The next build stops at xUnit2031 in the new SSE test helper; tests remain unrun. A one-line predicate-overload correction is authorized, followed by quick source re-review. The production repair is unchanged; prior failures and integration gates remain.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1260,6 +1260,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Focused build found xUnit analyzer error",
+      "detail": "61022terminal1: offline restore0/build1/testsUNRUN. xUnit2031 at299; one-line equivalent predicate correction authorized after evidence preservation. No model."
+    },
     {
       "title": "Missing-assets cause verified; offline verification granted",
       "detail": "NETSDK1004/no tests in retained d8665048. Same cddef245 bytes; one cached restore/build/exact2 grant. Both QA draft reviews close; no source change or model retry."
