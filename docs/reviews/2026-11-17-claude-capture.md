@@ -557,3 +557,18 @@ and joins. The author is repairing only that private script; fresh hash and re-r
 execution. Root will retain its outer handle, and no diagnostic/test/model starts before
 original91238 is terminal. Final joining does not extend the child operation budget or promise
 a hard wall-clock bound. No product source, deadline, test assertion or global Git setting changed.
+
+Both required Mediums now close on refrozen private script
+BA2CCE8E7CD0E8E32124E5B79A3D605A37E76C4D76772913444A03C6CBCAD956. Correctness and
+design/privacy re-reviews independently confirm retained terminal joins under the same owners,
+preserved guard-failure facts, nonthrowing trace writes/disposal with fixed failure state and
+isolated owned pipe-close failures. No required findings remain in that bounded source review.
+Original62182AAB source and review note remain preserved. Nothing compiled or executed.
+
+The source-only scheduling proposal uses an existing failed source-discovery test in isolation,
+then (only if warranted by the raw probe) the same two existing cases from different classes in
+default and explicitly serialized arms. Reversible VSTest command settings follow the primary
+[xUnit configuration documentation](https://xunit.net/docs/config-runsettings); no runner config,
+assertion or product deadline changes. Serial1 is an experimental control, not a selected cap.
+One later pass cannot explain the original interval, and one default-fail/serial-pass pair remains
+temporally confounded. Original91238 still owns the runtime slot; these commands are unrun.

@@ -22,9 +22,11 @@ reports Git-discovery cancellations under the unchanged five-second budget; no f
 verdict exists. C15 acceptance is withheld and authored replay will run only if tests pass.
 Root retains the original operation. Read-only comparison finds all52 Store product/test/config
 paths unchanged from the previous passing run, and14 overlapping Store test intervals in that
-earlier run. Neither fact establishes the current cause. A private serial timing diagnostic is
-source-reviewed, with two required ownership/logging repairs before any execution; it waits for
-the original to settle. See the [capture record](reviews/2026-11-17-claude-capture.md).
+earlier run. Neither fact establishes the current cause. The private serial timing diagnostic
+now closes both independent source reviews after ownership/logging repairs atBA2CCE8E; it is
+unrun and waits for the original to settle. A reversible same-subset scheduling comparison is
+recorded as an experiment, with no permanent cap selected.
+See the [capture record](reviews/2026-11-17-claude-capture.md).
 
 **Latest complete integrated Windows checkpoint:1933/0/0 at1011011.** Original97998 is terminal
 exit0: clean Release build,11unique suites, every individual result Passed,313 pre/post/current
