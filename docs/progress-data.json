@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "49da520f0a370c8e03c79385ec1072cc043262f5ad3837269912a73809897588",
-  "updatedAt": "2026-11-18T05:10:24.4192400+00:00",
+  "sourceFingerprint": "78fb91f0eb5f3ef39d74503abcebf7ad15dec8548dba563422b2cfd2bd14414c",
+  "updatedAt": "2026-11-18T05:21:41.5656998+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "B8 integrated verification running on reviewed source.",
-  "summary": "The entry is integrated ated30065c with both source and final protocol reviews closed. Root is running the full local build, zero-model startup, expected1984 tests and authored replay. Focused22/22 already passed;1962 remains the last complete baseline until this run is verified. Actual sessions remain unopened.",
+  "headline": "Integrated App368 passed; full B8 verification continues.",
+  "summary": "The integrated Release build and zero-model startup pass. App368/0/0 and the first six suites complete; Host and remaining suites are running under the same original Root80819. Full1984-test/replay acceptance is pending. The last complete baseline remains1962; actual Claude sessions are unopened.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -395,7 +395,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "Root80819 active oned30065c: full local build/startup/expected1984tests/authoredreplay;330anchoredsource paths. Focused22/22 and both reviews pass. Integrated acceptance and actual four-role story remain pending.",
+          "detail": "Root80819 active oned30065c: build0warnings/errors, startup0, integratedApp368pass and six suites complete. Remaining solution tests/authoredreplay/330hash audit pending. Actual story unstarted.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
@@ -1221,6 +1221,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Integrated App368 passed",
+      "detail": "Root80819 continues unchanged: first six suites complete without failed results, includingApp368. Build0warnings/errors16.55s and zero-model startup pass. Full solution/replay acceptance remains pending."
+    },
     {
       "title": "B8 full integrated verification started",
       "detail": "Root original80819 owns the sole runtime ated30065c. Both final protocol reviews close; expected1984/11suites and330anchoredsource paths. No actual model/UI; baseline1962 remains until verified."

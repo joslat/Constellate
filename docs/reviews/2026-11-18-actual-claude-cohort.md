@@ -226,3 +226,6 @@ all solution tests and authored replay. Required full count is1984/11suites, wit
 source paths/copies and exact218-case Store reference; no scheduling/deadline/retry override.
 Root alone polls80819 through terminal. Results remain pending, and the accepted baseline is
 still1962. No actual model inference, native UI or actual four-role story is part of this run.
+Partial integrated observation: Release build0warnings/errors16.55seconds, zero-model startup0,
+and App368Passed/0Failed/0Skipped. First6suites complete; original80819 remains active in Host/
+remaining solution checks. This is not complete1984/replay/actual-story acceptance.
