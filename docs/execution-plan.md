@@ -27,7 +27,7 @@ predecessor evidence; they do not substitute for the new actual cohort.
 **Sole active package: B8, the actual first-Claude cohort**, consumed jointly by A6/C8/D6/E6.
 All predecessors are done. The [bounded protocol](tracks/B-actual-claude-cohort.md) and
 [review record](reviews/2026-11-18-actual-claude-cohort.md) govern one actual cohort next.
-No actual cohort session has started yet. Preserve actual importer/control source,23/24failure,
+The actual owner45276 is live: initial zero-model readiness is verified and the explicit baseline start command is published. Preserve actual importer/control source,23/24failure,
 evidence-backed proposal,genuine exact composer words,fresh task-onlyr2fix,24/24pass,stale query,
 selected-check provenance and saved actual evidence. Root inspects every generated source before
 explicitly acknowledging local execution. A non-story/uncertain result is retained and stops
@@ -41,7 +41,7 @@ optimality or reliability guarantee. The [native repeatability incident](reviews
 remains open for A/B7/H6; historical missing process facts remain unreported. Full portableB7,
 hosted initializer disposition,current macOS/Linux,native/manual UI,whole LIVE/whole-track
 acceptance,later additions and release/submission remain open. No computer use is authorized.
-No runtime is active at this checkpoint.
+Root original45276 owns the sole actual runtime and must remain retained across source/human pauses.
 ### Retained earlier verification history
 Root original68007 is TERMINAL exit1 on sourcef5eba59 (App577888f/FC2BF917). All11 suites
 finish1957passed/2failed/0skipped: Store213/2, the other ten1744/0, including App346 and all

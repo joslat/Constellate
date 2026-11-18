@@ -272,3 +272,24 @@ composer. No prefill/model approval/autofixer/resend/resampling/global setting o
 bypass. Retain every role/receipt/raw frame/source/check/word/provenance/closure privately.
 Root owns and retains its original runtime; the author/reviewers receive no execution grant.
 An absent human sentence remains a product-input pause, not an inferred build approval.
+## Actual cohort opened and explicitly started
+
+Reviewed Mainfdd88883f2fba643cf3787fb9272e1a3704b84be pushes successfully to the user's approved
+private joslat/Constellate main, with [skip ci]. No hosted workflow result is claimed.
+A PTY executor attempt is refused by Windows BEFORE process creation; no App context/runtime root
+exists and no model task is sent. The pre-process refusal is retained privately; the same script
+then opens through the normal CLI executor. This is not a retried model/native session.
+
+Root original45276 is LIVE and retains the sole actual-cohort owner. Fresh production state is
+Ready and paused at01-start with Claude CanonicalStarts0/RoleResults0/WasUncertainfalse/UI=false.
+Root verifies these positive facts before publishing the one current nonce-bound immutable start
+command atomically. Baseline generation is explicitly requested; no source execution or approval
+words are acknowledged. Product source remains the verifieded30065c; actual runner
+20639AF5FD80297360078CD458C1782FD8D5301822214AD64ADB399B8442CE15 pins330source paths,
+launch binaries and the accepted1984-test report. Pinned Relate checksum is independently checked.
+Configured model/effort remain Sonnet/low; native reported model remains to be observed.
+
+All actual state/raw frames/source/commands stay in private evidence. Root retains45276 across
+source and genuine-human pauses; no reopening/resend/resampling. No native UI is launched.
+The actual story and LIVE are unfinished. The initial executor refusal does not explain the
+separate historical Git/hosted initializer incidents, which remain open.
