@@ -1095,3 +1095,18 @@ product's required human composer input, preserved verbatim, not a build approva
 evidence audits use immutable proposed snapshots while waiting; they are not another advancement
 gate. Native turn/tail completeness and model understanding remain not reported.
 Read-only partial correctness audit finds no required issue: immutable proposed export101 binds r1at18→packet22→artifact36/check70; Proposer packet83 carries the sameR1 and candidate94 supports that exact check/artifact. No InputAnswered/Interaction/Fixer exists; three child/bridge closures are positive and the whole original owner remains intentionally open. This audit is not another advancement gate; genuine word handling proceeds when the requested reply arrives.
+
+Continuation audit: original61641 is positively re-polled live at the unchanged04human pause; no04/05command exists. Both immutable-snapshot partial audits close without required findings; the design audit also confirms no human approval/Fixer and truthful unreported source-consumption/model-understanding fields. No new model/test/code operation is eligible before the genuine sentence; earlier202/0/0 evidence remains accepted. This turn is a verified wait plus correction of stale narrative/continuation metadata, not a new implementation milestone.
+
+## Goal blocked on the genuine human sentence after three audits
+
+The same missing product input persists for three consecutive goal turns. This turn positively
+re-polls original61641 LIVE and verifies04request present, no04approval/05Fixer/closure.
+The preceding turn was a verified wait; no new source/test/model operation is eligible while
+the ordered human gate is unmet. Goal controller update returnsstatus=blocked. The full A-H
+objective remains unchanged and incomplete. The original run is retained, not restarted/closed.
+
+Unblock by supplying the exact replacement sentence requested in the pending text question.
+That sentence goes verbatim through the existing composer; then the SAME owner proceeds to
+task-only Fixer/source inspection/24row check/provenance/whole close. No build approval is
+outstanding. No further automatic status cycles or duplicate questions are needed.

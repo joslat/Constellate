@@ -7,7 +7,7 @@ not approve contracts or change product scope.
 ## Current checkpoint
 
 **The B8 headless entry is accepted on current Windows; the LIVE phase remains active.**
-The goal controller remains active. Root original80819 is terminal0 at source
+The goal controller is blocked awaiting the genuine replacement rule sentence; the original actual run remains live. Root original80819 is terminal0 at source
 ed30065c72f2ae5e4c68aa66634c8c3b70f027b4. All five stages exit0: initial cached offline
 restore, Release build, zero-model startup, complete solution tests and authored replay.
 The frozen verifier confirms **1,984 passed, 0 failed, 0 skipped across11 unique suites**,
@@ -66,11 +66,17 @@ focused14 and final evidence reviews close. Root47690 terminal0/proofC9AADD66 ve
 **202 scoped passes, 0 failures, 0 skipped** (Hooks168/App34),330stable source copies/identities,
 clean build/startup/authored replay. Host243 remains separate; full2003 is unrun.
 
-**Next: one fresh source-versioned actual5 observation after reviewed sync.** Keep the same
-unsafe assumption/neutral ABI/fixed fault and retain its first outcome. Mechanically rebind the
-unchanged runner; no additional pin-approval round. Inspect all actual source before execution,
-obtain genuine human words before Fixer, and verify24rows/stale holders/provenance/closure.
-Actual4's measured23-row baseline and failed Proposer remain retained. Whole LIVE is open.
+**Actual5 is live at the genuine human composer step.** Original61641 was re-polled and remains
+live. Its two native writers produced inspected source; the unchanged17/Before recovery records
+23rows/missing17, with Control24 and all receipt layers confirmed. The third native session
+successfully read the rule/check and recorded supported candidate94; export reaches101.
+Both read-only partial audits find no required issue. Candidate words remain agent-inferred;
+no human interaction, approved R2 or Fixer exists.
+
+The pending text question asks for the user's exact replacement rule sentence. No build approval
+is outstanding. Keep the SAME original owner and save the genuine reply verbatim when supplied;
+then run the task-only Fixer, inspect source and verify24rows/stale holders/provenance/whole close.
+Do not invent words, restart the cohort or begin a later phase while this required input is absent.
 
 Authored replay stays labelled Authored design preview:21events/24rows/exact words/control/
 stale holder/provenance toYou; UI=false. It may restore/build implicitly; no whole-protocol
