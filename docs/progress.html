@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "c0d078ca3c51539a732609bdba47ff6a9c04cd30e6ed94931b0da6b0b643ba7d",
-  "updatedAt": "2026-11-18T05:54:05.2076869+00:00",
+  "sourceFingerprint": "b05e5cec7f46ece703ee9fff83b108d619f9172c883cb072c848df19a612bb92",
+  "updatedAt": "2026-11-18T05:57:37.2639727+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Bootstrap read-back fix reviewed; six focused checks next.",
-  "summary": "Both reviews clear the two-file prompt repair and its two negative cases at9a535f45. Test compatibility and three draft-verifier issues were corrected before execution. One focused six-case build/test is authorized. Actual attempt1 stays failed;1984 remains the complete baseline and no new model run is authorized yet.",
+  "headline": "Bootstrap newline correction reviewed; same six checks next.",
+  "summary": "Focused6 gave4pass/2fail: both new guards passed, but existing positives exposed a same-line JSON formatting regression. Its newline-only correction74fb7098 passes both re-reviews. A fresh same6 verification is authorized; the failed run stays retained. No new actual model run yet.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -431,7 +431,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "Read-back repair9a535f45 passes both source/design reviews;2files/2newnegativecases. Focused6 granted, then proposedHooks154+App33/build/startup/replay. Actual45276failure/uncertainty retained; no newmodel yet.",
+          "detail": "Focused61322:4P/2F, retained. Promptnewlinefix74fb7098 reviewed byboth; same6 freshchecks next. Actual45276failed/uncertain stillretained. Mainfullbaseline1984; scoped187 and modelcompliance remainpending.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
@@ -1258,6 +1258,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Focused bootstrap failure retained; newline fix reviewed",
+      "detail": "61322build0/6cases4P2F; positives failed after JSON-line format changed. Minimal74fb7098 newline correction closesbothre-reviews. Onefreshsame6 grant; no newactual model."
+    },
     {
       "title": "Bootstrap repair source and QA scope reviewed",
       "detail": "9a535f45 exact2files; both source/design and token re-reviews close. QA verifier literal/hidden-file findings fixed before runtime. One focused6 grant; fullbaseline1984 and actualfailed45276 staydistinct."

@@ -358,3 +358,27 @@ The author retains and polls its original runtime through terminal; Root does no
 Preserve exact6identities/counters and both source hashes. A missing cache/build error stops
 before tests and is retained. No full suite, model or native UI grant. All actual45276 evidence
 and uncertainty remain; whole1986 is an unrun expectation, not a reported result.
+## Focused regression retained; newline compatibility repair reviewed
+
+Owner original61322 is terminal1 and releases its slot. Build0warnings/errors3.57seconds;
+exact6cases finish4Passed/2Failed/0Skipped in5.9449seconds. Both new missing-packet negatives
+and both definite-absence cases pass. Both existing real-Host bootstrap positives fail at
+ClaudeCaptureTests224 (ExpectedClosed/ActualUnconfirmed); later assertions are not claimed.
+Root independently reads the6unique results/execution IDs and all counters. The author verifies
+all result/definition/entry links, source-copy/pre/post/current hashes and clean9aHEAD, then
+preserves104built files before editing. The original poorly serialized counters[] file remains;
+a separate scalar-normalized record retains total6/executed6/passed4/failed2/all other counters0.
+
+The static consumer is precise: SyntheticCliProgram137–138 deserializes the entire initial-
+assumption prefixed line's suffix as a JSON string. Adding the new instruction after that JSON
+on the SAME line changes its format. Minimal74fb70984728061637bc0217de27b61f9476ea43 changes
+one source line to start the read-back instruction with a newline. Existing assumption JSON
+stands alone; the explicit successful-packet requirement remains. Parser, guards, tests and
+counts are unchanged. Both quick source re-reviews close without findings.
+Prompt hash9E7AE032AE865564562D6A2FC629F103F6A29B954E6E24249215451530B067CA;
+test hash097A29E9D3EB9571AE2F3C0923B2E21F55FC49882B8459FED2A480898550EF81.
+
+Root grants ONE fresh SAME6-case owner build/test under the unchanged focused protocol.
+The old61322 leaf remains failed and untouched; no quiet retry, restore, override, model or UI.
+The author alone retains/polls its new original through terminal. A pass must include both
+real-Host positives and exact6identity/counter/source proof before Root integration.
