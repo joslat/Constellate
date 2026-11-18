@@ -513,3 +513,27 @@ No model/native UI/full suite grant. After focused acceptance, proposed Root int
 fullApp369+Fixture61=430, whole build/startup/authored replay and330source anchoring to the
 exact4-file amendment. Retain accepted full1984 and Hooks154/scoped187 separately; no full1987
 claim. Both final evidence reviews precede one new prospective actual outcome.
+## Prospective workflow regression retained; reference assertion repaired
+
+Owner original45978 is terminal1 and releases its slot. Build0warnings/errors12.18seconds;
+exact12workflow cases finish11Passed/1Failed/0Skipped in51.0952seconds. The complete controlled
+cohort and new legacy-seed refusal pass. The only failure is the added positive assertion88:
+KeyNotFoundException reading ToolReturned.Revision.text. Initial exact seed/basis assertions
+were reached; later assertions in that case are not claimed. The author preserves12unique
+normalized GUID pairs/all result-definition-entry links, all counters,3unchanged source copies/
+pre/post/current hashes and2654built files before editing. No model or broader suite runs.
+
+Canonical delivery intentionally contains Revision={id}; literal words live in the revision
+created by InputNeeded. Root independently inspects the actual canonical shape. Minimal
+8377650b76dfcc1ef0f0d46cd279c8a4efb6186e changes that assertion to link the initial and
+delivered revision IDs; exact seed text/basis, ordering, no human words, Control and source
+checks remain. Test hash1FB2ABE19CFB52A08A0053CA6AF0ECCD65F37B8E181AC632D4846E034DA4821D;
+both production hashes and all counts stay unchanged. Both quick re-reviews close with no
+findings, as do the inclusive QA drafts AE366CB1/C85593B2. Final integration pins remain pending.
+
+Root grants ONE fresh SAME12-case owner build/test under the unchanged focused protocol:
+normal-owner Release/no restore, tests/no build/no restore, normal console, unique TRX,
+existing five-minute no-dump hang guard, no retry/override/model/native UI. Preserve original
+45978 unchanged. Author alone retains/polls its new original through terminal; Root never
+adopts it. Future evidence copies may be bounded to executed managed outputs/necessary helpers;
+existing preserved files are not deleted. All actual counterexamples stay immutable.

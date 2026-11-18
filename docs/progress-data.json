@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "bdbdaab4581015066ec5a5142ef6674a06c9dee5ac2fe78d2d6442212a3a139f",
-  "updatedAt": "2026-11-18T06:32:22.4227634+00:00",
+  "sourceFingerprint": "b8f543315e06a44c2309592296da1efc55a5dd890cce3d2a7dd8a1f5f2797efd",
+  "updatedAt": "2026-11-18T06:39:18.3158289+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Prospective scenario source reviewed; workflow12 checks next.",
-  "summary": "Both reviews accept the narrow three-file App scenario change and neutral fixture documentation. The exact seed is shared by generation/admission; one new test rejects the old Claude seed. One focused12-case build/test is authorized, followed by fullApp369+Fixture61 integration. Prior valid24 and all failed attempts remain retained; no new model run yet.",
+  "headline": "Canonical-reference assertion repaired; same workflow12 next.",
+  "summary": "Focused workflow12 gave11pass/1fail in a new assertion that expected full text on a revision reference. Its one-line ID-link correction8377650b passes both re-reviews; production is unchanged. A fresh same12 run is authorized. Actual2valid24 and all prior failures remain retained; no new model inference yet.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -395,7 +395,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "Prospectived8585b2f source+neutraldoc reviewed, exact187charseed shared/harnessaware. Workflow12 grant; thenApp369+Fixture61=430/build/startup/replay. Actual2valid24 retained; no newinferencebeforegates.",
+          "detail": "Prospectivescenario productionunchanged; workflow45978=11P1Fretained. CanonicalID-link testfix8377650b reviewed, same12freshgrant. App369+Fixture61 integration/full430proof pending beforenewactual.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
@@ -1223,6 +1223,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Workflow assertion corrected after retained11/1 result",
+      "detail": "Canonicaldelivery storesRevision.id. One-line8377650b linksit toexactinitialseed revision; bothre-reviews close. Freshsame12 grant; production andvalidactual24 unchanged."
+    },
     {
       "title": "Prospective scenario source clears both reviews",
       "detail": "App3files43+/6 plusRootneutraldoc; exact187charseed/generation/admission andlegacy-seed rejection. OnefocusedWorkflow12 grant; fullApp/fixtureintegration follows. Existingactual24 untouched."
