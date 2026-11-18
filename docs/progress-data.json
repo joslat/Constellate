@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "4c0110a7ff19a2b6b09702059faff978557ae9eb924fbb446272e5e12d83dcac",
-  "updatedAt": "2026-11-18T12:00:28.5497145+00:00",
+  "sourceFingerprint": "ad79a371731e169865122a81a2a557c0df83b4c6bc32bcc35dc87c859cde7e4d",
+  "updatedAt": "2026-11-18T12:25:57.3809074+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Worktree contract accepted; persistence and bands are next.",
-  "summary": "C17 passed both independent contract reviews,315 contract cases, a clean solution build and authored no-UI real-Relate replay. A10 persistence and D13 bands are eligible in this same phase. B11 and C11 follow; no worktree native/model run has begun.",
+  "headline": "Persistence and bands accepted; Host Stop support in progress.",
+  "summary": "C17/A10/D13 are accepted at870963a:315 contract cases,250 Store cases,58 App cases, both component reviews and current original132/native/partial compatibility. The original story render is byte-identical. B11 trusted roots/Stop notifications is active; C11 actual two-session qualification and later additions remain gated.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -141,21 +141,21 @@
   ],
   "next": [
     {
-      "task": "A10",
-      "title": "Persist observed checkout snapshots",
-      "reason": "Accepted C17 enables fixed parameterized persistence and real Relate ownership/replay tests."
+      "task": "B11",
+      "title": "Validate checkout roots and request stale rule reads at Stop",
+      "reason": "A10 passed its integrated gate; the Host owner is implementing scoped checkout observations, read-only Stop notifications and recorded replay. No packet is issued by a notification."
     },
     {
-      "task": "D13",
-      "title": "Show checkout bands in the App",
-      "reason": "Independent of A10 after accepted C17; then join B11/C11 host and actual Stop/read integration before closing this phase."
+      "task": "C11",
+      "title": "Qualify two actual sessions at a rule-change stop",
+      "reason": "Wait for B11 to pass. Then implement the native adapter and verify the actual Stop notification, real rule-read receipt, two bands and owned cleanup before closing the worktree phase."
     }
   ],
   "tracks": [
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Store218 passes within complete1962 atb2a0316. Reviewed diagnostics and the bounded four-worker policy qualify on current Windows; the availability incident stays open. A6 consumes the actual B8 cohort; memory/snapshot/portable-release obligations remain.",
+      "summary": "Core ledger/live-story and worktree snapshot persistence are accepted; current full Store250/0/0. Same-store memory and release/snapshot/portable obligations remain.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Both source/failure-contract/final evidence reviews close current-Windows C15 scope; Store218 and all1962 integrated cases pass. Historical native availability and release acceptance remain open.",
@@ -278,11 +278,12 @@
         {
           "id": "A10",
           "title": "Persist observed worktree/session snapshots",
-          "status": "planned",
-          "detail": "Fixed parameterized Worktree/IN_WORKTREE projection, immutable labels, ownership, replay and real Relate tests. No new database/store port.",
+          "status": "done",
+          "detail": "Accepted e06b13a: full Store250/0/0,250 unique IDs, six stable source paths and both independent source/evidence reviews closed. Integrated solution build0warnings/errors20.04s, authored no-UI Relate replay21events/24rows and exact candidate tree comparison pass. B11 is eligible; the worktree phase remains open.",
           "phase": "collaboration",
           "evidence": [
-            "tracks/C-worktree-sessions.md"
+            "tracks/C-worktree-sessions.md",
+            "reviews/2026-11-18-worktree-foundation.md"
           ],
           "dependsOn": [
             "C17"
@@ -294,7 +295,7 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Current Windows Host interoperability accepted after243Host/154Hooks/34App scoped passes and both audits. B8 actual four-role story and full portableB7 remain open; genuine composer words/recovery/provenance are still required.",
+      "summary": "Mind tools, composer and first live host are accepted. B11 trusted checkout/Stop notification implementation is active; full portable B7 and later hand-over work remain.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Final source and concrete dependency reviews closed. Main969c687 fullWindows1766/0/0 includesHost223, all297hashesunchanged; R8twelve-case map and exactword/reopen/freshMCP assertions retained. FullportableB7 remains open.",
@@ -469,8 +470,8 @@
         {
           "id": "B11",
           "title": "Bind worktree roots and notify stale roots at Stop",
-          "status": "planned",
-          "detail": "Validated common-home checkout bindings under one owner/lease; authenticated root Stop notifications. Actual read_decision remains the sole packet issuance on that path.",
+          "status": "active",
+          "detail": "Trusted owner-home/observer binding and read-only Stop route are in implementation on track/worktree-root-host. Initial route/replay RED is retained; first29 managed cases pass. Expanded real-Git/fake-store checks are running. Real-Relate integration and both source/evidence reviews remain; no model/GUI run.",
           "phase": "collaboration",
           "evidence": [
             "tracks/C-worktree-sessions.md"
@@ -744,7 +745,7 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "App346 passes within complete1962; reviewed adapter, test-boundary correction and headless comparisons are accepted. D6 consumes the actual B8 human approval/provenance interaction. Native/manual UI and remaining views remain open.",
+      "summary": "Recorded/live views, observed sub-agent trays and checkout bands are accepted. Current affected58 plus original132/native/partial compatibility pass; full App was not rerun. Budget/hand-over, memory search, Presence and native visual acceptance remain later work.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Source findings are closed. The latest full App suite passes 346 tests, including controlled fault, cancellation and original-task cleanup regressions. The combined run still fails two Store cases. No actual human or complete live-story acceptance is claimed.",
@@ -913,11 +914,12 @@
         {
           "id": "D13",
           "title": "Show worktree bands and stale delivery state",
-          "status": "planned",
-          "detail": "Applied sequence-fenced checkout projection, folder/branch snapshots, truthful unknowns and selection. Preserve trays and original checkpoint provenance; headless comparison required.",
+          "status": "done",
+          "detail": "Accepted870963a: both reviews close physical-band correction; author and Root58/0/0, eight stable source hashes, clean build and inspected renders pass. Current original132/native6/partial5 preserve words, provenance, unknowns and read-only selection; original132 PNG is byte-identical. Actual worktree/Stop and whole-phase acceptance remain separate.",
           "phase": "collaboration",
           "evidence": [
-            "tracks/C-worktree-sessions.md"
+            "tracks/C-worktree-sessions.md",
+            "reviews/2026-11-18-worktree-foundation.md"
           ],
           "dependsOn": [
             "C17"
@@ -1329,6 +1331,26 @@
     }
   ],
   "activity": [
+    {
+      "title": "Worktree persistence and presentation foundations accepted",
+      "detail": "Main870963a: A10full250/bothreviews/integratedbuild+replay; D13bothreviews/Root58/eightstablepaths/currentrecordingcompatibility. Original132PNGbyte-identical. B11nowactive withfirst29managedpasses; actualworktreeStop/readgate staysopen."
+    },
+    {
+      "title": "Store accepted and reviewed App bands integrated",
+      "detail": "A10 e06b13a passes full250, both reviews, integrated build and authored replay. D13 source870963a passes both reviews after physical-band correction; Root final checks run. B11 begins on its accepted dependency in the same phase."
+    },
+    {
+      "title": "A10 real-store checks and correctness review underway",
+      "detail": "Clean component build; source frozen before focused WorktreeSnapshotTests. Review reads the same candidate, without executing or polling. D13 remains headless-only; B11/C11 stay planned."
+    },
+    {
+      "title": "D13 band behavior reproduced before implementation",
+      "detail": "App bands-red-v2 exits1:0P/1F, two observed checkouts still share a trail. The first fixture compile error is retained separately. Bounded projection/layout implementation follows; Store owns native test lease."
+    },
+    {
+      "title": "A10 and D13 implementation starts",
+      "detail": "Accepted contract6c16fbe is the common base. Store and App own separate worktrees/folders; this is parallel work inside one phase. B11/C11 remain planned until prerequisites pass."
+    },
     {
       "title": "C17 worktree contract accepted",
       "detail": "Both source reviews close; exact timestamp/detached/history refinements resolved.315/0/0, solution build0warnings/errors, authored no-UI Relate replay21events/24rows. A10/D13 eligible; no worktree model run or whole-phase claim."
@@ -3748,7 +3770,7 @@
       "title": "Parallel worktrees",
       "state": "active",
       "tracks": "A / B / C / D",
-      "reason": "C17 contract accepted. A10 persistence and D13 bands are eligible; B11 trusted roots/Stop notification follows, then C11 real two-checkout Stop/read acceptance. One phase/home-store owner; later additions wait.",
+      "reason": "C17/A10/D13 accepted: contracts, Store250, App58 and original132/native/partial compatibility. B11 trusted roots/Stop notification is active; C11 native two-checkout Stop/read qualification waits. No later addition is active.",
       "dependsOn": [
         "subagents"
       ]

@@ -7,13 +7,17 @@ not approve contracts or change product scope.
 ## Current checkpoint
 
 **The recorded loop, first live loop and minimal sub-agent phase are accepted on current Windows/headless scope.**
-The sole active phase is worktree sessions: C17 contract review, then A10 persistence and D13
-bands, B11 trusted host binding/Stop notification, and C11 actual two-session integration.
+The sole active phase is worktree sessions. C17 contract, A10 persistence and D13 bands are
+accepted; B11 trusted host binding/Stop notification is active. C11 actual two-session integration
+waits for B11. No later addition is active.
 The [bounded brief](tracks/C-worktree-sessions.md) and [WT1 decision](contract-decisions-worktrees.md)
 define the scope. The refined contract suite passes315/0/0 (27additional total); both independent
-[source reviews](reviews/2026-11-18-worktree-contracts.md) are closed. Solution build has0warnings/errors
-and authored no-UI real-Relate replay passes21events/24rows. A10 and D13 are now eligible to
-implement in parallel. No worktree native/model run has begun.
+[source reviews](reviews/2026-11-18-worktree-contracts.md) are closed. The integrated
+[foundation](reviews/2026-11-18-worktree-foundation.md) at870963a includes full Store250/0/0,
+App58/0/0, both component source/evidence reviews, clean build/authored replay and current
+original132/native6/partial5 headless compatibility checks. Exact words and six-node provenance
+remain intact; the original132 passing render is byte-identical. No worktree native/model run
+has begun. B11 uses the existing owner/store/lease; Stop only requests an actual rule read.
 
 The actual four-session checkpoint story remains accepted:23/24 before the explicitly approved correction,24/24 after, unchanged control, exact approved words, both stale R1 holders, selected six-node provenance and positive owned closure. A6/B8/C8/D6/E6 are done for that scope.
 
