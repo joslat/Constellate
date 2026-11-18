@@ -70,23 +70,82 @@ public static class GitWorkspaceDiscovery
     internal static async Task<(int Exit, byte[] Bytes)> ProcessAsync(ProcessStartInfo start, string? input, int maxBytes, TimeSpan timeout, CancellationToken ct,
         bool rejectErrors = false)
     {
+        long? origin = null;
+        try { origin = Stopwatch.GetTimestamp(); } catch { }
+        long? Elapsed()
+        {
+            try { return origin is { } value ? (long)Stopwatch.GetElapsedTime(value).TotalMilliseconds : null; }
+            catch { return null; }
+        }
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct); deadline.CancelAfter(timeout);
+        var startEntered = Elapsed();
         using var child = Process.Start(start) ?? throw Conflict();
+        var startReturned = Elapsed();
         var stdout = BoundedBytesAsync(child.StandardOutput.BaseStream, maxBytes, deadline.Token);
         var stderr = BoundedBytesAsync(child.StandardError.BaseStream, 8192, deadline.Token);
         var write = input is null ? Task.CompletedTask : WriteInputAsync(child, input, deadline.Token);
+        Task? exit = null; Task? reap = null; Exception? failure = null;
+        LocalProcessFailureObservation? observation = null;
+        var cleanupJoined = false;
         try
         {
-            await Task.WhenAll(stdout, stderr, write, child.WaitForExitAsync(deadline.Token));
+            exit = child.WaitForExitAsync(deadline.Token);
+            await Task.WhenAll(stdout, stderr, write, exit);
             deadline.Token.ThrowIfCancellationRequested();
             if (rejectErrors && (await stderr).Length != 0) throw Conflict();
             return (child.ExitCode, await stdout);
         }
+        catch (Exception error)
+        {
+            if (deadline.IsCancellationRequested)
+            {
+                failure = error;
+                try
+                {
+                    observation = new()
+                    {
+                        StartEnteredMs = startEntered, StartReturnedMs = startReturned, FailureObservedMs = Elapsed(),
+                        CallerCancellationRequested = ct.IsCancellationRequested, LinkedCancellationRequested = deadline.IsCancellationRequested,
+                        StdoutAtFailure = stdout.Status, StderrAtFailure = stderr.Status, WriteAtFailure = write.Status, ExitAtFailure = exit?.Status
+                    };
+                }
+                catch { /* Observation must not replace the original error. */ }
+            }
+            throw;
+        }
         finally
         {
-            if (!child.HasExited) child.Kill(entireProcessTree: true);
-            await child.WaitForExitAsync();
-            try { await Task.WhenAll(stdout, stderr, write); } catch { /* Preserve the original failure after joining every owned operation. */ }
+            try
+            {
+                var cleanupEntered = Elapsed();
+                var exited = child.HasExited; // Reuse the existing cleanup observation; do not query process metadata in the deadline window.
+                try { if (observation is not null) observation = observation with { CleanupEnteredMs = cleanupEntered, ExitedBeforeStop = exited, StopRequested = !exited }; }
+                catch { }
+                if (!exited) child.Kill(entireProcessTree: true);
+                reap = child.WaitForExitAsync();
+                await reap;
+                try { await Task.WhenAll(stdout, stderr, write); } catch { /* Preserve the original failure after joining every owned operation. */ }
+                cleanupJoined = true;
+            }
+            finally
+            {
+                if (failure is not null && observation is not null)
+                {
+                    int? exitCode = null;
+                    try { if (reap?.IsCompletedSuccessfully == true) exitCode = child.ExitCode; } catch { }
+                    try
+                    {
+                        observation = observation with
+                        {
+                            CleanupFinishedMs = Elapsed(), CleanupJoined = cleanupJoined,
+                            StdoutAfterCleanup = stdout.Status, StderrAfterCleanup = stderr.Status, WriteAfterCleanup = write.Status,
+                            ExitAfterCleanup = exit?.Status, ReapAfterCleanup = reap?.Status, ExitCode = exitCode
+                        };
+                        LocalProcessFailureObservation.TryAttach(failure, observation);
+                    }
+                    catch { /* Diagnostic failure cannot bypass cleanup or replace the original error. */ }
+                }
+            }
         }
     }
 

@@ -3,10 +3,11 @@ using System.Security.Cryptography;
 using Constellate.Contracts;
 using Neo4j.Driver;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Constellate.Store.Relate.Tests;
 
-public sealed class FileCandidateApprovalTests
+public sealed class FileCandidateApprovalTests(ITestOutputHelper output)
 {
     [Fact]
     public async Task ActualWorkspaceComposerCreatesAFreshRevisionAndAtomicNoteResolutionWithoutInventingAProposer()
@@ -234,7 +235,7 @@ public sealed class FileCandidateApprovalTests
     }
 
     [Fact]
-    public async Task CanonicalOnlyReplayCannotInventTheMissingOperationalCandidateOrImportedBaseline()
+    public Task CanonicalOnlyReplayCannotInventTheMissingOperationalCandidateOrImportedBaseline() => ProcessFailureOutput.ObserveAsync(async () =>
     {
         await using var f = await FileStore.CreateAsync();
         await f.Repo.WriteMindAsync("File proposed B."); await f.ObserveAsync();
@@ -250,7 +251,7 @@ public sealed class FileCandidateApprovalTests
         Assert.Empty(await replay.Store.ListDecisionsAsync(null, default));
         Assert.Single((await replay.Store.ReadEventsAsync(0, 100, default)).Items);
         Assert.Empty((await replay.Store.ReadSharedMindStateAsync(default)).FileCandidates);
-    }
+    }, output);
 
     [Theory]
     [InlineData(false)]

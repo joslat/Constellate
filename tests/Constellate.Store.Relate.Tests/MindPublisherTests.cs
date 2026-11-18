@@ -6,10 +6,11 @@ using System.Runtime.Versioning;
 using Constellate.Contracts;
 using Neo4j.Driver;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Constellate.Store.Relate.Tests;
 
-public sealed class MindPublisherTests
+public sealed class MindPublisherTests(ITestOutputHelper output)
 {
     [Fact]
     public async Task AValidatedNestedNotePublishesWithoutEscapingItsExistingAncestorPolicy()
@@ -136,7 +137,7 @@ public sealed class MindPublisherTests
             Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(concept));
     }
     [Fact]
-    public async Task FinalCheckToRenameEditIsRetainedInItsActualDisplacedDirectory()
+    public Task FinalCheckToRenameEditIsRetainedInItsActualDisplacedDirectory() => ProcessFailureOutput.ObserveAsync(async () =>
     {
         await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
         var source = fixture.Binding!; Directory.CreateDirectory(source.MindDirectory);
@@ -157,7 +158,7 @@ public sealed class MindPublisherTests
         var after = (await fixture.Store.ReadEventsAsync(0, 100, default)).Items;
         Assert.Equal(ExportStatus.Succeeded, after.Last().Metadata.Export);
         Assert.Equal(before.Last().Receipt, after.Last().Receipt);
-    }
+    }, output);
 
     [Fact]
     public async Task CanonicalAdvanceAfterStagingCannotPublishItsOlderSnapshot()
