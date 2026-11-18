@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "661e341d1bf84175d1e4cdae277158d88fe1342be918035f9f1f170a23afa0e8",
-  "updatedAt": "2026-11-18T05:01:54.5478166+00:00",
+  "sourceFingerprint": "25007e7dd3bfc30ed32803ffdc9f8a6863a1fe36d22a5cb63e3a792983a6f5e5",
+  "updatedAt": "2026-11-18T05:05:15.7365783+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "B8 test setup assertion diagnosed; production unchanged.",
-  "summary": "The second executed focused run remains20passed/2failed. ACL restoration now passes and exposes an overstrict fixture assertion about how .NET serializes a null DACL. Correcting that assertion preserves the actual privacy requirement. Main1962 remains the full baseline; integration and actual sessions have not started.",
+  "headline": "B8 minimal fixture correction reviewed; verification resumes.",
+  "summary": "Both reviews clear the minimal managed-null assertion correction at733f68a6. All privacy and cleanup requirements remain; production is unchanged. One fresh same22-case verification is granted. Main1962 is still the complete baseline; actual sessions remain unopened.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -143,7 +143,7 @@
     {
       "task": "B8",
       "title": "Complete the actual first-Claude four-session checkpoint loop",
-      "reason": "Correct and review the overstrict managed-descriptor assertion, verify all22 cases, then integrate and verify the complete solution before actual sessions."
+      "reason": "Require22passing focused cases and both full Windows milestones, then integrate exact reviewed source and verify the complete solution before actual sessions."
     },
     {
       "task": "C12",
@@ -395,7 +395,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "Original5405:20P/2F, restoration verified; both fail the fixture present-bit assertion before classifier checks. Primary .NET source explains normalization. Source-only assertion correction preserves raw-null/protected-owner/rejection requirements; re-review and same22 next.",
+          "detail": "Minimal733f68a6 fixture correction passes both reviews; six hashes verified. Fresh build+same22 focused checks granted; prior20/2 attempts retained. Complete1984 integration and actual story remain pending.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
@@ -1221,6 +1221,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "B8 minimal fixture correction reviewed",
+      "detail": "Both source reviews close733f68a6 with no findings. RawNULL/protected-owner/rejection/cleanup remain. Fresh same22 verification granted; no full-suite/model/UI grant."
+    },
     {
       "title": "B8 ACL cleanup fixed; underlying assertion diagnosed",
       "detail": "Original5405 terminal1:20P/2F. Both body failures require a present bit that .NET clears for its null replacement; restoration milestones pass. Correct only the fixture expectation; retain all failed attempts."

@@ -186,3 +186,11 @@ assertion, preserving raw-null, protected/current-owner, SAME production rejecti
 private-parent and original cleanup requirements. Do not introduce native interop or relax the
 production classifier. Preserve5405 and earlier failures, then freeze and re-review before
 another focused grant. The prepared full-integration protocol remains unexecuted and unpinned.
+Minimal correction733f68a6f52be72cf5e6b61d24f583743b0a2062 removes only the mandatory
+Present-bit assertion and adds its .NET explanation (one test file,2insertions/1deletion).
+Both independent reviews close with no findings. Root verifies all6 hashes; test hash is
+2AA495E4FD47CE5EE36654CA482B18C18E09F7E7BB92040F07D36F9338F22F22. Raw NULL,
+protected/current-owner, SAME classifier rejection, no receipts, unchanged parent and original
+cleanup remain. Runtime proof is pending. Root grants ONE fresh same22-case build/test under
+the unchanged focused protocol; App owner alone retains/polls the original through terminal.
+All older RED leaves remain. Full integration, actual model and native UI are not in this grant.
