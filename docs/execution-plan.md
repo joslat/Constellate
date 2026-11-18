@@ -25,11 +25,14 @@ in [its reviewed disposition](reviews/2026-11-18-native-process-repeatability.md
 A/B7/H6. Historical failed runs remain failed; missing historical OS facts remain unreported.
 
 **Active package: B8, the actual first-Claude cohort**, consumed jointly by A6/C8/D6/E6 in the
-SAME live phase. All predecessors are done. Start by checking the existing execution path and
-freezing a bounded cohort protocol; no actual cohort session has started yet.
-The reviewed [B8 entry brief](tracks/B-actual-claude-cohort.md) now clears both protocol reviews.
-The App owner implements only its opt-in headless composition and controlled tests in a fresh
-owned branch. No runtime is granted before the source freeze and independent source reviews. It must retain
+SAME live phase. All predecessors are done. The opt-in headless entry and controlled flow are
+implemented in the App worktree and source-reviewed; the complete controlled flow passes.
+Two executed focused scopes remain20passed/2failed: first ACL restoration, then an overstrict
+managed-descriptor assertion exposed after cleanup was repaired. The next bounded work is its
+fixture-only correction and re-review; see the [current B8 review](reviews/2026-11-18-actual-claude-cohort.md).
+The [B8 entry brief](tracks/B-actual-claude-cohort.md) governs integration and actual execution.
+No actual cohort session has started; the complete solution still needs fresh integration proof.
+The actual cohort must retain
 actual importer/control source,23/24failure,evidence-backed proposal,genuine exact composer
 words,fresh task-only r2fix,24/24pass,stalequery,selected-check provenance and the saved actual
 story. Inspect generated source before compiling/running it. Any unavailable/uncertain outcome

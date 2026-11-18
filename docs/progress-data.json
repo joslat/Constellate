@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "849f6826f3f5726b676f1987b67ec89aafec0d917a52f0bfdd859a82bb87057a",
-  "updatedAt": "2026-11-18T04:58:45.5817869+00:00",
+  "sourceFingerprint": "661e341d1bf84175d1e4cdae277158d88fe1342be918035f9f1f170a23afa0e8",
+  "updatedAt": "2026-11-18T05:01:54.5478166+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "B8 ACL fixture repair reviewed; focused verification next.",
-  "summary": "Both independent reviews close the one-file ACL restoration repair at05aed122. Production remains unchanged. One fresh build and the same22 focused cases are authorized; the retained20/2 result is not replaced. Main1962 remains the complete baseline; no actual cohort has started.",
+  "headline": "B8 test setup assertion diagnosed; production unchanged.",
+  "summary": "The second executed focused run remains20passed/2failed. ACL restoration now passes and exposes an overstrict fixture assertion about how .NET serializes a null DACL. Correcting that assertion preserves the actual privacy requirement. Main1962 remains the full baseline; integration and actual sessions have not started.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -143,7 +143,7 @@
     {
       "task": "B8",
       "title": "Complete the actual first-Claude four-session checkpoint loop",
-      "reason": "Verify the same22 focused cases and both Windows installed/rejected/restored milestone sequences; integrate only on a complete pass, then verify the full solution before actual sessions."
+      "reason": "Correct and review the overstrict managed-descriptor assertion, verify all22 cases, then integrate and verify the complete solution before actual sessions."
     },
     {
       "task": "C12",
@@ -395,7 +395,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "Fixture-only05aed122 repairs ACL restoration and adds fixed milestones; both source reviews closed. Fresh same22 checks granted; prior20/2 retained. Broader1984 integration and actual four-role story remain pending.",
+          "detail": "Original5405:20P/2F, restoration verified; both fail the fixture present-bit assertion before classifier checks. Primary .NET source explains normalization. Source-only assertion correction preserves raw-null/protected-owner/rejection requirements; re-review and same22 next.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
@@ -1221,6 +1221,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "B8 ACL cleanup fixed; underlying assertion diagnosed",
+      "detail": "Original5405 terminal1:20P/2F. Both body failures require a present bit that .NET clears for its null replacement; restoration milestones pass. Correct only the fixture expectation; retain all failed attempts."
+    },
     {
       "title": "B8 fixture repair passes both source reviews",
       "detail": "One-file05aed122 uses fresh original ACL descriptors and fixed safe milestones; one fresh same22-case verification granted. Prior20/2 and both build failures remain retained."

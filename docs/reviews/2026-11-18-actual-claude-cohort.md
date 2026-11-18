@@ -167,3 +167,22 @@ polls its original handle through terminal; Root never adopts it. Preserve all p
 leaves. Verify all22 identities, six stable source hashes and both Windows milestone sequences.
 No full suite, actual model or native UI is authorized by this focused grant. A pass would
 establish these controlled requirements, not genuine human origin or the actual four-role story.
+## Second executed focused result: fixture shape assertion
+
+Owner original5405 is terminal1 and releases the slot. Candidate05aed122 builds with0warnings/
+errors in7.83seconds. Same22cases finish20Passed/2Failed/0Skipped in28.1295seconds. The complete
+controlled flow and both close variants pass again. Root independently reads both errors from
+.worktrees/app/.relate/b8-cohort-05-focused-owner-v1-7add8795/results/b8-cohort-05-22.trx.
+Both fail the BODY assertion at helper line230: DiscretionaryAclPresent is false. Fixed output
+contains directory-restored/command-restored only, confirming cleanup assertions complete and
+preventing the old finally failures from masking this result. Neither classifier assertion is
+accepted as executed. No restore, retry, source edit, actual model or native UI occurred.
+
+Primary .NET10 source explains that GetBinaryForm clears DiscretionaryAclPresent for its crafted
+NULL-DACL replacement: [SecurityDescriptor.cs, GetBinaryForm](https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/System.Security.AccessControl/src/System/Security/AccessControl/SecurityDescriptor.cs).
+Thus requiring that bit to survive managed materialization is overconstrained. Production
+already rejects BOTH absent and null DACLs. Root assigns source-only correction of the fixture
+assertion, preserving raw-null, protected/current-owner, SAME production rejection, no-receipt,
+private-parent and original cleanup requirements. Do not introduce native interop or relax the
+production classifier. Preserve5405 and earlier failures, then freeze and re-review before
+another focused grant. The prepared full-integration protocol remains unexecuted and unpinned.
