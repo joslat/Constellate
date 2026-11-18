@@ -83,6 +83,44 @@ public sealed class ClaudeRoleTests
     }
 
     [Theory]
+    [InlineData(ClaudeCodingRole.Importer)]
+    [InlineData(ClaudeCodingRole.Control)]
+    public async Task InitialHeadAcknowledgementCannotAuthorizeWriteWithoutSuccessfulReadback(ClaudeCodingRole role)
+    {
+        var sink = new ClaudeCaptureTests.RecordingSink();
+        var key = role == ClaudeCodingRole.Control ? "summary.format" : "import.checkpoint";
+        var launchOptions = ClaudeCaptureTests.LaunchOptions("coding", key: key);
+        const string assumption = "Synthetic initial assumption requiring readback.";
+        var options = new ClaudeCodingOptions(launchOptions, role, "qualification", "Discover the relevant rule.",
+            Encoding.UTF8.GetBytes("Synthetic ABI signatures only."), sink.Record,
+            _ => Task.FromResult<IReadOnlyList<RecordedEvent>>(sink.Events.ToArray())) { InitialAssumption = assumption };
+        var launch = await StandardCliLaunch.PrepareCodingAsync(options, default);
+        await using var recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, TimeSpan.FromSeconds(1));
+        var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask); long ordinal = 0;
+        Task Feed(object value) => protocol.AcceptAsync(JsonSerializer.SerializeToUtf8Bytes(value), ++ordinal, DateTimeOffset.UtcNow);
+        await Feed(new { type = "system", subtype = "init", session_id = "native:missing-initial-readback", tools = options.MindTools.Select(tool => "mcp__constellate__" + tool).Concat(new[] { "Read", "Write" }),
+            plugins = Array.Empty<object>(), mcp_servers = new[] { new { name = "constellate", status = "connected" } } });
+        if (role == ClaudeCodingRole.Importer)
+        { await Feed(ClaudeCaptureTests.Use("list", "mcp__constellate__list_decisions", new { task = "qualification" })); await Feed(ClaudeCaptureTests.Return("list", Array.Empty<object>())); }
+        await Feed(ClaudeCaptureTests.Use("api", "Read", new { file_path = "FixtureApi.md" }));
+        await Feed(ClaudeCaptureTests.Return("api", "Synthetic ABI read confirmed."));
+        await Feed(ClaudeCaptureTests.Use("missing", "mcp__constellate__read_decision", new { key }));
+        await Feed(ClaudeCaptureTests.Return("missing", new { error = "not_found" }, true));
+        await Feed(ClaudeCaptureTests.Use("initial", "mcp__constellate__propose_revision", new { key, text = assumption, evidence = Array.Empty<object>() }));
+        await Feed(ClaudeCaptureTests.Return("initial", ClaudeCaptureTests.Rule with { Text = assumption, IsHead = true }));
+        Assert.False(protocol.Failed); Assert.Equal(0, protocol.MindReads); Assert.Null(protocol.Write);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => Feed(ClaudeCaptureTests.Use("write", "Write",
+            new { file_path = options.Target, content = "Synthetic attempted source, never captured." })));
+
+        Assert.True(protocol.Failed); Assert.False(protocol.Complete); Assert.Equal(0, protocol.MindReads); Assert.Null(protocol.Write);
+        Assert.False(File.Exists(Path.Combine(launch.WorkspaceDirectory, options.Target!)));
+        Assert.DoesNotContain(sink.Events, item => item.Metadata.Projection == ProjectionDisposition.Applied &&
+            (item.Event.Kind == SceneKind.FileWritten || item.Event.Payload.TryGetProperty("Packet", out _)));
+        Assert.Throws<InvalidDataException>(() => protocol.RequireCanonical([], sink.Events));
+    }
+
+    [Theory]
     [InlineData(ClaudeCodingRole.Importer, "not-head")]
     [InlineData(ClaudeCodingRole.Control, "not-head")]
     [InlineData(ClaudeCodingRole.Importer, "changed-read")]

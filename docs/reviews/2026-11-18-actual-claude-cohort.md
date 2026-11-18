@@ -382,3 +382,22 @@ Root grants ONE fresh SAME6-case owner build/test under the unchanged focused pr
 The old61322 leaf remains failed and untouched; no quiet retry, restore, override, model or UI.
 The author alone retains/polls its new original through terminal. A pass must include both
 real-Host positives and exact6identity/counter/source proof before Root integration.
+## Corrected focused6 pass and exact-source integration
+
+Owner original59082 is terminal0; slot released. At74fb7098, Release Hooks.Tests build exits0
+with0warnings/errors in2.52seconds; exact6cases finish6Passed/0Failed/0Skipped in7.0206seconds.
+Both new missing-packet negatives, both definite-absence cases and both real-Host bootstrap
+positives pass. The latter reach their original exact-head acknowledgement/read-delivery
+assertions. Root independently checks6unique results/execution IDs, all Passed and exact new
+case names; the author verifies all links/counters/source copies and preserves104built files.
+RunnerA01BB90687C8EE8746C960F6D247E69650304BB760C4040DEF2378BC38614036;
+TRX69BE966DDCBEEEB0C150D861DC66CAE92400EAB1B621A5CEF56EFCCE582533DD.
+Evidence:.worktrees/recorder/.relate/bootstrap-readback-focused-v2-ca60543a.
+Original61322/4P2F stays unchanged. No actual model or broader checks run in this focused grant.
+
+Root integrates exactly the reviewed two files with matching9E7AE032/097A29E9 byte hashes.
+The next scoped integration is full Hooks154 plus existing App33, a clean whole Release build,
+zero-model startup and authored replay, with330anchored source paths and strict identities.
+Final commit/manifest/runner/source/case-name pins must be filled and rechecked before launch.
+The last whole-solution baseline is still1984 ated30065;1986 is an unrun expectation.
+Actual45276 stays failed/uncertain; prompt compliance and the real story remain unproved.

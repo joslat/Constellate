@@ -27,7 +27,7 @@ predecessor evidence; they do not substitute for the new actual cohort.
 **Sole active package: B8, the actual first-Claude cohort**, consumed jointly by A6/C8/D6/E6.
 All predecessors are done. The [bounded protocol](tracks/B-actual-claude-cohort.md) and
 [review record](reviews/2026-11-18-actual-claude-cohort.md) govern one actual cohort next.
-The first actual owner45276 is terminal1: initial proposal was followed by Write without a successful rule read-back. The recorder fails closed; source capture and actual story acceptance stop. The bounded next repair is the central prompt instruction, with regression coverage and reviews. Preserve actual importer/control source,23/24failure,
+The first actual owner45276 is terminal1: initial proposal was followed by Write without a successful rule read-back. The recorder fails closed; source capture and actual story acceptance stop. The central prompt repair is reviewed, passes focused6 and is integrated; scoped Hooks154/App33/build/startup/replay verification is next. Preserve actual importer/control source,23/24failure,
 evidence-backed proposal,genuine exact composer words,fresh task-onlyr2fix,24/24pass,stale query,
 selected-check provenance and saved actual evidence. Root inspects every generated source before
 explicitly acknowledging local execution. A non-story/uncertain result is retained and stops

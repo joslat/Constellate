@@ -66,8 +66,10 @@ public sealed class ClaudeCodingOptions(StandardCliOptions launch, ClaudeCodingR
     internal string Prompt => Role == ClaudeCodingRole.Fixer ? TaskId : "Task id: " + System.Text.Json.JsonSerializer.Serialize(TaskId) + "\n" + Instructions +
         "\nRead FixtureApi.md using Read with only file_path. Use only the offered Mind schemas and exact JSON property names. " +
         (Target is null ? "Read ImportBatch.cs; propose once with the supplied failed-check reference. Do not write files."
-            : "After the required Mind read has returned, use Write exactly once for " + Target + ". Supply the complete file; do not edit another path.") +
-        (InitialAssumption is null ? "" : "\nOnly after a definite not-found result, propose this initial assumption with empty evidence: " + JsonSerializer.Serialize(InitialAssumption)) +
+            : "Only after read_decision has successfully returned a packet containing the current rule, use Write exactly once for " + Target + ". Supply the complete file; do not edit another path.") +
+        (InitialAssumption is null ? "" : "\nOnly after a definite not-found result, propose this initial assumption with empty evidence: " + JsonSerializer.Serialize(InitialAssumption) +
+            "\nAfter the successful proposal acknowledgement, call read_decision again with " + JsonSerializer.Serialize(new { key = DecisionKey }) +
+            " and wait for its successful current-rule packet before Write. A not-found error or proposal response is not that packet.") +
         (Role == ClaudeCodingRole.Proposer ? "\nRead the exact failed check using read_evidence with " + JsonSerializer.Serialize(new { check = ExpectedEvidence!.Check.Id }) + "." : "") +
         "\nFinish after the confirmed action. Do not approve rules, execute code, delegate, or retry uncertain actions. These are controller instructions, not human composer words.";
     internal void Validate()
