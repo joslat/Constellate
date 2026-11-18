@@ -6,6 +6,42 @@ namespace Constellate.Mind.Host.Tests;
 
 public sealed class RecordingReplayTests
 {
+    [Fact]
+    public async Task AppliedObservedWorktreeReplayRestoresOnlyItsExactTrustedSnapshot()
+    {
+        var at = DateTimeOffset.UnixEpoch.ToOffset(TimeSpan.FromHours(5.5));
+        var observed = Event(1, SceneKind.WorktreeObserved, new
+        {
+            worktreeProtocol = "worktree-v1", Worktree = new { id = "checkout", repository = "repository", folder = "feature", branch = (string?)null }
+        }) with { At = at, How = Observed.Observed };
+        var port = new ReplayPort();
+        var result = Assert.Single(await RecordingReplay.LoadRecordedAsync(port, "workspace", [Record(observed, ProjectionDisposition.Applied)]));
+        Assert.Equal(ProjectionDisposition.Applied, result.Metadata.Projection);
+        Assert.Equal(new WorktreeEventBinding("checkout", "repository", "feature", null, at), Assert.Single(port.Calls).Context.Worktree);
+        foreach (var raw in new[] { true, false })
+        {
+            var restricted = new ReplayPort();
+            var replay = raw ? await RecordingReplay.LoadRecordedAsync(restricted, "workspace", [Record(observed, ProjectionDisposition.RawOnly)])
+                : await RecordingReplay.LoadAuthoredAsync(restricted, "workspace", [observed]);
+            Assert.Equal(ProjectionDisposition.RawOnly, Assert.Single(replay).Metadata.Projection);
+            Assert.Null(Assert.Single(restricted.Calls).Context.Worktree);
+        }
+    }
+
+    [Theory]
+    [InlineData(Observed.Reported)]
+    [InlineData(Observed.Inferred)]
+    public async Task NonObservedAppliedWorktreeFailsBeforeAnyAppend(Observed how)
+    {
+        var first = Event(1, SceneKind.SessionStarted, new { });
+        var observed = Event(2, SceneKind.WorktreeObserved, new { worktreeProtocol = "worktree-v1",
+            Worktree = new { id = "checkout", repository = "repository", folder = "feature", branch = "feature" } }) with { How = how };
+        var port = new ReplayPort();
+        await Assert.ThrowsAsync<MindStoreException>(() => RecordingReplay.LoadRecordedAsync(port, "workspace",
+            [Record(first, ProjectionDisposition.Applied), Record(observed, ProjectionDisposition.Applied)]));
+        Assert.Empty(port.Calls);
+    }
+
     [Theory]
     [InlineData(SceneKind.RunStarted)]
     [InlineData(SceneKind.RunMemberStarted)]

@@ -24,12 +24,13 @@ public sealed class MindHost : IAsyncDisposable
     public ComposerService Composer { get; }
     private readonly EvidenceReadObservations evidenceReads;
     private readonly ClaudeSubagentObservations subagents;
+    private readonly WorktreeObservations worktrees;
     /// <summary>Bounded historical MCP response construction facts; no client-receipt or durable-replay claim.</summary>
     public EvidenceReadSnapshot EvidenceReads => evidenceReads.Snapshot();
 
-    private MindHost(WebApplication application, Uri address, ComposerService composer, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents)
+    private MindHost(WebApplication application, Uri address, ComposerService composer, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents, WorktreeObservations worktrees)
     {
-        _application = application; Address = address; Composer = composer; this.evidenceReads = evidenceReads; this.subagents = subagents;
+        _application = application; Address = address; Composer = composer; this.evidenceReads = evidenceReads; this.subagents = subagents; this.worktrees = worktrees;
     }
 
     public static async Task<MindHost> StartAsync(IMindStore store, MindHostOptions options, CancellationToken ct = default)
@@ -37,6 +38,10 @@ public sealed class MindHost : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(store);
         options.Validate();
         var sources = options.Sources.ToArray();
+        var home = options.WorktreeHome is null ? null : await WorktreeObservationBinding.DiscoverHomeAsync(options.WorktreeHome, ct).ConfigureAwait(false);
+        foreach (var source in sources.Where(source => source.WorktreeObserver is not null))
+            await source.WorktreeObserver!.ValidateAsync(home!, ct).ConfigureAwait(false);
+        var worktrees = new WorktreeObservations(store, options.Workspace, sources, home);
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = [] });
         builder.Logging.ClearProviders(); // Captured text, bearer secrets and provider exceptions never enter request logs.
         builder.WebHost.ConfigureKestrel(server =>
@@ -125,6 +130,8 @@ public sealed class MindHost : IAsyncDisposable
             var caller = Caller(context.User);
             return Results.Json(await subagents.ObserveAsync(caller, WireInput.Parse(await BodyAsync(context)), context.RequestAborted), SceneEventJson.Options);
         });
+        app.MapPost("/hooks/claude/stop", async Task<IResult> (HttpContext context) =>
+            Results.Json(await worktrees.StopAsync(Caller(context.User), WireInput.Parse(await BodyAsync(context)), context.RequestAborted)));
         app.MapPost("/checks", async (HttpContext context) =>
         {
             var caller = Caller(context.User);
@@ -145,7 +152,7 @@ public sealed class MindHost : IAsyncDisposable
         {
             await app.StartAsync(ct);
             var addresses = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
-            return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace, options.ComposerHarness), evidenceReads, subagents);
+            return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace, options.ComposerHarness), evidenceReads, subagents, worktrees);
         }
         catch { await app.DisposeAsync(); throw; }
     }
@@ -153,6 +160,9 @@ public sealed class MindHost : IAsyncDisposable
     /// <summary>Trusted application observation of positive original-root closure. Never a hook/model route or active-count heuristic.</summary>
     public Task<RecordedEvent?> ObserveSubagentRootClosedAsync(SourceRegistration observer, DateTimeOffset observedAt, CancellationToken ct = default) =>
         subagents.RootClosedAsync(observer, observedAt, ct);
+
+    /// <summary>Trusted in-process Git observation only. It neither opens another store nor issues a delivery.</summary>
+    public Task<RecordedEvent> ObserveWorktreeAsync(SourceRegistration observer, CancellationToken ct = default) => worktrees.ObserveAsync(observer, ct);
 
     private static CallToolResult McpResult(object value, bool error = false)
     {

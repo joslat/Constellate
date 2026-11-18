@@ -57,7 +57,7 @@ public static class RecordingReplay
                 throw Invalid("Recording workspace, positive sequence order or source identity is invalid.");
             if (item.Expected == ProjectionDisposition.Applied && !recognized)
                 throw Invalid("The current schema cannot restore an asserted applied projection.");
-            if (item.Expected == ProjectionDisposition.Applied && IsRun(item.Event) && item.Event.How != Observed.Observed)
+            if (item.Expected == ProjectionDisposition.Applied && (IsRun(item.Event) || item.Event.Kind == SceneKind.WorktreeObserved) && item.Event.How != Observed.Observed)
                 throw Invalid("Applied run history requires its observed normalization.");
             if (Encoding.UTF8.GetByteCount(SceneEventJson.Serialize(item.Event)) > ContractLimits.MaxIngressBytes)
                 throw new MindStoreException(MindStoreError.PayloadTooLarge, "Recording event exceeds its bound.");
@@ -74,6 +74,12 @@ public static class RecordingReplay
                 context = context with { Run = new(observed.Payload.GetProperty("Run").GetProperty("id").GetString()!,
                     observed.Kind is SceneKind.RunMemberStarted or SceneKind.RunMemberEnded
                         ? observed.Payload.GetProperty("Member").GetProperty("id").GetString() : null) };
+            if (item.Expected == ProjectionDisposition.Applied && observed.Kind == SceneKind.WorktreeObserved)
+            {
+                var checkout = observed.Payload.GetProperty("Worktree");
+                context = context with { Worktree = new(checkout.GetProperty("id").GetString()!, checkout.GetProperty("repository").GetString()!,
+                    checkout.GetProperty("folder").GetString()!, checkout.GetProperty("branch").GetString(), observed.At) };
+            }
             var recorded = await store.RecordAsync(observed, context, ct);
             ValidateReceipt(recorded, observed, MindStoreError.DataIntegrityError);
             if (!recorded.Event.At.EqualsExact(observed.At) ||

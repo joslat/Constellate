@@ -14,6 +14,8 @@ public sealed class SourceRegistration
     public bool CanUseTools { get; }
     /// <summary>Trusted opt-in observer configuration, never supplied by hook/model JSON.</summary>
     public ClaudeSubagentObserverBinding? SubagentObserver { get; init; }
+    public WorktreeObservationBinding? WorktreeObserver { get; init; }
+    public ClaudeRootStopBinding? ClaudeRootStop { get; init; }
     internal byte[] TokenHash { get; }
 
     public SourceRegistration(string token, string owner, string? session, HarnessId harness,
@@ -40,6 +42,8 @@ public sealed record MindHostOptions(string Workspace, IReadOnlyList<SourceRegis
 {
     /// <summary>Trusted owner selection for the in-process composer, never a model/protocol argument.</summary>
     public HarnessId ComposerHarness { get; init; } = HarnessId.Copilot;
+    /// <summary>Trusted existing owner's ordinary Git home; this does not attest the injected store's OS lease/path.</summary>
+    public string? WorktreeHome { get; init; }
 
     internal void Validate()
     {
@@ -51,6 +55,11 @@ public sealed record MindHostOptions(string Workspace, IReadOnlyList<SourceRegis
         if (Sources.Any(source => source.SubagentObserver is not null &&
             (source.Harness != HarnessId.ClaudeCode || source.Session is null || source.CanUseTools || source.Capabilities != EventCapabilities.None)))
             throw new ArgumentException("A subagent observer requires its own Claude root binding without tools or external event capabilities.", nameof(Sources));
+        if (Sources.Any(source => source.WorktreeObserver is not null && (source.Session is null || WorktreeHome is null)))
+            throw new ArgumentException("Checkout observations require an existing owner home and root session.", nameof(Sources));
+        if (Sources.Any(source => source.ClaudeRootStop is not null && (source.WorktreeObserver is null || source.Harness != HarnessId.ClaudeCode ||
+            source.CanUseTools || source.Capabilities != EventCapabilities.None)))
+            throw new ArgumentException("Root Stop requires a separate Claude observer credential and trusted checkout.", nameof(Sources));
         if (Sources.Select(s => Convert.ToHexString(s.TokenHash)).Distinct(StringComparer.Ordinal).Count() != Sources.Count)
             throw new ArgumentException("Every source requires a distinct bearer secret.", nameof(Sources));
         if (Sources.Where(s => s.Session is not null).GroupBy(s => s.Session!, StringComparer.Ordinal)
