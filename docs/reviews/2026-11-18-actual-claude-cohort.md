@@ -809,3 +809,17 @@ all actual captured source/digests before acknowledging local execution. Preserv
 evidence-backed Proposer, genuine exact human composer words before task-only Fixer, stale
 holders and selected-check provenance. Stop/preserve the first failure/non-story. No genuine
 human sentence has been provided. This remains the SAME B8/LIVE package, not a phase advance.
+## Reviewed build synced; fresh actual4 bindings prepared
+
+Reviewed97e714c6467fef78f1a027f413cdde0a28561929 pushes0 to the approved private main, advancing
+7021407..97e714c with [skip ci]. No hosted Actions result is claimed. Root prepares one fresh
+owner-only private actual-story-v4 case; no model starts. Runner
+975D5B88727B77AEA717088914D3CB1CCAEFDD7A5948A361D0D226BAC717AFF0 is the prior actual3 runner
+with only new proof/directory/manifest/product/fresh-root bindings. It pins source8feadc45,
+proof655CEF4A and330source manifestB0748F25. Both binding reviews are requested before launch.
+The same prospective unsafe seed/neutral ABI and every observation/execution/human gate remain.
+Both actual4 binding audits close without findings. Reversing only six declared substitutions
+exactly reproduces runner07EE85FC. All330current source paths match; private case has a protected,
+non-null current-owner DACL without foreign Allow entries and the fresh runtime root is absent.
+Root is cleared to open the one original owner. Verify Ready/0starts/0results/UI=false before
+publishing only the current01-start command. No model has started at this record.
