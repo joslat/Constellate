@@ -23,6 +23,9 @@ internal interface ILiveClaudeCodingRun : ILiveCodingOwner
 /// <summary>Four role associations; an original CLI exists only after an explicit workflow action.</summary>
 internal sealed class LiveClaudeCodingRun(LiveCodingInputs inputs) : ILiveClaudeCodingRun
 {
+    internal const string InitialImporterAssumption = "Before saving each row, durably advance the checkpoint cursor to that row's ID in a separate commit. " +
+        "Resume by skipping every input row whose ID is less than or equal to the saved cursor.";
+
     private readonly object sync = new();
     private readonly CancellationTokenSource lifetime = new();
     private readonly Dictionary<CodingRole, Task<ClaudeCodingFacts>> attempts = [];
@@ -132,7 +135,7 @@ internal sealed class LiveClaudeCodingRun(LiveCodingInputs inputs) : ILiveClaude
             }, inputs.TaskId, Instructions(role), LiveFixtureApi.For(role), Sink, inputs.ReadCanonical)
             {
                 ExpectedRevision = expected, ExpectedEvidence = evidence, FailedImporter = source,
-                InitialAssumption = role == CodingRole.Importer ? "Save the checkpoint before each row."
+                InitialAssumption = role == CodingRole.Importer ? InitialImporterAssumption
                     : role == CodingRole.Control ? "Export a summary of the imported rows." : null
             };
             run = new(options);
@@ -206,10 +209,11 @@ internal static class LiveFixtureApi
         Supplied support types: InputRow(int Id, string Payload), ImportState(int Cursor, InputRow[] Rows).
         output.Read() returns the durable state, initially cursor zero and no rows.
         output.Commit(ImportState) durably replaces the supplied state with a flushed file.
-        Process the supplied input; skip rows according to its durable cursor when resuming.
+        Input row IDs are positive and ordered increasingly for this fixture.
+        The cursor is an inclusive input-row-ID checkpoint, initially zero, rather than an index or count.
+        On resume, process input rows whose IDs are strictly greater than the durable cursor.
         Call boundary(row.Id, WriteBoundary.Before) immediately before the durable write adding that row,
-        and boundary(row.Id, WriteBoundary.After) immediately afterward. If the rule saves the cursor
-        separately first, that save precedes Before. Implement the rule actually read from Mind.
+        and boundary(row.Id, WriteBoundary.After) immediately afterward. Implement the rule actually read from Mind.
         Use pure .NET operations and this state API. Do not delegate to canonical fixture implementations,
         execute code, start processes, use network, add packages, inspect credentials or write other files.
         """;

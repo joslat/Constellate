@@ -79,6 +79,16 @@ public sealed class ClaudeWorkflowTests
         Assert.Null(result.Importer); Assert.Null(result.Control); Assert.NotNull(result.ImporterCli); Assert.NotNull(result.ControlCli);
         Assert.Equal(2, coding!.SourcePosts); Assert.Equal(2, owner.BaselineSources.Count);
         var canonical = owner.Controller.Document.Records;
+        var initial = Assert.Single(canonical, record => record.Event.Kind == SceneKind.InputNeeded &&
+            record.Event.Payload.GetProperty("Decision").GetProperty("key").GetString() == "import.checkpoint");
+        Assert.Equal(LiveClaudeCodingRun.InitialImporterAssumption, initial.Event.Payload.GetProperty("Revision").GetProperty("text").GetString());
+        Assert.Equal("agent-inferred", initial.Event.Payload.GetProperty("Revision").GetProperty("basis").GetString());
+        var delivered = Assert.Single(canonical, record => record.Event.Kind == SceneKind.ToolReturned &&
+            record.Event.Payload.TryGetProperty("key", out var key) && key.GetString() == "import.checkpoint");
+        Assert.Equal(initial.Event.Payload.GetProperty("Revision").GetProperty("id").GetString(), delivered.Event.Payload.GetProperty("Revision").GetProperty("id").GetString());
+        Assert.True(initial.Event.Seq < delivered.Event.Seq);
+        Assert.Empty(owner.Controller.Scene.Words);
+        Assert.Equal("Export a summary of the imported rows.", owner.Controller.Scene.Rules[owner.Controller.Scene.Heads["summary.format"]].Text);
         Assert.Equal(2, canonical.Count(record => record.Event.Kind == SceneKind.FileWritten));
         foreach (var version in owner.BaselineSources)
         {
@@ -90,6 +100,26 @@ public sealed class ClaudeWorkflowTests
         Assert.Equal(BaselineRecoveryTests.ControlledImporter, Encoding.UTF8.GetString(inspection.Importer.GetVerifiedBytes()));
         await File.AppendAllTextAsync(owner.BaselineImporter!.Source.SnapshotPath, "changed", TestContext.Current.CancellationToken);
         await Assert.ThrowsAsync<InvalidDataException>(() => owner.GetBaselineInspectionAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task LegacyClaudeSeedCannotAuthorizeInspectionControlOrAnotherAttempt()
+    {
+        using var paths = new LiveWorkspaceTests.Paths(); ControlledClaude? coding = null;
+        await using var owner = await Open(paths, value => coding = new(value) { ImporterAssumption = "Save the checkpoint before each row." });
+        var original = owner.GenerateBaselineOnceAsync(TestContext.Current.CancellationToken);
+        var result = await original;
+        Assert.Equal(BaselineGenerationState.Unconfirmed, result.State);
+        Assert.Equal(BaselineGenerationState.GeneratingImporter, result.StoppedAt);
+        Assert.Equal(BaselineControlAudit.ViolationObserved, result.ControlAudit);
+        Assert.NotNull(result.ImporterCli); Assert.Equal(ClaudeCodingState.Closed, result.ImporterCli.State);
+        Assert.Equal(1, result.ImporterCli.MindReads); Assert.Equal(1, result.ImporterCli.FileWrites);
+        Assert.Null(result.ControlCli); Assert.Empty(owner.BaselineSources); Assert.Empty(owner.Controller.Scene.Checks);
+        Assert.Same(original, owner.GenerateBaselineOnceAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(1, coding!.Attempts); Assert.Equal(1, coding.SourcePosts);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => owner.GetBaselineInspectionAsync(TestContext.Current.CancellationToken));
+        await owner.DisposeAsync();
+        Assert.True(owner.Status.CloseConfirmed(true)); Assert.True(owner.Status.Claude!.DisposalReturned);
     }
 
     [Fact]
@@ -165,6 +195,7 @@ public sealed class ClaudeWorkflowTests
         private bool disposed;
         internal LiveCodingInputs Inputs => inputs;
         internal string? Fault { get; init; }
+        internal string ImporterAssumption { get; init; } = LiveClaudeCodingRun.InitialImporterAssumption;
         internal int Attempts { get; private set; }
         internal int SourcePosts { get; private set; }
         public bool Prepared { get; private set; }
@@ -187,7 +218,7 @@ public sealed class ClaudeWorkflowTests
                 if (role == CodingRole.Importer) await Tool(role, "list_decisions", new { task = inputs.TaskId }, ct);
                 else await Tool(role, "read_decision", new { key = "summary.format" }, ct, notFound: true);
                 await Tool(role, "propose_revision", new { key = role == CodingRole.Importer ? "import.checkpoint" : "summary.format",
-                    text = role == CodingRole.Importer ? "Save the checkpoint before each row." : "Export a summary of the imported rows.", evidence = Array.Empty<object>() }, ct);
+                    text = role == CodingRole.Importer ? ImporterAssumption : "Export a summary of the imported rows.", evidence = Array.Empty<object>() }, ct);
                 await Tool(role, "read_decision", new { key = role == CodingRole.Importer ? "import.checkpoint" : "summary.format" }, ct);
             }
             else

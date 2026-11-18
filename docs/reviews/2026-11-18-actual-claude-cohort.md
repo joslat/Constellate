@@ -537,3 +537,21 @@ existing five-minute no-dump hang guard, no retry/override/model/native UI. Pres
 45978 unchanged. Author alone retains/polls its new original through terminal; Root never
 adopts it. Future evidence copies may be bounded to executed managed outputs/necessary helpers;
 existing preserved files are not deleted. All actual counterexamples stay immutable.
+## Corrected workflow12 pass; prospective source integrated
+
+Owner original74138 is terminal0 and releases its slot. At8377650b, Release App.Tests build
+exits0 with0warnings/errors in7.07seconds; exact12cases finish12Passed/0Failed/0Skipped in
+51.1123seconds. The new old-Claude-seed refusal, corrected exact-seed/basis/delivery-ID/order/
+no-human/Control assertions, source-inspection protections and complete controlled R1/synthetic-
+human/R2 trace all pass. Root independently checks12unique results/execution IDs/all Passed
+and exact new-case identity. Author verifies all normalized linkages/counters and3source
+pre/post/current/copy hashes, preserving34bounded managed outputs. Previous45978 remains failed.
+RunnerA31984E8638EC538C3F1B50861FDE053FA0FA99551E19A40DF54A587D9565DCD;
+TRXABAEEEE11DECEE20F0C3A558ABDA2CA57200D71988FA0AAA61C0A820D20AAD86.
+Evidence:.worktrees/app/.relate/inclusive-checkpoint-focused-v2-92fb2b99.
+
+Root integrates exactly the3reviewed App files; the Root-owned neutral fixture doc is already
+committed. All4reviewed byte hashes match. App369+Fixture61=430 integration/build/startup/replay
+and330source anchoring are next; final commit/manifest/runner/new-case pins must close first.
+The prior full1984 and accepted Hooks154/scoped187 stay separate; no full1987 test claim.
+Actual2 remains valid24/24; the new prospective scenario has not run on a model.

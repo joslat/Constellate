@@ -36,7 +36,9 @@ internal static class BaselineEvidence
         ClaudeCodingFacts? cli = null)
     {
         var key = role == CodingRole.Importer ? "import.checkpoint" : "summary.format";
-        var assumption = role == CodingRole.Importer ? "Save the checkpoint before each row." : "Export a summary of the imported rows.";
+        var assumption = role == CodingRole.Importer
+            ? harness == HarnessId.ClaudeCode ? LiveClaudeCodingRun.InitialImporterAssumption : "Save the checkpoint before each row."
+            : "Export a summary of the imported rows.";
         if (head.Key != key || head.Head.Basis != "agent-inferred" || head.Head.Text != assumption || !head.Head.IsHead)
             throw new BaselineEvidenceException(BaselineControlAudit.ViolationObserved);
         if (records.Any(record => record.Event.Payload.TryGetProperty("Interaction", out _)))
