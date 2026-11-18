@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "sourceFingerprint": "90acbecfba8a8545799d6b758ad444d50e1b145aeb908852dd8d3664a73e30b6",
-  "updatedAt": "2026-11-18T04:17:56.4385957+00:00",
+  "updatedAt": "2026-11-18T04:22:41.6231892+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 accepted; headless actual-cohort entry is being built.",
   "summary": "The verified Windows baseline remains1,962/0/0. Both reviews clear the B8 protocol. The App owner is implementing the narrow explicit headless entry and controlled tests, reusing the existing workflow and composer. It retains one owner across source inspection and genuine human input; no new runtime or actual cohort session is authorized yet. LIVE, availability, portable B7 and native/manual UI remain open.",
@@ -1220,6 +1220,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Headless cohort draft adds controlled coverage",
+      "detail": "The isolated App draft contains the opt-in entry, two cohort files and controlled helper reuse. Nineteen candidate cases cover options, command validation/immutability, pause cancellation/close and one real Host/Relate/check flow with synthetic source/words. Nothing has run; final source freeze/counts and both source reviews remain. Main baseline stays1962/0/0."
+    },
     {
       "title": "Reviewed C15 checkpoint pushed to private main",
       "detail": "Push succeeds atc511dae to the already approved private joslat/Constellate main branch. The HEAD contains[skip ci] while hosted Actions allowance is exhausted. Local1962-test proof remains the current Windows checkpoint; no hosted/other-platform result is claimed. B8 code remains isolated and in progress."
