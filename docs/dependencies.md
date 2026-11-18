@@ -17,16 +17,22 @@ flowchart LR
     C17 --> D13[D13: bands and selection]
     A10 --> B11[B11: trusted roots and Stop notification]
     C17 --> B11
-    B11 --> C11[C11: actual two-session Stop to read]
-    D13 --> C11
+    B11 --> C18[C18: public native helper review]
+    B11 --> C19[C19: bounded controller preparation]
+    D13 --> C19
+    C18 -. API ready for checks .-> C19
+    C18 --> C11[C11: actual two-session Stop to read]
+    C19 --> C11
     C11 --> Exit[Worktree phase integration and two reviews]
     Exit --> Later[Other-harness phase]
 ```
 
 One home-store owner/Host/lease serves both checkouts. Stop only requests a real rule read;
 notification alone cannot create a delivery or clear stale state. C17, A10 and D13 are accepted;
-B11 is also accepted after current55-case integration and both reviews. C11 native adapter/
-qualification is active; worktree model execution has not begun. The HTML tracker uses
+B11 is also accepted after current55-case integration and both reviews. C18 is accepted after
+current fullHooks251 and both reviews. C19 compilation/proxy/zero-model checks are active;
+C11 actual qualification remains planned. The dotted API-readiness edge is now satisfied.
+Worktree model execution has not begun. The HTML tracker uses
 these same task predecessors. Acceptance of any one component does not close the phase.
 
 ## Why A can still have open work

@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "f5bf5cdc55a760bceacb39edfb306ebf26b1fb87eadc1e5b1b6906eb7f1682e7",
-  "updatedAt": "2026-11-18T12:49:56.3250566+00:00",
+  "sourceFingerprint": "c23dbdcac99dc7f63284f9f5ee98178162fe6b26b44013edafa5e0bd395d34f4",
+  "updatedAt": "2026-11-18T13:16:19.3607311+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Worktree backend and bands accepted; native adapter is next.",
-  "summary": "C17/A10/D13/B11 are accepted at6f255f1. Current Host55 real-Git/Relate/MCP cases, clean build, authored replay and both reviews pass after receipt repair. C11 now implements the opt-in native Stop adapter; two actual model roots wait for reviewed bounded launch preparation. Later phases remain gated.",
+  "headline": "Native helper accepted; controller zero-model checks next.",
+  "summary": "C17/A10/D13/B11/C18 are accepted. Current full recorder251, clean build and authored replay pass after cancellation repair. C19 compiles and exercises proxy/production helper/MCP with zero models; actual C11 and final phase audits remain planned.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -177,14 +177,14 @@
   ],
   "next": [
     {
-      "task": "C11",
-      "title": "Implement and qualify the native Stop adapter",
-      "reason": "B11 and D13 passed. Build/test/review the opt-in helper, then qualify two normal-model roots with controlled rule change and actual MCP replacement receipts. No provider run has started."
+      "task": "C19",
+      "title": "Verify and review the bounded controller",
+      "reason": "Compile against accepted C18, run synthetic proxy and zero-model real fixture checks, then close both independent source/evidence reviews."
     },
     {
-      "task": "C12",
-      "title": "Keep the next harness phase planned",
-      "reason": "Other-harness implementation waits until actual native worktree Stop/read, current App integration and both final phase audits pass."
+      "task": "C11",
+      "title": "Run the reviewed two-root provider qualification",
+      "reason": "Only after C19 passes: one bounded normal-model attempt, real Stop-to-MCP receipts, App/stale-state proof and owned cleanup. No grant exists yet."
     }
   ],
   "tracks": [
@@ -528,8 +528,8 @@
       "summary": "C15 technical/current-Windows is accepted: AHP585/Hooks152 within1962, both final reviews, controlled four-role coverage and prior actual983-byte writer proof. Actual four-session capture follows in B8; whole LIVE and later full harness support remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Final technical evidence review closed: all1962 linked results,327 stable source files, startup/authored replay and prior actual writer satisfy C15. No actual human/four-session or whole-track acceptance.",
-        "design": "Final technical design/evidence review closed with no required findings. Harness authority, receipt reuse and owned cleanup remain coherent. Availability incident and actual cohort/native UI/portable obligations stay open.",
+        "correctness": "C18 cancellation finding closed by both audits; current integrated fullHooks251 passes. C19 controller preparation/zero-model evidence and its two reviews are pending; actual C11 provider run remains planned.",
+        "design": "Opt-in adapter accepted without remaining findings; existing checkpoint/sub-agent paths preserved. Controller ownership/barrier/native evidence and full worktree phase remain open.",
         "report": "reviews/2026-11-17-claude-capture.md"
       },
       "tasks": [
@@ -689,13 +689,13 @@
         {
           "id": "C11",
           "title": "Parallel sessions in worktrees",
-          "status": "active",
-          "detail": "Prerequisites C17/A10/D13/B11 accepted. Implement/test/review explicit opt-in native Stop helper/profile first, preserving hook-disabled checkpoint paths. Then bounded two-root Sonnet-low qualification: controlled rule change, actual Stop-to-MCP receipts, two bands, stale transitions and owned cleanup. No provider run or actual-run grant yet.",
+          "status": "planned",
+          "detail": "Actual provider qualification waits for accepted helper C18 and reviewed zero-model controller C19. Then two normal-model roots, controlled change, native Stop and real MCP replacement receipts, two App bands/stale transitions, cleanup and both final phase audits. No provider run started.",
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [
-            "B11",
-            "D13"
+            "C18",
+            "C19"
           ],
           "requiresGate": "subagents"
         },
@@ -775,6 +775,37 @@
           "dependsOn": [
             "C16",
             "D12"
+          ],
+          "requiresGate": "subagents"
+        },
+        {
+          "id": "C18",
+          "title": "Review and accept the native root Stop helper",
+          "status": "done",
+          "detail": "Accepted91a7693 after both reviews close EOF cancellation fix; exact-source83 affected and Root current fullHooks251/0/0,251uniqueIDs, five stable paths, solution build0warnings/errors24.83s and authored no-UI replay21/24 pass. Public helper ready; no provider/model/GUI run.",
+          "phase": "collaboration",
+          "evidence": [
+            "contract-decisions-worktree-stop.md",
+            "tracks/C-worktree-sessions.md",
+            "reviews/2026-11-18-worktree-native-adapter.md"
+          ],
+          "dependsOn": [
+            "B11"
+          ],
+          "requiresGate": "subagents"
+        },
+        {
+          "id": "C19",
+          "title": "Prepare the bounded two-root qualification controller",
+          "status": "active",
+          "detail": "Build and zero-process proxy self-test pass. First synthetic dry flow reached real MCP R1/two reads and controlled stale2, then failed before proxy start with Win32Exception; invalid custom cleanup event origins also need correction. Owner is fixing only private setup and preserving facts; OS error code was not captured, so no cause is claimed. No model/grant/live handle; reviews still pending.",
+          "phase": "collaboration",
+          "evidence": [
+            "tracks/C-worktree-sessions.md"
+          ],
+          "dependsOn": [
+            "B11",
+            "D13"
           ],
           "requiresGate": "subagents"
         }
@@ -1369,6 +1400,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "C18 native helper accepted on current full recorder suite",
+      "detail": "Main91a7693: both review findings closed, full251/0/0, five stable source paths, clean build and authored replay. C19 receives zero-model runtime lease; no actual model grant."
+    },
+    {
+      "title": "Native work split into explicit review/preparation/live steps",
+      "detail": "C18 tracks public helper and its cancellation finding; C19 tracks private controller and zero-model/source checks; C11 is the later actual provider run. No hidden live execution or routine user approval is needed."
+    },
     {
       "title": "B11 accepted; C11 native adapter starts",
       "detail": "Main6f255f1 passes Root55/current real Git-Relate-MCP, nine stable source paths, solution build0warnings/errors and authored replay. Both reviews close receipt/timing findings. Provider work still waits for native adapter/controller review and zero-model checks under standing authority."
@@ -3812,7 +3851,7 @@
       "title": "Parallel worktrees",
       "state": "active",
       "tracks": "A / B / C / D",
-      "reason": "C17/A10/D13/B11 accepted. Current Host55, Store250, App58, original-recording compatibility and both component reviews pass. C11 native hook adapter now active; actual two-root provider qualification and final phase audits remain. Later additions stay gated.",
+      "reason": "Contracts, persistence, bands, Host and native helper C18 accepted. C19 zero-model/controller review is active; actual C11 and final worktree phase audits remain planned. Later additions stay gated.",
       "dependsOn": [
         "subagents"
       ]

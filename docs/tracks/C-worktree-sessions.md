@@ -79,8 +79,11 @@ or child-stop steering is added. No native support or completion follows from th
 ## C11 native package, after B11 acceptance
 
 C17/A10/D13/B11 are accepted; [B11 evidence](../reviews/2026-11-18-worktree-host.md) is on
-product source6f255f1. C11 now implements the explicit opt-in Claude root Stop helper/profile and
-tests before any provider run. Preserve the older hook-disabled checkpoint launcher/protocol.
+product source6f255f1. [C18](../reviews/2026-11-18-worktree-native-adapter.md) is accepted on
+source91a7693 after current fullHooks251 and both reviews. C19 may compile and run the bounded
+private controller's proxy/zero-model checks against that API. C11's actual provider run still
+waits for controller reviews and preparation. Preserve
+the older hook-disabled checkpoint launcher/protocol.
 Normalize actual callbacks to WT2; match native root and configured working directory, retain
 no assistant words/transcript paths, send once, and print only validated hook response JSON.
 Use exec-form command/args and existing owner-only file/security patterns. No shell interpolation,
