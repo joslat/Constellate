@@ -48,6 +48,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
 
         var sessions = scene.Sessions.Values.Where(session => !scene.Runs.Members.ContainsKey(session.Id)).OrderBy(session => session.Started).ToArray();
         var positions = SessionPositions(context, sessions);
+        var clockBottoms = new Dictionary<string, double>(StringComparer.Ordinal);
 
         foreach (var delivery in scene.Deliveries)
         {
@@ -114,26 +115,44 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
                 Shape(context, Hexagon(x, sessionY, size + 6), null, identity, 1);
             Text(context, HarnessPresentation.Monogram(session.Harness), x - (live ? 9 : 7), sessionY - (live ? 8 : 6), live ? 12 : 9, Night.Text, weight: FontWeight.SemiBold);
             if (stale.Contains(session.Id)) Badge(context, "worked from R1", x + 22, sessionY - 36, Night.Amber);
-            var labelOffset = live ? 22 : 0;
+            var roleText = FormatText(session.Role ?? "role not reported", 12, Night.Secondary, width: 170);
+            var clockText = FormatText(ReplayTime.Short(session.Started) + (session.Ended is null ? " · end not reported" : " to " + ReplayTime.Short(session.Ended.Value)), 10, Night.Muted, mono: true);
+            var snapshotText = scene.Worktrees.Bands.Count == 0 ? null : FormatText(
+                scene.Worktrees.Sessions.GetValueOrDefault(session.Id)?.Caption ?? "Worktree not reported", 9, Night.Secondary, width: 195, singleLine: true);
+            double labelOffset = live ? 22 : 0;
+            var clockOffset = Math.Max(72, 51 + roleText.Height + 2);
+            if (snapshotText is not null)
+            {
+                // Keep the complete visible label stack above the existing file ring. A wrapped
+                // live role may use the spare gap below its halo; short-role geometry is unchanged.
+                var bottom = Math.Max(112, clockOffset + labelOffset + clockText.Height + 1) + snapshotText.Height;
+                labelOffset = Math.Max(0, labelOffset - Math.Max(0, bottom + 3 - 139));
+            }
+            var clockY = sessionY + clockOffset + labelOffset;
+            var clockBottom = clockY + clockText.Height; clockBottoms[session.Id] = clockBottom;
             Target(new Rect(x - 44, sessionY - 44, 88, 144), session.Id);
             Text(context, session.Id.Replace('-', ' '), x - 75, sessionY + 29 + labelOffset, 14, Night.Text, width: 170, weight: FontWeight.SemiBold, singleLine: true);
-            Text(context, session.Role ?? "role not reported", x - 75, sessionY + 51 + labelOffset, 12, Night.Secondary, width: 170);
-            Text(context, ReplayTime.Short(session.Started) + (session.Ended is null ? " · end not reported" : " to " + ReplayTime.Short(session.Ended.Value)),
-                x - 62, sessionY + 72 + labelOffset, 10, Night.Muted, true);
-            if (scene.Worktrees.Bands.Count > 0)
+            context.DrawText(roleText, new(x - 75, sessionY + 51 + labelOffset));
+            context.DrawText(clockText, new(x - 62, clockY));
+            if (clockOffset > 72) Target(new Rect(x - 75, sessionY + 51 + labelOffset, 195, clockBottom - sessionY - 51 - labelOffset), session.Id);
+            var artifactTargetTop = 411 + trailOffset;
+            if (snapshotText is not null)
             {
-                Text(context, scene.Worktrees.Sessions.GetValueOrDefault(session.Id)?.Caption ?? "Worktree not reported",
-                    x - 75, sessionY + 112, 9, Night.Secondary, width: 195, singleLine: true);
-                Target(new Rect(x - 75, sessionY + 108, 195, 22), session.Id);
+                var snapshotY = Math.Max(sessionY + 112, clockBottom + 1);
+                context.DrawText(snapshotText, new(x - 75, snapshotY));
+                artifactTargetTop = Math.Max(artifactTargetTop, snapshotY + snapshotText.Height + 2);
+                var snapshotTargetBottom = Math.Min(snapshotY + 18, artifactTargetTop - 1);
+                Target(new Rect(x - 75, snapshotY - 4, 195, snapshotTargetBottom - snapshotY + 4), session.Id);
             }
 
             foreach (var artifact in scene.Artifacts.Values.Where(file => file.Session == session.Id))
             {
                 var pathBrush = selectedPath.Contains(artifact.Id) ? Night.Text : stale.Contains(session.Id) ? Night.Amber : Night.Secondary;
-                Line(context, new Point(x, sessionY + (scene.Worktrees.Bands.Count > 0 ? 140 : 96 + labelOffset)), new Point(x, 419 + trailOffset), pathBrush, highlighted ? 2 : 1);
+                var trailStart = Math.Min(419 + trailOffset, Math.Max(sessionY + (scene.Worktrees.Bands.Count > 0 ? 140 : 96 + labelOffset), clockBottom + 4));
+                Line(context, new Point(x, trailStart), new Point(x, 419 + trailOffset), pathBrush, highlighted ? 2 : 1);
                 context.DrawEllipse(Night.Ground, new Pen(pathBrush, 1.5), new Point(x, 427 + trailOffset), 8, 8);
                 Text(context, artifact.Id, x + 17, 419 + trailOffset, 10, Night.Secondary, true, width: 180, singleLine: true);
-                Target(new Rect(x - 12, 411 + trailOffset, 210, 32), artifact.Id);
+                Target(new Rect(x - 12, artifactTargetTop, 210, 443 + trailOffset - artifactTargetTop), artifact.Id);
                 foreach (var check in scene.Checks.Values.Where(check => check.Artifact == artifact.Id))
                 {
                     Line(context, new Point(x, 436 + trailOffset), new Point(x, 485 + trailOffset), pathBrush, highlighted ? 2 : 1);
@@ -153,7 +172,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
                 var siblings = groups.ToArray();
                 var selected = controller.SelectionKind == ReplaySelectionKind.ObservedMember && controller.Selection is { } memberId
                     ? scene.Runs.Members.GetValueOrDefault(memberId)?.GroupId : controller.SelectionKind == ReplaySelectionKind.ObservedRun ? controller.Selection : null;
-                RunTray(context, siblings.FirstOrDefault(group => group.Id == selected) ?? siblings[0], rootX, siblings);
+                RunTray(context, siblings.FirstOrDefault(group => group.Id == selected) ?? siblings[0], rootX, siblings, clockBottoms[groups.Key]);
             }
         if (PathGuidance is { } guidance)
             Text(context, guidance, 70, SceneHeight - 10, 11, Night.Muted);
@@ -170,7 +189,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         if (controller.LedgerSelection == rule.Id) Shape(context, Diamond(x, y, 21), null, Night.Text, 1.5);
         Target(new Rect(x - 26, y - 28, 360, 68), rule.Id);
     }
-    private void RunTray(DrawingContext context, ObservedGroupNode group, Point root, IReadOnlyList<ObservedGroupNode> siblings)
+    private void RunTray(DrawingContext context, ObservedGroupNode group, Point root, IReadOnlyList<ObservedGroupNode> siblings, double clockBottom)
     {
         // The original artifact/check trail has priority. A dense canvas keeps group access in
         // the root Inspector/timeline rather than placing an opaque panel over provenance.
@@ -187,8 +206,9 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         if (available.Length == 0) return;
         var bounds = available[0]; var x = bounds.X; _trayBounds.Add(bounds);
         var identity = HarnessPresentation.Brush(group.Harness, controller.Scene);
-        Line(context, new(rootX, y - 2), new(x + 93, y - 2), identity, dashed: true);
-        Line(context, new(x + 93, y - 2), new(x + 93, y), identity);
+        var associationY = Math.Max(y - 2, clockBottom + 2);
+        Line(context, new(rootX, associationY), new(x + 93, associationY), identity, dashed: true);
+        Line(context, new(x + 93, associationY), new(x + 93, y), identity);
         context.DrawRectangle(Night.Panel, new Pen(controller.SelectionKind == ReplaySelectionKind.ObservedRun && controller.Selection == group.Id ? Night.Text : Night.Line, 1),
             bounds, 6, 6);
         Text(context, group.Members.Count == 0 ? "OBSERVER · NO CHILD STARTS" : "OBSERVED SUB-AGENTS", x + 8, y + 7, 9, Night.Secondary, width: width - 16);
@@ -253,12 +273,15 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         .Select(i => new Point(x + r * Math.Cos(i * Math.PI / 3), y + r * Math.Sin(i * Math.PI / 3))).ToArray();
     private static void Text(DrawingContext context, string value, double x, double y, double size, IBrush brush,
         bool mono = false, double width = 900, FontWeight? weight = null, bool singleLine = false)
+        => context.DrawText(FormatText(value, size, brush, mono, width, weight, singleLine), new Point(x, y));
+    private static FormattedText FormatText(string value, double size, IBrush brush,
+        bool mono = false, double width = 900, FontWeight? weight = null, bool singleLine = false)
     {
         var text = new FormattedText(value, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
             new Typeface(mono ? Night.Mono : Night.Inter, weight: weight ?? FontWeight.Normal), size, brush)
         { MaxTextWidth = width, MaxTextHeight = 44, Trimming = TextTrimming.CharacterEllipsis };
         if (singleLine) text.MaxLineCount = 1;
-        context.DrawText(text, new Point(x, y));
+        return text;
     }
     private static void Badge(DrawingContext context, string text, double x, double y, IBrush mark)
     {
