@@ -149,3 +149,21 @@ shape and SAME-classifier assertions, and keep private-parent checks. Add fixed 
 milestones or preserve primary error plus cleanup failure so a subsequent failure is unambiguous.
 No raw path/SID/descriptor/error/words output or generic framework. Freeze/re-review before a
 new same22-case grant. All earlier RED cases stay unchanged; actual cohort remains unstarted.
+## Fixture restoration repair and focused re-verification
+
+Fixture-only commit05aed122195b7f4acf211b4290ac2a97176e272d changes exactly one test file
+(23insertions/6deletions). It captures original Access descriptor bytes and constructs a fresh
+DirectorySecurity/FileSecurity from those bytes for restoration. Installed-NULL shape, SAME
+production rejection, empty receipt and unchanged private-parent assertions remain. Six fixed
+safe installed/rejected/restored milestones make the next outcome observable; output failures
+cannot bypass cleanup. Both independent changed-source reviews close with no required findings.
+Production and22-case count are unchanged; Root verifies test hash18A551669539C660E23BCD90A77CCBAFF8C2B87762A36A2EB91787E05BA68188
+and all other5 hashes. Source freezev5 is private; broader368/1984/330 are still unrun.
+
+Root grants ONE fresh normal-owner Release App.Tests build without restore, followed only by
+the same22LiveCohortTests with no rebuild/restore/retry/scheduling/deadline override, normal
+console, unique TRX and existing five-minute no-dump hang guard. The App owner retains and
+polls its original handle through terminal; Root never adopts it. Preserve all previous RED
+leaves. Verify all22 identities, six stable source hashes and both Windows milestone sequences.
+No full suite, actual model or native UI is authorized by this focused grant. A pass would
+establish these controlled requirements, not genuine human origin or the actual four-role story.

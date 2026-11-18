@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "c3efe8a0f38727bca66282b8e7657f51dbe97897d82e1ca05434c237db0a2f3f",
-  "updatedAt": "2026-11-18T04:53:39.6706486+00:00",
+  "sourceFingerprint": "849f6826f3f5726b676f1987b67ec89aafec0d917a52f0bfdd859a82bb87057a",
+  "updatedAt": "2026-11-18T04:58:45.5817869+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "B8 focused result:20pass;2ACL cleanup failures under repair.",
-  "summary": "The first executed B8 scope finishes20passed/2failed/0skipped after a clean build. The complete controlled workflow and cancellation cases pass, but two Windows ACL tests fail in restoration assertions that may mask earlier failures. Privacy runtime proof remains unconfirmed. Owned test-cleanup repair is assigned; Main1962 and the unopened actual cohort remain distinct.",
+  "headline": "B8 ACL fixture repair reviewed; focused verification next.",
+  "summary": "Both independent reviews close the one-file ACL restoration repair at05aed122. Production remains unchanged. One fresh build and the same22 focused cases are authorized; the retained20/2 result is not replaced. Main1962 remains the complete baseline; no actual cohort has started.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -143,7 +143,7 @@
     {
       "task": "B8",
       "title": "Complete the actual first-Claude four-session checkpoint loop",
-      "reason": "C15 is accepted. Prepare and review the bounded actual first-Claude cohort, then execute its four real roles with genuine exact composer words and inspected source/check evidence. This remains the SAME live phase; only its complete accepted story unlocks additions."
+      "reason": "Verify the same22 focused cases and both Windows installed/rejected/restored milestone sequences; integrate only on a complete pass, then verify the full solution before actual sessions."
     },
     {
       "task": "C12",
@@ -395,7 +395,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "Focused22cases execute20pass/2fail: full controlled flow passes; two Windows NULL-DACL restoration assertions fail and may mask body results. Owner repairs owned ACL restoration/diagnostics; privacy runtime proof and broader1984 integration remain pending. No actual cohort/model/UI.",
+          "detail": "Fixture-only05aed122 repairs ACL restoration and adds fixed milestones; both source reviews closed. Fresh same22 checks granted; prior20/2 retained. Broader1984 integration and actual four-role story remain pending.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
@@ -1221,6 +1221,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "B8 fixture repair passes both source reviews",
+      "detail": "One-file05aed122 uses fresh original ACL descriptors and fixed safe milestones; one fresh same22-case verification granted. Prior20/2 and both build failures remain retained."
+    },
     {
       "title": "B8 controlled workflow passes; ACL test cleanup fails",
       "detail": "Owner27543 terminal1:20passed/2failed/0skipped. Both failures occur during NULL-DACL restoration assertions, so body proof is not inferred. Controlled complete flow passes17s; no actual model/UI. Fresh-descriptor fixture restoration and clear fixed-stage diagnostics are assigned before refreeze/re-review."
