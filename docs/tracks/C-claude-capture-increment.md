@@ -109,3 +109,20 @@ and its later frozen-recording obligations; its whole task is not completed by t
 Only acceptance of this full cohort closes the LIVE phase and unlocks later additions. C15-done
 does not mean live/story/all-harness acceptance. Full portable B7 and release/native/manual claims
 remain open. A real counterexample reopens affected acceptance. No date or core requirement is cut.
+
+## Current integration repair: observed Git timeouts
+
+The fresh integrated68007 run is terminal1957passed/2failed/0skipped; all346 App tests and
+all recorder tests pass, while two Store cases cancel at the production Git process-wait
+boundary despite the observed four-worker policy. Replay did not run. All324 source hashes
+and copies remain stable. This keeps C15 technical acceptance open; the policy is no reliability
+guarantee and the earlier failure causes remain unproved.
+
+The next owned Store increment adds only safe timeout-stage observations to the actual process
+helper. Preserve its signature, deadlines, cancellation, original failure and owned joins.
+Record bounded monotonic Start/failure/cleanup observations, original task states and the
+existing process-exit/stop facts; omit raw paths, arguments, output and messages. Test-only
+failure formatting targets the two failed cases, with its limited scope explicit. Controlled
+actual-method cancellation/cleanup and safe-format checks, two source reviews and fresh frozen
+workload evidence precede further acceptance. No blind timeout, retry, another cap or successor
+cohort is authorized by this diagnostic step. Follow the capture review record for exact scope.

@@ -1033,3 +1033,21 @@ current inventory and Store intervals. It exits0 with Outcome=verified-failure, 
 not used to accept this failed run. Original/failure evidence stays retained. App's correction
 passes its full346 suite, but policy/C15 acceptance remains withheld. Reviewers assess the
 smallest safe diagnostic for actual production timeout stage; no new runtime/edit/retry begins.
+Both independent diagnostic-scope reviews close with no required objection. Next increment
+observes the ACTUAL ProcessAsync boundary, retaining its six-parameter API, five-second-before-
+Start budget, bounds/arguments/environment, caller cancellation, original exception/bare rethrow
+and all owned kill/reap/drain behavior. Name the original exit task and collect a single fixed,
+bounded record: monotonic synchronous-Start entry/return and failure/cleanup observations,
+caller/deadline flags, original task states, the existing pre-kill HasExited observation,
+stop-request fact and positively observed settled exit code. Missing values remain nullable;
+no raw paths/argv/environment/input/output/error strings or metadata query inside the budget.
+Best-effort attachment to the original error and failure-only test formatting cannot mask it
+or bypass cleanup. Flags/task states establish no timer-firing time, EOF or ThreadPool cause.
+
+Root assigns a fresh owned Store branch from Main725f6f5, preserving8f5659af and older branches,
+to store_process_observations. Only Store source/tests change. Two targeted failed-Fact wrappers
+render the known safe record after process cleanup; another case can remain unreported. Small
+actual-method deadline/caller-cancel/cleanup and safe-format/absent-field coverage precedes a
+fresh freeze, both independent source reviews, explicit serialized runtime grant and fresh
+same-workload evidence. No runtime is currently active or granted. This adds observability,
+not an asserted repair or new product framework. Actual four-session work remains inactive.

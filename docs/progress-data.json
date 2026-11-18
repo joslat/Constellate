@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "f5343e48bc4005d51dc9a474bff0a624b864b28676aefe91dd1a439b1ffd52e7",
-  "updatedAt": "2026-11-18T02:41:58.6164941+00:00",
+  "sourceFingerprint": "7c0e8ec2caf35cd0e641007ee447e90dcbc8d1d4854e6f5978cce826d936d0c7",
+  "updatedAt": "2026-11-18T02:45:08.0511164+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Complete run:1,957 passed;2 Store timeouts remain.",
-  "summary": "Original68007 is terminal1: all11 suites finish1,957passed/2failed/0skipped. Store213/2 fails at the Git process-wait boundary despite observed4workers; App346 and all other suites pass. Root verifies all1,959 linked identities and324 unchanged source files/copies. Restore/build/startup passed; replay did not run. C15 stays open while narrow timeout diagnostics are reviewed; actual four-session work remains inactive.",
+  "headline": "Diagnosing two Store process timeouts.",
+  "summary": "The full Windows run finished1,957passed/2failed/0skipped; App346 and both recorders pass. Two Store Git waits cancel under the unchanged five-second budget, with their precise delay still unknown. Both reviews approve narrow safe timing/task-state diagnostics in the actual runner; implementation is active, no new runtime yet. Source hashes are stable and replay remains unrun. C15 stays open before the actual human/four-session cohort.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -652,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Root68007TERMINAL1:1957/2/0;Store213/2 productionGitcancelsdespiteeffective4. Allother1744passincludingApp346/AHP585/Hooks152. 1959linkedidentities/324anchoredsourcecopiesstable;restore/build/startup0,replayunrun. Appcorrection passes;Storepolicy/C15held. Narrowtimeoutstage diagnosisnext;actualcohortinactive.",
+          "detail": "68007terminal1957/2/0:Store213/2Gitwaitcancels despiteeffective4;App346+other1744pass,324sourcecopiesstable,replayunrun. Precise timeoutstage unknown. Both reviewsapprove narrowactualrunner diagnostics;Storeownerimplements safeobservations/2targetedfailurewrappers/controlledtests beforefreeze/reviews/runtime. C15held;actualcohortinactive.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Actual process-boundary diagnostics approved; implementation starts",
+      "detail": "Both scope reviews clear bounded observation only:original6parameterAPI/5s-beforeStart/deadlines/ct/barethrow/ownedjoins retained;fixedsafe Start/failure/cleanup/taskstate/existingHasExited facts attachedbest-effort. Twofailure-onlyFactwrappers+smallactualmethod/format tests;othercasesmayremainunreported. FreshownedStorebranch preserves8f5659af;no runtimegrant. No cause/fix claim or successorwork."
+    },
     {
       "title": "Terminal integrated result verified:1957/2/0",
       "detail": "Root68007terminal1;Store213/2,allother1744pass. Strictlinkedidentities1959,324anchoredpre/post/current+savedcopies/inventory stable;Storepeak4. Replayunrunafterfailedtests. Originalcauseunproved;Storepolicy/C15held. Nextboundedactualtimeoutstagediagnosticproposal,notfurthercap/deadline/retry."
