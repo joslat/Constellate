@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "sourceFingerprint": "7c0e8ec2caf35cd0e641007ee447e90dcbc8d1d4854e6f5978cce826d936d0c7",
-  "updatedAt": "2026-11-18T02:45:08.0511164+00:00",
+  "updatedAt": "2026-11-18T02:47:15.4379865+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Diagnosing two Store process timeouts.",
   "summary": "The full Windows run finished1,957passed/2failed/0skipped; App346 and both recorders pass. Two Store Git waits cancel under the unchanged five-second budget, with their precise delay still unknown. Both reviews approve narrow safe timing/task-state diagnostics in the actual runner; implementation is active, no new runtime yet. Source hashes are stable and replay remains unrun. C15 stays open before the actual human/four-session cohort.",
@@ -143,7 +143,7 @@
     {
       "task": "C15",
       "title": "Record actual Claude lifecycle and exact source",
-      "reason": "Finish C15 technical acceptance: the 215-case resource experiment and focused JSON qualification pass, both policy source reviews close, and Main now runs complete integrated checks and authored replay. Await its terminal proof and final audits before accepting the policy/C15. The actual four-session cohort follows."
+      "reason": "Resolve the two Store Git-wait cancellations from the complete 1,957/2 run. First add and review narrow actual-runner diagnostics, then run controlled checks and a fresh full workload. Complete integrated tests and authored replay must pass before C15 acceptance. The actual four-session cohort remains behind that gate."
     },
     {
       "task": "B8",
@@ -160,11 +160,11 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "The four-thread experiment passes all 215 Store cases; default failures remain recorded. The Store-only JSON policy closes both reviews and focused loading checks, then integrates on Main5ea6f4e. Complete integrated verification is active; policy acceptance remains pending. Full portable B7 and the original hosted incident stay open.",
+      "summary": "The latest integrated run passed 213 Store tests and failed 2 Git process waits, despite the observed four-worker policy. That policy remains unaccepted. The Store owner is adding safe timing diagnostics to identify where the timeout occurs. Full portable B7 and the earlier hosted incident remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Source reviews close and Root verifies the focused JSON-loading qualification: build0,2Passed,effective4,no scheduling CLI override. Main complete checks/replay remain active; default failures and verifier repairs stay recorded. Full portable acceptance and the original hosted incident remain open.",
-        "design": "Both source reviews accept minimal assembly-local JSON/copy placement as a bounded native-fixture budget. Parallel collections, assertions and product deadlines remain unchanged. Full runtime/integration evidence still gates policy adoption; no causal or optimality claim is made.",
+        "correctness": "Policy source and focused loading checks passed review. The complete run failed two Store cases, so runtime acceptance remains open. Both reviewers approve the scope of the next diagnostic change; its final source review and tests are still pending.",
+        "design": "The assembly-local policy preserves parallel collections and product deadlines. It does not guarantee reliability or explain the failures. The next change observes the actual process boundary while retaining original exceptions and cleanup.",
         "report": "reviews/2026-11-17-claude-capture.md"
       },
       "tasks": [
@@ -452,11 +452,11 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "C14 and B10 remain accepted. C15 recorder/Host/App are reviewed and integrated; one actual writer captures983bytes with exact receipt/frame/owned-close proof. Final cross-boundary audits find no required issue, conditional on the current full1959/startup/authoredreplay run. The actual human/four-session story follows C15.",
+      "summary": "C14 and B10 remain accepted. C15 recorder, Host and App are reviewed and integrated; one actual writer has exact source, receipt and owned-closure evidence. The complete run failed two Store cases, so C15 remains open. The actual human/four-session story follows this technical gate.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Conditional no required findings in final C15 integration audit. Recorder/App/controlled4roles/oneactual983bytewriter are covered; original68007 full1959/startup/authoredreplay terminal proof pending. Actual human/four-session behavior remains open.",
-        "design": "Conditional no required findings: narrow SDK/CLI ownership, Host sole writer, separate credentials, exact-human semantics and same receipt reuse remain coherent. Runtime acceptance is pending.",
+        "correctness": "The final source audit found no required issue, conditional on complete integration and replay. Run 68007 finished with 1,957 passed and 2 Store failures; replay did not run. That condition remains unmet. Actual human/four-session behavior is still open.",
+        "design": "The source audit found no required design issue: narrow harness ownership, one Host writer, separate credentials, exact-human approval and receipt reuse remain coherent. Failed integration keeps acceptance open.",
         "report": "reviews/2026-11-17-claude-capture.md"
       },
       "tasks": [
@@ -652,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "68007terminal1957/2/0:Store213/2Gitwaitcancels despiteeffective4;App346+other1744pass,324sourcecopiesstable,replayunrun. Precise timeoutstage unknown. Both reviewsapprove narrowactualrunner diagnostics;Storeownerimplements safeobservations/2targetedfailurewrappers/controlledtests beforefreeze/reviews/runtime. C15held;actualcohortinactive.",
+          "detail": "Complete run 68007: 1,957 passed, 2 failed, none skipped. Both failures are Store Git waits; all 346 App tests pass. The exact delay is unknown. Safe diagnostics are being added to the actual runner, with two targeted failure-output wrappers and controlled cleanup tests. Final source reviews and fresh runtime proof follow. Replay and C15 acceptance remain open; the actual cohort has not started.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -673,11 +673,11 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Claude adapter integrates8133d06 after focused14/fullApp344 passes,30stablehashes and both source reviews. Headless controlled/authored previews are compared with current design. Final Main integration now verifies the combined source; actual human/model story and native/manual UI remain open.",
+      "summary": "The reviewed Claude adapter and test-boundary correction are integrated. The complete App suite now passes all 346 tests, including the previously failing held-close case. Controlled headless previews were compared with the design. Store failures keep combined acceptance open; the actual human/model story and native/manual UI remain unrun.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "All narrow source findings close through839372e. Focused14/0/0 with30stablehashes; synthetic realHost/Relate/check/composer/provenance cohort passes. Full App/integration still pending, no actual human/story claim.",
-        "design": "Final source closures retain explicit SDK/CLI evidence, split authority, exact source receipt, privacy/UI dispatch and Core-owned input validation. Controlled tests pass14; full App/headless comparison/native/manual evidence remain separately scoped.",
+        "correctness": "Source findings are closed. The latest full App suite passes 346 tests, including controlled fault, cancellation and original-task cleanup regressions. The combined run still fails two Store cases. No actual human or complete live-story acceptance is claimed.",
+        "design": "Source reviews retain separate SDK/CLI evidence, split authority, exact receipt reuse and Core-owned input validation. Headless design comparison is recorded. Native/manual UI and the actual live story remain open.",
         "report": "reviews/2026-11-17-stable-reopen-acceptance.md"
       },
       "tasks": [
