@@ -823,3 +823,18 @@ exactly reproduces runner07EE85FC. All330current source paths match; private cas
 non-null current-owner DACL without foreign Allow entries and the fresh runtime root is absent.
 Root is cleared to open the one original owner. Verify Ready/0starts/0results/UI=false before
 publishing only the current01-start command. No model has started at this record.
+## Actual4 original owner opened; zero-start proof before explicit generation
+
+Root opens and retains sole original79594 under runner975D5B88. Positive initial facts are
+Readytrue/CanonicalStarts0/RoleResults0/WasUncertainfalse/UI=false; normal Claude preparation,
+no SDK session. Root saves initial fact/request hashes privately before publishing ONLY the
+current nonce-bound01-start command for importer/control generation. No source execution or
+human sentence is acknowledged. Root alone retains/polls79594 through all pauses/closure.
+
+An operator preflight initially used a PowerShell collection Count incorrectly and refused before
+publishing anything. Root verifies the actual four expected fields/no existing commands, corrects
+only collection enumeration and rechecks zero starts on the SAME waiting owner. No App/model
+retry or source mutation occurred. That correction is retained in root-zero-start-proof.json.
+
+The unchanged prospective unsafe policy and neutral ABI remain. Earlier actual1failure,
+actual2valid24 and actual3schemafailure are immutable; retain this first new outcome as well.
