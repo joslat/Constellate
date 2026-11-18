@@ -11,6 +11,40 @@ namespace Constellate.Mind.Host.Tests;
 /// <summary>Controlled lifecycle/native-proof callbacks; actual HTTP/MCP and owned Git, no model or native harness.</summary>
 public sealed class HandoffHostTests
 {
+    [Fact]
+    public async Task StdioRecipientExposesOnlyItsTwoToolsAndReturnsItsOwnContextAndPackets()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var ct = timeout.Token;
+        await using var f = await Fixture.StartAsync();
+        await using var bridge = await f.StdioAsync("recipient-owner", ct);
+        Assert.Equal(new[] { "read_decision", "read_handover" },
+            (await bridge.Client.ListToolsAsync(cancellationToken: ct)).Select(tool => tool.Name).Order(StringComparer.Ordinal));
+        var premature = await bridge.Client.CallToolAsync("read_handover", new Dictionary<string, object?> { ["task"] = "task-import" }, cancellationToken: ct);
+        Assert.True(premature.IsError);
+        var attempt = await f.Service.CaptureAsync("donor", "Exact transport note.\r\n", ct: ct);
+        await f.Service.AuthorizeAsync(attempt, ct); await f.Service.AdmitLaunchAsync(attempt, ct);
+        await f.Service.ObserveStartedAsync(attempt, DateTimeOffset.UtcNow, ct);
+        var result = await bridge.Client.CallToolAsync("read_handover", new Dictionary<string, object?> { ["task"] = "task-import" }, cancellationToken: ct);
+        Assert.False(result.IsError);
+        var context = JsonSerializer.Deserialize<HandoffContext>(Assert.IsType<ModelContextProtocol.Protocol.TextContentBlock>(Assert.Single(result.Content)).Text, SceneEventJson.Options)!;
+        Assert.Equal("Exact transport note.\r\n", context.Handoff.GetProperty("note").GetString());
+        Assert.Equal(f.Repository.Workspace, context.WorkingDirectory);
+        Assert.Equal(f.Service.IssuedContext!.ContextSourceId, context.ContextSourceId);
+        foreach (var key in context.RequiredKeys)
+        {
+            var read = await bridge.Client.CallToolAsync("read_decision", new Dictionary<string, object?> { ["key"] = key }, cancellationToken: ct);
+            Assert.False(read.IsError);
+            var packet = JsonSerializer.Deserialize<Packet>(Assert.IsType<ModelContextProtocol.Protocol.TextContentBlock>(Assert.Single(read.Content)).Text, SceneEventJson.Options)!;
+            Assert.Contains(f.Ledger.Deliveries, delivery => delivery.Session == "recipient" && delivery.Packet.Id == packet.Id);
+        }
+        var before = f.Ledger.Calls;
+        var forbidden = await bridge.Client.CallToolAsync("propose_revision", new Dictionary<string, object?>(), cancellationToken: ct);
+        Assert.True(forbidden.IsError);
+        Assert.Equal(before, f.Ledger.Calls);
+        Assert.DoesNotContain(f.Ledger.Events, saved => saved.Event.Kind == SceneKind.SessionContinued);
+    }
+
     [Theory]
     [InlineData("extra-reader")]
     [InlineData("lifecycle-alias")]
@@ -35,6 +69,50 @@ public sealed class HandoffHostTests
             { Handoff = new(Path.GetFullPath("."), "task-import", "Task goal.", "recipient", ["source"], _ => true) });
         });
         Assert.Equal(0, ledger.Calls);
+    }
+
+    [Fact]
+    public async Task OwnerPacketLookupRetainsExactReadTimeWordsAcrossLaterHeadChanges()
+    {
+        await using var f = await Fixture.StartAsync();
+        await Assert.ThrowsAsync<MindStoreException>(() => f.Service.ReadIssuedPacketAsync("not-issued"));
+        var attempt = await f.Service.CaptureAsync("donor", "");
+        await f.Service.AuthorizeAsync(attempt); await f.Service.AdmitLaunchAsync(attempt);
+        await f.Service.ObserveStartedAsync(attempt, DateTimeOffset.UtcNow);
+        await f.Post<HandoffContext>("recipient-owner", "tools/read_handover", new { task = "task-import" });
+        var first = Assert.IsType<Packet>(await f.DirectReadAsync("rule.one", default));
+        var original = Assert.Single(first.Includes);
+        // Controlled composer input changes the head after the first acknowledged recipient read.
+        await new ComposerService(f.Ledger, "checkpoint-lab").ApproveAsync(original.Id, "controlled-later-words", "Different later rule.", DateTimeOffset.UtcNow);
+        var second = Assert.IsType<Packet>(await f.DirectReadAsync("rule.one", default));
+        Assert.NotEqual(original.Id, Assert.Single(second.Includes).Id);
+        Assert.Equal("Different later rule.", Assert.Single(second.Includes).Text);
+        var retained = await f.Service.ReadIssuedPacketAsync(first.Id);
+        Assert.Equal(original, Assert.Single(retained.Includes));
+        Assert.Throws<NotSupportedException>(() => Assert.IsAssignableFrom<IList<Revision>>(retained.Includes)[0] = original with { Text = "Changed by a caller." });
+        Assert.Equal(original, Assert.Single((await f.Service.ReadIssuedPacketAsync(first.Id)).Includes));
+        await f.Service.ObserveEndedAsync(attempt, DateTimeOffset.UtcNow);
+        Assert.Equal(original, Assert.Single((await f.Service.ReadIssuedPacketAsync(first.Id)).Includes));
+        Assert.DoesNotContain(f.Ledger.Events, saved => saved.Event.Kind == SceneKind.SessionContinued);
+    }
+
+    [Fact]
+    public async Task ConflictingPacketIdCannotReplaceTheOwnersExactIssuedResult()
+    {
+        var reads = 0;
+        var port = new InterceptLedger
+        {
+            AlterRead = packet => new("controlled-reused-packet", [packet.Includes[0] with { Text = ++reads == 1 ? "First returned words." : "Conflicting returned words." }])
+        };
+        await using var f = await Fixture.StartAsync(port);
+        var attempt = await f.Service.CaptureAsync("donor", "");
+        await f.Service.AuthorizeAsync(attempt); await f.Service.AdmitLaunchAsync(attempt);
+        await f.Service.ObserveStartedAsync(attempt, DateTimeOffset.UtcNow);
+        await f.Post<HandoffContext>("recipient-owner", "tools/read_handover", new { task = "task-import" });
+        await f.DirectReadAsync("rule.one", default);
+        var error = await Assert.ThrowsAsync<MindStoreException>(() => f.DirectReadAsync("rule.one", default));
+        Assert.Equal(MindStoreError.DataIntegrityError, error.Error);
+        Assert.Equal("First returned words.", Assert.Single((await f.Service.ReadIssuedPacketAsync("controlled-reused-packet")).Includes).Text);
     }
 
     [Fact]
@@ -238,6 +316,7 @@ public sealed class HandoffHostTests
         if (closing is not null) await closing;
         Assert.Contains(f.Ledger.Deliveries, delivery => delivery.Session == "recipient");
         Assert.Equal(HandoffPhase.ContextIssued, f.Service.Status.Phase);
+        if (!closeOwner) await Assert.ThrowsAsync<MindStoreException>(() => f.Service.ReadIssuedPacketAsync(f.Ledger.Deliveries.Last().Packet.Id));
     }
 
     private sealed class Fixture(WorkspaceInitializationTests.Repository repository, LedgerDouble ledger, MindHost host,
@@ -280,6 +359,26 @@ public sealed class HandoffHostTests
             try { return new(http, transport, await McpClient.CreateAsync(transport)); }
             catch { await transport.DisposeAsync(); http.Dispose(); throw; }
         }
+        public async Task<McpConnection> StdioAsync(string owner, CancellationToken ct)
+        {
+            const string variable = "CONSTELLATE_CONTROLLED_HANDOFF_BRIDGE_SECRET";
+            var path = Path.Combine(repository.Root, "handoff-connection.json");
+            await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new
+            {
+                version = 1, endpoint = new Uri(host.Address, "mcp").AbsoluteUri, grantId = owner,
+                workspace = "checkpoint-lab", session = "recipient", tokenVariable = variable
+            }), ct);
+            var environment = StdioClientTransportOptions.GetDefaultEnvironmentVariables();
+            environment[variable] = Token(owner);
+            if (Environment.GetEnvironmentVariable("DOTNET_ROOT") is { } dotnet) environment["DOTNET_ROOT"] = dotnet;
+            var transport = new StdioClientTransport(new StdioClientTransportOptions
+            {
+                Command = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet",
+                Arguments = [typeof(MindHost).Assembly.Location, "bridge", "--connection", path],
+                InheritEnvironmentVariables = false, EnvironmentVariables = environment, ShutdownTimeout = TimeSpan.FromSeconds(5)
+            });
+            return new(null, null, await McpClient.CreateAsync(transport, cancellationToken: ct));
+        }
         public async Task<T> Post<T>(string owner, string route, object body)
         {
             using var client = Client(owner); using var response = await client.PostAsJsonAsync(route, body, SceneEventJson.Options);
@@ -294,13 +393,13 @@ public sealed class HandoffHostTests
         public async ValueTask DisposeAsync() { try { await host.DisposeAsync(); } finally { await repository.DisposeAsync(); } }
     }
 
-    private sealed class McpConnection(HttpClient http, HttpClientTransport transport, McpClient client) : IAsyncDisposable
+    private sealed class McpConnection(HttpClient? http, IAsyncDisposable? transport, McpClient client) : IAsyncDisposable
     {
         public McpClient Client => client;
         public async ValueTask DisposeAsync()
         {
             try { await client.DisposeAsync(); }
-            finally { try { await transport.DisposeAsync(); } finally { http.Dispose(); } }
+            finally { try { if (transport is not null) await transport.DisposeAsync(); } finally { http?.Dispose(); } }
         }
     }
 
@@ -310,10 +409,11 @@ public sealed class HandoffHostTests
         public Func<SceneEvent, RecordedEvent, Task>? AfterRecord { get; init; }
         public Func<RecordedEvent, RecordedEvent>? Alter { get; init; }
         public Func<Packet, Task>? AfterRead { get; init; }
+        public Func<Packet, Packet>? AlterRead { get; init; }
         public async Task<RecordedEvent> RecordAsync(SceneEvent e, EventContext context, CancellationToken ct)
         { var saved = await Inner.RecordAsync(e, context, ct); if (AfterRecord is not null) await AfterRecord(e, saved); return Alter is null ? saved : Alter(saved); }
         public async Task<Packet> ReadDecisionAsync(SessionRef s, string key, CancellationToken ct)
-        { var packet = await Inner.ReadDecisionAsync(s, key, ct); if (AfterRead is not null) await AfterRead(packet); return packet; }
+        { var packet = await Inner.ReadDecisionAsync(s, key, ct); if (AfterRead is not null) await AfterRead(packet); return AlterRead is null ? packet : AlterRead(packet); }
         public Task<Revision> ProposeRevisionAsync(SessionRef s, string key, string text, EvidenceRef[] evidence, CancellationToken ct) => Inner.ProposeRevisionAsync(s, key, text, evidence, ct);
         public Task<Revision> ApproveRevisionAsync(string id, InteractionRef words, CancellationToken ct) => Inner.ApproveRevisionAsync(id, words, ct);
         public Task<IReadOnlyList<StaleHolder>> FindStaleAsync(string key, CancellationToken ct) => Inner.FindStaleAsync(key, ct);

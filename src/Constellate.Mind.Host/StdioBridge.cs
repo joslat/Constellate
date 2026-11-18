@@ -28,6 +28,12 @@ public static class StdioBridge
         using var startup = CancellationTokenSource.CreateLinkedTokenSource(ct);
         startup.CancelAfter(TimeSpan.FromSeconds(10));
         await using var upstream = await McpClient.CreateAsync(transport, cancellationToken: startup.Token);
+        var names = (await upstream.ListToolsAsync(cancellationToken: startup.Token))
+            .Select(tool => tool.Name).Order(StringComparer.Ordinal).ToArray();
+        var tools = new[] { AgentTools.Definitions, AgentTools.HandoffDefinitions }
+            .SingleOrDefault(catalogue => names.SequenceEqual(catalogue.Select(tool => tool.Name).Order(StringComparer.Ordinal), StringComparer.Ordinal))
+            ?? throw new InvalidDataException("bridge_catalogue_unrecognized");
+        startup.Token.ThrowIfCancellationRequested();
         startup.CancelAfter(Timeout.InfiniteTimeSpan);
         var options = new McpServerOptions
         {
@@ -36,12 +42,12 @@ public static class StdioBridge
             ScopeRequests = false,
             Handlers = new McpServerHandlers
             {
-                ListToolsHandler = (_, _) => ValueTask.FromResult(new ListToolsResult { Tools = AgentTools.Definitions }),
+                ListToolsHandler = (_, _) => ValueTask.FromResult(new ListToolsResult { Tools = tools }),
                 CallToolHandler = async (request, cancellation) =>
                 {
                     var parameters = request.Params;
                     if (parameters is null) return Error("invalid_input");
-                    if (!AgentTools.Definitions.Any(tool => tool.Name == parameters.Name)) return Error("not_found");
+                    if (!tools.Any(tool => tool.Name == parameters.Name)) return Error("not_found");
                     // Metadata can be caller-authored. A matching value never grants additional scope.
                     if (parameters.Meta?.TryGetPropertyValue("vscode.conversationId", out var conversation) == true &&
                         (connection.ConversationId is null || conversation is not JsonValue value ||

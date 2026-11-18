@@ -47,19 +47,20 @@ public sealed class StandardCliLaunch
     internal const string TokenVariable = "CONSTELLATE_STANDARD_TOKEN";
     private readonly StandardCliOptions options;
     private readonly ClaudeCodingOptions? coding;
+    private readonly ClaudeHandoffOptions? recipient;
     public string Directory { get; }
     public string WorkspaceDirectory { get; }
     internal string Configuration { get; }
-    internal string Prompt => coding?.Prompt ?? (options.Harness == StandardCliHarness.Codex
+    internal string Prompt => recipient?.TaskId ?? coding?.Prompt ?? (options.Harness == StandardCliHarness.Codex
         ? "Call the constellate server's read_decision tool once with exactly this JSON arguments object:\n" +
             JsonSerializer.Serialize(new { key = options.Key }) + "\nUse no other tools. Report the revision identifier from the returned packet."
         : "Read decision " + options.Key + " using the constellate read_decision tool. Use no other tools. Report the received revision identifier.");
     internal StandardCliOptions Options => options;
-    internal string Stdin => coding?.Role == ClaudeCodingRole.Fixer ? coding.TaskId : Prompt + "\n";
+    internal string Stdin => recipient?.TaskId ?? (coding?.Role == ClaudeCodingRole.Fixer ? coding.TaskId : Prompt + "\n");
 
-    private StandardCliLaunch(StandardCliOptions options, string directory, ClaudeCodingOptions? coding = null)
+    private StandardCliLaunch(StandardCliOptions options, string directory, ClaudeCodingOptions? coding = null, ClaudeHandoffOptions? recipient = null)
     {
-        this.options = options; this.coding = coding; Directory = directory; WorkspaceDirectory = Path.Combine(directory, "workspace");
+        this.options = options; this.coding = coding; this.recipient = recipient; Directory = directory; WorkspaceDirectory = recipient?.Checkout ?? Path.Combine(directory, "workspace");
         Configuration = Path.Combine(directory, "mcp.json");
     }
 
@@ -68,7 +69,10 @@ public sealed class StandardCliLaunch
     internal static Task<StandardCliLaunch> PrepareCodingAsync(ClaudeCodingOptions coding, CancellationToken ct)
     { coding.Validate(); return PrepareCoreAsync(coding.Launch, coding, ct); }
 
-    private static async Task<StandardCliLaunch> PrepareCoreAsync(StandardCliOptions options, ClaudeCodingOptions? coding, CancellationToken ct)
+    internal static Task<StandardCliLaunch> PrepareRecipientAsync(ClaudeHandoffOptions recipient, CancellationToken ct)
+    { recipient.Validate(); return PrepareCoreAsync(recipient.Launch, null, ct, recipient); }
+
+    private static async Task<StandardCliLaunch> PrepareCoreAsync(StandardCliOptions options, ClaudeCodingOptions? coding, CancellationToken ct, ClaudeHandoffOptions? recipient = null)
     {
         ArgumentNullException.ThrowIfNull(options); ArgumentNullException.ThrowIfNull(options.Binding);
         if (!Enum.IsDefined(options.Harness) || options.Timeout < TimeSpan.FromMilliseconds(100) || options.Timeout > TimeSpan.FromMinutes(3) ||
@@ -84,17 +88,24 @@ public sealed class StandardCliLaunch
         if (!Path.IsPathFullyQualified(options.PrivateParent)) throw Invalid();
         RealPath(options.PrivateParent); System.IO.Directory.CreateDirectory(options.PrivateParent); RealPath(options.PrivateParent);
         var run = Path.Combine(options.PrivateParent, "standard-cli-" + Guid.NewGuid().ToString("N")); CreatePrivate(run);
-        var launch = new StandardCliLaunch(options, run, coding); CreatePrivate(launch.WorkspaceDirectory);
+        var launch = new StandardCliLaunch(options, run, coding, recipient);
+        if (recipient is null) CreatePrivate(launch.WorkspaceDirectory);
         await WriteAsync(Path.Combine(run, ".gitignore"), "*\n", ct);
         await WriteAsync(Path.Combine(run, "connection.json"), JsonSerializer.Serialize(new
         {
             version = 1, endpoint = endpoint.AbsoluteUri, grantId = options.Binding.Grant, workspace = options.Binding.Workspace,
             session = options.Binding.Session, tokenVariable = TokenVariable
         }), ct);
-        var args = new[] { options.BridgeAssembly, coding is null ? "bridge" : "bridge-owned", "--connection-env", ConnectionVariable };
+        var args = new[] { options.BridgeAssembly, coding is null && recipient is null ? "bridge" : "bridge-owned", "--connection-env", ConnectionVariable };
         await WriteAsync(launch.Configuration, JsonSerializer.Serialize(new { mcpServers = new { constellate = new
         { command = options.Dotnet, args, env = new Dictionary<string, string> { [ConnectionVariable] = Path.Combine(run, "connection.json") } } } }), ct);
-        var settings = coding is null ? "{\"disableAllHooks\":true,\"enabledPlugins\":{},\"autoMemoryEnabled\":false}" : JsonSerializer.Serialize(new
+        var settings = recipient is not null ? JsonSerializer.Serialize(new
+        {
+            disableAllHooks = true, enabledPlugins = new Dictionary<string, bool>(), autoMemoryEnabled = false,
+            permissions = new { blockReadsOutsideWorkingDirectories = true, blockWritesOutsideWorkingDirectories = true, denyInsteadOfPrompting = true,
+                deny = new[] { "Read(./.git/**)", "Edit(./.git/**)", "Read(./.relate/**)", "Edit(./.relate/**)", "Read(./.mind/**)", "Edit(./.mind/**)",
+                    "Read(./.claude/**)", "Edit(./.claude/**)", "Read(./.codex/**)", "Edit(./.codex/**)", "Edit(./CLAUDE.md)", "Edit(./AGENTS.md)" } }
+        }) : coding is null ? "{\"disableAllHooks\":true,\"enabledPlugins\":{},\"autoMemoryEnabled\":false}" : JsonSerializer.Serialize(new
         {
             disableAllHooks = true, enabledPlugins = new Dictionary<string, bool>(), autoMemoryEnabled = false,
             permissions = new
@@ -104,7 +115,7 @@ public sealed class StandardCliLaunch
             }
         });
         await WriteAsync(Path.Combine(run, "settings.json"), settings, ct);
-        await launch.InitializeGitAsync(ct);
+        if (recipient is null) await launch.InitializeGitAsync(ct);
         if (coding is not null) await ClaudeSourceCapture.StageAsync(launch, coding, ct);
         return launch;
     }
@@ -117,12 +128,23 @@ public sealed class StandardCliLaunch
             RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
             StandardOutputEncoding = new UTF8Encoding(false, true), StandardErrorEncoding = new UTF8Encoding(false, true)
         };
-        if (coding?.Role == ClaudeCodingRole.Fixer) start.StandardInputEncoding = new UTF8Encoding(false, true);
+        if (recipient is not null || coding?.Role == ClaudeCodingRole.Fixer) start.StandardInputEncoding = new UTF8Encoding(false, true);
         foreach (var arg in options.ExecutablePrefix) start.ArgumentList.Add(arg);
         void Add(params string[] args) { foreach (var arg in args) start.ArgumentList.Add(arg); }
         if (options.Harness == StandardCliHarness.ClaudeCode)
         {
-            if (coding is not null)
+            if (recipient is not null)
+            {
+                Add("--print", "--output-format", "stream-json", "--verbose", "--model", "sonnet", "--effort", "low",
+                    "--restricted", "--setting-sources", "", "--settings", Path.Combine(Directory, "settings.json"),
+                    "--strict-mcp-config", "--mcp-config", Configuration, "--tools", recipient.AllowFileTools ? "Read,Write,Edit" : "", "--allowedTools");
+                Add(ClaudeHandoffOptions.MindTools.Select(tool => "mcp__constellate__" + tool).ToArray());
+                if (recipient.AllowFileTools) Add("Read", "Write", "Edit");
+                Add("--disallowedTools", "mcp__constellate__list_decisions", "mcp__constellate__read_evidence", "mcp__constellate__propose_revision",
+                    "--permission-mode", "manual", "--permission-prompts", "none", "--disable-slash-commands", "--no-chrome", "--no-session-persistence",
+                    "--append-system-prompt", ClaudeHandoffOptions.Policy);
+            }
+            else if (coding is not null)
             {
                 Add("--print", "--output-format", "stream-json", "--verbose", "--model", "sonnet", "--effort", "low",
                     "--restricted", "--setting-sources", "", "--settings", Path.Combine(Directory, "settings.json"),

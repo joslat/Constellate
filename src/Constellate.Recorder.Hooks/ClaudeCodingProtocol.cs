@@ -260,20 +260,7 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
                 Text(record.Event.Payload, "PROPOSED_BY") == options.Launch.Binding.Session && record.Event.Payload.GetProperty("SUPPORTED_BY").EnumerateArray().Select(value => value.GetString()).SequenceEqual(proposal.Evidence)) != 1) throw Invalid();
     }
 
-    private static JsonElement Unwrap(JsonElement value, int depth = 0)
-    {
-        if (depth > 5) throw Invalid();
-        if (value.ValueKind == JsonValueKind.String)
-        { using var document = JsonDocument.Parse(value.GetString()!); CliJson.RejectDuplicates(document.RootElement); return Unwrap(document.RootElement, depth + 1); }
-        if (value.ValueKind == JsonValueKind.Array && value.GetArrayLength() == 1 && value[0].ValueKind == JsonValueKind.Object && value[0].TryGetProperty("type", out var type) && type.GetString() == "text")
-            return Unwrap(value[0].GetProperty("text"), depth + 1);
-        if (value.ValueKind == JsonValueKind.Object)
-        {
-            foreach (var field in new[] { "structuredContent", "structured_content", "content" })
-                if (value.TryGetProperty(field, out var nested)) return Unwrap(nested, depth + 1);
-        }
-        return value.Clone();
-    }
+    private static JsonElement Unwrap(JsonElement value) => CliMcpContent.Unwrap(value);
     private static string Json<T>(T value) => JsonSerializer.Serialize(value, SceneEventJson.Options);
     private static string Text(JsonElement value, string field) => value.GetProperty(field).GetString() ?? throw Invalid();
     private static void Exact(JsonElement value, params string[] fields)

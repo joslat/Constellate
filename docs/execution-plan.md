@@ -41,8 +41,17 @@ task-goal correction. Store/Git42 checks and both component audits close. Initia
 build and authored no-UI replay pass, but final review found late-read cancellation, stale source
 readiness across awaited Git validation and recipient credential aliases. Five regression cases
 reproduce the findings; narrow repairs pass104 unique checks and both final review rechecks close.
-Current solution build and authored no-UI replay pass with23 stable source pins. C21 is next,
-then F6/D7 in this same package. No native transfer or whole-phase acceptance yet.
+Current solution build and authored no-UI replay pass with23 stable source pins. C21 is now active
+after the pushed a70c031 foundation. Its separate Recorder recipient and Root scoped-stdio/exact-
+issued-packet wiring are bounded by [the brief](tracks/C-task-only-handover.md). Two controlled
+stdio REDs are retained; Root's repaired Host140 and Recorder167 pass both final technical audits.
+Current solution build/authored no-UI replay and16 stable pins pass. The reviewed/pinned private
+helper builds/validates, and its first bounded Sonnet/low recipient qualification exits0 with exact
+context/two own current rule packets/one hand-over link and positive original-resource closure.
+All 31 runtime pins remain unchanged, and both final native-evidence audits close without required
+findings. C21 is accepted for that bounded receipt scope. F6 now supplies the pure recommendation
+policy; D7 owns the sheet and explicit user Start. The tracker/graph make this split and C21→F6
+sequence explicit. Public App transfer, task completion and whole-phase acceptance remain open.
 See [the bounded brief](tracks/F-multi-harness-allowance.md) and
 [the review record](reviews/2026-11-18-nullable-allowance.md).
 Memory and presence remain later; no whole-track/portable/release acceptance follows.

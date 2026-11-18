@@ -37,6 +37,7 @@ public sealed class HandoffService : IAsyncDisposable
     private readonly SemaphoreSlim serial = new(1, 1);
     private readonly CancellationTokenSource lifetime = new();
     private readonly List<Task> operations = [];
+    private readonly Dictionary<string, Packet> issuedPackets = new(StringComparer.Ordinal);
     private HandoffAttempt? current;
     private RecordedEvent? authorization;
     private SceneEvent? startedEvent;
@@ -64,6 +65,12 @@ public sealed class HandoffService : IAsyncDisposable
             current is not null ? HandoffPhase.Prepared : HandoffPhase.Available, ended, closed); }
     }
     public HandoffContext? IssuedContext { get { lock (sync) return contextIssued ? context : null; } }
+    /// <summary>Owner-only exact acknowledged result for native/canonical correlation, not a fresh rule read or transport route.</summary>
+    public Task<Packet> ReadIssuedPacketAsync(string packetId, CancellationToken ct = default) => Run(token =>
+    {
+        if (!issuedPackets.TryGetValue(packetId, out var packet)) throw Forbidden();
+        return Task.FromResult(Snapshot(packet));
+    }, ct);
     internal bool IsRecipient(SourceRegistration caller) => ReferenceEquals(caller, recipient);
 
     public Task<HandoffAttempt> CaptureAsync(string sourceSession, string exactNote, bool allowDirty = false, CancellationToken ct = default) => Run(async token =>
@@ -154,7 +161,15 @@ public sealed class HandoffService : IAsyncDisposable
         if (name != "read_decision") throw Forbidden();
         WireInput.Object(arguments, "key"); var key = WireInput.Text(arguments, "key");
         if (!contextIssued || !context!.RequiredKeys.Contains(key, StringComparer.Ordinal)) throw Forbidden();
-        return await store.ReadDecisionAsync(new(workspace, recipient.Session!), key, token).ConfigureAwait(false);
+        var packet = Snapshot(await store.ReadDecisionAsync(new(workspace, recipient.Session!), key, token).ConfigureAwait(false));
+        lock (sync)
+        {
+            Publish(token);
+            if (issuedPackets.TryGetValue(packet.Id, out var prior) && JsonSerializer.Serialize(prior, SceneEventJson.Options) != JsonSerializer.Serialize(packet, SceneEventJson.Options))
+                throw new MindStoreException(MindStoreError.DataIntegrityError, "A packet id cannot identify different issued results.");
+            issuedPackets[packet.Id] = packet;
+        }
+        return Snapshot(packet);
     }, ct);
 
     /// <summary>Only the trusted owner supplies results already correlated with native context and canonical packets. No protocol route.</summary>
@@ -203,6 +218,7 @@ public sealed class HandoffService : IAsyncDisposable
     { if (!ReferenceEquals(attempt.Owner, this) || !ReferenceEquals(attempt, current)) throw Forbidden(); }
     private void Publish(CancellationToken ct)
     { ct.ThrowIfCancellationRequested(); ObjectDisposedException.ThrowIf(closed, this); }
+    private static Packet Snapshot(Packet packet) => new(packet.Id, Array.AsReadOnly(packet.Includes.ToArray()));
     private Task<T> Run<T>(Func<CancellationToken, Task<T>> operation, CancellationToken ct)
     {
         lock (sync)

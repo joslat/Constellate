@@ -25,6 +25,17 @@ namespace Constellate.Mind.Host.Tests;
 public sealed class StdioBridgeTests
 {
     [Fact]
+    public async Task UnknownUpstreamCatalogueCannotBeAdvertisedOrCalledThroughTheBridge()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var ct = timeout.Token;
+        await using var fixture = await BridgeFixture.StartProtocolAsync(ct, ["read_decision", "approve_revision"]);
+        await Assert.ThrowsAnyAsync<Exception>(async () => { await using var client = await fixture.ConnectAsync(ct); });
+        Assert.Empty(fixture.ProtocolRequests);
+        Assert.Contains("bridge_start_failed", fixture.StandardError);
+    }
+
+    [Fact]
     public async Task GeneratedPortableArgumentsUseOnlyTheTrustedPrivateEnvironmentHandoff()
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
@@ -489,7 +500,7 @@ public sealed class StdioBridgeTests
             }
         }
 
-        public static async Task<BridgeFixture> StartProtocolAsync(CancellationToken ct)
+        public static async Task<BridgeFixture> StartProtocolAsync(CancellationToken ct, IReadOnlyList<string>? toolNames = null)
         {
             // A fixed legacy peer proves protocol-envelope adaptation independently of ledger business behavior.
             var token = "synthetic-bridge-secret-" + Guid.NewGuid().ToString("N");
@@ -502,6 +513,11 @@ public sealed class StdioBridgeTests
                 options.ProtocolVersion = "2025-11-25";
                 options.ServerInfo = new Implementation { Name = "controlled-legacy-peer", Version = "1" };
             }).WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
+                .WithListToolsHandler((_, _) => ValueTask.FromResult(new ListToolsResult
+                {
+                    Tools = toolNames is null ? AgentTools.Definitions : toolNames.Select(name => new Tool
+                    { Name = name, InputSchema = JsonSerializer.SerializeToElement(new { type = "object" }) }).ToArray()
+                }))
                 .WithCallToolHandler((request, _) =>
                 {
                     var parameters = request.Params!;

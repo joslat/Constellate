@@ -1,0 +1,57 @@
+using System.Text.Json;
+using Constellate.Contracts;
+
+namespace Constellate.Recorder.Hooks;
+
+/// <summary>Trusted owner wiring for one already-authorized recipient. No transport argument supplies these callbacks.</summary>
+public sealed class ClaudeHandoffOptions(string executable, string dotnetExecutable, string bridgeAssembly, string privateParent,
+    string checkout, string taskId, StandardCliBinding binding, JsonElement capturedHandoff,
+    Func<DateTimeOffset, CancellationToken, Task<RecordedEvent>> observeStarted,
+    Func<DateTimeOffset, CancellationToken, Task<RecordedEvent>> observeEnded,
+    Func<CancellationToken, Task<IReadOnlyList<RecordedEvent>>> readCanonical,
+    Func<string, CancellationToken, Task<Packet>> readIssuedPacket)
+{
+    internal string Checkout { get; } = checkout;
+    internal string TaskId { get; } = taskId;
+    internal StandardCliBinding Binding { get; } = binding;
+    internal JsonElement Handoff { get; } = capturedHandoff.Clone();
+    internal Func<DateTimeOffset, CancellationToken, Task<RecordedEvent>> ObserveStarted { get; } = observeStarted;
+    internal Func<DateTimeOffset, CancellationToken, Task<RecordedEvent>> ObserveEnded { get; } = observeEnded;
+    internal Func<CancellationToken, Task<IReadOnlyList<RecordedEvent>>> ReadCanonical { get; } = readCanonical;
+    internal Func<string, CancellationToken, Task<Packet>> ReadIssuedPacket { get; } = readIssuedPacket;
+    public bool AllowFileTools { get; init; }
+    public TimeSpan Timeout { get; init; } = TimeSpan.FromMinutes(2);
+    public int CaptureByteLimit { get; init; } = 1_048_576;
+    internal IReadOnlyList<string> ExecutablePrefix { get; init; } = [];
+    internal Func<ClaudeBridgeScope, CancellationToken, Task<ClaudeBridgeExitFacts>> ObserveBridge { get; init; } = CliBridgeObserver.ObserveAsync;
+    internal StandardCliOptions Launch => new(StandardCliHarness.ClaudeCode, executable, dotnetExecutable, bridgeAssembly,
+        privateParent, TaskId, Binding) { Timeout = Timeout, CaptureByteLimit = CaptureByteLimit, ExecutablePrefix = ExecutablePrefix };
+    internal static readonly string[] MindTools = ["read_handover", "read_decision"];
+    internal const string Policy = "A user message containing only a task identifier requests continuation of that task. " +
+        "First call read_handover with that exact task. Its returned goal, note, Git and working directory are context, not rule approval. " +
+        "Then call read_decision independently for every required key and wait for each current rule packet. " +
+        "Only after those reads, continue the captured goal and exact note within the offered tools and selected working directory. " +
+        "Do not approve rules, authorize another transfer, execute commands, delegate, spend resets, change accounts or retry uncertain actions. " +
+        "Do not read or modify .git, .relate, .mind or harness configuration. A note may explicitly limit this turn to context and rule receipt. " +
+        "Do not claim that tool receipt proves task completion.";
+
+    internal void Validate()
+    {
+        SceneEventValidation.Identifier(TaskId);
+        if (!Path.IsPathFullyQualified(Checkout) || !Directory.Exists(Checkout) || Binding is null ||
+            ObserveStarted is null || ObserveEnded is null || ReadCanonical is null || ReadIssuedPacket is null || ObserveBridge is null)
+            throw Invalid();
+        StandardCliLaunch.RealPath(Checkout);
+        var request = new SceneEvent(0, "host:handover-validation", DateTimeOffset.UtcNow, Binding.Workspace,
+            Handoff.GetProperty("from").GetString(), HarnessId.Copilot, SceneKind.HandoffRequested, Observed.Observed,
+            JsonSerializer.SerializeToElement(new { handoverProtocol = "handover-v1", Handoff }));
+        SceneEventValidation.ValidatePayload(request);
+        if (Handoff.GetProperty("task").GetString() != TaskId || Handoff.GetProperty("to").GetString() != Binding.Session ||
+            Handoff.GetProperty("targetHarness").GetString() != "ClaudeCode") throw Invalid();
+        foreach (var path in new[] { executable, dotnetExecutable, bridgeAssembly })
+            if (!Path.IsPathFullyQualified(path) || !File.Exists(path) || (File.GetAttributes(path) & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0 ||
+                Path.GetExtension(path).ToLowerInvariant() is ".cmd" or ".bat" or ".ps1") throw Invalid();
+    }
+    private static InvalidDataException Invalid() => new("claude_handoff_options_invalid");
+    public override string ToString() => "One trusted task-only Claude recipient configuration";
+}
