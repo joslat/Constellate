@@ -911,3 +911,21 @@ ready/handoff observation. Existing product startup limits, framework cancellati
 hang protection and all5s/10s behavioral/drain assertions stay intact. No such edit/runtime has
 started; this proposal must be judged against the test's held-close lifetime requirement rather
 than used as a blind deadline increase or claim of original-cause repair.
+
+Both independent decision reviews approve the narrow separation in principle. This test asserts
+held-close ownership/draining rather than fixture boot within10seconds; record that actual boot
+is no longer charged to that behavioral window. Signal prepared immediately after actual Open,
+before importer admission/disposal, and race preparation with the SAME scenario to surface its
+original fault or reject unexpected early success. Arm the unchanged10second handoff observer
+BEFORE releasing a small start gate; a prepared flag alone must not give the scenario a head start.
+On any failure/cancellation, release both preparation-start and held-receipt gates and retain the
+existing scenario/close/original joins before workspace cleanup. Existing production startup
+limits, framework cancellation, global hang guard and all subsequent5s/10s checks stay intact.
+
+The App owner now implements only that existing test file plus meaningful controlled negative
+proof for early setup fault propagation and cancellation while awaiting handoff, using the actual
+private orchestration. No generic framework, global cap, product change, blind timeout increase
+or additional feature is authorized. Freeze/source hashes and both final source reviews precede
+runtime. Any added cases change expected suite totals explicitly. The timing samples establish
+setup dominance, not the cause of28229; fresh source/protocol anchors and complete integrated
+tests/replay still gate policy/C15 acceptance and following actual-story work.

@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "8eb728cecfab1fe7af396536c78f0b69cb40e85e8a26e4422e7fb026b889ed2b",
-  "updatedAt": "2026-11-18T01:55:17.2548564+00:00",
+  "sourceFingerprint": "7918dd34293fc888d24553517a7ba49194c3e999fbb7250ce013c285ba3aa5e1",
+  "updatedAt": "2026-11-18T01:57:57.3753683+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 verification found an App fixture timeout.",
-  "summary": "The App diagnostic passes all 344 cases. Target setup grows from 4.925 seconds in isolation to 8.895 seconds under App load; readiness follows at 8.898 seconds, with all lifetime assertions intact. The original integrated timeout remains unexplained. Reviewers are assessing separating fixture setup from the unchanged ten-second behavioral handoff window. Main's 1,956/1 result, replay gap and C15/policy acceptance remain open; last complete green baseline is 1,933 tests.",
+  "summary": "The App diagnostic passes all 344 cases; measured setup grows from 4.925 to 8.895 seconds under load. Both decision reviews approve completing real setup before arming the unchanged ten-second behavioral window. The App owner is implementing a small start gate and controlled fault/cancellation checks, preserving production limits, assertions and original-task cleanup. Original cause remains unproved. Main's 1,956/1 result, replay gap and C15/policy acceptance stay open; last complete green baseline is 1,933 tests.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1261,6 +1261,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both reviews approve separating setup and behavior observation",
+      "detail": "Decision reviews approve scope only: signalpreparedafteractualOpen, armSAME10shandoffbeforestartgateallowswork, propagateSAMEscenariofault/rejectearlysuccess, releasebothgates andretainoriginaljoinsoneveryfailure/cancellation. Addcontrollednegativeproof;keep5s/10sassertions/productbudgets/ct/hang. OwnerimplementsoneApptestfile,freshfreeze/source reviews/runtime/integratedanchorstillrequired. No causal/C15/policyacceptance."
+    },
     {
       "title": "Complete App diagnostic passes; setup dominates measured time",
       "detail": "Owner26133 terminal0:344/0/0 in10.8152min,allidentitylinkages/sourceF76stable;Rootindependentlyparsesoutcomes/targetstdout. Open8895/importer8897/Dispose8898/ready8898ms,target9.2366s,versusisolatedOpen4925ms. Failurebranchunexercised/originalcauseunproved. Structuralboundaryproposalunderindependentreview:completeOpenfirstthenSAME10shandoff,retainproductionbudgets/ct/hang/joins;no sourcechange/newruntimeyet."

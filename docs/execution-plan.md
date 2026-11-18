@@ -92,11 +92,14 @@ verifies344 unique linked outcomes and target stdout: Open8895ms, importer8897ms
 8898ms; target9.2366s. Compared with isolated Open4925ms, additional observed time is before
 Open returns. No failure diagnostic branch runs, and the original Main timeout remains unexplained.
 
-Both independent reviewers are assessing a structural test-boundary correction: positively
-complete fixture Open with original-fault propagation, then apply the SAME ten-second handoff
-window and unchanged held-receipt/drain limits. Production startup budgets, framework cancellation,
-global hang protection and all original-task cleanup remain. No such source change or new run
-has started yet; observed near-limit setup is not a claimed cause. Evidence is
+Both independent decision reviews approve a structural test-boundary correction in principle:
+positively complete actual Open with SAME-scenario fault propagation, arm the SAME ten-second
+handoff observation, then release a small start gate so work cannot outrun the observer. The
+App owner now implements that test-only change with controlled setup-fault/cancellation negative
+proof. Every failure must release both preparation and held-receipt gates, then join original
+tasks before cleanup. Production startup budgets, framework cancellation, global hang protection
+and subsequent5s/10s assertions remain. Source freeze/final reviews precede runtime; observed
+near-limit setup is not a claimed original cause. Evidence is
 .relate/claude-capture/integrated-policy-v1. Complete Main proof/final audits still gate policy/C15
 acceptance; the actual four-session cohort remains behind C15.
 
