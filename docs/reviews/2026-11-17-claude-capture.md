@@ -868,3 +868,27 @@ hashes and all milestone output, including passing-test TRX stdout. An assets-mi
 may use one minimal offline cached restore with the original failure preserved. Root will select
 the next controlled-load check from evidence; an isolated quiet pass cannot disposition the
 original integrated timeout or accept C15/policy.
+
+The first restricted-identity evidence leaf cannot be read by normal-owner execution, so its
+runner launch fails before any dotnet build/test. The owner preserves that preparation failure,
+creates a NEW private leaf and runner within the actual normal-owner context, and verifies its
+protected single-owner FullControl ACL. No old ACL broadening, adoption or deletion occurs.
+This is preparation evidence, not a build/test retry or test outcome.
+
+Corrected-case original72655 is terminal exit0 and releases its slot. Evidence is
+.worktrees/app/.relate/app-handoff-diagnostic-owner-v1-fc22ca33. Release build0warnings/errors
+takes7.93s with no restore. Exactly the existing target case passes, TRX1/0/0 and5.0730965s.
+Root independently parses its result/counters/name/stdout, both zero exits and clean build,
+pre/post/current F76E226D source hash. Four fixed monotonic milestones are Open4925ms,
+importer4931ms, Dispose4941ms and ready4941ms. The failure-type/task-state output branch is
+unexercised. Original lifetime/drain/workspace-removal assertions pass inside this case.
+The approximately4.925s startup/16ms onward timing is one isolated observation, not an explanation
+of the original integrated timeout or timing-neutrality/fix proof.
+
+Root grants ONE complete344-case App diagnostic load sample on unchanged368defdf, with
+--no-build --no-restore/-m:1/the same five-minute no-dump guard and normal output. No filter,
+scheduling/deadline override, rebuild, source change, model or native UI is authorized. The
+owner retains one original through terminal, all outcomes, target TRX milestones and source
+hashes. This uses the owned-worktree path and different prior load/verbosity conditions from
+Main's original; do not claim equivalence or automatically retry. Next action follows that
+evidence. C15/policy/whole integrated/replay acceptance and actual human story remain open.

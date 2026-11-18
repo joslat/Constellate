@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "9afc35e315ed96aba8c27916f28ee522b80121b8e632cd1e781f99fbb3a686a4",
-  "updatedAt": "2026-11-18T01:34:49.0597835+00:00",
+  "sourceFingerprint": "eef23824b559fd3facc578fcd2378b0fad07a5d94aac924f767d38fe73a96871",
+  "updatedAt": "2026-11-18T01:40:48.8379027+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 verification found an App fixture timeout.",
-  "summary": "The integrated run finished with 1,956 passed and one App fixture-handoff timeout. Store passed all 215 cases with peak overlap four; all 324 source hashes match. Replay did not run. The one-file App diagnostic now closes both source reviews and enters build/isolated qualification with unchanged deadlines, assertions and cleanup. A quiet pass will not establish a fix. C15/policy acceptance stay open. Last complete green baseline: 1,933 tests; actual live workflow remains pending.",
+  "summary": "The integrated run finished with 1,956 passed and one App fixture-handoff timeout; Store passed all 215 cases. The reviewed App diagnostic passes in isolation: Open takes 4.925 seconds and ready publishes at 4.941 seconds, with every lifetime assertion intact. One full App-suite diagnostic run is now authorized on the same source to sample the load condition. The quiet pass does not explain the failure. C15, policy and replay acceptance stay open; last complete green baseline remains 1,933 tests.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1261,6 +1261,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Isolated App diagnostic passes; complete App load sample follows",
+      "detail": "Owner72655 terminal0:build7.93s/0warnings/errors/no restore,exact1Passed/5.073s,F76E226Dpre/post/currentstable. RootparsesTRX/exits/source/fourmilestones:Open4925/importer4931/Dispose4941/ready4941ms. Failure-output branch unexercised;prepACLfailures separatebeforebuild. Same frozen diagnostic now receives onefullApp344 run,no filter/rebuild/scheduling/deadlineoverride; no fix/acceptance claimed."
+    },
     {
       "title": "App fixture diagnostic closes reviews and receives isolated slot",
       "detail": "Candidate368defdf/F76E226D changes only BaselineGenerationTests.cs,33insertions/4deletions. Both reviews close: SAMEscenario readiness race/current10s guard/fixed guardedmilestones;all5s/10s bounds,lifetimeassertions,originaldrainsandcleanup retained. Owner receives Releasebuild plusONEexistingfocusedcase, unchanged scheduling, fullTRXmilestones/sourcehashes/originalterminal required. No fix/integration/acceptance claimed."

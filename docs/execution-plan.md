@@ -79,9 +79,17 @@ The clean owned App worktree now has fresh branchtrack/app-handoff-diagnostic fr
 preserving oldb6b0d4e. Its bounded test-only diagnostic will expose scenario faults and four fixed
 monotonic setup milestones without changing existing10s/5s/10s budgets, assertions or final
 drains. One-file diagnostic368defdf/F76E226D freezes33insertions/4deletions; both independent
-source reviews close without required findings. The App owner now receives the sole build/
-single-case runtime slot, with unchanged scheduling and complete milestone output retained.
-An isolated pass is diagnostic evidence, not a fix. Evidence is
+source reviews close without required findings. Owner original72655 is now terminal0:
+Release build7.93s/0warnings/errors and exact isolated case1Passed/5.073s. Root independently
+verifies source hash/exit/TRX/milestones: Open4925ms, importer4931ms, Dispose/ready4941ms.
+The failure-output path is unexercised; this quiet pass does not explain the integrated timeout.
+An initial evidence-ACL preparation failure precedes all dotnet work and is preserved separately;
+a new actual-normal-owner private leaf fixes preparation without changing old ACLs.
+
+The App owner now receives the sole slot for ONE complete344-case App diagnostic run on the
+same frozen source, with no filter, scheduling/deadline override, rebuild or model/UI. Original
+milestones/source hashes/full outcomes remain required; changed worktree/load/verbosity are
+reported conditions, not assumed causal equivalence. Evidence is
 .relate/claude-capture/integrated-policy-v1. Complete Main proof/final audits still gate policy/C15
 acceptance; the actual four-session cohort remains behind C15.
 
