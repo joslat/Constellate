@@ -933,3 +933,21 @@ Fixer/task-only policy and scenario stay unchanged. The controlled realHost nati
 derive its read/proposal key from that prompt, avoiding a hardcoded route in the test.
 All14planned new cases may remain; expectedHooks168/scoped202 are UNRUN pending source freeze.
 Both complete independent source reviews still gate execution; no new actual model is granted.
+## Read-order source freeze; required fixture finding before execution
+
+Owner freezes13cdaa867cd226f63c1d19a04cb3f6289b95185f in preserved Recorder branch, five
+existing files/219additions/5deletions/330paths. Production changes only the evidence read
+packet prerequisite and Proposer key/check routing. Fourteen new cases mean expectedHooks168/
+App34=202scoped; full2003 is UNRUN. Legacy154 declarations/bodies/signatures remain unchanged.
+Both independent full source reviews are active; no build/test/model is granted.
+
+Both reviewers independently find one required Medium fixture defect: the controlled real-Host
+case writes failed-input.cs beneath a fresh PrivateRootA, then LaunchOptions creates another
+PrivateRootB. ClaudeSourceCapture.StageAsync correctly refuses that source outside the launch's
+PrivateParent before native execution. Keep the production containment guard. Minimal correction
+will create one launch option and stage the controlled failed source beneath its exact parent,
+reordering metadata/Host setup as needed. Root holds13c unchanged until remaining review
+findings close; author may plan the fixture repair only. No runtime evidence is claimed.
+
+Root's unexecuted QA draft binds the five source amendments/168+34 counts; provisional protocol
+reviews remain separately recorded and final pins depend on corrected source/focused results.
