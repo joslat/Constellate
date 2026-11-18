@@ -987,3 +987,22 @@ Root-owned and recorded in the new evidence leaf. Offline restore exits0; subseq
 zero-model startup, complete solution tests and authored replay are sequenced. No source scope
 change or second runtime is allowed. Root will observe this same original terminal, then run
 the frozen verifier and perform final acceptance audits. Counts1959/346 remain criteria only.
+Both final C15 cross-boundary audits return conditional no required findings. Correctness
+confirms the accepted recorder/App/controller, controlled four-role behavior, exact receipt reuse,
+Root-inspected983-byte actual writer and positive owned closure. Reviewer cannot access the
+private actual-writer raw case and relies on Root's retained independent verification; no claim
+of direct private-case inspection is made. Design hashes eleven key production files against
+their closed freezes: Hooks depends only on Contracts; App composes narrow SDK/CLI owners;
+Host remains sole ledger writer; separate tools/observer/check credentials and genuine exact
+human-composer semantics remain. No duplicate writer, generic framework or invented SDK facts.
+
+Their remaining C15 condition is Root68007 terminal source-bound full1959/startup/authored-
+replay proof. Neither audit accepts a pending run. Actual four-session/human/source-recovery
+behavior, LIVE/whole-track completion, H3's later frozen recording, full B7, native/manual UI,
+current macOS/Linux and later full harness support remain open. Historical failure causes remain
+unproved. Both audits are source/existing-evidence only: no active-case read, execution, polling,
+model, UI or successor preparation.
+
+Root independently reads the completed startup/build stages: build exits0 in20.70seconds with
+0warnings/errors; startup outcome verified, Readytrue, UI/modelfalse, zero canonical starts/role
+results and both disposal owners returned. Original68007 remains live in complete solution tests.
