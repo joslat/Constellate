@@ -66,10 +66,17 @@ parses the outcomes, source/output hashes, unchanged source and original exits; 
 Candidate integrates on Main5ea6f4e with exactly the two reviewed files and matching hashes.
 Root original28229 now verifies that complete source:324 frozen paths with only the reviewed
 two-file delta from the prior323 set. Offline cached restore, clean Release build and zero-model
-headless startup exit0; complete solution tests are active, authored replay follows only if they
-pass. Evidence is .relate/claude-capture/integrated-policy-v1. Complete Main proof and final audits
-still gate policy/C15 acceptance. No product C#, assertion, contract or global runner setting
-changes; the actual four-session cohort remains behind C15.
+headless startup exit0; complete solution tests are active. App now reports TimeoutException in
+BaselineGenerationTests.AssertionFailureDuringHeldCloseRetainsWorkspaceUntilOriginalTasksActuallyDrain
+at line115, waiting10seconds for fixture handoff. No final App/solution aggregate exists yet;
+authored replay will not run if tests fail. Root retains original28229 and freezes product/test
+source. Read-only diagnosis finds this guard includes real startup/importer admission/initial
+close, and an early scenario fault can be masked by an unsignalled handoff. Cleanup still joins
+the original operations; no production ownership defect or global load cause is established.
+After original settlement, the next bounded check will expose scenario faults and fixed setup
+milestones without changing existing budgets/drains. Evidence is
+.relate/claude-capture/integrated-policy-v1. Complete Main proof/final audits still gate policy/C15
+acceptance; the actual four-session cohort remains behind C15.
 
 The result-verifier review caught and repaired two proof gaps: duplicated manifest paths could
 hide omitted source, and three theory rows share a truncated display name. Refrozen verifier

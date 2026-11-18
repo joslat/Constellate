@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "7132edf12c65cf08471393cfc97d37141dbf25ad0fa0277b99a6a3530836bef4",
-  "updatedAt": "2026-11-18T01:04:45.1176808+00:00",
+  "sourceFingerprint": "9f26ee0448858a32395a2854023801e41f297396caa891cda64509fc77f2488c",
+  "updatedAt": "2026-11-18T01:13:05.0076190+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "C15: complete integrated verification is running.",
-  "summary": "The Store-only runner candidate is reviewed, its JSON loading is verified, and it is integrated on Main. The complete 324-file source is now under verification: cached restore, Release build and zero-model startup pass; solution tests are running, then authored replay if they pass. The earlier 55/12 Store failures remain recorded; the four-thread experiment passed all 215 cases. C15 acceptance is pending. Last complete green baseline: 1,933 tests; the actual live workflow remains next.",
+  "headline": "C15 verification found an App fixture timeout.",
+  "summary": "The Store runner candidate is reviewed and integrated, but the full run now reports an App lifetime-test timeout while waiting for fixture handoff. That guard includes real startup and may also hide an earlier setup fault; the cause is not established. The original run remains active with source frozen. Next is a bounded fixture diagnostic after it finishes. C15 and replay acceptance stay open. Last complete green baseline: 1,933 tests; the actual live workflow remains pending.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -652,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Store experiment14139 passes215/0/0; candidate8f5659af closes both source reviews and owner55551 build/focused2/JSON4 checks. Root verifies evidence and integrates exact2files on Main5ea6f4e. Original28229 now checks324frozenpaths:restore/build/startup0,fulltestsactive,replayfollows. Earlier combined1,902/55 and default203/12 remain retained. No policy/C15 acceptance until terminal integrated proof/final audits; actual cohort waits.",
+          "detail": "Store experiment215/0/0 and focused JSON qualification pass; reviewed policy integrates5ea6f4e. Complete original28229 has restore/build/startup0 but App BaselineGenerationTests times out at fixture handoff line115; final aggregate pending. Read-only diagnosis separates setup/fault masking from held-drain assertions. Keep324sourcepaths frozen and original alive; bounded fixture diagnostic follows terminal. No policy/C15 acceptance or actual cohort yet.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Integrated App fixture-handoff timeout holds acceptance",
+      "detail": "Original28229 remains live; BaselineGenerationTests.AssertionFailureDuringHeldCloseRetainsWorkspaceUntilOriginalTasksActuallyDrain reports TimeoutException at115/13s. Its10s handoff budget includes real startup/admission/initial close and can mask an already-faulted scenario. Source review finds original drains retained; no production ownership/global-load cause proven. After terminal, instrument fixed setup milestones and observe ready alongside SAMEscenario with existing budgets; no source edits or rerun while live."
+    },
     {
       "title": "Runner configuration qualifies and integrates; full verification starts",
       "detail": "Owner55551 terminal0:build0warnings/errors,2individualPassed,effective4 from byte-identicalJSON with diagnostic-only CLI,2sourcehashes stable. Root independently verifies and integrates candidate8f5659af as5ea6f4e. Original28229 freezes324paths/onlyreviewed2filedelta;offline restore/build/zero-modelstartup0,fullsolutiontestsactive,replayconditional. Policy/C15 acceptance pending; no pooled component total."

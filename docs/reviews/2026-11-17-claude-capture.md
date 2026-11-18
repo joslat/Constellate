@@ -769,3 +769,30 @@ xUnit.DiagnosticMessages=true; no CLI scheduling override substitutes for JSON. 
 replay follows only if all tests pass. Same-owner post hashes and stage exits are retained at
 terminal. No new whole-solution pass, causal repair, policy/C15 sign-off, actual four-session
 story or current native other-OS/UI acceptance is inferred while that original is active.
+
+### Integrated App counterexample while the original remains active
+
+Original28229 is still active when App reports
+BaselineGenerationTests.AssertionFailureDuringHeldCloseRetainsWorkspaceUntilOriginalTasksActuallyDrain:
+TimeoutException at line115 (cleanup stack132),13seconds. This waits for the controlled fixture
+handoff, before the held final-receipt/drain assertions. App source is unchanged from the earlier
+passing344-test component/full evidence; the only integrated delta is Store test JSON/csproj.
+No final App/solution aggregate is inferred from this partial log, and the original is retained.
+
+Independent read-only lifecycle diagnosis finds ready is published only after real OpenAsync
+(Git/Relate/schema/Host/session setup), initial decision read/importer admission and DisposeAsync
+returning its original Task. The10second outer guard therefore conflates setup/admission/close
+front latency. An early setup/scenario fault can also leave ready unsignalled and be masked by
+this later TimeoutException. Source finally paths still release the gate and join the SAME
+scenario, close and generation before workspace scopes end. This stack proves no production
+ownership defect, release dependency cycle or global scheduling cause. Store runner JSON is
+absent from App output and App/Hooks project references do not reference Store.Tests; no generic
+configuration-copy leak is observed.
+
+After original28229 is terminal, the minimum proposed discriminator keeps current10s/5s/10s
+bounds and final joins, observes ready alongside the SAME scenario Task to surface early faults,
+and adds only fixed monotonic milestones for Open return/importer Entered/Dispose return/ready
+publication plus task states at failure. No paths, credentials or raw exception messages are
+needed. If real setup is then measured beyond10seconds, move the behavior-specific observation
+budget after positively completed setup; do not blindly enlarge deadlines. No production or
+test source is edited while this complete verification is live. C15/policy acceptance remains open.
