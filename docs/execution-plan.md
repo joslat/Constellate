@@ -50,7 +50,7 @@ This supplements the1984 complete baseline; no full1986 rerun is claimed.
 Latest prospective verification: **6a3f0cb /430scoped/0failed/0skipped** (fullApp369/Fixture61),
 reportSHA331FBD7AC71AD553AFD2FE5983A212C23F3B378A064769343CB634CEFFD90620; both final audits closed.
 This supplements the earlier baseline evidence. Full1987 is unrun; actual2valid24 is preserved.
-No runtime is currently active; one reviewed prospective actual cohort is authorized next.
+Root original73801 now retains the single prospective actual cohort: zero-start readiness is verified and generation is explicitly requested. The next pause requires source inspection; first outcome is retained.
 
 ### Retained earlier verification history
 Root original68007 is TERMINAL exit1 on sourcef5eba59 (App577888f/FC2BF917). All11 suites

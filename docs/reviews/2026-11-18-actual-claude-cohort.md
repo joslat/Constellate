@@ -602,3 +602,17 @@ start, source inspection before local execution and a genuine exact human reply 
 Retain another failure/non-story and stop affected acceptance. This demonstrates consequences of
 a deliberately seeded policy if observed, not a spontaneously discovered model mistake.
 Actual model compliance, human correction, full story/LIVE, platforms/nativeUI/release stay open.
+## Single prospective actual3 opened and explicitly started
+
+Reviewed Main70214079de73fab9b3f3ab039455fd7150d2ddb6 pushes successfully to the approved
+private main with [skip ci]. Root opens ONE fresh actual cohort under the preregistered
+inclusive-row-ID scenario, product6a3f0cbb, proof331FBD7A and manifestCBACE988.
+Runner07EE85FC5981D4331B946823085B5AE5DD6FD37620D8F22CBF5A071172445C42
+pins330source paths and launch binaries. Configured model/effort remain Sonnet/low; no native UI.
+
+Root original73801 is LIVE and retains the sole actual slot. Positive initial readiness is
+Readytrue/CanonicalStarts0/RoleResults0/WasUncertainfalse/UI=false. Root then publishes only
+the current nonce-bound immutable01-start command, requesting importer/control generation.
+No source execution, measured outcome or human text is acknowledged. The first outcome will
+be retained; actual1failure and actual2valid24 remain unchanged. The setup deliberately supplies
+an unsafe policy; no naturally discovered model error or successful LIVE story is claimed.
