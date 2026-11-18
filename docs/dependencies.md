@@ -23,6 +23,11 @@ The LIVE gate passed on18 November with the actual four-session Claude cohort an
 reviews. The sole next phase is C10 capture plus **D12 observed sub-agent presentation**, governed
 by [SG1/SG2](contract-decisions-subagents.md). D7 is budget/hand-over and stays later. C10's
 technical capture precedes D12 consumption; their joint acceptance closes the sub-agents gate.
+The accepted technical capture is now C10; add explicit **C16 native fixed-child qualification**
+beside D12. Both depend on accepted C10 and both gate the sub-agents phase exit. D12 consumes
+the already-reviewed applied-event grammar, so its headless implementation can proceed while
+C16 qualifies the provider's actual hook shapes. Neither depends on the other's implementation.
+This is parallel work within one phase; the worktree addition still waits for their joint gate.
 Shared Store/Host work is part of that same phase, not another addition. A small Claude-only
 C9 hook adapter does not close all of C9. Other additions remain behind this phase's exit gate.
 

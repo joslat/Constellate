@@ -94,8 +94,9 @@ source paths were unchanged pre/post. Both independent reviewers read the final 
 correctness additionally compared all345 manifest hashes with current source. T1/T2/T3 are
 resolved and this **technical capture increment is accepted** on current Windows. TRX SHA256:
 3343DC82B98CFB97DD7A530EF2A925C1E988288F548810BD08E071821C6106CD.
-No new full solution test count is claimed. C10 still requires native qualification, and the
-C10/D12 phase remains open for presentation and combined feature acceptance.
+No new full solution test count is claimed. C10 technical capture is done; its native
+qualification is explicit C16. C16 and D12 can proceed independently against this accepted
+grammar inside the same phase. The phase remains open until both and their combined acceptance pass.
 
 Not run: actual Claude hooks/model qualification, D12 App rendering/tray, native UI, current
 macOS/Linux or hosted Actions. The historical authored21-event and actual132-event story stay

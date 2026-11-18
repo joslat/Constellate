@@ -6,7 +6,7 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**The LIVE phase is accepted on current Windows/headless Claude. C10/D12 is the sole active phase.**
+**The LIVE phase is accepted on current Windows/headless Claude. The sub-agent phase is active: C10 done; C16/D12 remain.**
 The actual four-session story passed: 23/24 before the explicitly approved correction, 24/24
 after, unchanged control, exact approved words, both stale R1 holders, selected-check provenance
 and positive owned closure. Both independent final reviews accepted evidence FE9F1634 on
@@ -28,7 +28,17 @@ dedicated positive tool filter and durable closure before the first child). Full
 passed before the last narrow fix; final affected34managed+2realintegration cases pass36/0/0
 with345stable source paths. Both final technical reviews are closed; the capture backend
 increment is accepted. See the [technical record](reviews/2026-11-18-observed-subagent-capture.md).
-Actual native hooks and D12 remain open. No whole-phase acceptance is implied by these components.
+Actual native hooks are explicit C16; D12 presentation also remains open. Both depend on the
+accepted C10 backend, so their independent work can now proceed within the same phase. Neither
+unlocks the next addition alone. No whole-phase acceptance is implied by these components.
+
+D12 and the ignored-effort Recorder correction are now accepted as a technical increment after
+both final reviews and current integrated92passes (App51/Hooks39/real-Relate Host2),349stable
+source paths and a clean solution build. The tray/core-path occlusion is fixed with pixel and
+pointer regression evidence. Full App385 remains scoped pre-fix evidence. Fresh native C16 and
+actual132/native-record-to-App verification remain required before the shared phase exit.
+See [presentation evidence](reviews/2026-11-18-observed-subagent-presentation.md) and
+[native observations](reviews/2026-11-18-observed-subagent-native.md).
 
 ### Prior entry and repair evidence
 

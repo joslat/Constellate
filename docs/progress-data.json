@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "243179431d79e43883ab09e66b9f6f92c64430f89dc052c72717b7b15dcf04e1",
-  "updatedAt": "2026-11-18T10:35:24.9483672+00:00",
+  "sourceFingerprint": "76c87f577f7c1fffdedab2f1c2dbdc8361bb03431fd621d2f1113e0468eddf98",
+  "updatedAt": "2026-11-18T11:21:50.0521091+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Sub-agent capture backend accepted; native qualification next.",
-  "summary": "Both technical correctness/design reviews are closed after36affected passes and345verified source paths. Contracts288, Store231 and earlier integrated Host285/Hooks206 remain scoped evidence. C10 now needs native fixed-child qualification; D12 and joint phase acceptance remain open.",
+  "headline": "Tray and native-stop parser fixes verified; native confirmation next.",
+  "summary": "The diagnostic run identified an extra effort metadata object on Stop events; the parser now ignores it safely. Current integrated checks pass92/92 and both source/evidence reviews are closed. The tray preserves artifact/check visibility. Fresh native confirmation and actual-record App projection remain before phase exit.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -141,9 +141,9 @@
   ],
   "next": [
     {
-      "task": "C10",
-      "title": "Qualify the bounded native sub-agent capture",
-      "reason": "Technical backend is accepted. Prepare one fixed custom parent limited to the named no-tools child, Sonnet/low, private hooks and empty MCP. Verify actual hooks/closure and retain the outcome before D12 and joint phase acceptance."
+      "task": "C16",
+      "title": "Finish the native capture and App tray phase",
+      "reason": "Run one fresh native observation on the reviewed parser correction, then project the retained native recording and original132-event story through the current App. Finish final phase evidence before the next addition."
     },
     {
       "task": "C12",
@@ -604,9 +604,9 @@
         },
         {
           "id": "C10",
-          "title": "Sub-agents and workflow runs",
-          "status": "active",
-          "detail": "Technical capture increment accepted: both final reviews closed/T1-T3resolved,36/0/0affected incl2realRelatejourneys and345verifiedsourcepaths; priorfullHost285/Hooks206 andStore231 retained. Next qualifyone nativefixedchild withnotools/boundedturns underSonnet/low, thenD12. No actualnativehooksuccessclaimed.",
+          "title": "Sub-agent capture and run ledger",
+          "status": "done",
+          "detail": "Accepted technical capture at8c9e2b4: both final reviews closed/T1-T3resolved,36affectedpasses incl2realRelatejourneys/345sourcehashes; Contracts288, Store231 and priorfullHost285/Hooks206 retained. Native qualification is explicit C16; App presentation is D12. Phase remains open.",
           "phase": "collaboration",
           "evidence": [
             "contract-decisions-subagents.md",
@@ -675,6 +675,22 @@
             "D5"
           ],
           "requiresGate": "backend"
+        },
+        {
+          "id": "C16",
+          "title": "Native fixed-child hook qualification",
+          "status": "active",
+          "detail": "V2 diagnostics observed both callbacks with matching root/agent; production rejected Stop because its extra effort object was unknown. The ignored-metadata correction has a genuine failing regression and39passing affected tests. Current integrated92checks and both reviews are clear. Original V1/V2 remain unconfirmed and unchanged; fresh source-versioned native confirmation is next.",
+          "phase": "collaboration",
+          "evidence": [
+            "contract-decisions-subagents.md",
+            "reviews/2026-11-18-observed-subagent-capture.md",
+            "reviews/2026-11-18-observed-subagent-native.md"
+          ],
+          "dependsOn": [
+            "C10"
+          ],
+          "requiresGate": "live"
         }
       ]
     },
@@ -835,11 +851,12 @@
         {
           "id": "D12",
           "title": "Observed sub-agent and run presentation",
-          "status": "planned",
-          "detail": "C10 facts feed an anchored root-session tray, child hexes, timeline bracket and read-only inspector. Unknown workflow, phases, immediate spawner, outcomes, model and rules say not reported. Combined C10/D12 acceptance gates the next addition; D7 stays budget/hand-over.",
+          "status": "review",
+          "detail": "Technical presentation accepted after both final reviews: current App51, Hooks39 and real-Relate Host2 pass with349stable source paths. P2 is resolved: core trail pixel crops and original artifact/check pointer selection remain intact, including dense no-fit fallback. Full App385 is pre-fix evidence. Actual132/native-record App verification remains.",
           "phase": "collaboration",
           "evidence": [
-            "contract-decisions-subagents.md"
+            "contract-decisions-subagents.md",
+            "reviews/2026-11-18-observed-subagent-presentation.md"
           ],
           "dependsOn": [
             "C10"
@@ -1251,6 +1268,30 @@
     }
   ],
   "activity": [
+    {
+      "title": "Native stop cause reproduced and corrected; current92checks pass",
+      "detail": "Stop callback included ignored effort metadata, rejected by the old key list. Regression now39green; tray correction51green and real-Relate2green. Both integrated reviews closed,349sourcehashesverified. Fresh native proof remains."
+    },
+    {
+      "title": "Full App passes; diagnostic native variant is prepared",
+      "detail": "App385/0/0, clean build, 11 stable source paths; P2 layout correction remains required. Native v2 dry run passes with no model. A prospective two-turn-child case with sanitized callback diagnostics will distinguish missing callbacks from rejected input."
+    },
+    {
+      "title": "Actual C16 outcome retained; D12 composite finding open",
+      "detail": "Actualwrapperterminal1/nativeCLI0+positivecleanup;1nativeStart/receipt,noStop. Aliasdocumented; Stopcauseunknown. D12pureheadlessgreen butP2trayoccludesArtifact/Check; original7753fullApprunretainedbeforefix."
+    },
+    {
+      "title": "Zero-model preparation accepted; one actual C16 observation next",
+      "detail": "Build0warnings/errors,dry6Applied/2receipts/positivecleanup,explicitAgentdeclarationandRelateexitpredicatesverified. ActualgrantONEfixedparent+notoolschild/Sonnetlow; resultnotyetreported. D12headlessfixturesbeingcorrected."
+    },
+    {
+      "title": "D12 headless test reproduces the missing tray",
+      "detail": "App5280terminal1:0P/1F/0S,750ms, expectedgroup targetmissingbeforeproductionchange. C16private runnerpreparationcontinueswithnomodelgrant. Reviewedcapturebackend8c9e2b4pushedtoapprovedmain,skipCI/push0."
+    },
+    {
+      "title": "Accepted backend unlocks two tasks inside the same phase",
+      "detail": "C10done; C16explicitnativequalification andD12Apptrayactive. Independentconsumersofacceptedgrammarcanparallelize; botharerequiredatthesubagentsgate. Noalphabeticaltrackjump/lateraddition."
+    },
     {
       "title": "Both final sub-agent technical reviews closed",
       "detail": "T1-T3resolved;36/0/0affected incl2realRelatejourneys and345sourcehashesverified. Capturebackendaccepted; nativefixed-childqualificationnext, D12/jointphasegateopen."
@@ -3612,7 +3653,7 @@
       "title": "Sub-agents / runs",
       "state": "active",
       "tracks": "A / B / C / D",
-      "reason": "Technicalbackendacceptedwithbothreviews/36affectedpasses. C10nativequalification,D12andjointphaseacceptance remainopen. Lateradditionsremainplanned.",
+      "reason": "Backend and presentation/parser technical increments are accepted. Fresh C16 native proof and actual-record App integration remain; the joint phase gate is open.",
       "dependsOn": [
         "live"
       ]

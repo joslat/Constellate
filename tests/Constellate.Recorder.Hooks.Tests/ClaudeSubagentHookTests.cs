@@ -34,6 +34,30 @@ public sealed class ClaudeSubagentHookTests
     }
 
     [Fact]
+    public async Task StopEffortObjectIsIgnoredWithoutLeakingNativeMetadataIntoTheImmutableInvocation()
+    {
+        using var fixture = new PrivateFixture(); var observer = new ClaudeSubagentHook(Binding(), fixture.Path);
+        await using var input = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            session_id = "native-root", hook_event_name = "SubagentStop", agent_id = "native-child", agent_type = "",
+            effort = new { level = "controlled-low", source = "CONTROLLED-EFFORT-NOT-RETAINED" },
+            transcript_path = "/PRIVATE-TRANSCRIPT-NOT-RETAINED/main.jsonl", agent_transcript_path = "/PRIVATE-TRANSCRIPT-NOT-RETAINED/child.jsonl",
+            last_assistant_message = "CONTROLLED-ASSISTANT-WORDS-NOT-RETAINED"
+        }));
+        var invocation = await observer.CaptureAsync(input);
+        Assert.Equal("SubagentStop", invocation.Event); Assert.Equal("native-child", invocation.NativeAgentId); Assert.Null(invocation.AgentType);
+        var retained = await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(fixture.Path, "*.pending.json")));
+        using var document = JsonDocument.Parse(retained);
+        Assert.Equal(new[] { "event", "invocationId", "nativeAgentId", "nativeRootId", "observedAt" },
+            document.RootElement.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal).ToArray());
+        Assert.Equal(invocation.InvocationId, document.RootElement.GetProperty("invocationId").GetString());
+        Assert.DoesNotContain("effort", retained, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("controlled-low", retained, StringComparison.Ordinal);
+        Assert.DoesNotContain("PRIVATE-TRANSCRIPT", retained, StringComparison.Ordinal);
+        Assert.DoesNotContain("ASSISTANT-WORDS", retained, StringComparison.Ordinal);
+        Assert.Empty(Directory.GetFiles(fixture.Path, "*.receipt.json"));
+    }
+    [Fact]
     public async Task DocumentedEmptyInternalStopTypeIsRetainedWithoutInventingRoleOrMembership()
     {
         using var fixture = new PrivateFixture(); var observer = new ClaudeSubagentHook(Binding(), fixture.Path);

@@ -117,6 +117,7 @@ public sealed class ReplayDocument
         var scene = new ReplayScene(Workspace);
         foreach (var item in Events.TakeWhile(item => item.Seq <= seq))
             scene.Apply(item, _projectedSources is null || _projectedSources.Contains(item.SourceId));
+        scene.Runs = ObservedRunProjection.Create(this, scene.Seq);
         return scene;
     }
 
@@ -125,6 +126,7 @@ public sealed class ReplayDocument
         var scene = new ReplayScene(Workspace);
         foreach (var item in Events) scene.Apply(item, _projectedSources is null || _projectedSources.Contains(item.SourceId));
         if (sharedMind is not null) scene.Import(sharedMind, ProjectedEvents.ToArray());
+        scene.Runs = ObservedRunProjection.Create(this, scene.Seq);
         return scene;
     }
 }
@@ -156,6 +158,7 @@ public sealed class ReplayScene(string workspace)
     public Dictionary<string, ArtifactNode> Artifacts { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, CheckNode> Checks { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, WordsNode> Words { get; } = new(StringComparer.Ordinal);
+    public ObservedRunProjection Runs { get; internal set; } = ObservedRunProjection.Empty;
     private readonly Dictionary<string, FileCandidateNode> fileCandidates = new(StringComparer.Ordinal);
     private IReadOnlyDictionary<string, FileCandidateNode>? readOnlyFileCandidates;
     public IReadOnlyDictionary<string, FileCandidateNode> FileCandidates => readOnlyFileCandidates ??= new ReadOnlyDictionary<string, FileCandidateNode>(fileCandidates);

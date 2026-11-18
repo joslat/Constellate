@@ -85,6 +85,10 @@ and folding, without invented planned members. Qualify actual native hook shapes
 ordinary-model parent/child run after controlled integration and source review. Distinguish actual,
 controlled and authored evidence. Native UI is not authorized.
 
+Execution refinement: C10 is the accepted technical capture/ledger increment; C16 records native
+fixed-child qualification, and D12 consumes the accepted applied-event grammar. C16/D12 may
+proceed independently inside this same phase; both must pass before its exit gate.
+
 Worktree, second-harness, budget and memory additions remain later. This Claude-only slice does
 not establish complete C9 production hook-floor support. Root owns shared contracts/wiring;
 Store, Host, Recorder and App own their respective isolated source/test worktrees.

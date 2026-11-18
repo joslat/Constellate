@@ -9,11 +9,14 @@ namespace Constellate.App;
 /// <summary>One vector scene, using the same presentation state as the native Inspector.</summary>
 public sealed class WorkspaceCanvas(ReplayController controller) : Control
 {
-    private readonly List<(Rect Bounds, string Id)> _targets = [];
+    private readonly List<(Rect Bounds, string Id, ReplaySelectionKind Kind)> _targets = [];
     private readonly List<string> _ruleCaptions = [];
+    private readonly List<Rect> _trayBounds = [];
     private const double SceneWidth = 1000, SceneHeight = 550;
     public IReadOnlyList<string> VisibleNodeIds => _targets.Select(target => target.Id).ToArray();
     internal IReadOnlyList<string> VisibleRuleCaptions => _ruleCaptions.AsReadOnly();
+    public Point? PositionOf(string id) => _targets.Where(target => target.Id == id).Select(target =>
+        (Point?)new Point(target.Bounds.Center.X * Bounds.Width / SceneWidth, target.Bounds.Center.Y * Bounds.Height / SceneHeight)).FirstOrDefault();
     public string? PathGuidance => controller.LedgerSelection is not null && controller.Scene.Trace(controller.LedgerSelection).Count > 0
         ? null : ReplayNarrative.For(controller.Scene).PassingPathGuidance;
 
@@ -23,6 +26,7 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
         context.FillRectangle(Night.Ground, new Rect(Bounds.Size));
         _targets.Clear();
         _ruleCaptions.Clear();
+        _trayBounds.Clear();
         if (Bounds.Width <= 0 || Bounds.Height <= 0) return;
         using var scale = context.PushTransform(Matrix.CreateScale(Bounds.Width / SceneWidth, Bounds.Height / SceneHeight));
         var scene = controller.Scene;
@@ -37,10 +41,11 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
             ? scene.Trace(controller.LedgerSelection).ToHashSet(StringComparer.Ordinal) : [];
         var stale = scene.StaleHolders("import.checkpoint").Select(session => session.Id).ToHashSet(StringComparer.Ordinal);
         const double ruleY = 105, sessionY = 280;
-        Text(context, "DECISION", 72, 28, 11, Night.Muted);
-        Text(context, "import.checkpoint", 154, 28, 12, Night.Text, true);
+        if (rules.Length > 0)
+        { Text(context, "DECISION", 72, 28, 11, Night.Muted); Text(context, "import.checkpoint", 154, 28, 12, Night.Text, true); }
+        else Text(context, "OBSERVED SESSIONS", 72, 28, 11, Night.Muted);
 
-        var sessions = scene.Sessions.Values.OrderBy(session => session.Started).ToArray();
+        var sessions = scene.Sessions.Values.Where(session => !scene.Runs.Members.ContainsKey(session.Id)).OrderBy(session => session.Started).ToArray();
         var positions = new Dictionary<string, double>(StringComparer.Ordinal);
         for (var i = 0; i < sessions.Length; i++) positions[sessions[i].Id] = 140 + i * 220;
         Line(context, new Point(70, sessionY), new Point(948, sessionY), Night.Line, 1.5);
@@ -103,6 +108,8 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
             var brush = highlighted ? Night.Text : identity;
             if (live) context.DrawEllipse(null, new Pen(PendingFor(session.Id) ? Night.Amber : identity, 2), new Point(x, sessionY), 40, 40);
             Shape(context, Hexagon(x, sessionY, size), null, brush, live ? 2.5 : 1.5);
+            if (scene.Runs.Groups.Any(group => group.RootSession == session.Id && group.Members.Count > 0))
+                Shape(context, Hexagon(x, sessionY, size + 6), null, identity, 1);
             Text(context, HarnessPresentation.Monogram(session.Harness), x - (live ? 9 : 7), sessionY - (live ? 8 : 6), live ? 12 : 9, Night.Text, weight: FontWeight.SemiBold);
             if (stale.Contains(session.Id)) Badge(context, "worked from R1", x + 22, sessionY - 36, Night.Amber);
             var labelOffset = live ? 22 : 0;
@@ -132,6 +139,14 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
                 }
             }
         }
+        foreach (var groups in scene.Runs.Groups.GroupBy(group => group.RootSession))
+            if (positions.TryGetValue(groups.Key, out var rootX))
+            {
+                var siblings = groups.ToArray();
+                var selected = controller.SelectionKind == ReplaySelectionKind.ObservedMember && controller.Selection is { } memberId
+                    ? scene.Runs.Members.GetValueOrDefault(memberId)?.GroupId : controller.SelectionKind == ReplaySelectionKind.ObservedRun ? controller.Selection : null;
+                RunTray(context, siblings.FirstOrDefault(group => group.Id == selected) ?? siblings[0], rootX, siblings);
+            }
         if (PathGuidance is { } guidance)
             Text(context, guidance, 70, 540, 11, Night.Muted);
     }
@@ -147,7 +162,54 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
         if (controller.LedgerSelection == rule.Id) Shape(context, Diamond(x, y, 21), null, Night.Text, 1.5);
         Target(new Rect(x - 26, y - 28, 360, 68), rule.Id);
     }
-    private void Target(Rect bounds, string id) => _targets.Add((bounds, id));
+    private void RunTray(DrawingContext context, ObservedGroupNode group, double rootX, IReadOnlyList<ObservedGroupNode> siblings)
+    {
+        // The original artifact/check trail has priority. A dense canvas keeps group access in
+        // the root Inspector/timeline rather than placing an opaque panel over provenance.
+        const double y = 392, width = 190, height = 148;
+        var occupied = _targets.Select(target => target.Bounds).Concat(_trayBounds).ToArray();
+        var lefts = new[] { Math.Clamp(rootX - 93, 8, SceneWidth - width - 8), 8d }
+            .Concat(occupied.Select(bounds => bounds.Right + 8)).Where(left => left >= 8 && left + width <= SceneWidth - 8)
+            .Distinct().OrderBy(left => Math.Abs(left + 93 - rootX));
+        var available = lefts.Select(left => new Rect(left, y, width, height))
+            .Where(bounds => occupied.All(item => !bounds.Inflate(4).Intersects(item))).ToArray();
+        if (available.Length == 0) return;
+        var bounds = available[0]; var x = bounds.X; _trayBounds.Add(bounds);
+        var identity = HarnessPresentation.Brush(group.Harness, controller.Scene);
+        Line(context, new(rootX, 390), new(x + 93, 390), identity, dashed: true);
+        Line(context, new(x + 93, 390), new(x + 93, y), identity);
+        context.DrawRectangle(Night.Panel, new Pen(controller.SelectionKind == ReplaySelectionKind.ObservedRun && controller.Selection == group.Id ? Night.Text : Night.Line, 1),
+            bounds, 6, 6);
+        Text(context, group.Members.Count == 0 ? "OBSERVER · NO CHILD STARTS" : "OBSERVED SUB-AGENTS", x + 8, y + 7, 9, Night.Secondary, width: width - 16);
+        Text(context, group.Closed is null ? "ROOT grouping · open" : "ROOT grouping · closed", x + 8, y + 23, 9, Night.Muted, width: width - (siblings.Count > 1 ? 54 : 16));
+        Target(new Rect(x, y, width, 40), group.Id, ReplaySelectionKind.ObservedRun);
+        if (group.Folded)
+        {
+            context.DrawRectangle(Night.Raised, new Pen(identity, 1), new Rect(x + 8, y + 47, width - 16, 30), 3, 3);
+            Text(context, group.Members.Count + " observed members · folded", x + 14, y + 55, 10, Night.Text, width: width - 28);
+            Target(new Rect(x + 8, y + 47, width - 16, 30), group.Id, ReplaySelectionKind.ObservedRun);
+        }
+        else
+            for (var i = 0; i < group.Members.Count; i++)
+            {
+                var member = group.Members[i]; var point = new Point(x + 15 + i % 10 * 17.5, y + 50 + i / 10 * 17);
+                Shape(context, Hexagon(point.X, point.Y, 6), member.LatestIsStart ? null : identity, identity, 1.2);
+                if (member.LatestIsStart) context.DrawEllipse(identity, null, point, 1.5, 1.5);
+                if (controller.SelectionKind == ReplaySelectionKind.ObservedMember && controller.Selection == member.Id)
+                    Shape(context, Hexagon(point.X, point.Y, 8.5), null, Night.Text, 1);
+                Target(new Rect(point.X - 8, point.Y - 8, 16, 16), member.Id, ReplaySelectionKind.ObservedMember);
+            }
+        Text(context, group.Members.Count == 0 ? "No child starts observed." : $"{group.Members.Count} observed · {group.LatestStarts} start / {group.LatestStops} stop", x + 8, y + 118, 9, Night.Secondary, width: width - 16);
+        Text(context, "Response activity · outcomes unknown", x + 8, y + 132, 8, Night.Muted, width: width - 16);
+        if (siblings.Count > 1)
+        {
+            var index = siblings.Select((item, i) => (item, i)).Single(pair => pair.item.Id == group.Id).i;
+            Text(context, $"{index + 1}/{siblings.Count} ›", x + width - 38, y + 23, 9, Night.Text, width: 34);
+            Target(new Rect(x + width - 40, y + 20, 38, 18), siblings[(index + 1) % siblings.Count].Id, ReplaySelectionKind.ObservedRun);
+        }
+    }
+
+    private void Target(Rect bounds, string id, ReplaySelectionKind kind = ReplaySelectionKind.LedgerItem) => _targets.Add((bounds, id, kind));
     public string? NodeAt(Point point)
     {
         var local = new Point(point.X * SceneWidth / Bounds.Width, point.Y * SceneHeight / Bounds.Height);
@@ -156,7 +218,15 @@ public sealed class WorkspaceCanvas(ReplayController controller) : Control
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (NodeAt(e.GetPosition(this)) is { } id) { controller.Select(id, InspectorTab.Inspector); e.Handled = true; }
+        var point = e.GetPosition(this);
+        var local = new Point(point.X * SceneWidth / Bounds.Width, point.Y * SceneHeight / Bounds.Height);
+        var target = _targets.LastOrDefault(target => target.Bounds.Contains(local));
+        if (target.Id is { } id)
+        {
+            if (target.Kind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember) controller.SelectObserved(id, target.Kind == ReplaySelectionKind.ObservedMember);
+            else controller.Select(id, InspectorTab.Inspector);
+            e.Handled = true;
+        }
     }
     private static void Line(DrawingContext c, Point a, Point b, IBrush brush, double width = 1, bool dashed = false) =>
         c.DrawLine(new Pen(brush, width, dashed ? new DashStyle([4,4], 0) : null), a, b);

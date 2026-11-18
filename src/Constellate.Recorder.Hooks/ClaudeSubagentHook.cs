@@ -105,9 +105,9 @@ public sealed class ClaudeSubagentHook
         using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 32 });
         var root = document.RootElement; CliJson.RejectDuplicates(root);
         if (root.ValueKind != JsonValueKind.Object) throw Invalid();
-        // These documented extras may contain private paths/assistant words. Do not retain or traverse their files.
+        // These native extras may contain private paths/assistant words. Do not retain or traverse their files.
         string[] allowed = ["session_id", "hook_event_name", "agent_id", "agent_type", "transcript_path", "cwd", "permission_mode",
-            "agent_transcript_path", "last_assistant_message", "stop_hook_active", "background_tasks", "session_crons", "prompt_id", "scratchpad_dir"];
+            "agent_transcript_path", "last_assistant_message", "stop_hook_active", "background_tasks", "session_crons", "prompt_id", "scratchpad_dir", "effort"];
         foreach (var property in root.EnumerateObject()) if (!allowed.Contains(property.Name, StringComparer.Ordinal)) throw Invalid();
         string Field(string name) => root.GetProperty(name).GetString() ?? throw Invalid();
         var nativeRoot = Field("session_id"); var eventName = Field("hook_event_name"); var agent = Field("agent_id");

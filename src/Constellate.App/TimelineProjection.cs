@@ -15,6 +15,7 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
     IReadOnlyList<RevisionSpan> Rules, DateTimeOffset? From, DateTimeOffset? Through, DateTimeOffset? Clock, DateTimeOffset? ObservedThrough,
     string TimingNote)
 {
+    public ObservedRunProjection Runs { get; init; } = ObservedRunProjection.Empty;
     private const string UnattributedLane = "missing:session";
     private static string SessionLane(string id) => "session:" + id;
     private static string WordsLane(string author) => "words:" + author;
@@ -59,7 +60,7 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
         lanes.AddRange(scene.Words.Values.Select(words => words.Author).Where(author => author != "you")
             .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)
             .Select(author => new TimelineLane(WordsLane(author), "Author: " + author, "recorded words", null, null, TimelineLaneKind.Words, Author: author)));
-        lanes.AddRange(scene.Sessions.Values.OrderBy(item => item.Started).ThenBy(item => item.Id, StringComparer.Ordinal)
+        lanes.AddRange(scene.Sessions.Values.Where(item => !scene.Runs.Members.ContainsKey(item.Id)).OrderBy(item => item.Started).ThenBy(item => item.Id, StringComparer.Ordinal)
             .Select(item => new TimelineLane(SessionLane(item.Id), item.Id, item.Role, item.Started, item.Ended, TimelineLaneKind.Session, item.Id)));
         if (marks.Any(item => item.Lane == UnattributedLane)) lanes.Add(new(UnattributedLane, "Session not reported", null, null, null, TimelineLaneKind.Unattributed));
         var installed = new HashSet<string>(StringComparer.Ordinal);
@@ -93,7 +94,7 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
         var note = document.Origin == ReplayOrigin.AuthoredFixture
             ? "File marks use authored staging anchors; actual write times and proposal duration are not reported."
             : "Marks use recorded observation times. Missing ends stay open; recording gaps are not filled.";
-        return new(lanes, marks, rules, from, through, clock, observedThrough, note);
+        return new(lanes, marks, rules, from, through, clock, observedThrough, note) { Runs = scene.Runs };
     }
 
     private static IEnumerable<string> ArtifactIds(SceneEvent item)

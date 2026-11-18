@@ -294,7 +294,9 @@ public sealed partial class MainWindow : Window
             return;
         }
         Section(_controller.Tab.ToString().ToUpperInvariant());
-        if (_controller.SelectionKind == ReplaySelectionKind.FileCandidate)
+        if (_controller.SelectionKind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember)
+            RenderObservedSelection(id);
+        else if (_controller.SelectionKind == ReplaySelectionKind.FileCandidate)
         {
             if (scene.FileCandidates.TryGetValue(id, out var file)) RenderFileCandidate(file);
             else { DetailTitle(id); Detail("This file edit is not available at the current clock position."); }
@@ -411,6 +413,8 @@ public sealed partial class MainWindow : Window
         Detail("Started " + ReplayTime.Format(session.Started));
         Detail("Ended: " + ReplayTime.Format(session.Ended));
         Detail("Explicit task: " + (session.Task ?? "not reported"));
+        foreach (var group in _controller.Scene.Runs.Groups.Where(group => group.RootSession == session.Id))
+            ObservedLink(group.Counts + " · derived ROOT grouping", group.Id);
         Section("GIVEN");
         foreach (var delivery in _controller.Scene.Deliveries.Where(delivery => delivery.Session == session.Id)) Link(delivery.Packet + " · " + delivery.Basis, delivery.Packet);
         Section("PRODUCED");

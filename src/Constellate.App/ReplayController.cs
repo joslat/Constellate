@@ -37,6 +37,7 @@ public sealed class ReplayController
         : !FollowingLive ? "Replay is read-only. Return to Live to answer."
         : !FeedAvailable ? "Ledger connection unavailable. Your draft is kept."
         : IsSending ? "Saving your exact sentence…"
+        : SelectionKind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember ? "Observed sub-agent groups are read-only."
         : SelectionKind == ReplaySelectionKind.FileCandidate ? SelectedFileCandidate is { } file
             ? FileCandidateReason(file) : "This file edit is not available at the current clock position."
         : ComposerCandidate is null ? "Select a pending proposal to answer."
@@ -82,6 +83,12 @@ public sealed class ReplayController
         SelectionKind = ReplaySelectionKind.FileCandidate;
         if (tab is not null) Tab = tab.Value;
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    internal void SelectObserved(string id, bool member = false)
+    {
+        Selection = id; SelectionKind = member ? ReplaySelectionKind.ObservedMember : ReplaySelectionKind.ObservedRun;
+        Tab = InspectorTab.Inspector; Changed?.Invoke(this, EventArgs.Empty);
     }
 
     public void SetTab(InspectorTab tab) { Tab = tab; Changed?.Invoke(this, EventArgs.Empty); }
