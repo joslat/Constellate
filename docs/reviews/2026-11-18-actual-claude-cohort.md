@@ -49,3 +49,14 @@ Root holds runtime and asks reviewers to finish the immutable9c scope before a b
 The App owner has the finding and is instructed not to edit until remaining reports arrive.
 The candidate is NOT accepted; final counts/hash and re-review will follow the repair. Main's
 accepted C15/1962 result remains unchanged and no actual cohort has started.
+Both frozen9c source reviews are complete: the NULL/not-present-DACL privacy admission defect
+is the only required finding; no additional material issue remains. Correctness confirms the
+existing owner/once-methods, canonical approval predicate, no implicit Fixer/run, exact words,
+fresh exports versus ACK authority and nested closure behavior. Design confirms the finite
+composition/trust and truthful evidence boundaries. Neither review executes code.
+
+Root starts the single known source repair: explicit positive raw DACL presence/non-null checks
+for directory and file, plus owned Windows negative cases that verify the installed descriptor
+shape before the same admission check and restore only owned fixture ACLs in finally. Empty
+non-null DACLs remain distinct from unrestricted null DACLs. The App owner preserves9c/579 and
+will provide a new freeze/counts for both changed-source reviews. No build/test/model/UI grant.
