@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "0d02812c065eb99bddbbbdea37ce2f17f0a71c1cc38b337c9eaa18b17480ad71",
-  "updatedAt": "2026-11-18T04:46:59.0410715+00:00",
+  "sourceFingerprint": "76499f09c3e53ec3aca523dfecfab358388c4b99d497dc0988d333bfbddf5b13",
+  "updatedAt": "2026-11-18T04:48:25.7167683+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "B8 compiler fix reviewed; focused build/tests restart authorized.",
-  "summary": "Both reviews clear the narrow compiler fixcec6411, preserving privacy and all22candidate cases. One fresh Release build and the same focused scope are authorized; results are pending. The earlier failed build stays recorded and no tests ran in it. Main baseline remains1,962/0/0; actual sessions, human input, native UI and broader integration are unrun.",
+  "headline": "B8 App compiles; test-token analyzer fix remains.",
+  "summary": "The second B8 build compiles App, then stops on one xUnit analyzer error: an opt-in rejection assertion omits its cancellation token. No tests or native workflow/model/UI started. A one-line test fix is assigned with reviews before another focused run. Main remains the accepted1,962-test checkpoint; actual cohort and broader integration remain unrun.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -431,7 +431,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "Compiler fixcec6411 passes both source reviews. One new Release build and the same22focused cases are authorized; no results yet. Earlier buildRED retained, privacy semantics and cases unchanged. Main baseline1962 remains; actual cohort and broader1984 integration are unrun.",
+          "detail": "Second build compiles App; one xUnit1051 test-token omission stops App.Tests before execution. One-line test fix is assigned for re-review. All22candidate cases, actual cohort and broader1984 verification remain unrun; C15 baseline1962 unaffected.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
@@ -1257,6 +1257,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Second build reaches tests; one token omission stops compilation",
+      "detail": "App compiles. App.Tests reports xUnit1051 at the false-opt-in assertion (build6.59s,0warnings/1error). No tests started. Preserve both RED cases, add the test token without changing behavior, and review the one-line delta before a same-scope run."
+    },
     {
       "title": "Narrow compiler fix passes both source reviews",
       "detail": "Null-owner checks and guarded ACE enumeration replace the compile failures without warnings suppression or privacy changes. Root verifies six hashes. Owner receives one fresh build plus the same22focused cases; no automatic retry/full suite/model grant. First RED evidence retained."

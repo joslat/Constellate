@@ -111,3 +111,14 @@ restore/retry/overrides/model/UI. Owner retains/polls its original to terminal; 
 poll/adopt it. The first failed build and39 copied potentially stale dependency/output files
 remain labelled as failed-build evidence, not ECE products. Final broad totals368/1984 and330
 source paths remain criteria. No actual cohort or human input exists yet.
+Second focused command is terminal1 immediately (completion3aa2e6; no live session ID), slot
+released. Case:.worktrees/app/.relate/b8-cohort-cec-focused-owner-v1-cb6c45d4; runnerF3AB227AC62E01F7FC4BA0F2F63837371E031540996F810269A26F1F21E5578D.
+App compilation now succeeds. App.Tests build stops in6.59seconds with0warnings/1error:
+xUnit1051 atLiveCohortTests49:54 because the false-opt-in RunAsync assertion omits the available
+cancellation token. Tests/TRX/Host/Relate/check worker/model/UI do not run. No restore/retry/source
+change occurs before preserving the second failure; the first case stays unchanged.
+
+Root authorizes only passing TestContext.Current.CancellationToken to that existing test call,
+preserving synchronous opt-in rejection and all production behavior/case counts. Freeze/review
+the one-line delta before another same-scope grant; do not disable the analyzer or rerun silently.
+'
