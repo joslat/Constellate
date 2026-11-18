@@ -6,21 +6,35 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**Current work: final integrated C15 technical verification.** The goal controller is active.
-Root original10166 is LIVE in fresh complete1962/startup/authored-replay verification on
-Sourceb2a0316 (code73326de). Both protocol reviews and enclosing failure-contract/risk audits
-close. ScriptA4CD842F/verifier48436E87 retain all strict identity/source/result gates;327
-paths are frozen. Only a positively observed terminal pass can satisfy C15 runtime acceptance.
-The native repeatability incident remains OPEN; actual four-session work is still inactive.
+**C15 technical checkpoint accepted on current Windows; the LIVE phase remains active.**
+The goal controller is active. Root observed original10166 TERMINAL0 at sourceb2a03168
+(code73326de). All five stages exit0: cached offline restore, clean Release build, zero-model
+startup, complete tests and authored replay. The frozen verifier confirms **1,962 passed,
+0 failed, 0 skipped across11 unique suites**, complete normalized identity linkage,327 unchanged
+source hashes/copies/current inventory and the exact218-case Store reference. Replay is labelled
+Authored design preview:21events,24rows,exact words,control,stale holder and provenance; UI=false.
+Both final correctness and design/evidence reviews close without required findings. This joins
+the reviewed recorder/App/controlled-role code and prior inspected983-byte actual-writer proof.
 
-Current diagnostic increment: both source reviews and5 focused cases pass at315100c, integrated
-as Main73326de with all6 raw hashes exact. Root95895 is TERMINAL0: complete Store218/0/0,
-327 anchored source copies/hashes,3 loaded binaries unchanged,215 legacy identities plus3 new
-cases verified. No production incident is reproduced; the two diagnostic outputs are controlled
-cancellations. Fresh complete Main1962/startup/authored replay and reviewed failure-contract/
-risk dispositions remain required before C15 acceptance. The open repeatability incident is
-recorded in reviews/2026-11-18-native-process-repeatability.md and remains assigned to A/B7/H6.
-Original10166 is now the sole active runtime; the actual four-session cohort remains inactive.
+Current complete Windows baseline: **b2a0316 /1,962/0/0**, verified record
+`.relate/claude-capture/integrated-observed-process-v1/verified-integrated-results.json`
+(SHA E401BD914730AD4C5AA98A0EDB67D75976D4311EBD0B929926246BC0322412D5).
+The Store four-worker policy is qualified as a bounded local test resource policy; no cause,
+optimality or reliability guarantee is inferred. The native repeatability incident remains OPEN
+in [its reviewed disposition](reviews/2026-11-18-native-process-repeatability.md), assigned to
+A/B7/H6. Historical failed runs remain failed; missing historical OS facts remain unreported.
+
+**Active package: B8, the actual first-Claude cohort**, consumed jointly by A6/C8/D6/E6 in the
+SAME live phase. All predecessors are done. Start by checking the existing execution path and
+freezing a bounded cohort protocol; no actual cohort session has started yet. It must retain
+actual importer/control source,23/24failure,evidence-backed proposal,genuine exact composer
+words,fresh task-only r2fix,24/24pass,stalequery,selected-check provenance and the saved actual
+story. Inspect generated source before compiling/running it. Any unavailable/uncertain outcome
+stops affected acceptance; no automatic new model attempt turns it into a successful story.
+No native/manual UI or computer use is authorized. Full portable B7/current macOS/Linux,
+whole LIVE/whole-track acceptance and later additions remain open. No runtime is currently active.
+
+### Retained earlier verification history
 Root original68007 is TERMINAL exit1 on sourcef5eba59 (App577888f/FC2BF917). All11 suites
 finish1957passed/2failed/0skipped: Store213/2, the other ten1744/0, including App346 and all
 four affected regressions. Restore/build/zero-model startup exit0; replay does NOT run after
@@ -142,7 +156,7 @@ linkage. An independent archived audit confirms all215 identities stable across 
 green and failed runs, while their executionIds differ. Both findings close before use.
 See the [capture record](reviews/2026-11-17-claude-capture.md).
 
-**Latest complete integrated Windows checkpoint:1933/0/0 at1011011.** Original97998 is terminal
+**Historical integrated checkpoint:1933/0/0 at1011011, superseded by b2a0316/1962.** Original97998 is terminal
 exit0: clean Release build,11unique suites, every individual result Passed,313 pre/post/current
 tracked product/config hashes unchanged, and authored replay21events/24rows/exact words/provenance
 with UiInitialized=false. Reported replay child75232 is absent. The newer App344/Hook152 component
@@ -229,8 +243,8 @@ work. Test counts are evidence of exercised cases, not a completion percentage.
 | Standard-model CLI qualification | C14 accepted: both actual Mind reads, both reviews, Main build/Hooks73/replay | Preserve scoped evidence |
 | Windows startup/reopen B10 | Accepted at969c687: all12R8, both reviews, fullWindows1766/0/0/build/replay/297stable hashes | C15 is now eligible; preserve the Windows-only scope |
 | Full portable startup/reopen B7 | OPEN; earlier Unix1685/0 and hosted Windows refusal retained | Current native OS proof and explicit incident disposition before H6 release |
-| Claude capture/controller C15 | ACTIVE; reviewed App344/helper152 and actual983-byte writer qualification retained; combined1902/55/0 prevents acceptance | Original24286 now checks all215Store cases with default scheduling after scoped passing follow-ups; complete integrated checks/replay and final audits remain required |
-| Actual first-harness story | Planned joint A6/B8/C8/D6/E6 cohort AFTER C15 technical acceptance, within the same live phase | Genuine composer approval,23-to-24 checks,control,stalequery,provenance and saved actual story; H3 also retains frozen-recording duties |
+| Claude capture/controller C15 | ACCEPTED atb2a0316: both final reviews,11suites1962/0/0,327stable source hashes, startup/replay and prior actual-writer proof | Technical/current-Windows scope only; repeatability incident stays open and actual four-session cohort follows |
+| Actual first-harness story | ACTIVE B8 package after accepted C15; joint A6/B8/C8/D6/E6 cohort in the same live phase | Genuine composer approval,23-to-24 checks,control,stalequery,provenance and saved actual story; H3 also retains frozen-recording duties |
 | Copilot capture / budget comparison | C7 quota failure and F8 independent-reference gap retained | Later Copilot attachment/claim evidence; not the first-Claude gate |
 
 Original local74556 at exact1244c36511bf5761e39060f34e67a67f3892810c passes11unique suites,
@@ -746,11 +760,11 @@ record the 15 November run. These are historical results, not checks rerun on 16
 
 | Track | State | Prerequisite | Acceptance evidence required |
 |---|---|---|---|
-| A Store | Store215 passes within complete1933 at1011011; combined verification pending | C15 technical exit, then joint actual cohort; portable B7 before release | Live persistence/recovery, later memory integration and release snapshot |
-| B Mind host | Host241 within1933; owned bridge/composer selection reviewed; B10 accepted, full B7 open | Final C15, actual B8 cohort, full B7 before H6 | Actual live tool/composer loop plus portable release acceptance |
-| C Recorder | Hooks152 component passes; one actual983-byte writer qualified/inspected; AHP585 retained | Combined C15 verdict, then actual C8 cohort; later harness phase gates stay | Actual full story; later complete Codex/Copilot attachment |
-| D App | Reviewed App344 integrated8133d06; headless views compared; combined verdict pending | C15 technical exit, then actual D6 interaction | Actual live interaction, remaining views and native/manual acceptance |
-| E Fixture/checks | Fixture61+Checks31 in1933; actual983-byte source captured but unexecuted | Actual inspected-source cohort AFTER C15 | Actual live R1 failure and R2 pass, both reaching the store |
+| A Store | Store218 within complete1962 atb2a0316; repeatability incident open | Active B8 cohort, then portable B7/release risk disposition | Live persistence/recovery, later memory integration and release snapshot |
+| B Mind host | Host241 within1962; C15/B10 accepted, full B7 open | Actual B8 cohort, full B7 before H6 | Actual live tool/composer loop plus portable release acceptance |
+| C Recorder | C15 accepted: Hooks152/AHP585 within1962, prior actual983-byte writer qualified/inspected | Actual C8 evidence in active B8 cohort; later harness gates remain | Actual full story; later complete Codex/Copilot attachment |
+| D App | App346 within1962; both reviews/headless comparisons accepted | Actual D6 interaction in B8 cohort | Actual live interaction, remaining views and native/manual acceptance |
+| E Fixture/checks | Fixture61+Checks31 within1962; prior actual983-byte source captured but unexecuted | Actual inspected-source cohort now eligible after accepted C15 | Actual live R1 failure and R2 pass, both reaching the store |
 | F Budget/hand-over | F3/F4 implementation and actual App acquisition verified;72 tests | F8 independent display comparison; later hand-over phase | Same-account/window gauge agreement; hand-over session reads the mind |
 | G Memory | Not started | Gate 2 and earlier ordered additions | Search returns the user's rule-stating turn on the same Relate store |
 | H Demo/submission | Initial one-command authored replay integrated/tested | Live recording; freeze for final packaging | New-user run, inspectable snapshot, platform builds and submission artifacts |

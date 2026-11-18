@@ -1174,3 +1174,30 @@ Evidence: .relate/claude-capture/integrated-observed-process-v1. Expected1962 is
 not a result. Root will retain this original through terminal and only then run the frozen
 verifier with its observed10166 identity. Any failure preserves red evidence and withholds
 C15. Actual four-session work is inactive until the technical gate is accepted.
+Root observes original10166 TERMINAL0 and runs the EXACT frozen verifier48436E87 with
+-OriginalRuntimeId10166 -OriginalRuntimeTerminalObserved. It exits0/Outcomeverified and creates
+verified-integrated-results.json, SHA E401BD914730AD4C5AA98A0EDB67D75976D4311EBD0B929926246BC0322412D5.
+All five stage exits are0. All11 unique required suites contain1962 individual Passed results,
+zero failures/skips/adverse counters and complete canonical global identity/definition/result/
+entry linkage. Counts: Fixture61/App346/Budget72/Checks31/Contracts249/Memory1scaffold/Host241/
+Mind6/AHP585/Hooks152/Store218. All327 anchored pre/post/current source hashes and saved copies
+match; Store218 full case tuples match approvedE3 reference. Build0warnings/errors; effective4
+without scheduling override. Zero-model headless startup has null SDK facts,0starts/roles,
+positive owner disposal and UI=false. Authored replay21events/24rows/exact words/control/only
+chat1stale/provenance/UI=false; reported child84164 is absent when verified. No whole-protocol
+binary byte identity, network-free replay, actual human story or other-platform claim is made.
+
+Both independent final evidence/scope reviews close current-Windows C15 technical acceptance.
+They confirm that source/controller/controlled-role/prior actual-writer/failure-contract/risk
+conditions are satisfied. Root ACCEPTS C15 technical checkpoint atb2a03168 (code733), NOT whole
+LIVE/whole tracks/portableB7/native-manualUI/actualhumanfour-session/repeatability or historical
+cause. The native incident remains OPEN with recurrence stop/review conditions in the cohort.
+Store's assembly-local4 policy is qualified as a bounded local resource policy, not a fix or
+optimal/reliable setting. Historical failed attempts remain retained and failed.
+
+The next sole implementation package is B8, consuming one actual cohort jointly for A6/C8/D6/E6
+within the SAME live phase. All B8 predecessors are done. Its first step is inspect the existing
+execution path and freeze a bounded protocol before actual sessions. No actual cohort session,
+model call or generated-source execution has yet occurred. Genuine composer words and all
+actual story requirements remain; no computer use/native UI is authorized. Later additions
+remain behind the accepted complete LIVE cohort. The overarching goal stays ACTIVE.

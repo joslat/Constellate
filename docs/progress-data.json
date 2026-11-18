@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "3cfc59721d1f7004f5d412c76279874371330a6f484208c3d89a31d4dda47376",
-  "updatedAt": "2026-11-18T03:37:44.1669842+00:00",
+  "sourceFingerprint": "d8f4d1032f0f28ee0b853ae5cfea04f23503c434db637699a9732453c7872958",
+  "updatedAt": "2026-11-18T03:54:07.9198978+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Complete verification is running (1,962 expected tests).",
-  "summary": "Run10166 has eight completed passing suites: fixture61, App346, Budget72, Checks31, Contracts249, Memory1(scaffold), Host241 and Mind6. Recorder and Store suites remain, followed by authored replay and strict final audit. Restore/build/startup passed on327 frozen source files. C15 stays open; the availability incident and actual four-session obligations remain separate.",
+  "headline": "C15 accepted: 1,962 tests pass; actual cohort is next.",
+  "summary": "The fresh Windows protocol is verified: 1,962 passed, none failed/skipped; clean build, zero-model startup, authored21-event/24-row replay and327 unchanged source files. Both final reviews accept C15 technical scope. B8 is now the sole active package for the actual four-session cohort in the SAME live phase. No actual cohort has started. The availability incident, portable B7 and native/manual UI remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -19,13 +19,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "1011011",
+    "revision": "b2a0316",
     "platform": "Windows",
-    "command": "dotnet test Constellate.slnx --configuration Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=integrated-core-v1\" --results-directory .relate/claude-capture/integrated-core-v1 --logger \"console;verbosity=minimal\"",
-    "passed": 1933,
+    "command": "dotnet test Constellate.slnx --configuration Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=integrated-observed-process-v1\" --results-directory .relate/claude-capture/integrated-observed-process-v1 --logger \"console;verbosity=normal\" -- xUnit.DiagnosticMessages=true",
+    "passed": 1962,
     "failed": 0,
     "skipped": 0,
-    "note": "Original97998 terminal0 at exact10110112796eaada36befa654f9aadc193b9f573:11unique suites/1933individualPassed/0failed/0skipped, build0warnings/errors,313stable hashes. Authored replay21events/24rows/exactwords/control/provenance withUiInitialized=false;reportedchild75232absent. Memory1 is scaffold. Later App344/helper152/actual983byte writer have separate frozen-source proofs; newer combined91238 fails1902/55/0 and does not replace this green baseline. Current native macOS/Linux, fullB7, actual human/live/native UI remain open. Earlier1766at969c687 retains B10 source scope.",
+    "note": "Root10166 terminal0 atb2a03168/code733; frozen verifier48436E87 checks11unique suites/1962individualPassed/0failed/0skipped,327anchored source copies/current hashes, exactStore218 reference, build0warnings/errors, initial offline restore, zero-model startup and authored21event/24row replay with exact words/control/stale/provenance/UI=false. Memory1 is scaffold. C15 technical/current-Windows accepted by both final reviews; actual human/four-session story, native/manual UI, current macOS/Linux, full B7 and open repeatability incident remain unaccepted.",
     "suites": [
       [
         "Contracts",
@@ -33,7 +33,7 @@
       ],
       [
         "Store",
-        215
+        218
       ],
       [
         "Mind",
@@ -48,12 +48,12 @@
         585
       ],
       [
-        "Hook helper",
-        142
+        "Hook recorder",
+        152
       ],
       [
         "App",
-        330
+        346
       ],
       [
         "Checks",
@@ -68,7 +68,7 @@
         72
       ],
       [
-        "Memory scaffold",
+        "Memory (scaffold)",
         1
       ]
     ]
@@ -122,7 +122,7 @@
       "title": "First live harness loop",
       "date": "2026-11-27",
       "state": "open",
-      "note": "First full Claude story after C14/B10/D5; actual human approval, source/check provenance and saved run. Full portable B7 remains required before release. Fixed 27 November gate."
+      "note": "C15 technical accepted on current Windows. Complete the actual B8/A6/C8/D6/E6 Claude story with genuine human approval,24-row recovery,provenance and saved evidence. Full portable B7 remains a release gate;27 November date unchanged."
     },
     {
       "id": "freeze",
@@ -141,14 +141,9 @@
   ],
   "next": [
     {
-      "task": "C15",
-      "title": "Record actual Claude lifecycle and exact source",
-      "reason": "Resolve the two Store Git-wait cancellations from the complete 1,957/2 run. First add and review narrow actual-runner diagnostics, then run controlled checks and a fresh full workload. Complete integrated tests and authored replay must pass before C15 acceptance. The actual four-session cohort remains behind that gate."
-    },
-    {
       "task": "B8",
       "title": "Complete the actual first-Claude four-session checkpoint loop",
-      "reason": "After C15 technical acceptance, run the joint A6/B8/C8/D6/E6 cohort in the SAME live phase: actual importer/control/failure/proposal, genuine exact composer words, task-only r2 fix,24rows,stalequery,provenance and saved actual story. H3 retains first-live and later frozen-recording obligations."
+      "reason": "C15 is accepted. Prepare and review the bounded actual first-Claude cohort, then execute its four real roles with genuine exact composer words and inspected source/check evidence. This remains the SAME live phase; only its complete accepted story unlocks additions."
     },
     {
       "task": "C12",
@@ -160,10 +155,10 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "The reviewed diagnostics now pass all218 Store tests on Main, with stable source and loaded binaries. Earlier Git-wait failures remain an open repeatability incident. Fresh whole-solution verification and failure-contract/risk review still gate C15; portable B7 and release evidence remain open.",
+      "summary": "Store218 passes within complete1962 atb2a0316. Reviewed diagnostics and the bounded four-worker policy qualify on current Windows; the availability incident stays open. A6 consumes the actual B8 cohort; memory/snapshot/portable-release obligations remain.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Both source reviews close, and Root verifies five focused passes with stable source and controlled cancellation/cleanup output. Complete218-case workload evidence is pending; the historical failure cause remains unknown.",
+        "correctness": "Both source/failure-contract/final evidence reviews close current-Windows C15 scope; Store218 and all1962 integrated cases pass. Historical native availability and release acceptance remain open.",
         "design": "The assembly-local policy preserves parallel collections and product deadlines. It does not guarantee reliability or explain the failures. The next change observes the actual process boundary while retaining original exceptions and cleanup.",
         "report": "reviews/2026-11-17-claude-capture.md"
       },
@@ -230,7 +225,7 @@
           "id": "A6",
           "title": "Exercise complete live persistence/recovery",
           "status": "planned",
-          "detail": "Requires the actual Claude Code session, approval/capture and recovery cohort after C14/B10/C15 prerequisites. Full portable B7 remains a separate release gate.",
+          "detail": "Requires the actual Claude Code session, approval/capture and recovery cohort after C14/B10/C15 prerequisites. Full portable B7 remains a separate release gate. C15 is now accepted; this task consumes the shared active B8 cohort, not a separate implementation package.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
@@ -283,7 +278,7 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "B10 remains accepted Windows startup/reopen evidence; current integrated Main1011011 passes fullHost241 within complete1933. Trusted composer harness and owned bridge producer are reviewed/integrated. Full portable B7 and the actual four-session tool/composer loop remain open.",
+      "summary": "Host241 passes within complete1962. B10 and C15 are accepted; B8 is the active actual four-session package. Genuine composer words and actual recovery/provenance are still required. Full portable B7 remains open for release.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Final source and concrete dependency reviews closed. Main969c687 fullWindows1766/0/0 includesHost223, all297hashesunchanged; R8twelve-case map and exactword/reopen/freshMCP assertions retained. FullportableB7 remains open.",
@@ -399,8 +394,8 @@
         {
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
-          "status": "planned",
-          "detail": "Requires actual Claude source/capture, genuine composer approval, passing checks and saved live evidence. C14/B10/D5 precede C15; controlled tests do not close the joint live cohort.",
+          "status": "active",
+          "detail": "Sole active package after accepted C15. Inspect the existing execution path and freeze one bounded actual Claude four-session protocol. It jointly supplies A6/C8/D6/E6: actual sources,23/24 failure,proposal,genuine composer words,task-only fix,24/24,stale query,provenance and saved story. No actual cohort has started yet.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
@@ -452,11 +447,11 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "C14 and B10 remain accepted. C15 recorder, Host and App are reviewed and integrated; one actual writer has exact source, receipt and owned-closure evidence. The complete run failed two Store cases, so C15 remains open. The actual human/four-session story follows this technical gate.",
+      "summary": "C15 technical/current-Windows is accepted: AHP585/Hooks152 within1962, both final reviews, controlled four-role coverage and prior actual983-byte writer proof. Actual four-session capture follows in B8; whole LIVE and later full harness support remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "The final source audit found no required issue, conditional on complete integration and replay. Run 68007 finished with 1,957 passed and 2 Store failures; replay did not run. That condition remains unmet. Actual human/four-session behavior is still open.",
-        "design": "The source audit found no required design issue: narrow harness ownership, one Host writer, separate credentials, exact-human approval and receipt reuse remain coherent. Failed integration keeps acceptance open.",
+        "correctness": "Final technical evidence review closed: all1962 linked results,327 stable source files, startup/authored replay and prior actual writer satisfy C15. No actual human/four-session or whole-track acceptance.",
+        "design": "Final technical design/evidence review closed with no required findings. Harness authority, receipt reuse and owned cleanup remain coherent. Availability incident and actual cohort/native UI/portable obligations stay open.",
         "report": "reviews/2026-11-17-claude-capture.md"
       },
       "tasks": [
@@ -572,7 +567,7 @@
           "id": "C8",
           "title": "Save the first complete live story",
           "status": "planned",
-          "detail": "Capture four real Claude Code sessions; retain honest origin, native observations and immutable source versions.",
+          "detail": "Capture four real Claude Code sessions; retain honest origin, native observations and immutable source versions. C15 is now accepted; this task consumes the shared active B8 cohort, not a separate implementation package.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
@@ -651,15 +646,12 @@
         {
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
-          "status": "active",
-          "detail": "Root10166 full verification is active: eight suites pass, including App346 and Host241. Recorder/Store218/replay and strict final audit remain. Both protocol/failure-contract/risk reviews are clear, but runtime acceptance is pending. Availability incident open; actual cohort inactive.",
+          "status": "done",
+          "detail": "Accepted atb2a0316/code733: both final correctness/design reviews;11suites1962/0/0;327stable source files; clean build/zero-model startup/authored replay; reviewed recorder/App/four-role controls and prior actual983-byte writer proof. Technical/current-Windows scope only. Availability incident remains open; actual four-session story follows.",
           "phase": "live",
           "evidence": [
-            "tracks/C-standard-cli-qualification.md",
-            "reviews/2026-11-17-standard-cli-replan.md",
             "reviews/2026-11-17-claude-capture.md",
-            "contract-decisions-cli-observations.md",
-            "tracks/C-claude-capture-increment.md"
+            "reviews/2026-11-18-native-process-repeatability.md"
           ],
           "dependsOn": [
             "C14",
@@ -673,7 +665,7 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "The reviewed Claude adapter and test-boundary correction are integrated. The complete App suite now passes all 346 tests, including the previously failing held-close case. Controlled headless previews were compared with the design. Store failures keep combined acceptance open; the actual human/model story and native/manual UI remain unrun.",
+      "summary": "App346 passes within complete1962; reviewed adapter, test-boundary correction and headless comparisons are accepted. D6 consumes the actual B8 human approval/provenance interaction. Native/manual UI and remaining views remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Source findings are closed. The latest full App suite passes 346 tests, including controlled fault, cancellation and original-task cleanup regressions. The combined run still fails two Store cases. No actual human or complete live-story acceptance is claimed.",
@@ -744,7 +736,7 @@
           "id": "D6",
           "title": "Actual live approval and provenance interaction",
           "status": "planned",
-          "detail": "Use the running capture path; controlled input tests are not a human/harness recording.",
+          "detail": "Use the running capture path; controlled input tests are not a human/harness recording. C15 is now accepted; this task consumes the shared active B8 cohort, not a separate implementation package.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
@@ -827,7 +819,7 @@
     {
       "id": "E",
       "name": "Fixture and behavior checks",
-      "summary": "Fixture61 and Checks31 pass in complete1933 at1011011. One actual Claude983-byte source is captured and inspected but not compiled/executed. E6 still needs the following actual cohort measured through inspected-source recovery; synthetic controlled23-to-24 is separate evidence.",
+      "summary": "Fixture61 and Checks31 pass within complete1962. E6 now consumes actual inspected Claude-produced source in the B8 cohort. Controlled/authored results do not prove actual R1 failure/R2 recovery.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "publication resilience accepted",
@@ -895,7 +887,7 @@
           "id": "E6",
           "title": "Check the actual live session-produced source",
           "status": "planned",
-          "detail": "Check actual Claude Code session-produced source through the reviewed inspection/check runner. Requires C15. Controlled source tests and existing local suite counts do not prove this actual-model milestone.",
+          "detail": "Check actual Claude Code session-produced source through the reviewed inspection/check runner. Requires C15. Controlled source tests and existing local suite counts do not prove this actual-model milestone. C15 is now accepted; this task consumes the shared active B8 cohort, not a separate implementation package.",
           "phase": "live",
           "evidence": [],
           "dependsOn": [
@@ -1225,6 +1217,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "C15 technical checkpoint accepted; actual cohort activated",
+      "detail": "Root10166 terminal0 and frozen verifier confirm11unique suites/1962passed/0failed/0skipped,327unchanged source files, clean build/startup and authored21-event/24-row replay. Both final reviews close. B8 is the next sole active package; actual cohort has not started. Availability incident and portable/native UI obligations stay open."
+    },
+    {
+      "title": "Complete test stage passes; authored replay starts",
+      "detail": "Root10166 remains live: test exit0, Store218 passed in6.8574min with no reported failures. Authored replay is now active. Original terminal observation and strict1,962-result/source/replay validation remain before C15 acceptance; no actual-story claim."
+    },
+    {
+      "title": "Both recorder suites pass; Store is the final suite",
+      "detail": "Root10166 remains live: ten suites pass, including App346/AHP585/Hooks152. Store218 now runs with effective four-worker policy. The reviewed unavailable-history and publication-restart cases are passing. Full test exit, authored replay and strict final verification are still pending; no C15 acceptance yet."
+    },
     {
       "title": "Eight suites complete without failures in full run",
       "detail": "Root10166 remains live: fixture61/App346/Budget72/Checks31/Contracts249/Memory1 scaffold/Host241/Mind6 all pass. Recorder suites are active, then Store218 and replay remain. No combined1,962-test success or C15 acceptance is inferred from partial results."
@@ -3202,6 +3206,10 @@
     {
       "title": "Reuse disclosure",
       "href": "reuse.md"
+    },
+    {
+      "title": "Open native repeatability incident",
+      "href": "reviews/2026-11-18-native-process-repeatability.md"
     }
   ],
   "deliveryFlow": [
@@ -3218,7 +3226,7 @@
       "title": "Backend acceptance",
       "state": "verified",
       "tracks": "A / B / C / D / E / H",
-      "reason": "The integrated backend gate passed both reviews, local/platform tests and authored replay. The public live workflow then proceeded. The later A4 integrity repair is also closed by reviewed changed-source CI44013107870; broader B7 runtime integration remains in the live phase.",
+      "reason": "The integrated backend gate passed its reviews, scoped local/platform tests and authored replay. Public live workflow then proceeded. The Windows-first amendment keeps full portable B7 and incident disposition as release obligations.",
       "dependsOn": [
         "recorded"
       ]
@@ -3228,7 +3236,7 @@
       "title": "First live harness loop",
       "state": "active",
       "tracks": "A / B / C / D / E / F / H",
-      "reason": "C14 and B10 pass. Finish C15 technical capture/controller acceptance, then the actual A6/B8/C8/D6/E6 four-session cohort with genuine human words,23-to-24 recovery,control,stalequery,provenance and saved story. Only the accepted complete cohort closes LIVE and unlocks additions. Full portable B7/native/manual claims remain separate open obligations.",
+      "reason": "C14, B10 and C15 technical checkpoints pass. Active B8 now supplies the joint A6/B8/C8/D6/E6 actual four-session cohort with genuine human words,23-to-24 recovery,control,stale query,provenance and saved story. Only that accepted complete cohort closes LIVE and unlocks additions. Availability recurrence stops affected acceptance; portable B7/native/manual obligations stay open.",
       "dependsOn": [
         "backend"
       ]

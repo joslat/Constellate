@@ -70,3 +70,11 @@ fact during the SAME-live actual cohort stops affected acceptance for inspection
 original attempt and evidence; no automatic new model attempt or quiet retry turns it into a
 successful story. Review and repair the cause or failure contract before dependent work proceeds.
 All failed attempts and unknowns remain in the delivery record.
+## Current scoped technical acceptance
+
+C15 technical/current-Windows acceptance closes atb2a03168 after original10166 exits0 and the
+reviewed verifier confirms all1,962 tests, startup and authored replay. Both final evidence
+reviews close. Report: `.relate/claude-capture/integrated-observed-process-v1/verified-integrated-results.json`.
+This satisfies the predeclared technical capability gate; this availability incident stays OPEN.
+No historical failure, cleanup unknown, cause, repeatability or release obligation is erased.
+The actual cohort remains in the SAME live phase with the recurrence stop conditions above.
