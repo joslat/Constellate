@@ -286,3 +286,23 @@ Actual host-generated recall issuance remains Observed. This ownership policy ad
 The inspected helper does not poll write_status; do not add it solely for a hypothetical client.
 Run the stub/installed-helper spike and record version and real behavior before claiming
 compatibility. Source inspection alone is not passing integration evidence.
+
+## Conditional hand-over recipient (HO1)
+
+The [HO1 supplement](../../docs/contract-decisions-handover.md) adds read_handover only to a
+trusted configured recipient slot. Ordinary sources keep their original four-tool catalogue.
+The recipient catalogue contains read_handover and read_decision only; it has no proposal,
+authorization, start or approval tool. Its private registration is bound to one workspace/task/
+fresh session/harness and activates only after committed App authorization and observed start.
+Configuration or a tool listing alone grants no context access.
+
+`read_handover {"task":"resume-import"}` returns the captured request (source/target, Git,
+required trusted task goal, exact note and nullable reported transcript), trusted local working directory, stable context
+receipt and required rule keys. It never returns an inherited rule packet. First issuance records
+the bounded task-scope key set; repeats use the same capture. `read_decision` is restricted to those
+keys and the recipient performs its own reads of current heads. Wrong task/key/source is forbidden
+before receipt/context lookup. Model prose alone cannot confirm native receipt.
+
+The tool is a read of an explicitly authorized transfer, not an approval mechanism. HandoffRequested,
+context issuance and SessionContinued are distinct canonical facts under HO1. Native correlation
+and original process cleanup are verified by the trusted owner, not by agent-supplied flags.

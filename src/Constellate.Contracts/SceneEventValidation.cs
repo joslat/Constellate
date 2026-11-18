@@ -28,6 +28,7 @@ public static partial class SceneEventValidation
     {
         ValidateEnvelope(observed);
         var payload = observed.Payload;
+        if (payload.TryGetProperty("handoverProtocol", out _)) return Handover(observed);
         if (payload.TryGetProperty("resetBalanceProtocol", out _)) return EnteredResetBalance(observed);
         if (payload.TryGetProperty("Cli", out var cli))
         {

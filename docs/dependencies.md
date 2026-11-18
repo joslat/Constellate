@@ -68,13 +68,21 @@ flowchart LR
     F5 --> D15[D15: allowance windows and reported resets]
     D15 --> F9[F9: manual Claude balances on Relate]
     F9 --> B9[B9: authorized hand-over plumbing]
-    B9 --> F6[F6 / D7: hand-over policy and sheet]
-    F6 --> Exit[Integration and both phase reviews]
+    B9 --> C21[C21: task-only Claude recipient]
+    B9 --> F6[F6: pure recommendation policy]
+    C21 --> D7[D7: sheet and owned Start action]
+    F6 --> D7
+    D7 --> Exit[Integration and both phase reviews]
     Exit --> Memory[Same-store memory phase]
 ```
 
-D15 is the sole active implementation package. F9 preserves the entered count's basis/date and
-the host-only Relate writer; it is not an implicit reset action. Optional Codex reset spending
+F5, D15 and F9 are accepted; F9 is committed/pushed at c6924ad with current integrated71 App
+checks, build/authored replay and both final audits. The next sole package is
+[B9/F6/D7 hand-over](tracks/B-user-started-handover.md), starting with contract/adapter analysis
+before dependent implementation. HO1 is now accepted after385 contract cases and both audits.
+B9's Git/Host/Store foundation comes first; the explicitly added C21 exposes the missing native
+task adapter before D7. F6 is its pure policy counterpart, not an automatic transfer. F9 preserves the entered count's basis/date and the host-only
+Relate writer; it is not an implicit reset action. Optional Codex reset spending
 remains F7 with its original cut priority. Memory/presence remain gated on this phase's exit.
 
 ## Why A can still have open work

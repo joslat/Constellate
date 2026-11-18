@@ -27,7 +27,8 @@ public enum SceneKind
     RunStarted, RunMemberStarted, RunMemberEnded, RunEnded,
     SettingsChanged, UsageRead,
     HarnessObserved,
-    WorktreeObserved
+    WorktreeObserved,
+    HandoffRequested
 }
 
 [JsonConverter(typeof(StrictStringEnumConverter<HarnessId>))]

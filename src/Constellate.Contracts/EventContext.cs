@@ -41,6 +41,10 @@ public sealed record EventContext(
     {
         if (!SceneEventValidation.ValidatePayload(observed)) return false;
         if (observed.Harness == HarnessId.None && !Capabilities.HasFlag(EventCapabilities.HostIdentity)) return false;
+        if (observed.Payload.TryGetProperty("handoverProtocol", out _))
+            return NormalizedHow == Observed.Observed && SourceOwner == "constellate-handover" &&
+                observed.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal) &&
+                Capabilities.HasFlag(EventCapabilities.Handovers | EventCapabilities.HostIdentity);
         if (observed.Payload.TryGetProperty("resetBalanceProtocol", out _))
             return NormalizedHow == Observed.Observed && SourceOwner == "constellate-reset-balances" &&
                 observed.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal) &&
@@ -119,7 +123,8 @@ public enum EventCapabilities
     Runs = 1 << 12,
     Worktrees = 1 << 13,
     EnteredResetBalances = 1 << 14,
-    All = (1 << 15) - 1
+    Handovers = 1 << 15,
+    All = (1 << 16) - 1
 }
 
 /// <summary>Host-derived identities, never native hook JSON or model-selected authority.</summary>

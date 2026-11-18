@@ -358,6 +358,22 @@ last applied canonical sequence wins per workspace/kind, including a clear. Raw-
 supply balances. Clock expiry changes presentation, never the saved count. This workspace entry
 does not establish vendor account identity or current inventory.
 
+## Hand-over (HO1)
+
+The additive [HO1 hand-over supplement](../../docs/contract-decisions-handover.md) defines
+HandoffRequested, read_handover context issuance and SessionContinued with the closed
+handoverProtocol=handover-v1 discriminator. Recognition grants no authority; internal Handovers+
+HostIdentity, reserved host identity, exact constellate-handover owner and Observed normalization
+are required. Unmarked historical variants remain raw-only.
+
+Handoff.id is unique. A request captures the trusted task goal, exact note/reported transcript and Git facts,
+linked to its existing source/task; its planned target does not create a Session. Context issuance
+records its own receipt and distinct bounded rule keys, not a rule delivery. A continuation requires
+the matching observed recipient and actual recipient packet/key coverage, then creates HANDED_TO.
+Only the trusted native observer confirms actual context/packet results. These added feature nodes
+and relations are separate from the fixed checkpoint story's23/32 count. No approval or .mind export
+is created. App-only authorization cannot be requested through an agent tool or public event body.
+
 ## Authored story and acceptance
 
 Fixture How is Inferred. Preserve all seed dates, domain ids, exact sentences and relationships.
