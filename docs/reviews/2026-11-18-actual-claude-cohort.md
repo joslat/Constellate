@@ -211,3 +211,18 @@ The protocol adapts the accepted C15 five-stage method to330anchored source path
 1984tests/11suites (App368/Store218), retaining strict identity/outcome/reference checks.
 Final commit/runner pins are still required before launch. Main's accepted1962 baseline stays
 the last complete result until this fresh verification finishes. No actual model/UI/story has run.
+## Frozen full integrated verification started
+
+Both independent final pin reviews close without findings: only three draft placeholders were
+replaced. Sourceed30065c72f2ae5e4c68aa66634c8c3b70f027b4 is clean at launch; all330current
+source bytes/inventory match the accepted C15 manifest plus6reviewed B8 amendments.
+Runner SHAAD7E87467BEA485E6196C21F65C3A5C9C130CD3CFA766FF7E1E39B0E0A47866D;
+verifier SHABD46BF9313D6D8E58E5E612EAD133609A01F325E4F65049DCDCB72AD8AB69236.
+Root starts the sole original runtime80819 with:
+& ./.relate/actual-claude-cohort/integrated-entry-v1/run-verification.ps1
+
+This retained original owns cached offline restore, Release build, zero-model headless startup,
+all solution tests and authored replay. Required full count is1984/11suites, with330unchanged
+source paths/copies and exact218-case Store reference; no scheduling/deadline/retry override.
+Root alone polls80819 through terminal. Results remain pending, and the accepted baseline is
+still1962. No actual model inference, native UI or actual four-role story is part of this run.

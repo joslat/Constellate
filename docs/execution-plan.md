@@ -39,7 +39,7 @@ words,fresh task-only r2fix,24/24pass,stalequery,selected-check provenance and t
 story. Inspect generated source before compiling/running it. Any unavailable/uncertain outcome
 stops affected acceptance; no automatic new model attempt turns it into a successful story.
 No native/manual UI or computer use is authorized. Full portable B7/current macOS/Linux,
-whole LIVE/whole-track acceptance and later additions remain open. No runtime is currently active.
+whole LIVE/whole-track acceptance and later additions remain open. Root original80819 currently owns the sole full integration runtime; results are pending.
 
 ### Retained earlier verification history
 Root original68007 is TERMINAL exit1 on sourcef5eba59 (App577888f/FC2BF917). All11 suites
