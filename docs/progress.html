@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "7a81bda9629211d4f63488b937c23800880758341124d33fac2616fe75755903",
-  "updatedAt": "2026-11-18T02:19:26.4594192+00:00",
+  "sourceFingerprint": "12776a76f43a6d75230596834caa9e63b050c309893e3f1e5b57456011a5a886",
+  "updatedAt": "2026-11-18T02:29:31.0176389+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Full integrated verification is running.",
-  "summary": "The reviewed App correction is integrated and its four focused checks pass. Both verification-script reviews close. Main now runs the complete 1,959-test Windows protocol, zero-model startup and authored replay; restore, clean build and zero-model startup passed. Expected App count is 346. C15 stays open until terminal results and final audits; the actual human/four-session story follows. Earlier failures remain retained; last complete green baseline is 1,933 tests.",
+  "summary": "The complete Windows run is active. Six completed suites pass: fixture61, App346, Budget72, Checks31, Contracts249 and Memory1(scaffold), with no reported failures. Restore, clean build and zero-model startup passed; Host and remaining recorder/store suites are pending. Both final audits have no required findings conditional on full1,959-test/replay proof. C15 and the actual human/four-session story remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -688,7 +688,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Main577888f/FC2BF917 reviewed App correction and Store5ea6f4e policy integrated. Four focused checks pass; both fresh protocol reviews close. Root68007LIVE/sourcef5eba59:restore/build/zero-model startup0;complete346App+1959solution tests running,authoredreplay follows. Earlier1956/1 retained,causeunproved. C15 acceptance and actual cohort remain pending.",
+          "detail": "Reviewed App577888f/FC2BF917 and Store5ea6f4e integrated. Root68007LIVE:restore/build/startup0;fixture61/App346/Budget72/Checks31/Contracts249/Memory1scaffold pass. Host/recorders/Store/full1959/authoredreplay pending. Final audits conditionalno-findings. Earlierfailuresretained,causeunproved;actualcohort behindC15.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1262,8 +1262,16 @@
   ],
   "activity": [
     {
+      "title": "Full App suite passes346; six suites complete",
+      "detail": "Original68007LIVE:fixture61/App346/Budget72/Checks31/Contracts249/Memory1scaffold completedPassed,no reportedfailures. Host tests nowrun;recorder/store/replay remain. All4affectedAppcasesPassed in fullcontext;newcombinedgreen notclaimeduntilall11/sourceproof/replay verified."
+    },
+    {
+      "title": "Affected held-close regressions pass in the full run",
+      "detail": "Original68007 remains live. Previously failing held-close assertion reportsPassed11s;ordinaryclose/drainPassed12s;earlyfaultnegativePassed5ms;cancellationnegativePassed4ms. FixtureTRX61/0/0. App/full1959/replay stillpending;originalcauseunproved and no acceptance inferred from partiallogs."
+    },
+    {
       "title": "Final integration audits clear source; runtime condition remains",
-      "detail": "Independent correctness/design audits find no required C15 integration issue. Existingactualwriter proof relies on Rootindependent privatecaseverification. Original68007 stillruns full1959;completed restore/build/startup0,20.70sbuild/0warnings/errors/zeromodel/UI/closedowners. Actualhuman/foursession/fullLIVE/nativeUI/portableB7/currentotherOS remain open."
+      "detail": "Independent correctness/design audits find no required C15 integration issue. Existingactualwriter proof relies on Rootindependent privatecaseverification. Original68007 stillruns full1959;fixture61/0/0 complete,Appactive;restore/build/startup0,20.70sbuild/0warnings/errors/zeromodel/UI/closedowners. Actualhuman/foursession/fullLIVE/nativeUI/portableB7/currentotherOS remain open."
     },
     {
       "title": "Reviewed correction integrated; complete Windows gate starts",
