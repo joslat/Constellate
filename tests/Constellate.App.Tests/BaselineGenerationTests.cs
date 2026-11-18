@@ -107,40 +107,134 @@ public sealed class BaselineGenerationTests(ITestOutputHelper output)
     [Fact]
     public async Task AssertionFailureDuringHeldCloseRetainsWorkspaceUntilOriginalTasksActuallyDrain()
     {
+        var (fixture, failure) = await ObserveHeldCloseAsync(
+            (handshake, milestone) => CloseBlockedGenerationAsync(handshake, milestone), async (held, scenario) =>
+            {
+                await held.Coding.CancellationSeen.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+                await held.Coding.FinalEndReceiptEntered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+                var drain = await held.Coding.CloseDrain.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+                Assert.False(drain.IsCompleted);
+                Assert.False(scenario.IsCompleted);
+                Assert.False(held.Close.IsCompleted);
+                Assert.True(Directory.Exists(held.Paths.Root));
+                Assert.False(held.Coding.FinalEndReceiptReturned);
+            }, TestContext.Current.CancellationToken);
+        Assert.IsAssignableFrom<Xunit.Sdk.XunitException>(failure);
+        Assert.NotNull(fixture);
+        Assert.True(fixture.Coding.FinalEndReceiptReturned);
+        Assert.False(Directory.Exists(fixture.Paths.Root));
+    }
+
+    [Fact]
+    public async Task EarlySetupFaultOrUnexpectedSuccessCannotBecomeAPreparedHeldCloseFixture()
+    {
+        var expected = new IOException();
+        var original = Task.FromException(expected);
+        BlockedCloseHandshake? failed = null;
+        var observed = await Assert.ThrowsAsync<IOException>(() => ObserveHeldCloseAsync(
+            (handshake, _) => { failed = handshake; return original; },
+            (_, _) => throw new InvalidOperationException("Unexpected held-close observation."), TestContext.Current.CancellationToken));
+        Assert.Same(expected, observed);
+        Assert.NotNull(failed);
+        Assert.False(failed.Prepared.Task.IsCompleted);
+        Assert.True(failed.StartHandoff.Task.IsCompletedSuccessfully);
+        Assert.True(failed.Release.Task.IsCompletedSuccessfully);
+        Assert.True(original.IsFaulted);
+
+        BlockedCloseHandshake? succeeded = null;
+        await Assert.ThrowsAnyAsync<Xunit.Sdk.XunitException>(() => ObserveHeldCloseAsync(
+            (handshake, _) => { succeeded = handshake; return Task.CompletedTask; },
+            (_, _) => throw new InvalidOperationException("Unexpected held-close observation."), TestContext.Current.CancellationToken));
+        Assert.NotNull(succeeded);
+        Assert.False(succeeded.Prepared.Task.IsCompleted);
+        Assert.True(succeeded.StartHandoff.Task.IsCompletedSuccessfully);
+        Assert.True(succeeded.Release.Task.IsCompletedSuccessfully);
+    }
+
+    [Fact]
+    public async Task CancellationWhileAwaitingHeldCloseHandoffReleasesBothGatesAndJoinsTheOriginalScenario()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var handoffEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseDrain = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        BlockedCloseHandshake? retained = null; Task? original = null;
+        var drained = false;
+        async Task Scenario(BlockedCloseHandshake handshake)
+        {
+            retained = handshake;
+            handshake.Prepared.TrySetResult();
+            await handshake.StartHandoff.Task;
+            handoffEntered.TrySetResult();
+            await handshake.Release.Task;
+            await releaseDrain.Task;
+            drained = true;
+        }
+        var observation = ObserveHeldCloseAsync((handshake, _) => original = Scenario(handshake),
+            (_, _) => throw new InvalidOperationException("Unexpected held-close observation."), cancellation.Token);
+        try
+        {
+            await handoffEntered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            cancellation.Cancel();
+            Assert.NotNull(retained);
+            await retained.Release.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            Assert.True(retained.StartHandoff.Task.IsCompletedSuccessfully);
+            Assert.False(retained.Ready.Task.IsCompleted);
+            Assert.False(observation.IsCompleted);
+            Assert.NotNull(original);
+            Assert.False(original.IsCompleted);
+            Assert.False(drained);
+        }
+        finally
+        {
+            cancellation.Cancel();
+            releaseDrain.TrySetResult();
+            var observed = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => observation);
+            Assert.Equal(cancellation.Token, observed.CancellationToken);
+        }
+        Assert.NotNull(original);
+        Assert.True(original.IsCompletedSuccessfully);
+        Assert.True(drained);
+    }
+
+    private sealed record BlockedClose(LiveWorkspaceTests.Paths Paths, BaselineCoding Coding, Task Close, Task Original);
+
+    private sealed class BlockedCloseHandshake
+    {
+        public TaskCompletionSource Prepared { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource StartHandoff { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource<BlockedClose> Ready { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+
+    private async Task<(BlockedClose? Fixture, Exception? Failure)> ObserveHeldCloseAsync(
+        Func<BlockedCloseHandshake, Action<string>, Task> startScenario, Func<BlockedClose, Task, Task> observe, CancellationToken ct)
+    {
         var elapsed = Stopwatch.StartNew();
         void Milestone(string value)
         {
             try { output.WriteLine($"Controlled held-close milestone={value} elapsedMs={elapsed.ElapsedMilliseconds}"); }
             catch { }
         }
-        var ready = new TaskCompletionSource<BlockedClose>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var scenario = CloseBlockedGenerationAsync(ready, release, Milestone);
+        var handshake = new BlockedCloseHandshake();
+        var scenario = startScenario(handshake, Milestone);
         BlockedClose? fixture = null; Exception? failure = null;
         try
         {
-            await Task.WhenAny(ready.Task, scenario).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
-            if (!ready.Task.IsCompleted)
-            {
-                await scenario;
-                Assert.Fail("Controlled close scenario completed before publishing ready.");
-            }
-            fixture = await ready.Task;
-            await fixture.Coding.CancellationSeen.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
-            await fixture.Coding.FinalEndReceiptEntered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
-            var drain = await fixture.Coding.CloseDrain.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
-            Assert.False(drain.IsCompleted);
-            Assert.False(scenario.IsCompleted);
-            Assert.False(fixture.Close.IsCompleted);
-            Assert.True(Directory.Exists(fixture.Paths.Root));
-            Assert.False(fixture.Coding.FinalEndReceiptReturned);
+            // Real startup uses product budgets and the framework token; it is outside the behavior window.
+            await AwaitBlockedCloseSignalAsync(handshake.Prepared.Task, scenario, ct);
+            var handoff = AwaitBlockedCloseSignalAsync(handshake.Ready.Task, scenario, ct, TimeSpan.FromSeconds(10));
+            handshake.StartHandoff.TrySetResult();
+            await handoff;
+            fixture = await handshake.Ready.Task;
+            await observe(fixture, scenario);
         }
         catch (Exception error)
         {
             try
             {
                 output.WriteLine($"Controlled held-close failureType={error.GetType().Name} elapsedMs={elapsed.ElapsedMilliseconds} " +
-                    $"ready={ready.Task.Status} scenario={scenario.Status} close={fixture?.Close.Status.ToString() ?? "not reported"} " +
+                    $"prepared={handshake.Prepared.Task.Status} start={handshake.StartHandoff.Task.Status} ready={handshake.Ready.Task.Status} " +
+                    $"scenario={scenario.Status} close={fixture?.Close.Status.ToString() ?? "not reported"} " +
                     $"original={fixture?.Original.Status.ToString() ?? "not reported"}");
             }
             catch { }
@@ -148,7 +242,8 @@ public sealed class BaselineGenerationTests(ITestOutputHelper output)
         }
         finally
         {
-            release.TrySetResult();
+            handshake.StartHandoff.TrySetResult();
+            handshake.Release.TrySetResult();
             try { await scenario; } catch (Exception error) { failure = error; }
             if (fixture is not null)
             {
@@ -156,33 +251,41 @@ public sealed class BaselineGenerationTests(ITestOutputHelper output)
                 if (failure is not Xunit.Sdk.XunitException && Directory.Exists(fixture.Paths.Root)) fixture.Paths.Dispose();
             }
         }
-        Assert.IsAssignableFrom<Xunit.Sdk.XunitException>(failure);
-        Assert.NotNull(fixture);
-        Assert.True(fixture.Coding.FinalEndReceiptReturned);
-        Assert.False(Directory.Exists(fixture.Paths.Root));
+        return (fixture, failure);
     }
 
-    private sealed record BlockedClose(LiveWorkspaceTests.Paths Paths, BaselineCoding Coding, Task Close, Task Original);
+    private static async Task AwaitBlockedCloseSignalAsync(Task signal, Task scenario, CancellationToken ct, TimeSpan? observationBudget = null)
+    {
+        var first = Task.WhenAny(signal, scenario);
+        await (observationBudget is { } budget ? first.WaitAsync(budget, ct) : first.WaitAsync(ct));
+        if (!signal.IsCompleted)
+        {
+            await scenario;
+            Assert.Fail("Controlled close scenario completed before publishing its fixture signal.");
+        }
+        await signal;
+    }
 
-    private static async Task CloseBlockedGenerationAsync(TaskCompletionSource<BlockedClose>? ready = null, TaskCompletionSource? release = null,
-        Action<string>? milestone = null)
+    private static async Task CloseBlockedGenerationAsync(BlockedCloseHandshake? handshake = null, Action<string>? milestone = null)
     {
         using var paths = new LiveWorkspaceTests.Paths(); BaselineCoding? coding = null;
         await using var owner = await LiveWorkspaceSession.OpenAsync(paths.Options, action => action(),
-            inputs => coding = new(inputs) { BlockImporter = true, ReleaseFinalEndReceipt = release ?? new(TaskCreationOptions.RunContinuationsAsynchronously) }, TestContext.Current.CancellationToken);
+            inputs => coding = new(inputs) { BlockImporter = true, ReleaseFinalEndReceipt = handshake?.Release ?? new(TaskCreationOptions.RunContinuationsAsynchronously) }, TestContext.Current.CancellationToken);
+        handshake?.Prepared.TrySetResult();
         milestone?.Invoke("open-returned");
+        if (handshake is not null) await handshake.StartHandoff.Task.WaitAsync(TestContext.Current.CancellationToken);
         var original = owner.GenerateBaselineOnceAsync(TestContext.Current.CancellationToken);
         await coding!.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
         milestone?.Invoke("importer-entered");
-        coding.HoldFinalEndReceipt = ready is not null;
+        coding.HoldFinalEndReceipt = handshake is not null;
         var close = owner.DisposeAsync().AsTask();
         milestone?.Invoke("dispose-call-returned");
-        ready?.TrySetResult(new(paths, coding, close, original));
+        handshake?.Ready.TrySetResult(new(paths, coding, close, original));
         milestone?.Invoke("ready-published");
         try
         {
             await coding.CancellationSeen.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
-            if (ready is not null)
+            if (handshake is not null)
             {
                 await coding.FinalEndReceiptEntered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
                 Assert.Fail("Controlled assertion failure while original close is held.");
