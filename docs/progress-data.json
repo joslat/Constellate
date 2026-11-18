@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "sourceFingerprint": "2b56260e00c81995037ed7149e96ade16990ea61f5924e63394bd7f86988356d",
-  "updatedAt": "2026-11-18T04:50:47.4860498+00:00",
+  "updatedAt": "2026-11-18T04:51:34.4052569+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "B8 token fix reviewed; fresh focused run authorized.",
-  "summary": "Both reviews clear6b2f71b, a one-line test-token fix with production code unchanged. The owner has one fresh build and the same22focused cases; results are pending. Two earlier compile failures remain recorded and ran no tests. Main C15 stays accepted at1,962/0/0; actual cohort, native UI and broader integration remain unrun.",
+  "headline": "B8 build passes;22focused tests are running.",
+  "summary": "The fresh6b2f71b build passes with zero warnings/errors in6.77s. Owner27543 is running the22focused B8 cases; terminal results are pending. The two prior compile failures remain retained. Main baseline remains the verified1,962-test checkpoint; no actual model, human cohort or native UI run has started.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1221,6 +1221,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "B8 build clean; focused execution is active",
+      "detail": "Owner27543 is live after a6.77s Release build with0warnings/errors. ExactLiveCohortTests scope runs on the frozen6b2source; owner retains the original through all drains. No model, UI, restore or override is invoked. Results and independent evidence audit remain pending."
+    },
     {
       "title": "Test-token fix cleared; same focused scope authorized",
       "detail": "Both reviewers close the one-line6b2f71b delta. Production code and22case count are unchanged. Root verifies hashes and grants one fresh build/22focused cases while preserving both prior RED commands. No actual inference/UI/full-suite grant."
