@@ -555,3 +555,22 @@ committed. All4reviewed byte hashes match. App369+Fixture61=430 integration/buil
 and330source anchoring are next; final commit/manifest/runner/new-case pins must close first.
 The prior full1984 and accepted Hooks154/scoped187 stay separate; no full1987 test claim.
 Actual2 remains valid24/24; the new prospective scenario has not run on a model.
+## Prospective scenario affected integration started
+
+Both final pin reviews close without findings; only declared substitutions changed from the
+reviewed drafts. Main source6a3f0cbb433b35a7d6c346ee974d963ff5e2ad95 is clean at launch;
+all330source paths match the accepted predecessor plus exactly4reviewed amendments.
+ManifestCBACE988D434CE6E502A7B3A457D1AC3E18BC0F0C31F81DB374DDA9AC3625614;
+runnerF379B13AA43A566137975A4CAC77FF0B168F8BB89831FC56314A9A20B524AA41;
+verifierCC6AB8B19C31DE664662C5C25AFC67F2FE920A862DDB49C3C8C8B8B85AE93476.
+
+Root starts/retains sole original81849 with:
+& ./.relate/actual-claude-cohort/integrated-inclusive-v1/run-scoped.ps1
+
+Six sequential stages: initial cached offline restore, whole Release build, zero-model startup,
+all61fixture cases, all369App cases and authored replay. The frozen verifier requires430
+individualPassed, full identity linkages/all adverse counters0, all368legacyApp full tuples
+plus1exact new case,61stablefixture tuples and330unchanged source copies/current inventory.
+No scheduling/deadline/retry override, actual model or native UI. Root alone polls81849 through
+terminal. Scope stays separate from full1984 and unchanged Hooks154/scoped187 evidence.
+Actual1failure and actual2valid24 remain unchanged. New prospective inference is still gated.

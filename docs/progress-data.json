@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "2b483beeae95aa42a271d6ebcbcff2891eb28c1a512b76feec704db33057d06e",
-  "updatedAt": "2026-11-18T06:42:21.5597784+00:00",
+  "sourceFingerprint": "59bee00e689340b2414a1af2ba84848dd16982d1387a888da28bb32b801938b4",
+  "updatedAt": "2026-11-18T06:44:18.6119800+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Prospective workflow12 passes; full App/fixture integration next.",
-  "summary": "All12focused workflow cases pass after the canonical-reference assertion correction. Exact reviewed App source and neutral fixture documentation are integrated. FullApp369+Fixture61, whole build, zero-model startup and authored replay are next. The valid actual24 result stays retained; no new model inference yet.",
+  "headline": "Prospective integration running: App369 plus fixture61.",
+  "summary": "Both final protocol reviews close. Root81849 is verifying all369App cases and61fixture cases, whole Release build, zero-model startup and authored replay against330anchored source paths. Prior full1984 and Hooks154/scoped187 remain distinct. The actual24 result is retained; no new scenario inference yet.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -395,7 +395,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "Prospective8377650b App3+Rootdoc integrated after12/12focused pass. FullApp369+Fixture61=430/build/startup/replay/330anchor next; prioractual24valid/full1984/Hooks154 separate. Newscenarioactualunrun.",
+          "detail": "Root81849 active on6a3f0cb: App369+Fixture61=430/build/startup/replay,330source4amendments. Source+pinreviews/focus12pass. Actual2valid24 retained; prospectiveactualstillgated.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
@@ -1223,6 +1223,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Prospective full App/fixture verification started",
+      "detail": "Root81849 ownssoleoriginal at6a3f0cb. All369App+61fixture cases/build/startup/replay with330anchoredsourcepaths. Bothpinreviewsclosed; no model/UI orwhole1987claim."
+    },
     {
       "title": "Prospective workflow12 passes and source integrates",
       "detail": "Owner74138terminal0/build0warnings/errors;12/12cases/alllinks/3stablehashes. Rootintegrates3Appfiles+existingneutraldoc. FullApp/fixture430 verification beforeactualgate."
