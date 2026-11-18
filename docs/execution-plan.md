@@ -7,8 +7,13 @@ not approve contracts or change product scope.
 ## Current checkpoint
 
 **The recorded loop, first live loop, minimal sub-agent/worktree phases and bounded second-harness phase are accepted on current Windows/headless scope.**
-The bounded budgets/hand-over phase is now also accepted. The next eligible phase is same-store
-memory; its implementation starts after the reviewed D7 increment is committed/pushed.
+The bounded budgets/hand-over phase is now also accepted and pushed at95e3c08. Same-store
+memory is the sole active phase, under the [G1/G2 foundation brief](tracks/G-memory-foundation.md).
+The G1/G2 foundation is accepted by both final audits:47 current tests, clean integrated build/
+authored replay,432 stable pins and one bounded actual local-provider qualification. Two questions
+return the correct exact source first; ledger/heads stay byte-identical and cleanup is positive.
+Commit/push this reviewed package, then verify A7 before dependent Host indexing/UI work.
+Production Host/App indexing and whole memory-phase acceptance remain later work.
 
 D7's [final review](reviews/2026-11-18-handover-sheet.md) closes both independent audits on exact
 child freeze9DF35DE0,20 App paths. Root original63133 exits0: **445 App passes/0failures/0skips**,

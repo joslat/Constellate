@@ -11,5 +11,6 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <ProjectReference Include="../../src/Constellate.Memory/Constellate.Memory.csproj" />
+    <ProjectReference Include="../../src/Constellate.Store.Relate/Constellate.Store.Relate.csproj" />
   </ItemGroup>
 </Project>

@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "8969ce692eb4bde217d2ab4213db9c43966161a3a2ed688437e81fd3b81a0b2a",
-  "updatedAt": "2026-11-18T22:16:45.9349546+00:00",
+  "sourceFingerprint": "515ea38711d15a71b739f936416570422aa4f0387fd2e8584a53efb596c5add5",
+  "updatedAt": "2026-11-18T23:06:05.9993541+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "D7 and bounded budget phase accepted; same-store memory is next.",
-  "summary": "Both final audits close445 current App passes,clean solution build,authored no-UI replay and423 stable pins. Retained actual receipt display passes. Earlier failed437/5/setup unknowns remain preserved; portable/native/manual/Copilot release work stays open. Commit/push this reviewed increment before memory implementation.",
+  "headline": "Memory G1/G2 foundation accepted; same-store gate next.",
+  "summary": "Both final audits close47 current Memory tests,clean build/replay,432 stable source pins and one actual local retrieval qualifier. Both expected exact sources rank first; ledger/heads stay unchanged and cleanup is positive. Commit/push before A7 verification and dependent Host indexing/UI. Whole memory phase remains active.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -61,7 +61,7 @@
     "passed": 1984,
     "failed": 0,
     "skipped": 0,
-    "note": "Historical complete Windows baseline ed30065:11 suites,1984passed/0failed/0skipped,330 stable sources,build0warnings/errors; Memory1 remains scaffold. Later increments have separately scoped evidence. Latest complete App445 and Budget246 pass with their independent reviews; no new complete solution-suite total is claimed.",
+    "note": "Historical complete Windows baseline ed30065:11suites/1984passes/330stablepins,build0W/E. Later increments have separately scoped evidence. Current full Memory47,previous complete App445 and Budget246 pass their scoped audits; no new current whole-solution test total is claimed.",
     "suites": [
       [
         "Contracts",
@@ -177,9 +177,9 @@
   ],
   "next": [
     {
-      "task": "G1",
-      "title": "Integrate AgentMemory on the same Relate store",
-      "reason": "Budgets/hand-over scoped exit is accepted. Commit/push the reviewed D7 increment, then begin memory package integration with the Mind Host as the only writer; meaningful tests and both independent reviews remain required."
+      "task": "A7",
+      "title": "Verify memory integration on the same Relate store",
+      "reason": "G1/G2 foundation is accepted. Commit/push its reviewed increment,then verify same-store capability against the accepted real-Relate/source/ledger-coexistence evidence before G3 Host indexing begins."
     }
   ],
   "tracks": [
@@ -960,7 +960,7 @@
           "id": "D8",
           "title": "Ask-the-mind search in the app",
           "status": "planned",
-          "detail": "Memory-stage search against G on Relate. Ledger Memory views in D3 are a different capability; Presence is D11.",
+          "detail": "Later G4/D8 Ask-the-mind workflow on G3/Host. Replace the disabled Memory search placeholder with truthful live/replay availability (recorded Low wording finding); return the actual source turn with basis/provenance. Foundation alone does not enable UI search.",
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [
@@ -1315,21 +1315,24 @@
     {
       "id": "G",
       "name": "Memory on Relate",
-      "summary": "Product integration has not started; the scaffold test is not feature evidence.",
+      "summary": "G1/G2 foundation accepted after47 current tests,build/replay,two final audits and bounded actual local bge retrieval. Same-store A7 gate,production Host indexing,G4/D8 UI and whole-track/memory-phase acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "not started",
-        "design": "not started",
-        "report": "tracks/G-memory.md"
+        "correctness": "Both final audits close47 unique passes,432 stable pins,actual2source-first cases with exact provenance/unchanged ledger and positive cleanup. Genuine vector0/1+metadata0/6 regressions retained/fixed; no broader quality/phase claim.",
+        "design": "Published library/borrowed resources/supported strict metadata/local-only provider remain cohesive. Same-profile repair,literal nullable Session,exact chronology/offsets and sharedvector validation pass; no framework/customnode/protectedport added.",
+        "report": "reviews/2026-11-18-memory-foundation.md"
       },
       "tasks": [
         {
           "id": "G1",
           "title": "AgentMemory package on the same store",
-          "status": "planned",
-          "detail": "Reuse the existing compatibility evidence; mind host remains the writer. During Ask the mind integration, replace the disabled Memory search placeholder with truthful availability for live/replay modes (Low wording finding at MemoryView.cs:30). This is future scope, not active implementation.",
+          "status": "done",
+          "detail": "Accepted foundation:both final audits,current47/0/0,build0W/E17s/authoredreplay0/432pins,exactchild12. Actual same-driver library fixture preserves canonical ledger/heads and borrowed lifetime. G3/A7/D8 remain separate; no whole-phase claim.",
           "phase": "collaboration",
-          "evidence": [],
+          "evidence": [
+            "tracks/G-memory-foundation.md",
+            "reviews/2026-11-18-memory-foundation.md"
+          ],
           "dependsOn": [
             "A1",
             "B3"
@@ -1339,13 +1342,14 @@
         {
           "id": "G2",
           "title": "Choose and verify the retrieval provider",
-          "status": "planned",
-          "detail": "Select a workable source under delegated build authority.",
+          "status": "done",
+          "detail": "Accepted selected local bge1024 source:controlledprovider failures/shape/identity tests plus one actual fixture with5completedlogicaloperations and2correct-source-first questions. Exact provenance/reopen/no-reembed/cleanup verified bybothaudits. No cloud/account/generation,weightsattestation or generalquality claim.",
           "phase": "collaboration",
-          "evidence": [],
-          "dependsOn": [
-            "G1"
+          "evidence": [
+            "tracks/G-memory-foundation.md",
+            "reviews/2026-11-18-memory-foundation.md"
           ],
+          "dependsOn": [],
           "requiresGate": "handover"
         },
         {
@@ -1356,6 +1360,7 @@
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [
+            "G1",
             "G2",
             "A7",
             "B2"
@@ -1507,6 +1512,42 @@
     }
   ],
   "activity": [
+    {
+      "title": "G1/G2 memory foundation accepted by both final audits",
+      "detail": "Current47/build/replay/432pins and actualqualifier930BC422/46runtimepins pass both independent reviews. Two natural-language queries return exact first canonical sources; ledger/heads byteidentical,5localops,positive cleanup. Foundationonly; G3/A7/D8/wholememoryphase/portable/native/manual/release stay open. Reviewedcommit/push precedes A7 verification."
+    },
+    {
+      "title": "Actual local memory foundation qualification passes once",
+      "detail": "After both source gates,currentRoot55856 passesrestore/build0W/E/47/replay/432pins. Qualifier8276 exits0:3controlledHostturns,5completedlocalbgeops,2correctsource-first results,exactnull-sessionprovenance,unchangedledger/heads,driver survivescomponent,cleanup[]/Relate74992absent. Result930BC422/runtimeE086FAA6. Final foundation evidence audits pending; memoryphase/Host-Apppipeline remain open."
+    },
+    {
+      "title": "Memory six metadata/time regressions genuinely reproduced and repaired",
+      "detail": "Owner37233 terminal1:0/6 in7s on unchangedv1 after real row/source mutations. Strict required JSON members,approval chronology and sameSeq EqualsExact repair the findings; laterreference equivalent instant retainsfirstsource. Root78829 pre-repair41/build/replay/432pins remains intact. Final47/childfreeze/audits/actuallocalqualification pending; no next milestone."
+    },
+    {
+      "title": "Memory frozen41 candidate enters final audits/current integration",
+      "detail": "Original51977 terminal0:41/0/0,25s,clean build0.92s. RealstoremissingvectorRED0/1 is retained/fixed withsharedshape/finiteguard. Twelve-pathfreeze98C054B3/TRXB28F4E06 ties stablecode/tests withdeclarednoteupdate. Root78829 runs current restore/build/G41/replay; privateactualqualifier unbuilt/unrun, no downstream work."
+    },
+    {
+      "title": "Memory40 green retained; readback vector regression required",
+      "detail": "Owner52268 terminal0:40/0/0 in24s,componentbuild0W/E0.89s. LostACK/concurrent/caller-cancel coverage passes. Owner finds existing Message without embedding can claim AlreadyIndexed; preserve green evidence and obtain real-store RED before narrow persisted-vector guard/final suite. No actual provider/new API/next-phase work."
+    },
+    {
+      "title": "Memory first suite settles34/4; fixture corrections follow",
+      "detail": "Original39890 terminal1:38total,34passed/4failed/0skipped,25s. Three tampered enums correctly refuse at Open earlier than expected; authored trace used nonexistent r2-17-after. No product-fix/RED claim. Correct fixtures after terminal and add required postcommit/lostACK/concurrency/cancel coverage, then final pinned suite. No actual provider/Host-App pipeline work."
+    },
+    {
+      "title": "Memory first full component suite active; early review guards included",
+      "detail": "Owner39890 runs tests-v3 on frozen source with5min hangguard,controlled embeddings/HTTP and real Relate. Earlier environment/compile-only attempts retained. Same-audit cleanup/reentrant cancellation/durable provenance/sameSeq guards added; no runtimeRED claim. Root actual-provider qualifier is prepared but unbuilt/unrun; downstream Host/UI waits."
+    },
+    {
+      "title": "G1/G2 concrete component plan adopted; implementation begins",
+      "detail": "Supported package metadata avoids custom nodes/new protected ports. Preserve exact Interaction/first canonical source and real nullable Session using technical AM partition; validate durable profile and incompatible dimensions. Borrow caller driver,lean2.3.1 packages,no alternate writer. Routine tests controlled; actual bge retrieval later after reviews. No downstream Host/UI implementation."
+    },
+    {
+      "title": "95e3c08 pushed; G1/G2 memory foundation inventory begins",
+      "detail": "Fresh memory worktree/branch from accepted D7 preserves all prior work. Published package/borrowed-driver API inspection is read-only. Existing local bge-m3 probe returns2finite1024D vectors,8192-token context,no cloud/store. Replan G1/G2 as one foundation cohort; no dependent indexing/UI or recall-quality acceptance."
+    },
     {
       "title": "D7 and bounded budget phase accepted after both final audits",
       "detail": "Both reviewers verify445 unique passes/build0W/E/authoredreplay0/423stablepins and exact child20 adoption. Original437/5 and four unproved setup causes stay preserved. C7/F8,portable/repeatability/native/manual/release requirements remain open. Reviewed commit/push precedes the next eligible same-store memory phase."
@@ -4222,9 +4263,9 @@
     {
       "id": "memory",
       "title": "Memory layer",
-      "state": "planned",
+      "state": "active",
       "tracks": "A / D / G",
-      "reason": "Only after earlier additions; use the same Relate store.",
+      "reason": "G1/G2 foundation accepted withboth final audits,47/build/replay/actual local retrieval. Whole memory phase stays active:after reviewedcommit/push,verify A7 gate,then authorized Host indexing and G4/D8 UI/rebuild acceptance. Presence waits.",
       "dependsOn": [
         "handover"
       ]

@@ -5,9 +5,35 @@ Tracks A-H name ownership boundaries, not eight consecutive phases. The original
 to develop together against approved contracts. The [execution rules](execution-rules.md)
 require each delivery phase to pass its exit gate before dependent work starts.
 
+## Current memory foundation
+
+The bounded budgets/hand-over phase is accepted and pushed at95e3c08. Both final D7 audits,
+current full App445, clean solution build/authored replay and423 stable pins pass. Earlier
+unproved setup failures and Copilot/portable/native/manual/release obligations remain explicit.
+Same-store memory is now the sole active phase. [G1/G2 foundation](tracks/G-memory-foundation.md)
+is accepted after47 tests/build/replay, both final audits and bounded actual local retrieval;
+same-store A7 verification is next after the reviewed foundation commit/push.
+
+```mermaid
+flowchart LR
+    Accepted[Budget phase accepted:95e3c08] --> Foundation[G1/G2:foundation accepted,47 and actual bge]
+    Foundation --> A7[A7:integrated same-store acceptance,next]
+    A7 --> G3[G3:permitted Interaction indexing]
+    Foundation --> G3
+    G3 --> Search[G4/D8:source-backed Ask the mind]
+    Search --> Exit[Memory integration and two final reviews]
+    Exit --> Presence[Presence:planned]
+```
+
+Remove the artificial G1→G2 serial edge: published-package compatibility and provider admission
+are independent parts of the same first foundation package. Both now pass together before dependent
+work starts. Existing local bge-m3 is verified for two bounded source-selection questions with exact
+canonical provenance, unchanged ledger bytes and positive cleanup. This is not general recall
+quality. Production Host indexing/UI and later Presence implementation are not active yet.
+
 ## Accepted worktree phase
 
-The minimal sub-agent phase is accepted at `aa41780` / `e27271a`. The next phase is bounded by
+The minimal sub-agent phase is accepted at `aa41780` / `e27271a`. The worktree phase was bounded by
 [C11's brief](tracks/C-worktree-sessions.md) and [WT1](contract-decisions-worktrees.md).
 
 ```mermaid
@@ -36,9 +62,9 @@ current fullHooks251 and both reviews. C19 V3 compilation/proxy/zero-model prepa
 C11 actual two-root R1→R2 delivery passes with stale2→1→0 and positive cleanup, followed by current
 App120 checks/four labelled headless renders and both final phase reviews. See the
 [final evidence](reviews/2026-11-18-worktree-native-qualification.md). The shared exit gate is
-verified; second-harness scope analysis is now eligible. Budget, memory and presence remain later.
+verified. The accepted second-harness and budget phases follow below as historical evidence.
 
-## Current second-harness phase
+## Accepted second-harness phase
 
 [C20](tracks/C-second-harness.md) reuses the accepted ordinary-model Codex read adapter and
 supported published-mind import. It proves a fresh native Codex read of the rule exported by
@@ -50,14 +76,14 @@ final audits accept the exact native read and observed physical closure under
 stay unknown. A verified cold-store copy supplies actual App state at sequence3 without altering
 original data or replay authority. D14's caption hit repair, current64 checks/build/replay and
 85 actual-input App assertions/four inspected renders pass both final phase audits. This bounded
-phase is verified; no further model run is needed. Budget/hand-over source analysis is next.
+phase is verified; no further model run is needed. The subsequent budget phase is also accepted.
 
 C12 retains broader attachment and Copilot capture requirements; C7's original quota failure
 does not block this minimum second-harness outcome. This is the17November harness-order amendment
 applied to the build plan's tools-level Codex scope, not a claim that C7/C9/C12 are complete.
-Budget readers/hand-over are the next phase; no later implementation is active.
+These narrower acceptances preserve the remaining Copilot attachment/release work.
 
-### Current budget phase sequence
+### Accepted budget phase sequence
 
 Both allowance readers have since passed their final source/integration/native gates. Split
 the original F5 so completed reader work does not hide the remaining UI and manual-entry work:
@@ -77,20 +103,22 @@ flowchart LR
     Exit --> Memory[Same-store memory phase]
 ```
 
-F5, D15 and F9 are accepted; F9 is committed/pushed at c6924ad with current integrated71 App
-checks, build/authored replay and both final audits. The next sole package is
-[B9/F6/D7 hand-over](tracks/B-user-started-handover.md), starting with contract/adapter analysis
-before dependent implementation. HO1 is now accepted after385 contract cases and both audits.
+F5, D15 and F9 are accepted; F9 is committed/pushed at c6924ad with integrated71 App
+checks, build/authored replay and both final audits. Subsequent
+[B9/F6/D7 hand-over](tracks/B-user-started-handover.md) is also accepted within its bounded scope.
+HO1 is accepted after385 contract cases and both audits.
 B9's Git/Host/Store foundation is now accepted with42 Store/Git and104 Host cases, both final
 audits, clean solution build and authored no-UI replay. C21's separate task-only recipient is also
 accepted with both final audits, current Recorder 167 / Host 140, build/replay and one actual
 receipt qualification from a controlled donor. F6's pure recommendation policy is also accepted
-with full Budget 246, both final audits and current build/replay. D7's sheet/action is next; the
-budget phase stays active. This sequencing has an explicit C21→F6
+with full Budget 246, both final audits and integrated build/replay. D7's sheet/action then passes
+both final audits, current full App445/build/authored replay and423 stable pins at95e3c08.
+The bounded budget phase exit is verified. This sequencing has an explicit C21→F6
 edge. F6 supplies policy for D7 and never performs an
 automatic transfer. F9 preserves the entered count's basis/date and the host-only
 Relate writer; it is not an implicit reset action. Optional Codex reset spending
-remains F7 with its original cut priority. Memory/presence remain gated on this phase's exit.
+remains F7 with its original cut priority. C7/F8 and portable/native/manual/release obligations
+remain open. Memory is now active; Presence waits for the memory phase exit.
 
 ## Why A can still have open work
 

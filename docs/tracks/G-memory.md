@@ -2,8 +2,10 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: planning brief only. Start after approved contracts, Gate 2 and the earlier additions
-in the build plan's order. Use a separate track/memory worktree. Follow
+Status: G1/G2 foundation is accepted after47 current tests, both final audits and bounded actual
+local retrieval. The whole memory phase remains active: A7 verification and later Host indexing/UI
+still need their gates. Follow [the G1/G2 foundation brief](G-memory-foundation.md) and
+[its final review](../reviews/2026-11-18-memory-foundation.md). Use the separate track/memory-index worktree. Follow
 [track-increments.md](../track-increments.md) and [execution-rules.md](../execution-rules.md).
 
 ## Goal and ownership

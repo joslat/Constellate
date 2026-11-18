@@ -30,6 +30,33 @@ words, no agent approval tool, no models in the ledger write path, and authored 
 None. No reference file is proposed for import. Any later copied or closely adapted file needs an
 entry naming its project, source path, licence and changes in the same change.
 
+## 18 November: memory foundation package/API consultation (in progress)
+
+The selected published packages are AgentMemory.Neo4j, AgentMemory.Core and transitive
+AgentMemory.Abstractions2.3.1. Root reads their cached NuGet manifests: each declares MIT and
+repository commit e3af52ecb0d01647474aa562f823787427b895a0. They are package dependencies,
+not reference-project paths. The umbrella package/extraction stack is not selected.
+
+The owner consults the reference README.md, docs/getting-started.md and docs/schema.md read-only,
+plus published2.3.1 XML/API and embedded Cypher metadata for supported durable Message/Conversation
+fields and the public transaction-runner seam. No package assembly is executed during this
+inventory. The fresh adapter borrows Constellate's existing driver; no reference file is copied.
+It uses explicit transactions instead of the reference's driver ownership/automatic retry pattern.
+Relevant read-only files are src/AgentMemory.Neo4j/Infrastructure/{ServiceCollectionExtensions,
+Neo4jOptions,Neo4jDriverFactory,INeo4jDriverFactory,Neo4jSessionFactory,INeo4jSessionFactory,
+Neo4jTransactionRunner,INeo4jTransactionRunner,SchemaBootstrapper,MigrationRunner}.cs;
+Repositories/{Neo4jMessageRepository,Neo4jConversationRepository,Neo4jRecordMapper}.cs; and
+Queries/{MessageQueries,ConversationQueries}.cs (all under the ordinary MIT area).
+README.md, docs/getting-started.md, docs/schema.md, LICENSE/LICENSING.md and public model/options/
+service/repository interfaces supplied registration, field and ownership facts. Published package
+XML/embedded queries remain the authority for the pinned2.3.1 API. Constellate's runner/profile/
+provenance/provider code is fresh. Runtime acceptance is recorded in the memory foundation review.
+No reference project is written to, built, run or has its Git state changed.
+
+The design wins: one Relate store/Host writer, exact immutable Interaction provenance, memory as
+a rebuildable index, no extraction/approval by a model. Existing local Ollama bge-m3 supplies
+embeddings; availability probes on public rule/query text are not general recall-quality evidence.
+
 ## 16 November: read-only contract analysis
 
 The tool-contract reviewer also read AgentMemory's coding-service client sources:
