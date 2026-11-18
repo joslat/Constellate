@@ -968,3 +968,17 @@ case. Use normal console, unique TRX, existing5-minute no-dump hang guard, no re
 model/UI/extra cases. Author owns/polls the sole original runtime; Root never adopts it.
 Preserve first outcomes, five source pre/post/current/copies, full GUID/result linkages/counters
 and bounded managed outputs. Actual4 remains failed; no new actual-model grant.
+## First focused14 result retained:13pass, controlled Host case unconfirmed
+
+Author original58018 is observed TERMINAL1 and releases its slot. At a2ffb9b1, Release Hooks.Tests
+build succeeds with0warnings/errors in7.86seconds. The exact14cases finish13Passed/1Failed/
+0Skipped; Root independently reads all14outcomes and scalar TRX counters. All13new observer
+permutation/negative cases pass. The controlled realHost case fails at ClaudeRoleTests123:
+expectedClosed, actualUnconfirmed. It does not establish successful integration or permission
+to weaken that assertion.
+
+Private evidence:.worktrees/recorder/.relate/proposer-read-order-focused-v1-30638b66;
+runner6DBE7580B42D0F647ABA06D907CAF5FB698B2582043F7A1522247C996EBBA7E9.
+Author preserves original logs/argv/outcomes/five source copies/hashes and bounded managed
+outputs before editing. Read-only diagnosis inspects retained native captures, bridge receipts
+and canonical records. No rerun/restore/source correction/model is yet authorized.

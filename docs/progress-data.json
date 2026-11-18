@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "c4d9be94737ad869045360a7347c3f6296db3493e1918fa3ec993581bfc8c3ee",
-  "updatedAt": "2026-11-18T07:56:06.8398763+00:00",
+  "sourceFingerprint": "a1b3e72b575ec194c64a6e0478f3a1fce3628320dc6d10693360d86e44072888",
+  "updatedAt": "2026-11-18T07:59:34.2148920+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Fixture correction reviewed; focused14 verification granted.",
-  "summary": "Both reviewers closed the containment finding at a2ffb9b1; no required source findings remain. One focused Hook build/14-case run is granted on the corrected five-file source. The202-case integration remains gated; no actual model is authorized.",
+  "headline": "Focused14:13 passed; controlled Host case needs diagnosis.",
+  "summary": "The focused build passed with0warnings/errors. All13 observer cases passed; the realHost/bridge case returned Unconfirmed instead of Closed and failed. Its first evidence is retained; native/canonical diagnosis precedes any correction.202integration and actual models remain gated.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Focused14 retained13pass/1failure",
+      "detail": "Author58018terminal1/build0warnerrors7.86s; all13observercasesPass, controlledHostcaseUnconfirmedfails123. Preserveallfirstevidence; read-onlydiagnosis/no retry/model."
+    },
     {
       "title": "Fixture correction cleared; focused14 granted",
       "detail": "a2ffb9b1/Role6D6D5388; oneprivateparent/containmentunchanged. Bothreviewsclose. Owneronlybuild+14 grant;202integration/modelremain gated."
