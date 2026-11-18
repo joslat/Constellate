@@ -18,8 +18,13 @@ outcome; see the explicit [evidence disposition](reviews/2026-11-18-codex-shared
 The sole active phase is budgets/hand-over. F5-A's nullable model and minimal App compatibility
 passed both reviews, solution build,101 Budget and25 headless allowance checks. F5-B1 Claude
 then passed137 Budget cases, clean integrated build and one native usage-only acquisition with
-both final audits closed. The Codex reader is next; its isolation is established offline and
-its live usage read remains unrun. Hearts and hand-over remain later in this same phase.
+both final audits closed. F5-B2 Codex then passed 182 Budget cases, integrated build and a
+changed-code native acquisition, with both final audits closed. The original bootstrap failure
+is preserved in [its evidence record](reviews/2026-11-18-codex-usage.md). App allowance windows,
+reset presentation and later hand-over remain in this same active phase.
+The tracker now separates completed F5 readers from active
+[D15 views/reported resets](tracks/D-allowance-windows.md) and planned F9 manual Claude balances.
+No original scope is removed. B9/F6/D7 hand-over follows those steps; the phase stays active.
 See [the bounded brief](tracks/F-multi-harness-allowance.md) and
 [the review record](reviews/2026-11-18-nullable-allowance.md).
 Memory and presence remain later; no whole-track/portable/release acceptance follows.

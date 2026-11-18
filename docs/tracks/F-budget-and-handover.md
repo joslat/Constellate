@@ -11,8 +11,9 @@ route remains separate open work. The first Claude live story, sub-agent/worktre
 bounded Codex tools-read phase have since passed their gates. On18November this is the next
 sole phase. F5-A nullable observations/App compatibility and F5-B1 Claude usage are now accepted:
 137 current Budget cases, clean integrated build and a single native usage-only read with both
-final audits closed. The Codex reader is next using the verified offline startup boundary;
-hearts and hand-over follow accepted readers. Memory/presence stay later.
+final audits closed. F5-B2 Codex is also accepted after its concrete bootstrap repair, 182 Budget
+cases, clean integrated build and changed-code native acquisition. Both final audits closed.
+App windows/hearts and hand-over follow these accepted readers. Memory/presence stay later.
 F owns Budget, D owns App rendering and the coordinator handles explicit cross-boundary wiring. Use the existing track/budget worktree. Follow [track-increments.md](../track-increments.md)
 and the two independent review rounds in [execution-rules.md](../execution-rules.md).
 

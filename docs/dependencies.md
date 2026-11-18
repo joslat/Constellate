@@ -57,6 +57,26 @@ does not block this minimum second-harness outcome. This is the17November harnes
 applied to the build plan's tools-level Codex scope, not a claim that C7/C9/C12 are complete.
 Budget readers/hand-over are the next phase; no later implementation is active.
 
+### Current budget phase sequence
+
+Both allowance readers have since passed their final source/integration/native gates. Split
+the original F5 so completed reader work does not hide the remaining UI and manual-entry work:
+
+```mermaid
+flowchart LR
+    C20[Accepted second harness] --> F5[F5: qualified allowance readers — done]
+    F5 --> D15[D15: allowance windows and reported resets]
+    D15 --> F9[F9: manual Claude balances on Relate]
+    F9 --> B9[B9: authorized hand-over plumbing]
+    B9 --> F6[F6 / D7: hand-over policy and sheet]
+    F6 --> Exit[Integration and both phase reviews]
+    Exit --> Memory[Same-store memory phase]
+```
+
+D15 is the sole active implementation package. F9 preserves the entered count's basis/date and
+the host-only Relate writer; it is not an implicit reset action. Optional Codex reset spending
+remains F7 with its original cut priority. Memory/presence remain gated on this phase's exit.
+
 ## Why A can still have open work
 
 A1-A5 supply the core store used by the recorded loop; A8 supplies bounded diagnostics.

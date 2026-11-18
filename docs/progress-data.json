@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "e9905f8454d18769d7eb03e4e7dbdae4e5341f7ed2b05fcfc4021970a436b6e1",
-  "updatedAt": "2026-11-18T16:20:13.1922510+00:00",
+  "sourceFingerprint": "0acdb61883812e04c7c276f5bbaadf3d431f1ae296ff100067ea4f233d3303ee",
+  "updatedAt": "2026-11-18T17:10:18.1650651+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Claude allowance reader accepted; Codex reader is next.",
-  "summary": "Both final audits closed the Claude increment. Clean integrated build,137 Budget checks and one pinned native usage-only read verify two literal windows with normal parent/pipe closure. No user/model request ran; missing values and unknown vendor startup/freshness remain explicit. F5 stays active for Codex, reset hearts and later hand-over.",
+  "headline": "Both allowance readers are accepted; App windows and resets are next.",
+  "summary": "The repaired Codex native call succeeded with both processes and pipes settled. Both final audits, the clean solution build and all 182 Budget tests pass. F5 now clearly means the completed readers; D15 owns visible allowance/reset inventory and F9 retains manual Claude balances. The budget/hand-over phase remains active, with no model prompt or native UI launch.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -141,9 +141,9 @@
   ],
   "next": [
     {
-      "task": "F5",
-      "title": "Implement the bounded Codex allowance reader",
-      "reason": "Claude source, integration and native evidence gates are closed. Use installed0.160 schemas and F5-I1 inventory/disable-map/effective-config checks, fixture tests and both audits before one native usage-only read."
+      "task": "D15",
+      "title": "Integrate reported allowance windows and reset inventory in the App",
+      "reason": "F5 source, integration and native gates passed. Finish the current UI package and its two reviews before manual balance persistence and hand-over; keep this same delivery phase active."
     }
   ],
   "tracks": [
@@ -431,12 +431,14 @@
           "id": "B9",
           "title": "Later hand-over plumbing",
           "status": "planned",
-          "detail": "Only after the earlier ordered additions work.",
+          "detail": "After accepted allowance/reset steps, authorize user-started transfer, enforce clean-branch rules and link fresh task-only recipient mind reads. No agent approval path.",
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [
             "C20",
-            "B8"
+            "B8",
+            "D15",
+            "F9"
           ],
           "requiresGate": "second-harness"
         },
@@ -879,13 +881,14 @@
         },
         {
           "id": "D7",
-          "title": "Expanded budget and hand-over sheet",
+          "title": "User-started hand-over sheet",
           "status": "planned",
-          "detail": "Later multi-harness sheet with F5/B9/F6. The first observed Copilot gauge is jointly accepted under F4 and does not wait for this sheet.",
+          "detail": "After D15 allowance/reset presentation, F9 manual balances and B9 plumbing, show the task/rules/commit/editable note/transcript pointer and require explicit user choice. No automatic hand-over.",
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [
-            "F5",
+            "D15",
+            "F9",
             "B9"
           ],
           "requiresGate": "second-harness"
@@ -988,6 +991,22 @@
             "D13"
           ],
           "requiresGate": "worktrees"
+        },
+        {
+          "id": "D15",
+          "title": "Allowance windows and reported reset inventory",
+          "status": "active",
+          "detail": "Consume accepted F5 readers in the existing App allowance flow. Keep account reports distinct from coding attachment, preserve unknown values and show Codex count/expiry basis without deriving counts from rows. Explicit refresh, isolated source state, joined cancellation, replay/history guards and headless integration review. Manual Claude entry remains F9.",
+          "phase": "collaboration",
+          "evidence": [
+            "tracks/D-allowance-windows.md",
+            "reviews/2026-11-18-claude-usage.md",
+            "reviews/2026-11-18-codex-usage.md"
+          ],
+          "dependsOn": [
+            "F5"
+          ],
+          "requiresGate": "second-harness"
         }
       ]
     },
@@ -1140,14 +1159,15 @@
         },
         {
           "id": "F5",
-          "title": "Claude / Codex readers and reset hearts",
-          "status": "active",
-          "detail": "F5-A and F5-B1 Claude accepted by both audits. Genuine3-failure RED then137 green, clean solution build, stable pins, matching Release fixture. Single nativeClaude2.1.327 usage acquisition:2windows, parentexit0/pipesclosed/no force; no user/model request. Missing counters/flags/accountscope staynull, vendorstartup/freshness unknown. Codex reader uses verified offline isolation next; its account read, reset hearts and hand-over remain open.",
+          "title": "Qualified Claude and Codex allowance readers",
+          "status": "done",
+          "detail": "Both final audits accepted the nullable model and native readers. Current Budget: 182 passed, clean integrated build and stable pins. Claude acquired two reported windows; changed-code Codex acquired one window plus permission/reset metadata, both processes exiting normally. Original Codex bootstrap failure is retained. Original reset UI/manual-entry scope moves explicitly to D15/F9; whole track F stays open.",
           "phase": "collaboration",
           "evidence": [
             "tracks/F-multi-harness-allowance.md",
             "reviews/2026-11-18-nullable-allowance.md",
             "reviews/2026-11-18-claude-usage.md",
+            "reviews/2026-11-18-codex-usage.md",
             "tracks/F-budget-and-handover.md"
           ],
           "dependsOn": [
@@ -1165,6 +1185,8 @@
           "evidence": [],
           "dependsOn": [
             "F5",
+            "D15",
+            "F9",
             "B9"
           ],
           "requiresGate": "second-harness"
@@ -1177,7 +1199,9 @@
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [
-            "F5"
+            "F5",
+            "D15",
+            "F9"
           ],
           "requiresGate": "second-harness"
         },
@@ -1201,6 +1225,21 @@
               "reviews/2026-11-16-observed-allowance.md"
             ]
           }
+        },
+        {
+          "id": "F9",
+          "title": "User-entered Claude reset balances on Relate",
+          "status": "planned",
+          "detail": "Preserve explicit entered count, kind, expiry and recorded basis/date. Coordinate reviewed Contracts/Host/App plumbing; only the host writes Relate. No automatic reset or spending. Implement after D15, before hand-over.",
+          "phase": "collaboration",
+          "evidence": [
+            "tracks/D-allowance-windows.md",
+            "tracks/F-budget-and-handover.md"
+          ],
+          "dependsOn": [
+            "D15"
+          ],
+          "requiresGate": "second-harness"
         }
       ]
     },
@@ -3954,7 +3993,7 @@
       "title": "Budgets / hand-over",
       "state": "active",
       "tracks": "B / D / F",
-      "reason": "F5supportedClaude/Codexbudget-sourceanalysis only aftersecond-harnessgatepassed. Reader/policy scopeprecedes hand-overimplementation; userchoices/resetspending/unknowns preserved.",
+      "reason": "Same active budget/hand-over phase: F5 readers verified; D15 App windows/reported resets active; F9 manual balances then B9/F6/D7 transfer. Memory and presence remain later.",
       "dependsOn": [
         "second-harness"
       ]

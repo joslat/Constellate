@@ -7,6 +7,22 @@ internal static class Program
 {
     public static async Task<int> Main(string[] args)
     {
+        if (args.FirstOrDefault() == "--read-codex-usage")
+        {
+            if (args is not ["--read-codex-usage", "--executable", var executable, "--state-directory", var directory] ||
+                !Path.IsPathFullyQualified(executable) || !Path.IsPathFullyQualified(directory))
+            { await Console.Error.WriteLineAsync("Usage: Constellate.Budget --read-codex-usage --executable ABSOLUTE_NATIVE_PATH --state-directory ABSOLUTE_PRIVATE_PATH"); return 2; }
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(40));
+            try
+            {
+                var result = await CodexUsageReader.ReadOwnedAsync(executable, directory, deadline.Token);
+                await Console.Error.WriteLineAsync(result.Reading.Available ? "Codex control-only allowance acquired; backend freshness and vendor-internal activity unverified."
+                    : "Codex usage unavailable; no allowance values substituted.");
+                await Console.Out.WriteLineAsync(JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
+                return result.Reading.Available ? 0 : 1;
+            }
+            catch (Exception error) when (error is not OutOfMemoryException) { await Console.Error.WriteLineAsync("codex_usage_not_reported"); return 1; }
+        }
         if (args.FirstOrDefault() == "--read-claude-usage")
         {
             if (args is not ["--read-claude-usage", "--executable", var executable, "--state-directory", var directory] ||

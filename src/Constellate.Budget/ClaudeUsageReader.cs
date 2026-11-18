@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using System.Text;
 using System.Text.Json;
 
 namespace Constellate.Budget;
@@ -28,8 +26,7 @@ public static class ClaudeUsageReader
             bounded.Token.ThrowIfCancellationRequested();
             if (clock.GetElapsedTime(observedFrom) >= deadline) throw new TimeoutException("Owned usage acquisition deadline expired.");
         }
-        Process? child = null; Task? exit = null; Task? stderr = null; Task<ClaudeUsageResult>? stdout = null;
-        ClaudeUsageResult? reading = null; var started = false; var forced = false; var settled = false;
+        OwnedUsageExit<ClaudeUsageResult>? owned = null;
         try
         {
             Directory.CreateDirectory(privateStateDirectory);
@@ -38,62 +35,23 @@ public static class ClaudeUsageReader
             var settings = Path.Combine(cwd, "settings.json");
             await using (var file = new FileStream(settings, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 await file.WriteAsync("{\"disableAllHooks\":true,\"enabledPlugins\":{},\"autoMemoryEnabled\":false}"u8.ToArray(), bounded.Token);
-            var start = new ProcessStartInfo(executable) { WorkingDirectory = cwd, UseShellExecute = false, CreateNoWindow = true,
-                RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
-                StandardInputEncoding = new UTF8Encoding(false),
-                StandardOutputEncoding = new UTF8Encoding(false, true), StandardErrorEncoding = new UTF8Encoding(false, true) };
-            foreach (var value in executablePrefix) start.ArgumentList.Add(value);
-            foreach (var value in new[] { "--print", "--verbose", "--input-format", "stream-json", "--output-format", "stream-json",
-                "--no-session-persistence", "--safe-mode", "--setting-sources", "", "--settings", settings, "--tools", "",
-                "--strict-mcp-config", "--mcp-config", "{\"mcpServers\":{}}", "--disable-slash-commands", "--no-chrome", "--permission-prompts", "none" })
-                start.ArgumentList.Add(value);
-            child = new Process { StartInfo = start };
-            RequireAcquisitionBudget();
-            if (!child.Start()) throw new IOException("Owned usage process did not start.");
-            started = true;
-            exit = child.WaitForExitAsync(); // Keep the exact original process and wait through cleanup.
-            RequireAcquisitionBudget(); // Synchronous OS launch cannot be preempted; reject a late launch before control I/O.
-            stderr = DrainErrors(child.StandardError);
-            stdout = ReadProtocol(child.StandardOutput, child.StandardInput, clock, RequireAcquisitionBudget, bounded.Token);
-            await Task.WhenAll(stdout, stderr, exit).WaitAsync(bounded.Token);
-            RequireAcquisitionBudget(); // An already completed await does not itself enforce the cancellation deadline.
-            reading = await stdout;
+            var start = OwnedUsageProcess.StartInfo(executable, cwd, executablePrefix,
+                ["--print", "--verbose", "--input-format", "stream-json", "--output-format", "stream-json",
+                 "--no-session-persistence", "--safe-mode", "--setting-sources", "", "--settings", settings, "--tools", "",
+                 "--strict-mcp-config", "--mcp-config", "{\"mcpServers\":{}}", "--disable-slash-commands", "--no-chrome", "--permission-prompts", "none"]);
+            owned = await OwnedUsageProcess.Run(start, (output, input) => ReadProtocol(output, input, clock, RequireAcquisitionBudget, bounded.Token),
+                RequireAcquisitionBudget, bounded.Token, closeGrace);
         }
-        catch (Exception error) when (error is not OutOfMemoryException)
-        { /* Only fixed lifecycle facts leave this boundary; never native diagnostics or identity. */ }
-        finally
-        {
-            if (started)
-            {
-                try { child!.StandardInput.Close(); } catch (Exception error) when (error is not OutOfMemoryException) { }
-                var original = Task.WhenAll(exit!, (Task?)stdout ?? Task.CompletedTask, stderr ?? Task.CompletedTask);
-                try { await original.WaitAsync(closeGrace); }
-                catch (Exception error) when (error is not OutOfMemoryException)
-                {
-                    try { if (!child!.HasExited) { forced = true; child.Kill(entireProcessTree: true); } }
-                    catch (Exception failure) when (failure is not OutOfMemoryException) { }
-                    // Closing our handles settles readers even if a descendant retained an inherited pipe.
-                    try { child!.StandardOutput.Dispose(); } catch (Exception failure) when (failure is not OutOfMemoryException) { }
-                    try { child!.StandardError.Dispose(); } catch (Exception failure) when (failure is not OutOfMemoryException) { }
-                    try { await original; } catch (Exception failure) when (failure is not OutOfMemoryException) { }
-                }
-                settled = exit!.IsCompletedSuccessfully && stdout?.IsCompleted is true && stderr?.IsCompleted is true;
-            }
-        }
-        var exited = started && exit!.IsCompletedSuccessfully;
-        int? numericExit = exited ? child!.ExitCode : null;
-        var pipesClosed = stdout?.IsCompleted is true && stderr?.IsCompleted is true;
-        var result = !bounded.IsCancellationRequested && clock.GetElapsedTime(observedFrom) < deadline &&
-            settled && !forced && numericExit == 0 && stdout!.IsCompletedSuccessfully && stderr!.IsCompletedSuccessfully && reading is not null
+        catch (Exception error) when (error is not OutOfMemoryException) { }
+        var result = !bounded.IsCancellationRequested && clock.GetElapsedTime(observedFrom) < deadline && owned?.Value is { } reading
             ? reading : ClaudeUsageJson.Unavailable(clock.GetUtcNow());
-        child?.Dispose();
         ct.ThrowIfCancellationRequested();
-        return result with { ProcessStarted = started, ProcessExited = exited, PipesClosed = pipesClosed, ExitCode = numericExit, ForcedTermination = forced };
+        return result with { ProcessStarted = owned?.Started ?? false, ProcessExited = owned?.Exited ?? false,
+            PipesClosed = owned?.PipesClosed ?? false, ExitCode = owned?.ExitCode, ForcedTermination = owned?.ForcedTermination ?? false };
     }
-
     private static async Task<ClaudeUsageResult> ReadProtocol(StreamReader output, StreamWriter input, TimeProvider clock, Action requireBudget, CancellationToken ct)
     {
-        var lines = new BoundedLines(output);
+        var lines = new UsageJsonLines(output);
         await Send("constellate-initialize", new { subtype = "initialize", hooks = new { }, sdkMcpServers = Array.Empty<string>() });
         var initialized = await Reply("constellate-initialize");
         ClaudeUsageResult result;
@@ -140,31 +98,4 @@ public static class ClaudeUsageReader
                 if (message.TryGetProperty(name, out var entries) && (entries.ValueKind != JsonValueKind.Array || entries.GetArrayLength() != 0)) ClaudeUsageJson.Invalid();
     }
 
-    private static async Task DrainErrors(StreamReader reader)
-    {
-        var buffer = new char[4096]; var total = 0; int read;
-        while ((read = await reader.ReadAsync(buffer)) != 0)
-            if ((total += read) > 65_536) throw new InvalidDataException("Owned usage diagnostics exceeded their bound.");
-    }
-
-    private sealed class BoundedLines(StreamReader reader)
-    {
-        private int total; private int count;
-        internal async Task<JsonElement?> Read(CancellationToken ct)
-        {
-            var line = new StringBuilder(); var one = new char[1];
-            while (true)
-            {
-                var read = await reader.ReadAsync(one.AsMemory(), ct);
-                if (read == 0) { if (line.Length != 0) ClaudeUsageJson.Invalid(); return null; }
-                if (++total > 262_144 || line.Length >= 65_536) ClaudeUsageJson.Invalid();
-                if (one[0] == '\n') break;
-                line.Append(one[0]);
-            }
-            if (++count > 128) ClaudeUsageJson.Invalid();
-            using var document = JsonDocument.Parse(line.ToString(), new JsonDocumentOptions { MaxDepth = 16 });
-            QuotaJson.ValidateStructure(document.RootElement);
-            return document.RootElement.Clone();
-        }
-    }
 }

@@ -1,5 +1,7 @@
 using System.Text.Json;
 
+if (args[0].StartsWith("codex-", StringComparison.Ordinal)) return await CodexFixture.Run(args);
+
 // A controlled child, never Claude. It accepts exactly the reader's two control messages.
 var scenario = args[0]; var options = args[1..];
 bool Pair(string name, string value) => Array.IndexOf(options, name) is var i && i >= 0 && i + 1 < options.Length && options[i + 1] == value;
@@ -21,7 +23,9 @@ async Task<JsonElement> Request(string expected)
     if (message.GetProperty("type").GetString() != "control_request" || message.GetProperty("request").GetProperty("subtype").GetString() != expected)
         throw new InvalidDataException("Unexpected fixture request.");
     subtypes.Add(expected);
-    File.WriteAllText(Path.Combine(cwd, "fixture-facts.json"), JsonSerializer.Serialize(new { pid = Environment.ProcessId, argsVerified = true, subtypes }));
+    var facts = Path.Combine(cwd, "fixture-facts.json");
+    File.WriteAllText(facts + ".tmp", JsonSerializer.Serialize(new { pid = Environment.ProcessId, argsVerified = true, subtypes }));
+    File.Move(facts + ".tmp", facts, overwrite: true);
     return message.Clone();
 }
 async Task Reply(string id, object response) => await Console.Out.WriteLineAsync(JsonSerializer.Serialize(new { type = "control_response", response = new { subtype = "success", request_id = id, response } }));
