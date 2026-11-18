@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "652ef59eac8955a9b7e9a231891bde8be1264c725b0225121246c8b0d0d1bbbc",
-  "updatedAt": "2026-11-18T02:59:54.1049878+00:00",
+  "sourceFingerprint": "42a80279fa94b954caa1f731a43a8d2b50b525cd63b944d7af378df67b88f6d7",
+  "updatedAt": "2026-11-18T03:05:18.1356961+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Diagnostics qualify; complete Store workload next.",
-  "summary": "Diagnostic candidate315100c clears both source reviews and all five focused cases, with a clean build and stable hashes. Controlled timeout/caller-cancellation output confirms original-task cleanup. The Store owner now has one complete218-case workload slot. Historical timeouts remain unexplained; Main still has1,957 passed/2 Store failures, replay unrun and C15 open. The actual four-session cohort has not started.",
+  "headline": "Reviewed diagnostics integrated; Store workload running.",
+  "summary": "Diagnostic candidate315100c passed both source reviews and five focused checks, then integrated as Main73326de with all six hashes unchanged. Root now runs the complete218-case Store workload; build passed and327 source files are anchored. The earlier worktree preflight started no tests because of one CRLF/LF difference. Whole-solution1,957/2, unrun replay and C15 remain open; actual four-session work has not started.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -160,7 +160,7 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Both source reviews and five focused cases pass for the timeout diagnostic candidate. One complete218-case Store workload is authorized on unchanged binaries. Two earlier Git waits still lack a causal explanation; policy and C15 acceptance remain open.",
+      "summary": "Reviewed timeout diagnostics are integrated on Main after five focused passes. Root95895 now runs all218 Store cases against327 anchored source files and unchanged reviewed bytes. The earlier two timeouts remain unexplained; policy/C15 acceptance is still open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Both source reviews close, and Root verifies five focused passes with stable source and controlled cancellation/cleanup output. Complete218-case workload evidence is pending; the historical failure cause remains unknown.",
@@ -652,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Main complete run remains1,957 passed/2 Store failures; App346 passes. Diagnostic315100c clears both source reviews and5 focused checks. One full Store218 workload is authorized on unchanged source/binaries; future Main1962/replay proof remains pending. C15 stays open and actual cohort inactive.",
+          "detail": "Whole-solution result remains1,957 passed/2 Store failures; App346 passes. Reviewed diagnostics integrate73326de after5 focused passes. Root95895 now runs complete Store218 with327 anchored source files; build0. Whole Main1962/replay proof and historical failure disposition remain open. Actual cohort inactive.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Main diagnostics integrated; complete Store workload starts",
+      "detail": "Owned preflight stopped before tests on one solution-file line-ending mismatch; evidence preserved. Root integrates reviewed six files as73326de with exact hashes and no normalization. All327 Main source hashes match the strict anchor. Root95895 is live: build passed, complete Store218 active, three loaded binary digests retained. No full-solution or causal acceptance yet."
+    },
     {
       "title": "Five focused checks pass; full218-case workload authorized",
       "detail": "Owner19308 terminal0: clean build2.97s,5 passed/none failed or skipped in13.1362s. Root checks exact linked outcomes,6 stable hashes and controlled deadline/caller-cancel cleanup output. One complete Store218 run is authorized on unchanged binaries, without rebuild/restore/retry. Historical cause and C15 remain open."

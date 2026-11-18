@@ -7,6 +7,13 @@ not approve contracts or change product scope.
 ## Current checkpoint
 
 **Current work: final integrated C15 technical verification.** The goal controller is active.
+Current diagnostic increment: both source reviews and5 focused cases pass at315100c. It now
+integrates as Main73326de with all6 reviewed hashes exact. Root original95895 is LIVE in the
+complete Store218 workload after a successful build, with327 anchored source files and3
+binary digests retained. The owned-worktree preflight ran no tests because of one solution-file
+CRLF/LF difference; Root keeps the original Main bytes and the strict raw-byte anchor. This
+workload does not replace the older failed whole-solution result or complete C15.
+
 Root original68007 is TERMINAL exit1 on sourcef5eba59 (App577888f/FC2BF917). All11 suites
 finish1957passed/2failed/0skipped: Store213/2, the other ten1744/0, including App346 and all
 four affected regressions. Restore/build/zero-model startup exit0; replay does NOT run after
@@ -16,8 +23,8 @@ Two failures are production Git-process cancellations despite the observed four-
 This counterexample prevents Store-policy/C15 acceptance. No causal explanation or further
 cap/deadline/retry follows. Both otherwise-clear cross-boundary audits retain their unmet
 runtime condition. The next bounded work is actual-timeout-stage diagnostics/repair in this
-same C15 package; the actual four-session cohort remains inactive. Root owns the released
-runtime slot. Evidence: .relate/claude-capture/integrated-held-close-v1/verified-failure.json.
+same C15 package; the actual four-session cohort remains inactive. Root controls the sole
+runtime slot, now assigned to original95895. Evidence: .relate/claude-capture/integrated-held-close-v1/verified-failure.json.
 Reviewed recorder/helper/App changes are integrated through8133d06. Their component suites pass
 Hooks152 and App344 with stable23/30 source manifests; both independent source review rounds and
 all required repairs close. ONE actual Sonnet-low writer captures983 immutable bytes,17 exact

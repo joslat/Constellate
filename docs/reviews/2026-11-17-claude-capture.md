@@ -1101,3 +1101,25 @@ anchored to old324 plus the exact six candidate amendments, three binary pre/pos
 hashes, copied JSON/effective4 and all218 outcomes/links/targeted diagnostic output. Owner keeps
 and polls its original through terminal; Root does not adopt it. No further operation is granted.
 A quiet pass cannot close historical cause/C15; complete Main1962/replay still gates acceptance.
+The owned full-Store preflight stops before any dotnet/test launch: archived RootConstellate.slnx
+is2187bytes/34CRLF/SHA B3BDB0BF36E65A5F76CB63B3C6977DD6FB909C2F8C52BB8E7F402B56886B9D9C;
+the clean owned checkout is2153bytes/34LF/SHA66EFA6681CF865D93A16B4622A8ABA335AD553FB4036F72FB12285711339B1EE.
+Owner preserves .worktrees/store/.relate/process-observation-full-owner-v1-ba4043cf and stops;
+no test/rebuild/restore/retry/source or binary change occurred. Root independently compares all
+324 old paths except the six reviewed amendments: ONLY this solution file differs, and its
+text differs only by CRLF/LF. This diagnostic comparison does not weaken the raw-byte anchor.
+
+Root chooses straightforward integration before the workload, since both source reviews and
+focused5 qualification have passed. Cherry-pick73326de1c82e0f9c9354f7e4dd364654feaf2e7c adds
+exactly the reviewed six files. All six raw hashes match315100c immediately; no byte restoration
+or normalization occurs. All327 Main source hashes equal the archived324 plus the exact six
+reviewed amendments. Main's original solution-file hash stays unchanged, and Main is clean.
+Root integration record: .relate/git-discovery-timeout/actual-observations-v1/integration.json.
+The owner's unused full slot closes; no author runtime remains.
+
+Root now retains original95895 LIVE for one Main Store.Tests Release build and complete218-case
+workload, with no restore/filter/retry/scheduling override/model/UI. Script6783326180D08221A1F642EAEE4615D93B61779A1E2A340F52B61C5AFB6B08B4
+freezes all327 anchored source copies/hashes and captures actual-loaded three binary digests
+before tests and afterward. Build exits0; full Store tests are active. Evidence:
+.relate/git-discovery-timeout/actual-observations-v1/main-store-workload-v1.
+No historical cause or C15/whole-solution acceptance follows a focused or quiet Store pass.
