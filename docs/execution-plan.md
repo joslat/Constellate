@@ -39,8 +39,15 @@ intervals) and serialized (42seconds, peak1) conditions, original5977 terminal0.
 the identical selected cases and all323 frozen hashes. No scheduling failure is reproduced.
 A separate same-pwsh-executable query reports PowerShell7.7/.NET11; the original raw diagnostic
 did not stamp its CLR, and also reads process metadata before starting drains. Its canceled
-zero-byte reads do not establish EOF or actual child lifetime. A minimal private .NET10 probe
-of the actual frozen production method is being prepared for review; no product fix is inferred.
+zero-byte reads do not establish EOF or actual child lifetime. Both reviews now close the minimal
+private .NET10 probe; offline restore/build exit0 with0warnings/errors. The actual frozen
+ProcessAsync method returns exit0/zero bytes under .NET10.0.14 in84ms, its Task terminal and both
+assembly digests unchanged. This is one non-Git control at a later time, not a runtime-version
+cause or a disposition of55 failures. Root original24286 runs the complete Store215 suite with
+default scheduling and unchanged323 frozen source paths; production Git cancellations already
+recur, final aggregate pending. Root retains the original. A complete-same-suite experimental
+four-thread arm is being specified for after its settlement, with explicit setting/overlap/hash
+checks. It is a test-resource experiment, not a permanent cap or established cause.
 See the [capture record](reviews/2026-11-17-claude-capture.md).
 
 **Latest complete integrated Windows checkpoint:1933/0/0 at1011011.** Original97998 is terminal
@@ -130,7 +137,7 @@ work. Test counts are evidence of exercised cases, not a completion percentage.
 | Standard-model CLI qualification | C14 accepted: both actual Mind reads, both reviews, Main build/Hooks73/replay | Preserve scoped evidence |
 | Windows startup/reopen B10 | Accepted at969c687: all12R8, both reviews, fullWindows1766/0/0/build/replay/297stable hashes | C15 is now eligible; preserve the Windows-only scope |
 | Full portable startup/reopen B7 | OPEN; earlier Unix1685/0 and hosted Windows refusal retained | Current native OS proof and explicit incident disposition before H6 release |
-| Claude capture/controller C15 | ACTIVE; reviewed App344/helper152 and actual983-byte writer qualification retained; combined1902/55/0 prevents acceptance | Diagnose native/Git completion and fixture cleanup; isolated1pass does not close the counterexample; complete integrated checks/replay and final audits |
+| Claude capture/controller C15 | ACTIVE; reviewed App344/helper152 and actual983-byte writer qualification retained; combined1902/55/0 prevents acceptance | Original24286 now checks all215Store cases with default scheduling after scoped passing follow-ups; complete integrated checks/replay and final audits remain required |
 | Actual first-harness story | Planned joint A6/B8/C8/D6/E6 cohort AFTER C15 technical acceptance, within the same live phase | Genuine composer approval,23-to-24 checks,control,stalequery,provenance and saved actual story; H3 also retains frozen-recording duties |
 | Copilot capture / budget comparison | C7 quota failure and F8 independent-reference gap retained | Later Copilot attachment/claim evidence; not the first-Claude gate |
 

@@ -625,3 +625,41 @@ are canceled completion, not EOF. These confounds prevent assigning the failed c
 production method or establishing a child lifetime. A minimal private net10 console probe of the
 actual frozen ProcessAsync method is source-only and will be reviewed before execution. No
 product source or acceptance criterion changes; the combined55 counterexamples stay open.
+
+### Actual production-method net10 control and complete Store follow-up
+
+Both independent source reviews close without required findings on private net10-control
+Program148671AAE31FF50B1BEB532986E0992D799ADB2CEB4C7C22F07B91EB55EA7E9C,
+projectCBEA13732589266D67D26C7137D00B7769F41CEA615A9488C6C197FEB0DFAD37 and
+cleared-source configuration964302159308872B9729E1828A1BA897F30634F7BD751CDE11EA8E6FED8CFB97.
+The zero-package/project-reference helper binds the exact frozen internal ProcessAsync signature
+and calls that implementation, with the same fixed cmd control,5seconds/32768/8192/ctNone/
+rejectErrors policy. It retains that Task terminally, without an alternate cleanup/timeout or
+injected process metadata. Root supplies and verifies fresh inherited-current-user-only leaves.
+
+Root's sole private restore/build/run operation is terminal0. Offline restore/build exit0,
+build0warnings/errors; runtime reports .NET10.0.14/X64/targetnet10. Actual ProcessAsync returns
+exit0/zero stdout bytes in84.1932ms, Task RanToCompletion/terminaltrue. Store assembly
+A0AE50B63DCC5BAD9840421D9D0CB802D5F4EAA60ED234E97CDDA3419B0C1F4C and Contracts
+6BE3F03AED0BC5DB2BC8E9036D706590F3C3EC572C73263C34E990782B2B8541 agree before/after;
+all three reviewed helper source hashes remain unchanged. Root independently parses report
+fields and clean build summary. Evidence is net10-build-v1 and net10-control-v1 under
+gdt-6231f264. This later, differently instrumented non-Git control does not establish a CLR cause,
+Git/Store-suite success or disposition the original55 failures.
+
+The observed isolated/subset/actual-method follow-ups justify complete affected-suite verification
+before changing product code or test resource policy. Root original24286 now runs all215 Store
+cases from the unchanged frozen Release output, with default scheduling, -m:1 and the same
+five-minute no-dump hang guard. Exact argv and pre/post323-path manifests are retained in
+.relate/gdt-6231f264/store-default-v2. No cap, source change, assertion weakening or deadline
+increase occurs. Its verdict is pending. A passing component result still cannot be pooled with
+older component counts into a whole integrated verdict; C15 stays open pending actual acceptance.
+
+While original24286 is still active, production Git-discovery cancellations recur in its output.
+No final aggregate is reported yet. This full-suite counterexample follows the smaller passing
+controls and strengthens the need to test the actual fixture-load condition. Root is specifying
+a reversible same-entire215-case four-thread arm for after original settlement, with diagnostic
+setting output, observed TRX overlap, source hashes and reported machine conditions. Four is an
+experimental resource bound, not a permanent policy or established causal repair; all assertions,
+existing product deadlines and suite membership remain unchanged. No new runtime starts while
+original24286 owns the slot.
