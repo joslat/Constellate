@@ -146,7 +146,7 @@ public sealed class MindHost : IAsyncDisposable
     private static CallToolResult McpResult(object value, bool error = false)
     {
         var json = JsonSerializer.SerializeToElement(value, SceneEventJson.Options);
-        return new CallToolResult { IsError = error, Content = [new TextContentBlock { Text = json.GetRawText() }], StructuredContent = json };
+        return new CallToolResult { IsError = error, Content = [new TextContentBlock { Text = json.GetRawText() }], StructuredContent = json.ValueKind == JsonValueKind.Object ? json : null };
     }
 
     internal static async Task<string> BodyAsync(HttpContext context)

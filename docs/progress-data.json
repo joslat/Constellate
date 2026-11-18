@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "b37875c94d69c5b3ada8ceee607ab24712783a2a581cf8b8eb5c88991fb49ce9",
-  "updatedAt": "2026-11-18T07:18:15.9970727+00:00",
+  "sourceFingerprint": "9d80e8a5c8d968e9d4f4d447df71187c567b94fa9f17eb1812fb0276dc286c2e",
+  "updatedAt": "2026-11-18T07:19:41.4028705+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Test analyzer correction reviewed; focused wire checks granted.",
-  "summary": "Both reviewers cleared the equivalent one-line test correction. A fresh same build/two-case run is granted with restored assets; prior failures remain retained. Integration and any actual model remain gated.",
+  "headline": "Both wire cases passed; Host repair integrated for scoped verification.",
+  "summary": "The corrected build and two raw HTTP/owned stdio cases pass. The two reviewed Host files are integrated and all330 expected source hashes match. Final scoped verification pins come next; actual3 and prior failures remain retained. No new model is authorized.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -395,7 +395,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "Actual3 terminal1: correct discovery rejected structuredContent array before packet/source/check. Retained ACKnull/global closefalse despite observed child/pipes/bridge exit. Host-only compatibility repair active; no new model authorized. Earlier actual1failure and actual2valid24 remain.",
+          "detail": "Host compatibility repair integrated after both source reviews and focused2 pass. Final431-case scoped verification/build/startup/replay and evidence reviews next. Actual3 schema failure before source/check retained; no new actual model authorization.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
@@ -1224,6 +1224,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Two wire cases passed; Host source integrated",
+      "detail": "31635terminal0; build0warnings/errors5.67s, both rawHTTP/stdio cases Passed/TRX3275852B. Root integrates2reviewedfiles/all330hashes match. Scoped431 and actual model remain gated."
+    },
     {
       "title": "One-line analyzer correction cleared",
       "detail": "ec0e63ab/test79181A73; both re-reviews closed. Production unchanged; fresh same focused run granted. No broader execution/model."

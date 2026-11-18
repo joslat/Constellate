@@ -728,3 +728,20 @@ new330source manifestB0748F251182108B0F8A5D2177F68B06DD53893A96A25FD2DC12987C890
 Root grants ONE fresh same focused build/two-case run with cached assets/no restore and the
 unchanged flags. The author owns the sole original runtime through terminal. No source toggling,
 extra test scope, retry, model or UI. Both earlier failed focused cases stay immutable.
+## Corrected focused wire checks pass; two-file integration
+
+Owner original31635 is observed TERMINAL0 and releases its slot. At ec0e63ab the Release Host.Tests
+build succeeds with0warnings/errors in5.67seconds; the exact two rawHTTP/ownedstdio cases pass.
+Root independently reads both individual Passed identities and the clean build. EmptyTrue testID
+5ee44b6c-4fdb-fc62-0ee2-d28b0d41111a; emptyFalse testIDdf9d807a-ba72-1d81-9651-182e1d523818.
+TRX3275852B4ACEAABA467DDAF6490C9BEA989AC7C6A0203A191F5F8CAFDE35505F;
+runner64BE07A23BAC79976943E78DA665EBC5B13E186E78C361528F29889923AA4D1E.
+Evidence:.worktrees/mind-host/.relate/mcp-structured-focused-v3-f0a5c819.
+Owner's final linkage/counter/source-copy/bounded-output preservation is pending at this update.
+Both prior failed focused leaves remain unchanged.
+
+Root integrates exactly the two reviewed Host files. All330source bytes match the prospectively
+approved predecessor plus those two amendments; manifestB0748F25. No scenario/guard/authority
+changes. The source is ready for final scoped-QA pins, not technical or actual-story acceptance.
+Next run remains431 scoped (Host243/Hooks154/App34), whole build/startup/authored replay,
+330stable source/copies and both final evidence audits. Full1989 and new inference are unrun.

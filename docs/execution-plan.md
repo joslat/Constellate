@@ -41,9 +41,9 @@ array-valued MCP structuredContent. Zero rule packets, confirmed writes, capture
 checks; scenario ordering remains unobserved. CLI child/pipes and bridge identity/exit0/owned
 closure are observed, but ACKnull and aggregate CloseConfirmed=false/uncertainty stay retained.
 Private failure proof863147CC verifies330source and101binary pre/post/current hashes. Never
-poll/resend these terminal owners. No runtime is active.
+poll/resend these terminal owners. No actual-model runtime is active; focused verification owns the runtime slot only while running.
 
-**Next: repair Host MCP interoperability inside B8**, under the
+**Next: verify integrated Host MCP interoperability inside B8**, under the
 [bounded brief](tracks/B-mcp-structured-result-compatibility.md). Keep exact JSON text, retain
 object structured output and omit the optional field for arrays. Two source reviews, focused
 raw-wire regression tests and scoped Host/Hooks/App integration plus build/startup/replay and

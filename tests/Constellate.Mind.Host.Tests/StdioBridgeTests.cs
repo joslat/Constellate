@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Constellate.Contracts;
@@ -271,6 +272,116 @@ public sealed class StdioBridgeTests
         Assert.Equal("{\"error\":\"" + code + "\"}", Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LegacyRawHttpAndOwnedStdioOmitStructuredArraysAndPreserveObjectResults(bool empty)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var ct = timeout.Token;
+        await using var fixture = await BridgeFixture.StartAsync(ct, owned: true);
+        fixture.Store.EmptyList = empty;
+        using var http = fixture.Http();
+        http.DefaultRequestHeaders.Accept.ParseAdd("application/json, text/event-stream");
+        http.DefaultRequestHeaders.Add("MCP-Protocol-Version", "2025-11-25");
+        var child = fixture.StartChild();
+        var originalExit = child.WaitForExitAsync();
+        var stderr = child.StandardError.ReadToEndAsync();
+        Task<string>? tail = null;
+        string Request(int id, string method, object parameters) => JsonSerializer.Serialize(new { jsonrpc = "2.0", id, method, @params = parameters });
+        async Task<JsonDocument> HttpAsync(string message)
+        {
+            using var body = new StringContent(message, Encoding.UTF8, "application/json");
+            using var response = await http.PostAsync(new Uri(fixture.Address, "mcp"), body, ct);
+            response.EnsureSuccessStatusCode();
+            var text = await response.Content.ReadAsStringAsync(ct);
+            if (response.Content.Headers.ContentType?.MediaType == "text/event-stream")
+                text = Assert.Single(text.Split('\n'), line => line.StartsWith("data:", StringComparison.Ordinal))[5..].Trim();
+            return JsonDocument.Parse(text);
+        }
+        async Task<JsonDocument> StdioAsync(string message)
+        {
+            await child.StandardInput.WriteLineAsync(message.AsMemory(), ct);
+            await child.StandardInput.FlushAsync(ct);
+            return JsonDocument.Parse((await child.StandardOutput.ReadLineAsync(ct))!);
+        }
+        static JsonElement Result(JsonDocument document, int id)
+        {
+            Assert.Equal(id, document.RootElement.GetProperty("id").GetInt32());
+            Assert.False(document.RootElement.TryGetProperty("error", out _));
+            return document.RootElement.GetProperty("result");
+        }
+        static void ToolResult(JsonElement result, string text, bool structured, bool error)
+        {
+            Assert.Equal(error, result.GetProperty("isError").GetBoolean());
+            var content = Assert.Single(result.GetProperty("content").EnumerateArray());
+            Assert.Equal("text", content.GetProperty("type").GetString());
+            Assert.Equal(text, content.GetProperty("text").GetString());
+            if (structured)
+            {
+                Assert.Equal(JsonValueKind.Object, result.GetProperty("structuredContent").ValueKind);
+                using var expected = JsonDocument.Parse(text);
+                Assert.True(JsonElement.DeepEquals(expected.RootElement, result.GetProperty("structuredContent")));
+            }
+            else Assert.False(result.TryGetProperty("structuredContent", out _));
+        }
+        try
+        {
+            var initialize = Request(1, "initialize", new { protocolVersion = "2025-11-25", capabilities = new { }, clientInfo = new { name = "controlled-object-only-peer", version = "1" } });
+            using var httpInitialized = await HttpAsync(initialize);
+            using var stdioInitialized = await StdioAsync(initialize);
+            Assert.Equal("2025-11-25", Result(httpInitialized, 1).GetProperty("protocolVersion").GetString());
+            Assert.Equal("2025-11-25", Result(stdioInitialized, 1).GetProperty("protocolVersion").GetString());
+            const string notification = """{"jsonrpc":"2.0","method":"notifications/initialized"}""";
+            using (var body = new StringContent(notification, Encoding.UTF8, "application/json"))
+            using (var response = await http.PostAsync(new Uri(fixture.Address, "mcp"), body, ct)) response.EnsureSuccessStatusCode();
+            await child.StandardInput.WriteLineAsync(notification.AsMemory(), ct);
+            await child.StandardInput.FlushAsync(ct);
+            var identity = JsonSerializer.Deserialize<CliBridgeIdentity>(await File.ReadAllBytesAsync(
+                Path.Combine(fixture.Directory, CliBridgeProtocol.StartFile), ct), SceneEventJson.Options)!;
+            Assert.Equal(Path.GetFileName(fixture.Directory), identity.Run);
+            Assert.Equal(child.Id, identity.Pid); Assert.Equal(child.StartTime.ToUniversalTime().Ticks, identity.CreationTicks);
+            using var httpCatalogue = await HttpAsync(Request(2, "tools/list", new { }));
+            using var stdioCatalogue = await StdioAsync(Request(2, "tools/list", new { }));
+            var httpTools = Result(httpCatalogue, 2).GetProperty("tools");
+            var stdioTools = Result(stdioCatalogue, 2).GetProperty("tools");
+            Assert.True(JsonElement.DeepEquals(httpTools, stdioTools));
+            Assert.Equal(new[] { "list_decisions", "propose_revision", "read_decision", "read_evidence" },
+                httpTools.EnumerateArray().Select(tool => tool.GetProperty("name").GetString()).Order(StringComparer.Ordinal));
+            Assert.All(httpTools.EnumerateArray(), tool => Assert.False(tool.TryGetProperty("outputSchema", out _)));
+            Assert.All(stdioTools.EnumerateArray(), tool => Assert.False(tool.TryGetProperty("outputSchema", out _)));
+            var list = empty ? Array.Empty<PublicDecision>() : new[] { new PublicDecision("import.checkpoint", "user-stated", "approved", "One exact summary", false) };
+            var calls = new (int Id, string Name, object Arguments, string Text, bool Structured, bool Error)[]
+            {
+                (3, "list_decisions", new { task = "task" }, JsonSerializer.Serialize(list, SceneEventJson.Options), false, false),
+                (4, "read_decision", new { key = "import.checkpoint" }, JsonSerializer.Serialize(new Packet("fixed-packet", [BridgeStore.Head]), SceneEventJson.Options), true, false),
+                (5, "read_evidence", new { check = "missing" }, "{\"error\":\"not_found\"}", true, true)
+            };
+            foreach (var call in calls)
+            {
+                var message = Request(call.Id, "tools/call", new { name = call.Name, arguments = call.Arguments });
+                using var direct = await HttpAsync(message);
+                using var bridged = await StdioAsync(message);
+                ToolResult(Result(direct, call.Id), call.Text, call.Structured, call.Error);
+                ToolResult(Result(bridged, call.Id), call.Text, call.Structured, call.Error);
+            }
+            child.StandardInput.Close(); tail = child.StandardOutput.ReadToEndAsync();
+            await Task.WhenAll(originalExit, stderr, tail).WaitAsync(ct);
+            Assert.Equal(0, child.ExitCode); Assert.Equal("", await stderr); Assert.Equal("", await tail);
+            var complete = JsonSerializer.Deserialize<CliBridgeCompletion>(await File.ReadAllBytesAsync(
+                Path.Combine(fixture.Directory, CliBridgeProtocol.CompletionFile), ct), SceneEventJson.Options)!;
+            Assert.Equal(identity, complete.Identity); Assert.True(complete.Disposed);
+            Assert.Empty(System.IO.Directory.GetFiles(fixture.Directory, "*.pending"));
+            Assert.All(fixture.Store.Sessions, session => Assert.Equal(new SessionRef("checkpoint-lab", "bound-session"), session));
+        }
+        finally
+        {
+            if (!child.HasExited) child.Kill(entireProcessTree: true);
+            tail ??= child.StandardOutput.ReadToEndAsync();
+            await Task.WhenAll(originalExit, stderr, tail);
+        }
+    }
+
     [Fact]
     public async Task OwnedProductionChildKeepsFourToolsAndPublishesItsExactOriginalLifetime()
     {
@@ -516,7 +627,8 @@ public sealed class StdioBridgeTests
     /// <summary>Transport probe only: fixed results, argument/scope capture and a cancellable read. No workflow/store emulation.</summary>
     private sealed class BridgeStore : IMindStore
     {
-        private static readonly Revision Head = new("fixed-head", "  Exact café 🌟.\r\nKeep the literal words.  ", "user-stated", "approved", DateTimeOffset.UnixEpoch, true);
+        internal static readonly Revision Head = new("fixed-head", "  Exact café 🌟.\r\nKeep the literal words.  ", "user-stated", "approved", DateTimeOffset.UnixEpoch, true);
+        internal bool EmptyList { get; set; }
         public ConcurrentQueue<string> Calls { get; } = new();
         public ConcurrentQueue<SessionRef> Sessions { get; } = new();
         public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -524,7 +636,7 @@ public sealed class StdioBridgeTests
         public Task<Packet> ReadDecisionAsync(SessionRef session, string key, CancellationToken ct)
         { Calls.Enqueue("read_decision:" + key); Sessions.Enqueue(session); return Task.FromResult(new Packet("fixed-packet", [Head])); }
         public Task<IReadOnlyList<DecisionSummary>> ListDecisionsAsync(string? taskId, CancellationToken ct)
-        { Calls.Enqueue("list_decisions:" + taskId); return Task.FromResult<IReadOnlyList<DecisionSummary>>([new("import.checkpoint", Head, "One exact summary", false)]); }
+        { Calls.Enqueue("list_decisions:" + taskId); return Task.FromResult<IReadOnlyList<DecisionSummary>>(EmptyList ? [] : [new("import.checkpoint", Head, "One exact summary", false)]); }
         public async Task<Evidence> ReadEvidenceAsync(string checkId, CancellationToken ct)
         {
             Calls.Enqueue("read_evidence:" + checkId);
