@@ -57,6 +57,9 @@ public static class RecordingReplay
                 throw Invalid("Recording workspace, positive sequence order or source identity is invalid.");
             if (item.Expected == ProjectionDisposition.Applied && !recognized)
                 throw Invalid("The current schema cannot restore an asserted applied projection.");
+            if (item.Expected == ProjectionDisposition.Applied && IsEnteredResetBalance(item.Event) &&
+                !item.Event.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal))
+                throw Invalid("An applied entered balance requires its recorded reserved host identity.");
             if (item.Expected == ProjectionDisposition.Applied && (IsRun(item.Event) || item.Event.Kind == SceneKind.WorktreeObserved) && item.Event.How != Observed.Observed)
                 throw Invalid("Applied run history requires its observed normalization.");
             if (Encoding.UTF8.GetByteCount(SceneEventJson.Serialize(item.Event)) > ContractLimits.MaxIngressBytes)
@@ -70,6 +73,10 @@ public static class RecordingReplay
             var observed = item.Event;
             var capability = item.Expected == ProjectionDisposition.RawOnly ? EventCapabilities.HostIdentity : TrustedReplay;
             var context = new EventContext(workspace, observed.Session, observed.Harness, SourceOwner, observed.How, capability);
+            // Explicit recorded disposition only. Authored/raw input never acquires the entry role.
+            // Bootstrap remains in TrustedReplay; the live store refuses it, so this is no live writer.
+            if (item.Expected == ProjectionDisposition.Applied && IsEnteredResetBalance(observed))
+                context = context with { SourceOwner = EnteredResetBalanceService.Owner };
             if (item.Expected == ProjectionDisposition.Applied && IsRun(observed))
                 context = context with { Run = new(observed.Payload.GetProperty("Run").GetProperty("id").GetString()!,
                     observed.Kind is SceneKind.RunMemberStarted or SceneKind.RunMemberEnded
@@ -101,6 +108,9 @@ public static class RecordingReplay
             recorded.Receipt.Workspace != expected.Workspace || recorded.Receipt.SourceId != expected.SourceId || recorded.Receipt.Seq != expected.Seq)
             throw new MindStoreException(error, "Replay receipt does not identify the requested canonical event.");
     }
+
+    private static bool IsEnteredResetBalance(SceneEvent observed) => observed.Kind == SceneKind.SettingsChanged &&
+        observed.Payload.TryGetProperty("resetBalanceProtocol", out _);
 
     private static MindStoreException Invalid(string message) => new(MindStoreError.InvalidInput, message);
     private static bool IsRun(SceneEvent observed) => observed.Kind is SceneKind.RunStarted or SceneKind.RunMemberStarted or SceneKind.RunMemberEnded or SceneKind.RunEnded;

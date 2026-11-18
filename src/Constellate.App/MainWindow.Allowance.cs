@@ -102,7 +102,7 @@ public sealed partial class MainWindow
             foreach (var window in reading.Windows) RenderAllowanceWindow(window, source);
         }
         if (source == HarnessId.Codex) RenderReportedResets(valid ? snapshot.Report?.Codex : null);
-        else if (source == HarnessId.ClaudeCode) AllowanceText("Resets you hold: not reported. Claude Code does not supply this balance.");
+        else if (source == HarnessId.ClaudeCode) AllowanceText("Claude Code does not supply this balance. Workspace entries are shown below.");
         if (valid) RenderAllowanceExtras(snapshot.Report!, source);
         if (reading is not null && !snapshot.Pending)
         {

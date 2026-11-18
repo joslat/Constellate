@@ -28,9 +28,13 @@ D15 passes both final audits, integrated build/62 affected cases and33 inner act
 checks. Its original private helper teardown fails and remains preserved; the independent zero-account
 probe reproduces synchronous disposal and verifies both asynchronous cleanup paths exit normally.
 No original scope is removed. B9/F6/D7 hand-over follows those steps; the phase stays active.
-F9 is now the sole active package. Its [RB1 contract](contract-decisions-reset-balances.md) passes
+F9 is now accepted. Its [RB1 contract](contract-decisions-reset-balances.md) passes
 341 contract tests (26new) and both independent audits, including a clarified historical-sequence
-fence. Narrow Host/Store persistence and App entry/display follow; see [the brief](tracks/F-entered-reset-balances.md).
+fence. Host/Store persistence is accepted and pushed at ec58355: both final audits and current
+36 Host/35 real-Relate Store cases pass, including owned process restart and exact readback.
+App entry/display and recorded replay repair pass both final audits, current integrated build,
+71 affected App cases and authored no-UI replay, with14 stable pins. See [the acceptance record](reviews/2026-11-18-entered-reset-balances.md).
+B9/F6/D7 user-started hand-over is next in this same active phase; memory/presence remain gated.
 See [the bounded brief](tracks/F-multi-harness-allowance.md) and
 [the review record](reviews/2026-11-18-nullable-allowance.md).
 Memory and presence remain later; no whole-track/portable/release acceptance follows.

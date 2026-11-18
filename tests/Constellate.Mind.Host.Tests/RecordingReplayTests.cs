@@ -7,6 +7,36 @@ namespace Constellate.Mind.Host.Tests;
 public sealed class RecordingReplayTests
 {
     [Fact]
+    public async Task AppliedRecordedResetBalanceRestoresWithoutUpgradingRawOrAuthoredInput()
+    {
+        var at = DateTimeOffset.UnixEpoch;
+        var entry = Event(1, SceneKind.SettingsChanged, new
+        {
+            resetBalanceProtocol = "claude-user-reset-v1", ResetBalance = new
+            { kind = "weekly", count = 2, expiry = "not-reported", expiresAt = (DateTimeOffset?)null, basis = "user-entered", enteredAt = at }
+        }) with { SourceId = "host:reset-balance:recorded", Session = null, Harness = HarnessId.ClaudeCode, How = Observed.Observed };
+        var port = new ReplayPort();
+        var restored = Assert.Single(await RecordingReplay.LoadRecordedAsync(port, "workspace", [Record(entry, ProjectionDisposition.Applied)]));
+        Assert.Equal(ProjectionDisposition.Applied, restored.Metadata.Projection);
+        var context = Assert.Single(port.Calls).Context;
+        Assert.True(context.Capabilities.HasFlag(EventCapabilities.Bootstrap)); // Factory replay-only authority, refused by a live store.
+        Assert.False(context.Capabilities.HasFlag(EventCapabilities.ComposerWords));
+        var invalid = new ReplayPort();
+        await Assert.ThrowsAsync<MindStoreException>(() => RecordingReplay.LoadRecordedAsync(invalid, "workspace",
+            [Record(entry with { SourceId = "external:impossible-applied" }, ProjectionDisposition.Applied)]));
+        Assert.Empty(invalid.Calls);
+        foreach (var recorded in new[] { false, true })
+        {
+            var restricted = new ReplayPort();
+            var result = recorded
+                ? await RecordingReplay.LoadRecordedAsync(restricted, "workspace", [Record(entry, ProjectionDisposition.RawOnly)])
+                : await RecordingReplay.LoadAuthoredAsync(restricted, "workspace", [entry]);
+            Assert.Equal(ProjectionDisposition.RawOnly, Assert.Single(result).Metadata.Projection);
+            Assert.Equal("constellate-recording-replay", Assert.Single(restricted.Calls).Context.SourceOwner);
+        }
+    }
+
+    [Fact]
     public async Task AppliedObservedWorktreeReplayRestoresOnlyItsExactTrustedSnapshot()
     {
         var at = DateTimeOffset.UnixEpoch.ToOffset(TimeSpan.FromHours(5.5));

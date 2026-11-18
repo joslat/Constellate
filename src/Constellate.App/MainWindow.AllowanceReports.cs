@@ -19,19 +19,7 @@ public sealed partial class MainWindow
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
         row.Children.Add(new TextBlock { Name = "ReportedResetCount", Text = inventory.AvailableCount.ToString(CultureInfo.InvariantCulture),
             FontSize = 15, Foreground = Night.Text, VerticalAlignment = VerticalAlignment.Center });
-        var hearts = new StackPanel { Name = "ReportedResetHearts", Orientation = Orientation.Horizontal, Spacing = 4 };
-        var filled = (int)Math.Min(4L, inventory.AvailableCount); // Clamp the authoritative Int64 BEFORE conversion.
-        var places = inventory.AvailableCount == 0 ? 1 : 4;
-        for (var index = 0; index < places; index++)
-        {
-            var heart = new Grid { Width = 16, Height = 15 };
-            heart.Children.Add(new Avalonia.Controls.Shapes.Path { Name = "ReportedResetHeart" + index, Data = Geometry.Parse("M 8,14 C 6,12 1,8 1,5 C 1,1 6,0 8,4 C 10,0 15,1 15,5 C 15,8 10,12 8,14 Z"),
-                Fill = index < filled ? AccountColor(HarnessId.Codex) : Brushes.Transparent, Stroke = index < filled ? AccountColor(HarnessId.Codex) : Night.Muted,
-                StrokeThickness = 1.2, Stretch = Stretch.Uniform });
-            if (inventory.AvailableCount == 0) heart.Children.Add(new Line { Name = "EmptyResetStrike", StartPoint = new Point(1, 14), EndPoint = new Point(15, 1), Stroke = Night.Muted, StrokeThickness = 1.5 });
-            hearts.Children.Add(heart);
-        }
-        row.Children.Add(hearts); _allowanceDetails.Children.Add(row);
+        row.Children.Add(ResetHearts(inventory.AvailableCount, HarnessId.Codex, "ReportedReset", "EmptyResetStrike")); _allowanceDetails.Children.Add(row);
         AllowanceText("Count reported by Codex. Expiry and detail rows do not change this count.");
         if (!inventory.DetailsReported) AllowanceText("Reset details not reported.");
         else if (inventory.Credits is null) AllowanceText("Only the reset count was reported; detail rows unavailable.");
@@ -47,6 +35,23 @@ public sealed partial class MainWindow
                 if (credit.Description is { } description) AllowanceText(description);
             }
         }
+    }
+
+    private static StackPanel ResetHearts(long count, HarnessId source, string prefix, string strikeName)
+    {
+        var hearts = new StackPanel { Name = prefix + "Hearts", Orientation = Orientation.Horizontal, Spacing = 4 };
+        var filled = (int)Math.Min(4L, count); // Clamp the exact Int64 BEFORE conversion.
+        var places = count == 0 ? 1 : 4;
+        for (var index = 0; index < places; index++)
+        {
+            var heart = new Grid { Width = 16, Height = 15 };
+            heart.Children.Add(new Avalonia.Controls.Shapes.Path { Name = prefix + "Heart" + index, Data = Geometry.Parse("M 8,14 C 6,12 1,8 1,5 C 1,1 6,0 8,4 C 10,0 15,1 15,5 C 15,8 10,12 8,14 Z"),
+                Fill = index < filled ? AccountColor(source) : Brushes.Transparent, Stroke = index < filled ? AccountColor(source) : Night.Muted,
+                StrokeThickness = 1.2, Stretch = Stretch.Uniform });
+            if (count == 0) heart.Children.Add(new Line { Name = strikeName, StartPoint = new Point(1, 14), EndPoint = new Point(15, 1), Stroke = Night.Muted, StrokeThickness = 1.5 });
+            hearts.Children.Add(heart);
+        }
+        return hearts;
     }
 
     private void RenderAllowanceExtras(AllowanceReport report, HarnessId source)

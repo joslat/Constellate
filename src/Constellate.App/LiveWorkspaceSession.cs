@@ -101,7 +101,8 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
     internal static async Task<LiveWorkspaceSession> OpenAsync(LiveWorkspaceOptions options, Action<Action> dispatch,
         Func<LiveCodingInputs, ILiveCodingOwner> codingFactory, CancellationToken ct = default, HttpMessageHandler? checkHandler = null,
         Func<string, CancellationToken, Task<Constellate.Budget.BudgetReading>>? allowanceReader = null,
-        Func<HarnessId, string, CancellationToken, Task<AllowanceReport>>? accountAllowanceReader = null)
+        Func<HarnessId, string, CancellationToken, Task<AllowanceReport>>? accountAllowanceReader = null,
+        Func<EnteredResetBalanceService, ClaudeResetBalanceAttempt, CancellationToken, Task<RecordedEvent>>? resetBalanceSaver = null)
     {
         ArgumentNullException.ThrowIfNull(options); ArgumentNullException.ThrowIfNull(dispatch); ArgumentNullException.ThrowIfNull(codingFactory);
         ct.ThrowIfCancellationRequested();
@@ -124,6 +125,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             throw reported;
         }
         var session = new LiveWorkspaceSession(run, storage, paths.Dotnet, options, allowanceReader, accountAllowanceReader);
+        session.resetBalanceSaver = resetBalanceSaver;
         var stage = LiveWorkspaceStage.Store;
         try
         {
@@ -282,6 +284,10 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         // The quota adapter returns only after its original disposal path settles. It exposes no independent runtime-close ACK.
         foreach (var originalAllowance in AllowanceTasks())
             try { await originalAllowance.ConfigureAwait(false); }
+            catch (OperationCanceledException) { }
+            catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        foreach (var originalMutation in ResetBalanceTasks())
+            try { await originalMutation.ConfigureAwait(false); }
             catch (OperationCanceledException) { }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         // C drains files/native observations and retains its original ACK tasks while all receipts remain usable.

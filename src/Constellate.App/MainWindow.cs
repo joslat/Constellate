@@ -279,6 +279,7 @@ public sealed partial class MainWindow : Window
     {
         _details.Children.Clear();
         RenderAllowance(DateTimeOffset.UtcNow);
+        RenderEnteredResetBalances();
         RenderLiveWorkflow();
         var scene = _controller.Scene;
         var id = _controller.Selection;

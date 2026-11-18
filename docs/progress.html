@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "0cb3b083b3283193708e953f8f87b7584126fba14087b7e532c82158ed97694e",
-  "updatedAt": "2026-11-18T18:20:42.9941934+00:00",
+  "sourceFingerprint": "d1e68b953635cf10ef0f49f04e97b0a58ffad3c7febb2a8408ce15603e768e68",
+  "updatedAt": "2026-11-18T18:42:59.2703474+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Manual balances: backend checks pass; entry UI verification next.",
-  "summary": "RB1 contract accepted with341 tests. Minimal Host/Store source has no required source-review findings;36 Host and35 real-Relate Store tests pass with stable pins, including owned process restart/readback. The same auditors are closing evidence. App entry/history/cancellation checks follow within this F9 package; hand-over and later phases stay gated.",
+  "headline": "Manual Claude balances accepted; user-started hand-over next.",
+  "summary": "F9 passes both final audits, clean integrated build,71 App checks and authored no-UI replay with14 stable pins. Explicit Save/Clear, Relate restart/readback, historical fences and real commit/confirmation-lost/same-receipt retry are verified. Next is B9/F6/D7 hand-over in the same budget phase. Memory/presence and release remain later.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -177,9 +177,9 @@
   ],
   "next": [
     {
-      "task": "F9",
-      "title": "Implement manual-balance persistence and entry UI",
-      "reason": "Both RB1 contract audits closed and341 cases pass. Add the app-only Host route, existing-ledger persistence and explicit App save/clear; verify reopen, canonical history fences and owner closure."
+      "task": "B9",
+      "title": "Define the explicit user-started hand-over boundary",
+      "reason": "F5, D15 and F9 are accepted. Bound the clean-branch/task/rules/note/recipient-read contract before Host, policy and App implementation. No automatic transfer or reset spending."
     }
   ],
   "tracks": [
@@ -1266,8 +1266,8 @@
         {
           "id": "F9",
           "title": "User-entered Claude reset balances on Relate",
-          "status": "active",
-          "detail": "RB1 accepted:341 cases and both audits. Backend36 Host/35 Store checks pass, including owned Relate restart/exact readback; both source audits clear, final evidence closing. App explicit entry/history/cancel/join implementation active within F9. Historical balances use selected Applied prefix. No vendor/model request or reset spending; App integration/reviews pending.",
+          "status": "done",
+          "detail": "Both final audits close. Current integrated build 0 warnings/errors,71 App cases and authored21-event/no-UI replay pass with14 stable pins. Real Relate restart/exact readback, explicit Save/Clear, canonical history, exact counts/expiry/basis/date, original-task closure and actual same-receipt retry verified. Replay repair35/backend36Host+35Store separately scoped. No vendor/model/reset action; hand-over phase remains open.",
           "phase": "collaboration",
           "evidence": [
             "tracks/F-entered-reset-balances.md",
@@ -1476,6 +1476,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "F9 accepted with both final audits and integrated71 checks",
+      "detail": "Root11160 terminal0: clean build21.86s,71 unique App passes2m56s, authored21-event/24-row/no-UI replay and14 stable pins. Result7B8CA19C/TRX2B4BC190. Source/repair reviews close with no required findings. Original failures retained. B9/F6/D7 hand-over is next in the same budget phase; later phases stay gated."
+    },
     {
       "title": "F9 backend passes36 Host and35 Store checks",
       "detail": "Five before/after/current pins match. Real Relate owned child restart restores all five exact events/receipts/metadata through paged readback. Count/zero/clear/raw-only/current authority/conflict/workspace rollback and original adjacent flows pass. Both source audits have no required findings; final evidence closure pending. App remains active in F9."
@@ -4047,7 +4051,7 @@
       "title": "Budgets / hand-over",
       "state": "active",
       "tracks": "B / D / F",
-      "reason": "Same active budget/hand-over phase: F5 readers and D15 App windows/reported resets accepted; F9 manual-balance contract review active, then B9/F6/D7 transfer. Memory and presence remain later.",
+      "reason": "Same active budget/hand-over phase: F5 readers, D15 reported windows/resets and F9 manual balances accepted. B9/F6/D7 explicit user-started transfer is next. Memory and presence remain later.",
       "dependsOn": [
         "second-harness"
       ]

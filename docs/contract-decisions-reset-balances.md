@@ -35,6 +35,12 @@ explicit clear, regardless of enteredAt order. Read via existing canonical event
 must restore the same count, expiry and basis/date. Raw-only entries cannot replace that state.
 No rule approval, packet/delivery, session, story count or .mind export changes.
 
+Trusted application-only recorded replay explicitly restores the internal entry role only for an
+asserted Applied balance with its reserved host identity. Its replay capability retains Bootstrap,
+which a live store refuses. Authored input and recorded RawOnly entries never receive that role.
+This restores recorded read-only setting state, not original operational or physical human-origin
+authority; composer-word authority remains excluded. No event field selects live replay mode.
+
 Displayed balances use the coherent loaded canonical fence in current-live view and only Applied
 entries at or before the selected Seq in history/replay. Later saves/clears never overlay an earlier
 view; raw-only entries never win. Verify entry, edit/clear, then seek before/after each change.

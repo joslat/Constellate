@@ -23,7 +23,7 @@ public sealed class EnteredResetBalanceService
 {
     private readonly IMindStore store;
     private readonly string workspace;
-    private const string Owner = "constellate-reset-balances";
+    internal const string Owner = "constellate-reset-balances";
 
     public EnteredResetBalanceService(IMindStore store, string workspace)
     {
