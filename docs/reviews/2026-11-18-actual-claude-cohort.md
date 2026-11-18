@@ -28,3 +28,24 @@ Both final source reviews will cover the repaired freeze, not the superseded dra
 remains ungranted. This package is B8 within the SAME live phase, consumed jointly by A6/C8/D6/E6;
 the actual cohort has not started. Native/manual UI, portable B7 and the native repeatability
 incident remain open. Genuine human origin cannot be inferred from a local input file.
+## Frozen candidate and required privacy repair
+
+Candidate9c1f51086d2b6df3d90f4fc3259d46c308b8d00b (57937cb plus closure repair), base247974b,
+freezes6owned paths/690insertions/8deletions and3new C#files. Root independently verifies all6
+hashes and clean scope/diff. Twenty expanded controlled cases imply expected App366/full1982,
+not observed counts; future integrated source scope330. No runtime has run or been granted.
+The initial closure-report finding is repaired in this freeze, including nested cleanup and an
+export-failure variant; both formal source reviews are underway.
+
+Design review raises a REQUIRED Medium at LiveCohortControl.RequirePrivateDirectory/File
+(frozen lines174–202): owner/protection plus absence of foreign Allow ACEs does not establish
+privacy. A current-owner NULL or absent DACL has no enumerated ACEs yet permits unrestricted
+access, so the command/nonces/words channel can be misclassified private. Reject null/not-present
+discretionary ACL explicitly before classification and add owned Windows negative coverage.
+Reuse the established late-null policy pattern; no general framework or ACL change outside
+private test state. This is source reasoning, not a performed reproduction or actual exposure.
+
+Root holds runtime and asks reviewers to finish the immutable9c scope before a batched repair.
+The App owner has the finding and is instructed not to edit until remaining reports arrive.
+The candidate is NOT accepted; final counts/hash and re-review will follow the repair. Main's
+accepted C15/1962 result remains unchanged and no actual cohort has started.

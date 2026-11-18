@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "4123987936d113bc2528b330fc689af18580b10f0a288087587399066fda4259",
-  "updatedAt": "2026-11-18T04:27:40.6366875+00:00",
+  "sourceFingerprint": "b0cdea6a5524ea79ac6f2865e4cf2d81a120e7daf8ef56263a48f668ccdba380",
+  "updatedAt": "2026-11-18T04:33:19.4275568+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "C15 accepted; headless actual-cohort entry is being built.",
-  "summary": "The verified Windows baseline remains1,962/0/0. Both reviews clear the B8 protocol. The App owner is implementing the narrow explicit headless entry and controlled tests, reusing the existing workflow and composer. It retains one owner across source inspection and genuine human input; no new runtime or actual cohort session is authorized yet. LIVE, availability, portable B7 and native/manual UI remain open.",
+  "headline": "B8 source review found a Windows privacy defect.",
+  "summary": "C15 remains accepted at1,962/0/0. The new headless-entry source is frozen for review, but its private command checks can misclassify a Windows null DACL as private. This required finding will be repaired and re-reviewed before any runtime. Twenty candidate tests remain unrun; actual sessions and genuine human interaction have not started.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -395,7 +395,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "Headless entry draft is being repaired before source-gate review: close all command handles before final closure reporting and preserve cleanup after evidence-write errors. Initial57937cb is superseded; final freeze/counts pending. No runtime/model run is authorized. Same B8 package and genuine-human boundary remain.",
+          "detail": "Frozen9c1f510 has6paths and20unrun candidate cases. Source review finds a required Windows null-DACL privacy gap in the private command channel. Finish reviews, batch repair and add negative coverage, then refreeze/re-review before runtime. Actual cohort remains unstarted.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
@@ -1221,6 +1221,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Required null-DACL privacy finding blocks B8 runtime",
+      "detail": "Design review of9c1f510 finds owner/no-foreign-ACE checks can accept a null/absent DACL, which grants broad access. Add explicit rejection and narrow owned Windows negative coverage. Reviewers finish the frozen diff before batched fixes; no runtime/model gate is open. Current Main C15/1962 proof is unaffected."
+    },
     {
       "title": "Draft closure-report inconsistency found and repair underway",
       "detail": "Root finds closure.json could report completion before command handles close. The owner supersedes initial57937cb with close-before-report ordering, explicit handle closure and nested cleanup, plus an export-failure variant of the cancellation test. This is source-only; no runtime or actual cohort has run. Final counts/freeze and two reviews remain."
