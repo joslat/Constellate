@@ -1062,3 +1062,20 @@ linked-canceled await-boundary failures after a child was obtained; pre-Start th
 errors and untargeted Facts remain outside this diagnostic output. No actual timer-fire, EOF,
 native lifetime or scheduling cause is inferred. Both final source reviews are requested.
 No build, tests, restore, native control, model or UI has run on this candidate; no runtime grant.
+Both final source reviews close315100c with no required findings. Exact six-file scope/hashes
+match Root inspection. They confirm unchanged API/pre-Start deadline/Git configuration/bounds,
+named original tasks and existing kill/reap/drain behavior; fixed nullable observations attach
+best-effort after cleanup, and neither attachment nor output replaces the original error. Three
+controlled cases cover actual-helper deadline versus caller cancellation, joined originals,
+safe/absent fields, original error identity and unavailable Data/output. Existing wrapped
+assertions stay intact. These are source conclusions; Store218/full1962 remain unrun criteria.
+
+Root grants ONLY the Store owner one normal-owner Release Store.Tests build without restore,
+then five filtered cases: the three new controlled cases and the two wrapped prior failures.
+Use one fresh evidence leaf, normal console/diagnostics, assembly-local policy with no scheduling
+override, standard five-minute no-dump hang guard, exact source hashes and unique TRX. Owner
+retains and polls the original through terminal; Root does not poll/adopt it. No retry, restore,
+full Store/solution, model or UI is granted. Quiet focused cases cannot establish the historical
+cause or fix. A later integrated source anchor must include the three new diagnostic files
+(327 total paths) and all nine explicitly reviewed amendments versus the original323; old
+E9EA53E7 is intentionally scoped to the earlier324-source run and cannot accept this candidate.

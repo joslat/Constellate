@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "484cda076987cc6472fb5e3fbe010eaef796b2775aed4481319e4fc17b025bd6",
-  "updatedAt": "2026-11-18T02:52:43.7041289+00:00",
+  "sourceFingerprint": "45c953bd99ff76feca8267af1c65ca436cc76e4ebd67f9cbc65c29bf9728c814",
+  "updatedAt": "2026-11-18T02:56:08.6545933+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Diagnosing two Store process timeouts.",
-  "summary": "The full Windows run finished 1,957 passed, 2 failed, none skipped; App346 and both recorder suites pass. The exact Store Git-wait delay remains unknown. A six-file diagnostic candidate is frozen and awaiting both source reviews. It adds three controlled test cases; expected next totals of218 Store/1,962 solution are unrun criteria. C15 stays open, replay remains unrun, and the actual four-session cohort has not started.",
+  "summary": "The full Windows run remains 1,957 passed/2 Store failures, with App346 passing. Both source reviews now clear diagnostic candidate315100c. The Store owner has the sole slot for one build and five focused cases; runtime results are pending. Expected future totals are218 Store/1,962 solution. C15 and replay stay open, with the actual four-session cohort still inactive.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -160,10 +160,10 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "The latest integrated run passed 213 Store tests and failed 2 Git process waits, despite the observed four-worker policy. That policy remains unaccepted. The Store owner is adding safe timing diagnostics to identify where the timeout occurs. Full portable B7 and the earlier hosted incident remain open.",
+      "summary": "The complete run failed two Store Git waits despite four workers. Both reviews now clear a narrow diagnostic candidate; one build and five focused cases are authorized and pending. Policy and C15 acceptance remain open; full workload evidence follows meaningful controlled proof.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Policy source and focused loading checks passed review. The complete run failed two Store cases, so runtime acceptance remains open. Both reviewers approve the scope of the next diagnostic change; its final source review and tests are still pending.",
+        "correctness": "Both final source reviews clear candidate315100c. It preserves the process deadline, original failure and owned cleanup while adding safe observations. Build and five focused cases are pending; no runtime acceptance is claimed.",
         "design": "The assembly-local policy preserves parallel collections and product deadlines. It does not guarantee reliability or explain the failures. The next change observes the actual process boundary while retaining original exceptions and cleanup.",
         "report": "reviews/2026-11-17-claude-capture.md"
       },
@@ -652,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Complete run:1,957 passed,2 Store Git-wait failures,none skipped. App346 passes. Candidate315100c adds safe diagnostics at the actual process boundary; both final source reviews are pending. Three new controlled cases give expected Store218/full1962, unrun. Replay and C15 acceptance remain open; actual cohort is inactive.",
+          "detail": "Complete run:1,957 passed,2 Store Git-wait failures,none skipped. App346 passes. Candidate315100c clears both final source reviews; owner has one build/five-focused-case slot. Future totals218 Store/full1962 are unverified. Replay and C15 acceptance remain open; the actual cohort is inactive.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1226,8 +1226,12 @@
   ],
   "activity": [
     {
+      "title": "Both diagnostic source reviews clear; focused slot granted",
+      "detail": "Candidate315100c passes correctness and design/privacy source reviews with no required findings. Owner may run one Release Store.Tests build and exactly five cases: three controlled diagnostic cases plus two wrapped prior failures. No restore, retry or full suite granted. Runtime evidence is pending; source review is not resolution of the earlier timeouts."
+    },
+    {
       "title": "Timeout diagnostic source frozen for independent reviews",
-      "detail": "Candidate315100c: six owned files,250 insertions/10 deletions, matching Root hashes. Original process deadline, cancellation, failure and cleanup are retained. Two targeted failure-output wrappers and three new controlled cases are unrun; expected Store218/full1962. Both source reviews requested before any runtime grant."
+      "detail": "Candidate315100c: six owned files,250 insertions/10 deletions, matching Root hashes. Original process deadline, cancellation, failure and cleanup are retained. Two targeted failure-output wrappers and three new controlled cases are unrun; expected Store218/full1962. Design/privacy review closed with no required findings; correctness review remains pending. No runtime grant."
     },
     {
       "title": "Actual process-boundary diagnostics approved; implementation starts",
