@@ -898,3 +898,18 @@ reads before a supported proposal. A candidate narrow repair could permit either
 keeping exact scoped evidence validation and all proposal prerequisites (one rule packet,
 evidence, ABI/source reads), completion/canonical checks and genuine human authority. No source,
 test, model retry or relaxed guard is yet authorized. This remains SAME B8/LIVE; no phase advance.
+## Read-order decision: semantic prerequisites, not hidden sequence
+
+All three read-only diagnoses agree that rule-before-evidence is not a product requirement.
+App ClaudeWorkflowEvidence.RequireProposer already accepts either order while requiring both
+successful reads before proposal. Root adopts the
+[bounded Hooks repair](../tracks/C-proposer-read-order-repair.md): remove ONLY the packet
+precondition at read_evidence admission, retaining exact Evidence/check matching and every
+proposal packet/API/source/evidence/support prerequisite, canonical/Complete/lifecycle and
+human authority. No prompt/scenario change and no retroactive actual4 acceptance.
+
+Tests must cover evidence-first/rule-first and naturally admitted overlapping completion orders,
+proposal before either successful return, wrong evidence/artifact/check/support and a bounded
+realHost/ownedbridge observer path where existing helpers support it. Negative wording must not
+claim an already-issued host call had no effects solely from observer rejection. Source-only
+ownership is assigned before both independent source reviews; no runtime or model grant.
