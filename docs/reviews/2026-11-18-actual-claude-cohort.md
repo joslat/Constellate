@@ -616,3 +616,32 @@ the current nonce-bound immutable01-start command, requesting importer/control g
 No source execution, measured outcome or human text is acknowledged. The first outcome will
 be retained; actual1failure and actual2valid24 remain unchanged. The setup deliberately supplies
 an unsafe policy; no naturally discovered model error or successful LIVE story is claimed.
+## Actual3 first-discovery transport failure retained
+
+Root original73801 is observed TERMINAL1; no resubmission or baseline command follows.
+The correctly scoped native list_decisions(task=resume-import) receives a malformed-result
+error: structuredContent expected record, received array. Three native frames are retained;
+CLI reports2.1.327/Sonnet5-5. Negotiated protocol remains not reported. There are zero successful
+rule packets, confirmed writes or captured sources; no measured policy result, Control,
+Proposer, human approval or Fixer. The new prospective scenario's ordering is unobserved.
+
+Root independently verifies330 source pre/post/current hashes and101 launch/post/current binary
+hashes. Private verified-failure.json SHA863147CCF9025CFEBBB88FDDBF75CAC6230F85303B5FD725F65AB299797D01BB.
+Native stream SHA7F7020E4B28DF2813CF1A1D2A65F32A90F5BE2190FF3E98F00FC601A23EA2716;
+stderr0bytes. Canonical export reaches7. Final evidence saved, disposal returned, accepted
+commands validated and handles closed. CLI child/pipes are closed; bridge identity/exit0/
+OwnedClosed are positively observed. Disposal acknowledgement stays null and aggregate
+CloseConfirmed=false/WasUncertain=true. ACK absence does not establish a leaked process.
+The reported Relate PID is absent at verification. Prior actual1failure/actual2valid24 remain.
+
+Three independent read-only diagnoses agree on a narrow Host encoder repair. Current tools
+declare no OutputSchema. Preserve exact TextContent JSON, retain StructuredContent for objects
+and omit it for nonobjects; verify omission on raw HTTP and real stdio wire rather than only
+DTO null. Older and newer MCP versions differ, so this is a common-compatible interoperability
+repair, not a claim about the unknown negotiated version. See the
+[bounded brief](../tracks/B-mcp-structured-result-compatibility.md) for primary sources and scope.
+
+Root assigns the existing Host owner source/tests only in a fresh preserved Host worktree
+branch. Two source reviews gate any test/build execution; final scoped evidence reviews gate
+technical acceptance. No new model is authorized. This remains the sole active B8/LIVE package;
+no later-phase work or genuine human sentence is manufactured.

@@ -27,30 +27,38 @@ predecessor evidence; they do not substitute for the new actual cohort.
 **Sole active package: B8, the actual first-Claude cohort**, consumed jointly by A6/C8/D6/E6.
 All predecessors are done. The [bounded protocol](tracks/B-actual-claude-cohort.md) and
 [review record](reviews/2026-11-18-actual-claude-cohort.md) govern one actual cohort next.
-The first actual owner45276 is terminal1: initial proposal was followed by Write without a successful rule read-back. The recorder fails closed; source capture and actual story acceptance stop. The central prompt repairbcf0e45 is accepted after focused6 and scoped187/build/startup/replay/330hash verification plus both final evidence reviews. One fresh actual cohort is authorized after reviewed build sync. Preserve actual importer/control source,23/24failure,
-evidence-backed proposal,genuine exact composer words,fresh task-onlyr2fix,24/24pass,stale query,
-selected-check provenance and saved actual evidence. Root inspects every generated source before
-explicitly acknowledging local execution. A non-story/uncertain result is retained and stops
-affected acceptance; no automatic resampling creates a successful story.
+Actual1 owner45276 is retained terminal1: initial proposal followed by Write without successful
+rule read-back; the recorder fails closed. Its central prompt repairbcf0e45 passes focused6,
+scoped187 (Hooks154/App33), build/startup/authored replay/330source verification and both audits.
+Actual2 owner30961 is retained terminal1 as a valid non-story: actual inspected source recovers
+24/24 and its original owner closes positively. The old words allowed a safe next-index cursor.
+A prospective deliberately unsafe inclusive-row-ID scenario is technically accepted at6a3f0cb:
+430 scoped passes (App369/Fixture61),330 stable source files, build/startup/authored replay and
+both audits. Full1987 is unrun. Actual2 remains valid; no spontaneous model bug is claimed.
 
-Authored replay stays labelled Authored design preview:21events,24rows,exact words,control,
-stale holder and provenance toYou; UI=false. The run confirms its reported child is absent.
-Replay may restore/build implicitly; no whole-protocol binary identity/network-free claim follows.
-The Store four-worker policy remains a bounded local resource policy, without a cause,
-optimality or reliability guarantee. The [native repeatability incident](reviews/2026-11-18-native-process-repeatability.md)
-remains open for A/B7/H6; historical missing process facts remain unreported. Full portableB7,
-hosted initializer disposition,current macOS/Linux,native/manual UI,whole LIVE/whole-track
-acceptance,later additions and release/submission remain open. No computer use is authorized.
-Root original30961 is terminal1 as a valid non-story: actual inspected source recovers24/24 and the whole owner closes positively. The old words allowed a safe next-index cursor. The prospectively recorded inclusive-row-ID scenario is technically accepted at6a3f0cb after430affected tests,330source verification and both final audits. Root authorizes one fresh bounded observation after sync, preserving the first outcome. Original45276 and all failed evidence remain retained; do not resend them. Overall close confirmation stays false. The reviewed and verified repair now clears one fresh actual attempt2. Its actual behavior and genuine-human step remain unproved.
+Actual3 owner73801 is now terminal1 at its first correctly keyed discovery call. Claude rejects
+array-valued MCP structuredContent. Zero rule packets, confirmed writes, captured sources or
+checks; scenario ordering remains unobserved. CLI child/pipes and bridge identity/exit0/owned
+closure are observed, but ACKnull and aggregate CloseConfirmed=false/uncertainty stay retained.
+Private failure proof863147CC verifies330source and101binary pre/post/current hashes. Never
+poll/resend these terminal owners. No runtime is active.
 
-Latest affected-integration result: **bcf0e45 /187scoped/0failed/0skipped** (Hooks154/App33),
-verified reportSHA26F2A010288AB512E6121FE660B2E17DE7C65AE581658946290774B3ABDB9DF9.
-This supplements the1984 complete baseline; no full1986 rerun is claimed.
+**Next: repair Host MCP interoperability inside B8**, under the
+[bounded brief](tracks/B-mcp-structured-result-compatibility.md). Keep exact JSON text, retain
+object structured output and omit the optional field for arrays. Two source reviews, focused
+raw-wire regression tests and scoped Host/Hooks/App integration plus build/startup/replay and
+final evidence reviews precede technical acceptance. No new actual model is yet authorized.
+All prospective scenario inputs, source-inspection gates, actual23/24check, genuine human
+composer sentence, fresh task-only Fixer, stale query and provenance requirements remain.
 
-Latest prospective verification: **6a3f0cb /430scoped/0failed/0skipped** (fullApp369/Fixture61),
-reportSHA331FBD7AC71AD553AFD2FE5983A212C23F3B378A064769343CB634CEFFD90620; both final audits closed.
-This supplements the earlier baseline evidence. Full1987 is unrun; actual2valid24 is preserved.
-Root original73801 now retains the single prospective actual cohort: zero-start readiness is verified and generation is explicitly requested. The next pause requires source inspection; first outcome is retained.
+Authored replay stays labelled Authored design preview:21events/24rows/exact words/control/
+stale holder/provenance toYou; UI=false. It may restore/build implicitly; no whole-protocol
+binary identity/network-free claim follows. The Store four-worker policy is a bounded resource
+policy without a cause, optimality or reliability guarantee. The
+[native repeatability incident](reviews/2026-11-18-native-process-repeatability.md) remains open
+for A/B7/H6. Full portableB7, hosted initializer disposition, current macOS/Linux, native/manual
+UI, whole LIVE/whole-track acceptance, later additions and release/submission remain open.
+No computer use is authorized.
 
 ### Retained earlier verification history
 Root original68007 is TERMINAL exit1 on sourcef5eba59 (App577888f/FC2BF917). All11 suites
