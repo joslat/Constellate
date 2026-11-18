@@ -48,10 +48,21 @@ cause or a disposition of55 failures. Default Store original24286 is now termina
 verifies the same215 full case identities, peak14 overlapping test intervals and323 frozen
 source paths. The separately observed active-run binary digests remain unchanged afterward.
 
-Both reviews close experimental protocol55E0542E. Root original14139 now runs the same215-case
-four-thread arm; startup explicitly reports215 cases and parallel collections on/4threads.
-Source/binary pre/post manifests and machine point conditions are retained. Its verdict remains
-pending; this is a test-resource experiment, not a permanent cap or established cause.
+Both reviews close experimental protocol55E0542E. Root original14139 is now terminal0:
+215passed/0failed/0skipped in about8m55s, with observed peak4 test intervals, exact215 stable
+case identities,323 anchored source hashes and all3 binary digests unchanged before/after/current.
+Startup explicitly confirms215 cases and parallel collections on/4threads. Machine point
+conditions are retained. This proves the changed execution condition, not a permanent cap,
+optimal bound, reliability guarantee or causal explanation of the earlier failures.
+
+A minimal Store-only runner-policy candidate is frozen at8f5659af in the owned Store worktree,
+fresh branchtrack/store-test-resource-budget from Main4f583ad; old973d9fc branch is preserved.
+Exactly two files/five insertions add xunit.runner.json and its Store test-csproj copy item.
+Both independent source reviews close without required findings. The Store owner now has the
+sole build/focused-test slot to prove copied JSON supplies4 without CLI thread overrides.
+That runtime qualification and complete Main integration/replay remain required before
+policy/C15 acceptance. No product C#, assertion, contract or global runner setting changes;
+the actual four-session cohort remains behind C15.
 
 The result-verifier review caught and repaired two proof gaps: duplicated manifest paths could
 hide omitted source, and three theory rows share a truncated display name. Refrozen verifier

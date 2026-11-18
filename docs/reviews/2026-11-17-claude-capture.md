@@ -706,3 +706,40 @@ point snapshot reports20 logical CPUs/load32percent,42566568KB free physical mem
 processes, with no other Root build/test/model runtime. These are one-point observations, not
 historical saturation or native-process-count evidence. Original14139 is active; no aggregate,
 permanent policy, causal repair, whole integrated verdict, replay or C15 acceptance is inferred.
+
+Original14139 is now terminal exit0. Console reports Test Run Successful/215Passed, total
+8.9281minutes; xUnit finishes at8m54.79s. Root's reviewed Verify-StoreArm command with -MaxOverlap4
+-RequirePass independently confirms215/0/0, exact215 full-case tuples, peak4 overlapping test
+intervals and323 unique anchored pre/post/current source hashes. Root separately verifies all3
+Store/Contracts/test assembly hashes before/after/current, the explicit215-case/four-thread
+startup and both machine point snapshots. Verified-experiment.json retains this joined evidence.
+This is a passing changed execution condition; earlier default peak14 once passed and now fails,
+so no necessity/optimality threshold, stable-machine explanation or reliability guarantee is claimed.
+
+Root inspects the owned Store worktree: clean old track/store-stable-reopen at973d9fc. A new
+track/store-test-resource-budget branch starts from current Main4f583ad, preserving the old
+branch. The Store author now prepares only xunit.runner.json and its test-csproj copy item,
+matching four parallel test threads without modifying product C#, contracts or assertions.
+That is a candidate bounded test-resource policy, not adoption. Two independent source reviews,
+focused existing cases demonstrating effective JSON loading without CLI thread overrides, and
+complete integrated Main checks/authored replay remain required. No following actual-story
+implementation/preparation starts before C15 technical acceptance.
+
+The Store owner freezes candidate8f5659af8696d9430b9c3d5b498da08bda01ca03: exactly two files,
+five insertions, clean worktree from4f583ad. JSON7A475B6A10D5181F3ABAFD98E04E40B5ADB7F292038D04AE786A619935D343B8
+sets maxParallelThreads4/parallelizeTestCollectionstrue. Test csproj
+458EA691A8165B3E961057BF38A52E7C0F974196D9E3CC6DBE48D39FFFED3E8C adds the one
+NoneUpdate/CopyToOutputDirectoryPreserveNewest item. Root's diff/hash check agrees. Both
+independent correctness/design source reviews close with no required findings: assembly-local
+placement is minimal, retains all cases/parallel collections and changes no product C#,
+contracts, assertions, deadline or global scheduling configuration. The accepted rationale is
+a bounded native-fixture test budget, not a cause/optimality/reliability claim.
+
+Root grants the Store owner the sole build/focused-test runtime slot. Planned qualification:
+Release Store test-project build --no-restore, source/output JSON byte identity, and the two
+existing focused cases with --no-build --no-restore/-m:1/the same five-minute no-dump guard and
+xUnit.DiagnosticMessages=true only. No CLI thread/collection override may supply the setting.
+Require both individual Passed outcomes, effective parallel-on[4threads], stable reviewed
+source and original terminal ownership. Minimal offline cached restore is allowed only if
+assets are missing, with the initial failure retained. Full Main checks/replay still follow;
+no permanent policy or C15 acceptance is inferred from source review or focused qualification.
