@@ -18,14 +18,23 @@ public sealed class ClaudeWorkflowTests
     public async Task ProductionClaudeStartupPreparesRolesWithoutInventingSdkContextsOrStartingAnySession()
     {
         using var paths = new LiveWorkspaceTests.Paths();
-        await using var owner = await LiveWorkspaceSession.OpenAsync(Options(paths), action => action(), TestContext.Current.CancellationToken);
+        var accountReads = 0;
+        await using var owner = await LiveWorkspaceSession.OpenAsync(Options(paths), action => action(), LiveWorkspaceSession.CreateCodingOwner,
+            TestContext.Current.CancellationToken, accountAllowanceReader: (_, _, _) =>
+            {
+                Interlocked.Increment(ref accountReads);
+                throw new InvalidOperationException("Controlled startup fixture forbids account acquisition.");
+            });
         Assert.True(owner.Status.Ready); Assert.Equal(HarnessId.ClaudeCode, owner.Harness);
         Assert.Null(owner.Status.Coding); Assert.Null(owner.Status.Recording);
         Assert.Equal(0, owner.Status.Claude!.CanonicalStarts);
         Assert.Empty(owner.Controller.Document.Events); Assert.Empty(owner.Controller.Scene.Sessions);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => owner.RefreshAllowanceAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(0, accountReads);
+        foreach (var source in new[] { HarnessId.Copilot, HarnessId.ClaudeCode, HarnessId.Codex })
+            Assert.Null(owner.AllowanceFor(source).Reading);
         await owner.DisposeAsync();
         Assert.True(owner.Status.CloseConfirmed(true)); Assert.True(owner.Status.Claude.DisposalReturned);
+        Assert.Equal(0, accountReads);
     }
 
     [Fact]

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "3000e2356fcd192d8369bb6165d64fd3d33924a979c1b53e6e6ec228575a10da",
-  "updatedAt": "2026-11-18T20:50:40.6465934+00:00",
+  "sourceFingerprint": "8969ce692eb4bde217d2ab4213db9c43966161a3a2ed688437e81fd3b81a0b2a",
+  "updatedAt": "2026-11-18T22:16:45.9349546+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "F6 accepted; hand-over sheet and Start are next.",
-  "summary": "Both final F6 audits close with full Budget 246, clean build/authored no-UI replay and 31 stable pins; the genuine default-stop regression is fixed. B9 and C21 are already accepted. D7 now supplies the sheet and explicit owned Start before the budget phase can close. No F6 account/model/reset/UI action ran.",
+  "headline": "D7 and bounded budget phase accepted; same-store memory is next.",
+  "summary": "Both final audits close445 current App passes,clean solution build,authored no-UI replay and423 stable pins. Retained actual receipt display passes. Earlier failed437/5/setup unknowns remain preserved; portable/native/manual/Copilot release work stays open. Commit/push this reviewed increment before memory implementation.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -25,7 +25,7 @@
     "passed": 1984,
     "failed": 0,
     "skipped": 0,
-    "note": "Historical complete Windows baseline ed30065: 11 unique suites, 1984 passed/0 failed/0 skipped, 330 stable sources, build 0 warnings/errors; Memory1 remains a scaffold. No later whole-suite total is claimed. Later actual Claude story, sub-agent/worktree phases and bounded native Codex read have separately scoped accepted evidence. C20/D14 accepted at779c49d with current App85/4 headless frames, scoped64/build/authored replay. Active F5 verification is reported separately.",
+    "note": "Historical complete Windows baseline ed30065:11 suites,1984passed/0failed/0skipped,330 stable sources,build0warnings/errors; Memory1 remains scaffold. Later increments have separately scoped evidence. Latest complete App445 and Budget246 pass with their independent reviews; no new complete solution-suite total is claimed.",
     "suites": [
       [
         "Contracts",
@@ -141,21 +141,21 @@
   ],
   "next": [
     {
-      "task": "D7",
-      "title": "Implement the hand-over sheet and owned Start action",
-      "reason": "B9, C21 and F6 are accepted with both final audits. Wire trusted task/Git/note/current-rule receipt and pure proposals into the owned-live App flow, verify read-only history and original-task cleanup, then close the shared budget phase review."
+      "task": "G1",
+      "title": "Integrate AgentMemory on the same Relate store",
+      "reason": "Budgets/hand-over scoped exit is accepted. Commit/push the reviewed D7 increment, then begin memory package integration with the Mind Host as the only writer; meaningful tests and both independent reviews remain required."
     }
   ],
   "tracks": [
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Core ledger/live-story and worktree snapshot persistence are accepted; current full Store250/0/0. Same-store memory and release/snapshot/portable obligations remain.",
+      "summary": "Ledger, live-story and worktree persistence are accepted. Last complete Store250 is historical; later hand-over Store/Git42 and both reviews pass. Same-store memory, release snapshot and portable acceptance remain.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Both source/failure-contract/final evidence reviews close current-Windows C15 scope; Store218 and all1962 integrated cases pass. Historical native availability and release acceptance remain open.",
-        "design": "The assembly-local policy preserves parallel collections and product deadlines. It does not guarantee reliability or explain the failures. The next change observes the actual process boundary while retaining original exceptions and cleanup.",
-        "report": "reviews/2026-11-17-claude-capture.md"
+        "correctness": "B9 Store/Git42 and final Host104 foundation checks pass both reviews; later C21 Host140 is separately scoped. Last complete Store250 is pre-handover, not a current whole-suite claim.",
+        "design": "Fixed parameterized writes, immutable receipts/revision history and trusted quiescent Git-policy restrictions remain. Memory/release integration is still required.",
+        "report": "reviews/2026-11-18-handover.md"
       },
       "tasks": [
         {
@@ -290,12 +290,12 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Mind tools, composer, first live host and worktree root/Stop backend are accepted. Current affected55 includes real Git/Relate/MCP; prior full313 is pre-repair. Full portable B7 and later hand-over remain open.",
+      "summary": "Mind/composer/live/worktree backend and B9/C21 hand-over wiring are accepted. Current scoped Host140, native receipt proof, builds/replay and both reviews pass. Portable B7/release startup reliability remain open; D7 is in final integration.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Final source and concrete dependency reviews closed. Main969c687 fullWindows1766/0/0 includesHost223, all297hashesunchanged; R8twelve-case map and exactword/reopen/freshMCP assertions retained. FullportableB7 remains open.",
-        "design": "Private refusal containment and held-object ownership reviewed, native transient-window limits explicit. Windows B10/portableB7 separation and acyclic concrete graph close both reviews; B9 hand-over preserved.",
-        "report": "reviews/2026-11-17-nested-initializer.md"
+        "correctness": "B9 foundation104 and C21 Host140 scoped cases pass with genuine regression repairs and both final audits. One actual recipient gets exact context/two own packets and closes. No current complete Host-suite count is claimed.",
+        "design": "One Mind Host writer, least-authority source registration and immutable captured action/issued-packet correlation. No inferred source end, task success or generic adapter support. Portable startup remains required.",
+        "report": "reviews/2026-11-18-task-only-handover.md"
       },
       "tasks": [
         {
@@ -490,12 +490,12 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "FirstactualClaude story, observedsub-agents, worktrees andboundedCodextools-readphase accepted. CurrentC20/D14finalaudits closed; rawbridgeunknowns remainexplicit. BroaderC9/C12attachment andCopilotquota-boundC7 stillopen.",
+      "summary": "Actual Claude story, observed sub-agents/worktrees, bounded Codex reads and C21 fresh Claude receipt are accepted. C21 Recorder167/Host140 and both audits pass. Broader C9/C12 attachment and quota-bound Copilot C7 remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "FinalC20/D14phase auditclosed: exactnative/canonicalread,physicalclosure,immutablecopies/inputs,64currentApptests,85actual-inputassertions/4rendersverified. No required findings remain forscope.",
-        "design": "Finalphase auditclosed: sourceclaims/history/nativeacceptance separated, rawfalseflags/unknowns preserved; measuredrole/hitlayout andreadonlyfences verified. Broaderattachment/release remain open.",
-        "report": "reviews/2026-11-18-codex-shared-mind.md"
+        "correctness": "C21 Recorder167 and Host140 pass both final audits; one actual recipient receives context/two exact own packets, records one continuation and positively closes CLI/bridge/Relate. Controlled donor/task; no task/file outcome inferred.",
+        "design": "Task-only recipient stdin, explicit observed start/end, native/canonical/full-issued-packet correlation and retained original lifetimes reuse the existing adapter. Account readers do not establish task attachment.",
+        "report": "reviews/2026-11-18-task-only-handover.md"
       },
       "tasks": [
         {
@@ -818,12 +818,12 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Recorded/live/trays/worktree views andD14wrappedrole/caption-hitfix accepted. Current64affectedtests/build/replay and85actual-inputpresentationchecks/fourrenders passbothfinalaudits. Budget/hand-over/memory/Presence/nativeGUIremainlater.",
+      "summary": "Recorded/live/worktree/allowance/reset-balance and D7 hand-over views are accepted on Windows/headless scope. Current full App445/build/replay and both final audits pass. Memory/Presence/native GUI and release remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "D14and C20actualpresentation accepted afterbothfinalaudits;64currenttests/85readonlyassertions/4matchingrenders, source/runtime/inputhashesverified. CurrentwholeAppsuite notrerun.",
-        "design": "Roleclock/captionhitpadding separation/shortgeometry/trays verified. Importedsourceclaim/exactwords/oneCXdelivery/unknowntelemetry remaintruthful. NativeGUIandlaterUIfeatures remain.",
-        "report": "reviews/2026-11-18-codex-shared-mind.md"
+        "correctness": "D7 accepted:full current App445/0/0,clean solution build,authored replay,423 stable pins; both final audits close. Genuine note/Git regressions repaired. Original437/5 remains retained and four setup causes unproved.",
+        "design": "Owned explicit Start, exact editor action, reviewed Git revalidation, retained lifetimes and observed-only sequence-fenced history pass. Six controlled and three actual-input headless frames inspected. Native/manual UI and actual CP-source App-model workflow remain unrun.",
+        "report": "reviews/2026-11-18-handover-sheet.md"
       },
       "tasks": [
         {
@@ -904,10 +904,13 @@
         {
           "id": "D7",
           "title": "User-started hand-over sheet",
-          "status": "planned",
-          "detail": "After accepted D15/F9, B9 foundation, C21 task recipient and F6 policy, show trusted task goal/rules/commit/editable note/transcript with explicit owned-live user Start and dirty override. No automatic transfer; unsupported destinations stay unavailable.",
+          "status": "done",
+          "detail": "Accepted by both final audits:current fullApp445/0/0,build0W/E18.86s,authored21-event/noUIreplay0,originalRelateabsent,423stablepins. Component152/diagnostic8 and controlled/saved-native-data frames pass. Original437/5/four unproved setup causes preserved; no whole-track/release/nativeGUI/actualCP-App-model claim.",
           "phase": "collaboration",
-          "evidence": [],
+          "evidence": [
+            "tracks/D-handover-sheet.md",
+            "reviews/2026-11-18-handover-sheet.md"
+          ],
           "dependsOn": [
             "D15",
             "F9",
@@ -1038,12 +1041,12 @@
     {
       "id": "E",
       "name": "Fixture and behavior checks",
-      "summary": "Fixture61 and Checks31 pass within complete1962. E6 now consumes actual inspected Claude-produced source in the B8 cohort. Controlled/authored results do not prove actual R1 failure/R2 recovery.",
+      "summary": "Actual four-role Claude recovery is accepted:23/24 before,24/24 after the approved correction, unchanged control and exact provenance. Last full Fixture61/Checks31 belong to the historical complete Windows baseline; later scoped evidence is separate.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "publication resilience accepted",
-        "design": "accepted",
-        "report": "reviews/2026-11-16-platform-scheduling-regressions.md"
+        "correctness": "E6 consumes the actual inspected Claude-produced sources in the accepted B8 cohort; real checks show missing17 then complete24, unchanged control and selected provenance. Both actual-loop audits close.",
+        "design": "Inspected artifact identity/digest and recorded check provenance stay explicit. Authored fixtures, controlled tests and actual native source evidence remain labelled; no current other-OS/release claim.",
+        "report": "reviews/2026-11-18-actual-claude-cohort.md"
       },
       "tasks": [
         {
@@ -1123,12 +1126,12 @@
     {
       "id": "F",
       "name": "Budget and hand-over",
-      "summary": "Strict source, reset-confidence policy and observed single-Copilot gauge are verified. Independent supported-display comparison is explicitly blocked as F8; later hand-over remains planned.",
+      "summary": "F5 Claude/Codex allowance readers, F9 entered Claude balances and F6 pure hand-over proposals are accepted. Current full Budget246 and both reviews pass. Independent Copilot-display comparison F8 remains blocked; D7/shared phase exit is pending.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "accepted",
-        "design": "accepted",
-        "report": "reviews/2026-11-16-observed-allowance.md"
+        "correctness": "F6 current Budget246, clean integrated build/authored replay and both final audits pass. Default-date regression fixed. Accepted account acquisitions and manual counts retain separate basis/date/unknown facts.",
+        "design": "Pure observed-value policy returns proposals/reasons without model, account, reset or payment actions. Route capability is trusted input; configured destination is not observed attachment. Paid/reset actions remain unexecuted.",
+        "report": "reviews/2026-11-18-handover-policy.md"
       },
       "tasks": [
         {
@@ -1341,7 +1344,7 @@
     {
       "id": "H",
       "name": "Replay and delivery",
-      "summary": "The initial replay is runnable. Release, recording and submission work remains.",
+      "summary": "Authored replay and actual recording projection are accepted in scoped Windows/headless evidence. Frozen-build recording, portable packages, inspectable snapshot, fresh-user run, video and submission remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "dependency map accepted",
@@ -1468,6 +1471,66 @@
     }
   ],
   "activity": [
+    {
+      "title": "D7 and bounded budget phase accepted after both final audits",
+      "detail": "Both reviewers verify445 unique passes/build0W/E/authoredreplay0/423stablepins and exact child20 adoption. Original437/5 and four unproved setup causes stay preserved. C7/F8,portable/repeatability/native/manual/release requirements remain open. Reviewed commit/push precedes the next eligible same-store memory phase."
+    },
+    {
+      "title": "D7 current full445/build/authored replay passes",
+      "detail": "Root63133 terminal0:445/0/0 in10.4799min,solutionbuild0W/E18.86s,authored21-event/noUIreplay0,originalRelateabsent and423stablepins. ResultC430654E/TRX185CF8FF. Final same-audit integration/phase reviews are active; prior437/5/setup unknowns preserved, no dependent memory work yet."
+    },
+    {
+      "title": "Track summaries reconciled with accepted milestone evidence",
+      "detail": "Refresh A/B/C/E/F/H overview and latest review links: historical full-suite counts are labelled, actual recovery and accepted B9/C21/F5/F9/F6 are visible, and unresolved release/portable/Copilot attachment/display work remains open. Current D7 full445 gate stays active; no task completion inferred from summary edits."
+    },
+    {
+      "title": "D7 current build clean; both target/renderer audits closed",
+      "detail": "Root63133 solutionbuild0W/E18.86s; full445 remains live. Both reviewers verify targeted8,88pins,child20/delta5,parentarchive17 and all3 saved-C21 read-only frame fences. Original437/5 stays preserved, setup causes unproved; only the current full App/authored-replay integration gate and final phase reviews remain."
+    },
+    {
+      "title": "D7 child20 integrated; diagnostic-bearing full445 gate active",
+      "detail": "Freeze9DF35DE0/targetTRX4EAC9822 ties8 unique passes and88 stable pins to five delta paths. Both diagnostic source reviews close, original17/sixframes preserved. Root63133 runs current build/full445/authored replay with original timing/concurrency; no phase acceptance or claim of fixing the four unproved startup/setup causes."
+    },
+    {
+      "title": "D7 controlled-reader repair and safe diagnostics pass8",
+      "detail": "Owner51563 terminal0:8/0/0 in12.36s. Updated startup fixture makes0account reads; four prior setup cases pass but original cause remains unproved. Three pure privacy/category tests pass. Preserve original17/failure evidence; exact combined freeze, both source reviews and one diagnostic-bearing full App/build/replay gate follow without changing timing/scheduling."
+    },
+    {
+      "title": "Saved actual C21 data displays truthfully at three fences",
+      "detail": "Private renderer original15961 exits0: build0W/E5.28s, three inspected headless frames, exact note, two own packets/ended recipient, no future recipient/context/confirmation and no enabled Start. Runtime/input pins stable, resources closed; no model/account/Relate process. Full-App437/5 remains unresolved with423 stable pins; bounded repair/diagnostic work proceeds."
+    },
+    {
+      "title": "Full App original settles437/5; bounded repairs begin",
+      "detail": "Original17687 terminal1:442total,437passed/5failed/0skipped,10.6091min. Build0W/E26.24s; source pins preserved and authored replay skipped. Pin the obsolete test to a controlled account reader; expose fixed sanitized Store/composer setup facts before targeted verification. No timing cause or phase acceptance claimed."
+    },
+    {
+      "title": "Broader D7 integration exposes failures; original preserved",
+      "detail": "Original17687 remains live. Store-stage startup exceptions, FixedSourceGeneration setup refusal and an obsolete RefreshAllowanceAsync-throws assertion fail outside the152-case pool. The old assertion reaches the production Copilot account-reader boundary; no successful acquisition is established. No timing cause is claimed. Read-only diagnosis begins; phase stays open and source frozen."
+    },
+    {
+      "title": "D7 frozen component accepted for integration; full App suite active",
+      "detail": "Freeze718929E6/TRX25B41E55 verifies17 paths,88 stable pins,152 unique passes and six controlled frames. Both component audits close required repairs. Root original17687 passes solution build0W/E26.24s and runs full App once for shared admission/lifetime changes; replay and saved actual receipt display follow."
+    },
+    {
+      "title": "D7 final affected pool passes152; integrated verification begins",
+      "detail": "Original86984 exits0 with152/0/0 in4m18s and clean component build2.35s. Both genuine note cases and dirty-set case pass together; original tasks settle and Relate lease is released. Root requires exact-freeze integration, full App coverage for shared workflow lifetime changes, authored replay and read-only actual receipt display before phase exit."
+    },
+    {
+      "title": "D7 genuine note/Git regressions fixed; final pool active",
+      "detail": "Dirty-set 52856 genuinely fails 0/1 after real Host capture; note 42626 fails 0/2. Current click snapshot/current-editor retention and post-capture full reviewed-stamp checks repair both. Design changed-source pass closes them; final original 86984 runs the expected 152 affected cases before freeze/integration."
+    },
+    {
+      "title": "D7 pre-fix 149 passes; exact-note counterexample reproduced",
+      "detail": "Original 13438 exits 0 with 149 passes and clean build; improved controlled images pass visual review. Source review finds two Medium gaps. Original 42626 genuinely fails both immediate-note cases (0/2); dirty-A→dirty-B reproduction follows before combined fixes and one final affected run. Earlier results/images stay immutable."
+    },
+    {
+      "title": "D7 first real-storage workflow passes; visual counterexamples retained",
+      "detail": "Owner 79969 exits 0 with 12 passes in 2m7s and original Relate close verified. Initial draft compile errors remain separate. Root compares three controlled headless frames with mockup28, retains visual-v1, and requests visible fixed actions/status plus bounded fifth-root geometry. No new model/account/UI run."
+    },
+    {
+      "title": "2033461 pushed; D7 App plan aligned before implementation",
+      "detail": "Nine F9 paths preserved in targeted stash a07796b7; prior state/evidence retained. Explicit coding path, separate dirty consent, selected repo/private artifacts and configured/not-started destination remain truthful. One original action/recipient lifecycle uses accepted C21 and F6. Headless implementation/tests start; no account/model/reset/desktop UI action."
+    },
     {
       "title": "F6 accepted after both final integration audits",
       "detail": "The timestamp guard closes the sole Low finding. Full Budget 246, current clean build/authored replay and 31 stable pins are independently verified. Policy only returns proposals/reasons; no actions occur. D7 sheet/explicit owned Start is next, with shared phase integration/reviews still required."
@@ -4113,9 +4176,9 @@
     {
       "id": "handover",
       "title": "Budgets / hand-over",
-      "state": "active",
+      "state": "verified",
       "tracks": "B / C / D / F",
-      "reason": "F5/D15/F9, B9, bounded C21 and F6 policy are accepted with both final audits. D7 sheet/owned Start and shared integration/reviews remain in this phase; memory/presence stay later.",
+      "reason": "Bounded Windows/headless phase accepted after F5/D15/F9/B9/C21/F6/D7:both final audits,current fullApp445/build/authored replay,423stablepins and retained actual receipt display pass. Original setup unknowns,C7/F8,portable/native/manual/release obligations stay explicit; no whole-track claim.",
       "dependsOn": [
         "second-harness"
       ]

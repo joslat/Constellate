@@ -62,6 +62,7 @@ public sealed partial class LiveWorkspaceSession
                 throw new InvalidOperationException("The inspection does not identify this owner's accepted fixed source and original control.");
             if (fixedCheckTask is not null) return fixedCheckTask;
             ObjectDisposedException.ThrowIf(closed, this);
+            RequireSourceWorkflowAdmission();
             if (fixedSourceStatus.State != FixedSourceGenerationState.AwaitingFixedSourceInspection)
                 throw new InvalidOperationException("Confirmed fixed source is not awaiting inspection.");
             start = new(TaskCreationOptions.RunContinuationsAsynchronously); fixedCheckTask = start.Task;

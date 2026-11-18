@@ -11,11 +11,31 @@ using Constellate.Store.Relate;
 namespace Constellate.App;
 
 public enum LiveWorkspaceStage { Store, Host, CodingCreation, Recording, Preparation, Ledger }
+public enum LiveStoreOperation { NotReported, WorkspaceStorage, SourceBinding, RelateStart, StoreOpen, MindState, PinnedSourceBinding, SourceCapture, Reconcile, ExportRecovery }
+public enum LiveStartupFailure { NotReported, Cancelled, Timeout, InvalidData, AccessDenied, Io, InvalidOperation, Driver, Other }
 
-public sealed class LiveWorkspaceStartupException(LiveWorkspaceStage stage)
-    : IOException("Live workspace startup was not verified at " + stage + ".")
+public sealed class LiveWorkspaceStartupException(LiveWorkspaceStage stage,
+    LiveStoreOperation operation, LiveStartupFailure failure)
+    : IOException("Live workspace startup was not verified at " + stage + " (" + operation + " / " + failure + ").")
 {
+    public LiveWorkspaceStartupException(LiveWorkspaceStage stage)
+        : this(stage, LiveStoreOperation.NotReported, LiveStartupFailure.NotReported) { }
     public LiveWorkspaceStage Stage { get; } = stage;
+    public LiveStoreOperation Operation { get; } = operation;
+    public LiveStartupFailure Failure { get; } = failure;
+    // Only fixed categories cross this boundary: never underlying messages, query text or InnerException.
+    internal static LiveWorkspaceStartupException Create(LiveWorkspaceStage stage, LiveStoreOperation operation, Exception error) =>
+        new(stage, operation, error switch
+        {
+            OperationCanceledException => LiveStartupFailure.Cancelled,
+            TimeoutException => LiveStartupFailure.Timeout,
+            InvalidDataException => LiveStartupFailure.InvalidData,
+            UnauthorizedAccessException => LiveStartupFailure.AccessDenied,
+            IOException => LiveStartupFailure.Io,
+            InvalidOperationException => LiveStartupFailure.InvalidOperation,
+            _ when error.GetType().Namespace?.StartsWith("Neo4j.Driver", StringComparison.Ordinal) is true => LiveStartupFailure.Driver,
+            _ => LiveStartupFailure.Other
+        });
 }
 
 public sealed record LiveWorkspaceStatus(bool Ready, string Message, CodingRunStatus? Coding, CodingRecordingStatus? Recording,
@@ -87,7 +107,10 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         Harness = options.Harness;
         var harness = Harness;
         workspaceBootstrap = new("Checkpoint Lab", [new(CheckpointTaskId, "Resume the checkpoint import safely")],
-            [new(harness, harness == HarnessId.ClaudeCode ? "Claude Code" : "GitHub Copilot")]);
+            options.HandoverClaudeExecutablePath is not null
+                ? [new(harness, "GitHub Copilot"), new(HarnessId.ClaudeCode, "Claude Code")]
+                : [new(harness, harness == HarnessId.ClaudeCode ? "Claude Code" : "GitHub Copilot")]);
+        handoverExecutable = options.HandoverClaudeExecutablePath; handoverFileTools = options.HandoverFileTools;
         RunDirectory = run; DataDirectory = storage.DataDirectory; Workspace = storage.Workspace; sourceVersions = new(run); this.dotnetPath = dotnetPath;
         InitializeAllowance(options, allowanceReader, accountAllowanceReader);
     }
@@ -102,7 +125,11 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         Func<LiveCodingInputs, ILiveCodingOwner> codingFactory, CancellationToken ct = default, HttpMessageHandler? checkHandler = null,
         Func<string, CancellationToken, Task<Constellate.Budget.BudgetReading>>? allowanceReader = null,
         Func<HarnessId, string, CancellationToken, Task<AllowanceReport>>? accountAllowanceReader = null,
-        Func<EnteredResetBalanceService, ClaudeResetBalanceAttempt, CancellationToken, Task<RecordedEvent>>? resetBalanceSaver = null)
+        Func<EnteredResetBalanceService, ClaudeResetBalanceAttempt, CancellationToken, Task<RecordedEvent>>? resetBalanceSaver = null,
+        Func<HandoverRecipientInputs, CancellationToken, Task<IHandoverRecipient>>? handoverFactory = null,
+        Func<HandoffService, HandoffAttempt, CancellationToken, Task<RecordedEvent>>? handoverAuthorizer = null,
+        Func<HandoffService, HandoffAttempt, string, IReadOnlyList<HandoffPacket>, CancellationToken, Task<RecordedEvent>>? handoverConfirmer = null,
+        Func<HandoffService, string, string, bool, CancellationToken, Task<HandoffAttempt>>? handoverCapture = null)
     {
         ArgumentNullException.ThrowIfNull(options); ArgumentNullException.ThrowIfNull(dispatch); ArgumentNullException.ThrowIfNull(codingFactory);
         ct.ThrowIfCancellationRequested();
@@ -120,29 +147,45 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         try { storage = await LiveWorkspaceStorage.OpenAsync(run, options.WorkspacePath, ct).ConfigureAwait(false); }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
-            Exception reported = error is OperationCanceledException && ct.IsCancellationRequested ? error : new LiveWorkspaceStartupException(LiveWorkspaceStage.Store);
+            Exception reported = error is OperationCanceledException && ct.IsCancellationRequested ? error :
+                LiveWorkspaceStartupException.Create(LiveWorkspaceStage.Store, LiveStoreOperation.WorkspaceStorage, error);
             reported.Data["LiveRunDirectory"] = run;
             throw reported;
         }
         var session = new LiveWorkspaceSession(run, storage, paths.Dotnet, options, allowanceReader, accountAllowanceReader);
         session.resetBalanceSaver = resetBalanceSaver;
+        session.handoverFactory = handoverFactory ?? PrepareHandoverRecipientAsync;
+        session.handoverAuthorizer = handoverAuthorizer;
+        session.handoverConfirmer = handoverConfirmer;
+        session.handoverCapture = handoverCapture;
         var stage = LiveWorkspaceStage.Store;
+        var operation = LiveStoreOperation.SourceBinding;
         try
         {
             var binding = await SharedMindSourceBinding.OpenAsync(session.Workspace, storage.Checkout, storage.PrivateDirectory, paths.Binary, ct: ct).ConfigureAwait(false);
+            operation = LiveStoreOperation.RelateStart;
             session.process = await RelateProcess.StartAsync(new(paths.Binary, session.DataDirectory), ct).ConfigureAwait(false);
             session.ProcessId = session.process.ProcessId; ct.ThrowIfCancellationRequested();
+            operation = LiveStoreOperation.StoreOpen;
             session.store = await RelateMindStore.OpenAsync(session.process.Driver,
                 new(session.Workspace, MindDirectory: binding.MindDirectory, RelateBinaryPath: paths.Binary,
                     Bootstrap: session.workspaceBootstrap, SharedMind: binding), ct).ConfigureAwait(false);
+            operation = LiveStoreOperation.MindState;
             var state = await session.store.ReadSharedMindStateAsync(ct).ConfigureAwait(false);
             var pinned = state.Sources.SingleOrDefault(source => source.Identity.SourceId == binding.Identity.SourceId);
             if (pinned is not null)
+            {
+                operation = LiveStoreOperation.PinnedSourceBinding;
                 binding = await SharedMindSourceBinding.OpenAsync(session.Workspace, storage.Checkout, storage.PrivateDirectory, paths.Binary, pinned.Identity, ct).ConfigureAwait(false);
-            await session.store.ReconcileMindAsync(await binding.CaptureAsync(ct).ConfigureAwait(false), new(binding.Identity, pinned?.Version ?? 0), ct).ConfigureAwait(false);
+            }
+            operation = LiveStoreOperation.SourceCapture;
+            var capturedSource = await binding.CaptureAsync(ct).ConfigureAwait(false);
+            operation = LiveStoreOperation.Reconcile;
+            await session.store.ReconcileMindAsync(capturedSource, new(binding.Identity, pinned?.Version ?? 0), ct).ConfigureAwait(false);
             // A fresh observation may unblock an original export; recover before coding scopes exist.
+            operation = LiveStoreOperation.ExportRecovery;
             await session.store.RecoverExportsAsync(ct).ConfigureAwait(false);
-            ct.ThrowIfCancellationRequested(); stage = LiveWorkspaceStage.Host;
+            ct.ThrowIfCancellationRequested(); stage = LiveWorkspaceStage.Host; operation = LiveStoreOperation.NotReported;
             var scopes = Enum.GetValues<CodingRole>().ToDictionary(role => role, role => new LiveCodingScope(role,
                 "session:" + Guid.NewGuid().ToString("N"), "coding:" + Guid.NewGuid().ToString("N"), Convert.ToHexString(RandomNumberGenerator.GetBytes(32)), options.Harness));
             foreach (var scope in scopes.Values) session.codingSessions.Add(scope.Role, scope.Session);
@@ -150,9 +193,11 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             var checkRegistration = new SourceRegistration(checkSecret, "baseline-check:" + Guid.NewGuid().ToString("N"), null,
                 options.Harness, EventCapabilities.Checks);
             var registrations = scopes.Values.SelectMany(scope => scope.ObserverRegistration is { } observer
-                ? new[] { scope.Registration, observer } : [scope.Registration]).Append(checkRegistration).ToArray();
+                ? new[] { scope.Registration, observer } : [scope.Registration]).Append(checkRegistration).ToList();
+            var handoff = session.ConfigureHandover(paths.HostDll, scopes.Values.Select(scope => scope.Session).ToArray());
+            if (session.handoverRegistration is not null) registrations.Add(session.handoverRegistration);
             session.host = await MindHost.StartAsync(session.store, new(session.Workspace,
-                registrations) { ComposerHarness = options.Harness }, ct).ConfigureAwait(false);
+                registrations) { ComposerHarness = options.Harness, Handoff = handoff }, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             session.checkClient = new HttpClient(checkHandler ?? new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false })
             { BaseAddress = session.host.Address, Timeout = TimeSpan.FromSeconds(30) };
@@ -231,7 +276,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
-            Exception reported = error is OperationCanceledException && ct.IsCancellationRequested ? error : new LiveWorkspaceStartupException(stage);
+            Exception reported = error is OperationCanceledException && ct.IsCancellationRequested ? error : LiveWorkspaceStartupException.Create(stage, operation, error);
             reported.Data["LiveRunDirectory"] = session.RunDirectory;
             if (session.ProcessId != 0) reported.Data["LiveProcessId"] = session.ProcessId;
             try { await session.DisposeAsync().ConfigureAwait(false); }
@@ -290,6 +335,11 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             try { await originalMutation.ConfigureAwait(false); }
             catch (OperationCanceledException) { }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        foreach (var originalHandover in HandoverTasks())
+            try { await originalHandover.ConfigureAwait(false); }
+            catch (OperationCanceledException) { }
+            catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        await Close(handoverRecipient).ConfigureAwait(false);
         // C drains files/native observations and retains its original ACK tasks while all receipts remain usable.
         await Close(codingOwner).ConfigureAwait(false);
         if (baselineTask is not null)

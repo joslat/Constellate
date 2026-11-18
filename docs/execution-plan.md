@@ -6,59 +6,41 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**The recorded loop, first live loop and minimal sub-agent phase are accepted on current Windows/headless scope.**
-The worktree phase is also accepted on that scoped basis. C17 contract, A10 persistence,
-D13 bands, B11 trusted host binding/Stop notification and C18 public native helper passed their
-reviews and checks. C19's V3 preparation, C11 actual two-session replacement reads and matching
-App replay now pass both final phase reviews. The bounded second-harness phase is also accepted:
-C20's native Codex R2 read/physical closure, D14's wrapped-label/caption-hit repair, current64
-affected tests, clean build/authored replay and85 final App assertions/four actual-input renders
-pass both final audits at e8f3b3a. The private command retains its unconfirmed bridge-sidecar
-outcome; see the explicit [evidence disposition](reviews/2026-11-18-codex-shared-mind.md).
-The sole active phase is budgets/hand-over. F5-A's nullable model and minimal App compatibility
-passed both reviews, solution build,101 Budget and25 headless allowance checks. F5-B1 Claude
-then passed137 Budget cases, clean integrated build and one native usage-only acquisition with
-both final audits closed. F5-B2 Codex then passed 182 Budget cases, integrated build and a
-changed-code native acquisition, with both final audits closed. The original bootstrap failure
-is preserved in [its evidence record](reviews/2026-11-18-codex-usage.md). App allowance windows,
-reset presentation and later hand-over remain in this same active phase.
-The tracker separates completed F5 readers and accepted
-[D15 views/reported resets](reviews/2026-11-18-allowance-windows.md) from next F9 manual Claude balances.
-D15 passes both final audits, integrated build/62 affected cases and33 inner actual-account-through-App
-checks. Its original private helper teardown fails and remains preserved; the independent zero-account
-probe reproduces synchronous disposal and verifies both asynchronous cleanup paths exit normally.
-No original scope is removed. B9/F6/D7 hand-over follows those steps; the phase stays active.
-F9 is now accepted. Its [RB1 contract](contract-decisions-reset-balances.md) passes
-341 contract tests (26new) and both independent audits, including a clarified historical-sequence
-fence. Host/Store persistence is accepted and pushed at ec58355: both final audits and current
-36 Host/35 real-Relate Store cases pass, including owned process restart and exact readback.
-App entry/display and recorded replay repair pass both final audits, current integrated build,
-71 affected App cases and authored no-UI replay, with14 stable pins. See [the acceptance record](reviews/2026-11-18-entered-reset-balances.md).
-B9/F6/D7 user-started hand-over is next in this same active phase; memory/presence remain gated.
-B9 foundation is accepted under [the bounded brief](tracks/B-user-started-handover.md).
-HO1's continuation contract passes385 tests and both audits, including the required trusted
-task-goal correction. Store/Git42 checks and both component audits close. Initial Host99, solution
-build and authored no-UI replay pass, but final review found late-read cancellation, stale source
-readiness across awaited Git validation and recipient credential aliases. Five regression cases
-reproduce the findings; narrow repairs pass104 unique checks and both final review rechecks close.
-Current solution build and authored no-UI replay pass with23 stable source pins. C21 is now active
-after the pushed a70c031 foundation. Its separate Recorder recipient and Root scoped-stdio/exact-
-issued-packet wiring are bounded by [the brief](tracks/C-task-only-handover.md). Two controlled
-stdio REDs are retained; Root's repaired Host140 and Recorder167 pass both final technical audits.
-Current solution build/authored no-UI replay and16 stable pins pass. The reviewed/pinned private
-helper builds/validates, and its first bounded Sonnet/low recipient qualification exits0 with exact
-context/two own current rule packets/one hand-over link and positive original-resource closure.
-All 31 runtime pins remain unchanged, and both final native-evidence audits close without required
-findings. C21 is accepted for that bounded receipt scope. F6 now supplies the pure recommendation
-policy; D7 owns the sheet and explicit user Start. The tracker/graph make this split and C21→F6
-sequence explicit. C21 is now pushed at a343a05. F6 is accepted under
-[its pure-policy brief](tracks/F-handover-policy.md): both final audits, full Budget 246,
-current clean solution build/authored no-UI replay and 31 stable source pins. Its genuine missing-
-timestamp regression is fixed. D7's sheet/explicit Start is the next sole milestone.
-Public App transfer, task completion and whole-phase acceptance remain open.
-See [the bounded brief](tracks/F-multi-harness-allowance.md) and
-[the review record](reviews/2026-11-18-nullable-allowance.md).
-Memory and presence remain later; no whole-track/portable/release acceptance follows.
+**The recorded loop, first live loop, minimal sub-agent/worktree phases and bounded second-harness phase are accepted on current Windows/headless scope.**
+The bounded budgets/hand-over phase is now also accepted. The next eligible phase is same-store
+memory; its implementation starts after the reviewed D7 increment is committed/pushed.
+
+D7's [final review](reviews/2026-11-18-handover-sheet.md) closes both independent audits on exact
+child freeze9DF35DE0,20 App paths. Root original63133 exits0: **445 App passes/0failures/0skips**,
+10.4799min; current solution build0warnings/errors,18.86s; authored21-event/no-UI replay0 with
+exact approved words/passing provenance and original Relate absent. All423 source pins stay
+stable. Component152, diagnostic8, six controlled frames and three inspected read-only frames
+of retained actual C21 receipt data support the bounded workflow. No new model/account/reset
+operation or native UI launch is needed for these final checks.
+
+Accepted phase milestones include [F5 account readers](tracks/F-multi-harness-allowance.md),
+[D15 allowance views](reviews/2026-11-18-allowance-windows.md),
+[F9 entered balances](reviews/2026-11-18-entered-reset-balances.md),
+[B9 foundation](reviews/2026-11-18-handover.md),
+[C21 actual recipient receipt](reviews/2026-11-18-task-only-handover.md),
+[F6 pure proposals](reviews/2026-11-18-handover-policy.md) and the D7 owned sheet/Start.
+F6's full Budget246 and both audits remain valid; other accepted component evidence is reused.
+
+The first broader D7 run remains a preserved **437passed/5failed** counterexample. One obsolete
+test reached the default Copilot reader boundary; it is repaired with controlled input and zero
+account-read assertions. The other four setup refusals did not reproduce in diagnostic8 or the
+current full445; their original causes remain **unproved**, not fixed by diagnostic fields.
+Portable/release startup repeatability remains required. No complete current solution-suite total,
+native/manual UI, macOS/Linux, actual Copilot-source-to-Claude-through-App model workflow,
+task-success/model-use/account-match or paid/reset execution is claimed.
+
+Copilot capture C7 and independent same-account gauge comparison F8 remain explicit later
+attachment/release obligations under the17November harness replan; they do not become done at
+this bounded phase exit. No whole track or A-H/release acceptance follows. Memory and Presence
+retain their order, and the fixed gates/cut order do not move. See [dependencies](dependencies.md)
+and [execution rules](execution-rules.md).
+
+Earlier accepted worktree/native evidence follows for its historical scope.
 The [bounded brief](tracks/C-worktree-sessions.md) and [WT1 decision](contract-decisions-worktrees.md)
 define the scope. The refined contract suite passes315/0/0 (27additional total); both independent
 [source reviews](reviews/2026-11-18-worktree-contracts.md) are closed. The integrated

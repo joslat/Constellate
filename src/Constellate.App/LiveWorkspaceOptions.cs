@@ -12,6 +12,8 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
     public string? ClaudeAllowanceExecutablePath { get; init; }
     public string? CodexAllowanceExecutablePath { get; init; }
     public string? AllowanceStateRoot { get; init; }
+    public string? HandoverClaudeExecutablePath { get; init; }
+    public bool HandoverFileTools { get; init; }
 
     internal (string Binary, string Root, string Dotnet, string HostDll) Validate()
     {
@@ -22,6 +24,14 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
             if (Path.GetExtension(executable).ToLowerInvariant() is ".cmd" or ".ps1" or ".bat") throw new ArgumentException("Claude Code requires its native executable, not a shell wrapper.");
         }
         else if (ClaudeExecutablePath is not null) throw new ArgumentException("A Claude executable requires the Claude Code harness.");
+        if (HandoverClaudeExecutablePath is not null)
+        {
+            if (Harness != HarnessId.Copilot) throw new ArgumentException("This hand-over route requires a Copilot source.");
+            var recipient = RealFile(HandoverClaudeExecutablePath);
+            if (Path.GetExtension(recipient).ToLowerInvariant() is ".cmd" or ".ps1" or ".bat")
+                throw new ArgumentException("The hand-over recipient requires a native executable.");
+        }
+        else if (HandoverFileTools) throw new ArgumentException("Hand-over file tools require an explicit coding executable.");
         var binary = ReplayBinary.Resolve(RelateBinaryPath);
         var dotnet = RealFile(DotnetPath, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
         var host = RealFile(typeof(MindHost).Assembly.Location, "Constellate.Mind.Host.dll");

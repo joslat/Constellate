@@ -93,6 +93,8 @@ public sealed partial class MainWindow : Window
         var header = new StackPanel { Margin = new Thickness(24,18,24,0), Spacing = 7 };
         header.Children.Add(_viewLabel);
         header.Children.Add(_heading); header.Children.Add(_subtitle); header.Children.Add(_source);
+        var handover = ActionButton("Review hand-over", OpenHandover); handover.Name = "ReviewHandover";
+        handover.HorizontalAlignment = HorizontalAlignment.Left; header.Children.Add(handover);
         stage.Children.Add(header);
         var views = new Grid();
         _workspaceScroll = new ScrollViewer { Content = _canvas, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
@@ -101,7 +103,7 @@ public sealed partial class MainWindow : Window
         var footer = _footer = new StackPanel { Margin = new Thickness(36,8,24,0), Spacing = 9 };
         footer.Children.Add(_control);
         footer.Children.Add(Label("Above: what a session was given. Below: what it made. Issuance is not proof of model use.", 11, Night.Muted));
-        Grid.SetRow(footer, 2); stage.Children.Add(footer); center.Children.Add(stage);
+        Grid.SetRow(footer, 2); stage.Children.Add(footer); center.Children.Add(stage); center.Children.Add(_handoverSheet);
 
         var time = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(16,4), ColumnSpacing = 16 };
         _clock.Width = 92; time.Children.Add(_clock);
@@ -279,6 +281,7 @@ public sealed partial class MainWindow : Window
     {
         _details.Children.Clear();
         RenderAllowance(DateTimeOffset.UtcNow);
+        RenderHandover();
         RenderEnteredResetBalances();
         RenderLiveWorkflow();
         var scene = _controller.Scene;
@@ -310,6 +313,15 @@ public sealed partial class MainWindow : Window
         else if (scene.Rules.TryGetValue(id, out var rule)) RenderRule(rule);
         else if (scene.Checks.TryGetValue(id, out var check)) RenderCheck(check);
         else if (scene.Sessions.TryGetValue(id, out var session)) RenderSession(session);
+        else if (scene.Handovers.TryGetValue(id, out var handover))
+        {
+            DetailTitle("Observed hand-over");
+            Detail(handover.Details.GetProperty("goal").GetString()!);
+            Link("Source · " + handover.From, handover.From); Link("Recipient · " + handover.To, handover.To);
+            Detail("Native rule receipt confirmation: " + ReplayTime.Format(handover.ConfirmedAt));
+            Detail("Exact note: " + handover.Details.GetProperty("note").GetString());
+            Detail("Task success and file capture: not reported.");
+        }
         else if (scene.Artifacts.TryGetValue(id, out var artifact))
         {
             DetailTitle(artifact.Id); Detail(artifact.Path, true); Detail("Digest: " + artifact.Digest, true);
@@ -419,6 +431,16 @@ public sealed partial class MainWindow : Window
         Detail("Started " + ReplayTime.Format(session.Started));
         Detail("Ended: " + ReplayTime.Format(session.Ended));
         Detail("Explicit task: " + (session.Task ?? "not reported"));
+        foreach (var handover in _controller.Scene.Handovers.Values.Where(handover => handover.From == session.Id || handover.To == session.Id))
+        {
+            Section("HAND-OVER CONTEXT");
+            Detail(handover.Details.GetProperty("goal").GetString()!);
+            Detail("From " + handover.From + " · to " + handover.To);
+            Detail("Request: " + ReplayTime.Format(handover.RequestedAt) + " · context receipt: " + (handover.ContextSourceId ?? "not reported"));
+            Detail("Native rule receipt confirmation: " + ReplayTime.Format(handover.ConfirmedAt));
+            Detail("Exact note: " + handover.Details.GetProperty("note").GetString());
+            Detail("Transcript pointer, task success and file capture: not reported. Context issuance is not a rule packet.");
+        }
         if (_controller.Scene.Worktrees.Sessions.TryGetValue(session.Id, out var checkout))
         {
             Section("OBSERVED CHECKOUT SNAPSHOT"); Detail(checkout.Caption);

@@ -10,6 +10,31 @@ namespace Constellate.App.Tests;
 
 public sealed class LiveWorkspaceTests(ITestOutputHelper output)
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void StartupFailureFactsKeepFixedOperationAndCategoryWithoutCopyingPrivateDetails(bool cancelled)
+    {
+        const string privateValue = "controlled-private-token-and-repository-words";
+        Exception underlying = cancelled ? new OperationCanceledException(privateValue) : new TimeoutException(privateValue);
+        underlying.Data["controlled-private-key"] = privateValue;
+        var failure = LiveWorkspaceStartupException.Create(LiveWorkspaceStage.Store, LiveStoreOperation.Reconcile, underlying);
+        Assert.Equal(LiveWorkspaceStage.Store, failure.Stage); Assert.Equal(LiveStoreOperation.Reconcile, failure.Operation);
+        Assert.Equal(cancelled ? LiveStartupFailure.Cancelled : LiveStartupFailure.Timeout, failure.Failure);
+        Assert.Null(failure.InnerException); Assert.Empty(failure.Data);
+        Assert.DoesNotContain(privateValue, failure.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void UnclassifiedStartupErrorRemainsOtherWithoutExposingAnInnerException()
+    {
+        const string privateValue = "controlled-private-error-and-words";
+        var failure = LiveWorkspaceStartupException.Create(LiveWorkspaceStage.Store, LiveStoreOperation.StoreOpen,
+            new Exception(privateValue, new IOException(privateValue)));
+        Assert.Equal(LiveStartupFailure.Other, failure.Failure); Assert.Null(failure.InnerException);
+        Assert.DoesNotContain(privateValue, failure.ToString(), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task ThrowingReadCancellationStillSettlesTheOriginalCloseAndKeepsBorrowedResourcesAlive()
     {
@@ -159,6 +184,7 @@ public sealed class LiveWorkspaceTests(ITestOutputHelper output)
         ControlledCoding? coding = null;
         var error = await Assert.ThrowsAnyAsync<Exception>(() => LiveWorkspaceSession.OpenAsync(paths.Options, action => action(),
             inputs => coding = new(inputs) { Failure = failingStage, Cancel = cancel ? cancellation : null }, cancellation.Token));
+        if (coding is null) output.WriteLine(error is LiveWorkspaceStartupException startup ? startup.Message : "Controlled coding factory was not reached; startup category unreported.");
         Assert.NotNull(coding);
         Assert.Equal(1, coding.Closes);
         Assert.Equal(4, coding.CloseReceipts.Count);

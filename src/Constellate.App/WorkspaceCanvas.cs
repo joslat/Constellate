@@ -12,7 +12,8 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
     private readonly List<(Rect Bounds, string Id, ReplaySelectionKind Kind)> _targets = [];
     private readonly List<string> _ruleCaptions = [];
     private readonly List<Rect> _trayBounds = [];
-    private const double SceneWidth = 1000;
+    private double SceneWidth => controller.Scene.Worktrees.Bands.Count == 0
+        ? Math.Max(1000, 280 + (controller.Scene.Sessions.Values.Count(session => !controller.Scene.Runs.Members.ContainsKey(session.Id)) - 1) * 220) : 1000;
     private double SceneHeight => ContentHeight;
     public IReadOnlyList<string> VisibleNodeIds => _targets.Select(target => target.Id).ToArray();
     internal IReadOnlyList<string> VisibleRuleCaptions => _ruleCaptions.AsReadOnly();
@@ -49,6 +50,18 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         var sessions = scene.Sessions.Values.Where(session => !scene.Runs.Members.ContainsKey(session.Id)).OrderBy(session => session.Started).ToArray();
         var positions = SessionPositions(context, sessions);
         var clockBottoms = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (var handover in scene.Handovers.Values.Where(handover => handover.ConfirmedAt is not null))
+        {
+            if (!positions.TryGetValue(handover.From, out var from) || !positions.TryGetValue(handover.To, out var to) ||
+                from.Y != to.Y || Math.Abs(to.X - from.X) < 130) continue;
+            var direction = Math.Sign(to.X - from.X);
+            var gap = positions.Values.Where(position => position.Y == to.Y && (to.X - position.X) * direction > 0)
+                .Select(position => Math.Abs(to.X - position.X)).DefaultIfEmpty(0).Min();
+            if (gap < 130) continue;
+            var x = to.X - direction * gap / 2;
+            Shape(context, Diamond(x, from.Y, 7), Night.Ground, Night.Text, 1.5);
+            Target(new Rect(x - 10, from.Y - 10, 20, 20), handover.Id);
+        }
 
         foreach (var delivery in scene.Deliveries)
         {

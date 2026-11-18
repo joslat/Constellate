@@ -300,7 +300,11 @@ public sealed class FixedSourceGenerationTests
         try
         {
             Assert.Equal(BaselineProposalState.AwaitingHumanReview, (await fixture.Owner.ProposeBaselineRevisionOnceAsync(TestContext.Current.CancellationToken)).State);
-            Assert.True((await fixture.Owner.SendAsync(Words, TestContext.Current.CancellationToken)).Saved);
+            var controller = fixture.Owner.Controller;
+            var eligibility = "can-compose=" + controller.CanCompose + "; feed=" + controller.FeedAvailable +
+                "; following-live=" + controller.FollowingLive + "; candidate=" + (controller.ComposerCandidate is not null);
+            var sent = await fixture.Owner.SendAsync(Words, TestContext.Current.CancellationToken);
+            Assert.True(sent.Saved, "Composer precondition: " + eligibility + "; sanitized result=" + sent.Message);
             return fixture;
         }
         catch { await fixture.DisposeAsync(); throw; }

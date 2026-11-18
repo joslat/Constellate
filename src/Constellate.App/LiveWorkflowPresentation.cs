@@ -15,7 +15,7 @@ public sealed partial class LiveWorkspaceSession
         {
             lock (sync)
             {
-                if (closed || fixedCheckTask is not null) return LiveWorkflowAction.None;
+                if (closed || handoverReserved || fixedCheckTask is not null) return LiveWorkflowAction.None;
                 if (fixedSourceTask is not null) return fixedSourceTask.IsCompleted && fixedSourceStatus.State == FixedSourceGenerationState.AwaitingFixedSourceInspection
                     ? LiveWorkflowAction.InspectFixed : LiveWorkflowAction.None;
                 if (baselineProposalTask is not null)

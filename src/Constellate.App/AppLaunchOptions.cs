@@ -19,6 +19,8 @@ public sealed record AppLaunchOptions(AppLaunchMode Mode, ReplayOptions? Replay,
             return new(replay.VerifyReplay ? AppLaunchMode.VerifyReplay : AppLaunchMode.Replay, replay, null);
         }
         var cohort = selectors[0] == "--run-live-cohort";
+        var handoverFiles = args.Count(value => value == "--handover-file-tools");
+        if (handoverFiles > 1 || cohort && handoverFiles != 0) throw new ArgumentException("Invalid hand-over file-tools option.");
         var allowActual = args.Count(value => value == "--allow-actual-model");
         if (cohort ? allowActual != 1 : allowActual != 0) throw new ArgumentException("Actual cohort execution requires one explicit model opt-in.");
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -27,9 +29,9 @@ public sealed record AppLaunchOptions(AppLaunchMode Mode, ReplayOptions? Replay,
         for (var index = 0; index < args.Length; index++)
         {
             var name = args[index];
-            if (name is "--live" or "--verify-live-startup" or "--run-live-cohort" || cohort && name == "--allow-actual-model") continue;
+            if (name is "--live" or "--verify-live-startup" or "--run-live-cohort" or "--handover-file-tools" || cohort && name == "--allow-actual-model") continue;
             if (name is not ("--dotnet" or "--relate-binary" or "--live-root" or "--workspace" or "--harness" or "--claude-executable" or
-                "--claude-allowance-executable" or "--codex-allowance-executable" or "--allowance-root")) throw new ArgumentException("Unknown live startup argument.");
+                "--claude-allowance-executable" or "--codex-allowance-executable" or "--allowance-root" or "--handover-claude-executable")) throw new ArgumentException("Unknown live startup argument.");
             if (++index >= args.Length || string.IsNullOrWhiteSpace(args[index]) || args[index].StartsWith("--", StringComparison.Ordinal))
                 throw new ArgumentException(name + " requires a value.");
             if (!values.TryAdd(name, args[index])) throw new ArgumentException(name + " cannot be repeated.");
@@ -46,6 +48,9 @@ public sealed record AppLaunchOptions(AppLaunchMode Mode, ReplayOptions? Replay,
             _ => throw new ArgumentException("--harness must be copilot or claude-code.")
         };
         var claude = values.GetValueOrDefault("--claude-executable");
+        var recipient = values.GetValueOrDefault("--handover-claude-executable");
+        if (recipient is not null && (!Path.IsPathFullyQualified(recipient) || harness != HarnessId.Copilot || cohort) || handoverFiles != 0 && recipient is null)
+            throw new ArgumentException("Hand-over requires its separate absolute Claude coding executable and a Copilot source.");
         foreach (var flag in new[] { "--claude-allowance-executable", "--codex-allowance-executable", "--allowance-root" })
             if (values.TryGetValue(flag, out var path) && !Path.IsPathFullyQualified(path)) throw new ArgumentException(flag + " requires an absolute trusted path.");
         if (harness == HarnessId.ClaudeCode ? claude is null || !Path.IsPathFullyQualified(claude) : claude is not null)
@@ -58,6 +63,7 @@ public sealed record AppLaunchOptions(AppLaunchMode Mode, ReplayOptions? Replay,
             { Harness = harness, ClaudeExecutablePath = claude,
                 ClaudeAllowanceExecutablePath = values.GetValueOrDefault("--claude-allowance-executable"),
                 CodexAllowanceExecutablePath = values.GetValueOrDefault("--codex-allowance-executable"),
-                AllowanceStateRoot = values.GetValueOrDefault("--allowance-root") }) { AllowActualModel = cohort };
+                AllowanceStateRoot = values.GetValueOrDefault("--allowance-root"), HandoverClaudeExecutablePath = recipient,
+                HandoverFileTools = handoverFiles == 1 }) { AllowActualModel = cohort };
     }
 }

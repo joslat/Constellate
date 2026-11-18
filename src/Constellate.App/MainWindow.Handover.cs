@@ -1,0 +1,214 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Threading;
+using Constellate.Budget;
+using Constellate.Contracts;
+
+namespace Constellate.App;
+
+public sealed partial class MainWindow
+{
+    private readonly Border _handoverSheet = new() { Name = "HandoverSheet", IsVisible = false, Background = Night.Panel,
+        BorderBrush = Night.Strong, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
+        Margin = new Thickness(24,8), Padding = new Thickness(24), MaxWidth = 820, HorizontalAlignment = HorizontalAlignment.Center };
+    private bool _showHandover;
+    private HandoverPreview? _handoverPreview;
+    private string _handoverNote = "";
+    private string? _handoverSource;
+    private bool _handoverDirty;
+    private TextBox? _handoverEditor;
+    private int _handoverGeneration;
+
+    private void OpenHandover()
+    {
+        _showHandover = true; RenderHandover();
+        if (_workspace is null || _controller.IsReplay || !_controller.FeedAvailable || _actionPending || _windowClosed) return;
+        HandoverAction(async ct =>
+        {
+            var preview = await _workspace.PreviewHandoverAsync(ct).ConfigureAwait(false);
+            return () => _handoverPreview = preview;
+        });
+    }
+
+    // The exact original workflow is ActionCompletion; no discarded executor or dispatcher wait on close.
+    private void HandoverAction(Func<CancellationToken, Task<Action?>> action)
+    {
+        if (_windowClosed || _actionPending || _workspace is null || _controller.IsReplay || !_controller.FeedAvailable) return;
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _actionPending = true;
+        ActionCompletion = Task.Run(async () =>
+        {
+            await gate.Task.ConfigureAwait(false);
+            Action? update = null; string? notice = null;
+            try { update = await action(_windowLifetime.Token).ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            { notice = "Hand-over not confirmed. Original observations are retained; no native work was repeated."; }
+            if (!_windowClosed) Dispatcher.UIThread.Post(() =>
+            {
+                if (_windowClosed) return;
+                update?.Invoke(); _actionNotice = notice; _actionPending = false; Refresh(this, EventArgs.Empty);
+            });
+        });
+        RenderHandover(); gate.SetResult();
+    }
+
+    private void RenderHandover()
+    {
+        if (_handoverEditor is { IsReadOnly: false } previous) _handoverNote = previous.Text ?? "";
+        _handoverEditor = null;
+        var generation = ++_handoverGeneration;
+        _handoverSheet.IsVisible = _showHandover && !_windowClosed;
+        if (!_handoverSheet.IsVisible) return;
+        var content = new StackPanel { Spacing = 8 };
+        var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), RowSpacing = 12 };
+        var header = new StackPanel { Spacing = 6 };
+        var operationStatus = new TextBlock { Name = "HandoverOperationStatus", TextWrapping = TextWrapping.Wrap, Foreground = Night.Secondary, FontSize = 12 };
+        var task = _workspace is not null && !_controller.IsReplay ? _workspace.TaskId :
+            _controller.Scene.Task ?? _controller.Scene.Handovers.Values.LastOrDefault()?.Details.GetProperty("task").GetString() ?? "task not reported";
+        header.Children.Add(new TextBlock { Text = "Hand over · " + task,
+            FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Night.Text });
+        header.Children.Add(operationStatus); layout.Children.Add(header);
+        var scroll = new ScrollViewer { Name = "HandoverBody", Content = content, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        Grid.SetRow(scroll, 1); layout.Children.Add(scroll);
+        var actions = new StackPanel { Name = "HandoverActions", Orientation = Orientation.Horizontal, Spacing = 8 };
+        Grid.SetRow(actions, 2); layout.Children.Add(actions); _handoverSheet.Child = layout;
+        void Text(string text, bool title = false) => content.Children.Add(new TextBlock { Text = text,
+            FontSize = title ? 18 : 12, Foreground = title ? Night.Text : Night.Secondary, FontWeight = title ? FontWeight.SemiBold : FontWeight.Normal,
+            TextWrapping = TextWrapping.Wrap, LineHeight = title ? 25 : 19 });
+        var ownedLive = _workspace is not null && !_controller.IsReplay && _controller.FeedAvailable && !_windowClosed;
+        if (!ownedLive)
+        {
+            operationStatus.Text = "Read-only history · no hand-over request reported at this clock position.";
+            foreach (var observed in _controller.Scene.Handovers.Values.TakeLast(3))
+            {
+                var handoff = observed.Details;
+                var recipient = _controller.Scene.Sessions.GetValueOrDefault(observed.To);
+                var lifecycle = recipient is null ? "recipient start not reported" : recipient.Ended is { } ended ? "recipient ended " + Timestamp(ended) : "recipient started; end not reported";
+                operationStatus.Text = "Read-only · " + (observed.ConfirmedAt is null ? "request recorded" : "native rule receipts confirmed") + " · " + lifecycle + ". Task success not reported.";
+                Text(handoff.GetProperty("goal").GetString()!);
+                Text("From " + handoff.GetProperty("from").GetString() + " · to " + handoff.GetProperty("targetHarness").GetString());
+                var git = handoff.GetProperty("Git");
+                Text(git.GetProperty("folder").GetString() + " · " + git.GetProperty("branch").GetString() + " · " + git.GetProperty("commit").GetString());
+                content.Children.Add(new TextBox { Text = handoff.GetProperty("note").GetString(), IsReadOnly = true, AcceptsReturn = true,
+                    TextWrapping = TextWrapping.Wrap, FontFamily = Night.Mono, Name = "RecordedHandoverNote" });
+                Text("Request recorded at " + Timestamp(observed.RequestedAt));
+                Text(observed.ContextSourceId is null ? "Context receipt · not reported" : "Context issued · " + observed.RequiredKeys!.Count + " scoped keys. Context is not a rule packet.");
+                var packets = _controller.Scene.Deliveries.Where(delivery => delivery.Session == observed.To).Select(delivery => delivery.Packet).Distinct(StringComparer.Ordinal).Count();
+                Text("Host rule packets issued · " + packets + ". Native confirmation · " + (observed.ConfirmedAt is { } at ? Timestamp(at) : "not reported"));
+            }
+            CloseButton(); return;
+        }
+        var owner = _workspace!;
+        var status = owner.HandoverStatus;
+        operationStatus.Text = status.Confirmed ? "Rule receipts confirmed · " + status.Recipient!.Observation!.RequiredKeys.Count + " keys · " +
+            (status.Recipient.EndRecorded ? "recipient end observed" : "recipient end not reported") + ". Task success not reported." :
+            _actionPending ? "Hand-over in progress · the original action is retained." : status.Message;
+        var immutable = status.Attempt is not null || status.Stage != "Not started";
+        var editable = !immutable && !_actionPending;
+        var sources = _controller.Scene.Sessions.Values.Where(session => owner.HandoverSourceSessions.Contains(session.Id, StringComparer.Ordinal) &&
+            session.Task == owner.TaskId && session.Harness == owner.Harness).ToArray();
+        if (_handoverSource is null && sources.Length != 0) _handoverSource = sources[0].Id;
+        Text("FROM · " + HarnessPresentation.Name(owner.Harness));
+        var select = new ComboBox { Name = "HandoverSource", ItemsSource = sources.Select(session => (session.Role ?? "Session") + " · " + session.Id).ToArray(),
+            SelectedIndex = Array.FindIndex(sources, session => session.Id == _handoverSource), IsEnabled = editable, HorizontalAlignment = HorizontalAlignment.Stretch };
+        select.SelectionChanged += (_, _) => { if (select.SelectedIndex >= 0) _handoverSource = sources[select.SelectedIndex].Id; };
+        content.Children.Add(select);
+        Text("TO · Claude Code");
+        Text(owner.HandoverConfigured ? "Configured destination · fresh session on Start."
+            : owner.Harness != HarnessId.Copilot ? "No supported different-harness destination for this source."
+            : "Unavailable · configure the separate Claude coding executable.");
+        Text("Codex · task destination unavailable");
+        Text(owner.HandoverOffersFileTools ? "Offered scope: mind reads and selected-repository Read / Write / Edit. File capture and task success are not reported."
+            : "Offered scope: hand-over context and current rule reads only. File tools are disabled.");
+        var now = DateTimeOffset.UtcNow;
+        var sourceReading = CurrentAllowance(owner.Harness);
+        var targetReading = CurrentAllowance(HarnessId.ClaudeCode);
+        ShowAllowance("Source", sourceReading);
+        ShowAllowance("Claude account", targetReading);
+        var balances = EnteredResetBalances.At(_controller.Document, _controller.Scene.Seq).Values;
+        foreach (var balance in balances)
+        {
+            Text(EnteredResetBalances.Label(balance.Kind) + " · " + (balance.Count?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "not reported") +
+                " · entered by you " + Timestamp(balance.EnteredAt) + " · " + (balance.Expiry == "at" ? "expiry " + Timestamp(balance.ExpiresAt!.Value) : balance.Expiry == "non-expiring" ? "entered non-expiring" : "expiry not reported"));
+            if (balance.Count is { } count) content.Children.Add(ResetHearts(count, HarnessId.ClaudeCode, "HandoverHeart" + balance.Kind, "HandoverStrike" + balance.Kind));
+        }
+        var held = owner.Harness == HarnessId.ClaudeCode ? balances.Select(balance => new HeldResetObservation(HarnessId.ClaudeCode,
+            balance.Kind, balance.Count, ResetObservationBasis.UserEntered, balance.EnteredAt, balance.Expiry switch
+            { "at" => ResetObservationExpiry.At, "non-expiring" => ResetObservationExpiry.NonExpiring, _ => ResetObservationExpiry.NotReported },
+            balance.ExpiresAt, KnownResetKeys(balance.Kind))).ToArray() : [];
+        var recommendation = HandoverPolicy.Recommend(new(_handoverSource ?? "unreported", owner.Harness, owner.HandoverTaskUnfinished,
+                sourceReading), [new("fresh-claude", HarnessId.ClaudeCode, targetReading, Attached: false, TaskCapable: owner.HandoverConfigured)], held, now, AllowanceMaxAge);
+        Text("Suggestion · " + recommendation.Move + ". " + recommendation.Reasons.Last().Message);
+        var reasons = new StackPanel { Spacing = 5 };
+        reasons.Children.Add(new TextBlock { Text = "Account reports do not establish coding attachment or account match. Backend freshness and task capacity are unverified. A suggestion grants no execution or spending authority.",
+            TextWrapping = TextWrapping.Wrap, Foreground = Night.Secondary, FontSize = 12 });
+        foreach (var reason in recommendation.Reasons) reasons.Children.Add(new TextBlock { Text = reason.Message +
+            (reason.ObservedAt is { } observed ? " · " + Timestamp(observed) : ""), TextWrapping = TextWrapping.Wrap, Foreground = Night.Secondary, FontSize = 12 });
+        content.Children.Add(new Expander { Header = "Why this suggestion", Content = reasons });
+        Text("GOES WITH IT", true);
+        Text(owner.ConfiguredTaskGoal);
+        Text("Rule scope preview · " + (_handoverPreview is null ? "not reported" : _handoverPreview.Rules.Count == 0 ? "no scoped keys reported" :
+            string.Join(", ", _handoverPreview.Rules.Select(rule => rule.Key + " · " + rule.Head.Id))) + ". The recipient must read its own current packets.");
+        Text("Selected repository · " + (_handoverPreview?.Checkout ?? "loading preview"));
+        if (_handoverPreview?.Git is { } gitStamp)
+            Text(gitStamp.Branch + " · " + gitStamp.Commit + (gitStamp.Dirty ? " · uncommitted changes observed" : " · clean at observation") + " · " + Timestamp(gitStamp.ObservedAt));
+        else Text(_handoverPreview?.Unavailable ?? "Git state not reported.");
+        Text("Earlier checkpoint artifacts came from private role fixtures and are not copied into this repository or commit.");
+        Text("Transcript pointer · not reported. Local stdout capture is not a vendor transcript.");
+        var dirty = new CheckBox { Name = "HandoverAllowDirty", Content = "Explicitly allow these uncommitted changes for this action", IsChecked = _handoverDirty, IsEnabled = editable };
+        dirty.IsCheckedChanged += (_, _) => _handoverDirty = dirty.IsChecked is true; content.Children.Add(dirty);
+        Text("Your note · kept exactly as entered");
+        var note = new TextBox { Name = "HandoverNote", Text = _handoverNote, AcceptsReturn = true, MinHeight = 80, MaxLength = 4096,
+            TextWrapping = TextWrapping.Wrap, FontFamily = Night.Mono, IsReadOnly = !editable };
+        _handoverEditor = note;
+        note.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == TextBox.TextProperty && generation == _handoverGeneration &&
+                ReferenceEquals(_handoverEditor, note) && editable) _handoverNote = note.Text ?? "";
+        };
+        content.Children.Add(note);
+        var start = new Button { Name = "StartHandover", Content = "Hand over to Claude Code", IsEnabled = editable && owner.HandoverConfigured &&
+            _handoverSource is not null && _handoverPreview?.Git is { } stamp && (!stamp.Dirty || _handoverDirty) };
+        start.Classes.Add("primary");
+        // Re-evaluate only eligibility, never capture or write, when explicit dirty consent changes.
+        dirty.IsCheckedChanged += (_, _) => start.IsEnabled = editable && owner.HandoverConfigured && _handoverSource is not null &&
+            _handoverPreview?.Git is { } stamp && (!stamp.Dirty || _handoverDirty);
+        start.Click += (_, _) =>
+        {
+            if (generation != _handoverGeneration || !ReferenceEquals(_handoverEditor, note)) return;
+            var source = select.SelectedIndex >= 0 ? sources[select.SelectedIndex].Id : null;
+            var exact = note.Text ?? ""; var allowDirty = dirty.IsChecked is true;
+            _handoverSource = source; _handoverNote = exact; _handoverDirty = allowDirty;
+            if (source is not null) HandoverAction(async ct => { await owner.StartHandoverAsync(source, exact, allowDirty, ct).ConfigureAwait(false); return null; });
+        };
+        actions.Children.Add(start);
+        var retry = new Button { Name = "RetryHandoverAcknowledgement", Content = "Retry original acknowledgement", IsEnabled = status.CanRetry && !_actionPending };
+        retry.Click += (_, _) => HandoverAction(async ct => { await owner.RetryHandoverAcknowledgementAsync(ct).ConfigureAwait(false); return null; });
+        retry.IsVisible = status.CanRetry; actions.Children.Add(retry);
+        var preview = ActionButton("Refresh preview", () => HandoverAction(async ct =>
+        { var observed = await owner.PreviewHandoverAsync(ct).ConfigureAwait(false); return () => _handoverPreview = observed; }));
+        preview.Name = "RefreshHandoverPreview"; preview.IsEnabled = editable; actions.Children.Add(preview);
+        CloseButton();
+
+        BudgetReading? CurrentAllowance(HarnessId harness)
+        { var snapshot = owner.AllowanceFor(harness); return snapshot.Pending || snapshot.Cancelled ? null : snapshot.Reading; }
+        string[] KnownResetKeys(string kind)
+        {
+            var key = kind switch { "five-hour" => "five_hour", "weekly" => "seven_day", _ => null };
+            return key is not null && sourceReading?.Windows.Any(window => window.Key == key) is true ? [key] : [];
+        }
+        void ShowAllowance(string label, BudgetReading? reading)
+        {
+            var gauge = reading is null ? null : BudgetPolicy.Gauge(reading, now, AllowanceMaxAge);
+            Text(label + " · " + (gauge?.UsedPercentage is { } used ? Percentage(used) + " used" : "allowance not reported") +
+                (reading is null ? "" : " · acquired " + Timestamp(reading.ReadAt)));
+            if (reading is not null && gauge?.State != GaugeState.NotReported)
+                foreach (var window in reading.Windows) Text((window.DisplayLabel ?? window.Key) + " · " + Percentage(window.RemainingPercentage) + " remaining · reset " +
+                    (window.ResetsAt is { } reset ? Timestamp(reset) + " (reported metadata)" : "not reported"));
+        }
+        void CloseButton()
+        { var close = ActionButton("Close", () => { _showHandover = false; RenderHandover(); }); close.Name = "CloseHandover"; actions.Children.Add(close); }
+    }
+}

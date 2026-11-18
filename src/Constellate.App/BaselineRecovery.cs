@@ -66,6 +66,7 @@ public sealed partial class LiveWorkspaceSession
                 throw new InvalidOperationException("The inspection does not identify this owner's selected baseline.");
             if (baselineCheckTask is not null) return baselineCheckTask;
             ObjectDisposedException.ThrowIf(closed, this);
+            RequireSourceWorkflowAdmission();
             if (baselineStatus.State != BaselineGenerationState.AwaitingSourceInspection)
                 throw new InvalidOperationException("Confirmed baseline source is not awaiting inspection.");
             start = new(TaskCreationOptions.RunContinuationsAsynchronously); baselineCheckTask = start.Task;

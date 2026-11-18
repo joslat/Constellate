@@ -36,6 +36,7 @@ public sealed partial class LiveWorkspaceSession
         {
             if (fixedSourceTask is not null) return fixedSourceTask;
             ObjectDisposedException.ThrowIf(closed, this);
+            RequireSourceWorkflowAdmission();
             observed = RequireObservedFixerApproval();
             start = new(TaskCreationOptions.RunContinuationsAsynchronously); fixedSourceTask = start.Task;
         }

@@ -36,6 +36,7 @@ public sealed partial class LiveWorkspaceSession
         {
             if (baselineProposalTask is not null) return baselineProposalTask;
             ObjectDisposedException.ThrowIf(closed, this);
+            RequireSourceWorkflowAdmission();
             if (!CanProposeBaseline)
                 throw new InvalidOperationException("A confirmed failed baseline and untouched original Proposer are required.");
             bookmark = host!.EvidenceReads;

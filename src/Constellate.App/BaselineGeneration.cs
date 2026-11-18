@@ -48,6 +48,7 @@ public sealed partial class LiveWorkspaceSession
         {
             if (baselineTask is not null) return baselineTask;
             ObjectDisposedException.ThrowIf(closed, this);
+            RequireSourceWorkflowAdmission();
             start = new(TaskCreationOptions.RunContinuationsAsynchronously); baselineTask = start.Task;
         }
         _ = CompleteBaselineAsync(start, ct);
