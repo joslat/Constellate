@@ -12,12 +12,13 @@ current full App445, clean solution build/authored replay and423 stable pins pas
 unproved setup failures and Copilot/portable/native/manual/release obligations remain explicit.
 Same-store memory is now the sole active phase. [G1/G2 foundation](tracks/G-memory-foundation.md)
 is accepted after47 tests/build/replay, both final audits and bounded actual local retrieval;
-same-store A7 verification is next after the reviewed foundation commit/push.
+the reviewed foundation is pushed at5288ada. Same-store A7 verification is now accepted after
+two current Store cases, clean build/replay,433 stable pins and both final independent audits.
 
 ```mermaid
 flowchart LR
     Accepted[Budget phase accepted:95e3c08] --> Foundation[G1/G2:foundation accepted,47 and actual bge]
-    Foundation --> A7[A7:integrated same-store acceptance,next]
+    Foundation --> A7[A7:same-store capability accepted]
     A7 --> G3[G3:permitted Interaction indexing]
     Foundation --> G3
     G3 --> Search[G4/D8:source-backed Ask the mind]
@@ -27,7 +28,8 @@ flowchart LR
 
 Remove the artificial G1→G2 serial edge: published-package compatibility and provider admission
 are independent parts of the same first foundation package. Both now pass together before dependent
-work starts. Existing local bge-m3 is verified for two bounded source-selection questions with exact
+work starts. A7 also passes the all-three-query/removal/rebuild capability gate; G3 Host indexing
+is next after that reviewed commit/push. Existing local bge-m3 is verified for two bounded source-selection questions with exact
 canonical provenance, unchanged ledger bytes and positive cleanup. This is not general recall
 quality. Production Host indexing/UI and later Presence implementation are not active yet.
 

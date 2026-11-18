@@ -12,7 +12,9 @@ memory is the sole active phase, under the [G1/G2 foundation brief](tracks/G-mem
 The G1/G2 foundation is accepted by both final audits:47 current tests, clean integrated build/
 authored replay,432 stable pins and one bounded actual local-provider qualification. Two questions
 return the correct exact source first; ledger/heads stay byte-identical and cleanup is positive.
-Commit/push this reviewed package, then verify A7 before dependent Host indexing/UI work.
+The foundation is pushed at5288ada. A7 same-store capability is now accepted after both
+final audits,2 current Store checks,clean build/authored replay and433 stable pins. Commit/push
+that test-only increment,then begin G3 Host indexing; use tracks/A-memory-coexistence.md.
 Production Host/App indexing and whole memory-phase acceptance remain later work.
 
 D7's [final review](reviews/2026-11-18-handover-sheet.md) closes both independent audits on exact

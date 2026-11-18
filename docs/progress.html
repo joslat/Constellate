@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "515ea38711d15a71b739f936416570422aa4f0387fd2e8584a53efb596c5add5",
-  "updatedAt": "2026-11-18T23:06:05.9993541+00:00",
+  "sourceFingerprint": "510fa9bb5bd84e38073bc44f5d63c65e581538e5a2ff2a0456f8221ffdd53bf4",
+  "updatedAt": "2026-11-18T23:23:03.8450608+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Memory G1/G2 foundation accepted; same-store gate next.",
-  "summary": "Both final audits close47 current Memory tests,clean build/replay,432 stable source pins and one actual local retrieval qualifier. Both expected exact sources rank first; ledger/heads stay unchanged and cleanup is positive. Commit/push before A7 verification and dependent Host indexing/UI. Whole memory phase remains active.",
+  "headline": "A7 same-store gate accepted; Host indexing is next.",
+  "summary": "Both final audits accept the test-only same-store capability:all3 headline queries/heads/canonical bytes survive memory indexing/removal/rebuild on one driver. Current2/0/0,clean build/authored replay and433 stable pins pass. Commit/push before G3 Host indexing; whole memory phase stays active.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -177,21 +177,21 @@
   ],
   "next": [
     {
-      "task": "A7",
-      "title": "Verify memory integration on the same Relate store",
-      "reason": "G1/G2 foundation is accepted. Commit/push its reviewed increment,then verify same-store capability against the accepted real-Relate/source/ledger-coexistence evidence before G3 Host indexing begins."
+      "task": "G3",
+      "title": "Index permitted turns with provenance",
+      "reason": "G1/G2+A7 gates are accepted. Commit/push the reviewed A7 test increment,then scope the authorized Host indexing/read boundary before dependent App search UI."
     }
   ],
   "tracks": [
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Ledger, live-story and worktree persistence are accepted. Last complete Store250 is historical; later hand-over Store/Git42 and both reviews pass. Same-store memory, release snapshot and portable acceptance remain.",
+      "summary": "Core/live/worktree/hand-over and A7 same-store capability are accepted in recorded scopes. A7 current2/build/replay/433pins and both final audits pass; production unchanged. Release snapshot/portable/repeatability remain.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "B9 Store/Git42 and final Host104 foundation checks pass both reviews; later C21 Host140 is separately scoped. Last complete Store250 is pre-handover, not a current whole-suite claim.",
-        "design": "Fixed parameterized writes, immutable receipts/revision history and trusted quiescent Git-policy restrictions remain. Memory/release integration is still required.",
-        "report": "reviews/2026-11-18-handover.md"
+        "correctness": "A7 accepted after both final audits:2unique current Store cases,clean solution build,authored replay and433 stablepins; all3 headline witnesses/heads/canonical bytes unchanged through removal/rebuild.",
+        "design": "One focused test reuses unchanged G adapter/fixtures and caller driver/process; controlled vectors,scoped projection removal,borrowed lifetime and owned cleanup are explicit. No production/framework/model changes.",
+        "report": "reviews/2026-11-19-memory-coexistence.md"
       },
       "tasks": [
         {
@@ -272,10 +272,14 @@
         {
           "id": "A7",
           "title": "Verify memory integration on the same Relate store",
-          "status": "planned",
-          "detail": "Later memory-stage acceptance with G; the release snapshot is separately tracked as A9.",
+          "status": "done",
+          "detail": "Accepted test-only capability:all3 headline queries incl exact recipients,nonemptyheads,pagedcanonical/rawJSON remain unchanged before/during/after memory removal+rebuild on one driver. Current2/0/0,build0W/E32.28s,replay0,433stablepins,bothfinalaudits. Whole A/memory/Hostindex/UI remains open.",
           "phase": "collaboration",
-          "evidence": [],
+          "evidence": [
+            "tracks/A-memory-coexistence.md",
+            "reviews/2026-11-19-memory-coexistence.md",
+            "reviews/2026-11-18-memory-foundation.md"
+          ],
           "dependsOn": [
             "G1",
             "G2"
@@ -1512,6 +1516,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "A7 same-store capability accepted by both final audits",
+      "detail": "Root31566 terminal0:2/0/0,solutionbuild0W/E32.28s,authored21/noUIreplay0,originalchildabsent,433stablepins. Exact3test-onlyscope unchanged; all3queries/heads/canonical data survive projection removal/rebuild,borrowedresources survive. Commit/push precedes G3; wholememory/A/portable/UI/release remain open."
+    },
+    {
+      "title": "A7 previous Store work preserved; focused test implementation active",
+      "detail": "Nine acceptedB9paths/hashverified and preserved in targetedstash86787e0c;oldbranch/sixstashes/evidenceretained. Cleancoexistencebranch starts5288ada. Test/reference-only scope verifiesall3queries/heads/canonical invariance before/during/afterprojectionremoval/rebuild;no production ormodelchanges."
+    },
+    {
+      "title": "5288ada pushed; A7 same-store capability verification starts",
+      "detail": "G1/G2 foundation commit/push completes before next package. A7 fills the explicit all3-query/recipient invariance proof around memory bootstrap/removal/rebuild on one driver,using controlled embeddings and unchanged G code. Store owner preserves9acceptedB9paths first. No new production code/model/Host-UI pipeline starts."
+    },
     {
       "title": "G1/G2 memory foundation accepted by both final audits",
       "detail": "Current47/build/replay/432pins and actualqualifier930BC422/46runtimepins pass both independent reviews. Two natural-language queries return exact first canonical sources; ledger/heads byteidentical,5localops,positive cleanup. Foundationonly; G3/A7/D8/wholememoryphase/portable/native/manual/release stay open. Reviewedcommit/push precedes A7 verification."
@@ -4265,7 +4281,7 @@
       "title": "Memory layer",
       "state": "active",
       "tracks": "A / D / G",
-      "reason": "G1/G2 foundation accepted withboth final audits,47/build/replay/actual local retrieval. Whole memory phase stays active:after reviewedcommit/push,verify A7 gate,then authorized Host indexing and G4/D8 UI/rebuild acceptance. Presence waits.",
+      "reason": "G1/G2 and A7 accepted with both final audits/currenttests/integration. Next after A7commit/push:G3 authorized Host indexing,then G4/D8 source-backed query UI/rebuild acceptance. Whole memory phase and Presence remain gated.",
       "dependsOn": [
         "handover"
       ]

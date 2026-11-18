@@ -14,6 +14,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <ProjectReference Include="../../src/Constellate.Store.Relate/Constellate.Store.Relate.csproj" />
+    <ProjectReference Include="../../src/Constellate.Memory/Constellate.Memory.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />

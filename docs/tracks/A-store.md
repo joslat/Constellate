@@ -2,11 +2,12 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: reviewed/integrated store increment,31 real Relate tests and real host/replay integration.
-Ten operations, durable identity/receipts, revision history, stale/provenance queries and Markdown
-projection are implemented. Later live persistence/recovery and shared-store integrations remain
-open. An earlier Windows native readback incident remains unexplained; green reruns and bounded
-diagnostics are not a claimed native fix. Use the existing track/store worktree.
+Status: core ledger, actual live persistence/recovery, worktree and hand-over persistence are
+accepted within their recorded scopes. Last complete Store250 is historical; later scoped checks
+have separate evidence. After G1/G2 at5288ada, [A7 same-store verification](A-memory-coexistence.md)
+passes2 current cases/build/replay and both final audits. Release snapshot/portable/repeatability work remains. Earlier native startup/readback
+refusals remain unexplained; later passes do not establish their causes. Preserve prior worktree
+state and use the new track/memory-coexistence branch in the existing Store worktree.
 Follow [execution-rules.md](../execution-rules.md), including independent correctness/design review,
 and use [track-increments.md](../track-increments.md) to bound the active milestone slice.
 
