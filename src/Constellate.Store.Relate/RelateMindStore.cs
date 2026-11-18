@@ -126,6 +126,8 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
         // Run/member ownership is current authorization, including access to an old receipt.
         if (context.CanProject(observed) && IsRunObservation(observed))
             await ValidateRunAccessAsync(tx, observed, context);
+        var worktree = observed.Kind == SceneKind.WorktreeObserved && context.CanProject(observed);
+        var hasWorktree = worktree && await ValidateWorktreeAccessAsync(tx, observed, context);
         var previous = await Rows(tx, "MATCH (e:SceneEvent {workspace:$workspace,sourceId:$source}) RETURN e", new { workspace = options.Workspace, source = observed.SourceId });
         var content = SceneEventJson.CanonicalContent(observed, context.NormalizedHow);
         if (previous.Count != 0)
@@ -135,6 +137,8 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
                 throw Error(MindStoreError.Forbidden, "Event identity belongs to a different source owner.");
             if (node["projection"].As<string>() == "applied" && !context.CanProject(observed))
                 throw Error(MindStoreError.Forbidden, "Current source capabilities cannot access this projected receipt.");
+            if (worktree && node["projection"].As<string>() == "applied" && !hasWorktree)
+                throw Error(MindStoreError.DataIntegrityError, "Applied checkout observation lost its association.");
             if (options.Replay && node["seq"].As<long>() != observed.Seq)
                 throw Error(MindStoreError.Conflict, "Replay identity cannot change its preserved sequence.");
             if (node["content"].As<string>() != content)
