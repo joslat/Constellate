@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "41d950bfa345f598cdcf63df439a6c62b5474901dc29e5059cf7a7afb715e75b",
-  "updatedAt": "2026-11-18T06:10:13.1240300+00:00",
+  "sourceFingerprint": "f7a809c4405580742b63975ab60ab28cc4c6e8f16c002892a2cdc9a09f675624",
+  "updatedAt": "2026-11-18T06:25:42.2249510+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Fresh actual cohort2 running on reviewed read-back repair.",
-  "summary": "The repaired build is reviewed, verified and pushed. Root30961 opens fresh state with zero initial model starts, then explicitly requests actual importer/control generation on Sonnet-low. Source execution and genuine composer input stay behind their pauses. The first failed attempt remains retained; LIVE is open.",
+  "headline": "Actual recovery passes24/24; precise prospective scenario defined.",
+  "summary": "Actual cohort2 captures both native files, runs inspected source and recovers24/24 correctly with positive closure. The initial words allowed a safe next-index cursor. This valid non-story is retained. Independent reviews support a prospective inclusive-row-ID scenario with an explicitly unsafe seed; no new inference before its source/review/verification gates.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -143,7 +143,7 @@
     {
       "task": "B8",
       "title": "Complete the actual first-Claude four-session checkpoint loop",
-      "reason": "Sync the reviewed prompt repair, open one fresh actual cohort, verify zero model starts, then explicitly generate and inspect actual importer/control before local execution."
+      "reason": "Implement the prospectively recorded row-ID scenario inputs and exact admission checks, preserving the valid24 result; review and verify before one fresh bounded actual outcome."
     },
     {
       "task": "C12",
@@ -395,13 +395,14 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "Actualattempt2 Root30961 live onbcf0e45: positiveReady0starts/0results thenexplicitstart. Await actualsourceinspection; no sourceexecution/humanwords. Scoped187/fullbaseline1984 accepted, original45276failure retained.",
+          "detail": "Actual2 verifiedvalid24/24/noMissing/payloadcorrect/2nativewriters/positiveclose; noProposer/human/Fixer. Oldscenarioambiguityretained. Prospectiveinclusive-row-ID scenario preregistered/reviewedconcept; narrowAppimplementation+gates next. LIVEopen.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
             "reviews/2026-11-18-actual-claude-cohort.md",
             "reviews/2026-11-18-native-process-repeatability.md",
-            "tracks/C-bootstrap-readback-repair.md"
+            "tracks/C-bootstrap-readback-repair.md",
+            "tracks/B-inclusive-checkpoint-scenario.md"
           ],
           "dependsOn": [
             "B6",
@@ -1222,6 +1223,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Actual24/24 preserved; prospective scenario specified",
+      "detail": "Root30961terminal1non-story/checkPassed24, wholeCloseConfirmedtrue. Nativebytesmatch2artifacts/330source+101binariesstable. Source/independentreviews identifycursorambiguity; newexplicitfaultyseed andneutralrow-ID API are preregistered before code/inference."
+    },
     {
       "title": "Fresh actual cohort2 explicitly started",
       "detail": "Reviewedd4b73da pushed. Root30961 opensReady/0starts/0results/UIfalse thenpublishesonecurrentstartcommand. Sourcebcf0e45 carriesverifiedpromptrepair; no measuredstory/humanapprovalclaim."

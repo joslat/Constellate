@@ -459,3 +459,31 @@ publishes only the current nonce-bound01-start command. Importer/control generat
 on Sonnet-low; no source execution or human approval text is acknowledged. The same original
 owner must remain across later source/genuine-human pauses. Failed45276 remains unchanged.
 No new model success/compliance, measured recovery or whole LIVE acceptance is yet claimed.
+## Actual attempt2: verified valid24-row non-story
+
+Root original30961 is TERMINAL1 for the prescribed story; its actual recovery CHECK PASSES.
+At fixed row17/Before, the inspected912-byte native importer recovers24of24 with no missing
+rows,duplicates or incorrect payloads, cursor24 and control summary rows=24; first=1; last=24.
+Interrupted/resumed exits are17/0. Receipt, canonical and projection confirmations are true.
+No failed-check Proposer, genuine human approval or Fixer runs; the driver correctly stops at
+this valid non-story result. It is not relabelled a23-row failure or complete LIVE story.
+
+Both actual writers return successful native results, one rule packet and one write each,
+positive original CLI/pipe closure and bridge disposal ACKtrue. Root independently matches
+each native Write content byte-for-byte to its captured original artifact (912/551bytes).
+All330source bytes and101launch binaries remain unchanged. The whole original owner closes
+positively: CloseConfirmedtrue,command handles closed/validated,WasUncertainfalse; reported
+Relate/interrupted/resumed child IDs are absent. Native turn IDs/tail completeness stay unreported.
+Verified private record actual-story-v2/verified-nonstory.json,
+SHA939D8F5A4C687C7D2FE207620E50207B4C5F117D1617EF57F01A3504A19B339C.
+All source/raw/check evidence stays private. The valid24 result and failed45276 remain immutable.
+
+Read-only independent source/semantic reviews agree: the old live words and ABI permitted a
+safe next-index cursor. The actual importer saves i before a row, commits i+1 with the row and
+resumes at i; row17 is safely replayed. This is valid old-scenario behavior, not model
+noncompliance or a broken evaluator. The intended canonical fixture uses inclusive row IDs.
+The [prospective scenario amendment](../tracks/B-inclusive-checkpoint-scenario.md) makes that
+ontology and deliberately unsafe seed policy explicit before new inference. It is a material
+experiment replan, not a repair/reclassification of actual2 or a naturally discovered model bug.
+No new source/inference occurs until the bounded amendment is implemented, frozen, independently
+reviewed and verified; one fresh outcome will be retained with the same non-story stop.
