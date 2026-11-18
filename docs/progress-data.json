@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "d035fc1850c0a47ea17c52b603bd4226ff45c160d4a1dc3b432501f63ad1e4e0",
-  "updatedAt": "2026-11-18T05:59:54.6002750+00:00",
+  "sourceFingerprint": "2f5992f2d7a508182c52a7bf58f237c625fe803608ab181e6348ebc1e184ae33",
+  "updatedAt": "2026-11-18T06:02:38.5325815+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Read-back repair focused6 passes; scoped integration next.",
-  "summary": "The repaired prompt passes all six focused cases, including both real-Host initial-assumption/readback journeys. Exact reviewed source is integrated. Next: Hooks154 plus relevant App33, whole Release build, zero-model startup and authored replay. Fullbaseline1984 and failed actualattempt1 remain distinct; no new model run yet.",
+  "headline": "Read-back repair integration running: Hooks154 plus App33.",
+  "summary": "Both final protocol-pin reviews close. Root24253 now verifies the repaired source with a whole Release build, full recorder suite,33 relevant App cases, zero-model startup and authored replay. This187-case scope is separate from the accepted1984 full baseline. Actual attempt1 remains failed; no new model inference yet.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -395,7 +395,7 @@
           "id": "B8",
           "title": "Complete four-chat live checkpoint loop",
           "status": "active",
-          "detail": "Reviewed74fb7098 repair integrated after6/6focused pass; bothrealHostfreshreadbacks nowpass. Scoped187/build/startup/replay/330hash audit next. Actual45276failed; newmodelcompliance unproved.",
+          "detail": "Root24253 active onbcf0e45: scopedHooks154+App33/build/startup/replay/330hash proof. Focused6 passed, bothsource andpinreviewsclosed. Actual45276failed retained; no newmodelyet.",
           "phase": "live",
           "evidence": [
             "tracks/B-actual-claude-cohort.md",
@@ -1222,6 +1222,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Scoped read-back integration started",
+      "detail": "Root24253 retainssoleoriginal atbcf0e45. FullHooks154+relevantApp33/build/startup/authoredreplay with330anchoredsources; notwhole1986. Actual45276failure and1984fullbaseline remainretained."
+    },
     {
       "title": "Read-back repair focused6 passes and integrates",
       "detail": "Owner59082terminal0/build0warnings/errors;6/6includingrealHostpositives. Rootintegratesexact2reviewedfiles; scoped187/wholebuild/startup/replay next. Actualfailed45276 retained."

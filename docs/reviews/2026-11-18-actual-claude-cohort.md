@@ -401,3 +401,22 @@ zero-model startup and authored replay, with330anchored source paths and strict 
 Final commit/manifest/runner/source/case-name pins must be filled and rechecked before launch.
 The last whole-solution baseline is still1984 ated30065;1986 is an unrun expectation.
 Actual45276 stays failed/uncertain; prompt compliance and the real story remain unproved.
+## Scoped integrated verification started
+
+Both final pin-only reviews close without findings; reversing substitutions reproduces the
+reviewed drafts exactly. Main sourcebcf0e450cd8ff241372b542044f67328ddc2a72a is clean at
+launch and all330current source bytes match the prior full baseline plus exactly2reviewed files.
+Approved source manifest7CDD4183C54D85BB7DEE0BC2506472A571B76DD3272626A420CC2C86547925AE;
+runnerDA9EAC62F6AFAEB0F2BE8DD1C7C6D5FA333E1D59836818E299A4701364394E24;
+verifier2628D8ECC69FC5FE99E6F3CEAA6670A1E5279FBC0E939BACD0909780636FCCDC.
+
+Root starts and retains sole original24253 with:
+& ./.relate/actual-claude-cohort/integrated-readback-v1/run-scoped.ps1
+
+Its six sequential stages are initial cached offline restore, whole Release build, zero-model
+startup, full Hooks154, relevant App33 and authored replay. No CLI scheduling/deadline/retry
+override, actual model or native UI. The final verifier requires all187individual Passed and
+complete identity linkage, all152unchanged legacy Hooks cases plus2exact new cases, exact33
+App cases from the prior full suite,330unchanged anchored source copies/current inventory,
+and positive startup/replay facts. These are scoped results; full1984baseline remains separate.
+Root alone polls24253 through terminal. New actual inference is still unauthorized.
