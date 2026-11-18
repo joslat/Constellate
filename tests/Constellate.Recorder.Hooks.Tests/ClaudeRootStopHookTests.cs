@@ -144,6 +144,29 @@ public sealed class ClaudeRootStopHookTests
         Assert.Single(Directory.GetFiles(fixture.Path)); // No delivery journal or resend queue is authored by this adapter.
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CancellationAtCompletedResponseEofCannotAcceptOrPublishValidJson(bool cli)
+    {
+        using var fixture = new PrivateFixture(); var config = await Configuration(fixture.Path); var calls = 0;
+        using var cancellation = new CancellationTokenSource();
+        using var responseStream = new CancelAtEofStream("{}"u8.ToArray(), cancellation);
+        using var handler = new FakeHandler((_, _) =>
+        { calls++; return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(responseStream) }); });
+        using var client = new HttpClient(handler); using var stdout = new StringWriter(); using var stderr = new StringWriter();
+        await using var input = Native(fixture.Path);
+        if (cli)
+        {
+            var original = Program.RunAsync(["claude-root-stop-hook", "--config", config], input, stderr, cancellation.Token, stdout, client);
+            Assert.Equal(1, await original); Assert.True(original.IsCompletedSuccessfully);
+            Assert.Equal("", stdout.ToString()); Assert.Equal("claude_root_stop_unconfirmed" + Environment.NewLine, stderr.ToString());
+        }
+        else await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new ClaudeRootStopHook(Binding(fixture.Path)).HandleAsync(input, client, cancellation.Token));
+        Assert.True(responseStream.EofReturned); Assert.True(responseStream.Disposed); Assert.Equal(1, calls);
+        Assert.Single(Directory.GetFiles(fixture.Path)); // No resend queue or invented delivery after the original response settles.
+    }
+
     [Fact]
     public async Task PrivateExecOverlayHasOnlyRootStopAndNoObserverCredentialInArgumentsOrEnvironment()
     {
@@ -232,6 +255,18 @@ public sealed class ClaudeRootStopHookTests
     }
     private sealed class FakeHandler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send) : HttpMessageHandler
     { protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) => send(request, cancellationToken); }
+    private sealed class CancelAtEofStream(byte[] bytes, CancellationTokenSource cancellation) : MemoryStream(bytes)
+    {
+        public bool EofReturned { get; private set; }
+        public bool Disposed { get; private set; }
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            var count = await base.ReadAsync(buffer, cancellationToken);
+            if (count == 0) { EofReturned = true; cancellation.Cancel(); }
+            return count; // Completed EOF deliberately returns despite cancellation, as an external stream may.
+        }
+        protected override void Dispose(bool disposing) { Disposed = true; base.Dispose(disposing); }
+    }
     private sealed class PrivateFixture : IDisposable
     {
         public string Path { get; } = System.IO.Path.Combine(AppContext.BaseDirectory, "root-stop-$-'[controlled]-" + Guid.NewGuid().ToString("N"));

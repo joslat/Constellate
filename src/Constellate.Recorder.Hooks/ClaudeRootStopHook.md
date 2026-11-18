@@ -78,7 +78,7 @@ Full Hooks verification follows because executable dispatch is shared. Actual pr
 root callbacks, real MCP replacement receipt correlation, two-root qualification, GUI and new
 platform acceptance are not established by these controlled tests.
 
-Final shared-dispatch verification:
+Pre-cancellation-fix shared-dispatch verification:
 
 ```powershell
 dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj -c Release --no-build --no-restore -m:1 --logger 'console;verbosity=normal' --logger 'trx;LogFileName=full.trx' --results-directory .relate/root-stop-adapter --blame-hang-timeout 5m --blame-hang-dump-type none
@@ -89,3 +89,22 @@ Git/Host/Relate, owned synthetic CLI/bridge/helper and legacy checkpoint lifetim
 All four C# source/test hashes remain equal before/after the run. The native test lease is
 released after original terminal. No real provider/native harness/model/GUI was launched.
 The final Git freeze normalizes text line endings to repository LF only; no behavior changed.
+
+## Completed-EOF cancellation repair
+
+A controlled response stream can return valid bytes and cancel the caller while returning
+completed EOF. The helper now rechecks its linked observation token after the response read,
+and the CLI rechecks its caller token immediately before publishing validated JSON. Neither
+check replaces the original request or its response disposal; cancellation still produces only
+the fixed failure, empty stdout, one request and no resend or journal.
+
+The two new direct-helper/CLI cases failed against the prior code: no cancellation exception
+and exit0 respectively. Original34324 terminal1 retained2failed/0passed; its build had0warnings
+and0errors,7.08s. Results/source/managed outputs remain under ignored
+`.relate/root-stop-eof-cancellation/red.*` and its private evidence subdirectories.
+
+The same Release build and RootStop/Subagent filter above then passed83/0/0 (44 RootStop plus39
+legacy Subagent cases),2.1381s, with0build warnings/errors,2.75s. The exact repository-LF C#
+source/test bytes were saved before that build and remained equal after terminal. The full249
+result above predates this repair; the new whole Hooks inventory is251 and was not rerun here.
+No real provider/native harness/model/GUI was launched.

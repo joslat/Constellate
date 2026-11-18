@@ -61,7 +61,9 @@ public sealed class ClaudeRootStopHook
         using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
         if (response.StatusCode != HttpStatusCode.OK) throw Invalid();
         await using var stream = await response.Content.ReadAsStreamAsync(deadline.Token);
-        return ValidateResponse(await ClaudeSubagentHook.ReadBoundedAsync(stream, deadline.Token), active.GetBoolean());
+        var responseBytes = await ClaudeSubagentHook.ReadBoundedAsync(stream, deadline.Token);
+        deadline.Token.ThrowIfCancellationRequested();
+        return ValidateResponse(responseBytes, active.GetBoolean());
     }
 
     private static string ValidateResponse(byte[] bytes, bool recursive)

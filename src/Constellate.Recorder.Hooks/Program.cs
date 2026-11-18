@@ -17,6 +17,7 @@ internal static class Program
                 if (args is not ["claude-root-stop-hook", "--config", _]) throw ClaudeRootStopHook.Invalid();
                 var hook = await ClaudeRootStopHookLaunch.OpenAsync(args[2], ct);
                 var result = stopClient is null ? await hook.HandleAsync(input, ct) : await hook.HandleAsync(input, stopClient, ct);
+                ct.ThrowIfCancellationRequested();
                 await (output ?? Console.Out).WriteLineAsync(result); return 0;
             }
             catch (Exception exception) when (exception is not OutOfMemoryException and not StackOverflowException)
