@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "a8dcdf6172b8e68ea2580907bf9755f70e8e70e1d56a62d30fbc812c6761440e",
-  "updatedAt": "2026-11-18T00:04:03.8177155+00:00",
+  "sourceFingerprint": "7a87825bdba54d4545e280156a0a2de731470bb09eea55eaa65a8abb4fadc9ac",
+  "updatedAt": "2026-11-18T00:14:01.8980386+00:00",
   "timezone": "Europe/Zurich",
   "headline": "C15 active: Claude lifecycle and exact source capture.",
-  "summary": "Goal active; original91238 remains live with ten suites1742passes and Store Git-discovery cancellations under the unchanged5second budget. C15 acceptance is withheld; no final Store/replay verdict or actual cohort. All52 Store paths match the previous pass; earlier14 overlapping test intervals do not establish causality. The private serial diagnostic closes both reviews after cleanup/logging repairs atBA2CCE8E; it remains unrun pending original settlement. App344/helper152/actual983byte writer proofs stay separately scoped.",
+  "summary": "Goal active; combined91238 terminal1:1902passed/55failed/0skipped, all failures in Store160/55/0;323hashes stable. Replay not run; C15 acceptance withheld. Later isolated1/0/0 and same-subset default2/0/0 versus serial2/0/0 do not reproduce failure or justify a cap. Raw native-control observation failed but has instrumented/CLR confounds; minimal actual-method net10 probe is source-only. No product deadline/assertion change or actual cohort. Last full green1933 stays separately scoped.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -652,7 +652,7 @@
           "id": "C15",
           "title": "Record Claude Code lifecycle, tools and exact source",
           "status": "active",
-          "detail": "Combined Main6fefdae original91238 remains active: restore/build/zero-modelstartup0,10suites1742passes; Store Git-discovery cancellations with no final verdict. All52 Store paths match the previous pass; concurrency/load cause is unproved. Private diagnostic BA2CCE8E closes both reviews after ownership/logging fixes; it remains unrun pending original settlement. Reversible scheduling experiment recorded, no permanent cap selected. Product deadline/assertions unchanged; actual cohort waits C15 acceptance.",
+          "detail": "Combined Main6fefdae original91238 terminal1:1902/55/0 across11suites;Store160/55/0;323hashes unchanged;restore/build/startup0;replay not run. All52Store paths match prior pass. Diagnostic89377 native-control deadline before Git, originals settle; later affected test passes1/0/0 isolated3s. Cause remains unproved; no cap/deadline/assertion change. C15 stays open and actual cohort waits acceptance; App344/helper152/actual983byte proofs remain separate.",
           "phase": "live",
           "evidence": [
             "tracks/C-standard-cli-qualification.md",
@@ -1225,6 +1225,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "Same-subset scheduling comparison does not reproduce failure",
+      "detail": "Original5977 terminal0; identical2cases pass default35s/peak2 test intervals and serialized42s/peak1. Root parses outcomes/identity/intervals and323stablehashes. No cap selected. Separate same-pwsh query reportsPS7.7/.NET11 versus productnet10; raw probe metadata precedes drains and canceled0byte reads do not establishEOF/lifetime. Minimal private actual-methodnet10 probe prepared for review; no new product change."
+    },
+    {
+      "title": "Combined failure retained; native control and isolation measured",
+      "detail": "Original91238 terminal1:11suites1902Passed55Failed0other;Store160/55/0 in31m2s;323pre/post/currenthashes stable. Final failures51productionGit,1fixtureGit cancellation,3cleanupIOExceptions with unknown holder/masked-body risk. No replay. Reviewed89377 native-control deadline5.116s/Start262ms/empty pipes/exit0/originalssettled; noGitcommands ran, exit1601 invalid. Later exact affected test passes1/0/0 isolated3s. No cause/cap or acceptance inferred."
+    },
     {
       "title": "Both diagnostic review findings close",
       "detail": "Private source BA2CCE8E retains the same Process/Trace/CTS and original tasks through final settlement; nonthrowing trace and isolated pipe-close failures cannot bypass cleanup or produce success. Both independent re-reviews report no remaining required findings. Script remains unrun while original91238 is live. Serial/default scheduling commands are proposals only; no permanent cap or product change."

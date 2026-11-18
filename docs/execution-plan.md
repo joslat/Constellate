@@ -14,18 +14,33 @@ native frames,one correlated delivery/Applied file and positively owned CLI/brid
 Root inspects the bytes; source behavior is NOT executed and the Mind setup is explicitly synthetic.
 This does not prove the following actual four-session/human story. Historical failures stay retained.
 
-Root original91238 now verifies combined Main6fefdae: isolated offline cached restore, Release
-build0warnings/errors and real-native-path ZERO-model headless startup all exit0. Startup has
-zero canonical starts, null SDK facts and confirmed owner disposal. Complete solution tests are
-active on323 frozen product/config paths. Ten suites have1742 individual passes, but Store now
-reports Git-discovery cancellations under the unchanged five-second budget; no final Store
-verdict exists. C15 acceptance is withheld and authored replay will run only if tests pass.
-Root retains the original operation. Read-only comparison finds all52 Store product/test/config
-paths unchanged from the previous passing run, and14 overlapping Store test intervals in that
-earlier run. Neither fact establishes the current cause. The private serial timing diagnostic
-now closes both independent source reviews after ownership/logging repairs atBA2CCE8E; it is
-unrun and waits for the original to settle. A reversible same-subset scheduling comparison is
-recorded as an experiment, with no permanent cap selected.
+Root original91238 is TERMINAL exit1 on combined Main6fefdae: offline cached restore, Release
+build0warnings/errors and real-native-path ZERO-model headless startup exit0. Startup has zero
+canonical starts, null SDK facts and confirmed owner disposal. All11 suites finish1902passed/
+55failed/0skipped: Store160/55/0; the other ten1742/0/0. All323 pre/post/current source hashes
+agree. Authored replay did NOT run after test failure. C15 acceptance remains withheld.
+
+Final Store failures are51 production Git-discovery cancellations, one fixture Git-init
+cancellation and three directory-in-use fixture cleanup errors; cleanup can mask an earlier
+body failure, and holder identities are unreported. All52 Store source/config paths match the
+previous pass. Prior and current Store TRX each show at most14 overlapping test intervals,
+which neither measure process counts nor establish causality.
+
+Both reviews close the private diagnostic repairs atBA2CCE8E. Its sole execution89377 is now
+terminal1: the first fixed native cmd control reaches the five-second deadline before Git setup;
+all original tasks settle, the child confirms exited0 and no stop is requested. Its reported
+1601 exit timestamp is invalid evidence of real exit time. A subsequent unchanged affected
+test passes1/0/0 in isolation (3seconds). That changed condition does not explain the original
+run. A reversible same-subset scheduling comparison remains an experiment; no cap, product
+deadline or assertion changed.
+
+The same two-case .NET10 subset now passes both default (35seconds, peak2 overlapping test
+intervals) and serialized (42seconds, peak1) conditions, original5977 terminal0. Root verifies
+the identical selected cases and all323 frozen hashes. No scheduling failure is reproduced.
+A separate same-pwsh-executable query reports PowerShell7.7/.NET11; the original raw diagnostic
+did not stamp its CLR, and also reads process metadata before starting drains. Its canceled
+zero-byte reads do not establish EOF or actual child lifetime. A minimal private .NET10 probe
+of the actual frozen production method is being prepared for review; no product fix is inferred.
 See the [capture record](reviews/2026-11-17-claude-capture.md).
 
 **Latest complete integrated Windows checkpoint:1933/0/0 at1011011.** Original97998 is terminal
@@ -33,7 +48,7 @@ exit0: clean Release build,11unique suites, every individual result Passed,313 p
 tracked product/config hashes unchanged, and authored replay21events/24rows/exact words/provenance
 with UiInitialized=false. Reported replay child75232 is absent. The newer App344/Hook152 component
 suites and actual983-byte writer qualification have separate frozen-source evidence and are NOT
-added to1933. The current combined91238 verdict is pending. Memory1 remains scaffold
+added to1933. The newer combined91238 result fails1902/55/0 and does not replace that green baseline. Memory1 remains scaffold
 coverage. Current native macOS/Linux, full B7, actual human/live story and native/manual UI remain open.
 
 **B10 Windows startup/reopen acceptance is verified.** Main969c687 integrates the reviewed
@@ -115,7 +130,7 @@ work. Test counts are evidence of exercised cases, not a completion percentage.
 | Standard-model CLI qualification | C14 accepted: both actual Mind reads, both reviews, Main build/Hooks73/replay | Preserve scoped evidence |
 | Windows startup/reopen B10 | Accepted at969c687: all12R8, both reviews, fullWindows1766/0/0/build/replay/297stable hashes | C15 is now eligible; preserve the Windows-only scope |
 | Full portable startup/reopen B7 | OPEN; earlier Unix1685/0 and hosted Windows refusal retained | Current native OS proof and explicit incident disposition before H6 release |
-| Claude capture/controller C15 | ACTIVE; reviewed App344/helper152 and actual983-byte writer qualification retained; combined Store Git timeouts prevent acceptance | Settle original91238, measure the Git failure, repair the cause and complete integrated checks/replay with final audits |
+| Claude capture/controller C15 | ACTIVE; reviewed App344/helper152 and actual983-byte writer qualification retained; combined1902/55/0 prevents acceptance | Diagnose native/Git completion and fixture cleanup; isolated1pass does not close the counterexample; complete integrated checks/replay and final audits |
 | Actual first-harness story | Planned joint A6/B8/C8/D6/E6 cohort AFTER C15 technical acceptance, within the same live phase | Genuine composer approval,23-to-24 checks,control,stalequery,provenance and saved actual story; H3 also retains frozen-recording duties |
 | Copilot capture / budget comparison | C7 quota failure and F8 independent-reference gap retained | Later Copilot attachment/claim evidence; not the first-Claude gate |
 

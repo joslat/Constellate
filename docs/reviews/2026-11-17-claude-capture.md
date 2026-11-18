@@ -572,3 +572,56 @@ default and explicitly serialized arms. Reversible VSTest command settings follo
 assertion or product deadline changes. Serial1 is an experimental control, not a selected cap.
 One later pass cannot explain the original interval, and one default-fail/serial-pass pair remains
 temporally confounded. Original91238 still owns the runtime slot; these commands are unrun.
+
+### Terminal combined failure and first measured follow-up
+
+Original91238 is terminal exit1. Root's verify-failure.ps1 independently parses every individual
+outcome and counters in all11 unique expected suites:1902Passed/55Failed/0other. Store is160/55/0
+in31m2s; other suites total1742Passed. All323 before/after/current product/config hashes match.
+Restore/build/zero-model startup exit0; authored replay does NOT run after tests fail. The
+passing-only verifier is not used to relabel this result green. Verified-failure.json and the
+original logs/TRX/source copies remain in integrated-claude-v1; C15 acceptance is withheld.
+
+The final source/evidence audit classifies51 failures with explicit production
+GitWorkspaceDiscovery.GitAsync stacks under its five-second budget, one TaskCanceledException
+in the fixture's ten-second git-init wait before Relate startup, and three directory-in-use
+IOExceptions in SourceRepository.DisposeAsync:263. Those cleanup exceptions can mask an earlier
+body failure; holder identities are unreported, so they prove neither body success nor an owned
+Git leak. Current TRX maximum overlap is14 test intervals. The four non-production-Git failures
+end with4/4/4/3 overlapping intervals, so they are not confined to the peak. Native-process
+counts, resource pressure and historical hosted refusal causality remain unproved.
+
+After original settlement, Root runs the reviewed BA2CCE8E diagnostic once with native controls.
+Original89377 is terminal1; fresh private evidence is .relate/gdt-6231f264/report.json and TSV.
+Only00-native-control runs: absolute System32/cmd.exe /d /c exit0; no Git setup/read command runs.
+Start returns in262ms, the five-second deadline is notified at5052ms, empty stdout/stderr reads
+settle at5065ms and total command time is5116ms. Original exit observation cancels; final same-owner
+joining confirms child exited0, all originals settled, no stop request and no observation/log
+guard failure. Reported ExitUtc1601-01-01 is an invalid/sentinel time and cannot establish actual
+exit timing. This counterexample extends beyond Git/xUnit execution, but one control does not
+establish a global resource cause. Diagnostic instrumentation/PowerShell runtime differ from the
+production method, as already recorded.
+
+Root then runs the exact affected OnlyRootEngineFilesAreExcludedAndNestedCacheNamesCannotHideUnsupportedInput
+test in isolation from the unchanged Release binary, with --no-build --no-restore, its original
+assertions/budgets and the normal five-minute hang guard. The new current-user-only evidence
+leaf inherits the verified diagnostic parent's private ACL. This command is terminal0:
+1Passed/0Failed/0Skipped,3seconds, at .relate/gdt-6231f264/isolated-v1. Its changed isolated/later
+condition is not a disposition of the original55 failures. No permanent concurrency cap,
+product timeout increase, assertion weakening, model invocation or UI launch occurs.
+
+The same two existing cases now pass in both scheduling arms, original5977 terminal0: default
+2/0/0 in35seconds and explicit serialized2/0/0 in42seconds. Root parses both TRX files, confirms
+identical selected names, all individual Passed outcomes and peak2 versus1 overlapping test
+intervals;323 frozen hashes still agree. Evidence is verified-scheduling.json and the two
+subset leaves under gdt-6231f264. This is no reproduction and supplies no cap-selection evidence.
+
+A separate read-only query through the same pwsh executable reports PowerShell7.7.0,
+.NET11.0.0/targetv11.0/X64. This is not a runtime stamp from the original diagnostic; production
+test configuration targetsnet10. The instrumented probe also reads StartTime/MainModule metadata
+before creating drains/wait, unlike production. Its TSV has start-return282ms followed by
+deadline5052ms with no marker separating metadata overhead from async observation. Pipe events
+are canceled completion, not EOF. These confounds prevent assigning the failed control to the
+production method or establishing a child lifetime. A minimal private net10 console probe of the
+actual frozen ProcessAsync method is source-only and will be reviewed before execution. No
+product source or acceptance criterion changes; the combined55 counterexamples stay open.
