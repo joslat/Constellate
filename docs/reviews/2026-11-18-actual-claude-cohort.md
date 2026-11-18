@@ -951,3 +951,20 @@ findings close; author may plan the fixture repair only. No runtime evidence is 
 
 Root's unexecuted QA draft binds the five source amendments/168+34 counts; provisional protocol
 reviews remain separately recorded and final pins depend on corrected source/focused results.
+Both full13c source reviews finish with exactly the same one required Medium fixture finding and no other required findings. Production read-order/routing and five-file202-case QA remain clear pending the repaired test hash. Root authorizes only ClaudeRoleTests.cs fixture reordering to one launch/private parent; no containment change, extra helper API, test-count or other source changes. New freeze and both quick re-reviews gate the first build/test; no runtime/model is granted.
+
+## Fixture containment finding closed; first focused14 granted
+
+Owner freezes fixture-only a2ffb9b101f27953162e6ee53cd3692c4b4622f8, one file6additions/
+5deletions, clean. It computes controlled metadata, opens Host fixture, creates ONE launch
+configuration, writes failed-input beneath that exact PrivateParent and reuses the same options.
+Both independent re-reviews close the required Medium; no other required findings remain.
+RoleTests6D6D53880A9318304D708D8EA5D6D24A8E8FE9F6618C2505D47E7565E091D348;
+other four source hashes, containment, production and14/168/202/330counts are unchanged.
+
+Root grants ONE fresh focused Release Hooks.Tests/no-restore build (assets are present), then
+only the13new observer permutations/negatives plus1controlled real-Host/ownedbridge candidate
+case. Use normal console, unique TRX, existing5-minute no-dump hang guard, no retries/restore/
+model/UI/extra cases. Author owns/polls the sole original runtime; Root never adopts it.
+Preserve first outcomes, five source pre/post/current/copies, full GUID/result linkages/counters
+and bounded managed outputs. Actual4 remains failed; no new actual-model grant.

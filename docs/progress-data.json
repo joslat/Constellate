@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "3611ed14942550e526ea9163365c64ac409db916b59fc36d6461e512331b11e4",
-  "updatedAt": "2026-11-18T07:52:23.7057439+00:00",
+  "sourceFingerprint": "c4d9be94737ad869045360a7347c3f6296db3493e1918fa3ec993581bfc8c3ee",
+  "updatedAt": "2026-11-18T07:56:06.8398763+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Source review caught fixture containment error; correction next.",
-  "summary": "Five-file recorder candidate13cdaa is frozen. Both reviewers found the new integration fixture uses two different private roots, so it cannot reach the intended flow. A fixture-only correction is planned; containment stays enforced. No build/test/model has run.",
+  "headline": "Fixture correction reviewed; focused14 verification granted.",
+  "summary": "Both reviewers closed the containment finding at a2ffb9b1; no required source findings remain. One focused Hook build/14-case run is granted on the corrected five-file source. The202-case integration remains gated; no actual model is authorized.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1225,6 +1225,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Fixture correction cleared; focused14 granted",
+      "detail": "a2ffb9b1/Role6D6D5388; oneprivateparent/containmentunchanged. Bothreviewsclose. Owneronlybuild+14 grant;202integration/modelremain gated."
+    },
     {
       "title": "Required fixture finding caught before execution",
       "detail": "Bothreviews: failed-inputunderRootA butlauncherusesRootB; containmentcorrectlyrefuses. Fixfixturewithoneparent; keep13cimmutableuntilremainingreviewscomplete. Expected202/full2003UNRUN."
