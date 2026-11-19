@@ -3,6 +3,7 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Shared/CliProcessCreation.cs" Link="Shared/CliProcessCreation.cs" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
     <ProjectReference Include="../Constellate.Contracts/Constellate.Contracts.csproj" />

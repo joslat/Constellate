@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "dfc91c4a67d60d7f4c7e2dfa85ce276d551b4f34f0a6a94cf750a7c0efee42bc",
-  "updatedAt": "2026-11-19T06:11:59.8977298+00:00",
+  "sourceFingerprint": "4c8e57c50d0f30301831aac8e853327260a64d79788da86fe569d66a4ab488c9",
+  "updatedAt": "2026-11-19T07:30:33.3284692+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Reviewed Store diagnostics accepted; native Linux matrix qualification is next.",
-  "summary": "Both final audits close the four-wrapper/current Windows Store component increment:295/0/0, cleanbuild, complete identity/name-multiset coverage and467source/4launch pins stable. Scoped13 and one exposed13contrast also pass, with no timeout reproduced. Integrate/pin reviewed diagnostics, then qualify Linux inside the same RC/B7 matrix. Failed WindowsRC1/RC2, unrunRC2replays and unknown repeatability remain separate/open; no fullB7/freeze/release claim.",
+  "headline": "Portability repair accepted by both audits; pinning the next native candidate.",
+  "summary": "Both final correctness/design audits close the bounded15-path CO3.1/App fixture repair. Native Linux bridge rows387/376/295 and App33 pass; Windows bridge full387/376/295 and corrected isolated1/affectedApp33 pass.469sourcepins stable; unchanged evidence reused and failed originals retained. Next pin reviewed commit with skipci, then complete native2838-case/11-suite qualification, separate71 preflight and both keyless replays. Same RC/B7 phase; historical Windows incidents/macOS/freeze/release remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -142,8 +142,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Pin reviewed diagnostics and qualify native Linux",
-      "reason": "Both component audits close. Commit/push reviewed source and carry exactcandidate into the existing pinned-image/Linux-filesystem protocol. Linux evidence fills only its matrix row; Windows repeatability/macOS/B7/freeze/release/H6 remainopen."
+      "title": "Pin reviewed repair and run complete native Linux candidate/replays",
+      "reason": "Required affected checks and both final audits now close. Qualify exact reviewed source across all2838 current cases,71 separate preflight and both keyless replays before native candidate acceptance; do not advance the feature phase."
     }
   ],
   "tracks": [
@@ -297,8 +297,8 @@
       "summary": "Core/live/worktree/hand-over backend is accepted. G3 memory indexing is now scoped in Host after G1/G2+A7 gates; production implementation pending. Portable B7/startup reliability and release remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Finaldiagnostic/component evidence audit CLOSED/no findings;295complete linked cases/pins verified",
-        "design": "Finaldiagnostic/component audit CLOSED; Linux is same-matrix work, unresolved Windows/release gates retained",
+        "correctness": "Bounded15-path repair accepted by final audit; full exact-candidate native matrix pending",
+        "design": "Final audit closed without findings; minimal shared identity and deterministic fixture corrections retain strict ownership/lifecycle boundaries",
         "report": "reviews/2026-11-19-release-candidate.md"
       },
       "tasks": [
@@ -372,7 +372,7 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "active",
-          "detail": "Diagnostic/component audit CLOSED atF646AEFE: currentStore295passes; thirteen-case baseline/contrast green, noFailureObs. Review verifies295IDs with293distinct truncated displaystrings/multisets intact. Pin reviewedcommit then nativeLinux samepackage. Windowswholefails retained; no repair/phaseadvance.",
+          "detail": "Both final audits ACCEPT bounded repair at15pathfreeze0F35. Linux/Windows bridge components and App fixture regressions verified; final469pinsE425stable. Pin reviewed candidate then all2838/11 native matrix+replays. Historical full failures and missing macOS/native release obligations preserved.",
           "phase": "release",
           "evidence": [
             "tracks/B-stable-reopen-acceptance.md",
@@ -1498,6 +1498,54 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both final audits accept portability repair",
+      "detail": "Actual Linux/Windows components, isolated RED→GREEN, affected33 and stable469pins verified. Reviewed candidate/fullnative matrix next; historical failed runs remain visible."
+    },
+    {
+      "title": "Affected App pool passes after isolated RED→GREEN",
+      "detail": "Corrected isolated1/0/0 and affectedWindows33/0/0,469stablepins. Bridge Linux/Windows components already verified. Final audit closes then reviewed candidate/fullnative matrix; no feature advance."
+    },
+    {
+      "title": "D15 isolated diagnostic exposes hidden assertion",
+      "detail": "Exact single Fact fails at Dispatcher.CheckAccess True on worker before entry, confirming initialization-sensitive test. Existing headless test attribute selected; no timeout increase or production change."
+    },
+    {
+      "title": "Windows bridge passes; affected App counterexample retained",
+      "detail": "Contracts387/Host376/Hooks295 exit0; App32/1 fails controlled-reader entry wait.469pins stable; inspect bounded cause and preserve initial failure."
+    },
+    {
+      "title": "Native bridge counterexamples pass on frozen repair",
+      "detail": "Contracts387/Host376/Hooks295 component cases pass on469stablepins; separate retained runner setup/display accounting failures do not become exit0. Windows component+App33 verification now active; no feature advance."
+    },
+    {
+      "title": "Corrected measured component-runner omission",
+      "detail": "Build0W/E; Contracts387pass; Host365/11 all explicit Pinnedbinaryrequired guards. Source469stable; first bridge counterexamples pass. No code/timeout changes; fresh verified-Relate Host/Recorder attempt running."
+    },
+    {
+      "title": "Native App33 repair accepted; bridge portability binding active",
+      "detail": "33/0/0 affected App cases,0W/E,467 stable pins and both audits. First Linux2783/24 and both Windows full-run failures retained. CO3.1 strict native identity reviewed before binding; same current phase."
+    },
+    {
+      "title": "Linuxoriginal complete; portability causes bounded",
+      "detail": "2783/24of2807/11suites, source/outputstable; ownedrunnerstopped. App pathsunderGit and cross-process Linuxcreationtickdrift identified; reviewsbeforeboundedrepair, no skip/fullacceptance."
+    },
+    {
+      "title": "Linux exposes allowance fixture path mismatch",
+      "detail": "Fixture61passes; D15/Presence Codex controls/readercalls fail. Paths shortTemp isWindowsonly while Linuxroot sitsunderGit; read-onlycheckassigned, no active-sourceedit."
+    },
+    {
+      "title": "Native Linux preflight71passes; fullsuite starts",
+      "detail": "Root77511 exact4eabdd9, all2807casesdiscovered/11suites, nativepreflight71/0/0/3.6683s. Fullworkload/replays/finalpins pending; Windowsfailedrows retained."
+    },
+    {
+      "title": "Native Linux build passes0warnings/errors",
+      "detail": "50.65s completebuild, Relate1.0.1 pinnedSHAverified. Pre-testlddfindsfontconfigmissing; installingonlyinsideownedrunner, no testpassclaim yet."
+    },
+    {
+      "title": "Pinned Linux runner restores exactcandidate",
+      "detail": "4eabdd9 cloned inownedLinuxvolume/app1654. OfficialSDKdigest/SDK10.0.403 verified; offlinefeed109afterPackageDownload correction/restorepass. NativeRelate/build setup active, no Linux testclaim."
+    },
     {
       "title": "Both current Storecomponent audits close",
       "detail": "295passing IDs/names verified with293distinct truncated displays, source/launch stable. Acceptedonlydiagnostic/component scope; reviewedcommit then independentLinuxmatrix, no Windowswholepass synthesized."

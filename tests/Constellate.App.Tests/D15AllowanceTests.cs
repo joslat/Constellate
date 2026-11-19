@@ -103,7 +103,7 @@ public sealed class D15AllowanceTests
         finally { held.TrySetResult(Codex(null)); window.Close(); await window.ConnectionShutdown; }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public async Task EveryPublishedSourceOriginalIsJoinedAndLateSuccessCannotPublishAfterOwnerClosure()
     {
         var sources = new[] { HarnessId.Copilot, HarnessId.ClaudeCode, HarnessId.Codex };
@@ -112,8 +112,12 @@ public sealed class D15AllowanceTests
         var releases = sources.ToDictionary(source => source, _ => new TaskCompletionSource<AllowanceReport>(TaskCreationOptions.RunContinuationsAsynchronously));
         await using var fixture = await Case.Open(async (source, directory, ct) =>
         {
-            Assert.False(Dispatcher.UIThread.CheckAccess()); Assert.Null(SynchronizationContext.Current);
-            Assert.True(Directory.Exists(directory));
+            try
+            {
+                Assert.False(Dispatcher.UIThread.CheckAccess()); Assert.Null(SynchronizationContext.Current);
+                Assert.True(Directory.Exists(directory));
+            }
+            catch (Exception error) { entered[source].TrySetException(error); throw; }
             using var registration = ct.Register(() => cancelled[source].TrySetResult()); entered[source].TrySetResult();
             return await releases[source].Task.ConfigureAwait(false); // Deliberately return success after cancellation.
         }, dispatch: action => action());

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Constellate.Contracts;
+using Constellate.Shared;
 using Xunit;
 
 namespace Constellate.Recorder.Hooks.Tests;
@@ -15,7 +16,7 @@ public sealed class ClaudeBridgeObserverTests
         var launch = await StandardCliLaunch.PrepareAsync(ClaudeCaptureTests.LaunchOptions("fail"));
         using var child = Process.Start(launch.StartInfo())!;
         var stdout = child.StandardOutput.ReadToEndAsync(); var stderr = child.StandardError.ReadToEndAsync();
-        var identity = new CliBridgeIdentity(Path.GetFileName(launch.Directory), child.Id, child.StartTime.ToUniversalTime().Ticks);
+        var identity = new CliBridgeIdentity(Path.GetFileName(launch.Directory), child.Id, CliProcessCreation.Read(child));
         var bound = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await Publish(launch.Directory, CliBridgeProtocol.StartFile, identity);
@@ -40,7 +41,7 @@ public sealed class ClaudeBridgeObserverTests
         var launch = await StandardCliLaunch.PrepareAsync(ClaudeCaptureTests.LaunchOptions("wait"));
         using var child = Process.Start(launch.StartInfo())!;
         var stdout = child.StandardOutput.ReadToEndAsync(); var stderr = child.StandardError.ReadToEndAsync();
-        var identity = new CliBridgeIdentity(Path.GetFileName(launch.Directory), child.Id, child.StartTime.ToUniversalTime().Ticks);
+        var identity = new CliBridgeIdentity(Path.GetFileName(launch.Directory), child.Id, CliProcessCreation.Read(child));
         await Publish(launch.Directory, CliBridgeProtocol.StartFile, identity);
         var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var bound = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -56,7 +57,14 @@ public sealed class ClaudeBridgeObserverTests
 
     [Theory]
     [InlineData("run")]
+    [InlineData("pid")]
     [InlineData("creation")]
+    [InlineData("version")]
+    [InlineData("platform")]
+    [InlineData("empty")]
+    [InlineData("oversized")]
+    [InlineData("legacy")]
+    [InlineData("stamp-type")]
     [InlineData("duplicate")]
     [InlineData("extra")]
     [InlineData("completion-identity")]
@@ -65,14 +73,25 @@ public sealed class ClaudeBridgeObserverTests
         var launch = await StandardCliLaunch.PrepareAsync(ClaudeCaptureTests.LaunchOptions("wait"));
         using var child = Process.Start(launch.StartInfo())!;
         var stdout = child.StandardOutput.ReadToEndAsync(); var stderr = child.StandardError.ReadToEndAsync();
-        var identity = new CliBridgeIdentity(Path.GetFileName(launch.Directory), child.Id, child.StartTime.ToUniversalTime().Ticks);
+        var identity = new CliBridgeIdentity(Path.GetFileName(launch.Directory), child.Id, CliProcessCreation.Read(child));
         var value = identity with { Run = mutation == "run" ? "standard-cli-" + Guid.NewGuid().ToString("N") : identity.Run,
-            CreationTicks = mutation == "creation" ? identity.CreationTicks + 1 : identity.CreationTicks };
+            Pid = mutation == "pid" ? int.MaxValue : identity.Pid,
+            CreationStamp = mutation switch
+            {
+                "creation" => identity.CreationStamp + "1",
+                "version" => identity.CreationStamp.Replace("v2:", "v1:", StringComparison.Ordinal),
+                "platform" => "v2:unknown:1",
+                "empty" => "",
+                "oversized" => new string('x', CliBridgeProtocol.MaxCreationStampCharacters + 1),
+                _ => identity.CreationStamp
+            } };
         var json = JsonSerializer.Serialize(value);
+        if (mutation == "legacy") json = JsonSerializer.Serialize(new { identity.Run, identity.Pid, CreationTicks = 1L });
+        if (mutation == "stamp-type") json = JsonSerializer.Serialize(new { identity.Run, identity.Pid, CreationStamp = 1 });
         if (mutation == "duplicate") json = json.Insert(1, "\"Pid\":1,");
         if (mutation == "extra") json = json.Insert(1, "\"unknown\":true,");
         await File.WriteAllTextAsync(Path.Combine(launch.Directory, CliBridgeProtocol.StartFile), json);
-        if (mutation == "completion-identity") await Publish(launch.Directory, CliBridgeProtocol.CompletionFile, new CliBridgeCompletion(identity with { CreationTicks = identity.CreationTicks + 1 }, true));
+        if (mutation == "completion-identity") await Publish(launch.Directory, CliBridgeProtocol.CompletionFile, new CliBridgeCompletion(identity with { CreationStamp = identity.CreationStamp + "1" }, true));
         var original = CliBridgeObserver.ObserveAsync(new(launch.Directory, identity.Run, Task.CompletedTask), CancellationToken.None, null, TimeSpan.FromMilliseconds(20));
         try
         {
@@ -86,7 +105,7 @@ public sealed class ClaudeBridgeObserverTests
     public async Task CompletionWithoutObservedStartCannotAdoptAProcess()
     {
         var launch = await StandardCliLaunch.PrepareAsync(ClaudeCaptureTests.LaunchOptions("fail"));
-        await Publish(launch.Directory, CliBridgeProtocol.CompletionFile, new CliBridgeCompletion(new(Path.GetFileName(launch.Directory), 1, 1), true));
+        await Publish(launch.Directory, CliBridgeProtocol.CompletionFile, new CliBridgeCompletion(new(Path.GetFileName(launch.Directory), 1, "v2:unknown:1"), true));
         var facts = await CliBridgeObserver.ObserveAsync(new(launch.Directory, Path.GetFileName(launch.Directory), Task.CompletedTask), CancellationToken.None);
         Assert.False(facts.IdentityMatched || facts.ExitObserved || facts.StopRequested); Assert.Null(facts.ExitCode); Assert.Null(facts.DisposalAcknowledged);
     }

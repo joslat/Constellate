@@ -57,11 +57,21 @@ The separate71-case preflight passes; source467/output1891 pins remain stable. B
 replays were not run. Four reviewed failure wrappers now cover the affected methods. Scoped13,
 one bounded observer contrast13, and the current complete Store295 component pass; both audits
 close the diagnostic/component increment with stable source/output pins. These are separate
-scoped rows, not a synthesized whole pass. Pin the reviewed diagnostic commit, then qualify
-native Linux within this same RC/B7 matrix package. No feature-phase advance, B7/freeze/release
+scoped rows, not a synthesized whole pass. The reviewed diagnostic commit4eabdd9 is pushed;
+Root77511's native Linux matrix terminates failed:2783passed/24failed/0skipped across all2807
+linked cases/eleven suites. App13 failures expose private-state fixtures underGit; Host3 measure
+cross-process Linux UTC creation-time drift, with Hooks8 sharing that matching boundary as a
+candidate cause. The App fixture correction now passes all33 affected native cases; both
+independent audits close that bounded correction. CO3.1's stable native creation identity passes
+both contract/shared-code gates. Host/Recorder binding passes current Linux component rows
+387/376/295 and Windows full components387/376/295. A separate App headless-initialization
+defect has an isolated RED→GREEN; all33 affected Windows cases now pass. Both final audits
+accept the bounded15-path repair, reusing unchanged component evidence. Pin that reviewed
+candidate next and qualify all2838 native cases/eleven suites plus both keyless replays.
+No feature-phase advance, B7/freeze/release
 acceptance, deadline/worker change or whole-Windows logging retry is selected.
 See [the RC1/RC2 review](reviews/2026-11-19-release-candidate.md).
-No original cause is claimed fixed by a diagnostic pass. Linux has not run; no macOS runner is
+No original cause is claimed fixed by a diagnostic pass. The failed Linux original is retained; no macOS runner is
 established. Qualification scope remains distinct from formal feature freeze/full B7/release
 acceptance. Native/manual/portable/release and the whole delivery goal remain open.
 

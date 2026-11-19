@@ -4,6 +4,7 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text.Json;
 using Constellate.Contracts;
+using Constellate.Shared;
 
 namespace Constellate.Mind.Host;
 
@@ -20,7 +21,7 @@ internal static class OwnedStdioBridge
         // Persistent single-attempt marker also refuses reuse after a crash before signal publication.
         using var owner = new FileStream(Path.Combine(directory, "bridge-owner.lock"), FileMode.CreateNew, FileAccess.Write, FileShare.None);
         using var self = Process.GetCurrentProcess();
-        var identity = new CliBridgeIdentity(Path.GetFileName(directory), self.Id, self.StartTime.ToUniversalTime().Ticks);
+        var identity = new CliBridgeIdentity(Path.GetFileName(directory), self.Id, CliProcessCreation.Read(self));
         await PublishAsync(directory, CliBridgeProtocol.StartFile, identity);
         var disposed = false;
         try

@@ -2,11 +2,11 @@ using System.Text.Json.Serialization;
 
 namespace Constellate.Contracts;
 
-/// <summary>Private producer metadata only. Ownership requires the original launch and creation-checked process handle.</summary>
+/// <summary>Private producer metadata only. Ownership requires the original launch and exact platform-stamped process handle.</summary>
 public sealed record CliBridgeIdentity(
     [property: JsonRequired] string Run,
     [property: JsonRequired] int Pid,
-    [property: JsonRequired] long CreationTicks)
+    [property: JsonRequired] string CreationStamp)
 {
     public override string ToString() => "One private CLI bridge identity";
 }
@@ -25,4 +25,5 @@ public static class CliBridgeProtocol
     public const string StartFile = "bridge-start.json";
     public const string CompletionFile = "bridge-complete.json";
     public const int MaxSignalBytes = 4096;
+    public const int MaxCreationStampCharacters = 96;
 }

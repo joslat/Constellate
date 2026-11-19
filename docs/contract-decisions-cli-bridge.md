@@ -1,5 +1,9 @@
 # CO3: owned CLI bridge lifetime handoff
 
+The effective private creation-identity wire is amended by
+[CO3.1](contract-decisions-cli-bridge-native.md),19 November2026. The original decision and
+historical evidence below are retained; CreationTicks is not an accepted fallback.
+
 17 November 2026. Root-owned C15 integration under standing build authority. CO1/CO2 is accepted
 at3ddaf84. CO3 scope, primitive-wire and Host-producer source reviews close independently;
 Host236/0/0 verifies the producer including an actual child/MCP/EOF handoff. Recorder-consumer

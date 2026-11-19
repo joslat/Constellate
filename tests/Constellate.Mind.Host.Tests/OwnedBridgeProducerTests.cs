@@ -3,6 +3,7 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text.Json;
 using Constellate.Contracts;
+using Constellate.Shared;
 using Xunit;
 
 namespace Constellate.Mind.Host.Tests;
@@ -22,7 +23,7 @@ public sealed class OwnedBridgeProducerTests
             using var self = Process.GetCurrentProcess();
             Assert.Equal(Path.GetFileName(run.Directory), identity.Run);
             Assert.Equal(self.Id, identity.Pid);
-            Assert.Equal(self.StartTime.ToUniversalTime().Ticks, identity.CreationTicks);
+            Assert.Equal(CliProcessCreation.Read(self), identity.CreationStamp);
             Assert.False(File.Exists(run.PathFor(CliBridgeProtocol.CompletionFile)));
             Assert.Empty(Directory.GetFiles(run.Directory, "*.pending"));
         }, CancellationToken.None);
@@ -37,6 +38,10 @@ public sealed class OwnedBridgeProducerTests
             var path = run.PathFor(name);
             Assert.InRange(new FileInfo(path).Length, 1, CliBridgeProtocol.MaxSignalBytes);
             Assert.DoesNotContain("synthetic-descriptor-value", await File.ReadAllTextAsync(path), StringComparison.Ordinal);
+            using var document = JsonDocument.Parse(await File.ReadAllBytesAsync(path));
+            var signalIdentity = name == CliBridgeProtocol.StartFile ? document.RootElement : document.RootElement.GetProperty("Identity");
+            Assert.Equal(start.CreationStamp, signalIdentity.GetProperty("CreationStamp").GetString());
+            Assert.False(signalIdentity.TryGetProperty("CreationTicks", out _));
             if (OperatingSystem.IsWindows())
             {
                 using var current = WindowsIdentity.GetCurrent();

@@ -365,13 +365,29 @@ public sealed class LiveWorkspaceTests(ITestOutputHelper output)
         public LiveWorkspaceOptions Options { get; }
         public Paths(bool shortPath = false)
         {
-            // Windows CreateProcess still bounds the working directory of deeply nested fixture builds.
-            parent = Path.GetFullPath(shortPath && OperatingSystem.IsWindows() ? Path.GetTempPath()
+            // Short fixtures also need private account state outside Git on every OS.
+            // Resolve normal temporary-directory aliases before the existing no-redirect launch guards.
+            parent = Path.GetFullPath(shortPath ? PhysicalTemporaryRoot()
                 : Path.Combine(AppContext.BaseDirectory, "LiveWorkspaceRuns")).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (shortPath)
+                for (var directory = new DirectoryInfo(parent); directory is not null; directory = directory.Parent)
+                    Assert.False(File.Exists(Path.Combine(directory.FullName, ".git")) || Directory.Exists(Path.Combine(directory.FullName, ".git")),
+                        "controlled_fixture_private_root_inside_git");
             Root = Path.Combine(parent, Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(Root);
             var dotnetRoot = new DirectoryInfo(RuntimeEnvironment.GetRuntimeDirectory()).Parent!.Parent!.Parent!.FullName;
             Options = new(Path.Combine(dotnetRoot, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet"), RunRoot: Root);
+        }
+        private static string PhysicalTemporaryRoot()
+        {
+            var path = Path.GetFullPath(Path.GetTempPath()); var resolved = Path.GetPathRoot(path)!;
+            foreach (var segment in path[resolved.Length..].Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries))
+            {
+                var directory = new DirectoryInfo(Path.Combine(resolved, segment));
+                resolved = (directory.Attributes & FileAttributes.ReparsePoint) != 0
+                    ? directory.ResolveLinkTarget(true)?.FullName ?? throw new IOException("fixture_temp_unavailable") : directory.FullName;
+            }
+            return resolved;
         }
         public void Dispose()
         {

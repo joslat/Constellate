@@ -3,6 +3,7 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Shared/CliProcessCreation.cs" Link="Shared/CliProcessCreation.cs" />
     <ProjectReference Include="../Constellate.Contracts/Constellate.Contracts.csproj" />
   </ItemGroup>
 </Project>

@@ -7,8 +7,16 @@ The separate71-case preflight and final467source/1891output pin stability pass. 
 stages were not run. Earlier RC1 atf3bc678 reports2803passed/3failed and remains retained.
 This remains the sole current package.
 The later four-wrapper diagnostic increment now passes scoped13, one exposed contrast13 and
-the full current Store295 component, with both audits closed. Pin that reviewed source before
-native Linux qualification within this same matrix. These scoped passes leave Windows RC1/RC2
+the full current Store295 component, with both audits closed. That reviewed source is pinned/
+pushed at4eabdd9; Root77511's native Linux qualification fails2783/24/0 across all2807 linked
+cases/eleven suites. App13 private-state fixture failures, Host3 measured UTC creation-time
+drifts and Hooks8 matching-boundary candidates are retained. The App fixture repair passes
+the33 affected native cases and both audits. CO3.1's contract/shared-code gates close with no
+required findings. Exact native stamp producer/consumer components now pass on Linux and
+Windows; App's headless fixture correction passes isolated1/affected33 with both final audits.
+The15-path repair is accepted at bounded component scope. Pin its reviewed candidate and run
+all2838 current native cases/eleven suites plus71 separate preflight and both keyless replays.
+These scoped passes leave Windows RC1/RC2
 failed, RC2 replays unrun and whole-workload repeatability/macOS/B7/release acceptance open.
 No feature-freeze, full B7 or release acceptance is asserted.
 Follow [execution-rules.md](../execution-rules.md) and the standing autonomous build authority.
@@ -52,8 +60,8 @@ workload retaining all expected suites and individual result links. Preserve the
 Store worker policy. On a recurrence retain the first failure/private inputs and diagnose the
 measured boundary before a narrow reviewed repair; no blind retry, timeout increase or repin.
 
-The existing Docker daemon supplies a possible actual Linux/amd64 environment; no SDK image
-or Linux execution is qualified yet. Use native Linux binaries/runtime/filesystem for any Linux
+The existing Docker daemon now supplies an observed digest-pinned Linux/amd64 SDK environment
+on a native Linux volume; its first complete workload fails as recorded above. Use native Linux binaries/runtime/filesystem for any Linux
 claim. No macOS runner is established. Continue work that is possible without waiving those
 requirements or promising an unavailable runner.
 
@@ -147,10 +155,10 @@ Its replay stages were skipped after failure. The [RC1/RC2 review](../reviews/20
 retains the original evidence and accepted test-fixture stabilization. Both final audits are
 closed at156a3eb; Root79818's complete Windows qualification fails four Store native-Git waits.
 The later scoped13/contrast13/current Store295 diagnostics pass and both audits close. Native
-Linux qualification is next within this same matrix after committing/pinning the reviewed
-candidate. No cause-supported production repair or Windows whole-run acceptance is selected. A
-diagnostic pass does not explain an earlier failure. Linux container acquisition/execution and macOS
-qualification have not run; native/manual and release acceptance remain open.
+Linux qualification is active within this same matrix on reviewed/pushed4eabdd9 as Root77511.
+No cause-supported production repair or Windows whole-run acceptance is selected. A diagnostic
+pass does not explain an earlier failure. Linux full results remain pending; macOS/native-manual
+and release acceptance remain open.
 
 The independent concrete-plan design gate closes with no required finding. It confirms the
 qualification profile is distinct from feature-freeze/full-track/release acceptance; all original

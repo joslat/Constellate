@@ -493,3 +493,190 @@ is accepted. Both reviewers find no sequencing blocker to independent native Lin
 inside the same RC/B7 matrix, after the reviewed source is committed/pinned. Retain separate
 rows for failed Windows RC1/RC2 and unrun RC2 replays; Linux can fill only its native matrix row.
 Windows whole-workload repeatability, macOS, full B7, freeze/release and H6 remain open.
+
+## Native Linux matrix preparation
+
+The reviewed diagnostic/component increment is committed/pushed as
+`4eabdd95e38dc0c445c4d820438f840ebf75f815` with `[skip ci]`. Its exact Git bundle is
+C1C438ADBADB1D6BF4D298F1B58496F8F62AAABF0F9D4D86833199BC289D033D. The existing local
+Docker29.5.2 daemon is Linux/amd64 on WSL2 kernel6.18.58.1,20logical CPUs/about50.37GB visible
+memory. The acquired official SDK child digest is the reviewed32ac63f8…1d22f4; image ID
+3386778a73b501d3918c3dc26685bd284aa632ca06f2f99e6bf642a3b325334b. Actual tools are
+SDK10.0.403, Git2.43.0 and PowerShell7.6.9 on Ubuntu24.04.5 LTS.
+
+An exclusively named/labelled task-owned container and Linux volume clone that bundle at its
+exact commit. Source uses a Linux ext filesystem, not a Windows bind mount. Build/tests run
+as ordinary app UID/GID1654, with its own writable home, no copied user configuration/tokens
+and no published ports. Only108 resolved NuGet archives were initially copied. Restore fails
+NU1101 for the explicitly pinned AgentMemory.McpHost2.3.1 PackageDownload, which the libraries
+enumeration omitted. Add exactly that existing cached archive (SHA0304BF8014AB99D59C35009F324484601D242C5539B3E1DCE2772C409C2666F6),
+bringing the feed to109 archives; the second offline restore succeeds, with no source change.
+The original failed restore and feed supplement are retained separately. Native Relate
+acquisition/build/dependency verification are in progress; no Linux test/platform pass is claimed.
+
+Native Linux acquisition verifies Relate1.0.1/2ca69bd6…ed2a. The complete candidate builds with
+0warnings/errors in50.65s. Actual ldd inspection finds one missing Skia dependency,
+libfontconfig.so.1, before any test starts. Install that dependency only inside the owned runner
+and retain the exact added OS packages/native-library hash. Ubuntu index acquisition is in
+progress; no source change or failing-test retry is involved. The pinned image remains the
+base identity; its explicitly recorded dependency supplement is a separate runner-layer fact.
+
+The native supplement resolves every reported Skia dependency: fontconfig-config/libfontconfig1
+2.15.0-1.1ubuntu2, DejaVu core/mono2.37-8, FreeType2.13.2+dfsg-1ubuntu0.2 and
+libpng1.6.43-5ubuntu0.7. Fontconfig library SHA is
+a94b4059b27766f563894c8f7e61762b6f6b2e25c59ef36b730164d4b75c6c98. Initial formatted package
+inventories suffered shell expansion and are unused; compare the fresh pristine-base/default
+current TSV manifests instead. This correction changes no source or qualification input.
+
+Root77511 starts the exact4eabdd9 native Linux protocol as UID1654 on the owned Linux volume,
+with no concurrent Windows lease. Restore/build and native dependency guards pass; expanded
+discovery confirms all2807 cases/eleven suites. The separate71-case initializer/clean-clone
+preflight passes in3.6683s, including a real fresh-MCP imported-history check. Windows-only
+branches remain OS-guarded and are not claimed as Linux ACL verification. The complete workload
+is running; both dependent keyless replay paths and final source/output stability are pending.
+
+The original native Linux fixture suite passes61/0/0 in1m42s. App then reports D15/Presence
+allowance cases with a controlled-reader call missing and absent reset-count controls. Source
+inspection identifies a concrete fixture mismatch to check: Paths(shortPath:true) selects the
+system temp root only on Windows; Linux uses the App output tree under the Git checkout. The
+D15 case puts its supposed private Codex account-state root below that path. Production rejects
+any Git ancestor before invoking even a controlled reader. This may explain these observations;
+read-only source checks are assigned before selecting a test-only repair. Preserve the product's
+private-root guard. No source edit, skip, account/model call or UI launch occurs during the
+active original. Other native suites/final counts remain pending, and dependent replays must
+remain unrun after a failed full workload.
+
+Root77511 is TERMINAL1/released. All2807 native discovered cases link to unique results across
+eleven suites:2783passed/24failed/0skipped. App496/13, Host352/3 and Hooks279/8 fail; the other
+eight suites pass, including Store295/0 in40s. The original full run lasts06:30:31–06:37:04Z.
+Result0E93A3B9BB27C0F5CD3746B926F4501BAB7066EF1C1D5FD8C65CC8BF9A64AB0B;
+complete accounting1C52C4CE7263EE9A16D67A10124DD1B98B19F2B97BB7D66DB3A6EEA753165F8F;
+all467 native source pins matchF74AB469DBB35707158C67BF98C2672E2F3497E810D6C422ACE6AE358ECF8C7B;
+launch pins match0245CBD5A8189E47AD10BC98EBF415DD16D7EB4D8DA9D1B09C99A817A59F31C0.
+Both native replay stages remain unrun. Evidence is copied to the host; the exact labelled/
+ID-matched task-owned container is stopped, preserving its source volume and runner layer.
+
+Independent source checks confirm the App fixture cause for D15/Presence. Preserve accepted
+App memory source in stash95a375c12a59111b1224e108b9caa7b20b3ba2ba; before74DA6F60…DD679/
+after89AFBCB9…47B5. A clean track/linux-app-fixtures at4eabdd9 produces the one-file physical
+temp/outside-Git repair, freeze31256F6C88D9173446301BEE0EF41EBEB2750BBEC08A551DB25306BB360832B4.
+Runtime proof/reviews are pending; production guards and original assertions remain intact.
+
+The Host3 failures independently measure different UTC creation ticks for the same real PID
+across producer/parent (0.3811–1.9242ms). Pinned .NET Linux source confirms a per-process
+boot-time estimate, so that timestamp is not a stable exact cross-process birth identity.
+The Hooks8 families share that matching boundary (three missing observed bridges, four
+Closed→Unconfirmed, one qualification exit1); each individual cause still needs changed-source
+proof. Root proposes [CO3.1](../contract-decisions-cli-bridge-native.md) under delegated contract
+authority: one exact platform-native creation stamp, preserving strict private-run/PID/handle/
+wait/ACK semantics. Contract review precedes implementation; no timestamp tolerance, skips or
+weakened success assertions are selected. Windows incidents remain separate and unexplained.
+
+## Native portability repairs: affected verification
+
+The physical-temp App fixture correction is adopted byte-identically as
+0E6FBE9C0D93D4149D8528B6E0D8101257E220C5004F57780A7FCC0F6058CFD6.
+Root32607 runs `/inputs/run-app-fixtures.ps1` in the same owned native runner: build0W/E5.96s,
+all33 D15/Presence cases pass in20.2400s, covering each of the original13 App failures. Result
+8A8B4AB6012DFE9C2BE9F6E1C3B5D99273F7AECA51325646871866AAFE45E924;
+TRX229D1CA0D3D59020DFD88D5223051DFAD996BA897F53115B790A7683D3D31C35;
+all467 pre/post source pins match7F352ECA4F350FB54E527E38DA663EB33D2F508DDCD336AC99C7416529C57D25.
+Both independent audits verify the hashes, discovery coverage and unique result links with no
+required findings. This accepts the fixture repair/affected cases only, not the failed full run.
+
+Both independent CO3.1 decision and primitive/shared-code reviews close with no required
+findings before downstream binding. Root integrates Host freeze063C1777…2A61FC2 and Recorder
+freeze89A94955…99CF20. The14-path integrated freeze is
+F841364C0A035AB340F1373D7D76DF99A415CEF988B261A0A5961418F31557D9. Host uses the shared
+stamp; Recorder retains strict shape/bounds and original handle/wait semantics. The synthetic
+qualification captures its matched stamp/original exit at admission and never reopens proc
+after exit. New parser/negative/already-exited cases accompany the repair. Both final source
+audits and affected Linux/Windows runtime verification are active. No actual model/account/UI
+operation or feature-phase advance is selected.
+
+Both final CO3.1 source audits close atF841364C…57D9 with no required findings; runtime remains
+part of those same audits. The first affected Linux attempt builds0W/E21.03s and passes all387
+Contracts cases. Host reports365passed/11failed; all eleven fail in HostMemory's explicit
+`Pinned binary required` fixture guard because Root's new component runner omitted the
+Get-Relate environment setup. The three original real bridge failures now pass, but this does
+not accept the component. Hooks remains unrun after failure. All469 source pins remain stable.
+The attempt's native absolute evidence root is observed as `/work/.relate/qualification/native-bridge-v1`
+(PowerShell location and native current directory differ); its complete evidence is copied
+under the host native-bridge-v1/linux-evidence. No source repair follows these fixture guards.
+Correct only the runner: explicitly align native current directory, set/verify pinned Relate
+and run the failed Host plus previously unrun Hooks in a fresh native-bridge-v2 folder. Preserve
+the passed Contracts row and original failed attempt; no blind source retry or timeout change.
+
+The corrected-environment attempt passes all376 Host cases in13.1027s and all295 Hooks cases
+in9.9598s. Its runner then fails1 while comparing one Unicode test display: VSTest discovery
+emits the scalar while TRX preserves an escaped UTF16 surrogate pair. Root reuses the original
+full-protocol Display-Scalar normalization and verifies exact sorted name multisets, unique
+IDs and all links against the retained TRX; no test is rerun. Hooks' literal CLI test exit was
+not saved before that accounting exception and is recorded as unreported; every case is Passed
+and its log says Test Run Successful. Both original runner exits remain1, distinct from the
+verified component case outcomes.
+
+AccountingC0111B75BCD5FE3D8D38F10CACFC74B0AD08C8530B03C27335DBD5C14798A7F2 records
+separate Contracts387/Host376/Hooks295 rows, not a combined whole-workload pass. Contracts TRX
+95B3ABE74BFEB5C66F121B04B1C77D81F932D22A4E60BD1052D6EBDDF39F0A48; Host TRX
+D77C921993751534ABEBC3A3B8CEA13E7CBB5AFBF0F261A7E999FC0A1A44A9C3. Both attempts'
+469 source snapshots match4851C7DFD6A3EA17C1130E8599B8C0C71DC05C2E42E4BEE7280DA09E98D58065.
+The exact owned runner is stopped before Windows verification. Windows current full Contracts/
+Host/Recorder components and the33 affected App cases are active on the same integrated freeze.
+The original native Linux failed matrix and Windows incidents remain separate/open.
+
+Root24605's Windows bridge components terminate successfully: build0W/E36.81s,
+Contracts387/0/0 in1.8653s, Host376/0/0 in1.6547min and Hooks295/0/0 in18.2156s, each CLIexit0.
+Result16D3996B3D3D8B8EFA8CF1EF85C1B9CE9894FEE645E999256C028DD602E9E593;
+469 pre/post pins19DAD027ADF6DA01AC012FC2B5A2BEC90CA934AD5B5E9E0FF8ED6A7CFFC5697C.
+The separate affected Windows App pool fails32passed/1failed/0skipped in1.4476min: D15's
+EveryPublishedSourceOriginalIsJoinedAndLateSuccessCannotPublishAfterOwnerClosure times out
+waiting for all controlled readers to signal entry atline124. Result
+B97F757441A33102194D8DE5E263ECAC988ADA56214BB6D4EDFC1B7E1881D4A9; TRX
+AF4AA10FD36F565ABF0B723065B61EB4974816F22D9D076F393429B4A285ABB5; same469pins stable.
+No source defect/cause is inferred from the timeout. Inspect the reader's pre-signal assertions
+and test's UI initialization before selecting a bounded correction. Do not increase the wait,
+retry the entire pool blindly or accept the package while its affected test remains failed.
+
+The owner freezes diagnostic-only D15 sourceB4463AA689DCCC05276E66C55A9A69C14B6536905DEB29334E4720EC4EE28889:
+pre-entry assertion errors now fault their corresponding entry signal and rethrow, preserving
+the original Fact/assertions/deadlines/closure. Root23986 runs that exact single case in a fresh
+test host. Its test exits1 with Assert.False ExpectedFalse/ActualTrue at the reader's
+Dispatcher.UIThread.CheckAccess assertion, rather than a missing-entry timeout. Production
+previously caught that assertion into an unavailable report before the entry signal. This is
+source/runtime evidence for an order-dependent test initialization defect: a plain Fact can
+first initialize the dispatcher from the worker whose UI-thread identity it then tests.
+Select the existing AvaloniaFact headless initialization for this UI-thread assertion, retaining
+all assertions, entry-error forwarding, cancellation/late-success checks and original joins.
+No production allowance code, private-root guard, deadline or scheduler policy changes.
+
+The [pinned Avalonia Dispatcher implementation](https://raw.githubusercontent.com/AvaloniaUI/Avalonia/12.1.6/src/Avalonia.Base/Threading/Dispatcher.cs)
+records the creating thread and uses that thread in CheckAccess. The installed12.1.6
+Avalonia.Headless.XUnit XML documents AvaloniaFact's dispatcher/main-thread context. The owner
+freezes final source9590975D31394F9B01BD3E06B9812B1A526FE10CDD40CA4E7A7A1AE695D9F3F1,
+changing only Fact→AvaloniaFact relative to the diagnostic. The final15-path integrated freeze
+0F35FFD2F93C1A3DE4315FB297BB89205E2D2AF7E5434DC0751D3C10C7BB865E preserves all earlier14
+hashes. Final isolated and33-case verification plus the added test-source audits are active;
+unchanged bridge component evidence is reused.
+
+The corrected test now passes in a fresh isolated host:1/0/0,8.0693s, build0W/E17.14s, saved
+testexit0. ResultB2CC0218BFF6137D6263DD9A1303E33CBDFA4979393560A31B95259A6BFABFF4; TRX
+EA359E01FE5139C55D114CAEF90B7122A14FA8CEFCDC3A9EF056B207CFC533BF. The complete affected
+Windows pool then passes33/0/0 in1.2627min, savedexit0. Result
+FC523F39D3FABCD474642D62396E372D97A7130AE59C5C30468CA3C58F13D73D; TRX
+F84BECAA6799D1496F426106FEE2392D3F4C3E6F2077DD38E426031A5B80058F. All469 pre/post source
+pins matchE4254B9A2BF2A2BDB2FBBFADFAD66D3E7FC1685B338651C38831717C287ADD10. Both source
+audits clear the added test correction; final runtime evidence is folded into those same audits.
+The original32/1 exact cause remains inferred, because its hidden assertion was not captured;
+the independent isolated dispatcher-initialization defect and its RED→GREEN are directly measured.
+No unchanged bridge suite is rerun. Next, pin the reviewed repair and run all2838 current native
+cases/eleven suites,71 separate preflight cases and both keyless replays on that exact candidate.
+This remains the current RC/B7 phase, without a freeze/release or new-person acceptance claim.
+
+Both final correctness/design audits close the bounded overall repair with no remaining
+required findings at0F35FFD2…865E. The App raw v2 result intentionally retains parentF841 in
+its FreezeSha256 field. Preserve that result unchanged: its explicit D15 hash guard and all469
+stable source snapshots independently bind every final15-path hash, rather than relabelling the
+raw field. Unchanged bridge evidence is reused. Reviewed candidate pinning/full native matrix
+is now eligible within this same phase. Original full Windows/Linux failures, runner setup/
+accounting failures, the unsaved historical Hooks exit and App counterexamples remain retained.

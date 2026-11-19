@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Constellate.Contracts;
+using Constellate.Shared;
 
 namespace Constellate.Recorder.Hooks;
 
@@ -22,14 +23,14 @@ internal static class CliBridgeObserver
         }
         var identity = ReadIdentity(await ReadFinalAsync(start));
         if (identity.Run != scope.Run) throw Invalid();
-        Process process;
+        Process? process = null;
         try
         {
             process = Process.GetProcessById(identity.Pid);
             _ = process.SafeHandle;
-            if (process.StartTime.ToUniversalTime().Ticks != identity.CreationTicks) { process.Dispose(); throw Invalid(); }
+            if (!CliProcessCreation.Matches(process, identity.CreationStamp)) throw Invalid();
         }
-        catch { throw Invalid(); }
+        catch { process?.Dispose(); throw Invalid(); }
         using (process)
         {
             var exit = process.WaitForExitAsync(); // Retain this exact creation-checked original wait.
@@ -67,12 +68,15 @@ internal static class CliBridgeObserver
 
     private static CliBridgeIdentity ReadIdentity(JsonElement value)
     {
-        Exact(value, "Run", "Pid", "CreationTicks");
+        Exact(value, "Run", "Pid", "CreationStamp");
+        if (value.GetProperty("Run").ValueKind != JsonValueKind.String || value.GetProperty("Pid").ValueKind != JsonValueKind.Number ||
+            value.GetProperty("CreationStamp").ValueKind != JsonValueKind.String) throw Invalid();
         var run = value.GetProperty("Run").GetString();
+        var stamp = value.GetProperty("CreationStamp").GetString();
         if (run is null || run.Length != CliBridgeProtocol.RunPrefix.Length + 32 || !run.StartsWith(CliBridgeProtocol.RunPrefix, StringComparison.Ordinal) ||
             !Guid.TryParseExact(run[CliBridgeProtocol.RunPrefix.Length..], "N", out var parsedRun) || parsedRun == Guid.Empty || !value.GetProperty("Pid").TryGetInt32(out var pid) || pid <= 0 ||
-            !value.GetProperty("CreationTicks").TryGetInt64(out var ticks) || ticks <= 0 || ticks > DateTime.MaxValue.Ticks) throw Invalid();
-        return new(run, pid, ticks);
+            stamp is not { Length: > 0 and <= CliBridgeProtocol.MaxCreationStampCharacters }) throw Invalid();
+        return new(run, pid, stamp);
     }
     private static async Task<JsonElement> ReadFinalAsync(string path)
     {

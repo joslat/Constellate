@@ -2,16 +2,18 @@ using System.Diagnostics;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Constellate.Mind.Host;
+using Constellate.Shared;
 
 namespace Constellate.Recorder.Hooks.Tests;
 
 /// <summary>Opt-in local probe, outside test discovery. Actual inference requires separate reviewed invocation.</summary>
 internal static class StandardCliQualification
 {
-    internal sealed record BridgeIdentity(string Run, int Pid, long CreationTicks);
-    private sealed record BridgeCompletion(BridgeIdentity Identity, bool Disposed);
-    internal sealed record ObservedBridge(Process Process, BridgeIdentity Identity);
+    internal sealed record BridgeIdentity([property: JsonRequired] string Run, [property: JsonRequired] int Pid, [property: JsonRequired] string CreationStamp);
+    private sealed record BridgeCompletion([property: JsonRequired] BridgeIdentity Identity, [property: JsonRequired] bool Disposed);
+    internal sealed record ObservedBridge(Process Process, BridgeIdentity Identity, string MatchedCreationStamp, Task OriginalExit);
     internal sealed record BridgeShutdown(bool IdentityMatched, bool ExitObserved, int? ExitCode, bool? DisposalAcknowledged, bool StopRequested)
     {
         internal bool OwnedClosed => IdentityMatched && ExitObserved;
@@ -87,7 +89,7 @@ internal static class StandardCliQualification
             var run = Path.GetFileName(directory);
             if (!run.StartsWith("standard-cli-", StringComparison.Ordinal) || !Guid.TryParseExact(run[13..], "N", out _)) throw new InvalidDataException();
             using var self = Process.GetCurrentProcess();
-            var identity = new BridgeIdentity(run, self.Id, self.StartTime.ToUniversalTime().Ticks);
+            var identity = new BridgeIdentity(run, self.Id, CliProcessCreation.Read(self));
             await WriteNewAsync(Path.Combine(directory, "bridge-start.json"), identity);
             var disposed = false;
             try { await StdioBridge.RunAsync(connection); disposed = true; }
@@ -111,7 +113,9 @@ internal static class StandardCliQualification
                 try
                 {
                     process = Process.GetProcessById(identity.Pid);
-                    if (process.StartTime.ToUniversalTime().Ticks == identity.CreationTicks) { _ = process.SafeHandle; return new(process, identity); }
+                    _ = process.SafeHandle;
+                    var stamp = CliProcessCreation.Read(process);
+                    if (stamp == identity.CreationStamp) return new(process, identity, stamp, process.WaitForExitAsync());
                 }
                 catch { }
                 process?.Dispose(); return null;
@@ -128,9 +132,11 @@ internal static class StandardCliQualification
         var process = observed.Process; var identity = observed.Identity;
         // Only the original positively observed handle/snapshot supplies ownership; an ACK cannot supply it.
         if (identity.Run != Path.GetFileName(directory) || identity.Pid != process.Id ||
-            identity.CreationTicks != process.StartTime.ToUniversalTime().Ticks || process.SafeHandle.IsClosed)
+            identity.CreationStamp != observed.MatchedCreationStamp || process.SafeHandle.IsClosed)
             return new(false, false, null, null, false);
-        var originalExit = process.WaitForExitAsync();
+        // Linux proc state can disappear at exit. Keep the admission's exact birth stamp and wait,
+        // rather than reopening a PID that could now be absent or belong to another process.
+        var originalExit = observed.OriginalExit;
         var stopRequested = false;
         try
         {
@@ -155,8 +161,12 @@ internal static class StandardCliQualification
     {
         StandardCliLaunch.RealPath(path);
         await using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        if (file.Length > 4096) throw new InvalidDataException();
-        return (await JsonSerializer.DeserializeAsync<T>(file)) ?? throw new InvalidDataException();
+        if (file.Length is < 1 or > 4096) throw new InvalidDataException();
+        var bytes = new byte[checked((int)file.Length)]; await file.ReadExactlyAsync(bytes);
+        if (file.ReadByte() != -1) throw new InvalidDataException();
+        using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 8 });
+        CliJson.RejectDuplicates(document.RootElement);
+        return document.RootElement.Deserialize<T>(new JsonSerializerOptions { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow }) ?? throw new InvalidDataException();
     }
 
     internal static async Task WriteNewAsync<T>(string path, T value)

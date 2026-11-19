@@ -8,6 +8,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Constellate.Contracts;
+using Constellate.Shared;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -351,7 +352,7 @@ public sealed class StdioBridgeTests
             var identity = JsonSerializer.Deserialize<CliBridgeIdentity>(await File.ReadAllBytesAsync(
                 Path.Combine(fixture.Directory, CliBridgeProtocol.StartFile), ct), SceneEventJson.Options)!;
             Assert.Equal(Path.GetFileName(fixture.Directory), identity.Run);
-            Assert.Equal(child.Id, identity.Pid); Assert.Equal(child.StartTime.ToUniversalTime().Ticks, identity.CreationTicks);
+            Assert.Equal(child.Id, identity.Pid); Assert.Equal(CliProcessCreation.Read(child), identity.CreationStamp);
             using var httpCatalogue = await HttpAsync(Request(2, "tools/list", new { }));
             using var stdioCatalogue = await StdioAsync(Request(2, "tools/list", new { }));
             var httpTools = Result(httpCatalogue, 2).GetProperty("tools");
@@ -413,7 +414,7 @@ public sealed class StdioBridgeTests
                 Path.Combine(fixture.Directory, CliBridgeProtocol.StartFile), ct), SceneEventJson.Options)!;
             Assert.Equal(Path.GetFileName(fixture.Directory), identity.Run);
             Assert.Equal(child.Id, identity.Pid);
-            Assert.Equal(child.StartTime.ToUniversalTime().Ticks, identity.CreationTicks);
+            Assert.Equal(CliProcessCreation.Read(child), identity.CreationStamp);
             Assert.False(child.HasExited);
             await child.StandardInput.WriteLineAsync("""{"jsonrpc":"2.0","method":"notifications/initialized"}""".AsMemory(), ct);
             await child.StandardInput.WriteLineAsync("""{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}""".AsMemory(), ct);

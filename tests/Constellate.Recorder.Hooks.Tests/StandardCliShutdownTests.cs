@@ -1,11 +1,32 @@
 using System.Diagnostics;
 using System.Text.Json;
+using Constellate.Shared;
 using Xunit;
 
 namespace Constellate.Recorder.Hooks.Tests;
 
 public sealed class StandardCliShutdownTests
 {
+    [Fact]
+    public async Task AlreadyExitedOriginalClosesUsingItsRetainedAdmissionWithoutReopeningPid()
+    {
+        var launch = await PrepareAsync("fail");
+        using var child = Process.Start(launch.StartInfo())!;
+        var stdout = child.StandardOutput.ReadToEndAsync(); var stderr = child.StandardError.ReadToEndAsync();
+        var observed = ObserveOwnChild(child, launch.Directory);
+        try
+        {
+            child.StandardInput.Close();
+            await observed.OriginalExit.WaitAsync(TimeSpan.FromSeconds(10));
+            Assert.True(child.HasExited);
+            var shutdown = await StandardCliQualification.CloseBridgeAsync(observed, launch.Directory);
+            Assert.True(shutdown.IdentityMatched && shutdown.ExitObserved && shutdown.OwnedClosed);
+            Assert.Equal(3, shutdown.ExitCode); Assert.False(shutdown.StopRequested);
+            Assert.Null(shutdown.DisposalAcknowledged);
+        }
+        finally { await JoinAsync(child, stdout, stderr); }
+    }
+
     [Fact]
     public async Task ExactNonzeroExitWithoutAckClosesOwnedProcessWithoutClaimingGracefulDisposal()
     {
@@ -49,7 +70,7 @@ public sealed class StandardCliShutdownTests
     public async Task DisposalAckCannotSupplyMissingOriginalOwnership()
     {
         var launch = await PrepareAsync("fail");
-        await WriteAckAsync(launch.Directory, new(Path.GetFileName(launch.Directory), 1, 1));
+        await WriteAckAsync(launch.Directory, new(Path.GetFileName(launch.Directory), 1, "v2:unknown:1"));
         var shutdown = await StandardCliQualification.CloseBridgeAsync(null, launch.Directory);
         Assert.False(shutdown.IdentityMatched || shutdown.ExitObserved || shutdown.OwnedClosed || shutdown.StopRequested);
         Assert.Null(shutdown.ExitCode);
@@ -70,7 +91,7 @@ public sealed class StandardCliShutdownTests
         {
             Run = mutation == "run" ? "unrelated-run" : observed.Identity.Run,
             Pid = mutation == "pid" ? observed.Identity.Pid + 1 : observed.Identity.Pid,
-            CreationTicks = mutation == "creation" ? observed.Identity.CreationTicks + 1 : observed.Identity.CreationTicks
+            CreationStamp = mutation == "creation" ? observed.Identity.CreationStamp + "1" : observed.Identity.CreationStamp
         };
         try
         {
@@ -93,7 +114,7 @@ public sealed class StandardCliShutdownTests
         var observed = ObserveOwnChild(child, launch.Directory);
         try
         {
-            await WriteAckAsync(launch.Directory, observed.Identity with { CreationTicks = observed.Identity.CreationTicks + 1 });
+            await WriteAckAsync(launch.Directory, observed.Identity with { CreationStamp = observed.Identity.CreationStamp + "1" });
             child.StandardInput.Close();
             var shutdown = await StandardCliQualification.CloseBridgeAsync(observed, launch.Directory);
             Assert.True(shutdown.IdentityMatched && shutdown.ExitObserved && shutdown.OwnedClosed);
@@ -107,7 +128,8 @@ public sealed class StandardCliShutdownTests
     private static StandardCliQualification.ObservedBridge ObserveOwnChild(Process process, string directory)
     {
         _ = process.SafeHandle; // Direct Process.Start ownership, not discovery by name or a later PID snapshot.
-        return new(process, new(Path.GetFileName(directory), process.Id, process.StartTime.ToUniversalTime().Ticks));
+        var stamp = CliProcessCreation.Read(process);
+        return new(process, new(Path.GetFileName(directory), process.Id, stamp), stamp, process.WaitForExitAsync());
     }
 
     private static Task WriteAckAsync(string directory, StandardCliQualification.BridgeIdentity identity) =>
