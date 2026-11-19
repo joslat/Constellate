@@ -67,7 +67,7 @@ public sealed partial class MainWindow
         catch (Exception error) when (error is not OutOfMemoryException) { failure = error; }
         // Both original tasks are obtained before any await, even if cancellation callbacks failed.
         var feed = _live?.DisposeAsync().AsTask() ?? Task.CompletedTask;
-        ConnectionShutdown = DrainWindowAsync(feed, ActionCompletion, failure);
+        ConnectionShutdown = DrainWindowAsync(feed, Task.WhenAll(ActionCompletion, _memoryActionTask), failure);
     }
 
     private async Task DrainWindowAsync(Task feed, Task action, Exception? cancellationFailure)

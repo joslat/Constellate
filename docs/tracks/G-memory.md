@@ -2,10 +2,11 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: G1/G2 foundation is accepted after47 current tests, both final audits and bounded actual
-local retrieval. The whole memory phase remains active: A7 verification and later Host indexing/UI
-still need their gates. Follow [the G1/G2 foundation brief](G-memory-foundation.md) and
-[its final review](../reviews/2026-11-18-memory-foundation.md). Use the separate track/memory-index worktree. Follow
+Status: G1-G4 and A7 coexistence are accepted on bounded Windows/headless scope. G4/D8 adds current
+App462/build/replay/442pins and one actual local-provider question through App controls, with exact
+source/provenance, read-only/history behavior, unchanged ledger/heads and positive cleanup. Both
+final audits accept the cohort; see [the review](../reviews/2026-11-19-memory-search.md). Worktrees
+stay preserved. Native/manual/portable/release and general recall quality remain outside acceptance. Follow
 [track-increments.md](../track-increments.md) and [execution-rules.md](../execution-rules.md).
 
 ## Goal and ownership
@@ -67,7 +68,7 @@ The existing project test command, from the root, is:
 dotnet test tests/Constellate.Memory.Tests/Constellate.Memory.Tests.csproj -c Release
 ```
 
-It currently covers the scaffold only. Supply exact integration/provider configuration and
+It currently has47 accepted behavioral cases. Supply exact App integration/provider configuration and
 verification commands after the provider is chosen/verified and the feature exists. Report output,
 unrun checks, provider requirements and store locations to the coordinator and README session.
 

@@ -6,7 +6,7 @@ using Avalonia.Media;
 namespace Constellate.App;
 
 /// <summary>Read-only ledger browsing. Ask/search is explicitly unavailable until a provider is connected.</summary>
-public sealed class MemoryView : Grid
+public sealed partial class MemoryView : Grid
 {
     private readonly ReplayController controller;
     private readonly StackPanel content = new() { Spacing = 14 };
@@ -26,14 +26,13 @@ public sealed class MemoryView : Grid
         Grid.SetColumn(replaced, 1); filters.Children.Add(replaced); Children.Add(filters);
         var scroll = new ScrollViewer { Content = content, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         Grid.SetRow(scroll, 1); Children.Add(scroll);
-        var ask = new TextBox { Name = "AskMemoryInput", IsEnabled = false, IsReadOnly = true,
-            PlaceholderText = "Ask the mind · unavailable in this recording", Margin = new Thickness(0,12,0,0) };
-        ToolTip.SetTip(ask, "No memory search provider is connected. Ledger decisions and recorded evidence remain available above.");
+        var ask = CreateSearch();
         Grid.SetRow(ask, 2); Children.Add(ask);
     }
 
     public void Refresh()
     {
+        RefreshSearch();
         content.Children.Clear();
         var scene = controller.Scene;
         var decisions = MemoryProjection.Decisions(scene);

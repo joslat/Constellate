@@ -2,7 +2,7 @@ using Constellate.Contracts;
 
 namespace Constellate.App;
 
-public enum ReplaySelectionKind { LedgerItem, FileCandidate, ObservedRun, ObservedMember }
+public enum ReplaySelectionKind { LedgerItem, FileCandidate, ObservedRun, ObservedMember, RecordedTurn }
 
 internal readonly record struct ComposerTarget(ReplaySelectionKind Kind, string Id);
 

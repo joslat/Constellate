@@ -6,6 +6,7 @@
     <ProjectReference Include="../Constellate.Contracts/Constellate.Contracts.csproj" />
     <ProjectReference Include="../Constellate.Store.Relate/Constellate.Store.Relate.csproj" />
     <ProjectReference Include="../Constellate.Mind.Host/Constellate.Mind.Host.csproj" />
+    <ProjectReference Include="../Constellate.Memory/Constellate.Memory.csproj" />
     <ProjectReference Include="../Constellate.Recorder.Ahp/Constellate.Recorder.Ahp.csproj" />
     <ProjectReference Include="../Constellate.Recorder.Hooks/Constellate.Recorder.Hooks.csproj" />
     <ProjectReference Include="../Constellate.Checks/Constellate.Checks.csproj" />

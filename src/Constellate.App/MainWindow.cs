@@ -52,6 +52,8 @@ public sealed partial class MainWindow : Window
         _canvas = new WorkspaceCanvas(controller) { Name = "WorkspaceCanvas" };
         _timeline = new TimelineView(controller) { Name = "TimelineView", IsVisible = false };
         _memory = new MemoryView(controller) { IsVisible = false };
+        _memory.AskRequested += question => BeginMemoryAction(question, retry: false);
+        _memory.RetryRequested += () => BeginMemoryAction(null, retry: true);
         Width = 1440;
         Height = 900;
         MinWidth = 1100;
@@ -265,6 +267,9 @@ public sealed partial class MainWindow : Window
             ToolTip.SetTip(button, view == _controller.View ? view + " · selected" : view.ToString());
         }
         _timeline.Refresh();
+        _memory.SetSearch(_workspace?.MemorySearch, _workspace?.MemoryIndexStatus,
+            !_windowClosed && _workspace is not null && _workspace.MemoryEnabled && _controller.IsConnected &&
+            _controller.FollowingLive && _controller.FeedAvailable, _actionPending || _memoryPending);
         _memory.Refresh();
         foreach (var (tab, button) in _tabs)
         {
@@ -303,7 +308,9 @@ public sealed partial class MainWindow : Window
             return;
         }
         Section(_controller.Tab.ToString().ToUpperInvariant());
-        if (_controller.SelectionKind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember)
+        if (_controller.SelectionKind == ReplaySelectionKind.RecordedTurn)
+            RenderRecordedTurn();
+        else if (_controller.SelectionKind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember)
             RenderObservedSelection(id);
         else if (_controller.SelectionKind == ReplaySelectionKind.FileCandidate)
         {
@@ -364,7 +371,7 @@ public sealed partial class MainWindow : Window
                 : "Only your explicit Send approves. Your sentence becomes the rule exactly as typed.");
             return;
         }
-        if (rule.WordsId is not null) Link("Your exact recorded sentence", rule.WordsId);
+        if (rule.WordsId is not null) WordsLink("Your exact recorded sentence", rule.WordsId);
         if (rule.Proposer is not null) Link("Proposed by " + rule.Proposer, rule.Proposer);
         if (rule.Evidence is not null) Link("Supported by " + rule.Evidence, rule.Evidence);
         Divider();
@@ -401,7 +408,7 @@ public sealed partial class MainWindow : Window
         Detail("Publication blocked: " + (file.PublicationBlocked is { } blocked ? blocked ? "yes" : "no" : "not reported"));
         Detail("Proposer, evidence, basis and observation time: not reported.");
         if (file.Candidate.ResultRevision is { } result) Link("Approved result · " + result, result);
-        if (file.Candidate.Interaction is { } words) Link("Your recorded approval words", words);
+        if (file.Candidate.Interaction is { } words) WordsLink("Your recorded approval words", words);
         Detail(_controller.FileCandidateReason(file));
         Detail("Approval saves your exact sentence. Publication remains separate and may be blocked by another edit.");
         Detail("File edits are discovered when this workspace opens; ledger refresh does not reread disk.");
@@ -416,7 +423,9 @@ public sealed partial class MainWindow : Window
         Divider(); Section("RECORDED PATH TO YOUR WORDS");
         var path = _controller.Scene.Trace(check.Id);
         if (path.Count == 0) { Detail("A unique path to human words is not reported for this check."); Link("Artifact · " + check.Artifact, check.Artifact); }
-        else foreach (var step in path) Link("○  " + TraceLabel(step), step);
+        else foreach (var step in path)
+            if (step == path[^1] && _controller.Scene.Words.ContainsKey(step)) WordsLink("○  " + TraceLabel(step), step);
+            else Link("○  " + TraceLabel(step), step);
         if (path.Count > 0 && _controller.Scene.Words.TryGetValue(path[^1], out var words))
             _details.Children.Add(new Border { Background = Night.Raised, BorderBrush = Night.Strong, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(12),
                 Child = new TextBlock { Text = words.Text, TextWrapping = TextWrapping.Wrap } });
@@ -475,8 +484,11 @@ public sealed partial class MainWindow : Window
     private void Detail(string text, bool literal = false, string? name = null) => _details.Children.Add(new TextBlock { Name = name, Text = text, Foreground = Night.Secondary, FontFamily = literal ? Night.Mono : Night.Inter, TextWrapping = TextWrapping.Wrap, LineHeight = 20 });
     private void Divider() => _details.Children.Add(new Border { Height = 1, Background = Night.Line, Margin = new Thickness(0,8) });
     private void Link(string text, string target)
+        => DetailLink(text, target, () => _controller.Select(target, InspectorTab.Inspector));
+    private void WordsLink(string text, string target) => DetailLink(text, target, () => _controller.SelectWords(target));
+    private void DetailLink(string text, string target, Action select)
     {
-        var button = ActionButton(text, () => _controller.Select(target, InspectorTab.Inspector));
+        var button = ActionButton(text, select);
         button.HorizontalAlignment = HorizontalAlignment.Stretch;
         button.HorizontalContentAlignment = HorizontalAlignment.Left;
         button.Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };

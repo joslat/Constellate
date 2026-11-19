@@ -5,12 +5,12 @@ Tracks A-H name ownership boundaries, not eight consecutive phases. The original
 to develop together against approved contracts. The [execution rules](execution-rules.md)
 require each delivery phase to pass its exit gate before dependent work starts.
 
-## Current memory foundation
+## Accepted memory phase
 
 The bounded budgets/hand-over phase is accepted and pushed at95e3c08. Both final D7 audits,
 current full App445, clean solution build/authored replay and423 stable pins pass. Earlier
 unproved setup failures and Copilot/portable/native/manual/release obligations remain explicit.
-Same-store memory is now the sole active phase. [G1/G2 foundation](tracks/G-memory-foundation.md)
+Same-store memory is now accepted on bounded Windows/headless scope. [G1/G2 foundation](tracks/G-memory-foundation.md)
 is accepted after47 tests/build/replay, both final audits and bounded actual local retrieval;
 the reviewed foundation is pushed at5288ada. Same-store A7 verification is now accepted after
 two current Store cases, clean build/replay,433 stable pins and both final independent audits.
@@ -21,8 +21,8 @@ flowchart LR
     Foundation --> A7[A7:same-store capability accepted]
     A7 --> G3[G3:Host indexing accepted,355/47]
     Foundation --> G3
-    G3 --> Search[G4/D8:source-backed Ask the mind]
-    Search --> Exit[Memory integration and two final reviews]
+    G3 --> Search[G4/D8:accepted,462 and actual App source]
+    Search --> Exit[Memory phase accepted:two final audits]
     Exit --> Presence[Presence:planned]
 ```
 
@@ -30,10 +30,12 @@ Remove the artificial G1→G2 serial edge: published-package compatibility and p
 are independent parts of the same first foundation package. Both now pass together before dependent
 work starts. A7 also passes the all-three-query/removal/rebuild capability gate and is pushed at
 2b05add. G3 Host indexing is accepted after focused11, current fullHost355/G47, clean integrated
-build/authored replay,436 stable pins and both final audits. G4/D8 source-backed App search is next.
+build/authored replay,436 stable pins and both final audits, pushed at1ad292a. G4/D8 source-backed
+App search is accepted after component71/currentfullApp462/build/replay/442pins, seven controlled
+frames, one actual App/local-provider question and both final audits. See tracks/D-memory-search.md.
 Existing local bge-m3 is verified for two bounded source-selection questions with exact
 canonical provenance, unchanged ledger bytes and positive cleanup. This is not general recall
-quality. Presence remains inactive until the whole memory phase passes.
+quality. D11 Presence is next after the reviewed memory integration push.
 
 ## Accepted worktree phase
 

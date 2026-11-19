@@ -102,7 +102,7 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
                 }
                 else context.DrawEllipse(Night.Secondary, null, new(x, y), 5, 5);
                 Text(context, mark.Label, Math.Max(Left, x - 345), y - 27, Night.Secondary, 11, 345);
-                Target(x, y, mark.Id);
+                targets.Add((new Rect(x - 10, y - 10, 20, 20), mark.Id, ReplaySelectionKind.RecordedTurn));
             }
         }
         for (var index = 0; index < ruleKeys.Length; index++)
@@ -232,6 +232,7 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
         if (target.Id is { } id)
         {
             if (target.Kind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember) controller.SelectObserved(id, target.Kind == ReplaySelectionKind.ObservedMember);
+            else if (target.Kind == ReplaySelectionKind.RecordedTurn) controller.SelectWords(id);
             else controller.Select(id, InspectorTab.Inspector);
             e.Handled = true;
         }

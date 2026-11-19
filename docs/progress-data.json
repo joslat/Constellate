@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "ff05fd0cde090b0bc9ff7153b15f0900f9990abd3714553c7b669be420455e1a",
-  "updatedAt": "2026-11-19T00:13:01.7299127+00:00",
+  "sourceFingerprint": "427dd8c119aa620b7dcae8e155ddbaf61d47029701cc881678cae3108712853d",
+  "updatedAt": "2026-11-19T01:24:47.4831875+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "G3 Host memory backend accepted; source-backed App search is next.",
-  "summary": "Both final audits accept G3: current Host355/0/0, memory47/0/0, build0W/E23.58s, authored21/noUIreplay0, exact stale/provenance witnesses and436 stable pins. Required queued-retry/integrity/time findings have verified regressions/fixes; prior failures stay retained. G4/D8 App setup/search is next in the same active memory phase. Whole phase/manual/portable/release remain open.",
+  "headline": "Memory phase accepted; reviewed App search ready to push; Presence next.",
+  "summary": "Both final audits accept G4/D8 and the bounded Windows/headless memory cohort. Current App462/build/replay/442pins and one actual App/local-provider question prove exact source, read-only/history/Live, unchanged ledger/heads and positive cleanup;277 runtimepins match. Earlier failures stay preserved. Reviewed push precedes D11 Presence. Native/manual/portable/release and broad goal remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -141,9 +141,9 @@
   ],
   "next": [
     {
-      "task": "G4",
-      "title": "Source-backed Ask-the-mind App workflow (G4/D8)",
-      "reason": "G3 backend gate passed. Configure the accepted same-store Host index in App and show exact source turns through the existing design, with controlled integration/headless checks and two reviews. Keep Presence behind memory-phase exit."
+      "task": "D11",
+      "title": "Presence cards and workspace list",
+      "reason": "Memory exit gate passed both final audits. Push this reviewed increment, then record the smallest observed Presence scope/ownership/UI/test plan; native/manual/portable/release stay later."
     }
   ],
   "tracks": [
@@ -822,12 +822,12 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "Recorded/live/worktree/allowance/reset-balance and D7 hand-over views are accepted on Windows/headless scope. Current full App445/build/replay and both final audits pass. Memory/Presence/native GUI and release remain open.",
+      "summary": "G4/D8 accepted with fullApp462/build/replay and actual local-provider source proof. D11 Presence is next after reviewed push; native/manual/portable/release remainopen.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "D7 accepted:full current App445/0/0,clean solution build,authored replay,423 stable pins; both final audits close. Genuine note/Git regressions repaired. Original437/5 remains retained and four setup causes unproved.",
-        "design": "Owned explicit Start, exact editor action, reviewed Git revalidation, retained lifetimes and observed-only sequence-fenced history pass. Six controlled and three actual-input headless frames inspected. Native/manual UI and actual CP-source App-model workflow remain unrun.",
-        "report": "reviews/2026-11-18-handover-sheet.md"
+        "correctness": "FinalG4/D8+boundedmemoryphaseaccepted: uniqueApp462/current442pins/actualexactfirstsource+integrity+cleanup verified; no requiredfinding. Failed0-questionhelper preserved; otherplatform/manual/release outside scope.",
+        "design": "FinalG4/D8+boundedmemoryphaseaccepted: ownership/fences/readonlyroutes/readableheadlessframes/currentfullApp/replay/actualsource proof verified; no requiredfinding. Broadgoal remainsopen.",
+        "report": "reviews/2026-11-19-memory-search.md"
       },
       "tasks": [
         {
@@ -927,10 +927,13 @@
         {
           "id": "D8",
           "title": "Ask-the-mind search in the app",
-          "status": "planned",
-          "detail": "Later G4/D8 Ask-the-mind workflow on G3/Host. Replace the disabled Memory search placeholder with truthful live/replay availability (recorded Low wording finding); return the actual source turn with basis/provenance. Foundation alone does not enable UI search.",
+          "status": "done",
+          "detail": "Accepted bybothfinalaudits:17-pathE4B1freeze/component71/7controlledframes; Root5017fullApp462/0/0/14m20s/build0W/E/replay21noUI0/442stablepins. Actual25197oneAsk/exactcanonicalturn13+provenance/readonly/history/Live/unchangedledgerheads/positivecleanup,277stablebinaries. Boundedmemoryphaseclosed; native/manual/portable/release remainopen.",
           "phase": "collaboration",
-          "evidence": [],
+          "evidence": [
+            "tracks/D-memory-search.md",
+            "reviews/2026-11-19-memory-search.md"
+          ],
           "dependsOn": [
             "G3",
             "B1",
@@ -1283,12 +1286,12 @@
     {
       "id": "G",
       "name": "Memory on Relate",
-      "summary": "G1/G2+A7+G3 accepted. Current Host355/G47/build/replay and both final audits close the Host backend. G4/D8 App source-backed search is next; whole memory-phase acceptance remains later.",
+      "summary": "G1-G4+A7 accepted on bounded Windows/headless scope: same-store provider/index/Host/App source workflow, scoped rebuild/integrity/two final audits. Generalquality/weights/native/portable/release not claimed.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Final G3 accepted: exactfreeze/current436pins, uniqueHost355/G47 results, build/replay and genuineRED-to-GREEN findings verified. No required issue remains. App/wholephase/platform/release remain later.",
-        "design": "Final G3 accepted: bounded integrity/time correction and retained ownership/joins verified, current integrated355/47/build/replay and436pins confirmed. No required finding remains.",
-        "report": "reviews/2026-11-19-host-memory-indexing.md"
+        "correctness": "FinalG4/D8+boundedmemoryphaseaccepted: uniqueApp462/current442pins/actualexactfirstsource+integrity+cleanup verified; no requiredfinding. Failed0-questionhelper preserved; otherplatform/manual/release outside scope.",
+        "design": "FinalG4/D8+boundedmemoryphaseaccepted: ownership/fences/readonlyroutes/readableheadlessframes/currentfullApp/replay/actualsource proof verified; no requiredfinding. Broadgoal remainsopen.",
+        "report": "reviews/2026-11-19-memory-search.md"
       },
       "tasks": [
         {
@@ -1341,10 +1344,13 @@
         {
           "id": "G4",
           "title": "Recall the rule-stating turn in the app",
-          "status": "planned",
-          "detail": "Ask the mind must return the actual source turn.",
+          "status": "done",
+          "detail": "Accepted bybothfinalaudits:17-pathE4B1freeze/component71/7controlledframes; Root5017fullApp462/0/0/14m20s/build0W/E/replay21noUI0/442stablepins. Actual25197oneAsk/exactcanonicalturn13+provenance/readonly/history/Live/unchangedledgerheads/positivecleanup,277stablebinaries. Boundedmemoryphaseclosed; native/manual/portable/release remainopen.",
           "phase": "collaboration",
-          "evidence": [],
+          "evidence": [
+            "tracks/D-memory-search.md",
+            "reviews/2026-11-19-memory-search.md"
+          ],
           "dependsOn": [
             "G2",
             "G3"
@@ -1483,6 +1489,70 @@
     }
   ],
   "activity": [
+    {
+      "title": "Memory phase accepted after both final evidence audits",
+      "detail": "G4/D8 closes on fullApp462/build/replay/442pins and actual1-question source/integrity/readonly/history/Live/cleanup/277runtimepins. ReuseacceptedG1G2/A7/G3 cohort. DailyREADME reconciled. D11Presence next afterreviewedpush; broadgoal notcomplete."
+    },
+    {
+      "title": "One actual App/local-provider question returns exact canonical words",
+      "detail": "25197 actual-v2 exits0:1question/source13 exactwords+provenance/readonly/history/Live/unchangedledgerheads/cleanupempty/originalPIDsabsent.277runtimefilesstable. Full462/build/replay/442pins alreadypass; finalauditacceptancebeforePresence. Failedzero-questionactual-v1 retained."
+    },
+    {
+      "title": "Actual helper stops before a question; owned cleanup verified",
+      "detail": "83569 exits1 at disabledSendButton,0questions,cleanupempty,original1876/74512absent/windowdrained/ownerclosed. Preserve oldsource/entry/evidence. Helper-onlyUIsettlement/readinesswait builds0W/E/validate0; product462/replay/sourceunchanged. Fresh actual-v2 stillrequired."
+    },
+    {
+      "title": "Full App462 and replay pass; bounded actual App query starts",
+      "detail": "5017 terminal0:462/0/0/14m20s, cleanbuild/authored21 replay,442stablepins. Onlythen83569 invokes reviewedfreshone-shot helper usingdefaultlocalprovider and controlledcoding/accountboundaries. Source/ledger/cleanup proof stillpending."
+    },
+    {
+      "title": "Reviewed actual helper passes compile and no-I/O validation",
+      "detail": "CurrentApp solutionbuild0W/E; full462continues. Copied289runtimefiles pinned. Privatehelper fixes obsoletePNGoverload only, builds0W/E and validate-only0 withoutheadless/providerstart. Actualonequestion waits for fullApp/replay outcome."
+    },
+    {
+      "title": "Exact reviewed G4/D8 bytes enter full App integration",
+      "detail": "71/0/0/134s and build0W/E; sevencontrolledstates inspected; both component/source gates close atfreezeE4B1BE35.17Apppaths adopted exactly. Root5017 runs fullApp462/build/authoredreplay; no concurrentowner/runtime/provider call. Actualproof/finalaudits remain."
+    },
+    {
+      "title": "G4/D8 source findings close provisionally; affected suite runs",
+      "detail": "Both auditors find bounded corrections coherent.15258 15/1/0 is one fixtureownershipassertion afterpassedAsk/source/history checks; explicitownerDispose fixesfixtureonly.46692 runs affectedpool andstateframes. Actualhelper prepared butnotbuilt/run; no Root runtime overlap."
+    },
+    {
+      "title": "Navigation negatives genuinely fail; both bounded fixes implemented",
+      "detail": "8988 terminal1,0/3/0/64s reaches wrongCompleted after legitimate held-query navigation. Prior words-linkRED retained. Version/readonlyroute fixes now under sameaudits and expanded controlled checks; noGREEN or wholephaseclaim."
+    },
+    {
+      "title": "Actual words-link path demonstrates the reviewed collision bug",
+      "detail": "50029 actual Inspector rule-to-words path reaches wrongselectionkind assertion; genuineRED1. Three other cases are fixture startupfailures, not productRED. Original8988 runs corrected navigation setup on unchangedfunctional code. All logs/TRX/exits retained."
+    },
+    {
+      "title": "G4/D8 fixture preconditions corrected without a product-RED claim",
+      "detail": "40774 compile-only and39691 fixture0/4 preserved. Original50029 runs the same four cases with accepted sourcecapture setup and correct linklookup. No codefix verification inferred; no actualprovider/account/harness call or Root runtime overlap."
+    },
+    {
+      "title": "Controlled G4/D8 review regressions begin",
+      "detail": "40774 runs three navigation boundaries and actual words-link collision on unchanged functional source. No result inferred. Same independent audits found no further required source issue; Root fullApp runner is prepared, with no competing runtime."
+    },
+    {
+      "title": "G4/D8 first compile issue corrected; controlled regressions underway",
+      "detail": "35202 exits1 at CS0219 unusedlocal, removed with original logretained. No test/provider/account call. Real Askcontrols fixture plus heldquerynavigation/allwordspathIDcollision negative cases precede functional repairs and final verification."
+    },
+    {
+      "title": "Early G4/D8 audits find two bounded navigation safeguards",
+      "detail": "Held query must not publish across explicit navigation; source→rule→words must remain readonly even when IDs collide. Preserve compile35202 original, then reproduce/fix narrowly. Source-supported only, no runtimeREDyet. Sameaudits continue through final evidence; no provider/UI call."
+    },
+    {
+      "title": "First coherent G4/D8 source enters compile and independent audits",
+      "detail": "13App-onlypaths cover config/ownedlifetime/readonlycanonical selection/Ask/cards. Firstcompile35202live; no runtime/provider/UI. SeparatememoryUIaction preservescomposer. Tests/controlledframes and final evidence remain before acceptance."
+    },
+    {
+      "title": "Concrete G4/D8 plan adopted; App implementation begins",
+      "detail": "Reuse AskMemoryInput and accepted Host/G. Opt-in fixed localprovider, retained ownedlifetime and canonical readonly sourcecards; no generatedanswer/freeCypher/newprotocol. Collision/fence/latequery tests, controlledframes/currentfullApp and oneactualsource proof gate acceptance."
+    },
+    {
+      "title": "G4/D8 App search starts after accepted G3 push",
+      "detail": "Main1ad292a pushed with skipCI. Exact20D7paths verified/stashed9df9c0a6; oldbranch/priorstashes/evidence retained. Clean Appbranch track/memory-search at1ad292a. Inventory/precise plan only; no implementation/runtime/provider/native UI. Mockup25 inspected as design preview."
+    },
     {
       "title": "G3 backend accepted after both final audits",
       "detail": "Current fullHost355/G47, clean build/authored21 noUI replay, exact provenance and436stablepins close final evidence. Required defects fixed with genuine regressions; earlier abort/failures retained. G4/D8 App workflow is next; wholememory/manual/portable/release remain open."
@@ -4298,9 +4368,9 @@
     {
       "id": "memory",
       "title": "Memory layer",
-      "state": "active",
+      "state": "verified",
       "tracks": "A / D / G",
-      "reason": "G1/G2+A7+G3 accepted. G4/D8 App setup/source-backed Ask-the-mind is the next sole package; whole-memory integration and both final reviews precede Presence.",
+      "reason": "G1/G2+A7+G3+G4/D8 accepted byfinalaudits: currentApp462/build/replay/actualsource/integrity/positivecleanup and reusedcoexistence/rebuild. BoundedWindows/headlessscope; reviewedpush precedesPresence.",
       "dependsOn": [
         "handover"
       ]

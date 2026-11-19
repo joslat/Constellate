@@ -129,7 +129,8 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         Func<HandoverRecipientInputs, CancellationToken, Task<IHandoverRecipient>>? handoverFactory = null,
         Func<HandoffService, HandoffAttempt, CancellationToken, Task<RecordedEvent>>? handoverAuthorizer = null,
         Func<HandoffService, HandoffAttempt, string, IReadOnlyList<HandoffPacket>, CancellationToken, Task<RecordedEvent>>? handoverConfirmer = null,
-        Func<HandoffService, string, string, bool, CancellationToken, Task<HandoffAttempt>>? handoverCapture = null)
+        Func<HandoffService, string, string, bool, CancellationToken, Task<HandoffAttempt>>? handoverCapture = null,
+        Func<Uri, Microsoft.Extensions.AI.IEmbeddingGenerator<string, Microsoft.Extensions.AI.Embedding<float>>>? memoryEmbeddingFactory = null)
     {
         ArgumentNullException.ThrowIfNull(options); ArgumentNullException.ThrowIfNull(dispatch); ArgumentNullException.ThrowIfNull(codingFactory);
         ct.ThrowIfCancellationRequested();
@@ -196,8 +197,9 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
                 ? new[] { scope.Registration, observer } : [scope.Registration]).Append(checkRegistration).ToList();
             var handoff = session.ConfigureHandover(paths.HostDll, scopes.Values.Select(scope => scope.Session).ToArray());
             if (session.handoverRegistration is not null) registrations.Add(session.handoverRegistration);
+            var memory = session.ConfigureMemory(options, memoryEmbeddingFactory);
             session.host = await MindHost.StartAsync(session.store, new(session.Workspace,
-                registrations) { ComposerHarness = options.Harness, Handoff = handoff }, ct).ConfigureAwait(false);
+                registrations) { ComposerHarness = options.Harness, Handoff = handoff, Memory = memory }, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             session.checkClient = new HttpClient(checkHandler ?? new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false })
             { BaseAddress = session.host.Address, Timeout = TimeSpan.FromSeconds(30) };
@@ -339,6 +341,10 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             try { await originalHandover.ConfigureAwait(false); }
             catch (OperationCanceledException) { }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        foreach (var originalMemory in MemoryTasks())
+            try { await originalMemory.ConfigureAwait(false); }
+            catch (OperationCanceledException) { }
+            catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         await Close(handoverRecipient).ConfigureAwait(false);
         // C drains files/native observations and retains its original ACK tasks while all receipts remain usable.
         await Close(codingOwner).ConfigureAwait(false);
@@ -363,6 +369,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         foreach (var client in clients.Values)
             try { client.Dispose(); } catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         await Close(host).ConfigureAwait(false);
+        try { memoryEmbeddings?.Dispose(); } catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         await Close(store).ConfigureAwait(false);
         var processClosed = process is null;
         try { if (process is not null) await process.DisposeAsync().ConfigureAwait(false); processClosed = true; }

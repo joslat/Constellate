@@ -2,14 +2,12 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: Workspace, Timeline, ledger Memory and the controlled live feed/composer are reviewed
-and integrated, with130 App tests including startup/entry paths, baseline generation, explicit
-source inspection and actual baseline recovery recording. Fresh public headless startup verifies46 observations and cleanup.
-An earlier actual7.36second
-SDK/HTTP/Relate startup check verifies52 persisted observations without a model or native UI.
-Public headless startup commands verify owned cleanup without a model/UI, with observed counts above.
-The current app supports authored replay, explicit live startup and headless verification; production
-workflow and the actual human story remain open. See [the startup increment](D-live-startup-increment.md).
+Status: Workspace, Timeline, ledger Memory, first actual live loop, sub-agent/worktree and hand-over
+UI are accepted in their recorded Windows/headless scopes. [G4/D8 App search](D-memory-search.md)
+is accepted by both final audits: component71/currentfullApp462/build/replay/442pins, seven controlled
+frames and an actual local-provider App question with exact source/integrity/positive cleanup.
+D11 Presence is next after this reviewed push. Native/manual/portable/release remain open;
+no native UI was launched by the agent.
 Follow [execution-rules.md](../execution-rules.md), including independent correctness/design review,
 and use [track-increments.md](../track-increments.md) to bound the active milestone slice.
 

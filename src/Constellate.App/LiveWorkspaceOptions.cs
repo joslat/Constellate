@@ -14,9 +14,11 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
     public string? AllowanceStateRoot { get; init; }
     public string? HandoverClaudeExecutablePath { get; init; }
     public bool HandoverFileTools { get; init; }
+    public Uri? MemoryOllamaEndpoint { get; init; }
 
     internal (string Binary, string Root, string Dotnet, string HostDll) Validate()
     {
+        if (MemoryOllamaEndpoint is { } endpoint) ValidateMemoryEndpoint(endpoint);
         if (Harness is not (HarnessId.Copilot or HarnessId.ClaudeCode)) throw new ArgumentException("This live workflow supports Copilot or Claude Code.");
         if (Harness == HarnessId.ClaudeCode)
         {
@@ -44,6 +46,13 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
             RequireRealDirectory(WorkspacePath);
         }
         return (binary, root, dotnet, host);
+    }
+
+    internal static void ValidateMemoryEndpoint(Uri endpoint)
+    {
+        if (!endpoint.IsAbsoluteUri || endpoint.Scheme != "http" || !endpoint.IsLoopback ||
+            endpoint.UserInfo.Length != 0 || endpoint.AbsolutePath != "/" || endpoint.Query.Length != 0 || endpoint.Fragment.Length != 0)
+            throw new ArgumentException("Memory requires an HTTP loopback origin.");
     }
 
     private static string RealFile(string path, string? expectedName = null)

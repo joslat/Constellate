@@ -109,7 +109,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
                 context.DrawEllipse(Night.Ground, new Pen(Night.Text, 2), new Point(570, 35), 8, 8);
                 context.DrawEllipse(Night.Text, null, new Point(570, 35), 2, 2);
                 Text(context, "You, " + ReplayTime.Short(words.At), 588, 25, 13, Night.Text);
-                Target(new Rect(552, 15, 190, 35), words.Id);
+                Target(new Rect(552, 15, 190, 35), words.Id, ReplaySelectionKind.RecordedTurn);
             }
         }
 
@@ -268,6 +268,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         if (target.Id is { } id)
         {
             if (target.Kind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember) controller.SelectObserved(id, target.Kind == ReplaySelectionKind.ObservedMember);
+            else if (target.Kind == ReplaySelectionKind.RecordedTurn) controller.SelectWords(id);
             else controller.Select(id, InspectorTab.Inspector);
             e.Handled = true;
         }

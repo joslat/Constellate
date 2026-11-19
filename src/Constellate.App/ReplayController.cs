@@ -1,3 +1,5 @@
+using Constellate.Memory;
+
 namespace Constellate.App;
 
 public enum StoryMoment { Waiting, Impact, Passing }
@@ -13,6 +15,11 @@ public sealed class ReplayController
     public ReplaySelectionKind SelectionKind { get; private set; }
     internal string? LedgerSelection => SelectionKind == ReplaySelectionKind.LedgerItem ? Selection : null;
     private string? fileApprovalSource;
+    private MemoryTurn? recordedTurn;
+    private long navigationVersion;
+    internal long NavigationVersion => Interlocked.Read(ref navigationVersion);
+    public MemoryTurn? SelectedRecordedTurn => SelectionKind == ReplaySelectionKind.RecordedTurn && recordedTurn is not null
+        ? MemorySearchPresentation.Resolve(Document, Scene.Seq, recordedTurn) : null;
     public InspectorTab Tab { get; private set; }
     public ReplayView View { get; private set; }
     public bool IsConnected { get; private set; }
@@ -37,6 +44,7 @@ public sealed class ReplayController
         : !FollowingLive ? "Replay is read-only. Return to Live to answer."
         : !FeedAvailable ? "Ledger connection unavailable. Your draft is kept."
         : IsSending ? "Saving your exact sentence…"
+        : SelectionKind == ReplaySelectionKind.RecordedTurn ? "Recorded source turns are read-only."
         : SelectionKind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember ? "Observed sub-agent groups are read-only."
         : SelectionKind == ReplaySelectionKind.FileCandidate ? SelectedFileCandidate is { } file
             ? FileCandidateReason(file) : "This file edit is not available at the current clock position."
@@ -54,6 +62,7 @@ public sealed class ReplayController
         : file.SourceId != fileApprovalSource ? "This source is read-only in the selected workspace."
         : "Only your explicit Send approves. Your exact sentence becomes a fresh revision.";
     public event EventHandler? Changed;
+    private void Navigated() { Interlocked.Increment(ref navigationVersion); Changed?.Invoke(this, EventArgs.Empty); }
 
     public ReplayController(ReplayDocument document)
     {
@@ -66,7 +75,7 @@ public sealed class ReplayController
     {
         FollowingLive = false;
         Scene = Document.At(Math.Clamp(seq, 0, Document.LastSequence));
-        Changed?.Invoke(this, EventArgs.Empty);
+        Navigated();
     }
 
     public void Select(string? id, InspectorTab? tab = null)
@@ -74,7 +83,7 @@ public sealed class ReplayController
         Selection = id;
         SelectionKind = ReplaySelectionKind.LedgerItem;
         if (tab is not null) Tab = tab.Value;
-        Changed?.Invoke(this, EventArgs.Empty);
+        Navigated();
     }
 
     public void SelectFileCandidate(string id, InspectorTab? tab = null)
@@ -82,21 +91,37 @@ public sealed class ReplayController
         Selection = id;
         SelectionKind = ReplaySelectionKind.FileCandidate;
         if (tab is not null) Tab = tab.Value;
-        Changed?.Invoke(this, EventArgs.Empty);
+        Navigated();
+    }
+
+    public void SelectRecordedTurn(MemoryTurn source)
+    {
+        var loaded = MemorySearchPresentation.Resolve(Document, Scene.Seq, source)
+            ?? throw new InvalidOperationException("The recorded source is not available at this clock position.");
+        recordedTurn = loaded; Selection = loaded.InteractionId; SelectionKind = ReplaySelectionKind.RecordedTurn;
+        Tab = InspectorTab.Inspector; Navigated();
+    }
+
+    /// <summary>Words navigation never grants a colliding ledger item's composer authority.</summary>
+    public void SelectWords(string id)
+    {
+        recordedTurn = MemorySearchPresentation.Find(Document, Scene.Seq, id);
+        Selection = id; SelectionKind = ReplaySelectionKind.RecordedTurn;
+        Tab = InspectorTab.Inspector; Navigated();
     }
 
     internal void SelectObserved(string id, bool member = false)
     {
         Selection = id; SelectionKind = member ? ReplaySelectionKind.ObservedMember : ReplaySelectionKind.ObservedRun;
-        Tab = InspectorTab.Inspector; Changed?.Invoke(this, EventArgs.Empty);
+        Tab = InspectorTab.Inspector; Navigated();
     }
 
-    public void SetTab(InspectorTab tab) { Tab = tab; Changed?.Invoke(this, EventArgs.Empty); }
+    public void SetTab(InspectorTab tab) { Tab = tab; Navigated(); }
     public void SetView(ReplayView view)
     {
         if (!Enum.IsDefined(view)) throw new ArgumentOutOfRangeException(nameof(view));
         View = view;
-        Changed?.Invoke(this, EventArgs.Empty);
+        Navigated();
     }
 
     public void ShowMoment(StoryMoment moment)
@@ -117,7 +142,7 @@ public sealed class ReplayController
             : Scene.Rules.Values.LastOrDefault(rule => rule.Key == "import.checkpoint")?.Id;
         SelectionKind = ReplaySelectionKind.LedgerItem;
         Tab = moment == StoryMoment.Waiting ? InspectorTab.Conversation : InspectorTab.Inspector;
-        Changed?.Invoke(this, EventArgs.Empty);
+        Navigated();
     }
 
     public void ReturnToLive()
@@ -125,7 +150,7 @@ public sealed class ReplayController
         if (!IsConnected) return;
         FollowingLive = true;
         Scene = Document.LiveAtFence();
-        Changed?.Invoke(this, EventArgs.Empty);
+        Navigated();
     }
 
     internal void Connect(string? notice, string? selectedFileSource = null)

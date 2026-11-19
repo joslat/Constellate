@@ -164,11 +164,14 @@ A home store in your profile comes later, with the view of all your workspaces.
 |---|---|---|
 | `.relate/replay/run-*/store/` | A fresh isolated store for each launcher run; retained after exit | No |
 | `.mind/` (live host configuration) | Approved rules, revisions and exact words exported as Markdown | Intended for Git; presentation replay does not create it |
+| Selected repository `.relate/store/` | Live ledger and rebuildable AgentMemory projection on the same served Relate store | No |
 | `demo/checkpoint-story.events.jsonl` | The authored 21-event checkpoint story | Yes; design data, not a live recording |
 | `tools/relate/bin/` | Downloaded, checksum-verified native Relate binary | No |
 | `demo/checkpoint-story.rl` (planned) | Inspectable release snapshot | Not created yet |
 
-The launcher opens no live store and exports no shared mind. Tests use their own temporary stores.
+Presentation replay opens its own isolated store and exports no shared mind. Ordinary live mode
+uses the selected repository's working store, or a fresh private workspace when none is selected.
+Tests use their own owned fixtures.
 
 ## How it works
 
@@ -177,7 +180,7 @@ The launcher opens no live store and exports no shared mind. Tests use their own
 - **Recorders** turn what a harness does into one kind of event.
 - **The mind host** serves four tools to agents: `read_decision`, `list_decisions`, `read_evidence` and `propose_revision`. Agents have no tool that approves.
 - **The observatory** draws every event, and replays a recorded story with no key and no harness.
-- **Relate** is the only database. The ledger is written directly as Cypher. Compatibility with [AgentMemory](https://www.nuget.org/packages/AgentMemory) on Relate is checked; the product's memory layer is still to come.
+- **Relate** is the only database. The ledger uses parameterized Cypher; AgentMemory.Neo4j/Core2.3.1 indexes permitted turns on the same driver/store. Ask the mind returns exact source quotes and provenance. Memory failure cannot block rule approval.
 
 ## Setup and run
 
@@ -207,53 +210,62 @@ To run the actual process recovery checks, host/ledger integration and applicati
 dotnet test Constellate.slnx -c Release
 ```
 
-The latest integrated Windows run passed 1,174 tests with no failures or skips. It includes actual interrupted/
-resumed fixture processes (R1:23/24, missing17; R2:24/24), HTTP/MCP, real Relate, exact-artifact behavior
-receipts and headless app rendering. Memory still has one scaffold test; it does not establish that feature.
-Earlier combined runs have process-fixture access failures; direct diagnostics locate File.Move
-publication, with the original holder/cause unknown. [Platform and process evidence](docs/reviews/2026-11-16-platform-scheduling-regressions.md)
-records those failures and the reviewed repairs. CI at3fdb1aa passes all11 suites/1,174 tests on
-Windows, Linux and macOS, including the separate fixture cleanup/diagnostic repair and bounded
-project scheduling policy. A later passing run does not establish either earlier incident's cause.
-The preceding e3e517f Windows run fails
-one test when native Relate readback exits with an access violation after emitting its rows. The
-recurrent crash remains unresolved; a later passing run does not establish a fix.
-[The incident report](docs/reviews/2026-11-16-relate-native-readback.md) preserves the evidence.
-Native desktop visual acceptance remains unrun. Packaged builds will remove the SDK prerequisite.
+The complete historical baseline at `ed30065` is 1,984 tests across 11 suites. Later increments keep
+source-bound evidence: the current memory integration passes App 462, Host 355 and Memory 47,
+clean solution builds and the authored replay. These are separate suite results, not a new whole-
+solution total. [The execution record](docs/execution-plan.md) links commands, failures and reviews.
+Hosted Actions minutes are exhausted, so current checks run locally. Earlier cross-platform CI
+at `3fdb1aa` is historical evidence; current macOS/Linux, portable startup and native/manual desktop
+acceptance remain open. Earlier publication/native-readback failures retain their unknown causes
+in [the process review](docs/reviews/2026-11-16-platform-scheduling-regressions.md) and
+[native incident report](docs/reviews/2026-11-16-relate-native-readback.md). Later passes do not
+retroactively explain them. Packaged builds will remove the SDK prerequisite.
 
-A public headless startup check uses the existing Copilot login and starts four fresh private SDK
+A public headless startup check uses the existing Copilot login and prepares four fresh private SDK
 contexts without a model task or window. On Windows, after building, run:
 
 ```powershell
 dotnet run --project src/Constellate.App -c Release --no-build -- --verify-live-startup --dotnet 'C:\Program Files\dotnet\dotnet.exe' --relate-binary './tools/relate/bin/relate-windows-amd64.exe'
 ```
 
-Use your absolute dotnet executable path and the pinned binary for your platform. The actual Windows
-command with absolute paths exits0:46 committed observations, confirmed receipts/drain/runtime
-cleanup and0 remaining owned processes/descriptors. An earlier52-observation startup also verifies
-the pure read model and persisted-ledger reopen. Native UI remains unrun. The reviewed baseline
-generation API stops for source inspection; explicit local acknowledgement can then run and record
-the exact-source baseline check. The reviewed Proposer API verifies evidence and stops at the human
-composer. The reviewed original-Fixer API then requires its actual approval and stops for corrected
-source inspection;220 targeted App tests pass. Explicit corrected-source checking, public workflow
-actions and the actual model-source/human story remain open.
+Use your absolute dotnet executable and the pinned binary for your platform. Earlier Windows
+checks verified 46 and 52 persisted observations with owned cleanup. Copilot's later HTTP402/
+QuotaExceeded model failures remain recorded. Under the user's replan, the first actual loop runs
+on Claude Code: four sessions, 23/24 before the user-approved correction, 24/24 after, unchanged
+control and exact passing provenance. [The actual cohort review](docs/reviews/2026-11-18-actual-claude-cohort.md)
+records its scope, including approval by reference rather than physical typing. Bounded Codex,
+sub-agent/worktree and reviewed hand-over checkpoints are also recorded in the execution tracker.
 
-Actual model attempts have not produced source. Reviewed HTTP actor and exact MCP-name compatibility
-changes preserve the scoped guards. Fixed diagnostics in the fifth fresh attempt report HTTP402 and
-SDK Quota/QuotaExceeded before MCP/source. All five failed runs retain evidence and confirm owned
-cleanup. Further inference awaits changed quota availability; repository workflow work continues.
-Source execution and the full human composer loop remain open.
+For ordinary live use with Claude Code and local recorded-turn search, substitute your trusted
+absolute executable/repository paths in this Windows example:
+
+```powershell
+dotnet run --project src/Constellate.App -c Release --no-build -- --live --dotnet 'C:\Program Files\dotnet\dotnet.exe' --harness claude-code --claude-executable 'C:\path\to\claude.exe' --relate-binary './tools/relate/bin/relate-windows-amd64.exe' --workspace 'C:\path\to\repository' --memory-ollama http://127.0.0.1:11434
+```
+
+Memory is off unless opted in. It requires an existing local Ollama service and the configured
+`bge-m3:latest` profile: 1024 dimensions and the expected digest in
+[MemoryModels.cs](src/Constellate.Memory/MemoryModels.cs). Mismatches/failures stay visible; no
+fallback or automatic model download runs. Open Memory, type a question and press Ask. Results
+quote recorded turns; Show source is read-only and Show recorded moment moves the clock.
+Replay/verification/cohort CLI modes reject the memory flag and remain independent of the provider.
+An actual local-provider question through headless App controls returns the exact first source
+while preserving ledger/heads and confirming cleanup; [the memory review](docs/reviews/2026-11-19-memory-search.md)
+separates that proof from controlled tests and unrun native/manual acceptance. The ordinary native
+launch above is documented for users; the build agent did not launch a native window.
 
 ## How we build it
 
-One loop first. Contracts before code. Then eight tracks, most of them side by side, each in its own worktree.
+One loop first, then ordered delivery phases. Tracks name folder owners; each phase must pass
+implementation, integration and two independent reviews before dependent work starts. See
+[execution rules](docs/execution-rules.md) and [the dependency map](docs/dependencies.md).
 
 <p align="center"><img src="docs/figures/build-tracks.png" width="100%" alt="The build as eight tracks over four weeks, with four fixed dates"></p>
 
 | Date | What must be true |
 |---|---|
 | Fri 20 November | The loop runs from recorded events, with no harness attached |
-| Fri 27 November | The loop runs live on GitHub Copilot, or the fallback entry is chosen |
+| Fri 27 November | The loop runs live on Claude Code under the user's replan, or the fallback entry is chosen |
 | Fri 4 December | Feature freeze |
 | Thu 10 December | Submitted, a day before the deadline |
 
@@ -268,11 +280,11 @@ review state and next task. It is regenerated after material updates and checked
 | Part | State |
 |---|---|
 | Design | Done: twelve documents in [`docs/design`](docs/design), 28 mock-ups, one visual language |
-| Recorded loop | Integrated; all11 solution suites/1,174 Windows tests pass; earlier publication/native incident causes remain unresolved |
-| Live Copilot | Public headless startup and52-event cleanup verified; actual SDK QuotaExceeded/HTTP402 prevents source generation |
-| App | Baseline inspection/check, Proposer and original-Fixer APIs reviewed; corrected-source check, public workflow actions and actual human story remain open |
-| Additions and release | Strict quota source verified; usable gauge, memory layer, other harnesses, packages, snapshot and video remain open |
-| Other platforms | CI3fdb1aa passes all11 suites/1,174 tests on Windows/macOS/Linux; prior incident causes remain unknown |
+| Recorded and first live loops | Accepted in recorded Windows/headless scope; actual Claude loop goes23/24→24/24 with exact user-approved words/control/provenance |
+| Copilot | Earlier startup verified; actual model quota failures retained; broader attachment remains later work |
+| App and memory | Bounded Windows/headless memory phase accepted: full App 462/build/replay, actual local-provider source-return proof and both final audits |
+| Ordered additions | Minimal sub-agents/worktrees, bounded second harness, budget/hand-over and memory accepted; Presence is the next ordered package |
+| Release/platforms | Current portable/macOS/Linux/manual acceptance, snapshot, frozen recording, packages, video and submission remain open; earlier CI is source-bound historical evidence |
 
 ## What is in this repository
 
@@ -293,9 +305,9 @@ review state and next task. It is regenerated after material updates and checked
 The rules ask for this to be explicit.
 
 - **Relate capabilities:** Cypher with quantified path patterns, the Bolt server `relate serve`, a directory store,
-  the Markdown store format, a single-file snapshot made with `relate clone`, and unique constraints. Vector and
-  full-text search come with the memory layer.
-- **Earlier work:** [AgentMemory.McpHost](https://www.nuget.org/packages/AgentMemory.McpHost) is exercised unchanged as a hook helper. AgentEval1.0.0-rc.2 supplies published behavior assertions; the AgentMemory product memory layer follows later. Read-only reference projects informed patterns; no reference file was copied. [`docs/reuse.md`](docs/reuse.md) records the sources and licences.
+  the Markdown store format, a single-file snapshot made with `relate clone`, and unique constraints. Vector
+  search powers source retrieval on that same store.
+- **Earlier work:** AgentMemory.Neo4j/Core2.3.1 supply the product memory library. [AgentMemory.McpHost](https://www.nuget.org/packages/AgentMemory.McpHost) was exercised unchanged as a hook helper; AgentEval1.0.0-rc.2 supplies published behavior assertions. Read-only reference projects informed patterns; no reference file was copied. [`docs/reuse.md`](docs/reuse.md) records the sources and licences.
 - **Third-party:** Relate by Neo4j, the Neo4j driver for .NET, Avalonia/Skia, the MCP SDK for C#, Inter and JetBrains Mono. VS Code's Agent Host protocol informs the local recorder; its source is referenced, not bundled.
 - **AI tools:** the design documents and mock-ups were made with Claude. Codex wrote an implementation brief that gave the demo its story. The code is written with coding agents, which are also the harnesses under test: GitHub Copilot, Claude Code and Codex.
 

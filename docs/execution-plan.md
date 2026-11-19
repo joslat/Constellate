@@ -7,22 +7,26 @@ not approve contracts or change product scope.
 ## Current checkpoint
 
 **The recorded loop, first live loop, minimal sub-agent/worktree phases and bounded second-harness phase are accepted on current Windows/headless scope.**
-The bounded budgets/hand-over phase is now also accepted and pushed at95e3c08. Same-store
-memory is the sole active phase, under the [G1/G2 foundation brief](tracks/G-memory-foundation.md).
+The bounded budgets/hand-over phase is accepted/pushed at95e3c08. Same-store memory is now also
+accepted on bounded Windows/headless scope after both final audits.
 The G1/G2 foundation is accepted by both final audits:47 current tests, clean integrated build/
 authored replay,432 stable pins and one bounded actual local-provider qualification. Two questions
 return the correct exact source first; ledger/heads stay byte-identical and cleanup is positive.
 The foundation is pushed at5288ada. A7 same-store capability is now accepted after both
 final audits,2 current Store checks,clean build/authored replay and433 stable pins. Commit/push
-that test-only increment is pushed at2b05add. G3 Host indexing implementation and verification are
-active under [the backend brief](tracks/B-memory-indexing.md). The queued-wake retry defect has a
+that test-only increment is pushed at2b05add. G3 Host indexing is accepted under
+[the backend brief](tracks/B-memory-indexing.md). The queued-wake retry defect has a
 genuine failing regression and a failure-epoch repair. The first focused run aborted with no
 completed cases; retained diagnostic evidence exposes a malformed test URL. Test-only URI/cleanup/
 receipt-fence repairs preserve the earlier abort/diagnostic evidence. Final review reproduces and
 fixes integrity-status failures and incoherent observation time. G3 backend is now accepted by both
 final audits: current fullHost355/G47, clean build/authored replay and436 stable pins. See the
-[G3 review](reviews/2026-11-19-host-memory-indexing.md). Source-backed Ask-the-mind App integration
-G4/D8 is the next sole package. Whole memory-phase acceptance remains later work.
+[G3 review](reviews/2026-11-19-host-memory-indexing.md). G3 is pushed at1ad292a. Source-backed
+Ask-the-mind G4/D8 is now accepted under [its brief](tracks/D-memory-search.md): component71/current
+fullApp462/build/replay/442pins, seven controlled frames and one actual local-provider App question
+returning the exact first canonical turn. Read-only/history/Live, unchanged ledger/heads and positive
+closure pass. Both final audits close G4/D8 and the bounded memory cohort. D11 Presence is next
+after this reviewed push. Native/manual/portable/release and the whole delivery goal remain open.
 
 D7's [final review](reviews/2026-11-18-handover-sheet.md) closes both independent audits on exact
 child freeze9DF35DE0,20 App paths. Root original63133 exits0: **445 App passes/0failures/0skips**,

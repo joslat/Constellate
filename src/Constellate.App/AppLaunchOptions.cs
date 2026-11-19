@@ -31,7 +31,7 @@ public sealed record AppLaunchOptions(AppLaunchMode Mode, ReplayOptions? Replay,
             var name = args[index];
             if (name is "--live" or "--verify-live-startup" or "--run-live-cohort" or "--handover-file-tools" || cohort && name == "--allow-actual-model") continue;
             if (name is not ("--dotnet" or "--relate-binary" or "--live-root" or "--workspace" or "--harness" or "--claude-executable" or
-                "--claude-allowance-executable" or "--codex-allowance-executable" or "--allowance-root" or "--handover-claude-executable")) throw new ArgumentException("Unknown live startup argument.");
+                "--claude-allowance-executable" or "--codex-allowance-executable" or "--allowance-root" or "--handover-claude-executable" or "--memory-ollama")) throw new ArgumentException("Unknown live startup argument.");
             if (++index >= args.Length || string.IsNullOrWhiteSpace(args[index]) || args[index].StartsWith("--", StringComparison.Ordinal))
                 throw new ArgumentException(name + " requires a value.");
             if (!values.TryAdd(name, args[index])) throw new ArgumentException(name + " cannot be repeated.");
@@ -48,6 +48,13 @@ public sealed record AppLaunchOptions(AppLaunchMode Mode, ReplayOptions? Replay,
             _ => throw new ArgumentException("--harness must be copilot or claude-code.")
         };
         var claude = values.GetValueOrDefault("--claude-executable");
+        Uri? memoryEndpoint = null;
+        if (values.TryGetValue("--memory-ollama", out var memory))
+        {
+            if (selectors[0] != "--live" || !Uri.TryCreate(memory, UriKind.Absolute, out memoryEndpoint))
+                throw new ArgumentException("Local memory is an explicit ordinary live option.");
+            LiveWorkspaceOptions.ValidateMemoryEndpoint(memoryEndpoint);
+        }
         var recipient = values.GetValueOrDefault("--handover-claude-executable");
         if (recipient is not null && (!Path.IsPathFullyQualified(recipient) || harness != HarnessId.Copilot || cohort) || handoverFiles != 0 && recipient is null)
             throw new ArgumentException("Hand-over requires its separate absolute Claude coding executable and a Copilot source.");
@@ -64,6 +71,6 @@ public sealed record AppLaunchOptions(AppLaunchMode Mode, ReplayOptions? Replay,
                 ClaudeAllowanceExecutablePath = values.GetValueOrDefault("--claude-allowance-executable"),
                 CodexAllowanceExecutablePath = values.GetValueOrDefault("--codex-allowance-executable"),
                 AllowanceStateRoot = values.GetValueOrDefault("--allowance-root"), HandoverClaudeExecutablePath = recipient,
-                HandoverFileTools = handoverFiles == 1 }) { AllowActualModel = cohort };
+                HandoverFileTools = handoverFiles == 1, MemoryOllamaEndpoint = memoryEndpoint }) { AllowActualModel = cohort };
     }
 }
