@@ -1,0 +1,144 @@
+# Scope/freeze review and release-candidate qualification
+
+Status: active read-only definition after accepted/pushed H3-A at
+`f04c82f619920211e3a6b1e88db1ab27da167020`. This is the sole current package.
+No feature-freeze acceptance or new qualification run is asserted yet.
+Follow [execution-rules.md](../execution-rules.md) and the standing autonomous build authority.
+
+## Definition before execution
+
+Root coordinates the scope and RC source decision. B owns full portable B7; A owns snapshot
+capability; H owns release assets; D/C/F keep their existing accepted worktree freezes intact.
+Current source is clean main at f04c82f. Do not move/reset/stash accepted owner branches or
+start a new product feature while this decision is being reviewed.
+
+Read-only inventories establish remaining Must/Should/minimum support claims, planned cuts,
+fresh-recording meaning/approval provenance, native-platform runners and packaging dependencies.
+Publish a concrete scope and immutable RC source/qualification protocol before running it.
+The four fixed dates stay unchanged; an early freeze decision must be explicit and may not
+silently turn planned verification into a completed gate.
+
+## Constraints carried forward
+
+- Preserve the loop, stale-work query, checks, path to the user's words and keyless replay.
+- Copilot C7 quota402, broader C9/C12 attachment and F8's independent same-account display
+  comparison remain unaccepted. Any narrower release support profile must state these exclusions
+  and its rationale; it cannot mark them verified. Preserve the accepted Claude-first replan and
+  bounded Codex minimum without inventing full attachment.
+- F7 is optional and first in the cut order; do not spend the held reset. D11-HOME is a Should.
+  D9 native/manual UI remains unrun under the user's no-computer-use boundary.
+- Full portable B7/native Windows/Linux/macOS evidence and explicit historical-incident
+  dispositions remain required. Neither cross-publish nor older CI is current native acceptance.
+- H10's fresh frozen-build recording, A9/H4 inspectable snapshot, H5 packages/notices/checksums,
+  H6 fresh-environment/new-person evidence and H7/H8 assets/release duties remain open.
+  Existing human approval must not be manufactured into a fresh reply or physical typing claim.
+- No UI launch/automation, new account/provider/model/reset operation or external message is
+  authorized by this read-only inventory. Prepare concrete steps under existing task authority.
+
+## Candidate qualification outline, pending concrete review
+
+Pin commit, current test discovery, SDK/Git/OS/architecture and checksummed Relate identity.
+Exercise the original Windows initializer path/diagnostics, then one complete current solution
+workload retaining all expected suites and individual result links. Preserve the configured
+Store worker policy. On a recurrence retain the first failure/private inputs and diagnose the
+measured boundary before a narrow reviewed repair; no blind retry, timeout increase or repin.
+
+The existing Docker daemon supplies a possible actual Linux/amd64 environment; no SDK image
+or Linux execution is qualified yet. Use native Linux binaries/runtime/filesystem for any Linux
+claim. No macOS runner is established. Continue work that is possible without waiving those
+requirements or promising an unavailable runner.
+
+## Record
+
+The [readiness inventory](../reviews/2026-11-19-release-readiness.md) retains the earlier incident
+map. [The H3-A review](../reviews/2026-11-19-recorded-replay.md) closes the preceding package.
+The concrete decision, commands, matrix and reviews will be recorded here and in the execution
+tracker before qualification begins.
+
+## RC1 concrete definition
+
+RC1 qualifies the product tree accepted at f04c82f, with this reviewed documentation committed
+before its exact candidate commit is pinned. It is a qualification candidate, not a declaration
+that feature freeze, whole B7 or release acceptance has passed. Do not change source during an
+original run. A required repair creates a newly reviewed source version and preserves the first
+failed candidate/evidence.
+
+The supported claim set is the accepted Claude full loop/owned capture, bounded observed
+sub-agents/worktrees, Codex tools-level cross-harness read, source-labelled allowance/hearts/
+explicit hand-over, same-store source-backed memory, loaded-workspace Presence and both keyless
+presentation inputs. C7/F8 remain blocked and C9/C12 broader support unaccepted; this is no claim
+of full Copilot capture, independent gauge agreement or arbitrary external-session attachment.
+F7 reset spending is excluded from RC1 under the first cut; the held reset is untouched.
+D9 and D11-HOME remain deferred. Original whole-track obligations are not silently closed by
+this narrower candidate support profile. Final release-scope amendments remain explicit decisions.
+
+Interpret H10 conservatively as a new complete live cohort from the frozen executable. This is
+an inference from the plan's combined Gate2/freeze/video wording, not a literal demand for four
+extra inference calls in the freeze sentence. A newly rendered November18 story is fresh
+presentation evidence, not new live acquisition. A new cohort needs its own explicit human
+approval; earlier approval cannot become a new reply/timestamp/Interaction. H10 remains open.
+
+### Windows execution protocol
+
+1. Pin the exact reviewed candidate commit, clean product/config paths, all expected test suites,
+   source and launch-binary hashes, current SDK/Git/OS/architecture and pinned Relate/schema/input
+   identities. The observed host uses SDK10.0.403, as permitted by global.json's10.0.400 feature
+   band/latestPatch; Git2.56.0.windows.4; Windows10.0.26200/x64. Do not falsely report SDK10.0.400
+   as the executable used.
+2. Restore/build the candidate and discover its current tests. Expect eleven test suites including
+   CheckpointLab; fixture/helper projects are not extra suites. Retain project-to-discovery counts.
+3. Run the current initializer diagnostics plus the original positive clean-clone→fresh-MCP path:
+
+   ```powershell
+   dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-build --no-restore -m:1 --filter "FullyQualifiedName~WindowsAccessDiagnosticsTests|FullyQualifiedName~CleanGitCloneRestoresPublishedWordsAsImportedHistoryForAFreshMcpClient" --logger "trx;LogFileName=preflight.trx" --blame-hang-timeout 5m --blame-hang-dump-type none
+   ```
+
+4. After prerequisite success, execute the complete current solution once:
+
+   ```powershell
+   dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger "trx;LogFilePrefix=rc1"
+   ```
+
+   Use a unique private results directory. Save the original exit and all eleven linked individual
+   TRX results; compare each suite's identities/count against discovery and reject missing/duplicate/
+   failed/skipped/error/timeout/unexecuted results. Keep the preflight executions separate from the
+   full-workload count. Preserve Store's copied four-worker configuration; no scheduler override.
+5. Verify both public no-UI replay commands and retained exact witnesses/owned-child closure, then
+   compare pre/post/current source hashes. Reuse H3-A's actual-source/frames/provider evidence
+   where unchanged; no new models/accounts/native UI are part of RC1 automated qualification.
+
+On failure stop the dependent stage, retain private logs/inputs/exit/cleanup facts, and diagnose
+the measured boundary. A quiet retry, worker reduction, timeout increase, telemetry change or
+Relate repin is not an incident fix. A pass establishes current capability; explicitly disposition
+historical initializer refusal, native readback AV/cancellation and native Git timing risks without
+claiming their causes repaired.
+
+### Linux and macOS boundaries
+
+The official registry manifest for `mcr.microsoft.com/dotnet/sdk:10.0.403` was read without pulling
+or starting anything. Its Linux/amd64 child is pinned at
+`sha256:32ac63f80a3dfe48cf91ec1de80b0f394e37e353ee367c7fa87991c2111d22f4`.
+Validate actual SDK/runtime/native dependencies after acquisition; registry metadata alone is
+not a qualified runner. Copy the exact candidate into a genuinely Linux filesystem with owned
+temporary stores/caches; a Windows bind-mounted checkout is insufficient filesystem evidence.
+Run the equivalent complete native workload/replays and record image/runtime/resource conditions.
+Do not start the Linux workload concurrently with the owned Windows runtime lease.
+
+No macOS runner has been established. Cross-published macOS artifacts cannot close its native
+qualification. This limitation does not cancel available Windows/Linux work and does not waive
+the required platform before a supported macOS release claim. B7 remains open before H6 until
+the required current native evidence and explicit incident dispositions exist.
+
+## Current review state
+
+Read-only scope, H10/provenance and packaging/platform inventories are complete. This concrete
+protocol has passed the same package's independent correctness/design review. No new build,
+discovery, initializer run, container pull/start or native qualification has begun.
+
+The independent concrete-plan design gate closes with no required finding. It confirms the
+qualification profile is distinct from feature-freeze/full-track/release acceptance; all original
+support/H10/platform/new-person/incident obligations remain visible. The independent correctness
+gate also closes with no required finding after verifying actual SDK resolution, named original
+preflight tests, eleven-suite layout, copied Store policy and complete evidence accounting.
+Both gates accept only this qualification protocol. Mechanical wrapper and candidate-pin wiring reuse the
+existing evidence patterns; no additional framework or product feature is needed.

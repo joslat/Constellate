@@ -35,8 +35,13 @@ accepted after both final audits: current fullApp508/0/0/13m11s, clean build26.9
 recorded22/output-local-repeat all0/exact domain witnesses/positive child closure/455 stable pins.
 The safe22 are exact original Applied records, with declared source context and no transcripts.
 H3 first-live is done; H10 explicitly retains the previously combined fresh frozen-build recording,
-with H4/H7 still depending on it. The reviewed push precedes scope/freeze and release-candidate
-qualification. Native/manual/portable/release and the whole delivery goal remain open.
+with H4/H7 still depending on it. The reviewed package is pushed atf04c82f. The concrete
+[RC1 qualification protocol](tracks/H-release-candidate.md) now passes both independent plan
+reviews: current Windows initializer/original-clone preflight, all eleven solution suites, both
+replays and source/binary pins; native Linux then follows on an observed digest-pinned SDK option.
+Execution has not started; macOS remains unavailable/unwaived. Qualification scope is distinct
+from formal feature freeze/full B7/release acceptance. Native/manual/portable/release and the
+whole delivery goal remain open.
 
 D7's [final review](reviews/2026-11-18-handover-sheet.md) closes both independent audits on exact
 child freeze9DF35DE0,20 App paths. Root original63133 exits0: **445 App passes/0failures/0skips**,

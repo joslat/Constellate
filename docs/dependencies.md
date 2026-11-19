@@ -44,6 +44,8 @@ recorded-origin public replay; currentApp508/build/bothpublicroutes/repeat/455pi
 Split the former combined task into completed H3 first-live and planned H10 fresh frozen-build
 recording. H4 and H7 depend on H10. Freeze/scope and release-candidate qualification follows;
 B7, native/manual/portable/incident and release checks remain open. The fixed dates do not move.
+The concrete [RC1 protocol](tracks/H-release-candidate.md) is reviewed for current Windows then
+native Linux qualification without claiming full B7, formal freeze or an available macOS runner.
 
 ## Accepted worktree phase
 

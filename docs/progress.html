@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "b0a087f6291072a7fe8740baa28598fa4c48bce5da43ae1f07bda9732defd4dc",
-  "updatedAt": "2026-11-19T03:17:45.4315311+00:00",
+  "sourceFingerprint": "58badf8895cb82f94ef407015989f882dd48a8a6f8e1217e01ce610d894315ea",
+  "updatedAt": "2026-11-19T03:31:44.1248401+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "First-live public replay accepted; reviewed push then scope/freeze and release qualification.",
-  "summary": "H3-A passes both final audits: currentApp508/0/0/13m11s, build0W/E26.96s, publicauthored21/recorded22/output-localrepeat0, exactdomainwitnesses/positiveclosure/455stablepins. H3 first-live is done; new plannedH10 preserves the separate fresh frozen-build recording and H4/H7 prerequisites. Nativeplatform/fullB7/incidents/snapshot/packages/clean-user/video/release remain open.",
+  "headline": "RC1 protocol accepted by both reviews; candidate pin and native Windows qualification next.",
+  "summary": "Both planreviews clear currentWindows preflight/originalclone→full11suite→bothreplays/source+binarypins, then nativeLinux. ActualSDK403 and Linuxofficialamd64digest32ac63f8 recorded. This is protocolacceptance only: no newqualification/formalfreeze/fullB7/macOS/H10/new-person/release acceptance. Productbasef04c82f remains unchanged.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -178,8 +178,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Scope/freeze review and release-candidate qualification",
-      "reason": "After the reviewedH3 push, reconcile remaining Must/Should/cuts and native-platform/incident prerequisites. Keep one concrete package active; define RC before complete qualification. H10 remains planned behind explicit freeze."
+      "title": "Pin RC1 and run native Windows qualification",
+      "reason": "Both concreteplangatespass. Preserve oneoriginalrun, initializerpreflight+originalclone thenall11suites/currentreplays/linkedTRX/source+binarypins. No unapprovedscope/platform/approval claims; Linuxlater/macOSunavailable."
     }
   ],
   "tracks": [
@@ -333,9 +333,9 @@
       "summary": "Core/live/worktree/hand-over backend is accepted. G3 memory indexing is now scoped in Host after G1/G2+A7 gates; production implementation pending. Portable B7/startup reliability and release remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "B9 foundation104 and C21 Host140 scoped cases pass with genuine regression repairs and both final audits. One actual recipient gets exact context/two own packets and closes. No current complete Host-suite count is claimed.",
-        "design": "One Mind Host writer, least-authority source registration and immutable captured action/issued-packet correlation. No inferred source end, task success or generic adapter support. Portable startup remains required.",
-        "report": "reviews/2026-11-18-task-only-handover.md"
+        "correctness": "RC1 concreteplan accepted/no requiredfinding; current execution/platform evidencepending",
+        "design": "RC1 concreteplan accepted/no requiredfinding; current execution/platform evidencepending",
+        "report": "reviews/2026-11-19-release-candidate.md"
       },
       "tasks": [
         {
@@ -407,27 +407,15 @@
         {
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
-          "status": "blocked",
-          "detail": "Full B7 remains OPEN for release. B10 is the separate Windows usable checkpoint; current native platform proof and explicit disposition of the unreproduced hosted Windows initializer refusal remain required before H6. No local pass explains its unknown descriptor cause. Native Git repeatability also remains open: see reviews/2026-11-18-native-process-repeatability.md; current portable workload evidence and explicit release risk disposition are required.",
+          "status": "active",
+          "detail": "RC1 protocol accepted bybothplanreviews. Commit/pin candidate then currentWindows build/discover11/preflight(originalclone+diagnostics)/wholeworkload/bothreplays/source+binarypins; nativeLinux follows onrealLinuxFS. No newexecutionyet; macOSunavailable/fullB7+incidents/H6gate remainopen.",
           "phase": "release",
           "evidence": [
-            "tracks/B-workspace-initialization-increment.md",
-            "reviews/2026-11-16-workspace-initialization.md",
-            "reviews/2026-11-17-inherited-permissions.md",
-            "reviews/2026-11-16-shared-mind-startup-audit.md",
-            "tracks/A-shared-mind-lifecycle-increment.md",
-            "reviews/2026-11-17-shared-mind-store.md",
-            "reviews/2026-11-17-writer-sidecar-ignore.md",
-            "reviews/2026-11-17-sessionless-composer-contract.md",
-            "reviews/2026-11-17-source-bound-publisher.md",
-            "reviews/2026-11-17-app-workspace-startup.md",
-            "reviews/2026-11-17-startup-integration.md",
-            "reviews/2026-11-17-windows-publication.md",
-            "reviews/2026-11-17-file-candidate-approval.md",
             "tracks/B-stable-reopen-acceptance.md",
-            "reviews/2026-11-17-stable-reopen-acceptance.md",
-            "reviews/2026-11-17-nested-initializer.md",
-            "reviews/2026-11-17-windows-first-checkpoint.md"
+            "tracks/H-release-candidate.md",
+            "reviews/2026-11-19-release-candidate.md",
+            "reviews/2026-11-19-release-readiness.md",
+            "reviews/2026-11-18-native-process-repeatability.md"
           ],
           "dependsOn": [
             "B10"
@@ -1546,6 +1534,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both concrete RC1 plan reviews accepted",
+      "detail": "No requiredfindings in correctness/design. Reviewedplancommit thenexactcandidatepin/currentWindowsqualification. StrictH10freshapproval, unsupportedbroaderharnessclaims/nativeOS/new-person and retainedincidentcauses stayopen; no newexecutionyet."
+    },
+    {
+      "title": "Concrete RC1 plan and SDK/image identity",
+      "detail": "ObservedSDK10.0.403 (global400latestPatch), officialLinuxamd64SDKdigest32ac63f8 withoutpull/start. Designplanreviewclear; correctnesspending. Discovery uses existingVSTestexpanded-case listing, finalTRXlinks checked separately. No build/test/provider/account/UI action yet."
+    },
+    {
+      "title": "H3-A pushed; next read-only RC definition begins",
+      "detail": "f04c82f619920211e3a6b1e88db1ab27da167020 pushed to approvedprivate main withskipci/clean. H3done/H10planned preservefreshrecording. Three boundedreadonly inventories now ground scope/RC decision; no code/runtime/newmodel/account/UI action."
+    },
     {
       "title": "H3-A accepted after both final audits",
       "detail": "Root31510 terminal0/currentApp508/0/0/build0W/E/bothpublicreplays/outputlocalrepeat0/exactwitnesses/positiveclosure/455stablepins. CompletedH3firstlive separated from plannedH10freshfrozen, with H4/H7 depending onH10. Reviewedpush then scope/freeze/RC review."
@@ -4529,9 +4529,9 @@
     {
       "id": "freeze",
       "title": "Feature freeze",
-      "state": "planned",
+      "state": "active",
       "tracks": "All tracks",
-      "reason": "Presence and first-live public replay are accepted. Scope/freeze and release-candidate definition is next; no feature-freeze acceptance or fresh frozen-build recording is claimed. Fixed4December gate unchanged.",
+      "reason": "Read-only scope/freeze/RC definition active after acceptedH3-A f04c82f. No feature-freeze acceptance, fresh recording or newqualification claimed; fixed4December gate unchanged.",
       "dependsOn": [
         "presence"
       ]
