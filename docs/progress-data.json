@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "80d97dfd9d9b41e97085b5dc6f7ce823171bdc9f3ad38d10a7c32143616f51f5",
-  "updatedAt": "2026-11-19T05:07:02.5008644+00:00",
+  "sourceFingerprint": "dfc91c4a67d60d7f4c7e2dfa85ce276d551b4f34f0a6a94cf750a7c0efee42bc",
+  "updatedAt": "2026-11-19T06:11:59.8977298+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Reviewed test stabilization accepted; new complete Windows qualification is next.",
-  "summary": "Both independent final audits close the3-file test-only stabilization with no required findings. Current affectedMemory18/0/0, cleanbuild16.87s,509/18discovery and467stablepins; controlled readiness/Waiting/noautoquery/exactsource/cleanup proof passes. Storediagnostic4reused with label-onlydelta disclosed. Integrate and privately push the reviewed increment with skipci, then qualify that exact commit. OriginalRC1 remains2803/3/unaccepted; no productioncausefix claimed.",
+  "headline": "Reviewed Store diagnostics accepted; native Linux matrix qualification is next.",
+  "summary": "Both final audits close the four-wrapper/current Windows Store component increment:295/0/0, cleanbuild, complete identity/name-multiset coverage and467source/4launch pins stable. Scoped13 and one exposed13contrast also pass, with no timeout reproduced. Integrate/pin reviewed diagnostics, then qualify Linux inside the same RC/B7 matrix. Failed WindowsRC1/RC2, unrunRC2replays and unknown repeatability remain separate/open; no fullB7/freeze/release claim.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -25,7 +25,7 @@
     "passed": 1984,
     "failed": 0,
     "skipped": 0,
-    "note": "Historical green complete Windows baseline ed30065:11suites/1984passes/330stablepins. The later complete RC1 f3bc678 run is2803passed/3failed across2806cases/11suites; separate71preflight not added. Current test-only stabilization passes affectedMemory18 and reuses unchangedStorediagnostic4; these are scoped results, not a new whole-solution pass total.",
+    "note": "Historical green complete Windows baseline ed30065:1984passes/11suites. Later completeRC1 f3bc678 is2803passed/3failed of2806; currentRC2 156a3eb is2803passed/4failed of2807, all11suites linked. Each separate71preflight is excluded from full totals. Current App509 passes; fullqualification remains failed, not a new green baseline.",
     "suites": [
       [
         "Contracts",
@@ -142,8 +142,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Qualify the newly integrated commit on Windows",
-      "reason": "Bothreviews and affectedchecks pass. Pin reviewedcommit, run preflight/current11suites/bothkeylessreplays with bounded actual outputinventory, preserve any firstfailure and keep Linux/macOS/release gates open."
+      "title": "Pin reviewed diagnostics and qualify native Linux",
+      "reason": "Both component audits close. Commit/push reviewed source and carry exactcandidate into the existing pinned-image/Linux-filesystem protocol. Linux evidence fills only its matrix row; Windows repeatability/macOS/B7/freeze/release/H6 remainopen."
     }
   ],
   "tracks": [
@@ -297,8 +297,8 @@
       "summary": "Core/live/worktree/hand-over backend is accepted. G3 memory indexing is now scoped in Host after G1/G2+A7 gates; production implementation pending. Portable B7/startup reliability and release remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Final3-file source/evidence audit CLOSED; no required findings;18case linkage/discovery/pins verified",
-        "design": "Final3-file source/evidence audit CLOSED; Low output bound resolved; no remaining findings",
+        "correctness": "Finaldiagnostic/component evidence audit CLOSED/no findings;295complete linked cases/pins verified",
+        "design": "Finaldiagnostic/component audit CLOSED; Linux is same-matrix work, unresolved Windows/release gates retained",
         "report": "reviews/2026-11-19-release-candidate.md"
       },
       "tasks": [
@@ -372,7 +372,7 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "active",
-          "detail": "Test-only stabilization accepted by both finalaudits on192DACC5/A189BD0F; currentMemory18/0/0/build0W/E/467pinsstable; Storediagnostic4reused. Integrate reviewed8paths then exactcommit Windowsqualification. OriginalStorecleanup/Git causes unknown; fullB7/RC/release stillopen.",
+          "detail": "Diagnostic/component audit CLOSED atF646AEFE: currentStore295passes; thirteen-case baseline/contrast green, noFailureObs. Review verifies295IDs with293distinct truncated displaystrings/multisets intact. Pin reviewedcommit then nativeLinux samepackage. Windowswholefails retained; no repair/phaseadvance.",
           "phase": "release",
           "evidence": [
             "tracks/B-stable-reopen-acceptance.md",
@@ -1498,6 +1498,70 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both current Storecomponent audits close",
+      "detail": "295passing IDs/names verified with293distinct truncated displays, source/launch stable. Acceptedonlydiagnostic/component scope; reviewedcommit then independentLinuxmatrix, no Windowswholepass synthesized."
+    },
+    {
+      "title": "Full current Store295 component passes",
+      "detail": "35764 terminal0,295/0/0/8.3515min,build0W/E1.39s,467source/4launch pins stable. NoCIMprobes duringrun/noFailureObs; originalfullRCfailures remainunexplained."
+    },
+    {
+      "title": "Current Store295 component workload starts",
+      "detail": "Root35764 samefreeze/source/launch/worker4/deadlines, file-onlymonitor/noCIMprobes. Oneproject covers widercontext; tenothersuites notrerun; originalincidents retained."
+    },
+    {
+      "title": "One exposed contrast passes13 cases",
+      "detail": "96433 terminal0,13/0/0/1.4489min,observer0,4testwindows overlap,source467/launch4stable. No timeout reproduced; originalRC2 notaccepted."
+    },
+    {
+      "title": "Single predeclared observer contrast starts",
+      "detail": "Root96433 runs unchanged13cases plusone8s observer exposure; call timings/actualoverlap/exit/pins retained. No source/deadline/worker/fullretry changes."
+    },
+    {
+      "title": "Scoped13green; original failure timing cluster retained",
+      "detail": "40934 13/0/0/build3.58s/467stablepins/noFailureObs. Original4endswithin114ms near observercall; correlation only, bounded contrast considered."
+    },
+    {
+      "title": "Thirteen-case Store timing pool starts",
+      "detail": "Root40934/F646AEFE runs changed13-case pool after bothsourceaudits. No production/deadline/worker changes; accepted Store diagnostics preserved in retained stashfba065d2."
+    },
+    {
+      "title": "Complete RC2 retains four Store failures",
+      "detail": "79818terminal1,2803/4/0of2807/11suites,preflight71separate,source467/output1891stable. App509pass; replaysnotrun; no Root test/pinnedRelate processes observed. Scopedtiming diagnostics next."
+    },
+    {
+      "title": "Four native Git wait failures reported in Store",
+      "detail": "Original79818 unchanged: four TaskCanceledExceptions in source validation/recovery; timings/cause unreported. Ten suites2512pass. Store/final pins pending; noRCacceptance/replay after failure."
+    },
+    {
+      "title": "Ten RC2 suites pass; Store begins",
+      "detail": "AHP585 and Hooks287 pass, bringing the original full workload to2512passing cases in ten suites. Final Store295 running; original failure causes remain unproved."
+    },
+    {
+      "title": "RC2 Host355 and Mind6 pass",
+      "detail": "Eight suites1640/0/0 now complete in original79818; AHP running, Hooks/Store next. Separate preflight71 is not added."
+    },
+    {
+      "title": "Six current RC2 suites pass1279 cases",
+      "detail": "Fixture61/App509/Budget246/Checks31/Contracts385/Memory47 complete with zero failures/skips; Host355 running. Separate preflight71 excluded from partial full-workload count."
+    },
+    {
+      "title": "Current RC2 App suite passes509",
+      "detail": "Root79818/156a3eb App509/0/0 in13m48s, following Fixture61/0/0. Budget starts; whole eleven-suite qualification remains pending."
+    },
+    {
+      "title": "RC2 checkpoint fixture passes61",
+      "detail": "Original79818/156a3eb fullworkload: CheckpointLab61/0/0in2m10s; App509 starts. Preflight71 remains separate; wholeRC/fullB7/release stillopen."
+    },
+    {
+      "title": "CurrentRC2 initializer preflight passes71",
+      "detail": "156a3eb/Root79818 cleanbuild26.83s/discovery2807;preflight71/0/0/25.6429s. Fullsolutionrunning;1891boundedlaunchpins vsoriginal30990. Noacceptancebeforefull/replay/finalpins."
+    },
+    {
+      "title": "Reviewed156a3eb pushed; RC2 Windows starts",
+      "detail": "8whitelistedpaths committed/pushed[skipci]; Root79818 exactcommit qualification starts, no sourcechanges/parallelruntime. OriginalfailedRC1 retained; resultpending."
+    },
     {
       "title": "Both final stabilization audits close",
       "detail": "Correctness/design independently verify18passes/discovery509+18/467pins and reuse isolated/Store scopedproof. Reviewed integration then newfullWindowsqualification; originalRC1 failures preserved."

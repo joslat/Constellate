@@ -206,7 +206,7 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public async Task MarkdownNamesDoNotCollideForCaseOrSanitizationAliases()
+    public Task MarkdownNamesDoNotCollideForCaseOrSanitizationAliases() => ProcessFailureOutput.ObserveAsync(async () =>
     {
         await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
         await StartSession(fixture);
@@ -222,7 +222,7 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
         Assert.Equal(keys.Order(StringComparer.Ordinal), rows.Select(row => row.GetProperty("key").GetString()!).Order(StringComparer.Ordinal));
         Assert.Equal(revisions.Order(StringComparer.Ordinal), rows.Select(row => row.GetProperty("revision").GetString()!).Order(StringComparer.Ordinal));
         Assert.Equal(words.Order(StringComparer.Ordinal), rows.Select(row => row.GetProperty("words").GetString()!).Order(StringComparer.Ordinal));
-    }
+    }, output);
 
     private static async Task<JsonElement[]> ReadMind(TestStore fixture, string query, Dictionary<string, string>? parameters = null,
         Action<string>? reportNativeCrash = null, Action<string>? reportReadback = null)

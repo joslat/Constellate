@@ -49,8 +49,18 @@ facts locate its wait after startup/Send; the original status/cause remains unre
 repaired fixture establishes index readiness before the hold and passes the isolated full
 Waiting/no-automatic-query/exact-source/owned-cleanup scenario. Both independent final source
 reviews clear that repair. The complete affected18-case group now passes18/0/0, with clean build
-and467 stable source pins. Fold its evidence into the same audits, integrate the reviewed test-only
-stabilization, then qualify a new commit. See [the RC1 review](reviews/2026-11-19-release-candidate.md).
+and467 stable source pins. Both final source/evidence audits close the test-only stabilization,
+which is committed/pushed at156a3eb. Root79818's complete RC2 Windows run now fails:
+2803passed/4failed/0skipped across2807 unique linked cases/eleven suites. Ten suites pass,
+including App509; all four failures are Store native-Git waits, with cause/timing phase still unreported.
+The separate71-case preflight passes; source467/output1891 pins remain stable. Both dependent
+replays were not run. Four reviewed failure wrappers now cover the affected methods. Scoped13,
+one bounded observer contrast13, and the current complete Store295 component pass; both audits
+close the diagnostic/component increment with stable source/output pins. These are separate
+scoped rows, not a synthesized whole pass. Pin the reviewed diagnostic commit, then qualify
+native Linux within this same RC/B7 matrix package. No feature-phase advance, B7/freeze/release
+acceptance, deadline/worker change or whole-Windows logging retry is selected.
+See [the RC1/RC2 review](reviews/2026-11-19-release-candidate.md).
 No original cause is claimed fixed by a diagnostic pass. Linux has not run; no macOS runner is
 established. Qualification scope remains distinct from formal feature freeze/full B7/release
 acceptance. Native/manual/portable/release and the whole delivery goal remain open.

@@ -319,7 +319,7 @@ public sealed class FileCandidateApprovalTests(ITestOutputHelper output)
     [InlineData("original-moved")]
     [InlineData("target-moved")]
     [InlineData("cancel-after-commit")]
-    public async Task OriginalApprovalAndResolutionSurviveUnconfirmedPublicationAndExplicitRecoveryAfterRestart(string interruption)
+    public Task OriginalApprovalAndResolutionSurviveUnconfirmedPublicationAndExplicitRecoveryAfterRestart(string interruption) => ProcessFailureOutput.ObserveAsync(async () =>
     {
         await using var f = await FileStore.CreateAsync(export: true);
         await f.Repo.WriteMindAsync("File proposed B."); await f.ObserveAsync();
@@ -358,7 +358,7 @@ public sealed class FileCandidateApprovalTests(ITestOutputHelper output)
         Assert.Equal(result, (await f.Store.ApproveRevisionAsync(candidate.Id, new("unconfirmed-human"), default)).Id);
         Assert.Equal(2, (await f.Store.ReadEventsAsync(0, 100, default)).Items.Count);
         Assert.Contains((await f.Source.CaptureAsync()).Observed.Revisions, revision => revision.Id == result && revision.Text == "Actual retained approval words.");
-    }
+    }, output);
 
     private static EventContext Context(SceneEvent e, EventCapabilities capabilities) =>
         new(e.Workspace, e.Session, e.Harness, "controlled-file-test", e.How, capabilities | EventCapabilities.HostIdentity);

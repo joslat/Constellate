@@ -319,7 +319,7 @@ public sealed class MindPublisherTests(ITestOutputHelper output)
     [InlineData(".cypherlite-secret.md")]
     [InlineData(".cypherlite-secret.txt")]
     [InlineData("Revision/.cypherlite/unknown.txt")]
-    public async Task UnobservedPrefixedFilesBlockWithoutLossAndOriginalConflictRemainsRetryable(string relative)
+    public Task UnobservedPrefixedFilesBlockWithoutLossAndOriginalConflictRemainsRetryable(string relative) => ProcessFailureOutput.ObserveAsync(async () =>
     {
         await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
         var source = fixture.Binding!;
@@ -343,7 +343,7 @@ public sealed class MindPublisherTests(ITestOutputHelper output)
         await fixture.Store.RecoverExportsAsync();
         Assert.Equal(ExportStatus.Succeeded, (await fixture.Store.ReadEventsAsync(0, 100, default)).Items.Last().Metadata.Export);
         Assert.Equal(config, await File.ReadAllBytesAsync(ignore));
-    }
+    }, output);
 
     [Fact]
     public async Task CancellationAfterDurableIntentKeepsCommittedApprovalAndCanRecoverWithoutResending()

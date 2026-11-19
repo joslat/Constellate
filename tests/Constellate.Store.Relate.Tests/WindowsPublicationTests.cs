@@ -5,10 +5,11 @@ using System.Text.Json.Nodes;
 using Constellate.Contracts;
 using Neo4j.Driver;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Constellate.Store.Relate.Tests;
 
-public sealed class WindowsPublicationTests
+public sealed class WindowsPublicationTests(ITestOutputHelper output)
 {
     [Theory]
     [InlineData("parent", "BeforeRename")]
@@ -317,7 +318,8 @@ public sealed class WindowsPublicationTests
     [InlineData("root", "BeforeRename")]
     [InlineData("concept", "BeforeRename")]
     [InlineData("configuration", "BeforeRename")]
-    public Task StageSetterAllowanceNeverAdmitsAnOriginalSourceOrDisplacedMarkerChange(string entry, string boundary) => ExerciseLegacyAsync(entry, boundary);
+    public Task StageSetterAllowanceNeverAdmitsAnOriginalSourceOrDisplacedMarkerChange(string entry, string boundary) =>
+        ProcessFailureOutput.ObserveAsync(() => ExerciseLegacyAsync(entry, boundary), output);
 
     private static async Task ExerciseLegacyAsync(string entry, string? boundary)
     {

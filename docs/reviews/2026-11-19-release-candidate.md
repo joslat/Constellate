@@ -348,3 +348,148 @@ findings. Correctness and design independently verify complete class discovery/r
 all467 current/pre/post pins, clean build and reused isolated/Store evidence. The Low output-bound
 finding is closed. This acceptance covers diagnostics and fixture preconditions only. Integrate
 and push the reviewed increment with `[skip ci]`, then pin that exact commit for qualification.
+
+## RC2 current Windows qualification
+
+Reviewed test-only stabilization is committed and pushed to the approved private main as
+`156a3eb844a4c70d52ef620b5108c355394b0efa` with `[skip ci]` (eight whitelisted paths).
+Root79818 starts the reviewed Windows protocol against that exact commit under
+`.relate/release-readiness/rc2-windows-v1`. Restore/build/discovery, the separate initializer/
+clean-clone preflight, all eleven current solution suites, both no-UI replay inputs and final
+source/binary stability remain pending. No source changes or other runtime workloads overlap
+the owned qualification. This is a new reviewed test candidate, not an unchanged blind retry;
+the product base remainsf04c82f and all original failures/unknown causes remain retained.
+
+RC2 restore/build succeed (0warnings/errors26.83s). Expanded discovery confirms2807 cases in
+eleven suites, including App509. The bounded launch inventory records1891 paths rather than the
+original30990; SHA04C4BE4E96B3573D5FC2771D7D6E0A6AEB5F278D103CA342323000CF2A919FA7.
+All467 source pins match2AE3810B79E236395A243B66ADB5CFDB2E1ABFA360267BD398DB2262719F9AF0.
+The separate current initializer/clean-clone preflight passes71/0/0 in25.6429s with complete
+discovery/result linkage, then the full eleven-suite workload begins. Its result, both dependent
+replays and final source/binary stability remain pending. Read-only owned process snapshots are
+retained during execution so an interrupted descendant can be identified without name adoption.
+
+A bounded read-only current-copy check finds two Low stale present-tense passages in the RC
+brief/execution tracker: originalf04 main/review wording and instructions to repeat already
+completed audit/integration. Both are corrected to distinguish the historical protocol/product
+base from completed156a3eb stabilization and pending79818 qualification. Dashboard scope/gates
+are consistent. No source/runtime change or additional acceptance gate results.
+
+The same original RC2 completes the current App suite509/0/0 in13m48s after the checkpoint
+suite61/0/0. Budget starts next. These are two completed suites within the still-running
+eleven-suite workload; no full-pass total, replay success or final stability is inferred yet.
+
+Budget246, Checks31, Contracts385, Memory47, Host355, Mind6, AHP585 and Hooks287 also pass
+in the same original. Ten suites/2512 cases are now complete with zero failures/skips. Store295
+is the final running suite. The two original Store failures remain unexplained; neither these
+partial passes nor the earlier four-case diagnostic pass closes them as repaired. Full result
+accounting, both replay paths and final pins still gate current Windows qualification.
+
+While the original Store suite remains active, four failures report TaskCanceledException in
+GitWorkspaceDiscovery.ProcessAsync's native wait at93/cleanup146: publisher unobserved
+Revision/.cypherlite/unknown.txt protection; file-approval restart recovery at original-moved;
+Windows configuration/BeforeRename publication access; and markdown case/sanitization aliases.
+Stacks locate source discovery/tree/head validation or recovery, not completed test assertions.
+The parameter names do not establish publication probes were reached. These cases do not emit
+the attached allowlisted process observation through their current test wrappers, so startup/
+exit/pipe timing is not reported. Point CPU/memory/disk/process observations are retained, but
+do not establish a cause. No source edit, retry, timeout increase or worker change is made while
+the original is active; both dependent replay stages must remain unrun after full failure.
+
+Root79818 is TERMINAL1/released. The complete RC2 accounts for2807 unique linked discovered
+cases in eleven suites:2803passed/4failed/0skipped; Store ends291/4 in7m26s. Result
+40C74C04A36C27DCAB38300D15206F2CC0853D6E24FBFC56D93E076BF0A85132;
+independent complete accounting433973C91267B95A1E4A7BC5C2E5CB5B9FDF939484F05C3EC07DA1C558C5648D.
+All467 source pins match2AE3810B79E236395A243B66ADB5CFDB2E1ABFA360267BD398DB2262719F9AF0;
+all1891 launch pins match04C4BE4E96B3573D5FC2771D7D6E0A6AEB5F278D103CA342323000CF2A919FA7.
+Both replay stages remain unrun. A post-terminal path-scoped OS snapshot finds no remaining
+Root test executables or pinned Relate processes. The failed Windows qualification is retained;
+no platform/RC/release acceptance follows. Next: reuse the existing diagnostic wrapper on the
+four newly affected methods (13 expanded cases) after preserving/rebasing the Store worktree.
+Run that changed scoped pool under the existing copied four-worker policy; actual execution
+overlap must be reported from evidence, not inferred from the worker limit. A quiet pass would
+provide no timeout-stage diagnosis and would not justify another logging-only full retry.
+
+Preserve the exact accepted Store diagnostic pair in stashfba065d226a5d8409ab6c1802eb163bec1d2bf9b,
+retaining all earlier stashes/branches, then create clean track/rc2-store-diagnostics at156a3eb.
+Before/after recordsD7E1DE04F61F2524D59D652A7074372B2214BAAEEF13002992048BF69D2D7B01 and
+D76F7BCBC3824DE0D506BDF3F6D328ABDE81A1EF0ED2F95AC07917DB582B63FD verify preservation.
+The owner freezes four test files at520FAEF103C2D5C42FD3C34074C0FEFEB2860F4F896A495BD09937FEF0D9105F;
+Root adopts combinedF646AEFE2DA0D0AA9F3E9A781734BD556F357B4E3E69A395B97143D8BF40D081.
+Ten inserted/eight removed lines only add existing ObserveAsync wrappers and WindowsPublication
+output injection; helper/production/assertion/deadline/worker inputs remain unchanged. Both
+independent source reviews close with no required findings. Outer cleanup can still mask an
+earlier exception; absent observations remain unknown. Root40934 now builds/discovers/runs only
+the13 expanded affected cases with the unchanged copied policy. No full-suite retry is started.
+
+Root40934 terminates0: clean Store build3.58s; discovery295/pool13; all13 pass in1.3930minutes.
+Result8D8CCD5EAE10801D1F99E8F405CBAA49BEB700A864157DAE6932F8226CA486C7;
+TRX100959301E8535D29AC2A29A0F3E478BC74107B3FD24FC901EDFBF4362964130;
+all467 source pins match6CB63A9A98B33A6187E4E3D2285B7969B254168650457F164BAEF036947DB0B8.
+Copied worker policy remains4; retained TRX execution windows peak at4, which is not proof of
+native-process overlap or equivalent original workload pressure. No failure observation prints.
+The quiet scoped pass does not classify or repair the original cancellations.
+
+Retained RC2 result times provide a discriminating fact: the four failed tests end within114ms
+at05:32:46.327–.441Z despite different starts at05:32:05/22/23/32. The owned read-only observer
+snapshot starts05:32:37 and its resource point is05:32:38.347; the tool call yielded after10s.
+This temporal association is not evidence of causation. A bounded read of Kernel-Power and
+Power-Troubleshooter events for05:31:30–05:33:30 finds no matching records; this alone does not
+exclude a pause or explain the failures. Consider one bounded observer-interference contrast
+against the unchanged green13-case pool before selecting a production change. No full rerun,
+deadline increase, worker reduction or OS-cause claim follows from these facts.
+
+Both independent source/evidence audits close the four-wrapper diagnostic increment with no
+required findings, preserving the original incident limits. They support one bounded contrast
+for a specific hypothesis: matching observer exposure may contribute to deadline overshoot.
+Root96433 runs the unchanged13-case pool with one observer exposure at a predeclared8000ms
+offset before the native-test invocation. The helper retains the same ordered calls/arguments:
+Win32_Process, Win32_OperatingSystem, the _Total processor counter and DriveInfo(C). It records
+UTC and monotonic entry/return per call, test/observer exits, owned-tree facts and launch pins.
+No adaptive exposure timing, additional CIM/resource probe, source change or full retry overlaps that measurement.
+Actual test-window/native-process overlap must be checked afterward. Either outcome is limited
+evidence; it cannot establish causation, exclude a full-workload interaction or close RC2.
+
+Root96433 terminates0:13/0/0 in1.4489minutes, build0warnings/errors1.34s; observer exits0.
+The exposure starts at8087.7203ms from its anchor. Calls return in1376.5938/731.8900/384.7386/
+15.1279ms for process/OS/CPU/disk respectively, spanning05:52:32.272–05:52:34.884Z. Four TRX
+test windows overlap; the owned snapshot reports four git.exe entries, with executable paths
+not reported and lifetimes unknown. This is not a native-operation duration measurement.
+No failure observations print. All467 source pins match6CB63A9A…B0B8 and four retained launch
+pins match976F05660279FB85160DA5F2EEA63E3B82E1FA701FED845898F7E15B57FEB480 before/after,
+also matching the retained baseline files. Result8D8CCD5E…86C7 happens to be byte-identical to
+the baseline's count-only result; distinct TRX708C075B6AC93BB88A9FC575FD5936AEB85456E188EA7EFEEF437921F931C747,
+observer06AF00DD79403AD6B0F24839B6A9CD69FA62744D5FD64FE1B82DFC708DD1C283 and
+overlapF5245BBB07E39BDA4362A58C418631A3C944D450BEB05AB05A45EE69074F8B04 remain separate.
+This exposed pass does not reproduce or exclude an observer interaction in the full workload.
+No production repair or RC acceptance follows.
+
+Both reviewers identify one full current Store295 component run as the next useful bounded
+measurement: it covers the wider collection/fixture/canonical workload absent from both13-case
+arms and verifies the affected project after the WindowsPublication output-constructor change.
+Root35764 runs that single project on the same frozen source/launch files, copied worker4 and
+original assertions/deadlines, with file-only monitoring and no CIM/resource probes during
+execution. The other ten suites are not repeated. A green run would establish this component
+capability only, not repeatability, historical repair or RC2/B7 acceptance. A failure must retain
+its first outcome/facts; no automatic retry or speculative production change is selected.
+
+Root35764 terminates0: full current Store295/0/0 in8.3515minutes, build0warnings/errors1.39s.
+Result902459E81C26066C06BA83A9DEC00FB29F485CEC518C802FD30516E2DCC9A31B;
+TRX5D6A0ED2DF420497ADE8962344E37B35D578DFCDDC8F1433560A40641320E2AB.
+All467 source pins match6CB63A9A98B33A6187E4E3D2285B7969B254168650457F164BAEF036947DB0B8;
+all four launch pins match976F05660279FB85160DA5F2EEA63E3B82E1FA701FED845898F7E15B57FEB480.
+Copied worker4 and TRX execution-window peak4 are retained; no failure observations print.
+The current component passes. It does not establish an observer effect, explain earlier
+failures or turn RC2's failed whole workload into a pass. Final component evidence is folded
+into the same two audits before reviewed integration. Native Linux qualification within this
+same RC/B7 matrix package is assessed next; feature/release phases and unresolved Windows
+whole-workload/replay/platform gates remain open.
+
+Both final audits close current component evidence with no required findings:295 unique IDs
+link to295 definitions/entries and the discovery/result-name multisets match. There are293
+distinct display strings because two strings truncate identically; distinct IDs/multiplicity
+remain intact. This is not missing coverage. Only diagnostics/current Windows Store capability
+is accepted. Both reviewers find no sequencing blocker to independent native Linux qualification
+inside the same RC/B7 matrix, after the reviewed source is committed/pinned. Retain separate
+rows for failed Windows RC1/RC2 and unrun RC2 replays; Linux can fill only its native matrix row.
+Windows whole-workload repeatability, macOS, full B7, freeze/release and H6 remain open.

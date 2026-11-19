@@ -1,8 +1,15 @@
 # Scope/freeze review and release-candidate qualification
 
-Status: active stabilization after the first Windows qualification at
-`f3bc678f20034d6b2b918e39c6e1d7186ee5ca0f` failed. The full run reports2803 passed/3 failed;
-the separate71-case preflight passes. This remains the sole current package.
+Status: current Windows qualification of reviewed/pushed test stabilization at
+`156a3eb844a4c70d52ef620b5108c355394b0efa` fails as Root79818:2803passed/4failed/0skipped in
+all2807 cases/eleven suites. Ten suites pass, including App509; four Store native-Git waits fail.
+The separate71-case preflight and final467source/1891output pin stability pass. Both replay
+stages were not run. Earlier RC1 atf3bc678 reports2803passed/3failed and remains retained.
+This remains the sole current package.
+The later four-wrapper diagnostic increment now passes scoped13, one exposed contrast13 and
+the full current Store295 component, with both audits closed. Pin that reviewed source before
+native Linux qualification within this same matrix. These scoped passes leave Windows RC1/RC2
+failed, RC2 replays unrun and whole-workload repeatability/macOS/B7/release acceptance open.
 No feature-freeze, full B7 or release acceptance is asserted.
 Follow [execution-rules.md](../execution-rules.md) and the standing autonomous build authority.
 
@@ -10,8 +17,9 @@ Follow [execution-rules.md](../execution-rules.md) and the standing autonomous b
 
 Root coordinates the scope and RC source decision. B owns full portable B7; A owns snapshot
 capability; H owns release assets; D/C/F keep their existing accepted worktree freezes intact.
-Current source is clean main at f04c82f. Do not move/reset/stash accepted owner branches or
-start a new product feature while this decision is being reviewed.
+The original RC1 product base was clean main atf04c82f. Reviewed test-only stabilization and
+both audits are complete at156a3eb; its failed exact-commit RC2 qualification is retained. Preserve
+accepted owner branches/stashes and start no dependent feature during qualification.
 
 Read-only inventories establish remaining Must/Should/minimum support claims, planned cuts,
 fresh-recording meaning/approval provenance, native-platform runners and packaging dependencies.
@@ -135,9 +143,13 @@ the required current native evidence and explicit incident dispositions exist.
 Scope, H10/provenance and packaging/platform inventories are complete. The protocol passed
 independent correctness/design review before execution. The first Windows run built cleanly,
 passed its71-case preflight and accounted for all2806 cases/eleven suites:2803 passed/3 failed.
-Its replay stages were skipped after failure. The [RC1 review](../reviews/2026-11-19-release-candidate.md)
-retains the original evidence, diagnostics and ongoing test-fixture stabilization. A diagnostic
-pass does not explain an earlier failure. Linux container acquisition/execution and macOS
+Its replay stages were skipped after failure. The [RC1/RC2 review](../reviews/2026-11-19-release-candidate.md)
+retains the original evidence and accepted test-fixture stabilization. Both final audits are
+closed at156a3eb; Root79818's complete Windows qualification fails four Store native-Git waits.
+The later scoped13/contrast13/current Store295 diagnostics pass and both audits close. Native
+Linux qualification is next within this same matrix after committing/pinning the reviewed
+candidate. No cause-supported production repair or Windows whole-run acceptance is selected. A
+diagnostic pass does not explain an earlier failure. Linux container acquisition/execution and macOS
 qualification have not run; native/manual and release acceptance remain open.
 
 The independent concrete-plan design gate closes with no required finding. It confirms the
