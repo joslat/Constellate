@@ -23,6 +23,7 @@ public sealed partial class MainWindow
 
     private void OpenHandover()
     {
+        if (_controller.View == ReplayView.Presence) return;
         _showHandover = true; RenderHandover();
         if (_workspace is null || _controller.IsReplay || !_controller.FeedAvailable || _actionPending || _windowClosed) return;
         HandoverAction(async ct =>
@@ -35,7 +36,7 @@ public sealed partial class MainWindow
     // The exact original workflow is ActionCompletion; no discarded executor or dispatcher wait on close.
     private void HandoverAction(Func<CancellationToken, Task<Action?>> action)
     {
-        if (_windowClosed || _actionPending || _workspace is null || _controller.IsReplay || !_controller.FeedAvailable) return;
+        if (_windowClosed || _actionPending || _workspace is null || _controller.IsReplay || !_controller.FeedAvailable || _controller.View == ReplayView.Presence) return;
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _actionPending = true;
         ActionCompletion = Task.Run(async () =>
@@ -59,7 +60,7 @@ public sealed partial class MainWindow
         if (_handoverEditor is { IsReadOnly: false } previous) _handoverNote = previous.Text ?? "";
         _handoverEditor = null;
         var generation = ++_handoverGeneration;
-        _handoverSheet.IsVisible = _showHandover && !_windowClosed;
+        _handoverSheet.IsVisible = _showHandover && !_windowClosed && _controller.View != ReplayView.Presence;
         if (!_handoverSheet.IsVisible) return;
         var content = new StackPanel { Spacing = 8 };
         var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), RowSpacing = 12 };
@@ -113,7 +114,11 @@ public sealed partial class MainWindow
         Text("FROM · " + HarnessPresentation.Name(owner.Harness));
         var select = new ComboBox { Name = "HandoverSource", ItemsSource = sources.Select(session => (session.Role ?? "Session") + " · " + session.Id).ToArray(),
             SelectedIndex = Array.FindIndex(sources, session => session.Id == _handoverSource), IsEnabled = editable, HorizontalAlignment = HorizontalAlignment.Stretch };
-        select.SelectionChanged += (_, _) => { if (select.SelectedIndex >= 0) _handoverSource = sources[select.SelectedIndex].Id; };
+        select.SelectionChanged += (_, _) =>
+        {
+            if (generation == _handoverGeneration && _controller.View != ReplayView.Presence && !_windowClosed && editable &&
+                select.SelectedIndex >= 0 && select.SelectedIndex < sources.Length) _handoverSource = sources[select.SelectedIndex].Id;
+        };
         content.Children.Add(select);
         Text("TO · Claude Code");
         Text(owner.HandoverConfigured ? "Configured destination · fresh session on Start."
@@ -158,7 +163,11 @@ public sealed partial class MainWindow
         Text("Earlier checkpoint artifacts came from private role fixtures and are not copied into this repository or commit.");
         Text("Transcript pointer · not reported. Local stdout capture is not a vendor transcript.");
         var dirty = new CheckBox { Name = "HandoverAllowDirty", Content = "Explicitly allow these uncommitted changes for this action", IsChecked = _handoverDirty, IsEnabled = editable };
-        dirty.IsCheckedChanged += (_, _) => _handoverDirty = dirty.IsChecked is true; content.Children.Add(dirty);
+        dirty.IsCheckedChanged += (_, _) =>
+        {
+            if (generation == _handoverGeneration && _controller.View != ReplayView.Presence && !_windowClosed && editable)
+                _handoverDirty = dirty.IsChecked is true;
+        }; content.Children.Add(dirty);
         Text("Your note · kept exactly as entered");
         var note = new TextBox { Name = "HandoverNote", Text = _handoverNote, AcceptsReturn = true, MinHeight = 80, MaxLength = 4096,
             TextWrapping = TextWrapping.Wrap, FontFamily = Night.Mono, IsReadOnly = !editable };
@@ -173,7 +182,8 @@ public sealed partial class MainWindow
             _handoverSource is not null && _handoverPreview?.Git is { } stamp && (!stamp.Dirty || _handoverDirty) };
         start.Classes.Add("primary");
         // Re-evaluate only eligibility, never capture or write, when explicit dirty consent changes.
-        dirty.IsCheckedChanged += (_, _) => start.IsEnabled = editable && owner.HandoverConfigured && _handoverSource is not null &&
+        dirty.IsCheckedChanged += (_, _) => start.IsEnabled = generation == _handoverGeneration &&
+            _controller.View != ReplayView.Presence && !_windowClosed && editable && owner.HandoverConfigured && _handoverSource is not null &&
             _handoverPreview?.Git is { } stamp && (!stamp.Dirty || _handoverDirty);
         start.Click += (_, _) =>
         {

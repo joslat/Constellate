@@ -211,7 +211,7 @@ dotnet test Constellate.slnx -c Release
 ```
 
 The complete historical baseline at `ed30065` is 1,984 tests across 11 suites. Later increments keep
-source-bound evidence: the current memory integration passes App 462, Host 355 and Memory 47,
+source-bound evidence: current App 481, Host 355 and Memory 47 passes,
 clean solution builds and the authored replay. These are separate suite results, not a new whole-
 solution total. [The execution record](docs/execution-plan.md) links commands, failures and reviews.
 Hosted Actions minutes are exhausted, so current checks run locally. Earlier cross-platform CI
@@ -254,6 +254,15 @@ while preserving ledger/heads and confirming cleanup; [the memory review](docs/r
 separates that proof from controlled tests and unrun native/manual acceptance. The ordinary native
 launch above is documented for users; the build agent did not launch a native window.
 
+Presence is available from the first rail button or Ctrl+1. It shows supported-reader cards and
+the workspace loaded in that window. Reported starts, positive ends and unreported ends remain
+distinct; account usage is not presented as workspace spend. Presence is read-only for composer,
+workflow and count edits, including stale controls. Open workspace restores the retained selection
+and clock without starting a session. Only explicit owned-live account Refresh reads an account.
+The persistent machine-wide home registry remains a deferred Should. The bounded feature passes
+full App 481, the replay and both reviews; [Presence evidence](docs/reviews/2026-11-19-presence.md)
+records its scope and unrun native/manual/platform checks.
+
 ## How we build it
 
 One loop first, then ordered delivery phases. Tracks name folder owners; each phase must pass
@@ -282,8 +291,8 @@ review state and next task. It is regenerated after material updates and checked
 | Design | Done: twelve documents in [`docs/design`](docs/design), 28 mock-ups, one visual language |
 | Recorded and first live loops | Accepted in recorded Windows/headless scope; actual Claude loop goes23/24→24/24 with exact user-approved words/control/provenance |
 | Copilot | Earlier startup verified; actual model quota failures retained; broader attachment remains later work |
-| App and memory | Bounded Windows/headless memory phase accepted: full App 462/build/replay, actual local-provider source-return proof and both final audits |
-| Ordered additions | Minimal sub-agents/worktrees, bounded second harness, budget/hand-over and memory accepted; Presence is the next ordered package |
+| App and memory | Bounded Windows/headless memory phase accepted with actual local-provider source proof; current App 481/build/replay and both Presence audits pass |
+| Ordered additions | Minimal sub-agents/worktrees, bounded second harness, budget/hand-over, memory and loaded-workspace Presence accepted; home registry remains deferred |
 | Release/platforms | Current portable/macOS/Linux/manual acceptance, snapshot, frozen recording, packages, video and submission remain open; earlier CI is source-bound historical evidence |
 
 ## What is in this repository

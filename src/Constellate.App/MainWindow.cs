@@ -38,6 +38,7 @@ public sealed partial class MainWindow : Window
     private readonly TextBlock _composerState = new() { Name = "ComposerState", FontSize = 11, Foreground = Night.Muted, TextWrapping = TextWrapping.Wrap };
     private readonly TextBox _input;
     private readonly Button _send;
+    private readonly Button _reviewHandover;
     private bool _updating;
     public Task ConnectionShutdown { get; private set; } = Task.CompletedTask;
 
@@ -52,6 +53,7 @@ public sealed partial class MainWindow : Window
         _canvas = new WorkspaceCanvas(controller) { Name = "WorkspaceCanvas" };
         _timeline = new TimelineView(controller) { Name = "TimelineView", IsVisible = false };
         _memory = new MemoryView(controller) { IsVisible = false };
+        _presence.Content = _presenceContent;
         _memory.AskRequested += question => BeginMemoryAction(question, retry: false);
         _memory.RetryRequested += () => BeginMemoryAction(null, retry: true);
         Width = 1440;
@@ -71,6 +73,7 @@ public sealed partial class MainWindow : Window
         _allowanceChip.Click += (_, _) =>
         {
             if (_workspace is null || _controller.IsReplay || _windowClosed) return;
+            if (_controller.View == ReplayView.Presence) _presenceHarness = _allowanceSource;
             _showAllowance = !_showAllowance; Refresh(this, EventArgs.Empty);
         };
         _mode.Margin = new Thickness(10,0,130,0); Grid.SetColumn(_mode, 3); scope.Children.Add(_mode);
@@ -79,8 +82,7 @@ public sealed partial class MainWindow : Window
         var body = new Grid { ColumnDefinitions = new ColumnDefinitions("48,*,360") };
         Grid.SetRow(body, 1); root.Children.Add(body);
         var rail = new StackPanel { Spacing = 14, Margin = new Thickness(4,18) };
-        rail.Children.Add(RailButton("▦", "Presence is planned after the core loop", false));
-        foreach (var (view, icon, title) in new[] { (ReplayView.Workspace, "⬡", "Workspace now"), (ReplayView.Timeline, "☰", "Timeline"), (ReplayView.Memory, "◇", "Memory") })
+        foreach (var (view, icon, title) in new[] { (ReplayView.Presence, "▦", "Presence"), (ReplayView.Workspace, "⬡", "Workspace now"), (ReplayView.Timeline, "☰", "Timeline"), (ReplayView.Memory, "◇", "Memory") })
         {
             var button = RailButton(icon, title, true);
             button.Name = view + "ViewButton";
@@ -95,12 +97,12 @@ public sealed partial class MainWindow : Window
         var header = new StackPanel { Margin = new Thickness(24,18,24,0), Spacing = 7 };
         header.Children.Add(_viewLabel);
         header.Children.Add(_heading); header.Children.Add(_subtitle); header.Children.Add(_source);
-        var handover = ActionButton("Review hand-over", OpenHandover); handover.Name = "ReviewHandover";
+        var handover = _reviewHandover = ActionButton("Review hand-over", OpenHandover); handover.Name = "ReviewHandover";
         handover.HorizontalAlignment = HorizontalAlignment.Left; header.Children.Add(handover);
         stage.Children.Add(header);
         var views = new Grid();
         _workspaceScroll = new ScrollViewer { Content = _canvas, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
-        views.Children.Add(_workspaceScroll); views.Children.Add(_timeline); views.Children.Add(_memory);
+        views.Children.Add(_workspaceScroll); views.Children.Add(_timeline); views.Children.Add(_memory); views.Children.Add(_presence);
         Grid.SetRow(views, 1); stage.Children.Add(views);
         var footer = _footer = new StackPanel { Margin = new Thickness(36,8,24,0), Spacing = 9 };
         footer.Children.Add(_control);
@@ -171,7 +173,7 @@ public sealed partial class MainWindow : Window
             if (_input.IsKeyboardFocusWithin) return;
             if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
             {
-                ReplayView? view = e.Key switch { Key.D2 => ReplayView.Workspace, Key.D3 => ReplayView.Timeline, Key.D4 => ReplayView.Memory, _ => null };
+                ReplayView? view = e.Key switch { Key.D1 => ReplayView.Presence, Key.D2 => ReplayView.Workspace, Key.D3 => ReplayView.Timeline, Key.D4 => ReplayView.Memory, _ => null };
                 if (view is not null) { controller.SetView(view.Value); e.Handled = true; return; }
             }
             if (e.Key == Key.Left) controller.Seek(controller.Scene.Seq - 1);
@@ -213,6 +215,11 @@ public sealed partial class MainWindow : Window
         if (_actionPending) _composerState.Text = _actionNotice;
         else if (_workspace is not null && _controller.CanCompose && !_workspace.ComposerReadyForSelection)
             _composerState.Text = "The proposal has not completed its evidence checks. Your draft is kept.";
+        if (_controller.View == ReplayView.Presence)
+        {
+            _composerTitle.Text = "COMPOSER · PRESENCE · READ-ONLY";
+            _composerState.Text = "Presence is read-only. Open the workspace to answer.";
+        }
         ToolTip.SetTip(_input, _controller.ComposerReason);
     }
 
@@ -233,10 +240,11 @@ public sealed partial class MainWindow : Window
         _liveButton.Content = _controller.FollowingLive ? "Live" : "Live · " + _controller.Document.Events.Count(item => item.Seq > scene.Seq) + " newer";
         var viewName = _controller.View == ReplayView.Workspace ? "Workspace now" : _controller.View.ToString();
         _viewLabel.Text = viewName.ToUpperInvariant() + " · " + _controller.Document.OriginLabel.ToUpperInvariant();
-        _heading.Text = _controller.View == ReplayView.Memory ? "Workspace mind · " + workspaceName : task ?? workspaceName;
-        _breadcrumb.Text = "Constellate  ›  " + workspaceName + (task is null ? "" : "  ›  " + task);
+        _heading.Text = _controller.View == ReplayView.Presence ? "Known in this window" : _controller.View == ReplayView.Memory ? "Workspace mind · " + workspaceName : task ?? workspaceName;
+        _breadcrumb.Text = _controller.View == ReplayView.Presence ? "Constellate  ›  Known in this window" : "Constellate  ›  " + workspaceName + (task is null ? "" : "  ›  " + task);
         _subtitle.Text = _controller.View == ReplayView.Timeline ? "Sessions in time order · select a delivery, file or check"
             : _controller.View == ReplayView.Memory ? "Ledger decisions, revision lineage and current file edits · workspace scope; task relevance is not reported"
+            : _controller.View == ReplayView.Presence ? "3 supported harness readers · 1 loaded workspace · current activity not reported"
             : narrative.Summary;
         if (currentContext && _controller.View == ReplayView.Workspace && scene.Goal is null && scene.Words.Count == 0 && !scene.Checks.Values.Any(check => check.Passed))
             _subtitle.Text = _workspace!.ConfiguredTaskGoal + " · current configured task";
@@ -258,6 +266,9 @@ public sealed partial class MainWindow : Window
         _canvas.Height = scene.Worktrees.Bands.Count > 0 ? _canvas.ContentHeight : double.NaN;
         _timeline.IsVisible = _controller.View == ReplayView.Timeline;
         _memory.IsVisible = _controller.View == ReplayView.Memory;
+        _presence.IsVisible = _controller.View == ReplayView.Presence;
+        _reviewHandover.IsVisible = _controller.View != ReplayView.Presence;
+        RefreshPresence(DateTimeOffset.UtcNow);
         _footer.IsVisible = _controller.View == ReplayView.Workspace;
         _stage.RowDefinitions[0].Height = GridLength.Auto;
         _stage.RowDefinitions[2].Height = new GridLength(_controller.View == ReplayView.Workspace ? 86 : 0);
@@ -269,7 +280,7 @@ public sealed partial class MainWindow : Window
         _timeline.Refresh();
         _memory.SetSearch(_workspace?.MemorySearch, _workspace?.MemoryIndexStatus,
             !_windowClosed && _workspace is not null && _workspace.MemoryEnabled && _controller.IsConnected &&
-            _controller.FollowingLive && _controller.FeedAvailable, _actionPending || _memoryPending);
+            _controller.FollowingLive && _controller.FeedAvailable && _controller.View == ReplayView.Memory, _actionPending || _memoryPending);
         _memory.Refresh();
         foreach (var (tab, button) in _tabs)
         {
@@ -285,8 +296,13 @@ public sealed partial class MainWindow : Window
     private void RenderDetails()
     {
         _details.Children.Clear();
-        RenderAllowance(DateTimeOffset.UtcNow);
         RenderHandover();
+        if (_controller.View == ReplayView.Presence)
+        {
+            ++_enteredEditorGeneration; // Detached entry controls cannot replace the retained workspace draft.
+            RenderPresenceDetails(DateTimeOffset.UtcNow); return;
+        }
+        RenderAllowance(DateTimeOffset.UtcNow);
         RenderEnteredResetBalances();
         RenderLiveWorkflow();
         var scene = _controller.Scene;

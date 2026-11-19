@@ -6,7 +6,9 @@ Status: Workspace, Timeline, ledger Memory, first actual live loop, sub-agent/wo
 UI are accepted in their recorded Windows/headless scopes. [G4/D8 App search](D-memory-search.md)
 is accepted by both final audits: component71/currentfullApp462/build/replay/442pins, seven controlled
 frames and an actual local-provider App question with exact source/integrity/positive cleanup.
-D11 Presence is next after this reviewed push. Native/manual/portable/release remain open;
+D11 bounded Presence is accepted under [its brief](D-presence.md): currentfullApp481/build/replay/
+446pins and both final audits. Home registry remains deferred Should; freeze/release-readiness is next.
+Native/manual/portable/release remain open;
 no native UI was launched by the agent.
 Follow [execution-rules.md](../execution-rules.md), including independent correctness/design review,
 and use [track-increments.md](../track-increments.md) to bound the active milestone slice.

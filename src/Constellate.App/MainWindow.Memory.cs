@@ -8,7 +8,7 @@ public sealed partial class MainWindow
     private bool _memoryPending;
     private void BeginMemoryAction(string? question, bool retry)
     {
-        if (_windowClosed || _actionPending || _memoryPending || _workspace is null || !_workspace.MemoryEnabled ||
+        if (_windowClosed || _actionPending || _memoryPending || _controller.View != ReplayView.Memory || _workspace is null || !_workspace.MemoryEnabled ||
             !_controller.IsConnected || !_controller.FollowingLive || !_controller.FeedAvailable) return;
         var admission = new TaskCompletionSource<Task<MemorySearchSnapshot>>(TaskCreationOptions.RunContinuationsAsynchronously);
         // Publish the actual window workflow before the owner can invoke any supplied provider callback.

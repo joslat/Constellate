@@ -25,8 +25,11 @@ final audits: current fullHost355/G47, clean build/authored replay and436 stable
 Ask-the-mind G4/D8 is now accepted under [its brief](tracks/D-memory-search.md): component71/current
 fullApp462/build/replay/442pins, seven controlled frames and one actual local-provider App question
 returning the exact first canonical turn. Read-only/history/Live, unchanged ledger/heads and positive
-closure pass. Both final audits close G4/D8 and the bounded memory cohort. D11 Presence is next
-after this reviewed push. Native/manual/portable/release and the whole delivery goal remain open.
+closure pass. Both final audits close G4/D8 and the bounded memory cohort, pushed at6fbca56.
+D11 Presence is accepted by both final audits under [its brief](tracks/D-presence.md): current
+fullApp481/build/replay/446pins and labelled controlled frames, with one-loaded-workspace scope and
+home-registry Should explicitly deferred. This reviewed push precedes freeze/release-readiness
+inventory. Native/manual/portable/release and the whole delivery goal remain open.
 
 D7's [final review](reviews/2026-11-18-handover-sheet.md) closes both independent audits on exact
 child freeze9DF35DE0,20 App paths. Root original63133 exits0: **445 App passes/0failures/0skips**,

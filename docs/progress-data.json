@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "427dd8c119aa620b7dcae8e155ddbaf61d47029701cc881678cae3108712853d",
-  "updatedAt": "2026-11-19T01:24:47.4831875+00:00",
+  "sourceFingerprint": "32aba15f89c6202eab591caa2d9c7ccb2da76a05e31bbd0a336e2b9d63180749",
+  "updatedAt": "2026-11-19T02:19:43.9682317+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Memory phase accepted; reviewed App search ready to push; Presence next.",
-  "summary": "Both final audits accept G4/D8 and the bounded Windows/headless memory cohort. Current App462/build/replay/442pins and one actual App/local-provider question prove exact source, read-only/history/Live, unchanged ledger/heads and positive cleanup;277 runtimepins match. Earlier failures stay preserved. Reviewed push precedes D11 Presence. Native/manual/portable/release and broad goal remain open.",
+  "headline": "Bounded Presence accepted; reviewed push then freeze/release-readiness inventory.",
+  "summary": "Both final audits accept D11: currentApp481/0/0/10m54s, build0W/E22.08s, authored21noUIreplay0/exactloopwitnesses/ownedclosure and446stablepins. Supported-reader cards/one loadedworkspace/historical+readonly/source boundaries are verified. Home registryShould stays deferred; actualaccounts/native/manual/portable/release and wholegoal remainopen. Reviewedpush precedes nextreadiness package.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -141,9 +141,9 @@
   ],
   "next": [
     {
-      "task": "D11",
-      "title": "Presence cards and workspace list",
-      "reason": "Memory exit gate passed both final audits. Push this reviewed increment, then record the smallest observed Presence scope/ownership/UI/test plan; native/manual/portable/release stay later."
+      "task": "H3",
+      "title": "Freeze/release readiness and recording curation",
+      "reason": "Presence gate passed. Push reviewed increment, then inventory frozen scope, remaining portable/native/incident prerequisites and first/frozen recording curation before committing a concrete release work package. Fixed dates unchanged."
     }
   ],
   "tracks": [
@@ -822,12 +822,12 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "G4/D8 accepted with fullApp462/build/replay and actual local-provider source proof. D11 Presence is next after reviewed push; native/manual/portable/release remainopen.",
+      "summary": "D11 bounded Presence accepted after memory6fbca56: currentfullApp481/build/replay/446pins and both final audits. Loadedworkspace/supported-reader scope explicit; homeRegistryShould deferred. Freeze/release readiness is next; broadgoal notcomplete.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "FinalG4/D8+boundedmemoryphaseaccepted: uniqueApp462/current442pins/actualexactfirstsource+integrity+cleanup verified; no requiredfinding. Failed0-questionhelper preserved; otherplatform/manual/release outside scope.",
-        "design": "FinalG4/D8+boundedmemoryphaseaccepted: ownership/fences/readonlyroutes/readableheadlessframes/currentfullApp/replay/actualsource proof verified; no requiredfinding. Broadgoal remainsopen.",
-        "report": "reviews/2026-11-19-memory-search.md"
+        "correctness": "FinalD11 accepted: unique481results/13freeze/446currentpins/replay and source/readonly/history/accountscope facts verified. Requiredregressionsfixed; homeRegistry/manual/portable/release outside scope.",
+        "design": "FinalD11 boundedPresence accepted: labelledscope, pureprojection/controlreuse, readonly/lifetime/history/freshness and controlledframes/currentApp verified. No requiredfinding. Broadgoal/release remainopen.",
+        "report": "reviews/2026-11-19-presence.md"
       },
       "tasks": [
         {
@@ -973,10 +973,13 @@
         {
           "id": "D11",
           "title": "Presence cards and workspace list",
-          "status": "planned",
-          "detail": "Last ordered addition, after memory has been verified or explicitly cut at a fixed gate.",
+          "status": "done",
+          "detail": "Accepted bybothfinalaudits on13path2F90freeze: pre-feed169+finalfeed1 proof/currentfullApp481/0/0/10m54s/build0W/E22.08s/authored21noUIreplay0/exactprovenance/446stablepins/3controlledframes. Knownloadedworkspace/supported-reader/read-only/history/freshness verified. HomeRegistryShoulddeferred; native/manual/portable/release remainopen.",
           "phase": "collaboration",
-          "evidence": [],
+          "evidence": [
+            "tracks/D-presence.md",
+            "reviews/2026-11-19-presence.md"
+          ],
           "dependsOn": [
             "D1"
           ],
@@ -1489,6 +1492,46 @@
     }
   ],
   "activity": [
+    {
+      "title": "D11 bounded Presence accepted by both final evidence audits",
+      "detail": "CurrentfullApp481/0/0/cleanbuild/authoredreplay/446pins and13sourcefreeze verified. Loadedworkspace/supported-reader/read-only/history/account bases close; homeRegistryShould explicitlydeferred. README updated. Reviewedpush thenfreeze/readiness; globalgoalnotcomplete."
+    },
+    {
+      "title": "D11 integrated full App481 and checkpoint replay pass",
+      "detail": "81762terminal0:481/0/0/10m54s,cleanbuild22.08s,authored21noUIreplay/exactwitness/ownedRelateabsent,446stablepins. Final sameaudits assesscombinedevidence; no actualaccount/model/provider/nativeUI call."
+    },
+    {
+      "title": "Exact reviewed Presence files enter full App481 integration",
+      "detail": "Both component/source/visual gates close atfreeze2F90A3CE;13Apppaths adoptedexactly.81762 runs fullApp481/build/authoredreplay.169pre-feed/targeted1 proofs and3controlledframes retainedscoped; no newactualmodel/account/provider activity."
+    },
+    {
+      "title": "D11 final tiny consistency fix has RED-to-GREEN proof",
+      "detail": "57958 genuine0/1 then67875 green1/0/0, no actualread. Finalbuild0W/E/discovery481; runtimeclosed. Exact13freeze/framesnext, thenRootfull481 once. Pre-feed169andalloriginals preserved."
+    },
+    {
+      "title": "D11 affected169 pass on unchanged corrective source",
+      "detail": "95766exit0/169passes/342s with12pinsstable; nohangtrigger. Bothsourceauditsclose findings. Preservepre-feed evidence; one tinyconsistencycase thenfinalfreeze/RootfullApp, no redundantbroadownerrepeat."
+    },
+    {
+      "title": "D11 genuine review REDs preserved; affected repair pool runs",
+      "detail": "98160 0/2/12s and5546 0/1 demonstratecontext/hiddeneditorbugs. Narrowtypedcontext/generation/viewguards+accuratecaption frozenD54DD5EF;95766solelive affectedpool, no replacement. One disclosedpost-terminalD15consistencyline+assertion next; no extraactualcalls."
+    },
+    {
+      "title": "D11 pre-fix17 pass; independent audits identify bounded corrections",
+      "detail": "45294terminal0/17passes/7s. Card-account context mismatch and hidden draft callbacks needguarding; projected-only timestamp needsaccuratelabel. Bothsourcepasses otherwisecoherent. No runtimeREDyet; ownerbatchesnegativecases/minimalfixes, no newfeature/framework."
+    },
+    {
+      "title": "D11 clean compile and controlled17 cases enter review",
+      "detail": "89185build0W/E12.91s. Firstfocusedtestcompile-onlyKeyPresssignature corrected;45294runs15newPresence+2existingACKcases withcontrolledreaders/realAppHostRelate. Twoindependentauditsactive; no actualaccount/provider/nativeUI."
+    },
+    {
+      "title": "D11 precise observed Presence scope adopted",
+      "detail": "Pureprojection/existingbudgetcontrols; supported-reader cards/1loadedworkspace/readonlycontext+retainedack+stalecallbackguards. Home registry remainsStoresShould. App-onlycodeauthorized, no newDB/backend/model/account/nativeUI; tests/frames/currentApp/twoaudits remain."
+    },
+    {
+      "title": "D11 Presence starts after accepted memory push",
+      "detail": "Main6fbca56 pushedskipCI; exact17G4paths stashed9111bf68 witholdbranches/stashes/evidence preserved; cleantrack/presence. Inventory/preciseplan only, mockup26 is designpreview. Truthfulcards/knownworkspace scope and optionalhome-registry decision precedecode; no runtime/provider/account/nativeUI."
+    },
     {
       "title": "Memory phase accepted after both final evidence audits",
       "detail": "G4/D8 closes on fullApp462/build/replay/442pins and actual1-question source/integrity/readonly/history/Live/cleanup/277runtimepins. ReuseacceptedG1G2/A7/G3 cohort. DailyREADME reconciled. D11Presence next afterreviewedpush; broadgoal notcomplete."
@@ -4370,7 +4413,7 @@
       "title": "Memory layer",
       "state": "verified",
       "tracks": "A / D / G",
-      "reason": "G1/G2+A7+G3+G4/D8 accepted byfinalaudits: currentApp462/build/replay/actualsource/integrity/positivecleanup and reusedcoexistence/rebuild. BoundedWindows/headlessscope; reviewedpush precedesPresence.",
+      "reason": "Accepted/pushed6fbca56: G1/G2/A7/G3/G4D8 same-store source workflow, currentApp462/build/replay/actualproof/twofinalaudits. BoundedWindows/headlessscope; otherplatform/manual/release remainlater.",
       "dependsOn": [
         "handover"
       ]
@@ -4378,9 +4421,9 @@
     {
       "id": "presence",
       "title": "Presence",
-      "state": "planned",
+      "state": "verified",
       "tracks": "D",
-      "reason": "Last ordered addition, after memory is verified or explicitly cut.",
+      "reason": "Accepted bybothfinalaudits: currentApp481/build/replay/446pins/13freeze and truthfulloadedworkspace cards/readonlyhistory boundaries; homeRegistryShould deferred. Reviewedpush precedesfreeze/release-readiness.",
       "dependsOn": [
         "memory"
       ]

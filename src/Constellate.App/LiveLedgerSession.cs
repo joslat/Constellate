@@ -37,7 +37,7 @@ public sealed class LiveLedgerSession : IAsyncDisposable
         get
         {
             var retained = Volatile.Read(ref fileAcknowledgement);
-            return !lifetime.IsCancellationRequested && Controller.IsConnected && Controller.FollowingLive && Controller.FeedAvailable && !Controller.IsSending &&
+            return !lifetime.IsCancellationRequested && Controller.View != ReplayView.Presence && Controller.IsConnected && Controller.FollowingLive && Controller.FeedAvailable && !Controller.IsSending &&
                 retained is { Target.Kind: ReplaySelectionKind.FileCandidate } && ReferenceEquals(retained.Route, fileComposer) &&
                 Controller.SelectionKind == retained.Target.Kind && Controller.Selection == retained.Target.Id &&
                 (Controller.SelectedFileCandidate is not { } current || current.SourceId == retained.FileSource) ? retained : null;

@@ -4,7 +4,7 @@ namespace Constellate.App;
 
 public enum StoryMoment { Waiting, Impact, Passing }
 public enum InspectorTab { Inspector, Conversation, Memory }
-public enum ReplayView { Workspace, Timeline, Memory }
+public enum ReplayView { Workspace, Timeline, Memory, Presence }
 
 /// <summary>Selection and clock belong to the frame, and survive tab changes and clock scrubbing.</summary>
 public sealed class ReplayController
@@ -13,7 +13,7 @@ public sealed class ReplayController
     public ReplayScene Scene { get; private set; }
     public string? Selection { get; private set; }
     public ReplaySelectionKind SelectionKind { get; private set; }
-    internal string? LedgerSelection => SelectionKind == ReplaySelectionKind.LedgerItem ? Selection : null;
+    internal string? LedgerSelection => View != ReplayView.Presence && SelectionKind == ReplaySelectionKind.LedgerItem ? Selection : null;
     private string? fileApprovalSource;
     private MemoryTurn? recordedTurn;
     private long navigationVersion;
@@ -33,16 +33,17 @@ public sealed class ReplayController
     public RuleNode? ComposerCandidate => Scene.PendingProposals.FirstOrDefault(rule => rule.Id == LedgerSelection);
     public FileCandidateNode? SelectedFileCandidate => SelectionKind == ReplaySelectionKind.FileCandidate && Selection is { } id
         ? Scene.FileCandidates.GetValueOrDefault(id) : null;
-    internal ComposerTarget? ComposerTarget => SelectionKind == ReplaySelectionKind.FileCandidate
+    internal ComposerTarget? ComposerTarget => View == ReplayView.Presence ? null : SelectionKind == ReplaySelectionKind.FileCandidate
         ? SelectedFileCandidate is { } file ? new(SelectionKind, file.Id) : null
         : ComposerCandidate is { } proposal ? new(SelectionKind, proposal.Id) : null;
-    internal bool CanComposeFileCandidate => SelectedFileCandidate is { IsPending: true, IsCurrentNote: true, Key: { } key } file &&
+    internal bool CanComposeFileCandidate => View != ReplayView.Presence && SelectedFileCandidate is { IsPending: true, IsCurrentNote: true, Key: { } key } file &&
         fileApprovalSource is not null && file.SourceId == fileApprovalSource && Scene.Heads.GetValueOrDefault(key) == file.Candidate.ExpectedHead;
-    public bool CanCompose => IsConnected && FollowingLive && FeedAvailable && !IsSending &&
+    public bool CanCompose => View != ReplayView.Presence && IsConnected && FollowingLive && FeedAvailable && !IsSending &&
         (SelectionKind == ReplaySelectionKind.FileCandidate ? CanComposeFileCandidate : ComposerCandidate is not null);
     public string ComposerReason => !IsConnected ? "Replay is read-only. Return to a connected live workspace to answer."
         : !FollowingLive ? "Replay is read-only. Return to Live to answer."
         : !FeedAvailable ? "Ledger connection unavailable. Your draft is kept."
+        : View == ReplayView.Presence ? "Presence is read-only. Open the workspace to answer."
         : IsSending ? "Saving your exact sentence…"
         : SelectionKind == ReplaySelectionKind.RecordedTurn ? "Recorded source turns are read-only."
         : SelectionKind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember ? "Observed sub-agent groups are read-only."

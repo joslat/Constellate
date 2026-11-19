@@ -30,7 +30,11 @@ public sealed partial class MainWindow
         _allowanceClock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _allowanceClock.Tick += (_, _) => TickAllowanceClock(DateTimeOffset.UtcNow); _allowanceClock.Start();
     }
-    internal void TickAllowanceClock(DateTimeOffset now) => RefreshAllowancePresentation(now);
+    internal void TickAllowanceClock(DateTimeOffset now)
+    {
+        RefreshAllowancePresentation(now);
+        if (_controller.View == ReplayView.Presence) RefreshPresence(now);
+    }
     private void RenderAllowance(DateTimeOffset now)
     {
         RefreshAllowancePresentation(now);
@@ -46,9 +50,10 @@ public sealed partial class MainWindow
         var current = _workspace is not null && !_controller.IsReplay;
         var snapshot = current ? _workspace!.AllowanceFor(_allowanceSource) : null;
         var reading = snapshot?.Reading;
-        var gauge = reading is null ? null : BudgetPolicy.Gauge(reading, now, AllowanceMaxAge);
-        var expired = reading is not null && now - reading.ReadAt > AllowanceMaxAge;
-        var future = reading is not null && reading.ReadAt > now;
+        var observed = AllowanceDisplay.At(snapshot, now, AllowanceMaxAge);
+        var gauge = observed.Gauge;
+        var expired = observed.Expired;
+        var future = observed.Future;
         var presentation = (snapshot, _allowanceSource, current, _showAllowance, _actionPending, _controller.FeedAvailable, future, expired, gauge?.UsableResetAt);
         if (_allowancePresentation == presentation) return;
         _allowancePresentation = presentation;
@@ -56,7 +61,7 @@ public sealed partial class MainWindow
         _allowanceDetails.IsVisible = current && _showAllowance; _allowanceDetails.Children.Clear(); _allowanceSourcePicker = null;
         if (!current) { _allowanceChip.Content = null; return; }
         var source = _allowanceSource;
-        var valid = snapshot is { Pending: false, Cancelled: false } && reading is { Available: true, FieldPresenceVerified: true } && !future && !expired;
+        var valid = observed.Valid;
         var used = valid ? gauge?.UsedPercentage : null;
         var state = snapshot!.Pending ? "reading…" : snapshot.Cancelled ? "read interrupted" : snapshot.Report?.ConfigurationNeeded is true ? "configuration needed" :
             reading is null ? "not reported" : !reading.Available ? "unavailable" : expired ? "read expired" : used is null ? "not reported" :
@@ -74,7 +79,8 @@ public sealed partial class MainWindow
         picker.SelectionChanged += (_, _) =>
         {
             if (!ReferenceEquals(_allowanceSourcePicker, picker) || _windowClosed || _actionPending || _controller.IsReplay || !_controller.FeedAvailable || picker.SelectedIndex < 0) return;
-            _allowanceSource = AllowanceSources[picker.SelectedIndex]; Refresh(this, EventArgs.Empty);
+            _allowanceSource = AllowanceSources[picker.SelectedIndex];
+            _presenceHarness = _allowanceSource; Refresh(this, EventArgs.Empty);
         };
         _allowanceDetails.Children.Add(picker);
         AllowanceText(source == _workspace!.Harness ? "Account report · coding account match unverified." : "Account report only · no coding attachment added.");
@@ -86,8 +92,8 @@ public sealed partial class MainWindow
                 var original = _workspace!.RefreshAllowanceAsync(source, ct);
                 RefreshAllowancePresentation(DateTimeOffset.UtcNow);
                 await original.ConfigureAwait(false); return null;
-            });
-        }, enabled: !snapshot.Pending, parent: _allowanceDetails);
+            }, allowPresence: true);
+        }, enabled: !snapshot.Pending, parent: _allowanceDetails, allowPresence: true);
         AllowanceText(snapshot.Pending ? "Reading allowance. Previous values are not current." : snapshot.Cancelled ? "Read interrupted; current allowance not reported." :
             snapshot.Report?.ConfigurationNeeded is true ? "Configure this account reader's native executable before refreshing. No login was started." :
             reading is null ? "Allowance not read. Refresh to request a report." : !reading.Available ? "Allowance unavailable. No values substituted." :

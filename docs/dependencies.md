@@ -23,7 +23,7 @@ flowchart LR
     Foundation --> G3
     G3 --> Search[G4/D8:accepted,462 and actual App source]
     Search --> Exit[Memory phase accepted:two final audits]
-    Exit --> Presence[Presence:planned]
+    Exit --> Presence[D11 Presence:accepted,481]
 ```
 
 Remove the artificial G1→G2 serial edge: published-package compatibility and provider admission
@@ -35,7 +35,9 @@ App search is accepted after component71/currentfullApp462/build/replay/442pins,
 frames, one actual App/local-provider question and both final audits. See tracks/D-memory-search.md.
 Existing local bge-m3 is verified for two bounded source-selection questions with exact
 canonical provenance, unchanged ledger bytes and positive cleanup. This is not general recall
-quality. D11 Presence is next after the reviewed memory integration push.
+quality. Memory is pushed at6fbca56. D11 Presence is accepted under tracks/D-presence.md after
+fullApp481/build/replay/446pins and both final audits. Its bounded supported-reader cards/one-loaded-
+workspace scope is explicit; home registry remains a deferred Should. Freeze/release-readiness is next.
 
 ## Accepted worktree phase
 

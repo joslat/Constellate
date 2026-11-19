@@ -76,6 +76,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
     public string RunDirectory { get; }
     public string DataDirectory { get; }
     public string Workspace { get; }
+    internal PresenceOwnerFacts PresenceFacts { get; }
     public string TaskId => CheckpointTaskId;
     public int ProcessId { get; private set; }
     public ReplayController Controller => ledger!.Controller;
@@ -111,6 +112,9 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
                 ? [new(harness, "GitHub Copilot"), new(HarnessId.ClaudeCode, "Claude Code")]
                 : [new(harness, harness == HarnessId.ClaudeCode ? "Claude Code" : "GitHub Copilot")]);
         handoverExecutable = options.HandoverClaudeExecutablePath; handoverFileTools = options.HandoverFileTools;
+        PresenceFacts = new(storage.Workspace, workspaceBootstrap.Name, storage.Checkout, options.WorkspacePath is not null,
+            options.Harness, options.ClaudeAllowanceExecutablePath is not null || options.ClaudeExecutablePath is not null,
+            options.CodexAllowanceExecutablePath is not null, options.HandoverClaudeExecutablePath is not null);
         RunDirectory = run; DataDirectory = storage.DataDirectory; Workspace = storage.Workspace; sourceVersions = new(run); this.dotnetPath = dotnetPath;
         InitializeAllowance(options, allowanceReader, accountAllowanceReader);
     }

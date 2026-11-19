@@ -31,6 +31,9 @@ public sealed class FileCandidatePresentationTests
         Assert.Empty(controller.Scene.PendingProposals);
         Assert.Empty(controller.Scene.Sessions);
         Assert.Empty(controller.Scene.Words);
+        var presence = PresenceProjection.Create(controller.Document, controller.Scene, null, null, DateTimeOffset.UtcNow);
+        Assert.Equal(1, presence.Workspace.PendingFiles); Assert.Equal(0, presence.Workspace.PendingProposals);
+        Assert.Equal(0, presence.Workspace.Sessions);
         var card = Assert.Single(view.GetLogicalDescendants().OfType<Button>(), button => button.Name == "MemoryFileCandidate0");
         Assert.Equal(FileCandidateId, card.Tag);
         Assert.Contains(card.GetLogicalDescendants().OfType<TextBlock>(), block => block.Text == ProposedWords);
@@ -192,6 +195,14 @@ public sealed class FileCandidatePresentationTests
             Assert.Single(probe.Approvals);
             Assert.Equal(exactWords, input.Text);
             Assert.True(send.IsEnabled); // Regression: the retained explicit ACK retry must remain reachable.
+
+            live.Controller.SetView(ReplayView.Presence);
+            Assert.False(live.CanRetryFileAcknowledgement); Assert.False(send.IsEnabled);
+            Assert.Null(live.Controller.ComposerTarget);
+            Assert.False((await live.SendAsync(exactWords, TestContext.Current.CancellationToken)).Saved);
+            Assert.Single(probe.Approvals); // Presence cannot acknowledge a preserved approval behind its budget details.
+            live.Controller.SetView(ReplayView.Workspace);
+            Assert.True(live.CanRetryFileAcknowledgement); Assert.True(send.IsEnabled);
 
             SetDraft(exactWords + "edited");
             Assert.False(send.IsEnabled);
