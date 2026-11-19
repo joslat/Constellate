@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "50e91e791006cabd71f5c3dc90676524856b38cfc9620019b7ab584e7220a51a",
-  "updatedAt": "2026-11-19T09:18:28.3909536+00:00",
+  "sourceFingerprint": "8ace633e5158748477f7cfb11cb63a47a8475203b90370edfd00a4c47c9cceaa",
+  "updatedAt": "2026-11-19T09:38:59.1064475+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Scoped memory checks pass; original Windows setup failure remains unexplained.",
-  "summary": "The reviewed failure-only diagnostic passes the exact case and Memory18; the single declared 56-case cross-family pool also passes with unchanged source/policy. None reproduces or explains the original setup failure. End that exposure experiment and retain the failed Windows row. Commit the reviewed observation, then complete the current exact-source native Linux matrix in the same phase. No whole Windows logging-only retry, feature advance or release claim is selected.",
+  "headline": "App4 source and effective settings accepted; pinned full qualification is next.",
+  "summary": "Both independent audits accept the preregistered App-only workload configuration: exact source/output JSON, four effective threads, parallel collections, conservative algorithm and all 509 discovered cases. The one-case settings probe passes with 470 stable source pins. APIs, test methods, assertions, deadlines and internal concurrency are unchanged. Pin this candidate and run the complete 2,839-case matrix/preflight/replays. This specifies a workload; it does not explain earlier failures, prove a performance cause or close RC/B7/release.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -19,13 +19,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "d925b94",
-    "platform": "Linux/amd64 · native SDK container · headless",
-    "command": "dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=rc1\" --results-directory /work/Constellate/.relate/qualification/linux-v2/full --logger \"console;verbosity=minimal\"",
-    "passed": 2838,
+    "revision": "298b7c7",
+    "platform": "Linux/amd64 · native SDK container · default App policy · headless",
+    "command": "dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=rc1\" --results-directory /work/Constellate/.relate/qualification/linux-v3/full --logger \"console;verbosity=minimal\"",
+    "passed": 2839,
     "failed": 0,
     "skipped": 0,
-    "note": "Current complete native Linux baseline d925b94: 2,838 passes in 11 suites, both replays and separate 71-case preflight verified by both audits. Historical green Windows baseline ed30065 had 1,984 passes. Later Windows RC1 (2,803/3) and RC2 (2,803/4), and original Linux (2,783/24), remain failed records. Current Windows d925b94 full run is active; macOS and B7/release acceptance remain open. No component totals are combined into this baseline.",
+    "note": "Current complete native Linux baseline 298b7c7: 2,839 linked passes in 11 suites, separate 71 preflight and both keyless replays verified by both audits. This used the existing/default App policy, not the selected App4 candidate. Prior green Linux d925b94/2,838 and Windows ed30065/1,984 remain historical; later Windows full failures (including3df/2,838passed+1failed) stay retained with causes unproved. No component sums or App4/macOS/B7/release acceptance are inferred.",
     "suites": [
       [
         "Contracts",
@@ -33,7 +33,7 @@
       ],
       [
         "Store",
-        295
+        296
       ],
       [
         "Mind",
@@ -142,8 +142,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Commit the reviewed diagnostic and complete the current native Linux matrix",
-      "reason": "The bounded Windows exposure is quiet and supplies no causal repair. Preserve its scope, stop widening it, and fill the eligible Linux row on current reviewed source without inferring Windows success."
+      "title": "Pin the reviewed App4 candidate and run its complete declared workload",
+      "reason": "Configuration and effective runtime settings are now verified. Qualify one exact candidate with every case/replay and unchanged internal concurrency; no cap sweep or retrospective repair claim."
     }
   ],
   "tracks": [
@@ -297,8 +297,8 @@
       "summary": "Core/live/worktree/hand-over backend is accepted. G3 memory indexing is now scoped in Host after G1/G2+A7 gates; production implementation pending. Portable B7/startup reliability and release remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Diagnostic/current component evidence accepted; Windows historical/setup cause still unproved.",
-        "design": "Minimal fixed observation retained; quiet56 experiment closed without expanding framework, API or worker/deadline policy.",
+        "correctness": "App4 source/settings accepted; current declared-workload full-candidate evidence pending.",
+        "design": "Preregistered portable fixture budget, minimal App-only JSON/copy wiring; production and internal concurrency unchanged.",
         "report": "reviews/2026-11-19-release-candidate.md"
       },
       "tasks": [
@@ -372,7 +372,7 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "active",
-          "detail": "Diagnostic/component accepted by both audits; isolated1/Memory18/cross56 all pass with stable469pins. Original Windows3df2838/1 remains failed/causeunknown. Commit reviewed diagnostic then exact current native Linux qualification; macOS/full B7/release remain open.",
+          "detail": "App4 source/settings gate closed by both audits; effective4/conservative and509discoveryverified,470pinsstable. Reviewed candidate pin then complete2,839/11+71/replays next. Historical default-policy failed runs remain unresolved, latest Linux298/defaultAppaccepted.",
           "phase": "release",
           "evidence": [
             "tracks/B-stable-reopen-acceptance.md",
@@ -1498,6 +1498,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both audits accept App4 candidate configuration/settings",
+      "detail": "Exact copiedJSON/effective4/conservative/509cases and probe verified. Reviewed pin/full qualification next; no historical cause or whole-pass inference."
+    },
+    {
+      "title": "Current Linux matrix passes; fixed App profile selected",
+      "detail": "2,839 native passes plus71/replays/stablepins. Both independent assessments permit a preregistered App4 candidate, with full coverage and no causal/reliability inference."
+    },
+    {
+      "title": "Reviewed diagnostic pushed; exact native Linux row starts",
+      "detail": "298b7c7 skipci; complete2,839-case native protocol plus71/replays active. Windows counterexample and unavailable macOS evidence remain explicit."
+    },
     {
       "title": "Bounded56 experiment closes quietly; native Linux row next",
       "detail": "56/0/0 with stable469pins. Original full Windows failure unchanged; reviewed diagnostic/component acceptance only, no causal or whole-run claim."

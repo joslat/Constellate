@@ -14,4 +14,7 @@
     </PackageReference>
     <ProjectReference Include="../../src/Constellate.App/Constellate.App.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

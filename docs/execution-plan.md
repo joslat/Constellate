@@ -82,7 +82,13 @@ not run, source/output stay stable. A one-file failure-only diagnostic now exerc
 memory case and Memory18 pass with that diagnostic. One declared56-case cross-family pool
 also passes without reproducing the setup failure. Both audits accept only the diagnostic/
 component scope; retain the cause as unproved and stop widening Windows logging trials.
-Commit that reviewed observation and qualify the current native Linux row next;
+The reviewed observation is committed/pushed at298b7c7 with skipci; its exact native Linux
+qualification now passes all2839 cases/eleven suites,71 separate preflight and both replays,
+with source/output stable; final native evidence audits are closing. A separately recorded
+App four-collection workload candidate is selected for reproducibility, preserving all cases,
+deadlines and intentional concurrency. Its two-file configuration, copied/effective four-thread/
+conservative settings and unchanged509 discovery pass both audits; pin the reviewed candidate
+for the complete declared-workload qualification next;
 the cause of the eight earlier Windows failures remains unproved. macOS has no
 established runner and the repository inventory reports zero self-hosted runners.
 No feature-phase advance, B7/freeze/release

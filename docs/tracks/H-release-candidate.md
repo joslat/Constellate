@@ -25,7 +25,11 @@ component scope; reviewed commit3df831e is pushed. Its exact Windows qualificati
 2838/1/0 across2839 linked cases: one App memory setup failure, ten other suites pass. Dependent
 replays were not run. The fixed-facts diagnostic passes isolated1/Memory18 and one bounded56-case
 pool without reproducing the setup failure; both audits accept diagnostic/component scope only.
-Stop Windows logging-only expansion and qualify the current native Linux row. Preserve
+Stop Windows logging-only expansion. Reviewed diagnostic298b7c7 is pushed and its current
+exact2839-case native Linux qualification passes with both replays/stable pins; final evidence
+audits are closing. The separately selected [App4 candidate workload](../test-workload-profile.md)
+preserves coverage/concurrency requirements. Both configuration/settings audits close, permitting
+reviewed candidate pinning/full qualification; it is not a historical failure repair. Preserve
 the earlier failed originals separately; macOS/whole B7/freeze/release remain open.
 These scoped passes leave Windows RC1/RC2
 failed, RC2 replays unrun and whole-workload repeatability/macOS/B7/release acceptance open.

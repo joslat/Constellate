@@ -929,3 +929,70 @@ category and no proof of native-process/provider overlap or historical cause. En
 experiment; do not automatically widen to another full Windows logging retry. Both final
 diagnostic/component audits remain closed. Commit the reviewed observation/current scoped
 evidence and continue eligible exact-source native Linux qualification inside this same matrix.
+
+The reviewed six-path diagnostic/evidence increment is committed/pushed as
+298b7c7d182b0da81ba6d88a7f3abd7263ec96e8 with skipci. Root3208 now runs its exact native Linux
+matrix: all2839 cases/eleven suites,71 separate preflight and both keyless replays. Bundle
+49FDCC4273F6E04322458DB721067F1781A5FD2AC793DE5E30CE645050423112; protocol
+018A1086B5D171E1028B745B9CA6FA44C12F3AF991ECC7326716AD0DF7DA984B; admission
+87C83B768DC0BB192E9C709D47FB1233B5E53F61724D46E5458B47B86F3105CD; runner metadata
+DD2B67DBCC24A558D2E057F204C54AE64C7EDEBA206554208849D50BF6F656B1. Preserve the reviewed
+native two-file component draft in a bounded stash, fetch the exact bundle and require clean
+product roots before qualification. Same owned digest-pinned SDK/native volume/nonroot user
+and recorded dependency supplement; no Windows runtime or source/HEAD change is concurrent.
+This fills only the current Linux row and leaves the failed Windows record/cause and macOS/B7/
+freeze/release obligations open. No new full Windows logging retry is selected.
+
+Root3208 terminates0: exact298b7c7 native Linux passes2839/0/0 across all eleven suites, with
+separate71 and both authored21/recorded22 keyless replays. Both retain24/24/exact words/stale
+provenance, no UI initialization and positive original-child absence. Result
+EDEB61606523E23D447C33AE1EEF1F9F0C18B87EC285A797E8E4F4D3763E9E7E;
+469 source pins4100BBD5831F7954912D9514584DC187EE2394B58727E1077EEA94E05DF2D338;
+launch pins704DA036637B9E2643E652FBFB5B003F77F777733DD1063FB6D26C9B8C10870F remain unchanged.
+Root17758 copies evidence and stops the exact owned runner, terminating0. This run used the
+existing default App policy; it supplies no evidence for the subsequently proposed App4 profile.
+Both native evidence audits are active, with reused closed source reviews.
+
+Independent correctness/design assessments find a fixed App collection budget a legitimate
+candidate-workload specification under delegated authority, subject to full preserved coverage,
+intentional concurrency, exact copied/effective configuration and fresh qualification. The
+[selected profile](../test-workload-profile.md) records four before execution: a small portable
+external-fixture budget consistent with Store's existing policy, not a measured threshold or
+performance-cause claim. Current source/config review finds no acceptance requirement for
+hardware-count cross-collection fanout; supported parallel sessions remain explicit tests.
+Do not sweep4→2→1 until green or use a profile pass to accept default-policy failures.
+
+Preserve accepted diagnostic source in stash06c723cfba5b9162bbed92212a5afc073fbfc040 and create
+clean track/app-test-workload at298b7c7. Author only App runner JSON/output-copy wiring, preserving
+parallel collections/conservative algorithm/all509 cases/assertions/deadlines/internal race tests.
+No production, Store/global scheduling or actual runtime/source change occurs until this candidate
+is frozen and its copied/effective settings are verified.
+
+Both independent audits accept the exact298b7c7 native Linux/default-App row:2839 unique linked
+passes, all eleven discovery/result multisets, separate71, all saved stages/replays0,469 source
+and1835 launch pins stable. There is no App runner JSON in that source/output inventory. The
+dashboard's complete green baseline becomes298b7c7/2839/Linux/default-App; historical green rows
+and later Windows failures remain retained. This does not supply App4 or macOS/full B7 evidence.
+
+The App4 owner freezes two files at
+7870BE2533CE53C72414827E5AD7ABA2B954EF671E8159BCDE74EA1B0BF38BFB: JSON
+D22A07B99DBEEEF7ED807ADA282594EEC015010951E18DA2290BD9227A4B92FC and csproj
+C72EE663B73185799FA63CA830CBC63CA70BCAD5B54B838594C0C703CEFF8F0C. Root7725's settings probe
+terminates0, build0W/E23.43s/discovery509/one pure case passes. Output JSON is byte-identical;
+actual runner header reports `parallel test collections = on [4 threads]`, without `/aggressive`.
+Explicit JSON is conservative, and the pinned reporter source emits that suffix only for
+aggressive scheduling. Only diagnostic logging is enabled on the command line; no thread or
+algorithm override is used. Result9422E0159A995BA92BB59E7238430B76FA364955604E9534DDACB676143F69A9;
+TRX630BA41BB73450569F3580F165D569B1E32E5D0B583B7604B6DE9F9836DC2DAB;
+470 pre/post source pins720048B39C4D5A84B336CDD559FD22F9AD1E2D517F24AACE15B534478F3CB1C1 stable.
+Configuration/source/settings audits are active before candidate pinning; full qualification
+remains required and no historical cause or product reliability fix is inferred.
+
+Both independent App4 source/settings audits close without required findings at7870BE25…BFB.
+They verify exact source/output JSON, unchanged509 discovery, linked probe1/0/0,470 stable pins,
+effective4/conservative settings with diagnostic-only CLI logging, and unchanged test methods/
+assertions/deadlines/internal concurrency. This permits candidate pinning, not full qualification
+or historical repair acceptance. The owner freeze's Policy SHA identifies the preregistered draft;
+the reviewed policy subsequently adds an official-source link and verification status. Preserve
+the original source freeze and record that documentation-only amendment without another source
+review round. No profile value or acceptance condition is changed.
