@@ -56,7 +56,9 @@ public sealed partial class MainWindow
         Detail("Session: " + (source.Session ?? "not reported"));
         Detail("Interaction: " + source.InteractionId, true);
         Detail("Source: " + source.SourceId + " · event " + source.Sequence, true);
-        Detail("Receipt: " + source.ReceiptId, true);
+        Detail((_controller.Document.RecordingContext is null ? "Receipt: " : "Replay receipt: ") + source.ReceiptId, true);
+        var original = _controller.Document.SourceRecording?.FirstOrDefault(record => record.Event.SourceId == source.SourceId);
+        if (original is not null) Detail("Original source receipt: " + original.Receipt.Id, true);
         Detail("A search result is not an approval or a delivery.");
         foreach (var rule in _controller.Scene.Rules.Values.Where(rule => rule.WordsId == source.InteractionId))
             Link("Recorded rule · " + rule.Key, rule.Id);

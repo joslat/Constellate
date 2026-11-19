@@ -37,7 +37,13 @@ Existing local bge-m3 is verified for two bounded source-selection questions wit
 canonical provenance, unchanged ledger bytes and positive cleanup. This is not general recall
 quality. Memory is pushed at6fbca56. D11 Presence is accepted under tracks/D-presence.md after
 fullApp481/build/replay/446pins and both final audits. Its bounded supported-reader cards/one-loaded-
-workspace scope is explicit; home registry remains a deferred Should. Freeze/release-readiness is next.
+workspace scope is explicit; home registry remains a deferred Should. Presence is pushed at20c9b99.
+The [readiness inventory](reviews/2026-11-19-release-readiness.md) selects
+[H3-A](tracks/H-release-readiness.md), now accepted: safe first-live curation plus an explicit
+recorded-origin public replay; currentApp508/build/bothpublicroutes/repeat/455pins/bothfinalaudits.
+Split the former combined task into completed H3 first-live and planned H10 fresh frozen-build
+recording. H4 and H7 depend on H10. Freeze/scope and release-candidate qualification follows;
+B7, native/manual/portable/incident and release checks remain open. The fixed dates do not move.
 
 ## Accepted worktree phase
 

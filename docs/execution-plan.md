@@ -28,8 +28,15 @@ returning the exact first canonical turn. Read-only/history/Live, unchanged ledg
 closure pass. Both final audits close G4/D8 and the bounded memory cohort, pushed at6fbca56.
 D11 Presence is accepted by both final audits under [its brief](tracks/D-presence.md): current
 fullApp481/build/replay/446pins and labelled controlled frames, with one-loaded-workspace scope and
-home-registry Should explicitly deferred. This reviewed push precedes freeze/release-readiness
-inventory. Native/manual/portable/release and the whole delivery goal remain open.
+home-registry Should explicitly deferred. It is pushed at20c9b99. The read-only
+[release-readiness inventory](reviews/2026-11-19-release-readiness.md) selects
+[H3-A first-live curation and explicit recorded replay](tracks/H-release-readiness.md), now
+accepted after both final audits: current fullApp508/0/0/13m11s, clean build26.96s, public authored21/
+recorded22/output-local-repeat all0/exact domain witnesses/positive child closure/455 stable pins.
+The safe22 are exact original Applied records, with declared source context and no transcripts.
+H3 first-live is done; H10 explicitly retains the previously combined fresh frozen-build recording,
+with H4/H7 still depending on it. The reviewed push precedes scope/freeze and release-candidate
+qualification. Native/manual/portable/release and the whole delivery goal remain open.
 
 D7's [final review](reviews/2026-11-18-handover-sheet.md) closes both independent audits on exact
 child freeze9DF35DE0,20 App paths. Root original63133 exits0: **445 App passes/0failures/0skips**,
@@ -911,7 +918,11 @@ record the 15 November run. These are historical results, not checks rerun on 16
 | Scaffold tests | 10 passed, 0 failed, 1 intentionally skipped replay proof |
 | Authored fixture audit | 21 typed events; all 23 seed identities; seed timestamp anchors |
 
-## Track state and dependencies
+## Historical track state before the actual live cohort
+
+The following table preserves that earlier checkpoint. Current acceptance and active work are
+recorded at the top of this file and in progress-data.json; G memory and D11 Presence are now
+accepted on their bounded Windows/headless scope.
 
 | Track | State | Prerequisite | Acceptance evidence required |
 |---|---|---|---|
@@ -943,7 +954,11 @@ Review scope is rules, current tracker, dashboard data, deferred UI brief and fi
 reports. Reviews are source-only. Root's dashboard Stamp/Check and git diff --check pass; no new
 solution test or native/model/UI execution is claimed for this documentation correction.
 
-## Next actions
+## Historical next actions before the actual live cohort
+
+These steps were recorded before the accepted actual Claude loop and subsequent additions.
+They are retained as history, not current instructions. Current next work is freeze/scope and
+release-candidate qualification after accepted H3-A above.
 
 1. Preserve latest terminal97998 at1011011:11suites/1933individualPassed/313unchanged tracked
    product/config paths, clean build and authored no-window replay with reported child absent.

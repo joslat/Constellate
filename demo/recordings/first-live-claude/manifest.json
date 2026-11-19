@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "eventsFile": "events.json",
+  "eventsSha256": "168D79D70D8CC51ADB7054040996E837323A72BDC5275358D8BFF0722B8584B3",
+  "workspace": {
+    "id": "live:47e35288ebdc4e31bde7564ee6570487",
+    "name": "Checkpoint Lab",
+    "tasks": [
+      {
+        "id": "resume-import",
+        "goal": "Resume the checkpoint import safely"
+      }
+    ],
+    "harnesses": [
+      {
+        "harness": "ClaudeCode",
+        "name": "Claude Code"
+      }
+    ]
+  },
+  "source": {
+    "commit": "6d24d6cb82570cf4790b14cb7200bfb3620b26c3",
+    "launchCommit": "f066f2bf944c51b374f5d8d80ff20788665c5ae1",
+    "originalEventsSha256": "7D40693BD0AB872C0FCDB924705BD34C0A6056867B28B0AFF7A45D9D73651174",
+    "acceptanceProofSha256": "FE9F1634ADC37850BE263FB2383172350ACE449840B5BA263746EBF2C2738552",
+    "versions": {
+      "claudeCodeCli": "2.1.327",
+      "configuredModel": "sonnet",
+      "configuredEffort": "low",
+      "reportedModel": "claude-sonnet-5-5",
+      "relate": "1.0.1",
+      "platform": "Windows headless"
+    },
+    "selectedSeq": [
+      1,
+      18,
+      22,
+      36,
+      37,
+      38,
+      50,
+      55,
+      68,
+      69,
+      70,
+      71,
+      83,
+      94,
+      101,
+      102,
+      103,
+      104,
+      119,
+      130,
+      131,
+      132
+    ],
+    "limitations": [
+      "First complete live checkpoint story accepted on 18 November 2026; this is not a recording from the final frozen build.",
+      "The unsafe initial import policy was deliberately supplied. This is not evidence of a spontaneously discovered model error.",
+      "The user approved the exact proposed correction by reference. Physical typing of the entire sentence and independent native human origin were not observed.",
+      "This is an exact selection of all22 Applied records from132 originals. The110 RawOnly CLI metadata records and all private transcripts/configuration/approval sidecars are omitted. Sequence gaps are preserved; only JSON container whitespace is normalized.",
+      "Source receipts identify the original canonical events. Replay creates new receipts and recovery/export metadata in an isolated presentation store; it grants no operational or composer authority.",
+      "Control24 and unchanged control bytes, original native closure and generated-source execution were verified by the separately hashed acceptance proof. There is no canonical control Check in these22 records; this command does not rerun the sources or a harness.",
+      "Software/model labels are recorded declarations, not current runtime or provider/model-understanding attestations. Provider/backend version, turn completeness, model understanding and native/manual UI remain not reported.",
+      "The capture and approval share the exact user-approved sentence. Native streams, command nonces, private stores, machine paths and the actual human reply sidecar are excluded."
+    ]
+  },
+  "artifacts": [
+    {
+      "file": "source-evidence/importer-r1.cs.txt",
+      "sha256": "56B54A3643E877636A44FDC708E7078E8C174E0E09D13D63C738D83AC8776F67",
+      "artifactId": "claude:3a8e1703e4aa4114e7e56332577254ac4938dccf5364074a0c724d2868303faa:sha256:56b54a3643e877636a44fdc708e7078e8c174e0e09d13d63c738d83ac8776f67"
+    },
+    {
+      "file": "source-evidence/summary-export.cs.txt",
+      "sha256": "22E276091F5185D11D8A9650A8DD34FAD2FA23FB4914725FEDF0CC0F2F4541E1",
+      "artifactId": "claude:b26929c382c0414e32334b6a02b9c4eb9099a785f0cccc76f5735316641cca74:sha256:22e276091f5185d11d8a9650a8dd34fad2fa23fb4914725fedf0cc0f2f4541e1"
+    },
+    {
+      "file": "source-evidence/importer-r2.cs.txt",
+      "sha256": "FC12B1B1304674F6FD8FA673BA3FECFADC12A4706F27EF2FF1B600E6A86363F2",
+      "artifactId": "claude:1003adacbd98f0f37e31243f421a3578c6d8cc5aba1f6c22821d7576dff5e820:sha256:fc12b1b1304674f6fd8fa673ba3fecfadc12a4706f27ef2ff1b600e6a86363f2"
+    }
+  ]
+}

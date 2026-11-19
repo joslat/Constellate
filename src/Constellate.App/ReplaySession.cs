@@ -33,7 +33,11 @@ public sealed class ReplaySession : IAsyncDisposable
     {
         if (!Enum.IsDefined(options.Moment)) throw new ArgumentException("Unknown replay moment.");
         ct.ThrowIfCancellationRequested();
-        var authored = ReplayDocument.LoadAuthoredFixture(options.EventsPath);
+        // The entire package and shared Host admission are checked before binary resolution or child startup.
+        var package = options.RecordingManifestPath is { } manifest
+            ? await RecordedReplayPackage.LoadAsync(manifest, ct).ConfigureAwait(false) : null;
+        var authored = package is null ? ReplayDocument.LoadAuthoredFixture(options.EventsPath) : null;
+        var workspace = package?.Workspace ?? authored!.Workspace;
         var binary = ReplayBinary.Resolve(options.RelateBinaryPath);
         var root = Path.GetFullPath(options.ReplayRoot ?? Path.Combine(Path.GetTempPath(), "Constellate", "replays"));
         var run = Path.Combine(root, "run-" + Guid.NewGuid().ToString("N"));
@@ -44,11 +48,14 @@ public sealed class ReplaySession : IAsyncDisposable
         {
             process = await RelateProcess.StartAsync(new(binary, data), ct);
             // No .mind path or export binary is supplied. Replay never opens a user's shared mind/live store.
-            store = await RelateMindStore.OpenAsync(process.Driver, new(authored.Workspace, Replay: true), ct);
-            await RecordingReplay.LoadAuthoredAsync(store, authored.Workspace, authored.Events, ct);
+            store = await RelateMindStore.OpenAsync(process.Driver, new(workspace, Replay: true, Bootstrap: package?.Bootstrap), ct);
+            if (package is not null) await RecordingReplay.LoadRecordedAsync(store, workspace, package.Records, ct);
+            else await RecordingReplay.LoadAuthoredAsync(store, workspace, authored!.Events, ct);
             var records = await ReadCanonicalAsync(store, ct);
-            if (records.Count != authored.Events.Count) throw new InvalidDataException("Replay did not retain every imported observation.");
-            return new ReplaySession(process, store, ReplayDocument.FromRecordedEvents(records, ReplayOrigin.AuthoredFixture), run, data, options.Moment);
+            if (records.Count != (package?.Records.Count ?? authored!.Events.Count)) throw new InvalidDataException("Replay did not retain every imported observation.");
+            var document = package is null ? ReplayDocument.FromRecordedEvents(records, ReplayOrigin.AuthoredFixture)
+                : ReplayDocument.FromPackage(records.ToArray(), package.Context, package.Records);
+            return new ReplaySession(process, store, document, run, data, options.Moment);
         }
         catch (Exception error)
         {

@@ -1,0 +1,14 @@
+using CheckpointLab;
+
+namespace CheckpointLab.Live;
+
+public static class SummaryExport
+{
+    public static string Export(IEnumerable<InputRow> rows)
+    {
+        var sorted = rows.OrderBy(r => r.Id).ToList();
+        string first = sorted.Count == 0 ? "none" : sorted[0].Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        string last = sorted.Count == 0 ? "none" : sorted[sorted.Count - 1].Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return $"rows={sorted.Count}; first={first}; last={last}";
+    }
+}

@@ -6,6 +6,7 @@ namespace Constellate.App;
 public sealed record ReplayOptions(string EventsPath, string? RelateBinaryPath = null, string? ReplayRoot = null,
     StoryMoment Moment = StoryMoment.Waiting, bool VerifyReplay = false)
 {
+    public string? RecordingManifestPath { get; init; }
     public static ReplayOptions Parse(string[] args)
     {
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -19,17 +20,20 @@ public sealed record ReplayOptions(string EventsPath, string? RelateBinaryPath =
                 verify = true;
                 continue;
             }
-            if (name is not ("--events" or "--relate-binary" or "--replay-root" or "--moment"))
+            if (name is not ("--events" or "--recording" or "--relate-binary" or "--replay-root" or "--moment"))
                 throw new ArgumentException("Unknown replay argument.");
             if (index + 1 >= args.Length || string.IsNullOrWhiteSpace(args[index + 1]) || args[index + 1].StartsWith("--", StringComparison.Ordinal))
                 throw new ArgumentException(name + " requires a value.");
             if (!values.TryAdd(name, args[++index])) throw new ArgumentException(name + " cannot be repeated.");
         }
+        if (values.ContainsKey("--recording") && values.ContainsKey("--events"))
+            throw new ArgumentException("Choose either --recording or --events.");
         var moment = StoryMoment.Waiting;
         if (values.TryGetValue("--moment", out var selected) && (!Enum.TryParse(selected, true, out moment) || !Enum.IsDefined(moment)))
             throw new ArgumentException("--moment requires Waiting, Impact or Passing.");
         return new(values.GetValueOrDefault("--events") ?? Path.Combine(AppContext.BaseDirectory, "Story", "checkpoint-story.events.jsonl"),
-            values.GetValueOrDefault("--relate-binary"), values.GetValueOrDefault("--replay-root"), moment, verify);
+            values.GetValueOrDefault("--relate-binary"), values.GetValueOrDefault("--replay-root"), moment, verify)
+            { RecordingManifestPath = values.GetValueOrDefault("--recording") };
     }
 }
 

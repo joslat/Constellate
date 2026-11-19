@@ -17,6 +17,10 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.6" />
     <AvaloniaResource Include="Assets/**" />
     <Content Include="../../demo/checkpoint-story.events.jsonl" Link="Story/checkpoint-story.events.jsonl" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../demo/recordings/first-live-claude/manifest.json" Link="Story/recordings/first-live-claude/manifest.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../demo/recordings/first-live-claude/events.json" Link="Story/recordings/first-live-claude/events.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../demo/recordings/first-live-claude/README.md" Link="Story/recordings/first-live-claude/README.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../demo/recordings/first-live-claude/source-evidence/*.cs.txt" Link="Story/recordings/first-live-claude/source-evidence/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="../../tools/relate/releases.json" LogicalName="Constellate.App.releases.json" />
   </ItemGroup>
   <ItemGroup>

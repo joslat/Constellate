@@ -1,0 +1,26 @@
+using CheckpointLab;
+namespace CheckpointLab.Live;
+
+public static class ImportBatch
+{
+    public static void Run(DurableStateFile output, IReadOnlyList<InputRow> input, Action<int, WriteBoundary> boundary)
+    {
+        foreach (InputRow row in input)
+        {
+            ImportState state = output.Read();
+            if (row.Id <= state.Cursor)
+            {
+                continue;
+            }
+
+            InputRow[] rows = new InputRow[state.Rows.Length + 1];
+            Array.Copy(state.Rows, rows, state.Rows.Length);
+            rows[rows.Length - 1] = row;
+
+            boundary(row.Id, WriteBoundary.Before);
+            // Single durable commit: the row and its checkpoint are saved together.
+            output.Commit(new ImportState(row.Id, rows));
+            boundary(row.Id, WriteBoundary.After);
+        }
+    }
+}

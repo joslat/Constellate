@@ -13,6 +13,9 @@ public sealed class ReplayDocument
     public string Workspace { get; }
     public ReplayOrigin Origin { get; } = ReplayOrigin.AuthoredFixture;
     public IReadOnlyList<RecordedEvent> Records { get; } = Array.Empty<RecordedEvent>();
+    public RecordedReplayContext? RecordingContext { get; private init; }
+    /// <summary>The selected package's original envelopes; replay receipts in Records belong to the new isolated store.</summary>
+    public IReadOnlyList<RecordedEvent>? SourceRecording { get; private init; }
     public long LastSequence => Events.Count == 0 ? 0 : Events[^1].Seq;
     private readonly IReadOnlySet<string>? _projectedSources;
     private SharedMindState? sharedMind;
@@ -45,6 +48,9 @@ public sealed class ReplayDocument
 
     internal static ReplayDocument Connected(string workspace, RecordedEvent[] records, SharedMindState? mind = null) =>
         new(records, ReplayOrigin.ConnectedLedger, workspace) { sharedMind = mind is null ? null : CopyMind(mind) };
+
+    internal static ReplayDocument FromPackage(RecordedEvent[] records, RecordedReplayContext context, IReadOnlyList<RecordedEvent> originals) =>
+        new(records, ReplayOrigin.StoreRecording) { RecordingContext = context, SourceRecording = Array.AsReadOnly(originals.ToArray()) };
 
     private static SharedMindState CopyMind(SharedMindState state) => state with
     {
@@ -107,7 +113,7 @@ public sealed class ReplayDocument
     {
         if (Records.Count == 0) return null;
         var items = Records.Where(item => item.Event.Seq <= throughSeq).ToArray();
-        return $"Current metadata: {items.Count(item => item.Metadata.Projection == ProjectionDisposition.RawOnly)} raw-only · " +
+        return $"{(RecordingContext is null ? "Current metadata" : "Replay metadata")}: {items.Count(item => item.Metadata.Projection == ProjectionDisposition.RawOnly)} raw-only · " +
             $"{items.Count(item => item.Metadata.Late)} late · {items.Count(item => item.Metadata.Export == ExportStatus.Pending)} export pending · " +
             $"{items.Count(item => item.Metadata.Export == ExportStatus.Conflict)} export conflict";
     }

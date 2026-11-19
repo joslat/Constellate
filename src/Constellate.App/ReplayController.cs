@@ -79,6 +79,14 @@ public sealed class ReplayController
         Navigated();
     }
 
+    public void Step(int direction)
+    {
+        if (direction is not (-1 or 1)) throw new ArgumentOutOfRangeException(nameof(direction));
+        var target = direction > 0 ? Document.Events.FirstOrDefault(item => item.Seq > Scene.Seq)?.Seq ?? Document.LastSequence
+            : Document.Events.LastOrDefault(item => item.Seq < Scene.Seq)?.Seq ?? 0;
+        Seek(target);
+    }
+
     public void Select(string? id, InspectorTab? tab = null)
     {
         Selection = id;

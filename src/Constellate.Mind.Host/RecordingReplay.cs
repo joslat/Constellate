@@ -26,6 +26,13 @@ public static class RecordingReplay
     /// </summary>
     public static Task<IReadOnlyList<RecordedEvent>> LoadRecordedAsync(IMindStore store, string workspace,
         IReadOnlyList<RecordedEvent> records, CancellationToken ct = default)
+        => LoadAsync(store, workspace, RecordedItems(records), ct);
+
+    /// <summary>Checks recorded input without opening or writing a store; confers no replay authority.</summary>
+    public static void ValidateRecorded(string workspace, IReadOnlyList<RecordedEvent> records, CancellationToken ct = default)
+        => ValidateItems(workspace, RecordedItems(records), ct);
+
+    private static IReadOnlyList<ReplayItem> RecordedItems(IReadOnlyList<RecordedEvent> records)
     {
         ArgumentNullException.ThrowIfNull(records);
         foreach (var record in records)
@@ -35,13 +42,12 @@ public static class RecordingReplay
                 throw Invalid("Recording contains invalid receipt metadata.");
             ValidateReceipt(record, record.Event, MindStoreError.InvalidInput);
         }
-        return LoadAsync(store, workspace, records.Select(r => new ReplayItem(r.Event, r.Metadata.Projection)).ToArray(), ct);
+        return records.Select(r => new ReplayItem(r.Event, r.Metadata.Projection)).ToArray();
     }
 
-    private static async Task<IReadOnlyList<RecordedEvent>> LoadAsync(IMindStore store, string workspace,
+    private static void ValidateItems(string workspace,
         IReadOnlyList<ReplayItem> items, CancellationToken ct)
     {
-        ArgumentNullException.ThrowIfNull(store);
         SceneEventValidation.Identifier(workspace);
         ct.ThrowIfCancellationRequested();
         if (items.Count == 0) throw Invalid("A recording cannot be empty.");
@@ -69,6 +75,13 @@ public static class RecordingReplay
                 throw new MindStoreException(MindStoreError.PayloadTooLarge, "Recording event exceeds its bound.");
             previous = item.Event.Seq;
         }
+    }
+
+    private static async Task<IReadOnlyList<RecordedEvent>> LoadAsync(IMindStore store, string workspace,
+        IReadOnlyList<ReplayItem> items, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        ValidateItems(workspace, items, ct);
         var result = new List<RecordedEvent>(items.Count);
         foreach (var item in items)
         {

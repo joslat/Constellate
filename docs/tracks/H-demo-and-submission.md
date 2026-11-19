@@ -2,8 +2,10 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: reviewed/integrated one-command authored replay through real Relate and the app's no-UI
-verification path. It replays21 design events, not actual model work. Live/frozen recordings,
+Status: H3-A first-live curation and explicit recorded replay is accepted after both final audits;
+see [the bounded package](H-release-readiness.md). The reviewed/integrated authored replay uses
+real Relate and the app's no-UI verification path. It replays21 design events; explicit recorded
+input replays22 exact selected live observations. H10's fresh frozen-build recording,
 snapshot, self-contained packages, fresh-person run, video and submission remain open. Continue
 each slice after [its prerequisites](../track-increments.md) in the existing track/demo worktree.
 Follow [execution-rules.md](../execution-rules.md), including independent correctness/design review
@@ -38,7 +40,8 @@ unobserved live behavior was measured.
 1. For Gate 1 on 20 November 2026, integrate the approved authored replay input with A/B/D/E and
    record the exact working command, expected output and three Workspace now states. Preserve
    the seed/story contract and report any missing integrated replay rather than a drawing as proof.
-2. For Gate 2 on 27 November, save the first complete working live Copilot loop on the day it
+2. For Gate 2 on 27 November, save the first complete working live Claude Code loop under the
+   approved17November harness replan, preserving Copilot for later attachment. Save it on the day it
    succeeds, with C's actual capture evidence. Keep the no-key replay available. If the live gate
    fails, package the build plan's Relate Lens fallback scope and label its recording-driven behavior.
 3. At freeze on 4 December, obtain a fresh complete recording from the frozen build. Thereafter

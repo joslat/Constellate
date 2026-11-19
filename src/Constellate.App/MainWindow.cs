@@ -176,8 +176,8 @@ public sealed partial class MainWindow : Window
                 ReplayView? view = e.Key switch { Key.D1 => ReplayView.Presence, Key.D2 => ReplayView.Workspace, Key.D3 => ReplayView.Timeline, Key.D4 => ReplayView.Memory, _ => null };
                 if (view is not null) { controller.SetView(view.Value); e.Handled = true; return; }
             }
-            if (e.Key == Key.Left) controller.Seek(controller.Scene.Seq - 1);
-            if (e.Key == Key.Right) controller.Seek(controller.Scene.Seq + 1);
+            if (e.Key == Key.Left) controller.Step(-1);
+            if (e.Key == Key.Right) controller.Step(1);
         };
         Refresh(this, EventArgs.Empty);
     }
@@ -230,7 +230,8 @@ public sealed partial class MainWindow : Window
         var pendingFile = PendingFile();
         var narrative = ReplayNarrative.For(scene);
         var currentContext = _workspace is not null && !_controller.IsReplay;
-        var workspaceName = currentContext ? _workspace!.ConfiguredWorkspaceName : scene.WorkspaceName;
+        var recording = _controller.Document.RecordingContext;
+        var workspaceName = currentContext ? _workspace!.ConfiguredWorkspaceName : recording is not null ? recording.WorkspaceName : scene.WorkspaceName;
         var task = currentContext ? _workspace!.TaskId : scene.Task;
         Title = "Constellate — " + workspaceName + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + (_controller.IsReplay ? " replay" : " live");
         _mode.Text = !_controller.IsConnected ? "◷ Replay" : !_controller.FeedAvailable ? "○ Connection unavailable"
@@ -249,6 +250,8 @@ public sealed partial class MainWindow : Window
         if (currentContext && _controller.View == ReplayView.Workspace && scene.Goal is null && scene.Words.Count == 0 && !scene.Checks.Values.Any(check => check.Passed))
             _subtitle.Text = _workspace!.ConfiguredTaskGoal + " · current configured task";
         _source.Text = "Source: " + (scene.Bases.Count == 0 ? "not reported" : string.Join(", ", scene.Bases)) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + " · timing shown in UTC";
+        if (recording is not null) _source.Text += "\nDeclared recording context: " + recording.WorkspaceName +
+            " · source " + recording.Source.Commit[..8] + " · selected recorded observations";
         if (_controller.Document.MetadataSummary(scene.Seq) is { } metadata) _source.Text += "\n" + metadata;
         if (_controller.ConnectionNotice is { } notice) _source.Text += " · " + notice;
         if (_controller.FeedError is { } error) _source.Text += "\n" + error;
@@ -296,6 +299,17 @@ public sealed partial class MainWindow : Window
     private void RenderDetails()
     {
         _details.Children.Clear();
+        if (_controller.Document.RecordingContext is { } recording)
+        {
+            var declared = new StackPanel { Spacing = 6 };
+            declared.Children.Add(Label("Declared recording context · not runtime attestation", 11, Night.Muted));
+            declared.Children.Add(new TextBlock { Text = recording.WorkspaceName + " · " + string.Join("; ", recording.Tasks.Select(task => task.Id + ": " + task.Goal)),
+                TextWrapping = TextWrapping.Wrap, Foreground = Night.Secondary });
+            declared.Children.Add(new TextBlock { Text = "Source " + recording.Source.Commit + "\nLaunch " + recording.Source.LaunchCommit + "\n" +
+                string.Join(" · ", recording.Source.Versions.Select(version => version.Key + ": " + version.Value)), TextWrapping = TextWrapping.Wrap, Foreground = Night.Muted, FontSize = 10 });
+            foreach (var limitation in recording.Source.Limitations) declared.Children.Add(new TextBlock { Text = limitation, TextWrapping = TextWrapping.Wrap, Foreground = Night.Muted, FontSize = 10 });
+            _details.Children.Add(new Expander { Name = "RecordedSourceContext", Header = "Recording source and limits", Content = declared });
+        }
         RenderHandover();
         if (_controller.View == ReplayView.Presence)
         {

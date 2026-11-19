@@ -20,7 +20,7 @@
 
 <p align="center"><sub>
   <b>Design preview.</b> This is an animated mock-up, drawn from the design. It is not a recording of running code.
-  The first live recording replaces it on 27 November 2026.
+  The first live story is available as a separate <a href="demo/recordings/first-live-claude/README.md">recorded replay package</a>; the video replacement remains planned.
 </sub></p>
 
 ---
@@ -59,8 +59,9 @@ The full language is in [`docs/design/agentic-workspace-visual-language.md`](doc
 
 ## One loop, on screen
 
-The first release proves one loop on one harness, GitHub Copilot. Sub-agents, sessions in worktrees and a second
-harness follow in that order.
+The accepted first live loop uses Claude Code under the user's harness replan. The original design
+screens below use GitHub Copilot. Minimal sub-agents, sessions in worktrees and a second harness
+have since passed their bounded Windows/headless checkpoints; release acceptance remains open.
 
 ### 1. An agent proposes. You decide.
 
@@ -166,6 +167,7 @@ A home store in your profile comes later, with the view of all your workspaces.
 | `.mind/` (live host configuration) | Approved rules, revisions and exact words exported as Markdown | Intended for Git; presentation replay does not create it |
 | Selected repository `.relate/store/` | Live ledger and rebuildable AgentMemory projection on the same served Relate store | No |
 | `demo/checkpoint-story.events.jsonl` | The authored 21-event checkpoint story | Yes; design data, not a live recording |
+| `demo/recordings/first-live-claude/` | Exact22-record public selection of the accepted first live story, manifest and inert source evidence | Yes; original sequence gaps and declared source provenance retained |
 | `tools/relate/bin/` | Downloaded, checksum-verified native Relate binary | No |
 | `demo/checkpoint-story.rl` (planned) | Inspectable release snapshot | Not created yet |
 
@@ -200,9 +202,23 @@ For a terminal check without opening a window:
 pwsh -File ./demo/replay.ps1 -Verify -Moment Passing
 ```
 
-This command ran on Windows on 16 November: exit0, 21 committed/applied events, only chat1 stale, and a
+This command also passed the current Windows integration on 19 November: exit0, 21 committed/applied events, only chat1 stale, and a
 passing-check path to the exact rule sentence. It replays authored check results; it does not run a harness
 or a recovery check. It prints the store path and shuts down its owned Relate child before exiting.
+
+To replay the accepted live Claude story without a window:
+
+```powershell
+pwsh -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Verify -Moment Passing
+```
+
+The current Windows run exits0 with22 selected observations, both actual stale R1 holders and
+the24-row passing path to the exact approved sentence. A second isolated run from the copied
+output package returns identical domain facts. All owned replay children stop. The manifest
+keeps original source receipts separately from replay-store metadata; deterministic receipt IDs
+may have the same strings in both stores. The user approved the wording by reference. See the
+[package provenance and limitations](demo/recordings/first-live-claude/README.md): this command
+executes no source, recovery check, harness or model, and the fresh frozen-build recording remains open.
 
 To run the actual process recovery checks, host/ledger integration and application tests:
 
@@ -211,8 +227,8 @@ dotnet test Constellate.slnx -c Release
 ```
 
 The complete historical baseline at `ed30065` is 1,984 tests across 11 suites. Later increments keep
-source-bound evidence: current App 481, Host 355 and Memory 47 passes,
-clean solution builds and the authored replay. These are separate suite results, not a new whole-
+source-bound evidence: current App508, focused Host replay32, prior full Host355 and Memory47 passes,
+clean solution builds and both replay routes. These are separate suite results, not a new whole-
 solution total. [The execution record](docs/execution-plan.md) links commands, failures and reviews.
 Hosted Actions minutes are exhausted, so current checks run locally. Earlier cross-platform CI
 at `3fdb1aa` is historical evidence; current macOS/Linux, portable startup and native/manual desktop
@@ -291,7 +307,8 @@ review state and next task. It is regenerated after material updates and checked
 | Design | Done: twelve documents in [`docs/design`](docs/design), 28 mock-ups, one visual language |
 | Recorded and first live loops | Accepted in recorded Windows/headless scope; actual Claude loop goes23/24→24/24 with exact user-approved words/control/provenance |
 | Copilot | Earlier startup verified; actual model quota failures retained; broader attachment remains later work |
-| App and memory | Bounded Windows/headless memory phase accepted with actual local-provider source proof; current App 481/build/replay and both Presence audits pass |
+| App and memory | Bounded Windows/headless memory and Presence accepted; current App508/build/both replay routes pass, with original source/local-provider evidence retained |
+| First-live public replay | Curated22 original Applied observations, explicit recorded-input route, safe provenance manifest and inert source evidence; frozen-build recording remains open |
 | Ordered additions | Minimal sub-agents/worktrees, bounded second harness, budget/hand-over, memory and loaded-workspace Presence accepted; home registry remains deferred |
 | Release/platforms | Current portable/macOS/Linux/manual acceptance, snapshot, frozen recording, packages, video and submission remain open; earlier CI is source-bound historical evidence |
 

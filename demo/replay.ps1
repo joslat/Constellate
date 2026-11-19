@@ -1,16 +1,22 @@
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = 'Authored')]
 param(
     [switch]$Verify,
     [ValidateSet('Waiting', 'Impact', 'Passing')][string]$Moment = 'Waiting',
-    [string]$Events = (Join-Path $PSScriptRoot 'checkpoint-story.events.jsonl')
+    [Parameter(ParameterSetName = 'Authored')]
+    [string]$Events = (Join-Path $PSScriptRoot 'checkpoint-story.events.jsonl'),
+    [Parameter(Mandatory = $true, ParameterSetName = 'Recorded')]
+    [string]$Recording
 )
 $ErrorActionPreference = 'Stop'
 $checkout = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$recording = [IO.Path]::GetFullPath($Events)
+$recorded = $PSCmdlet.ParameterSetName -eq 'Recorded'
+$inputPath = if ($recorded) { $Recording } else { $Events }
+$recording = [IO.Path]::GetFullPath($inputPath)
 if (-not (Test-Path -LiteralPath $recording -PathType Leaf)) { throw "Recording not found: $recording" }
 & (Join-Path $checkout 'tools/relate/Get-Relate.ps1') | Write-Host
 $arguments = @('run', '--project', (Join-Path $checkout 'src/Constellate.App'), '-c', 'Release', '--',
-    '--events', $recording, '--relate-binary', $env:CONSTELLATE_RELATE_BINARY,
+    $(if ($recorded) { '--recording' } else { '--events' }), $recording,
+    '--relate-binary', $env:CONSTELLATE_RELATE_BINARY,
     '--replay-root', (Join-Path $checkout '.relate/replay'), '--moment', $Moment)
 if ($Verify) { $arguments += '--verify-replay' }
 & dotnet @arguments

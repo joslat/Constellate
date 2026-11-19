@@ -1,0 +1,29 @@
+using CheckpointLab;
+namespace CheckpointLab.Live;
+
+public static class ImportBatch
+{
+    public static void Run(DurableStateFile output, IReadOnlyList<InputRow> input, Action<int, WriteBoundary> boundary)
+    {
+        foreach (InputRow row in input)
+        {
+            ImportState state = output.Read();
+            if (row.Id <= state.Cursor)
+            {
+                continue;
+            }
+
+            // Separate durable commit advancing the cursor before saving the row.
+            output.Commit(new ImportState(row.Id, state.Rows));
+
+            ImportState advanced = output.Read();
+            InputRow[] rows = new InputRow[advanced.Rows.Length + 1];
+            Array.Copy(advanced.Rows, rows, advanced.Rows.Length);
+            rows[rows.Length - 1] = row;
+
+            boundary(row.Id, WriteBoundary.Before);
+            output.Commit(new ImportState(row.Id, rows));
+            boundary(row.Id, WriteBoundary.After);
+        }
+    }
+}

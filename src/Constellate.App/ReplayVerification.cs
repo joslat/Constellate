@@ -21,7 +21,11 @@ public static class ReplayVerification
             var result = new
             {
                 Origin = replay.Document.OriginLabel, ObservationBases = scene.Bases,
-                Notice = "Authored recording replayed through Relate. This command did not execute a recovery check or a harness.",
+                Notice = replay.Document.RecordingContext is null
+                    ? "Authored recording replayed through Relate. This command did not execute a recovery check or a harness."
+                    : "Selected recorded observations replayed through Relate with new replay receipts. Source/bootstrap declarations are not current runtime attestation. This command did not execute a source, recovery check, harness or model.",
+                DeclaredRecording = replay.Document.RecordingContext,
+                SourceEvents = replay.Document.SourceRecording?.Select(item => new { item.Event.Seq, item.Event.SourceId, item.Event.How, item.Receipt, item.Metadata }),
                 EventCount = records.Count,
                 Events = records.Select(item => new { item.Event.Seq, item.Event.SourceId, item.Event.How, item.Receipt, item.Metadata }),
                 Heads = heads, StaleHolders = stale, Evidence = evidence, Provenance = provenance,
