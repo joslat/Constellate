@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "58badf8895cb82f94ef407015989f882dd48a8a6f8e1217e01ce610d894315ea",
-  "updatedAt": "2026-11-19T03:31:44.1248401+00:00",
+  "sourceFingerprint": "80d97dfd9d9b41e97085b5dc6f7ce823171bdc9f3ad38d10a7c32143616f51f5",
+  "updatedAt": "2026-11-19T05:07:02.5008644+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "RC1 protocol accepted by both reviews; candidate pin and native Windows qualification next.",
-  "summary": "Both planreviews clear currentWindows preflight/originalclone→full11suite→bothreplays/source+binarypins, then nativeLinux. ActualSDK403 and Linuxofficialamd64digest32ac63f8 recorded. This is protocolacceptance only: no newqualification/formalfreeze/fullB7/macOS/H10/new-person/release acceptance. Productbasef04c82f remains unchanged.",
+  "headline": "Reviewed test stabilization accepted; new complete Windows qualification is next.",
+  "summary": "Both independent final audits close the3-file test-only stabilization with no required findings. Current affectedMemory18/0/0, cleanbuild16.87s,509/18discovery and467stablepins; controlled readiness/Waiting/noautoquery/exactsource/cleanup proof passes. Storediagnostic4reused with label-onlydelta disclosed. Integrate and privately push the reviewed increment with skipci, then qualify that exact commit. OriginalRC1 remains2803/3/unaccepted; no productioncausefix claimed.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -25,7 +25,7 @@
     "passed": 1984,
     "failed": 0,
     "skipped": 0,
-    "note": "Historical complete Windows baseline ed30065:11suites/1984passes/330stablepins,build0W/E. Later increments have separately scoped evidence. Current full Memory47,previous complete App445 and Budget246 pass their scoped audits; no new current whole-solution test total is claimed.",
+    "note": "Historical green complete Windows baseline ed30065:11suites/1984passes/330stablepins. The later complete RC1 f3bc678 run is2803passed/3failed across2806cases/11suites; separate71preflight not added. Current test-only stabilization passes affectedMemory18 and reuses unchangedStorediagnostic4; these are scoped results, not a new whole-solution pass total.",
     "suites": [
       [
         "Contracts",
@@ -142,8 +142,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Pin RC1 and run native Windows qualification",
-      "reason": "Both concreteplangatespass. Preserve oneoriginalrun, initializerpreflight+originalclone thenall11suites/currentreplays/linkedTRX/source+binarypins. No unapprovedscope/platform/approval claims; Linuxlater/macOSunavailable."
+      "title": "Qualify the newly integrated commit on Windows",
+      "reason": "Bothreviews and affectedchecks pass. Pin reviewedcommit, run preflight/current11suites/bothkeylessreplays with bounded actual outputinventory, preserve any firstfailure and keep Linux/macOS/release gates open."
     }
   ],
   "tracks": [
@@ -297,8 +297,8 @@
       "summary": "Core/live/worktree/hand-over backend is accepted. G3 memory indexing is now scoped in Host after G1/G2+A7 gates; production implementation pending. Portable B7/startup reliability and release remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "RC1 concreteplan accepted/no requiredfinding; current execution/platform evidencepending",
-        "design": "RC1 concreteplan accepted/no requiredfinding; current execution/platform evidencepending",
+        "correctness": "Final3-file source/evidence audit CLOSED; no required findings;18case linkage/discovery/pins verified",
+        "design": "Final3-file source/evidence audit CLOSED; Low output bound resolved; no remaining findings",
         "report": "reviews/2026-11-19-release-candidate.md"
       },
       "tasks": [
@@ -372,7 +372,7 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "active",
-          "detail": "RC1 protocol accepted bybothplanreviews. Commit/pin candidate then currentWindows build/discover11/preflight(originalclone+diagnostics)/wholeworkload/bothreplays/source+binarypins; nativeLinux follows onrealLinuxFS. No newexecutionyet; macOSunavailable/fullB7+incidents/H6gate remainopen.",
+          "detail": "Test-only stabilization accepted by both finalaudits on192DACC5/A189BD0F; currentMemory18/0/0/build0W/E/467pinsstable; Storediagnostic4reused. Integrate reviewed8paths then exactcommit Windowsqualification. OriginalStorecleanup/Git causes unknown; fullB7/RC/release stillopen.",
           "phase": "release",
           "evidence": [
             "tracks/B-stable-reopen-acceptance.md",
@@ -1498,6 +1498,82 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both final stabilization audits close",
+      "detail": "Correctness/design independently verify18passes/discovery509+18/467pins and reuse isolated/Store scopedproof. Reviewed integration then newfullWindowsqualification; originalRC1 failures preserved."
+    },
+    {
+      "title": "Affected Memory class completes18passing cases",
+      "detail": "Root13738 terminal0,18/0/0/2.3555min,build0W/E16.87s,App509/class18discovered,467pinsmatch. OriginalRC1 counterexamples retained; next reviewedcandidate qualification."
+    },
+    {
+      "title": "Controlled readiness/no-autoquery regression passes",
+      "detail": "Root51457 1/0/0 in24.8465s,build17.22s/0W/E/467stablepins. HeldWaiting causeszeroquestionproviderentry; explicitnewAsk exactsource; originalshutdownpositive."
+    },
+    {
+      "title": "Explicit readiness regression starts",
+      "detail": "Root51457/192DACC5 runs one changedcase; initialCatchUp beforehold plus retainedreadiness assertions and safeHoststate facts, unchanged5m bound."
+    },
+    {
+      "title": "Measured wait narrows fixture repair",
+      "detail": "43548 cleanbuild/livephases: startup andcaptureSend return; callback notentered/provider0. Intentional diagnostic stop; exact ownedtree cleanup/source stability verified. ExistingCatchUp precondition selected, no originalcause claim."
+    },
+    {
+      "title": "Original aborted test tree released before isolated test",
+      "detail": "40824 build-only failure identifies apphost81596. Exact process tree ownership verified and stopped; original PIDs absent. Root43548 new phase-v2 attempt with same frozen markers."
+    },
+    {
+      "title": "Single controlled Memory case starts with live phases",
+      "detail": "Root40824/F71580C2 enables xUnit.ShowLiveOutput with fixed markers. Same5m bound; no production or file-diagnostic seam. Prior17pass/newcase abort retained."
+    },
+    {
+      "title": "Held-index regression abort retained; owner released",
+      "detail": "Root1239 aborted after5m inactivity in new case;17existing pass. Ctrl-C wrapper terminal1;04:50Z no wrapper or Relate process,467pins match. Live bounded phase facts precede measured repair."
+    },
+    {
+      "title": "Existing17 Memory cases pass; controlled hold pending",
+      "detail": "Root1239 unchangedoriginal:17existingPassed includingoldfailure, newheldindexcase pending/exactphaseunknown. No source/timeoutchange. Phase-marker diagnostics planned onlyiforiginalaborts; max4factrows+counts stillrequiredafterterminal."
+    },
+    {
+      "title": "Affected Memory18 regression starts on strict admission repair",
+      "detail": "Root1239 build0W/E25.08s/Appdiscovery509,Memory18. Controlledheldindexcase validatesWaiting/zeroquery/noautomaticretry/newAsk. Designrequiresmax4diagnosticrows+counts afterownerterminal; no behavior/deadlinechange or originalcauseclaim."
+    },
+    {
+      "title": "Five diagnostic cases pass without claiming repair",
+      "detail": "53299 terminal0:build0W/E20.93s/App1(9.003s)/Store4(44.0307s)/467pinsstable. Throwhookentry1/provider1→Unavailable observed, SourceQueryStatusCaughtUp/noFailure. Original2803/3retained. Fixtureadmissionprecondition repair proposed; Storeprocess/cleanupcauses remainunknown."
+    },
+    {
+      "title": "Five diagnostic cases pass without claiming repair",
+      "detail": "53299 terminal0:build0W/E20.93s/App1(9.003s)/Store4(44.0307s)/467pinsstable. Throwhookentry1/provider1→Unavailable observed, SourceQueryStatusCaughtUp/noFailure. Original2803/3retained. Fixtureadmissionprecondition repair proposed; Storeprocess/cleanupcauses remainunknown."
+    },
+    {
+      "title": "Original RC1 fails; bounded diagnostic source and pool",
+      "detail": "24036 terminal1/source467+binary30990 stable. PreserveApp18stashd207333f/Store3stash070881c7 thenfreshf3 branches. Exact3testfiles add safe facts only; Root53299 App1+Store4 running underfreeze5C28A0F0. Originalasserts/deadlines/resources unchanged; no acceptancefromdiagnosticgreen."
+    },
+    {
+      "title": "RC1 Store exposes two additional counterexamples",
+      "detail": "Hooks287passes. Store cleanuprepositoryinuse maymaskearlierbodyfailure; publisherIntentCommittedparameter failsbeforeinitialvalidationreturns, probeentryunproved. Originalexceptions/processfacts/joins retained; no antivirus/orphan/timeoutfix claim. Safe source/testdiagnostics afteroriginalterminal only."
+    },
+    {
+      "title": "Nine RC1 suites settle in the same original",
+      "detail": "Host355/0/1m35s,Mind6/0,AHP585/0/1m20s join earlier sixresults. App507/1counterexample remains, with no otherreportedfailure. Hooks/Store and finalizationpending; no repair/rerun/newbaseline acceptance."
+    },
+    {
+      "title": "Six RC1 suites settle in the same original",
+      "detail": "Fixture61,Budget246,Checks31,Contracts385,Memory47 pass; App507pass/1fail,0unexecuted across completedfiles. RemainingHost/Mind/recorders/Store stillrunning. No sum of independentgreens, no repair/rerun/acceptance yet."
+    },
+    {
+      "title": "RC1 original finds Memory search state counterexample",
+      "detail": "Fixture61pass thenAppcase expectedUnavailable/actualWaiting atline202/8s. Providerentrynotestablished; HostcanlegitimatelyreturnWaitingduring250mscatchup. Preserveoriginalthroughterminal/no edits; diagnostic-onlychangedcase next, no unchangedretry or productioncause claim."
+    },
+    {
+      "title": "RC1 preflight71 passes; whole workload begins",
+      "detail": "Current diagnostics/originalcleanclone71pass (TRXBE7F4286), notaddedto2806full count. Root24036uninterrupted: overbroad30990binaryinventorycompletedbeforeguardedstop, whichmade nochange. Fullsuite/replays/finalpins remainpending; no quietretry/productfailureclaim."
+    },
+    {
+      "title": "RC1 Windows build and11suite discovery pass",
+      "detail": "f3bc678 candidate/Root24036: build0W/E33.93s, discovery2806(61/385/295/6/355/585/287/31/246/47/508). Binary capture/preflight/fullworkload/replays pending. Initialwrapperparse blockedbeforemarker/body; correctedparse thenoneactualoriginal, no producttestfailure claimed."
+    },
     {
       "title": "Both concrete RC1 plan reviews accepted",
       "detail": "No requiredfindings in correctness/design. Reviewedplancommit thenexactcandidatepin/currentWindowsqualification. StrictH10freshapproval, unsupportedbroaderharnessclaims/nativeOS/new-person and retainedincidentcauses stayopen; no newexecutionyet."

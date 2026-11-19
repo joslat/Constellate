@@ -2,10 +2,11 @@ using Constellate.Contracts;
 using Neo4j.Driver;
 using System.Text.Json;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Constellate.Store.Relate.Tests;
 
-public sealed class SharedMindLifecycleTests
+public sealed class SharedMindLifecycleTests(ITestOutputHelper output)
 {
     [Fact]
     public async Task ReconciliationWithoutBoundWorkspaceRejectsBeforeAnyImportedFragments()
@@ -159,41 +160,95 @@ public sealed class SharedMindLifecycleTests
     [Fact]
     public async Task UnrelatedNoteChangesRetainCandidateIdentityAndOldRetriesCannotResurrectEpisodes()
     {
-        await using var fixture = await TestStore.StartAsync(bootstrap: true);
-        await using var repo = await SharedMindSourceTests.SourceRepository.CreateAsync();
-        await repo.WriteMindAsync("First A.");
-        var decision = Path.Combine(repo.Checkout, ".mind", "Decision", "rule.md");
-        var revision = Path.Combine(repo.Checkout, ".mind", "Revision", "revision.md");
-        var second = Path.Combine(repo.Checkout, ".mind", "Revision", "second.md");
-        await File.WriteAllTextAsync(Path.Combine(repo.Checkout, ".mind", "Decision", "second.md"),
-            (await File.ReadAllTextAsync(decision)).Replace("name: rule", "name: second", StringComparison.Ordinal)
-                .Replace("key: rule", "key: second", StringComparison.Ordinal).Replace("Revision/revision", "Revision/second", StringComparison.Ordinal));
-        await File.WriteAllTextAsync(second, (await File.ReadAllTextAsync(revision)).Replace("name: revision", "name: second", StringComparison.Ordinal)
-            .Replace("id: r1", "id: r2", StringComparison.Ordinal).Replace("First A.", "Second A.", StringComparison.Ordinal));
-        await repo.CommitAsync();
-        var source = await repo.BindAsync(fixture.BinaryPath);
-        await using var store = await RelateMindStore.OpenAsync(fixture.Driver, new("checkpoint-lab", MindDirectory: source.MindDirectory, SharedMind: source));
-        await store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, 0), default);
-        var firstText = await File.ReadAllTextAsync(revision); var secondText = await File.ReadAllTextAsync(second);
-        await File.WriteAllTextAsync(revision, firstText.Replace("First A.", "First B.", StringComparison.Ordinal));
-        var b = await source.CaptureAsync();
-        var first = await store.ReconcileMindAsync(b, new(source.Identity, 1), default);
-        var firstId = Assert.Single(first.CandidateIds);
-        await File.WriteAllTextAsync(second, secondText.Replace("Second A.", "Second B.", StringComparison.Ordinal));
-        await store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, 2), default);
-        var both = await store.ReadSharedMindStateAsync(default);
-        Assert.Equal(firstId, Assert.Single(both.FileCandidates, candidate => candidate.ProposedText == "First B.").Id);
-        await File.WriteAllTextAsync(revision, firstText.Replace("First A.", "First C.", StringComparison.Ordinal));
-        await store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, 3), default);
-        await File.WriteAllTextAsync(revision, firstText.Replace("First A.", "First B.", StringComparison.Ordinal));
-        await store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, 4), default);
-        var current = await store.ReadSharedMindStateAsync(default);
-        var returned = Assert.Single(current.FileCandidates, candidate => candidate.ProposedText == "First B.");
-        Assert.NotEqual(firstId, returned.Id); Assert.Equal(3, returned.NoteGeneration);
-        Assert.Equal(JsonSerializer.Serialize(first), JsonSerializer.Serialize(await store.ReconcileMindAsync(b, new(source.Identity, 1), default)));
-        Assert.Equal(JsonSerializer.Serialize(current), JsonSerializer.Serialize(await store.ReadSharedMindStateAsync(default)));
-        var stale = await Assert.ThrowsAsync<MindStoreException>(() => store.ReconcileMindAsync(b, new(source.Identity, 2), default));
-        Assert.Equal(MindStoreError.Conflict, stale.Error);
+        var phase = "fixture-open";
+        var bodyCompleted = false;
+        Exception? bodyError = null;
+        Exception? beforeRepositoryCleanup = null;
+        void Report(Exception error, string boundary)
+        {
+            try
+            {
+                var repositoryCleanupFrame = error.StackTrace?.Contains("SourceRepository.DisposeAsync", StringComparison.Ordinal) == true;
+                output.WriteLine($"Lifecycle failure diagnostic v1 boundary={boundary} phase={phase} body-completed={bodyCompleted} body-error-category={bodyError?.GetType().Name ?? "not reported"} error-category={error.GetType().Name} repository-cleanup-frame={repositoryCleanupFrame}");
+                if (LocalProcessFailureObservation.TryRead(error) is { } observation) output.WriteLine(ProcessFailureOutput.Format(observation));
+            }
+            catch { /* Diagnostics cannot replace a body or cleanup exception. */ }
+        }
+        try
+        {
+            await using var fixture = await TestStore.StartAsync(bootstrap: true);
+            phase = "repository-open";
+            await using var repo = await SharedMindSourceTests.SourceRepository.CreateAsync();
+            try
+            {
+                phase = "initial-notes";
+                await repo.WriteMindAsync("First A.");
+                var decision = Path.Combine(repo.Checkout, ".mind", "Decision", "rule.md");
+                var revision = Path.Combine(repo.Checkout, ".mind", "Revision", "revision.md");
+                var second = Path.Combine(repo.Checkout, ".mind", "Revision", "second.md");
+                await File.WriteAllTextAsync(Path.Combine(repo.Checkout, ".mind", "Decision", "second.md"),
+                    (await File.ReadAllTextAsync(decision)).Replace("name: rule", "name: second", StringComparison.Ordinal)
+                        .Replace("key: rule", "key: second", StringComparison.Ordinal).Replace("Revision/revision", "Revision/second", StringComparison.Ordinal));
+                await File.WriteAllTextAsync(second, (await File.ReadAllTextAsync(revision)).Replace("name: revision", "name: second", StringComparison.Ordinal)
+                    .Replace("id: r1", "id: r2", StringComparison.Ordinal).Replace("First A.", "Second A.", StringComparison.Ordinal));
+                await repo.CommitAsync();
+                phase = "source-binding";
+                var source = await repo.BindAsync(fixture.BinaryPath);
+                phase = "store-open";
+                await using var store = await RelateMindStore.OpenAsync(fixture.Driver, new("checkpoint-lab", MindDirectory: source.MindDirectory, SharedMind: source));
+                try
+                {
+                    phase = "baseline";
+                    await store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, 0), default);
+                    var firstText = await File.ReadAllTextAsync(revision); var secondText = await File.ReadAllTextAsync(second);
+                    phase = "first-b-candidate";
+                    await File.WriteAllTextAsync(revision, firstText.Replace("First A.", "First B.", StringComparison.Ordinal));
+                    var b = await source.CaptureAsync();
+                    var first = await store.ReconcileMindAsync(b, new(source.Identity, 1), default);
+                    var firstId = Assert.Single(first.CandidateIds);
+                    phase = "unrelated-note";
+                    await File.WriteAllTextAsync(second, secondText.Replace("Second A.", "Second B.", StringComparison.Ordinal));
+                    await store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, 2), default);
+                    var both = await store.ReadSharedMindStateAsync(default);
+                    Assert.Equal(firstId, Assert.Single(both.FileCandidates, candidate => candidate.ProposedText == "First B.").Id);
+                    phase = "first-c-candidate";
+                    await File.WriteAllTextAsync(revision, firstText.Replace("First A.", "First C.", StringComparison.Ordinal));
+                    await store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, 3), default);
+                    phase = "returned-b-candidate";
+                    await File.WriteAllTextAsync(revision, firstText.Replace("First A.", "First B.", StringComparison.Ordinal));
+                    await store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, 4), default);
+                    var current = await store.ReadSharedMindStateAsync(default);
+                    var returned = Assert.Single(current.FileCandidates, candidate => candidate.ProposedText == "First B.");
+                    Assert.NotEqual(firstId, returned.Id); Assert.Equal(3, returned.NoteGeneration);
+                    phase = "historical-retry-assertions";
+                    Assert.Equal(JsonSerializer.Serialize(first), JsonSerializer.Serialize(await store.ReconcileMindAsync(b, new(source.Identity, 1), default)));
+                    Assert.Equal(JsonSerializer.Serialize(current), JsonSerializer.Serialize(await store.ReadSharedMindStateAsync(default)));
+                    var stale = await Assert.ThrowsAsync<MindStoreException>(() => store.ReconcileMindAsync(b, new(source.Identity, 2), default));
+                    Assert.Equal(MindStoreError.Conflict, stale.Error);
+                    bodyCompleted = true;
+                }
+                catch (Exception error)
+                {
+                    bodyError = error;
+                    Report(error, "body-before-store-cleanup");
+                    throw;
+                }
+            }
+            catch (Exception error)
+            {
+                beforeRepositoryCleanup = error;
+                if (!ReferenceEquals(error, bodyError))
+                {
+                    Report(error, "before-repository-cleanup");
+                }
+                throw;
+            }
+        }
+        catch (Exception error)
+        {
+            if (!ReferenceEquals(error, beforeRepositoryCleanup)) Report(error, "owner-exit");
+            throw;
+        }
     }
 
     [Fact]

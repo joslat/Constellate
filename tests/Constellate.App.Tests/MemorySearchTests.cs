@@ -17,7 +17,7 @@ using Xunit;
 
 namespace Constellate.App.Tests;
 
-public sealed class MemorySearchTests
+public sealed class MemorySearchTests(ITestOutputHelper output)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
     internal const string ExactWords = "  Keep each imported row and its checkpoint together. é 🌟\r\nPreserve the exact sentence.  ";
@@ -189,27 +189,189 @@ public sealed class MemorySearchTests
     {
         await using var fixture = await Fixture.Open(capture: false);
         var window = App.CreateLiveWindow(fixture.Owner); window.Show(); Settle();
+        var facts = new List<string>(3); string? lastFact = null; long totalFacts = 0;
+        var stage = "empty-ask"; var throwHookEntries = 0;
+        async Task Ask(string operation, bool expectThrow = false)
+        {
+            var attempt = 0;
+            while (true)
+            {
+                Ct.ThrowIfCancellationRequested(); stage = operation; attempt++;
+                var enabled = Find<Button>(window, "AskMemory").IsEnabled;
+                var previous = window.ActionCompletion;
+                var before = fixture.Owner.MemoryIndexStatus;
+                var calls = Volatile.Read(ref fixture.Embeddings.Calls);
+                var entries = Volatile.Read(ref throwHookEntries);
+                MemorySearchSnapshot snapshot; int callDelta, hookDelta;
+                Click(window, "AskMemory"); var action = window.ActionCompletion;
+                try { await action; Settle(); }
+                finally
+                {
+                    snapshot = fixture.Owner.MemorySearch;
+                    callDelta = Volatile.Read(ref fixture.Embeddings.Calls) - calls;
+                    hookDelta = Volatile.Read(ref throwHookEntries) - entries;
+                    var fact = $"operation={operation} attempt={attempt} askEnabled={enabled} newAction={!ReferenceEquals(previous, action)} " +
+                        $"actionState={action.Status} providerCallDelta={callDelta} " +
+                        $"throwHookEntered={Volatile.Read(ref throwHookEntries) > 0} throwHookEntryDelta={hookDelta} " +
+                        $"appState={snapshot.State} appFailure={snapshot.Failure?.ToString() ?? "none"} " +
+                        $"matches={(snapshot.Matches is null ? "null" : snapshot.Matches.Count == 0 ? "empty" : "nonempty")} " +
+                        $"beforeIndex=[{StatusFacts(before)}] query=[{StatusFacts(snapshot.QueryStatus)}] " +
+                        $"afterIndex=[{StatusFacts(fixture.Owner.MemoryIndexStatus)}]";
+                    totalFacts++;
+                    if (facts.Count < 3) facts.Add(fact); else lastFact = fact;
+                }
+                Assert.True(enabled); Assert.NotSame(previous, action);
+                if (snapshot.State != MemorySearchState.Waiting)
+                {
+                    if (expectThrow) { Assert.Equal(1, callDelta); Assert.Equal(1, hookDelta); }
+                    return;
+                }
+                // Waiting is a legitimate unadmitted query, not evidence of the injected provider failure.
+                // Do not repeat any query that entered the provider, even if its tail later became stale.
+                Assert.Null(snapshot.Failure); Assert.Null(snapshot.Matches);
+                Assert.NotNull(snapshot.QueryStatus); Assert.Null(snapshot.QueryStatus.Failure);
+                Assert.Equal(0, callDelta); Assert.Equal(0, hookDelta);
+                Assert.Equal(Question, Find<TextBox>(window, "AskMemoryInput").Text);
+                stage = operation + "-catch-up";
+                await fixture.CatchUp();
+            }
+        }
+        static string StatusFacts(HostMemoryStatus? status) => status is null ? "not-reported" :
+            $"state={status.State} failure={status.Failure?.ToString() ?? "none"} indexedThrough={status.IndexedThrough} " +
+            $"observedThrough={status.ObservedThrough?.ToString() ?? "not-reported"} pendingSequence={status.PendingSequence?.ToString() ?? "none"}";
+        void WriteFacts(bool assertionsPassed)
+        {
+            try
+            {
+                var retained = facts.Count + (lastFact is null ? 0 : 1);
+                output.WriteLine($"Controlled memory query diagnostic assertionsPassed={assertionsPassed} stage={stage} " +
+                    $"totalCount={totalFacts} retainedCount={retained} omittedCount={totalFacts - retained}");
+                foreach (var fact in facts) output.WriteLine(fact);
+                if (lastFact is not null) output.WriteLine(lastFact);
+            }
+            catch { /* Diagnostic output must not replace the original outcome. */ }
+        }
         try
         {
             fixture.Owner.Controller.SetView(ReplayView.Memory); Settle();
             Find<TextBox>(window, "AskMemoryInput").Text = Question;
-            Click(window, "AskMemory"); await window.ActionCompletion; Settle();
+            await Ask("empty-ask");
             Assert.Equal(MemorySearchState.Completed, fixture.Owner.MemorySearch.State); Assert.Empty(fixture.Owner.MemorySearch.Matches!);
             Assert.StartsWith("No recorded turns matched", Find<TextBlock>(window, "MemorySearchStatus").Text);
             Save(window, "memory-search-CONTROLLED-HEADLESS-empty.png");
-            fixture.Embeddings.BeforeReturn = _ => throw new IOException("Controlled query failure");
-            Click(window, "AskMemory"); await window.ActionCompletion; Settle();
+            fixture.Embeddings.BeforeReturn = _ => { Interlocked.Increment(ref throwHookEntries); throw new IOException("Controlled query failure"); };
+            await Ask("failure-ask", expectThrow: true);
             Assert.Equal(MemorySearchState.Unavailable, fixture.Owner.MemorySearch.State); Assert.Null(fixture.Owner.MemorySearch.Matches);
             Assert.StartsWith("Search is unavailable", Find<TextBlock>(window, "MemorySearchStatus").Text);
             Assert.Equal(Question, Find<TextBox>(window, "AskMemoryInput").Text);
             Save(window, "memory-search-CONTROLLED-HEADLESS-unavailable.png");
             var calls = fixture.Embeddings.Calls; fixture.Embeddings.BeforeReturn = null;
+            stage = "index-retry";
             Click(window, "RetryMemoryIndex"); await window.ActionCompletion; Settle();
             Assert.Null(fixture.Owner.MemorySearch.Matches); Assert.Equal(calls, fixture.Embeddings.Calls);
-            Click(window, "AskMemory"); await window.ActionCompletion; Settle();
+            await Ask("recovered-ask");
             Assert.Equal(MemorySearchState.Completed, fixture.Owner.MemorySearch.State);
         }
+        catch
+        {
+            WriteFacts(assertionsPassed: false); throw;
+        }
         finally { window.Close(); Settle(); await window.ConnectionShutdown; }
+        WriteFacts(assertionsPassed: true);
+    }
+
+    [AvaloniaFact]
+    public async Task AskWhileCapturedTurnIsStillIndexingWaitsWithoutProviderEntryOrAutomaticQuestionReplay()
+    {
+        var phaseSync = new object(); var phases = new HashSet<string>(); Fixture? observedFixture = null;
+        void Phase(string value)
+        {
+            lock (phaseSync)
+            {
+                if (!phases.Add(value)) return; // Fixed phase names are emitted once, even across admission loops.
+                var current = observedFixture;
+                var status = current?.Owner.MemoryIndexStatus;
+                try { output.WriteLine($"Controlled memory waiting phase={value} " +
+                    $"providerCalls={(current is null ? "not-reported" : Volatile.Read(ref current.Embeddings.Calls).ToString())} " +
+                    $"hostState={status?.State.ToString() ?? "not-reported"} " +
+                    $"hostFailure={(status is null ? "not-reported" : status.Failure?.ToString() ?? "none")} " +
+                    $"indexedThrough={status?.IndexedThrough.ToString() ?? "not-reported"} " +
+                    $"observedThrough={status?.ObservedThrough?.ToString() ?? "not-reported"} " +
+                    $"pendingSequence={status?.PendingSequence?.ToString() ?? "none"}"); }
+                catch { /* Diagnostic output must not replace the original outcome or skip cleanup. */ }
+            }
+        }
+        var indexingEntered = Signal(); TaskCompletionSource? releaseIndexing = null;
+        Phase("fixture-open-start");
+        await using var fixture = await Fixture.Open(onBeforeCapture: async value =>
+        {
+            observedFixture = value;
+            Phase("initial-index-readiness-start");
+            var ready = await value.CatchUp();
+            Phase("initial-index-readiness-returned");
+            Assert.Equal(HostMemoryState.CaughtUp, ready.State); Assert.Null(ready.Failure);
+            Assert.Equal(ready.IndexedThrough, ready.ObservedThrough);
+            Assert.True(ready.IndexedThrough >= value.Owner.Controller.Document.LastSequence);
+            var release = value.ReleaseSignal(); releaseIndexing = release;
+            value.Embeddings.BeforeReturn = async _ => { Phase("index-provider-entered"); indexingEntered.TrySetResult(); await release.Task; };
+            Phase("index-hold-installed");
+        }, waitForCatchUp: false, onPhase: Phase);
+        Phase("fixture-open-returned");
+        var window = App.CreateLiveWindow(fixture.Owner); window.Show(); Settle();
+        try
+        {
+            Phase("index-entry-wait-start");
+            await indexingEntered.Task.WaitAsync(Ct);
+            Phase("index-entry-wait-returned");
+            Assert.Equal(HostMemoryState.CatchingUp, fixture.Owner.MemoryIndexStatus!.State);
+            var providerCalls = Volatile.Read(ref fixture.Embeddings.Calls);
+            fixture.Owner.Controller.SetView(ReplayView.Memory); Settle();
+            Find<TextBox>(window, "AskMemoryInput").Text = Question;
+            Assert.True(Find<Button>(window, "AskMemory").IsEnabled);
+            var previous = window.ActionCompletion;
+            Phase("waiting-ask-start");
+            Click(window, "AskMemory"); var waiting = window.ActionCompletion;
+            Assert.NotSame(previous, waiting); await waiting; Settle();
+            Phase("waiting-ask-returned");
+            var snapshot = fixture.Owner.MemorySearch;
+            Assert.Equal(MemorySearchState.Waiting, snapshot.State); Assert.Null(snapshot.Matches); Assert.Null(snapshot.Failure);
+            Assert.NotNull(snapshot.QueryStatus); Assert.Equal(HostMemoryState.CatchingUp, snapshot.QueryStatus.State);
+            Assert.Null(snapshot.QueryStatus.Failure); Assert.Equal(providerCalls, Volatile.Read(ref fixture.Embeddings.Calls));
+            lock (fixture.Embeddings.Texts) Assert.DoesNotContain(Question, fixture.Embeddings.Texts);
+
+            fixture.Embeddings.BeforeReturn = null; releaseIndexing!.TrySetResult();
+            Phase("index-released"); Phase("catchup-start");
+            await fixture.CatchUp(); Settle();
+            Phase("catchup-returned");
+            Assert.Equal(providerCalls, Volatile.Read(ref fixture.Embeddings.Calls));
+            Assert.Null(fixture.Owner.MemorySearch.Matches); Assert.Equal(Question, Find<TextBox>(window, "AskMemoryInput").Text);
+            lock (fixture.Embeddings.Texts) Assert.DoesNotContain(Question, fixture.Embeddings.Texts);
+            // A periodic empty scan can refuse admission again; every new Ask remains an explicit UI action.
+            Phase("explicit-query-loop-start");
+            do
+            {
+                Ct.ThrowIfCancellationRequested();
+                previous = window.ActionCompletion; Assert.True(Find<Button>(window, "AskMemory").IsEnabled);
+                Click(window, "AskMemory"); var query = window.ActionCompletion;
+                Assert.NotSame(previous, query); await query; Settle(); snapshot = fixture.Owner.MemorySearch;
+                if (snapshot.State != MemorySearchState.Waiting) break;
+                Assert.Null(snapshot.Failure); Assert.Null(snapshot.Matches); Assert.NotNull(snapshot.QueryStatus);
+                Assert.Null(snapshot.QueryStatus.Failure); Assert.Equal(providerCalls, Volatile.Read(ref fixture.Embeddings.Calls));
+                await fixture.CatchUp();
+            } while (true);
+            Phase("explicit-query-loop-returned");
+            Assert.Equal(MemorySearchState.Completed, snapshot.State); Assert.Null(snapshot.Failure);
+            Assert.Equal(ExactWords, Assert.Single(snapshot.Matches!).Source.Text);
+            Assert.Equal(providerCalls + 1, Volatile.Read(ref fixture.Embeddings.Calls));
+            lock (fixture.Embeddings.Texts) Assert.Single(fixture.Embeddings.Texts, text => text == Question);
+        }
+        finally
+        {
+            releaseIndexing?.TrySetResult();
+            Phase("finally-index-released"); Phase("window-close-start");
+            window.Close(); Settle(); await window.ConnectionShutdown;
+            Phase("window-close-returned");
+        }
     }
 
     [AvaloniaFact]
@@ -289,14 +451,16 @@ public sealed class MemorySearchTests
     {
         private readonly LiveWorkspaceTests.Paths paths = new(shortPath: true);
         private readonly List<TaskCompletionSource> releases = [];
+        private Action<string>? phase;
         internal LiveWorkspaceSession Owner { get; private set; } = null!;
         internal LiveWorkspaceTests.ControlledCoding Coding { get; private set; } = null!;
         internal ControlledEmbeddings Embeddings { get; } = new();
         internal string CanonicalBefore { get; private set; } = "";
         internal TaskCompletionSource ReleaseSignal() { var signal = Signal(); releases.Add(signal); return signal; }
-        internal static async Task<Fixture> Open(bool enabled = true, bool capture = true)
+        internal static async Task<Fixture> Open(bool enabled = true, bool capture = true,
+            Func<Fixture, Task>? onBeforeCapture = null, bool waitForCatchUp = true, Action<string>? onPhase = null)
         {
-            var fixture = new Fixture();
+            var fixture = new Fixture { phase = onPhase };
             try
             {
                 var options = fixture.paths.Options;
@@ -309,50 +473,60 @@ public sealed class MemorySearchTests
                     await SelectedWorkspaceTests.GitAsync(repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "-m", "Controlled memory source");
                     options = options with { WorkspacePath = repo };
                     // Establish a real imported rule, then hand-edit only our owned fixture while its owner is closed.
+                    fixture.phase?.Invoke("initial-owner-open-start");
                     await using (var initial = await LiveWorkspaceSession.OpenAsync(options, action => Dispatcher.UIThread.Post(action),
                         inputs => new LiveWorkspaceTests.ControlledCoding(inputs), Ct,
                         accountAllowanceReader: (_, _, _) => throw new InvalidOperationException("No account reads in this fixture."))) { }
+                    fixture.phase?.Invoke("initial-owner-closed");
                     var note = Path.Combine(repo, ".mind", "Revision", "revision.md");
                     var text = await File.ReadAllTextAsync(note, Ct);
                     await File.WriteAllTextAsync(note, text.Replace("Controlled initial rule.", "Controlled pending file rule.", StringComparison.Ordinal), Ct);
                 }
+                fixture.phase?.Invoke("final-owner-open-start");
                 fixture.Owner = await LiveWorkspaceSession.OpenAsync(options with
                     { MemoryOllamaEndpoint = enabled ? new Uri("http://localhost:11434") : null },
                     action => Dispatcher.UIThread.Post(action), inputs => fixture.Coding = new(inputs), Ct,
                     accountAllowanceReader: (_, _, _) => throw new InvalidOperationException("No account reads in this fixture."),
                     memoryEmbeddingFactory: _ => fixture.Embeddings);
+                fixture.phase?.Invoke("final-owner-open-returned");
                 if (capture)
                 {
+                    if (onBeforeCapture is not null) await onBeforeCapture(fixture);
                     fixture.Owner.Controller.SelectFileCandidate(Assert.Single(fixture.Owner.Controller.Scene.FileCandidates.Values).Id);
+                    fixture.phase?.Invoke("capture-send-start");
                     var saved = await fixture.Owner.Ledger.SendAsync(ExactWords, Ct); Settle(); Assert.True(saved.Saved, saved.Message);
+                    fixture.phase?.Invoke("capture-send-returned");
                 }
-                if (enabled) await fixture.CatchUp();
+                if (enabled && waitForCatchUp) await fixture.CatchUp();
                 fixture.CanonicalBefore = Canonical(fixture.Owner); return fixture;
             }
             catch { await fixture.DisposeAsync(); throw; }
         }
-        internal async Task CatchUp()
+        internal async Task<HostMemoryStatus> CatchUp()
         {
             var through = Owner.Controller.Document.LastSequence;
             while (true)
             {
                 var result = await Owner.RetryMemoryIndexAsync(Ct); Settle();
                 Assert.NotEqual(HostMemoryState.Failed, result.QueryStatus!.State);
-                if (result.QueryStatus.State == HostMemoryState.CaughtUp && result.QueryStatus.IndexedThrough >= through) return;
+                if (result.QueryStatus.State == HostMemoryState.CaughtUp && result.QueryStatus.IndexedThrough >= through) return result.QueryStatus;
             }
         }
         public async ValueTask DisposeAsync()
         {
+            phase?.Invoke("fixture-dispose-start");
             foreach (var release in releases) release.TrySetResult();
             try
             {
                 if (Owner is not null)
                 {
+                    phase?.Invoke("owner-dispose-start");
                     var pid = Owner.ProcessId; await Owner.DisposeAsync(); Settle();
+                    phase?.Invoke("owner-dispose-returned");
                     Assert.Throws<ArgumentException>(() => { using var absent = Process.GetProcessById(pid); });
                 }
             }
-            finally { paths.Dispose(); }
+            finally { paths.Dispose(); phase?.Invoke("fixture-dispose-returned"); }
         }
     }
 

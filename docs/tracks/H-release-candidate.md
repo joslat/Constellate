@@ -1,8 +1,9 @@
 # Scope/freeze review and release-candidate qualification
 
-Status: active read-only definition after accepted/pushed H3-A at
-`f04c82f619920211e3a6b1e88db1ab27da167020`. This is the sole current package.
-No feature-freeze acceptance or new qualification run is asserted yet.
+Status: active stabilization after the first Windows qualification at
+`f3bc678f20034d6b2b918e39c6e1d7186ee5ca0f` failed. The full run reports2803 passed/3 failed;
+the separate71-case preflight passes. This remains the sole current package.
+No feature-freeze, full B7 or release acceptance is asserted.
 Follow [execution-rules.md](../execution-rules.md) and the standing autonomous build authority.
 
 ## Definition before execution
@@ -131,9 +132,13 @@ the required current native evidence and explicit incident dispositions exist.
 
 ## Current review state
 
-Read-only scope, H10/provenance and packaging/platform inventories are complete. This concrete
-protocol has passed the same package's independent correctness/design review. No new build,
-discovery, initializer run, container pull/start or native qualification has begun.
+Scope, H10/provenance and packaging/platform inventories are complete. The protocol passed
+independent correctness/design review before execution. The first Windows run built cleanly,
+passed its71-case preflight and accounted for all2806 cases/eleven suites:2803 passed/3 failed.
+Its replay stages were skipped after failure. The [RC1 review](../reviews/2026-11-19-release-candidate.md)
+retains the original evidence, diagnostics and ongoing test-fixture stabilization. A diagnostic
+pass does not explain an earlier failure. Linux container acquisition/execution and macOS
+qualification have not run; native/manual and release acceptance remain open.
 
 The independent concrete-plan design gate closes with no required finding. It confirms the
 qualification profile is distinct from feature-freeze/full-track/release acceptance; all original

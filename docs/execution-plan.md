@@ -39,9 +39,21 @@ with H4/H7 still depending on it. The reviewed package is pushed atf04c82f. The 
 [RC1 qualification protocol](tracks/H-release-candidate.md) now passes both independent plan
 reviews: current Windows initializer/original-clone preflight, all eleven solution suites, both
 replays and source/binary pins; native Linux then follows on an observed digest-pinned SDK option.
-Execution has not started; macOS remains unavailable/unwaived. Qualification scope is distinct
-from formal feature freeze/full B7/release acceptance. Native/manual/portable/release and the
-whole delivery goal remain open.
+The original RC1 Windows run atf3bc678 is complete and failed: **2803 passed,3 failed,0 skipped**
+across all2806 discovered cases/eleven suites; the separate initializer/clean-clone preflight
+passes71. The failures are one Memory query-admission assertion, one repository cleanup refusal
+and one initial native-Git validation cancellation. The dependent replay stages were not run.
+Test-only diagnostics pass their five-case pool. The first guarded explicit-Ask fixture repair
+passes all17 existing Memory cases, while its new held-index regression aborts. Bounded live
+facts locate its wait after startup/Send; the original status/cause remains unreported. The
+repaired fixture establishes index readiness before the hold and passes the isolated full
+Waiting/no-automatic-query/exact-source/owned-cleanup scenario. Both independent final source
+reviews clear that repair. The complete affected18-case group now passes18/0/0, with clean build
+and467 stable source pins. Fold its evidence into the same audits, integrate the reviewed test-only
+stabilization, then qualify a new commit. See [the RC1 review](reviews/2026-11-19-release-candidate.md).
+No original cause is claimed fixed by a diagnostic pass. Linux has not run; no macOS runner is
+established. Qualification scope remains distinct from formal feature freeze/full B7/release
+acceptance. Native/manual/portable/release and the whole delivery goal remain open.
 
 D7's [final review](reviews/2026-11-18-handover-sheet.md) closes both independent audits on exact
 child freeze9DF35DE0,20 App paths. Root original63133 exits0: **445 App passes/0failures/0skips**,

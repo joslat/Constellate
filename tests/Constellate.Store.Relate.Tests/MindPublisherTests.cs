@@ -64,7 +64,7 @@ public sealed class MindPublisherTests(ITestOutputHelper output)
     [InlineData("IntentCommitted")]
     [InlineData("BeforeRename")]
     [InlineData("BeforeAcknowledgement")]
-    public async Task SameCheckoutSameBytesBranchSwitchCannotRetargetAnOriginalPublication(string boundary)
+    public Task SameCheckoutSameBytesBranchSwitchCannotRetargetAnOriginalPublication(string boundary) => ProcessFailureOutput.ObserveAsync(async () =>
     {
         await using var fixture = await TestStore.StartAsync(bootstrap: true);
         await using var repo = await SharedMindSourceTests.SourceRepository.CreateAsync();
@@ -77,27 +77,46 @@ public sealed class MindPublisherTests(ITestOutputHelper output)
         await StartAsync(store);
         var proposed = await store.ProposeRevisionAsync(new("checkpoint-lab", "publisher-session"), "new-rule", "Assumption.", [], default);
         var switched = false;
+        var requestedProbeEntered = false;
         store.PublicationProbe = async phase =>
         {
             if (phase.ToString() != boundary) return;
+            requestedProbeEntered = true;
             var before = SharedMindSourceBinding.Digest(await SharedMindSourceBinding.PublicationFilesAsync(source.MindDirectory, default));
             await repo.GitAsync("checkout", "--quiet", "-b", "other");
             Assert.Equal(before, SharedMindSourceBinding.Digest(await SharedMindSourceBinding.PublicationFilesAsync(source.MindDirectory, default)));
             switched = true;
         };
-        await ApproveAsync(store, proposed.Id, "branch-words", "Approved only for the originally bound source.");
-        Assert.True(switched);
-        var approval = (await store.ReadEventsAsync(0, 100, default)).Items.Last();
-        Assert.Equal(ExportStatus.Conflict, approval.Metadata.Export);
-        if (boundary != "BeforeAcknowledgement")
-            Assert.Equal(original, SharedMindSourceBinding.Digest(await SharedMindSourceBinding.PublicationFilesAsync(source.MindDirectory, default)));
-        store.PublicationProbe = null;
-        await repo.GitAsync("checkout", "--quiet", "main");
-        await store.RecoverExportsAsync();
-        var recovered = (await store.ReadEventsAsync(0, 100, default)).Items.Last();
-        Assert.Equal(ExportStatus.Succeeded, recovered.Metadata.Export);
-        Assert.Equal(approval.Receipt, recovered.Receipt);
-    }
+        var bodyPhase = "approve";
+        try
+        {
+            await ApproveAsync(store, proposed.Id, "branch-words", "Approved only for the originally bound source.");
+            bodyPhase = "branch-and-export-assertions";
+            Assert.True(switched);
+            var approval = (await store.ReadEventsAsync(0, 100, default)).Items.Last();
+            Assert.Equal(ExportStatus.Conflict, approval.Metadata.Export);
+            if (boundary != "BeforeAcknowledgement")
+                Assert.Equal(original, SharedMindSourceBinding.Digest(await SharedMindSourceBinding.PublicationFilesAsync(source.MindDirectory, default)));
+            store.PublicationProbe = null;
+            bodyPhase = "return-original-branch";
+            await repo.GitAsync("checkout", "--quiet", "main");
+            bodyPhase = "recover-original-export";
+            await store.RecoverExportsAsync();
+            var recovered = (await store.ReadEventsAsync(0, 100, default)).Items.Last();
+            Assert.Equal(ExportStatus.Succeeded, recovered.Metadata.Export);
+            Assert.Equal(approval.Receipt, recovered.Receipt);
+        }
+        catch (Exception error)
+        {
+            try
+            {
+                output.WriteLine($"Publisher failure diagnostic v1 phase={bodyPhase} requested-boundary={boundary} requested-probe-entered={requestedProbeEntered} branch-switch-check-completed={switched} error-category={error.GetType().Name}");
+                if (LocalProcessFailureObservation.TryRead(error) is { } observation) output.WriteLine(ProcessFailureOutput.Format(observation));
+            }
+            catch { /* Failure output never replaces the original body exception. */ }
+            throw;
+        }
+    }, output);
     [Fact]
     public async Task PublicationPreservesExistingConceptDirectoryAccessForNewVersionFiles()
     {
