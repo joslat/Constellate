@@ -25,7 +25,7 @@ public static class GitWorkspaceDiscovery
         var requested = Path.GetFullPath(directory);
         RequireRealPath(requested);
         if (!Directory.Exists(requested)) throw Conflict();
-        var result = await GitAsync(requested, ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir", "--git-dir"], ct);
+        var result = await GitAsync(requested, ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir", "--git-dir"], ct).ConfigureAwait(false);
         if (result.Exit != 0) throw Conflict();
         var lines = Text(result.Bytes).Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r')).ToArray();
         if (lines.Length != 3 || lines.Any(line => !Path.IsPathFullyQualified(line) || line.Any(char.IsControl))) throw Conflict();
@@ -41,13 +41,13 @@ public static class GitWorkspaceDiscovery
         }
         else if (File.Exists(marker))
         {
-            if (!SamePath(Path.GetFullPath(await PointerAsync(marker, "gitdir: ", ct), checkout), git) ||
+            if (!SamePath(Path.GetFullPath(await PointerAsync(marker, "gitdir: ", ct).ConfigureAwait(false), checkout), git) ||
                 !SamePath(Path.GetDirectoryName(git)!, Path.Combine(common, "worktrees")) ||
-                !SamePath(Path.GetFullPath(await PointerAsync(Path.Combine(git, "commondir"), "", ct), git), common) ||
-                !SamePath(Path.GetFullPath(await PointerAsync(Path.Combine(git, "gitdir"), "", ct), git), marker)) throw Conflict();
+                !SamePath(Path.GetFullPath(await PointerAsync(Path.Combine(git, "commondir"), "", ct).ConfigureAwait(false), git), common) ||
+                !SamePath(Path.GetFullPath(await PointerAsync(Path.Combine(git, "gitdir"), "", ct).ConfigureAwait(false), git), marker)) throw Conflict();
         }
         else throw Conflict();
-        var symbolic = await GitAsync(checkout, ["symbolic-ref", "--quiet", "HEAD"], ct);
+        var symbolic = await GitAsync(checkout, ["symbolic-ref", "--quiet", "HEAD"], ct).ConfigureAwait(false);
         var branch = symbolic.Exit == 0 ? Text(symbolic.Bytes).TrimEnd('\r', '\n') : "detached";
         if (symbolic.Exit is not (0 or 1) || branch.Length == 0 || branch.Any(char.IsControl) ||
             symbolic.Exit == 0 && !branch.StartsWith("refs/heads/", StringComparison.Ordinal)) throw Conflict();
@@ -64,7 +64,7 @@ public static class GitWorkspaceDiscovery
         start.Environment["GIT_CONFIG_NOSYSTEM"] = "1";
         start.Environment["GIT_CONFIG_GLOBAL"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
         foreach (var arg in new[] { "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", checkout }.Concat(arguments)) start.ArgumentList.Add(arg);
-        return await ProcessAsync(start, null, maxBytes, TimeSpan.FromSeconds(5), ct, rejectErrors: true);
+        return await ProcessAsync(start, null, maxBytes, TimeSpan.FromSeconds(5), ct, rejectErrors: true).ConfigureAwait(false);
     }
 
     internal static async Task<(int Exit, byte[] Bytes)> ProcessAsync(ProcessStartInfo start, string? input, int maxBytes, TimeSpan timeout, CancellationToken ct,
@@ -90,10 +90,10 @@ public static class GitWorkspaceDiscovery
         try
         {
             exit = child.WaitForExitAsync(deadline.Token);
-            await Task.WhenAll(stdout, stderr, write, exit);
+            await Task.WhenAll(stdout, stderr, write, exit).ConfigureAwait(false);
             deadline.Token.ThrowIfCancellationRequested();
-            if (rejectErrors && (await stderr).Length != 0) throw Conflict();
-            return (child.ExitCode, await stdout);
+            if (rejectErrors && (await stderr.ConfigureAwait(false)).Length != 0) throw Conflict();
+            return (child.ExitCode, await stdout.ConfigureAwait(false));
         }
         catch (Exception error)
         {
@@ -123,8 +123,8 @@ public static class GitWorkspaceDiscovery
                 catch { }
                 if (!exited) child.Kill(entireProcessTree: true);
                 reap = child.WaitForExitAsync();
-                await reap;
-                try { await Task.WhenAll(stdout, stderr, write); } catch { /* Preserve the original failure after joining every owned operation. */ }
+                await reap.ConfigureAwait(false);
+                try { await Task.WhenAll(stdout, stderr, write).ConfigureAwait(false); } catch { /* Preserve the original failure after joining every owned operation. */ }
                 cleanupJoined = true;
             }
             finally
@@ -151,14 +151,14 @@ public static class GitWorkspaceDiscovery
 
     private static async Task WriteInputAsync(Process child, string input, CancellationToken ct)
     {
-        await child.StandardInput.WriteAsync(input.AsMemory(), ct);
+        await child.StandardInput.WriteAsync(input.AsMemory(), ct).ConfigureAwait(false);
         child.StandardInput.Close();
     }
 
     internal static async Task<byte[]> BoundedBytesAsync(Stream stream, int bound, CancellationToken ct)
     {
         using var bytes = new MemoryStream(); var buffer = new byte[4096]; int count;
-        while ((count = await stream.ReadAsync(buffer, ct)) != 0)
+        while ((count = await stream.ReadAsync(buffer, ct).ConfigureAwait(false)) != 0)
         {
             if (bytes.Length + count > bound) throw Conflict();
             bytes.Write(buffer, 0, count);
@@ -170,15 +170,16 @@ public static class GitWorkspaceDiscovery
     {
         RequireRealPath(path);
         if (!File.Exists(path)) throw Conflict();
-        await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
+        var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
             4096, FileOptions.Asynchronous | FileOptions.SequentialScan);
-        return await ReadPointerAsync(stream, prefix, ct);
+        await using var streamDisposal = stream.ConfigureAwait(false);
+        return await ReadPointerAsync(stream, prefix, ct).ConfigureAwait(false);
     }
 
     internal static async Task<string> ReadPointerAsync(Stream stream, string prefix, CancellationToken ct)
     {
         // The byte budget applies to this opened stream before trimming, independent of stale path metadata.
-        var text = Text(await BoundedBytesAsync(stream, 8192, ct)).TrimEnd('\r', '\n');
+        var text = Text(await BoundedBytesAsync(stream, 8192, ct).ConfigureAwait(false)).TrimEnd('\r', '\n');
         if (!text.StartsWith(prefix, StringComparison.Ordinal) || text.Length == prefix.Length || text.Any(char.IsControl)) throw Conflict();
         return text[prefix.Length..];
     }

@@ -7,6 +7,44 @@ namespace Constellate.Store.Relate.Tests;
 
 public sealed class LocalProcessFailureObservationTests(ITestOutputHelper output)
 {
+    [Fact]
+    public async Task CallerCancellationAndOwnedCleanupSettleWithoutTheInitiatingSynchronizationContext()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var held = new HeldSynchronizationContext();
+        var previous = SynchronizationContext.Current;
+        Task<(int Exit, byte[] Bytes)> original;
+        try
+        {
+            SynchronizationContext.SetSynchronizationContext(held);
+            original = GitWorkspaceDiscovery.ProcessAsync(WaitingChild(), null, 32768, TimeSpan.FromSeconds(20), cancellation.Token);
+        }
+        finally { SynchronizationContext.SetSynchronizationContext(previous); }
+
+        Task? first = null;
+        try
+        {
+            cancellation.Cancel();
+            first = await Task.WhenAny(original, held.FirstPost).WaitAsync(TimeSpan.FromSeconds(10));
+        }
+        finally
+        {
+            held.Release();
+            var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                ProcessFailureOutput.ObserveAsync(() => original, output));
+            var observation = Assert.IsType<LocalProcessFailureObservation>(LocalProcessFailureObservation.TryRead(error));
+            Assert.True(observation.CallerCancellationRequested); Assert.True(observation.LinkedCancellationRequested);
+            Assert.True(observation.CleanupJoined);
+            Assert.Equal(TaskStatus.RanToCompletion, observation.ReapAfterCleanup);
+            Assert.Equal(TaskStatus.RanToCompletion, observation.WriteAfterCleanup);
+            Assert.Contains(observation.StdoutAfterCleanup, new TaskStatus?[] { TaskStatus.Canceled, TaskStatus.RanToCompletion });
+            Assert.Contains(observation.StderrAfterCleanup, new TaskStatus?[] { TaskStatus.Canceled, TaskStatus.RanToCompletion });
+            Assert.NotNull(observation.ExitCode);
+        }
+        Assert.Same(original, first);
+        Assert.False(held.FirstPost.IsCompleted);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -81,6 +119,35 @@ public sealed class LocalProcessFailureObservationTests(ITestOutputHelper output
         }
         else start.ArgumentList.Add("30");
         return start;
+    }
+
+    private sealed class HeldSynchronizationContext : SynchronizationContext
+    {
+        private readonly object sync = new();
+        private readonly Queue<(SendOrPostCallback Callback, object? State)> pending = new();
+        private readonly TaskCompletionSource firstPost = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private bool released;
+        internal Task FirstPost => firstPost.Task;
+        public override void Post(SendOrPostCallback callback, object? state)
+        {
+            lock (sync)
+            {
+                if (!released) { pending.Enqueue((callback, state)); firstPost.TrySetResult(); return; }
+            }
+            Dispatch(callback, state);
+        }
+        internal void Release()
+        {
+            (SendOrPostCallback Callback, object? State)[] queued;
+            lock (sync) { released = true; queued = pending.ToArray(); pending.Clear(); }
+            foreach (var work in queued) Dispatch(work.Callback, work.State);
+        }
+        private static void Dispatch(SendOrPostCallback callback, object? state)
+        {
+            var previous = Current;
+            try { SetSynchronizationContext(null); callback(state); }
+            finally { SetSynchronizationContext(previous); }
+        }
     }
 
     private sealed class CapturedOutput : ITestOutputHelper

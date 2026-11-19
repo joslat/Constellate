@@ -680,3 +680,177 @@ stable source snapshots independently bind every final15-path hash, rather than 
 raw field. Unchanged bridge evidence is reused. Reviewed candidate pinning/full native matrix
 is now eligible within this same phase. Original full Windows/Linux failures, runner setup/
 accounting failures, the unsaved historical Hooks exit and App counterexamples remain retained.
+
+## Repaired candidate: complete native Linux qualification
+
+The reviewed22-path increment is committed/pushed as
+d925b948559b327429d9117a2dee9068c2e3de71 with skipci. Exact bundle
+E7D81283D1B53B91A35D853E2D2A6088A085BA96CF54BF491459B884F50D7C29 feeds the same owned
+SDK container/native Linux volume and recorded font supplement. Preserve the14-path native
+component draft in a bounded Git stash, fetch that bundle and check out its exact detached
+commit. Admission proves the product roots clean; all prior evidence remains in place.
+Root23001 runs `/inputs/qualify-linux-v2.ps1 -Candidate d925b948559b327429d9117a2dee9068c2e3de71`.
+Protocol4D4DE95A676F9457236C9C3B181DB4AFF844EFAD2BDBAAB16C9B3B7B8823825F retains the reviewed
+full protocol, changes only candidate/evidence metadata and expected discovery2838, and explicitly
+aligns native current directory. Runner metadataB29DAD855B9049034F008C5EB4A86AE7375B31DCEF4DF07B214334C3B3983A1A.
+Restore/build/native guards/discovery,71 separate preflight, all eleven suites and both keyless
+replays are active/pending. No UI/model/account or feature-phase work is added. This is neither
+a fresh-person H6 proof nor current native acceptance before results and final pin stability.
+
+Native d925b94 restore/build/native guards pass; build0W/E19.76s. Discovery observes all2838
+current cases/eleven suites. The separate initializer/fresh-MCP preflight passes71/0/0 in3.9514s;
+the fixture suite passes61/0/0 in1m39s and current App509 is running. Both replays and final
+source/output stability remain pending. Preserve the original Linux2783/24 row separately.
+
+One exact-current Windows matrix is prepared after the Linux lease ends. This follows an actual
+reviewed production wire/consumer repair and fixture correction, rather than another logging-only
+retry of the unchanged RC2 candidate. ProtocolFDCB468C2D8EB1C07EC701FC241758CC717C1448600025778037237C299FC483
+retains all eleven suites, separate71 preflight, both replays, original deadlines/default Store
+workers and bounded source/output inventories. No CIM/resource observer is selected. Historical
+Store cancellations remain unexplained; current component passes do not claim their cause fixed.
+The command is prepared only, with no concurrent Windows test workload.
+
+Root23001 terminates0: the exact d925b94 native Linux candidate passes2838/0/0 across all eleven
+suites, including full App509, Host376, Hooks295 and Store295. The separate71 preflight is not
+added to that total. Both authored21 and recorded22 replays exit0, retain24/24/exact words and
+expected stale-holder provenance, initialize no UI and leave their original owned children absent.
+Result094CC57702A1A84AE73AE6F6FB37CBBDA3B5271F67DBFC1D43D9CA5695EF1492;
+469 pre/post source pinsAD1FDAF29E665839BE77E478236DE0372153F87729F72D2230030FD2EE76261B;
+1835 pre/post launch pinsAD4862397C856550B8C29423D2121953D46BCE8D80150717DEFBA2B008710C88.
+The whole protocol runs07:30:59–07:37:42Z. Native draft stash
+e8572d0d7c934b16a45cec613291d9ca57e59ec0 and both original/attempt evidence remain retained.
+Both independent audits verify this complete evidence as the current native matrix row, not
+a full Windows/macOS/B7/freeze/release claim. Root79123 copies evidence and stops the exact
+owned container; no native tests remain active.
+
+Root61705 now runs the prepared exact-current Windows protocol for d925b94 after that lease
+ends. No CIM/resource observer, worker/deadline change or model/account/UI operation is added.
+All eleven suites,71 separate preflight, both replays and final source/output stability remain
+required. A read-only repository runner inventory observes zero self-hosted runners. Native
+macOS hardware availability is asked asynchronously while current Windows/Linux work continues;
+no macOS acceptance or user answer is inferred.
+
+Both independent native evidence audits close with no required findings:2838 globally unique
+test/execution identities match all11 definitions/entries and discovery multisets; all17 saved
+stages exit0. Replays, provenance and all22 public source mappings verify. Cross-host comparison
+finds467 byte-identical source files; Constellate.slnx and ClaudeUsageReader.cs differ only in
+CRLF/LF endings, with exact equal LF hashes. Do not claim cross-OS physical-byte identity.
+The current native Linux/headless row is accepted, and the dashboard's complete green baseline
+now becomes d925b94/2838/Linux, with the prior1984/Windows baseline and later failed originals
+retained in its note/review record. This does not close Windows/macOS/B7 or release.
+
+Current Windows61705 passes build0W/E34.39s, separate71 preflight24.6352s and fixture61/0/0
+in2m13s. The still-active App suite reports eight failures so far: one workspace cleanup lock;
+StoreOpen/SourceCapture/Reconcile cancellations; missing intended later-stage observations;
+and a cohort ending before its expected pause. Seven failures cluster at App elapsed47.69–47.90s,
+after different earlier work. These are test/log observations, not measured native call times.
+The original full workload continues unchanged to retain complete evidence; no test, source,
+deadline, worker policy, process/OS probe or dependent feature is changed during it. Both
+dependent replays stay unrun after a failed full workload. This recurrence happens without a
+Root CIM/resource observer, so the old observer is not a necessary condition; no common cause
+or relation to the repaired creation identity is established.
+
+Read-only RC2 callchain analysis confirms all four old Store cases pass default noncancelable
+caller tokens to distinct native Git invocations; each has its own five-second linked deadline
+set before synchronous Process.Start. Their test start times are not native start times, and
+coincident test ends cannot establish timer firing/native exit/resource pressure. Cleanup/API
+limitations remain distinct from observed causes. The accepted wrappers can expose actual
+per-call start/return, cancellation, stream/exit and cleanup facts on a recurrence. No production
+repair requirement is inferred from those four old records alone.
+
+Installed xUnit3.2.2 primary package XML confirms per-class parallel collections, unset maximum
+equal to Environment.ProcessorCount, and conservative scheduling. App has no assembly-wide
+budget override; only LiveLaunchTests' collection disables parallelization. This is configuration
+evidence, not measured native-process concurrency or resource pressure. No worker count is
+selected from the failure cluster.
+
+The current startup wrapper deliberately drops underlying messages/InnerException/Data, so
+outer App wrappers cannot recover the already allowlisted LocalProcessFailureObservation.
+After the original settles, the next diagnostic should preserve only those fixed primitive
+facts through the trusted sanitized boundary, plus finite fixture admission/close and separate
+body/cleanup outcomes for the affected cases. No raw exception propagation, process-name
+adoption, global resource probe, timer increase or speculative production fix is selected.
+Current HEAD and every product source remain unchanged while61705 is active.
+
+The complete current Windows App result is501passed/8failed/0skipped in13m09s. Budget246,
+Checks31, Contracts387, Memory47, Host376, Mind6, AHP585 and Hooks295 pass; Store295 is the
+last active suite. Final whole accounting/source/output checks remain pending.
+
+A source-only review identifies a separate native-process context-dependence candidate:
+GitWorkspaceDiscovery's process/stream/input/cleanup awaits can capture a caller synchronization
+context. Once the original settles, an existing owned ping/sleep helper and held-context pattern
+can directly test whether cancellation and original reaping require that caller's dispatcher.
+Use a deterministic failing regression before any repair; its relationship to the current App
+failures remains unproved. No new process framework or worker/deadline change is selected.
+
+Root61705 is TERMINAL1/released. Complete accounting links all2838 unique cases/eleven suites:
+2830passed/8failed/0skipped. App501/8 is the sole failed suite; Store295 passes in6m48s and all
+ten other suites pass. Separate preflight71 remains excluded; both dependent Windows replays
+were not run. Result8BB55B4CBECDF49AD34F89764B3D515033812B44544A77E25323D87B5CBF3BA5;
+accountingDC7351EB8FB69FB27FE88C6282C7FE5483F9B929E217CEAF87034682408B9B10;
+469 source pinsE4254B9A2BF2A2BDB2FBBFADFAD66D3E7FC1685B338651C38831717C287ADD10 and
+launch pins3EA57DDF64AB45862F2B9E116BC8EE357CE41F85155F5934B1326B83C61B4321 remain unchanged.
+The full protocol runs07:40:20–08:09:02Z. One post-terminal path-scoped process inventory finds
+zero test-path dotnet/pinned-Relate processes; no process is stopped/adopted from that inventory.
+Root16759 accounting terminates0; no blind whole retry is selected.
+
+Preserve accepted Store wrapper source in stash90cec677a5229f14e84cc73078fb8e9be0977a6b and
+start clean track/native-process-context atd925b94. Author only the deterministic held-context
+regression in its existing test class first; production remains unchanged until measured RED.
+The accepted Linux matrix stays separate from the failed Windows row and missing macOS evidence.
+
+## Native process context independence
+
+The regression-only owner freeze45568C04166E81694B55AA56537841E6CDA3F5CD1E0874A621B82FAB976EA98F
+adds one case to LocalProcessFailureObservationTests (source97D78F8C…87785E), retaining production
+GitWorkspaceDiscovery D80024FC…826170 unchanged. Root23546 runs the exact isolated case via
+run-store-context.ps1/red-v1: discovery296, clean build, testexit1/0passed/1failed/0skipped.
+The first held-context post wins before the original operation settles; after release the SAME
+original cancels and physically reaps its child. Failure is the intended Assert.Same atline44.
+Fixed observations show start-return50ms/failure65ms/cleanup110ms, caller+linked cancellation,
+stop requested, cleanup joined, reap complete and literal exit-1. Thus cleanup's caller-context
+dependency is directly reproduced; its relation to the historical eight App failures is unproved.
+
+ResultDE8A21F78156F74E83241CA24A5C778C9161AF7100F0207BF14C814FAC4E4D9A; TRX
+556D51128482EEB3EA5090C15B839C3FCBFCE7DFBA5A1F8593A01716CC2B0B92;469 pre/post source pins
+A8DBD1088D8F35F5A0C81EAAFDBAC9FAF9028D053D80F0726752F216BA91A9A5 remain unchanged. The expected-
+RED wrapper exits0 while retaining the actual testexit1. Select a narrow context-free-await
+repair in the existing native helper/stream/input/cleanup path. Preserve all API, deadlines,
+IO bounds, original process/tasks, cancellation and reaping behavior. No new public diagnostic
+API, process framework, worker policy or model/UI operation is needed for this measured defect.
+
+The two-path owner freeze85197FA3E54965C9944B3D2C356E34186B535871F9BFC0BD91F6FD381071D9D3
+keeps the regression unchanged and adds context-free awaits to the same native discovery/
+process/stream/input/cleanup path, including pointer async-disposal. Production source is
+C7CA4D0ED06E387CB4FE082243330C87C9F021E9B1B6F6B780E0CB91A99073EE. The exact isolated regression
+now passes1/0/0 (1.2330s), with clean build0W/E3.81s, no held-context post and actual original
+reaping still asserted. ResultED988CB9A7BBCCBF18D061CD70AEF217CEA80792F1D3FC2D7E4E7F870275F1B0;
+TRX0A45093077417C1B39C6AE8A2A6E9C951D0A716A13BE78E7EA14B2C406C04706;
+469 stable pre/post pins1D8F31EA17EE890B98995779D9942070A1B04BF249B3A933CBE7AABD302CF743.
+Both final source audits and affected verification are active. Root30417 builds the App against
+the repaired Store and runs every parameter row in all eight failed method families; current
+full Store296 follows. No timeout/worker change or historical-cause claim is added.
+
+Root30417 is TERMINAL0: all38 affected App cases pass in2.5230min, build0W/E19.57s. Discovery
+retains509 App cases; selection includes all parameter rows in the eight failed method families
+and every one of the eight original failed names. Result44B848D99D4AC5DCE6CB9174FC801841D57EB61AA796BFC728682821EB39EC16;
+TRXC64DEAF9EE3DE3D1B50CFD767F5E3AAFBC6E44E6994AFDBFC49EEBB4EFE22EE6;469 source pins remain
+1D8F31EA…F743. Both final audits verify exact discovery coverage, unique links and unchanged
+source with no required findings. Root36418 now runs the current complete Store296 suite with
+the existing four-worker policy/deadlines/optional CDB setup. Historical causation remains open.
+
+Root36418 is TERMINAL0: current Windows Store296/0/0 in7.2436min, build0W/E1.27s. Result
+DBFB86592ADE2F6F6D2AF57B7793AAB358767716A93877FA6E7F61B06FEC4981; TRX
+B3DD6B8A8D9999274DAE318980142F103165422F7F36A9BAA7721422341CB4C3;469 source pins remain
+1D8F31EA…F743. Root87300 then runs the same two frozen files over native d925b94:296/0/0 in
+37.1151s, build0W/E4.23s. ResultFF8062D1B11CBDB643D4F3D48A6E519EAFDDCF7DC08DD51A5798524CA9DFEED0;
+TRXA637F9248EC11B3231AA7E6F6541F3A102B2355A6F83138751D9DCB124C1CB4D;
+469 pre/post native pins1AB904B632C05A184349B9D27EE83D57A62E683C05AC2182E98D379AD635F04F.
+Root30538 copies evidence and stops the exact owned runner, terminating0. No tests remain active.
+
+Both final correctness/design audits close with no remaining findings, verifying exact296-case
+discovery multisets and unique links, including294 distinct display strings/two truncated aliases.
+They accept the bounded two-file repair after the genuine regression RED→GREEN, App38 and both
+Store components. Native evidence is d925b94 plus the reviewed two-file patch, not a new committed
+whole-matrix pass. Commit/qualify the exact repaired source next. Preserve every original Windows
+failure and its unproved cause, current Linux baseline, missing macOS/full B7/freeze/release duties.

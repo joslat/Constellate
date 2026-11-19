@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "4c8e57c50d0f30301831aac8e853327260a64d79788da86fe569d66a4ab488c9",
-  "updatedAt": "2026-11-19T07:30:33.3284692+00:00",
+  "sourceFingerprint": "a5fb836154e9cc14b9c4b2b5881e217b94108249a9c8be0839fc9ff1f200a214",
+  "updatedAt": "2026-11-19T08:34:54.6860801+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Portability repair accepted by both audits; pinning the next native candidate.",
-  "summary": "Both final correctness/design audits close the bounded15-path CO3.1/App fixture repair. Native Linux bridge rows387/376/295 and App33 pass; Windows bridge full387/376/295 and corrected isolated1/affectedApp33 pass.469sourcepins stable; unchanged evidence reused and failed originals retained. Next pin reviewed commit with skipci, then complete native2838-case/11-suite qualification, separate71 preflight and both keyless replays. Same RC/B7 phase; historical Windows incidents/macOS/freeze/release remain open.",
+  "headline": "Both reviews accept the native cleanup repair; reviewed commit is next.",
+  "summary": "The two-file context-free-await repair is accepted by both final audits: genuine same-test RED→GREEN, all 38 affected App cases and complete Store 296 on Windows and Linux pass with stable source. The exact owned Linux runner is stopped. APIs, deadlines, worker policy and original-child joins remain intact. Commit the reviewed repair, then qualify its exact candidate. The older eight Windows failures remain retained with cause unproved; Linux's complete baseline stays d925b94 until a new full run passes.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -19,21 +19,21 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "ed30065",
-    "platform": "Windows",
-    "command": "dotnet test Constellate.slnx --configuration Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=integrated-entry-v1\" --results-directory .relate/actual-claude-cohort/integrated-entry-v1 --logger \"console;verbosity=normal\" -- xUnit.DiagnosticMessages=true",
-    "passed": 1984,
+    "revision": "d925b94",
+    "platform": "Linux/amd64 · native SDK container · headless",
+    "command": "dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=rc1\" --results-directory /work/Constellate/.relate/qualification/linux-v2/full --logger \"console;verbosity=minimal\"",
+    "passed": 2838,
     "failed": 0,
     "skipped": 0,
-    "note": "Historical green complete Windows baseline ed30065:1984passes/11suites. Later completeRC1 f3bc678 is2803passed/3failed of2806; currentRC2 156a3eb is2803passed/4failed of2807, all11suites linked. Each separate71preflight is excluded from full totals. Current App509 passes; fullqualification remains failed, not a new green baseline.",
+    "note": "Current complete native Linux baseline d925b94: 2,838 passes in 11 suites, both replays and separate 71-case preflight verified by both audits. Historical green Windows baseline ed30065 had 1,984 passes. Later Windows RC1 (2,803/3) and RC2 (2,803/4), and original Linux (2,783/24), remain failed records. Current Windows d925b94 full run is active; macOS and B7/release acceptance remain open. No component totals are combined into this baseline.",
     "suites": [
       [
         "Contracts",
-        249
+        387
       ],
       [
         "Store",
-        218
+        295
       ],
       [
         "Mind",
@@ -41,7 +41,7 @@
       ],
       [
         "Host",
-        241
+        376
       ],
       [
         "AHP recorder",
@@ -49,11 +49,11 @@
       ],
       [
         "Hook recorder",
-        152
+        295
       ],
       [
         "App",
-        368
+        509
       ],
       [
         "Checks",
@@ -65,11 +65,11 @@
       ],
       [
         "Budget",
-        72
+        246
       ],
       [
-        "Memory (scaffold)",
-        1
+        "Memory",
+        47
       ]
     ]
   },
@@ -142,8 +142,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Pin reviewed repair and run complete native Linux candidate/replays",
-      "reason": "Required affected checks and both final audits now close. Qualify exact reviewed source across all2838 current cases,71 separate preflight and both keyless replays before native candidate acceptance; do not advance the feature phase."
+      "title": "Commit the reviewed native cleanup repair and qualify its exact candidate",
+      "reason": "The measured source defect now has required regression, surrounding behavior and both audit closures. Pin the integrated source before full qualification; preserve old failures rather than claiming their cause was fixed."
     }
   ],
   "tracks": [
@@ -297,8 +297,8 @@
       "summary": "Core/live/worktree/hand-over backend is accepted. G3 memory indexing is now scoped in Host after G1/G2+A7 gates; production implementation pending. Portable B7/startup reliability and release remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Bounded15-path repair accepted by final audit; full exact-candidate native matrix pending",
-        "design": "Final audit closed without findings; minimal shared identity and deterministic fixture corrections retain strict ownership/lifecycle boundaries",
+        "correctness": "Bounded two-file repair accepted by final audit; exact committed full-candidate qualification pending.",
+        "design": "Final audit closed: context-independent infrastructure, same original lifetimes, no new APIs/frameworks or policy changes.",
         "report": "reviews/2026-11-19-release-candidate.md"
       },
       "tasks": [
@@ -372,7 +372,7 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "active",
-          "detail": "Both final audits ACCEPT bounded repair at15pathfreeze0F35. Linux/Windows bridge components and App fixture regressions verified; final469pinsE425stable. Pin reviewed candidate then all2838/11 native matrix+replays. Historical full failures and missing macOS/native release obligations preserved.",
+          "detail": "Context repair accepted by both audits: exact RED→GREEN, App38, Windows296 and Linux296 all pass with stable469sourcepins. Owned runner stopped. Reviewed commit/exact candidate qualification next; historical Windows causes and B7/macOS/release remain open.",
           "phase": "release",
           "evidence": [
             "tracks/B-stable-reopen-acceptance.md",
@@ -1498,6 +1498,54 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both audits accept native cleanup context repair",
+      "detail": "Regression RED→GREEN, affected App38 and complete Store296 on both OSes pass. Reviewed commit next; historical failures remain open."
+    },
+    {
+      "title": "Affected App38 verified by both final audits",
+      "detail": "Every parameter row in all eight failed method families passes. Full Store296 now runs; historical whole Windows failures remain open."
+    },
+    {
+      "title": "Exact native lifetime regression passes after narrow repair",
+      "detail": "Unchanged regression GREEN with owned-child cleanup proof; clean build, 469 stable pins. Affected App method families running, full Store 296 next."
+    },
+    {
+      "title": "Deterministic owned-child regression produces genuine RED",
+      "detail": "Held context required before original cancellation/reap could settle. Same child joined after release; narrow await repair now active, historical Windows cause still unproved."
+    },
+    {
+      "title": "Windows full failure accounted; direct regression starts",
+      "detail": "2,830 passed / 8 failed / 2,838 linked cases; App is the sole failed suite. Source/output stable, no remaining observed test-path processes. Isolated Store regression first; no production edit yet."
+    },
+    {
+      "title": "Windows App result retained; final Store suite active",
+      "detail": "App 501 passed / 8 failed; all nine other completed suites pass. Source remains frozen. Final suite/accounting next, then a deterministic native context regression."
+    },
+    {
+      "title": "Current Windows App counterexamples observed",
+      "detail": "Build, preflight 71 and fixture 61 pass; eight App failures so far, with native startup cancellations/cleanup lock and cause unreported. Original full run continues unchanged."
+    },
+    {
+      "title": "Accepted complete native Linux baseline",
+      "detail": "d925b94: 2,838 linked passes, separate 71 preflight and both replays verified by both audits. Source/output stable; previous failed runs preserved. Current Windows full matrix continues."
+    },
+    {
+      "title": "Complete Linux candidate passes; Windows full run starts",
+      "detail": "d925b94: 2,838 tests, separate 71 preflight and both replays pass with stable source/output. Owned Linux runner stopped; Windows full matrix now runs."
+    },
+    {
+      "title": "Full native App suite passes all 509 cases",
+      "detail": "All ten completed suites pass on d925b94. Final Store suite and both replays remain; no whole-platform or phase acceptance yet."
+    },
+    {
+      "title": "Native candidate passes build, preflight and fixture",
+      "detail": "Observed2838/11 discovery;0W/E19.76s, separate71pass and fixture61pass; App509 running. No whole acceptance or feature-phase advance."
+    },
+    {
+      "title": "Reviewed repair pushed; exact native candidate admitted",
+      "detail": "d925b94 skipci, bundleE7D81283...; clean native checkout preserves previous draft/evidence. Full2838/11, separate71 and both keyless replays now running; no B7/freeze/release claim."
+    },
     {
       "title": "Both final audits accept portability repair",
       "detail": "Actual Linux/Windows components, isolated RED→GREEN, affected33 and stable469pins verified. Reviewed candidate/fullnative matrix next; historical failed runs remain visible."

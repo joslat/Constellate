@@ -66,8 +66,18 @@ independent audits close that bounded correction. CO3.1's stable native creation
 both contract/shared-code gates. Host/Recorder binding passes current Linux component rows
 387/376/295 and Windows full components387/376/295. A separate App headless-initialization
 defect has an isolated RED→GREEN; all33 affected Windows cases now pass. Both final audits
-accept the bounded15-path repair, reusing unchanged component evidence. Pin that reviewed
-candidate next and qualify all2838 native cases/eleven suites plus both keyless replays.
+accept the bounded15-path repair, reusing unchanged component evidence. The reviewed
+candidate d925b94 is committed/pushed with skipci. Its exact native Linux qualification passes
+all2838 current cases/eleven suites,71 separate preflight and both keyless replays, with469
+source/1835 launch pins unchanged. Both audits accept this exact Linux/headless matrix row.
+Its complete Windows matrix fails2830passed/8failed/0skipped across all2838 linked cases;
+ten suites pass, including Store295, while App is501/8. Both dependent Windows replays were
+not run;469 source/output pins remain stable. The next bounded step directly tests a native
+process's cancellation/cleanup under a held caller context now has genuine RED→GREEN. Both
+audits accept its narrow two-file context-free-await repair after App38, Windows Store296 and
+native Linux Store296 pass. Commit the reviewed repair, then qualify its exact candidate;
+the cause of the eight earlier Windows failures remains unproved. macOS has no
+established runner and the repository inventory reports zero self-hosted runners.
 No feature-phase advance, B7/freeze/release
 acceptance, deadline/worker change or whole-Windows logging retry is selected.
 See [the RC1/RC2 review](reviews/2026-11-19-release-candidate.md).

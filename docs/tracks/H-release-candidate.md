@@ -14,8 +14,15 @@ drifts and Hooks8 matching-boundary candidates are retained. The App fixture rep
 the33 affected native cases and both audits. CO3.1's contract/shared-code gates close with no
 required findings. Exact native stamp producer/consumer components now pass on Linux and
 Windows; App's headless fixture correction passes isolated1/affected33 with both final audits.
-The15-path repair is accepted at bounded component scope. Pin its reviewed candidate and run
-all2838 current native cases/eleven suites plus71 separate preflight and both keyless replays.
+The15-path repair is accepted at bounded component scope and committed/pushed atd925b94.
+Its exact native Linux candidate qualification passes all2838 current cases/eleven suites plus71
+separate preflight and both keyless replays, with469 source/1835 launch pins unchanged. Final
+native evidence audits close without findings. The current Windows matrix fails2830/8/0 across
+all2838 linked cases: App501/8, ten other suites pass including Store295. Both dependent replays
+were not run. A controlled native cleanup/context regression now has genuine RED→GREEN, with
+App38 and Windows/Linux Store296 passing. Both final audits accept the two-file repair at
+component scope; reviewed commit/exact candidate qualification follow. Preserve
+the earlier failed originals separately; macOS/whole B7/freeze/release remain open.
 These scoped passes leave Windows RC1/RC2
 failed, RC2 replays unrun and whole-workload repeatability/macOS/B7/release acceptance open.
 No feature-freeze, full B7 or release acceptance is asserted.
