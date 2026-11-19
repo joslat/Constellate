@@ -1,6 +1,17 @@
 # Scope/freeze review and release-candidate qualification
 
-Status: current Windows qualification of reviewed/pushed test stabilization at
+Current status: reviewed/pushed App4 candidate80d9d3b completes Windows qualification:
+2839/0/0 across eleven suites, separate71-case preflight, both keyless replays and unchanged
+470source/1891launch pins. Native Linux App4 also passes2839/0/0 across eleven suites, separate71,
+both keyless replays and stable470source/1836launch pins on that exact candidate. The owned
+runner is stopped. Both final combined evidence audits accept the declared Windows/Linux
+workload without required findings. Native macOS has no established runner and blocks the
+remaining portable qualification; this phase stays open. Historical Windows causes, whole B7,
+native/manual UI, new-person/H10, freeze and release remain open.
+
+## Retained qualification history
+
+The earlier Windows qualification of reviewed/pushed test stabilization at
 `156a3eb844a4c70d52ef620b5108c355394b0efa` fails as Root79818:2803passed/4failed/0skipped in
 all2807 cases/eleven suites. Ten suites pass, including App509; four Store native-Git waits fail.
 The separate71-case preflight and final467source/1891output pin stability pass. Both replay
@@ -27,9 +38,10 @@ replays were not run. The fixed-facts diagnostic passes isolated1/Memory18 and o
 pool without reproducing the setup failure; both audits accept diagnostic/component scope only.
 Stop Windows logging-only expansion. Reviewed diagnostic298b7c7 is pushed and its current
 exact2839-case native Linux qualification passes with both replays/stable pins; final evidence
-audits are closing. The separately selected [App4 candidate workload](../test-workload-profile.md)
-preserves coverage/concurrency requirements. Both configuration/settings audits close, permitting
-reviewed candidate pinning/full qualification; it is not a historical failure repair. Preserve
+audits close. The separately selected [App4 candidate workload](../test-workload-profile.md)
+preserves coverage/concurrency requirements. Both configuration/settings audits close. Reviewed
+candidate80d9d3b is pushed and its complete declared-profile Windows qualification is running;
+it is not a historical failure repair. Preserve
 the earlier failed originals separately; macOS/whole B7/freeze/release remain open.
 These scoped passes leave Windows RC1/RC2
 failed, RC2 replays unrun and whole-workload repeatability/macOS/B7/release acceptance open.

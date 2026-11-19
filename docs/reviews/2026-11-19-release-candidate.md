@@ -996,3 +996,112 @@ or historical repair acceptance. The owner freeze's Policy SHA identifies the pr
 the reviewed policy subsequently adds an official-source link and verification status. Preserve
 the original source freeze and record that documentation-only amendment without another source
 review round. No profile value or acceptance condition is changed.
+
+The reviewed eight-path profile candidate is committed/pushed as
+80d9d3b0ad55566175cbaeaaf1157fef5ed5fac3 with skipci. Root6319 now runs its exact Windows
+App4-v1 qualification. Protocol30DF192F0778B239C5536AEAC60BC95FDB466087626A067FB752D814FD85DE05
+retains all2839 cases/eleven suites, separate71, both keyless replays and source/output stability.
+It additionally verifies the output profile hash before execution and records the effective
+App four-thread/conservative header, with diagnostic-only CLI logging and no thread/algorithm
+override. Source/HEAD stay pinned throughout. This is one qualification of the preregistered
+workload, not a cap sweep, a product repair or acceptance of previous default-policy failures.
+
+The profile candidate passes build0W/E26.16s, separate71 preflight22.9836s and fixture61. Its
+complete App suite starts with the actual runner header `parallel test collections = on [4 threads]`
+and seed1591033353, without an aggressive suffix. Configuration output is hash-checked before
+execution. App509 and later suites/replays/final pins remain pending; no complete profile result
+or causal conclusion is inferred from the observed header/early passes.
+
+Root6319's complete App suite now passes509/0/0 in18.3760minutes. Its original TRX is
+`rc1_net10.0_20261119110123.trx`, SHA651BD0B984286E737936C272480D4F82A6218EAE23B14357656EB13496C3F9FC.
+Fixture61, Budget246 and Checks31 also pass. The remaining full solution suites, both replays,
+individual final linkage/accounting and pin stability are still pending. This accepts no whole
+Windows/profile/platform gate and explains no previous default-policy failure.
+
+The same original Windows run has now completed the first ten suites:2543 passed, no reported
+failures/skips. These include App509, Host376, AHP585 and Hooks295. Store296 is active; both
+replays and final pin/linkage checks remain pending. No second whole run or scheduler change
+has been introduced.
+
+Root6319 is terminal0. Exact80d9d3b/App4-v1 completes Windows qualification2839/0/0 across
+eleven unique individually linked suites, with discovery-name multisets matched. Separate71
+preflight is not added to that total. Both keyless replays exit0: authored21/recorded22, UI false,
+passing24, exact approved words, expected stale holders and original children absent. Build0W/E
+takes26.16s; App509 takes18.3760min and Store296 takes9.5681min. This is the first complete
+passing Windows qualification of this declared profile, not an explanation or repair of the
+retained default-profile failures. Final combined evidence reviews remain pending.
+
+Command: `pwsh -NoProfile -File .relate/release-readiness/run-rc5-windows-app4.ps1 -Candidate 80d9d3b0ad55566175cbaeaaf1157fef5ed5fac3`.
+The retained protocol contains the exact dotnet test/discovery/replay invocations. Output:
+`Passed=true; FullPassed=2839; SourceStable=true; LaunchBinariesUnchanged=true`.
+ResultSHAE23289E675FBEE38E0CF61FD39327F1B3C2F3F2E67D836B79C6661FC7CB4AE76;
+470source pre/postSHA720048B39C4D5A84B336CDD559FD22F9AD1E2D517F24AACE15B534478F3CB1C1;
+1891launch pre/postSHA2F6BAA201D885E5ED3A366F467C57226C4D4E3B8F08F22453A8F0D73C25CE863.
+The copied App configuration remainsD22A07B9…92FC when checked again after terminal completion.
+Original time09:39:20.534→10:16:36.605UTC. macOS/native desktop/new-person/freeze/release were not run.
+
+Root20231 now runs native Linux App4 for the same exact80d9d3b, after Windows releases the
+runtime lease. The clean298b7c7 clone advances without a draft/stash; prior evidence stays intact.
+The established runner identity/base-image supplement/offline feed remain unchanged. Protocol
+adaptation adds the same copied/effective App4 checks and diagnostic logging; the copied JSON
+also joins pre/post output pins. Inputs: bundleCD890C4E6D29E3C3409BD8FAD84593A1014025DF7342A075E26C0A92BB989657;
+protocol1E28AD6103DD8C49E15F4FA070FC2E4041D2FA6EFF6B3E60584858D723C4CE43;
+admissionCE7C2E1B35E73A9421A487A79A93320C064705F5B74D57AB9FCFC3EB73AE7784;
+metadata4EF0AD735507F0DEAA6EC454D3E31D231760BB704107C47AB5804EDB7DAF349C.
+Native restore/build0W/E20.29s pass; preflight/full/replays/pins remain pending. No other test
+workload overlaps either platform run, and no process/resource observer runs during tests.
+
+The native Linux App4 run passes separate71 preflight in3.7740s and fixture61 in1.5572min.
+Its actual App header reports parallel collections on/four threads without an aggressive suffix,
+seed983952216. All509 App cases are still running; no full native-profile result is inferred.
+
+The same original Linux run now completes App509/0/0 in2.1822minutes. The remaining solution
+suites, replay checks, final linkage and stability checks remain pending.
+
+Root20231 is terminal0. Exact80d9d3b/App4-v1 passes native Linux2839/0/0 across all eleven
+individually linked suites with matching discovery-name multisets; the separate71 preflight
+is not added. Both keyless replays exit0 with authored21/recorded22, UI false, passing24,
+exact approved words, expected stale holders and original children absent. Source470 and
+launch1836 pins match before/after; the latter includes copied App JSON. Build0W/E20.29s,
+App509/2.1822min and Store296/33.5861s. Original time10:17:14.173→10:23:56.843UTC.
+
+Command: `pwsh -NoProfile -File .relate/release-readiness/start-linux-v4.ps1 -Candidate 80d9d3b0ad55566175cbaeaaf1157fef5ed5fac3`.
+It executes `/inputs/qualify-linux-v4.ps1` as ordinaryUID1654 on the established native Linux
+filesystem, with the same declared SDK base plus native dependency supplement/offline feed.
+Output: `Passed=true; FullPassed=2839; SourceStable=true; LaunchBinariesUnchanged=true`.
+ResultSHAB7E7D49E0C1C4C038B2FC0ABED6321BF8D2F69407A666549E9D994C0D6D1AD96;
+470source pre/postSHAA1E7C0D182A278E8FBAE36A9B08FCE99B20B11ADEA020DD85B6942FFF9CD0543;
+1836launch pre/postSHA602AEC1EB9945BC5FCCAEF6C805215F6B34B2ABBD576C5220FB903C6D33A238C.
+Root69369 copies complete qualification/admission evidence and stops only the verified owned
+container, terminal0. No data is removed. The two final independent evidence audits now cover
+both complete App4 rows. Historical default-policy failures/causes remain separate and unproved;
+macOS/native desktop/new-person/H10/freeze/release were not run. No full B7/phase closure is claimed.
+
+## Final combined App4 evidence acceptance
+
+The independent correctness reviewer, contract_event_review, accepts App4-v1 on Windowsx64
+and native Linuxamd64 at80d9d3b with no required findings. It independently verifies each
+2839/0/0/eleven-suite row, separate71, individual links/hashes/discovery multisets, copied/effective
+profile, native admission/filesystem, both exact replay witnesses and owned-runner stop evidence.
+
+The independent design reviewer, lifecycle_design_review, accepts the same two rows with no
+required findings. It verifies complete candidate workloads rather than composed component
+passes, unchanged assertions/deadlines/intentional internal concurrency, both source/output
+inventories and truthful platform/result limits. Windows's separate post-terminal JSON check
+remains explicitly outside its original1891-output inventory; Linux's1836 includes that JSON.
+Neither reviewer runs additional tests, builds, Docker or process probes. The accepted two-file
+configuration/settings review is reused; no new unchanged-protocol approval round is introduced.
+
+Root accepts this declared workload on these two platforms under the delegated build authority.
+Each platform has its own complete2839-case pass; the figures are not added into a new suite count.
+Retain every earlier default-policy failure and its unproved cause as an unresolved historical
+risk. This is current capability evidence, not acceptance of those failed runs or a demonstrated
+resource/reliability repair. A future canonical-data, approval, cancellation or ownership failure
+still fails qualification regardless of fixture budget; do not reduce the cap again to hide it.
+
+Full portable B7 is now explicitly blocked on native macOS evidence: no Mac/runner has been
+established, and the availability question has no answer yet. Actions has zero self-hosted runners
+and its exhausted hosted allowance remains unused. The current phase stays open; dependent
+freeze/delivery work does not advance. Native desktop/manual UI, new-person/H10, snapshot,
+packages/assets and release acceptance are not claimed. Historical incident dispositions remain
+bounded to the stated current Windows/Linux capability and do not claim missing original facts.

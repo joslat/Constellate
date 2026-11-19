@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "8ace633e5158748477f7cfb11cb63a47a8475203b90370edfd00a4c47c9cceaa",
-  "updatedAt": "2026-11-19T09:38:59.1064475+00:00",
+  "sourceFingerprint": "0a55e46230cdde4eeae64f4313f2372dfc44d11515027bf81e667a007aa0952f",
+  "updatedAt": "2026-11-19T10:30:27.9790055+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "App4 source and effective settings accepted; pinned full qualification is next.",
-  "summary": "Both independent audits accept the preregistered App-only workload configuration: exact source/output JSON, four effective threads, parallel collections, conservative algorithm and all 509 discovered cases. The one-case settings probe passes with 470 stable source pins. APIs, test methods, assertions, deadlines and internal concurrency are unchanged. Pin this candidate and run the complete 2,839-case matrix/preflight/replays. This specifies a workload; it does not explain earlier failures, prove a performance cause or close RC/B7/release.",
+  "headline": "Windows/Linux App4 qualification accepted; native macOS verification needs a runner.",
+  "summary": "Both independent audits accept exact80d9d3b/App4-v1 on Windowsx64 and native Linuxamd64: each2839/0/0 across11 linked suites, separate71, both keyless replays and stable source/output pins. No required findings. Full portable B7 remains blocked on native macOS evidence with no established runner; the current phase stays open. Historical default-policy causes remain unproved. Native/manual UI, new-person/H10, snapshot/packages/assets, freeze and release are still unaccepted.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -19,13 +19,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "298b7c7",
-    "platform": "Linux/amd64 · native SDK container · default App policy · headless",
-    "command": "dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=rc1\" --results-directory /work/Constellate/.relate/qualification/linux-v3/full --logger \"console;verbosity=minimal\"",
+    "revision": "80d9d3b",
+    "platform": "Windows x64 + native Linux amd64 · App4-v1 · headless",
+    "command": "Windows: dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=rc1\" --results-directory C:\\git\\joslat\\Constellate\\.relate\\release-readiness\\rc5-windows-app4-v1\\full --logger \"console;verbosity=normal\" -- xUnit.DiagnosticMessages=true\nLinux: dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=rc1\" --results-directory /work/Constellate/.relate/qualification/linux-v4/full --logger \"console;verbosity=normal\" -- xUnit.DiagnosticMessages=true",
     "passed": 2839,
     "failed": 0,
     "skipped": 0,
-    "note": "Current complete native Linux baseline 298b7c7: 2,839 linked passes in 11 suites, separate 71 preflight and both keyless replays verified by both audits. This used the existing/default App policy, not the selected App4 candidate. Prior green Linux d925b94/2,838 and Windows ed30065/1,984 remain historical; later Windows full failures (including3df/2,838passed+1failed) stay retained with causes unproved. No component sums or App4/macOS/B7/release acceptance are inferred.",
+    "note": "Each platform independently passes all2,839 cases/11 suites at80d9d3b under App4-v1, plus separate71 preflight and authored21/recorded22 keyless replays. Both final audits accept this scope. Stable source470; outputs Windows1891/Linux1836. Windows copied JSON has a separate post-terminal check. Native Linux is a declared SDK-container/native-filesystem run with recorded fontconfig supplement. Prior Linux298b7c7/defaultApp and all older failed Windows/native runs remain historical; their causes are unproved. No summed scoped passes, macOS/manual/new-person/H10/fullB7/freeze/release acceptance.",
     "suites": [
       [
         "Contracts",
@@ -142,8 +142,8 @@
   "next": [
     {
       "task": "B7",
-      "title": "Pin the reviewed App4 candidate and run its complete declared workload",
-      "reason": "Configuration and effective runtime settings are now verified. Qualify one exact candidate with every case/replay and unchanged internal concurrency; no cap sweep or retrospective repair claim."
+      "title": "Establish native macOS verification for the accepted App4 candidate",
+      "reason": "Windows/Linux qualification and both reviews are complete. Native macOS remains required for portable B7 with no established runner; the availability question is pending. Keep the current phase open and preserve all later human/platform/delivery prerequisites."
     }
   ],
   "tracks": [
@@ -297,8 +297,8 @@
       "summary": "Core/live/worktree/hand-over backend is accepted. G3 memory indexing is now scoped in Host after G1/G2+A7 gates; production implementation pending. Portable B7/startup reliability and release remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "App4 source/settings accepted; current declared-workload full-candidate evidence pending.",
-        "design": "Preregistered portable fixture budget, minimal App-only JSON/copy wiring; production and internal concurrency unchanged.",
+        "correctness": "Both complete Windows/Linux App4 rows accepted by independent correctness audit; no required findings. Full portable B7 remains open.",
+        "design": "Both complete rows accepted by independent design audit; assertions/deadlines/internal concurrency unchanged. Declared workload only; historical causes unproved.",
         "report": "reviews/2026-11-19-release-candidate.md"
       },
       "tasks": [
@@ -371,8 +371,8 @@
         {
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
-          "status": "active",
-          "detail": "App4 source/settings gate closed by both audits; effective4/conservative and509discoveryverified,470pinsstable. Reviewed candidate pin then complete2,839/11+71/replays next. Historical default-policy failed runs remain unresolved, latest Linux298/defaultAppaccepted.",
+          "status": "blocked",
+          "detail": "Declared App4 workload accepted on Windows and native Linux: each2839/11, separate71, both replays, stable pins and both final audits. Required native macOS evidence has no established runner. This phase remains open; full B7/freeze/release are not accepted.",
           "phase": "release",
           "evidence": [
             "tracks/B-stable-reopen-acceptance.md",
@@ -386,12 +386,14 @@
           ],
           "requiresGate": "backend",
           "blocker": {
-            "reason": "The earlier Windows initialization counterexample lacks matching paired descriptor facts and an evidence-backed disposition. Current-source native platform acceptance remains incomplete. Monthly Actions exhaustion limits one runner provider, not local verification.",
-            "unblocksWhen": "Obtain an evidence-backed disposition of the Windows counterexample and required scoped execution using available local/native environments or runners. Preserve unresolved platform omissions and do not infer a fix from the existing local pass. GitHub Actions itself need not be restored.",
+            "reason": "Current native macOS qualification cannot run because no Mac or Mac runner is established. Both Windows/Linux App4 rows are accepted; historical initializer/readback/Git/default-App counterexamples and their unproved causes remain retained, not claimed repaired.",
+            "unblocksWhen": "Provide an available native Mac/runner and run the same exact reviewed candidate and complete declared workload/replays/stability checks there. Complete the full B7 evidence/incident disposition before H6; preserve separate manual UI, human/new-person/H10 and release gates. Cross-publishing or older CI cannot supply native macOS evidence.",
             "evidence": [
-              "reviews/2026-11-17-stable-reopen-acceptance.md",
-              "reviews/2026-11-17-standard-cli-replan.md",
-              "reviews/2026-11-17-windows-first-checkpoint.md"
+              "tracks/H-release-candidate.md",
+              "test-workload-profile.md",
+              "reviews/2026-11-19-release-candidate.md",
+              "tracks/B-stable-reopen-acceptance.md",
+              "reviews/2026-11-19-release-readiness.md"
             ]
           }
         },
@@ -1498,6 +1500,42 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both independent audits accept complete Windows/Linux App4 qualification",
+      "detail": "Each platform2839/11, separate71, both keyless replays and stable pins; no required findings. B7 now explicitly blocked on missing native macOS runner/evidence. The current phase does not advance."
+    },
+    {
+      "title": "Both exact-candidate App4 qualifications pass",
+      "detail": "Windows and native Linux each pass2839/11, separate71, both keyless replays and stable pins. Linux evidence is copied and its owned runner stopped. Final two audits are active."
+    },
+    {
+      "title": "Complete native Linux App509 passes",
+      "detail": "App509/0/0 in2.1822minutes with actual4/conservative settings. The original full native qualification continues; Windows whole qualification already passes."
+    },
+    {
+      "title": "Native Linux confirms App4 settings after passing preflight",
+      "detail": "Build0W/E20.29s, separate71/3.7740s and fixture61 pass. Actual App4/conservative header seed983952216 retained; full native qualification is still running."
+    },
+    {
+      "title": "Complete Windows App4 qualification passes",
+      "detail": "All2839/11 suites, separate71, both keyless replays and stable470/1891 pins pass. Linux20231 starts afterward on exact80d9d3b; clean native build20.29s passes."
+    },
+    {
+      "title": "Ten Windows suites complete without a reported failure",
+      "detail": "2543 current cases pass across ten suites. Store296 now runs; replays and final pins remain pending."
+    },
+    {
+      "title": "Complete Windows App509 passes under the declared profile",
+      "detail": "509/0/0 in18.3760minutes, with four-thread/conservative settings verified. Fixture61/Budget246/Checks31 also pass. Full qualification remains in progress."
+    },
+    {
+      "title": "Full App suite confirms effective four-thread profile",
+      "detail": "Build/preflight71/fixture61 pass; actualheaderon[4threads], conservative, seed1591033353. Full result remains pending."
+    },
+    {
+      "title": "Pinned App4 candidate starts complete Windows qualification",
+      "detail": "80d9d3b skipci;2,839 cases plus71/replays/config+effective-setting checks. Prior failures remain explicit; full acceptance pending."
+    },
     {
       "title": "Both audits accept App4 candidate configuration/settings",
       "detail": "Exact copiedJSON/effective4/conservative/509cases and probe verified. Reviewed pin/full qualification next; no historical cause or whole-pass inference."

@@ -88,7 +88,13 @@ with source/output stable; final native evidence audits are closing. A separatel
 App four-collection workload candidate is selected for reproducibility, preserving all cases,
 deadlines and intentional concurrency. Its two-file configuration, copied/effective four-thread/
 conservative settings and unchanged509 discovery pass both audits; pin the reviewed candidate
-for the complete declared-workload qualification next;
+for qualification at80d9d3b. Its complete Windows qualification passes2839/0/0 across eleven suites,
+separate71, both keyless replays and stable470source/1891launch pins. Exact-candidate native Linux
+App4 also passes2839/0/0, separate71, both replays and stable470/1836 pins; its owned runner is
+stopped. Both final combined correctness/design audits accept the declared Windows/Linux
+workload without required findings. Full B7 remains blocked on native macOS evidence with no
+runner established; this phase stays open and no dependent phase starts. Default-profile
+failed runs and causes remain retained; no profile acceptance or historical fix is inferred;
 the cause of the eight earlier Windows failures remains unproved. macOS has no
 established runner and the repository inventory reports zero self-hosted runners.
 No feature-phase advance, B7/freeze/release

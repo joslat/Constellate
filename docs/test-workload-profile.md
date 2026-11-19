@@ -52,5 +52,10 @@ advance the feature phase, or close B7/freeze/release by itself.
 
 Implementation and copied/effective-setting verification pass both source audits. The source
 and output configuration hashes match, all509 cases are discovered, and the runner reports
-four threads with conservative scheduling. Exact-candidate full qualification remains pending.
+four threads with conservative scheduling. Reviewed candidate80d9d3b is pinned/pushed and its
+complete Windows qualification passes2839/0/0 across eleven suites, separate71, both keyless
+replays and stable source/output pins. Exact-candidate native Linux App4 qualification also
+passes the complete protocol. Both final combined correctness/design audits accept the declared
+Windows/Linux workload with no required findings. Native macOS, full B7, native/manual UI,
+new-person/H10, freeze and release acceptance remain pending. No historical cause is proved.
 Evidence is recorded in [the current qualification review](reviews/2026-11-19-release-candidate.md).
