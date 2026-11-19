@@ -508,6 +508,18 @@ public sealed class MemorySearchTests(ITestOutputHelper output)
             while (true)
             {
                 var result = await Owner.RetryMemoryIndexAsync(Ct); Settle();
+                if (result.QueryStatus is { State: HostMemoryState.Failed } status)
+                {
+                    try
+                    {
+                        TestContext.Current.TestOutputHelper?.WriteLine($"Controlled memory setup failure appState={result.State} " +
+                            $"appFailure={result.Failure?.ToString() ?? "none"} hostState={status.State} hostFailure={status.Failure?.ToString() ?? "none"} " +
+                            $"indexedThrough={status.IndexedThrough} observedThrough={status.ObservedThrough?.ToString() ?? "not-reported"} " +
+                            $"observedAtUtcTicks={status.ObservedAt?.UtcTicks.ToString() ?? "not-reported"} pendingSequence={status.PendingSequence?.ToString() ?? "none"} " +
+                            $"loadedFence={through} providerCalls={Volatile.Read(ref Embeddings.Calls)} providerDisposed={Embeddings.Disposed} callerCancelled={Ct.IsCancellationRequested}");
+                    }
+                    catch { /* Diagnostic output must not replace the original assertion. */ }
+                }
                 Assert.NotEqual(HostMemoryState.Failed, result.QueryStatus!.State);
                 if (result.QueryStatus.State == HostMemoryState.CaughtUp && result.QueryStatus.IndexedThrough >= through) return result.QueryStatus;
             }

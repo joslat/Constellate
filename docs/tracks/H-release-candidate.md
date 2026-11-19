@@ -21,7 +21,11 @@ native evidence audits close without findings. The current Windows matrix fails2
 all2838 linked cases: App501/8, ten other suites pass including Store295. Both dependent replays
 were not run. A controlled native cleanup/context regression now has genuine RED→GREEN, with
 App38 and Windows/Linux Store296 passing. Both final audits accept the two-file repair at
-component scope; reviewed commit/exact candidate qualification follow. Preserve
+component scope; reviewed commit3df831e is pushed. Its exact Windows qualification completes
+2838/1/0 across2839 linked cases: one App memory setup failure, ten other suites pass. Dependent
+replays were not run. The fixed-facts diagnostic passes isolated1/Memory18 and one bounded56-case
+pool without reproducing the setup failure; both audits accept diagnostic/component scope only.
+Stop Windows logging-only expansion and qualify the current native Linux row. Preserve
 the earlier failed originals separately; macOS/whole B7/freeze/release remain open.
 These scoped passes leave Windows RC1/RC2
 failed, RC2 replays unrun and whole-workload repeatability/macOS/B7/release acceptance open.

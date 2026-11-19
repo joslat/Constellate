@@ -854,3 +854,78 @@ They accept the bounded two-file repair after the genuine regression RED→GREEN
 Store components. Native evidence is d925b94 plus the reviewed two-file patch, not a new committed
 whole-matrix pass. Commit/qualify the exact repaired source next. Preserve every original Windows
 failure and its unproved cause, current Linux baseline, missing macOS/full B7/freeze/release duties.
+
+The reviewed seven-path increment is committed/pushed as
+3df831e1e28ab08a14a073be3e4432622fe72c65 with skipci. Root61961 now qualifies that exact
+candidate on Windows. Protocol0A2F8066589DB529F9189785493A95602D6432D2A02F969654DA3A09EF385C41
+retains the complete prior eleven-suite/preflight/replay/pin protocol, with expected2839 after
+the one added regression, a fresh rc4-windows-v1 evidence folder and normal console logging
+for individual progress. No worker/deadline change or global resource observer is selected.
+This follows a measured production lifetime defect and reviewed repair, rather than a logging-
+only retry. All results and final source/output stability remain pending. Keep HEAD/product
+source fixed during this exact candidate qualification; progress docs may update independently.
+
+The exact3df831e Windows run passes build0W/E36.41s and the separate71 preflight in24.3212s.
+Discovery confirms all2839 current cases/eleven suites. Fixture61 passes and the complete App509
+is running with individual progress retained. No full/causal/platform acceptance is inferred
+from those partial results; all later suites/replays/final pins remain required.
+
+The active3df831e App suite reports a new setup counterexample in
+MemorySearchTests.HeldSearchKeepsUiResponsiveAndWindowAndOwnerCloseJoinOriginalBeforeGeneratorDisposal:
+Fixture.CatchUp observes actual Failed atline511 before the held-search scenario starts. The
+underlying index failure category is not reported in the current log. This is distinct from the
+previous eight App counterexamples; no common cause, native-Git attribution or resource-pressure
+claim is made. The original full workload/source remain unchanged. Read-only diagnosis follows
+the existing Host memory status/failure path before any bounded post-run instrumentation.
+
+The current App suite completes508passed/1failed/0skipped; the one failure is the retained
+memory CatchUp setup case. All other completed suites pass, and Store296 is the final active
+suite. Existing typed App/Host status and numeric sequence/provider facts can be printed before
+the unchanged fixture assertion without exposing IDs, text, paths or raw exceptions. Prepare
+that one failure-only diagnostic after the original settles; preserve the guarded Ask/held-index
+fixture behavior, existing waits and provider call counts. No broader API/production change or
+logging-only whole Windows retry is selected from this counterexample.
+
+Root61961 is TERMINAL1/released:2838passed/1failed/0skipped of all2839 unique linked cases in
+eleven suites. App508/1 is the sole failed suite; ten others pass. Separate preflight71 remains
+excluded, and both dependent Windows replays were not run. Result
+2F97BC551830A5C5EE16A03F7986C2EE02B0AE6854985C04F7B18851D438F09A; complete accounting
+A16CE7159B3156D23084F6782922EC9F39CF6EECEBB518E57B993F46B718244E;
+469 source pins1D8F31EA…F743 and launch pins9AA14600605EF502BE73BC6059E7E8DAF1D059448A58788AA37DBA93C876DA61
+remain unchanged. The protocol runs08:35:55–09:04:12Z. Root91828 accounting terminates0.
+The exact original remains failed; no full-candidate pass is synthesized from components.
+
+Preserve the accepted App fixture changes in stashb2b86e3650655691c85430989dcbeaa86392d4b8,
+start clean track/rc4-memory-diagnostics at3df831e and freeze the one-file diagnostic as
+8EE9CC781587A7E26194BCA51DA0D510B6F2AE1A09AF587B7A74BC00F091F0BC. MemorySearchTests source
+7FDDB9B5D8B81D48EA5377C4CC4496E25A2FD9DFF4F7C2A209C410BEBD500032 adds only12 lines: on
+Host Failed, print existing fixed App/Host enum, sequence/fence/time/provider/cancellation facts
+before the unchanged assertion. Logger errors are contained; no IDs/words/paths/raw exceptions,
+new retries/waits/provider calls or production edits. Root33233 now runs the exact failed case
+with that diagnostic. A quiet pass cannot identify the original setup cause or authorize a
+logging-only whole Windows retry; retain that uncertainty explicitly.
+
+The exact diagnostic case passes1/0/0 in8.6092s, build0W/E16.07s. Result
+7699DD541F071DB4ADBECE5AEB96F089BAC5AF5D16398C24B36B4B77E5C44F25; TRX
+1B26D0F673E5B409569347E3AC7AB602CE64249510342A6649FB95AEAA509D17. The complete current
+Memory18 group then passes18/0/0 in2.1172min, build0W/E12.64s. Result
+D3779EC29BA7D6048ADCB0AC5C6E93B7EB08D6A01D064B962135048E36CDDDF0; TRX
+E7C083D6631807CEBA5884E53273046C78F78EB128F3BC160A2D4F231F29A226. Both runs retain469
+source pins641CDEF4F17BD5D6EB776B3DDDA2DDFF4377F71A4E1B2F2735D4A780AE2419FB. Both source/
+component audits close with no required findings; quiet setup supplies no original failure category.
+
+Root36166 now runs one predeclared56-case cross-collection pool: current Memory18 plus all38
+parameter rows from the earlier eight App failure families. This holds source, worker policy
+and deadlines unchanged and adds no build/retry/provider behavior. It is a bounded startup-overlap
+contrast using the fixed diagnostic, not another whole Windows workload or causal proof. Its
+exact selection/result multiset and source stability will be retained; a green pool cannot
+reclassify the original full run or authorize a logging-only full retry.
+
+Root36166 terminates0:56/0/0 in2.5925min. Result
+46D019745EB768F4BE84BEE7819F12F0189987DCFEA5C7DF3AC69E5EFC4F5710; TRX
+604E6C7079D900B5A80CE805B2EBD1BAF93F7DA642BB2BA176F77ECA06D49E5E;
+469 before/after pins remain641CDEF4…19FB. This quiet bounded pool supplies no setup failure
+category and no proof of native-process/provider overlap or historical cause. End this exposure
+experiment; do not automatically widen to another full Windows logging retry. Both final
+diagnostic/component audits remain closed. Commit the reviewed observation/current scoped
+evidence and continue eligible exact-source native Linux qualification inside this same matrix.

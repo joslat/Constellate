@@ -75,7 +75,14 @@ ten suites pass, including Store295, while App is501/8. Both dependent Windows r
 not run;469 source/output pins remain stable. The next bounded step directly tests a native
 process's cancellation/cleanup under a held caller context now has genuine RED→GREEN. Both
 audits accept its narrow two-file context-free-await repair after App38, Windows Store296 and
-native Linux Store296 pass. Commit the reviewed repair, then qualify its exact candidate;
+native Linux Store296 pass. It is committed/pushed at3df831e with skipci; its exact complete
+Windows qualification completes2838passed/1failed/0skipped across all2839 linked cases. App508/1
+has one memory-index catch-up setup failure; ten other suites pass. Both dependent replays were
+not run, source/output stay stable. A one-file failure-only diagnostic now exercises that exact
+memory case and Memory18 pass with that diagnostic. One declared56-case cross-family pool
+also passes without reproducing the setup failure. Both audits accept only the diagnostic/
+component scope; retain the cause as unproved and stop widening Windows logging trials.
+Commit that reviewed observation and qualify the current native Linux row next;
 the cause of the eight earlier Windows failures remains unproved. macOS has no
 established runner and the repository inventory reports zero self-hosted runners.
 No feature-phase advance, B7/freeze/release
