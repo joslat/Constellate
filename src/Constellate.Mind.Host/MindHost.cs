@@ -20,19 +20,22 @@ namespace Constellate.Mind.Host;
 public sealed class MindHost : IAsyncDisposable
 {
     private readonly WebApplication _application;
+    private readonly object closeSync = new();
+    private Task? close;
     public Uri Address { get; }
     public ComposerService Composer { get; }
     public EnteredResetBalanceService ResetBalances { get; }
     public HandoffService? Handoffs { get; }
+    public HostInteractionMemory? Memory { get; }
     private readonly EvidenceReadObservations evidenceReads;
     private readonly ClaudeSubagentObservations subagents;
     private readonly WorktreeObservations worktrees;
     /// <summary>Bounded historical MCP response construction facts; no client-receipt or durable-replay claim.</summary>
     public EvidenceReadSnapshot EvidenceReads => evidenceReads.Snapshot();
 
-    private MindHost(WebApplication application, Uri address, ComposerService composer, EnteredResetBalanceService resetBalances, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents, WorktreeObservations worktrees, HandoffService? handoffs)
+    private MindHost(WebApplication application, Uri address, ComposerService composer, EnteredResetBalanceService resetBalances, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents, WorktreeObservations worktrees, HandoffService? handoffs, HostInteractionMemory? memory)
     {
-        _application = application; Address = address; Composer = composer; ResetBalances = resetBalances; this.evidenceReads = evidenceReads; this.subagents = subagents; this.worktrees = worktrees; Handoffs = handoffs;
+        _application = application; Address = address; Composer = composer; ResetBalances = resetBalances; this.evidenceReads = evidenceReads; this.subagents = subagents; this.worktrees = worktrees; Handoffs = handoffs; Memory = memory;
     }
 
     public static async Task<MindHost> StartAsync(IMindStore store, MindHostOptions options, CancellationToken ct = default)
@@ -158,17 +161,24 @@ public sealed class MindHost : IAsyncDisposable
         app.MapPost("/projects/{project}/remember", async (string project, HttpContext context) =>
             Results.Json(await helpers.RememberAsync(Caller(context.User), project, WireInput.Parse(await BodyAsync(context)), context.RequestAborted), statusCode: 202));
         app.MapMcp("/mcp");
+        HostInteractionMemory? memory = null;
         try
         {
             await app.StartAsync(ct);
             var addresses = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
+            memory = options.Memory is null ? null : new HostInteractionMemory(store, options.Workspace, options.Memory);
+            ct.ThrowIfCancellationRequested();
             return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace, options.ComposerHarness),
-                new EnteredResetBalanceService(store, options.Workspace), evidenceReads, subagents, worktrees, handoffs);
+                new EnteredResetBalanceService(store, options.Workspace), evidenceReads, subagents, worktrees, handoffs, memory);
         }
         catch
         {
             try { if (handoffs is not null) await handoffs.DisposeAsync(); }
-            finally { await app.DisposeAsync(); }
+            finally
+            {
+                try { await app.DisposeAsync(); }
+                finally { if (memory is not null) await memory.CloseAsync(); }
+            }
             throw;
         }
     }
@@ -214,13 +224,31 @@ public sealed class MindHost : IAsyncDisposable
         await context.Response.WriteAsJsonAsync(new { error = new MindStoreException(error, "Request failed.").Code }, context.RequestAborted);
     }
 
-    public async ValueTask DisposeAsync()
+    public ValueTask DisposeAsync()
     {
-        try { if (Handoffs is not null) await Handoffs.DisposeAsync(); }
-        finally
+        lock (closeSync)
         {
-            try { await _application.StopAsync(); }
-            finally { await _application.DisposeAsync(); }
+            if (close is null)
+            {
+                var published = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                close = Task.Run(async () =>
+                {
+                    await published.Task.ConfigureAwait(false);
+                    var memoryClose = Memory?.CloseAsync();
+                    try { if (Handoffs is not null) await Handoffs.DisposeAsync(); }
+                    finally
+                    {
+                        try
+                        {
+                            try { await _application.StopAsync(); }
+                            finally { await _application.DisposeAsync(); }
+                        }
+                        finally { if (memoryClose is not null) await memoryClose.ConfigureAwait(false); }
+                    }
+                });
+                published.SetResult();
+            }
+            return new(close);
         }
     }
 }

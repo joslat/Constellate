@@ -19,7 +19,7 @@ two current Store cases, clean build/replay,433 stable pins and both final indep
 flowchart LR
     Accepted[Budget phase accepted:95e3c08] --> Foundation[G1/G2:foundation accepted,47 and actual bge]
     Foundation --> A7[A7:same-store capability accepted]
-    A7 --> G3[G3:permitted Interaction indexing]
+    A7 --> G3[G3:Host indexing accepted,355/47]
     Foundation --> G3
     G3 --> Search[G4/D8:source-backed Ask the mind]
     Search --> Exit[Memory integration and two final reviews]
@@ -28,10 +28,12 @@ flowchart LR
 
 Remove the artificial G1→G2 serial edge: published-package compatibility and provider admission
 are independent parts of the same first foundation package. Both now pass together before dependent
-work starts. A7 also passes the all-three-query/removal/rebuild capability gate; G3 Host indexing
-is next after that reviewed commit/push. Existing local bge-m3 is verified for two bounded source-selection questions with exact
+work starts. A7 also passes the all-three-query/removal/rebuild capability gate and is pushed at
+2b05add. G3 Host indexing is accepted after focused11, current fullHost355/G47, clean integrated
+build/authored replay,436 stable pins and both final audits. G4/D8 source-backed App search is next.
+Existing local bge-m3 is verified for two bounded source-selection questions with exact
 canonical provenance, unchanged ledger bytes and positive cleanup. This is not general recall
-quality. Production Host indexing/UI and later Presence implementation are not active yet.
+quality. Presence remains inactive until the whole memory phase passes.
 
 ## Accepted worktree phase
 

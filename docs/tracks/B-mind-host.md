@@ -2,12 +2,13 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
-Status: B7's first non-destructive initialization/configuration source slice is active in the live phase.
-Its B5/C2/C13 prerequisites and backend gate are verified; C7 provider quota is not a B7 dependency.
-Reviewed/integrated Mind6 and Host84 tests, real HTTP/MCP/Relate integration, scoped
-session bridge and per-connection protocol-metadata correction. Actual SDK catalogue/readiness
-and no-model recording verify; actual model tool execution and complete human-approved live loop
-remain open. Use the existing track/mind-host worktree.
+Status: core host, actual first live loop, worktree and hand-over backends are accepted in their
+recorded scopes. Full portable B7/startup repeatability remains open. After G1/G2+A7 through2b05add,
+[G3 Host memory indexing](B-memory-indexing.md) is accepted after current Host355/G47/build/replay
+and both final audits; production App search is next G4/D8.
+Current package defaults memory off and keeps model work outside ledger approval. Use the existing
+Host worktree on track/interaction-memory-host, preserving its old branch/evidence. Earlier full
+and focused test counts remain tied to their recorded source, not a new whole-host claim.
 Follow [execution-rules.md](../execution-rules.md), including independent correctness/design review,
 and use [track-increments.md](../track-increments.md) to bound the active milestone slice.
 

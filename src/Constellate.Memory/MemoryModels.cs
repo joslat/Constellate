@@ -35,7 +35,15 @@ public sealed record MemoryTurn([property: JsonRequired] string InteractionId, [
     [property: JsonRequired] string SourceId, [property: JsonRequired] long Sequence,
     [property: JsonRequired] string ReceiptId, [property: JsonRequired] SceneKind Kind,
     [property: JsonRequired] HarnessId Harness, [property: JsonRequired] Observed How,
-    [property: JsonRequired] DateTimeOffset EventAt);
+    [property: JsonRequired] DateTimeOffset EventAt)
+{
+    /// <summary>Extracts eligible facts; the caller must establish canonical ledger authority.</summary>
+    public static MemoryTurn? FromCanonical(RecordedEvent recorded, string workspace) =>
+        MemoryMetadata.Source(recorded, workspace);
+
+    /// <summary>Compares the full first capture, including original reported timestamp offsets.</summary>
+    public bool HasSameCanonicalSource(MemoryTurn other) => MemoryMetadata.SameCanonicalSource(this, other);
+}
 public sealed record MemoryMatch(MemoryTurn Source, double Similarity);
 
 internal sealed record MessageProvenance([property: JsonRequired] int Format, [property: JsonRequired] MemoryTurn Source,

@@ -45,6 +45,8 @@ public sealed record MindHostOptions(string Workspace, IReadOnlyList<SourceRegis
     /// <summary>Trusted existing owner's ordinary Git home; this does not attest the injected store's OS lease/path.</summary>
     public string? WorktreeHome { get; init; }
     public HandoffConfiguration? Handoff { get; init; }
+    /// <summary>Opt-in in-process memory. The trusted owner supplies the driver of this bound ledger.</summary>
+    public HostMemoryOptions? Memory { get; init; }
 
     internal void Validate()
     {
