@@ -9,6 +9,12 @@ workload without required findings. Native macOS has no established runner and b
 remaining portable qualification; this phase stays open. Historical Windows causes, whole B7,
 native/manual UI, new-person/H10, freeze and release remain open.
 
+20 November recovery amendment: native macOS remains blocked because the user confirms no Mac
+runner is available. The independently reviewed [A9 snapshot capability](A-release-snapshot-capability.md)
+may proceed inside this qualification phase. This is an explicit change to A9's former freeze edge,
+not phase acceptance or permission to produce final H4/H5/H10 artifacts. See the
+[recovery decision](../reviews/2026-11-20-build-resumption.md).
+
 ## Retained qualification history
 
 The earlier Windows qualification of reviewed/pushed test stabilization at
@@ -40,7 +46,7 @@ Stop Windows logging-only expansion. Reviewed diagnostic298b7c7 is pushed and it
 exact2839-case native Linux qualification passes with both replays/stable pins; final evidence
 audits close. The separately selected [App4 candidate workload](../test-workload-profile.md)
 preserves coverage/concurrency requirements. Both configuration/settings audits close. Reviewed
-candidate80d9d3b is pushed and its complete declared-profile Windows qualification is running;
+candidate80d9d3b was pushed and its complete declared-profile qualifications subsequently passed;
 it is not a historical failure repair. Preserve
 the earlier failed originals separately; macOS/whole B7/freeze/release remain open.
 These scoped passes leave Windows RC1/RC2

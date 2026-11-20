@@ -12,7 +12,7 @@ explain or repair any historical failure.
 | Store | Existing enabled policy | Existing4 | Existing policy |
 | Other suites | Existing policy | Existing policy | Existing policy |
 
-App currently inherits xUnit3.2.2's hardware-derived maximum. Separate App collections can
+Before this profile, App inherited xUnit3.2.2's hardware-derived maximum. Separate App collections can
 each start independent Relate, HTTP, Git and build owners. That framework scheduling choice
 is not a product requirement to operate one App workspace per logical processor. The current
 product scope is one loaded workspace; supported parallel sessions/worktrees and intentional

@@ -6,6 +6,24 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**20 November recovery:** main is intact at documentation commit a0b1f7b; qualified source80d9d3b
+has accepted complete Windows/native-Linux App4 runs, each2839/0/0 across eleven suites plus
+separate71 and both keyless replays. The saved runs are terminal; the owned Linux runner is stopped.
+No lingering project build/test process was found in the bounded recovery inventory. The user's
+reported Codex-panel freeze has no established cause; it is distinct from those completed runs.
+
+Recovery began with the goal controller blocked; the user resumed the existing goal and its
+controller now reports active. The user confirms no Mac runner is available. Full portable
+B7/native macOS and H6 remain blocked. A reviewed scheduling correction advances only **A9
+snapshot capability** into the existing qualification phase; final H4/H5/H6/H10/freeze/release gates
+stay unchanged. A9 now passes its bounded capability checks on Windows/Linux and both final
+reviews. Current Windows Store299 is298/1/0 due to the retained native readback timeout; native
+Linux299 and both replay pairs pass. The next sole package is the A8 readback-observation
+extension in this same qualification phase. See [recovery findings](reviews/2026-11-20-build-resumption.md),
+[A9](tracks/A-release-snapshot-capability.md) and [the A8 follow-up](tracks/A-readback-exit-observation.md).
+
+## Accepted milestones and retained qualification history
+
 **The recorded loop, first live loop, minimal sub-agent/worktree phases and bounded second-harness phase are accepted on current Windows/headless scope.**
 The bounded budgets/hand-over phase is accepted/pushed at95e3c08. Same-store memory is now also
 accepted on bounded Windows/headless scope after both final audits.
@@ -94,11 +112,11 @@ App4 also passes2839/0/0, separate71, both replays and stable470/1836 pins; its 
 stopped. Both final combined correctness/design audits accept the declared Windows/Linux
 workload without required findings. Full B7 remains blocked on native macOS evidence with no
 runner established; this phase stays open and no dependent phase starts. Default-profile
-failed runs and causes remain retained; no profile acceptance or historical fix is inferred;
+failed runs and causes remain retained; no default-policy acceptance or historical fix is inferred;
 the cause of the eight earlier Windows failures remains unproved. macOS has no
 established runner and the repository inventory reports zero self-hosted runners.
 No feature-phase advance, B7/freeze/release
-acceptance, deadline/worker change or whole-Windows logging retry is selected.
+acceptance, further deadline/worker change or whole-Windows logging retry is selected.
 See [the RC1/RC2 review](reviews/2026-11-19-release-candidate.md).
 No original cause is claimed fixed by a diagnostic pass. The failed Linux original is retained; no macOS runner is
 established. Qualification scope remains distinct from formal feature freeze/full B7/release

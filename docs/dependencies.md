@@ -7,6 +7,20 @@ require each delivery phase to pass its exit gate before dependent work starts.
 
 ## Accepted memory phase
 
+### 20 November recovery scheduling correction
+
+The Windows/Linux App4 qualifications and both reviews are complete at80d9d3b. Missing native
+macOS evidence still blocks full portable B7/H6; the user confirms no Mac runner is available.
+It does not invalidate the accepted source or require redoing completed feature phases.
+
+Under the standing delegation and both independent recovery reviews, advance **only A9's reusable
+snapshot capability** into the existing qualification phase. Replace its freeze gate with the
+accepted Presence gate; retain A5 as its technical predecessor. The bounded
+[Store brief](tracks/A-release-snapshot-capability.md) uses isolated authored inputs and the pinned
+engine. It does not create H4's final snapshot, freeze a release recording, start H5 packaging or
+waive native macOS. H4/H5/H6/H10 and formal freeze/release retain their existing gates.
+This is the sole active implementation package; reviews and affected integration follow it.
+
 The bounded budgets/hand-over phase is accepted and pushed at95e3c08. Both final D7 audits,
 current full App445, clean solution build/authored replay and423 stable pins pass. Earlier
 unproved setup failures and Copilot/portable/native/manual/release obligations remain explicit.
@@ -194,7 +208,8 @@ and evidence; planned tasks instead explain their predecessors and delivery phas
 | B8 / C8 / D6 / E6 | Different checks on the same real checkpoint story | C14 and B10, then C15 capture and the four-session Claude run |
 | B7: full portable startup/reopen | Current native platform proof and retained incident disposition | B10 functional Windows evidence, then portable release verification before H6 |
 | C10-C12 | Add orchestration, worktrees and another harness | Each previous delivery phase passes first |
-| A9 / H4-H8 | Turn the frozen product into a reproducible release | Feature freeze and the release prerequisites |
+| A9 capability | Verify the reusable pinned-engine snapshot route inside qualification | A5 and accepted Presence; explicit20November recovery amendment |
+| H4-H8 final artifacts | Turn the frozen product into a reproducible release | Feature freeze and the release prerequisites |
 
 Keep one active implementation package. C14 advances the current phase using installed,
 logged-in standard-model CLIs and existing accepted Host/Relate/stdio transport. Its isolated
@@ -238,8 +253,10 @@ flowchart TD
     Second --> Handover[F5/F6/B9: budgets and hand-over]
     Handover --> Memory[G/A7/D8: same-store memory]
     Memory --> Presence[D11: Presence]
+    Presence --> Snapshot[A9: reusable snapshot capability in qualification]
     Presence --> Freeze[Freeze: 4 December]
-    Freeze --> Release[A9/H: snapshot, packages, clean-user replay, submission]
+    Snapshot --> Release[H: final snapshot, packages, clean-user replay, submission]
+    Freeze --> Release
     Portable --> Release
     Harness --> Release
 ```

@@ -36,14 +36,14 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "0a55e46230cdde4eeae64f4313f2372dfc44d11515027bf81e667a007aa0952f",
-  "updatedAt": "2026-11-19T10:30:27.9790055+00:00",
+  "sourceFingerprint": "d11d0b4da908dab604bcef39b710a826e8a975308d2a3c7f366376e074b14ca7",
+  "updatedAt": "2026-11-20T21:22:00.4218798+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Windows/Linux App4 qualification accepted; native macOS verification needs a runner.",
-  "summary": "Both independent audits accept exact80d9d3b/App4-v1 on Windowsx64 and native Linuxamd64: each2839/0/0 across11 linked suites, separate71, both keyless replays and stable source/output pins. No required findings. Full portable B7 remains blocked on native macOS evidence with no established runner; the current phase stays open. Historical default-policy causes remain unproved. Native/manual UI, new-person/H10, snapshot/packages/assets, freeze and release are still unaccepted.",
+  "headline": "A9 snapshot capability accepted; Windows native readback diagnostics are the next active package.",
+  "summary": "Goal is active and development resumed. Both reviews accept only the new A9 capability: snapshot3 pass on Windows/Linux, Linux Store299/0/0, both public replay pairs pass, and a Windows bundle is read unchanged on Linux. Windows Store remains298/1/0 with its original native Markdown timeout preserved; no full regression/reliability repair is claimed. A8 now extends the existing readback observation with a small measured-timing diagnostic. No Mac runner is available; full B7/frozen artifacts/release remain gated. Panel-freeze cause is unproved.",
   "goal": {
     "status": "active",
-    "controllerStatus": "blocked",
+    "controllerStatus": "active",
     "text": "Deliver tracks A-H autonomously; qualify standard-model CLIs, complete the first live story on Claude Code, preserve full reviews and delivery evidence.",
     "rules": "execution-rules.md",
     "authority": "build-authority.md"
@@ -177,21 +177,26 @@
   ],
   "next": [
     {
+      "task": "A8",
+      "title": "Implement the minimal readback-exit observation",
+      "reason": "A9 bounded capability is accepted, while Windows Store298/1 remains required/open. Observe first-line timing/counts without changing timeout, output, native owner or zero-exit assertion; one declared pool, no quiet-retry ladder."
+    },
+    {
       "task": "B7",
-      "title": "Establish native macOS verification for the accepted App4 candidate",
-      "reason": "Windows/Linux qualification and both reviews are complete. Native macOS remains required for portable B7 with no established runner; the availability question is pending. Keep the current phase open and preserve all later human/platform/delivery prerequisites."
+      "title": "Native macOS verification remains blocked",
+      "reason": "User confirms no Mac runner. Keep the platform requirement and original failures visible while independent A9 qualification proceeds."
     }
   ],
   "tracks": [
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Core/live/worktree/hand-over and A7 same-store capability are accepted in recorded scopes. A7 current2/build/replay/433pins and both final audits pass; production unchanged. Release snapshot/portable/repeatability remain.",
+      "summary": "A9 bounded snapshot capability accepted on Windows/Linux with both final reviews. Current Windows Store299 remains298/1/0; native readback cause unproved. A8 observation extension is the sole next package; whole Track A/phase/release stay open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "A7 accepted after both final audits:2unique current Store cases,clean solution build,authored replay and433 stablepins; all3 headline witnesses/heads/canonical bytes unchanged through removal/rebuild.",
-        "design": "One focused test reuses unchanged G adapter/fixtures and caller driver/process; controlled vectors,scoped projection removal,borrowed lifetime and owned cleanup are explicit. No production/framework/model changes.",
-        "report": "reviews/2026-11-19-memory-coexistence.md"
+        "correctness": "A9 bounded capability accepted with no required findings; Windows Store298/1 is explicitly not accepted. A8 extension reviews pending.",
+        "design": "A9 test-only reuse/interop/claims accepted; no production/API/framework changes. New A8 observation package is separate; phase stays open.",
+        "report": "reviews/2026-11-20-build-resumption.md"
       },
       "tasks": [
         {
@@ -288,11 +293,15 @@
         },
         {
           "id": "A8",
-          "title": "Implement bounded native crash diagnostics",
-          "status": "done",
-          "detail": "Reviewed startup facts integrateb31e5b9; Root and Windows CI Store64 pass. Nine XML projection cases pass. CI504e433 actually confirms CDB attached with no second-chance AV observed; startup exit is not reported. Native incident cause remains unresolved; this completes bounded diagnostics only.",
-          "phase": "live",
-          "evidence": [],
+          "title": "Extend bounded native crash/readback diagnostics",
+          "status": "active",
+          "detail": "Earlier crash-capture diagnostics remain accepted.20November extension: observe first complete stdout line and count at failure for the retained native readback20s timeout, preserving exact query/output/exit/deadline/cleanup. Controlled checks, one affected pool and final reviews pending; no reliability fix claim.",
+          "phase": "release",
+          "evidence": [
+            "tracks/A-readback-exit-observation.md",
+            "reviews/2026-11-20-build-resumption.md",
+            "reviews/2026-11-16-relate-native-readback.md"
+          ],
           "dependsOn": [
             "A1",
             "A3"
@@ -301,14 +310,17 @@
         {
           "id": "A9",
           "title": "Support the release snapshot on the pinned store",
-          "status": "planned",
-          "detail": "Release-stage snapshot creation/validation capability for H4; this is not a prerequisite for core host implementation.",
+          "status": "done",
+          "detail": "Bounded A9 capability accepted by both final reviews: all3 new cases pass Windows/Linux; Linux Store299 passes; both replay pairs and Windows-bundle→Linux inspection pass. Windows Store298/1 remains failed/open with unchanged Markdown native timeout. No final H4/freeze/B7/whole-track acceptance.",
           "phase": "release",
-          "evidence": [],
+          "evidence": [
+            "tracks/A-release-snapshot-capability.md",
+            "reviews/2026-11-20-build-resumption.md"
+          ],
           "dependsOn": [
             "A5"
           ],
-          "requiresGate": "freeze"
+          "requiresGate": "presence"
         },
         {
           "id": "A10",
@@ -422,14 +434,15 @@
           ],
           "requiresGate": "backend",
           "blocker": {
-            "reason": "Current native macOS qualification cannot run because no Mac or Mac runner is established. Both Windows/Linux App4 rows are accepted; historical initializer/readback/Git/default-App counterexamples and their unproved causes remain retained, not claimed repaired.",
+            "reason": "The user confirms no Mac runner is available for required current native macOS qualification. Windows/Linux App4 rows are accepted. Full portable B7/H6 remain open; historical counterexample causes remain unproved.",
             "unblocksWhen": "Provide an available native Mac/runner and run the same exact reviewed candidate and complete declared workload/replays/stability checks there. Complete the full B7 evidence/incident disposition before H6; preserve separate manual UI, human/new-person/H10 and release gates. Cross-publishing or older CI cannot supply native macOS evidence.",
             "evidence": [
               "tracks/H-release-candidate.md",
               "test-workload-profile.md",
               "reviews/2026-11-19-release-candidate.md",
               "tracks/B-stable-reopen-acceptance.md",
-              "reviews/2026-11-19-release-readiness.md"
+              "reviews/2026-11-19-release-readiness.md",
+              "reviews/2026-11-20-build-resumption.md"
             ]
           }
         },
@@ -1536,6 +1549,34 @@
     }
   ],
   "activity": [
+    {
+      "title": "A9 accepted at bounded capability scope; native regression stays open",
+      "detail": "Both final reviews accept snapshot3 on Windows/Linux, Linux299, both replay pairs and unchanged Windows-bundle Linux inspection. Windows Store298/1 is retained. A8 diagnostic extension is now the sole active package; no phase advance."
+    },
+    {
+      "title": "Original Windows Store run preserved298/1/0",
+      "detail": "All299 linked cases complete; all3 new snapshot tests pass. One unchanged native readback times out with positive cleanup. Native Linux starts afterward; no retry/cap change or synthesized full pass."
+    },
+    {
+      "title": "Full Store regression exposes a retained readback recurrence",
+      "detail": "Unchanged exact-words Markdown readback cancels at20s after one row; original child is reaped/cleanup joins. Snapshot focused3 remain green. Original suite continues; no retry or policy change."
+    },
+    {
+      "title": "Both A9 source reviews pass without required findings",
+      "detail": "Frozen test-only source and focused3 accepted. Current Store299 continues; Linux and replay evidence remain pending for the same reviews."
+    },
+    {
+      "title": "Resumed build passes its three new snapshot checks",
+      "detail": "Actual pinned-engine clone/read-only bundle/restore, existing-target refusal and invalid-source/sentinel checks pass3/0/0 on Windows. Full Store299 now runs; final reviews active."
+    },
+    {
+      "title": "Existing delivery goal resumed",
+      "detail": "Controller now reports active; saved objective unchanged. A9 implementation continues. Bounded app logs show WebSocket/auth-related errors but establish no panel-freeze cause. No app/account/cache changes."
+    },
+    {
+      "title": "Recovered saved checkpoint and resumed one bounded package",
+      "detail": "Main/evidence intact; no lingering project build/test process, runner stopped. Both recovery reviews support A9 capability-only gate amendment. Panel cause unproved; native Mac unavailable. No final phase/release acceptance."
+    },
     {
       "title": "Both independent audits accept complete Windows/Linux App4 qualification",
       "detail": "Each platform2839/11, separate71, both keyless replays and stable pins; no required findings. B7 now explicitly blocked on missing native macOS runner/evidence. The current phase does not advance."

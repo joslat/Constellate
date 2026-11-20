@@ -50,6 +50,11 @@ unobserved live behavior was measured.
    and verified release checksums; an inspectable snapshot made with relate clone; and a replay
    runnable by a new person from one documented command. Verify available platforms and report
    those that could not run. Do not describe configured CI as a successful platform build.
+
+   The20November recovery amendment permits A9's reusable snapshot **capability validation**
+   before freeze, within qualification. It creates only isolated test outputs; H4's final curated
+   snapshot and these release artifacts keep their freeze/H10 prerequisites. See
+   [the A9 brief](A-release-snapshot-capability.md).
 5. Prepare the video from deterministic replay, captions, thumbnail and Devpost text. Supply the
    hackathon-template README facts and reuse disclosure to the end-of-day coordinator. Assemble
    verified release/submission artifacts and authorized delivery steps ahead of 10 December.
