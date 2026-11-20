@@ -6,6 +6,88 @@ namespace Constellate.Store.Relate.Tests;
 // Controlled original-task settlement only. No Process, Relate, debugger, Git, store or source fixture.
 public sealed class ReadbackTimeoutDiagnosticsTests
 {
+    [Fact]
+    public async Task FirstLfTerminatedLineIsObservedWhileTheOneReaderStillWaitsForEofAndAllTextIsPreserved()
+    {
+        string[] chunks = ["first\r", "\n{\"json\":\"星 \uD83C", "\uDF0C\"}\r", "\nfinal Ω without terminator"];
+        var expected = string.Concat(chunks);
+        using var reader = new HeldOutputReader(chunks);
+        var clockCalls = 0;
+        var observation = new StoreBehaviorTests.ReadbackOutputObservation(() => { clockCalls++; return 37; });
+        var original = StoreBehaviorTests.ReadObservedOutputAsync(reader, observation);
+        string captured;
+        try
+        {
+            await reader.EofEntered.Task;
+            Assert.False(original.IsCompleted);
+            var beforeCleanup = observation.Snapshot();
+            Assert.Equal(37, beforeCleanup.FirstLfTerminatedLineMs);
+            Assert.Equal(expected.Length, beforeCleanup.Characters);
+            Assert.Equal(1, clockCalls);
+            Assert.Equal(chunks.Length + 1, reader.ReadCalls);
+        }
+        finally
+        {
+            reader.ReleaseEof.TrySetResult();
+            captured = await original;
+        }
+        Assert.Equal(expected, captured); // CRLF, Unicode and the final unterminated text remain exact.
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("unfinished Ω\r🌌")]
+    public async Task OutputWithoutACompleteLfLineKeepsItsTimeUnknownEvenAfterEof(string text)
+    {
+        using var reader = new HeldOutputReader(text.Length == 0 ? [] : [text]);
+        var observation = new StoreBehaviorTests.ReadbackOutputObservation(() => throw new InvalidOperationException("must_not_sample"));
+        var original = StoreBehaviorTests.ReadObservedOutputAsync(reader, observation);
+        string captured;
+        try
+        {
+            await reader.EofEntered.Task;
+            Assert.False(original.IsCompleted);
+            Assert.Null(observation.Snapshot().FirstLfTerminatedLineMs);
+            Assert.Equal(text.Length, observation.Snapshot().Characters);
+        }
+        finally
+        {
+            reader.ReleaseEof.TrySetResult();
+            captured = await original;
+        }
+        Assert.Equal(text, captured);
+        Assert.Null(observation.Snapshot().FirstLfTerminatedLineMs);
+    }
+
+    [Fact]
+    public async Task FailedTimestampObservationCannotReplaceTheOriginalReaderFailureOrInventALaterTime()
+    {
+        var failure = new IOException("original controlled reader failure");
+        using var reader = new HeldOutputReader(["first\n", "second\r\n尾"], failure);
+        var clockCalls = 0;
+        var observation = new StoreBehaviorTests.ReadbackOutputObservation(() =>
+        {
+            clockCalls++;
+            throw new IOException("controlled observation failure");
+        });
+        var original = StoreBehaviorTests.ReadObservedOutputAsync(reader, observation);
+        Exception? observed = null;
+        try
+        {
+            await reader.EofEntered.Task;
+            Assert.False(original.IsCompleted);
+            Assert.Null(observation.Snapshot().FirstLfTerminatedLineMs);
+            Assert.Equal("first\nsecond\r\n尾".Length, observation.Snapshot().Characters);
+            Assert.Equal(1, clockCalls); // A later line cannot replace the unknown first-line time.
+        }
+        finally
+        {
+            reader.ReleaseEof.TrySetResult();
+            observed = await Record.ExceptionAsync(() => original);
+        }
+        Assert.Same(failure, observed);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -147,4 +229,27 @@ public sealed class ReadbackTimeoutDiagnosticsTests
 
     private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
     private static void ThrowOriginal(Exception error) => throw error;
+
+    private sealed class HeldOutputReader(string[] chunks, Exception? failure = null) : TextReader
+    {
+        private int next;
+        internal TaskCompletionSource EofEntered { get; } = NewSignal();
+        internal TaskCompletionSource ReleaseEof { get; } = NewSignal();
+        internal int ReadCalls { get; private set; }
+
+        public override async ValueTask<int> ReadAsync(Memory<char> buffer, CancellationToken cancellationToken = default)
+        {
+            ReadCalls++;
+            if (next < chunks.Length)
+            {
+                var text = chunks[next++];
+                text.AsMemory().CopyTo(buffer);
+                return text.Length;
+            }
+            EofEntered.TrySetResult();
+            await ReleaseEof.Task;
+            if (failure is not null) throw failure;
+            return 0;
+        }
+    }
 }

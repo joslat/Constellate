@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "d11d0b4da908dab604bcef39b710a826e8a975308d2a3c7f366376e074b14ca7",
-  "updatedAt": "2026-11-20T21:22:00.4218798+00:00",
+  "sourceFingerprint": "7742c257518872a8906b264af6b560eaf3b560560af6db394c76c78e5befe2b8",
+  "updatedAt": "2026-11-20T21:39:29.8069961+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "A9 snapshot capability accepted; Windows native readback diagnostics are the next active package.",
-  "summary": "Goal is active and development resumed. Both reviews accept only the new A9 capability: snapshot3 pass on Windows/Linux, Linux Store299/0/0, both public replay pairs pass, and a Windows bundle is read unchanged on Linux. Windows Store remains298/1/0 with its original native Markdown timeout preserved; no full regression/reliability repair is claimed. A8 now extends the existing readback observation with a small measured-timing diagnostic. No Mac runner is available; full B7/frozen artifacts/release remain gated. Panel-freeze cause is unproved.",
+  "headline": "A8 diagnostic accepted; reviewing reusable packaging tooling. Windows regression stays open.",
+  "summary": "Both final reviews accept the test-only readback observation after14 controlled and one native2 pass with stable471 pins. No native recurrence or causal repair is established; stop this experiment. Original Windows Store298/1 remains required/open. A9 capability stays accepted. The next independent replay-kit tooling package is under read-only plan review; final H5/freeze gates have not changed and no packaging code has begun. Goal active; Mac/fullB7/frozen recording/final artifacts/release remain unaccepted.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -141,9 +141,9 @@
   ],
   "next": [
     {
-      "task": "A8",
-      "title": "Implement the minimal readback-exit observation",
-      "reason": "A9 bounded capability is accepted, while Windows Store298/1 remains required/open. Observe first-line timing/counts without changing timeout, output, native owner or zero-exit assertion; one declared pool, no quiet-retry ladder."
+      "task": "H5",
+      "title": "Review reusable replay-kit tooling inside qualification",
+      "reason": "The two bounded Store increments are complete. Current H5 still requiresFreeze; only a recorded reviewed capability/final-artifact split could permit implementation. Preserve nativeMac, originalWindowsregression, H4/H6/H10/freeze/release gates."
     },
     {
       "task": "B7",
@@ -155,12 +155,12 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "A9 bounded snapshot capability accepted on Windows/Linux with both final reviews. Current Windows Store299 remains298/1/0; native readback cause unproved. A8 observation extension is the sole next package; whole Track A/phase/release stay open.",
+      "summary": "A9 snapshot capability and A8 scalar-output diagnostic extension accepted in bounded scopes. Original Windows Store299 remains298/1/0; native wait cause unproved. Full Track A/phase/B7/release stay open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "A9 bounded capability accepted with no required findings; Windows Store298/1 is explicitly not accepted. A8 extension reviews pending.",
-        "design": "A9 test-only reuse/interop/claims accepted; no production/API/framework changes. New A8 observation package is separate; phase stays open.",
-        "report": "reviews/2026-11-20-build-resumption.md"
+        "correctness": "A8 diagnostic and A9 capability accepted at named frozen scopes. Original WindowsStore298/1 remains required/open; no fullTrackA/phase acceptance.",
+        "design": "Two test files, one exact-text reader/guarded scalar observation, no production/API/framework/scheduler change. Quiet nativepool supplies no native repair evidence.",
+        "report": "reviews/2026-11-20-readback-output-observation.md"
       },
       "tasks": [
         {
@@ -258,11 +258,12 @@
         {
           "id": "A8",
           "title": "Extend bounded native crash/readback diagnostics",
-          "status": "active",
-          "detail": "Earlier crash-capture diagnostics remain accepted.20November extension: observe first complete stdout line and count at failure for the retained native readback20s timeout, preserving exact query/output/exit/deadline/cleanup. Controlled checks, one affected pool and final reviews pending; no reliability fix claim.",
+          "status": "done",
+          "detail": "Bounded diagnostic extension accepted by both final reviews: controlled14/0/0 and one native2/0/0 pool, stable471 source/output pins. First-LF/count facts preserve text/deadline/exit/cleanup; no recurrence or causefix. Earlier Windows298/1 stays required/open; no current full303/solution acceptance.",
           "phase": "release",
           "evidence": [
             "tracks/A-readback-exit-observation.md",
+            "reviews/2026-11-20-readback-output-observation.md",
             "reviews/2026-11-20-build-resumption.md",
             "reviews/2026-11-16-relate-native-readback.md"
           ],
@@ -1513,6 +1514,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "A8 final reviews close; observation experiment stops",
+      "detail": "Controlled14 and exactly one native2 pool pass with stable471 pins. No recurrence/causefix; originalWindows298/1 preserved. Primary upstream audit supplies no documented repair; no repin. Next tooling plan is read-only pending its explicit gate decision."
+    },
+    {
+      "title": "One native readback pool completes2/0/0; no recurrence",
+      "detail": "Controlled14 and native2 pass under unchanged policies with stable471 pins. Stop the observation experiment; original Windows Store298/1/cause remain open. Final two evidence reviews closing."
+    },
+    {
+      "title": "A8 reader observation passes14 controlled cases",
+      "detail": "Build0W/E8.38s and471 stable pins. Held EOF, exact text, unknown timing and original exception preservation verified. Native pool pending both source reviews."
+    },
     {
       "title": "A9 accepted at bounded capability scope; native regression stays open",
       "detail": "Both final reviews accept snapshot3 on Windows/Linux, Linux299, both replay pairs and unchanged Windows-bundle Linux inspection. Windows Store298/1 is retained. A8 diagnostic extension is now the sole active package; no phase advance."

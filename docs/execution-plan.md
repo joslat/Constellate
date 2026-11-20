@@ -18,8 +18,12 @@ B7/native macOS and H6 remain blocked. A reviewed scheduling correction advances
 snapshot capability** into the existing qualification phase; final H4/H5/H6/H10/freeze/release gates
 stay unchanged. A9 now passes its bounded capability checks on Windows/Linux and both final
 reviews. Current Windows Store299 is298/1/0 due to the retained native readback timeout; native
-Linux299 and both replay pairs pass. The next sole package is the A8 readback-observation
-extension in this same qualification phase. See [recovery findings](reviews/2026-11-20-build-resumption.md),
+Linux299 and both replay pairs pass. The A8 readback-observation extension now passes controlled14
+and its single native2 pool with both final reviews. The earlier timeout stays unproved; stop
+that experiment. The next independent packaging-tool capability is under read-only plan review;
+its existing freeze edge has not yet changed and implementation has not begun. See
+[A8 evidence](reviews/2026-11-20-readback-output-observation.md),
+[recovery findings](reviews/2026-11-20-build-resumption.md),
 [A9](tracks/A-release-snapshot-capability.md) and [the A8 follow-up](tracks/A-readback-exit-observation.md).
 
 ## Accepted milestones and retained qualification history

@@ -1,9 +1,14 @@
 # A8 extension: observe the retained native readback wait
 
-20 November2026. Sole next package in the same qualification phase after bounded A9 acceptance.
+20 November2026. Diagnostic extension accepted after both final reviews within qualification.
 Earlier bounded crash-capture diagnostics remain accepted in their scope. This extension follows
 the actual current Windows Store299 failure and the independent narrow source audit in
 [the recovery review](../reviews/2026-11-20-build-resumption.md).
+
+Controlled14/0/0 and the one declared native2/0/0 pool pass under unchanged policies. The
+recurrence stays quiet, so this experiment is stopped. The original Windows Store298/1 and
+native wait cause remain required/open; no current whole-Store303 or solution/reliability claim.
+See [the final evidence](../reviews/2026-11-20-readback-output-observation.md).
 
 ## Bounded work
 

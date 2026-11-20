@@ -252,6 +252,7 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
         }
         Process? child = null;
         Task<string>? stdout = null, stderr = null;
+        ReadbackOutputObservation? outputObservation = null;
         ReadbackCdbCapture? nativeCapture = null;
         Exception? primary = null;
         bool? exitedBeforeCleanup = null;
@@ -261,7 +262,8 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
         {
             Mark(ReadbackPhase.Start);
             child = Process.Start(start) ?? throw new IOException("readback_start_unavailable");
-            stdout = child.StandardOutput.ReadToEndAsync(); stderr = child.StandardError.ReadToEndAsync();
+            outputObservation = new(() => clock.ElapsedMilliseconds);
+            stdout = ReadObservedOutputAsync(child.StandardOutput, outputObservation); stderr = child.StandardError.ReadToEndAsync();
             Mark(ReadbackPhase.Attach);
             nativeCapture = reportNativeCrash is null ? ReadbackCdbCapture.Disabled()
                 : await ReadbackCdbCapture.TryAttachAsync(child.Id, fixture.Directory, deadline.Token);
@@ -287,6 +289,7 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
         finally
         {
             var beforeOutput = DrainState(stdout); var beforeError = DrainState(stderr);
+            var outputBeforeCleanup = outputObservation?.Snapshot();
             Mark(ReadbackPhase.Cleanup);
             var completion = await CompleteReadbackAsync(async () =>
             {
@@ -319,6 +322,8 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
                     Phase = failedPhase, Failure = primary is OperationCanceledException ? "cancelled" : primary is IOException ? "io" : "other",
                     ExitedBeforeCleanup = exitedBeforeCleanup, ExitBeforeCleanup = exitBeforeCleanup,
                     OutputBeforeCleanup = beforeOutput, ErrorBeforeCleanup = beforeError,
+                    FirstLfTerminatedOutputLineMs = outputBeforeCleanup?.FirstLfTerminatedLineMs,
+                    OutputCharactersBeforeCleanup = outputBeforeCleanup?.Characters,
                     OriginalStarted = child is not null, Reaped = child is not null ? completion.Reaped : (bool?)null, completion.CleanupFailed,
                     completion.ForcedPipeClose, Output = completion.OutputState, Error = completion.ErrorState,
                     OutputCharacters = completion.Output?.Length, ErrorCharacters = completion.Error?.Length,
@@ -328,6 +333,54 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
             if (primary is null && (!completion.Reaped || completion.CleanupFailed || diagnosticFailed))
                 throw new IOException("readback_cleanup_unconfirmed");
         }
+    }
+
+    internal sealed record ReadbackOutputFacts(long? FirstLfTerminatedLineMs, long? Characters);
+
+    internal sealed class ReadbackOutputObservation(Func<long> elapsedMilliseconds)
+    {
+        private readonly object gate = new();
+        private long characters;
+        private bool lfTerminatedLineSeen;
+        private long? firstLfTerminatedLineMs;
+
+        internal void Observe(ReadOnlySpan<char> text)
+        {
+            try
+            {
+                lock (gate)
+                {
+                    characters += text.Length;
+                    // ReadMind consumes JSONL by LF; a CRLF split across reads completes only on its LF.
+                    if (!lfTerminatedLineSeen && text.Contains('\n'))
+                    {
+                        lfTerminatedLineSeen = true;
+                        try { firstLfTerminatedLineMs = elapsedMilliseconds(); }
+                        catch (Exception error) when (error is not OutOfMemoryException) { /* Unknown, never a later line's time. */ }
+                    }
+                }
+            }
+            catch (Exception error) when (error is not OutOfMemoryException) { /* Observation cannot change the original read. */ }
+        }
+
+        internal ReadbackOutputFacts Snapshot()
+        {
+            try { lock (gate) return new(firstLfTerminatedLineMs, characters); }
+            catch (Exception error) when (error is not OutOfMemoryException) { return new(null, null); }
+        }
+    }
+
+    internal static async Task<string> ReadObservedOutputAsync(TextReader reader, ReadbackOutputObservation observation)
+    {
+        var output = new System.Text.StringBuilder();
+        var buffer = new char[1024];
+        int count;
+        while ((count = await reader.ReadAsync(buffer.AsMemory()).ConfigureAwait(false)) != 0)
+        {
+            output.Append(buffer, 0, count);
+            observation.Observe(buffer.AsSpan(0, count));
+        }
+        return output.ToString();
     }
 
     internal enum ReadbackPhase { Receipts, Start, Attach, StdinWrite, StdinClose, ExitWait, Streams, ExitAssertion, Json, Cleanup, Snapshot }
