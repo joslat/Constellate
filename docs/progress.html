@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "5a1baa4249f624e248b84959eb6d28574bb8f7e2a7bd2333d28952fe6664fc8e",
-  "updatedAt": "2026-11-20T22:03:43.8142796+00:00",
+  "sourceFingerprint": "2a963f6cd1c9e893a611089b2ed12d637c8df17746cd656919f394e428ca0323",
+  "updatedAt": "2026-11-20T22:34:48.8630886+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "H11 reusable replay-kit tooling is active; final packages and qualification blockers stay open.",
-  "summary": "H11 builder/verifier/helper are drafted and in independent source review. An exclusive Bitdefender lock on the helper temporarily delays source freeze; no package build/replay has run. H5 keeps the freeze gate. No Mac runner, original Windows Store298/1 and final frozen/human/release obligations remain open. A9 capability/A8 diagnostics retain bounded acceptance; goal active.",
+  "headline": "H11 source fixes continue; missing helper blocks package verification.",
+  "summary": "Both final audits accept the default-path Windows publish repair and manual relocated authored21/recorded22 capability: all103 native assets, original child absence and615 unchanged payload files. Native Linux source is prepared with prior A9 draft preserved; its runs are next. H11 helper is missing and has two reconstruction findings; complete tooling, nativeMac, Windows Store298/1 and final release gates remain open. Goal active.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -178,13 +178,13 @@
   "next": [
     {
       "task": "H11",
-      "title": "Implement and verify the reusable native replay-kit builder",
-      "reason": "Explicit reviewed capability split permits H11 inside qualification after A1/D2/H3/A9/Presence. Keep final H5/freeze/nativeMac/B7/H4/H6/H10/release gates and originalWindows298/1 visible."
+      "title": "Finish source fixes and resolve the missing-helper gate",
+      "reason": "H11 remains inside qualification. Helper disappeared after a confirmed Bitdefender lock; no quarantine cause or safe restoration is established. Complete source review/freeze before package tests. Final gates and originalWindows298/1 remain open."
     },
     {
       "task": "B7",
       "title": "Native macOS verification remains blocked",
-      "reason": "User confirms no Mac runner. Keep the platform requirement and original failures visible while independent A9 qualification proceeds."
+      "reason": "User confirms no Mac runner. Keep the platform requirement and original failures visible while independent H11 source work proceeds."
     }
   ],
   "tracks": [
@@ -1405,12 +1405,12 @@
     {
       "id": "H",
       "name": "Replay and delivery",
-      "summary": "H3 public recorded replay accepted. H11 reusable replay-kit tooling is the sole active qualification package; H5 final packages and H4/H6/H10/freeze/release remain gated.",
+      "summary": "H3 public recorded replay accepted. H11 is the current qualification package; missing helper blocks its complete source gate. H5 final packages and H4/H6/H10/freeze/release remain gated.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "H11 explicit tooling/final-artifact split reviewed with native execution, provenance, confinement and notices requirements. Implementation/final verification pending.",
-        "design": "Existing native App verification reused; no production parser/project/framework. Matching native hosts, complete dependency inventory and final-platform boundaries explicit.",
-        "report": "reviews/2026-11-20-replay-kit-plan.md"
+        "correctness": "Accessible-script findings closed. Common reconstruction has high cleanup/medium exclusion findings. Final audit accepts default SDK-path Windows wiring/manual published capability only.",
+        "design": "No further accessible-script findings. Common reconstruction needs cleanup/exclusion repairs; missing source prevents freeze. Narrow publish wiring supported; no whole H11 acceptance.",
+        "report": "reviews/2026-11-20-replay-kit-tooling.md"
       },
       "tasks": [
         {
@@ -1550,14 +1550,21 @@
         {
           "id": "H11",
           "title": "Reusable self-contained replay-kit tooling",
-          "status": "active",
-          "detail": "Builder/verifier in independent source review; three medium correctness findings are being fixed. Exclusive Bitdefender lock on shared helper prevents complete source freeze. No kit publish/execution; actual Windows/Linux, notices and final reviews pending. SDK-free environment preflight only. H5/freeze/all-native/human/release gates intact.",
+          "status": "blocked",
+          "detail": "Accessible scripts reviewed/parsed and preserved on an explicitly partial remote backup branch. Manual Windows publish and both relocated apphost replays pass after duplicate SDK-payload wiring fix;103 native assets/615 unchanged payload files. Helper remains missing, with high cleanup/medium exclusion findings against reconstruction. No complete tooling/final acceptance.",
           "phase": "release",
           "evidence": [
             "tracks/H-replay-kit-tooling.md",
             "reviews/2026-11-20-replay-kit-plan.md",
             "reviews/2026-11-20-replay-kit-tooling.md"
           ],
+          "blocker": {
+            "reason": "Shared helper cannot be read or frozen: it and its reconstruction are absent after a confirmed Bitdefender exclusive lock. Removal/quarantine cause is unconfirmed; incomplete scripts cannot run package tests.",
+            "unblocksWhen": "Resolve the missing-file/security state, recover legitimate source safely, fix reconstructed cleanup/exclusion findings, then inspect/freeze all three scripts and run actual tool verification. Manual App preflight does not close this gate; do not disable protection or restore/execute an unreviewed detection automatically.",
+            "evidence": [
+              "reviews/2026-11-20-replay-kit-tooling.md"
+            ]
+          },
           "dependsOn": [
             "A1",
             "D2",
@@ -1570,6 +1577,22 @@
     }
   ],
   "activity": [
+    {
+      "title": "User-requested worktree snapshots preserved remotely",
+      "detail": "Nine source worktrees committed and backed up under backup/2026-11-20/*; atomic push0 and all remote hashes verified. Older/incomplete drafts remain separate from main. Ignored private/runtime artifacts and original stashes preserved. No new qualification or whole-goal acceptance."
+    },
+    {
+      "title": "Repaired Windows publish and relocated apphost replays pass",
+      "detail": "Both final audits accept this bounded capability. Publish0/33.60s/293 stable inputs;103 native assets/standaloneBudget defaults verified. Authored21/recorded22 both0/exact provenance/noUI/children absent;615-file payload unchanged. Initial launcher failure retained; helper/final/platform gates stayopen."
+    },
+    {
+      "title": "Manual publishing exposes duplicate SDK runtime payloads",
+      "detail": "Direct publish exits1/85.18s/293 stable pins with NETSDK1152 from AHP and Budget's same Copilot bundle. Root applies a narrow App-reference property for single-provider publishing; standalone defaults stay. Actual repaired checks/reviews pending. Missing helper is not restored or executed."
+    },
+    {
+      "title": "Missing H11 helper blocks package tests; two source findings closed",
+      "detail": "Both source and inert reconstruction are absent after prior Bitdefender lock; removal cause unconfirmed, no restoration/settings change. PowerShell7 parser passes for builder/verifier. Correctness closes identity/Story fixes; one casing repair pending. No package execution or phase advance."
+    },
     {
       "title": "H11 source review finds three correctness fixes; helper remains scanner-locked",
       "detail": "Owner is tightening final source identity, complete provenance witnesses and exact public Story scope. Read-only Restart Manager identifies Bitdefender as helper lock holder. No scanner/settings/process changes; no complete freeze or packaged execution. Progress freshness passes."

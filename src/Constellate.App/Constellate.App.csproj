@@ -10,7 +10,8 @@
     <ProjectReference Include="../Constellate.Recorder.Ahp/Constellate.Recorder.Ahp.csproj" />
     <ProjectReference Include="../Constellate.Recorder.Hooks/Constellate.Recorder.Hooks.csproj" />
     <ProjectReference Include="../Constellate.Checks/Constellate.Checks.csproj" />
-    <ProjectReference Include="../Constellate.Budget/Constellate.Budget.csproj" />
+    <!-- Recorder supplies the same pinned Copilot runtime to this app. Budget keeps its standalone default. -->
+    <ProjectReference Include="../Constellate.Budget/Constellate.Budget.csproj" AdditionalProperties="CopilotSkipCliDownload=true" />
     <ProjectReference Include="../../fixture/CheckpointLab/CheckpointLab.csproj" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />

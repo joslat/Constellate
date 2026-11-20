@@ -28,10 +28,25 @@ remain open. See [H11](tracks/H-replay-kit-tooling.md), [its plan review](review
 [recovery findings](reviews/2026-11-20-build-resumption.md),
 [A9](tracks/A-release-snapshot-capability.md) and [the A8 follow-up](tracks/A-readback-exit-observation.md).
 
-H11's three scripts are drafted; source freeze is temporarily delayed by an exclusive
-Bitdefender lock on the shared helper, confirmed by a read-only Windows Restart Manager query.
-The other scripts are in independent correctness/design review. Antivirus settings are unchanged;
-no packaged build/replay has run yet. This lock is not a diagnosis of the earlier panel freeze.
+H11's builder/verifier fixes are in independent re-review; their PowerShell7 parser checks pass.
+The shared helper was exclusively held by Bitdefender, confirmed by a read-only Windows Restart
+Manager query. A later directory check now finds the helper and its reconstruction absent.
+Removal/quarantine cause is unconfirmed; antivirus settings are unchanged. H11 package verification
+is blocked until that source is safely recovered, reviewed and frozen. No packaged build/replay
+has run. See [the implementation review](reviews/2026-11-20-replay-kit-tooling.md). This is not a
+diagnosis of the earlier panel freeze, and the existing goal remains active.
+
+Independent manual publishing can still exercise the reviewed App without that helper. Its first
+Windows self-contained preflight fails NETSDK1152 after85.18seconds: AHP and Budget contribute
+the same pinned Copilot CLI payload twice. Original exit1/293 stable input pins/logs are retained.
+The narrow App-reference repair now publishes successfully in33.60seconds and passes actual
+relocated authored21/recorded22 headless apphost runs, all103 native assets, unchanged615-file
+payload and positive original-child closure. Both final audits accept only the default-path
+Windows wiring/capability fix. The first empty-output manual launch is retained/unaccepted.
+The missing helper's authored reconstruction has two required cleanup/confinement findings.
+No complete H11, SDK-free/new-person, native macOS, full regression or final release claim follows.
+Native Linux source preparation now preserves the previous A9 draft in a scoped stash and
+advances the owned native checkout to c22dd5b plus the exact App fix; publishing/replays are next.
 
 ## Accepted milestones and retained qualification history
 
