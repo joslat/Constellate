@@ -55,6 +55,10 @@ unobserved live behavior was measured.
    before freeze, within qualification. It creates only isolated test outputs; H4's final curated
    snapshot and these release artifacts keep their freeze/H10 prerequisites. See
    [the A9 brief](A-release-snapshot-capability.md).
+
+   The subsequently reviewed H11 split also permits reusable replay-kit **tooling** inside
+   qualification. H5's final frozen packages retain their freeze gate and consume H11;
+   [the H11 brief](H-replay-kit-tooling.md) supplies the scope and actual native acceptance limits.
 5. Prepare the video from deterministic replay, captions, thumbnail and Devpost text. Supply the
    hackathon-template README facts and reuse disclosure to the end-of-day coordinator. Assemble
    verified release/submission artifacts and authorized delivery steps ahead of 10 December.

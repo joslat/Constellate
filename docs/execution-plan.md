@@ -20,11 +20,18 @@ stay unchanged. A9 now passes its bounded capability checks on Windows/Linux and
 reviews. Current Windows Store299 is298/1/0 due to the retained native readback timeout; native
 Linux299 and both replay pairs pass. The A8 readback-observation extension now passes controlled14
 and its single native2 pool with both final reviews. The earlier timeout stays unproved; stop
-that experiment. The next independent packaging-tool capability is under read-only plan review;
-its existing freeze edge has not yet changed and implementation has not begun. See
+that experiment. Both independent planning reviews now select H11 reusable replay-kit tooling
+inside qualification; H5 final packages retain their freeze gate and gain H11 as a predecessor.
+H11 is the sole implementation package; formal freeze/full B7/three-platform/final artifacts
+remain open. See [H11](tracks/H-replay-kit-tooling.md), [its plan review](reviews/2026-11-20-replay-kit-plan.md),
 [A8 evidence](reviews/2026-11-20-readback-output-observation.md),
 [recovery findings](reviews/2026-11-20-build-resumption.md),
 [A9](tracks/A-release-snapshot-capability.md) and [the A8 follow-up](tracks/A-readback-exit-observation.md).
+
+H11's three scripts are drafted; source freeze is temporarily delayed by an exclusive
+Bitdefender lock on the shared helper, confirmed by a read-only Windows Restart Manager query.
+The other scripts are in independent correctness/design review. Antivirus settings are unchanged;
+no packaged build/replay has run yet. This lock is not a diagnosis of the earlier panel freeze.
 
 ## Accepted milestones and retained qualification history
 

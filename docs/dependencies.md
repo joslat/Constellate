@@ -21,6 +21,14 @@ engine. It does not create H4's final snapshot, freeze a release recording, star
 waive native macOS. H4/H5/H6/H10 and formal freeze/release retain their existing gates.
 This is the sole active implementation package; reviews and affected integration follow it.
 
+After bounded A9 and A8 observation acceptance, the independently reviewed
+[H11 tooling split](reviews/2026-11-20-replay-kit-plan.md) is selected inside the same qualification
+phase. H11 builds a reusable native replay-kit tool and consumes A1/D2/H3/A9 plus accepted
+Presence. H5 final frozen packages keep their freeze gate and additionally depend on H11.
+H4/H6/H10/formal freeze/release and all native platform requirements remain unchanged. This
+advances tooling capability, not final artifacts or a dependent phase; original Windows298/1
+and unavailable native macOS remain required/open.
+
 The bounded budgets/hand-over phase is accepted and pushed at95e3c08. Both final D7 audits,
 current full App445, clean solution build/authored replay and423 stable pins pass. Earlier
 unproved setup failures and Copilot/portable/native/manual/release obligations remain explicit.
@@ -254,8 +262,11 @@ flowchart TD
     Handover --> Memory[G/A7/D8: same-store memory]
     Memory --> Presence[D11: Presence]
     Presence --> Snapshot[A9: reusable snapshot capability in qualification]
+    Snapshot --> Kit[H11: reusable self-contained replay-kit tooling]
+    Presence --> Kit
     Presence --> Freeze[Freeze: 4 December]
     Snapshot --> Release[H: final snapshot, packages, clean-user replay, submission]
+    Kit --> Release
     Freeze --> Release
     Portable --> Release
     Harness --> Release
@@ -443,7 +454,7 @@ The dashboard now separates previously mixed milestones without adding product s
 | D8 | Ask-the-mind search | D11: Presence, last ordered addition |
 | Backend exit inside D5 notes | Explicit integrated acceptance | H9: reviews, full tests, platforms and replay |
 
-There are69 tracked milestones; their counts are not estimates of effort. The structured
+There are87 tracked milestones; their counts are not estimates of effort. The structured
 predecessors and blocker fields live in progress-data.json. The generator rejects invalid IDs,
 unknown/self/duplicate predecessors, dependency cycles, unknown phase gates and blocked tasks
 without a reason, unblock condition and evidence. Keep this map current with each material

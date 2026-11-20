@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "7742c257518872a8906b264af6b560eaf3b560560af6db394c76c78e5befe2b8",
-  "updatedAt": "2026-11-20T21:39:29.8069961+00:00",
+  "sourceFingerprint": "5a1baa4249f624e248b84959eb6d28574bb8f7e2a7bd2333d28952fe6664fc8e",
+  "updatedAt": "2026-11-20T22:03:43.8142796+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "A8 diagnostic accepted; reviewing reusable packaging tooling. Windows regression stays open.",
-  "summary": "Both final reviews accept the test-only readback observation after14 controlled and one native2 pass with stable471 pins. No native recurrence or causal repair is established; stop this experiment. Original Windows Store298/1 remains required/open. A9 capability stays accepted. The next independent replay-kit tooling package is under read-only plan review; final H5/freeze gates have not changed and no packaging code has begun. Goal active; Mac/fullB7/frozen recording/final artifacts/release remain unaccepted.",
+  "headline": "H11 reusable replay-kit tooling is active; final packages and qualification blockers stay open.",
+  "summary": "H11 builder/verifier/helper are drafted and in independent source review. An exclusive Bitdefender lock on the helper temporarily delays source freeze; no package build/replay has run. H5 keeps the freeze gate. No Mac runner, original Windows Store298/1 and final frozen/human/release obligations remain open. A9 capability/A8 diagnostics retain bounded acceptance; goal active.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -141,9 +141,9 @@
   ],
   "next": [
     {
-      "task": "H5",
-      "title": "Review reusable replay-kit tooling inside qualification",
-      "reason": "The two bounded Store increments are complete. Current H5 still requiresFreeze; only a recorded reviewed capability/final-artifact split could permit implementation. Preserve nativeMac, originalWindowsregression, H4/H6/H10/freeze/release gates."
+      "task": "H11",
+      "title": "Implement and verify the reusable native replay-kit builder",
+      "reason": "Explicit reviewed capability split permits H11 inside qualification after A1/D2/H3/A9/Presence. Keep final H5/freeze/nativeMac/B7/H4/H6/H10/release gates and originalWindows298/1 visible."
     },
     {
       "task": "B7",
@@ -1369,12 +1369,12 @@
     {
       "id": "H",
       "name": "Replay and delivery",
-      "summary": "H3 first-live public curation and explicit no-key recorded replay accepted after both final audits. Authored21 stays separate. PlannedH10 retains fresh frozen-build recording; portable/snapshot/packages/clean-user/video/submission stay open.",
+      "summary": "H3 public recorded replay accepted. H11 reusable replay-kit tooling is the sole active qualification package; H5 final packages and H4/H6/H10/freeze/release remain gated.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "H3-A accepted: full508/455stablepins/bothreplays/repeat/cleanup +source/privacy/27focused/validRED/frames; no requiredfinding",
-        "design": "H3-A accepted: truthful source/replay labels/readonly/history/3frames, current508/replays/stablepins; no requiredfinding",
-        "report": "reviews/2026-11-19-recorded-replay.md"
+        "correctness": "H11 explicit tooling/final-artifact split reviewed with native execution, provenance, confinement and notices requirements. Implementation/final verification pending.",
+        "design": "Existing native App verification reused; no production parser/project/framework. Matching native hosts, complete dependency inventory and final-platform boundaries explicit.",
+        "report": "reviews/2026-11-20-replay-kit-plan.md"
       },
       "tasks": [
         {
@@ -1431,12 +1431,13 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Pinned native binaries, checksums and all required notices.",
+          "detail": "Pinned native binaries, checksums and all required notices. H11 reusable tooling is a prerequisite; final artifacts remain freeze-gated.",
           "phase": "release",
           "evidence": [],
           "dependsOn": [
             "A1",
-            "D2"
+            "D2",
+            "H11"
           ],
           "requiresGate": "freeze"
         },
@@ -1509,11 +1510,42 @@
             "H3"
           ],
           "requiresGate": "freeze"
+        },
+        {
+          "id": "H11",
+          "title": "Reusable self-contained replay-kit tooling",
+          "status": "active",
+          "detail": "Builder/verifier in independent source review; three medium correctness findings are being fixed. Exclusive Bitdefender lock on shared helper prevents complete source freeze. No kit publish/execution; actual Windows/Linux, notices and final reviews pending. SDK-free environment preflight only. H5/freeze/all-native/human/release gates intact.",
+          "phase": "release",
+          "evidence": [
+            "tracks/H-replay-kit-tooling.md",
+            "reviews/2026-11-20-replay-kit-plan.md",
+            "reviews/2026-11-20-replay-kit-tooling.md"
+          ],
+          "dependsOn": [
+            "A1",
+            "D2",
+            "H3",
+            "A9"
+          ],
+          "requiresGate": "presence"
         }
       ]
     }
   ],
   "activity": [
+    {
+      "title": "H11 source review finds three correctness fixes; helper remains scanner-locked",
+      "detail": "Owner is tightening final source identity, complete provenance witnesses and exact public Story scope. Read-only Restart Manager identifies Bitdefender as helper lock holder. No scanner/settings/process changes; no complete freeze or packaged execution. Progress freshness passes."
+    },
+    {
+      "title": "H11 source work started; SDK-free Linux test environment pinned",
+      "detail": "H draft preserved before newbranch. Exact official runtime-deps image preflight exits0 as1654 with no dotnet/shared runtime/SDK. No kit executed; final H6/new-person/Mac/release claims stayopen."
+    },
+    {
+      "title": "Reviewed H11 tooling split activated inside qualification",
+      "detail": "Add reusable native replay-kit builder; H5 retainsFreeze and gainsH11. No final package/phase acceptance or failure waiver; originalWindows298/1 and missingMac stayopen."
+    },
     {
       "title": "A8 final reviews close; observation experiment stops",
       "detail": "Controlled14 and exactly one native2 pool pass with stable471 pins. No recurrence/causefix; originalWindows298/1 preserved. Primary upstream audit supplies no documented repair; no repin. Next tooling plan is read-only pending its explicit gate decision."
