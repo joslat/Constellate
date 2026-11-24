@@ -551,3 +551,5 @@ See [the repair record](../../docs/reviews/2026-11-24-windows-access-repair.md) 
 native RED/green results and verification still pending. No full qualification is implied.
 
 Final affected Store61/0/0 and complete Store320/0/0 pass, exit0. All9 reviewed source/test/project hashes remain unchanged. Independent final evidence reviews precede clean full qualification; no other-platform, manual or final-release acceptance is implied.
+
+25November follow-up: native call boundaries handle long owned names, and metadata-only handle reads retain actual legacy Inherited flags. Exact source/backup/stage guards and writer API/rights/CREATE_NEW behavior stay unchanged. Native6, originalApp3, affectedStore66, completeStore325 and completeApp513 pass with unchanged App source/default long roots. Full requalification remains required; see docs/reviews/2026-11-25-windows-native-paths.md.

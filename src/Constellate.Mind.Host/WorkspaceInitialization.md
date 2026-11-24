@@ -740,3 +740,5 @@ and complete clean qualification remain required; focused and affected evidence 
 [the repair record](../../docs/reviews/2026-11-24-windows-access-repair.md).
 
 Complete native Host component now passes379/0/0, exit0; affected125/0 and primary-error/containment regressions pass. Both source reviews have no required findings; clean full qualification remains pending. See the repair record for exact commands, hashes and preserved RED evidence.
+
+25November follow-up: owned metadata carriers use explicit native drive/UNC spelling and READ_CONTROL/GetSecurityInfo raw readback, preserving stored legacy Inherited flags. Public publisher-handle restoration and admission/recovery comparers stay unchanged. Current affectedHost125/0 and completeHost379/0 pass. See docs/reviews/2026-11-25-windows-native-paths.md; clean full requalification remains required.

@@ -5,8 +5,8 @@ main handover `8013a32bc20733013799faee2be726bd826e6939`. This is not acceptance
 
 Current status: original clean926ed56 full qualification is terminal at test exit1, with
 2867passed/3failed/0unexecuted across11 suites (2870 unique linked outcomes). Only the three App
-export-status assertions fail. Host379/Store320 pass again. Cause remains unconfirmed; focused
-native-path diagnosis follows. Original JSON/all evidence are preserved; no qualification acceptance.
+export-status assertions fail. Host379/Store320 pass again. At this retained checkpoint the cause was unconfirmed; the
+[25November follow-up](2026-11-25-windows-native-paths.md) records confirmed D5/D6 and current verification. Original JSON/all evidence are preserved; no qualification acceptance.
 
 ## Preserved baseline
 
@@ -303,3 +303,19 @@ reviewed source pins and `verified-full-run.json`. The complete archive
 `04A9B6DF16685E0B03E56EE06EA3CF11C17F2752A2E4098569A0DFC7800F4592`.
 No original failed run/archive is replaced. Focused App diagnosis now proceeds without another
 full invocation, fixture shortening, comparator weakening or global settings changes.
+
+## Focused post-run App path diagnosis
+
+The original full run has ended before any new test starts. Temporary test-local read-only
+instrumentation adds fixed publication phase/category and native GetFileSecurity length/error
+facts for the longest controlled stage notes, comparing ordinary/extended spelling of the SAME
+file. It prints no path, raw descriptor, SID, user content or global exception observations.
+All three functional export assertions and default App fixture roots remain unchanged.
+Original and instrumented test source snapshots remain in ignored evidence.
+
+First attempt `app-path-red-361eb710872a457aabb9b229b4bdf899` is compile-only: CS2012 output
+file lock on Contracts obj DLL, no tests executed. It is preserved separately; no global server,
+antivirus or filesystem setting changes. Per-command sequential build with node reuse/shared
+compilation disabled runs the same three diagnostic cases in
+`app-path-red-ea4e99c617e64afe80270a0d2a53d828`. Production source is unchanged; no cause/fix
+acceptance or second full qualification is claimed yet.

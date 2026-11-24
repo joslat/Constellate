@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "6d79c107bf9d425cfeca45f0401b02afbb041855608b8100960d8ba1876c2f6f",
-  "updatedAt": "2026-11-24T22:56:47.1075163+00:00",
+  "sourceFingerprint": "66f4a40ad31fac3a006c9632a56323d5299bbe28d7f3ecb17b9817078d4cd106",
+  "updatedAt": "2026-11-24T23:55:32.0102929+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Clean Windows qualification:2867 passed/3 App failures; focused diagnosis next.",
-  "summary": "Original clean926ed56 full command is terminal exit1 at test. All11 suites reconcile2870executed/2867passed/3failed/0unexecuted; App510/3, Host379/0 and Store320/0. Native source stayed clean and all9 reviewed hashes unchanged. Original JSON, stage logs, allTRX and normal-shell environment are archived; no kit/replay stages ran. Focused actual App native-path diagnosis follows; earlier failed runs remain preserved.",
+  "headline": "Both final reviews approve; preparing new clean Windows qualification.",
+  "summary": "CompleteApp513/0,Host379/0 and Store325/0 plus affected125/66 and native6/originalApp3 pass. Both final independent correctness/design/evidence reviews approve with no required findings;10hashes unchanged, originalAppsource exact926. Commit the bounded D5/D6 fix and qualify its frozen clean source after fresh normal-shell Git/symlink prerequisites.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -142,8 +142,8 @@
   "next": [
     {
       "task": "H11",
-      "title": "Reproduce and confirm App native-path failure",
-      "reason": "Full926ed56 evidence is preserved (11suites2867/3). Reproduce3 App cases with fixed phase/native error/path length facts; compare ordinary/extended native paths. Preserve long fixtures and all access/recovery/user-edit guards. No full retry before focused/component checks and reviews pass."
+      "title": "Close final reviews and qualify clean reviewed source",
+      "reason": "Both final reviews approve currentApp513/Host379/Store325 and affected125/66 with10unchanged pins. Commit, verify clean identical short checkout, repeat normal-shell prerequisites, then full original command once for newsource."
     },
     {
       "task": "B7",
@@ -1515,7 +1515,7 @@
           "id": "H11",
           "title": "Reusable self-contained replay-kit tooling",
           "status": "active",
-          "detail": "Windows repair926ed56 passes fullHost379/Store320 and both source reviews, but clean full qualification now exposes3 App export-status failures(510/3). Original full run continues unchanged; cause unconfirmed. Focused diagnosis follows terminal evidence; no H11/native/release acceptance.",
+          "detail": "D5/D6 current fullHost379/0,Store325/0,App513/0;affected125/66,native6/originalApp3 green.10 unchanged pins; final reviews closing, then clean requalification. Preservedfull926:test1/2867/3. No whole H11/release acceptance.",
           "phase": "release",
           "evidence": [
             "tracks/H-replay-kit-tooling.md",
@@ -1526,7 +1526,8 @@
             "reviews/2026-11-24-native-qualification-handoff.md",
             "reviews/2026-11-24-windows-qualification-failure.md",
             "reviews/2026-11-24-local-windows-takeover.md",
-            "reviews/2026-11-24-windows-access-repair.md"
+            "reviews/2026-11-24-windows-access-repair.md",
+            "reviews/2026-11-25-windows-native-paths.md"
           ],
           "dependsOn": [
             "A1",
@@ -1540,6 +1541,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "Complete App513/0 closes current component gate",
+      "detail": "Current fullHost379/0,Store325/0,App513/0;affected125/66,native6/originalApp3 green.10unchanged pins and originalAppsource926. Both final reviews approve. Preparing new clean full qualification; previousfailedrun preserved."
+    },
+    {
+      "title": "Original3 App integration failures pass unchanged",
+      "detail": "D5/D6 candidate originalApp3/0/0 exit0(1m58s) and native6/0. Original App git blob equals926, default long roots retained. Both concrete source reviews clear. Broader affectedHost/Store plus fullHost/Store/App run sequentially with10 pinned files; no full retry yet."
+    },
+    {
+      "title": "D5/D6 native metadata defects demonstrated; candidate6/0",
+      "detail": "ActualApp3 REDApplyAccess/Io:308–312char ordinary reads123, sameextended122/64. Independent legacy read shows Inherited0 vs stored16. Native spelling+read-only raw handle candidate passes6 exact cases. Appsource restored926hash; original3 GREENrun active. No settings changes or full retry."
+    },
     {
       "title": "Original clean Windows qualification retained:2867/3",
       "detail": "All2870 outcomes/definitions/unique executions reconcile11 suites. App510/3, Host379/0, Store320/0. SDK/Relate/restore/build0,test1; later stages unrun. Clean source and9hashes unchanged. ZIP04A9B6DF…00F4592 plus original JSON/logs/TRX/environment preserved; focused long-path cause proof next."
@@ -4983,9 +4996,9 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "H11 · clean926ed56 · native Windows · non-elevated",
+    "scope": "H11 · native Windows · D5/D6 follow-up to926ed56",
     "title": "Windows access and App integration repair",
-    "summary": "The original clean full qualification is terminal:2867 passed/3 App failures, test exit1. Store320 and Host379 pass; all source hashes remain unchanged. The complete failed run is archived. Focused diagnostic reproduction now targets App publication on long generated paths without changing fixtures or guards.",
+    "summary": "All affected/component checks pass and both final independent reviews approve the D5/D6 repair. Preparing its reviewed commit and separate clean short qualification checkout. All prior failed runs remain preserved.",
     "steps": [
       {
         "id": "preserve",
@@ -4997,43 +5010,43 @@
         "id": "reproduce",
         "title": "Reproduce on Windows",
         "status": "done",
-        "detail": "Focused baseline: Host 0 passed / 1 failed; Store 1 passed / 2 failed."
+        "detail": "Original App3cases reproduce0/3 with bounded test-local metadata facts; diagnostics removed and original App source restored exactly before GREEN."
       },
       {
         "id": "cause",
         "title": "Establish the cause",
-        "status": "active",
-        "detail": "Original Host backup/Store reinheritance causes confirmed. New3 App failures have a native long-path hypothesis; runtime proof follows current run."
+        "status": "done",
+        "detail": "D5:actual App long names123 vs extended122. D6:legacy reader hides Inherited16 as0; distinct raw-native oracle confirms. Integrated App GREEN still required."
       },
       {
         "id": "implement",
         "title": "Implement the bounded fix",
-        "status": "active",
-        "detail": "Bounded Windows repair is committed926ed56. Full qualification exposes3 App export integration failures; root cause unconfirmed, next focused diagnosis required."
+        "status": "done",
+        "detail": "Native path/exact-read candidate passes original3App cases with original source hash/default long roots. No contract, stored-path, ACL comparator, recovery or create-flag changes."
       },
       {
         "id": "safety",
         "title": "Pass safety regressions",
-        "status": "active",
-        "detail": "Prior targeted permission/recovery cases pass. New App long-path safety reproduction and proof are required after the original run settles."
+        "status": "done",
+        "detail": "Native6/0,originalApp3/0,affectedHost125/0 and Store66/0. Actual private-descendant propagation and permission/recovery matrices pass;10 pins unchanged."
       },
       {
         "id": "reviews",
         "title": "Independent reviews",
-        "status": "review",
-        "detail": "Both prior bounded source/component reviews approved. Reviewers now inspect the3 newly observed App integration failures read-only; no current whole acceptance."
+        "status": "done",
+        "detail": "Final independent correctness/design/evidence/document reviews approve with no required findings;10pins and originalApp identity rechecked."
       },
       {
         "id": "components",
         "title": "Pass affected components",
-        "status": "active",
-        "detail": "Current full solution confirms Host379/0 and Store320/0; App510/3 requires focused diagnosis/fix and component verification."
+        "status": "done",
+        "detail": "CompleteHost379/0,Store325/0,App513/0;affected125/66. All10 source/project hashes unchanged; originalAppsourceexact926. No current test/Relate process."
       },
       {
         "id": "qualify",
         "title": "Qualify clean reviewed source",
-        "status": "blocked",
-        "detail": "Attempt926ed56 terminal:test exit1;11suites,2867pass/3Appfail/0unexecuted. JSON and full evidence archived. Helper/kit/replay not reached; fix/review/App checks precede retry."
+        "status": "active",
+        "detail": "Preparing new reviewed commit and separate clean short checkout. Repeat native non-elevated short-temp Git/symlink prerequisites, then original full command once."
       },
       {
         "id": "continue",
@@ -5049,14 +5062,14 @@
         "detail": "All11 suites, clean926ed56,test exit1. Only App export statuses fail; full qualification did not pass."
       },
       {
-        "label": "Complete native Host",
-        "value": "379 passed · 0 failed",
-        "detail": "Entire Host component, exit0;9 reviewed pins unchanged. Complete Store still running."
+        "label": "Current complete native Store",
+        "value": "325 passed ·0 failed",
+        "detail": "Entire Store suite including6 native path/exact-read cases, exit0; completeHost379/0 also passes."
       },
       {
-        "label": "Complete native Store",
-        "value": "320 passed · 0 failed",
-        "detail": "Entire Store component, exit0; all320 unique outcomes pass. Full solution qualification still pending."
+        "label": "Current complete native App",
+        "value": "513 passed ·0 failed",
+        "detail": "Entire App suite, original source/default long roots, exit0. CompleteHost379/Store325 also pass."
       },
       {
         "label": "Execution",
@@ -5065,6 +5078,10 @@
       }
     ],
     "links": [
+      {
+        "label": "Current native-path repair",
+        "href": "reviews/2026-11-25-windows-native-paths.md"
+      },
       {
         "label": "Repair evidence and decisions",
         "href": "reviews/2026-11-24-windows-access-repair.md"

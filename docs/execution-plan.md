@@ -6,6 +6,26 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**25 November all current components GREEN:** completeApp513/0/0 (17m8s),Host379/0/0 and
+Store325/0/0 pass after affected125/66 and native6/originalApp3. All10 source/test/project pins
+remain unchanged and original App source/default long roots are retained. Unique identity /
+linkage/counters are reconciled, with no test/Relate process remaining. Both final independent
+correctness/design evidence reviews approve clean commit/requalification; original926 and all older
+failed evidence stay intact. See [the terminal component record](reviews/2026-11-25-windows-native-paths.md).
+
+**25 November original App failures GREEN:** original3App cases pass3/0/0 (1m58s) with original
+source hash/default long roots, following native6/0. D5/D6 source reviews have no required
+findings. Broader affectedHost/Store then fullHost/Store/App run sequentially with10 pinned files;
+final evidence reviews and clean commit still gate another full qualification. Original926
+failure remains intact. See [native path/exact-read verification](reviews/2026-11-25-windows-native-paths.md).
+
+**25 November native metadata follow-up:** actualApp3 RED0/3 isolatesApplyAccess/Io and
+ordinary308–312character GetFileSecurity names fail123 while sameextendedforms reach122/64.
+Independent raw oracle also finds legacy Inherited flags hidden0vs16(D6). The bounded shared
+native-path/read-only-handle candidate passes6 checks. Original App source/long fixtures are
+restored exactly; original3 GREENrun active. Broader affected/fullApp/Host/Store and independent
+final reviews precede any new clean qualification. See [D5/D6 evidence](reviews/2026-11-25-windows-native-paths.md).
+
 **24 November terminal clean Windows qualification926ed56:** original command exits1 at
 `test`,2870executed/2867passed/3failed/0unexecuted across11 fully reconciled suites.
 Only App510/3 fails; Host379 and Store320 pass. Source stays clean,9reviewed hashes unchanged,

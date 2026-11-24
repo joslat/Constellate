@@ -73,7 +73,7 @@ internal static class WindowsInheritanceCarrier
             // Already-modern policies require the modern API to retain their control marker.
             // Populated stage descendants are frozen before any parent application.
             var flags = (File.GetAttributes(path) & FileAttributes.Directory) != 0 ? 0x02000000u : 0x80u;
-            using var handle = CreateFile(path, 0x00060000, 7, IntPtr.Zero, 3, flags, IntPtr.Zero);
+            using var handle = CreateFile(NativePath(path), 0x00060000, 7, IntPtr.Zero, 3, flags, IntPtr.Zero);
             if (handle.IsInvalid) throw new IOException("owned_access_open_failed", new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastPInvokeError()));
             var acl = descriptor.DiscretionaryAcl!; var bytes = new byte[acl.BinaryLength]; acl.GetBinaryForm(bytes, 0);
             var pin = System.Runtime.InteropServices.GCHandle.Alloc(bytes, System.Runtime.InteropServices.GCHandleType.Pinned);
@@ -86,7 +86,7 @@ internal static class WindowsInheritanceCarrier
             finally { pin.Free(); }
             return;
         }
-        if (!SetFileSecurity(path, 4, access))
+        if (!SetFileSecurity(NativePath(path), 4, access))
             throw new IOException("owned_access_failed", new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastPInvokeError()));
     }
 
@@ -114,25 +114,49 @@ internal static class WindowsInheritanceCarrier
     internal static void CreateEmptyFile(string path)
     {
         // Metadata-only CREATE_NEW works even when inherited policy denies data writes.
-        using var handle = CreateFile(path, 0x00020000, 7, IntPtr.Zero, 1, 0x80, IntPtr.Zero);
+        using var handle = CreateFile(NativePath(path), 0x00020000, 7, IntPtr.Zero, 1, 0x80, IntPtr.Zero);
         if (handle.IsInvalid)
             throw new IOException("access_template_failed", new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastPInvokeError()));
     }
 
     internal static byte[] ReadOwned(string path)
     {
-        if (GetFileSecurity(path, 4, null, 0, out var needed) || System.Runtime.InteropServices.Marshal.GetLastPInvokeError() != 122 || needed is 0 or > 8192)
-            throw new IOException("access_carrier_invalid");
-        var bytes = new byte[needed];
-        if (!GetFileSecurity(path, 4, bytes, needed, out var actual) || actual == 0 || actual > bytes.Length)
-            throw new IOException("access_carrier_invalid");
-        return bytes;
+        var flags = (File.GetAttributes(path) & FileAttributes.Directory) != 0 ? 0x02000000u : 0x80u;
+        using var handle = CreateFile(NativePath(path), 0x00020000, 7, IntPtr.Zero, 3, flags, IntPtr.Zero);
+        if (handle.IsInvalid)
+            throw new IOException("access_carrier_invalid", new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastPInvokeError()));
+        // GetFileSecurity's legacy view can hide stored Inherited ACE flags. Read the actual
+        // DACL through the metadata-only handle, without CommonAcl normalization or writes.
+        var error = GetSecurityInfo(handle, 1, 4, out _, out _, out _, out _, out var descriptor);
+        try
+        {
+            if (error != 0) throw new IOException("access_carrier_invalid", new System.ComponentModel.Win32Exception((int)error));
+            if (descriptor == IntPtr.Zero) throw new IOException("access_carrier_invalid");
+            var length = GetSecurityDescriptorLength(descriptor);
+            if (length is < 20 or > 8192) throw new IOException("access_carrier_invalid");
+            var bytes = new byte[length]; System.Runtime.InteropServices.Marshal.Copy(descriptor, bytes, 0, bytes.Length);
+            return bytes;
+        }
+        finally { if (descriptor != IntPtr.Zero) LocalFree(descriptor); }
     }
 
-    [System.Runtime.InteropServices.DllImport("advapi32.dll", EntryPoint = "GetFileSecurityW", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
-    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
-    private static extern bool GetFileSecurity(string path, uint securityInformation, [System.Runtime.InteropServices.Out] byte[]? descriptor,
-        uint length, out uint needed);
+    // Validation, stored paths and identity comparisons keep their original spelling.
+    // Only native call arguments need the documented extended drive/UNC representation.
+    internal static string NativePath(string path)
+    {
+        if (!Path.IsPathFullyQualified(path)) throw new IOException("owned_access_invalid");
+        var full = Path.GetFullPath(path);
+        if (full.StartsWith(@"\\?\", StringComparison.Ordinal) || full.StartsWith(@"\\.\", StringComparison.Ordinal)) return full;
+        return full.StartsWith(@"\\", StringComparison.Ordinal) ? @"\\?\UNC\" + full[2..] : @"\\?\" + full;
+    }
+
+    [System.Runtime.InteropServices.DllImport("advapi32.dll")]
+    private static extern uint GetSecurityInfo(Microsoft.Win32.SafeHandles.SafeFileHandle handle, int kind, uint information,
+        out IntPtr owner, out IntPtr group, out IntPtr dacl, out IntPtr sacl, out IntPtr descriptor);
+    [System.Runtime.InteropServices.DllImport("advapi32.dll")]
+    private static extern uint GetSecurityDescriptorLength(IntPtr descriptor);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern IntPtr LocalFree(IntPtr allocation);
 
     [System.Runtime.InteropServices.DllImport("advapi32.dll", EntryPoint = "SetFileSecurityW", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
     [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
