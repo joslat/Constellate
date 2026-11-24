@@ -6,6 +6,17 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**24 November native Windows failure received:** clean-at-start main3eb4a7a native win-x64
+qualification is terminal at test exit1: **2,631passed/233failed/0skipped across11 suites**. The uploaded
+JSON and eleven TRX files independently reconcile; SDK/Relate/restore/build pass. App154/Hooks78/Host1
+fail; eight suites pass, including Store316. Packaging/replay/helper/final-source stages were not run.
+An isolated Git-init diagnostic reports Filename too long at workspace length243 and success at55;
+individual causes remain unconfirmed. The shell also lacks the separately documented symlink privilege.
+The original run is retained. Next is one controlled full retry at the same3eb4a7a using the prepared
+short checkout/TEMP/TMP and a verified symlink-capable shell. No production source or assertion changes
+are selected from aggregate failures. See [the Windows evidence audit](reviews/2026-11-24-windows-qualification-failure.md).
+Native Windows/H11, macOS/B7 and final release acceptance stay open.
+
 **24 November native handoff continuation:** architecture/code review and the shipped reliability
 fixes remain closed in their declared source scope. H11 portability now handles trusted OS temp
 aliases (helper33), executes native .NET publish-failure fixtures on both supported OS families

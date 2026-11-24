@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "3bc40285ada31846985ee49fe8fb53af854b6348d2be8b2dc9b5bb8567d002a3",
-  "updatedAt": "2026-11-24T16:43:23.5570987+00:00",
+  "sourceFingerprint": "d8cbb27ce4054098570f4cefa3ed75684918c5b0ce60d17d13bcf7f335be5400",
+  "updatedAt": "2026-11-24T19:28:10.3028174+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "One-command native qualification passes on Linux; Windows handoff is ready.",
-  "summary": "Architecture/reliability reviews remain closed. Clean source25fde4f passes the full native qualification command:2864/0/0 across11 linked suites,helper33/native artifact21/evidence13,612-file relocated replay pair and305 verified build inputs. Windows/macOS remain unrun; API discovery policy addition is saved but unapplied. Final platform/human/notices/freeze/release gates remain open.",
+  "headline": "Windows qualification failed; controlled same-source short-path retry is next.",
+  "summary": "Uploaded clean-at-start Windows3eb4a7a is terminal test1:2631passed/233failed/0skipped across11 verified TRX suites; App154/Hooks78/Host1. SDK/Relate/restore/build pass, packaging/replay unrun. Isolated Git path-length failure and missing symlink privilege are separate setup observations; per-test causes remain unconfirmed. Preserve Linux2864 qualification and original Windows evidence; no source fix or release acceptance is inferred.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -178,8 +178,8 @@
   "next": [
     {
       "task": "H11",
-      "title": "Execute native Windows one-command qualification",
-      "reason": "From a clean native Windows checkout run pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests. Matching Linux command fully passes. Windows host/runner availability remains pending; automatic discovery needs saved api.github.com policy addition applied. Local execution needs no GitHub API access."
+      "title": "Complete controlled native Windows retry at the same source",
+      "reason": "Original2631/233/0 is retained. Use prepared short clean checkout and temp roots pinned3eb4a7a, verify Git initialization and symlink privilege before a full nonoverlapping retry. No individual root cause or product fix is established from aggregate labels."
     },
     {
       "task": "B7",
@@ -1405,7 +1405,7 @@
     {
       "id": "H",
       "name": "Replay and delivery",
-      "summary": "Complete clean-source native qualification command passes on Linux; Windows execution is next. Native macOS/B7,human/usability/notices/freeze and final release remain open.",
+      "summary": "Linux qualification passes; current Windows3eb4a7a test stage fails233 cases. Same-source short-path/prerequisite-controlled retry is required before H11 acceptance.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Portability,actual native failure fixture,confinement,Relate prerequisites and linked TRX/source binding findings closed. Full clean Linux command passes2864/33/21/13 with final mechanical identity checks.",
@@ -1551,7 +1551,7 @@
           "id": "H11",
           "title": "Reusable self-contained replay-kit tooling",
           "status": "blocked",
-          "detail": "One-command native qualification at clean25fde4f passes Linux2864/0/0,helper33/artifact21/evidence13,305 build inputs/612 unchanged payload files and both relocated replay routes. Both source reviews closed. Native Windows command execution remains required; no whole H11/final release acceptance.",
+          "detail": "Native Windows run received and audited:2631/233/0 across11 suites at3eb4a7a,stage test1; kit/helper/replay stages not reached. Isolated Git length243 fails/55 passes; symlink privilege missing. Controlled same-source short checkout/TEMP/TMP retry pending, individual failure causes unconfirmed. Linux qualification remains separate.",
           "phase": "release",
           "evidence": [
             "tracks/H-replay-kit-tooling.md",
@@ -1559,7 +1559,8 @@
             "reviews/2026-11-20-replay-kit-tooling.md",
             "reviews/2026-11-24-cloud-architecture.md",
             "reviews/2026-11-24-reliability-and-replay-kit.md",
-            "reviews/2026-11-24-native-qualification-handoff.md"
+            "reviews/2026-11-24-native-qualification-handoff.md",
+            "reviews/2026-11-24-windows-qualification-failure.md"
           ],
           "dependsOn": [
             "A1",
@@ -1569,10 +1570,10 @@
           ],
           "requiresGate": "presence",
           "blocker": {
-            "reason": "No native Windows runner is attached for current builder/verifier/negative qualification. Existing historical manual Windows publish is separate evidence.",
-            "unblocksWhen": "Run current tooling,helper/failure checks and relocated apphost pair on native Windows; preserve original exits,manifest/input/payload hashes and child closure. Do not replace with Linux cross-publishing.",
+            "reason": "Current native Windows qualification fails233 tests; setup path length and missing symlink prerequisite require controlled verification, with individual product causes unconfirmed. Packaging/replay stages were not run.",
+            "unblocksWhen": "Preserve original evidence; at same3eb4a7a use prepared short clean checkout/TEMP/TMP, verify Git/link prerequisites, then run full command once and inspect all fresh outcomes. Investigate remaining failures before Windows/H11 acceptance.",
             "evidence": [
-              "reviews/2026-11-24-reliability-and-replay-kit.md"
+              "reviews/2026-11-24-windows-qualification-failure.md"
             ]
           }
         }
@@ -1580,6 +1581,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Native Windows failed qualification evidence verified",
+      "detail": "ZIP/standalone JSON match;11 unique linked TRX suites reconcile2631passed/233failed/0skipped. Original SDK/Relate/restore/build0,test1;App154/Hooks78/Host1;packaging/replay unrun. Path diagnostic243fails/55passes and missing link privilege retained separately. No production source/global setting change or native/release acceptance."
+    },
     {
       "title": "Clean one-command qualification passes; review status and dashboard reconciled",
       "detail": "Source25fde4f full native Linux command0:2864 linked passing cases/11suites,helper33/native failure21/evidence13,relocated612-file replay pair,305 source hashes verified. Both source reviews closed and coordinator checked terminal evidence. Correct stale G3/D7 pending summaries from existing acceptance; no new platform/model claim. API allowlist addition saved but not applied; Windows execution remains required."

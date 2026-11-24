@@ -8,6 +8,13 @@ Use an existing clean checkout of the intended revision. Prerequisites: the SDK 
 tests. On Windows that normally requires Developer Mode or an appropriately privileged shell.
 Do not disable antivirus or restore a quarantined file to make a check pass.
 
+For Windows qualification, use short checkout and TEMP/TMP paths (for example a checkout under
+`C:\cq\source` and temporary files under `C:\cq\temp`). Tests create additional nested workspaces.
+A retained long-path run reproduced Git's "Filename too long" during isolated initialization;
+this does not establish a universal cutoff or explain every failed test. Verify disposable Git-init
+and symlink-create/delete probes in the intended retry locations before another full run. For a
+controlled retry, preserve the original evidence and keep the source pinned to the same commit.
+
 From the checkout, run:
 
 ```powershell
