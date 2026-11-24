@@ -44,11 +44,11 @@ function Get-ReplayKitFile([string]$Root, [string]$RelativePath) {
     return $file
 }
 
-# Only build-tool callers may opt into this policy. Payload roots/files continue to
-# use Assert-ReplayKitRealPath and never follow links, including executable paths.
-function Resolve-ReplayKitTrustedTool([string]$Executable) {
-    if ([string]::IsNullOrWhiteSpace($Executable) -or -not [IO.Path]::IsPathRooted($Executable)) { throw 'A trusted tool requires an explicit absolute executable path.' }
-    $full = [IO.Path]::GetFullPath($Executable)
+# Only explicitly trusted host locations may be canonicalized: selected build
+# tools and the OS temporary root. Payload roots/files continue to reject links.
+function Resolve-ReplayKitHostPath([string]$Path, [ValidateSet('Tool','TemporaryDirectory')][string]$Kind) {
+    if ([string]::IsNullOrWhiteSpace($Path) -or -not [IO.Path]::IsPathRooted($Path)) { throw 'A trusted host location requires an explicit absolute path.' }
+    $full = [IO.Path]::GetFullPath($Path)
     for ($redirects = 0; $redirects -lt 64; $redirects++) {
         $current = [IO.Path]::GetPathRoot($full)
         $segments = $full.Substring($current.Length).Split([char[]]@([IO.Path]::DirectorySeparatorChar,[IO.Path]::AltDirectorySeparatorChar), [StringSplitOptions]::RemoveEmptyEntries)
@@ -59,7 +59,7 @@ function Resolve-ReplayKitTrustedTool([string]$Executable) {
             if (($attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0) { continue }
             $entry = if (($attributes -band [IO.FileAttributes]::Directory) -ne 0) { [IO.DirectoryInfo]::new($current) } else { [IO.FileInfo]::new($current) }
             $target = $entry.ResolveLinkTarget($true)
-            if ($null -eq $target) { throw 'Trusted tool redirect could not be resolved.' }
+            if ($null -eq $target) { throw 'Trusted host redirect could not be resolved.' }
             $full = $target.FullName
             for ($remaining = $index + 1; $remaining -lt $segments.Count; $remaining++) { $full = [IO.Path]::Combine($full, $segments[$remaining]) }
             $full = [IO.Path]::GetFullPath($full)
@@ -68,11 +68,16 @@ function Resolve-ReplayKitTrustedTool([string]$Executable) {
         }
         if (-not $redirected) {
             [void](Assert-ReplayKitRealPath $full)
-            if (-not [IO.File]::Exists($full)) { throw 'Trusted tool is not an existing executable file.' }
+            if ($Kind -ceq 'Tool' -and -not [IO.File]::Exists($full)) { throw 'Trusted tool is not an existing executable file.' }
+            if ($Kind -ceq 'TemporaryDirectory' -and -not [IO.Directory]::Exists($full)) { throw 'OS temporary root is not an existing directory.' }
             return $full
         }
     }
-    throw 'Trusted tool redirect limit exceeded.'
+    throw 'Trusted host redirect limit exceeded.'
+}
+
+function Resolve-ReplayKitTrustedTool([string]$Executable) {
+    return (Resolve-ReplayKitHostPath $Executable 'Tool')
 }
 
 function Get-ReplayKitInventory([string]$Root, [string[]]$Exclude = @()) {
@@ -103,7 +108,7 @@ function Get-ReplayKitNoticeFiles([string]$Root) {
 }
 
 function New-ReplayKitRuntimeDirectory([string[]]$ExcludedRoots) {
-    $temporary = Assert-ReplayKitRealPath ([IO.Path]::GetTempPath())
+    $temporary = Resolve-ReplayKitHostPath ([IO.Path]::GetTempPath()) 'TemporaryDirectory'
     if (-not [IO.Directory]::Exists($temporary)) { throw 'Temporary root is unavailable.' }
     # Check the prospective child, including equality/ancestors, before creating it.
     $candidate = [IO.Path]::Combine($temporary, 'constellate-replay-kit-' + [Guid]::NewGuid().ToString('N'))

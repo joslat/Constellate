@@ -6,6 +6,16 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**24 November native handoff continuation:** architecture/code review and the shipped reliability
+fixes remain closed in their declared source scope. H11 portability now handles trusted OS temp
+aliases (helper33), executes native .NET publish-failure fixtures on both supported OS families
+(actual Linux21), and provides a one-command qualification runner plus13 evidence-reader/confinement
+checks. Both independent source reviews close required findings. The clean full-runner path is next;
+no Windows/macOS acceptance is inferred. Native Windows availability was requested while work continued.
+GitHub API runner discovery is denied at CONNECT403; a narrowapi.github.com draft addition is saved,
+not applied. See [the native handoff record](reviews/2026-11-24-native-qualification-handoff.md) and
+[the command/prerequisites](../tools/release/README.md).
+
 **24 November approved reliability increment:** current native Linux full solution is **2,864/0/0
 across eleven suites**, with App513/Host377/Store316 and clean Release build. Genuine RED regressions
 now pass for task retention, Presence control/focus continuity and primary-failure preservation through

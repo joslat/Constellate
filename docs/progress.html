@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "b3310cc8d3e3e313ef9929048059a2729b2d3f2bcf706b9e004678b3c8fb2f00",
-  "updatedAt": "2026-11-24T16:15:57.0101211+00:00",
+  "sourceFingerprint": "ac8ba6f758f88c246538c946812fe73437195cb5fbbe0ba7f58dc28c74b53112",
+  "updatedAt": "2026-11-24T16:31:13.2680307+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Reliability fixes pass 2,864 Linux tests; replay-kit tooling awaits native Windows qualification.",
-  "summary": "Approved lifetime and error-preservation fixes pass current Linux2864/0/0 across11suites and both independent reviews. Actual Linux kit builder/verifier,helper28/failure20 and isolated SDK-free runtime replay pairs pass with612 unchanged payload files. H11 awaits native Windows tool-generated checks; B7/macOS, native interaction/new-person,notices,freeze and final release gates remain open.",
+  "headline": "Native qualification handoff prepared; Windows execution remains required.",
+  "summary": "Architecture/reliability reviews remain closed. H11 portability helpers33/native artifact21/evidence13 pass on Linux; one-command runner candidate passes tooling stages and awaits clean full orchestration. Native Windows availability and API discovery access remain prerequisites. Prior2864 Linux baseline and all platform/freeze/final release gates remain source-bound.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -179,7 +179,7 @@
     {
       "task": "H11",
       "title": "Run native Windows replay-kit tooling qualification",
-      "reason": "Linux actual builder,relocated verifier,20 failure checks,28 helper checks,full2864 and both audits pass. Need matching current native Windows tool-generated kit/replay/negative evidence; manual historical Windows publish alone is insufficient."
+      "reason": "Run tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests from a clean native Windows checkout. Runner gathers pinned prerequisites,full11suite linked evidence,kit relocation and failure checks. API discovery currently denied; narrow api.github.com domain requirement saved as a draft."
     },
     {
       "task": "B7",
@@ -1551,14 +1551,15 @@
           "id": "H11",
           "title": "Reusable self-contained replay-kit tooling",
           "status": "blocked",
-          "detail": "Actual Linux builder0/612 files;relocated authored21/recorded22 verifier0/full witnesses/owned closure/unchanged inventory;helper28/failure20;isolated no-SDK/shared-runtime/source/network replay pair passes. Both independent reviews closed. Native Windows tool-generated checks remain required; H11/final packages not wholly accepted.",
+          "detail": "Actual Linux builder0/612 files;relocated authored21/recorded22 verifier0/full witnesses/owned closure/unchanged inventory;helper28/failure20;isolated no-SDK/shared-runtime/source/network replay pair passes. Both independent reviews closed. Native Windows tool-generated checks remain required; H11/final packages not wholly accepted. Native one-command handoff now includes temp-alias handling,33 helper/21 portable native fixture/13 evidence checks; clean full orchestration pending, Windows execution unrun.",
           "phase": "release",
           "evidence": [
             "tracks/H-replay-kit-tooling.md",
             "reviews/2026-11-20-replay-kit-plan.md",
             "reviews/2026-11-20-replay-kit-tooling.md",
             "reviews/2026-11-24-cloud-architecture.md",
-            "reviews/2026-11-24-reliability-and-replay-kit.md"
+            "reviews/2026-11-24-reliability-and-replay-kit.md",
+            "reviews/2026-11-24-native-qualification-handoff.md"
           ],
           "dependsOn": [
             "A1",
@@ -1579,6 +1580,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Native qualification entrypoint and portable failure fixtures prepared",
+      "detail": "Temp alias regression RED→GREEN/helper33; actual native .NET fixture/artifact21; qualification result/confinement13 and tool-only candidate pass. Both source reviews close findings. Full clean entrypoint still pending. GitHub API discovery CONNECT403;api.github.com draft addition saved without applying runtime policy/starting jobs."
+    },
     {
       "title": "Clean-commit kit independently repeats qualification",
       "detail": "Commit119b835 builds with default clean-source guard/SourceClean=true,612 files,manifest6AC7C3E5. Fresh relocated verifier pair,all20 artifact/failure checks and both isolated no-SDK runtime routes pass again with unchanged payload/original children absent. This adds clean source identity, not Windows/macOS/manual/final-release acceptance."

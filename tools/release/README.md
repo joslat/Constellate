@@ -1,0 +1,44 @@
+# Native replay-kit qualification
+
+This tooling qualifies an internal replay kit on the OS/architecture where it runs. It does not
+cross-publish, launch a GUI or model, accept another platform, or declare final release readiness.
+
+Use an existing clean checkout of the intended revision. Prerequisites: the SDK pinned by
+`global.json`, PowerShell 7.4+, Git and permission to create local symbolic links for the confinement
+tests. On Windows that normally requires Developer Mode or an appropriately privileged shell.
+Do not disable antivirus or restore a quarantined file to make a check pass.
+
+From the checkout, run:
+
+```powershell
+pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests
+```
+
+This acquires/checks the pinned Relate binary before tests, temporarily binds its path, restores and
+builds the solution, and runs the existing suite with bounded project overlap and per-test hang checks.
+It reconciles eleven unique current TRX targets, individual outcomes/identities/definitions and counters;
+skipped, partial, duplicate or failing evidence cannot count as complete qualification. Platform-specific
+early returns still do not establish another OS's behavior.
+
+It then runs qualification/helper regressions, builds a native self-contained kit, copies it outside
+the checkout, verifies both authored/recorded replay routes and their complete witnesses, and exercises
+actual native publish failure, nonpromotion, diagnostics failure, tamper and path-refusal checks.
+The controlled publish-failure fixture is generated under ignored output and uses the existing SDK;
+no separate tracked project or framework is required.
+
+The JSON result gives the source commit, native RID, actual counts, manifest hash, relocated kit and
+`EvidenceDirectory`. That fresh `.relate/native-qualification/<id>/` directory retains `qualification.json`,
+each stage's original exit/stdout/stderr and current TRX files. Outside-checkout copies/runtime stores
+are also retained for inspection. Failure returns nonzero and records its stage when possible.
+
+For tooling-only checks, omit `-RunSolutionTests`; the result explicitly says solution tests did not
+start/complete. `-AllowDirtySource` is limited to that tooling-only route and preserves the builder's
+changed-file/input hashes. Full solution qualification requires clean source, and HEAD/status must
+remain unchanged throughout. Do not edit the checkout during a run.
+
+Normal OS temporary-directory aliases are canonicalized before checking exclusions and creating fresh
+runtime state. Source, kit and payload aliases remain forbidden. The command does not install an SDK,
+grant filesystem privileges, connect a remote runner, change network policy or submit a hosted CI job.
+
+Current Linux evidence is recorded under `docs/reviews/`. Native Windows/macOS, human/native interaction,
+notice completeness, formal freeze and final release acceptance remain separate requirements.

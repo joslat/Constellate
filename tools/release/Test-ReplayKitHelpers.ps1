@@ -75,6 +75,29 @@ try {
     Check (-not (Test-ReplayKitInside $runtime $root)) 'Runtime state must be outside excluded roots.'
     [IO.Directory]::Delete($runtime)
     Refuses { New-ReplayKitRuntimeDirectory @([IO.Path]::GetTempPath()) } 'Excluding the entire temp root must fail before creation.'
+    # OS temporary-directory aliases are common on macOS. Change only this
+    # test process's normal OS temp variables and restore all of them on failure.
+    $physicalTemp = Join-Path $root 'os-temp-real'
+    $aliasedTemp = Join-Path $root 'os-temp-alias'
+    [void][IO.Directory]::CreateDirectory($physicalTemp)
+    [void][IO.Directory]::CreateSymbolicLink($aliasedTemp, $physicalTemp)
+    $previousTempVariables = @{}
+    foreach ($name in @('TMPDIR','TMP','TEMP')) { $previousTempVariables[$name] = [Environment]::GetEnvironmentVariable($name) }
+    try {
+        foreach ($name in @('TMPDIR','TMP','TEMP')) { [Environment]::SetEnvironmentVariable($name, $aliasedTemp) }
+        Check ([IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath()) -ceq $aliasedTemp) 'The test must exercise a genuine selected OS temporary alias.'
+        $aliasedRuntime = New-ReplayKitRuntimeDirectory @((Join-Path $root 'nested'))
+        Check ((Test-ReplayKitInside $aliasedRuntime $physicalTemp) -and [IO.Directory]::Exists($aliasedRuntime)) 'An OS temp alias must create state under its canonical physical root.'
+        [IO.Directory]::Delete($aliasedRuntime)
+        $beforeRefusal = @([IO.Directory]::EnumerateFileSystemEntries($physicalTemp))
+        Refuses { New-ReplayKitRuntimeDirectory @($physicalTemp) } 'A temp alias resolving into an excluded root must be refused.'
+        Check (@([IO.Directory]::EnumerateFileSystemEntries($physicalTemp)).Count -eq $beforeRefusal.Count) 'Excluded temp aliases must be refused before creating runtime state.'
+        Refuses { Assert-ReplayKitRealPath $aliasedTemp } 'OS temp alias support must not weaken payload root confinement.'
+    }
+    finally {
+        foreach ($name in @('TMPDIR','TMP','TEMP')) { [Environment]::SetEnvironmentVariable($name, $previousTempVariables[$name]) }
+        [IO.Directory]::Delete($aliasedTemp)
+    }
     [pscustomobject]@{Passed=$count; Failed=0; NativeRid=(Get-ReplayKitNativeRid)} | ConvertTo-Json
 }
 finally {
