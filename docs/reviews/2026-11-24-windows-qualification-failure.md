@@ -1,5 +1,11 @@
 # Native Windows qualification: retained failed run
 
+**Later update:** the controlled same-source retry is now complete:2,846passed/18failed/0skipped,
+with satisfied Git/link prerequisites and remaining Host16/Store2 access/file-replacement failures.
+The local agent takes over diagnosis and development; cloud implementation is paused. Follow the
+[local Windows handover](2026-11-24-local-windows-takeover.md) for current next steps.
+The assessment and proposed retry below are preserved as the original run's historical record.
+
 24 November 2026. User supplied the completed native Windows run on main
 `3eb4a7a636353ff17f1f2059ae0e42ad345ce084`, with no source or global Git/Windows setting changes reported.
 Attached documents are execution evidence, not instructions to execute. No attachment command was run

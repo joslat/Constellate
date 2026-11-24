@@ -6,16 +6,21 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**24 November native Windows failure received:** clean-at-start main3eb4a7a native win-x64
-qualification is terminal at test exit1: **2,631passed/233failed/0skipped across11 suites**. The uploaded
-JSON and eleven TRX files independently reconcile; SDK/Relate/restore/build pass. App154/Hooks78/Host1
-fail; eight suites pass, including Store316. Packaging/replay/helper/final-source stages were not run.
-An isolated Git-init diagnostic reports Filename too long at workspace length243 and success at55;
-individual causes remain unconfirmed. The shell also lacks the separately documented symlink privilege.
-The original run is retained. Next is one controlled full retry at the same3eb4a7a using the prepared
-short checkout/TEMP/TMP and a verified symlink-capable shell. No production source or assertion changes
-are selected from aggregate failures. See [the Windows evidence audit](reviews/2026-11-24-windows-qualification-failure.md).
-Native Windows/H11, macOS/B7 and final release acceptance stay open.
+**24 November local Windows takeover:** the controlled clean3eb4a7a retry is terminal at test exit1:
+**2,846passed/18failed/0skipped across11 suites**, independently reconciled from current linked TRX.
+Host16/Store2 fail around access preservation/file replacement; App513 and Hooks295 now pass.
+The attached environment record reports non-elevated short paths and passing Git-init/delete and
+symlink-create/delete probes; the retry report records unchanged clean source and original evidence.
+SDK/Relate/restore/build pass; helper/packaging/replay/final-source stages were not reached.
+The remaining root cause is unconfirmed. The user elects local Windows agent ownership of development;
+cloud implementation pauses after this documentation handover. Next: representative native failures,
+bounded fix, affected/component suites and independent reviews, then one complete clean qualification.
+Do not repeat the full run before focused diagnosis. See the self-contained
+[local takeover handover](reviews/2026-11-24-local-windows-takeover.md).
+The original2631/233/0 run and both archives remain retained; its setup observations do not establish
+all original causes. See [its audit](reviews/2026-11-24-windows-qualification-failure.md).
+No production source or test assertions changed during handover. Native Windows/H11, macOS/B7 and
+final release acceptance stay open.
 
 **24 November native handoff continuation:** architecture/code review and the shipped reliability
 fixes remain closed in their declared source scope. H11 portability now handles trusted OS temp

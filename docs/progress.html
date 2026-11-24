@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "d8cbb27ce4054098570f4cefa3ed75684918c5b0ce60d17d13bcf7f335be5400",
-  "updatedAt": "2026-11-24T19:28:10.3028174+00:00",
+  "sourceFingerprint": "eb746df244694bdb4ac77233d519d5e815c9305f6aab4223eff02ed9d462f57f",
+  "updatedAt": "2026-11-24T20:29:16.0394673+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Windows qualification failed; controlled same-source short-path retry is next.",
-  "summary": "Uploaded clean-at-start Windows3eb4a7a is terminal test1:2631passed/233failed/0skipped across11 verified TRX suites; App154/Hooks78/Host1. SDK/Relate/restore/build pass, packaging/replay unrun. Isolated Git path-length failure and missing symlink privilege are separate setup observations; per-test causes remain unconfirmed. Preserve Linux2864 qualification and original Windows evidence; no source fix or release acceptance is inferred.",
+  "headline": "Local Windows agent takes over the remaining access/file-replacement failures.",
+  "summary": "Controlled clean Windows3eb4a7a retry completes2846passed/18failed/0skipped across11 verified TRX suites:Host16/Store2; App/Hooks pass. Short paths and non-elevated Git/symlink probes pass. Access-control/file-replacement failures remain unconfirmed; local agent owns focused diagnosis/fixes, cloud implementation pauses. Packaging/replay not reached; Linux2864 evidence and both Windows runs retained.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -178,8 +178,8 @@
   "next": [
     {
       "task": "H11",
-      "title": "Complete controlled native Windows retry at the same source",
-      "reason": "Original2631/233/0 is retained. Use prepared short clean checkout and temp roots pinned3eb4a7a, verify Git initialization and symlink privilege before a full nonoverlapping retry. No individual root cause or product fix is established from aggregate labels."
+      "title": "Local Windows agent: diagnose and fix access/file-replacement failures",
+      "reason": "Retry2846/18/0 is complete with prerequisites satisfied. Follow reviews/2026-11-24-local-windows-takeover.md: representative cases, affected families and component suites, independent reviews, then full clean qualification once. Preserve both original runs; no repeated full runs without a diagnostic reason."
     },
     {
       "task": "B7",
@@ -1551,7 +1551,7 @@
           "id": "H11",
           "title": "Reusable self-contained replay-kit tooling",
           "status": "blocked",
-          "detail": "Native Windows run received and audited:2631/233/0 across11 suites at3eb4a7a,stage test1; kit/helper/replay stages not reached. Isolated Git length243 fails/55 passes; symlink privilege missing. Controlled same-source short checkout/TEMP/TMP retry pending, individual failure causes unconfirmed. Linux qualification remains separate.",
+          "detail": "Native Windows controlled retry2846/18/0 across11 suites at clean3eb4a7a,stage test1;Host16/Store2 access-control/file-replacement failures. App/Hooks and Git/link probes pass. Local Windows agent takes over focused diagnosis/fix/review; cloud implementation pauses after documentation handover. Root cause unconfirmed; packaging/replay not reached; Linux qualification remains separate.",
           "phase": "release",
           "evidence": [
             "tracks/H-replay-kit-tooling.md",
@@ -1560,7 +1560,8 @@
             "reviews/2026-11-24-cloud-architecture.md",
             "reviews/2026-11-24-reliability-and-replay-kit.md",
             "reviews/2026-11-24-native-qualification-handoff.md",
-            "reviews/2026-11-24-windows-qualification-failure.md"
+            "reviews/2026-11-24-windows-qualification-failure.md",
+            "reviews/2026-11-24-local-windows-takeover.md"
           ],
           "dependsOn": [
             "A1",
@@ -1570,9 +1571,10 @@
           ],
           "requiresGate": "presence",
           "blocker": {
-            "reason": "Current native Windows qualification fails233 tests; setup path length and missing symlink prerequisite require controlled verification, with individual product causes unconfirmed. Packaging/replay stages were not run.",
-            "unblocksWhen": "Preserve original evidence; at same3eb4a7a use prepared short clean checkout/TEMP/TMP, verify Git/link prerequisites, then run full command once and inspect all fresh outcomes. Investigate remaining failures before Windows/H11 acceptance.",
+            "reason": "Native Windows qualification still fails18 Host/Store cases around access preservation and file replacement, despite satisfied retry prerequisites. Root cause unconfirmed; packaging/replay not reached.",
+            "unblocksWhen": "Local Windows agent establishes cause, fixes and independently reviews the bounded change, passes affected/component suites, then completes clean native qualification and all required H11 stages. Preserve original failed evidence.",
             "evidence": [
+              "reviews/2026-11-24-local-windows-takeover.md",
               "reviews/2026-11-24-windows-qualification-failure.md"
             ]
           }
@@ -1581,6 +1583,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Windows retry assessed; local development handover prepared",
+      "detail": "Clean3eb4a7a retry2846/18/0 independently reconciles11 linked TRX suites. Host16/Store2;App/Hooks pass; non-elevated short-path Git/link probes pass per retained report. Both Windows archives preserved; root cause unconfirmed. User elects local-agent ownership; focused repro/fix/reviews precede another full run. Cloud changes are documentation only."
+    },
     {
       "title": "Native Windows failed qualification evidence verified",
       "detail": "ZIP/standalone JSON match;11 unique linked TRX suites reconcile2631passed/233failed/0skipped. Original SDK/Relate/restore/build0,test1;App154/Hooks78/Host1;packaging/replay unrun. Path diagnostic243fails/55passes and missing link privilege retained separately. No production source/global setting change or native/release acceptance."
