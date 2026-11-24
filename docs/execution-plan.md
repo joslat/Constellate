@@ -6,6 +6,28 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**24 November terminal clean Windows qualification926ed56:** original command exits1 at
+`test`,2870executed/2867passed/3failed/0unexecuted across11 fully reconciled suites.
+Only App510/3 fails; Host379 and Store320 pass. Source stays clean,9reviewed hashes unchanged,
+and original JSON/logs/TRX/normal-shell evidence are archived (ZIP04A9B6DF…00F4592).
+Helper/kit/replay stages were not reached. Focused native-path diagnosis for the3App statuses
+is next; original failed runs stay preserved, no full retry before fixes/checks/reviews.
+See [the terminal qualification record](reviews/2026-11-24-windows-access-repair.md).
+
+**24 November clean run exposes App integration failures:** reviewed926ed56 remains frozen;
+App finishes510/3/0, three SelectedWorkspace export-status assertions observePending/Conflict
+instead ofSucceeded. Root cause is unconfirmed. Original full command continues remaining
+suites; preserve final JSON/exits before focused reproduction. Both bounded component suites
+and reviews remain valid in their narrower scope; full native qualification is not accepted.
+Reviewers inspect source read-only while the original run settles. See [App failure evidence](reviews/2026-11-24-windows-access-repair.md).
+
+**24 November clean full qualification started:** reviewed commit926ed56 is frozen in a separate
+clean short checkout and matches9 tested/reviewed hashes. Fresh non-elevated NoProfile shell,
+short TEMP/TMP and disposable Git/symlink create/delete checks pass. The original full command
+is invoked once; SDK/Relate/restore exit0, later stages remain active/pending. Live HTML updates
+stay in the development checkout so qualification source stays immutable. Both original failed
+runs remain preserved. See [the native qualification record](reviews/2026-11-24-windows-access-repair.md).
+
 **24 November complete native components green:** complete Host379/0/0 and Store320/0/0
 finish with original exit0, all individual identities/definitions/counters reconciled and9
 reviewed source/project hashes unchanged. Affected Host125/0 and Store61/0 also pass. Both final

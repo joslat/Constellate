@@ -3,9 +3,10 @@
 24 November 2026. Active local investigation on `codex/windows-access-preservation`, based on
 main handover `8013a32bc20733013799faee2be726bd826e6939`. This is not acceptance of H11.
 
-Current status: complete native Host379/0/0 and Store320/0/0 pass, with9 unchanged reviewed
-source/project hashes. Both independent final correctness and design/evidence reviews approve
-the bounded repair for commit and clean qualification. No new full qualification result yet.
+Current status: original clean926ed56 full qualification is terminal at test exit1, with
+2867passed/3failed/0unexecuted across11 suites (2870 unique linked outcomes). Only the three App
+export-status assertions fail. Host379/Store320 pass again. Cause remains unconfirmed; focused
+native-path diagnosis follows. Original JSON/all evidence are preserved; no qualification acceptance.
 
 ## Preserved baseline
 
@@ -227,3 +228,78 @@ final evidence/tracker update follows their approval; the9 code/test/project pin
 Next: reviewed commit, independent clean short checkout, repeat normal-shell short-temp Git/link
 prerequisites, then the original full qualification command once. The live tracker stays in the
 development checkout so it can update without altering the frozen qualification source.
+
+## Clean reviewed-source qualification started
+
+Reviewed implementation and evidence commit `926ed5648c9e5d279aa0e8854a50fa6037c8c972`
+contains17 scoped files. A separate clean short checkout matches all9 reviewed/component-tested
+source/test/project hashes; its generated progress freshness check passes. Cached Relate matches
+the pinned win-x64 SHA256 and the runner verifies it again. No dirty override is used.
+
+A fresh NoProfile normal PowerShell7.6.9 shell reapplies short TEMP/TMP, positively verifies
+non-elevated status, disposable Git initialization/deletion and symbolic-link creation/deletion,
+then invokes the original full command exactly once. Coordinator environment sidecar records
+these actual facts. Native evidence root: `.relate/native-qualification/5221edb9442d4a8d872626d48124bddb/`
+in the separate frozen qualification checkout. SDK, pinned Relate and restore exit0; build,
+solution tests and later kit/replay/failure/final-source stages are still pending. The frozen
+checkout is not edited; live progress changes only in the separate development checkout.
+
+Clean qualification build exits0 with0warnings/0errors in27.51s. Full solution testing is active; no complete solution/qualification verdict yet.
+
+Clean full solution run has its first terminal suite: CheckpointLab61 passed/0 failed/0 unexecuted,61 unique passing result identities. Remaining suites remain active; this is partial evidence, not complete qualification.
+
+## App integration failures observed in the original clean run
+
+App is terminal510passed/3failed/0unexecuted in513 unique outcomes/definitions/execution IDs,
+with no aborted/error/timeout counters (13m46s). The preserved3eb4a7a App suite was513/0 in15m9s.
+The current three failures are all unchanged SelectedWorkspace integration cases:
+
+- ActualAppOwnerApprovesAnObservedFileEditWithExactHumanWordsAndSameSourcePublication:
+  expected exportSucceeded, observedPending (line124).
+- CanonicalApprovalThenCompatibleLinkedImportKeepsPerSourceOriginsAndActualHead:
+  expected exportSucceeded, observedPending (line467).
+- StartupRecoversOriginalExportAfterFreshReconciliationClearsAnUnrelatedEdit:
+  expected exportSucceeded, observedConflict (line370).
+
+No root cause is assumed. Additional terminal suites CheckpointLab61, Budget246, Checks31 and
+Contracts387 pass. Original full qualification continues its remaining suites; do not interrupt,
+edit frozen source or retry it. Both reviewers have read-only source/diagnostic assignments;
+focused runtime reproduction follows only after this original run settles. Full qualification,
+packaging/replay and native/release acceptance remain unachieved.
+
+Ten suite results are now terminal: App510/3; Checkpoint61, Budget246, Checks31, Contracts387,
+Memory47, Host379, Mind6, Ahp585 and Hooks295 all pass. Store remains pending; original run
+continues. Both independent reviewers identify the same source-grounded but UNCONFIRMED
+long-path hypothesis: default App fixtures live under AppContext.BaseDirectory/LiveWorkspaceRuns,
+not short TEMP; generated stage-note paths may exceed300 characters. New raw Win32 security
+calls receive ordinary unprefixed paths, while managed filesystem operations support long paths.
+
+Microsoft documents explicit extended-length drive/UNC paths and does not list Get/SetFileSecurity
+among the manifest/registry opt-in exemptions:
+[maximum path limits](https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation),
+[GetFileSecurityW](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-getfilesecurityw),
+[SetFileSecurityW](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-setfilesecurityw).
+This supports a diagnostic direction, not a confirmed cause. After the original full run settles,
+reproduce focused unchanged App cases, capture fixed phase/category/native error NUMBER/path LENGTH
+without source paths or raw ACL/SIDs, and compare actual native plain/extended boundary behavior.
+Do not shorten the App fixture or change global long-path/security settings as the fix.
+
+## Terminal clean qualification and preserved evidence
+
+Original full invocation at926ed56 settles exit1, FailureStage=`test`. SDK, pinnedRelate,
+restore and build exit0; all11 unique suites reconcile2870executed/2867passed/3failed/
+0unexecuted, with complete linked definitions/result/execution identities and zero errors,
+aborts or timeouts. App510/3 is the only failing suite; Host379/0 and Store320/0 pass again.
+`SolutionTestsCompleted=false` is the runner's failed-stage flag, not an assertion that no
+outcomes executed. Qualification/helper/kit/replay/failure/final-source stages were not reached.
+Independent post-run reads confirm clean unchanged926ed56 and all9 reviewed hashes unchanged
+in both frozen/development checkouts. No current original-run test/Relate child remains.
+
+The original `qualification.json` remains in the native evidence root recorded above; SHA256:
+`3A8AFE5BEDDF47D44FE9FC3BD45BE775EC6173055EB4DCB331CB5750148DB89A`.
+A separate handoff copy includes unmodified native evidence, actual normal-shell environment,
+reviewed source pins and `verified-full-run.json`. The complete archive
+`windows-qualification-926ed56-5221edb9.zip` has SHA256:
+`04A9B6DF16685E0B03E56EE06EA3CF11C17F2752A2E4098569A0DFC7800F4592`.
+No original failed run/archive is replaced. Focused App diagnosis now proceeds without another
+full invocation, fixture shortening, comparator weakening or global settings changes.
