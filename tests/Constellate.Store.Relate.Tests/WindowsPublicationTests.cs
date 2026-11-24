@@ -11,6 +11,121 @@ namespace Constellate.Store.Relate.Tests;
 
 public sealed class WindowsPublicationTests(ITestOutputHelper output)
 {
+    [Fact]
+    public async Task ModernParentApplicationCannotBroadenRetainedPrivateEngineDescendants()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
+        var source = fixture.Binding!; Directory.CreateDirectory(source.MindDirectory);
+        var owner = WindowsIdentity.GetCurrent().User!;
+        var publicParent = Path.GetDirectoryName(source.MindDirectory)!;
+        var policy = new DirectorySecurity(); policy.SetAccessRuleProtection(false, false);
+        policy.AddAccessRule(new FileSystemAccessRule(owner, FileSystemRights.FullControl,
+            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+        policy.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.WorldSid, null), FileSystemRights.ReadAndExecute,
+            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+        new DirectoryInfo(publicParent).SetAccessControl(policy);
+        var originalParent = new DirectoryInfo(publicParent).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+        var original = new DirectoryInfo(source.MindDirectory).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+        Assert.True((new RawSecurityDescriptor(originalParent, 0).ControlFlags & ControlFlags.DiscretionaryAclAutoInherited) != 0, "modern_parent_fixture_not_established");
+        Assert.True((new RawSecurityDescriptor(original, 0).ControlFlags & ControlFlags.DiscretionaryAclAutoInherited) != 0, "modern_root_fixture_not_established");
+        await fixture.Store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, 1), default);
+        string? owned = null;
+        var sentinels = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        var beforeRename = 0;
+        fixture.Store.PublicationProbe = async phase =>
+        {
+            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("windows_test_only");
+            if (phase == RelateMindStore.PublicationBoundary.IntentCommitted)
+            {
+                var stage = (await ReadIntentAsync(fixture))["Stage"]!.GetValue<string>();
+                var targetParent = Path.GetDirectoryName(stage)!; owned = Path.GetDirectoryName(targetParent)!;
+                var engine = Path.Combine(stage, ".cypherlite");
+                var engineChild = Path.Combine(engine, "owned-containment");
+                var sibling = Path.Combine(targetParent, "owned-private");
+                foreach (var path in new[] { engine, engineChild, sibling })
+                {
+                    Directory.CreateDirectory(path);
+                    var privatePolicy = new DirectorySecurity(); privatePolicy.SetAccessRuleProtection(false, false);
+                    privatePolicy.AddAccessRule(new FileSystemAccessRule(owner, FileSystemRights.FullControl,
+                        InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+                    new DirectoryInfo(path).SetAccessControl(privatePolicy);
+                    Assert.False(new DirectoryInfo(path).GetAccessControl(AccessControlSections.Access).AreAccessRulesProtected);
+                }
+                foreach (var directory in new[] { engineChild, sibling })
+                {
+                    var sentinel = Path.Combine(directory, "sentinel.bin");
+                    await File.WriteAllTextAsync(sentinel, "Synthetic private sentinel.\n");
+                    var access = new FileInfo(sentinel).GetAccessControl(AccessControlSections.Access);
+                    Assert.False(access.AreAccessRulesProtected);
+                    foreach (FileSystemAccessRule rule in access.GetAccessRules(true, true, typeof(SecurityIdentifier)))
+                        Assert.True(rule.AccessControlType != AccessControlType.Allow || owner.Equals(rule.IdentityReference), "sentinel_fixture_not_private");
+                    sentinels.Add(sentinel, AclBytes(new RawSecurityDescriptor(access.GetSecurityDescriptorBinaryForm(), 0).DiscretionaryAcl!));
+                }
+            }
+            if (phase == RelateMindStore.PublicationBoundary.BeforeRename)
+            { beforeRename++; throw new IOException("controlled_retained_stage"); }
+        };
+        await ApproveControlledAsync(fixture.Store);
+        var approval = (await fixture.Store.ReadEventsAsync(0, 100, default)).Items.Last();
+        Assert.NotEqual(ExportStatus.Succeeded, approval.Metadata.Export);
+        await fixture.Store.RecoverExportsAsync(); // Reapplying the same retained intent must remain safe.
+        var retried = (await fixture.Store.ReadEventsAsync(0, 100, default)).Items.Last();
+        Assert.Equal(approval.Receipt, retried.Receipt);
+        Assert.Equal(2, beforeRename); Assert.Equal(2, sentinels.Count); Assert.NotNull(owned);
+        foreach (var (path, before) in sentinels)
+        {
+            Assert.Equal("Synthetic private sentinel.\n", File.ReadAllText(path));
+            var after = new FileInfo(path).GetAccessControl(AccessControlSections.Access);
+            foreach (FileSystemAccessRule rule in after.GetAccessRules(true, true, typeof(SecurityIdentifier)))
+                Assert.True(rule.AccessControlType != AccessControlType.Allow || owner.Equals(rule.IdentityReference), "retained_private_access_broadened");
+            Assert.True(before.AsSpan().SequenceEqual(AclBytes(new RawSecurityDescriptor(after.GetSecurityDescriptorBinaryForm(), 0).DiscretionaryAcl!)), "retained_private_policy_changed");
+            Assert.True(after.AreAccessRulesProtected, "retained_private_inheritance_not_frozen");
+        }
+        Assert.True(original.AsSpan().SequenceEqual(new DirectoryInfo(source.MindDirectory).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm()), "source_policy_changed");
+        Assert.True(originalParent.AsSpan().SequenceEqual(new DirectoryInfo(publicParent).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm()), "source_parent_policy_changed");
+        foreach (FileSystemAccessRule rule in new DirectoryInfo(owned).GetAccessControl(AccessControlSections.Access).GetAccessRules(true, true, typeof(SecurityIdentifier)))
+            Assert.True(rule.AccessControlType != AccessControlType.Allow || owner.Equals(rule.IdentityReference), "root_recovery_access_broadened");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task NewVersionFilesInheritTheCheckedConceptAllowAndDenyPolicy(bool denyWrite)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var fixture = await TestStore.StartAsync(bootstrap: true, export: true);
+        var source = fixture.Binding!;
+        Directory.CreateDirectory(source.MindDirectory);
+        var concept = Path.Combine(source.MindDirectory, "Revision"); Directory.CreateDirectory(concept);
+        await File.WriteAllTextAsync(Path.Combine(source.MindDirectory, ".gitignore"), "# controlled policy\n");
+        var world = new SecurityIdentifier(WellKnownSidType.WorldSid, null);
+        var rights = denyWrite ? FileSystemRights.Write : FileSystemRights.ReadAndExecute;
+        var kind = denyWrite ? AccessControlType.Deny : AccessControlType.Allow;
+        var policy = new DirectorySecurity(); policy.SetAccessRuleProtection(true, false);
+        policy.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl,
+            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+        policy.AddAccessRule(new FileSystemAccessRule(world, rights,
+            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, kind));
+        new DirectoryInfo(concept).SetAccessControl(policy);
+        var original = new DirectoryInfo(concept).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+        await fixture.Store.ReconcileMindAsync(await source.CaptureAsync(), new(source.Identity, 1), default);
+        var existingRevisions = (await source.CaptureAsync()).Observed.Notes.Where(note => note.Label == "Revision").Select(note => note.Identity).ToHashSet(StringComparer.Ordinal);
+        await ApproveControlledAsync(fixture.Store);
+        Assert.True((await fixture.Store.ReadEventsAsync(0, 100, default)).Items.Last().Metadata.Export == ExportStatus.Succeeded,
+            "concept_creation_policy:" + System.Text.Json.JsonSerializer.Serialize(new { Phase = fixture.Store.LastPublicationPhase, Failure = fixture.Store.FirstPublicationFailure, StageAccess = fixture.Store.FirstPublicationAccessDifference }));
+        Assert.True(original.AsSpan().SequenceEqual(new DirectoryInfo(concept).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm()), "concept_policy_changed");
+        // Reserved index.md/log.md views are engine artifacts, not newly published revisions.
+        var notes = (await source.CaptureAsync()).Observed.Notes.Where(note => note.Label == "Revision" && !existingRevisions.Contains(note.Identity)).ToArray();
+        Assert.NotEmpty(notes);
+        var files = notes.Select(note => Path.Combine(source.MindDirectory, note.RelativePath.Replace('/', Path.DirectorySeparatorChar))).ToArray();
+        foreach (var file in files)
+        {
+            var rules = new FileInfo(file).GetAccessControl(AccessControlSections.Access).GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<FileSystemAccessRule>();
+            Assert.True(rules.Any(rule => OperatingSystem.IsWindows() && rule.IdentityReference.Equals(world) && rule.IsInherited && rule.AccessControlType == kind && (rule.FileSystemRights & rights) == rights), "new_version_inherited_policy_missing");
+        }
+    }
+
     [Theory]
     [InlineData("parent", "BeforeRename")]
     [InlineData("carrier", "OriginalMoved")]
@@ -231,7 +346,8 @@ public sealed class WindowsPublicationTests(ITestOutputHelper output)
             store.PublicationProbe = null;
             await store.RecoverExportsAsync();
             var after = (await store.ReadEventsAsync(0, 100, default)).Items.Last();
-            Assert.Equal(ExportStatus.Succeeded, after.Metadata.Export);
+            Assert.True(after.Metadata.Export == ExportStatus.Succeeded, "legacy_parent_retry:" +
+                System.Text.Json.JsonSerializer.Serialize(new { Phase = store.LastPublicationPhase, Failure = store.FirstPublicationFailure, StageAccess = store.FirstPublicationAccessDifference }));
             Assert.Equal(approval.Receipt, after.Receipt);
             Assert.Equal(SceneEventJson.Serialize(approval.Event), SceneEventJson.Serialize(after.Event));
             Assert.True(changedParent.AsSpan().SequenceEqual(new DirectoryInfo(repo.Checkout).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm()), "later_parent_policy_overwritten_by_retry");
@@ -241,7 +357,8 @@ public sealed class WindowsPublicationTests(ITestOutputHelper output)
         {
             var published = new RawSecurityDescriptor(new DirectoryInfo(source.MindDirectory).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm(), 0);
             var original = new RawSecurityDescriptor(rootBefore, 0);
-            Assert.Equal(original.ControlFlags | ControlFlags.DiscretionaryAclAutoInherited, published.ControlFlags);
+            Assert.True(published.ControlFlags == original.ControlFlags ||
+                published.ControlFlags == (original.ControlFlags | ControlFlags.DiscretionaryAclAutoInherited), "published_root_control_changed");
             Assert.True(AclBytes(original.DiscretionaryAcl!).AsSpan().SequenceEqual(AclBytes(published.DiscretionaryAcl!)), "published_root_policy_changed");
         }
     }
@@ -399,9 +516,10 @@ public sealed class WindowsPublicationTests(ITestOutputHelper output)
         var actual = entry == "configuration" ? new FileInfo(target).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm() :
             new DirectoryInfo(target).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
         var before = new RawSecurityDescriptor(expected, 0); var after = new RawSecurityDescriptor(actual, 0);
-        if (entry != "ambient") Assert.Equal(before.ControlFlags | ControlFlags.DiscretionaryAclAutoInherited, after.ControlFlags);
+        if (boundary is not null) Assert.Equal(before.ControlFlags | ControlFlags.DiscretionaryAclAutoInherited, after.ControlFlags);
         else Assert.True(after.ControlFlags == before.ControlFlags ||
-            after.ControlFlags == (before.ControlFlags | ControlFlags.DiscretionaryAclAutoInherited), "ambient_access_control_changed");
+            (before.ControlFlags & (ControlFlags.DiscretionaryAclProtected | ControlFlags.DiscretionaryAclAutoInheritRequired | ControlFlags.DiscretionaryAclAutoInherited)) == 0 &&
+            after.ControlFlags == (before.ControlFlags | ControlFlags.DiscretionaryAclAutoInherited), "legacy_access_control_changed");
         Assert.True(AclBytes(before.DiscretionaryAcl!).AsSpan().SequenceEqual(AclBytes(after.DiscretionaryAcl!)), "legacy_acl_bytes_changed");
         if (boundary is not null)
         {

@@ -527,3 +527,27 @@ afterward. Both source reviews remain closed on the same test code; their remain
 evidence check is separate. Local test correction is ready for integration/platform verification.
 Corrected-source CI and the exact original runner descriptor delta are still unverified; no
 actual Root publication, SDK/model/UI/reference behavior or full B7 acceptance is claimed.
+
+### Native Windows access application (24 November candidate)
+
+Native isolation shows the modern security setter reinheriting a legacy five-ACE DACL into
+nine entries. The bounded candidate uses the documented nonpropagating filesystem setter
+for legacy descriptors on owned unpublished paths, retaining strict ordered-ACL/control
+readback. Already-modern descriptors use SetSecurityInfo to preserve their existing
+AutoInherited marker. Populated owned descendants are protected and verified before parent
+policy application; final logical directory/file policies are then applied top-down.
+Independent review extended this boundary to the entire validated owned target wrapper,
+including private siblings outside stage; its full protection/readback phase precedes the first
+modern setter. A controlled native regression confirms actual broadening without this step.
+
+Existing logical entries retain their captured access. New logical entries use native empty
+creation templates derived from their actual checked parent policy, including allow/deny
+inheritance; reserved private engine views remain private. Fresh metadata carriers have only
+current-user effective access, with independent inherit-only copies of parent rules. Stable
+byte-identical ordinary allow/deny projections may be deduplicated on these new carriers;
+no original/source/backup comparison is normalized. Exact human words, ledger transactions,
+intent/recovery topology, concurrent source/parent edits and receipt fencing remain unchanged.
+See [the repair record](../../docs/reviews/2026-11-24-windows-access-repair.md) for source-bound
+native RED/green results and verification still pending. No full qualification is implied.
+
+Final affected Store61/0/0 and complete Store320/0/0 pass, exit0. All9 reviewed source/test/project hashes remain unchanged. Independent final evidence reviews precede clean full qualification; no other-platform, manual or final-release acceptance is implied.

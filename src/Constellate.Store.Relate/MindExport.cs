@@ -177,7 +177,7 @@ public sealed partial class RelateMindStore
             PreparePublicationBackupParent(Path.GetDirectoryName(intent.Backup)!, intent.Access);
         }
         LastPublicationPhase = PublicationGuardPhase.ApplyAccess;
-        ApplyPublicationAccess(intent.Stage, intent.Access); // Only the owned stage is modified, never an installed target.
+        ApplyPublicationAccess(intent.Stage, intent.Access, intent.Target); // Only the owned stage is modified, never an installed target.
         if (Directory.Exists(directory))
         {
             if (actual != intent.ExpectedDigest || Directory.Exists(intent.Backup)) return await AbandonOrBlockAsync();

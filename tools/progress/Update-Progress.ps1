@@ -124,7 +124,16 @@ foreach ($next in $data.next) { if (-not $ids.Contains($next.task)) { throw "Unk
 $testSum = 0
 foreach ($suite in $data.checkpoint.suites) { $testSum += $suite[1] }
 if ($testSum -ne $data.checkpoint.passed) { throw 'Test suite totals do not match the recorded pass count.' }
+if ($data.activeWork) {
+    if (-not $data.activeWork.scope -or -not $data.activeWork.title -or -not $data.activeWork.summary -or @($data.activeWork.steps).Count -eq 0) { throw 'Invalid current-work board.' }
+    $workIds = New-Object 'Collections.Generic.HashSet[string]'
+    foreach ($step in $data.activeWork.steps) {
+        if ($step.id -notmatch '^[a-z][a-z-]*$' -or -not $workIds.Add($step.id) -or $statuses -notcontains $step.status -or -not $step.title -or -not $step.detail) { throw 'Invalid current-work checkpoint.' }
+    }
+    foreach ($item in $data.activeWork.evidence) { if (-not $item.label -or -not $item.value -or -not $item.detail) { throw 'Invalid current-work evidence.' } }
+}
 $links = @($data.links | ForEach-Object { $_.href }) + @($data.tracks | ForEach-Object { $_.reviews.report })
+if ($data.activeWork) { $links += @($data.activeWork.links | ForEach-Object { $_.href }) }
 $links += @($gateMap.Values | Where-Object { $_.state -eq 'cut' } | ForEach-Object { $_.cutEvidence })
 $links += @($taskMap.Values | Where-Object { $_.blocker } | ForEach-Object { $_.blocker.evidence })
 $prefix = $repo.TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar

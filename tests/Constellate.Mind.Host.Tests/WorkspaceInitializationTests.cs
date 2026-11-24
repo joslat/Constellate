@@ -380,6 +380,13 @@ public sealed class WorkspaceInitializationTests
             "Original target access rules changed.");
         var recovery = Assert.Single(Directory.GetDirectories(repo.PathFor(".relate/init")));
         var backup = Path.Combine(recovery, "2.replaced");
+        var carrier = Assert.Single(Directory.GetDirectories(recovery, "2.backup-*"));
+        var effective = new DirectoryInfo(carrier).GetAccessControl(AccessControlSections.Access).GetAccessRules(true, true, typeof(SecurityIdentifier))
+            .Cast<FileSystemAccessRule>().Where(rule => OperatingSystem.IsWindows() && (rule.PropagationFlags & PropagationFlags.InheritOnly) == 0).ToArray();
+        var effectiveOwner = Assert.Single(effective);
+        Assert.True(currentUser.Equals(effectiveOwner.IdentityReference), "carrier_effective_identity_changed");
+        Assert.Equal(AccessControlType.Allow, effectiveOwner.AccessControlType);
+        Assert.Equal(FileSystemRights.FullControl, effectiveOwner.FileSystemRights);
         Assert.Equal("Synthetic original content.\n", File.ReadAllText(backup));
         var backupAcl = new FileInfo(backup).GetAccessControl();
         Assert.True(backupAcl.AreAccessRulesProtected);
@@ -742,6 +749,66 @@ public sealed class WorkspaceInitializationTests
         Assert.Equal(1, result.Exit);
         Assert.Empty(result.Output);
         Assert.Equal("bridge_start_failed", result.Error.Trim());
+    }
+
+    [Fact]
+    public async Task OriginalPostReplaceFailureSurvivesRetentionFailureWithPrivateActualBackup()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var repo = await Repository.CreateAsync();
+        var target = repo.PathFor("AGENTS.md"); await File.WriteAllTextAsync(target, "Actual displaced A.\n");
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        var primary = new InvalidOperationException("controlled_primary");
+        string? recovery = null;
+        var error = await Record.ExceptionAsync(() => plan.ApplyAsync(default, (id, boundary) =>
+        {
+            if (id != 2) return;
+            if (boundary == WorkspaceInitializationPlan.Boundary.BeforePublish)
+            {
+                recovery = Assert.Single(Directory.GetDirectories(repo.PathFor(".relate/init")));
+                File.WriteAllText(Path.Combine(recovery, "2.replaced"), "Existing recovery slot.\n");
+            }
+            if (boundary == WorkspaceInitializationPlan.Boundary.AfterReplace) throw primary;
+        }));
+        Assert.Same(primary, error);
+        var failures = Assert.IsAssignableFrom<IReadOnlyList<string>>(primary.Data["Constellate.CleanupFailures/v1"]);
+        Assert.Contains("initialization.backup.retain:System.IO.IOException", failures);
+        Assert.NotNull(recovery);
+        Assert.Equal("Existing recovery slot.\n", File.ReadAllText(Path.Combine(recovery, "2.replaced")));
+        var actual = Path.Combine(Assert.Single(Directory.GetDirectories(recovery, "2.backup-*")), "original");
+        Assert.Equal("Actual displaced A.\n", File.ReadAllText(actual));
+        var policy = new FileInfo(actual).GetAccessControl(AccessControlSections.Access);
+        Assert.True(policy.AreAccessRulesProtected);
+        var owner = Assert.Single(policy.GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<FileSystemAccessRule>());
+        Assert.True(WindowsIdentity.GetCurrent().User!.Equals(owner.IdentityReference), "retained_backup_identity_changed");
+        Assert.True(File.Exists(Path.Combine(recovery, "incomplete")));
+    }
+
+    [Fact]
+    public async Task NativeReplacementFailureSurvivesBackupSnapshotFailureAndStillRetainsActualBackup()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        await using var repo = await Repository.CreateAsync();
+        var target = repo.PathFor("AGENTS.md"); await File.WriteAllTextAsync(target, "Actual native backup A.\n");
+        var plan = await WorkspaceInitialization.PlanAsync(repo.Workspace);
+        var primary = new IOException("controlled_native_primary");
+        plan.WindowsReplacement = (staged, destination, backup) => { File.Replace(staged, destination, backup); throw primary; };
+        string? recovery = null;
+        var error = await Record.ExceptionAsync(() => plan.ApplyAsync(default, (id, boundary) =>
+        {
+            if (id != 2 || boundary != WorkspaceInitializationPlan.Boundary.BeforePublish) return;
+            recovery = Assert.Single(Directory.GetDirectories(repo.PathFor(".relate/init")));
+            File.WriteAllText(Path.Combine(recovery, "2.replaced.access"), "Existing snapshot slot.\n");
+        }));
+        Assert.Same(primary, error); Assert.NotNull(recovery);
+        var failures = Assert.IsAssignableFrom<IReadOnlyList<string>>(primary.Data["Constellate.CleanupFailures/v1"]);
+        Assert.Contains("initialization.backup.capture:System.IO.IOException", failures);
+        Assert.Equal("Existing snapshot slot.\n", File.ReadAllText(Path.Combine(recovery, "2.replaced.access")));
+        var backup = Path.Combine(recovery, "2.replaced");
+        Assert.Equal("Actual native backup A.\n", File.ReadAllText(backup));
+        var access = new FileInfo(backup).GetAccessControl(AccessControlSections.Access);
+        Assert.True(access.AreAccessRulesProtected);
+        Assert.True(File.Exists(Path.Combine(recovery, "incomplete")));
     }
 
     internal sealed class Repository(string root, string workspace, string temporaryRoot) : IAsyncDisposable

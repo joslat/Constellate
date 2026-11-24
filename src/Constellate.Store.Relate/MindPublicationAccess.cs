@@ -1,3 +1,4 @@
+using Constellate.Shared;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using Constellate.Contracts;
@@ -124,34 +125,68 @@ public sealed partial class RelateMindStore
         return false;
     }
 
-    private void ApplyPublicationAccess(string stage, PublicationAccess access)
+    private void ApplyPublicationAccess(string stage, PublicationAccess access, MindGraph target)
     {
         GitWorkspaceDiscovery.RequireRealPath(stage);
         if (OperatingSystem.IsWindows())
         {
-            // The outer GUID-owned envelope stays private. This inner owned parent supplies
-            // the checked destination inheritance policy without exposing stage contents or
-            // asking Windows to inherit the private envelope's unrelated access rules.
+            // ValidatePublicationIntent confines this literal target parent to the owned envelope.
+            // Modern application can propagate outside stage to private retained siblings too.
+            // Freeze and verify the entire owned target subtree before its first parent setter.
+            var targetParent = Path.GetDirectoryName(stage)!;
+            GitWorkspaceDiscovery.RequireRealPath(targetParent);
+            foreach (var path in System.IO.Directory.EnumerateFileSystemEntries(targetParent, "*", SearchOption.AllDirectories).Prepend(targetParent))
+            {
+                GitWorkspaceDiscovery.RequireRealPath(path);
+                WindowsInheritanceCarrier.ProtectOwnedFromInheritance(path);
+            }
+            // The filesystem setter is intentionally nonpropagating: retain each captured
+            // legacy DACL exactly, then give new entries their native creation policy.
             var parentPolicy = new DirectorySecurity();
             parentPolicy.SetSecurityDescriptorBinaryForm(access.Parent!, AccessControlSections.Access);
             parentPolicy.SetAccessRuleProtection(isProtected: true, preserveInheritance: true);
-            new DirectoryInfo(Path.GetDirectoryName(stage)!).SetAccessControl(parentPolicy);
-            var policy = new DirectorySecurity(); policy.SetSecurityDescriptorBinaryForm(access.Directory!, AccessControlSections.Access);
-            new DirectoryInfo(stage).SetAccessControl(policy);
+            SetOwnedWindowsAccess(targetParent, parentPolicy.GetSecurityDescriptorBinaryForm());
+            SetOwnedWindowsAccess(stage, access.Directory!);
             CheckAppliedWindowsAccess(WindowsDirectoryAccess(stage), access.Directory!, PublicationAccessEntry.Root);
-            foreach (var entry in access.Directories)
+            var directories = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var note in target.Notes)
+                for (var relative = Path.GetDirectoryName(note.RelativePath)?.Replace(Path.DirectorySeparatorChar, '/'); !string.IsNullOrEmpty(relative);
+                    relative = Path.GetDirectoryName(relative)?.Replace(Path.DirectorySeparatorChar, '/')) directories.Add(relative);
+            var templates = new Dictionary<(string Parent, bool Directory), byte[]>();
+            foreach (var relative in directories.OrderBy(path => path.Count(c => c == '/')).ThenBy(path => path, StringComparer.Ordinal))
             {
-                var path = Path.Combine(stage, entry.Target.Replace('/', Path.DirectorySeparatorChar));
-                var directoryPolicy = new DirectorySecurity(); directoryPolicy.SetSecurityDescriptorBinaryForm(entry.Access!, AccessControlSections.Access);
-                new DirectoryInfo(path).SetAccessControl(directoryPolicy);
-                CheckAppliedWindowsAccess(WindowsDirectoryAccess(path), entry.Access!, PublicationAccessEntry.Directory);
+                var path = Path.Combine(stage, relative.Replace('/', Path.DirectorySeparatorChar));
+                GitWorkspaceDiscovery.RequireRealPath(path);
+                var expected = access.Directories.SingleOrDefault(entry => entry.Target == relative)?.Access ?? CreationAccess(path, true);
+                SetOwnedWindowsAccess(path, expected);
+                CheckAppliedWindowsAccess(WindowsDirectoryAccess(path), expected, PublicationAccessEntry.Directory);
             }
-            foreach (var file in access.Files)
+            foreach (var relative in target.Notes.Select(note => note.RelativePath).Prepend(".gitignore"))
             {
-                var path = Path.Combine(stage, file.Target.Replace('/', Path.DirectorySeparatorChar));
-                var filePolicy = new FileSecurity(); filePolicy.SetSecurityDescriptorBinaryForm(file.Access!, AccessControlSections.Access);
-                new FileInfo(path).SetAccessControl(filePolicy);
-                CheckAppliedWindowsAccess(WindowsFileAccess(path), file.Access!, PublicationAccessEntry.File);
+                var path = Path.Combine(stage, relative.Replace('/', Path.DirectorySeparatorChar));
+                GitWorkspaceDiscovery.RequireRealPath(path);
+                var expected = access.Files.SingleOrDefault(file => file.Target == relative)?.Access ?? CreationAccess(path, false);
+                SetOwnedWindowsAccess(path, expected);
+                CheckAppliedWindowsAccess(WindowsFileAccess(path), expected, PublicationAccessEntry.File);
+            }
+
+            byte[] CreationAccess(string path, bool directory)
+            {
+                var parent = Path.GetDirectoryName(path)!;
+                if (templates.TryGetValue((parent, directory), out var existing)) return existing;
+                // Current-user effective access permits empty metadata-only template creation
+                // even if the checked parent's inherited policy denies data writes.
+                var carrier = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(stage)!)!, "access-" + Guid.NewGuid().ToString("N"));
+                GitWorkspaceDiscovery.RequireRealPath(carrier);
+                WindowsInheritanceCarrier.Create(carrier, WindowsDirectoryAccess(parent));
+                GitWorkspaceDiscovery.RequireRealPath(carrier);
+                var probe = Path.Combine(carrier, "template");
+                if (directory) System.IO.Directory.CreateDirectory(probe);
+                else WindowsInheritanceCarrier.CreateEmptyFile(probe);
+                var created = directory ? WindowsDirectoryAccess(probe) : WindowsFileAccess(probe);
+                if (directory) System.IO.Directory.Delete(probe); else File.Delete(probe);
+                templates.Add((parent, directory), created);
+                return created;
             }
         }
         else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
@@ -171,6 +206,13 @@ public sealed partial class RelateMindStore
         else throw Conflict();
     }
 
+    [SupportedOSPlatform("windows")]
+    private static void SetOwnedWindowsAccess(string path, byte[] access)
+    {
+        GitWorkspaceDiscovery.RequireRealPath(path);
+        WindowsInheritanceCarrier.ApplyOwned(path, access);
+    }
+
     private void PreparePublicationBackupParent(string path, PublicationAccess access)
     {
         GitWorkspaceDiscovery.RequireRealPath(path);
@@ -183,6 +225,7 @@ public sealed partial class RelateMindStore
             {
                 var policy = new DirectorySecurity(); policy.SetSecurityDescriptorBinaryForm(createdPolicy, AccessControlSections.Access);
                 new DirectoryInfo(path).Create(policy);
+                WindowsInheritanceCarrier.ApplyOwned(path, createdPolicy); // Empty owned carrier: preserve exact legacy controls and ACEs.
             }
         }
         else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())

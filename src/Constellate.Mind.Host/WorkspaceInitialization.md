@@ -718,3 +718,25 @@ replacement cases pass. Artifacts, source snapshots, original exits and TRX rema
 to retain the original admitted-policy verification operand. Full Host verification and final
 independent reviews of that corrected source remain pending. No current Unix/body execution,
 whole B7 acceptance, original hosted cause, real credentials, model or native UI is claimed.
+
+### Native Windows legacy-backup preservation (24 November candidate)
+
+A controlled legacy checkout reproduces File.Replace changing the displaced object's raw
+inherited access entries when its backup is created directly in the private recovery root.
+The publisher's retained-handle restoration is a separate boundary and already preserves
+object identity. The candidate creates a fresh private-effective inheritance carrier from
+the checked original parent for each native backup. Its inherited-only rules reach the
+backup without granting other accounts effective access to the carrier itself. Raw native
+readback verifies the derived carrier; source and actual displaced comparisons stay strict.
+
+The actual displaced descriptor is captured privately before containment. The same backup
+object is then protected and retained in the established root recovery slot. Existing
+original/desired/manifest names and incomplete-prefix behavior remain unchanged. If snapshot
+capture or final retention also fails, the original native/callback error remains primary;
+fixed cleanup facts record secondary failures and any unretained actual backup stays private
+inside its carrier. Publisher restoration/containment remains through its original handle,
+so later user replacements are not rewritten through their path. Final independent reviews
+and complete clean qualification remain required; focused and affected evidence is in
+[the repair record](../../docs/reviews/2026-11-24-windows-access-repair.md).
+
+Complete native Host component now passes379/0/0, exit0; affected125/0 and primary-error/containment regressions pass. Both source reviews have no required findings; clean full qualification remains pending. See the repair record for exact commands, hashes and preserved RED evidence.

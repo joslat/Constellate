@@ -6,6 +6,43 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**24 November complete native components green:** complete Host379/0/0 and Store320/0/0
+finish with original exit0, all individual identities/definitions/counters reconciled and9
+reviewed source/project hashes unchanged. Affected Host125/0 and Store61/0 also pass. Both final
+independent correctness/design evidence reviews approve commit and clean qualification.
+The original failed qualification runs remain immutable. No new full qualification, kit/replay,
+other-platform/manual/freeze/release acceptance yet. See [the final repair evidence](reviews/2026-11-24-windows-access-repair.md).
+
+**24 November reviewed Windows safety repair:** genuine modern-parent/private-sibling access
+broadening reproduces RED, then the bounded full-owned-target freeze/readback repair passes.
+Final five-case safety/oracle follow-up5/0/0; both independent source reviews have no remaining
+required findings. Successful legacy cases now accept exact original controls or only the
+existing eligible one-way marker addition, while full ordered ACLs and controlled user-edit
+conflicts stay strict. Final affected Store61/0/0 and complete Host379/0/0 now pass; complete Store runs against
+nine unchanged pinned files; no full clean qualification yet. Prior affected Host125/0 and Store58/3
+and all original failed runs remain retained. See [repair evidence](reviews/2026-11-24-windows-access-repair.md).
+
+**24 November focused candidate green:** native Host5/0/0 and Store5/0/0 pass, covering
+representative startup, primary-error/recovery collisions and legacy/new-file allow/deny access.
+Exact-ACL and retained-engine safety follow-ups are running. Affected/component tests and final
+correctness/design reviews remain gates before a clean full qualification. Original failed
+full runs remain unchanged. The visual tracker now includes a nine-step current repair board,
+evidence cards and the existing delivery/dependency view; it refreshes every 60 seconds.
+See [the repair record](reviews/2026-11-24-windows-access-repair.md).
+
+**24 November native cause isolation:** controlled probes distinguish Host backup-parent inheritance
+from Store's modern setter reinheritance (five retained ACEs become nine). The bounded Windows-only
+candidate retains strict admission, handle-bound restoration, existing recovery topology and native
+creation policies for new entries. Focused candidate checks and final independent reviews are active;
+no acceptance/full rerun is claimed. See [the repair record](reviews/2026-11-24-windows-access-repair.md).
+
+**24 November focused Windows reproduction:** local takeover at8013a32 reproduces Host0/1/0
+and Store1/2/0 in the handover's representative native cases. Non-elevated Git/link probes and
+pinned Relate pass; both historical failed full runs remain preserved. The Host displaced-access
+and Store stage-application boundaries are under investigation; no cause/fix acceptance is claimed.
+See [the active repair record](reviews/2026-11-24-windows-access-repair.md). Independent reviewers
+are assigned; full qualification waits for focused/component passes and final reviews.
+
 **24 November local Windows takeover:** the controlled clean3eb4a7a retry is terminal at test exit1:
 **2,846passed/18failed/0skipped across11 suites**, independently reconciled from current linked TRX.
 Host16/Store2 fail around access preservation/file replacement; App513 and Hooks295 now pass.

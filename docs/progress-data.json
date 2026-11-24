@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "eb746df244694bdb4ac77233d519d5e815c9305f6aab4223eff02ed9d462f57f",
-  "updatedAt": "2026-11-24T20:29:16.0394673+00:00",
-  "timezone": "Europe/Zurich",
-  "headline": "Local Windows agent takes over the remaining access/file-replacement failures.",
-  "summary": "Controlled clean Windows3eb4a7a retry completes2846passed/18failed/0skipped across11 verified TRX suites:Host16/Store2; App/Hooks pass. Short paths and non-elevated Git/symlink probes pass. Access-control/file-replacement failures remain unconfirmed; local agent owns focused diagnosis/fixes, cloud implementation pauses. Packaging/replay not reached; Linux2864 evidence and both Windows runs retained.",
+  "sourceFingerprint": "450de5a7ef79e2601295a2cbf3c4c6a59d3becbf26a667390d5ee7ac35b56726",
+  "updatedAt": "2026-11-24T22:22:42.2268643+00:00",
+  "timezone": "Europe/Madrid",
+  "headline": "Both final reviews approve; preparing clean native qualification.",
+  "summary": "Complete native Windows Host379/0/0 and Store320/0/0 pass, with affected125/61 and all9 reviewed source/project hashes unchanged. Both independent final correctness/design reviews approve with no required findings. Prepare a reviewed commit and separate clean short checkout, repeat Git/link prerequisites, then run the full original qualification once.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -19,13 +19,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "25fde4f",
-    "platform": "Native Linux x64 cloud / headless",
-    "command": "source /workspace/.constellate-tools/activate.sh\nTMPDIR=/var/tmp/constellate-tests pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests",
-    "passed": 2864,
-    "failed": 0,
+    "revision": "3eb4a7a",
+    "platform": "Native Windows x64 / non-elevated",
+    "command": "pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests",
+    "passed": 2846,
+    "failed": 18,
     "skipped": 0,
-    "note": "Current clean Linux source25fde4f: terminal0/full native entrypoint,2864 unique passed/executed in11 exact target suites with linked current TRX definitions/results/counters,0failed/notExecuted. Helper33/artifact21/evidence13 separate; native612-file relocated pair passes full witnesses/owned closure/unchanged payload;all305 build inputs verified. Both source reviews close required findings; final mechanical counts/identity checked by coordinator. No current Windows/macOS/nativeGUI/new-person/final release claim; historical native incidents remain unproved.",
+    "note": "Latest complete native Windows baseline at clean3eb4a7a:2846passed/18failed/0skipped in11 linked suites,stage test exit1. Host16/Store2 concern access preservation/replacement; App/Hooks pass. This historical full run is separate from current candidate focused results. Linux25fde4f2864/0/0 remains source/platform-bound historical evidence. No current candidate full qualification, kit/replay, native GUI, Mac or final release acceptance.",
     "suites": [
       [
         "Contracts",
@@ -33,7 +33,7 @@
       ],
       [
         "Store",
-        316
+        314
       ],
       [
         "Mind",
@@ -41,7 +41,7 @@
       ],
       [
         "Host",
-        377
+        361
       ],
       [
         "AHP recorder",
@@ -142,8 +142,8 @@
   "next": [
     {
       "task": "H11",
-      "title": "Local Windows agent: diagnose and fix access/file-replacement failures",
-      "reason": "Retry2846/18/0 is complete with prerequisites satisfied. Follow reviews/2026-11-24-local-windows-takeover.md: representative cases, affected families and component suites, independent reviews, then full clean qualification once. Preserve both original runs; no repeated full runs without a diagnostic reason."
+      "title": "Close reviews, commit and qualify clean Windows source",
+      "reason": "Both final reviews approve completeHost379/0 and Store320/0 evidence with unchanged9pins. Prepare clean reviewed commit/checkout, repeat normal-shell Git/link probes and short TEMP/TMP, then original qualification once."
     },
     {
       "task": "B7",
@@ -1514,8 +1514,8 @@
         {
           "id": "H11",
           "title": "Reusable self-contained replay-kit tooling",
-          "status": "blocked",
-          "detail": "Native Windows controlled retry2846/18/0 across11 suites at clean3eb4a7a,stage test1;Host16/Store2 access-control/file-replacement failures. App/Hooks and Git/link probes pass. Local Windows agent takes over focused diagnosis/fix/review; cloud implementation pauses after documentation handover. Root cause unconfirmed; packaging/replay not reached; Linux qualification remains separate.",
+          "status": "active",
+          "detail": "Confirmed Windows access causes repaired; exact permissions/recovery/newer-edit guards retained. FullHost379/0 and Store320/0 plus affected125/61 pass with9 unchanged hashes. Final evidence reviews closing, then clean full native qualification. Historical failures and macOS/manual/freeze/release gates remain preserved.",
           "phase": "release",
           "evidence": [
             "tracks/H-replay-kit-tooling.md",
@@ -1525,7 +1525,8 @@
             "reviews/2026-11-24-reliability-and-replay-kit.md",
             "reviews/2026-11-24-native-qualification-handoff.md",
             "reviews/2026-11-24-windows-qualification-failure.md",
-            "reviews/2026-11-24-local-windows-takeover.md"
+            "reviews/2026-11-24-local-windows-takeover.md",
+            "reviews/2026-11-24-windows-access-repair.md"
           ],
           "dependsOn": [
             "A1",
@@ -1533,20 +1534,20 @@
             "H3",
             "A9"
           ],
-          "requiresGate": "presence",
-          "blocker": {
-            "reason": "Native Windows qualification still fails18 Host/Store cases around access preservation and file replacement, despite satisfied retry prerequisites. Root cause unconfirmed; packaging/replay not reached.",
-            "unblocksWhen": "Local Windows agent establishes cause, fixes and independently reviews the bounded change, passes affected/component suites, then completes clean native qualification and all required H11 stages. Preserve original failed evidence.",
-            "evidence": [
-              "reviews/2026-11-24-local-windows-takeover.md",
-              "reviews/2026-11-24-windows-qualification-failure.md"
-            ]
-          }
+          "requiresGate": "presence"
         }
       ]
     }
   ],
   "activity": [
+    {
+      "title": "Complete native Host and Store components pass",
+      "detail": "Non-elevated Windows Host379/0/0 and Store320/0/0, affectedHost125/0 and Store61/0,9 unchanged reviewed hashes. Both independent final evidence reviews approve. Preparing clean full qualification; no kit/replay or release acceptance yet."
+    },
+    {
+      "title": "Windows safety repair passes independent source review",
+      "detail": "AffectedHost125/0; focusedStore5/0; reviewed modern-parent/sibling and exact native metadata plus3 legacy cases5/0. Genuine sibling access-broadening RED retained. Both source reviews close findings; final affectedStore/fullHost/fullStore run sequentially against9 pinned source/project files. No clean full qualification yet."
+    },
     {
       "title": "Windows retry assessed; local development handover prepared",
       "detail": "Clean3eb4a7a retry2846/18/0 independently reconciles11 linked TRX suites. Host16/Store2;App/Hooks pass; non-elevated short-path Git/link probes pass per retained report. Both Windows archives preserved; root cause unconfirmed. User elects local-agent ownership; focused repro/fix/reviews precede another full run. Cloud changes are documentation only."
@@ -4968,5 +4969,102 @@
       ]
     }
   ],
-  "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate."
+  "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
+  "activeWork": {
+    "scope": "H11 · native Windows · non-elevated · current work",
+    "title": "Windows access-preservation repair",
+    "summary": "Both final independent reviews approve the bounded repair. Complete Host379/379 and Store320/320 pass with unchanged reviewed hashes. Preparing the clean frozen checkout for full qualification; this development tracker remains separate so updates cannot alter that source.",
+    "steps": [
+      {
+        "id": "preserve",
+        "title": "Preserve the baseline",
+        "status": "done",
+        "detail": "Original checkout and both failed runs retained; archive hashes verified."
+      },
+      {
+        "id": "reproduce",
+        "title": "Reproduce on Windows",
+        "status": "done",
+        "detail": "Focused baseline: Host 0 passed / 1 failed; Store 1 passed / 2 failed."
+      },
+      {
+        "id": "cause",
+        "title": "Establish the cause",
+        "status": "done",
+        "detail": "Native backup inheritance rewrites Host ACLs; modern Store setter duplicates legacy ACEs."
+      },
+      {
+        "id": "implement",
+        "title": "Implement the bounded fix",
+        "status": "done",
+        "detail": "Private inheritance carrier, exact owned-stage ACL application and native new-entry policy templates."
+      },
+      {
+        "id": "safety",
+        "title": "Pass safety regressions",
+        "status": "done",
+        "detail": "Host5/0; Store5/0 focused. Final sibling/engine recovery, exact native metadata and3 legacy success cases pass5/0 after genuine RED."
+      },
+      {
+        "id": "reviews",
+        "title": "Independent reviews",
+        "status": "done",
+        "detail": "Final independent correctness and design/evidence reviews approve with no required findings; all9 pins and original archive hashes verified."
+      },
+      {
+        "id": "components",
+        "title": "Pass affected components",
+        "status": "done",
+        "detail": "Complete Host379/0/0 and Store320/0/0; affected Host125/0 and Store61/0. All9 reviewed pins unchanged; no test/Relate process remains."
+      },
+      {
+        "id": "qualify",
+        "title": "Qualify clean reviewed source",
+        "status": "active",
+        "detail": "Preparing reviewed commit and separate clean short checkout. Repeat Git/symlink prerequisites and run original full command once, non-elevated."
+      },
+      {
+        "id": "continue",
+        "title": "Integrate and continue",
+        "status": "planned",
+        "detail": "Publish reviewed passing work and advance eligible delivery tasks without waiving remaining gates."
+      }
+    ],
+    "evidence": [
+      {
+        "label": "Latest full Windows baseline",
+        "value": "2,846 pass · 18 fail",
+        "detail": "Clean 3eb4a7a; eleven suites; original qualification retained."
+      },
+      {
+        "label": "Complete native Host",
+        "value": "379 passed · 0 failed",
+        "detail": "Entire Host component, exit0;9 reviewed pins unchanged. Complete Store still running."
+      },
+      {
+        "label": "Complete native Store",
+        "value": "320 passed · 0 failed",
+        "detail": "Entire Store component, exit0; all320 unique outcomes pass. Full solution qualification still pending."
+      },
+      {
+        "label": "Execution",
+        "value": "Native · non-elevated",
+        "detail": "Short TEMP/TMP; disposable Git and symlink checks passed."
+      }
+    ],
+    "links": [
+      {
+        "label": "Repair evidence and decisions",
+        "href": "reviews/2026-11-24-windows-access-repair.md"
+      },
+      {
+        "label": "Execution plan",
+        "href": "execution-plan.md"
+      },
+      {
+        "label": "Handover",
+        "href": "reviews/2026-11-24-local-windows-takeover.md"
+      }
+    ]
+  }
 }

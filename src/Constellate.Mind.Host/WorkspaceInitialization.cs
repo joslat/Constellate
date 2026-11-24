@@ -1,3 +1,4 @@
+using Constellate.Shared;
 using System.Runtime.CompilerServices;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
@@ -97,6 +98,7 @@ public sealed class WorkspaceInitializationPlan
     private readonly string home;
     private readonly IReadOnlyList<Change> changes;
     private int begun;
+    internal Action<string, string, string>? WindowsReplacement { private get; set; } // Per-plan native-failure test seam only.
     internal WorkspaceInitializationPlan(string home, IReadOnlyList<Change> changes) { this.home = home; this.changes = changes; }
     public int PendingFileCount => changes.Count(change => change.Needed);
     public Task<int> ApplyAsync(CancellationToken ct = default) => ApplyAsync(ct, null);
@@ -150,7 +152,7 @@ public sealed class WorkspaceInitializationPlan
                     if (OperatingSystem.IsWindows())
                     {
                         replaced = Path.Combine(recovery, change.Id + ".replaced");
-                        await ReplaceWindowsAsync(change, staged, replaced, boundary);
+                        await ReplaceWindowsAsync(change, staged, replaced, boundary, WindowsReplacement);
                     }
                     else
                     {
@@ -189,24 +191,50 @@ public sealed class WorkspaceInitializationPlan
     }
 
     [SupportedOSPlatform("windows")]
-    private static async Task ReplaceWindowsAsync(Change change, string staged, string replaced, Action<int, Boundary>? boundary)
+    private static async Task ReplaceWindowsAsync(Change change, string staged, string replaced, Action<int, Boundary>? boundary, Action<string, string, string>? replacement)
     {
-        // No data/delete access is requested: ReplaceFile opens the replacement with share0.
-        // The retained security-only handle identifies our publisher even if a later user save replaces its path.
+        var parent = Path.GetDirectoryName(change.Path)!;
+        WorkspaceInitialization.RealPath(parent);
+        var parentAccess = new DirectoryInfo(parent).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm();
+        var carrier = Path.Combine(Path.GetDirectoryName(staged)!, change.Id + ".backup-" + Guid.NewGuid().ToString("N"));
+        WorkspaceInitialization.RealPath(carrier);
+        WindowsInheritanceCarrier.Create(carrier, parentAccess);
+        WorkspaceInitialization.RealPath(carrier);
+        var displacedPath = Path.Combine(carrier, "original");
+        // The retained handle still identifies our publisher after a later atomic user save.
         using var publisher = new FileInfo(staged).Create(FileMode.Open, FileSystemRights.ReadPermissions | FileSystemRights.ChangePermissions,
             FileShare.ReadWrite | FileShare.Delete, 1, FileOptions.None, null);
         var restore = false;
+        Exception? failure = null;
+        var cleanup = new List<(string Stage, Exception Error)>();
         try
         {
+            if (!SameWindowsAccess(parentAccess, new DirectoryInfo(parent).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm()))
+                throw WorkspaceConfiguration.Conflict();
             byte[]? displaced = null;
-            try { File.Replace(staged, change.Path, replaced); }
+            Exception? nativeFailure = null;
+            try
+            {
+                if (replacement is null) File.Replace(staged, change.Path, displacedPath);
+                else replacement(staged, change.Path, displacedPath);
+            }
+            catch (Exception error) { nativeFailure = error; throw; }
             finally
             {
-                // Native failure can still create a backup. Capture its observed metadata before privacy protection.
-                if (File.Exists(replaced))
+                try
                 {
-                    displaced = ReadRawWindowsAccess(replaced);
-                    await DurableAsync(replaced + ".access", displaced, CancellationToken.None);
+                    // Native failure may still leave a backup. Capture before containment,
+                    // without replacing a native primary error if metadata retention also fails.
+                    if (File.Exists(displacedPath))
+                    {
+                        displaced = ReadRawWindowsAccess(displacedPath);
+                        await DurableAsync(replaced + ".access", displaced, CancellationToken.None);
+                    }
+                }
+                catch (Exception error)
+                {
+                    if (nativeFailure is null) throw;
+                    CleanupFailures.TryAttach(nativeFailure, [("initialization.backup.capture", error)]);
                 }
             }
             restore = displaced is not null && new RawSecurityDescriptor(displaced, 0).DiscretionaryAcl is not null &&
@@ -214,19 +242,33 @@ public sealed class WorkspaceInitializationPlan
             if (!restore) throw WorkspaceConfiguration.Conflict();
             boundary?.Invoke(change.Id, Boundary.AfterReplace);
         }
+        catch (Exception error) { failure = error; throw; }
         finally
         {
             try
             {
-                // A refused replacement can already have installed our bytes with a native-merged DACL.
-                // Contain that owned object privately; never combine another version's policy with our content.
                 var desired = PrivateWindowsAccess();
                 if (restore) desired.SetSecurityDescriptorBinaryForm(change.Access!, AccessControlSections.Access);
                 publisher.SetAccessControl(desired);
                 if (!MatchesRestoredWindowsAccess(publisher.GetAccessControl().GetSecurityDescriptorBinaryForm(),
                     restore ? change.Access! : desired.GetSecurityDescriptorBinaryForm())) throw WorkspaceConfiguration.Conflict();
             }
-            finally { ProtectDisplaced(replaced); } // Also runs if native replacement or metadata preservation fails.
+            catch (Exception error) { cleanup.Add(("initialization.publisher.restore", error)); }
+            var contained = false;
+            try { ProtectDisplaced(displacedPath); contained = true; }
+            catch (Exception error) { cleanup.Add(("initialization.backup.protect", error)); }
+            if (contained && File.Exists(displacedPath))
+            {
+                try { File.Move(displacedPath, replaced); } // Never overwrite an existing recovery slot.
+                catch (Exception error) { cleanup.Add(("initialization.backup.retain", error)); }
+            }
+            if (failure is not null) CleanupFailures.TryAttach(failure, cleanup);
+            else if (cleanup.Count != 0)
+            {
+                var primary = cleanup[0].Error;
+                CleanupFailures.TryAttach(primary, cleanup);
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(primary).Throw();
+            }
         }
     }
 
