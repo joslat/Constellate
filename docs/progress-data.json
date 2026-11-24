@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "2a963f6cd1c9e893a611089b2ed12d637c8df17746cd656919f394e428ca0323",
-  "updatedAt": "2026-11-20T22:34:48.8630886+00:00",
+  "sourceFingerprint": "a013c18096e4b530f211db3416da4c4d74fe355da6e7e005979704ac13067541",
+  "updatedAt": "2026-11-24T16:12:50.0852896+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "H11 source fixes continue; missing helper blocks package verification.",
-  "summary": "Both final audits accept the default-path Windows publish repair and manual relocated authored21/recorded22 capability: all103 native assets, original child absence and615 unchanged payload files. Native Linux source is prepared with prior A9 draft preserved; its runs are next. H11 helper is missing and has two reconstruction findings; complete tooling, nativeMac, Windows Store298/1 and final release gates remain open. Goal active.",
+  "headline": "Reliability fixes pass 2,864 Linux tests; replay-kit tooling awaits native Windows qualification.",
+  "summary": "Approved lifetime and error-preservation fixes pass current Linux2864/0/0 across11suites and both independent reviews. Actual Linux kit builder/verifier,helper28/failure20 and isolated SDK-free runtime replay pairs pass with612 unchanged payload files. H11 awaits native Windows tool-generated checks; B7/macOS, native interaction/new-person,notices,freeze and final release gates remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -19,13 +19,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "80d9d3b",
-    "platform": "Windows x64 + native Linux amd64 · App4-v1 · headless",
-    "command": "Windows: dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=rc1\" --results-directory C:\\git\\joslat\\Constellate\\.relate\\release-readiness\\rc5-windows-app4-v1\\full --logger \"console;verbosity=normal\" -- xUnit.DiagnosticMessages=true\nLinux: dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger \"trx;LogFilePrefix=rc1\" --results-directory /work/Constellate/.relate/qualification/linux-v4/full --logger \"console;verbosity=normal\" -- xUnit.DiagnosticMessages=true",
-    "passed": 2839,
+    "revision": "6eb52d0 + reviewed reliability increment",
+    "platform": "Native Linux x64 cloud / headless",
+    "command": "source /workspace/.constellate-tools/activate.sh\nTMPDIR=/var/tmp/constellate-tests dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger 'trx;LogFilePrefix=reliability-final'",
+    "passed": 2864,
     "failed": 0,
     "skipped": 0,
-    "note": "Each platform independently passes all2,839 cases/11 suites at80d9d3b under App4-v1, plus separate71 preflight and authored21/recorded22 keyless replays. Both final audits accept this scope. Stable source470; outputs Windows1891/Linux1836. Windows copied JSON has a separate post-terminal check. Native Linux is a declared SDK-container/native-filesystem run with recorded fontconfig supplement. Prior Linux298b7c7/defaultApp and all older failed Windows/native runs remain historical; their causes are unproved. No summed scoped passes, macOS/manual/new-person/H10/fullB7/freeze/release acceptance.",
+    "note": "Current Linux terminal0,2864 unique executed cases/11 suites; App513,Host377,Store316. Full original TRX counts checked. New18 cases have genuine focused RED witnesses (cleanup-only guards retain existing behavior). Separate helper28/artifact20,relocated612-file keyless replay pair and isolated SDK/shared-runtime-free preflight pass. Both source/evidence reviews close required findings. Earlier Windows/Linux2839 at80d9d3b and original failures remain historical; this row makes no current Windows/macOS/manual/new-person/final release claim.",
     "suites": [
       [
         "Contracts",
@@ -33,7 +33,7 @@
       ],
       [
         "Store",
-        296
+        316
       ],
       [
         "Mind",
@@ -41,7 +41,7 @@
       ],
       [
         "Host",
-        376
+        377
       ],
       [
         "AHP recorder",
@@ -53,7 +53,7 @@
       ],
       [
         "App",
-        509
+        513
       ],
       [
         "Checks",
@@ -142,8 +142,8 @@
   "next": [
     {
       "task": "H11",
-      "title": "Finish source fixes and resolve the missing-helper gate",
-      "reason": "H11 remains inside qualification. Helper disappeared after a confirmed Bitdefender lock; no quarantine cause or safe restoration is established. Complete source review/freeze before package tests. Final gates and originalWindows298/1 remain open."
+      "title": "Run native Windows replay-kit tooling qualification",
+      "reason": "Linux actual builder,relocated verifier,20 failure checks,28 helper checks,full2864 and both audits pass. Need matching current native Windows tool-generated kit/replay/negative evidence; manual historical Windows publish alone is insufficient."
     },
     {
       "task": "B7",
@@ -1369,12 +1369,12 @@
     {
       "id": "H",
       "name": "Replay and delivery",
-      "summary": "H3 public recorded replay accepted. H11 is the current qualification package; missing helper blocks its complete source gate. H5 final packages and H4/H6/H10/freeze/release remain gated.",
+      "summary": "Linux H11 tooling and isolated runtime preflight pass; native Windows qualification remains required. Final packages,new-person,macOS/B7/freeze/release remain gated.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Accessible-script findings closed. Common reconstruction has high cleanup/medium exclusion findings. Final audit accepts default SDK-path Windows wiring/manual published capability only.",
-        "design": "No further accessible-script findings. Common reconstruction needs cleanup/exclusion repairs; missing source prevents freeze. Narrow publish wiring supported; no whole H11 acceptance.",
-        "report": "reviews/2026-11-20-replay-kit-tooling.md"
+        "correctness": "Both independent source/evidence audits close Linux reliability/H11 findings; coordinator verifies full2864/0/0. Native Windows/macOS/manual and final release remain unaccepted.",
+        "design": "Narrow ownership/error-preservation repairs and cohesive builder/verifier/helper accepted in Linux scope; no architecture rewrite.",
+        "report": "reviews/2026-11-24-reliability-and-replay-kit.md"
       },
       "tasks": [
         {
@@ -1515,32 +1515,42 @@
           "id": "H11",
           "title": "Reusable self-contained replay-kit tooling",
           "status": "blocked",
-          "detail": "Accessible scripts reviewed/parsed and preserved on an explicitly partial remote backup branch. Manual Windows publish and both relocated apphost replays pass after duplicate SDK-payload wiring fix;103 native assets/615 unchanged payload files. Helper remains missing, with high cleanup/medium exclusion findings against reconstruction. No complete tooling/final acceptance.",
+          "detail": "Actual Linux builder0/612 files;relocated authored21/recorded22 verifier0/full witnesses/owned closure/unchanged inventory;helper28/failure20;isolated no-SDK/shared-runtime/source/network replay pair passes. Both independent reviews closed. Native Windows tool-generated checks remain required; H11/final packages not wholly accepted.",
           "phase": "release",
           "evidence": [
             "tracks/H-replay-kit-tooling.md",
             "reviews/2026-11-20-replay-kit-plan.md",
-            "reviews/2026-11-20-replay-kit-tooling.md"
+            "reviews/2026-11-20-replay-kit-tooling.md",
+            "reviews/2026-11-24-cloud-architecture.md",
+            "reviews/2026-11-24-reliability-and-replay-kit.md"
           ],
-          "blocker": {
-            "reason": "Shared helper cannot be read or frozen: it and its reconstruction are absent after a confirmed Bitdefender exclusive lock. Removal/quarantine cause is unconfirmed; incomplete scripts cannot run package tests.",
-            "unblocksWhen": "Resolve the missing-file/security state, recover legitimate source safely, fix reconstructed cleanup/exclusion findings, then inspect/freeze all three scripts and run actual tool verification. Manual App preflight does not close this gate; do not disable protection or restore/execute an unreviewed detection automatically.",
-            "evidence": [
-              "reviews/2026-11-20-replay-kit-tooling.md"
-            ]
-          },
           "dependsOn": [
             "A1",
             "D2",
             "H3",
             "A9"
           ],
-          "requiresGate": "presence"
+          "requiresGate": "presence",
+          "blocker": {
+            "reason": "No native Windows runner is attached for current builder/verifier/negative qualification. Existing historical manual Windows publish is separate evidence.",
+            "unblocksWhen": "Run current tooling,helper/failure checks and relocated apphost pair on native Windows; preserve original exits,manifest/input/payload hashes and child closure. Do not replace with Linux cross-publishing.",
+            "evidence": [
+              "reviews/2026-11-24-reliability-and-replay-kit.md"
+            ]
+          }
         }
       ]
     }
   ],
   "activity": [
+    {
+      "title": "Approved reliability fixes and Linux replay-kit qualification pass",
+      "detail": "Full Linux2864/0/0/build0;both audits close required findings;App57/Host20/Store17 affected checks after genuine RED. Linux612-file kit pair/helper28/failure20 and isolated runtime pair pass. H11 native Windows and B7Mac/manual/new-person/notices/freeze/release remain open."
+    },
+    {
+      "title": "Cloud baseline and architecture review completed before further coding",
+      "detail": "main6eb52d0 corrected native Linux2846/0/0 eleven suites; Release0warnings/errors; source and relocated apphost replay pairs pass,595 files unchanged. Independent reviewers support existing project graph and select bounded retention/error-preservation tests. H11 draft paused; no production C#/contracts changed or model switch. Current platform/manual/clean-person/freeze/release scope remains open."
+    },
     {
       "title": "User-requested worktree snapshots preserved remotely",
       "detail": "Nine source worktrees committed and backed up under backup/2026-11-20/*; atomic push0 and all remote hashes verified. Older/incomplete drafts remain separate from main. Ignored private/runtime artifacts and original stashes preserved. No new qualification or whole-goal acceptance."

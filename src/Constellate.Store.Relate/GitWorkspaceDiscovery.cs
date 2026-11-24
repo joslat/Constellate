@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.ExceptionServices;
 using System.Text;
 using System.Text.Json.Serialization;
 using Constellate.Contracts;
@@ -15,6 +16,9 @@ public sealed record GitWorkspaceLocation(
 {
     public override string ToString() => "GitWorkspaceLocation { Validated = true }";
 }
+
+// Per-operation OS cleanup seam; production calls retain the original Process operations.
+internal sealed record ProcessCleanupActions(Func<Process, bool> HasExited, Action<Process> Stop, Func<Process, Task> Reap);
 
 /// <summary>Read-only discovery for the one supported ordinary/linked Git layout. Never invokes repository code.</summary>
 public static class GitWorkspaceDiscovery
@@ -68,7 +72,7 @@ public static class GitWorkspaceDiscovery
     }
 
     internal static async Task<(int Exit, byte[] Bytes)> ProcessAsync(ProcessStartInfo start, string? input, int maxBytes, TimeSpan timeout, CancellationToken ct,
-        bool rejectErrors = false)
+        bool rejectErrors = false, ProcessCleanupActions? cleanup = null)
     {
         long? origin = null;
         try { origin = Stopwatch.GetTimestamp(); } catch { }
@@ -97,9 +101,9 @@ public static class GitWorkspaceDiscovery
         }
         catch (Exception error)
         {
+            failure = error;
             if (deadline.IsCancellationRequested)
             {
-                failure = error;
                 try
                 {
                     observation = new()
@@ -115,36 +119,63 @@ public static class GitWorkspaceDiscovery
         }
         finally
         {
+            var cleanupEntered = Elapsed();
+            var failures = new List<(string Stage, Exception Error)>();
+            bool? exited = null;
+            try { exited = cleanup?.HasExited(child) ?? child.HasExited; }
+            catch (Exception error) { failures.Add(("process.inspect", error)); }
             try
             {
-                var cleanupEntered = Elapsed();
-                var exited = child.HasExited; // Reuse the existing cleanup observation; do not query process metadata in the deadline window.
-                try { if (observation is not null) observation = observation with { CleanupEnteredMs = cleanupEntered, ExitedBeforeStop = exited, StopRequested = !exited }; }
-                catch { }
-                if (!exited) child.Kill(entireProcessTree: true);
-                reap = child.WaitForExitAsync();
-                await reap.ConfigureAwait(false);
-                try { await Task.WhenAll(stdout, stderr, write).ConfigureAwait(false); } catch { /* Preserve the original failure after joining every owned operation. */ }
-                cleanupJoined = true;
+                if (observation is not null) observation = observation with
+                { CleanupEnteredMs = cleanupEntered, ExitedBeforeStop = exited, StopRequested = exited != true };
             }
-            finally
+            catch { }
+            if (exited != true)
             {
-                if (failure is not null && observation is not null)
+                try
                 {
-                    int? exitCode = null;
-                    try { if (reap?.IsCompletedSuccessfully == true) exitCode = child.ExitCode; } catch { }
-                    try
-                    {
-                        observation = observation with
-                        {
-                            CleanupFinishedMs = Elapsed(), CleanupJoined = cleanupJoined,
-                            StdoutAfterCleanup = stdout.Status, StderrAfterCleanup = stderr.Status, WriteAfterCleanup = write.Status,
-                            ExitAfterCleanup = exit?.Status, ReapAfterCleanup = reap?.Status, ExitCode = exitCode
-                        };
-                        LocalProcessFailureObservation.TryAttach(failure, observation);
-                    }
-                    catch { /* Diagnostic failure cannot bypass cleanup or replace the original error. */ }
+                    if (cleanup is null) child.Kill(entireProcessTree: true);
+                    else cleanup.Stop(child);
                 }
+                catch (Exception error) { failures.Add(("process.stop", error)); }
+            }
+            // Each owned settlement is attempted even if another cleanup step failed.
+            // Original OS reaping can outlast the acquisition budget; no detached wait is introduced.
+            try
+            {
+                reap = cleanup is null ? child.WaitForExitAsync() : cleanup.Reap(child);
+                await reap.ConfigureAwait(false);
+            }
+            catch (Exception error) { failures.Add(("process.reap", error)); }
+            try { await Task.WhenAll(stdout, stderr, write).ConfigureAwait(false); }
+            catch (Exception error)
+            {
+                // The original operation already owns canceled/faulted pipe results.
+                if (failure is null) failures.Add(("process.join", error));
+            }
+            cleanupJoined = reap?.IsCompletedSuccessfully == true && stdout.IsCompleted && stderr.IsCompleted && write.IsCompleted;
+            if (failure is not null && observation is not null)
+            {
+                int? exitCode = null;
+                try { if (reap?.IsCompletedSuccessfully == true) exitCode = child.ExitCode; } catch { }
+                try
+                {
+                    observation = observation with
+                    {
+                        CleanupFinishedMs = Elapsed(), CleanupJoined = cleanupJoined,
+                        StdoutAfterCleanup = stdout.Status, StderrAfterCleanup = stderr.Status, WriteAfterCleanup = write.Status,
+                        ExitAfterCleanup = exit?.Status, ReapAfterCleanup = reap?.Status, ExitCode = exitCode
+                    };
+                    LocalProcessFailureObservation.TryAttach(failure, observation);
+                }
+                catch { /* Diagnostic failure cannot replace the original error. */ }
+            }
+            if (failure is not null) CleanupFailures.TryAttach(failure, failures);
+            else if (failures.Count != 0)
+            {
+                var primary = failures[0].Error;
+                CleanupFailures.TryAttach(primary, failures);
+                ExceptionDispatchInfo.Capture(primary).Throw();
             }
         }
     }

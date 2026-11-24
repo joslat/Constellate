@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Constellate.Contracts;
 using ModelContextProtocol.Client;
@@ -113,6 +114,71 @@ public sealed class HandoffHostTests
         var error = await Assert.ThrowsAsync<MindStoreException>(() => f.DirectReadAsync("rule.one", default));
         Assert.Equal(MindStoreError.DataIntegrityError, error.Error);
         Assert.Equal("First returned words.", Assert.Single((await f.Service.ReadIssuedPacketAsync("controlled-reused-packet")).Includes).Text);
+    }
+
+    [Fact]
+    public async Task CompletedOperationResultsCanReleaseWhileCloseStillJoinsAnUnfinishedOriginal()
+    {
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var cancelled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var hold = false;
+        var port = new InterceptLedger
+        {
+            AfterRead = async (_, token) =>
+            {
+                if (!hold) return;
+                using var registration = token.Register(() => cancelled.TrySetResult());
+                entered.TrySetResult();
+                await release.Task.ConfigureAwait(false); // Deliberately retain the exact uncooperative operation.
+            }
+        };
+        await using var f = await Fixture.StartAsync(port);
+        var attempt = await f.Service.CaptureAsync("donor", "");
+        await f.Service.AuthorizeAsync(attempt); await f.Service.AdmitLaunchAsync(attempt);
+        await f.Service.ObserveStartedAsync(attempt, DateTimeOffset.UtcNow);
+        await f.Post<HandoffContext>("recipient-owner", "tools/read_handover", new { task = "task-import" });
+        var issued = Assert.IsType<Packet>(await f.DirectReadAsync("rule.one", default));
+        var completed = await CompletedPacketLookupReferences(f.Service, issued.Id);
+
+        hold = true;
+        var original = f.DirectReadAsync("rule.two", default);
+        Task<Packet>? queued = null;
+        Task? closing = null;
+        try
+        {
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            // Admitting another operation must release completed work, never the held original.
+            queued = f.Service.ReadIssuedPacketAsync(issued.Id);
+            for (var pass = 0; pass < 3; pass++)
+            {
+                GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
+                GC.WaitForPendingFinalizers();
+            }
+            Assert.False(completed.Operation.IsAlive, "The owner retained a completed lookup task.");
+            Assert.False(completed.Result.IsAlive, "The owner retained the lookup's temporary packet snapshot.");
+
+            closing = f.Service.DisposeAsync().AsTask();
+            await cancelled.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            Assert.False(original.IsCompleted);
+            Assert.False(closing.IsCompleted);
+        }
+        finally
+        {
+            closing ??= f.Service.DisposeAsync().AsTask();
+            release.TrySetResult();
+            try { await Task.WhenAll(original, (Task?)queued ?? Task.CompletedTask); }
+            catch (Exception error) when (error is OperationCanceledException or ObjectDisposedException) { }
+            await closing.WaitAsync(TimeSpan.FromSeconds(10));
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static async Task<(WeakReference Operation, WeakReference Result)> CompletedPacketLookupReferences(HandoffService service, string packetId)
+    {
+        var operation = service.ReadIssuedPacketAsync(packetId);
+        var result = await operation;
+        return (new(operation), new(result));
     }
 
     [Fact]
@@ -290,7 +356,7 @@ public sealed class HandoffHostTests
     {
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var port = new InterceptLedger { AfterRead = async _ => { entered.TrySetResult(); await release.Task.ConfigureAwait(false); } };
+        var port = new InterceptLedger { AfterRead = async (_, _) => { entered.TrySetResult(); await release.Task.ConfigureAwait(false); } };
         await using var f = await Fixture.StartAsync(port);
         var attempt = await f.Service.CaptureAsync("donor", "");
         await f.Service.AuthorizeAsync(attempt); await f.Service.AdmitLaunchAsync(attempt);
@@ -408,12 +474,12 @@ public sealed class HandoffHostTests
         public LedgerDouble Inner { get; } = new();
         public Func<SceneEvent, RecordedEvent, Task>? AfterRecord { get; init; }
         public Func<RecordedEvent, RecordedEvent>? Alter { get; init; }
-        public Func<Packet, Task>? AfterRead { get; init; }
+        public Func<Packet, CancellationToken, Task>? AfterRead { get; init; }
         public Func<Packet, Packet>? AlterRead { get; init; }
         public async Task<RecordedEvent> RecordAsync(SceneEvent e, EventContext context, CancellationToken ct)
         { var saved = await Inner.RecordAsync(e, context, ct); if (AfterRecord is not null) await AfterRecord(e, saved); return Alter is null ? saved : Alter(saved); }
         public async Task<Packet> ReadDecisionAsync(SessionRef s, string key, CancellationToken ct)
-        { var packet = await Inner.ReadDecisionAsync(s, key, ct); if (AfterRead is not null) await AfterRead(packet); return AlterRead is null ? packet : AlterRead(packet); }
+        { var packet = await Inner.ReadDecisionAsync(s, key, ct); if (AfterRead is not null) await AfterRead(packet, ct); return AlterRead is null ? packet : AlterRead(packet); }
         public Task<Revision> ProposeRevisionAsync(SessionRef s, string key, string text, EvidenceRef[] evidence, CancellationToken ct) => Inner.ProposeRevisionAsync(s, key, text, evidence, ct);
         public Task<Revision> ApproveRevisionAsync(string id, InteractionRef words, CancellationToken ct) => Inner.ApproveRevisionAsync(id, words, ct);
         public Task<IReadOnlyList<StaleHolder>> FindStaleAsync(string key, CancellationToken ct) => Inner.FindStaleAsync(key, ct);

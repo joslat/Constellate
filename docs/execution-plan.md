@@ -6,6 +6,43 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**24 November approved reliability increment:** current native Linux full solution is **2,864/0/0
+across eleven suites**, with App513/Host377/Store316 and clean Release build. Genuine RED regressions
+now pass for task retention, Presence control/focus continuity and primary-failure preservation through
+replay/Git/transaction/session cleanup. Both final correctness/design reviews close required findings.
+H11 now builds/verifies a relocated Linux612-file kit and passes helper28/artifact-failure20; both
+replays retain21/22,passing24,exact provenance and owned cleanup. The same native payload passes in
+a minimal isolated container without SDK/shared.NET/PowerShell/source/credentials/network. This is
+bounded runtime independence, not formal H6/new-person or native GUI acceptance.
+
+H11 remains blocked on **native Windows tool-generated qualification**, and B7/native macOS still
+has no attached runner. Desktop capability is declared, but this chat offers no desktop-control tool;
+current controlled headless render/focus evidence is not native/manual usability acceptance. No
+notice-complete/freeze/final release gate is waived. Complete commands, findings and limitations are
+in [the reliability and H11 record](reviews/2026-11-24-reliability-and-replay-kit.md). The older baseline
+and original failures below remain source-bound history.
+
+### Initial cloud architecture checkpoint (before approved fixes)
+
+**24 November cloud takeover and review:** the user requested continued development, then a full
+architecture/code review before implementation. Production source main6eb52d0 passes a corrected
+native Linux cloud run: **2,846/0/0 across eleven suites**, Release build0warnings/errors, both source
+replay routes and both relocated self-contained Linux apphost routes. Earlier setup failures remain
+retained; private temp storage, supported fonts and helper-package path metadata were corrected
+without changing production code or test assertions. The relocated payload stays595files/hash-identical.
+This is current Linux/headless/builder evidence, not native Windows/macOS/manual/new-person acceptance.
+
+The review supports the existing modular monolith and identifies bounded medium-priority operation
+retention/error-preservation work plus an unproven Presence focus concern. No rewrite is selected.
+The two H11 backup clients and a freshly authored helper are preserved as an **uncommitted draft**;
+implementation is paused for the user's requested review. Trusted-tool symlink resolution and actual
+integrated tool/negative tests remain open; H11 is not accepted. Both independent architecture and
+correctness reviewers contributed within their declared scopes. See the complete [cloud architecture
+review](reviews/2026-11-24-cloud-architecture.md) for findings, commands, model guidance and ordered
+continuation. The prior platform incidents, no-Mac constraint, freeze and final release gates remain.
+
+### Retained 20 November checkpoint
+
 **20 November recovery:** main is intact at documentation commit a0b1f7b; qualified source80d9d3b
 has accepted complete Windows/native-Linux App4 runs, each2839/0/0 across eleven suites plus
 separate71 and both keyless replays. The saved runs are terminal; the owned Linux runner is stopped.

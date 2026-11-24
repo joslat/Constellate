@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.ExceptionServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -191,21 +192,52 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
 
     private async Task<T> WriteAsync<T>(Func<IAsyncQueryRunner, Task<T>> operation, CancellationToken ct)
     {
-        await writer.WaitAsync(ct);
+        await writer.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            await using var session = driver.AsyncSession();
-            var tx = await session.BeginTransactionAsync();
+            IAsyncSession? session = null;
+            IAsyncTransaction? tx = null;
+            Exception? failure = null;
+            var cleanupFailures = new List<(string Stage, Exception Error)>();
+            T result = default!;
             try
             {
+                session = driver.AsyncSession();
+                tx = await session.BeginTransactionAsync().ConfigureAwait(false);
                 ct.ThrowIfCancellationRequested();
-                var result = await operation(tx);
+                result = await operation(tx).ConfigureAwait(false);
                 ct.ThrowIfCancellationRequested();
-                await tx.CommitAsync(); // A lost reply is resolved by stable identity retry, never assumed rollback.
-                return result;
+                await tx.CommitAsync().ConfigureAwait(false); // Stable identity retry resolves a lost reply, never an assumed rollback.
             }
-            catch { await tx.RollbackAsync(); throw; }
-            finally { await tx.DisposeAsync(); }
+            catch (Exception error)
+            {
+                failure = error;
+                if (tx is not null)
+                {
+                    try { await tx.RollbackAsync().ConfigureAwait(false); }
+                    catch (Exception cleanupError) { cleanupFailures.Add(("transaction.rollback", cleanupError)); }
+                }
+            }
+            finally
+            {
+                if (tx is not null)
+                {
+                    try { await tx.DisposeAsync().ConfigureAwait(false); }
+                    catch (Exception error) { cleanupFailures.Add(("transaction.dispose", error)); }
+                }
+                if (session is not null)
+                {
+                    try { await session.DisposeAsync().ConfigureAwait(false); }
+                    catch (Exception error) { cleanupFailures.Add(("session.dispose", error)); }
+                }
+            }
+            failure ??= cleanupFailures.FirstOrDefault().Error;
+            if (failure is not null)
+            {
+                CleanupFailures.TryAttach(failure, cleanupFailures);
+                ExceptionDispatchInfo.Capture(failure).Throw();
+            }
+            return result;
         }
         finally { writer.Release(); }
     }

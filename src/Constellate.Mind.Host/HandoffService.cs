@@ -237,6 +237,7 @@ public sealed class HandoffService : IAsyncDisposable
                 }
                 finally { serial.Release(); }
             });
+            operations.RemoveAll(task => task.IsCompleted);
             operations.Add(original); gate.SetResult(); return original;
         }
     }

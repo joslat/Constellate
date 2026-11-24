@@ -61,10 +61,22 @@ public sealed class ReplaySession : IAsyncDisposable
         {
             error.Data["ReplayDataDirectory"] = data;
             if (process is not null) error.Data["ReplayProcessId"] = process.ProcessId;
-            try { if (store is not null) await store.DisposeAsync(); }
-            finally { if (process is not null) await process.DisposeAsync(); }
+            await CleanupFailedStartupAsync(error, store, process);
             throw;
         }
+    }
+
+    internal static async Task CleanupFailedStartupAsync(Exception startupFailure, IAsyncDisposable? store, IAsyncDisposable? process)
+    {
+        // Both owned resources must settle; a cleanup failure supplements the original import/startup failure.
+        Exception? storeFailure = null, processFailure = null;
+        try { if (store is not null) await store.DisposeAsync().ConfigureAwait(false); }
+        catch (Exception error) { storeFailure = error; }
+        try { if (process is not null) await process.DisposeAsync().ConfigureAwait(false); }
+        catch (Exception error) { processFailure = error; }
+        startupFailure.Data["ReplayCleanupConfirmed"] = storeFailure is null && processFailure is null;
+        if (storeFailure is not null) startupFailure.Data["ReplayStoreCleanupFailure"] = storeFailure;
+        if (processFailure is not null) startupFailure.Data["ReplayProcessCleanupFailure"] = processFailure;
     }
 
     public static async Task<IReadOnlyList<RecordedEvent>> ReadCanonicalAsync(IMindStore store, CancellationToken ct = default)

@@ -31,6 +31,13 @@ internal sealed record PresenceProjection(PresenceWorkspace Workspace, IReadOnly
     IReadOnlyList<EnteredResetBalance> EnteredResets, string Source, long ThroughSequence, bool CurrentAccounts)
 {
     internal static readonly HarnessId[] SupportedReaders = [HarnessId.Copilot, HarnessId.ClaudeCode, HarnessId.Codex];
+
+    internal bool HasSamePresentation(PresenceProjection other) =>
+        Source == other.Source && ThroughSequence == other.ThroughSequence && CurrentAccounts == other.CurrentAccounts &&
+        Workspace.Harnesses.SequenceEqual(other.Workspace.Harnesses) &&
+        (Workspace with { Harnesses = other.Workspace.Harnesses }) == other.Workspace &&
+        Harnesses.SequenceEqual(other.Harnesses) && EnteredResets.SequenceEqual(other.EnteredResets);
+
     internal static PresenceProjection Create(ReplayDocument document, ReplayScene scene,
         IReadOnlyDictionary<HarnessId, AllowanceSnapshot>? currentAccounts, PresenceOwnerFacts? owner, DateTimeOffset now)
     {

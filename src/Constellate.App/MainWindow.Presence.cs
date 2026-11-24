@@ -13,6 +13,7 @@ public sealed partial class MainWindow
     private readonly ScrollViewer _presence = new() { Name = "PresenceView", IsVisible = false,
         HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
     private HarnessId? _presenceHarness;
+    private (PresenceProjection Projection, HarnessId? Selection)? _presencePresentation;
     private PresenceProjection PresenceAt(DateTimeOffset now)
     {
         var ownedCurrent = !_windowClosed && _workspace is not null && !_controller.IsReplay;
@@ -24,7 +25,11 @@ public sealed partial class MainWindow
     private void RefreshPresence(DateTimeOffset now)
     {
         if (_windowClosed || _controller.View != ReplayView.Presence) return;
-        var model = PresenceAt(now); _presenceContent.Children.Clear();
+        var model = PresenceAt(now);
+        if (_presencePresentation is { } prior && prior.Selection == _presenceHarness && prior.Projection.HasSamePresentation(model)) return;
+        // A silent clock tick must not replace the focused card or interrupt a pointer activation.
+        _presencePresentation = (model, _presenceHarness);
+        _presenceContent.Children.Clear();
         _presenceContent.Children.Add(PresenceText("HARNESSES · SUPPORTED READERS", 11, Night.Muted));
         var cards = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*"), ColumnSpacing = 12 };
         for (var i = 0; i < model.Harnesses.Count; i++)

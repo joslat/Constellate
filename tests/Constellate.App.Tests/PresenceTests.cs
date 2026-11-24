@@ -118,6 +118,32 @@ public sealed class PresenceTests
     }
 
     [AvaloniaFact]
+    public void UnchangedPresenceClockTicksRetainFocusedControlsAndNavigation()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        var window = App.CreateWindow(controller); window.Show(); Settle();
+        try
+        {
+            Click(window, "PresenceViewButton");
+            var selected = controller.Selection; var sequence = controller.Scene.Seq;
+            var card = Find<Button>(window, "PresenceHarnessCodex");
+            var open = Find<Button>(window, "OpenPresenceWorkspace");
+            Assert.True(card.Focus()); Assert.True(card.IsFocused);
+
+            window.TickAllowanceClock(Now); Settle();
+            window.TickAllowanceClock(Now.AddSeconds(1)); Settle();
+
+            Assert.Same(card, Find<Button>(window, "PresenceHarnessCodex"));
+            Assert.Same(open, Find<Button>(window, "OpenPresenceWorkspace"));
+            Assert.True(card.IsFocused);
+            Assert.Equal(selected, controller.Selection); Assert.Equal(sequence, controller.Scene.Seq);
+            Assert.Equal(ReplayView.Presence, controller.View);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public void CardsNeverSelectCollidingLedgerIdsAndOpenRestoresExactSelectionClockAndReadOnlyHistory()
     {
         var events = ReplayTests.Story().Events.Take(14).ToArray();

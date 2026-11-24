@@ -1,0 +1,219 @@
+#Requires -Version 7.4
+[CmdletBinding()]
+param([string]$RuntimeIdentifier, [string]$OutputDirectory, [switch]$AllowDirtySource)
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'ReplayKit.Common.ps1')
+[Environment]::CurrentDirectory = (Get-Location).ProviderPath
+$checkout = Assert-ReplayKitRealPath ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..')))
+$nativeRid = Get-ReplayKitNativeRid
+if (-not $RuntimeIdentifier) { $RuntimeIdentifier = $nativeRid }
+$releaseFile = Join-Path $checkout 'tools/relate/releases.json'
+$releases = Get-Content -LiteralPath $releaseFile -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+if ($releases.version -cne '1.0.1') { throw 'This qualification builder requires the reviewed Relate1.0.1 pin.' }
+if (-not $releases.platforms.ContainsKey($RuntimeIdentifier) -or $RuntimeIdentifier -cne $nativeRid) { throw 'Choose a pinned RID matching the native OS/architecture. Cross-publish/emulation is not qualified by this tool.' }
+if (-not $OutputDirectory) { $OutputDirectory = Join-Path $checkout ('.relate/replay-kits/' + [Guid]::NewGuid().ToString('N')) }
+$target = Assert-ReplayKitRealPath ([IO.Path]::GetFullPath($OutputDirectory))
+$ownedRoot = Join-Path $checkout '.relate'
+if (-not (Test-ReplayKitInside $target $ownedRoot) -or [IO.File]::Exists($target) -or [IO.Directory]::Exists($target)) { throw 'Choose a new output directory inside the checkout ignored .relate directory.' }
+
+$git = (Get-Command git -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+$dotnet = (Get-Command dotnet -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+function Git-Text([string[]]$Arguments) {
+    $result = Invoke-ReplayKitProcess $git (@('-c', 'core.quotepath=false', '-C', $checkout) + $Arguments) $checkout ([TimeSpan]::FromMinutes(1)) -ResolveTrustedTool
+    if ($result.Exit -ne 0) { throw 'Cannot inspect source identity.' }
+    return $result.Output
+}
+function Ordinal-Paths([string[]]$Paths) {
+    $unique = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($path in $Paths) { [void]$unique.Add($path) }
+    [string[]]$ordered = @($unique)
+    [Array]::Sort($ordered, [StringComparer]::Ordinal)
+    return $ordered
+}
+function Source-Inputs {
+    $roots = @('src','fixture','demo','tools/relate','tools/release','Directory.*','NuGet.Config','nuget.config','global.json','Constellate.slnx','LICENSE','docs/reuse.md')
+    [string[]]$paths = @(Ordinal-Paths ((Git-Text (@('ls-files','-z','--cached','--others','--exclude-standard','--') + $roots)).Split([char]0, [StringSplitOptions]::RemoveEmptyEntries)))
+    foreach ($relative in $paths) {
+        $path = Get-ReplayKitFile $checkout $relative
+        [pscustomobject]@{ Path=$relative; Bytes=[IO.FileInfo]::new($path).Length; Sha256=(Get-FileHash -LiteralPath $path).Hash }
+    }
+}
+function Source-Identity {
+    $head = (Git-Text @('rev-parse','HEAD')).Trim()
+    if ($head -cnotmatch '^[0-9a-f]{40}$') { throw 'Invalid source revision.' }
+    $status = Git-Text @('status','--porcelain=v1','-z','--untracked-files=all')
+    $paths = @(Ordinal-Paths (((Git-Text @('diff','--name-only','-z','HEAD')) + (Git-Text @('ls-files','-z','--others','--exclude-standard'))).Split([char]0, [StringSplitOptions]::RemoveEmptyEntries)))
+    $facts = @($paths | ForEach-Object { $file=Get-ReplayKitFile $checkout $_; [pscustomobject]@{Path=$_; Sha256=(Get-FileHash -LiteralPath $file).Hash} })
+    return [ordered]@{Revision=$head; StatusSha256=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($status))); DirtyPaths=$facts}
+}
+$sourceIdentity = Source-Identity
+$revision = $sourceIdentity.Revision
+$dirtyFacts = @($sourceIdentity.DirtyPaths)
+if ($dirtyFacts.Count -and -not $AllowDirtySource) { throw 'Source is dirty. Use explicit -AllowDirtySource only for a qualification kit with recorded input hashes.' }
+$inputs = @(Source-Inputs)
+$publicSourcePaths = @('demo/checkpoint-story.events.jsonl','demo/recordings/first-live-claude/README.md','demo/recordings/first-live-claude/events.json','demo/recordings/first-live-claude/manifest.json','demo/recordings/first-live-claude/source-evidence/importer-r1.cs.txt','demo/recordings/first-live-claude/source-evidence/importer-r2.cs.txt','demo/recordings/first-live-claude/source-evidence/summary-export.cs.txt')
+[string[]]$sourceStory = @('demo/checkpoint-story.events.jsonl') + @(Get-ReplayKitInventory (Join-Path $checkout 'demo/recordings/first-live-claude') | ForEach-Object { 'demo/recordings/first-live-claude/' + $_.Path })
+[Array]::Sort($sourceStory,[StringComparer]::Ordinal)
+if (($sourceStory|ConvertTo-Json -Compress) -cne ($publicSourcePaths|ConvertTo-Json -Compress)) { throw 'Unexpected source Story files; only the seven reviewed public inputs may be packaged.' }
+$sdk = Invoke-ReplayKitProcess $dotnet @('--version') $checkout ([TimeSpan]::FromMinutes(1)) -ResolveTrustedTool
+if ($sdk.Exit -ne 0) { throw 'Cannot identify the SDK.' }
+
+# Output refusal and source/RID validation happen before creating any build/staging directory.
+$parent = [IO.Path]::GetDirectoryName($target)
+[void][IO.Directory]::CreateDirectory($parent)
+[void](Assert-ReplayKitRealPath $parent)
+$nonce = [Guid]::NewGuid().ToString('N')
+$stage = $target + '.partial-' + $nonce
+if ([IO.File]::Exists($stage) -or [IO.Directory]::Exists($stage)) { throw 'Staging destination already exists.' }
+[void][IO.Directory]::CreateDirectory($stage)
+$logRoot = Join-Path $ownedRoot ('replay-kit-builds/' + $nonce)
+[void][IO.Directory]::CreateDirectory($logRoot)
+$incomplete = Join-Path $stage '.incomplete'
+[IO.File]::WriteAllText($incomplete, 'Qualification build in progress; not a completed kit.')
+$app = Join-Path $stage 'app'
+$utf8 = [Text.UTF8Encoding]::new($false)
+try {
+    $publishArguments = @('publish','src/Constellate.App/Constellate.App.csproj','-c','Release','-r',$RuntimeIdentifier,'--self-contained','true','--nologo','-m:1','-nr:false','-p:UseSharedCompilation=false','-p:PublishSingleFile=false','-p:PublishTrimmed=false','-p:PublishAot=false','--output',$app)
+    $published = Invoke-ReplayKitProcess $dotnet $publishArguments $checkout ([TimeSpan]::FromMinutes(20)) -ResolveTrustedTool
+    $publishFailure = $null
+    if ($published.Exit -ne 0) {
+        $publishFailure = [InvalidOperationException]::new("Publish failed with original exit $($published.Exit); incomplete staging is retained.")
+        $publishFailure.Data['PublishExit'] = $published.Exit
+    }
+    try {
+        [IO.File]::WriteAllText((Join-Path $logRoot 'publish.stdout.log'), $published.Output, $utf8)
+        [IO.File]::WriteAllText((Join-Path $logRoot 'publish.stderr.log'), $published.Error, $utf8)
+        [IO.File]::WriteAllText((Join-Path $logRoot 'publish.exit'), [string]$published.Exit, $utf8)
+    }
+    catch {
+        if ($publishFailure) {
+            $publishFailure.Data['PublishLogFailure'] = $_.Exception.GetType().FullName
+            throw $publishFailure
+        }
+        throw
+    }
+    if ($publishFailure) { throw $publishFailure }
+    $appHost = 'app/Constellate.App' + $(if ($RuntimeIdentifier.StartsWith('win-')) { '.exe' } else { '' })
+    [void](Get-ReplayKitFile $stage $appHost)
+
+    $relateDirectory = Join-Path $stage 'relate'
+    [void][IO.Directory]::CreateDirectory($relateDirectory)
+    $previousBinary = [Environment]::GetEnvironmentVariable('CONSTELLATE_RELATE_BINARY')
+    try {
+        [void](Assert-ReplayKitRealPath (Join-Path $checkout ('tools/relate/bin/' + $releases.platforms[$RuntimeIdentifier].asset)))
+        & (Join-Path $checkout 'tools/relate/Get-Relate.ps1') -Platform $RuntimeIdentifier *> (Join-Path $logRoot 'relate-acquisition.log')
+        $selectedBinary = Assert-ReplayKitRealPath $env:CONSTELLATE_RELATE_BINARY
+        $release = $releases.platforms[$RuntimeIdentifier]
+        if (-not $selectedBinary -or (Get-FileHash -LiteralPath $selectedBinary).Hash -cne $release.sha256.ToUpperInvariant()) { throw 'Pinned Relate acquisition differs.' }
+        Copy-Item -LiteralPath $selectedBinary -Destination (Join-Path $relateDirectory $release.asset)
+    }
+    finally { [Environment]::SetEnvironmentVariable('CONSTELLATE_RELATE_BINARY', $previousBinary) }
+    Copy-Item -LiteralPath $releaseFile -Destination (Join-Path $relateDirectory 'releases.json')
+
+    $publicInputs = @()
+    foreach ($relative in $publicSourcePaths) {
+        $packaged = if ($relative -ceq 'demo/checkpoint-story.events.jsonl') { 'app/Story/checkpoint-story.events.jsonl' } else { 'app/Story/' + $relative.Substring('demo/'.Length) }
+        $source = Get-ReplayKitFile $checkout $relative
+        $copy = Get-ReplayKitFile $stage $packaged
+        $hash = (Get-FileHash -LiteralPath $source).Hash
+        if ((Get-FileHash -LiteralPath $copy).Hash -cne $hash) { throw 'Published public replay input bytes differ.' }
+        $publicInputs += [pscustomobject]@{ Source=$relative; Path=$packaged; Sha256=$hash }
+    }
+    $publishedStory = @(Get-ReplayKitInventory (Join-Path $app 'Story'))
+    if ($publishedStory.Count -ne $publicInputs.Count) { throw 'Published Story contains unexpected or missing files.' }
+    for ($index=0; $index -lt $publicInputs.Count; $index++) {
+        if (('app/Story/' + $publishedStory[$index].Path) -cne $publicInputs[$index].Path -or $publishedStory[$index].Sha256 -cne $publicInputs[$index].Sha256) { throw 'Published Story scope/bytes differ from the seven reviewed public inputs.' }
+    }
+
+    $notices = Join-Path $stage 'notices'
+    [void][IO.Directory]::CreateDirectory($notices)
+    Copy-Item -LiteralPath (Join-Path $checkout 'LICENSE') -Destination (Join-Path $notices 'Constellate.LICENSE')
+    Copy-Item -LiteralPath (Join-Path $checkout 'docs/reuse.md') -Destination (Join-Path $notices 'REUSE.md')
+    $dependencyFile = Get-ReplayKitFile $stage 'app/Constellate.App.deps.json'
+    $deps = Get-Content -LiteralPath $dependencyFile -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+    $assetsPath = Join-Path $checkout 'src/Constellate.App/obj/project.assets.json'
+    $assets = Get-Content -LiteralPath $assetsPath -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+    $dependencyInventory = @()
+    foreach ($key in @($deps.libraries.Keys | Sort-Object)) {
+        $library = $deps.libraries[$key]
+        if ($library.type -notin @('package','runtimepack')) { continue }
+        $parts = $key.Split('/',2)
+        $id = $parts[0]; $version = $parts[1]
+        $cacheId = $id -creplace '^runtimepack\.', ''
+        if ($cacheId -cnotmatch '^[A-Za-z0-9][A-Za-z0-9._+-]*$' -or $version -cnotmatch '^[A-Za-z0-9][A-Za-z0-9._+-]*$') { throw 'Unsupported dependency identity.' }
+        $package = $null
+        foreach ($cache in $assets.packageFolders.Keys) {
+            $candidate = Join-Path $cache ($cacheId.ToLowerInvariant() + '/' + $version.ToLowerInvariant())
+            if ([IO.Directory]::Exists($candidate)) { $package = Assert-ReplayKitRealPath $candidate; break }
+        }
+        $licenseType = $null; $licenseValue = $null; $copied = @()
+        if ($package) {
+            $nuspec = @(Get-ChildItem -LiteralPath $package -Filter '*.nuspec' -File)
+            if ($nuspec.Count -eq 1) {
+                $settings = [Xml.XmlReaderSettings]::new(); $settings.DtdProcessing=[Xml.DtdProcessing]::Prohibit; $settings.XmlResolver=$null
+                $reader = [Xml.XmlReader]::Create($nuspec[0].FullName,$settings)
+                $xml = [Xml.XmlDocument]::new(); $xml.XmlResolver=$null
+                try { $xml.Load($reader) } finally { $reader.Dispose() }
+                $license = $xml.SelectSingleNode("/*[local-name()='package']/*[local-name()='metadata']/*[local-name()='license']")
+                if ($license) { $licenseType=$license.GetAttribute('type'); $licenseValue=$license.InnerText }
+                $candidates = @(Get-ReplayKitNoticeFiles $package)
+                if ($licenseType -ceq 'file') {
+                    $licensePath = Get-ReplayKitFile $package $licenseValue.Replace('\','/')
+                    $candidates += $licensePath
+                }
+                foreach ($file in @($candidates | Sort-Object -Unique)) {
+                    if ([IO.FileInfo]::new($file).Length -gt 1048576) { throw 'Unexpectedly large notice file.' }
+                    $relativeNotice = [IO.Path]::GetRelativePath($package,$file).Replace('\','/')
+                    [void](Get-ReplayKitFile $package $relativeNotice)
+                    $destination = Join-Path $notices ($cacheId + '/' + $version + '/' + $relativeNotice)
+                    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($destination))
+                    Copy-Item -LiteralPath $file -Destination $destination
+                    $copied += [IO.Path]::GetRelativePath($stage,$destination).Replace('\','/')
+                }
+            }
+        }
+        $dependencyInventory += [pscustomobject]@{Id=$id; Version=$version; Kind=$library.type; PackageLicenseType=$licenseType; PackageLicense=$licenseValue; PreservedNoticeFiles=$copied; NoticeReview='Unresolved: package metadata is not a complete native/bundled-component redistribution review.'}
+    }
+    $noticeInventory = [ordered]@{ReleaseReady=$false; SourceLicense='notices/Constellate.LICENSE applies to Constellate source only.'; Dependencies=$dependencyInventory; PublishedNoticeFiles=@(Get-ReplayKitInventory $app | Where-Object Path -match '(?i)licen[cs]e|notice|copying|copyright'); Unresolved=@('Relate native binary and each bundled native/subcomponent notice must be cleared before redistribution.','Copilot CLI terms are separate from the SDK package MIT metadata; see REUSE.md.','QuestPDF/native components and bundled fonts require their actual applicable notices.','Qualification output is not a frozen release package or legal redistribution approval.')}
+    [IO.File]::WriteAllText((Join-Path $stage 'dependency-notices.json'), ($noticeInventory|ConvertTo-Json -Depth 12), $utf8)
+    $suffix = if ($RuntimeIdentifier.StartsWith('win-')) { '.exe' } else { '' }
+    $run = @"
+# Constellate qualification replay kit
+
+This is internal qualification output, not a final frozen release or redistribution approval.
+The .NET runtime is included. Native OS libraries, notices, macOS, GUI and clean-person evidence remain separate requirements.
+The optional repository builder/verifier scripts require PowerShell 7.4 or newer.
+Run the native app from this directory; no SDK, harness, account or API key is used by verification.
+Choose a new runtime directory outside this kit and outside any source checkout.
+
+Authored design preview (21 events):
+``````text
+./app/Constellate.App$suffix --verify-replay --events ./app/Story/checkpoint-story.events.jsonl --relate-binary ./relate/$($release.asset) --moment Passing --replay-root <fresh-outside-kit-directory>
+``````
+Recorded observations (22 events; original declared provenance retained):
+``````text
+./app/Constellate.App$suffix --verify-replay --recording ./app/Story/recordings/first-live-claude/manifest.json --relate-binary ./relate/$($release.asset) --moment Passing --replay-root <another-fresh-outside-kit-directory>
+``````
+
+Both verification routes are headless and make no model calls. Expected result: correct origin/event count, passing24 and provenance to the exact approved sentence, UiInitialized=false, then owned Relate child closure.
+See dependency-notices.json and notices/: unresolved inventories block redistribution readiness. No final H4/H5/H6/H10/macOS/B7/freeze/release acceptance is implied.
+"@
+    [IO.File]::WriteAllText((Join-Path $stage 'RUN.md'), $run, $utf8)
+    $after = @(Source-Inputs)
+    if (($inputs|ConvertTo-Json -Depth 5 -Compress) -cne ($after|ConvertTo-Json -Depth 5 -Compress)) { throw 'Source/build inputs changed during publish.' }
+    $manifest = [ordered]@{SchemaVersion=1; Purpose='H11 qualification'; ReleaseReady=$false; RuntimeIdentifier=$RuntimeIdentifier; CreatedUtc=[DateTimeOffset]::UtcNow.ToString('O'); Source=[ordered]@{Revision=$revision; Clean=($dirtyFacts.Count -eq 0); StatusSha256=$sourceIdentity.StatusSha256; DirtyPaths=$dirtyFacts; BuildInputs=$inputs}; Build=[ordered]@{Sdk=$sdk.Output.Trim(); SelfContained=$true; FolderBased=$true; PublishExit=$published.Exit; OS=[Runtime.InteropServices.RuntimeInformation]::OSDescription}; AppHost=$appHost; Relate=[ordered]@{Version=$releases.version; Path='relate/'+$release.asset; Sha256=$release.sha256.ToUpperInvariant()}; PublicInputs=$publicInputs; Files=@(Get-ReplayKitInventory $stage @('.incomplete'))}
+    [IO.File]::WriteAllText((Join-Path $stage 'kit.manifest.json'), ($manifest|ConvertTo-Json -Depth 14), $utf8)
+    $finalIdentity = Source-Identity
+    if (($sourceIdentity|ConvertTo-Json -Depth 6 -Compress) -cne ($finalIdentity|ConvertTo-Json -Depth 6 -Compress)) { throw 'Source HEAD/status/dirty-file identity changed; incomplete staging is not promoted.' }
+    if ([IO.File]::Exists($target) -or [IO.Directory]::Exists($target)) { throw 'Output destination appeared during build; retained staging is not promoted.' }
+    Remove-Item -LiteralPath $incomplete -Force
+    [IO.Directory]::Move($stage,$target)
+    [pscustomobject]@{KitDirectory=$target; ManifestSha256=(Get-FileHash -LiteralPath (Join-Path $target 'kit.manifest.json')).Hash; RuntimeIdentifier=$RuntimeIdentifier; ReleaseReady=$false; PublishExit=$published.Exit; SourceRevision=$revision; SourceClean=($dirtyFacts.Count -eq 0); PayloadFiles=$manifest.Files.Count} | ConvertTo-Json -Depth 4
+}
+catch {
+    # Failure diagnostics must not replace the original publish/integrity error.
+    try { [IO.File]::WriteAllText((Join-Path $logRoot 'failed.txt'), 'Build failed; partial staging is not a complete kit. Original error is propagated.', $utf8) }
+    catch { # Preserve the original error even when diagnostics cannot be written.
+    }
+    throw
+}
