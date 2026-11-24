@@ -35,6 +35,25 @@ The first tool-only end-to-end candidate exits0 with helper33/artifact21, both r
 routes, passing24/exact provenance/stale1/2/original-child absence/unchanged payload. It honestly records
 dirty source and solution tests not requested. It is not the clean full-suite branch's acceptance.
 
+## Clean full command result
+
+Implementation commit `25fde4fcd45e7cff5993667227777522ad845505` runs the complete command on native
+Linux with SourceClean=true and original exit0. All eleven fresh suites reconcile **2,864 executed/
+passed,0 failed,0 not-executed** with individual definition/result linkage. Restore/build/Relate stages
+pass; helper33, native failure/artifact21 and qualification-evidence13 all pass. Both relocated replay
+routes retain authored21/recorded22,passing24,exact full provenance and original-child closure. All612
+payload files stay unchanged. All305 recorded build inputs match the committed source bytes.
+
+Manifest SHA256: `A0B90BC665C339A454AABF6125A1E131EA48E9E6C87706D23D46A08194D9E416`.
+Evidence root: `.relate/native-qualification/353d2b3b0655435aa43133f7bb8c6c1a/`.
+The coordinator checked final counters, stage exits, source/input/manifest identity and clean status
+mechanically after the independent source reviews, following execution rule5's proportionality policy.
+No new production C# was changed or architecture acceptance widened by this tooling increment.
+
+The dashboard's stale B/G3 and F/D7 pending-summary wording is corrected to the already recorded
+acceptance (1ad292a and95e3c08), with current Linux counts kept distinct from historical Windows facts.
+This is record reconciliation, not newly performed model/native/manual acceptance.
+
 ## Native execution and discovery
 
 Run from a clean checkout of the intended revision:

@@ -10,9 +10,10 @@ not approve contracts or change product scope.
 fixes remain closed in their declared source scope. H11 portability now handles trusted OS temp
 aliases (helper33), executes native .NET publish-failure fixtures on both supported OS families
 (actual Linux21), and provides a one-command qualification runner plus13 evidence-reader/confinement
-checks. Both independent source reviews close required findings. The clean full-runner path is next;
+checks. Both independent source reviews close required findings. The clean full-runner path now passes at25fde4f:2864/0/0 across11 suites, helper33/native
+fixture21/evidence13,612-file relocated replay pair and305 unchanged build-input hashes;
 no Windows/macOS acceptance is inferred. Native Windows availability was requested while work continued.
-GitHub API runner discovery is denied at CONNECT403; a narrowapi.github.com draft addition is saved,
+GitHub API runner discovery is denied at CONNECT403; a narrow api.github.com draft addition is saved,
 not applied. See [the native handoff record](reviews/2026-11-24-native-qualification-handoff.md) and
 [the command/prerequisites](../tools/release/README.md).
 

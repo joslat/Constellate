@@ -36,11 +36,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "ac8ba6f758f88c246538c946812fe73437195cb5fbbe0ba7f58dc28c74b53112",
-  "updatedAt": "2026-11-24T16:31:13.2680307+00:00",
+  "sourceFingerprint": "3bc40285ada31846985ee49fe8fb53af854b6348d2be8b2dc9b5bb8567d002a3",
+  "updatedAt": "2026-11-24T16:43:23.5570987+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Native qualification handoff prepared; Windows execution remains required.",
-  "summary": "Architecture/reliability reviews remain closed. H11 portability helpers33/native artifact21/evidence13 pass on Linux; one-command runner candidate passes tooling stages and awaits clean full orchestration. Native Windows availability and API discovery access remain prerequisites. Prior2864 Linux baseline and all platform/freeze/final release gates remain source-bound.",
+  "headline": "One-command native qualification passes on Linux; Windows handoff is ready.",
+  "summary": "Architecture/reliability reviews remain closed. Clean source25fde4f passes the full native qualification command:2864/0/0 across11 linked suites,helper33/native artifact21/evidence13,612-file relocated replay pair and305 verified build inputs. Windows/macOS remain unrun; API discovery policy addition is saved but unapplied. Final platform/human/notices/freeze/release gates remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -55,13 +55,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "119b835",
+    "revision": "25fde4f",
     "platform": "Native Linux x64 cloud / headless",
-    "command": "source /workspace/.constellate-tools/activate.sh\nTMPDIR=/var/tmp/constellate-tests dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger 'trx;LogFilePrefix=reliability-final'",
+    "command": "source /workspace/.constellate-tools/activate.sh\nTMPDIR=/var/tmp/constellate-tests pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests",
     "passed": 2864,
     "failed": 0,
     "skipped": 0,
-    "note": "Current Linux terminal0,2864 unique executed cases/11 suites; App513,Host377,Store316. Full original TRX counts checked. New18 cases include14 genuine focused RED witnesses and4 cleanup-only guards. Separate helper28/artifact20,relocated612-file keyless replay pair and isolated SDK/shared-runtime-free preflight pass. Both source/evidence reviews close required findings. Earlier Windows/Linux2839 at80d9d3b and original failures remain historical; this row makes no current Windows/macOS/manual/new-person/final release claim.",
+    "note": "Current clean Linux source25fde4f: terminal0/full native entrypoint,2864 unique passed/executed in11 exact target suites with linked current TRX definitions/results/counters,0failed/notExecuted. Helper33/artifact21/evidence13 separate; native612-file relocated pair passes full witnesses/owned closure/unchanged payload;all305 build inputs verified. Both source reviews close required findings; final mechanical counts/identity checked by coordinator. No current Windows/macOS/nativeGUI/new-person/final release claim; historical native incidents remain unproved.",
     "suites": [
       [
         "Contracts",
@@ -178,8 +178,8 @@
   "next": [
     {
       "task": "H11",
-      "title": "Run native Windows replay-kit tooling qualification",
-      "reason": "Run tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests from a clean native Windows checkout. Runner gathers pinned prerequisites,full11suite linked evidence,kit relocation and failure checks. API discovery currently denied; narrow api.github.com domain requirement saved as a draft."
+      "title": "Execute native Windows one-command qualification",
+      "reason": "From a clean native Windows checkout run pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests. Matching Linux command fully passes. Windows host/runner availability remains pending; automatic discovery needs saved api.github.com policy addition applied. Local execution needs no GitHub API access."
     },
     {
       "task": "B7",
@@ -343,7 +343,7 @@
     {
       "id": "B",
       "name": "Mind and host",
-      "summary": "Core/live/worktree/hand-over backend is accepted. G3 memory indexing is now scoped in Host after G1/G2+A7 gates; production implementation pending. Portable B7/startup reliability and release remain open.",
+      "summary": "Core/live/worktree/hand-over and G3 memory indexing are accepted in their recorded scopes (G3 at1ad292a). Current Linux Host377 and reviewed lifetime repairs pass. Portable B7/native platform and release acceptance remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Both complete Windows/Linux App4 rows accepted by independent correctness audit; no required findings. Full portable B7 remains open.",
@@ -862,7 +862,7 @@
     {
       "id": "D",
       "name": "Desktop app",
-      "summary": "D11 bounded Presence accepted after memory6fbca56: currentfullApp481/build/replay/446pins and both final audits. Loadedworkspace/supported-reader scope explicit; homeRegistryShould deferred. Freeze/release readiness is next; broadgoal notcomplete.",
+      "summary": "Bounded D11 Presence and memory search are accepted in recorded Windows/headless scope. Current Linux App513 and Presence focus continuity pass; home registry remains deferred. Native/manual/freeze/release acceptance remains open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "FinalD11 accepted: unique481results/13freeze/446currentpins/replay and source/readonly/history/accountscope facts verified. Requiredregressionsfixed; homeRegistry/manual/portable/release outside scope.",
@@ -1091,7 +1091,7 @@
     {
       "id": "E",
       "name": "Fixture and behavior checks",
-      "summary": "Actual four-role Claude recovery is accepted:23/24 before,24/24 after the approved correction, unchanged control and exact provenance. Last full Fixture61/Checks31 belong to the historical complete Windows baseline; later scoped evidence is separate.",
+      "summary": "The actual four-role Claude recovery remains accepted in its historical scope:23/24→24/24,unchanged control,exact words/provenance. Current clean Linux qualification separately passes Fixture61/Checks31; no new model experiment is claimed.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "E6 consumes the actual inspected Claude-produced sources in the accepted B8 cohort; real checks show missing17 then complete24, unchanged control and selected provenance. Both actual-loop audits close.",
@@ -1176,7 +1176,7 @@
     {
       "id": "F",
       "name": "Budget and hand-over",
-      "summary": "F5 Claude/Codex allowance readers, F9 entered Claude balances and F6 pure hand-over proposals are accepted. Current full Budget246 and both reviews pass. Independent Copilot-display comparison F8 remains blocked; D7/shared phase exit is pending.",
+      "summary": "F5 allowance readers,F9 entered balances,F6 proposals and D7 hand-over phase exit are accepted in recorded scope (95e3c08). Current Linux Budget246 passes. Independent same-account Copilot display comparison F8 remains blocked.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "F6 current Budget246, clean integrated build/authored replay and both final audits pass. Default-date regression fixed. Accepted account acquisitions and manual counts retain separate basis/date/unknown facts.",
@@ -1405,12 +1405,12 @@
     {
       "id": "H",
       "name": "Replay and delivery",
-      "summary": "Linux H11 tooling and isolated runtime preflight pass; native Windows qualification remains required. Final packages,new-person,macOS/B7/freeze/release remain gated.",
+      "summary": "Complete clean-source native qualification command passes on Linux; Windows execution is next. Native macOS/B7,human/usability/notices/freeze and final release remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Both independent source/evidence audits close Linux reliability/H11 findings; coordinator verifies full2864/0/0. Native Windows/macOS/manual and final release remain unaccepted.",
-        "design": "Narrow ownership/error-preservation repairs and cohesive builder/verifier/helper accepted in Linux scope; no architecture rewrite.",
-        "report": "reviews/2026-11-24-reliability-and-replay-kit.md"
+        "correctness": "Portability,actual native failure fixture,confinement,Relate prerequisites and linked TRX/source binding findings closed. Full clean Linux command passes2864/33/21/13 with final mechanical identity checks.",
+        "design": "One-command composition and scoped temp/native-fixture/evidence changes accepted; no new production framework or architecture rewrite. Native Windows/macOS still require execution.",
+        "report": "reviews/2026-11-24-native-qualification-handoff.md"
       },
       "tasks": [
         {
@@ -1551,7 +1551,7 @@
           "id": "H11",
           "title": "Reusable self-contained replay-kit tooling",
           "status": "blocked",
-          "detail": "Actual Linux builder0/612 files;relocated authored21/recorded22 verifier0/full witnesses/owned closure/unchanged inventory;helper28/failure20;isolated no-SDK/shared-runtime/source/network replay pair passes. Both independent reviews closed. Native Windows tool-generated checks remain required; H11/final packages not wholly accepted. Native one-command handoff now includes temp-alias handling,33 helper/21 portable native fixture/13 evidence checks; clean full orchestration pending, Windows execution unrun.",
+          "detail": "One-command native qualification at clean25fde4f passes Linux2864/0/0,helper33/artifact21/evidence13,305 build inputs/612 unchanged payload files and both relocated replay routes. Both source reviews closed. Native Windows command execution remains required; no whole H11/final release acceptance.",
           "phase": "release",
           "evidence": [
             "tracks/H-replay-kit-tooling.md",
@@ -1580,6 +1580,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Clean one-command qualification passes; review status and dashboard reconciled",
+      "detail": "Source25fde4f full native Linux command0:2864 linked passing cases/11suites,helper33/native failure21/evidence13,relocated612-file replay pair,305 source hashes verified. Both source reviews closed and coordinator checked terminal evidence. Correct stale G3/D7 pending summaries from existing acceptance; no new platform/model claim. API allowlist addition saved but not applied; Windows execution remains required."
+    },
     {
       "title": "Native qualification entrypoint and portable failure fixtures prepared",
       "detail": "Temp alias regression RED→GREEN/helper33; actual native .NET fixture/artifact21; qualification result/confinement13 and tool-only candidate pass. Both source reviews close findings. Full clean entrypoint still pending. GitHub API discovery CONNECT403;api.github.com draft addition saved without applying runtime policy/starting jobs."
