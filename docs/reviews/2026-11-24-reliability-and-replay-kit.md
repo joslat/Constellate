@@ -113,6 +113,15 @@ does not establish a separately sourced OS image, a new person's experience or f
 
 ## Reviews and remaining gates
 
+Final clean-source repetition: implementation/review commit
+`119b8350847128232117fa7cd8f707e5e76c6735` builds with the default clean-source guard (no dirty override),
+original exit0, SourceClean=true and612 payload files. Final manifest SHA256:
+`6AC7C3E5574B6964CF75D2945E0792B92ED92C9F770293B35E10EDEA982B0DC2`.
+Its fresh outside-checkout copy again passes both verifier routes, all20 failure/artifact checks,
+and both isolated-container routes with unchanged612 hashes and positive original-child absence.
+The earlier dirty v2 and first hidden-marker failure remain retained. The full2,864-case source
+run preceded committing byte-identical production/test source; no implementation changed for this repeat.
+
 Separate read-only correctness and design reviewers did not author this increment. Both close
 required source findings and accept the supplied bounded Linux tooling/reliability evidence. The
 coordinator owns mechanical final suite/count and documentation checks; no unchanged-code audit loop.

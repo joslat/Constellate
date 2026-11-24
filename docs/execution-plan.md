@@ -15,6 +15,10 @@ replays retain21/22,passing24,exact provenance and owned cleanup. The same nativ
 a minimal isolated container without SDK/shared.NET/PowerShell/source/credentials/network. This is
 bounded runtime independence, not formal H6/new-person or native GUI acceptance.
 
+Clean implementation commit119b835 also builds without a dirty override; its final612-file kit
+(manifest6AC7C3E5) repeats both relocated/isolated replay routes and all20 failure checks. No
+production source changed between the full regression and clean-source repetition.
+
 H11 remains blocked on **native Windows tool-generated qualification**, and B7/native macOS still
 has no attached runner. Desktop capability is declared, but this chat offers no desktop-control tool;
 current controlled headless render/focus evidence is not native/manual usability acceptance. No

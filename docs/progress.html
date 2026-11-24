@@ -36,8 +36,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "a013c18096e4b530f211db3416da4c4d74fe355da6e7e005979704ac13067541",
-  "updatedAt": "2026-11-24T16:12:50.0852896+00:00",
+  "sourceFingerprint": "b3310cc8d3e3e313ef9929048059a2729b2d3f2bcf706b9e004678b3c8fb2f00",
+  "updatedAt": "2026-11-24T16:15:57.0101211+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Reliability fixes pass 2,864 Linux tests; replay-kit tooling awaits native Windows qualification.",
   "summary": "Approved lifetime and error-preservation fixes pass current Linux2864/0/0 across11suites and both independent reviews. Actual Linux kit builder/verifier,helper28/failure20 and isolated SDK-free runtime replay pairs pass with612 unchanged payload files. H11 awaits native Windows tool-generated checks; B7/macOS, native interaction/new-person,notices,freeze and final release gates remain open.",
@@ -55,13 +55,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "6eb52d0 + reviewed reliability increment",
+    "revision": "119b835",
     "platform": "Native Linux x64 cloud / headless",
     "command": "source /workspace/.constellate-tools/activate.sh\nTMPDIR=/var/tmp/constellate-tests dotnet test Constellate.slnx -c Release --no-build --no-restore -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger 'trx;LogFilePrefix=reliability-final'",
     "passed": 2864,
     "failed": 0,
     "skipped": 0,
-    "note": "Current Linux terminal0,2864 unique executed cases/11 suites; App513,Host377,Store316. Full original TRX counts checked. New18 cases have genuine focused RED witnesses (cleanup-only guards retain existing behavior). Separate helper28/artifact20,relocated612-file keyless replay pair and isolated SDK/shared-runtime-free preflight pass. Both source/evidence reviews close required findings. Earlier Windows/Linux2839 at80d9d3b and original failures remain historical; this row makes no current Windows/macOS/manual/new-person/final release claim.",
+    "note": "Current Linux terminal0,2864 unique executed cases/11 suites; App513,Host377,Store316. Full original TRX counts checked. New18 cases include14 genuine focused RED witnesses and4 cleanup-only guards. Separate helper28/artifact20,relocated612-file keyless replay pair and isolated SDK/shared-runtime-free preflight pass. Both source/evidence reviews close required findings. Earlier Windows/Linux2839 at80d9d3b and original failures remain historical; this row makes no current Windows/macOS/manual/new-person/final release claim.",
     "suites": [
       [
         "Contracts",
@@ -1579,6 +1579,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Clean-commit kit independently repeats qualification",
+      "detail": "Commit119b835 builds with default clean-source guard/SourceClean=true,612 files,manifest6AC7C3E5. Fresh relocated verifier pair,all20 artifact/failure checks and both isolated no-SDK runtime routes pass again with unchanged payload/original children absent. This adds clean source identity, not Windows/macOS/manual/final-release acceptance."
+    },
     {
       "title": "Approved reliability fixes and Linux replay-kit qualification pass",
       "detail": "Full Linux2864/0/0/build0;both audits close required findings;App57/Host20/Store17 affected checks after genuine RED. Linux612-file kit pair/helper28/failure20 and isolated runtime pair pass. H11 native Windows and B7Mac/manual/new-person/notices/freeze/release remain open."
