@@ -53,6 +53,30 @@ support claims and all H15/D9/freeze/release gates remain unchanged. H15 keeps t
 qualified candidate and priority when native control resumes. C12 and optional F7 are not selected.
 [Decision, authority and boundaries](reviews/2026-11-25-c9-rescheduling.md).
 
+## C9 maturity assessment and proposed first increment
+
+Read-only source/evidence assessment is complete. Existing C15/C16/C11/C20 results prove
+specific owned-root, subagent, Stop and Mind-read slices; no general installed lifecycle/file
+floor, Git watcher or measured under-one-second arrival is established. CliEventRecorder
+retains immutable pending events but its constructor rejects an existing directory; projection,
+run association and insertion order remain in memory. Separate subagent restart retry is not
+CLI outbox recovery. [Capability matrix](reviews/2026-11-25-c9-maturity.md).
+
+The proposed first bounded increment is prospective, explicitly owner-bound restart
+reconciliation for newly versioned CLI outboxes. Historical metadata is insufficient and
+must remain unsupported/unmodified. Exact insertion order, projection and canonical receipt
+checks are mandatory; no model, source recapture, process adoption, fabricated closure or
+registration replacement follows. [Acceptance brief](tracks/C-cli-outbox-recovery.md).
+Both independent scope reviews accept the amended concrete brief with no required findings.
+Four findings close: retain original external authority, accept unfinished valid intent prefixes,
+verify claimed receipts against a trusted canonical snapshot before sends, and enforce a
+producer/recovery unresolved-ordinal barrier. Unrelated canonical records may interleave;
+immutable event/receipt identity is separate from mutable Export/Late metadata. Source edits
+now proceed only in an isolated Hooks worktree, starting with meaningful restart/order failures.
+No source, test, harness/model, UI or reference execution ran in the scope assessment itself.
+Final source/evidence reviews remain required. Whole C9 and later gates stay open; no
+count/score/date changes.
+
 ## Latest qualification: terminal evidence
 
 Source2159c2b68f51473bb43a0f059807244552f18447, original owner8992, completed once with

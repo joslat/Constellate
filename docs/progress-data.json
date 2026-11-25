@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "a5331907ce6d7391d639fc6facdab1fb46e2476755a8dc3c19c64b13a6073db1",
-  "updatedAt": "2026-11-25T21:05:15.4936843+00:00",
+  "sourceFingerprint": "08643a96ec32477cef970ae8e0809fa1579403486bdcf670e416fd57a2c18cc3",
+  "updatedAt": "2026-11-25T21:18:09.5113200+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Qualified repair published; C9 repository scope assessment starts",
-  "summary": "The header repair and accepted Windows qualification are published on main; the original checkout was safely fast-forwarded. Native control remains stopped after Escape. C9 hook-floor work is explicitly selected as the sole repository package under existing authority; H15 keeps its qualified candidate and priority when native validation resumes. No human, D9 or release gate is waived.",
+  "headline": "C9 recovery scope accepted; isolated regressions start",
+  "summary": "The header repair retains its accepted 2,980-test Windows qualification. Native input remains stopped after Escape and D9 is unscored. Both independent C9 scope reviews now accept prospective owned CLI outbox restart recovery after four concrete safeguards were clarified. Hooks-only implementation starts with meaningful restart/order regressions; general hooks, file attribution, latency and whole-C9 acceptance remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -143,8 +143,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Assess and scope the independent production hook floor",
-      "reason": "C9 is explicitly selected for repository work after both sequencing audits. Keep native input stopped and H15 criteria open; no broader support or model run is chosen by this selection."
+      "title": "Reproduce restart and unresolved-order failures",
+      "reason": "Both independent scope reviews accept the prospective recovery brief. Use one isolated Hooks worktree; begin with meaningful regressions, preserve failures, then implement and run affected/component checks. Original Host authority, canonical receipts, operation lifetime and native H15 priority remain protected."
     },
     {
       "task": "B7",
@@ -499,7 +499,7 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "The actual Claude story, observed sub-agents/worktrees, bounded Codex reads and C21 receipt retain acceptance. The current Hooks path repair passes295 on each OS. Broader C9/C12 attachment and quota-bound Copilot C7 remain open.",
+      "summary": "Accepted Claude, subagent/worktree, bounded Codex and C21 slices remain scoped evidence. Latest clean native Windows qualification passes337 Hooks tests; earlier platform evidence stays historical. C9 prospective outbox recovery scope is independently accepted, with implementation/verification still pending. General hook/file/latency support, C12 and quota-bound C7 remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "C21 Recorder167 and Host140 pass both final audits; one actual recipient receives context/two exact own packets, records one continuation and positively closes CLI/bridge/Relate. Controlled donor/task; no task/file outcome inferred.",
@@ -635,11 +635,13 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "active",
-          "detail": "Selected as the sole repository package under the recorded25November replan. C2/B10/backend readiness pass. Read-only maturity assessment and a bounded acceptance brief precede scope review and implementation; whole C9 remains unverified.",
+          "detail": "Maturity matrix and prospective owned CLI outbox recovery brief accepted by both scope reviewers after four findings closed. Isolated Hooks regression/implementation begins; no model/UI action, old-outbox retrofit or general attachment claim. Affected/component verification and final independent reviews remain required; whole C9 remains open.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-25-c9-rescheduling.md",
-            "tracks/C-recorder.md"
+            "tracks/C-recorder.md",
+            "reviews/2026-11-25-c9-maturity.md",
+            "tracks/C-cli-outbox-recovery.md"
           ],
           "dependsOn": [
             "C2",
@@ -1645,6 +1647,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "C9 scope accepted after four findings closed",
+      "detail": "Both independent reviewers accept the amended prospective recovery plan. Retained original authority, unfinished valid prefixes, pre-send canonical receipt verification and producer ordering barrier are explicit. Hooks-only regressions/implementation now start; final code/test reviews and whole-C9 acceptance remain open."
+    },
     {
       "title": "Published repair; independently reviewed C9 reselection",
       "detail": "Main9965cae and original C clean fast-forward confirmed. Both sequencing audits find C9 technical readiness and standing replan authority. C9 is the sole repository package for scope assessment; native H15 remains held and receives priority on resumption. No new support claim, model run or gate waiver."
@@ -5585,8 +5591,8 @@
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
     "scope": "C9 · production hook floor",
-    "title": "Assess the existing hook floor and define one bounded increment",
-    "summary": "Both sequencing audits confirm C9 prerequisites and autonomous reselection authority. Repository-only scope assessment starts; no adapter or model run is chosen yet. H15 native validation remains held after Escape, with its qualified source and incomplete criteria preserved.",
+    "title": "Reproduce and repair prospective CLI outbox restart recovery",
+    "summary": "Both independent scope reviews accept the bounded Hooks recovery package. Start with restart/lost-reply and unresolved-order regressions in one isolated worktree, then implement, verify and review. Canonical preflight, original external authority, immutable intent order and owned pending tasks are required. Historical outboxes and qualified H15 source remain unchanged.",
     "steps": [
       {
         "id": "select",
@@ -5596,21 +5602,21 @@
       },
       {
         "id": "scope",
-        "title": "Assess existing code against the Recorder brief",
-        "status": "active",
-        "detail": "Read-only maturity assessment first, then record a small acceptance brief and independent scope review. Existing Claude slices do not close whole C9."
+        "title": "Review the assessed recovery gap and bounded brief",
+        "status": "done",
+        "detail": "Maturity assessment and concrete brief accepted by independent correctness/design scope reviews. Four required clarifications are closed and recorded; implementation/source acceptance remains separate."
       },
       {
         "id": "regression",
         "title": "Establish meaningful failing checks",
-        "status": "planned",
-        "detail": "Choose behavioral evidence for the bounded missing floor after scope review; preserve original failures."
+        "status": "active",
+        "detail": "Isolated Hooks worktree and meaningful failure reproduction are next. Preserve initial restart/lost-reply and unresolved-ordinal baseline before source implementation; no test result is claimed yet."
       },
       {
         "id": "implement",
-        "title": "Implement the reviewed bounded floor",
+        "title": "Implement prospective owner-bound outbox recovery",
         "status": "planned",
-        "detail": "Use an isolated Track C worktree and protected contracts. No broad C12 or unobserved capability claims."
+        "detail": "Hooks source/tests only in an isolated Track C worktree, after scope review. No legacy retrofit, model rerun, process adoption or invented closure; whole C9 remains open."
       },
       {
         "id": "component",
@@ -5633,7 +5639,7 @@
       },
       {
         "label": "Published Windows baseline",
-        "value": "Main9965cae · qualified2159c2b",
+        "value": "Main4aa8391 · qualified2159c2b",
         "detail": "2,980 passed, all 12 stages successful; both final reviews and complete evidence archive accepted. Original C checkout cleanly fast-forwarded; all local evidence retained."
       },
       {
@@ -5658,6 +5664,14 @@
       {
         "label": "Real joint acceptance manual",
         "href": "acceptance/index.html"
+      },
+      {
+        "label": "C9 maturity matrix",
+        "href": "reviews/2026-11-25-c9-maturity.md"
+      },
+      {
+        "label": "Prospective recovery acceptance brief",
+        "href": "tracks/C-cli-outbox-recovery.md"
       }
     ],
     "countLabel": "C9 repository checkpoints"
