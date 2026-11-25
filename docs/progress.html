@@ -38,11 +38,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "510df99ec8869a7558645259d2af0bf40fc184bc62146f44bffe8b3c293253a2",
-  "updatedAt": "2026-11-25T01:47:52.5926176+00:00",
+  "sourceFingerprint": "c9ceedf049e80802f20bf694e41449561da24916f8f0ab832a59b1952a9e4353",
+  "updatedAt": "2026-11-25T02:34:43.3927973+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Windows qualification accepted; integration and Linux checks next.",
-  "summary": "Both independent final audits accept native Windows dc818eb with no required findings. All 2,875 tests and 12 stages pass, with exact kit/witness/archive evidence. Integrate the reviewed fix, then qualify the same source on the available local Linux runtime after isolated prerequisites. Portable/manual/human/release gates stay open.",
+  "headline": "Full Ubuntu qualification running at the same reviewed dc818eb.",
+  "summary": "The original Ubuntu run passes SDK, pinned Relate, restore and Release build (49.83s, zero warnings/errors); full solution tests are active. Exact clean dc818eb/all11pins/native prerequisites pass. Windows qualification remains accepted and integrated; Docker original outcome remains unknown, with recovery approval separate.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -180,8 +180,8 @@
   "next": [
     {
       "task": "H11",
-      "title": "Integrate Windows fixes and prepare current-source Linux verification",
-      "reason": "Both Windows final audits accept. A fresh isolated Linux runner now has SDK10.0.404, PowerShell7.6.10, Git2.43.0/fontconfig and a clean native clone at exactdc818eb underuid1654. Eleven pins and disposable Git/symlink checks precede the original full Linux command once. Same qualification phase; Mac and final gates remain genuine."
+      "title": "Complete and audit the original Ubuntu qualification",
+      "reason": "Keep frozen exactdc source unchanged; retain original stage exits/JSON/TRX and independently verify allrequired test/source/kit/replay facts before Linux acceptance. No retry or sharedrestart while live. Preserve Docker unknown and allWindows evidence."
     },
     {
       "task": "B7",
@@ -1553,7 +1553,7 @@
           "id": "H11",
           "title": "Reusable self-contained replay-kit tooling",
           "status": "active",
-          "detail": "Native Windows dc818eb full qualification accepted by both final audits:2875/0/0,12stages0,13/33/21checks,633-file kit/twoheadlessreplays. Reviewed integration then current-source Linux check on available local Docker; runner prerequisites first. Mac/GUI/human/release gates remainopen.",
+          "detail": "Windowsdc qualification accepted/mainbef integrated. CurrentUbuntu originalfullonce active after actualwrite/flush/rename/source11pins/Git/symlink/tool prerequisites UID1000. SecondLinuxattempt/firstUbuntu; DockerVMstorageincident/originalunknown retained. No sharedrestart; remainingfinalgates open.",
           "phase": "release",
           "evidence": [
             "tracks/H-replay-kit-tooling.md",
@@ -1581,6 +1581,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "Ubuntu full qualification started after native prerequisites",
+      "detail": "OfficialprivateSDK404/PS7.6.10,UID1000,/dev/sdfext4 actualwrite/flush/rename/readback,clean exactdc/11pins/progress/Git/symlink allpass. FreshNoProfile marker records one originalfull command; secondLinuxattempt/firstUbuntu. WindowsPASS retained,Dockerunknown,no sharedrestart."
+    },
+    {
+      "title": "Private Ubuntu continuation accepted by both reviews",
+      "detail": "DockerVMstorageoffline/IOfault precedesengineEOF; reasonoffline unknown. SeparateUbuntuUID1000/nativefilesystem/Git/fontconfig available. OfficialportableSDK/PS archives verified; private extraction/clone underway. SecondLinuxattempt firstUbuntu requires allprerequisites; no restart or pass claim."
+    },
+    {
+      "title": "Windows integrated; Linux transport lost",
+      "detail": "Publishedbef5ed2,originalmain safely fast-forwarded whileclean. Linux11pins/UID1654/prerequisites pass,then original Dockerclient125unexpectedEOF. Innerqualificationoutcome unknown; APIreadtimeout,originalrun preserved,no retry/daemonrestart."
+    },
     {
       "title": "Both final native Windows audits accepted",
       "detail": "No required source/correctness/design/evidence/document findings; all original stage/test/source/kit/witness/archive facts verified. Integration authorized. Available local Docker Linux runtime discovered; isolated prerequisites precede same-source Linux qualification."
@@ -5080,111 +5092,91 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "H11 · clean dc818eb · native Windows · non-elevated",
-    "title": "Native Windows qualification passed",
-    "summary": "Both independent final audits accept native Windows dc818eb with no required findings. All 2,875 tests and 12 stages pass, with exact kit/witness/archive evidence. Integrate the reviewed fix, then qualify the same source on the available local Linux runtime after isolated prerequisites. Portable/manual/human/release gates stay open.",
+    "scope": "H11 · exact dc818eb · Ubuntu full qualification",
+    "title": "Qualify the same source on Linux",
+    "summary": "The original Ubuntu run passes SDK, pinned Relate, restore and Release build (49.83s, zero warnings/errors); full solution tests are active. Exact clean dc818eb/all11pins/native prerequisites pass. Windows qualification remains accepted and integrated; Docker original outcome remains unknown, with recovery approval separate.",
     "steps": [
       {
-        "id": "preserve",
-        "title": "Preserve the baseline",
+        "id": "windows",
+        "title": "Accept and integrate Windows",
         "status": "done",
-        "detail": "Original checkout and both failed runs retained; archive hashes verified."
+        "detail": "All2875tests/12stages pass,both audits accepted; reviewedmainbef5ed2 published and originalcheckout safely fast-forwarded whileclean."
       },
       {
-        "id": "reproduce",
-        "title": "Reproduce on Windows",
+        "id": "incident",
+        "title": "Retain Docker incident",
         "status": "done",
-        "detail": "Original App3cases reproduce0/3 with bounded test-local metadata facts; diagnostics removed and original App source restored exactly before GREEN."
+        "detail": "VMdevicesdeoffline/writeI/O/EXT4 faults precedeenginefailure. Originalcontainer/volume retained, innerresult unknown; underlyingcause unconfirmed."
       },
       {
-        "id": "cause",
-        "title": "Establish the cause",
+        "id": "runner",
+        "title": "Prepare private Ubuntu tools",
         "status": "done",
-        "detail": "Missing Rendered directory confirmed by isolated original RED 0/1 from absence; fixed case GREEN 1/0 from absence."
+        "detail": "Official hash-verified SDK404/PowerShell7.6.10 installed only in new private root. Non-root UID1000; native /dev/sdf ext4, Git/fontconfig present. No global/profile change."
       },
       {
-        "id": "implement",
-        "title": "Implement the bounded fix",
+        "id": "prerequisites",
+        "title": "Verify native prerequisites",
         "status": "done",
-        "detail": "Two-line test-only directory creation before unchanged Save. Assertions, filename, encoder and cleanup unchanged; no production edits."
-      },
-      {
-        "id": "safety",
-        "title": "Pass safety regressions",
-        "status": "done",
-        "detail": "Native6/0,originalApp3/0,affectedHost125/0 and Store66/0. Actual private-descendant propagation and permission/recovery matrices pass;10 pins unchanged."
-      },
-      {
-        "id": "reviews",
-        "title": "Independent reviews",
-        "status": "done",
-        "detail": "Both independent final source/evidence/document reviews accepted with no required findings. Test-only fix; no qualification/release acceptance inferred."
-      },
-      {
-        "id": "components",
-        "title": "Pass affected components",
-        "status": "done",
-        "detail": "Complete App 513/0, class 6/0 and isolated 1/0 from absent output; 11 pins unchanged, unique linked TRX reconciled. All preceding/result previews preserved."
+        "detail": "Actual WriteThrough/flush/rename/hash readback plus clean exactdc,11pins,progress and Git/symlink checks pass in fresh NoProfile session."
       },
       {
         "id": "qualify",
-        "title": "Qualify clean reviewed source",
-        "status": "done",
-        "detail": "Both independent final native evidence audits accepted dc818eb:2875/0/0,12stages0,exactsource/kit/witnesses,all prior failed archives preserved."
+        "title": "Run full qualification once",
+        "status": "active",
+        "detail": "One original Ubuntu command: SDK/Relate/restore/build0,build49.83s,0warnings/errors. Full solution tests active; later kit/replay/failure/source gates pending. No sharedrestart."
+      },
+      {
+        "id": "reviews",
+        "title": "Audit actual Linux evidence",
+        "status": "planned",
+        "detail": "Both final stage/test/source/kit/replay evidence audits precede Linux acceptance."
       },
       {
         "id": "continue",
-        "title": "Integrate and continue",
-        "status": "active",
-        "detail": "Safely publish reviewed Windows fixes/evidence. Current-source Linux qualification follows on the observed local daemon after isolated runner prerequisites; no dependent feature starts."
+        "title": "Continue in dependency order",
+        "status": "planned",
+        "detail": "Mac/manual/human/freeze/release gates remain open. Dockerrestart needs explicit approval and stays separate."
       }
     ],
     "evidence": [
       {
-        "label": "Latest full Windows solution",
+        "label": "Accepted native Windows",
         "value": "2,875 passed · 0 failed",
-        "detail": "Complete clean dc818eb native qualification PASS,12stageexits0. Sourceclean,11reviewedpins unchanged."
+        "detail": "All12stages0,both final audits accepted;13/33/21separate checks and exact633-file kit/twoheadlessreplayroutes."
       },
       {
-        "label": "Actual clean qualification Store",
-        "value": "325 passed ·0 failed",
-        "detail": "Complete current Store325/0,exit0,6m30s. Actual full Host379/0 also passes."
+        "label": "Reviewed integration",
+        "value": "main · bef5ed2",
+        "detail": "Reviewed fixes/records published; originalmain clean before and after safe fast-forward. Qualified code remains exactdc818eb."
       },
       {
-        "label": "Actual clean qualification App",
-        "value": "513 passed · 0 failed",
-        "detail": "All four formerly failing App cases pass in the fresh full run. Other suites/kit stages remain pending; component totals are separate."
+        "label": "Retained Docker attempt",
+        "value": "Exit125 · outcome unknown",
+        "detail": "Client125 after VMstorage/I/O+enginefaults. Innerqualification result unknown; no success/productfailure inferred. Restart approval pending."
       },
       {
-        "label": "Execution",
-        "value": "Native · non-elevated",
-        "detail": "Fresh NoProfile shell, short TEMP/TMP, ShellElevated=false; Git and symlink creation/deletion both pass."
+        "label": "Current Ubuntu run",
+        "value": "Running · UID1000",
+        "detail": "Clean dc818eb/all11pins and actualnative prerequisites pass. One original full command; no Linux result yet."
       }
     ],
     "links": [
       {
-        "label": "Current Linux runner preparation",
+        "label": "Current Linux attempt and recovery",
         "href": "reviews/2026-11-25-linux-native-followup.md"
       },
       {
-        "label": "Current preview-fixture repair",
+        "label": "Accepted Windows qualification",
         "href": "reviews/2026-11-25-rendered-preview-fixture.md"
       },
       {
-        "label": "Current native-path repair",
+        "label": "Native access/path repair",
         "href": "reviews/2026-11-25-windows-native-paths.md"
-      },
-      {
-        "label": "Repair evidence and decisions",
-        "href": "reviews/2026-11-24-windows-access-repair.md"
       },
       {
         "label": "Execution plan",
         "href": "execution-plan.md"
-      },
-      {
-        "label": "Handover",
-        "href": "reviews/2026-11-24-local-windows-takeover.md"
       }
     ]
   }

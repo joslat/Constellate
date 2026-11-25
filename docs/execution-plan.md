@@ -6,6 +6,32 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**25 November Ubuntu build GREEN:** originalSDK/pinnedRelate/restore/build exit0; Release
+build49.83s,0warnings/0errors. Full solution tests active at frozen dc818eb; later stages
+remainpending. Same qualification phase, Dockerunknown retained, sharedrestartapproval separate.
+See [current Ubuntu evidence](reviews/2026-11-25-linux-native-followup.md).
+
+**25 November Ubuntu full qualification active:** privateSDK404/PS7.6.10,UID1000,/dev/sdfext4
+actualwrite/flush/rename/readback,cleanexactdc/all11pins,progress and Git/symlink prerequisites
+pass and repeat in freshNoProfile session. Marker02:26:57UTC records one unchanged full
+invocation,secondLinuxattempt/firstUbuntu. Dockerunknown/storageincident remainsretained;
+no sharedrestart during fullrun. WindowsPASS/mainbef accepted. See [current Ubuntu run](reviews/2026-11-25-linux-native-followup.md).
+
+**25 November safer Linux continuation reviewed:** DockerVMlogs confirm devicesdeoffline /
+writeI/O/EXT4 errors beforeenginefaults; whyoffline remainsunconfirmed. DockerWSLstopped,
+sharedrestartapprovalpending/noaction. Separate runningUbuntuUID1000 hasGit/fontconfig/native
+filesystem; private official checksum-pinnedSDK/PowerShell setup and exactdc clone are active.
+Both reviews accept a SECOND Linux attempt/FIRST Ubuntu only after actualfilesystem/tool/source /
+Git/symlink prerequisites; Docker outcome stays unknown. WindowsPASS/mainbef remainaccepted.
+See [incident and runner decision](reviews/2026-11-25-linux-native-followup.md).
+
+**25 November integration complete; original Linux outcome unknown:** reviewed Windows fixes /
+records publishedbef5ed2, originalcleanmain safely fast-forwarded. Linux exactdc / uid1654 /
+11pins/Git/symlink prerequisites pass, then Docker client exits125 unexpectedEOF. Original
+inner exit/JSON is unrecovered; boundedAPIread timesout. Preserve originalcontainer/volume,
+no retry or global restart. WindowsPASS remainsaccepted; Linux recovery is current H11work.
+See [transport evidence](reviews/2026-11-25-linux-native-followup.md).
+
 **25 November Windows final evidence accepted:** both independent audits close native dc818eb
 with no required findings; all2875tests/12stages/kit/witness/archive facts independently verified.
 Reviewed integration is next, followed by current-source Linux verification on the observed
