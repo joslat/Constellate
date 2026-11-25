@@ -1,0 +1,14 @@
+{
+  "observed_at_utc": "2026-11-25T16:26:37.6176941+00:00",
+  "tool": "node_repl / @oai/sky initialize",
+  "outcome": "Transport closed before JavaScript initialization",
+  "native_app_launched": false,
+  "native_actions": 0,
+  "screenshots": 0,
+  "root_cause_confirmed": false,
+  "retries_this_turn": 0,
+  "wsl_or_docker_started": false,
+  "scope": "Native-control readiness only; no GUI run",
+  "prior_record": "control-preflight.json",
+  "additional_read_only_tool": "codex_app/load_workspace_dependencies also returned Transport closed before execution"
+}

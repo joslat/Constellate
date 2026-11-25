@@ -35,9 +35,43 @@ clean guarded fast-forward. No reset, stash or clean is permitted.
 
 Overall progress remains **76/91 milestones**. H15 now has **5/8 delivery checkpoints**
 complete, while its new actual workflow remains **0/14 steps, 0/13 functional criteria and
-0 native screenshots** verified. Next is actual provider/model and native-control readiness,
-then the real workflow and human composer action. D9 quality is unassessed. Required platform,
+0 native screenshots** verified. Provider response and one actual harness Mind-read now pass.
+Restore native control, then run the full joint workflow and actual human composer action. D9 quality is unassessed. Required platform,
 rights, freeze and final release gates remain open.
+
+## H15 real-service readiness follow-up
+
+The new bounded read-only catalogue diagnostic returned HTTP 200, listing the documented
+`zai-org/GLM-5.3` and Flash IDs. The earlier HTTP 403 is preserved; its cause is unconfirmed.
+Published catalogue entries alone do not establish this account's inference entitlement.
+
+Both independent reviews accepted the private one-shot provider probe source, SHA256
+E60872794422256C257263D42DF851AA5DA7E306F2BFCE53B64D9A5B411D9DAC. Its one actual POST to
+Bitdeer's official Anthropic-compatible endpoint returned HTTP 200, reported the requested
+GLM-5.3 ID, exact READY and end_turn. Reported usage: 26 input /39 output tokens. No tools,
+repository/user content, redirects, retries, credentials in logs or credit fallback. This
+establishes provider-response readiness, not independent serving-model identity or CLI/UI
+compatibility. [Sanitized actual record](acceptance/provider-readiness.json).
+
+The test-helper-only increment at clean `6fb45f7` now passes prospective RED 0/1, focused
+16/0 and full Hooks 337/0. Both source/component reviews accept; production source stays
+unchanged from qualified 1b5c408. Root ran one actual native Claude Code /Bitdeer /Mind host /
+Relate read. Original exit 0, exact native packet/revision and one canonical committed/applied
+delivery, unchanged before-2 prefix in after-4, original bridge exit 0/disposed/no stop. Both
+final evidence reviews accept. Source and all binaries remained unchanged. Native model label
+GLM-5.3, apiKeySource="none", served_by_anthropic=false are retained verbatim; independent
+serving identity/billing/vendor rounds remain unverified. Seeded rule data is labelled setup.
+[Full reviewed actual-read record](reviews/2026-11-25-bitdeer-real-readiness.md).
+
+Two extra auditor schema assumptions failed and were corrected against Contracts; both are
+retained and the same successful original run passes V3. No model retry. All original provider,
+component, source and actual-run evidence is retained in a verified private 76-file archive.
+
+Native node initialization and separate read-only runtime discovery both returned Transport
+closed before execution. No app was launched or captured. Earlier OS3/reset failures remain;
+no root cause or repair is claimed. No WSL/Docker restart or substitute UI automation.
+[Current control record](acceptance/control-readiness.json). The combined provider/control
+checkpoint remains open. SM01's native screenshots, the H15 joint workflow and D9 are unrun.
 
 ## UI/UX acceptance policy (25 November user refinement)
 

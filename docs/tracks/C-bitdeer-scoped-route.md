@@ -8,8 +8,8 @@ The user chose Bitdeer with GLM for the no-mock joint acceptance case.
 The Hooks part now passes 20 focused, 115 existing policy and all 321 component checks.
 Both independent reviews accept with no required findings. Reviewed C1a43fd5 and App39cdec9
 are integrated. Clean1b5c408 now passes the complete native Windows qualification:2,956tests,
-all12stages, both642-file inventories and final source/artifact reviews. Published main remains
-b742aa9 until the normal reviewed push. Actual provider/model/nativeUI/human acceptance is pending.
+all12stages, both642-file inventories and final source/artifact reviews. The qualified production route was published through64384c0. A later helper-only real
+read passes at6fb45f7; nativeUI/human/joint acceptance remains pending.
 
 This increment supplies a minimal, explicit trusted launch input for one Claude Code child.
 Default launch behavior continues to strip provider overrides. An opted-in route uses only
@@ -33,14 +33,18 @@ checks do not count as actual model/native UI/human acceptance or broaden the qu
 [Official Bitdeer Claude Code setup](https://developers.bitdeer.ai/docs/guides/integrations/claude-code-cli)
 was read on25November. Its GLM examples do not prove this account's available model. The one
 existing-key catalogue GET returned403; the cause and inference access remain unknown. Exact
-model/access verification is required before an actual model call. Native computer-control
+model selection was subsequently verified with the official catalogue and a real provider
+message response, followed by a successful actual Mind read. The original403cause remains
+unconfirmed; independent serving identity and billing are not asserted. Native computer-control
 initialization also remains unavailable; no native app captures exist. No WSL/Docker restart.
 
 Current engineering baseline: `1b5c408` native Windows full qualification,2,956passed/all12stages0
 including this route and App propagation. Actual provider/model/nativeUI acceptance is separate. Acceptance case/manual and smoke scenarios
 remain planned evidence with zero actual joint runs/screenshots.
 
-## Actual application propagation, following C acceptance
+## Original application propagation plan (implemented)
+
+Implemented and reviewed at39cdec9; the following paragraphs retain the original plan.
 
 The real app constructs new StandardCliOptions in LiveClaudeCodingRun and a new
 LiveCodingInputs in LiveWorkspaceSession. Its parser currently has no scoped provider option.
@@ -66,3 +70,12 @@ ClaudeBitdeerRoute then validates model and credential before files, launch or n
 An invalid model may therefore cause that private lookup, but no exposure or side effect.
 Default/unsupported selections never resolve provider credentials. This avoids a duplicated
 model policy, dummy credentials or a new public validator API; tests cover the safe error path.
+
+## Actual read-only readiness at6fb45f7
+
+Three test-helper files add exact BYOK opt-in; production source is unchanged from1b5c408.
+Prospective RED0/1, focused16/0, fullHooks337/0 and both independent reviews pass. Root then
+ran one actual Claude Code2.1.331 Mind read: exact native/canonical packet/revision/delivery,
+original process closure, exit0. Both final evidence reviews accept. Seeded setup is explicit;
+no native screenshot, SM01/fullH15, human approval or D9quality acceptance.
+[Complete source/result/preservation record](../reviews/2026-11-25-bitdeer-real-readiness.md).

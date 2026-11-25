@@ -22,16 +22,14 @@ Raw logs, credentials and transcripts are never committed. Capture native screen
 owned Constellate window; drive the harness through the real CLI/controller. Do not automate
 terminal, authentication, security or Codex interfaces. WSL/Docker stay unused.
 
-H14 bridge-observer repair and clean Windows qualification passed with both final reviews.
-The scoped route and App wiring at `1b5c408` passed 2,956 tests and all 12 qualification
-stages. Both final independent reviews accepted the source and artifacts. Actual execution still needs service/model confirmation and
-healthy native control. The user selected Bitdeer and GLM; the key environment
-variable name is present, no value is recorded. Bitdeer documents a Claude Code Anthropic-
-compatible endpoint. Product launcher wiring is verified by controlled tests; actual model
-availability and service behavior remain unverified.
-See the official reference in the case JSON. No inference call has been made.
-User usability/design review follows the first working joint flow. Full release/platform/freeze
-requirements are separate and remain visible in the case.
+H14 and the scoped App route at `1b5c408` passed 2,956 tests/all 12 qualification stages
+and both final reviews. A later provider message probe and one actual Claude Code/Bitdeer
+Mind-read now pass, with exact packet/canonical receipt and owned closure. Both independent
+helper/evidence reviews accept. This is real read-only readiness, not native joint acceptance.
+[Actual harness record](harness-readiness.json). Native control still needs reconnection.
+
+User usability/design review follows the first working joint flow. Full platform/freeze/release
+requirements remain separate. No actual joint human composer action or native capture exists.
 
 [Small harness scenarios](harness-smoke.cases.json) record four planned real wiring checks:
 Claude Code read-only and tiny artifact/check runs, followed by gated Copilot BYOK equivalents.
@@ -39,10 +37,10 @@ Each separates expected harness, app and visual outcomes and required actual evi
 are briefs, not implemented runners or passed tests; Copilot custom-provider/attachment support
 must be verified before any call. The first core joint run and its human approval remain primary.
 
-The [read-only provider preflight](provider-preflight.json) returned HTTP403 from the official
-models endpoint. No inference or retry occurred; exact permissions/balance/inference availability
-remain unconfirmed. User access/enabled-model-ID information is pending. This does not affect
-the existing clean native qualification, which launches no model.
+The original [provider preflight](provider-preflight.json) returned HTTP 403. That failure
+remains unchanged and unexplained. The later [catalogue/message follow-up](provider-readiness.json)
+and actual harness read succeeded. No further key-access answer is needed for this verified
+readiness scope; independent serving identity and billing remain unverified.
 
 H15 readiness check: the native-control import now fails before JavaScript with `Transport closed`.
 Shell TEMP/TMP and native Node exist; that does not identify the control-kernel failure. No app
@@ -54,3 +52,8 @@ score85/100, everycategory≥3/4, actual user review and all hard gates; R0 plus
 rounds. Actual quality remains unassessed. H15 now has **5/8 delivery checkpoints** complete. Its new real joint workflow still has
 **0/14 steps**, **0/13 functional criteria**, and **0 native screenshots** verified. The D9
 policy document preserves the earlier 4/8 planning snapshot; this is the current count.
+
+Current follow-up: [the actual read](harness-readiness.json) passed one native Mind call
+against a fresh real host/store. Its seeded data is setup, not model-authored or human approval.
+SM01 remains incomplete without native screenshots. [Native control](control-readiness.json)
+returns Transport closed before initialization; previous failures remain preserved.

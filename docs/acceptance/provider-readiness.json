@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "scope": "Provider readiness only; not harness, native app or joint acceptance",
+  "observed_at_utc": "2026-11-25T16:27:32.267018+00:00",
+  "provider": "Bitdeer",
+  "model_family": "GLM",
+  "requested_model": "zai-org/GLM-5.3",
+  "reported_model": "zai-org/GLM-5.3",
+  "serving_model_independently_verified": false,
+  "previous_catalogue_failure": {
+    "record": "provider-preflight.json",
+    "http_status": 403,
+    "cause": "unconfirmed; original record retained unchanged"
+  },
+  "catalogue_followup": {
+    "observed_at_utc": "2026-11-25T16:24:26.030425+00:00",
+    "http_status": 200,
+    "glm_published_models": [
+      "zai-org/GLM-5.3",
+      "zai-org/GLM-5.3-Flash"
+    ],
+    "account_entitlement_inferred_from_catalogue": false
+  },
+  "actual_message_probe": {
+    "http_status": 200,
+    "request_limit": 1,
+    "max_output_tokens_requested": 64,
+    "retries": 0,
+    "tools_offered": 0,
+    "provider_message_received": true,
+    "message_schema_matches": true,
+    "ready_text_exact": true,
+    "stop_reason": "end_turn",
+    "reported_usage": {
+      "input_tokens": 26,
+      "output_tokens": 39
+    },
+    "credential_value_recorded": false,
+    "response_text_recorded": false,
+    "credential_echo_detected": false,
+    "unexpected_tool_use": false,
+    "prompt_contains_repository_or_user_data": false
+  },
+  "probe_source_sha256": "E60872794422256C257263D42DF851AA5DA7E306F2BFCE53B64D9A5B411D9DAC",
+  "source_reviews": {
+    "correctness": "accepted; no required findings",
+    "design": "accepted; no required findings",
+    "scope": "One-shot provider probe only"
+  },
+  "harness_calls": 0,
+  "native_app_runs": 0,
+  "native_screenshots": 0,
+  "joint_acceptance": false,
+  "d9_assessed": false,
+  "references": [
+    "https://developers.bitdeer.ai/docs/api",
+    "https://developers.bitdeer.ai/docs/api/models-catalog",
+    "https://developers.bitdeer.ai/docs/guides/integrations/claude-code-cli"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "source_revision": "6fb45f77930ac6a8e2e5a7fb595bddadf01a4193",
+  "qualified_production_source": "1b5c4089c4f91f1105c71452049d2a02524c785a",
+  "native_cli": "Claude Code 2.1.331",
+  "requested_model": "zai-org/GLM-5.3",
+  "native_reported_model": "zai-org/GLM-5.3",
+  "native_api_key_source_label": "none",
+  "native_served_by_anthropic_report": false,
+  "serving_identity_and_billing_independently_verified": false,
+  "native_calls": 1,
+  "canonical_deliveries": 1,
+  "canonical_prefix_unchanged": true,
+  "exact_seeded_revision_matches_native_packet": true,
+  "final_answer_contains_revision": true,
+  "bridge_identity_and_completion_match": true,
+  "bridge_exit_code": 0,
+  "bridge_disposal_acknowledged": true,
+  "bridge_stop_requested": false,
+  "cli_closed_and_pipes_drained": "Required by unchanged helper qualified predicate; no separate raw scalar fields",
+  "controller_invocations": 1,
+  "controller_retries": 0,
+  "vendor_provider_round_count": "not reported",
+  "fixture_setup": "Fresh private seeded assumption; not model-authored proposal or human approval",
+  "actual_native_frames": 8,
+  "native_app_runs": 0,
+  "native_screenshots": 0,
+  "SM01_accepted": false,
+  "H15_accepted": false,
+  "D9_assessed": false,
+  "schema_version": 1,
+  "scope": "Actual single read-only Claude Code / Bitdeer / real Host / Relate qualification; no native UI",
+  "readiness_accepted": true,
+  "verified_at_utc": "2026-11-25T16:40:10.971819+00:00",
+  "production_source_unchanged": true,
+  "tests": {
+    "prospective_red": {
+      "passed": 0,
+      "failed": 1
+    },
+    "focused": {
+      "passed": 16,
+      "failed": 0
+    },
+    "full_hooks": {
+      "passed": 337,
+      "failed": 0,
+      "skipped": 0
+    },
+    "full_solution_repeated": false,
+    "retained_full_solution_source": "1b5c408",
+    "retained_full_solution_passed": 2956
+  },
+  "reviews": {
+    "correctness": "accepted; no required findings",
+    "design": "accepted; no required findings",
+    "scope": "Helper source/components and actual read-only readiness evidence"
+  },
+  "evidence": {
+    "actual_run_files": 19,
+    "actual_run_bytes": 36104,
+    "private_archive_sha256": "98E5A0AB3C11E2C65F24EB3E88C0081673470CEEB41C25F37D1DE7B8ED517EC1",
+    "private_archive_bytes": 20278973,
+    "source_files_preserved": 76,
+    "originals_retained": true
+  },
+  "auditor_disposition": "Two preserved schema-assumption failures; corrected against Contracts in v3; same original model run audited without retry",
+  "review_record": "../reviews/2026-11-25-bitdeer-real-readiness.md"
+}
