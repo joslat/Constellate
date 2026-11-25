@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "is_template": true,
+  "case_id": "joint-windows-01",
+  "case_sha256": "DA5DBF9C43113BC48CD8BE0DA96A81BFAE3D5113495F4E8B955CCA78E1B455A5",
+  "run_id": null,
+  "status": "not_started",
+  "started_at_utc": null,
+  "finished_at_utc": null,
+  "source_revision": null,
+  "app_binary_sha256": null,
+  "relate_binary_sha256": null,
+  "provider": null,
+  "requested_model": null,
+  "reported_model": null,
+  "copilot_credit_usage_observed": null,
+  "human_approval_actual": false,
+  "no_mocks_verified": false,
+  "accepted": false,
+  "prerequisites_pending": [
+    "Engineering repair/qualification",
+    "Bitdeer/GLM exact model and scoped route verification",
+    "Windows control runtime restored"
+  ],
+  "steps": [
+    {
+      "step_id": "S00",
+      "status": "not_run",
+      "observed": null,
+      "events": [],
+      "screenshots": [],
+      "issues": []
+    },
+    {
+      "step_id": "S01",
+      "status": "not_run",
+      "observed": null,
+      "events": [],
+      "screenshots": [],
+      "issues": []
+    },
+    {
+      "step_id": "S02",
+      "status": "not_run",
+      "observed": null,
+      "events": [],
+      "screenshots": [],
+      "issues": []
+    },
+    {
+      "step_id": "S03",
+      "status": "not_run",
+      "observed": null,
+      "events": [],
+      "screenshots": [],
+      "issues": []
+    },
+    {
+      "step_id": "S04",
+      "status": "not_run",
+      "observed": null,
+      "events": [],
+      "screenshots": [],
+      "issues": []
+    },
+    {
+      "step_id": "S05",
+      "status": "not_run",
+      "observed": null,
+      "events": [],
+      "screenshots": [],
+      "issues": []
+    },
+    {
+      "step_id": "S06",
+      "status": "not_run",
+      "observed": null,
+      "events": [],
+      "screenshots": [],
+      "issues": []
+    },
+    {
+      "step_id": "S07",
+      "status": "not_run",
+      "observed": null,
+      "events": [],
+      "screenshots": [],
+      "issues": []
+    },
+    {
+      "step_id": "S08",
+      "status": "not_run",
+      "observed": null,
+      "events": [],
+      "screenshots": [],
+      "issues": []
+    },
+    {
+      "step_id": "S09",
+      "status": "not_run",
+      "observed": null,
+      "events": [],
+      "screenshots": [],
+      "issues": []
+    },
+    {
+      "step_id": "S10",
+      "status": "not_run",
+      "observed": null,
+      "events": [],
+      "screenshots": [],
+      "issues": []
+    },
+    {
+      "step_id": "S11",
+      "status": "not_run",
+      "observed": null,
+      "events": [],
+      "screenshots": [],
+      "issues": []
+    },
+    {
+      "step_id": "S12",
+      "status": "not_run",
+      "observed": null,
+      "events": [],
+      "screenshots": [],
+      "issues": []
+    },
+    {
+      "step_id": "S13",
+      "status": "not_run",
+      "observed": null,
+      "events": [],
+      "screenshots": [],
+      "issues": []
+    }
+  ],
+  "events": [],
+  "screenshots": [],
+  "artifacts": [],
+  "issues": [],
+  "visual_reviews": [],
+  "human_usability_review": null
+}

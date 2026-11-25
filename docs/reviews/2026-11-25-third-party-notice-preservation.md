@@ -2,7 +2,8 @@
 
 25 November 2026. Current status: both independent planning reviews accepted. The bounded
 candidate passes native Windows113helper/13qualification checks; both independent source/
-component reviews accept with no required findings. Fresh clean Windows qualification is next. No new full qualification, kit or other-platform/rights acceptance is claimed.
+component reviews accept with no required findings. Fresh clean Windows qualification is active
+at exactreviewed d9f980b; no new full outcome or kit is yet claimed. No new full qualification, kit or other-platform/rights acceptance is claimed.
 
 ## Confirmed cause and bounded change
 
@@ -89,3 +90,23 @@ The accepted source can now be committed and qualified from a separate clean equ
 Windows checkout with repeated fresh normal-shell prerequisites. Frozen source is not edited;
 all continuing progress changes belong to the authoring checkout. Original full command runs
 once, with every original failed/successful evidence root retained.
+
+## Original clean reviewed-source qualification active
+
+Reviewed source commitd9f980b936dd3baec26df6fb417c9e48f057ba3a is cloned independently into
+another equally short source. All9reviewed source/test pins match, original tracker check is
+current and source is clean. Pinned Relate bytes are verified before copying to ignored output.
+Source bundle SHA256:DB844FDC47AE7EAC819A626F17FA3ECBE8F97295D6B4F05931CF930D34BB577C.
+
+The actual fresh non-elevated NoProfile shell reapplies shortD:temp/home/cache. Git-init/delete
+and symlink-create/read/delete pass in temp and source, along with durable write/flush/rename/
+readback. Invocation1 marker10:18:28UTC binds original full command to exactd9f980b. SDK,
+Relate and restore exit0; build and all later stages remain pending as observed10:22:14UTC.
+No source edits/retry, WSL/UNC/Docker/UI or new Linux/Mac acceptance. Expected2888/642is not
+an observed total. Exact49files/700541bytes of prior RED/component/candidate/notice metadata
+are copied into coordinator evidence and rehashed; all originals remain retained.
+
+The same original run completes build exit0 in3m55.80s,0warnings/errors. At10:26:03UTC
+CheckpointLab is the first terminal suite61passed/0failed/0unexecuted; App is running.
+Remaining ten suite results and every later kit/replay/failure stage are pending. No new
+full count, kit, archive or platform acceptance is inferred, and frozen source is unchanged.

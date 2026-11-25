@@ -1,0 +1,635 @@
+{
+  "schema_version": 1,
+  "case_id": "joint-windows-01",
+  "title": "One real correction across harness, shared mind and native app",
+  "status": "planned",
+  "goal": "Correct a coding assumption once through human approval, then prove that a fresh session receives it and that the visible result is backed by actual evidence.",
+  "philosophy": [
+    "Human words become rules exactly as typed; agents propose and humans approve.",
+    "Draw observed work and preserve its receipts; unknowns stay unreported.",
+    "Connect the instruction a session received to its artifact and real check.",
+    "Keep shared context durable in Relate and reviewable in the repository.",
+    "Make the explanation understandable without hiding access to technical evidence."
+  ],
+  "scope": {
+    "platform": "native Windows",
+    "data": "New owned CheckpointLab workspace with 24 rows and real deliberately faulty importer behaviour",
+    "harness": "One selected actual Claude Code or Copilot BYOK route; provider/model pending",
+    "no_mocks": true,
+    "synthetic_or_replayed_events_allowed_as_acceptance": false,
+    "native_ui_authorized_by_user": "2026-11-25",
+    "wsl_or_docker_allowed": false,
+    "whole_release_acceptance": false
+  },
+  "preconditions": [
+    "Current H14 qualification failure is preserved, repaired with native proof and reviews, then qualified before joint execution.",
+    "Windows computer-control runtime is healthy and can observe the returned owned Constellate window; failed tooling preflight is not app acceptance.",
+    "User selected Bitdeer with GLM. Verify the exact available model and scoped Claude Code BYOK wiring before inference. Never fall back to a Copilot-credit route.",
+    "Use real product initialization, trusted private session launch and real Relate/Mind host; no direct fabricated ledger writes.",
+    "Inspect generated code before execution and restrict edits to the owned fixture.",
+    "Discover exact app controls from current window state; missing wiring is a failure, not a reason to substitute a test backdoor."
+  ],
+  "human_approval": {
+    "required": true,
+    "automation_may_approve": false,
+    "fixture_sentence": "The importer must save each row and its checkpoint together.",
+    "expected": "Actual user input and committed rule must match exactly; preserve original input evidence."
+  },
+  "execution_policy": {
+    "harness_control": "Existing product CLI/controller and structured native logs; no terminal UI automation.",
+    "app_control": "Computer Use JS APIs for the actual returned Constellate window; Playwright only for browser surfaces.",
+    "timeouts": "Record and use existing product limits; no timeout inflation or automatic retries. Human wait is explicit.",
+    "credentials": "Private process-local configuration only; never prompts, command arguments, screenshots or tracked logs.",
+    "stop_conditions": [
+      "quota/auth/model/tool failure",
+      "unconfirmed submission or child closure",
+      "missing canonical/native correlation",
+      "unexpected file edit",
+      "UI cannot reach the required product action"
+    ],
+    "raw_evidence": "Keep original runs and private transcripts outside Git; publish only sanitized fixture evidence."
+  },
+  "criteria": [
+    {
+      "id": "J01",
+      "title": "Real runtime",
+      "requirement": "The native app, real pinned Relate and real Mind host run against one new owned workspace. No replay or synthetic event injection supplies acceptance data."
+    },
+    {
+      "id": "J02",
+      "title": "Actual model and tool read",
+      "requirement": "A real selected harness calls read_decision; native call/session evidence matches the committed packet, delivery and revision. Configuration alone does not prove attachment."
+    },
+    {
+      "id": "J03",
+      "title": "Real failing artifact",
+      "requirement": "The importer file is actually written, inspected, hashed and executed. The recovery check reports 23 of 24 rows at the declared fault boundary."
+    },
+    {
+      "id": "J04",
+      "title": "Independent control",
+      "requirement": "A separate real session receives summary.format and writes the exporter. Its rule and file remain unchanged across the importer correction."
+    },
+    {
+      "id": "J05",
+      "title": "Proposal waits",
+      "requirement": "A real session reads the rule and failed evidence and proposes a revision. The app waits for the human; no agent approves it."
+    },
+    {
+      "id": "J06",
+      "title": "Exact human approval",
+      "requirement": "The user types and submits the fixture sentence in the real composer. Stored revision words match actual input exactly, with a real receipt."
+    },
+    {
+      "id": "J07",
+      "title": "Stale holders",
+      "requirement": "A real store query identifies precisely the sessions that received the replaced importer rule; unrelated control work stays separate."
+    },
+    {
+      "id": "J08",
+      "title": "Fresh session",
+      "requirement": "A new session starts with the task identifier and connection only. The corrected rule is obtained through the actual tool, never copied into its prompt as a hidden hint."
+    },
+    {
+      "id": "J09",
+      "title": "Real passing artifact",
+      "requirement": "The new importer version is inspected, hashed and checked against the same dataset/fault boundary. The result is 24 of 24 and refers to that exact artifact."
+    },
+    {
+      "id": "J10",
+      "title": "Visible provenance",
+      "requirement": "Selecting the passing check shows the actual file/session/packet/revision/human-input chain. The visible values match read-only store evidence."
+    },
+    {
+      "id": "J11",
+      "title": "Persistence",
+      "requirement": "After owned app close/reopen, the same approved words, revision and provenance are available from the persisted store and shared mind."
+    },
+    {
+      "id": "J12",
+      "title": "Noninterference and closure",
+      "requirement": "The control exporter and workspace sentinel hashes stay unchanged. Only owned processes are closed, with positive exit evidence; no user or reference project is modified."
+    },
+    {
+      "id": "J13",
+      "title": "Evidence integrity",
+      "requirement": "Every step has UTC observations and source references. Native screenshots and private logs have hashes. Missing facts remain not reported; original failures are retained."
+    }
+  ],
+  "visual_criteria": [
+    {
+      "id": "V01",
+      "title": "Source is clear",
+      "requirement": "The app visibly identifies this as the real live workspace/harness, with no authored-replay claim."
+    },
+    {
+      "id": "V02",
+      "title": "Roles and outcome are readable",
+      "requirement": "Importer, Control, Proposer and Fixer can be distinguished; critical words and 23/24 or 24/24 results are legible without clipping at the recorded viewport."
+    },
+    {
+      "id": "V03",
+      "title": "Approval is visible",
+      "requirement": "The pending proposal and actual composer input are visible at the human step; the approved state agrees with the committed words."
+    },
+    {
+      "id": "V04",
+      "title": "Selection explains the result",
+      "requirement": "The selected check and provenance path point to the same actual entities and sentence verified from the store."
+    },
+    {
+      "id": "V05",
+      "title": "Unknowns are truthful",
+      "requirement": "Unreported model/usage/lifecycle facts remain visibly unreported. No fabricated usage, heartbeat, duration or source is added for presentation."
+    },
+    {
+      "id": "V06",
+      "title": "Navigation preserves context",
+      "requirement": "Workspace, Timeline and Memory show the same task/selection and usable controls. Actual observations, screenshots and any focus/scroll issues are recorded."
+    }
+  ],
+  "steps": [
+    {
+      "id": "S00",
+      "title": "Verify real prerequisites",
+      "actor": "coordinator",
+      "action": "Record qualified source/binary hashes, selected provider/model, owned workspace and product timeouts before starting.",
+      "expected": {
+        "harness": [
+          "Existing selected BYOK route is verified; no default Copilot-credit fallback."
+        ],
+        "constellate": [
+          "Real app/store/host versions and owned paths are identified."
+        ],
+        "visual": [
+          "Capture only the returned unique Constellate window; exact UI control mapping is discovered from actual state."
+        ]
+      },
+      "criteria": [
+        "J01",
+        "J13"
+      ],
+      "required_evidence": [
+        "environment.json",
+        "binary-hashes.json",
+        "provider-metadata.json",
+        "native-startup.png"
+      ],
+      "human_required": false,
+      "on_failure": "Retain original evidence; stop dependent actions; diagnose and review a bounded fix before a new attempt."
+    },
+    {
+      "id": "S01",
+      "title": "Open a new real workspace",
+      "actor": "automation",
+      "action": "Use the normal product entrypoint and actual workspace initialization. Bootstrap only the declared fixture assumptions through supported product paths.",
+      "expected": {
+        "harness": [],
+        "constellate": [
+          "One real ledger/store and real shared mind; R1 basis is truthfully an assumption. No test-only store or fabricated session events."
+        ],
+        "visual": [
+          "Correct workspace, live source and rule basis are visible."
+        ]
+      },
+      "criteria": [
+        "J01",
+        "V01"
+      ],
+      "required_evidence": [
+        "startup-events.jsonl",
+        "store-identity.json",
+        "workspace-ready.png"
+      ],
+      "human_required": false,
+      "on_failure": "Retain original evidence; stop dependent actions; diagnose and review a bounded fix before a new attempt."
+    },
+    {
+      "id": "S02",
+      "title": "Importer receives R1 and writes",
+      "actor": "harness",
+      "action": "Start the actual Importer through the product launcher. Read import.checkpoint and write the allowed importer file. Inspect generated source before execution.",
+      "expected": {
+        "harness": [
+          "Actual read_decision call and returned R1 are captured before the edit."
+        ],
+        "constellate": [
+          "Canonical packet/delivery and file observation match actual native evidence."
+        ],
+        "visual": [
+          "Importer role, R1 and artifact appear with truthful source labels."
+        ]
+      },
+      "criteria": [
+        "J02",
+        "J03",
+        "V02"
+      ],
+      "required_evidence": [
+        "native-importer.jsonl",
+        "packet-receipt.json",
+        "importer-r1.cs",
+        "importer-r1.sha256",
+        "importer-r1.png"
+      ],
+      "human_required": false,
+      "on_failure": "Retain original evidence; stop dependent actions; diagnose and review a bounded fix before a new attempt."
+    },
+    {
+      "id": "S03",
+      "title": "Independent control exporter",
+      "actor": "harness",
+      "action": "Use a separate real session to read summary.format and write the exporter. Inspect and hash it.",
+      "expected": {
+        "harness": [
+          "Control has a separate native/canonical session and rule read."
+        ],
+        "constellate": [
+          "Exporter baseline hash and its separate rule/packet are retained."
+        ],
+        "visual": [
+          "Control is distinguishable from importer work."
+        ]
+      },
+      "criteria": [
+        "J04"
+      ],
+      "required_evidence": [
+        "native-control.jsonl",
+        "control-receipt.json",
+        "exporter.sha256",
+        "control.png"
+      ],
+      "human_required": false,
+      "on_failure": "Retain original evidence; stop dependent actions; diagnose and review a bounded fix before a new attempt."
+    },
+    {
+      "id": "S04",
+      "title": "Execute actual recovery failure",
+      "actor": "coordinator",
+      "action": "Run the real check against the inspected importer version, 24-row data and declared stop at row 17.",
+      "expected": {
+        "harness": [],
+        "constellate": [
+          "Actual check reports 23/24 and the missing row; evidence links to the exact importer hash."
+        ],
+        "visual": [
+          "The failing result and its artifact are visible."
+        ]
+      },
+      "criteria": [
+        "J03",
+        "V02"
+      ],
+      "required_evidence": [
+        "check-r1.stdout",
+        "check-r1.stderr",
+        "check-r1.json",
+        "failing-check.png"
+      ],
+      "human_required": false,
+      "on_failure": "Retain original evidence; stop dependent actions; diagnose and review a bounded fix before a new attempt."
+    },
+    {
+      "id": "S05",
+      "title": "Real proposal and pending composer",
+      "actor": "harness",
+      "action": "Start Proposer, read the old rule and actual failed check, then propose the correction.",
+      "expected": {
+        "harness": [
+          "Native evidence contains actual reads and propose_revision."
+        ],
+        "constellate": [
+          "Proposal is pending. No approval/revision is forged by an agent."
+        ],
+        "visual": [
+          "Pending proposal and composer are visible."
+        ]
+      },
+      "criteria": [
+        "J05",
+        "V03"
+      ],
+      "required_evidence": [
+        "native-proposer.jsonl",
+        "proposal-receipt.json",
+        "proposal-pending.png"
+      ],
+      "human_required": false,
+      "on_failure": "Retain original evidence; stop dependent actions; diagnose and review a bounded fix before a new attempt."
+    },
+    {
+      "id": "S06",
+      "title": "Human approves exact words",
+      "actor": "human",
+      "action": "The user types and submits the fixture sentence in the real composer. Automation stops for this action.",
+      "expected": {
+        "harness": [
+          "No tool or model approves the rule."
+        ],
+        "constellate": [
+          "Approval receipt and R2 preserve the actual typed sentence exactly."
+        ],
+        "visual": [
+          "Capture pending input and committed approved state, excluding credentials."
+        ]
+      },
+      "criteria": [
+        "J06",
+        "V03"
+      ],
+      "required_evidence": [
+        "human-action.json",
+        "approval-receipt.json",
+        "approval-before.png",
+        "approval-after.png"
+      ],
+      "human_required": true,
+      "on_failure": "Retain original evidence; stop dependent actions; diagnose and review a bounded fix before a new attempt."
+    },
+    {
+      "id": "S07",
+      "title": "Query actual stale work",
+      "actor": "automation",
+      "action": "Use the actual product/query path to inspect sessions holding the replaced importer revision.",
+      "expected": {
+        "harness": [],
+        "constellate": [
+          "Results match actual R1/R2 deliveries and exclude the unrelated control rule."
+        ],
+        "visual": [
+          "Old-rule work is visibly marked with the correct revision."
+        ]
+      },
+      "criteria": [
+        "J07"
+      ],
+      "required_evidence": [
+        "stale-query.json",
+        "stale-work.png"
+      ],
+      "human_required": false,
+      "on_failure": "Retain original evidence; stop dependent actions; diagnose and review a bounded fix before a new attempt."
+    },
+    {
+      "id": "S08",
+      "title": "Fresh Fixer starts from task only",
+      "actor": "harness",
+      "action": "Start a new actual session with the task identifier and private connection. Let it retrieve R2 and edit the importer; inspect source before execution.",
+      "expected": {
+        "harness": [
+          "Distinct fresh session; actual R2 tool read. No answer text is inserted into its prompt."
+        ],
+        "constellate": [
+          "Packet/delivery and new artifact digest are captured."
+        ],
+        "visual": [
+          "Fixer and approved R2 are visible."
+        ]
+      },
+      "criteria": [
+        "J08",
+        "J09"
+      ],
+      "required_evidence": [
+        "fixer-prompt.sha256",
+        "native-fixer.jsonl",
+        "fixer-receipt.json",
+        "importer-r2.cs",
+        "importer-r2.sha256",
+        "fixer-r2.png"
+      ],
+      "human_required": false,
+      "on_failure": "Retain original evidence; stop dependent actions; diagnose and review a bounded fix before a new attempt."
+    },
+    {
+      "id": "S09",
+      "title": "Execute actual passing recovery",
+      "actor": "coordinator",
+      "action": "Run the same real check/data/fault policy against the inspected new artifact.",
+      "expected": {
+        "harness": [],
+        "constellate": [
+          "Actual 24/24 result links to that digest; exporter and sentinel hashes are unchanged."
+        ],
+        "visual": [
+          "The passing check and row count are visible."
+        ]
+      },
+      "criteria": [
+        "J09",
+        "J12",
+        "V02"
+      ],
+      "required_evidence": [
+        "check-r2.stdout",
+        "check-r2.stderr",
+        "check-r2.json",
+        "noninterference.json",
+        "passing-check.png"
+      ],
+      "human_required": false,
+      "on_failure": "Retain original evidence; stop dependent actions; diagnose and review a bounded fix before a new attempt."
+    },
+    {
+      "id": "S10",
+      "title": "Select result and follow provenance",
+      "actor": "automation",
+      "action": "Select the actual passing check and inspect its path back to the user sentence.",
+      "expected": {
+        "harness": [],
+        "constellate": [
+          "Read-only store evidence matches all visible file/session/packet/revision/approval identities."
+        ],
+        "visual": [
+          "The actual selected path and exact approved words are readable."
+        ]
+      },
+      "criteria": [
+        "J10",
+        "V04",
+        "V05"
+      ],
+      "required_evidence": [
+        "provenance-query.json",
+        "selected-provenance.png"
+      ],
+      "human_required": false,
+      "on_failure": "Retain original evidence; stop dependent actions; diagnose and review a bounded fix before a new attempt."
+    },
+    {
+      "id": "S11",
+      "title": "Inspect Timeline and Memory",
+      "actor": "automation",
+      "action": "Navigate through the actual controls, preserving the same task and selection.",
+      "expected": {
+        "harness": [],
+        "constellate": [
+          "History and current rule agree with the real store."
+        ],
+        "visual": [
+          "Capture both views and record clipping, navigation, focus or missing-data issues."
+        ]
+      },
+      "criteria": [
+        "V02",
+        "V05",
+        "V06"
+      ],
+      "required_evidence": [
+        "timeline.png",
+        "memory.png",
+        "navigation-observations.json"
+      ],
+      "human_required": false,
+      "on_failure": "Retain original evidence; stop dependent actions; diagnose and review a bounded fix before a new attempt."
+    },
+    {
+      "id": "S12",
+      "title": "Close and reopen owned app",
+      "actor": "automation",
+      "action": "Close only the owned test instance through the supported product flow; reopen the same persisted workspace.",
+      "expected": {
+        "harness": [],
+        "constellate": [
+          "Same approved revision/words/provenance reopen; no reseeding or replay substitutes for persistence."
+        ],
+        "visual": [
+          "Reopened state and selected evidence agree with earlier captures."
+        ]
+      },
+      "criteria": [
+        "J11",
+        "J12"
+      ],
+      "required_evidence": [
+        "owned-exit.json",
+        "reopen-query.json",
+        "reopened-workspace.png"
+      ],
+      "human_required": false,
+      "on_failure": "Retain original evidence; stop dependent actions; diagnose and review a bounded fix before a new attempt."
+    },
+    {
+      "id": "S13",
+      "title": "Seal evidence and review",
+      "actor": "coordinator",
+      "action": "Hash logs/screenshots/observations and obtain visual criticism with evidence-linked issues.",
+      "expected": {
+        "harness": [],
+        "constellate": [
+          "Run result is accepted only when all required functional evidence passes."
+        ],
+        "visual": [
+          "Visual review names actual image/step evidence; human usability judgment stays a separate later review."
+        ]
+      },
+      "criteria": [
+        "J13"
+      ],
+      "required_evidence": [
+        "run.json",
+        "events.jsonl",
+        "artifact-index.json",
+        "visual-review.json",
+        "issues.json"
+      ],
+      "human_required": false,
+      "on_failure": "Retain original evidence; stop dependent actions; diagnose and review a bounded fix before a new attempt."
+    }
+  ],
+  "trace_event_fields": [
+    "event_id",
+    "observed_at_utc",
+    "step_id",
+    "source",
+    "kind",
+    "native_session_id",
+    "canonical_session_id",
+    "native_call_id",
+    "packet_id",
+    "revision_id",
+    "artifact_sha256",
+    "check_id",
+    "receipt_id",
+    "screenshot_id",
+    "observation",
+    "evidence_refs",
+    "uncertainties"
+  ],
+  "screenshot_fields": [
+    "screenshot_id",
+    "captured_at_utc",
+    "step_id",
+    "capture_kind",
+    "window_id",
+    "window_title",
+    "owned_process_id",
+    "source_revision",
+    "viewport",
+    "artifact_relative_path",
+    "sha256"
+  ],
+  "visual_review_fields": [
+    "reviewer_kind",
+    "reviewed_at_utc",
+    "screenshot_refs",
+    "functional_mismatch",
+    "readability",
+    "hierarchy",
+    "navigation",
+    "control_feedback",
+    "source_truthfulness",
+    "issues",
+    "confidence_limits"
+  ],
+  "demo": {
+    "pitch": "Correct it once. The next session starts from what you approved.",
+    "target_seconds": 115,
+    "beats": [
+      {
+        "seconds": "0-15",
+        "show": "A session acts on an outdated assumption."
+      },
+      {
+        "seconds": "15-35",
+        "show": "The real recovery check fails at 23/24."
+      },
+      {
+        "seconds": "35-60",
+        "show": "You approve the exact correction in the composer."
+      },
+      {
+        "seconds": "60-85",
+        "show": "A fresh session reads it and recovery passes 24/24."
+      },
+      {
+        "seconds": "85-115",
+        "show": "Select the check, follow actual provenance, then show the Relate query/store."
+      }
+    ],
+    "evidence_rule": "Use the actual completed cohort; label recording source and any omitted waiting time. No invented events or fake live capture."
+  },
+  "remaining_release_gates": [
+    "Native macOS/B7 and other required platform evidence",
+    "Formal 4 December freeze and fresh frozen-build cohort",
+    "Inspectable snapshot and final notice-complete native packages",
+    "Fresh-person/clean-machine run",
+    "Human usability/design review and final video/README/submission"
+  ],
+  "model_route_plan": {
+    "status": "selected_not_executed",
+    "harness": "Claude Code",
+    "provider": "Bitdeer",
+    "model_family": "GLM",
+    "candidate_model_id": "zai-org/GLM-5.3",
+    "exact_available_model_verified": false,
+    "anthropic_base_url": "https://api-inference.bitdeer.ai",
+    "credential_environment_variable": "BITDEER_API_KEY",
+    "credential_value_recorded": false,
+    "credential_name_present": true,
+    "product_route_wiring_verified": false,
+    "official_setup_reference": "https://developers.bitdeer.ai/docs/guides/integrations/claude-code-cli",
+    "copilot_credit_fallback_allowed": false
+  }
+}

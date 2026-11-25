@@ -6,17 +6,48 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**H14 source/component accepted; clean Windows qualification preparation.** Both plan reviews
-accepted before the one-stem matcher change. Original actual0passed/2failed and helperRED
-retained; new nativeWindows113helper/13qualification checks pass,exit0,emptystderr. Fresh
-normal-shell short-temp/Git/symlink/durable-file prerequisites pass. All52declared package
-roots comparedold/new:8new notice paths/543262bytes/6hashes, old selections unchanged; all
-notice/nuspec snapshots retained and rehashed. Both independent source/component reviews
-accept with no required findings. Commit accepted inputs, then fresh equally short clean
-checkout/repeatednormalprerequisites/originalfullcommandonce. Actual new kit/fullqualification pending.
-No WSL/UNC/Docker/UI or newLinux/Mac acceptance. See
-[brief](tracks/H-third-party-notices.md), [plan](reviews/2026-11-25-third-party-notice-plan.md)
-and [source evidence](reviews/2026-11-25-third-party-notice-preservation.md).
+**H14 original failure preserved; native sharing repair and297affected checks pass.**
+All11suites/2,888linked executions reconcile to2,887passed/1failed/0unexecuted. Store325passes.
+Only Hooks synthetic-native ClaudeCode bridge-start read fails with a sharingIOException.
+Teststageexit1; later helper/kit/replay stages did not run. Clean exactd9f980b/9pins retained.
+Original failedJSON4FCDF046...8C9B1B2;94-file archive71704AC1...DACFE71 fullyrehashed.
+Writer already closes pending beforeMove; historical holder unconfirmed. Two read-only reviews
+supported a bounded native reproduction. The old reader now deterministically fails with
+ERROR_SHARING_VIOLATION32 while a DELETE-only handle survives closed-file publication. The
+test-helper-only Read|Delete flag passes both controls, all3original bridge cases and297Hooks
+checks; active WRITE access remains refused. Both independent source/component reviews accept; integration0e48dbb is complete and
+fresh clean full qualification remains required. All initial attempts are retained; no original
+holder or production root cause is inferred.
+See [repair plan](reviews/2026-11-25-bridge-record-read-sharing-plan.md).
+
+**New user direction: real joint Windows acceptance, criteria first.** On25November the user
+explicitly authorizes native Constellate computer control, screenshots and real harness/app/
+store/check correlation. This supersedes the former no-UI request for this scoped workflow.
+No WSL/Docker restart, terminal/Codex/auth/security UI automation, global account changes or
+credit fallback. User selected Bitdeer with GLM. BITDEER_API_KEY environment name is present; no value is
+printed or recorded. Official Bitdeer Claude Code setup documents the Anthropic-compatible
+endpoint and GLM mapping; exact model and explicit scoped product route remain unverified. Human composer approval
+is a real user action. H15 is planned after H14 repair/qualification; later human usability review
+follows the first working joint flow. No new dependent runtime starts now.
+
+[Acceptance manual](acceptance/index.html) defines14steps,13functional and6visual criteria,
+expected outcomes, empty JSON trace and screenshot slots, philosophy and short demo. No joint
+run or screenshot exists yet. Windows-control preflight fails before initialization (kernel-
+assets path missing after reset; alternative transport closed); that tooling issue is recorded
+without app acceptance. The report generator and acceptance files are covered by progress
+freshness checks. Six manual safety regressions pass after independent findings on JSON
+embedding, false-acceptance claims, conditional actual-state messaging and private output. Additional external-template
+impersonation is refused by exact template fields and a canonical case/run input boundary.
+The renderer refuses final accepted claims until a separate evidence gate exists; actual traces
+are visibly unverified. Offline browser DOM checks render14steps without JSexceptions; two
+manual-only screenshot attempts were tiled/black and are retained as unusable tooling captures,
+not visual acceptance. Current fixed freeze/platform/package/release gates remain open.
+
+User-requested hackathon strategy review: the official 24 November rubric update is verified
+and the proposal corrected; see [presentation priorities](reviews/2026-11-25-hackathon-presentation-priorities.md).
+Graph use, working core and judge reproducibility take priority in the proposed presentation.
+Current H14 qualification continues; H7 stays planned and freeze/release gates do not move.
+
 
 **25 November H13 accepted and published: Windows qualification and both reviews pass.**
 Original full command exits0 after all12stages:11suites2,888passed/0failed/0unexecuted,

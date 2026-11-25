@@ -16,7 +16,7 @@ if ($Stamp) {
 }
 $data = ConvertFrom-Json -InputObject $raw
 if ($data.schemaVersion -ne 2 -or $data.tracks.Count -ne 8) { throw 'Expected schema2 and eight tracks.' }
-$sourcePaths = @('src', 'tests', 'fixture', 'demo', 'tools/relate', 'tools/progress', 'tools/release', 'docs/reviews', 'docs/tracks',
+$sourcePaths = @('src', 'tests', 'fixture', 'demo', 'tools/relate', 'tools/progress', 'tools/release', 'tools/acceptance', 'docs/acceptance', 'docs/reviews', 'docs/tracks',
     'docs/execution-plan.md', 'docs/execution-rules.md', 'docs/dependencies.md', 'docs/build-authority.md', 'docs/reuse.md',
     'docs/contract-decisions-mind-restore.md',
     'docs/contract-decisions-cli-observations.md',

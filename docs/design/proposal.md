@@ -2,6 +2,10 @@
 
 12 November 2026 · Jose Luis Latorre
 
+25 November update: the current weighted judging rubric below supersedes the original
+six-angle, equal-weight idea screening. Earlier comparison tables remain dated research.
+Current implementation/harness scope follows execution-plan.md and the approved RC profile.
+
 ## Recommendation
 
 Build **Constellate**: one shared mind for the coding agents in a workspace, kept in a Relate store, with a live observatory that shows which rule each session was given, what it made with it, and where the rule came from. It is also a visual language for reading what agents do: sessions on a trail, the rules above them, their work below, and one white line from any result back to the sentence you typed.
@@ -12,7 +16,7 @@ The durable part of that mind is a folder of Markdown inside the repository. A t
 
 The observatory is also a control surface. You answer a proposal in the composer, and your sentence becomes the rule. Each attached harness shows its budget, and a task can be handed over to another harness with its rules. An overseer agent watches for work that stops and proposes a move. It never makes one. A second, personal mind holds what you do in every repository. The overseer's answers and the personal mind are layers above the core, and they are the first things cut.
 
-It can take first place for six reasons, one per criterion.
+The original proposal made six arguments for the entry. Current scoring uses the weighted rubric below.
 
 - **Creativity.** The [official idea list](https://github.com/jexp/relate-ideas) holds 180 ideas, 16 in agent tooling and 9 in visualization. None pairs a multi-harness shared memory with a live visual surface, and none mentions .NET.
 - **Usefulness.** T3 Code and the VS Code Agents window both run several harnesses side by side, and neither gives them a shared, structured memory. Your coding-memory service needs a multi-database Neo4j today; on Relate each project has its own store, and AgentMemory's library ran on it unchanged on 15 November.
@@ -53,18 +57,22 @@ No entry is certain to win. The two main risks are scope and how easily a judge 
 
 ## What the judges score
 
-The official rules score every entry on five criteria, weighted equally. The Neo4j announcement adds a sixth, on agentic capability, so the entry should satisfy all six.
+The official rules were revised on 24 November and checked again on 25 November 2026.
+The current five-part score totals 100 points:
 
-| Criterion | What the source says | What it asks of the entry |
-| --- | --- | --- |
-| Creativity | Originality of the idea and approach; a fresh use of Relate | Something the cookbook and the idea list do not already show |
-| Usefulness | How well it solves a real problem | A problem a developer has today, not a toy |
-| Completeness | Runs end to end from the setup instructions | One command to run; a judge never has to ask a question |
-| Clarity | Quality of the write-up, demo and visual presentation | This is where a strong visual language scores directly |
-| Effective use of connected context | How well it uses Relate's graph, retrieval and agent features | Multi-hop traversal, hybrid search and the agent surfaces, all visibly doing work |
-| AI and agentic capability | How fully the entry uses AI and agents (announcement only) | Real agents writing and reading the graph, not a static dataset |
+| Area | Points | What Constellate should demonstrate |
+| --- | ---: | --- |
+| Relate graph use and exploration | 30 | Explain the result through actual relationships and an inspectable store |
+| Working core behaviour | 25 | Complete the correction and recovery loop |
+| Benefit to the intended user | 20 | Show why a fresh coding session needs shared approved context |
+| Documentation and repeatability | 15 | Make the first launch and replay clear and reliable |
+| Original approach | 10 | Make the shared-mind provenance idea easy to recognize |
 
-Sources: [official rules](https://relate.devpost.com/rules), [Devpost overview](https://relate.devpost.com/), [Neo4j announcement](https://neo4j.com/blog/graph-database/announcing-the-relate-by-neo4j-hackathon-2026-build-ai-agents-on-an-embedded-graph-database/).
+Sources: [current official rules](https://relate.devpost.com/rules),
+[Devpost overview](https://relate.devpost.com/). See the
+[25 November evidence and presentation review](../reviews/2026-11-25-hackathon-presentation-priorities.md).
+The earlier announcement's separate agentic angle remains useful positioning, rather than
+an additional official scoring category.
 
 ### Hard requirements
 
@@ -167,7 +175,7 @@ Each criterion gets one question, three anchors and one piece of evidence. Score
 The method has four steps:
 
 1. Score each idea 1 to 5 on each criterion against the anchors.
-2. Add the six scores with equal weight, as the rules do. The maximum is 30.
+2. The original 12 November screening added six equal-weight scores, maximum 30. The current weighted official rubric above governs submission priorities.
 3. Read Completeness as the risk score. It measures what you can finish in four weeks, not what the idea deserves.
 4. Break ties by Clarity, because a two-minute video is most of what a judge sees.
 

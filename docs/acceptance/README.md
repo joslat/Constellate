@@ -1,0 +1,30 @@
+# Real joint workflow acceptance
+
+The user authorized native Windows computer control and actual app screenshots on25November2026.
+This is planned acceptance evidence, not a passed run. The first case joins a real selected
+harness, real Relate/Mind host, real files/checks and the native app. No synthetic/replay events
+can satisfy it. Human composer approval remains an actual user action.
+
+Open index.html for philosophy, the expected walkthrough, visual criteria, evidence slots and
+short demo. Machine-readable case and trace template are beside it. Generate the page with:
+
+    python tools/acceptance/render_manual.py
+
+For an actual private run, pass --run <private-run.json> --output <private-index.html>.
+The explicit output must be outside the checkout. Actual status and approvals are reported,
+unverified claims in this viewer. It refuses accepted=true; a separate evidence/receipt/hash
+acceptance gate must be implemented and reviewed before final sign-off. Templates cannot
+contain actual observations, approvals or pass claims.
+
+Finite viewer safety checks: python tools/acceptance/test_render_manual.py (6passed).
+These are HTML/reporting checks, not native app or harness acceptance.
+Raw logs, credentials and transcripts are never committed. Capture native screenshots of the
+owned Constellate window; drive the harness through the real CLI/controller. Do not automate
+terminal, authentication, security or Codex interfaces. WSL/Docker stay unused.
+
+Execution waits for the current bridge-observer repair/qualification and Bitdeer/GLM scoped route verification. The user selected Bitdeer and GLM; the key environment
+variable name is present, no value is recorded. Bitdeer documents a Claude Code Anthropic-
+compatible endpoint; exact model availability and product launcher wiring are not verified.
+See the official reference in the case JSON. No inference call has been made.
+User usability/design review follows the first working joint flow. Full release/platform/freeze
+requirements are separate and remain visible in the case.

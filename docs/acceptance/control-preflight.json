@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "scope": "Automation-tool preflight only; no app or harness run",
+  "observed_at_utc": "2026-11-25T11:20:44.424550+00:00",
+  "status": "failed",
+  "attempts": [
+    {
+      "tool": "node_repl / @oai/sky initialize",
+      "outcome": "failed before JavaScript initialization",
+      "error": "failed to write kernel assets: The system cannot find the path specified. (os error 3)"
+    },
+    {
+      "tool": "documented node kernel reset then initialize",
+      "outcome": "same failure",
+      "error": "failed to write kernel assets: The system cannot find the path specified. (os error 3)"
+    },
+    {
+      "tool": "alternative cua_repl getState",
+      "outcome": "failed before surface inventory",
+      "error": "Transport closed"
+    }
+  ],
+  "app_launched": false,
+  "model_called": false,
+  "ui_actions_performed": false,
+  "screenshots_captured": 0,
+  "root_cause_confirmed": false,
+  "wsl_restarted": false,
+  "joint_acceptance": false
+}
