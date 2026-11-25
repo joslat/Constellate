@@ -61,6 +61,7 @@ public sealed partial class MainWindow
         _allowanceDetails.IsVisible = current && _showAllowance; _allowanceDetails.Children.Clear(); _allowanceSourcePicker = null;
         if (!current) { _allowanceChip.Content = null; return; }
         var source = _allowanceSource;
+        var bitdeer = source == HarnessId.ClaudeCode && _workspace!.UsesClaudeBitdeerRoute;
         var valid = observed.Valid;
         var used = valid ? gauge?.UsedPercentage : null;
         var state = snapshot!.Pending ? "reading…" : snapshot.Cancelled ? "read interrupted" : snapshot.Report?.ConfigurationNeeded is true ? "configuration needed" :
@@ -70,7 +71,7 @@ public sealed partial class MainWindow
         contents.Children.Add(Label(HarnessPresentation.Monogram(source) + " · " + state, 12));
         contents.Children.Add(AllowanceMeter(used, gauge?.State, "AllowanceMeter", "AccountTotalFill", 64, source));
         _allowanceChip.Content = contents;
-        ToolTip.SetTip(_allowanceChip, HarnessPresentation.Name(source) + " account report; select for windows and explicit refresh.");
+        ToolTip.SetTip(_allowanceChip, bitdeer ? "Claude Code with Bitdeer · allowance not reported." : HarnessPresentation.Name(source) + " account report; select for windows and explicit refresh.");
         if (!_allowanceDetails.IsVisible) return;
         AllowanceText("ACCOUNT ALLOWANCE", title: true);
         var picker = new ComboBox { Name = "AllowanceSourceSelector", ItemsSource = AllowanceSources.Select(HarnessPresentation.Name).ToArray(),
@@ -83,7 +84,7 @@ public sealed partial class MainWindow
             _presenceHarness = _allowanceSource; Refresh(this, EventArgs.Empty);
         };
         _allowanceDetails.Children.Add(picker);
-        AllowanceText(source == _workspace!.Harness ? "Account report · coding account match unverified." : "Account report only · no coding attachment added.");
+        AllowanceText(bitdeer ? "Configured Bitdeer route · allowance not reported." : source == _workspace!.Harness ? "Account report · coding account match unverified." : "Account report only · no coding attachment added.");
         WorkflowButton("RefreshAllowanceButton", "Refresh account allowance", () =>
         {
             if (_allowanceSource != source) return;
@@ -99,7 +100,7 @@ public sealed partial class MainWindow
             reading is null ? "Allowance not read. Refresh to request a report." : !reading.Available ? "Allowance unavailable. No values substituted." :
             future ? "Acquisition time is in the future; current allowance not reported." : expired ? "Acquisition is older than five minutes; current allowance not reported." :
             used is not null ? "Reported account allowance." : gauge?.Notice ?? "Allowance not reported.");
-        AllowanceText("Separate default logged-in account report; match to coding account is unverified. Backend freshness is unverified.");
+        AllowanceText(bitdeer ? "Bitdeer allowance is not reported here. No first-party account values are substituted." : "Separate default logged-in account report; match to coding account is unverified. Backend freshness is unverified.");
         AllowanceText("Account total is unsplit. Used before this session: not reported. Added by this session: not reported.");
         AllowanceText("Usable reset: " + (gauge?.UsableResetAt is { } reset && valid ? Timestamp(reset) : "not reported") + ".");
         if (valid)
@@ -108,7 +109,7 @@ public sealed partial class MainWindow
             foreach (var window in reading.Windows) RenderAllowanceWindow(window, source);
         }
         if (source == HarnessId.Codex) RenderReportedResets(valid ? snapshot.Report?.Codex : null);
-        else if (source == HarnessId.ClaudeCode) AllowanceText("Claude Code does not supply this balance. Workspace entries are shown below.");
+        else if (source == HarnessId.ClaudeCode) AllowanceText(bitdeer ? "Workspace-entered Claude reset balances are separate from Bitdeer allowance." : "Claude Code does not supply this balance. Workspace entries are shown below.");
         if (valid) RenderAllowanceExtras(snapshot.Report!, source);
         if (reading is not null && !snapshot.Pending)
         {

@@ -32,7 +32,11 @@ public sealed partial class LiveWorkspaceSession
         allowanceStateRoot = options.AllowanceStateRoot ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Constellate", "allowance");
         var claude = options.ClaudeAllowanceExecutablePath ?? options.ClaudeExecutablePath;
         var codex = options.CodexAllowanceExecutablePath;
-        accountAllowanceReader = controlled ?? Read;
+        var reader = controlled ?? Read;
+        accountAllowanceReader = options.BitdeerRoute is null ? reader : (source, directory, ct) =>
+            source == HarnessId.ClaudeCode
+                ? Task.FromResult(new AllowanceReport(new(DateTimeOffset.UtcNow, [], "Configured Bitdeer route · allowance not reported", Available: false)))
+                : reader(source, directory, ct);
         async Task<AllowanceReport> Read(HarnessId source, string directory, CancellationToken ct)
         {
             if (source == HarnessId.Copilot) return new(await (legacy ?? StrictCopilotQuotaReader.ReadOwnedAsync)(directory, ct).ConfigureAwait(false));

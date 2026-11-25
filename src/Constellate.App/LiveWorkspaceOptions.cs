@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+using Constellate.Recorder.Hooks;
 using Constellate.Mind.Host;
 using Constellate.Contracts;
 
@@ -9,6 +11,8 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
 {
     public HarnessId Harness { get; init; } = HarnessId.Copilot;
     public string? ClaudeExecutablePath { get; init; }
+    [JsonIgnore]
+    public ClaudeBitdeerRoute? BitdeerRoute { get; init; }
     public string? ClaudeAllowanceExecutablePath { get; init; }
     public string? CodexAllowanceExecutablePath { get; init; }
     public string? AllowanceStateRoot { get; init; }
@@ -18,6 +22,9 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
 
     internal (string Binary, string Root, string Dotnet, string HostDll) Validate()
     {
+        if (BitdeerRoute is not null && (Harness != HarnessId.ClaudeCode || ClaudeAllowanceExecutablePath is not null ||
+            HandoverClaudeExecutablePath is not null || HandoverFileTools))
+            throw new ArgumentException("A scoped Bitdeer route requires Claude Code without a first-party allowance reader or hand-over route.");
         if (MemoryOllamaEndpoint is { } endpoint) ValidateMemoryEndpoint(endpoint);
         if (Harness is not (HarnessId.Copilot or HarnessId.ClaudeCode)) throw new ArgumentException("This live workflow supports Copilot or Claude Code.");
         if (Harness == HarnessId.ClaudeCode)
