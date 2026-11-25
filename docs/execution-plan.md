@@ -6,6 +6,29 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**H14 Windows qualification and both final artifact reviews accepted at clean8a9a1b2.**
+Original full command ran once from clean detachedK in a non-elevated NoProfile shell:
+`pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests`.
+All12stageexits0; all11linked suites2,896executed/2,896passed/0failed/0unexecuted.
+Helper113, qualification13 and nativefailure21 pass. Build2m58.83s, zero warnings/errors.
+Independent fullaudit verifies raw clean/unchanged source-after,22reviewedpins inK/N,
+both642-file inventories,310buildinputs and7publicinputs. Both relocated no-window routes
+(authored21events/recorded22events) pass24rows, exactwords, staleholders and originalchildabsence.
+Eight additional exactnotice package/path associations survive bothkits, no baseline path removed;
+52dependencies, libraries/runtimeTarget and unresolvedrights unchanged. Both exactCLI checks6/0.
+The only runtime/project/public source delta vsb8 is the accepted one-flag Hooks reader.
+OriginalJSON SHA256:5A1289B7C338F65C127A307EEA2FDE72146FE3CA5DC436FA7DE881FB82934C6B.
+ManifestSHA256:501EA1AF918B9C968E90E1F95C8C13E1224DA24CF4709BB10260AA4414EC1A15.
+The private payload auditor initially expected object entries where the existing dependency
+schema uses stringpaths; failed audit/script retained, v2 asserts that schema and exactmanifest
+bindings. No source/kit modification or qualification retry. The 2,216-file archive and all originals are rehashed (839,132,392 bytes;
+SHA256 7D558C0EBE642FAF2A095120AF518659C8E339CFE6B1C25AA4D6B500451DD721).
+Both independent final artifact reviews accept with no required findings. Normal reviewed
+publication and a guarded original-checkout update are next.
+No actualmodel/nativeGUI/human/Linux/macOS/rights/freeze/release acceptance is claimed.
+
+## Earlier checkpoints (historical)
+
 **FullApp515/fullHooks301 and both source/component reviews pass; integratedfacd039.**
 C179437f and App47bea7a integrate with all5reviewed code hashes matching and all7pending
 local files preserved. Currentmain fetch still1d38139. No required correctness/design findings.

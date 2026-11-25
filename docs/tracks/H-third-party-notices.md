@@ -1,10 +1,12 @@
 # H14: retain conventional third-party notice files
 
-25 November 2026. Both independent planning reviews accepted after published H13 at1d38139.
-The one-stem candidate now passes113helper/13qualification checks on native Windows.
-Original RED is retained; both source/component reviews accepted. Fresh clean full Windows
-qualification is next, followed by actual artifact/notice/archive review. Native Windows work only; do not invoke WSL, UNC Linux paths,
-Docker or UI. Preserve the original checkout and every qualified/failed run.
+25 November 2026. H14 Windows source/artifact acceptance passed at clean `8a9a1b2`:
+2,896 tests, 113 helper checks, 13 qualification checks and 21 native failure checks passed;
+all 12 stage exits are zero. Both actual 642-file kits and all eight added notice associations
+were verified. Both independent final reviews accept, and the complete evidence archive
+and originals were rehashed. See [final evidence](../reviews/2026-11-25-third-party-notice-preservation.md).
+New Linux/macOS, native GUI/model/human, rights, freeze and release acceptance remain open.
+Preserve the original checkout and every qualified/failed run; do not restart WSL or Docker.
 
 ## Reviewed qualification-unblocking scope amendment
 
@@ -15,8 +17,9 @@ and three App TEST request reads. FullApp515/fullHooks301 pass. Production comma
 pinning is unchanged; no WRITE sharing/retry/timeout/admission fallback. The one product C#
 exception supersedes the original notice-only exclusion below; contracts/rights/other runtime
 changes remain outside this increment. See [reviewed repair](../reviews/2026-11-25-published-read-repair.md).
-Fresh clean full qualification and actual kit/notice/archive reviews still precede acceptance.
-No production-source-unchanged blanket claim applies to the next payload comparison.
+The fresh full qualification and actual kit/notice/archive reviews now pass. The payload
+comparison accounts for exactly this one production source flag; it does not claim blanket
+production-source immutability.
 
 ## Confirmed omission
 

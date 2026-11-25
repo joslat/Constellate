@@ -1,12 +1,14 @@
 # H14: conventional third-party notice preservation
 
-25 November 2026. Notice helper113/qualification13 and both original notice source reviews pass.
-The d9f980b and0d83079 full failures are preserved/archived. Reviewed native published-read
-repairs now integrate atfacd039: fullApp515/fullHooks301 and both source/component reviews pass.
-This includes ONE production Hooks read-sharing flag, not a blanket product-source-unchanged
-patch; see [scope amendment and evidence](2026-11-25-published-read-repair.md).
-Fresh clean full qualification and actual kit/artifact review are next. No new kit/platform/
-rights or final release acceptance is claimed.
+25 November 2026. H14 Windows source and artifact acceptance passed. Clean reviewed
+`8a9a1b2` finished all 12 qualification stages with 2,896 tests passed and none failed or
+unexecuted. Both final independent reviews accept with no required findings. The complete
+archive and all retained originals were rehashed. The eight additional notice associations
+are present in both actual 642-file kits. The reviewed scope includes one production Hooks
+read-sharing flag; see [the bounded repair](2026-11-25-published-read-repair.md).
+
+This is native Windows engineering qualification. Actual model/native GUI/human acceptance,
+new Linux/macOS execution, rights, feature freeze and final release remain open.
 
 ## Confirmed cause and bounded change
 
@@ -43,7 +45,7 @@ Current helperSHA256:8FC0453DF58AAFDF1E7AA38EE7B52A0AD8B7A2328C6FEB9D590B49E2CB7
 
 Current helper-testSHA256:5FAA5627CDFE95F6817C80B38C545E59E7FC988191088625464C02FFAAC3BB0C
 
-## Every additional candidate is accounted for
+## Historical candidate accounting, now confirmed against both actual kits
 
 A read-only old/new actual collector comparison covers all52declared H13 package/version
 roots. Secure nuspec parsing validates actual IDs/versions. Every old selection remains.
@@ -64,22 +66,20 @@ an independent runtime file or that full redistribution conditions are met.
 | SkiaSharp.NativeAssets.Win32 | 3.119.4 | THIRD-PARTY-NOTICES.txt | 139775 | 21504C46C4C58AA64C1055BD2DCBC5F9A136B4B8C412ED3CC6740E22C5B127F5 |
 | System.Numerics.Tensors | 10.0.12 | THIRD-PARTY-NOTICES.TXT | 78041 | 6D15E10A101C6BFFF2AB4429ED061BF76C456FC4B23AD6B03E0D0F8377148A21 |
 
-All8notice texts and8nuspec snapshots are copied privately and rehashed; original sources
-remain unchanged. This is prequalification candidate evidence. The expected new payload
-count would be642only if the actual build produces exactly this delta; no new kit exists yet.
-Actual original/relocated inventories must enumerate every added path/size/hash, retain all
-existing files, reconcile comparable runtime/public bytes, preserve both replay/provenance
-witnesses and native failure evidence, and keepReleaseReadyfalse.
+All eight notice texts and eight nuspec snapshots were copied privately and rehashed;
+originals remain unchanged. The prequalification expectation of 642 payload files is now
+confirmed by both actual inventories. Every additional path, size and hash matches; prior
+files, dependency associations, replay witnesses and native failure evidence are preserved.
+`ReleaseReady` remains false.
 
 ## Reviews and remaining gates
 
-Both independent planning reviewers accept the one-stem repair with no required findings.
-Their instruction to account for all new files is satisfied in prequalification selection
-and remains required against the actual kit. Both source/component reviews accept, before the fresh clean full Windows command once. Archive/rehash and final artifact reviews precede
-normal publication/guarded original-checkout update. No new Linux full/kit, macOS/B7,
-manual/human, freeze, rights or whole release acceptance is implied. WSL stays unused.
+Planning, source/component and final artifact correctness/design reviews all accepted with
+no required findings. Normal reviewed publication and a guarded original-checkout update
+follow this record refresh. No new Linux/macOS, native GUI/model/human, rights, feature-freeze
+or whole-release acceptance is implied. WSL remains unused.
 
-## Independent source/component acceptance
+## Historical source/component checkpoint
 
 Correctness and design independently accept the one-stem production change, explicit-path/
 near-miss/raw-byte/alias regressions, intended unchanged-source RED and nativeWindows113/13
@@ -94,7 +94,7 @@ Windows checkout with repeated fresh normal-shell prerequisites. Frozen source i
 all continuing progress changes belong to the authoring checkout. Original full command runs
 once, with every original failed/successful evidence root retained.
 
-## Original clean reviewed-source qualification active
+## Historical first qualification observation (d9f980b; later failed and preserved)
 
 Reviewed source commitd9f980b936dd3baec26df6fb417c9e48f057ba3a is cloned independently into
 another equally short source. All9reviewed source/test pins match, original tracker check is
@@ -113,3 +113,45 @@ The same original run completes build exit0 in3m55.80s,0warnings/errors. At10:26
 CheckpointLab is the first terminal suite61passed/0failed/0unexecuted; App is running.
 Remaining ten suite results and every later kit/replay/failure stage are pending. No new
 full count, kit, archive or platform acceptance is inferred, and frozen source is unchanged.
+
+## Clean integrated qualification and final artifact acceptance
+
+Clean detached8a9a1b253e14128dd514c90c45a09ec4484d8888 ran the original full command once:
+`pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests`.
+Native Windows x64, non-elevated NoProfile, freshshortTEMP/Git/symlink/durableprobes passed.
+All12stages exit0;11suites/2,896passed/0failed/0unexecuted. Separate113helper/13qualification/
+21nativefailurechecks pass. Both no-window replay routes preserve24rows, exactwords, staleholders
+andoriginalchildabsence. ActualApp515/Hook301 integrated; no new historical rootcause inference.
+
+Independent audit reconciles allunique linked testdefinitions/executions/results/counters,
+22unchanged reviewedpins/rawsourceclean, both642fileinventories,310buildinputs/7publicinputs.
+The accepted634file baseline is also fullyrehashed. Exactly8newnoticepaths/0removed;
+all52dependency packageassociations and prior notices preserved. Equalhashpathassociations
+are notcollapsed. Bothkits pass the unchanged six-assertion CLI1.0.109notice regression,
+including exact2955bytes/SHA B9680937E10425BF19862908856C16ED274E6B81A1368BD62BE7A757EAB21628.
+Libraries/runtimeTarget and unresolvedrights are unchanged. Runtime/project/public source
+comparison permits exactlythe reviewed Hooksoneflag, allother suchsourceunchanged.
+
+The privatecomparison initially assumed objectentries for dependencyPreservedNoticeFiles;
+the unchanged publishedschema is stringpatharrays, withsize/hash inmanifest. Originalfailed
+script/log/exit retained; v2 requiresunique stringpaths, exactassociations and rehashedmanifest
+rows. Itpasses without changing anyqualifiedartifact or repeatingqualification.
+
+QualificationJSON SHA256:5A1289B7C338F65C127A307EEA2FDE72146FE3CA5DC436FA7DE881FB82934C6B.
+Kitmanifest SHA256:501EA1AF918B9C968E90E1F95C8C13E1224DA24CF4709BB10260AA4414EC1A15.
+Privateevidence:D:/cq/c13/evidence/qualification-8a9a1b2-windows.
+The archive contains 2,216 source files plus the identical inventory (2,217 entries),
+839,132,392 bytes. Every archived file and original was rehashed, with no missing entries,
+mismatches or reparse entries. Originals remain retained.
+
+Archive: `D:/cq/c13/evidence/windows-qualification-8a9a1b2-e01be8b4.zip`
+
+Archive SHA256: `7D558C0EBE642FAF2A095120AF518659C8E339CFE6B1C25AA4D6B500451DD721`
+
+Final correctness review independently reconciled all 11 linked TRXs, 12 exits, source and
+inventory bindings, both notice regressions, baseline delta and private-auditor disposition.
+Final design review independently decompressed and hashed all 2,216 archived files and all
+2,216 local source files, checked the identical inventory and actual replay/failure witnesses.
+Both accept with no required source/artifact findings. Stale current-record wording was
+refreshed as requested; that mechanical closure needs no further code/test/review round.
+No new model/GUI/human/other-OS/rights/freeze/final-release acceptance is claimed.
