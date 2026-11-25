@@ -19,21 +19,18 @@ The2,216-file archive and originals are fullyrehashed;839,132,392bytes, SHA256
 7D558C0EBE642FAF2A095120AF518659C8E339CFE6B1C25AA4D6B500451DD721.
 [Final qualification and artifact evidence](reviews/2026-11-25-third-party-notice-preservation.md).
 
-The next bounded increment is an explicit Claude Code Bitdeer/GLM child-process route,
-with default provider stripping and all existing protections preserved. Track C owns isolated
-Hooks source/tests inM; root owns shared wiring/docs inN. Plan/source/focused checks and both
-independent reviews precede integration. No actual provider/model call or GUI launches now.
-[Scoped brief](tracks/C-bitdeer-scoped-route.md). Six owned C files are now frozen; a
-prospective runtime RED (0/1, route application omitted) and focused GREEN (20/0, exit0, empty
-stderr) are retained. Existing policy115/full Hooks321 pass with exit0/empty stderr and six unchanged pins.
-Both correctness and design reviews accept with no required findings. C commit1a43fd5 is
-integrated locally with six exact source pins and all seven reporting files preserved.
-Main/original checkout remain b742aa9. App propagation now starts in isolated P, with a concrete
-plan before edits; include truthful allowance handling without changing budget protections.
-[Source/component evidence](reviews/2026-11-25-bitdeer-scoped-route.md). This does not establish actual App propagation or service access. Actual model availability is still unknown
-following the single catalogue403; user access/model question remains pending. Native
-computer-control initialization remains unavailable; no actual app captures or joint run.
-No new Linux/macOS, model/GUI/human, rights, freeze or final release acceptance is claimed.
+The explicit Claude Code Bitdeer route is reviewed and integrated locally. C1a43fd5 passes
+20focused/115policy/fullHooks321; App39cdec9 passes40scoped/104affected. Both independent
+correctness/design reviews accept each increment with no required findings. Integration37914ca
+preserves all15reviewed code hashes and the accepted D9 policy. Main/original checkout remain
+b742aa9. [App evidence](reviews/2026-11-25-app-bitdeer-route.md).
+
+Seal reporting, then run the original full qualification once from a new clean short checkout,
+with fresh normal-shell shortTEMP/Git/symlink/durable prerequisites. No frozen source edits.
+This technical command calls no actual model or GUI. Its result must be audited before new
+full/kit acceptance or publication. The real workflow still needs provider access/enabled GLM
+confirmation after the single catalogue403 and healthy native control (Transport closed).
+No actual new joint steps/captures, human/D9 score, new Linux/macOS or release acceptance.
 
 ## UI/UX acceptance policy (25 November user refinement)
 
@@ -47,8 +44,8 @@ fix rounds;92is a nonblocking stretch. At pass move forward; at cap/freeze faili
 bounded replan/cuts/blockers, never silently lower the gate or extend polish indefinitely.
 Both policy/calculator reviews now accept; three P2 findings are closed, including fixed
 weight enforcement. Prospective redistribution RED is retained;13checks pass with exit0 and
-empty stderr. [Review](reviews/2026-11-25-ui-ux-gate.md). App propagation in P passed40controlled
-focused checks; the affected component group is running. No real model/nativeUI call.
+empty stderr. [Review](reviews/2026-11-25-ui-ux-gate.md). App propagation passed40scoped/104affected checks and both source/component reviews;
+integrated qualification is next. No real model/nativeUI call.
 No actual rating or UI/user acceptance exists. This planning refinement does not start a
 redesign while current H15 App wiring is active. Dates and core protections remain unchanged.
 

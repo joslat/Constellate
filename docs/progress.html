@@ -40,11 +40,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "aa208c9ffca80599eca0f2d6d67278d96e9dba6df16f8e4c9d7b0d9bd0c93d33",
-  "updatedAt": "2026-11-25T15:05:25.6644327+00:00",
+  "sourceFingerprint": "94e6961df67fe69bf05f3c2ba266da1faa1198b50299b27868867f21077ff850",
+  "updatedAt": "2026-11-25T15:09:51.1503450+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "UI/UX gate defined and reviewed; app wiring checks passed.",
-  "summary": "76/91 milestones. H15 has4/8 delivery checkpoints; actual joint case0/14steps,0/13functionalcriteria and0nativecaptures. D9 is an unassessed85/100gate with categoryfloor3/4, five mandatory hard gates, actual user review and at most two fix rounds; policy/calculator accepted by both reviewers after13checks. Scoped App wiring40 and affected104 passed; final source/component reviews finish before integration. No real Bitdeer model/UI/human run.",
+  "headline": "BYOK App wiring reviewed and integrated; clean qualification is next.",
+  "summary": "Both independent reviews accept the C launcher and App propagation: C20focused/115policy/321Hooks, App40scoped/104affected. All15reviewed source hashes match integrated37914ca. Fresh clean native qualification is next before any new full/kit acceptance or publication. Real joint workflow remains0/14steps and D9 quality unassessed; model/access and native control still unresolved.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1643,7 +1643,7 @@
           "id": "H15",
           "title": "First real joint harness / shared-mind / native-app acceptance",
           "status": "active",
-          "detail": "C route accepted/integrated locally:20focused/115policy/321Hooks. Actual App propagation scopedGREEN40/0; affected104/0passed, final source/component reviews before integration. New actual joint case remains0/14steps/0of13criteria/0captures. Bitdeer model/access and native control unresolved. D9 separately owns finite scored UX/design acceptance.",
+          "detail": "C20focused/115policy/321Hooks and App40scoped/104affected pass both independent source/component reviews. Integrated37914ca with all15pins unchanged; new clean full qualification next. Actual joint case0/14steps/0of13criteria/0captures. Provider model/access and native control unresolved; D9 remains a separate unassessed scored milestone.",
           "phase": "release",
           "evidence": [
             "acceptance/index.html",
@@ -1652,7 +1652,8 @@
             "reviews/2026-11-25-bridge-record-read-sharing-plan.md",
             "acceptance/harness-smoke.cases.json",
             "acceptance/provider-preflight.json",
-            "tracks/C-bitdeer-scoped-route.md"
+            "tracks/C-bitdeer-scoped-route.md",
+            "reviews/2026-11-25-app-bitdeer-route.md"
           ],
           "dependsOn": [
             "H14",
@@ -1667,6 +1668,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Reviewed App propagation integrated; clean qualification next",
+      "detail": "Both independent reviews accept the C launcher and App propagation: C20focused/115policy/321Hooks, App40scoped/104affected. All15reviewed source hashes match integrated37914ca. Fresh clean native qualification is next before any new full/kit acceptance or publication. Real joint workflow remains0/14steps and D9 quality unassessed; model/access and native control still unresolved."
+    },
     {
       "title": "App affected104 passed; finite UI/UX policy ready",
       "detail": "76/91 milestones. H15 has4/8 delivery checkpoints; actual joint case0/14steps,0/13functionalcriteria and0nativecaptures. D9 is an unassessed85/100gate with categoryfloor3/4, five mandatory hard gates, actual user review and at most two fix rounds; policy/calculator accepted by both reviewers after13checks. Scoped App wiring40 and affected104 passed; final source/component reviews finish before integration. No real Bitdeer model/UI/human run."
@@ -5499,8 +5504,8 @@
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
     "scope": "H15 · real joint acceptance",
-    "title": "Propagate the accepted BYOK route through the app",
-    "summary": "76/91 milestones. H15 has4/8 delivery checkpoints; actual joint case0/14steps,0/13functionalcriteria and0nativecaptures. D9 is an unassessed85/100gate with categoryfloor3/4, five mandatory hard gates, actual user review and at most two fix rounds; policy/calculator accepted by both reviewers after13checks. Scoped App wiring40 and affected104 passed; final source/component reviews finish before integration. No real Bitdeer model/UI/human run.",
+    "title": "Qualify the reviewed integrated BYOK source",
+    "summary": "Both independent reviews accept the C launcher and App propagation: C20focused/115policy/321Hooks, App40scoped/104affected. All15reviewed source hashes match integrated37914ca. Fresh clean native qualification is next before any new full/kit acceptance or publication. Real joint workflow remains0/14steps and D9 quality unassessed; model/access and native control still unresolved.",
     "steps": [
       {
         "id": "baseline",
@@ -5529,8 +5534,14 @@
       {
         "id": "app-route",
         "title": "Carry BYOK selection into actual app launches",
+        "status": "done",
+        "detail": "App39cdec9 passed40scoped/104affected and both independent reviews. Merge37914ca preserves all15C/App source pins. No real model/nativeUI acceptance."
+      },
+      {
+        "id": "qualification",
+        "title": "Clean integrated qualification and artifact audit",
         "status": "active",
-        "detail": "Frozen nine App files: scoped40 and affected104 pass, exit0/empty stderr; real host/store propagation RED retained. Design source/component review accepted; correctness review in progress. No real provider/nativeUI call."
+        "detail": "Seal reviewed source; fresh short checkout and normal-shell probes, original full command once, all suites/kit/replays/inventories/source/archives verified. Source changes after baseline8a9 require this evidence."
       },
       {
         "id": "readiness",
@@ -5559,8 +5570,8 @@
       },
       {
         "label": "App propagation engineering",
-        "value": "40 scoped +104 affected passed",
-        "detail": "Frozen nine files and linked outcomes verified by owner/design reviewer. Correctness verdict pending. Real host/store with controlled role preparation only; no native/no-mock acceptance or UI quality score."
+        "value": "40 scoped +104 affected; both reviews accepted",
+        "detail": "Both independently verify nine pins and raw linked outcomes. Integrated with C at37914ca; new full qualification pending. Controlled engineering only."
       },
       {
         "label": "Controlled BYOK launch proof",
@@ -5584,6 +5595,10 @@
       }
     ],
     "links": [
+      {
+        "label": "App route review and verification",
+        "href": "reviews/2026-11-25-app-bitdeer-route.md"
+      },
       {
         "label": "D9 UI/UX score and stop rule",
         "href": "acceptance/ui-ux-gate.md"
