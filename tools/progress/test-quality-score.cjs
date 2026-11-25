@@ -1,0 +1,26 @@
+// Controlled policy/calculator tests. No app, provider, screenshot or acceptance claims.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.resolve(__dirname,'../..');
+const template=fs.readFileSync(path.join(__dirname,'progress.template.html'),'utf8');
+const part=template.match(/\/\/ BEGIN QUALITY SCORE[^\n]*\n([\s\S]*?)\/\/ END QUALITY SCORE/);
+assert.ok(part,'missing pure score function');
+const score=vm.runInNewContext(part[1]+'\nscoreQuality;');
+const policy=JSON.parse(fs.readFileSync(path.join(root,'docs/acceptance/ui-ux-gate.json'),'utf8'));
+const clone=()=>JSON.parse(JSON.stringify(policy));
+let checks=0;const check=(name,run)=>{run();checks++;process.stdout.write('PASS '+name+'\n');};
+const rated=(a=4,b=a)=>{const g=clone();for(const c of g.categories){c.ratings={visualA:a,visualB:b};c.evidence=['capture:controlled'];}return g;};
+const complete=()=>{const g=rated();g.assessmentSourceRevision='a'.repeat(40);g.criticalOpen=0;for(const h of g.hardGates){h.status='verified';h.evidence=['evidence:controlled'];}return g;};
+check('unassessed is null, not zero or passing',()=>{const r=score(clone());assert.equal(r.valid,true);assert.equal(r.score,null);assert.equal(r.assessed,0);assert.equal(r.readyForReview,false);});
+check('lower reviewer rating prevents average-based false pass',()=>{const r=score(rated(4,3));assert.equal(r.score,75);assert.equal(r.meetsThreshold,false);});
+check('exact 85 threshold with category floor',()=>{const g=rated(3);for(const c of g.categories.filter(c=>['spec','controls'].includes(c.id)))c.ratings={visualA:4,visualB:4};const r=score(g);assert.equal(r.score,85);assert.equal(r.meetsThreshold,true);assert.equal(r.readyForReview,false);});
+check('95 cannot compensate for category below floor',()=>{const g=rated();g.categories.find(c=>c.id==='access').ratings.visualA=2;const r=score(g);assert.equal(r.score,95);assert.equal(r.meetsThreshold,false);});
+check('partial evidence cannot shrink the scoring denominator',()=>{const g=rated();g.categories[0].ratings.visualB=null;const r=score(g);assert.equal(r.score,null);assert.equal(r.assessed,5);assert.equal(r.meetsThreshold,false);});
+check('all hard gates, source and category evidence are required for review readiness',()=>{const g=complete();assert.equal(score(g).readyForReview,true);for(const missing of ['specification','human','real','defects','audit']){const x=complete();x.hardGates.find(h=>h.id===missing).status='not_assessed';assert.equal(score(x).readyForReview,false);}const noSource=complete();noSource.assessmentSourceRevision=null;assert.equal(score(noSource).readyForReview,false);const noEvidence=complete();noEvidence.categories[0].evidence=[];assert.equal(score(noEvidence).readyForReview,false);});
+check('critical or unreported defects block even 100',()=>{for(const value of [1,null]){const g=complete();g.criticalOpen=value;assert.equal(score(g).score,100);assert.equal(score(g).readyForReview,false);}});
+check('duplicate or omitted hard gate cannot replace specification coverage',()=>{const g=complete();g.hardGates.find(h=>h.id==='specification').id='real';assert.equal(score(g).readyForReview,false);const x=complete();x.hardGates.pop();assert.equal(score(x).readyForReview,false);});
+check('malformed or changed denominator/rating policy fails closed',()=>{const variants=[g=>g.categories.pop(),g=>g.categories[1].id=g.categories[0].id,g=>g.categories[0].id='unknown-category',g=>g.categories[0].weight++,g=>g.categories[0].ratings.visualA='4',g=>g.categories[0].ratings.visualA=5,g=>g.passScore=1];for(const mutate of variants){const g=complete();mutate(g);assert.equal(score(g).valid,false);assert.equal(score(g).score,null);assert.equal(score(g).readyForReview,false);}});
+check('fixed category weights cannot be redistributed while retaining total100',()=>{const g=complete();g.categories.find(c=>c.id==='spec').weight-=5;g.categories.find(c=>c.id==='demo').weight+=5;assert.equal(score(g).valid,false);assert.equal(score(g).score,null);assert.equal(score(g).readyForReview,false);});
+check('third silent fix round fails policy',()=>{const g=complete();g.fixRoundsCompleted=3;assert.equal(score(g).valid,false);});
+check('stretch target is nonblocking and calculator never grants acceptance',()=>{const g=complete();g.categories.find(c=>c.id==='spec').ratings.visualA=3;g.categories.find(c=>c.id==='controls').ratings.visualA=3;const r=score(g);assert.equal(r.score,90);assert.equal(r.readyForReview,true);assert.equal(Object.hasOwn(r,'accepted'),false);});
+check('dashboard distinguishes delivery checkpoints, actual workflow and quality',()=>{assert.ok(template.includes('work-count-label'));assert.ok(template.includes('work-actual'));assert.ok(template.includes('quality-hard-checks'));assert.ok(template.includes('A score alone never accepts'));});
+process.stdout.write(JSON.stringify({passed:checks,failed:0,scope:'Controlled policy calculator; no actual UI quality or acceptance'})+'\n');

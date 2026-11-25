@@ -6,6 +6,7 @@ $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $dataPath = Join-Path $repo 'docs/progress-data.json'
 $outputPath = Join-Path $repo 'docs/progress.html'
 $templatePath = Join-Path $PSScriptRoot 'progress.template.html'
+$qualityPath = Join-Path $repo 'docs/acceptance/ui-ux-gate.json'
 $utf8 = New-Object Text.UTF8Encoding($false)
 $raw = [IO.File]::ReadAllText($dataPath).Replace("`r`n", "`n")
 if ($Stamp) {
@@ -24,7 +25,8 @@ $sourcePaths = @('src', 'tests', 'fixture', 'demo', 'tools/relate', 'tools/progr
     'docs/contract-decisions-subagents.md',
     'docs/contract-decisions-reset-balances.md',
     'docs/contract-decisions-handover.md',
-    'docs/design/build-plan.md', 'AGENTS.md', 'CLAUDE.md', '.mcp.json', '.mind/.gitignore', 'README.md', 'Directory.Build.props', 'global.json',
+    'docs/design/build-plan.md', 'docs/design/application.md', 'docs/design/screens.md',
+    'docs/design/agentic-workspace-visual-language.md', 'docs/design/proposal.md', 'AGENTS.md', 'CLAUDE.md', '.mcp.json', '.mind/.gitignore', 'README.md', 'Directory.Build.props', 'global.json',
     'Constellate.slnx', '.github/workflows/ci.yml')
 [string[]]$files = @(& git -C $repo ls-files --cached --others --exclude-standard -- $sourcePaths)
 if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect source files for progress freshness.' }
@@ -142,10 +144,22 @@ foreach ($link in $links) {
     $target = [IO.Path]::GetFullPath((Join-Path (Join-Path $repo 'docs') $link.Split('#')[0]))
     if (-not $target.StartsWith($prefix, $comparison) -or -not [IO.File]::Exists($target)) { throw "Invalid progress evidence link: $link" }
 }
+$qualityRaw = [IO.File]::ReadAllText($qualityPath).Replace("`r`n", "`n")
+$quality = ConvertFrom-Json -InputObject $qualityRaw
+if ($quality.schemaVersion -ne 1 -or $quality.milestone -cne 'D9' -or $quality.passScore -ne 85 -or $quality.stretchScore -ne 92 -or $quality.categoryFloor -ne 3 -or $quality.maximumFixRounds -ne 2) { throw 'Unexpected UI quality gate policy; record and review amendments explicitly.' }
+if ($quality.categories.Count -ne 6 -or ($quality.categories | Measure-Object -Property weight -Sum).Sum -ne 100) { throw 'Invalid UI quality rubric weights.' }
+$requiredQualityWeights = @{spec=25;tasks=25;clarity=20;controls=15;access=10;demo=5}
+foreach ($pair in $requiredQualityWeights.GetEnumerator()) {
+    $matching = @($quality.categories | Where-Object { $_.id -ceq $pair.Key -and ($_.weight -is [int] -or $_.weight -is [long]) -and $_.weight -eq $pair.Value })
+    if ($matching.Count -ne 1) { throw 'UI quality category identities/weights changed; the fixed rubric must not be redistributed.' }
+}
+if ($taskMap.D9.status -eq 'done' -and -not $quality.acceptanceRecord.reviewDocument) { throw 'D9 needs a final evidence acceptance record; numeric scores cannot accept it.' }
 $template = [IO.File]::ReadAllText($templatePath).Replace("`r`n", "`n")
 if ([regex]::Matches($template, '__PROGRESS_DATA__').Count -ne 1) { throw 'Expected one data placeholder.' }
 $embedded = $raw.Trim().Replace('<', '\u003c').Replace('&', '\u0026')
-$rendered = $template.Replace('__PROGRESS_DATA__', $embedded)
+if ([regex]::Matches($template, '__UI_GATE_DATA__').Count -ne 1) { throw 'Expected one quality data placeholder.' }
+$qualityEmbedded = $qualityRaw.Trim().Replace('<', '\u003c').Replace('&', '\u0026')
+$rendered = $template.Replace('__PROGRESS_DATA__', $embedded).Replace('__UI_GATE_DATA__', $qualityEmbedded)
 if ($Check) {
     if (-not [IO.File]::Exists($outputPath) -or [IO.File]::ReadAllText($outputPath).Replace("`r`n", "`n") -cne $rendered) {
         throw 'Progress HTML is stale. Run tools/progress/Update-Progress.ps1 after updating progress-data.json.'

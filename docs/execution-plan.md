@@ -6,26 +6,51 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**H14 Windows qualification and both final artifact reviews accepted at clean8a9a1b2.**
-Original full command ran once from clean detachedK in a non-elevated NoProfile shell:
-`pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests`.
-All12stageexits0; all11linked suites2,896executed/2,896passed/0failed/0unexecuted.
-Helper113, qualification13 and nativefailure21 pass. Build2m58.83s, zero warnings/errors.
-Independent fullaudit verifies raw clean/unchanged source-after,22reviewedpins inK/N,
-both642-file inventories,310buildinputs and7publicinputs. Both relocated no-window routes
-(authored21events/recorded22events) pass24rows, exactwords, staleholders and originalchildabsence.
-Eight additional exactnotice package/path associations survive bothkits, no baseline path removed;
-52dependencies, libraries/runtimeTarget and unresolvedrights unchanged. Both exactCLI checks6/0.
-The only runtime/project/public source delta vsb8 is the accepted one-flag Hooks reader.
-OriginalJSON SHA256:5A1289B7C338F65C127A307EEA2FDE72146FE3CA5DC436FA7DE881FB82934C6B.
-ManifestSHA256:501EA1AF918B9C968E90E1F95C8C13E1224DA24CF4709BB10260AA4414EC1A15.
-The private payload auditor initially expected object entries where the existing dependency
-schema uses stringpaths; failed audit/script retained, v2 asserts that schema and exactmanifest
-bindings. No source/kit modification or qualification retry. The 2,216-file archive and all originals are rehashed (839,132,392 bytes;
-SHA256 7D558C0EBE642FAF2A095120AF518659C8E339CFE6B1C25AA4D6B500451DD721).
-Both independent final artifact reviews accept with no required findings. Normal reviewed
-publication and a guarded original-checkout update are next.
-No actualmodel/nativeGUI/human/Linux/macOS/rights/freeze/release acceptance is claimed.
+**H14 is accepted and published through b742aa9; H15 has started with scoped BYOK wiring.**
+The original `C:/git/Constellate` checkout was clean and fast-forwarded from1d38139 to
+b742aa92cd6ae932e80d1e0486e3bbeaebf760da, remaining clean. No reset/stash/clean; all failed
+runs, source checkouts, reference projects and private evidence remain preserved.
+
+Clean reviewed8a9a1b2 Windows qualification passed all12stages:11suites/2,896passed/0failed/
+0unexecuted;113helpers/13qualification/21negative checks. Both642-file inventories,22pins,
+310buildinputs/7publicinputs, both no-window replay witnesses and all8notice associations
+pass independent audits. Both final correctness/design reviews accept with no required findings.
+The2,216-file archive and originals are fullyrehashed;839,132,392bytes, SHA256
+7D558C0EBE642FAF2A095120AF518659C8E339CFE6B1C25AA4D6B500451DD721.
+[Final qualification and artifact evidence](reviews/2026-11-25-third-party-notice-preservation.md).
+
+The next bounded increment is an explicit Claude Code Bitdeer/GLM child-process route,
+with default provider stripping and all existing protections preserved. Track C owns isolated
+Hooks source/tests inM; root owns shared wiring/docs inN. Plan/source/focused checks and both
+independent reviews precede integration. No actual provider/model call or GUI launches now.
+[Scoped brief](tracks/C-bitdeer-scoped-route.md). Six owned C files are now frozen; a
+prospective runtime RED (0/1, route application omitted) and focused GREEN (20/0, exit0, empty
+stderr) are retained. Existing policy115/full Hooks321 pass with exit0/empty stderr and six unchanged pins.
+Both correctness and design reviews accept with no required findings. C commit1a43fd5 is
+integrated locally with six exact source pins and all seven reporting files preserved.
+Main/original checkout remain b742aa9. App propagation now starts in isolated P, with a concrete
+plan before edits; include truthful allowance handling without changing budget protections.
+[Source/component evidence](reviews/2026-11-25-bitdeer-scoped-route.md). This does not establish actual App propagation or service access. Actual model availability is still unknown
+following the single catalogue403; user access/model question remains pending. Native
+computer-control initialization remains unavailable; no actual app captures or joint run.
+No new Linux/macOS, model/GUI/human, rights, freeze or final release acceptance is claimed.
+
+## UI/UX acceptance policy (25 November user refinement)
+
+Reuse D9, now “Native UI / UX / design acceptance:85/100 gate”, after H15 and before H10.
+Count remains76/91. H15 board4/8 means delivery checkpoints, not real scenarios; the new
+joint case remains0/14 actual steps,0/13 functional criteria and0native captures.
+[D9 policy](acceptance/ui-ux-gate.md) binds current design/application/screens/visual language,
+actual native evidence, user tasks and both independent visual reviews. Pass≥85/100 with every
+category≥3/4, no critical/high defect and all hard gates. Initial assessment plus at most two
+fix rounds;92is a nonblocking stretch. At pass move forward; at cap/freeze failing, record
+bounded replan/cuts/blockers, never silently lower the gate or extend polish indefinitely.
+Both policy/calculator reviews now accept; three P2 findings are closed, including fixed
+weight enforcement. Prospective redistribution RED is retained;13checks pass with exit0 and
+empty stderr. [Review](reviews/2026-11-25-ui-ux-gate.md). App propagation in P passed40controlled
+focused checks; the affected component group is running. No real model/nativeUI call.
+No actual rating or UI/user acceptance exists. This planning refinement does not start a
+redesign while current H15 App wiring is active. Dates and core protections remain unchanged.
 
 ## Earlier checkpoints (historical)
 

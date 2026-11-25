@@ -468,3 +468,12 @@ rejections do not prove all-model exhaustion. Its single reviewed fixed-route ex
 ended, with all observations retained. B7 initialization/configuration audit is now active under
 its existing verified dependencies. Account/billing/provider enforcement and every later gate
 remain unchanged.
+
+## 25 November: finite native UI / UX gate
+
+D9 now follows H15's real joint workflow and precedes H10's fresh frozen recording. It uses
+the already-verified presence phase as eligibility, removing the stale pre-authorization UI
+reason. No new milestone is added: current count76/91. The scored gate is≥85/100, every
+category≥3/4, all hard gates and actual user review. R0 baseline plus at most two fix rounds;
+92is a stretch target only. See acceptance/ui-ux-gate.md. No native UI score or acceptance is
+claimed. Broader platform/human/rights/freeze/release requirements remain separate.

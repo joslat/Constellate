@@ -18,6 +18,11 @@
       "tool": "alternative cua_repl getState",
       "outcome": "failed before surface inventory",
       "error": "Transport closed"
+    },
+    {
+      "tool": "H15 node_repl / @oai/sky initialize readiness check",
+      "outcome": "failed before JavaScript initialization",
+      "error": "Transport closed"
     }
   ],
   "app_launched": false,
@@ -26,5 +31,13 @@
   "screenshots_captured": 0,
   "root_cause_confirmed": false,
   "wsl_restarted": false,
-  "joint_acceptance": false
+  "joint_acceptance": false,
+  "latest_observed_at_utc": "2026-11-25T14:22:41.375868+00:00",
+  "shell_prerequisites": {
+    "native_windows": true,
+    "process_temp_exists": true,
+    "process_tmp_exists": true,
+    "native_node_exists": true,
+    "kernel_asset_path_or_transport_root_cause_confirmed": false
+  }
 }

@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "milestone": "D9",
+  "title": "Native UI / UX / specification acceptance",
+  "status": "not_assessed",
+  "policyVersion": "2026-11-25-v1",
+  "passScore": 85,
+  "stretchScore": 92,
+  "categoryFloor": 3,
+  "ratingMax": 4,
+  "maximumFixRounds": 2,
+  "fixRoundsCompleted": 0,
+  "assessmentSourceRevision": null,
+  "acceptanceRecord": null,
+  "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
+  "scale": {
+    "0": "Unusable, incorrect or misleading",
+    "1": "Major obstacles prevent independent use",
+    "2": "Usable with important friction",
+    "3": "Clear independent use with minor friction",
+    "4": "Consistent, polished and convincing"
+  },
+  "hardGates": [
+    {
+      "id": "real",
+      "title": "H15 real workflow: all 13 functional and six minimum visual criteria, actual native evidence",
+      "status": "not_assessed",
+      "evidence": []
+    },
+    {
+      "id": "defects",
+      "title": "Zero open critical/high defects, misleading observations or broken core tasks",
+      "status": "not_assessed",
+      "evidence": []
+    },
+    {
+      "id": "human",
+      "title": "Actual user usability review: all five tasks completed without coaching",
+      "status": "not_assessed",
+      "evidence": []
+    },
+    {
+      "id": "specification",
+      "title": "All applicable specification matrix rows inspected; differences or exclusions explicitly reviewed",
+      "status": "not_assessed",
+      "evidence": []
+    },
+    {
+      "id": "audit",
+      "title": "Both independent final reviews and source/evidence bindings accepted",
+      "status": "not_assessed",
+      "evidence": []
+    }
+  ],
+  "categories": [
+    {
+      "id": "spec",
+      "title": "Specification and intended use",
+      "weight": 25,
+      "checks": [
+        "Current approved frame, view hierarchy and one-harness story match the specifications.",
+        "Rule basis, session/file/check marks and provenance use the specified visual grammar.",
+        "Every applicable conformance row passes; approved scope differences are explicit."
+      ],
+      "ratings": {
+        "visualA": null,
+        "visualB": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "tasks",
+      "title": "Task usability and navigation",
+      "weight": 25,
+      "checks": [
+        "User completes five defined tasks without coaching after the one-page legend.",
+        "Selection, scope and clock stay consistent across Workspace, Timeline and Memory.",
+        "Approval, next action, errors and recovery are understandable."
+      ],
+      "ratings": {
+        "visualA": null,
+        "visualB": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "clarity",
+      "title": "Visual hierarchy and readability",
+      "weight": 20,
+      "checks": [
+        "Current roles, rule words, 23/24 and 24/24 outcomes are legible without clipping.",
+        "Night chart typography, spacing, contrast and state hierarchy support the intended reading order.",
+        "Native default and minimum-size captures retain critical content at recorded DPI."
+      ],
+      "ratings": {
+        "visualA": null,
+        "visualB": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "controls",
+      "title": "Controls and interaction",
+      "weight": 15,
+      "checks": [
+        "Composer, tabs, panels, graph selection and custom controls have clear states and feedback.",
+        "Focus, keyboard order and resizing work without traps or lost actions.",
+        "Disabled, pending and unknown controls tell the truth; no duplicate or uncertain submission."
+      ],
+      "ratings": {
+        "visualA": null,
+        "visualB": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "access",
+      "title": "Accessibility and resilience",
+      "weight": 10,
+      "checks": [
+        "Core tasks work with keyboard and visible focus.",
+        "Color is supplemented by shape, text or glyph; critical labels and contrast remain readable.",
+        "Loading, unavailable and failed states preserve context and do not invent observations."
+      ],
+      "ratings": {
+        "visualA": null,
+        "visualB": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "demo",
+      "title": "Story clarity and demo impact",
+      "weight": 5,
+      "checks": [
+        "The real 23/24 to human correction to fresh-session 24/24 story is understandable.",
+        "Selecting the passing check explains the path to the exact human sentence.",
+        "A short rehearsal uses genuine recorded evidence and honest source labels."
+      ],
+      "ratings": {
+        "visualA": null,
+        "visualB": null
+      },
+      "evidence": []
+    }
+  ],
+  "rounds": [],
+  "criticalOpen": null,
+  "sources": [
+    "design/application.md",
+    "design/screens.md",
+    "design/agentic-workspace-visual-language.md",
+    "design/proposal.md"
+  ],
+  "policyDocument": "acceptance/ui-ux-gate.md",
+  "policyReviews": {
+    "correctness": "accepted; all three P2 findings closed",
+    "design": "accepted; all three P2 findings closed",
+    "record": "reviews/2026-11-25-ui-ux-gate.md",
+    "scope": "Policy/calculator/tracker only; actual quality unassessed"
+  }
+}

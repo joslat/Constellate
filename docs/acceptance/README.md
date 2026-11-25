@@ -22,7 +22,9 @@ Raw logs, credentials and transcripts are never committed. Capture native screen
 owned Constellate window; drive the harness through the real CLI/controller. Do not automate
 terminal, authentication, security or Codex interfaces. WSL/Docker stay unused.
 
-Execution waits for the current bridge-observer repair/qualification and Bitdeer/GLM scoped route verification. The user selected Bitdeer and GLM; the key environment
+H14 bridge-observer repair and clean Windows qualification passed with both final reviews.
+Execution now waits for Bitdeer/GLM scoped route verification, actual access/model confirmation
+and healthy native control. The user selected Bitdeer and GLM; the key environment
 variable name is present, no value is recorded. Bitdeer documents a Claude Code Anthropic-
 compatible endpoint; exact model availability and product launcher wiring are not verified.
 See the official reference in the case JSON. No inference call has been made.
@@ -39,3 +41,13 @@ The [read-only provider preflight](provider-preflight.json) returned HTTP403 fro
 models endpoint. No inference or retry occurred; exact permissions/balance/inference availability
 remain unconfirmed. User access/enabled-model-ID information is pending. This does not affect
 the existing clean native qualification, which launches no model.
+
+H15 readiness check: the native-control import now fails before JavaScript with `Transport closed`.
+Shell TEMP/TMP and native Node exist; that does not identify the control-kernel failure. No app
+was launched and no screenshots were captured. See control-preflight.json; repository work continues.
+
+[D9 UI/UX gate](ui-ux-gate.md) follows actual H15 acceptance and precedes frozen recording.
+Its policy and score calculator passed both independent reviews and13finite checks. Required
+score85/100, everycategory≥3/4, actual user review and all hard gates; R0 plus at most two fix
+rounds. Actual quality remains unassessed. H15's4/8count covers delivery checkpoints, while
+its new actual joint workflow still has0/14verified steps and0native screenshots.

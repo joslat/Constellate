@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "51096707469ce4dc37a2569d1488cc69e10a1b7d788631d3892b98f4da7932a3",
-  "updatedAt": "2026-11-25T14:16:38.9159842+00:00",
+  "sourceFingerprint": "aa208c9ffca80599eca0f2d6d67278d96e9dba6df16f8e4c9d7b0d9bd0c93d33",
+  "updatedAt": "2026-11-25T15:05:25.6644327+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "H14 Windows qualification and both final reviews passed.",
-  "summary": "Clean 8a9a1b2: all 12 stages passed, 2,896 tests passed with zero failures/unexecuted; helpers 113, qualification 13 and native failure checks 21. Both 642-file kits, all eight added notice associations and replay witnesses passed independent checks. Both final correctness/design reviews accept. All 2,216 archived files and originals were rehashed. Reviewed publication is next; real BYOK/model/native GUI/human and remaining release gates are still open.",
+  "headline": "UI/UX gate defined and reviewed; app wiring checks passed.",
+  "summary": "76/91 milestones. H15 has4/8 delivery checkpoints; actual joint case0/14steps,0/13functionalcriteria and0nativecaptures. D9 is an unassessed85/100gate with categoryfloor3/4, five mandatory hard gates, actual user review and at most two fix rounds; policy/calculator accepted by both reviewers after13checks. Scoped App wiring40 and affected104 passed; final source/component reviews finish before integration. No real Bitdeer model/UI/human run.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -142,9 +142,9 @@
   ],
   "next": [
     {
-      "task": "H14",
-      "title": "Publish accepted H14 and preserve the original checkout",
-      "reason": "Both final reviews, complete12stage qualification, both642-file inventories/notices/replays and fullyrehashed2216file archive pass. Normal approvedmainpush, then guarded cleanfastforward. No qualification retry."
+      "task": "H15",
+      "title": "Wire and verify explicit Bitdeer/GLM launch, then actual joint acceptance",
+      "reason": "H14 prerequisite accepted/published. Isolated Ctrack investigates bounded per-child route; focused/component checks and both reviews precede integration. Real execution still needs verified provider model/access and native control. No credit fallback."
     },
     {
       "task": "B7",
@@ -948,17 +948,25 @@
         },
         {
           "id": "D9",
-          "title": "Native/manual visual acceptance",
+          "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "planned",
-          "detail": "User25November explicitly authorizes native Constellate computer-control checks and actual screenshots. First real joint case follows H14 qualification; later human usability/design review remains separate. Control-runtime initialization currently fails; no native visual acceptance claimed.",
+          "detail": "After H15: match approved specifications/current screens, actual user usability and native evidence. Score≥85/100; every category≥3/4; all hard gates and both final reviews pass. R0 baseline plus at most two bounded fix rounds;92stretch never blocks passing. Not assessed, no native captures yet. Policy/calculator accepted by both independent reviewers;13controlled checks pass. Actual quality score/rounds remain unassessed.",
           "phase": "release",
-          "evidence": [],
-          "deferralReason": "The user did not request computer use or native UI launches. Headless comparisons remain the current evidence; no manual/native acceptance is claimed.",
-          "dependsOn": [
-            "D1",
-            "D3"
+          "evidence": [
+            "acceptance/ui-ux-gate.md",
+            "acceptance/ui-ux-gate.json",
+            "reviews/2026-11-25-ui-ux-gate.md"
           ],
-          "requiresGate": "freeze"
+          "dependsOn": [
+            "H15",
+            "D1",
+            "D3",
+            "D7",
+            "D8",
+            "D11",
+            "D15"
+          ],
+          "requiresGate": "presence"
         },
         {
           "id": "D10",
@@ -1508,7 +1516,8 @@
             "tracks/H-demo-and-submission.md"
           ],
           "dependsOn": [
-            "H3"
+            "H3",
+            "D9"
           ],
           "requiresGate": "freeze"
         },
@@ -1576,8 +1585,8 @@
         {
           "id": "H14",
           "title": "Preserve conventional third-party notice filenames",
-          "status": "active",
-          "detail": "Clean 8a9a1b2: all 12 stages passed, 2,896 tests passed with zero failures/unexecuted; helpers 113, qualification 13 and native failure checks 21. Both 642-file kits, all eight added notice associations and replay witnesses passed independent checks. Both final correctness/design reviews accept. All 2,216 archived files and originals were rehashed. Reviewed publication is next; real BYOK/model/native GUI/human and remaining release gates are still open.",
+          "status": "done",
+          "detail": "Accepted clean8a9a1b2 Windows qualification:2896passed/all12stageexits0;113helper/13qualification/21negative. Both642-file inventories,8noticeassociations,22pins,310build/7publicinputs,replays and2216-file archive verified. Both final reviews accepted. Published b742aa9; originalcheckout guardedcleanFF. Remaining OS/human/model/GUI/rights/freeze/release gates stay open.",
           "phase": "release",
           "evidence": [
             "tracks/H-third-party-notices.md",
@@ -1593,8 +1602,8 @@
         {
           "id": "H15",
           "title": "First real joint harness / shared-mind / native-app acceptance",
-          "status": "planned",
-          "detail": "User-authorized no-mock case: real selected BYOK harness, actual Relate/Mind host, files/checks, human composer approval, native screenshots and evidence-linked visual criticism. Criteria/manual/empty trace are prepared. Execute only after H14 repair/qualification and Bitdeer/GLM scoped-route and control readiness; later human usability review and whole release gates stay separate. Manual is an unverified evidence viewer, not a sign-off gate; unsafe HTML embedding/privacy/false-acceptance findings fixed with6passing safety regressions. Actual native visual execution remains blocked by control initialization. Four small real Claude/Copilot BYOK scenario briefs now record expected harness/app/visual outcomes. No runner implementation, Copilot support or actual result is claimed. Existing-key GET /v1/models returnedHTTP403; cause/inference availability unconfirmed, no retry/inference. User asked to check access and enabled GLM ID. Native control remains unavailable.",
+          "status": "active",
+          "detail": "C route accepted/integrated locally:20focused/115policy/321Hooks. Actual App propagation scopedGREEN40/0; affected104/0passed, final source/component reviews before integration. New actual joint case remains0/14steps/0of13criteria/0captures. Bitdeer model/access and native control unresolved. D9 separately owns finite scored UX/design acceptance.",
           "phase": "release",
           "evidence": [
             "acceptance/index.html",
@@ -1602,7 +1611,8 @@
             "acceptance/joint-workflow.trace-template.json",
             "reviews/2026-11-25-bridge-record-read-sharing-plan.md",
             "acceptance/harness-smoke.cases.json",
-            "acceptance/provider-preflight.json"
+            "acceptance/provider-preflight.json",
+            "tracks/C-bitdeer-scoped-route.md"
           ],
           "dependsOn": [
             "H14",
@@ -1617,6 +1627,38 @@
     }
   ],
   "activity": [
+    {
+      "title": "App affected104 passed; finite UI/UX policy ready",
+      "detail": "76/91 milestones. H15 has4/8 delivery checkpoints; actual joint case0/14steps,0/13functionalcriteria and0nativecaptures. D9 is an unassessed85/100gate with categoryfloor3/4, five mandatory hard gates, actual user review and at most two fix rounds; policy/calculator accepted by both reviewers after13checks. Scoped App wiring40 and affected104 passed; final source/component reviews finish before integration. No real Bitdeer model/UI/human run."
+    },
+    {
+      "title": "D9 policy accepted; App wiring40 focused checks passed",
+      "detail": "76/91 milestones. H15 has4/8 delivery checkpoints, with0/14 actual joint steps,0/13 functional criteria and0native captures. D9 policy/calculator passed both reviews and13checks:85required, everycategory≥3/4, all hard gates, actual user review, at most two fix rounds. Actual quality remains unassessed. App Bitdeer propagation passed40controlled checks; affected component group is running, no real model/UI call."
+    },
+    {
+      "title": "D9 scored UI/UX gate and bounded rounds defined",
+      "detail": "H15 has4/8 delivery checkpoints verified, covering preparation and controlled wiring; the actual joint case remains0/14 steps,0/13 functional criteria and0 native captures. Existing D9 now owns specification/UI/UX review:85/100, every category≥3/4, hard gates and actual user review, at most two fix rounds. No milestone added; real App BYOK propagation continues."
+    },
+    {
+      "title": "Scoped launcher accepted and integrated; App propagation starts",
+      "detail": "The scoped Claude Code Bitdeer launcher passed 20 focused, 115 policy and 321 full Hooks checks, with both independent reviews accepted. Reviewed source is integrated locally at1a43fd5; main/original checkout remain the accepted b742aa9 Windows release checkpoint. App propagation now starts in isolated P. Actual Bitdeer access/model and native control remain unresolved; no real joint run or screenshots."
+    },
+    {
+      "title": "Full Hooks321 passed; scoped-route correctness accepted",
+      "detail": "H15 isolated Claude Code Bitdeer route passed 20 focused, 115 policy and all 321 Hooks component tests, with a preserved prospective RED and unchanged source pins. Correctness review accepts; design review remains pending. The real App still needs route propagation. No actual provider/model/UI/human acceptance; H14 Windows baseline remains accepted/published."
+    },
+    {
+      "title": "Scoped BYOK route focused GREEN; reviews started",
+      "detail": "H14 remains accepted and published with 2,896 passing Windows tests. The isolated H15 Claude Code route now passes 20 controlled focused checks after a preserved prospective runtime failure. Existing policy/full Hooks checks and independent correctness/design source reviews are running. App propagation is still pending; no actual Bitdeer model call, native app capture or joint acceptance is claimed."
+    },
+    {
+      "title": "Native-control readiness still unavailable; actual app launch propagation identified",
+      "detail": "H15 node initialization now returns Transport closed before JavaScript. No app action/capture. Real App creates new options for each role; a Hooks-only route is insufficient. Scoped App propagation follows C engineering checks/reviews; actual model/access still unresolved."
+    },
+    {
+      "title": "H14 published; H15 scoped BYOK implementation starts",
+      "detail": "H14 accepted and published through b742aa9; the original checkout safely fast-forwarded and remains clean. Clean Windows qualification passed 2,896 tests and all 12 stages; both final reviews and the fully rehashed archive passed. H15 now starts with an explicit private Claude Code BYOK route. Actual provider access/model and native screen control remain unresolved, so no real joint run, screenshots or human acceptance is claimed."
+    },
     {
       "title": "H14 final correctness/design artifact reviews accepted",
       "detail": "Clean 8a9a1b2: all 12 stages passed, 2,896 tests passed with zero failures/unexecuted; helpers 113, qualification 13 and native failure checks 21. Both 642-file kits, all eight added notice associations and replay witnesses passed independent checks. Both final correctness/design reviews accept. All 2,216 archived files and originals were rehashed. Reviewed publication is next; real BYOK/model/native GUI/human and remaining release gates are still open."
@@ -5416,219 +5458,129 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "H14 · fresh qualification after reviewed reader repairs",
-    "title": "Publish the accepted Windows qualification",
-    "summary": "Clean 8a9a1b2: all 12 stages passed, 2,896 tests passed with zero failures/unexecuted; helpers 113, qualification 13 and native failure checks 21. Both 642-file kits, all eight added notice associations and replay witnesses passed independent checks. Both final correctness/design reviews accept. All 2,216 archived files and originals were rehashed. Reviewed publication is next; real BYOK/model/native GUI/human and remaining release gates are still open.",
+    "scope": "H15 · real joint acceptance",
+    "title": "Propagate the accepted BYOK route through the app",
+    "summary": "76/91 milestones. H15 has4/8 delivery checkpoints; actual joint case0/14steps,0/13functionalcriteria and0nativecaptures. D9 is an unassessed85/100gate with categoryfloor3/4, five mandatory hard gates, actual user review and at most two fix rounds; policy/calculator accepted by both reviewers after13checks. Scoped App wiring40 and affected104 passed; final source/component reviews finish before integration. No real Bitdeer model/UI/human run.",
     "steps": [
       {
-        "id": "preserve",
-        "title": "Preserve original failed qualifications",
+        "id": "baseline",
+        "title": "Close and publish H14 qualification",
         "status": "done",
-        "detail": "Original0d all11/2890executed/2887pass/3fail/0unexecuted sealed in207-file archive; every byte rehashed. All prior originals retained."
+        "detail": "b742aa9 published; originalcheckout guardedcleanFF;2896passed/all12green/bothfinalreviews/2216-filearchive."
       },
       {
-        "id": "red",
-        "title": "Prove native publication/read compatibility",
+        "id": "criteria",
+        "title": "Define real acceptance and evidence",
         "status": "done",
-        "detail": "App oldreader1/1ERROR32; actual productionobserver2/2ERROR32 acrossbothsignalreads; activeWRITE controls preserved."
+        "detail": "14steps/13functional/6visual criteria; manual, empty trace, four smoke briefs. No actual observations or signoff."
       },
       {
-        "id": "fix",
-        "title": "Apply bounded metadata read sharing",
+        "id": "route",
+        "title": "Explicit scoped Bitdeer/GLM launch",
         "status": "done",
-        "detail": "One production Hooks flag + threeAppTESTreads. Allsecurity/ownership/JSON/permission/recovery/newer-edit guards preserved; no retry/delay/fallback."
+        "detail": "C commit1a43fd5 integrated locally: explicit route, default stripping and handoff propagation. Six reviewed hashes match; seven local reporting files preserved. No publication or actual-service claim."
       },
       {
-        "id": "components",
-        "title": "Focused and full affected components",
+        "id": "component",
+        "title": "Focused tests and independent reviews",
         "status": "done",
-        "detail": "Appnative2/original2/cohort24/full515pass; Cnative4/observer+composition22/fullHooks301pass. Successfulexits0/empty stderr; allsourcepinsunchanged."
+        "detail": "20 focused +115 policy +321 full Hooks pass. Both independent correctness/design reviews accept with no required findings; linked outcomes/pins verified."
       },
       {
-        "id": "reviews",
-        "title": "Independent correctness and design reviews",
-        "status": "done",
-        "detail": "Both complete source/component reviews accept no requiredfindings; originalhistoricalcausesremainunconfirmed."
-      },
-      {
-        "id": "integrate",
-        "title": "Guarded code integration",
-        "status": "done",
-        "detail": "C179437f+App47bea7a ->facd039; five reviewed codehashes match and all7local reportingfiles preserved. Mainfetchstill1d38139."
-      },
-      {
-        "id": "seal",
-        "title": "Seal reporting and clean source",
-        "status": "done",
-        "detail": "Clean8a9a1b2 seals facd039reviewed code/reporting/criteria; sixmanualsafetytests andfreshness pass. VerifiedsourcebundleD0F11EA4...B952DAD3; handover8013a32 ancestry verified."
-      },
-      {
-        "id": "preflight",
-        "title": "Fresh normal-shell prerequisites",
-        "status": "done",
-        "detail": "FreshK/non-elevated NoProfile shell,22unique reviewedpins and bothshortcheckout/TEMP Git-init/symlink-create-read-delete/durable-flush-rename-read probes pass. Fullinvocation1."
-      },
-      {
-        "id": "build",
-        "title": "SDK / Relate / restore / build",
-        "status": "done",
-        "detail": "SDK, pinned Relate, restore and build exited 0. Build took 2 min 58.83 sec with zero warnings/errors and empty stderr."
-      },
-      {
-        "id": "solution",
-        "title": "Full linked solution qualification",
-        "status": "done",
-        "detail": "All eleven current suites: 2,896 passed, 0 failed, 0 unexecuted. Unique linked TRX definitions/results/executions and all counters reconciled; test stage exit 0."
-      },
-      {
-        "id": "tooling",
-        "title": "Qualification and helper checks",
-        "status": "done",
-        "detail": "Current full runner passed 113 helper checks and 13 qualification checks; both stage exits are 0."
-      },
-      {
-        "id": "kit",
-        "title": "Native kit / notice inventories",
-        "status": "done",
-        "detail": "Both actual642-file inventories/310buildinputs/7publicinputs independently rehashed. Eight additional exactnotice associations preserved across52dependencies; no baseline path removed and equalhash associations retained. Both CLI notice checks6/0."
-      },
-      {
-        "id": "replay",
-        "title": "Relocation / both replay witnesses",
-        "status": "done",
-        "detail": "Relocated kit verification exited 0 and reports unchanged kit. Authored 21-event and recorded 22-event routes each pass 24 rows/exact words/stale holders/original child absence; no UI initialized."
-      },
-      {
-        "id": "negative",
-        "title": "Failure / nonpromotion / unchanged source",
-        "status": "done",
-        "detail": "21 failure checks pass; all12stages exit0. Original runner terminal0. Raw source-after clean/unchanged true; all22 reviewed pins match independently in K and N."
-      },
-      {
-        "id": "archive",
-        "title": "Archive and final artifact reviews",
-        "status": "done",
-        "detail": "Both final reviewers accept with no required findings. All2,216sourcefiles+inventory and originals rehashed;839,132,392bytes, SHA7D558C0E...DD721. No source/artifact changes or qualification retry."
-      },
-      {
-        "id": "publish",
-        "title": "Reviewed publication and original-checkout update",
+        "id": "app-route",
+        "title": "Carry BYOK selection into actual app launches",
         "status": "active",
-        "detail": "Normal approvedmainpush and guarded cleanfastforward onlyafterallactualchecks/artifactreviews pass."
+        "detail": "Frozen nine App files: scoped40 and affected104 pass, exit0/empty stderr; real host/store propagation RED retained. Design source/component review accepted; correctness review in progress. No real provider/nativeUI call."
+      },
+      {
+        "id": "readiness",
+        "title": "Verify actual provider and native control",
+        "status": "planned",
+        "detail": "Existing-key catalogue403 and native-control OS3/closedtransport unresolved; no inference until verified model/access. No fabricated captures."
+      },
+      {
+        "id": "joint",
+        "title": "Run actual harness / shared mind / native app",
+        "status": "planned",
+        "detail": "Real Relate/host/files/checks,23to24rows, actualhumancomposerapproval, freshsession and screenshots/trace correlation."
+      },
+      {
+        "id": "critique",
+        "title": "Seal H15 evidence and hand off to D9",
+        "status": "planned",
+        "detail": "D9 is the separate scored UI/UX/design milestone:85required, categoryfloor3/4, actual user review, maximum2fixrounds. No redesign acceptance inferred from H15 setup."
       }
     ],
     "evidence": [
       {
-        "label": "Current clean8a9a1b2 qualification",
+        "label": "Accepted Windows baseline",
         "value": "2,896 passed · all 12 stages green",
-        "detail": "Clean 8a9a1b2: all 12 stages passed, 2,896 tests passed with zero failures/unexecuted; helpers 113, qualification 13 and native failure checks 21. Both 642-file kits, all eight added notice associations and replay witnesses passed independent checks. Both final correctness/design reviews accept. All 2,216 archived files and originals were rehashed. Reviewed publication is next; real BYOK/model/native GUI/human and remaining release gates are still open."
+        "detail": "Clean8a9a1b2 source, published throughb742aa9; bothfinalreviews and rehashedarchiveaccepted. This does not qualify forthcoming BYOKsource."
       },
       {
-        "label": "Final artifact reviews and archive",
-        "value": "Both accepted · 2,216 files rehashed",
-        "detail": "Correctness independently checks source/tests/inventories/notices/delta; design rehashes allZIPfiles+localoriginals and replay/failure witnesses. Zero required findings. Archive SHA7D558C0E...DD721; all originals retained."
+        "label": "App propagation engineering",
+        "value": "40 scoped +104 affected passed",
+        "detail": "Frozen nine files and linked outcomes verified by owner/design reviewer. Correctness verdict pending. Real host/store with controlled role preparation only; no native/no-mock acceptance or UI quality score."
       },
       {
-        "label": "Reviewed combined component exit gate",
-        "value": "App515 + Hooks301 passed",
-        "detail": "Both complete independent reviews accept no requiredfindings. Integrated5sourcehashes atfacd039; oneproductionHooksflag explicitlyamended. No newfull/kit/model/UI/human acceptance."
+        "label": "Controlled BYOK launch proof",
+        "value": "20 focused + 115 policy + 321 full Hooks passed",
+        "detail": "Both independent reviews accepted; six source pins and raw linked results reconcile. Locally integrated C1a43fd5, not yet published. No actual provider/App/human proof."
       },
       {
-        "label": "Production observer native + component proof",
-        "value": "4controls + 22focused + 301Hooks pass",
-        "detail": "Old reader2pass/2ERROR32fails underDELETE atstart/completion; Read|Delete now4/0 and WRITE stillrefused. StrictJSON/livePID/birth/handle/CLIsettlement/noearlystop/exit/ACK checks preserved. Historicaloriginalcause unknown."
+        "label": "Provider readiness",
+        "value": "Catalogue HTTP 403 · model pending",
+        "detail": "One read-only request; no inference. Exact cause/access/model unconfirmed. User key-access/model question pending; no credential recorded."
       },
       {
-        "label": "App published-request focused proof",
-        "value": "2controls + 2original + 24cohort pass",
-        "detail": "Test-only3requestreads useRead|Delete; exactBOM/Unicode/whitespace/cancellation and WRITErefusal pass. Productioncommand/source/ACL pinning unchanged. FullApp515/0 and both source/component reviews accepted."
+        "label": "Native control readiness",
+        "value": "Initialization unavailable",
+        "detail": "Latest H15 import fails before JavaScript with Transport closed. ShellTEMP/TMP and nativeNode exist, kernel/transportcauseunconfirmed. Earlier OS3/reset failure retained. No appGUI/captures."
       },
       {
-        "label": "Original0d83079 failed qualification",
-        "value": "2887passed · 3failed · exit1",
-        "detail": "All11linked suites complete; no unexecuted tests. SDK/Relate/restore/build0,test1; no kit/replay stages. OriginalJSONBB7672D6...888B39FD retained; sourceclean17pins."
-      },
-      {
-        "label": "Verified0d83079 failed-run archive",
-        "value": "207files · originals retained",
-        "detail": "21,428,035bytes; SHA EAFDF7FB...5D245744. Every entry/original rehashed. Raw outer source-after conservativefalse preserved with explicit literal-comparison bookkeeping disposition; actual head/status/17hashes match."
-      },
-      {
-        "label": "Controlled native sharing repair",
-        "value": "2 controls + 3 original + 297 Hooks passed",
-        "detail": "Old reader reproduces ERROR_SHARING_VIOLATION32 against held DELETE access over rename. One test-helper flag change allows DELETE without WRITE; no production change. Original failed evidence retained."
-      },
-      {
-        "label": "Original d9f980b qualification",
-        "value": "2,887 passed · 1 failed",
-        "detail": "All eleven linked suites completed. Hooks bridge-start read sharing failure; original holder unknown. Test exit1, no new kit; source clean and nine reviewed hashes unchanged."
-      },
-      {
-        "label": "Verified failed-run archive",
-        "value": "94 files · originals retained",
-        "detail": "20,907,383-byte archive SHA71704AC1…DACFE71. Every archive entry and original rehashed; original failed JSON and logs preserved."
-      },
-      {
-        "label": "Earlier clean build",
-        "value": "Build passed · run later failed",
-        "detail": "Build exited0 with zero warnings/errors in3m55.80s. Final qualification test stage failed; this build pass is not whole-run acceptance."
-      },
-      {
-        "label": "Native Windows component checks",
-        "value": "113 + 13 passed",
-        "detail": "Exit 0 and empty stderr; original helper regression RED retained. Exact bytes, case, nesting, near misses, alias refusal and sentinels covered."
-      },
-      {
-        "label": "All-package candidate comparison",
-        "value": "8 new paths · 52 roots",
-        "detail": "543,262 notice bytes, six distinct hashes; all8exactpaths match both actual642-file kits and all52baseline package associations remain. Rights gaps remain unresolved."
-      },
-      {
-        "label": "Original runtime notice omissions",
-        "value": "2 expected failures",
-        "detail": "Microsoft.NETCore.App.Runtime and Microsoft.AspNetCore.App.Runtime win-x64 10.0.15. Source/cache/qualified kit unchanged."
-      },
-      {
-        "label": "Accepted H13 Windows baseline",
-        "value": "2,888 passed · 12 stages green",
-        "detail": "Published through 1d38139; both final reviews and the 2,068-file checked archive accepted."
-      },
-      {
-        "label": "Native Linux scope",
-        "value": "No new run",
-        "detail": "User needs WSL stopped for memory. Do not invoke WSL or Linux UNC paths; retain earlier proof without claiming H14 Linux acceptance."
-      },
-      {
-        "label": "Preserved prequalification evidence",
-        "value": "49 files copied and rehashed",
-        "detail": "700,541 bytes retained with the new coordinator, including original RED, native results, all-package comparison and notice metadata snapshots. All originals remain in place."
+        "label": "Actual joint observations",
+        "value": "0 runs · 0 app screenshots",
+        "detail": "Expected outcomes are separate from actual evidence; human approval not automated."
       }
     ],
     "links": [
       {
-        "label": "Bridge sharing repair plan",
-        "href": "reviews/2026-11-25-bridge-record-read-sharing-plan.md"
+        "label": "D9 UI/UX score and stop rule",
+        "href": "acceptance/ui-ux-gate.md"
       },
       {
-        "label": "Real joint acceptance manual",
+        "label": "D9 policy review and findings",
+        "href": "reviews/2026-11-25-ui-ux-gate.md"
+      },
+      {
+        "label": "BYOK source/component evidence",
+        "href": "reviews/2026-11-25-bitdeer-scoped-route.md"
+      },
+      {
+        "label": "Scoped BYOK brief",
+        "href": "tracks/C-bitdeer-scoped-route.md"
+      },
+      {
+        "label": "Acceptance manual",
         "href": "acceptance/index.html"
       },
       {
-        "label": "Source and component evidence",
+        "label": "Case and expected outcomes",
+        "href": "acceptance/joint-workflow.case.json"
+      },
+      {
+        "label": "Accepted Windows qualification",
         "href": "reviews/2026-11-25-third-party-notice-preservation.md"
-      },
-      {
-        "label": "H14 bounded brief",
-        "href": "tracks/H-third-party-notices.md"
-      },
-      {
-        "label": "Planning review record",
-        "href": "reviews/2026-11-25-third-party-notice-plan.md"
-      },
-      {
-        "label": "Accepted H13 qualification",
-        "href": "reviews/2026-11-25-cli-notice-preservation.md"
       }
-    ]
+    ],
+    "countLabel": "H15 delivery checkpoints",
+    "actualExecution": {
+      "stepsVerified": 0,
+      "stepsTotal": 14,
+      "criteriaVerified": 0,
+      "criteriaTotal": 13,
+      "nativeScreenshots": 0,
+      "note": "No new real Bitdeer/native-app joint workflow has run. Controlled engineering checkpoints are counted separately."
+    }
   }
 }
