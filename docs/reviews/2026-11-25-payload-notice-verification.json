@@ -1,0 +1,131 @@
+{
+  "files": 1245,
+  "components": 60,
+  "evidence": 1003,
+  "openGapGroups": 64,
+  "physicalEvidenceLocationsChecked": 1467,
+  "negativeControls": [
+    {
+      "case": "wrong-manifest-binding",
+      "rejected": true,
+      "reason": "matrix binding changed",
+      "privateCopySha256": "0BD2587BE3E1EC375A2E06FCF9F0E3061FC18CDDA372B9C1CE685020BCAE06A0"
+    },
+    {
+      "case": "wrong-platform",
+      "rejected": true,
+      "reason": "missing/duplicate/unordered payload rows",
+      "privateCopySha256": "CA0205E5004D0DF7660423D6A0CFCF83F8A2F944DE6E96CE1F896B62B43D9319"
+    },
+    {
+      "case": "missing-row",
+      "rejected": true,
+      "reason": "missing/duplicate/unordered payload rows",
+      "privateCopySha256": "E0FB6FA2C8628A9A4AFF085DDCB17C841685C9720058998B2AE6072E1867D465"
+    },
+    {
+      "case": "duplicate-row",
+      "rejected": true,
+      "reason": "missing/duplicate/unordered payload rows",
+      "privateCopySha256": "A73BFF4709FF03FF7BDA0BB391E4DB2A067A245BF871ACDD08D613A5AE0B25BB"
+    },
+    {
+      "case": "changed-size",
+      "rejected": true,
+      "reason": "payload bytes differ",
+      "privateCopySha256": "7624E831D0ED9C7077EF86F069DF483DEBAF207A851DBAA1155EBCDA4126D8FE"
+    },
+    {
+      "case": "changed-content-hash",
+      "rejected": true,
+      "reason": "payload bytes differ",
+      "privateCopySha256": "DBC1C80FFFC4E1E1F45BB2DC5CA01C8420219C519D977387E9D64AC97F9F64E3"
+    },
+    {
+      "case": "broken-notice-link",
+      "rejected": true,
+      "reason": "broken notice link",
+      "privateCopySha256": "58A83AF5C762F1681DCC9B5045770F2816C447E5343350BFD26223D60D08B342"
+    },
+    {
+      "case": "broken-evidence-hash",
+      "rejected": true,
+      "reason": "broken evidence hash id",
+      "privateCopySha256": "0D276EC1960AAA592278B3E304109501CCDBEE250B284B4A3874F3621A09A711"
+    },
+    {
+      "case": "unsupported-verified-claim",
+      "rejected": true,
+      "reason": "unsupported mapped/verified claim",
+      "privateCopySha256": "93439125F458C90869040F6B4223FE1F166F71379F2A71DB18B69DF29B306CD5"
+    },
+    {
+      "case": "unsupported-mapped-status",
+      "rejected": true,
+      "reason": "unsupported mapping status",
+      "privateCopySha256": "72874A4883FF2F35F900E659D590523634F98054E63A68C066D6C83096FEFB6D"
+    },
+    {
+      "case": "changed-license-declaration",
+      "rejected": true,
+      "reason": "changed literal license declaration",
+      "privateCopySha256": "3AAA867CC40045EE36337054BD571A810E36A745D17E8453B223F5F5CB9F0AEF"
+    },
+    {
+      "case": "unsupported-clearance",
+      "rejected": true,
+      "reason": "unsupported source/clearance",
+      "privateCopySha256": "9C994B4F19330F2BE29FC4CA6D2BFE91957DE3153DEEEA19AF9B3B5C7AC49686"
+    },
+    {
+      "case": "valid-project-method-wrong-existing-component",
+      "rejected": true,
+      "reason": "wrong project output owner",
+      "privateCopySha256": "FC23893F73792CB675425246C290AE672F4DC61E4D0F53962EF7249234471997"
+    },
+    {
+      "case": "valid-project-method-missing-support",
+      "rejected": true,
+      "reason": "project RID dependency support missing",
+      "privateCopySha256": "FFD2949A9542AE8753F073264AA25C222B01B7ED5759048E5A06AF3EF35B48F5"
+    },
+    {
+      "case": "valid-source-method-wrong-existing-component",
+      "rejected": true,
+      "reason": "wrong source owner",
+      "privateCopySha256": "0DCDD068515637ADEE8E8ED139406B5468128D3006EAC502FC5CC597D325A006"
+    },
+    {
+      "case": "valid-source-method-missing-support",
+      "rejected": true,
+      "reason": "source association unsupported",
+      "privateCopySha256": "E965BD8500F141D8480601AAC57069C0EB70F385494E2A4C59BAD5DC1AFB2E27"
+    },
+    {
+      "case": "valid-generated-method-missing-support",
+      "rejected": true,
+      "reason": "generated manifest support missing",
+      "privateCopySha256": "76CBAF966A99C11C4BF12500DD70913155FC8FA3DEC1088D3509D62EB348CCDA"
+    },
+    {
+      "case": "valid-native-method-missing-support",
+      "rejected": true,
+      "reason": "native manifest support missing",
+      "privateCopySha256": "076079284B56852515C196CCE0BFAE74FBFD0F7C88A4E59025AF2F6D647D3EE4"
+    },
+    {
+      "case": "unrelated-same-license-nuspec",
+      "rejected": true,
+      "reason": "nuspec identity differs",
+      "privateCopySha256": "4021FAFB0FB334E3B0BAD3204E5229686E4BE6AC9A0B587F34E63BFEAD5AF914"
+    }
+  ],
+  "acceptedPositiveControls": 1,
+  "negativeControlsRejected": 19,
+  "beforeAndAfterOriginalKitHashesMatched": true,
+  "buildInputsUnchanged": 307,
+  "publicInputsUnchanged": 7,
+  "matrixSha256": "77859E62098856EC8D8555F114A0E23AA5048E40FD33A905BC9E7CB860420673",
+  "releaseReady": false,
+  "scope": "Evidence consistency only; not exhaustive component discovery or legal clearance"
+}

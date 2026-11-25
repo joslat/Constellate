@@ -2,7 +2,7 @@
 
 25 November2026. Same H11 qualification phase after accepted clean native Windows dc818eb.
 
-Current status: Both independent final reviews accept clean7df09c7 Windows/Linux qualification and checked evidence with no required findings. Each OS2887/0/0,12stages0 and separate13/33/21 checks; all inputs, replay provenance and archives verified. H11 reusable-tooling acceptance is complete for the available native hosts. Reviewed integration is next; actual macOS/B7, GUI, human, freeze, notices, new-person and release gates remain open.
+Current status: Reviewed repair7df09c7 and accepted Windows/Linux qualification records are published on main atff09145. The original checkout safely fast-forwards from known clean18feb946 and stays clean; local ignored data and all historical evidence are preserved. Both native runs2887/0/all12stages and both final reviews pass. Next is manifest-bound notice-gap preparation under the unchanged RC profile; actual macOS/manual/human/freeze/new-person/release gates remain open.
 The historical original App exception stays unconfirmed; Docker original outcome remains unknown.
 
 ## Initial Docker runner and preflight (historical)
@@ -511,3 +511,21 @@ main is verified18feb946 before integration. Only records change after qualifica
 build and7 public inputs must remain byte-identical. Preserve the current RC support profile:
 C9/C12 broader attachment and F7 remain outside it; the next eligible readiness preparation is a
 manifest-bound payload notice/gap matrix, without final packaging or redistribution approval.
+
+## Reviewed integration published; original checkout preserved
+
+Source7df09c7 plus the four-file accepted-result record commitff091458 are published by a normal
+fast-forward push to the authorized main. Remote HEAD is read back and verified. All307 declared
+build inputs and7 public input hashes/sizes remain exactly those qualified; the only changes
+after7df09c7 are execution/progress/review records. Hosted CI is skipped under the user's quota
+direction. No force push, reset, stash or clean is used.
+
+The original checkout is rechecked as clean main at exact18feb946 before mutation, fetches only
+the verified published target, then merges ff-only. It ends clean atff09145 and its generated
+tracker check passes. Existing ignored private/local data and every old run/archive are retained.
+Private publication and original-checkout records retain exact before/after heads and hashes.
+
+The available-host H11 technical package is integrated. Continue the unchanged RC support
+profile with reviewed manifest-bound notice/gap preparation. This does not start frozen H5
+packages or infer macOS, human/manual, freeze, fresh recording/snapshot/person or release
+acceptance; broad C9/C12/F7 scope is not silently added or marked complete.

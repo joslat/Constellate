@@ -6,10 +6,16 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**25 November bounded H11 technical exit accepted.** Both independent final reviews accept clean7df09c7 Windows/Linux qualification and checked evidence with no required findings. Each OS2887/0/0,12stages0 and separate13/33/21 checks; all inputs, replay provenance and archives verified. H11 reusable-tooling acceptance is complete for the available native hosts. Reviewed integration is next; actual macOS/B7, GUI, human, freeze, notices, new-person and release gates remain open.
-
-Current RC support remains unchanged; notice-gap preparation follows reviewed integration.
-See [qualification and both final audits](reviews/2026-11-25-linux-native-followup.md).
+**25 November H12 payload evidence audit accepted.** Both final independent correctness
+and design reviews accept the exact 633 Windows / 612 Linux matrix, 60 component/container
+records, 1,003 evidence IDs and reviewed 64 known open gap groups. The P2 checker owner/support
+finding is closed in preserved revision 2: 19 negative cases reject; positive data, original
+kits and 307 build / 7 public inputs remain unchanged. Full notice bytes, both audit revisions
+and original qualification/failure evidence are retained. CLI 1.0.109 root LICENSE.md omission
+is confirmed and remains a notice gap. No source, kit, support-profile, legal clearance or
+actual gate changes. Scope the next eligible notice-evidence follow-up; actual H5/freeze,
+native macOS/B7, manual/human and release acceptance remain open. See [accepted audit](reviews/2026-11-25-payload-notice-audit.md)
+and [bounded brief](tracks/H-payload-notice-audit.md).
 
 ### Earlier checkpoints (historical)
 

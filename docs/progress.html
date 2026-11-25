@@ -38,11 +38,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "a8b4eede2b6cbc159886903340de90c7d9038f559bb5906e7b6bdf13f7aa514c",
-  "updatedAt": "2026-11-25T06:17:28.8114459+00:00",
+  "sourceFingerprint": "cde3b039410588de3e90c0fe269cf7cd3dffb440390deb82e2583cdb5cfcc85b",
+  "updatedAt": "2026-11-25T07:07:28.6574708+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Both native qualification reviews accepted; integrating reviewed source.",
-  "summary": "Both independent final reviews accept clean7df09c7 Windows/Linux qualification and checked evidence with no required findings. Each OS2887/0/0,12stages0 and separate13/33/21 checks; all inputs, replay provenance and archives verified. H11 reusable-tooling acceptance is complete for the available native hosts. Reviewed integration is next; actual macOS/B7, GUI, human, freeze, notices, new-person and release gates remain open.",
+  "headline": "Payload evidence audit accepted; notice gaps remain open.",
+  "summary": "Both independent reviews accept H12: all 1,245 Windows/Linux file records, exact notice evidence and 19 rejected negative controls. The checker attribution finding is fixed and all original evidence preserved. 64 known gap groups remain for follow-up; qualification, human and release gates retain their actual status.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -179,9 +179,9 @@
   ],
   "next": [
     {
-      "task": "H11",
-      "title": "Integrate the reviewed native-qualified increment",
-      "reason": "Both final reviews accepted. Commit records and publish reviewed source, preserving local state with conditional clean fast-forward. Then prepare the manifest-bound notice-gap matrix under the unchanged RC support profile."
+      "task": "H12",
+      "title": "Scope the notice-gap follow-up",
+      "reason": "The bounded inventory is accepted. Resolve eligible exact-version notice evidence from the 64 known gap groups under the unchanged RC profile; final packaging and actual release gates remain separate."
     },
     {
       "task": "B7",
@@ -1553,7 +1553,7 @@
           "id": "H11",
           "title": "Reusable self-contained replay-kit tooling",
           "status": "done",
-          "detail": "Bounded reusable-tooling exit accepted by both final reviewers: clean7df09c7 Windows/Linux original commands each2887/0/all12stages,13/33/21 checks, source/input/replay integrity and checked archives. Native macOS/B7, frozen H5 packages, notices, manual/human/new-person/release remain distinct open gates.",
+          "detail": "Bounded available-host technical exit accepted and publishedff09145 (qualifiedcode7df09c7). Windows/Linux original commands each2887/0/all12stages, source/replay/archive proofs and both final audits accepted. Actual macOS/B7/frozen packages/notices/manual/human/new-person/release stay open.",
           "phase": "release",
           "evidence": [
             "tracks/H-replay-kit-tooling.md",
@@ -1576,11 +1576,52 @@
             "A9"
           ],
           "requiresGate": "presence"
+        },
+        {
+          "id": "H12",
+          "title": "Payload notice evidence and gap matrix",
+          "status": "done",
+          "detail": "Accepted by independent correctness/design reviews: 1,245 file records, 60 components, 1,003 evidence IDs, 19 rejected negative controls, P2 checker binding finding closed. Original kits/source and v1 evidence preserved. 64 known gap groups stay open; no redistribution or release clearance.",
+          "phase": "release",
+          "evidence": [
+            "tracks/H-payload-notice-audit.md",
+            "reviews/2026-11-25-payload-notice-plan.md",
+            "reviews/2026-11-25-payload-notice-audit.md",
+            "reviews/2026-11-25-payload-notice-matrix.json"
+          ],
+          "dependsOn": [
+            "H11"
+          ],
+          "requiresGate": "presence"
         }
       ]
     }
   ],
   "activity": [
+    {
+      "title": "H12 accepted by both final reviewers",
+      "detail": "P2 closed; exact file coverage, full notice preservation, final archive and 19 negative cases verified. Known notice/eligibility gaps and actual release gates remain open."
+    },
+    {
+      "title": "Review finding fixed; 19 audit controls reject",
+      "detail": "V2 binds component owners, exact support and nuspec identity. Both original evidence and first audit archive preserved; final independent rechecks underway. No product or kit changes."
+    },
+    {
+      "title": "H12 matrix checked; final reviews underway",
+      "detail": "All 1,245 file rows bound; 12 negative controls rejected and original kits unchanged. CLI 1.0.109 root license omission confirmed by exact cache and copying-rule evidence. 64 gap groups stay open."
+    },
+    {
+      "title": "Both H12 planning reviews accepted",
+      "detail": "Expression semantics/mapping/obligation fields separated; stable many-to-many IDs and negative controls explicit. Collection starts against immutable current manifests; no redistribution or release clearance."
+    },
+    {
+      "title": "H12 notice-evidence plan prepared",
+      "detail": "Qualified kits declare52Windows/51Linux packages but all bundle reviews unresolved. Prepare per-file evidence/gaps under unchanged RC profile, with both planning reviews before collection. No kit/source/runtime change."
+    },
+    {
+      "title": "Reviewed qualified code and records published to main",
+      "detail": "Publishedff09145, qualifiedcode7df09c7; all307build/7public inputs unchanged. Original cleanmain18feb946 safely fast-forwarded with ignored local data retained. No reset/stash/clean/force or hostedCI; nextnotice-gap readiness planning."
+    },
     {
       "title": "H11 technical exit accepted on available native hosts",
       "detail": "Both final correctness/design audits accept Windows/Linux7df09c7,2887/0/0 and12stages each, replay/source integrity and both lossless archives. Integration follows; actual macOS/B7/manual/human/freeze/notices/new-person/release remain open."
@@ -5160,82 +5201,68 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "H11 exit ·reviewed integration",
-    "title": "Integrate qualified source and records",
-    "summary": "Both independent final reviews accept clean7df09c7 Windows/Linux qualification and checked evidence with no required findings. Each OS2887/0/0,12stages0 and separate13/33/21 checks; all inputs, replay provenance and archives verified. H11 reusable-tooling acceptance is complete for the available native hosts. Reviewed integration is next; actual macOS/B7, GUI, human, freeze, notices, new-person and release gates remain open.",
+    "scope": "H12 · accepted evidence audit",
+    "title": "Payload file coverage and known gaps reviewed",
+    "summary": "Both independent reviews accept H12: all 1,245 Windows/Linux file records, exact notice evidence and 19 rejected negative controls. The checker attribution finding is fixed and all original evidence preserved. 64 known gap groups remain for follow-up; qualification, human and release gates retain their actual status.",
     "steps": [
       {
-        "id": "preserve",
-        "title": "Preserve every original",
+        "id": "scope",
+        "title": "Review scope and acceptance",
         "status": "done",
-        "detail": "WindowsPASS and four earlier failed archives intact. Ubuntu original2870/5 with11linked suites/sourceclean archived with Unix modes; Dockerunknown retained."
+        "detail": "Both independent plan reviews accepted. Exact declarations, many-to-many provenance, explicit known gaps and finite negative controls are required."
       },
       {
-        "id": "cause",
-        "title": "Confirm reproducible defects",
+        "id": "bind",
+        "title": "Bind the qualified payloads",
         "status": "done",
-        "detail": "Hooks package-path defect confirmed. A real ledger commit reproduces an outdated schema-startup transaction; matched no-write control passes. The original App exception remains unconfirmed."
+        "detail": "Exact 633 Windows / 612 Linux rows bound to accepted manifests; original kit and qualification inputs unchanged."
       },
       {
-        "id": "fix",
-        "title": "Implement bounded repairs",
+        "id": "trace",
+        "title": "Trace component evidence",
         "status": "done",
-        "detail": "One Hooks Path.Combine line; memory bootstrap retries exact typed Outdated at most once after compatibility rereads. Manifest, providers, canonical writes and generic transactions remain outside recovery."
+        "detail": "60 component/container records and 1,003 evidence hashes. Exact content matches stay separate from declared or inferred origin."
       },
       {
-        "id": "focused",
-        "title": "Verify focused reproductions",
+        "id": "gaps",
+        "title": "Record concrete gaps",
         "status": "done",
-        "detail": "Native overlap regression: control passed, concurrent commit failed before repair. Repaired startup, negative-boundary and lifetime checks pass14/0, including lost-acknowledgement protection."
+        "detail": "64 open groups. Versioned CLI root license omitted; native/font/runtime and separate eligibility evidence remain open."
       },
       {
-        "id": "components",
-        "title": "Pass affected components",
+        "id": "verify",
+        "title": "Verify and independently review",
         "status": "done",
-        "detail": "Each OS independently passes full Memory59, Host379, App513 and Hooks295 with zero failures/skips. Both package-root spellings resolve correctly. Counts overlap with focused checks and are not added."
-      },
-      {
-        "id": "reviews",
-        "title": "Independent correctness/design",
-        "status": "done",
-        "detail": "Both independent final reviews accepted all component evidence, source snapshots, canonical hashes and current records. No required findings. Approval covers this increment; full qualification and release remain open."
-      },
-      {
-        "id": "qualify",
-        "title": "Qualify new clean reviewed source",
-        "status": "done",
-        "detail": "Both original full commands pass once at clean7df09c7; all input/inventory/replay/archive evidence and both final independent reviews accepted with no required findings. Available-OS H11 technical exit accepted; no release/platform waiver."
-      },
-      {
-        "id": "continue",
-        "title": "Continue through real gates",
-        "status": "active",
-        "detail": "Commit qualification records, publish reviewed main under standing authority, and fast-forward the original checkout only if still the known clean main. Continue the current RC profile; actual remaining gates stay open."
+        "detail": "Both independent correctness/design reviews accept v2. P2 owner/support finding closed; all 19 negative cases rejected. Source/kits unchanged and full audit archived."
       }
     ],
     "evidence": [
+      {
+        "label": "Payload evidence coverage",
+        "value": "1,245 / 1,245 files",
+        "detail": "633 Windows and 612 Linux; explicit evidence and inferences, no redistribution approval."
+      },
+      {
+        "label": "Audit consistency checks",
+        "value": "19 negative cases rejected",
+        "detail": "Both final reviews accepted; P2 closed. 64 known gap groups remain open."
+      },
       {
         "label": "Clean native Windows7df09c7",
         "value": "2,887 passed ·12 stages zero",
         "detail": "All12 stages pass; complete mechanical audit and both independent final artifact reviews accepted. GUI/macOS/new-person/release remain separate."
       },
       {
-        "label": "Original Ubuntu full solution",
-        "value": "2,870 passed · 5 failed",
-        "detail": "11suites/2875executed/0unexecuted,testexit1;sourceclean11pins. Laterkit/replay stages unrun."
-      },
-      {
-        "label": "Hooks fixture cause",
-        "value": "Hooks295/0 on each OS",
-        "detail": "Complete suites and both root-separator variants pass. PackageDownload, version, assertions and helper protocol remain unchanged."
-      },
-      {
-        "label": "Clean native Linux7df09c7",
+        "label": "Accepted native Linux7df09c7",
         "value": "2,887 passed ·12 stages zero",
-        "detail": "Linux fullPASS and612-file kit inventories/source inputs/replay proofs accepted by both final reviewers;1993 archive file hashes/modes verified. No failed current qualification stage."
+        "detail": "Both final reviews and1993-file archive byte/mode comparison accepted. Native macOS/manual/human/release remain separate."
       }
     ],
     "links": [
+      {
+        "label": "Payload audit and known gaps",
+        "href": "reviews/2026-11-25-payload-notice-audit.md"
+      },
       {
         "label": "Current Linux attempt and recovery",
         "href": "reviews/2026-11-25-linux-native-followup.md"
