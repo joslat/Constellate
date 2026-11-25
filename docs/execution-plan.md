@@ -6,13 +6,14 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**25 November H13 source/component reviews accepted.** Both independent reviewers close
-P2 active SDK/RID/assembly identity and orphan-runtime refusal findings. Native Windows and
-Linux each pass102helper/13qualification assertions with exact source pins. The actual
-original-kit missing-notice RED and all intermediate failures/source versions remain intact.
-Commit reviewed source, then fresh short D: clean qualification with repeated non-elevated
-NoProfile Git/symlink/temp prerequisites and the original full command once. No new full
-solution or kit acceptance yet. See [current repair evidence](reviews/2026-11-25-cli-notice-preservation.md).
+**25 November H13 reviewed Budget repair integrated; new clean qualification next.**
+Both independent reviews accept controlledRED1/1, focused2/0 and full247/0 on native Windows
+and Linux with exact pins/linked results. Two-file test commita624e50 integrates ff-only;
+seven H13 notice-tooling pins are unchanged. Failed94e88f2 remains preserved:11suites
+2,886/1/0, originalJSON/source/preflight/streams/TRXs and checked43-file archive. Commit
+current records, then new fresh short source with nine reviewed pins and repeated normal-
+shell prerequisites before original full command once. Expected count2,888 is not execution
+evidence. See [repair verification](reviews/2026-11-25-budget-facts-settlement.md).
 
 The system drive reached about 230 MB free. All 608 files / 532,158,762 bytes in only the
 old authoring Ahp/Budget obj caches were archived and hash-read back on the owned evidence
