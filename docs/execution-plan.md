@@ -6,6 +6,37 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**25 November fixture final reviews accepted:** both independent read-only correctness/design
+reviews find no required source/evidence/document issues. Isolated/class/App pass from absent
+output with all11pins and all preserved preview hashes intact. Reviewed commit and one NEW
+clean full qualification are authorized; qualification/release acceptance remains open.
+See [final review scope](reviews/2026-11-25-rendered-preview-fixture.md).
+
+**25 November preview fixture components GREEN:** isolated1/0, completeclass6/0 and
+completeApp513/0 each start without Rendered; fullApp16m29s, all11pins unchanged and unique
+TRX identities/counters reconciled. All prior/new previews preserved. Final independent
+evidence reviews precede reviewed commit and new clean qualification. Production841 unchanged.
+See [terminal fixture checks](reviews/2026-11-25-rendered-preview-fixture.md).
+
+**25 November preview fixture isolated proof:** original fact RED0/1 and bounded two-line
+fix GREEN1/0 each start without Rendered. All68 earlier previews preserved/hash-verified.
+Both source reviews find no required issue; class/fullApp each from absence and final
+evidence reviews remain before new clean qualification. Production/native source unchanged.
+See [fixture verification](reviews/2026-11-25-rendered-preview-fixture.md).
+
+**25 November terminal clean841 qualification:**11suites2875linkedexecutions/2874passed/
+1failed/0unexecuted,testexit1. Only controlledpreview folder prerequisite fails; Appformer3,
+Host379/Store325 pass. Sourceclean10pins unchanged. OriginalJSON/completeZIP preserved,
+all laterkit/replaystagesunrun. Isolatedabsent-folder RED/GREEN then boundedtest-onlyfix and
+reviews/componenttests precede newcleanqualification. See [fixture repair/evidence](reviews/2026-11-25-rendered-preview-fixture.md).
+
+**25 November clean841dd1d qualification active:** both final reviews approve the bounded
+repair; new clean short checkout matches10tested/reviewed hashes. Fresh normal-shell short-temp
+Git/symlink create/delete checks pass; original full command invokedonce for841dd1d. SDK,
+pinnedRelate,restore/build exit0;fulltestsactive. A coordinator preflight-only condition error
+was preserved/corrected before any qualification invocation. Live tracker stays separate from
+frozen source; all priorfailedruns remainintact. See [current cleanqualification](reviews/2026-11-25-windows-native-paths.md).
+
 **25 November all current components GREEN:** completeApp513/0/0 (17m8s),Host379/0/0 and
 Store325/0/0 pass after affected125/66 and native6/originalApp3. All10 source/test/project pins
 remain unchanged and original App source/default long roots are retained. Unique identity /

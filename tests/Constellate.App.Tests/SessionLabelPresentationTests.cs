@@ -98,7 +98,8 @@ public sealed class SessionLabelPresentationTests
             Click(Marker(147)); Assert.Equal("ImportBatch.cs@2", controller.Selection);
             Click(Marker(217)); Assert.Equal("r2-17-before", controller.Selection); Assert.Equal(6, controller.Scene.Trace("r2-17-before").Count);
             using var frame = window.CaptureRenderedFrame(); Assert.NotNull(frame);
-            frame.Save(Path.Combine(AppContext.BaseDirectory, "Rendered", "session-role-3-lines-banded-core-controlled-preview.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            var directory = Path.Combine(AppContext.BaseDirectory, "Rendered"); Directory.CreateDirectory(directory);
+            frame.Save(Path.Combine(directory, "session-role-3-lines-banded-core-controlled-preview.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             void Click(Point local)
             {
                 var point = canvas.TranslatePoint(local, window)!.Value;

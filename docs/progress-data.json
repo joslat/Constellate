@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "66f4a40ad31fac3a006c9632a56323d5299bbe28d7f3ecb17b9817078d4cd106",
-  "updatedAt": "2026-11-24T23:55:32.0102929+00:00",
+  "sourceFingerprint": "92dc30774a6002e436cee4730b19d510abf2af0b51740576183dc421f6306d53",
+  "updatedAt": "2026-11-25T00:55:42.7105076+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Both final reviews approve; preparing new clean Windows qualification.",
-  "summary": "CompleteApp513/0,Host379/0 and Store325/0 plus affected125/66 and native6/originalApp3 pass. Both final independent correctness/design/evidence reviews approve with no required findings;10hashes unchanged, originalAppsource exact926. Commit the bounded D5/D6 fix and qualify its frozen clean source after fresh normal-shell Git/symlink prerequisites.",
+  "headline": "Both final reviews accepted; clean qualification is next.",
+  "summary": "The test-only preview fix passes isolated, class and complete App checks from absent output. Both independent final source/evidence reviews find no required issues. All 11 pins and preserved previews match. Next: reviewed commit and one new clean Windows qualification; the previous full result remains 2,874/1.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -19,13 +19,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "926ed56",
+    "revision": "841dd1d",
     "platform": "Native Windows x64 / non-elevated",
     "command": "pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests",
-    "passed": 2867,
-    "failed": 3,
+    "passed": 2874,
+    "failed": 1,
     "skipped": 0,
-    "note": "Latest complete native Windows solution run at clean926ed56:2870executed/2867passed/3failed/0unexecuted across11 suites, stage test exit1. App3 export-status failures remain; Host379 and Store320 pass. JSON reportsSolutionTestsCompleted=false because the test stage failed. Helper/kit/replay/final-source stages were not reached; independent post-run read confirms source clean and9hashes unchanged. Original3eb4a7a2846/18 and2631/233 runs remain preserved. No qualification/release/native GUI/Mac acceptance.",
+    "note": "Latest complete native Windows solution run at clean841dd1d:2875executed/2874passed/1failed/0unexecuted across11 suites,test exit1. App512/1 onlyfails atcontrolledpreview Save missingRendered. All3formerSelectedWorkspace cases/Host379/Store325pass. Sourceclean/10pins unchanged; JSONfailedstage flagSolutionTestsCompleted=false. Helper/kit/replay/final-source stages notrun; no nativeGUI/Mac/releaseacceptance. Allolderfailedruns preserved.",
     "suites": [
       [
         "CheckpointLab",
@@ -33,7 +33,7 @@
       ],
       [
         "App",
-        510
+        512
       ],
       [
         "Budget",
@@ -69,7 +69,7 @@
       ],
       [
         "Store",
-        320
+        325
       ]
     ]
   },
@@ -142,8 +142,8 @@
   "next": [
     {
       "task": "H11",
-      "title": "Close final reviews and qualify clean reviewed source",
-      "reason": "Both final reviews approve currentApp513/Host379/Store325 and affected125/66 with10unchanged pins. Commit, verify clean identical short checkout, repeat normal-shell prerequisites, then full original command once for newsource."
+      "title": "Commit reviewed fixture fix and run clean Windows qualification",
+      "reason": "Both final reviews accept isolated/class/App evidence and unchanged native source. Use a NEW equally short checkout, reapply short TEMP/TMP, verify fresh Git/symlink create/delete in a non-elevated shell, then original full command once."
     },
     {
       "task": "B7",
@@ -1515,7 +1515,7 @@
           "id": "H11",
           "title": "Reusable self-contained replay-kit tooling",
           "status": "active",
-          "detail": "D5/D6 current fullHost379/0,Store325/0,App513/0;affected125/66,native6/originalApp3 green.10 unchanged pins; final reviews closing, then clean requalification. Preservedfull926:test1/2867/3. No whole H11/release acceptance.",
+          "detail": "Preview fixture repair verified: isolated1/0,class6/0,App513/0 from absent output,11pins unchanged and all previews preserved. Both final reviews accepted. Prior clean841qualification2874/1 retained; reviewed commit/newclean full qualification next.",
           "phase": "release",
           "evidence": [
             "tracks/H-replay-kit-tooling.md",
@@ -1527,7 +1527,8 @@
             "reviews/2026-11-24-windows-qualification-failure.md",
             "reviews/2026-11-24-local-windows-takeover.md",
             "reviews/2026-11-24-windows-access-repair.md",
-            "reviews/2026-11-25-windows-native-paths.md"
+            "reviews/2026-11-25-windows-native-paths.md",
+            "reviews/2026-11-25-rendered-preview-fixture.md"
           ],
           "dependsOn": [
             "A1",
@@ -1541,6 +1542,30 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both final fixture reviews accepted",
+      "detail": "No required correctness/design/evidence/document findings. Exact two-line test setup patch, all11pins, absent-folder checks and preserved previews accepted. Reviewed commit/newclean full qualification next; prior2874/1 full failure retained."
+    },
+    {
+      "title": "Full App passes from fresh output: 513/0",
+      "detail": "Original exit0 in16m29s; class6/0 and isolated1/0 separately pass. Eleven source/project pins unchanged; all result/definition/execution linkage reconciles. Earlier68/1/6 and resulting68 previews preserved with exact hashes. Final reviews then clean qualification."
+    },
+    {
+      "title": "Preview fixture isolated RED → GREEN",
+      "detail": "Original 0/1 and fixed 1/0 from absent Rendered. Expected preview220672bytes;68 earlier previews preserved and independently hash-verified. Two-line test-only change, no required source review findings. Class/App then final reviews pending."
+    },
+    {
+      "title": "Clean841 qualification retained:2874/1",
+      "detail": "11suites2875linkedexecutions;App512/1 missingpreviewfolder,allother10suitespass,formerApp3pass. Sourceclean10pins;JSON42794362…36EC2A andZIPAEE74632…16D88 preserved. Helper/kit stagesunrun;isolatedfixturefixnext."
+    },
+    {
+      "title": "Clean841run exposes missingcontrolled-preview folder",
+      "detail": "App512/1:SessionLabelPresentation banded3-linecase saves into Renderedwithoutcreatingit; DirectoryNotFoundatBitmap.Save. All3previousSelectedWorkspace failurespass. Originalrununchanged, restofprojectscontinue; nofinaltotalorfullqualificationclaim."
+    },
+    {
+      "title": "Reviewed841dd1d clean full Windows qualification starts",
+      "detail": "Separate clean short checkout matches10tested/reviewed hashes; fresh non-elevated NoProfile Git/symlink probes pass. Originalfullcommand invokedonce; SDK/Relate/restore/build0. Coordinator preflight condition error before invocation was preserved/corrected; no duplicate fullrun. Frozen source stays separate from live tracker."
+    },
     {
       "title": "Complete App513/0 closes current component gate",
       "detail": "Current fullHost379/0,Store325/0,App513/0;affected125/66,native6/originalApp3 green.10unchanged pins and originalAppsource926. Both final reviews approve. Preparing new clean full qualification; previousfailedrun preserved."
@@ -4996,9 +5021,9 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "H11 · native Windows · D5/D6 follow-up to926ed56",
-    "title": "Windows access and App integration repair",
-    "summary": "All affected/component checks pass and both final independent reviews approve the D5/D6 repair. Preparing its reviewed commit and separate clean short qualification checkout. All prior failed runs remain preserved.",
+    "scope": "H11 · clean841dd1d · native Windows · non-elevated",
+    "title": "Windows qualification and preview fixture repair",
+    "summary": "The test-only preview fix passes isolated, class and complete App checks from absent output. Both independent final source/evidence reviews find no required issues. All 11 pins and preserved previews match. Next: reviewed commit and one new clean Windows qualification; the previous full result remains 2,874/1.",
     "steps": [
       {
         "id": "preserve",
@@ -5016,13 +5041,13 @@
         "id": "cause",
         "title": "Establish the cause",
         "status": "done",
-        "detail": "D5:actual App long names123 vs extended122. D6:legacy reader hides Inherited16 as0; distinct raw-native oracle confirms. Integrated App GREEN still required."
+        "detail": "Missing Rendered directory confirmed by isolated original RED 0/1 from absence; fixed case GREEN 1/0 from absence."
       },
       {
         "id": "implement",
         "title": "Implement the bounded fix",
         "status": "done",
-        "detail": "Native path/exact-read candidate passes original3App cases with original source hash/default long roots. No contract, stored-path, ACL comparator, recovery or create-flag changes."
+        "detail": "Two-line test-only directory creation before unchanged Save. Assertions, filename, encoder and cleanup unchanged; no production edits."
       },
       {
         "id": "safety",
@@ -5034,19 +5059,19 @@
         "id": "reviews",
         "title": "Independent reviews",
         "status": "done",
-        "detail": "Final independent correctness/design/evidence/document reviews approve with no required findings;10pins and originalApp identity rechecked."
+        "detail": "Both independent final source/evidence/document reviews accepted with no required findings. Test-only fix; no qualification/release acceptance inferred."
       },
       {
         "id": "components",
         "title": "Pass affected components",
         "status": "done",
-        "detail": "CompleteHost379/0,Store325/0,App513/0;affected125/66. All10 source/project hashes unchanged; originalAppsourceexact926. No current test/Relate process."
+        "detail": "Complete App 513/0, class 6/0 and isolated 1/0 from absent output; 11 pins unchanged, unique linked TRX reconciled. All preceding/result previews preserved."
       },
       {
         "id": "qualify",
         "title": "Qualify clean reviewed source",
-        "status": "active",
-        "detail": "Preparing new reviewed commit and separate clean short checkout. Repeat native non-elevated short-temp Git/symlink prerequisites, then original full command once."
+        "status": "planned",
+        "detail": "Component and review gates pass. Reviewed commit, NEW clean equally short checkout and fresh normal-shell prerequisites precede original full command once."
       },
       {
         "id": "continue",
@@ -5058,8 +5083,8 @@
     "evidence": [
       {
         "label": "Latest full Windows solution",
-        "value": "2867 passed ·3 failed",
-        "detail": "All11 suites, clean926ed56,test exit1. Only App export statuses fail; full qualification did not pass."
+        "value": "2874 passed ·1 failed",
+        "detail": "All11suites,testexit1. Solefailure missingcontrolled-preview folder; nativepathApp3/Host/Storepass."
       },
       {
         "label": "Current complete native Store",
@@ -5067,9 +5092,9 @@
         "detail": "Entire Store suite including6 native path/exact-read cases, exit0; completeHost379/0 also passes."
       },
       {
-        "label": "Current complete native App",
-        "value": "513 passed ·0 failed",
-        "detail": "Entire App suite, original source/default long roots, exit0. CompleteHost379/Store325 also pass."
+        "label": "Current preview fixture",
+        "value": "App 513 passed · 0 failed",
+        "detail": "16m29s from absent Rendered, exit0; isolated1/0 and class6/0 separately pass. No production change from841dd1d."
       },
       {
         "label": "Execution",
@@ -5078,6 +5103,10 @@
       }
     ],
     "links": [
+      {
+        "label": "Current preview-fixture repair",
+        "href": "reviews/2026-11-25-rendered-preview-fixture.md"
+      },
       {
         "label": "Current native-path repair",
         "href": "reviews/2026-11-25-windows-native-paths.md"
