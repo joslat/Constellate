@@ -39,19 +39,30 @@ acceptance is inferred. Normal guarded publication is complete. The next reposit
 is C9 scope assessment as recorded below; native work waits for user resumption and product-rule
 composer approval remains human-only.
 
-## Current repository package: C9 scope assessment
+## Current repository package: C9 recorder recovery repairs
 
-Approved main9965cae now contains the qualified header repair/reports. Original C was clean
-and safely fast-forwarded, with ignored data retained. Native H15 is held after Escape;
-the existing resume clarification remains pending. This does not pause the repository goal.
+Approved maincaf3ac8 contains the qualified header repair and reviewed C9 scope/maturity
+records. Original C was cleanly fast-forwarded, retaining ignored data. C9 is the sole selected
+repository package under the recorded standing delegation; its C2/B10/backend/Live prerequisites
+pass. [Decision and boundaries](reviews/2026-11-25-c9-rescheduling.md).
 
-Under the standing delegation and rule9, Root explicitly selects C9 as the sole repository
-package after two independent sequencing audits. Its C2/B10/backend prerequisites pass and
-the earlier Live gate is verified; no H15-to-C9 edge is invented. Read-only maturity assessment,
-a bounded acceptance brief and independent scope review precede implementation. Existing RC
-support claims and all H15/D9/freeze/release gates remain unchanged. H15 keeps the immutable
-qualified candidate and priority when native control resumes. C12 and optional F7 are not selected.
-[Decision, authority and boundaries](reviews/2026-11-25-c9-rescheduling.md).
+The prospective CLI outbox increment passed final full Hooks386/0/0 and both independent
+source/component reviews with no required findings. All old cases plus nine review regressions
+are reconciled; source/binary/frozen copies match and originals remain preserved. The v1
+Proposer failure remains explicitly cause-unconfirmed; current nonrecurrence is not a cause.
+
+Reviewed code3c092ea is locally integrated after a guarded fast-forward that preserved all four
+coordinator documentation edits byte-for-byte. No source publication or original C update yet.
+Because runtime journaling/lifetime changes serve the live App path, one fresh full clean native
+Windows qualification is selected before the next C9 increment: short detached checkout,
+normal-shell Git/symlink/durable probes, reapplied short TEMP/TMP and the original command once.
+Expected3029 is a census prediction, not a completed run. The prior2159c2b baseline is immutable.
+[Evidence, failures and final reviews](reviews/2026-11-25-cli-outbox-recovery.md).
+
+Native H15 remains held after Escape, with the existing resume clarification pending. This
+does not pause repository work. H15 retains immutable qualified2159c2b and priority on native
+resumption. Whole C9/general hooks/file/latency support, C12, D9/freeze/platform/human/release
+gates remain open. Optional F7 is not selected; no threshold, count or date moves.
 
 ## C9 maturity assessment and proposed first increment
 
@@ -76,6 +87,27 @@ now proceed only in an isolated Hooks worktree, starting with meaningful restart
 No source, test, harness/model, UI or reference execution ran in the scope assessment itself.
 Final source/evidence reviews remain required. Whole C9 and later gates stay open; no
 count/score/date changes.
+
+## C9 meaningful RED; implementation in isolated Hooks worktree
+
+Published scope commit caf3ac8 is main and original C cleanly fast-forwarded. Isolated Track C
+worktree D:/cq/c13/c9 now owns implementation. Original regression82157 terminated1:
+4executed/0passed/4failed. Root verified stable pins and clean-base producer identity.
+Two cases reproduce the existing unresolved-prefix ordering defect; two restart cases fail
+an honestly labelled new-API scaffold. No GREEN, component or final review is claimed.
+[Commands, distinction and preserved evidence](reviews/2026-11-25-cli-outbox-recovery.md).
+Native control remains stopped and qualified2159c2b unchanged. Whole C9 remains open.
+
+## C9 first full component fails; required source findings under repair
+
+Frozen full Hooks original89595 terminated1:377executed/376passed/1failed/0unexecuted.
+Root reconciled all identities and unchanged55source/47binary/Relate pins; executed binaries
+and all raw evidence are preserved. The existing Proposer case fails at its first FixtureApi
+Read pair; underlying cause remains unconfirmed. Independent audits also require whole-journal
+revalidation across sink waits (high) and rejection of foreign-workspace canonical snapshots
+before any send (P2). The author now owns one bounded reproduction/fix batch. No increment,
+whole C9 or release acceptance; current Windows qualification2159c2b remains historical and
+unchanged. [Failure and required dispositions](reviews/2026-11-25-cli-outbox-recovery.md).
 
 ## Latest qualification: terminal evidence
 
