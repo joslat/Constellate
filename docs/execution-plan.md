@@ -6,7 +6,7 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**25 November H13 clean b8be084: Windows qualification and both final reviews accepted; publication next.**
+**25 November H13 accepted and published: Windows qualification and both reviews pass.**
 Original full command exits0 after all12stages:11suites2,888passed/0failed/0unexecuted,
 qualification13/helper102/nativefailure21 checks. Both634-file inventories match the
 manifest and all310build/7public inputs;9reviewedpins and final cleanHEAD are unchanged.
@@ -17,8 +17,11 @@ and2reviewed metadata changes, no unexpected delta or runtime/project/public sou
 Qualification JSON SHA2561FF03BD79989055F47FE3D6A8B9A1B91B0BB3BB1E973FB1146448CA2BAA8F2A1.
 The838,202,590-byte private archive fully rehashes2,068sourcefiles+inventory,0reparse; all
 originals retained. Both independent final artifact reviews accept with no required source/artifact findings;
-mechanical stale status fields are corrected. Normal publication and guarded original-checkout
-fast-forward are next. New Linux full/kit, macOS/B7, human/freeze/rights/release remain open.
+mechanical stale status fields are corrected. Normal main pushf4077a4..ccbe7aa read back;
+original checkout fast-forwarded cleanly after17target-path/blob/flag/alias/collision guards.
+All310qualifiedbuild/9reviewedsource-testpins unchanged after record commit. H13 is closed;
+H14 plans one next evidence-backed notice omission with both plan reviews before code.
+New Linux full/kit, macOS/B7, human/freeze/rights/release remain open.
 ReleaseReady=false; original94 failed evidence remains preserved. See
 [current qualification](reviews/2026-11-25-cli-notice-preservation.md).
 

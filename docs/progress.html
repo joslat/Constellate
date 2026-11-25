@@ -38,11 +38,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "9deb405d8f9ae1e6fe1b0649825cc1423420818a007c8e6a87fd0797a35deaf1",
-  "updatedAt": "2026-11-25T09:45:15.2477285+00:00",
+  "sourceFingerprint": "15ba667131675d51d4760bf9ce64f438f909a6fa36dbdb95f986d139ae5032b5",
+  "updatedAt": "2026-11-25T09:49:08.7469746+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Windows qualification accepted; reviewed publication is next.",
-  "summary": "Both independent final reviews accepted the clean b8be084 Windows qualification: 2,888 tests and all 12 stages passed. Both kits preserve the exact CLI notice; all archive bytes are checked. Reviewed publication is next. New Linux full/kit, macOS, human, freeze and release gates remain open.",
+  "headline": "Windows qualification accepted and published.",
+  "summary": "H13 is accepted and published through ccbe7aa: 2,888 tests and all 12 Windows stages passed, both exact-notice checks and independent reviews accepted, and the archive fully verified. The original checkout safely fast-forwarded and is clean. Next: plan one bounded notice follow-up. Actual Linux/Mac/human/freeze/rights gates remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -180,9 +180,9 @@
   ],
   "next": [
     {
-      "task": "H13",
-      "title": "Publish reviewed Windows H13 qualification",
-      "reason": "Both final reviews accepted the source and actual Windows artifacts. Publish under standing authority, verify remote main, and update the original checkout only through guarded clean fast-forward. No new Linux full/kit or release acceptance."
+      "task": "H14",
+      "title": "Plan one bounded notice follow-up",
+      "reason": "H13 is accepted and published. Select the next actionable retained notice omission, record bounded scope and independent planning reviews before implementation. Preserve the RC profile and every actual platform, human, freeze and rights gate."
     },
     {
       "task": "B7",
@@ -1598,8 +1598,8 @@
         {
           "id": "H13",
           "title": "Retain versioned CLI license in replay kits",
-          "status": "review",
-          "detail": "Both independent source/component and final artifact reviews accepted the bounded repair. Clean native Windows qualification passed 2,888 tests and all 12 stages; both 634-file kits pass six exact-notice checks, with fully checked archive. Reviewed publication is pending. No new Linux full/kit or release clearance.",
+          "status": "done",
+          "detail": "Accepted and published through ccbe7aa after both independent source/component and final artifact reviews. Clean native Windows qualification: 2,888 passed, all 12 stages exited 0; both 634-file kits pass six exact-notice checks and the 2,068-file archive is verified. Original checkout safely fast-forwarded cleanly. No new Linux full/kit, macOS, human, freeze or rights clearance.",
           "phase": "release",
           "evidence": [
             "tracks/H-cli-notice-preservation.md",
@@ -1610,11 +1610,30 @@
             "H12"
           ],
           "requiresGate": "presence"
+        },
+        {
+          "id": "H14",
+          "title": "Plan the next bounded notice repair",
+          "status": "planned",
+          "detail": "Follow accepted H13 with one evidence-backed notice omission selected from the retained H12 audit and current qualified kit. Establish exact source/version/provenance and separate correctness/design plan reviews before implementation. No wider rights clearance or RC feature change.",
+          "phase": "release",
+          "evidence": [
+            "reviews/2026-11-25-payload-notice-audit.md",
+            "reviews/2026-11-25-cli-notice-preservation.md"
+          ],
+          "dependsOn": [
+            "H13"
+          ],
+          "requiresGate": "presence"
         }
       ]
     }
   ],
   "activity": [
+    {
+      "title": "25 November: reviewed source published and original checkout updated",
+      "detail": "Normal main push f4077a4 to ccbe7aa verified by remote readback. Original checkout main fast-forwarded cleanly after 17 path/blob/flag/alias/untracked-collision guards. All 310 qualified build inputs and nine source/test hashes remain unchanged; user edits and failed evidence were not overwritten."
+    },
     {
       "title": "25 November: Windows H13 qualification accepted",
       "detail": "Both final independent reviews accepted 2,888 linked passing tests, all 12 stages, both 634-file kits and exact CLI notice bindings. No required source/artifact findings. Reviewed publication is next; actual Linux/Mac/human/freeze/rights gates remain open."
@@ -5290,9 +5309,9 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "H13 · reviewed Windows qualification",
-    "title": "Publish the accepted qualification",
-    "summary": "Both independent final reviews accepted the clean b8be084 Windows qualification: 2,888 tests and all 12 stages passed. Both kits preserve the exact CLI notice; all archive bytes are checked. Reviewed publication is next. New Linux full/kit, macOS, human, freeze and release gates remain open.",
+    "scope": "H13 · accepted and published",
+    "title": "Windows qualification complete",
+    "summary": "H13 is accepted and published through ccbe7aa: 2,888 tests and all 12 Windows stages passed, both exact-notice checks and independent reviews accepted, and the archive fully verified. The original checkout safely fast-forwarded and is clean. Next: plan one bounded notice follow-up. Actual Linux/Mac/human/freeze/rights gates remain open.",
     "steps": [
       {
         "id": "scope",
@@ -5381,8 +5400,8 @@
       {
         "id": "accept",
         "title": "Final evidence reviews and integration",
-        "status": "active",
-        "detail": "Both final independent reviews accepted the Windows source and artifacts with no required findings. The archive is fully checked. Normal publication and guarded original-checkout fast-forward are the remaining integration actions."
+        "status": "done",
+        "detail": "Both final reviews accepted with no required source/artifact findings. Normal main publication to ccbe7aa was read back, and the original checkout fast-forwarded cleanly after 17 target-path/blob/flag/alias/collision guards. All failed evidence is retained."
       }
     ],
     "evidence": [
@@ -5399,7 +5418,7 @@
       {
         "label": "Current clean native Windows run",
         "value": "2,888 passed · 11 of 11 suites",
-        "detail": "Original qualification exited 0 after all 12 stages. Full test identity, source, inventory, notice, replay and failure evidence reconciled. The complete archive is checked and both independent final reviews accepted. Normal publication remains pending."
+        "detail": "Original qualification exited 0 after all 12 stages. Full test identity, source, inventory, notice, replay and failure evidence reconciled. The complete archive is checked and both independent final reviews accepted. Reviewed source and records are published through ccbe7aa; the original checkout fast-forwarded cleanly."
       },
       {
         "label": "Affected native checks",

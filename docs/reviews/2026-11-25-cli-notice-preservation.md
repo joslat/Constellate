@@ -3,7 +3,8 @@
 25 November 2026. Current status: both independent correctness/design source, component and
 final artifact reviews accept the bounded H13 Windows increment with no required source or
 artifact findings. Clean b8be084 qualification passes2,888tests/all12stages; the full archive
-is independently checked. Reviewed publication is next. Original94e88f2 remains failed and
+is independently checked. Reviewed publication throughccbe7aa and guarded clean original
+checkout fast-forward are verified. Original94e88f2 remains failed and
 preserved. No new Linux full/kit, macOS, human, freeze or redistribution approval.
 
 ## Confirmed defect and bounded repair
@@ -306,3 +307,23 @@ manual/human, freeze, rights and release gates explicitly open. Both reviewers c
 as routine record refresh, requiring no new unchanged-code review round. Stamp/Check and
 diff--check validate the corrected records. H13 integration waits for normal publication;
 no source/executable/build/test input changes after qualifiedb8be084.
+
+## Reviewed publication and preserved original checkout
+
+At09:46:14UTC normal main fast-forward pushf4077a4..ccbe7aaadfaecb951c894712e0ed68d31aa44edd
+is read back exactly. The four-file acceptance record commit changes no qualified executable
+input: all310manifest build inputs and all9reviewed source/test pins match after commit.
+The qualified source remainsb8be084; later records do not relabel a new binary qualification.
+
+At09:47:45UTC the original main checkout safely fast-forwardsf4077a4..ccbe7aa and is clean.
+All17target paths are checked for actual original blob bytes, hidden Git flags, aliases and
+existing untracked/ignored collisions before merge--ff-only. No reset, stash, clean, force,
+user-edit overwrite, reference-project action or failed-evidence change occurs. Exact private
+publication/original-update receipts are retained outside Git. Both original failed Windows
+runs and all later counterexamples remain immutable evidence.
+
+This closes boundedH13: new qualified Windows kits preserve the exact CLI root license and
+refuse unprovable associations. H14 is planned to select one next actionable notice omission
+from retained evidence, with independent planning review before implementation. No new H13
+Linux full/kit, native macOS/B7, human/manual, feature freeze, full notice/rights, H10/H4/H5/H6/
+H7/H8 or whole release/submission acceptance is inferred. WSL is not invoked or restarted.
