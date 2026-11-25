@@ -6,6 +6,44 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**FullApp515/fullHooks301 and both source/component reviews pass; integratedfacd039.**
+C179437f and App47bea7a integrate with all5reviewed code hashes matching and all7pending
+local files preserved. Currentmain fetch still1d38139. No required correctness/design findings.
+The H14 qualification-unblocking amendment includes ONE production Hooks Read|Delete signal
+flag; futurepayload comparison must allow exactly that path/one-flag delta and must not claim
+all runtime/project/public source is unchanged. Protected App command/source pins, strictJSON,
+exactlivePID/birth/handle/settlement, permissions/recovery/newer-edits and humanapproval remain.
+Safeprivate diagnostics preserve futureexceptiontype/HResult; historical0dHookscauseunknown.
+See [accepted repair](reviews/2026-11-25-published-read-repair.md). Sealcurrentreporting/criteria,
+then onefreshcleanfullqualification and actualkit/notices/archive/finalreviews. Original0d
+failure and all earlier evidence remain archived; no newfull/model/nativeUI/humanacceptance.
+
+**Native published-read controls and fullHooks pass; fullApp/combined reviews pending.**
+App test-only3request reads: old1pass/1ERROR32DELETEfailure, new2/0; original2/0 and allcohort24/0.
+Production CliBridgeObserver BOTHsignals: old2pass/2ERROR32DELETEfailures, new4/0 with WRITE
+still refused; allobserver/composition22/0 and fullHooks301/0, exit0/empty stderr. Only one
+production read-sharing flag changes. LivePID/birth/retainedhandle/originalexit/CLI-before-stop,
+strictJSON/ACK and command/source/ACL protections remain intact. Safe8primitive observer
+phase/taskstatus/exceptiontype/HResult/cancellation fields are saved through the existingtrusted
+seam to private status; no messages/paths/credentials or fallback. Both independent reviews
+report no required source/focused findings; App515candidate is running before joint final
+acceptance/integration/newcleanfull. Historical Hooks exception/holder remains unconfirmed.
+
+**Original clean0d83079 run is terminal FAILED at test and fully archived.** All11linked
+suites2,890executed/2,887passed/3failed/0unexecuted; Store325passes. SDK/Relate/restore/build0,
+test1; no later helpers/kit/replay/failure stages. OriginalJSON SHA256
+BB7672D656077FB8A8F8BD81E08A25BC381C109E0498BDA4E5D1EC1A888B39FD.
+207-file archive21,428,035bytes, SHA256
+EAFDF7FB43E91E5C10CDE8B51EB01701C5933F9667954692D90694EC5D245744;
+every entry and original rehashed; originals retained. Actual head/status/17pins match.
+The outer coordinator conservativefalse flag is retained with an explicit literal-comparison
+bookkeeping disposition; raw facts and frozen source are independently verified unchanged.
+App511/2request-read exceptions and Hooks296/1unconfirmed composition remain unexplained
+historically. Both bounded native reproduction plans are accepted after archive; isolated
+Dtrack test-reader and Ctrack production-observer work starts now. No command/source pin,
+live ownership, ACL, recovery or newer-edit protection may be weakened. See
+[published-read plan](reviews/2026-11-25-published-read-diagnosis-plan.md).
+
 **H14 original failure preserved; native sharing repair and297affected checks pass.**
 All11suites/2,888linked executions reconcile to2,887passed/1failed/0unexecuted. Store325passes.
 Only Hooks synthetic-native ClaudeCode bridge-start read fails with a sharingIOException.
@@ -26,7 +64,11 @@ store/check correlation. This supersedes the former no-UI request for this scope
 No WSL/Docker restart, terminal/Codex/auth/security UI automation, global account changes or
 credit fallback. User selected Bitdeer with GLM. BITDEER_API_KEY environment name is present; no value is
 printed or recorded. Official Bitdeer Claude Code setup documents the Anthropic-compatible
-endpoint and GLM mapping; exact model and explicit scoped product route remain unverified. Human composer approval
+endpoint and GLM mapping; exact model and explicit scoped product route remain unverified. A single read-only official /v1/models request with the existing key returnedHTTP403;
+no retry or inference was made. Exact provider-specific cause and inference access remain
+unconfirmed; user access/enabled-model question is pending. Sanitized
+[provider preflight](acceptance/provider-preflight.json) is preserved. Windows qualification
+continues independently. Human composer approval
 is a real user action. H15 is planned after H14 repair/qualification; later human usability review
 follows the first working joint flow. No new dependent runtime starts now.
 
@@ -34,7 +76,11 @@ follows the first working joint flow. No new dependent runtime starts now.
 expected outcomes, empty JSON trace and screenshot slots, philosophy and short demo. No joint
 run or screenshot exists yet. Windows-control preflight fails before initialization (kernel-
 assets path missing after reset; alternative transport closed); that tooling issue is recorded
-without app acceptance. The report generator and acceptance files are covered by progress
+without app acceptance. Four additional small Claude/Copilot BYOK wiring briefs are recorded in
+[the smoke catalogue](acceptance/harness-smoke.cases.json), each with expected harness/app/
+native visual outcomes and required evidence. They remain planned; no broader support,
+implementation, runtime result or credit-route acceptance is inferred.
+The report generator and acceptance files are covered by progress
 freshness checks. Six manual safety regressions pass after independent findings on JSON
 embedding, false-acceptance claims, conditional actual-state messaging and private output. Additional external-template
 impersonation is refused by exact template fields and a canonical case/run input boundary.

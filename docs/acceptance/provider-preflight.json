@@ -1,0 +1,13 @@
+{
+  "observed_at_utc": "2026-11-25T12:12:02.871490+00:00",
+  "purpose": "Read-only provider catalogue for planned BYOK selection; not a harness or inference qualification",
+  "endpoint": "https://api-inference.bitdeer.ai/v1/models",
+  "method": "GET",
+  "model_inference_called": false,
+  "credential_value_recorded": false,
+  "provider_route_qualified": false,
+  "status": "unavailable",
+  "http_status": 403,
+  "error_class": "HTTPError",
+  "interpretation": "Catalogue request returned HTTP403. Cause and inference availability unconfirmed; do not infer an invalid key or a qualified model route."
+}

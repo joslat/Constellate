@@ -1,9 +1,12 @@
 # H14: conventional third-party notice preservation
 
-25 November 2026. Current status: both independent planning reviews accepted. The bounded
-candidate passes native Windows113helper/13qualification checks; both independent source/
-component reviews accept with no required findings. Fresh clean Windows qualification is active
-at exactreviewed d9f980b; no new full outcome or kit is yet claimed. No new full qualification, kit or other-platform/rights acceptance is claimed.
+25 November 2026. Notice helper113/qualification13 and both original notice source reviews pass.
+The d9f980b and0d83079 full failures are preserved/archived. Reviewed native published-read
+repairs now integrate atfacd039: fullApp515/fullHooks301 and both source/component reviews pass.
+This includes ONE production Hooks read-sharing flag, not a blanket product-source-unchanged
+patch; see [scope amendment and evidence](2026-11-25-published-read-repair.md).
+Fresh clean full qualification and actual kit/artifact review are next. No new kit/platform/
+rights or final release acceptance is claimed.
 
 ## Confirmed cause and bounded change
 
@@ -13,10 +16,10 @@ runtime10.0.15nuspec identities and exact78041/56748-byte notices, proves neithe
 in the immutable634-file H13 kit, and records0passed/2failed, exit1. All original evidence
 and source/cache/runtime bytes remain retained.
 
-Production changes only that regex alternation to include third-party-notices. Existing
+The initial notice-preservation change alters only that regex alternation to include third-party-notices. Existing
 suffix/case rules, recursive confined inventory, copying,1MB limit, package/version paths,
 manifest hashing and unresolved-review semantics are reused. No new resolver, package or
-product C# change, contract amendment, runtime rewrite, README edit or reference-project action.
+product C# change in that initial notice patch, contract amendment, runtime rewrite, README edit or reference-project action. The later reviewed one-flag Hooks amendment above is separately accounted for.
 
 ## Regression and native component evidence
 

@@ -14,7 +14,7 @@
   "scope": {
     "platform": "native Windows",
     "data": "New owned CheckpointLab workspace with 24 rows and real deliberately faulty importer behaviour",
-    "harness": "One selected actual Claude Code or Copilot BYOK route; provider/model pending",
+    "harness": "Claude Code selected for Bitdeer/GLM BYOK; exact model, access and scoped product route remain unqualified",
     "no_mocks": true,
     "synthetic_or_replayed_events_allowed_as_acceptance": false,
     "native_ui_authorized_by_user": "2026-11-25",

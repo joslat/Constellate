@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "status": "planned_not_executed",
+  "title": "Small real harness wiring checks",
+  "scope": "Follow-up/prerequisite briefs only. No harness support implementation or test run is claimed.",
+  "provider_plan": {
+    "provider": "Bitdeer",
+    "model_family": "GLM",
+    "exact_model_id": null,
+    "credential_source": "BITDEER_API_KEY environment variable; never include its value",
+    "copilot_credits_allowed": false,
+    "implicit_fallback_allowed": false
+  },
+  "rules": [
+    "No synthetic CLI, mocked host/store, replayed events or controller-created delivery/file/check events can satisfy these cases.",
+    "Use an owned real workspace, actual trusted product session launch, real Relate/Mind host and native Constellate app.",
+    "Stop at any human composer approval. Never approve on the human's behalf.",
+    "Inspect actual generated source before running it. Restrict file changes and tests to the owned fixture; preserve every original run and newer user edit.",
+    "Log requested and reported provider/model separately. Missing observations remain not reported; stop rather than use Copilot credits.",
+    "Copilot cases remain planned until its installed custom-provider route and Constellate attachment are actually verified. Configuration alone is not attachment.",
+    "Actual screenshots must show the returned owned native app window and be correlated with the same run/session/receipt; an HTML or headless scene render is not a substitute."
+  ],
+  "common_run_record": {
+    "run_id": null,
+    "source_revision": null,
+    "started_at_utc": null,
+    "finished_at_utc": null,
+    "provider": null,
+    "requested_model": null,
+    "reported_model": null,
+    "case_results": [],
+    "artifact_inventory": [],
+    "screenshots": [],
+    "issues": [],
+    "accepted": false
+  },
+  "cases": [
+    {
+      "id": "SM01",
+      "title": "Claude Code reads one real shared rule",
+      "status": "planned",
+      "harness": "Claude Code",
+      "depends_on": [
+        "H14 qualification accepted",
+        "Bitdeer/GLM scoped route verified",
+        "Native control healthy"
+      ],
+      "task": "Read the specified actual decision with Constellate read_decision and report its revision identifier. Make no file or rule changes.",
+      "steps": [
+        "Capture the actual initial app state and current rule revision.",
+        "Launch one private read-authority session through the product using the explicit Bitdeer route.",
+        "Record the native call/result and canonical delivery receipt.",
+        "Select that same session and delivered revision in the native app.",
+        "Close and positively join the owned original processes; seal hashes."
+      ],
+      "expected": {
+        "harness": [
+          "One actual successful read_decision call; model response revision matches its actual returned packet.",
+          "Requested/reported model and Bitdeer request/usage observations recorded when available; no first-party or Copilot-credit fallback."
+        ],
+        "app": [
+          "One actually attached session, one delivery/packet and the actual revision are correlated by native and canonical identifiers.",
+          "No file/check/rule-approval event is invented; missing token or file information remains not reported."
+        ],
+        "visual": [
+          "Session selection identifies the current delivered revision and its actual source.",
+          "No fabricated file, passed check, token count or approval appears."
+        ]
+      },
+      "required_evidence": [
+        "Private scoped-launch configuration without secrets",
+        "Native JSONL call/result references and immutable canonical before/after receipt references",
+        "Packet/revision/session identifiers and source hashes",
+        "Actual selected-session and rule native screenshots",
+        "Owned process identity/exit observations"
+      ]
+    },
+    {
+      "id": "SM02",
+      "title": "Claude Code writes and checks a tiny real artifact",
+      "status": "planned",
+      "harness": "Claude Code",
+      "depends_on": [
+        "SM01 passed"
+      ],
+      "task": "In the owned three-row fixture, implement the small row-count task using its actual shared rule, then run the provided independent behaviour check.",
+      "steps": [
+        "Initialize a fresh owned fixture through the real product and hash the initial files/sentinel.",
+        "Launch the actual coding session; require it to read the relevant rule.",
+        "Observe its real file write, inspect source, and run the actual three-row behaviour check.",
+        "Select the artifact and check in the app; capture their observed path back to the delivered rule.",
+        "Close/join owned processes and compare the protected sentinel and original workspace hashes."
+      ],
+      "expected": {
+        "harness": [
+          "Actual model uses the received rule and writes the permitted fixture file.",
+          "Real check output reports three rows; the model's claim alone is insufficient."
+        ],
+        "app": [
+          "Observed file version digest equals the bytes checked; canonical check receipt points to that exact artifact.",
+          "The consumed packet/revision links to this session; original and protected files remain unchanged."
+        ],
+        "visual": [
+          "File and check are selectable and show the same actual result.",
+          "Provenance highlights the consumed revision; unsupported observer information stays not reported."
+        ]
+      },
+      "required_evidence": [
+        "Initial/final fixture and sentinel hashes",
+        "Native tool/write/run event references",
+        "Independent check stdout/stderr/exit and canonical check receipt",
+        "Actual artifact/check/provenance native screenshots",
+        "Issue record for any missing attachment/file/check wiring"
+      ]
+    },
+    {
+      "id": "SM03",
+      "title": "Copilot BYOK reads one real shared rule",
+      "status": "planned_optional_after_core",
+      "harness": "GitHub Copilot with custom Bitdeer provider",
+      "depends_on": [
+        "joint-windows-01 core accepted",
+        "Installed Copilot custom-provider and no-credit route verified",
+        "Real Constellate Copilot attachment available"
+      ],
+      "task": "Read the specified actual decision using Constellate and report only its revision identifier.",
+      "steps": [
+        "Verify the installed custom-provider documentation/configuration and positively bind Bitdeer before any inference.",
+        "Launch a fresh trusted private session; preserve the native run identity.",
+        "Read the real rule once and correlate the native call/result with the canonical receipt.",
+        "Select the same session/revision in Constellate and capture actual native views.",
+        "Seal the result and any unsupported-capability evidence; do not promote an unavailable route to support."
+      ],
+      "expected": {
+        "harness": [
+          "Actual installed Copilot run uses the selected Bitdeer GLM route and has no model fallback to Copilot credits.",
+          "Native session/tool call reports the real packet/revision."
+        ],
+        "app": [
+          "Trusted attachment and actual receipt establish that the session received this revision.",
+          "Any unavailable observer capability is labelled not reported and recorded as a gap."
+        ],
+        "visual": [
+          "Copilot session/harness is distinguished from Claude Code with truthful source labels.",
+          "Its actual rule delivery is selectable; no configuration-only success badge."
+        ]
+      },
+      "required_evidence": [
+        "Installed version and official custom-provider support reference",
+        "Secret-free explicit provider/model configuration and observed route/request identifiers",
+        "Native/canonical session/call/packet/revision correlation",
+        "Actual native app selected-session/rule screenshots",
+        "Credit-route guarantees and any unreported billing observations kept distinct"
+      ]
+    },
+    {
+      "id": "SM04",
+      "title": "Copilot performs the same tiny artifact task",
+      "status": "planned_optional_after_core",
+      "harness": "GitHub Copilot with custom Bitdeer provider",
+      "depends_on": [
+        "SM03 passed",
+        "SM02 independent task/check definition preserved"
+      ],
+      "task": "Perform the same small row-count task in a fresh owned fixture using the current real shared rule.",
+      "steps": [
+        "Create a fresh real workspace; preserve the earlier Claude fixture and all evidence read-only.",
+        "Launch the actual private Copilot BYOK coding session with the task identifier and ordinary task description; do not supply the answer or revision words.",
+        "Observe the actual rule read and file version; inspect source and run the same independent behaviour check.",
+        "Select its artifact/check path in the app and compare observed capabilities with SM02.",
+        "Close/join owned originals and seal actual results, screenshots and gaps."
+      ],
+      "expected": {
+        "harness": [
+          "Fresh actual run reads current shared context and writes the allowed fixture file.",
+          "Actual check passes against the inspected bytes; route remains Bitdeer with no credit fallback."
+        ],
+        "app": [
+          "Session-specific packet/file/check receipt chain is real and differs from the preserved Claude session.",
+          "Missing file observer or SDK wiring fails this case; no controller injection repairs the evidence."
+        ],
+        "visual": [
+          "Correct harness/session is selected, with readable result and provenance to the delivered rule.",
+          "Visual criticism compares actual matched views, not generated screenshots."
+        ]
+      },
+      "required_evidence": [
+        "Actual task/prompt reference and secret-free route record",
+        "Initial/final source digests and independent behaviour-check results",
+        "Native/canonical packet/artifact/check linkage",
+        "Actual matched session/artifact/check screenshots",
+        "Evidence-linked visual review and issue dispositions"
+      ]
+    }
+  ],
+  "assessment": {
+    "automation": "Assess reliability and suitable selectors only after the first real run. No guessed coordinates or fake expected screenshots.",
+    "visual_criticism": [
+      "Evidence correctness",
+      "Readable session roles and current selection",
+      "Rule/revision/source clarity",
+      "Control feedback and visible errors",
+      "Navigation steps and avoidable friction"
+    ],
+    "next": "Fix observed wiring defects before broadening the matrix. Human usability/redesign review follows a working basic workflow."
+  }
+}

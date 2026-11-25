@@ -28,3 +28,14 @@ compatible endpoint; exact model availability and product launcher wiring are no
 See the official reference in the case JSON. No inference call has been made.
 User usability/design review follows the first working joint flow. Full release/platform/freeze
 requirements are separate and remain visible in the case.
+
+[Small harness scenarios](harness-smoke.cases.json) record four planned real wiring checks:
+Claude Code read-only and tiny artifact/check runs, followed by gated Copilot BYOK equivalents.
+Each separates expected harness, app and visual outcomes and required actual evidence. These
+are briefs, not implemented runners or passed tests; Copilot custom-provider/attachment support
+must be verified before any call. The first core joint run and its human approval remain primary.
+
+The [read-only provider preflight](provider-preflight.json) returned HTTP403 from the official
+models endpoint. No inference or retry occurred; exact permissions/balance/inference availability
+remain unconfirmed. User access/enabled-model-ID information is pending. This does not affect
+the existing clean native qualification, which launches no model.

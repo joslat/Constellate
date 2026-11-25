@@ -2,7 +2,7 @@
   "schema_version": 1,
   "is_template": true,
   "case_id": "joint-windows-01",
-  "case_sha256": "DA5DBF9C43113BC48CD8BE0DA96A81BFAE3D5113495F4E8B955CCA78E1B455A5",
+  "case_sha256": "621AAAC7442DB3D2DE300785DB2E320FD8EC9D4035D51FCB5FCC35DA3E04BAD4",
   "run_id": null,
   "status": "not_started",
   "started_at_utc": null,
@@ -18,8 +18,8 @@
   "no_mocks_verified": false,
   "accepted": false,
   "prerequisites_pending": [
-    "Engineering repair/qualification",
-    "Bitdeer/GLM exact model and scoped route verification",
+    "New clean full qualification after reviewed reader repairs",
+    "Bitdeer catalogue HTTP403/access and exact GLM scoped-route verification",
     "Windows control runtime restored"
   ],
   "steps": [

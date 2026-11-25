@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "52b7dbaedc015aeca81acebb3b8b80acdaa44dbdd103b618762b9d43e0b65e97",
-  "updatedAt": "2026-11-25T11:44:14.9214070+00:00",
+  "sourceFingerprint": "07b49d4d79af413036c5b0143b08d14df696ca136a5b1d6c76d3b79daa92c80a",
+  "updatedAt": "2026-11-25T13:19:17.1804563+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Bridge sharing checks pass; real acceptance criteria and manual prepared.",
-  "summary": "Original d9f980b failure and every earlier run remain preserved. A controlled native DELETE-sharing regression reproduced ERROR32; the test-helper-only flag change passes both controls, the original3 bridge cases and all297 Hooks tests. Both independent reviews accept; integrated0e48dbb awaits new clean full qualification. The real joint case/manual is prepared; no live run, model call or native app screenshots yet. Bitdeer/GLM was selected; exact model/product route and Windows control readiness remain pending; WSL stays unused.",
+  "headline": "App515/Hooks301 and both reviews pass; integrated source awaits clean qualification.",
+  "summary": "Both complete components pass (App515,Hooks301) and independent correctness/design reviews accept with no required findings. Five reviewed files integrated atfacd039 with local changes preserved. One production Hooks Read|Delete signal flag plus bounded App test reader/native controls/private diagnostics; command/source/ACL/ownership guards unchanged. Original0d2887/3 and every earlier failure remain archived. Seal reporting/criteria, then one fresh clean full qualification; actual kit/notice/archive review still pending. No real-model/native-app/human acceptance; Bitdeer403/control issues separate.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -143,8 +143,8 @@
   "next": [
     {
       "task": "H14",
-      "title": "Review and clean-qualify the bounded sharing repair",
-      "reason": "Native RED/2GREEN/original3/full297 checks pass. Preserve historical holder uncertainty and all failed evidence; integrate after both reviews, then use a fresh clean checkout for one full run. H15 remains planned."
+      "title": "Seal and qualify the reviewed integrated source",
+      "reason": "Affectedcomponents515/301andbothreviews pass. Commit currentrecords, clonecleanlatest, rerunshort-path/non-elevatedprerequisites, thenoriginalfullcommandonce. CompareactualpayloadallowingONLYreviewedproductionHooksdelta; H15actualworkflowstaysplanned."
     },
     {
       "task": "B7",
@@ -1577,12 +1577,13 @@
           "id": "H14",
           "title": "Preserve conventional third-party notice filenames",
           "status": "active",
-          "detail": "Original full d9f980b failure and94-file archive preserved. Controlled sharing RED proves old-reader ERROR32; test-helper Read|Delete fix passes2controls/3originalbridge/297Hooks. Both independent reviews accept; source integrated0e48dbb. Fresh clean full qualification next. Historical holder unknown; no H14 kit yet.",
+          "detail": "FullApp515/fullHooks301 and both independent correctness/design reviews accept. C179+App47 integratefacd039 preservinglocalfiles/fivecodehashes. H14explicitlyaddsoneproductionHooksmetadatareadflag; protectedcommand/source/ACL/ownershipunchanged. Sealcleanreportingandrunfreshfullonce; allfailedarchivesretained. No actualnewkit/wholeacceptance.",
           "phase": "release",
           "evidence": [
             "tracks/H-third-party-notices.md",
             "reviews/2026-11-25-third-party-notice-plan.md",
-            "reviews/2026-11-25-third-party-notice-preservation.md"
+            "reviews/2026-11-25-third-party-notice-preservation.md",
+            "reviews/2026-11-25-published-read-repair.md"
           ],
           "dependsOn": [
             "H13"
@@ -1593,13 +1594,15 @@
           "id": "H15",
           "title": "First real joint harness / shared-mind / native-app acceptance",
           "status": "planned",
-          "detail": "User-authorized no-mock case: real selected BYOK harness, actual Relate/Mind host, files/checks, human composer approval, native screenshots and evidence-linked visual criticism. Criteria/manual/empty trace are prepared. Execute only after H14 repair/qualification and Bitdeer/GLM scoped-route and control readiness; later human usability review and whole release gates stay separate. Manual is an unverified evidence viewer, not a sign-off gate; unsafe HTML embedding/privacy/false-acceptance findings fixed with6passing safety regressions. Actual native visual execution remains blocked by control initialization.",
+          "detail": "User-authorized no-mock case: real selected BYOK harness, actual Relate/Mind host, files/checks, human composer approval, native screenshots and evidence-linked visual criticism. Criteria/manual/empty trace are prepared. Execute only after H14 repair/qualification and Bitdeer/GLM scoped-route and control readiness; later human usability review and whole release gates stay separate. Manual is an unverified evidence viewer, not a sign-off gate; unsafe HTML embedding/privacy/false-acceptance findings fixed with6passing safety regressions. Actual native visual execution remains blocked by control initialization. Four small real Claude/Copilot BYOK scenario briefs now record expected harness/app/visual outcomes. No runner implementation, Copilot support or actual result is claimed. Existing-key GET /v1/models returnedHTTP403; cause/inference availability unconfirmed, no retry/inference. User asked to check access and enabled GLM ID. Native control remains unavailable.",
           "phase": "release",
           "evidence": [
             "acceptance/index.html",
             "acceptance/joint-workflow.case.json",
             "acceptance/joint-workflow.trace-template.json",
-            "reviews/2026-11-25-bridge-record-read-sharing-plan.md"
+            "reviews/2026-11-25-bridge-record-read-sharing-plan.md",
+            "acceptance/harness-smoke.cases.json",
+            "acceptance/provider-preflight.json"
           ],
           "dependsOn": [
             "H14",
@@ -1614,6 +1617,46 @@
     }
   ],
   "activity": [
+    {
+      "title": "App515/Hooks301 and both final source reviews accepted; guarded integration complete",
+      "detail": "No requiredfindings. C179437f+App47bea7a ->facd039; five reviewed hashes match/all7localreportingfiles preserved. Mainfetched1d38139. NarrowproductionHooksamendment explicit; freshcleanfull/artifacts stillrequired."
+    },
+    {
+      "title": "Bounded native controls and fullHooks pass",
+      "detail": "Production signal reader old2/2exactDELETE32 ->4/0, WRITErefusal preserved; focused22/0/fullHooks301/0. App testreader old1/1exact32 ->2/0, original2/0, allcohort24/0. Safe primitive private observer diagnostics added; no rawmessages/paths/credentials or ownershipfallback. FullApp515candidate stillrunning."
+    },
+    {
+      "title": "Original0d83079 failed run fully reconciled and archived",
+      "detail": "11suites2890executed/2887passed/3failed/0unexecuted; Store325passes. JSONBB7672D6...888B39FD;207-file21,428,035-byte archive EAFDF7FB...5D245744 fully rehashed. All originals retained, no later stages. Native App/production-observer proof may now start."
+    },
+    {
+      "title": "Ten suites complete; three failures observed",
+      "detail": "App511/2 and Hooks296/1; other completed suites pass,Store pending. Hooks captureBridge=null/sourcefalse has no exactexception, not a confirmed sharing cause.64private controlled-run files rehashed; App requests already fixture-cleaned. Bounded plans accepted; no implementation/rerun before originalarchive."
+    },
+    {
+      "title": "App511/2 observed; other current suites continue",
+      "detail": "Two sharing IOexceptions read01-start.request.json and06-run-fixed.request.json in LiveCohortTests. Completed five suites1237pass/2fail/0unexecuted. Exact AppTRX copied and rehashed57DCE373...E4836F9B. No production cause inferred, no source edits/retry/new full; independent bounded diagnosis underway."
+    },
+    {
+      "title": "Read-only Bitdeer catalogue request returnedHTTP403",
+      "detail": "Official models endpoint queried once with the existing local key; no key value/body recorded, no inference/harness run or retry. Permission/balance cause remains unconfirmed. Sanitized preflight retained; user access/model-ID question pending. Windows qualification unaffected."
+    },
+    {
+      "title": "First current solution suite passes61/0/0",
+      "detail": "CheckpointLab completed61passed,0failed,0unexecuted. Full test invocation continues; no overall solution/kit acceptance yet."
+    },
+    {
+      "title": "Four small real harness scenario briefs recorded",
+      "detail": "JSON defines Claude rule-read and tiny actual artifact/check runs plus gated Copilot BYOK equivalents. Expected harness/app/native visuals and evidence listed separately. Planned only; no model/GUI run or support claim."
+    },
+    {
+      "title": "Current clean build passed; solution tests active",
+      "detail": "0d83079 native build exit0,8m46.95s,0warnings/0errors,empty stderr.90completed component/manual-tooling evidence files copied+rehashed,1,324,967bytes; originals retained. No app/model/WSL run."
+    },
+    {
+      "title": "Clean0d83079 full qualification started once",
+      "detail": "Independent Z source, verified bundle86C43B61...FBC0DBC,17pins, normal shell and two-location Git/symlink/durable checks passed. Current sdk/relate/restore0; build running. No original evidence overwritten."
+    },
     {
       "title": "Bitdeer / GLM selected; no model call yet",
       "detail": "Existing BITDEER_API_KEY environment name present; no value exposed. Official Claude Code setup supports the route. Exact model and explicit product-launch BYOK wiring remain unverified; no credit fallback."
@@ -5337,102 +5380,133 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "H14 · bridge-observer repair",
-    "title": "Native sharing proof and affected checks passed",
-    "summary": "Original d9f980b failure and every earlier run remain preserved. A controlled native DELETE-sharing regression reproduced ERROR32; the test-helper-only flag change passes both controls, the original3 bridge cases and all297 Hooks tests. Both independent reviews accept; integrated0e48dbb awaits new clean full qualification. The real joint case/manual is prepared; no live run, model call or native app screenshots yet. Bitdeer/GLM was selected; exact model/product route and Windows control readiness remain pending; WSL stays unused.",
+    "scope": "H14 · fresh qualification after reviewed reader repairs",
+    "title": "Integrated reviewed source; seal clean candidate",
+    "summary": "Both complete components pass (App515,Hooks301) and independent correctness/design reviews accept with no required findings. Five reviewed files integrated atfacd039 with local changes preserved. One production Hooks Read|Delete signal flag plus bounded App test reader/native controls/private diagnostics; command/source/ACL/ownership guards unchanged. Original0d2887/3 and every earlier failure remain archived. Seal reporting/criteria, then one fresh clean full qualification; actual kit/notice/archive review still pending. No real-model/native-app/human acceptance; Bitdeer403/control issues separate.",
     "steps": [
       {
-        "id": "red",
-        "title": "Confirm original omission",
+        "id": "preserve",
+        "title": "Preserve original failed qualifications",
         "status": "done",
-        "detail": "Actual original zero passed/two failed and intended helper regression RED retained; original cache/kit/source bytes unchanged."
+        "detail": "Original0d all11/2890executed/2887pass/3fail/0unexecuted sealed in207-file archive; every byte rehashed. All prior originals retained."
       },
       {
-        "id": "plan",
-        "title": "Bound scope and independent plan reviews",
+        "id": "red",
+        "title": "Prove native publication/read compatibility",
         "status": "done",
-        "detail": "Both planning reviewers accepted only the conventional filename-stem extension with existing guards."
+        "detail": "App oldreader1/1ERROR32; actual productionobserver2/2ERROR32 acrossbothsignalreads; activeWRITE controls preserved."
       },
       {
         "id": "fix",
-        "title": "Implement and run focused checks",
+        "title": "Apply bounded metadata read sharing",
         "status": "done",
-        "detail": "One production regex stem plus meaningful regressions; native Windows 113 helper and 13 qualification checks passed."
+        "detail": "One production Hooks flag + threeAppTESTreads. Allsecurity/ownership/JSON/permission/recovery/newer-edit guards preserved; no retry/delay/fallback."
       },
       {
-        "id": "review",
-        "title": "Independent source/component reviews",
+        "id": "components",
+        "title": "Focused and full affected components",
         "status": "done",
-        "detail": "Both reviewers accepted exact code and native evidence, all eight notice associations and 16 raw notice/nuspec snapshots. No required findings."
+        "detail": "Appnative2/original2/cohort24/full515pass; Cnative4/observer+composition22/fullHooks301pass. Successfulexits0/empty stderr; allsourcepinsunchanged."
+      },
+      {
+        "id": "reviews",
+        "title": "Independent correctness and design reviews",
+        "status": "done",
+        "detail": "Both complete source/component reviews accept no requiredfindings; originalhistoricalcausesremainunconfirmed."
+      },
+      {
+        "id": "integrate",
+        "title": "Guarded code integration",
+        "status": "done",
+        "detail": "C179437f+App47bea7a ->facd039; five reviewed codehashes match and all7local reportingfiles preserved. Mainfetchstill1d38139."
+      },
+      {
+        "id": "seal",
+        "title": "Seal reporting and clean source",
+        "status": "active",
+        "detail": "Record narrowproductionamendment; keep plannedactualacceptance truthfullyunrun. Commit reviewed report/code source before independent clone."
       },
       {
         "id": "preflight",
-        "title": "Fresh clean shell prerequisites",
-        "status": "done",
-        "detail": "Clean independent d9f980b clone, nine reviewed hashes, short TEMP/TMP and normal NoProfile Git/symlink/durable-file checks passed. Original invocation 1 at 10:18:28 UTC."
-      },
-      {
-        "id": "restore",
-        "title": "SDK, Relate and restore",
-        "status": "done",
-        "detail": "Actual SDK, pinned Relate and restore stages exited 0."
+        "title": "Fresh normal-shell prerequisites",
+        "status": "planned",
+        "detail": "Short checkout/TEMP/TMP, non-elevated NoProfile Git/symlink/durable probes and all reviewed source hashes."
       },
       {
         "id": "build",
-        "title": "Clean solution build",
-        "status": "done",
-        "detail": "Build exited 0 in 3 min 55.80 sec, with zero warnings and zero errors."
+        "title": "SDK / Relate / restore / build",
+        "status": "planned",
+        "detail": "Newfullrunner must record its own actual stage exits."
       },
       {
         "id": "solution",
-        "title": "Complete solution tests",
-        "status": "blocked",
-        "detail": "Original terminal test stage exit1: 2,887 passed, one Hooks sharing failure, zero unexecuted across all eleven suites. Store325 passes; later kit stages did not run."
-      },
-      {
-        "id": "bridge-repair",
-        "title": "Bounded bridge-observer sharing repair",
-        "status": "active",
-        "detail": "Controlled old reader1pass/1ERROR32failure; Read|Delete test-helper reader2/0, original bridge3/0, fullHooks297/0. WRITE holder still refused; exact live PID/creation/handle/exit retained. Both independent reviews accept; integrated0e48dbb before fresh full qualification; original historical holder unknown."
+        "title": "Full linked solution qualification",
+        "status": "planned",
+        "detail": "All11unique current suites/individual outcomes/counters must pass. No reuse of failed0d ascurrentacceptance."
       },
       {
         "id": "tooling",
         "title": "Qualification and helper checks",
         "status": "planned",
-        "detail": "The full runner must record its own qualification and helper stages after the solution stage."
+        "detail": "Actual newnative qualification/helper regressions aftersolutionpass."
       },
       {
         "id": "kit",
-        "title": "Build the native replay kit",
+        "title": "Native kit / notice inventories",
         "status": "planned",
-        "detail": "Eight candidate notice additions imply an expected 642-file kit. Actual publish, inventory, exact bytes and all associations remain unverified."
+        "detail": "Expected8newnoticeassociations/642files remain expectation untilactualpublish/inventory/hash/package-binding comparison."
       },
       {
         "id": "replay",
-        "title": "Relocate and verify both replays",
+        "title": "Relocation / both replay witnesses",
         "status": "planned",
-        "detail": "Whole-copy hashes, authored and recorded origins, all 24 rows, exact words, stale/provenance witnesses and child closure."
+        "detail": "Original+relocated bytes,24rows/exactwords/staleholders/provenance/closure; no GUI/model claim."
       },
       {
-        "id": "failures",
-        "title": "Native failure and final source checks",
+        "id": "negative",
+        "title": "Failure / nonpromotion / unchanged source",
         "status": "planned",
-        "detail": "Actual failure/nonpromotion evidence and final unchanged clean source identity."
+        "detail": "Actual native negative fixtures and final frozen cleanHEAD/sourcehashes."
       },
       {
-        "id": "artifacts",
-        "title": "Notice and archive evidence",
+        "id": "archive",
+        "title": "Archive and final artifact reviews",
         "status": "planned",
-        "detail": "Every actual added notice, all prior payload files and CLI notice protections; full evidence archive and rehash."
+        "detail": "Rehash allfiles/originals; both final reviewers accept actualsource/kit/notices/delta. ExactoneproductionHooksdelta accounted for."
       },
       {
-        "id": "integrate",
-        "title": "Final reviews and safe publication",
+        "id": "publish",
+        "title": "Reviewed publication and original-checkout update",
         "status": "planned",
-        "detail": "Both final artifact reviews before normal main publication and guarded clean original-checkout fast-forward."
+        "detail": "Normal approvedmainpush and guarded cleanfastforward onlyafterallactualchecks/artifactreviews pass."
       }
     ],
     "evidence": [
+      {
+        "label": "Reviewed combined component exit gate",
+        "value": "App515 + Hooks301 passed",
+        "detail": "Both complete independent reviews accept no requiredfindings. Integrated5sourcehashes atfacd039; oneproductionHooksflag explicitlyamended. No newfull/kit/model/UI/human acceptance."
+      },
+      {
+        "label": "Production observer native + component proof",
+        "value": "4controls + 22focused + 301Hooks pass",
+        "detail": "Old reader2pass/2ERROR32fails underDELETE atstart/completion; Read|Delete now4/0 and WRITE stillrefused. StrictJSON/livePID/birth/handle/CLIsettlement/noearlystop/exit/ACK checks preserved. Historicaloriginalcause unknown."
+      },
+      {
+        "label": "App published-request focused proof",
+        "value": "2controls + 2original + 24cohort pass",
+        "detail": "Testonly3requestreads useRead|Delete; exactBOM/Unicode/whitespace/cancellation and WRITErefusal pass. Productioncommand/source/ACL pinning unchanged. FullApp component and joint final reviews pending."
+      },
+      {
+        "label": "Original0d83079 failed qualification",
+        "value": "2887passed · 3failed · exit1",
+        "detail": "All11linked suites complete; no unexecuted tests. SDK/Relate/restore/build0,test1; no kit/replay stages. OriginalJSONBB7672D6...888B39FD retained; sourceclean17pins."
+      },
+      {
+        "label": "Verified0d83079 failed-run archive",
+        "value": "207files · originals retained",
+        "detail": "21,428,035bytes; SHA EAFDF7FB...5D245744. Every entry/original rehashed. Raw outer source-after conservativefalse preserved with explicit literal-comparison bookkeeping disposition; actual head/status/17hashes match."
+      },
       {
         "label": "Controlled native sharing repair",
         "value": "2 controls + 3 original + 297 Hooks passed",

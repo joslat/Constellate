@@ -6,6 +6,18 @@ Original RED is retained; both source/component reviews accepted. Fresh clean fu
 qualification is next, followed by actual artifact/notice/archive review. Native Windows work only; do not invoke WSL, UNC Linux paths,
 Docker or UI. Preserve the original checkout and every qualified/failed run.
 
+## Reviewed qualification-unblocking scope amendment
+
+The notice-only scope below remains the preservation policy. After the archived d9f980b
+and0d83079 failures, both independent reviews accept a narrowly bounded addition: one
+production Hooks signal-reader Read|Delete flag, protected native controls/private diagnostics,
+and three App TEST request reads. FullApp515/fullHooks301 pass. Production command/source/ACL
+pinning is unchanged; no WRITE sharing/retry/timeout/admission fallback. The one product C#
+exception supersedes the original notice-only exclusion below; contracts/rights/other runtime
+changes remain outside this increment. See [reviewed repair](../reviews/2026-11-25-published-read-repair.md).
+Fresh clean full qualification and actual kit/notice/archive reviews still precede acceptance.
+No production-source-unchanged blanket claim applies to the next payload comparison.
+
 ## Confirmed omission
 
 Read-only original-helper reproduction at clean1d38139 produces2expected failures.
