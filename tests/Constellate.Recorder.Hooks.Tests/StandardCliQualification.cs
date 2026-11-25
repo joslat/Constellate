@@ -160,7 +160,7 @@ internal static class StandardCliQualification
     private static async Task<T> ReadAsync<T>(string path)
     {
         StandardCliLaunch.RealPath(path);
-        await using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        await using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
         if (file.Length is < 1 or > 4096) throw new InvalidDataException();
         var bytes = new byte[checked((int)file.Length)]; await file.ReadExactlyAsync(bytes);
         if (file.ReadByte() != -1) throw new InvalidDataException();
