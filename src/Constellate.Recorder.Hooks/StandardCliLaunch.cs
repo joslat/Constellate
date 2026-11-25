@@ -5,6 +5,7 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Constellate.Contracts;
 
 [assembly: InternalsVisibleTo("Constellate.Recorder.Hooks.Tests")]
@@ -36,6 +37,7 @@ public sealed class StandardCliOptions(StandardCliHarness harness, string execut
     internal StandardCliBinding Binding { get; } = binding;
     public TimeSpan Timeout { get; init; } = TimeSpan.FromMinutes(2);
     public int CaptureByteLimit { get; init; } = 1_048_576;
+    [JsonIgnore] public ClaudeBitdeerRoute? BitdeerRoute { get; init; }
     internal IReadOnlyList<string> ExecutablePrefix { get; init; } = [];
     public override string ToString() => "One bounded standard-model CLI qualification";
 }
@@ -77,6 +79,7 @@ public sealed class StandardCliLaunch
         ArgumentNullException.ThrowIfNull(options); ArgumentNullException.ThrowIfNull(options.Binding);
         if (!Enum.IsDefined(options.Harness) || options.Timeout < TimeSpan.FromMilliseconds(100) || options.Timeout > TimeSpan.FromMinutes(3) ||
             options.CaptureByteLimit is < 1024 or > 4_194_304) throw Invalid();
+        if (options.BitdeerRoute is not null && options.Harness != StandardCliHarness.ClaudeCode) throw Invalid();
         foreach (var file in new[] { options.Executable, options.Dotnet, options.BridgeAssembly })
             if (!Path.IsPathFullyQualified(file) || !File.Exists(file) || Path.GetExtension(file).Equals(".cmd", StringComparison.OrdinalIgnoreCase)) throw Invalid();
         SceneEventValidation.Identifier(options.Key); SceneEventValidation.Identifier(options.Binding.Workspace);
@@ -182,6 +185,7 @@ public sealed class StandardCliLaunch
             Config("mcp_servers.constellate.tools.read_decision.approval_mode", "auto");
         }
         OsEnvironment(start);
+        options.BitdeerRoute?.Apply(start);
         start.Environment[ConnectionVariable] = Path.Combine(Directory, "connection.json");
         start.Environment[TokenVariable] = options.Binding.Token;
         return start;

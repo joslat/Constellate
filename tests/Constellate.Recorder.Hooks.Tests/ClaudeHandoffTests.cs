@@ -30,6 +30,29 @@ public sealed class ClaudeHandoffTests
         Assert.Equal(0, fixture.Starts); Assert.Equal(0, fixture.Ends);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RecipientPreservesExplicitBitdeerRouteAndEveryTaskOnlyPolicy(bool fileTools)
+    {
+        await using var fixture = new Fixture();
+        var route = new ClaudeBitdeerRoute(ClaudeBitdeerRouteTests.FixtureModel, ClaudeBitdeerRouteTests.FixtureCredential);
+        var options = fixture.Options(fileTools: fileTools, bitdeerRoute: route);
+        Assert.Same(route, options.Launch.BitdeerRoute); Assert.Same(route, options.Launch.BitdeerRoute);
+        var routed = await StandardCliLaunch.PrepareRecipientAsync(options, default);
+        var plain = await StandardCliLaunch.PrepareRecipientAsync(fixture.Options(fileTools: fileTools), default);
+        Assert.Equal(plain.StartInfo().ArgumentList.Select(a => a.Replace(plain.Directory, "<private>", StringComparison.Ordinal)),
+            routed.StartInfo().ArgumentList.Select(a => a.Replace(routed.Directory, "<private>", StringComparison.Ordinal)));
+        Assert.Equal(Fixture.TaskId, routed.Prompt); Assert.Equal(Fixture.TaskId, routed.Stdin);
+        Assert.True(routed.StartInfo().Environment["ANTHROPIC_AUTH_TOKEN"] == ClaudeBitdeerRouteTests.FixtureCredential, "recipient-route-not-propagated");
+        Assert.All(new[] { "ANTHROPIC_DEFAULT_OPUS_MODEL", "ANTHROPIC_DEFAULT_SONNET_MODEL", "ANTHROPIC_DEFAULT_HAIKU_MODEL" },
+            name => Assert.Equal(ClaudeBitdeerRouteTests.FixtureModel, routed.StartInfo().Environment[name]));
+        Assert.DoesNotContain(ClaudeBitdeerRouteTests.FixtureCredential, JsonSerializer.Serialize(options));
+        Assert.DoesNotContain(ClaudeBitdeerRouteTests.FixtureCredential, options.ToString());
+        Assert.False(JsonSerializer.SerializeToElement(options).TryGetProperty(nameof(options.BitdeerRoute), out _));
+        Assert.Equal(0, fixture.Starts); Assert.Equal(0, fixture.Ends);
+    }
+
     [Fact]
     public async Task NativeContextAndCurrentRuleCorrelateWithoutAssistantTextOrHeadAtFinishAssumptions()
     {
@@ -242,12 +265,12 @@ public sealed class ClaudeHandoffTests
         internal ClaudeHandoffOptions Options(bool fileTools = false, string? script = null,
             Func<DateTimeOffset, CancellationToken, Task<RecordedEvent>>? started = null,
             Func<CancellationToken, Task<IReadOnlyList<RecordedEvent>>>? canonical = null,
-            Func<string, CancellationToken, Task<Packet>>? oracle = null) => new(StandardCliRunTests.Dotnet(), StandardCliRunTests.Dotnet(),
+            Func<string, CancellationToken, Task<Packet>>? oracle = null, ClaudeBitdeerRoute? bitdeerRoute = null) => new(StandardCliRunTests.Dotnet(), StandardCliRunTests.Dotnet(),
             typeof(SyntheticCliProgram).Assembly.Location, Path.Combine(Root, "private"), Checkout, TaskId, Binding, Handoff,
             started ?? ((at, _) => Task.FromResult(Start(at))),
             (at, _) => { Ends++; return Task.FromResult(Add(SceneKind.SessionEnded, "recipient", HarnessId.ClaudeCode, new { }, at)); },
             canonical ?? (_ => Task.FromResult(Snapshot())), oracle ?? ((_, _) => Task.FromResult(Packet)))
-            { AllowFileTools = fileTools, Timeout = TimeSpan.FromSeconds(5), ExecutablePrefix = [typeof(SyntheticCliProgram).Assembly.Location,
+            { AllowFileTools = fileTools, BitdeerRoute = bitdeerRoute, Timeout = TimeSpan.FromSeconds(5), ExecutablePrefix = [typeof(SyntheticCliProgram).Assembly.Location,
                 "--synthetic-handoff", script ?? "wait", Convert.ToBase64String(Encoding.UTF8.GetBytes(TaskId))],
                 ObserveBridge = async (scope, _) => { await scope.CliSettled; return new(true, true, 0, true, false); } };
         internal RecordedEvent Start(DateTimeOffset at, bool seed = true)

@@ -13,6 +13,10 @@ internal static class SyntheticCliProgram
 
     public static async Task<int> Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "--inspect-bitdeer-route")
+        { Console.WriteLine(JsonSerializer.Serialize(new { Matched = ClaudeBitdeerRouteTests.ChildRouteMatchesFixture() })); return 0; }
+        if (args.Length > 0 && args[0] == "--probe-bitdeer-isolation")
+        { Console.WriteLine(JsonSerializer.Serialize(await ClaudeBitdeerRouteTests.ProbeIsolationAsync())); return 0; }
         if (args.Length >= 3 && args[0] == "--synthetic-handoff")
         {
             using var input = new MemoryStream(); await Console.OpenStandardInput().CopyToAsync(input);
