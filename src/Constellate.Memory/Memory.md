@@ -138,3 +138,25 @@ Ordinary AgentMemory Abstractions/Core/Neo4j are MIT. No reference file/source w
 executed or modified; no external project reference exists. The fresh adapter uses published APIs.
 Excluded spec/extensibility/pack implementations were not used. Root owns shared docs/reuse.md.
 Own lab09 was read as Linux storage compatibility evidence, not production embedding/quality proof.
+
+## Bounded schema-startup recovery (25 November 2026)
+
+An acknowledged schema transaction can become outdated when the sole Host commits a canonical
+event during index opening. A native regression gates the first actual constraint statement,
+commits one real ledger event, and preserves the complete canonical page and exact receipt/words.
+Opening performs no embedding/provider call.
+
+Only the pinned AgentMemory2.3.1 bootstrap may be attempted a second time after exact typed
+Neo.TransientError.Transaction.Outdated. That configured bootstrap was independently audited:
+additive schema, guarded migrations, completed-version skipping and fresh missing/legacy-key
+backfills support replay under sole-writer ownership. It is not DDL-only. Reaudit on package or
+bootstrap-option changes. Full compatibility inspection runs before each attempt and before
+manifest creation, so a newer incompatible profile still requires explicit rebuild. Manifest
+upsert/readback, embeddings, indexing and canonical operations remain outside recovery.
+
+Generic explicit transactions retain their no-implicit-retry behavior. Uncertain IO/acknowledgement
+loss, other errors, cancellation and a second rejection escape. No automatic destructive rebuild,
+provider resend or canonical replay is introduced. The original Ubuntu App exception was collapsed
+into Unavailable and remains unconfirmed; the native controlled race does not retrospectively
+identify it. Focused evidence and component status are in
+[the current qualification review](../../docs/reviews/2026-11-25-linux-native-followup.md).

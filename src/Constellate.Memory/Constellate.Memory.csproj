@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <InternalsVisibleTo Include="Constellate.Memory.Tests" />
     <ProjectReference Include="../Constellate.Contracts/Constellate.Contracts.csproj" />
     <PackageReference Include="AgentMemory.Neo4j" Version="2.3.1" />
     <PackageReference Include="AgentMemory.Core" Version="2.3.1" />

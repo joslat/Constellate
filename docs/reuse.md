@@ -154,3 +154,16 @@ old writer's refusal and unchanged stored facts. It uses current compatible Cont
 the existing Neo4j.Driver 6.3.0 dependency. This proves historical implementation behavior on
 current dependencies, rather than execution of an identical historical release binary. No
 network source fetch, external source path or reference-project execution is introduced.
+
+## Published memory bootstrap recovery audit (25 November 2026)
+
+Read-only consultation of AgentMemory.Neo4j2.3.1, MIT, exact package repository provenance
+`e3af52ecb0d01647474aa562f823787427b895a0`: infrastructure SchemaBootstrapper, MigrationRunner,
+Neo4jOptions and registration; base schema/migration and canonical/owner/period backfill queries.
+Both independent reviewers audit the existing configured bootstrap's replay behavior. No source
+file or implementation is copied, adapted, built, executed or changed in the reference project.
+Constellate's bounded startup helper and native protocol regression are written fresh against
+published interfaces and its own existing fixture/proxy pattern. The package remains unchanged;
+there is no external project/path dependency or extension activation. The audit covers additive
+DDL AND guarded migrations/backfills, not a claim of DDL-only bootstrap. A package/options change
+requires a new audit before retaining the exact-Outdated single retry.

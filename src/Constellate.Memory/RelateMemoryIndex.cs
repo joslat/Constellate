@@ -66,6 +66,28 @@ public sealed class RelateMemoryIndex : IAsyncDisposable
 
     private async Task InitializeAsync(CancellationToken ct)
     {
+        Conversation? existing = null;
+        await MemorySchemaStartup.RunAsync(async token =>
+            { existing = await InspectCompatibilityAsync(token).ConfigureAwait(false); },
+            services.GetRequiredService<ISchemaBootstrapper>().BootstrapAsync, ct).ConfigureAwait(false);
+        var conversations = services.GetRequiredService<IConversationRepository>();
+        var expected = new IndexManifest(1, workspace, partition, profile);
+        if (existing is null)
+        {
+            var now = clock.GetUtcNow();
+            await conversations.UpsertAsync(new Conversation
+            {
+                ConversationId = partition, SessionId = partition, CreatedAtUtc = now, UpdatedAtUtc = now,
+                Metadata = MemoryMetadata.Write(expected)
+            }, ct).ConfigureAwait(false);
+            var saved = await conversations.GetByIdAsync(partition, ct).ConfigureAwait(false);
+            if (saved is null || MemoryMetadata.Read<IndexManifest>(saved.Metadata) != expected)
+                throw Rebuild("The workspace index manifest was not confirmed.");
+        }
+    }
+
+    private async Task<Conversation?> InspectCompatibilityAsync(CancellationToken ct)
+    {
         var runner = services.GetRequiredService<INeo4jTransactionRunner>();
         // Inspect before library bootstrap can create schema. No schema migration or destructive model switch.
         await runner.ReadAsync(async tx =>
@@ -98,19 +120,7 @@ public sealed class RelateMemoryIndex : IAsyncDisposable
         else if ((await messages.GetAllBySessionAsync(partition, ct).ConfigureAwait(false)).Count != 0)
             throw Rebuild("The workspace manifest is missing while messages survive.");
 
-        await services.GetRequiredService<ISchemaBootstrapper>().BootstrapAsync(ct).ConfigureAwait(false);
-        if (existing is null)
-        {
-            var now = clock.GetUtcNow();
-            await conversations.UpsertAsync(new Conversation
-            {
-                ConversationId = partition, SessionId = partition, CreatedAtUtc = now, UpdatedAtUtc = now,
-                Metadata = MemoryMetadata.Write(expected)
-            }, ct).ConfigureAwait(false);
-            var saved = await conversations.GetByIdAsync(partition, ct).ConfigureAwait(false);
-            if (saved is null || MemoryMetadata.Read<IndexManifest>(saved.Metadata) != expected)
-                throw Rebuild("The workspace index manifest was not confirmed.");
-        }
+        return existing;
     }
 
     public Task<IndexResult> IndexAsync(RecordedEvent source, CancellationToken ct = default)

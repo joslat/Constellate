@@ -6,6 +6,29 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**25 November all affected components pass on both systems:** each OS independently passes
+Memory59, Host379, App513 and Hooks295, with zero failures/skips. Source hashes, unique result
+identities and links are verified. The semantic native schema/ledger race has a bounded
+bootstrap-only repair; generic transactions, models, canonical writes and manifest publication
+remain outside recovery. The original App exception remains unconfirmed and its failed run is
+preserved. Both final independent reviews precede a reviewed commit and one fresh clean full
+qualification per available OS. LF-only normalization matches repository attributes and preserves
+normalized tested content. See [current evidence](reviews/2026-11-25-linux-native-followup.md).
+
+### Earlier checkpoints (historical)
+
+**25 November Hooks fixture repair focused/component GREEN:** originalfourcaseRED0/4 becomes
+GREEN4/0 with one Path.Combine metadata line; completeLinuxHooks295/0. Same separator-free
+cache,PackageDownload/version/assertions/deadlines unchanged. Windows checks/finalreviews
+pending. Appmemorycause remainsunconfirmed; quietinstrumented1/0 is not closure. One declared
+App diagnosticcohort active, temporaryDEVonly observer never ships. See [focused evidence](reviews/2026-11-25-linux-native-followup.md).
+
+**25 November Ubuntu original qualification retained:2870/5:** all11suites2875linkedexecutions /
+0unexecuted, originaltestexit1, sourceclean11pins. Hooks4 confirm missingseparator in testpackage
+metadata; App1 is pre-provider memorysetupUnavailable, underlyingcauseunconfirmed. Host379 /
+Store325 pass. JSON/archive preserved before focused repairs; no source/assertion/timeout
+weakening or blindretry. WindowsPASS remainsvalid. See [terminal evidence](reviews/2026-11-25-linux-native-followup.md).
+
 **25 November Ubuntu build GREEN:** originalSDK/pinnedRelate/restore/build exit0; Release
 build49.83s,0warnings/0errors. Full solution tests active at frozen dc818eb; later stages
 remainpending. Same qualification phase, Dockerunknown retained, sharedrestartapproval separate.
