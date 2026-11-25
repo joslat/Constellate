@@ -38,11 +38,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "92dc30774a6002e436cee4730b19d510abf2af0b51740576183dc421f6306d53",
-  "updatedAt": "2026-11-25T00:55:42.7105076+00:00",
+  "sourceFingerprint": "510df99ec8869a7558645259d2af0bf40fc184bc62146f44bffe8b3c293253a2",
+  "updatedAt": "2026-11-25T01:47:52.5926176+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Both final reviews accepted; clean qualification is next.",
-  "summary": "The test-only preview fix passes isolated, class and complete App checks from absent output. Both independent final source/evidence reviews find no required issues. All 11 pins and preserved previews match. Next: reviewed commit and one new clean Windows qualification; the previous full result remains 2,874/1.",
+  "headline": "Windows qualification accepted; integration and Linux checks next.",
+  "summary": "Both independent final audits accept native Windows dc818eb with no required findings. All 2,875 tests and 12 stages pass, with exact kit/witness/archive evidence. Integrate the reviewed fix, then qualify the same source on the available local Linux runtime after isolated prerequisites. Portable/manual/human/release gates stay open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -57,13 +57,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "841dd1d",
+    "revision": "dc818eb",
     "platform": "Native Windows x64 / non-elevated",
     "command": "pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests",
-    "passed": 2874,
-    "failed": 1,
+    "passed": 2875,
+    "failed": 0,
     "skipped": 0,
-    "note": "Latest complete native Windows solution run at clean841dd1d:2875executed/2874passed/1failed/0unexecuted across11 suites,test exit1. App512/1 onlyfails atcontrolledpreview Save missingRendered. All3formerSelectedWorkspace cases/Host379/Store325pass. Sourceclean/10pins unchanged; JSONfailedstage flagSolutionTestsCompleted=false. Helper/kit/replay/final-source stages notrun; no nativeGUI/Mac/releaseacceptance. Allolderfailedruns preserved.",
+    "note": "Complete clean native Windows qualification PASS atdc818eb:11suites2875/0/0,12stageexits0, sourceclean11pins. Separate13qualification/33helper/21failure checks;633-file kit and authored21/store-recording22 headless replayroutes pass with24rows/exactwords/ownedchildabsence. JSON/archive preserved; both final independent audits accepted; integration follows. NativeGUI/Mac/newperson/release acceptance remainsunrun/false; all prior failed evidence retained.",
     "suites": [
       [
         "CheckpointLab",
@@ -71,7 +71,7 @@
       ],
       [
         "App",
-        512
+        513
       ],
       [
         "Budget",
@@ -180,8 +180,8 @@
   "next": [
     {
       "task": "H11",
-      "title": "Commit reviewed fixture fix and run clean Windows qualification",
-      "reason": "Both final reviews accept isolated/class/App evidence and unchanged native source. Use a NEW equally short checkout, reapply short TEMP/TMP, verify fresh Git/symlink create/delete in a non-elevated shell, then original full command once."
+      "title": "Integrate Windows fixes and prepare current-source Linux verification",
+      "reason": "Both Windows final audits accept. A fresh isolated Linux runner now has SDK10.0.404, PowerShell7.6.10, Git2.43.0/fontconfig and a clean native clone at exactdc818eb underuid1654. Eleven pins and disposable Git/symlink checks precede the original full Linux command once. Same qualification phase; Mac and final gates remain genuine."
     },
     {
       "task": "B7",
@@ -1553,7 +1553,7 @@
           "id": "H11",
           "title": "Reusable self-contained replay-kit tooling",
           "status": "active",
-          "detail": "Preview fixture repair verified: isolated1/0,class6/0,App513/0 from absent output,11pins unchanged and all previews preserved. Both final reviews accepted. Prior clean841qualification2874/1 retained; reviewed commit/newclean full qualification next.",
+          "detail": "Native Windows dc818eb full qualification accepted by both final audits:2875/0/0,12stages0,13/33/21checks,633-file kit/twoheadlessreplays. Reviewed integration then current-source Linux check on available local Docker; runner prerequisites first. Mac/GUI/human/release gates remainopen.",
           "phase": "release",
           "evidence": [
             "tracks/H-replay-kit-tooling.md",
@@ -1566,7 +1566,8 @@
             "reviews/2026-11-24-local-windows-takeover.md",
             "reviews/2026-11-24-windows-access-repair.md",
             "reviews/2026-11-25-windows-native-paths.md",
-            "reviews/2026-11-25-rendered-preview-fixture.md"
+            "reviews/2026-11-25-rendered-preview-fixture.md",
+            "reviews/2026-11-25-linux-native-followup.md"
           ],
           "dependsOn": [
             "A1",
@@ -1580,6 +1581,26 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both final native Windows audits accepted",
+      "detail": "No required source/correctness/design/evidence/document findings; all original stage/test/source/kit/witness/archive facts verified. Integration authorized. Available local Docker Linux runtime discovered; isolated prerequisites precede same-source Linux qualification."
+    },
+    {
+      "title": "Native Windows qualification PASSED",
+      "detail": "Original dc818eb command exits0/Stagecomplete. All11suites2875/0/0,12stageexits0;13qual/33helper/21failurechecks. Both633-file kit inventories and replayroutes verify; sourceclean11pins. JSON/archive preserved,4oldfailedarchives unchanged. Final evidence reviews then integration; no release claim."
+    },
+    {
+      "title": "All 2,875 solution tests pass",
+      "detail": "Clean dc818eb all11suites exit0;Store325/0 closes solution. Qualification13/0 and nativehelpers33/0 separately pass. Original kitbuild active; relocatedreplay/failure/finalsource remain pending. Prior failures preserved."
+    },
+    {
+      "title": "Fresh full run passes App 513/0",
+      "detail": "All four formerly failing App facts reportPassed in actual clean dc818eb run; all other App outcome counterszero. Checkpoint61/0 also passes. Original remaining solution/kit stages continue; no final qualification verdict yet."
+    },
+    {
+      "title": "Reviewed dc818eb clean qualification started",
+      "detail": "NEW equally short clean checkout,11reviewed pins match. Fresh normal NoProfile shell/non-elevated/shortTEMP; Git+symlink checks pass in temp and checkout. Original full command invokedonce; resultpending, earlier evidence preserved."
+    },
     {
       "title": "Both final fixture reviews accepted",
       "detail": "No required correctness/design/evidence/document findings. Exact two-line test setup patch, all11pins, absent-folder checks and preserved previews accepted. Reviewed commit/newclean full qualification next; prior2874/1 full failure retained."
@@ -5059,9 +5080,9 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "H11 · clean841dd1d · native Windows · non-elevated",
-    "title": "Windows qualification and preview fixture repair",
-    "summary": "The test-only preview fix passes isolated, class and complete App checks from absent output. Both independent final source/evidence reviews find no required issues. All 11 pins and preserved previews match. Next: reviewed commit and one new clean Windows qualification; the previous full result remains 2,874/1.",
+    "scope": "H11 · clean dc818eb · native Windows · non-elevated",
+    "title": "Native Windows qualification passed",
+    "summary": "Both independent final audits accept native Windows dc818eb with no required findings. All 2,875 tests and 12 stages pass, with exact kit/witness/archive evidence. Integrate the reviewed fix, then qualify the same source on the available local Linux runtime after isolated prerequisites. Portable/manual/human/release gates stay open.",
     "steps": [
       {
         "id": "preserve",
@@ -5108,31 +5129,31 @@
       {
         "id": "qualify",
         "title": "Qualify clean reviewed source",
-        "status": "planned",
-        "detail": "Component and review gates pass. Reviewed commit, NEW clean equally short checkout and fresh normal-shell prerequisites precede original full command once."
+        "status": "done",
+        "detail": "Both independent final native evidence audits accepted dc818eb:2875/0/0,12stages0,exactsource/kit/witnesses,all prior failed archives preserved."
       },
       {
         "id": "continue",
         "title": "Integrate and continue",
-        "status": "planned",
-        "detail": "Publish reviewed passing work and advance eligible delivery tasks without waiving remaining gates."
+        "status": "active",
+        "detail": "Safely publish reviewed Windows fixes/evidence. Current-source Linux qualification follows on the observed local daemon after isolated runner prerequisites; no dependent feature starts."
       }
     ],
     "evidence": [
       {
         "label": "Latest full Windows solution",
-        "value": "2874 passed ·1 failed",
-        "detail": "All11suites,testexit1. Solefailure missingcontrolled-preview folder; nativepathApp3/Host/Storepass."
+        "value": "2,875 passed · 0 failed",
+        "detail": "Complete clean dc818eb native qualification PASS,12stageexits0. Sourceclean,11reviewedpins unchanged."
       },
       {
-        "label": "Current complete native Store",
+        "label": "Actual clean qualification Store",
         "value": "325 passed ·0 failed",
-        "detail": "Entire Store suite including6 native path/exact-read cases, exit0; completeHost379/0 also passes."
+        "detail": "Complete current Store325/0,exit0,6m30s. Actual full Host379/0 also passes."
       },
       {
-        "label": "Current preview fixture",
-        "value": "App 513 passed · 0 failed",
-        "detail": "16m29s from absent Rendered, exit0; isolated1/0 and class6/0 separately pass. No production change from841dd1d."
+        "label": "Actual clean qualification App",
+        "value": "513 passed · 0 failed",
+        "detail": "All four formerly failing App cases pass in the fresh full run. Other suites/kit stages remain pending; component totals are separate."
       },
       {
         "label": "Execution",
@@ -5141,6 +5162,10 @@
       }
     ],
     "links": [
+      {
+        "label": "Current Linux runner preparation",
+        "href": "reviews/2026-11-25-linux-native-followup.md"
+      },
       {
         "label": "Current preview-fixture repair",
         "href": "reviews/2026-11-25-rendered-preview-fixture.md"

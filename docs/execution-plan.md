@@ -6,6 +6,40 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**25 November Windows final evidence accepted:** both independent audits close native dc818eb
+with no required findings; all2875tests/12stages/kit/witness/archive facts independently verified.
+Reviewed integration is next, followed by current-source Linux verification on the observed
+local Docker Linux runtime after isolated prerequisites. Same qualification phase; B7/Mac /
+manual/human/freeze/release gates remain open. See [Linux runner plan](reviews/2026-11-25-linux-native-followup.md).
+
+**25 November clean native Windows qualification PASS:** dc818eb original command exit0,
+Passed=true/complete, all12stages0, sourceclean11pins. All11suites2875/0/0; separate13/33/21
+checks;633-file relocatednativekit and both replayroutes pass. JSON0070F555…9737F and
+ZIP58001C7B…92C6 preserved; fourpriorfailedarchives unchanged. Independent final evidence
+reviews gate integration. GUI/Mac/newperson/release acceptance remainfalse.
+See [terminal qualification](reviews/2026-11-25-rendered-preview-fixture.md).
+
+**25 November clean dc818eb full solution GREEN:** all11suites2875/0/0, original test
+exit0; Store325/0 closes the solution stage. Qualification checks13/0 and nativehelpers33/0
+pass separately. Native self-contained kit build active; relocated replay/failure/final-source
+checks pending. See [current qualification](reviews/2026-11-25-rendered-preview-fixture.md).
+
+**25 November clean dc818eb:10 suites GREEN:** all10 terminal suites have zero failures /
+unexecuted cases, including App513 and Host379. The original Store run remains active.
+Later helper/kit/replay/final-source stages are pending; whole qualification stays unaccepted.
+See [current native run](reviews/2026-11-25-rendered-preview-fixture.md).
+
+**25 November actual clean dc818eb App GREEN:** completeApp513/0/0 including all four
+previously failing App facts now pass in the original full run. Checkpoint61/0 also passes.
+Other solution suites and later helper/kit/replay checks continue; no final qualification
+verdict yet. See [live native evidence](reviews/2026-11-25-rendered-preview-fixture.md).
+
+**25 November clean dc818eb qualification active:** both final fixture reviews accepted;
+new equally short clean checkout matches all11reviewed pins. Fresh NoProfile non-elevated
+shortTEMP shell passes Git/symlink create/delete in temp and checkout. Original full command
+invoked once; result pending. All prior failed checkouts/archives/previews stay preserved.
+See [current native run](reviews/2026-11-25-rendered-preview-fixture.md).
+
 **25 November fixture final reviews accepted:** both independent read-only correctness/design
 reviews find no required source/evidence/document issues. Isolated/class/App pass from absent
 output with all11pins and all preserved preview hashes intact. Reviewed commit and one NEW

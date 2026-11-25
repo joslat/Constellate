@@ -104,3 +104,99 @@ The coordinator will preserve frozenq/r and the original checkout, commit this t
 fixture setup change with these records, then use a new equally short checkout with fresh
 normal-shell TEMP/TMP, Git initialization/deletion and symlink creation/deletion prerequisites.
 Any failed stage retains its original JSON/logs and stops qualification acceptance.
+## New clean qualification dc818eb started
+
+Reviewed commit `dc818eb10388e7cfea30a3ee46629e86305ccfc8` is frozen in a NEW equally short
+checkout. All11 reviewed source/project hashes match and the generated progress snapshot is
+current. Cached Relate is checked against its native release pin. Previous frozen failures,
+all preserved preview sets and the original checkout remain untouched.
+
+A fresh NoProfile PowerShell7.6.9 shell reapplies the short TEMP/TMP values. Actual
+ShellElevated=false is recorded; disposable Git initialization/deletion and symlink
+creation/read/deletion pass in BOTH the short temporary root and ignored checkout output.
+The original full qualification command is invoked ONCE fordc818eb. Native evidence root:
+`.relate/native-qualification/2679cd22c05140a49f1db3df470bce25/` in the new frozen checkout.
+Coordinator records actual environment/command/invocation and will retain original exits/logs.
+The complete qualification result remains pending. Live tracker changes occur only in the
+separate development checkout; no frozen source edits or retry are made while it runs.
+
+Qualificationdc818eb prerequisite stages exit0: SDK10.0.404, pinned Relate, restore and Release
+solution build (21.34s,0warnings/0errors). Original full solution tests are active; all later
+helper/kit/replay/failure/final-source stages remain pending. No terminal verdict yet.
+
+### Actual clean dc818eb App suite GREEN
+
+The original clean qualification's App suite now passes513/0/0. All four previously failing
+App facts (the three SelectedWorkspace publication/recovery cases and this preview fact)
+individually report Passed. All App error/timeout/aborted/unexecuted counters arezero.
+CheckpointLab also passes61/0. This is evidence from the actual fresh full solution run,
+separate from earlier components. The original run continues other solution suites and later
+helper/kit/replay stages; no final total or qualification acceptance is inferred yet.
+
+### Ten solution suites pass; original Store run active
+
+The original clean dc818eb command has10 terminal passing suites: Checkpoint61, App513,
+Budget246, Checks31, Contracts387, Memory47, Host379, Mind6, AHP585 and Hooks295. None of
+these reports a failed or unexecuted case. Store remains active;2550 is a partial executed
+count, not a completed solution verdict. The later qualification/helper/kit/replay stages
+have not been accepted. No restart or frozen source edit is made.
+
+### Full solution GREEN; native kit stages active
+
+All11 solution suites finish2875passed/0failed/0unexecuted, original test exit0. Store
+passes325/0 (6m30s); the full command's own eleven-suite identity/outcome reconciliation
+accepts the current TRX evidence. Qualification-evidence checks pass13/0 and native helper
+checks pass33/0, both original exit0. These counts are separate from solution tests.
+Native self-contained kit building is active. Relocated replay, native publish-failure /
+nonpromotion/tamper/path-refusal checks and final source identity remain pending; a green
+solution alone is not full qualification or release acceptance.
+
+## Terminal clean native qualification PASS
+
+The original full qualification command exits0 at clean
+`dc818eb10388e7cfea30a3ee46629e86305ccfc8`, NativeRid=win-x64, Passed=true, Stage=complete.
+All12 original stage exits arezero: SDK, pinnedRelate, restore, build, test,
+qualification-checks, helpers, kit-build, kit-verify, artifact-failures, source-head and
+source-status. Source remains clean at the exact reviewed commit; all11 source/project pins
+match in the frozen and development checkouts. The independent root audit reconciles every
+TRX result/definition/execution identity and counter:11suites,2875passed/0failed/0unexecuted.
+
+Separate qualification13/0, helper33/0 and native failure21 checks pass. The633-file
+self-contained native kit is relocated outside the checkout; original and relocated manifests
+and every payload size/hash match. ManifestSHA256:
+`D54F481D0205F0A58E4E375C7E30ECBC87C833B842C537B3C745CE91E3F40DC5`.
+Both published native replay routes pass: Authored design preview21events and Store recording
+22events, each passing24rows with exact words, expected stale holders and original owned
+child absent. UiInitialized=false remains explicit. The native publish failure fixture executes;
+its original42 exit/nonpromotion/diagnostic-failure/tamper/path-refusal checks remain evidenced.
+No new live harness recording, native GUI, macOS, new-person or release acceptance is claimed.
+ReleaseReady/NativeGuiAcceptance/NewPersonAcceptance remainfalse.
+
+Original qualification.json SHA256:
+`0070F555ED34B03C5439F2B1ECDA10071DA3CF34215C1D910D530E2CC039737F`.
+Complete retained handoff archive `windows-qualification-dc818eb-2679cd22.zip` SHA256:
+`58001C7B2C594CD3792584331F882A265B7C9A2468817BA013BAA5BB78B692C6`.
+It preserves1424 verified copies: native logs/TRX/kit/JSON, coordinator environment/pins/audit,
+external replay runtime, native failure fixtures and qualification-check evidence. There are
+zero reparse entries; the copier never follows such entries. All original evidence remains
+in place, and all four earlier failed archive hashes are reverified unchanged. Final independent
+whole-native-evidence reviews precede integration/continuation; native PASS alone is not release.
+
+## Final native evidence acceptance
+
+Both independent read-only reviewers accept automated native Windows qualification at exact
+dc818eb with no required correctness/design/source/evidence/document findings. They independently
+reconcile all11 expected suites and linked identities,12 original zero stage exits,11 source pins,
+all633-file inventories,306 unchanged build inputs,7 public inputs, both actual outside-kit
+replay witnesses and original recorded receipts/metadata/declaration. They verify the actual
+native42-primary/nonpromotion/blocked-diagnostic evidence, all1424 archived evidence copies and
+all four previous failed archive hashes. Neither reviewer edits, authors code, runs tests or
+performs native probes. This closes the native Windows evidence gate for reviewed integration.
+It does not close portable B7, macOS, native/manual UI, new-person, freeze or release acceptance.
+
+Main is safely fetched and remains8013a32, an ancestor of reviewed dc818eb. Integration uses
+normal fast-forward publication under the standing authorized destination; no force push or
+source changes are required. Current-source Linux verification is the next same-phase check
+because an already running local Linux Docker engine is now observed; see
+[its isolated runner preparation](2026-11-25-linux-native-followup.md). No dependent feature or
+final frozen-release package starts while the qualification phase remains open.
