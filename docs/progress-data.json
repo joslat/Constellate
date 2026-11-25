@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "11b5dfd1cfaa39cbf1c3453a4501b2a898dec6020c30912fe1d0793855f6c2d1",
-  "updatedAt": "2026-11-25T22:14:20.9778363+00:00",
+  "sourceFingerprint": "52b262ba3289dfa8e0456bff5f0b0dc63a6e08654b10ef1613c4c417390163bc",
+  "updatedAt": "2026-11-25T23:15:42.0172652+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "C9 recovery reviewed386/386; clean integrated qualification next",
-  "summary": "Both independent final source/component reviews accept the bounded recovery increment with no required findings. All386cases pass; exact original+new cases and pins match. Reviewed code3c092ea is integrated locally while all four documentation edits and every failure stay preserved. One fresh full clean Windows qualification is next for changed runtime integration;3029expected is not a result. Whole C9/native/human/release gates remain open.",
+  "headline": "Windows qualification accepted: 3,029 passed; C9 recovery increment complete",
+  "summary": "Clean 33915cd ran the original command once: 3,029 passed, zero failed/unexecuted, all 12 stages successful. Both independent final reviews accept source, component, integrated artifacts and the complete preserved archive. Broader C9 lifecycle/file/latency work remains open. Native validation is paused; H15/D9, human/platform and release gates remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -20,13 +20,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "2159c2b",
+    "revision": "33915cd",
     "platform": "Native Windows x64 / non-elevated",
     "command": "pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests",
-    "passed": 2980,
+    "passed": 3029,
     "failed": 0,
     "skipped": 0,
-    "note": "Clean 2159c2b ran once in a normal, non-elevated NoProfile Windows shell: 2,980 passed, zero failed or unexecuted, and all 12 stages exited 0. Both final reviewers accepted the source, both 642-file inventories, 46 pins, 311 build inputs, seven public inputs and the 2,061-file archive. Native GUI, human, H15, D9 and release acceptance remain open.",
+    "note": "Clean 33915cd ran once in a non-elevated NoProfile shell with reapplied short TEMP/TMP and both prerequisite locations. Full qualification, independent verifier, archiver and separate archive verifier exit 0. All 54 pins, 313 build inputs, seven public inputs and both 642-file inventories match. Both final independent reviews accept the sealed 2,062-file archive. No GUI/human/whole-C9/release acceptance.",
     "suites": [
       [
         "CheckpointLab",
@@ -66,7 +66,7 @@
       ],
       [
         "Hook recorder",
-        337
+        386
       ],
       [
         "Store",
@@ -143,8 +143,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Qualify clean integrated recovery source before the next C9 increment",
-      "reason": "Reviewed code3c092ea and full Hooks386/0/0 are locally integrated. Freeze records, create short detached checkout, reapply short TEMP/TMP and normal-shell probes, then run one original full qualification. No GUI/model; no whole-C9 or platform/human gate waiver."
+      "title": "Publish the accepted recovery increment, then select the next C9 behavior",
+      "reason": "Source/component/integrated qualification and both final reviews pass. Publish through a documentation-only acceptance commit with qualified-input equivalence and guarded fast-forward. Then assess the remaining general hook, file-attribution and latency obligations. Native H15 resumes only after explicit user resumption."
     },
     {
       "task": "B7",
@@ -499,7 +499,7 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Accepted Claude, subagent/worktree, bounded Codex and C21 slices remain scoped evidence. Latest clean native Windows qualification passes337 Hooks tests; earlier platform evidence stays historical. C9 prospective outbox recovery scope is independently accepted, with implementation/verification still pending. General hook/file/latency support, C12 and quota-bound C7 remain open.",
+      "summary": "Accepted bounded CLI recovery joins Claude, subagent/worktree, Codex and C21 evidence. Clean native Windows qualification passes all 3,029 tests, including 386 Hooks cases; both independent final reviews and complete archive accepted. General lifecycle/file/latency support, C12 and quota-bound C7 remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "C21 Recorder167 and Host140 pass both final audits; one actual recipient receives context/two exact own packets, records one continuation and positively closes CLI/bridge/Relate. Controlled donor/task; no task/file outcome inferred.",
@@ -635,14 +635,15 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "active",
-          "detail": "Bounded prospective outbox recovery passes final386/0/0 and both independent source/component reviews; code3c092ea locally integrated with reviewed bytes and preserved local docs. Fresh full clean integration qualification next; broader lifecycle/file/latency floor and whole C9 remain open.",
+          "detail": "Bounded prospective outbox recovery accepted: 386 component tests, clean integrated 3,029-test qualification, all 12 stages and both independent final source/artifact/archive reviews pass. Original failed evidence retained. Whole C9 remains active for general lifecycle/tool hooks, Git file-version attribution and measured latency.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-25-c9-rescheduling.md",
             "tracks/C-recorder.md",
             "reviews/2026-11-25-c9-maturity.md",
             "tracks/C-cli-outbox-recovery.md",
-            "reviews/2026-11-25-cli-outbox-recovery.md"
+            "reviews/2026-11-25-cli-outbox-recovery.md",
+            "reviews/2026-11-25-c9-windows-qualification.md"
           ],
           "dependsOn": [
             "C2",
@@ -1648,6 +1649,42 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both final reviews accept the complete Windows qualification",
+      "detail": "3,029 passed, zero failures/unexecuted, all 12 stages 0. Full archiver 94190 and independent verifier 27587 exit 0. Both reviewers rehash every one of 2,062 archived originals plus inventory; all nine publisher records preserved. Recovery increment accepted; whole C9 and native/human/release gates remain open."
+    },
+    {
+      "title": "Full clean Windows qualification and independent verifier pass",
+      "detail": "Original42533 and verifier34328 exit0;3029/0/0,12stages0,13checks113helpers21failurechecks.54pins,313build/7publicinputs and both642inventories match. Fullarchive94190pending; no source publication or native/human/release claim."
+    },
+    {
+      "title": "Full clean solution passes all3029tests",
+      "detail": "All11unique suites and every identity/definition/entry link reconcile3029/0/0; test stage0. Clean Hooks386case set equals reviewed source. Qualification/helper0. Remaining artifact/replay/nativefailure/finalsource stages still run under original42533."
+    },
+    {
+      "title": "Clean Hooks386passes; full solution still pending",
+      "detail": "10/11complete, 2704passed0failed/unexecuted with exact linked identities. Same original42533continues; final test-stage exit and artifact checks not inferred."
+    },
+    {
+      "title": "More current-source suites complete successfully",
+      "detail": "9/11complete, 2318passed0failed/unexecuted, exact linked identities verified. Same original42533continues; no final result inferred."
+    },
+    {
+      "title": "App suite completes; current clean suites reconciled",
+      "detail": "6/11complete suites, 1348passed0failed/unexecuted. App563passes. Root verifies all individual identity links and unique suites; original42533stilllive, final total/artifacts not yet accepted."
+    },
+    {
+      "title": "First clean current-source suite completes61/61",
+      "detail": "CheckpointLab61executed61pass0fail0unexecuted,61unique results. Only1of11required suites; original42533live and all later results pending. SDK/Relate/restore/build0 and engineering preservation remain verified; no final total/qualification inferred."
+    },
+    {
+      "title": "Native build passes; full C9 engineering evidence preserved",
+      "detail": "Current33915cd qualification records SDK/Relate/restore/build0; build0warnings/errors4m41.86s. Original42533 remains live. Separate15.7MB engineering archive verifies594source files and595entries across11areas, including actual helper roots and failed Proposer fixture. No full test total/result inferred."
+    },
+    {
+      "title": "Original clean integrated Windows qualification started once",
+      "detail": "Fresh detached v3 pins33915cd. Actual non-elevated NoProfile Windows shell reapplies short TEMP/TMP;54reviewedpins and both Git/symlink/durable locations pass. Original42533 owns the one full command. No result or3029count inferred; previous source386pass and failed evidence remain preserved."
+    },
     {
       "title": "C9 recovery source accepted and locally integrated",
       "detail": "Both independent final reviews accept386/0/0 and exact source/module evidence. Root commits nine reviewed code paths as3c092ea and fast-forwards coordinator while preserving all four local doc edits. Changed live-recorder runtime justifies one fresh clean full Windows qualification before further C9 work; no source publication/whole-C9 acceptance yet."
@@ -5624,8 +5661,8 @@
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
     "scope": "C9 · production hook floor",
-    "title": "Qualify the reviewed recovery increment on clean integrated source",
-    "summary": "Code3c092ea is locally integrated after both final source/component acceptances and386/0/0. Four existing coordinator documentation edits were snapshotted and preserved byte-for-byte. One fresh clean Windows qualification is selected before continuing C9; no new model/native interaction or support claim.",
+    "title": "Recovery increment accepted; publish before the next C9 behavior",
+    "summary": "Reviewed code 3c092ea and clean source 33915cd pass the full 386-case Hooks component, 3,029-test Windows qualification and both independent final reviews. Complete original evidence is sealed and retained. Whole C9 remains open; publication follows guarded documentation-only acceptance.",
     "steps": [
       {
         "id": "select",
@@ -5660,8 +5697,8 @@
       {
         "id": "review",
         "title": "Review, integrate and qualify the increment",
-        "status": "active",
-        "detail": "Both final source/component reviews accepted with no required findings. Guarded local integration3c092ea preserves reviewed code and four existing documentation edits. Fresh clean full Windows qualification is next; actual integrated/replay evidence still pending."
+        "status": "done",
+        "detail": "Full qualification, verifier, archiver and independent archive verifier exit 0; 3,029/0/0 and all 12 stages pass. Both independent final reviews accept exact source, artifacts and all 2,062 archived originals. No required findings remain for this increment."
       }
     ],
     "evidence": [
@@ -5671,9 +5708,9 @@
         "detail": "The prior Live phase is verified. C9 has no recorded H15 dependency. Readiness becomes active work only through this explicit coordinator scheduling decision."
       },
       {
-        "label": "Published Windows baseline",
-        "value": "Qualified2159c2b · code6e970b0",
-        "detail": "2,980 passed, all 12 stages successful; both final reviews and complete evidence archive accepted. Original C checkout cleanly fast-forwarded; all local evidence retained."
+        "label": "Accepted clean Windows source",
+        "value": "Qualified 33915cd / code 3c092ea",
+        "detail": "3,029 passed, all 12 stages successful; both final independent reviews and complete evidence archive accepted. Documentation-only publication checks preserve qualified build/public inputs. Prior 2159c2b stays immutable for paused native acceptance."
       },
       {
         "label": "Held native acceptance",
@@ -5709,6 +5746,10 @@
       {
         "label": "C9 regression and implementation evidence",
         "href": "reviews/2026-11-25-cli-outbox-recovery.md"
+      },
+      {
+        "label": "Current clean integrated Windows qualification",
+        "href": "reviews/2026-11-25-c9-windows-qualification.md"
       }
     ],
     "countLabel": "C9 repository checkpoints"

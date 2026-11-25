@@ -6,63 +6,52 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**Clean native Windows qualification2159c2b is accepted by both final reviewers.** The
-original command ran once from fresh detached checkout v2, in a normal non-elevated
-NoProfile shell with short TEMP/TMP reapplied and both Git/symlink/durable probe locations
-passed:
+**Clean native Windows qualification `33915cd` is accepted for the bounded C9 recovery increment.**
+The original full command ran once: **3,029 passed, zero failed/unexecuted across 11 suites;
+all 12 stages exit 0**. Build: zero warnings/errors. Qualification/helper/native failure checks:
+13/113/21 passed. The non-elevated NoProfile shell reapplied short TEMP/TMP and passed both
+Git/symlink/durable probe locations. All 54 reviewed pins remained unchanged.
 
-`pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests`
+Root's full verifier, full evidence archiver and separate archive verifier completed 0.
+Both independent final correctness/design source, component, integrated artifact and archive
+reviews accept the increment with no required findings. Both 642-file inventories, 313 build
+inputs and seven public inputs match. The sealed archive contains 2,062 original files plus
+inventory, SHA256 `B3A74DFE303592A9E788A528B5B3542732531421359D37735B42D291873A889E`.
+[Command, actual qualification.json, reviews and preserved evidence](reviews/2026-11-25-c9-windows-qualification.md).
+Prior `2159c2b` and all failed runs remain immutable. Publication follows a documentation-only
+acceptance commit with byte-equivalent qualified build/public inputs, normal push and guarded
+clean original-checkout fast-forward; the clean qualification source remains `33915cd`.
 
-All twelve stages exited0. All eleven suites reconcile **2,980 passed,0failed,0unexecuted**;
-the build had0warnings/errors. Qualificationchecks13, helpers113 and failurehandlingchecks21
-pass. Both original/relocated642-file inventories,46reviewedpins,311buildinputs and7public
-inputs match. The two no-UI replay witnesses remain labelled authored21/store-recorded22.
+Overall remains **76/91** and whole C9 is open. H15 retains 6/8 delivery checkpoints,
+historical 2/14 startup and 0/13 full functional criteria. Native input remains stopped after
+Escape pending the existing user clarification. D9 is unscored. Human approval, actual
+platform acceptance, feature freeze and release gates remain unchanged.
 
-Both independent final correctness/design reviews accept code, actual outcomes, artifacts
-and preserved evidence with no required findings. All2,061 source/archive files were
-independently rehashed; the2062-entry818,447,355-byte archive includes the entire current
-nine-record publisher diagnostics tree and17-byte file-shaped obstruction. Every original
-and earlier failure remains; no reset/stash/clean was used.
-[Complete qualification, source, archive and review record](reviews/2026-11-25-native-header-windows-qualification.md).
+## Current repository package: C9 recovery increment accepted
 
-Header code6e970b0 changes two runtime paths plus one test file. Relative to accepted1b5c408,
-614payload files are identical and28repositoryoutputs rebuilt, with no path/dependency/
-notice changes. OnlyMainWindow.cs/App.axaml differ in the published311-file input set.
-Prior1b5c408/2,956-test qualification remains immutable historical evidence.
+Reviewed Hooks code `3c092ea` implements prospective owner-bound outbox restart reconciliation,
+an unresolved-prefix producer barrier, whole-journal checks across reader/sink waits and a
+foreign-reader guard. Nine source/test paths passed the full 386-case component and both
+independent reviews. All original cases plus nine review regressions reconcile. Every failed
+run and its actual modules remain preserved. The historical Proposer failure remains cause
+unconfirmed; current nonrecurrence and diagnostics do not establish a cause or fix.
+[Implementation, reproductions and findings](reviews/2026-11-25-cli-outbox-recovery.md).
 
-Overall remains **76/91 milestones** and H15 **6/8 delivery checkpoints**. The real joint
-workflow has historical2/14startup observations and0/13completedfullfunctionalcriteria.
-NativeDebugW01 shows a readable header; physicalEscape stoppedW02observation before any
-repaired drag. Native input remains stopped pending user clarification. No actual native
-movement/caption/minimumsize, human, fullH15, D9, other-platform, rights/freeze or release
-acceptance is inferred. Normal guarded publication is complete. The next repository package
-is C9 scope assessment as recorded below; native work waits for user resumption and product-rule
-composer approval remains human-only.
+Guarded local integration preserved all four existing coordinator documentation edits byte for
+byte. Fresh clean qualification then passed as recorded above. Close this bounded increment
+before selecting the next C9 behavior. General installed lifecycle/tool hooks, Git file-version
+attribution and measured arrival latency remain C9 obligations; no broader support claim or
+C12 start follows from outbox recovery. C9 remains the sole selected repository task under the
+[recorded standing authority](reviews/2026-11-25-c9-rescheduling.md).
 
-## Current repository package: C9 recorder recovery repairs
+Native H15 remains held after Escape and keeps priority when native control resumes, using
+immutable qualified `2159c2b`. Repository work may continue. C7 quota, macOS/current-other-platform,
+human/D9/freeze/release gates stay open. No denominator, threshold or fixed date moves.
 
-Approved maincaf3ac8 contains the qualified header repair and reviewed C9 scope/maturity
-records. Original C was cleanly fast-forwarded, retaining ignored data. C9 is the sole selected
-repository package under the recorded standing delegation; its C2/B10/backend/Live prerequisites
-pass. [Decision and boundaries](reviews/2026-11-25-c9-rescheduling.md).
+## C9 engineering history
 
-The prospective CLI outbox increment passed final full Hooks386/0/0 and both independent
-source/component reviews with no required findings. All old cases plus nine review regressions
-are reconciled; source/binary/frozen copies match and originals remain preserved. The v1
-Proposer failure remains explicitly cause-unconfirmed; current nonrecurrence is not a cause.
-
-Reviewed code3c092ea is locally integrated after a guarded fast-forward that preserved all four
-coordinator documentation edits byte-for-byte. No source publication or original C update yet.
-Because runtime journaling/lifetime changes serve the live App path, one fresh full clean native
-Windows qualification is selected before the next C9 increment: short detached checkout,
-normal-shell Git/symlink/durable probes, reapplied short TEMP/TMP and the original command once.
-Expected3029 is a census prediction, not a completed run. The prior2159c2b baseline is immutable.
-[Evidence, failures and final reviews](reviews/2026-11-25-cli-outbox-recovery.md).
-
-Native H15 remains held after Escape, with the existing resume clarification pending. This
-does not pause repository work. H15 retains immutable qualified2159c2b and priority on native
-resumption. Whole C9/general hooks/file/latency support, C12, D9/freeze/platform/human/release
-gates remain open. Optional F7 is not selected; no threshold, count or date moves.
+The following dated sections retain intermediate observations. The accepted current state is
+above; a historical pending or failing statement is not the current disposition.
 
 ## C9 maturity assessment and proposed first increment
 

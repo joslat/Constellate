@@ -3,11 +3,12 @@
 25 November 2026. Bounded Hooks increment under the accepted
 [scope and findings](2026-11-25-c9-maturity.md) and
 [acceptance brief](../tracks/C-cli-outbox-recovery.md). Both independent final source/component
-reviews accept the frozen-v3 increment. Code3c092ea is integrated locally; clean integrated
-qualification remains pending. Whole C9, native and release acceptance are not inferred.
+reviews accept the frozen-v3 increment. Clean integrated source `33915cd` subsequently passed
+3,029 tests and all 12 qualification stages; both final artifact/archive reviews accept it.
+Whole C9, native and release acceptance are not inferred.
 Qualified2159c2b remains unchanged as the prior completed full Windows baseline.
 
-## Reproduced baseline
+## Engineering history: reproduced baseline
 
 Author worktree D:/cq/c13/c9, branch codex/c9-cli-outbox-recovery, base
 caf3ac8f93ded8e7dddb5bc35b1fd83d8b86b6a5. Source/tests are confined to Hooks and its tests.
@@ -57,7 +58,7 @@ A new affected run is justified by those meaningful source changes. Full Hooks, 
 source/evidence reviews and integration have not run. Expected component count is375 if the
 current one additional case is the only census change; the actual run must reconcile it.
 
-## Current state and pending acceptance
+## Historical initial state and pending acceptance
 
 The author has implemented the initial prospective journal, owner lock, explicit recovery
 facade and producer barrier within Hooks. First affected run author-green-v1 reports32executed,
@@ -246,3 +247,35 @@ qualification command once with RunSolutionTests. Expected total3029 derives fro
 All old failed runs and the immutable2159c2b kit remain. No GUI/model run is part of qualification.
 This verifies integration/replay/build rather than silently accepting the unfinished general
 hook/file/latency floor, human approval, H15/D9 or other-platform/release gates.
+
+## Sealed engineering preservation
+
+All C9 source/component engineering evidence is preserved separately from the clean integrated qualification. Archive:
+D:/cq/c13/evidence/c9-cli-outbox-recovery-preserved-20261125/evidence.zip.
+SHA256:311AFD3C3A982E7D5CB3B88920671E1EAAEE66DCEBC504B9A8657BE2298EEB4B.
+15,730,210archive bytes;594source files/595entries including the embedded inventory;
+44,416,603source bytes across11areas. These include engineering records, seven controlled
+actual helper/runtime roots and all three retained original component role fixtures, including
+the unexplained failed Proposer case. Every entry and original was rehashed; exact file sets,
+regular-file/no-reparse boundaries and all original bytes are retained.
+
+The engineering source folder is now sealed for this archive. Later integrated qualification
+and publication evidence lives outside it. This archive does not assert a new full qualification,
+whole-C9, native/human or release pass; those gates remain separate.
+
+## Accepted clean integrated qualification
+
+26 November: the original full command ran once from clean `33915cd`, containing code `3c092ea`.
+Actual result: **3,029 passed, zero failed/unexecuted across 11 suites; all 12 stages exit 0**.
+Hooks remains the exact reviewed 386-case set. Build: zero warnings/errors; qualification,
+helper and native failure checks: 13/113/21 passed. Root verifier and archive verifier passed.
+Both independent correctness/design final source, component, integrated artifact and archive
+reviews accept this increment with no required findings.
+
+[Full command, qualification.json, archive and limitations](2026-11-25-c9-windows-qualification.md).
+The complete sealed qualification archive preserves 2,062 originals plus inventory;
+SHA256 `B3A74DFE303592A9E788A528B5B3542732531421359D37735B42D291873A889E`.
+Publication follows a documentation-only acceptance commit and guarded source-equivalence checks.
+Whole C9 and the historical Proposer cause remain open; automated evidence does not close native,
+human, H15/D9, other-platform, freeze or release gates. Earlier sections record intermediate
+states and failures, superseded only by this final disposition.
