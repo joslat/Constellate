@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "be69b5f3a27f77e5cfd4597e56c8113f3a31e7519deb1c61a85dd73dd9a5911a",
-  "updatedAt": "2026-11-25T20:51:01.3323214+00:00",
+  "sourceFingerprint": "a5331907ce6d7391d639fc6facdab1fb46e2476755a8dc3c19c64b13a6073db1",
+  "updatedAt": "2026-11-25T21:05:15.4936843+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Clean Windows qualification accepted: 2,980 passed, all 12 stages",
-  "summary": "Clean native Windows qualification at 2159c2b is accepted: 2,980 passed, zero failed or unexecuted, all 12 stages successful, and both final reviews complete. The header repair is integrated and all evidence is preserved. Native input remains stopped after Escape, pending your clarification. The real joint workflow, human approval, D9 and release gates remain open.",
+  "headline": "Qualified repair published; C9 repository scope assessment starts",
+  "summary": "The header repair and accepted Windows qualification are published on main; the original checkout was safely fast-forwarded. Native control remains stopped after Escape. C9 hook-floor work is explicitly selected as the sole repository package under existing authority; H15 keeps its qualified candidate and priority when native validation resumes. No human, D9 or release gate is waived.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -142,9 +142,9 @@
   ],
   "next": [
     {
-      "task": "H15",
-      "title": "Publish the accepted repair; resume native only after clarification",
-      "reason": "Full clean qualification and both final artifact reviews are accepted. Guarded publication is next. Native control is stopped after Escape; the resume question is pending. Native movement, the real joint workflow, human approval, D9 and release remain open."
+      "task": "C9",
+      "title": "Assess and scope the independent production hook floor",
+      "reason": "C9 is explicitly selected for repository work after both sequencing audits. Keep native input stopped and H15 criteria open; no broader support or model run is chosen by this selection."
     },
     {
       "task": "B7",
@@ -634,10 +634,13 @@
         {
           "id": "C9",
           "title": "Production hook floor",
-          "status": "planned",
-          "detail": "Turn verified compatibility into supported lifecycle/file adapters.",
+          "status": "active",
+          "detail": "Selected as the sole repository package under the recorded25November replan. C2/B10/backend readiness pass. Read-only maturity assessment and a bounded acceptance brief precede scope review and implementation; whole C9 remains unverified.",
           "phase": "live",
-          "evidence": [],
+          "evidence": [
+            "reviews/2026-11-25-c9-rescheduling.md",
+            "tracks/C-recorder.md"
+          ],
           "dependsOn": [
             "C2",
             "B10"
@@ -1602,7 +1605,7 @@
         {
           "id": "H15",
           "title": "First real joint harness / shared-mind / native-app acceptance",
-          "status": "active",
+          "status": "blocked",
           "detail": "6/8 delivery checkpoints. Clean 2159c2b passed 2,980 tests and all 12 stages; both final reviewers accepted the source, artifacts and preserved evidence. Native W01 shows a readable header. Escape stopped W02 before a drag; remaining native checks await clarification. Historical startup evidence is 2/14 steps, with 0/13 full functional criteria accepted. D9 is unscored.",
           "phase": "release",
           "evidence": [
@@ -1627,12 +1630,25 @@
             "D6",
             "E6"
           ],
-          "requiresGate": "presence"
+          "requiresGate": "presence",
+          "blocker": {
+            "reason": "Physical Escape stopped Computer Use before W02 drag. Current native input is stopped; the existing resume clarification is unanswered. Qualified engineering and publication are complete, but actual native/human workflow evidence is incomplete.",
+            "unblocksWhen": "The user clarifies that native validation may resume, or supplies an explicitly agreed manual validation path. Preserve the human composer requirement and source-pinned candidate.",
+            "evidence": [
+              "reviews/2026-11-25-native-header-windows-qualification.md",
+              "reviews/2026-11-25-c9-rescheduling.md",
+              "execution-plan.md"
+            ]
+          }
         }
       ]
     }
   ],
   "activity": [
+    {
+      "title": "Published repair; independently reviewed C9 reselection",
+      "detail": "Main9965cae and original C clean fast-forward confirmed. Both sequencing audits find C9 technical readiness and standing replan authority. C9 is the sole repository package for scope assessment; native H15 remains held and receives priority on resumption. No new support claim, model run or gate waiver."
+    },
     {
       "title": "Clean Windows qualification accepted by both reviewers",
       "detail": "One original run passed 2,980 tests and all 12 stages. Both kit inventories, 46 source pins and the 818,447,355-byte archive match. All 2,061 archived files and retained originals were independently rehashed, including all nine publisher records. Native and human acceptance remain open."
@@ -5568,202 +5584,82 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "H15 · real joint acceptance",
-    "title": "Publish the reviewed repair; native validation awaits clarification",
-    "summary": "Both final reviewers accepted clean 2159c2b: 2,980 tests, all 12 stages, 13 qualification checks, 113 helper checks, 21 failure checks, both kit inventories and the complete evidence archive. Native control remains stopped after Escape. This does not complete the real joint workflow, D9 or release.",
+    "scope": "C9 · production hook floor",
+    "title": "Assess the existing hook floor and define one bounded increment",
+    "summary": "Both sequencing audits confirm C9 prerequisites and autonomous reselection authority. Repository-only scope assessment starts; no adapter or model run is chosen yet. H15 native validation remains held after Escape, with its qualified source and incomplete criteria preserved.",
     "steps": [
       {
-        "id": "baseline",
-        "title": "Close and publish H14 qualification",
+        "id": "select",
+        "title": "Record the independent repository selection",
         "status": "done",
-        "detail": "b742aa9 published; originalcheckout guardedcleanFF;2896passed/all12green/bothfinalreviews/2216-filearchive."
+        "detail": "C2/B10 and backend prerequisites pass; two sequencing audits confirm no H15-to-C9 edge. Standing authority permits a recorded reselection; one implementation package only."
       },
       {
-        "id": "criteria",
-        "title": "Define real acceptance and evidence",
-        "status": "done",
-        "detail": "14steps/13functional/6visual criteria; manual, empty trace, four smoke briefs. No actual observations or signoff."
+        "id": "scope",
+        "title": "Assess existing code against the Recorder brief",
+        "status": "active",
+        "detail": "Read-only maturity assessment first, then record a small acceptance brief and independent scope review. Existing Claude slices do not close whole C9."
       },
       {
-        "id": "route",
-        "title": "Explicit scoped Bitdeer/GLM launch",
-        "status": "done",
-        "detail": "Explicit scoped Bitdeer/GLM route integrated and source-reviewed; actual one-message provider readiness and native harness Mind-read are accepted in their recorded scopes. Full native joint workflow remains open."
+        "id": "regression",
+        "title": "Establish meaningful failing checks",
+        "status": "planned",
+        "detail": "Choose behavioral evidence for the bounded missing floor after scope review; preserve original failures."
+      },
+      {
+        "id": "implement",
+        "title": "Implement the reviewed bounded floor",
+        "status": "planned",
+        "detail": "Use an isolated Track C worktree and protected contracts. No broad C12 or unobserved capability claims."
       },
       {
         "id": "component",
-        "title": "Focused tests and independent reviews",
-        "status": "done",
-        "detail": "20 focused +115 policy +321 full Hooks pass. Both independent correctness/design reviews accept with no required findings; linked outcomes/pins verified."
-      },
-      {
-        "id": "app-route",
-        "title": "Qualify the integrated App BYOK route",
-        "status": "done",
-        "detail": "Latest clean2159c2b qualification accepted:2980passed,all12stages0,46pins,2x642-file inventories,311build and7publicinputs; bothfinalreviewers and sealed2061-file archive accepted. Actual fullnative/human workflow remains unverified."
-      },
-      {
-        "id": "readiness",
-        "title": "Verify actual provider and native control",
-        "status": "done",
-        "detail": "Actual provider and native Mind read accepted. Fresh child direct sky connection initialized, inventoried and captured the returned actual live Constellate window; Root transport remains closed. No global restart/settings change required."
-      },
-      {
-        "id": "joint",
-        "title": "Run actual harness / shared mind / native app",
-        "status": "active",
-        "detail": "Capture unchanged native header/navigation, reproduce reported mouse defects, make and independently review a bounded App repair, qualify changed runtime source, then resume the real joint workflow. No further routine Start permission question is required under the latest explicit grant; product-rule composer approval remains human-only."
-      },
-      {
-        "id": "critique",
-        "title": "Seal H15 evidence and hand off to D9",
+        "title": "Run affected and component verification",
         "status": "planned",
-        "detail": "D9 is the separate scored UI/UX/design milestone:85required, categoryfloor3/4, actual user review, maximum2fixrounds. No redesign acceptance inferred from H15 setup."
+        "detail": "Use the existing normal Windows test discipline. Any actual harness proof must be explicitly scoped and reviewed; no model run is selected now."
+      },
+      {
+        "id": "review",
+        "title": "Review, integrate and qualify the increment",
+        "status": "planned",
+        "detail": "Independent correctness/design reviews and appropriate integration precede acceptance. Preserve H15 priority when native control resumes."
       }
     ],
     "evidence": [
       {
-        "label": "Current clean Windows qualification",
-        "value": "Accepted: 2,980 passed; all 12 stages successful",
-        "detail": "One clean run of 2159c2b in a normal NoProfile Windows shell. Both final reviewers accepted 11 suites and 2,980 linked results, 46 source pins, 311 build inputs, seven public inputs, both 642-file payloads and all 2,061 archived files with retained originals. No failed qualification stages."
+        "label": "C9 technical readiness",
+        "value": "C2 + B10 complete; backend verified",
+        "detail": "The prior Live phase is verified. C9 has no recorded H15 dependency. Readiness becomes active work only through this explicit coordinator scheduling decision."
       },
       {
-        "label": "Final header source/component acceptance",
-        "value": "8 focused +563 App passed · both final reviews accept",
-        "detail": "Commit6e970b0: two runtimefiles and one testfile. Root and both reviewers reconcile563uniqueTRX outcomes/IDs/defs/entries,exit0/stderr0. EOF-only suffix transition independently proved; no rerun.68-file evidence archive fully rehashed; all originals preserved."
+        "label": "Published Windows baseline",
+        "value": "Main9965cae · qualified2159c2b",
+        "detail": "2,980 passed, all 12 stages successful; both final reviews and complete evidence archive accepted. Original C checkout cleanly fast-forwarded; all local evidence retained."
       },
       {
-        "label": "Native repaired-header startup",
-        "value": "Clean actual capture · user stopped further control",
-        "detail": "Candidate05 actual1442x901 JPEG SHA78C1BD6975FEE32BD7C8C9A9771639FCFD6F36FF095BD3F8DE75447AD3061B15 shows readable scope and four captions. W02dragnotattempted; W03-W08unrun. Original userStop result and partial native files preserved; no Start/model/composer action."
-      },
-      {
-        "label": "Bounded header repair engineering",
-        "value": "Source/component accepted · native movement unverified",
-        "detail": "Final8focused/563fullApp pass with both independent reviews accepted. NativeW01 readableheader observed; Escape stoppedW02before anydrag. All failed/intermediate evidence and EOF transition retained. Clean fullqualification pending."
-      },
-      {
-        "label": "Native UI first-look review",
-        "value": "7 exact screenshots · 5 priority findings",
-        "detail": "One failed blank-header drag; three successful navigation clicks; allowance disclosure opened. Native artifact manifest sealed,27 copied evidence/review files rehashed; all originals retained. Both visual inspections agree: fix header, then scoped D9 control/navigation/hierarchy/time-strip gaps; no D9 score."
-      },
-      {
-        "label": "Closed native attempts preserved",
-        "value": "77 files · archive and originals verified",
-        "detail": "Both closed native attempts, captures, input/rejection records and reviewed source are preserved in a current-user-private archive. Every entry and original rehashed; current live attempt/store excluded. This adds no workflow or release acceptance."
-      },
-      {
-        "label": "Actual BYOK harness readiness",
-        "value": "One real Mind read · both reviews accepted",
-        "detail": "Claude Code2.1.331 reported GLM-5.3; one actual call/packet/revision matches one committed canonical delivery, immutable ledger prefix and owned closure. Native app/human/joint/D9 remain unrun."
-      },
-      {
-        "label": "Current clean integrated qualification",
-        "value": "2,956 passed · all 12 stages accepted",
-        "detail": "Both final independent reviews accepted source, linked tests, inventories, replays, notices and evidence archives. Automated Windows scope only."
-      },
-      {
-        "label": "Private evidence preservation",
-        "value": "Primary+publisher companion verified",
-        "detail": "Primary839054170bytes/2186sourcefiles; companion3978bytes/9rawpublisher files+manifest, actualexit42/0and17byteobstruction. Allentries/originals rehashed, packagingP2closed, everyoriginalretained."
-      },
-      {
-        "label": "Accepted Windows baseline",
-        "value": "2,896 passed · all 12 stages green",
-        "detail": "Earlier clean 8a9a1b2 passed 2,896 tests, published through b742aa9. Its separate original evidence remains retained; the current qualification is 1b5c408."
-      },
-      {
-        "label": "App propagation engineering",
-        "value": "40 scoped +104 affected; both reviews accepted",
-        "detail": "Both reviews accepted nine source pins and 40 scoped / 104 affected checks. Integrated at 37914ca; complete 1b5c408 Windows qualification now also passes."
-      },
-      {
-        "label": "Controlled BYOK launch proof",
-        "value": "16 helper checks +337 full Hooks passed",
-        "detail": "The test-helper-only explicit path passed meaningful route-loss RED/GREEN and both source/component reviews. Production is unchanged from qualified1b5c408; full solution was not repeated."
-      },
-      {
-        "label": "Provider readiness",
-        "value": "Actual GLM message: HTTP 200 · exact READY",
-        "detail": "One direct official /v1/messages request, requested/reported zai-org/GLM-5.3, end_turn, reported 26 input /39 output tokens. Probe only; actual CLI wiring and independent serving-model identity remain unverified. Original catalogue403 preserved."
-      },
-      {
-        "label": "Native control readiness",
-        "value": "Fresh controller capture succeeded",
-        "detail": "Primary connection still Transport closed; fresh child sky import/inventory/window capture succeeded. Initial instance was closed by user; explicit reopen captured2048x1152 native JPEG. Node exports stage in the writable workspace, then Root copies/re-hashes into private evidence."
-      },
-      {
-        "label": "Actual joint observations",
-        "value": "2/14 startup steps · native usability repair active",
-        "detail": "No full functional criteria accepted. Current normal interaction is explicitly authorized; earlier uncertain input and unexecuted recovery are preserved. Native screenshot/design review is underway before resuming model task generation."
+        "label": "Held native acceptance",
+        "value": "H15: 6/8 checkpoints; no full criteria accepted",
+        "detail": "Historical startup evidence is 2/14 steps and 0/13 full functional criteria. Escape stopped W02 before a drag; the resume question is pending. D9 remains unscored."
       }
     ],
     "links": [
       {
-        "label": "Accepted clean Windows header qualification",
-        "href": "reviews/2026-11-25-native-header-windows-qualification.md"
+        "label": "C9 scheduling authority and boundaries",
+        "href": "reviews/2026-11-25-c9-rescheduling.md"
       },
       {
-        "label": "Native header repair: code, tests and final reviews",
-        "href": "reviews/2026-11-25-native-window-input.md"
-      },
-      {
-        "label": "Native UI findings and specification mapping",
-        "href": "reviews/2026-11-25-native-ui-first-look.md"
-      },
-      {
-        "label": "Accepted actual harness readiness",
-        "href": "reviews/2026-11-25-bitdeer-real-readiness.md"
-      },
-      {
-        "label": "Actual provider response readiness",
-        "href": "acceptance/provider-readiness.json"
-      },
-      {
-        "label": "Complete accepted Windows qualification",
-        "href": "reviews/2026-11-25-byok-windows-qualification.md"
-      },
-      {
-        "label": "App route review and verification",
-        "href": "reviews/2026-11-25-app-bitdeer-route.md"
-      },
-      {
-        "label": "D9 UI/UX score and stop rule",
-        "href": "acceptance/ui-ux-gate.md"
-      },
-      {
-        "label": "D9 policy review and findings",
-        "href": "reviews/2026-11-25-ui-ux-gate.md"
-      },
-      {
-        "label": "BYOK source/component evidence",
-        "href": "reviews/2026-11-25-bitdeer-scoped-route.md"
-      },
-      {
-        "label": "Scoped BYOK brief",
-        "href": "tracks/C-bitdeer-scoped-route.md"
-      },
-      {
-        "label": "Acceptance manual",
-        "href": "acceptance/index.html"
-      },
-      {
-        "label": "Case and expected outcomes",
-        "href": "acceptance/joint-workflow.case.json"
+        "label": "Existing Recorder brief",
+        "href": "tracks/C-recorder.md"
       },
       {
         "label": "Accepted Windows qualification",
-        "href": "reviews/2026-11-25-third-party-notice-preservation.md"
+        "href": "reviews/2026-11-25-native-header-windows-qualification.md"
+      },
+      {
+        "label": "Real joint acceptance manual",
+        "href": "acceptance/index.html"
       }
     ],
-    "countLabel": "H15 delivery checkpoints",
-    "actualExecution": {
-      "stepsVerified": 2,
-      "stepsTotal": 14,
-      "criteriaVerified": 0,
-      "criteriaTotal": 13,
-      "nativeScreenshots": 14,
-      "note": "Seven original first-look captures plus one new repairedDebugengineering startup (14 retained capture observations across attempts). W02dragunattempted afterphysicalEscape stop.2/14 historicalstartupsteps and0/13 fullfunctionalcriteria; no repairednative/fullcase/D9acceptance."
-    }
+    "countLabel": "C9 repository checkpoints"
   }
 }

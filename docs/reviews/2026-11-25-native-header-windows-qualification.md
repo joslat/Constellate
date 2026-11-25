@@ -104,6 +104,15 @@ qualification owner 8992, independent verifier 59727 and archive owner 26779, al
 The coordinator's four earlier documentation edits were snapshotted and byte-preserved
 through integration; no reset, stash or clean was used. Root README remains unchanged.
 
+## Publication
+
+Normal non-force publication advanced approved main from9f44358 to9965cae. All311 build
+inputs and seven public inputs were compared with qualified2159c2b before push and match.
+The remote receipt matched. The original C checkout was clean/onmain and fast-forwarded to
+9965cae with clean status afterward; no reset, stash or clean, and ignored evidence remains.
+The private publication receipt is D:/cq/c13/evidence/qualification-2159c2b-publication.json.
+This report-only follow-up preserves the qualified runtime inputs and acceptance boundaries.
+
 ## Remaining acceptance
 
 The actual reviewed Debug startup W01 shows the title overprint removed and all four caption

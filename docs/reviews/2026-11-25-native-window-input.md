@@ -91,7 +91,8 @@ closed native attempts and immutable qualified checkout B are unchanged.
 Coordinator integration fast-forwarded only the three reviewed App paths. The four existing
 coordinator documentation files and their patch were snapshotted first, then verified
 byte-identical after integration. No reset, stash or clean was used. Original C checkout
-remains untouched; approved main was freshly fetched at 9f44358 and retains handover 8013a32.
+was untouched through qualification, then safely fast-forwarded cleanly to published9965cae.
+All ignored data remains; approved main retains handover8013a32.
 
 ## Actual native evidence and remaining gates
 

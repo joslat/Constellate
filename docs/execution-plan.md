@@ -35,8 +35,23 @@ workflow has historical2/14startup observations and0/13completedfullfunctionalcr
 NativeDebugW01 shows a readable header; physicalEscape stoppedW02observation before any
 repaired drag. Native input remains stopped pending user clarification. No actual native
 movement/caption/minimumsize, human, fullH15, D9, other-platform, rights/freeze or release
-acceptance is inferred. Next eligible work is normal guarded publication, then native work
-only if the user resumes it; product-rule composer approval remains human-only.
+acceptance is inferred. Normal guarded publication is complete. The next repository package
+is C9 scope assessment as recorded below; native work waits for user resumption and product-rule
+composer approval remains human-only.
+
+## Current repository package: C9 scope assessment
+
+Approved main9965cae now contains the qualified header repair/reports. Original C was clean
+and safely fast-forwarded, with ignored data retained. Native H15 is held after Escape;
+the existing resume clarification remains pending. This does not pause the repository goal.
+
+Under the standing delegation and rule9, Root explicitly selects C9 as the sole repository
+package after two independent sequencing audits. Its C2/B10/backend prerequisites pass and
+the earlier Live gate is verified; no H15-to-C9 edge is invented. Read-only maturity assessment,
+a bounded acceptance brief and independent scope review precede implementation. Existing RC
+support claims and all H15/D9/freeze/release gates remain unchanged. H15 keeps the immutable
+qualified candidate and priority when native control resumes. C12 and optional F7 are not selected.
+[Decision, authority and boundaries](reviews/2026-11-25-c9-rescheduling.md).
 
 ## Latest qualification: terminal evidence
 
