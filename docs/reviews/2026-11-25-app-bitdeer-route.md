@@ -3,7 +3,9 @@
 25 November 2026. Both independent correctness and design source/affected-component reviews
 accept with no required findings. The App increment is committed at39cdec9 and integrated
 with the accepted C route and finite D9 policy at37914ca. Main and the original checkout
-remain the accepted b742aa9 Windows baseline. New full clean qualification is next.
+remain b742aa9 until normal publication. The integrated clean1b5c408 Windows qualification
+now passes2,956/0/0/all12stages; both final artifact reviews accept. See
+[complete qualification](2026-11-25-byok-windows-qualification.md).
 
 The explicit --claude-bitdeer-model flag is supported in the three live modes. Only supported,
 explicit selection resolves the fixed process BITDEER_API_KEY once. Default/unsupported modes,
@@ -74,7 +76,7 @@ same source and result links/counters, minimal shared factory, account separatio
 unavailable copy. Neither reports a required finding.
 
 Coordinator merge preserves all15accepted C/App source hashes. Fresh reviewed clean native
-qualification will bind complete solution tests and actual kit artifacts to one new commit.
-The candidate has no new full-App/full-solution or kit acceptance yet. Current full Windows
-2896-test proof remains bound to8a9a1b2. No actual Bitdeer model/access, native GUI/screenshots,
+qualification now binds all2,956tests and actual642-file kit artifacts to1b5c408. Both final
+reviews accept source, complete inventories and the primary+publish-log companion evidence.
+The older2,896-test proof remains bound to8a9a1b2, separately retained. No actual Bitdeer model/access, native GUI/screenshots,
 human H15 approval, D9 quality score, new Linux/macOS or release acceptance is claimed.

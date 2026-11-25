@@ -6,36 +6,43 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**H14 is accepted and published through b742aa9; H15 has started with scoped BYOK wiring.**
-The original `C:/git/Constellate` checkout was clean and fast-forwarded from1d38139 to
-b742aa92cd6ae932e80d1e0486e3bbeaebf760da, remaining clean. No reset/stash/clean; all failed
-runs, source checkouts, reference projects and private evidence remain preserved.
+**H15 engineering qualification is accepted at `1b5c408`; the real joint workflow remains open.**
+The exact command ran once from clean detached checkout B, in a non-elevated native Windows
+NoProfile shell with short TEMP/TMP paths reapplied:
 
-Clean reviewed8a9a1b2 Windows qualification passed all12stages:11suites/2,896passed/0failed/
-0unexecuted;113helpers/13qualification/21negative checks. Both642-file inventories,22pins,
-310buildinputs/7publicinputs, both no-window replay witnesses and all8notice associations
-pass independent audits. Both final correctness/design reviews accept with no required findings.
-The2,216-file archive and originals are fullyrehashed;839,132,392bytes, SHA256
-7D558C0EBE642FAF2A095120AF518659C8E339CFE6B1C25AA4D6B500451DD721.
-[Final qualification and artifact evidence](reviews/2026-11-25-third-party-notice-preservation.md).
+`pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests`
 
-The explicit Claude Code Bitdeer route is reviewed and integrated locally. C1a43fd5 passes
-20focused/115policy/fullHooks321; App39cdec9 passes40scoped/104affected. Both independent
-correctness/design reviews accept each increment with no required findings. Integration37914ca
-preserves all15reviewed code hashes and the accepted D9 policy. Main/original checkout remain
-b742aa9. [App evidence](reviews/2026-11-25-app-bitdeer-route.md).
+All 12 stages passed. All 11 suites completed: **2,956 passed, 0 failed, 0 unexecuted**.
+The build had zero warnings/errors; 113 helper checks, 13 qualification checks and 21 native
+failure checks passed. Both final independent correctness/design reviews accepted the source
+and artifacts with no remaining required findings.
 
-Seal reporting, then run the original full qualification once from a new clean short checkout,
-with fresh normal-shell shortTEMP/Git/symlink/durable prerequisites. No frozen source edits.
-This technical command calls no actual model or GUI. Its result must be audited before new
-full/kit acceptance or publication. The real workflow still needs provider access/enabled GLM
-confirmation after the single catalogue403 and healthy native control (Transport closed).
-No actual new joint steps/captures, human/D9 score, new Linux/macOS or release acceptance.
+All 42 reviewed pins, both 642-file inventories, 311 build inputs and seven public inputs
+match. Both no-window replay witnesses and CLI notice regressions pass. Comparison to the
+accepted `8a9a1b2` baseline found 614 identical files, 28 rebuilt repository binaries/symbols,
+no added/removed paths, and unchanged dependency notices. Exactly ten reviewed runtime C#
+paths changed. This is automated Windows qualification, not native UI or provider acceptance.
+
+The primary archive and all originals were rehashed. A P2 omission of separate raw publisher
+logs was closed with an indexed companion, preserving the primary archive unchanged. Both
+reviewers verified the companion and closed the finding; no qualification rerun was needed.
+[Complete source, test, archive and review record](reviews/2026-11-25-byok-windows-qualification.md).
+
+Normal publication to the approved main branch carries the reviewed code and this report-only
+refresh. At qualification time, main and the original clean checkout were `b742aa9`. Preserve
+all previous failed runs, checkouts and local changes; original-checkout updates use only a
+clean guarded fast-forward. No reset, stash or clean is permitted.
+
+Overall progress remains **76/91 milestones**. H15 now has **5/8 delivery checkpoints**
+complete, while its new actual workflow remains **0/14 steps, 0/13 functional criteria and
+0 native screenshots** verified. Next is actual provider/model and native-control readiness,
+then the real workflow and human composer action. D9 quality is unassessed. Required platform,
+rights, freeze and final release gates remain open.
 
 ## UI/UX acceptance policy (25 November user refinement)
 
 Reuse D9, now “Native UI / UX / design acceptance:85/100 gate”, after H15 and before H10.
-Count remains76/91. H15 board4/8 means delivery checkpoints, not real scenarios; the new
+Count remains76/91. H15 now has 5/8 delivery checkpoints, not five real scenarios; the new
 joint case remains0/14 actual steps,0/13 functional criteria and0native captures.
 [D9 policy](acceptance/ui-ux-gate.md) binds current design/application/screens/visual language,
 actual native evidence, user tasks and both independent visual reviews. Pass≥85/100 with every
@@ -44,10 +51,11 @@ fix rounds;92is a nonblocking stretch. At pass move forward; at cap/freeze faili
 bounded replan/cuts/blockers, never silently lower the gate or extend polish indefinitely.
 Both policy/calculator reviews now accept; three P2 findings are closed, including fixed
 weight enforcement. Prospective redistribution RED is retained;13checks pass with exit0 and
-empty stderr. [Review](reviews/2026-11-25-ui-ux-gate.md). App propagation passed40scoped/104affected checks and both source/component reviews;
-integrated qualification is next. No real model/nativeUI call.
+empty stderr. [Review](reviews/2026-11-25-ui-ux-gate.md). App propagation passed40scoped/104affected checks, both source/component reviews and the
+complete1b5c408 automated Windows qualification; actual service/UI/human acceptance remains. No real model/nativeUI call.
 No actual rating or UI/user acceptance exists. This planning refinement does not start a
-redesign while current H15 App wiring is active. Dates and core protections remain unchanged.
+redesign before H15 real acceptance. The policy document retains its earlier planning snapshot;
+the current counts are above and on the dashboard. Dates and core protections remain unchanged.
 
 ## Earlier checkpoints (historical)
 

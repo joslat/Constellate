@@ -23,10 +23,12 @@ owned Constellate window; drive the harness through the real CLI/controller. Do 
 terminal, authentication, security or Codex interfaces. WSL/Docker stay unused.
 
 H14 bridge-observer repair and clean Windows qualification passed with both final reviews.
-Execution now waits for Bitdeer/GLM scoped route verification, actual access/model confirmation
-and healthy native control. The user selected Bitdeer and GLM; the key environment
+The scoped route and App wiring at `1b5c408` passed 2,956 tests and all 12 qualification
+stages. Both final independent reviews accepted the source and artifacts. Actual execution still needs service/model confirmation and
+healthy native control. The user selected Bitdeer and GLM; the key environment
 variable name is present, no value is recorded. Bitdeer documents a Claude Code Anthropic-
-compatible endpoint; exact model availability and product launcher wiring are not verified.
+compatible endpoint. Product launcher wiring is verified by controlled tests; actual model
+availability and service behavior remain unverified.
 See the official reference in the case JSON. No inference call has been made.
 User usability/design review follows the first working joint flow. Full release/platform/freeze
 requirements are separate and remain visible in the case.
@@ -49,5 +51,6 @@ was launched and no screenshots were captured. See control-preflight.json; repos
 [D9 UI/UX gate](ui-ux-gate.md) follows actual H15 acceptance and precedes frozen recording.
 Its policy and score calculator passed both independent reviews and13finite checks. Required
 score85/100, everycategory≥3/4, actual user review and all hard gates; R0 plus at most two fix
-rounds. Actual quality remains unassessed. H15's4/8count covers delivery checkpoints, while
-its new actual joint workflow still has0/14verified steps and0native screenshots.
+rounds. Actual quality remains unassessed. H15 now has **5/8 delivery checkpoints** complete. Its new real joint workflow still has
+**0/14 steps**, **0/13 functional criteria**, and **0 native screenshots** verified. The D9
+policy document preserves the earlier 4/8 planning snapshot; this is the current count.

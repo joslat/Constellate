@@ -6,9 +6,10 @@ and after its guarded fast-forward; failed runs and frozen qualification checkou
 The user chose Bitdeer with GLM for the no-mock joint acceptance case.
 
 The Hooks part now passes 20 focused, 115 existing policy and all 321 component checks.
-Both independent reviews accept with no required findings. Reviewed C commit1a43fd5 is
-integrated locally; published main remains b742aa9. The actual App propagation is now active
-in isolated track-D worktree P, with a plan before edits and affected component checks/reviews.
+Both independent reviews accept with no required findings. Reviewed C1a43fd5 and App39cdec9
+are integrated. Clean1b5c408 now passes the complete native Windows qualification:2,956tests,
+all12stages, both642-file inventories and final source/artifact reviews. Published main remains
+b742aa9 until the normal reviewed push. Actual provider/model/nativeUI/human acceptance is pending.
 
 This increment supplies a minimal, explicit trusted launch input for one Claude Code child.
 Default launch behavior continues to strip provider overrides. An opted-in route uses only
@@ -35,8 +36,8 @@ existing-key catalogue GET returned403; the cause and inference access remain un
 model/access verification is required before an actual model call. Native computer-control
 initialization also remains unavailable; no native app captures exist. No WSL/Docker restart.
 
-Current baseline: `8a9a1b2` native Windows full qualification, 2,896 passed/all12stages0;
-not a qualification of this forthcoming route. Acceptance case/manual and smoke scenarios
+Current engineering baseline: `1b5c408` native Windows full qualification,2,956passed/all12stages0
+including this route and App propagation. Actual provider/model/nativeUI acceptance is separate. Acceptance case/manual and smoke scenarios
 remain planned evidence with zero actual joint runs/screenshots.
 
 ## Actual application propagation, following C acceptance
