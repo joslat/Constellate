@@ -2,13 +2,8 @@
 
 25 November2026. Same H11 qualification phase after accepted clean native Windows dc818eb.
 
-Current status: the repaired candidate passes complete Memory59, Host379, App513 and Hooks295
-on BOTH Windows and Linux, plus package-root separator variants. Both final source/evidence
-reviews precede commit and fresh clean full qualification. Accepted Windows dc818eb and original
-Ubuntu2870/5 remain preserved; the original App exception is still unconfirmed. Docker original
-outcome remains unrecovered after storage-device/I/O errors; restart approval is pending.
-macOS, native/manual and final release gates remain open. No assertions, deadlines, workload,
-permission/recovery protections, newer-user-edit guards or human composer semantics are weakened.
+Current status: Both independent final reviews accept clean7df09c7 Windows/Linux qualification and checked evidence with no required findings. Each OS2887/0/0,12stages0 and separate13/33/21 checks; all inputs, replay provenance and archives verified. H11 reusable-tooling acceptance is complete for the available native hosts. Reviewed integration is next; actual macOS/B7, GUI, human, freeze, notices, new-person and release gates remain open.
+The historical original App exception stays unconfirmed; Docker original outcome remains unknown.
 
 ## Initial Docker runner and preflight (historical)
 
@@ -313,3 +308,206 @@ hashes. Design additionally confirms the six delimiter-only conversions from act
 bytes, no token/string/assertion change, and once-per-clean-source qualification coordination.
 The original App cause stays unconfirmed. This approves reviewed commit and one NEW full clean
 qualification per available OS; no fresh qualification or release acceptance is claimed yet.
+
+## Reviewed commit and fresh clean qualification
+
+The bounded twelve-file increment is committed as7df09c72501954fbacae9c9cdf6f9214a4f29ab7.
+A safe fetch confirms remote main remains18feb946;8013a32 is in the reviewed commit's ancestry.
+Twenty-one canonical code/test pins include the accepted earlier Windows permission/recovery
+protection files and the repaired memory/helper files. New Windows checkout v and native Linux
+checkout q are clean and match every pin; old failed and accepted checkouts are never reused.
+The source-only transfer bundle SHA256 is
+30F1790BE577B540B3A90F431A3A6282B50D75D593A19B6BFF70D8BB96929DAD.
+
+Both new checkouts pass actual write/durable-flush/rename/readback, disposable Git initialization,
+symlink create/read/delete and generated-progress checks. Windows is non-elevated/NoProfile,
+PowerShell7.6.9, SDK10.0.404, native win-x64, short TEMP/TMP. Linux uses the unchanged private
+SDK404/PowerShell7.6.10 on native ext4 underUID1000. No global/profile/config or GUI change.
+
+The new Windows shell repeats prerequisites immediately before one-time marker04:28:19UTC.
+Original full command starts once; native evidence is
+.relate/native-qualification/807da15cb0af40c097e7757e3c758473/ under fresh checkout v.
+SDK/Relate/restore exit0; later stages remain in progress. The unchanged workload now contains
+2887 tests across11 suites (2875 earlier plus12 new startup regressions), not an executed count
+yet. Linux full command is NOT started; run after Windows terminal without overlapping native
+qualifications. No fresh qualification, other platform or release acceptance is inferred.
+Clean Windows7df09c7 build settles exit0 in20.69s with0warnings/0errors. Original full solution
+tests are active; CheckpointLab61/0/0 is the first terminal suite. Remaining suites and later
+helper/native kit/replay/failure/final-source checks stay pending. This partial result is never
+summed with earlier/component evidence or labelled full qualification. Linux full has not started.
+
+
+## Clean Windows six-suite progress
+
+Checkpoint61, App513, Budget246, Checks31, Contracts387 and Memory59 complete1297/0/0 in the
+original full run at frozen reviewed7df09c7. Remaining five suites and later native kit stages
+are pending. This is partial current-run evidence, never added to prior/component counts.
+
+
+Ten clean Windows suites complete2562/0/0; Host379, Mind6, RecorderAHP585 and Hooks295 join the
+earlier six passing suites. Store is the final active suite. Native kit/replay/failure and
+final-source checks remain pending. Source stays frozen and Linux full has not started.
+
+
+## Clean Windows full solution GREEN
+
+Store325/0/0 settles in7m18s; original test stage exits0. All11 suites reconcile2887 unique
+Passed results/definitions/executions with zero non-pass counters. Separate qualification
+checks13/0 and native helpers33/0 pass. The native self-contained kit build is active;
+relocated replay/failure/final-source stages remain. No whole qualification verdict or Linux
+full invocation yet. Original and component counts are not added to this current run.
+
+## Clean Windows7df09c7 complete PASS
+
+The original full command settles exit0, Passed=true, Stage=complete, SourceClean=true,
+win-x64 at exact7df09c72501954fbacae9c9cdf6f9214a4f29ab7. All12 stages exit0. Eleven unique
+suites execute2887/0/0; separate qualification13/helper33/failure21 checks pass. Both authored21
+and store-recording22 native relocated replay routes pass24 rows, exact approved words,
+expected stale holders and positive original-child absence, without initializing UI.
+
+Mechanical audit reconciles every result/definition/execution and counter; both633-file kit
+inventories,307 declared tracked build inputs and7 public input hashes/sizes match clean source
+and the authoring tree. All21 protection/repair pins match. Original and relocated manifests
+are identical, SHA256:
+1B1FF071F28771EFFD573E29B1C156E63740ACDCC5B6CEF886802C67F5851CD4.
+qualification.json SHA256:
+F6328CA6C00F56F6FA80814075B5D0029CEADB4DDD6BB1C8AFE6B15B20721810.
+Source stays clean after completion. ReleaseReady, NativeGuiAcceptance and NewPersonAcceptance
+remainfalse. Final independent artifact reviews remain, and native macOS/B7/freeze/release gates
+are not accepted. A checked private archive is in progress before the new Linux invocation.
+## Evidence ZIP allocation failure; bounded storage recovery
+
+Windows qualification itself and the complete mechanical audit PASS. Subsequent ZIP creation
+fails during Dispose with an explicit insufficient-disk-space error. The incomplete505630668-byte
+ZIP and its complete source inventory remain preserved. Observed free capacity after failure:
+C: about1.08GB, D: about166GB. Ubuntu's existing native VHDX is backed by C:, so the Linux full
+run remains unstarted while capacity is recovered. This later observation does not establish
+why the earlier Docker device went offline.
+
+A new private task-owned directory on D: is created with access restricted to the current user
+and SYSTEM. Only this task's private NuGet cache, authoring production bin outputs, and two
+known copied native-runtime asset directories are selected for relocation. All files must be
+copied and hash-verified before any source duplicate is removed. The original checkout,
+qualified/failed checkouts and run roots, source/tests, fixture workspaces, rendered previews,
+all earlier archives and native qualification payloads are excluded. All selected asset bytes
+are retained on D: with a source/destination/hash mapping. The private package cache copy
+contains3841 verified files; remaining copies are active, with no source duplicate removed yet.
+Retry only the archive on the available volume after recovery; do not rerun qualification or
+restart shared Docker/WSL services. The prepared Linux full invocation remains once-only.
+## Windows evidence archived; capacity recovery preserves all data
+
+The Windows task-asset relocation completes4853 byte-verified files across13 explicitly owned
+cache/build roots. Only verified duplicate copies are removed; all asset bytes and their mapping
+remain on D:. No source, test assemblies, unique fixture/previews, original checkout or any
+qualified/failed run directory is removed. The incomplete ZIP is separately preserved byte-exact.
+The new complete Windows archive contains2036 source files plus its inventory,0 reparse entries;
+every archived copy and original is rehashed. It is837743623 bytes, SHA256:
+8AF375E75FC9554F68A5491D83348082A41AA52B777E455B320136A8EA30251D.
+qualification.json remains F6328CA6C00F56F6FA80814075B5D0029CEADB4DDD6BB1C8AFE6B15B20721810.
+All21 protection/repair pins still match both authoring and clean qualified source.
+
+C: now has about7.7GB free; the original native Ubuntu test-only checkout occupies about6.1GB
+before kit generation. To retain capacity without changing any distro/service or root filesystem,
+only native DEV production bins and two copied runtime-asset folders are archived onto D: in a
+mode-preserving tar. Full tar byte/mode comparison and source hashes precede duplicate removal.
+Original failed s, prepared q, source files, diagnostic records, fixtures and previews are excluded.
+The archive is written and verification is active; Linux full remains unstarted. No new distro,
+Docker/WSL restart, global preference or product-code/workload change is introduced.
+## Native cache preservation completes; clean Linux original command active
+
+The native DEV-only tar completes957 files across12 explicit build/runtime roots. GNU tar
+compares all bytes/modes before duplicate removal; every source SHA256 and Unix mode matches.
+Archive SHA256:6D1A115E89E74284BD131A920776C98DD948D13A7FE021FAB2DE11A32A124619.
+All compiled asset bytes remain in the tar. Original failed s, prepared q, source/diagnostic
+records, fixture workspaces, previews and private toolchain/package cache remain excluded.
+This releases reusable allocated guest blocks without a new distro, global setting, service
+restart or loss of unique evidence. Windows21 source pins still match authoring/qualified trees.
+
+At05:52:13UTC the prepared native Linux q checkout repeats fresh NoProfile/UID1000, clean
+exact7df09c7/all21pins, actual durable fileIO and disposable Git/symlink checks. SDK10.0.404,
+PowerShell7.6.10, Ubuntu24.04.5/native ext4 report correctly. The original full command starts
+ONCE for this reviewed source; Windows qualification is already terminal/audited/archived, so
+there is no overlap. Native evidence:
+q/.relate/native-qualification/c9dec9d5fc5940f0b14d645ca5e80daa/ under the private Linux root.
+SDK/Relate/restore exit0; later build/tests/kit/replay/failure/final-source stages remain.
+This is the first Linux full invocation for7df09c7, not a rerun or retrospective repair of the
+old dc818eb failure or Docker unknown outcome. No new Linux or release verdict is claimed.
+## Linux seven-suite progress and Windows correctness artifact acceptance
+
+Original clean Linux build exits0 in29.69s with0warnings/0errors. Checkpoint61, App513,
+Budget246, Checks31, Contracts387, Memory59 and Host379 complete1676/0/0. The remaining four
+suites and native kit/replay/failure/final-source stages are pending. This current clean App
+pass includes the previously failing held-search fact; it does not identify the original
+unreported exception. No new full Linux verdict yet.
+
+The independent correctness reviewer accepts Windows automated qualification and handoff with
+no required findings after direct stage/TRX/source/input/payload/replay and all2036 archive-copy
+checks. All4853 relocated Windows assets and failed-archive preservation are verified. Scope is
+Windows only; Linux and the second final artifact review remain pending, with no release claim.
+
+## Clean Linux full solution GREEN
+
+Store325/0/0 settles in56s and original test stage exits0. All11 expected suites complete2887
+Passed outcomes, zero failures/unexecuted; separate qualification13 and native helpers33 pass.
+Native self-contained kit build is active; replay/failure/final-source checks remain. No new
+full Linux qualification or release verdict is claimed. Windows full evidence remains accepted
+by the correctness reviewer; the second final artifact review is in progress.
+
+## Clean native Linux7df09c7 full PASS and mechanical audit
+
+The original full command settles exit0, Passed=true/Stage=complete/SourceClean=true,
+linux-x64 at exact7df09c7. All12 stages exit0, eleven suites2887/0/0, separate qualification13 /
+helper33/failure21 checks. Authored21 and store-recording22 relocated native routes each pass24,
+exact words/stale/provenance and positive child closure without UI initialization.
+Original and relocated612-file inventories and307build/7public input hashes match clean source
+and the authoring tree; all21 pins match. Source remains clean. Manifest SHA256:
+7408795B4B48278571230D20E31647EB20C355488B7349CFC3A71C7D0AF4CB50.
+qualification.json SHA256:
+82B8A32E8CC161E210014C0067AB2381FF94407D0CCD4C9BD12AC0AEE9507BC9.
+ReleaseReady/NativeGuiAcceptance/NewPersonAcceptance remainfalse.
+
+The separate private audit reader initially missed Linux dotfiles in two non-Force Get-Item
+length lookups (.gitkeep, then a packaged .mcp.json). Original error logs and reader versions
+are preserved; both lookups gain Force and the complete read-only audit passes. Neither source,
+qualification command, result or test assertion changes; qualification is never rerun.
+A mode-preserving native archive is now being created on D:, with tar byte/mode comparison and
+source hashes before final artifact review. The two independent final Windows reviewers accept
+all automated evidence, replay/source integrity,2036 archive copies and bounded storage relief
+with no required findings. Linux final reviews and integration remain pending.
+## Native Linux evidence archive complete
+
+The native tar retains1993 source evidence files plus its embedded inventory,0 reparse entries.
+GNU tar compares every archived byte and Unix mode against the originals; all original hashes
+remain unchanged. The752686270-byte archive SHA256 is
+1881F7A8753831BA93B3A6E90CA6B4F2DDEF4DDDB84BA536D17220B698680474.
+It includes original stage/TRX/JSON, native and host coordinators, original and relocated kits,
+replay runtime and native failure evidence. Source and runtime originals stay in place.
+
+Both independent final Windows artifact reviews accept the full source/result/kit/provenance /
+archive and bounded relocation proof with no required findings. Final Linux correctness/design
+reviews are active against complete source and mode-preserving archive evidence. These reviews
+gate integration; no new product change or test rerun is introduced. Native macOS/full B7,
+manual/human/freeze/fresh recording/notices/new-person/final release requirements remain open.
+## Both final Linux reviews accepted; bounded H11 technical exit
+
+Independent correctness and design reviewers accept final Windows/Linux source, automated
+qualification, replay/provenance, checked archives and preservation records with no required
+findings. Linux individual2887 outcomes/definitions/executions/entries, all12 original stage
+exits, actual UID1000/native prerequisites,21pins/307build/7public inputs and both612-file
+inventories reconcile. Design independently streams all1993 tar files and286 directories,
+checking every byte hash, size and Unix mode, plus exact embedded inventory and safe paths.
+Correctness independently reconciles stage/source/replay results, archive checksum and mappings.
+The two private audit-reader Force fixes do not modify source or rerun qualification.
+
+This closes H11's explicitly bounded reusable-tooling capability on the available native Windows
+and Linux hosts. It does not close whole Track H, native macOS/full B7, actual GUI/manual/human
+acceptance, fixed4December freeze, H10 fresh cohort, H4 snapshot, notice completeness, frozen
+H5 final packages, H6 fresh-person, H7/H8 or final release. Original failed runs, unconfirmed
+original App exception and Docker unknown outcome remain visible. ReleaseReady staysfalse.
+
+Reviewed source7df09c7 and documentation records may now be integrated/published under standing
+authority, with no force/reset/stash or overwrite of original local changes. The original clean
+main is verified18feb946 before integration. Only records change after qualification; all307
+build and7 public inputs must remain byte-identical. Preserve the current RC support profile:
+C9/C12 broader attachment and F7 remain outside it; the next eligible readiness preparation is a
+manifest-bound payload notice/gap matrix, without final packaging or redistribution approval.

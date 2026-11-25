@@ -6,14 +6,10 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**25 November all affected components pass on both systems:** each OS independently passes
-Memory59, Host379, App513 and Hooks295, with zero failures/skips. Source hashes, unique result
-identities and links are verified. The semantic native schema/ledger race has a bounded
-bootstrap-only repair; generic transactions, models, canonical writes and manifest publication
-remain outside recovery. The original App exception remains unconfirmed and its failed run is
-preserved. Both final independent reviews precede a reviewed commit and one fresh clean full
-qualification per available OS. LF-only normalization matches repository attributes and preserves
-normalized tested content. See [current evidence](reviews/2026-11-25-linux-native-followup.md).
+**25 November bounded H11 technical exit accepted.** Both independent final reviews accept clean7df09c7 Windows/Linux qualification and checked evidence with no required findings. Each OS2887/0/0,12stages0 and separate13/33/21 checks; all inputs, replay provenance and archives verified. H11 reusable-tooling acceptance is complete for the available native hosts. Reviewed integration is next; actual macOS/B7, GUI, human, freeze, notices, new-person and release gates remain open.
+
+Current RC support remains unchanged; notice-gap preparation follows reviewed integration.
+See [qualification and both final audits](reviews/2026-11-25-linux-native-followup.md).
 
 ### Earlier checkpoints (historical)
 

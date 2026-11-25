@@ -38,11 +38,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "0d05ce7c71c40f18286d27ee6ae87a64be5e5cd416a90bceb072ddc3eb9c82a5",
-  "updatedAt": "2026-11-25T04:25:11.0661835+00:00",
+  "sourceFingerprint": "a8b4eede2b6cbc159886903340de90c7d9038f559bb5906e7b6bdf13f7aa514c",
+  "updatedAt": "2026-11-25T06:17:28.8114459+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Both final reviews accepted; preparing clean qualification.",
-  "summary": "All affected components pass on both systems. Correctness and design reviews accepted the final source, evidence and LF-only normalization with no required findings. Next: reviewed commit, fresh clean checkouts, prerequisites and the original full qualification once per OS. Original failures and the unconfirmed original App exception remain preserved.",
+  "headline": "Both native qualification reviews accepted; integrating reviewed source.",
+  "summary": "Both independent final reviews accept clean7df09c7 Windows/Linux qualification and checked evidence with no required findings. Each OS2887/0/0,12stages0 and separate13/33/21 checks; all inputs, replay provenance and archives verified. H11 reusable-tooling acceptance is complete for the available native hosts. Reviewed integration is next; actual macOS/B7, GUI, human, freeze, notices, new-person and release gates remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -57,13 +57,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "dc818eb",
+    "revision": "7df09c7",
     "platform": "Native Windows x64 / non-elevated",
     "command": "pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests",
-    "passed": 2875,
+    "passed": 2887,
     "failed": 0,
     "skipped": 0,
-    "note": "Complete clean native Windows qualification PASS atdc818eb:11suites2875/0/0,12stageexits0, sourceclean11pins. Separate13qualification/33helper/21failure checks;633-file kit and authored21/store-recording22 headless replayroutes pass with24rows/exactwords/ownedchildabsence. JSON/archive preserved; both final independent audits accepted; integration follows. NativeGUI/Mac/newperson/release acceptance remainsunrun/false; all prior failed evidence retained.",
+    "note": "Complete clean native Windows7df09c7 PASS:11suites2887/0/0,12stages0, normalNoProfile/short-temp/source/Git/symlink prerequisites. Separate13/33/21 checks;633-file original/relocated kits and21/22 replay routes pass. Native Linux same7df also passes2887/12stages with612-file kits. All21pins/307build/7public inputs and both checked archives accepted by correctness/design reviewers. Actual GUI/macOS/human/freeze/notices/new-person/release remain open; original failed evidence and unconfirmed causes retained.",
     "suites": [
       [
         "CheckpointLab",
@@ -87,7 +87,7 @@
       ],
       [
         "Memory",
-        47
+        59
       ],
       [
         "Host",
@@ -180,8 +180,8 @@
   "next": [
     {
       "task": "H11",
-      "title": "Qualify the reviewed repair from clean source",
-      "reason": "Both final reviews accepted. All components pass per OS. Use new clean checkouts, verify21 source pins and prerequisites, run the original full command once, preserve every outcome."
+      "title": "Integrate the reviewed native-qualified increment",
+      "reason": "Both final reviews accepted. Commit records and publish reviewed source, preserving local state with conditional clean fast-forward. Then prepare the manifest-bound notice-gap matrix under the unchanged RC support profile."
     },
     {
       "task": "B7",
@@ -193,7 +193,7 @@
     {
       "id": "A",
       "name": "Relate store",
-      "summary": "Snapshot and ledger capabilities retain their recorded acceptance. Native Windows dc818eb qualification passes Store325; the latest Ubuntu original also passes Store325. Historical native-wait evidence remains preserved without a retrospective cause claim. Portable B7 and release gates remain open.",
+      "summary": "Snapshot and ledger capabilities retain recorded acceptance. Clean Windows7df09c7 full qualification passes Store325; original Ubuntu dc818eb also passed Store325. Historical native-wait evidence remains preserved without a retrospective cause claim. Portable B7 and release gates remain open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "A8 diagnostic and A9 capability accepted at named frozen scopes. Original WindowsStore298/1 remains required/open; no fullTrackA/phase acceptance.",
@@ -1407,11 +1407,11 @@
     {
       "id": "H",
       "name": "Replay and delivery",
-      "summary": "Clean Windows dc818eb qualifies2875 tests and12 stages. Original Ubuntu2870/5 and Docker unknown outcome remain preserved. Repairs now pass all affected components on each OS. Final reviews, new clean qualification, macOS and final release gates remain.",
+      "summary": "H11 reusable replay-kit tooling is accepted on current clean Windows/Linux7df09c7 with both final artifact audits. H5 final packages remain freeze-gated; native macOS/B7, notice closure, H10 recording, H4 snapshot, H6 new-person and release work remain open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Native Windows dc818eb qualification accepted by both final audits. The new repair has accepted source/focused reviews and audited Linux components; Windows App and final candidate evidence remain pending. Historical failed runs remain preserved.",
-        "design": "Bootstrap-only bounded recovery preserves compatibility, generic no-retry transactions, provider and canonical boundaries. Hooks keeps PackageDownload and fixes one path. Both OS component evidence is reviewed; no macOS, GUI or release acceptance inferred.",
+        "correctness": "Both final Windows/Linux audits accepted exact7df09c7 source,2887 individual passed executions perOS,12stage exits0, source/kit/replay/archive integrity. No required findings. Historical failures preserved; no whole release/platform/human acceptance.",
+        "design": "Bounded H11 available-native-host tooling and repaired source accepted. Native tar modes/bytes and provenance remain exact; no template/contract/workload/deadline weakening, unrelated feature, or release-gate movement.",
         "report": "reviews/2026-11-25-linux-native-followup.md"
       },
       "tasks": [
@@ -1552,8 +1552,8 @@
         {
           "id": "H11",
           "title": "Reusable self-contained replay-kit tooling",
-          "status": "active",
-          "detail": "Both final repair reviews accepted; full Memory59/Host379/App513/Hooks295 pass on each OS. Commit and new clean qualification are next. Windows dc818eb PASS, original Ubuntu2870/5, Docker unknown and original App cause remain preserved. macOS/manual/release gates stay open.",
+          "status": "done",
+          "detail": "Bounded reusable-tooling exit accepted by both final reviewers: clean7df09c7 Windows/Linux original commands each2887/0/all12stages,13/33/21 checks, source/input/replay integrity and checked archives. Native macOS/B7, frozen H5 packages, notices, manual/human/new-person/release remain distinct open gates.",
           "phase": "release",
           "evidence": [
             "tracks/H-replay-kit-tooling.md",
@@ -1581,6 +1581,54 @@
     }
   ],
   "activity": [
+    {
+      "title": "H11 technical exit accepted on available native hosts",
+      "detail": "Both final correctness/design audits accept Windows/Linux7df09c7,2887/0/0 and12stages each, replay/source integrity and both lossless archives. Integration follows; actual macOS/B7/manual/human/freeze/notices/new-person/release remain open."
+    },
+    {
+      "title": "Linux evidence archive byte/mode comparison passes",
+      "detail": "1993originalfiles preserved;752686270-byte tarSHA1881F7A8...0474,0aliases. Both current-source native qualifications/archives complete; final Linux independent reviews gate integration."
+    },
+    {
+      "title": "Both clean native qualifications pass at7df09c7",
+      "detail": "Each OS2887/0/0,12stages0 and13/33/21 separate checks. Source/inventory audits pass; Windows final reviews accepted. Linux archive and final reviews remain before integration."
+    },
+    {
+      "title": "Clean Linux full solution passes2,887 tests",
+      "detail": "Eleven suites2887/0/0,including Store325 in56s; separate13qualification/33helper checks pass. Native kit/replay/failure/final-source stages remain pending."
+    },
+    {
+      "title": "Clean Linux App513, Memory59 and Host379 pass",
+      "detail": "Seven original full-run suites1676/0/0 at7df09c7; build29.69s0warnings/errors. Remaining suites/native kit checks pending. Windows correctness artifact audit accepted with no findings."
+    },
+    {
+      "title": "Clean reviewed Linux qualification started once",
+      "detail": "At05:52:13UTC after Windows fullPASS/archive, freshUID1000/NoProfile/21pins/nativeIO/Git/symlink checks pass. SDK/Relate/restore0. Native development build caches were preserved in a compared tar before duplicate removal; originals unchanged."
+    },
+    {
+      "title": "Evidence ZIP disk limit; qualified result preserved",
+      "detail": "Windows qualification passed. ZIP write failed independently for C: space. Available D: task root created privately; all cache/build copies must hash-match before removing duplicates. No qualification directories, fixture data or previews removed."
+    },
+    {
+      "title": "Clean Windows qualification passes all12 stages",
+      "detail": "Reviewed7df09c7,2887/0/0,13qualification/33helper/21failure checks,633-file relocated kits and both replay routes pass. Mechanical audit21pins/307inputs/7public inputs. Windows archive then Linux original full once; final independent artifact audits remain."
+    },
+    {
+      "title": "Clean Windows full solution passes2,887 tests",
+      "detail": "All11 unique linked suites pass with zero failures/skips, including Store325 in7m18s. Separate qualification13/helpers33 pass. Native kit stages remain; no final qualification verdict."
+    },
+    {
+      "title": "Ten clean Windows suites pass",
+      "detail": "Current7df09c7 original full run2562/0/0 across10 suites, including Host379/App513/Memory59/Hooks295. Store is last active suite; no full or kit verdict."
+    },
+    {
+      "title": "Clean Windows App513 and Memory59 pass",
+      "detail": "Original full run completes six suites1297/0/0 at reviewed7df09c7. Remaining five suites/native kit stages pending; no full verdict or previous-count aggregation."
+    },
+    {
+      "title": "Reviewed7df09c7 clean Windows qualification started",
+      "detail": "New checkout matches21 pins, source clean; non-elevated NoProfile shell repeats short-temp/filesystem/Git/symlink prerequisites. SDK/Relate/restore0. Linux clean preflight passed, full command waits for Windows terminal."
+    },
     {
       "title": "Both final reviews accepted the repair",
       "detail": "No required findings. Independently verified Windows/Linux component identities, source snapshots, canonical LF hashes and preserved original evidence. Reviewed commit and fresh clean qualification are next."
@@ -5112,9 +5160,9 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "H11 · preserved Ubuntu failure · bounded repair",
-    "title": "Repair Linux qualification failures",
-    "summary": "All affected components pass on both systems. Correctness and design reviews accepted the final source, evidence and LF-only normalization with no required findings. Next: reviewed commit, fresh clean checkouts, prerequisites and the original full qualification once per OS. Original failures and the unconfirmed original App exception remain preserved.",
+    "scope": "H11 exit ·reviewed integration",
+    "title": "Integrate qualified source and records",
+    "summary": "Both independent final reviews accept clean7df09c7 Windows/Linux qualification and checked evidence with no required findings. Each OS2887/0/0,12stages0 and separate13/33/21 checks; all inputs, replay provenance and archives verified. H11 reusable-tooling acceptance is complete for the available native hosts. Reviewed integration is next; actual macOS/B7, GUI, human, freeze, notices, new-person and release gates remain open.",
     "steps": [
       {
         "id": "preserve",
@@ -5155,21 +5203,21 @@
       {
         "id": "qualify",
         "title": "Qualify new clean reviewed source",
-        "status": "active",
-        "detail": "Commit reviewed source and prepare new clean Windows/Linux checkouts. Repeat normal-shell source/temp/Git/symlink prerequisites, then unchanged full command once per OS. No fresh full command has started yet."
+        "status": "done",
+        "detail": "Both original full commands pass once at clean7df09c7; all input/inventory/replay/archive evidence and both final independent reviews accepted with no required findings. Available-OS H11 technical exit accepted; no release/platform waiver."
       },
       {
         "id": "continue",
         "title": "Continue through real gates",
-        "status": "planned",
-        "detail": "Mac/manual/human/freeze/release remain open. Dockerrestart approval stays separate; no shared restart during tests."
+        "status": "active",
+        "detail": "Commit qualification records, publish reviewed main under standing authority, and fast-forward the original checkout only if still the known clean main. Continue the current RC profile; actual remaining gates stay open."
       }
     ],
     "evidence": [
       {
-        "label": "Accepted native Windows",
-        "value": "2,875 passed · 0 failed",
-        "detail": "Exactdc818eb all12stages0,both audits accepted; source-bounded result preserved and integrated."
+        "label": "Clean native Windows7df09c7",
+        "value": "2,887 passed ·12 stages zero",
+        "detail": "All12 stages pass; complete mechanical audit and both independent final artifact reviews accepted. GUI/macOS/new-person/release remain separate."
       },
       {
         "label": "Original Ubuntu full solution",
@@ -5182,9 +5230,9 @@
         "detail": "Complete suites and both root-separator variants pass. PackageDownload, version, assertions and helper protocol remain unchanged."
       },
       {
-        "label": "Affected components on each OS",
-        "value": "Memory59 · Host379 · App513",
-        "detail": "Every result passed, unique identities and linkage verified. Windows App took16m14s; Linux App5m23s. Clean qualification is next after final reviews."
+        "label": "Clean native Linux7df09c7",
+        "value": "2,887 passed ·12 stages zero",
+        "detail": "Linux fullPASS and612-file kit inventories/source inputs/replay proofs accepted by both final reviewers;1993 archive file hashes/modes verified. No failed current qualification stage."
       }
     ],
     "links": [
