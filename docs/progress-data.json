@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "52b262ba3289dfa8e0456bff5f0b0dc63a6e08654b10ef1613c4c417390163bc",
-  "updatedAt": "2026-11-25T23:15:42.0172652+00:00",
+  "sourceFingerprint": "956ee6b6b65358516ff4f9c261a5a0ce8d0c7f25be175bc36974ec129512bff6",
+  "updatedAt": "2026-11-25T23:28:16.2032523+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Windows qualification accepted: 3,029 passed; C9 recovery increment complete",
-  "summary": "Clean 33915cd ran the original command once: 3,029 passed, zero failed/unexecuted, all 12 stages successful. Both independent final reviews accept source, component, integrated artifacts and the complete preserved archive. Broader C9 lifecycle/file/latency work remains open. Native validation is paused; H15/D9, human/platform and release gates remain open.",
+  "headline": "C9 recovery published; next latency scope accepted by both reviews",
+  "summary": "Published recovery a69d4c8 remains accepted with clean Windows 3,029/0/0 and all 12 stages. Both independent reviewers accept the next bounded whole-frame local-confirmation measurement brief; duplicate/coverage finding closed. Isolated Hooks implementation may now begin with meaningful missing-capability checks. Whole C9 and native/human/release gates remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -143,8 +143,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Publish the accepted recovery increment, then select the next C9 behavior",
-      "reason": "Source/component/integrated qualification and both final reviews pass. Publish through a documentation-only acceptance commit with qualified-input equivalence and guarded fast-forward. Then assess the remaining general hook, file-attribution and latency obligations. Native H15 resumes only after explicit user resumption."
+      "title": "Implement the accepted whole-frame local latency observation",
+      "reason": "Both independent scope reviews accept amended brief C887B4ED with no required findings. Start isolated Hooks worktree and labelled feature RED checks; preserve confirmation, journal and original-lifetime behavior. No actual model/UI or broad-support claim."
     },
     {
       "task": "B7",
@@ -1649,6 +1649,26 @@
     }
   ],
   "activity": [
+    {
+      "title": "Both latency scope reviews accept the bounded next C9 plan",
+      "detail": "Both independently verify brief C887B4ED and close duplicate/coverage P2. Whole callback includes every validated/durable/journal-checked derived receipt; timing remains neutral to operational results. Isolated Hooks implementation selected; no new latency or whole-C9 acceptance."
+    },
+    {
+      "title": "Scope review clarifies duplicate callbacks and unknown upstream input",
+      "detail": "Correctness P2 found measurement identity ambiguous. Brief now distinguishes same-key reentry from repeated native UUID at a new ordinal, preserves rejection coverage and counts only entered callbacks. Both reviewers recheck; no implementation has started."
+    },
+    {
+      "title": "Latency design scope accepted; correctness scope pending",
+      "detail": "Independent read-only design review accepts the concrete whole-callback brief without required findings. Missing timing must neither promote nor demote execution; no deadline/ownership changes. Source worktree and implementation await correctness acceptance."
+    },
+    {
+      "title": "Next C9 proposal targets truthful whole-frame acknowledgement timing",
+      "detail": "Read-only maturity/design assessments select existing owned Claude callback→all confirmed receipts, exposed in actual result facts and controlled JSON. Concrete scope reviews pending; no next implementation or actual harness/UI measurement has run."
+    },
+    {
+      "title": "Reviewed recovery increment published; original checkout preserved",
+      "detail": "Normal non-force push publishes a69d4c8; safe fetch and clean-state guards fast-forward original main. All 313 qualified build inputs/seven public inputs and ignored visual evidence hashes match. Initial missing-object guard stopped before merge; fetch resolved it without reset/stash/clean. Read-only residual C9 assessment begins."
+    },
     {
       "title": "Both final reviews accept the complete Windows qualification",
       "detail": "3,029 passed, zero failures/unexecuted, all 12 stages 0. Full archiver 94190 and independent verifier 27587 exit 0. Both reviewers rehash every one of 2,062 archived originals plus inventory; all nine publisher records preserved. Recovery increment accepted; whole C9 and native/human/release gates remain open."
@@ -5661,44 +5681,44 @@
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
     "scope": "C9 · production hook floor",
-    "title": "Recovery increment accepted; publish before the next C9 behavior",
-    "summary": "Reviewed code 3c092ea and clean source 33915cd pass the full 386-case Hooks component, 3,029-test Windows qualification and both independent final reviews. Complete original evidence is sealed and retained. Whole C9 remains open; publication follows guarded documentation-only acceptance.",
+    "title": "Accepted latency scope; begin isolated regression and implementation",
+    "summary": "Both independent scope reviews accept the concrete whole-callback boundary and truthful duplicate/missing-data semantics. Prior recovery remains published and qualified. Isolated Hooks source/test work is now selected; implementation and final evidence reviews still required.",
     "steps": [
       {
-        "id": "select",
-        "title": "Record the independent repository selection",
+        "id": "assess",
+        "title": "Identify the residual gap and production seam",
         "status": "done",
-        "detail": "C2/B10 and backend prerequisites pass; two sequencing audits confirm no H15-to-C9 edge. Standing authority permits a recorded reselection; one implementation package only."
+        "detail": "Root plus separate maturity/design reads confirm no elapsed timing in current facts; broad hooks and Git watcher remain absent. Prefer a bounded observational measurement without altering authority."
       },
       {
         "id": "scope",
-        "title": "Review the assessed recovery gap and bounded brief",
+        "title": "Review the concrete measurement and missing-data contract",
         "status": "done",
-        "detail": "Maturity assessment and concrete brief accepted by independent correctness/design scope reviews. Four required clarifications are closed and recorded; implementation/source acceptance remains separate."
+        "detail": "Correctness and design both accept amended brief SHA C887B4ED with no required findings. Scope-L1 P2 closed: exact key identity, separate duplicate rejection coverage and unknown pre-callback input."
       },
       {
         "id": "regression",
-        "title": "Establish meaningful failing checks",
-        "status": "done",
-        "detail": "Original82157 exit1,4/0/4. Root reconciled unique cases and stable source pins:2 genuine existing producer order failures and2 separately labelled prospective recovery-scaffold failures."
+        "title": "Establish failing missing-capability checks",
+        "status": "active",
+        "detail": "Selected next action: isolated source/test worktree and clearly labelled prospective-feature RED checks, preserving commands, source/module pins and failures. No new passing implementation is claimed."
       },
       {
         "id": "implement",
-        "title": "Implement prospective owner-bound outbox recovery",
-        "status": "done",
-        "detail": "Final9source paths frozen. Producer/recovery whole-state protection and foreign-reader guard accepted by source rechecks; only correct malformed-receipt diagnostic assertion changed in v3. No protocol/budget relaxation."
+        "title": "Implement bounded observations in owned Claude results",
+        "status": "planned",
+        "detail": "Hooks source/tests only; no ledger/journal format, authority, deadlines, dependencies, UI or model changes."
       },
       {
-        "id": "component",
-        "title": "Run affected and component verification",
-        "status": "done",
-        "detail": "Original12991 terminal0:386/386,0failed/unexecuted. Exact377original+9new case set;55source47binary/Relate unchanged. Actual modules and old failed runs preserved."
+        "id": "verify",
+        "title": "Verify affected, component and real Host persistence paths",
+        "status": "planned",
+        "detail": "Deterministic gates/clocks, original pending operations, exact canonical identities, safe serialized production facts and full Hooks checks."
       },
       {
         "id": "review",
-        "title": "Review, integrate and qualify the increment",
-        "status": "done",
-        "detail": "Full qualification, verifier, archiver and independent archive verifier exit 0; 3,029/0/0 and all 12 stages pass. Both independent final reviews accept exact source, artifacts and all 2,062 archived originals. No required findings remain for this increment."
+        "title": "Review, integrate and verify the bounded increment",
+        "status": "planned",
+        "detail": "Independent final correctness/design reviews, required finding closure and proportionate integrated/replay verification before acceptance."
       }
     ],
     "evidence": [
@@ -5708,9 +5728,9 @@
         "detail": "The prior Live phase is verified. C9 has no recorded H15 dependency. Readiness becomes active work only through this explicit coordinator scheduling decision."
       },
       {
-        "label": "Accepted clean Windows source",
+        "label": "Published accepted Windows increment",
         "value": "Qualified 33915cd / code 3c092ea",
-        "detail": "3,029 passed, all 12 stages successful; both final independent reviews and complete evidence archive accepted. Documentation-only publication checks preserve qualified build/public inputs. Prior 2159c2b stays immutable for paused native acceptance."
+        "detail": "Qualified 33915cd passed 3,029 tests and all 12 stages; both final reviews/archive accepted. Published a69d4c8 preserves every qualified build/public input. Original C cleanly fast-forwarded, all original evidence retained. Prior 2159c2b remains immutable for paused native acceptance."
       },
       {
         "label": "Held native acceptance",
@@ -5750,6 +5770,14 @@
       {
         "label": "Current clean integrated Windows qualification",
         "href": "reviews/2026-11-25-c9-windows-qualification.md"
+      },
+      {
+        "label": "Proposed next C9 latency acceptance brief",
+        "href": "tracks/C-cli-receipt-latency.md"
+      },
+      {
+        "label": "Latency scope decision and review",
+        "href": "reviews/2026-11-26-c9-latency-scope.md"
       }
     ],
     "countLabel": "C9 repository checkpoints"

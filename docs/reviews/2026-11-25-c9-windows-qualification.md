@@ -102,3 +102,15 @@ findings have separate reproductions and accepted fixes in the implementation re
 model/harness request or native GUI interaction ran. Whole C9 lifecycle/file attribution/latency,
 H15/D9, macOS/current Linux, human acceptance, feature freeze and release remain separate gates.
 The prior `2159c2b` kit stays immutable for the paused native acceptance session.
+
+## Publication
+
+Accepted code and records were published by normal non-force push as
+`a69d4c89ba9dab99417b68837b7071db58568099`. The five-document acceptance follow-up changes
+no qualified build/public input. Original C was clean on main at `caf3ac8`; the initial
+fast-forward guard refused a commit object not yet fetched into that separate repository,
+before any merge. A safe fetch from the approved remote, exact remote-head and clean-state
+guards then permitted fast-forward to `a69d4c8`. It remains clean; ignored galleries and
+startup screenshot hashes are unchanged. No reset, stash or clean command ran. Original
+failed qualification runs and sealed archives remain retained. A create-new publication
+receipt is outside both sealed evidence roots.

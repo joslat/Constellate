@@ -18,9 +18,11 @@ reviews accept the increment with no required findings. Both 642-file inventorie
 inputs and seven public inputs match. The sealed archive contains 2,062 original files plus
 inventory, SHA256 `B3A74DFE303592A9E788A528B5B3542732531421359D37735B42D291873A889E`.
 [Command, actual qualification.json, reviews and preserved evidence](reviews/2026-11-25-c9-windows-qualification.md).
-Prior `2159c2b` and all failed runs remain immutable. Publication follows a documentation-only
-acceptance commit with byte-equivalent qualified build/public inputs, normal push and guarded
-clean original-checkout fast-forward; the clean qualification source remains `33915cd`.
+Prior `2159c2b` and all failed runs remain immutable. Accepted source and records are published as `a69d4c8` by normal non-force push. Original C
+was safely fetched and cleanly fast-forwarded from `caf3ac8`; ignored visual evidence hashes
+remain unchanged. Its initial guard refused the not-yet-fetched commit before any merge;
+fresh fetch and exact-head guards resolved that safely. The documentation-only follow-up
+preserves all qualified build/public inputs; the qualification source remains `33915cd`.
 
 Overall remains **76/91** and whole C9 is open. H15 retains 6/8 delivery checkpoints,
 historical 2/14 startup and 0/13 full functional criteria. Native input remains stopped after
@@ -38,8 +40,8 @@ unconfirmed; current nonrecurrence and diagnostics do not establish a cause or f
 [Implementation, reproductions and findings](reviews/2026-11-25-cli-outbox-recovery.md).
 
 Guarded local integration preserved all four existing coordinator documentation edits byte for
-byte. Fresh clean qualification then passed as recorded above. Close this bounded increment
-before selecting the next C9 behavior. General installed lifecycle/tool hooks, Git file-version
+byte. Fresh clean qualification then passed as recorded above. This bounded increment is closed and published. Read-only residual C9 scoping is now active
+before selecting the next implementation behavior. General installed lifecycle/tool hooks, Git file-version
 attribution and measured arrival latency remain C9 obligations; no broader support claim or
 C12 start follows from outbox recovery. C9 remains the sole selected repository task under the
 [recorded standing authority](reviews/2026-11-25-c9-rescheduling.md).
@@ -47,6 +49,21 @@ C12 start follows from outbox recovery. C9 remains the sole selected repository 
 Native H15 remains held after Escape and keeps priority when native control resumes, using
 immutable qualified `2159c2b`. Repository work may continue. C7 quota, macOS/current-other-platform,
 human/D9/freeze/release gates stay open. No denominator, threshold or fixed date moves.
+
+## Next C9 proposal: whole-frame local confirmation timing
+
+Read-only Root/maturity/design assessments select the missing measurement seam in the existing
+owned Claude producer, before expanding general hooks or Git attribution. A confirmed sample
+covers the whole callback and every derived validated, durably saved, journal-checked receipt;
+it excludes native occurrence, pipe backlog, exact store commit and UI arrival. Production
+facts carry immutable bounded timestamped snapshots; failure/pending coverage stays explicit.
+[Concrete brief](tracks/C-cli-receipt-latency.md) and
+[scope decision](reviews/2026-11-26-c9-latency-scope.md).
+Both independent concrete correctness/design scope reviews accept amended brief SHA C887B4ED
+with no required findings. Scope-L1/P2 clarifies sample identity and entered-only coverage.
+Implementation may now start in an isolated Hooks worktree, beginning with honest feature RED
+checks. No new measured result or actual-harness claim exists yet. All existing authority, operational deadlines and strict
+journal/permission/newer-edit protections remain. This does not close C9 or select C12.
 
 ## C9 engineering history
 
