@@ -1,10 +1,13 @@
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
 using Constellate.Contracts;
+using Microsoft.Win32.SafeHandles;
 using Xunit;
 
 namespace Constellate.App.Tests;
@@ -168,7 +171,7 @@ public sealed class LiveCohortTests(ITestOutputHelper diagnostics)
         try
         {
             var request = await RequestAsync(ancestor, "01-start", wait);
-            using var document = JsonDocument.Parse(await File.ReadAllTextAsync(request, TestContext.Current.CancellationToken));
+            using var document = JsonDocument.Parse(await ReadPublishedRequestAsync(request));
             var fields = document.RootElement.GetProperty("Expected").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetString()!);
             target = Path.Combine(control.DirectoryPath, ".tmp-owned-null-command");
             await File.WriteAllBytesAsync(target, JsonSerializer.SerializeToUtf8Bytes(fields), TestContext.Current.CancellationToken);
@@ -287,7 +290,7 @@ public sealed class LiveCohortTests(ITestOutputHelper diagnostics)
             await CommandAsync(propose);
             var approve = await RequestAsync(paths.Root, "04-approve", run);
             Assert.Equal(3, coding.Attempts);
-            using (var request = JsonDocument.Parse(await File.ReadAllTextAsync(approve, TestContext.Current.CancellationToken)))
+            using (var request = JsonDocument.Parse(await ReadPublishedRequestAsync(approve)))
                 Assert.False(request.RootElement.GetProperty("Expected").TryGetProperty("text", out _));
             await CommandAsync(approve, words);
             var fix = await RequestAsync(paths.Root, "05-fix", run);
@@ -319,6 +322,60 @@ public sealed class LiveCohortTests(ITestOutputHelper diagnostics)
         finally { cancellation.Cancel(); await run; }
     }
 
+    [Theory]
+    [InlineData(0x00010000u, true)] // DELETE access held across closed-file publication.
+    [InlineData(0x40000000u, false)] // GENERIC_WRITE must continue to prevent reading.
+    public async Task PublishedRequestReaderSharesDeleteButRefusesAnActiveWriter(uint access, bool readable)
+    {
+        if (!OperatingSystem.IsWindows()) return; // Native Windows sharing semantics only.
+        using var paths = new LiveWorkspaceTests.Paths();
+        const string expected = "  {\r\n\"Expected\":{\"run\":\"controlled-run\",\"stage\":\"start\",\"nonce\":\"controlled-nonce\",\"action\":\"start\"},\"TextRequired\":false,\"HumanOrigin\":\"controlled café 🧭 e\u0301\"}\r\n";
+        byte[] content = [0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes(expected)];
+        var pending = Path.Combine(paths.Root, "published-request.pending");
+        var request = Path.Combine(paths.Root, "01-start.request.json");
+        await LiveCohortControl.PublishAsync(pending, content, TestContext.Current.CancellationToken);
+        using var holder = CreateFileW(pending, access, 0x00000005, IntPtr.Zero, 3, 0, IntPtr.Zero);
+        if (holder.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error());
+        File.Move(pending, request, overwrite: false);
+        Assert.False(File.Exists(pending));
+        if (readable)
+        {
+            string actual;
+            try { actual = await ReadPublishedRequestAsync(request); }
+            catch (IOException error)
+            {
+                diagnostics.WriteLine($"Published request open failed with Win32 code {error.HResult & 0xffff}; access=0x{access:X8}.");
+                throw;
+            }
+            Assert.Equal(expected, actual); // BOM detection, Unicode and whitespace semantics stay intact.
+            using var document = JsonDocument.Parse(actual);
+            Assert.Equal("controlled-nonce", document.RootElement.GetProperty("Expected").GetProperty("nonce").GetString());
+        }
+        else
+        {
+            var error = await Assert.ThrowsAsync<IOException>(() => ReadPublishedRequestAsync(request));
+            Assert.Equal(32, error.HResult & 0xffff);
+            diagnostics.WriteLine("Active WRITE-access holder remains refused with Win32 code 32.");
+        }
+        Assert.False(holder.IsClosed); // Admission/refusal occurred while the native access was held.
+        holder.Dispose();
+        Assert.Equal(content, await File.ReadAllBytesAsync(request, TestContext.Current.CancellationToken));
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, ExactSpelling = true)]
+    private static extern SafeFileHandle CreateFileW(string path, uint access, uint sharing,
+        IntPtr securityAttributes, uint creationDisposition, uint flagsAndAttributes, IntPtr template);
+
+    private static async Task<string> ReadPublishedRequestAsync(string path)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        ct.ThrowIfCancellationRequested();
+        await using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete,
+            4096, FileOptions.Asynchronous | FileOptions.SequentialScan);
+        using var reader = new StreamReader(file);
+        return await reader.ReadToEndAsync(ct);
+    }
+
     private static LiveWorkspaceOptions Options(LiveWorkspaceTests.Paths paths) => paths.Options with
     { Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = paths.Options.DotnetPath, RelateBinaryPath = ReplayBinary.Resolve(null) };
     private static List<string> Arguments(LiveWorkspaceTests.Paths paths) => ["--run-live-cohort", "--allow-actual-model", "--dotnet", paths.Options.DotnetPath,
@@ -336,7 +393,7 @@ public sealed class LiveCohortTests(ITestOutputHelper diagnostics)
     }
     private static async Task<string> CommandAsync(string request, string? text = null)
     {
-        using var document = JsonDocument.Parse(await File.ReadAllTextAsync(request, TestContext.Current.CancellationToken));
+        using var document = JsonDocument.Parse(await ReadPublishedRequestAsync(request));
         var fields = document.RootElement.GetProperty("Expected").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetString()!);
         if (text is not null) fields.Add("text", text);
         var path = request.Replace(".request.json", ".command.json", StringComparison.Ordinal);
