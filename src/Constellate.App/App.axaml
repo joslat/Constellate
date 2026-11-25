@@ -1,14 +1,24 @@
 <Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:chrome="using:Avalonia.Controls.Chrome"
              x:Class="Constellate.App.App" RequestedThemeVariant="Dark">
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://Constellate.App/NightChart.axaml" />
       </ResourceDictionary.MergedDictionaries>
+      <ControlTheme x:Key="IntegratedScopeDecorations" TargetType="chrome:WindowDrawnDecorations"
+                    BasedOn="{StaticResource {x:Type chrome:WindowDrawnDecorations}}">
+        <Style Selector="^:has-titlebar /template/ Panel#PART_TitleTextPanel">
+          <Setter Property="IsVisible" Value="False" />
+        </Style>
+      </ControlTheme>
     </ResourceDictionary>
   </Application.Resources>
   <Application.Styles>
     <FluentTheme />
+    <Style Selector="Window.integrated-scope">
+      <Setter Property="WindowDecorationsTheme" Value="{StaticResource IntegratedScopeDecorations}" />
+    </Style>
     <Style Selector="Window">
       <Setter Property="FontFamily" Value="avares://Avalonia.Fonts.Inter/Assets#Inter" />
       <Setter Property="FontSize" Value="13" />

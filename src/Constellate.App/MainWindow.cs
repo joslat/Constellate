@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Chrome;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -60,6 +61,8 @@ public sealed partial class MainWindow : Window
         Height = 900;
         MinWidth = 1100;
         MinHeight = 760;
+        Classes.Add("integrated-scope");
+        WindowDecorations = WindowDecorations.Full;
         ExtendClientAreaToDecorationsHint = true;
         ExtendClientAreaTitleBarHeightHint = 40;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -76,8 +79,13 @@ public sealed partial class MainWindow : Window
             if (_controller.View == ReplayView.Presence) _presenceHarness = _allowanceSource;
             _showAllowance = !_showAllowance; Refresh(this, EventArgs.Empty);
         };
-        _mode.Margin = new Thickness(10,0,130,0); Grid.SetColumn(_mode, 3); scope.Children.Add(_mode);
-        root.Children.Add(Surface(scope, Night.Panel, new Thickness(0,0,0,1)));
+        // Pinned Fluent 12.1.6 can show four 45-DIP caption buttons, three 2-DIP gaps and frame clearance.
+        const double captionReservation = 4 * 45 + 3 * 2 + 4;
+        _mode.Margin = new Thickness(10,0,captionReservation,0); Grid.SetColumn(_mode, 3); scope.Children.Add(_mode);
+        var scopeSurface = Surface(scope, Night.Panel, new Thickness(0,0,0,1));
+        WindowDecorationProperties.SetElementRole(scopeSurface, WindowDecorationsElementRole.TitleBar);
+        WindowDecorationProperties.SetElementRole(_allowanceChip, WindowDecorationsElementRole.User);
+        root.Children.Add(scopeSurface);
 
         var body = new Grid { ColumnDefinitions = new ColumnDefinitions("48,*,360") };
         Grid.SetRow(body, 1); root.Children.Add(body);
