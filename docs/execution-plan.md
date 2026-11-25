@@ -6,6 +6,18 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**H14 source/component accepted; clean Windows qualification preparation.** Both plan reviews
+accepted before the one-stem matcher change. Original actual0passed/2failed and helperRED
+retained; new nativeWindows113helper/13qualification checks pass,exit0,emptystderr. Fresh
+normal-shell short-temp/Git/symlink/durable-file prerequisites pass. All52declared package
+roots comparedold/new:8new notice paths/543262bytes/6hashes, old selections unchanged; all
+notice/nuspec snapshots retained and rehashed. Both independent source/component reviews
+accept with no required findings. Commit accepted inputs, then fresh equally short clean
+checkout/repeatednormalprerequisites/originalfullcommandonce. Actual new kit/fullqualification pending.
+No WSL/UNC/Docker/UI or newLinux/Mac acceptance. See
+[brief](tracks/H-third-party-notices.md), [plan](reviews/2026-11-25-third-party-notice-plan.md)
+and [source evidence](reviews/2026-11-25-third-party-notice-preservation.md).
+
 **25 November H13 accepted and published: Windows qualification and both reviews pass.**
 Original full command exits0 after all12stages:11suites2,888passed/0failed/0unexecuted,
 qualification13/helper102/nativefailure21 checks. Both634-file inventories match the

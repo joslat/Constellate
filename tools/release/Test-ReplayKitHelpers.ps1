@@ -29,6 +29,48 @@ try {
     Check (@(Get-ReplayKitInventory $root @('z.txt')).Count -eq 2) 'Only exact excluded paths may be omitted.'
     Check (@(Get-ReplayKitNoticeFiles $root).Count -eq 1) 'Nested license files must be discovered.'
 
+    # Conventional third-party notices are actual notice candidates, including in nested packages.
+    $thirdPartyRoot=Join-Path $root 'third-party-notices'
+    $noticeBytes=@{
+        'THIRD-PARTY-NOTICES.TXT'=[byte[]]@(0xEF,0xBB,0xBF,0x41,0x0D,0x0A,0xC3,0xA9)
+        'bare/THIRD-PARTY-NOTICES'=[byte[]]@(0x42,0x0A)
+        'nested/tHiRd-PaRtY-NoTiCeS.md'=[byte[]]@(0x43,0x0D,0x0A,0x44)
+        'existing/LICENSE.txt'=[byte[]]@(0x4C,0x0A)
+        'existing/NOTICE'=[byte[]]@(0x4E,0x0A)
+        'existing/COPYING.md'=[byte[]]@(0x43,0x0A)
+        'existing/COPYRIGHT'=[byte[]]@(0x52,0x0A)
+    }
+    foreach($relative in $noticeBytes.Keys){
+        $file=Join-Path $thirdPartyRoot $relative
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file))
+        [IO.File]::WriteAllBytes($file,$noticeBytes[$relative])
+    }
+    foreach($relative in @('not-THIRD-PARTY-NOTICES.TXT','THIRD-PARTY-NOTICESX.TXT','THIRD_PARTY_NOTICES.TXT','THIRD-PARTY.TXT','THIRD-PARTY-NOTICES-directory/plain.txt')){
+        $file=Join-Path $thirdPartyRoot $relative
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file))
+        [IO.File]::WriteAllText($file,'unrelated sentinel')
+    }
+    $beforeNotices=Get-ReplayKitInventory $thirdPartyRoot|ConvertTo-Json -Depth 5 -Compress
+    $selectedNotices=@(Get-ReplayKitNoticeFiles $thirdPartyRoot)
+    $selectedRelative=@($selectedNotices|ForEach-Object{[IO.Path]::GetRelativePath($thirdPartyRoot,$_).Replace('\','/')})
+    [string[]]$expectedNotices=@('THIRD-PARTY-NOTICES.TXT','bare/THIRD-PARTY-NOTICES','existing/COPYING.md','existing/COPYRIGHT','existing/LICENSE.txt','existing/NOTICE','nested/tHiRd-PaRtY-NoTiCeS.md')
+    Check (($selectedRelative -join ',') -ceq ($expectedNotices -join ',')) 'Conventional third-party notices must be discovered with existing notice names; near misses and directory names must not match.'
+    foreach($file in $selectedNotices){
+        $relative=[IO.Path]::GetRelativePath($thirdPartyRoot,$file).Replace('\','/')
+        Check ([Convert]::ToHexString([IO.File]::ReadAllBytes($file)) -ceq [Convert]::ToHexString($noticeBytes[$relative])) 'Discovered notice bytes, including BOM and line endings, must remain exact.'
+    }
+    Check ((Get-ReplayKitInventory $thirdPartyRoot|ConvertTo-Json -Depth 5 -Compress) -ceq $beforeNotices) 'Notice discovery must not modify candidate or unrelated files.'
+    $outsideNotice=Join-Path $root 'outside-notice.txt'
+    [IO.File]::WriteAllText($outsideNotice,'outside sentinel')
+    $noticeAlias=Join-Path $thirdPartyRoot 'THIRD-PARTY-NOTICES.link'
+    [void][IO.File]::CreateSymbolicLink($noticeAlias,$outsideNotice)
+    try {
+        $noticeAliasError=$null
+        try {Get-ReplayKitNoticeFiles $thirdPartyRoot|Out-Null} catch {$noticeAliasError=$_}
+        Check ($null -ne $noticeAliasError -and $noticeAliasError.Exception.Message.StartsWith('Redirected path is not permitted:')) 'A third-party notice alias must fail confinement before discovery.'
+        Check ([IO.File]::ReadAllText($outsideNotice) -ceq 'outside sentinel') 'Notice alias refusal must preserve the outside sentinel.'
+    } finally {[IO.File]::Delete($noticeAlias)}
+
     # File fixtures exercise notice behavior; no fixture binary is executed.
     $noticePinSource=Join-Path $checkout 'tools/release/notices/copilot-cli-1.0.109'
     $noticeRid=Get-ReplayKitNativeRid

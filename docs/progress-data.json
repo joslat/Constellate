@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "15ba667131675d51d4760bf9ce64f438f909a6fa36dbdb95f986d139ae5032b5",
-  "updatedAt": "2026-11-25T09:49:08.7469746+00:00",
+  "sourceFingerprint": "fbd147c284cf84e8fad63a4ccb6af6aaaec32cd060daed99a3143b007c53851c",
+  "updatedAt": "2026-11-25T10:16:48.1275693+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Windows qualification accepted and published.",
-  "summary": "H13 is accepted and published through ccbe7aa: 2,888 tests and all 12 Windows stages passed, both exact-notice checks and independent reviews accepted, and the archive fully verified. The original checkout safely fast-forwarded and is clean. Next: plan one bounded notice follow-up. Actual Linux/Mac/human/freeze/rights gates remain open.",
+  "headline": "H14 source accepted; preparing clean Windows qualification.",
+  "summary": "Both independent source/component reviews accepted H14 with no required findings. Native Windows 113 helper and 13 qualification checks passed. All eight additional notice associations are retained. Next: commit the reviewed inputs, prepare a separate clean short checkout and repeat prerequisites before the original full command once. No new full result yet; WSL stays unused.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -143,8 +143,8 @@
   "next": [
     {
       "task": "H14",
-      "title": "Plan one bounded notice follow-up",
-      "reason": "H13 is accepted and published. Select the next actionable retained notice omission, record bounded scope and independent planning reviews before implementation. Preserve the RC profile and every actual platform, human, freeze and rights gate."
+      "title": "Run fresh clean Windows qualification",
+      "reason": "Both source/component reviews accepted. Commit exact reviewed inputs, then use a separate clean short source, reapply short TEMP/TMP and repeat non-elevated NoProfile Git/symlink/file checks. Run the original full command once; all eight actual notice bindings and final reviews remain required."
     },
     {
       "task": "B7",
@@ -1575,13 +1575,14 @@
         },
         {
           "id": "H14",
-          "title": "Plan the next bounded notice repair",
-          "status": "planned",
-          "detail": "Follow accepted H13 with one evidence-backed notice omission selected from the retained H12 audit and current qualified kit. Establish exact source/version/provenance and separate correctness/design plan reviews before implementation. No wider rights clearance or RC feature change.",
+          "title": "Preserve conventional third-party notice filenames",
+          "status": "active",
+          "detail": "Both independent planning and source/component reviews accepted with no required findings. The one-stem change passes Windows 113 helper and 13 qualification checks; all 52 declared package roots yield eight additional retained notice associations. Fresh clean reviewed Windows qualification is next; actual kit delta, replays, archive and final reviews remain pending. WSL and broader platform/rights claims stay unused/open.",
           "phase": "release",
           "evidence": [
-            "reviews/2026-11-25-payload-notice-audit.md",
-            "reviews/2026-11-25-cli-notice-preservation.md"
+            "tracks/H-third-party-notices.md",
+            "reviews/2026-11-25-third-party-notice-plan.md",
+            "reviews/2026-11-25-third-party-notice-preservation.md"
           ],
           "dependsOn": [
             "H13"
@@ -1592,6 +1593,18 @@
     }
   ],
   "activity": [
+    {
+      "title": "H14 source and native component reviews accepted",
+      "detail": "Both independent reviewers accepted the one-stem change, meaningful original RED/113+13 GREEN evidence and eight exact candidate associations with no required findings. Fresh clean Windows qualification and actual artifact review remain next; WSL stays unused."
+    },
+    {
+      "title": "H14 filename regression GREEN; all candidates enumerated",
+      "detail": "Original helper RED retained; one-stem change passes 113 helper and 13 qualification checks. Comparing all 52 declared package roots identifies eight additional notice paths, not only the two runtime examples. Source/component review and actual new kit verification remain required."
+    },
+    {
+      "title": "H14 read-only diagnosis: two runtime third-party notices omitted",
+      "detail": "Exact runtime10.0.15 nuspec identities and 78,041/56,748-byte notice hashes verified. Original collector selects LICENSE only; accepted kit contains neither notice hash. Original RED and source proof retained; planning reviews precede implementation."
+    },
     {
       "title": "25 November: reviewed source published and original checkout updated",
       "detail": "Normal main push f4077a4 to ccbe7aa verified by remote readback. Original checkout main fast-forwarded cleanly after 17 path/blob/flag/alias/untracked-collision guards. All 310 qualified build inputs and nine source/test hashes remain unchanged; user edits and failed evidence were not overwritten."
@@ -5271,158 +5284,96 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "H13 · accepted and published",
-    "title": "Windows qualification complete",
-    "summary": "H13 is accepted and published through ccbe7aa: 2,888 tests and all 12 Windows stages passed, both exact-notice checks and independent reviews accepted, and the archive fully verified. The original checkout safely fast-forwarded and is clean. Next: plan one bounded notice follow-up. Actual Linux/Mac/human/freeze/rights gates remain open.",
+    "scope": "H14 · clean Windows qualification",
+    "title": "Prepare the reviewed clean qualification",
+    "summary": "Both source/component reviews accepted the exact one-stem change and native Windows 113+13 evidence. Prepare a separate clean short source and repeat normal-shell prerequisites before the original full command once. Eight candidate notices and expected 642 payload files await actual kit verification. WSL stays unused.",
     "steps": [
       {
-        "id": "scope",
-        "title": "Plan and scope",
+        "id": "red",
+        "title": "Confirm original omission",
         "status": "done",
-        "detail": "Both planning reviews accepted; exact published-content identity required."
+        "detail": "Two actual runtime10.0.15 notice files omitted; original helper selects only LICENSE. Exact nuspec IDs, sizes/hashes and zero kit hash matches verified."
       },
       {
-        "id": "red",
-        "title": "Original missing-notice proof",
+        "id": "plan",
+        "title": "Bound scope and independent plan reviews",
         "status": "done",
-        "detail": "Preserved original kit fails specifically because the root notice is missing."
+        "detail": "Both independent planning reviews accepted the one-stem repair. No required findings; ambiguous RED wording corrected to zero passed, two failed."
       },
       {
         "id": "fix",
-        "title": "Bounded fix and focused checks",
+        "title": "Implement and run focused checks",
         "status": "done",
-        "detail": "Exact notice, SDK/CLI byte linkage and refusal guards; native Windows/Linux102+13 pass."
+        "detail": "Original helper regression fails at notice discovery; one-stem change passes all 113 helper and 13 qualification checks on native Windows with empty stderr."
       },
       {
         "id": "review",
-        "title": "Independent source reviews",
+        "title": "Independent source/component reviews",
         "status": "done",
-        "detail": "Correctness and design accept revision2; both P2 findings closed."
+        "detail": "Both independent source/component reviews accepted exact code, RED/GREEN evidence and all 16 notice/nuspec snapshots. No required findings; actual kit/final evidence remains pending."
       },
       {
-        "id": "preflight",
-        "title": "Fresh clean shell prerequisites",
-        "status": "done",
-        "detail": "Clean b8be084 checkout and nine reviewed file hashes verified. Non-elevated NoProfile shell, short D: temp paths, disposable Git, symlink and durable file checks passed."
-      },
-      {
-        "id": "restore",
-        "title": "SDK, Relate and restore",
-        "status": "done",
-        "detail": "The SDK, pinned Relate binary and package restore stages each exited 0."
-      },
-      {
-        "id": "build",
-        "title": "Clean solution build",
-        "status": "done",
-        "detail": "Build exited 0 in 4 min 42 sec, with zero warnings and zero errors."
-      },
-      {
-        "id": "solution",
-        "title": "Complete solution tests",
-        "status": "done",
-        "detail": "All eleven suites completed: 2,888 passed, zero failed or skipped; test stage exited 0. Store passed 325. Both ordinary and locked-facts Budget cancellation scenarios passed. Final evidence audit remains pending."
-      },
-      {
-        "id": "budget-repair",
-        "title": "Budget test-only boundary repair",
-        "status": "done",
-        "detail": "Both independent reviews accepted the two-file test repair. Windows and Linux each passed 2 focused and 247 Budget tests. Repair a624e50 and records b8be084 are integrated; release tooling hashes are unchanged."
-      },
-      {
-        "id": "tooling",
-        "title": "Qualification and helper checks",
-        "status": "done",
-        "detail": "The full runner completed all 13 qualification and 102 helper checks with zero failures; both stages exited 0."
-      },
-      {
-        "id": "kit",
-        "title": "Build the native replay kit",
-        "status": "done",
-        "detail": "Native Windows publish exited 0. Both 634-file kit inventories and the shared manifest hash are verified against clean b8be084, all 310 build inputs and seven public inputs. ReleaseReady remains false."
-      },
-      {
-        "id": "replay",
-        "title": "Relocate and verify both replays",
-        "status": "done",
-        "detail": "Both relocated replay routes passed: 21 authored events and 22 recorded events, each with all 24 rows, exact words, expected stale holders and child-process closure. UI was not initialized; kit hashes stayed unchanged."
-      },
-      {
-        "id": "failures",
-        "title": "Native failure and integrity checks",
-        "status": "done",
-        "detail": "All 21 native failure checks passed, including actual publish-failure handling. Final source HEAD and clean status match; all nine reviewed file hashes are unchanged."
+        "id": "qualification",
+        "title": "Fresh clean Windows qualification",
+        "status": "active",
+        "detail": "Preparation only: commit exact reviewed inputs, clone clean short source, reapply short TEMP/TMP and repeat non-elevated NoProfile prerequisites before invoking the full command once. No new full result."
       },
       {
         "id": "artifacts",
-        "title": "Notice and archive evidence",
-        "status": "done",
-        "detail": "Both kits passed all six exact-notice assertions. All 633 baseline files were rehashed; 603 common files are identical. The 838,202,590-byte archive retains 2,068 source files plus its inventory; every archived/source byte is rehashed, with zero reparse entries and all originals retained."
+        "title": "Actual kit, replay and archive evidence",
+        "status": "planned",
+        "detail": "Exact notices and whole inventories, comparable payload delta, both replay routes, native failures and fully rehashed archive."
       },
       {
-        "id": "accept",
-        "title": "Final evidence reviews and integration",
-        "status": "done",
-        "detail": "Both final reviews accepted with no required source/artifact findings. Normal main publication to ccbe7aa was read back, and the original checkout fast-forwarded cleanly after 17 target-path/blob/flag/alias/collision guards. All failed evidence is retained."
+        "id": "integrate",
+        "title": "Final reviews and safe publication",
+        "status": "planned",
+        "detail": "Both artifact reviews, normal main push and guarded clean original-checkout fast-forward."
       }
     ],
     "evidence": [
       {
-        "label": "Budget repair components",
-        "value": "2 focused +247 full per OS",
-        "detail": "Windows and Linux: zero failures or skips, with both source hashes verified. Full solution and new kit acceptance remain pending."
+        "label": "Native Windows component checks",
+        "value": "113 + 13 passed",
+        "detail": "Exit 0 and empty stderr; original helper regression RED retained. Exact bytes, case, nesting, near misses, alias refusal and sentinels covered."
       },
       {
-        "label": "Preserved original94qualification",
-        "value": "2,886 passed · 1 failed",
-        "detail": "All 11 TRX results, source records and exit codes reconciled. The 43-file archive was fully rehashed. The failure remains recorded; later kit stages did not run."
+        "label": "All-package candidate comparison",
+        "value": "8 new paths · 52 roots",
+        "detail": "543,262 notice bytes, six distinct hashes; every old selection preserved. Eight notice and eight nuspec copies rehashed. Actual new kit not built yet."
       },
       {
-        "label": "Current clean native Windows run",
-        "value": "2,888 passed · 11 of 11 suites",
-        "detail": "Original qualification exited 0 after all 12 stages. Full test identity, source, inventory, notice, replay and failure evidence reconciled. The complete archive is checked and both independent final reviews accepted. Reviewed source and records are published through ccbe7aa; the original checkout fast-forwarded cleanly."
+        "label": "Original runtime notice omissions",
+        "value": "2 expected failures",
+        "detail": "Microsoft.NETCore.App.Runtime and Microsoft.AspNetCore.App.Runtime win-x64 10.0.15. Source/cache/qualified kit unchanged."
       },
       {
-        "label": "Affected native checks",
-        "value": "102 + 13 pass on each OS",
-        "detail": "Actual SDK/RID/assembly content and orphan runtime refusals covered. All prior versions/results retained; no new full qualification."
+        "label": "Accepted H13 Windows baseline",
+        "value": "2,888 passed · 12 stages green",
+        "detail": "Published through 1d38139; both final reviews and the 2,068-file checked archive accepted."
       },
       {
-        "label": "Accepted H12 baseline",
-        "value": "1,245 files reviewed",
-        "detail": "Both reviews accept the matrix; 64 known groups remain open."
-      },
-      {
-        "label": "Confirmed root notice omission",
-        "value": "CLI 1.0.109",
-        "detail": "Exact 2,955-byte versioned license retained privately; absent from both original kits."
-      },
-      {
-        "label": "Byte-preserving storage relief",
-        "value": "608 cache files archived",
-        "detail": "532,158,762 bytes preserved and verified before removing reproducible authoring duplicates. Original runs untouched."
+        "label": "Native Linux scope",
+        "value": "No new run",
+        "detail": "User needs WSL stopped for memory. Do not invoke WSL or Linux UNC paths; retain earlier proof without claiming H14 Linux acceptance."
       }
     ],
     "links": [
       {
-        "label": "Budget repair verification",
-        "href": "reviews/2026-11-25-budget-facts-settlement.md"
+        "label": "Source and component evidence",
+        "href": "reviews/2026-11-25-third-party-notice-preservation.md"
       },
       {
-        "label": "Budget fixture repair boundary",
-        "href": "reviews/2026-11-25-budget-facts-settlement-plan.md"
+        "label": "H14 bounded brief",
+        "href": "tracks/H-third-party-notices.md"
       },
       {
-        "label": "H13 scope and verification",
-        "href": "tracks/H-cli-notice-preservation.md"
+        "label": "Planning review record",
+        "href": "reviews/2026-11-25-third-party-notice-plan.md"
       },
       {
-        "label": "Accepted payload evidence audit",
-        "href": "reviews/2026-11-25-payload-notice-audit.md"
-      },
-      {
-        "label": "Execution plan",
-        "href": "execution-plan.md"
+        "label": "Accepted H13 qualification",
+        "href": "reviews/2026-11-25-cli-notice-preservation.md"
       }
     ]
   }
