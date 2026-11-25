@@ -19,7 +19,35 @@ internal static class StandardCliQualification
         internal bool OwnedClosed => IdentityMatched && ExitObserved;
     }
 
-    internal static async Task<int> RunAsync(string name, string executable)
+    internal static Task<int> DispatchAsync(string[] args, Func<string, string?>? readProcessVariable = null,
+        Func<string, string, ClaudeBitdeerRoute?, Task<int>>? invoke = null)
+    {
+        var run = invoke ?? RunAsync;
+        if (args is ["--qualify-standard-cli", "--allow-actual-model", "claude" or "codex", _])
+            return run(args[2], args[3], null);
+        if (args is not ["--qualify-standard-cli", "--allow-actual-model", "claude", var executable, "--bitdeer-model", var model] ||
+            !NativeExecutable(executable)) return Task.FromResult(2);
+        try
+        {
+            var credential = (readProcessVariable ?? (name => Environment.GetEnvironmentVariable(name, EnvironmentVariableTarget.Process)))("BITDEER_API_KEY");
+            var route = new ClaudeBitdeerRoute(model, credential ?? string.Empty);
+            return run("claude", executable, route);
+        }
+        catch (InvalidDataException) { return Task.FromResult(2); }
+    }
+
+    private static bool NativeExecutable(string path)
+    {
+        try { return Path.IsPathFullyQualified(path) && File.Exists(path) && !Path.GetExtension(path).Equals(".cmd", StringComparison.OrdinalIgnoreCase); }
+        catch (ArgumentException) { return false; }
+    }
+
+    internal static StandardCliOptions CreateLaunchOptions(StandardCliHarness harness, string executable,
+        string root, StandardCliBinding binding, ClaudeBitdeerRoute? route) =>
+        new(harness, executable, StandardCliRunTests.Dotnet(), typeof(SyntheticCliProgram).Assembly.Location,
+            root, "qualification.rule", binding) { BitdeerRoute = route };
+
+    internal static async Task<int> RunAsync(string name, string executable, ClaudeBitdeerRoute? route = null)
     {
         try
         {
@@ -32,8 +60,7 @@ internal static class StandardCliQualification
             await using (var fixture = await StandardCliRunTests.RealFixture.StartAsync(harness, ct, Path.Combine(root, "store")))
             {
                 var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
-                var launch = await StandardCliLaunch.PrepareAsync(new(harness, executable, StandardCliRunTests.Dotnet(),
-                    typeof(SyntheticCliProgram).Assembly.Location, root, "qualification.rule", fixture.Binding), ct);
+                var launch = await StandardCliLaunch.PrepareAsync(CreateLaunchOptions(harness, executable, root, fixture.Binding, route), ct);
                 await WriteNewAsync(Path.Combine(root, "before.json"), before);
                 await using var run = new OwnedStandardCliRun(launch);
                 var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
