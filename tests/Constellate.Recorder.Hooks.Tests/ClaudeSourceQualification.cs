@@ -43,6 +43,9 @@ internal static class ClaudeSourceQualification
     private static async Task<int> RunCoreAsync(string executable, IReadOnlyList<string> prefix, string parent, TextWriter output, CancellationToken ct)
     {
         string? root = null; ClaudeCodingResult? result = null; object? proof = null; bool? disposed = null;
+        Task<ClaudeBridgeExitFacts>? observedBridge = null; Task? observedCliSettlement = null;
+        var observerEntered = false; var identityBound = false; var observerTokenCancelled = false;
+        string? observerExceptionType = null; int? observerExceptionHResult = null;
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct); timeout.CancelAfter(TimeSpan.FromMinutes(3));
@@ -60,7 +63,7 @@ internal static class ClaudeSourceQualification
                 var before = await ReadAllAsync(fixture, timeout.Token); await SaveAsync(Path.Combine(root, "before.json"), before);
                 var options = new ClaudeCodingOptions(new(StandardCliHarness.ClaudeCode, executable, StandardCliRunTests.Dotnet(), typeof(MindHost).Assembly.Location,
                     root, Key, fixture.Binding) { ExecutablePrefix = prefix }, ClaudeCodingRole.Importer, "qualification", Instructions, abi.Bytes,
-                    fixture.RecordCodingAsync, token => ReadAllAsync(fixture, token)) { ExpectedRevision = fixture.Rule };
+                    fixture.RecordCodingAsync, token => ReadAllAsync(fixture, token)) { ExpectedRevision = fixture.Rule, ObserveBridge = ObserveWithDiagnosticsAsync };
                 await using (var run = new ClaudeCodingRun(options))
                 {
                     result = await run.ExecuteAsync(timeout.Token);
@@ -83,12 +86,32 @@ internal static class ClaudeSourceQualification
                 sourceCaptured = facts?.SourceCaptured == true, recordingConfirmed = facts?.RecordingConfirmed == true,
                 bridgeIdentityMatched = facts?.Bridge?.IdentityMatched == true, bridgeExitObserved = facts?.Bridge?.ExitObserved == true,
                 bridgeExitCode = facts?.Bridge?.ExitCode, bridgeDisposalAcknowledged = facts?.Bridge?.DisposalAcknowledged,
-                bridgeStopRequested = facts?.Bridge?.StopRequested, ownersDisposed = disposed, sourceExecuted = false, qualified
+                bridgeStopRequested = facts?.Bridge?.StopRequested, ownersDisposed = disposed, sourceExecuted = false, qualified,
+                observer = new { schemaVersion = 1, entered = observerEntered, identityBound,
+                    taskStatus = observedBridge?.Status.ToString() ?? "NotStarted",
+                    cliSettlementTaskStatus = observedCliSettlement?.Status.ToString() ?? "NotReported",
+                    exceptionType = observerExceptionType, exceptionHResult = observerExceptionHResult,
+                    tokenCancellationObserved = observerTokenCancelled }
             });
         }
         catch { qualified = false; }
         await output.WriteLineAsync($"source-qualification syntheticSetup=True state={facts?.State.ToString() ?? "not-reported"} sourceCaptured={facts?.SourceCaptured == true} bridgeIdentityMatched={facts?.Bridge?.IdentityMatched == true} bridgeExitObserved={facts?.Bridge?.ExitObserved == true} bridgeExitCode={facts?.Bridge?.ExitCode?.ToString() ?? "not-reported"} bridgeDisposalAcknowledged={facts?.Bridge?.DisposalAcknowledged?.ToString() ?? "not-reported"} bridgeStopRequested={facts?.Bridge?.StopRequested.ToString() ?? "not-reported"} ownersDisposed={disposed?.ToString() ?? "not-reported"} sourceExecuted=False qualified={qualified}");
         return qualified ? 0 : 1;
+
+        // Trusted diagnostic seam only: record primitive phase facts, never messages, content, paths or credentials.
+        // The original observer result/exception and 2s exit-observation policy are unchanged.
+        async Task<ClaudeBridgeExitFacts> ObserveWithDiagnosticsAsync(ClaudeBridgeScope scope, CancellationToken token)
+        {
+            observerEntered = true; observedCliSettlement = scope.CliSettled;
+            observedBridge = CliBridgeObserver.ObserveAsync(scope, token, () => identityBound = true, TimeSpan.FromSeconds(2));
+            try { return await observedBridge.ConfigureAwait(false); }
+            catch (Exception error)
+            {
+                observerExceptionType = error.GetType().FullName; observerExceptionHResult = error.HResult;
+                throw;
+            }
+            finally { observerTokenCancelled = token.IsCancellationRequested; }
+        }
     }
 
     private static async Task<object> RequireProofAsync(ClaudeCodingResult result, StandardCliBinding binding, Revision rule,

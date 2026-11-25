@@ -60,6 +60,19 @@ public sealed class ClaudeSourceQualificationTests
         Assert.True(status.RootElement.GetProperty("syntheticSetup").GetBoolean());
         Assert.False(status.RootElement.GetProperty("sourceExecuted").GetBoolean());
         Assert.Equal(expected, status.RootElement.GetProperty("qualified").GetBoolean());
+
+        var observer = status.RootElement.GetProperty("observer");
+        Assert.Equal(1, observer.GetProperty("schemaVersion").GetInt32());
+        Assert.True(observer.GetProperty("entered").GetBoolean());
+        Assert.Equal(expected, observer.GetProperty("identityBound").GetBoolean());
+        Assert.Equal("RanToCompletion", observer.GetProperty("taskStatus").GetString());
+        Assert.Equal("RanToCompletion", observer.GetProperty("cliSettlementTaskStatus").GetString());
+        Assert.Equal(JsonValueKind.Null, observer.GetProperty("exceptionType").ValueKind);
+        Assert.Equal(JsonValueKind.Null, observer.GetProperty("exceptionHResult").ValueKind);
+        Assert.Equal(new[] { "cliSettlementTaskStatus", "entered", "exceptionHResult", "exceptionType",
+            "identityBound", "schemaVersion", "taskStatus", "tokenCancellationObserved" },
+            observer.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal));
+
         var summary = output.ToString(); Assert.Contains("syntheticSetup=True", summary, StringComparison.Ordinal); Assert.Contains("sourceExecuted=False", summary, StringComparison.Ordinal);
         Assert.False(new[] { root, "Synthetic qualification assumption", "artifact:", "receipt:", "Bearer", "CONSTELLATE_STANDARD_TOKEN" }.Any(value => summary.Contains(value, StringComparison.Ordinal)), "private-evidence-in-summary");
         Assert.Empty(Directory.GetFiles(root, "*.csproj", SearchOption.AllDirectories));

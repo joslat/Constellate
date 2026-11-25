@@ -1,4 +1,8 @@
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+using Xunit.Abstractions;
 using System.Text.Json;
 using Constellate.Contracts;
 using Constellate.Shared;
@@ -6,7 +10,7 @@ using Xunit;
 
 namespace Constellate.Recorder.Hooks.Tests;
 
-public sealed class ClaudeBridgeObserverTests
+public sealed class ClaudeBridgeObserverTests(ITestOutputHelper diagnostics)
 {
     [Theory]
     [InlineData(false)]
@@ -109,6 +113,110 @@ public sealed class ClaudeBridgeObserverTests
         var facts = await CliBridgeObserver.ObserveAsync(new(launch.Directory, Path.GetFileName(launch.Directory), Task.CompletedTask), CancellationToken.None);
         Assert.False(facts.IdentityMatched || facts.ExitObserved || facts.StopRequested); Assert.Null(facts.ExitCode); Assert.Null(facts.DisposalAcknowledged);
     }
+
+
+    [Theory]
+    [InlineData(false, 0x00010000u, true)]
+    [InlineData(false, 0x40000000u, false)]
+    [InlineData(true, 0x00010000u, true)]
+    [InlineData(true, 0x40000000u, false)]
+    public async Task PublishedSignalsAdmitDeleteOnlyHandlesButRefuseWriters(bool completionSignal, uint access, bool readable)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var launch = await StandardCliLaunch.PrepareAsync(ClaudeCaptureTests.LaunchOptions("fail"));
+        using var child = Process.Start(launch.StartInfo())!;
+        var stdout = child.StandardOutput.ReadToEndAsync(); var stderr = child.StandardError.ReadToEndAsync();
+        var originalChildExit = child.WaitForExitAsync();
+        var identity = new CliBridgeIdentity(Path.GetFileName(launch.Directory), child.Id, CliProcessCreation.Read(child));
+        var bound = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        Task<ClaudeBridgeExitFacts>? original = null; var bindings = 0;
+        try
+        {
+            if (completionSignal)
+            {
+                await Publish(launch.Directory, CliBridgeProtocol.StartFile, identity);
+                original = Observe();
+                await Task.WhenAny(bound.Task, original).WaitAsync(TimeSpan.FromSeconds(5));
+                if (original.IsCompleted) await original; // Surface a real observer failure rather than a gate timeout.
+                await bound.Task;
+            }
+            var name = completionSignal ? CliBridgeProtocol.CompletionFile : CliBridgeProtocol.StartFile;
+            var pendingName = name + ".held-pending";
+            object signal = completionSignal ? new CliBridgeCompletion(identity, true) : identity;
+            await Publish(launch.Directory, pendingName, signal); // Complete pending bytes, writer already closed.
+            var pending = Path.Combine(launch.Directory, pendingName);
+            var path = Path.Combine(launch.Directory, name);
+            var bytes = await File.ReadAllBytesAsync(pending);
+            using var holder = CreateFileW(pending, access, 0x00000005, IntPtr.Zero, 3, 0, IntPtr.Zero);
+            if (holder.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error());
+            File.Move(pending, path, overwrite: false);
+            Assert.False(File.Exists(pending));
+            original ??= Observe();
+
+            if (!completionSignal && !readable)
+            {
+                var error = await Assert.ThrowsAsync<IOException>(() => original.WaitAsync(TimeSpan.FromSeconds(5)));
+                Assert.Equal(32, error.HResult & 0xffff);
+                Assert.Equal(0, bindings);
+                Assert.False(bound.Task.IsCompleted);
+                Assert.False(child.HasExited); // A write-locked identity granted no stop ownership.
+            }
+            else
+            {
+                await Task.WhenAny(bound.Task, original).WaitAsync(TimeSpan.FromSeconds(5));
+                if (original.IsCompleted) await original;
+                await bound.Task;
+                Assert.Equal(1, bindings);
+                Assert.False(settled.Task.IsCompleted);
+                Assert.False(original.IsCompleted);
+                Assert.False(child.HasExited);
+                Assert.False(originalChildExit.IsCompleted);
+                if (!completionSignal)
+                    await Publish(launch.Directory, CliBridgeProtocol.CompletionFile, new CliBridgeCompletion(identity, true));
+                settled.SetResult();
+                child.StandardInput.Close();
+                if (readable)
+                {
+                    var facts = await original.WaitAsync(TimeSpan.FromSeconds(10));
+                    Assert.True(facts.IdentityMatched && facts.ExitObserved && facts.OwnedClosed);
+                    Assert.Equal(3, facts.ExitCode);
+                    Assert.True(facts.DisposalAcknowledged);
+                    Assert.False(facts.StopRequested);
+                }
+                else
+                {
+                    var error = await Assert.ThrowsAsync<IOException>(() => original.WaitAsync(TimeSpan.FromSeconds(10)));
+                    Assert.Equal(32, error.HResult & 0xffff); // Completion refusal does not erase the already-bound identity.
+                }
+                await originalChildExit; // Join this original wait too; distinct completion callbacks may be scheduled separately.
+                Assert.True(originalChildExit.IsCompletedSuccessfully);
+                Assert.True(child.HasExited); Assert.Equal(3, child.ExitCode);
+            }
+            Assert.False(holder.IsClosed);
+            holder.Dispose();
+            Assert.Equal(bytes, await File.ReadAllBytesAsync(path));
+        }
+        catch (IOException error)
+        {
+            diagnostics.WriteLine($"Published signal read failed: completion={completionSignal}, access=0x{access:X8}, Win32={error.HResult & 0xffff}.");
+            throw;
+        }
+        finally
+        {
+            settled.TrySetResult(); child.StandardInput.Close();
+            await Join(child, stdout, stderr, original ?? Task.CompletedTask);
+        }
+
+        Task<ClaudeBridgeExitFacts> Observe() => CliBridgeObserver.ObserveAsync(
+            new(launch.Directory, identity.Run, settled.Task), timeout.Token,
+            () => { Interlocked.Increment(ref bindings); bound.TrySetResult(); }, TimeSpan.FromSeconds(2));
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, ExactSpelling = true)]
+    private static extern SafeFileHandle CreateFileW(string path, uint access, uint sharing,
+        IntPtr securityAttributes, uint creationDisposition, uint flagsAndAttributes, IntPtr template);
 
     private static async Task Publish<T>(string directory, string name, T value)
     { var pending = Path.Combine(directory, name + ".pending"); await File.WriteAllBytesAsync(pending, JsonSerializer.SerializeToUtf8Bytes(value)); File.Move(pending, Path.Combine(directory, name), false); }

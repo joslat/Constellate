@@ -81,7 +81,7 @@ internal static class CliBridgeObserver
     private static async Task<JsonElement> ReadFinalAsync(string path)
     {
         StandardCliLaunch.RealPath(path);
-        await using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        await using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
         if (file.Length is < 1 or > CliBridgeProtocol.MaxSignalBytes) throw Invalid();
         var bytes = new byte[checked((int)file.Length)]; await file.ReadExactlyAsync(bytes);
         if (file.ReadByte() != -1) throw Invalid();
