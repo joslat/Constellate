@@ -96,6 +96,15 @@ internal sealed class LiveClaudeCodingRun(LiveCodingInputs inputs) : ILiveClaude
         return completion.Task;
     }
 
+    internal StandardCliOptions CreateLaunchOptions(CodingRole role)
+    {
+        var scope = inputs.Scopes[role];
+        return new(StandardCliHarness.ClaudeCode, inputs.ClaudeExecutable!, inputs.Dotnet, inputs.HostDll,
+            inputs.ParentDirectory, role == CodingRole.Control ? "summary.format" : "import.checkpoint",
+            new(new Uri(inputs.HostAddress, "mcp"), inputs.Workspace, scope.Session, scope.Grant, scope.Secret))
+        { BitdeerRoute = inputs.BitdeerRoute };
+    }
+
     private async Task CompleteAsync(CodingRole role, string? check, string? artifact,
         TaskCompletionSource<ClaudeCodingFacts> completion, CancellationToken ct)
     {
@@ -106,7 +115,6 @@ internal sealed class LiveClaudeCodingRun(LiveCodingInputs inputs) : ILiveClaude
         {
             using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, lifetime.Token);
             var token = cancellation.Token;
-            var scope = inputs.Scopes[role];
             var expected = role is CodingRole.Proposer or CodingRole.Fixer
                 ? (await inputs.ReadHeads(token).ConfigureAwait(false)).Single(item => item.Key == "import.checkpoint").Head : null;
             var evidence = role == CodingRole.Proposer ? await inputs.ReadEvidence(check!, token).ConfigureAwait(false) : null;
@@ -114,9 +122,7 @@ internal sealed class LiveClaudeCodingRun(LiveCodingInputs inputs) : ILiveClaude
             // The recorder binds its opaque source identity and digest to this evidence before launch.
             if (role == CodingRole.Proposer && evidence!.Artifact.Id != artifact)
                 throw new InvalidDataException("The original failed source association changed.");
-            var launch = new StandardCliOptions(StandardCliHarness.ClaudeCode, inputs.ClaudeExecutable!, inputs.Dotnet,
-                inputs.HostDll, inputs.ParentDirectory, role == CodingRole.Control ? "summary.format" : "import.checkpoint",
-                new(new Uri(inputs.HostAddress, "mcp"), inputs.Workspace, scope.Session, scope.Grant, scope.Secret));
+            var launch = CreateLaunchOptions(role);
             async Task<RecordedEvent> Sink(SceneEvent value, CancellationToken cancellationToken)
             {
                 var receipt = await inputs.EventSink(role, value, cancellationToken).ConfigureAwait(false);

@@ -69,6 +69,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
     private const string CheckpointTaskId = "resume-import";
     private readonly WorkspaceBootstrap workspaceBootstrap;
     public HarnessId Harness { get; }
+    internal bool UsesClaudeBitdeerRoute { get; }
     private readonly Dictionary<CodingRole, HttpClient> clients = [];
     private readonly object sync = new();
     private Task? shutdown;
@@ -105,7 +106,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         Func<HarnessId, string, CancellationToken, Task<AllowanceReport>>? accountAllowanceReader)
     {
         this.storage = storage;
-        Harness = options.Harness;
+        Harness = options.Harness; UsesClaudeBitdeerRoute = options.BitdeerRoute is not null;
         var harness = Harness;
         workspaceBootstrap = new("Checkpoint Lab", [new(CheckpointTaskId, "Resume the checkpoint import safely")],
             options.HandoverClaudeExecutablePath is not null
@@ -113,7 +114,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
                 : [new(harness, harness == HarnessId.ClaudeCode ? "Claude Code" : "GitHub Copilot")]);
         handoverExecutable = options.HandoverClaudeExecutablePath; handoverFileTools = options.HandoverFileTools;
         PresenceFacts = new(storage.Workspace, workspaceBootstrap.Name, storage.Checkout, options.WorkspacePath is not null,
-            options.Harness, options.ClaudeAllowanceExecutablePath is not null || options.ClaudeExecutablePath is not null,
+            options.Harness, !UsesClaudeBitdeerRoute && (options.ClaudeAllowanceExecutablePath is not null || options.ClaudeExecutablePath is not null),
             options.CodexAllowanceExecutablePath is not null, options.HandoverClaudeExecutablePath is not null);
         RunDirectory = run; DataDirectory = storage.DataDirectory; Workspace = storage.Workspace; sourceVersions = new(run); this.dotnetPath = dotnetPath;
         InitializeAllowance(options, allowanceReader, accountAllowanceReader);
@@ -247,7 +248,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             var inputs = new LiveCodingInputs(codingParent, session.Workspace, session.TaskId, scopes, paths.Dotnet, paths.HostDll,
                 session.host.Address, EventSink, ArtifactSink)
             {
-                Harness = session.Harness, ClaudeExecutable = options.ClaudeExecutablePath,
+                Harness = session.Harness, ClaudeExecutable = options.ClaudeExecutablePath, BitdeerRoute = options.BitdeerRoute,
                 ReadCanonical = token => ReplaySession.ReadCanonicalAsync(session.store!, token),
                 ReadHeads = token => session.store!.ListDecisionsAsync(null, token),
                 ReadEvidence = (check, token) => session.store!.ReadEvidenceAsync(check, token),

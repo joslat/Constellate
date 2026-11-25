@@ -1,4 +1,5 @@
 using Constellate.Contracts;
+using Constellate.Recorder.Hooks;
 
 namespace Constellate.App;
 
@@ -9,8 +10,12 @@ public sealed record AppLaunchOptions(AppLaunchMode Mode, ReplayOptions? Replay,
 {
     public bool AllowActualModel { get; init; }
 
-    public static AppLaunchOptions Parse(string[] args)
+    public static AppLaunchOptions Parse(string[] args) =>
+        Parse(args, name => Environment.GetEnvironmentVariable(name, EnvironmentVariableTarget.Process));
+
+    internal static AppLaunchOptions Parse(string[] args, Func<string, string?> readProcessVariable)
     {
+        ArgumentNullException.ThrowIfNull(readProcessVariable);
         var selectors = args.Where(value => value is "--live" or "--verify-live-startup" or "--verify-replay" or "--run-live-cohort").ToArray();
         if (selectors.Length > 1) throw new ArgumentException("Choose one startup mode; mode flags cannot be repeated or combined.");
         if (selectors.FirstOrDefault() is not ("--live" or "--verify-live-startup" or "--run-live-cohort"))
@@ -30,7 +35,7 @@ public sealed record AppLaunchOptions(AppLaunchMode Mode, ReplayOptions? Replay,
         {
             var name = args[index];
             if (name is "--live" or "--verify-live-startup" or "--run-live-cohort" or "--handover-file-tools" || cohort && name == "--allow-actual-model") continue;
-            if (name is not ("--dotnet" or "--relate-binary" or "--live-root" or "--workspace" or "--harness" or "--claude-executable" or
+            if (name is not ("--dotnet" or "--relate-binary" or "--live-root" or "--workspace" or "--harness" or "--claude-executable" or "--claude-bitdeer-model" or
                 "--claude-allowance-executable" or "--codex-allowance-executable" or "--allowance-root" or "--handover-claude-executable" or "--memory-ollama")) throw new ArgumentException("Unknown live startup argument.");
             if (++index >= args.Length || string.IsNullOrWhiteSpace(args[index]) || args[index].StartsWith("--", StringComparison.Ordinal))
                 throw new ArgumentException(name + " requires a value.");
@@ -65,9 +70,17 @@ public sealed record AppLaunchOptions(AppLaunchMode Mode, ReplayOptions? Replay,
         if (cohort && (harness != HarnessId.ClaudeCode || values.ContainsKey("--workspace") ||
             !values.TryGetValue("--live-root", out _) || !values.TryGetValue("--relate-binary", out var binary) || !Path.IsPathFullyQualified(binary)))
             throw new ArgumentException("The actual cohort requires fresh private Claude state and explicit trusted paths.");
+        ClaudeBitdeerRoute? bitdeerRoute = null;
+        if (values.TryGetValue("--claude-bitdeer-model", out var bitdeerModel))
+        {
+            if (harness != HarnessId.ClaudeCode || recipient is not null || handoverFiles != 0 ||
+                values.ContainsKey("--claude-allowance-executable"))
+                throw new ArgumentException("A scoped Bitdeer route requires Claude Code without a first-party allowance reader or hand-over route.");
+            bitdeerRoute = new(bitdeerModel, readProcessVariable("BITDEER_API_KEY") ?? string.Empty);
+        }
         return new(cohort ? AppLaunchMode.RunLiveCohort : selectors[0] == "--live" ? AppLaunchMode.Live : AppLaunchMode.VerifyLiveStartup, null,
             new(dotnet, values.GetValueOrDefault("--relate-binary"), values.GetValueOrDefault("--live-root"), values.GetValueOrDefault("--workspace"))
-            { Harness = harness, ClaudeExecutablePath = claude,
+            { Harness = harness, ClaudeExecutablePath = claude, BitdeerRoute = bitdeerRoute,
                 ClaudeAllowanceExecutablePath = values.GetValueOrDefault("--claude-allowance-executable"),
                 CodexAllowanceExecutablePath = values.GetValueOrDefault("--codex-allowance-executable"),
                 AllowanceStateRoot = values.GetValueOrDefault("--allowance-root"), HandoverClaudeExecutablePath = recipient,

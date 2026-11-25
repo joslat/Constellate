@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text.Json.Serialization;
 using Constellate.Contracts;
 using Constellate.Mind.Host;
 using Constellate.Recorder.Ahp;
@@ -58,6 +59,8 @@ internal sealed class LiveCodingInputs(string parentDirectory, string workspace,
     internal LiveSourceSink SourceSink { get; } = sourceSink;
     internal HarnessId Harness { get; init; } = HarnessId.Copilot;
     internal string? ClaudeExecutable { get; init; }
+    [JsonIgnore]
+    internal ClaudeBitdeerRoute? BitdeerRoute { get; init; }
     internal string Dotnet { get; } = dotnet;
     internal string HostDll { get; } = hostDll;
     internal Func<CancellationToken, Task<IReadOnlyList<RecordedEvent>>> ReadCanonical { get; init; } = _ => throw new NotSupportedException();
