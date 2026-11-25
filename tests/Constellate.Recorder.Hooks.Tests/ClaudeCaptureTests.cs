@@ -86,10 +86,13 @@ public sealed class ClaudeCaptureTests
         var observation = Start();
         var recorder = new CliEventRecorder(PrivateRoot(), "run:ack", StandardCliProtocolTests.Binding(), (_, _) => { calls++; return response.Task; }, TimeSpan.FromMilliseconds(30));
         await Assert.ThrowsAsync<InvalidDataException>(() => recorder.RecordAsync(observation, ProjectionDisposition.Applied));
+        Assert.Equal("sink-response:timeout", recorder.LastFailure);
         await Assert.ThrowsAsync<InvalidDataException>(() => recorder.FlushAsync()); Assert.Equal(1, calls);
+        var flush = recorder.FlushAsync();
         var close = recorder.DisposeAsync().AsTask(); Assert.False(close.IsCompleted);
         response.SetResult(RecordingSink.Receipt(observation, 1)); await close.WaitAsync(TimeSpan.FromSeconds(5));
-        await recorder.FlushAsync(); Assert.Equal(1, calls); Assert.True(recorder.ReceiptsConfirmed);
+        await flush; Assert.Equal(1, calls); Assert.True(recorder.ReceiptsConfirmed);
+        Assert.Throws<ObjectDisposedException>(() => { _ = recorder.FlushAsync(); });
     }
 
     [Theory]
@@ -110,6 +113,7 @@ public sealed class ClaudeCaptureTests
             });
         }, TimeSpan.FromSeconds(1));
         await Assert.ThrowsAsync<InvalidDataException>(() => recorder.RecordAsync(observation, ProjectionDisposition.Applied));
+        Assert.Equal("receipt-validation:invalid-data", recorder.LastFailure);
         await Assert.ThrowsAsync<InvalidDataException>(() => recorder.FlushAsync()); Assert.Equal(1, calls);
     }
 

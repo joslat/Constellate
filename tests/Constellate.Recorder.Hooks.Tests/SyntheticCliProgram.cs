@@ -13,6 +13,7 @@ internal static class SyntheticCliProgram
 
     public static async Task<int> Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--c9-outbox-helper") return await CliOutboxRecoveryProcessTests.RunHelperAsync(args[1]);
         if (args.Length > 0 && args[0] == "--inspect-bitdeer-route")
         { Console.WriteLine(JsonSerializer.Serialize(new { Matched = ClaudeBitdeerRouteTests.ChildRouteMatchesFixture() })); return 0; }
         if (args.Length > 0 && args[0] == "--probe-bitdeer-isolation")

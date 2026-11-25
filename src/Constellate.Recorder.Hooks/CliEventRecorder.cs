@@ -29,8 +29,13 @@ internal sealed class CliEventRecorder : IAsyncDisposable
     private readonly Dictionary<long, CliRetainedFrame> frames = [];
     private readonly Dictionary<string, Entry> entries = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim serial = new(1, 1);
+    private readonly CliOutboxJournal journal;
+    private readonly object lifecycle = new();
+    private readonly List<Task> admitted = [];
+    private Task? disposal;
     private bool integrityFailed;
     internal bool Unavailable { get; private set; }
+    internal string? LastFailure { get; private set; }
     internal int FrameCount => frames.Count;
     internal bool ReceiptsConfirmed => !Unavailable && entries.Values.All(entry => entry.Confirmed);
     internal bool Contains(SceneEvent observed) => entries.TryGetValue(observed.SourceId, out var entry) &&
@@ -38,13 +43,14 @@ internal sealed class CliEventRecorder : IAsyncDisposable
 
     internal CliEventRecorder(string directory, string run, StandardCliBinding binding, ClaudeEventSink sink, TimeSpan timeout)
     {
-        this.directory = Path.Combine(directory, "cli-recording"); this.run = run; this.binding = binding; this.sink = sink; this.timeout = timeout;
-        StandardCliLaunch.RealPath(this.directory);
-        if (Path.Exists(this.directory)) throw Invalid();
-        Directory.CreateDirectory(this.directory);
+        this.run = run; this.binding = binding; this.sink = sink; this.timeout = timeout;
+        journal = CliOutboxJournal.Create(directory, run, binding); this.directory = journal.Directory;
     }
 
-    internal async Task<CliRetainedFrame> RetainFrameAsync(ReadOnlyMemory<byte> input, long ordinal, DateTimeOffset receivedAt)
+    internal Task<CliRetainedFrame> RetainFrameAsync(ReadOnlyMemory<byte> input, long ordinal, DateTimeOffset receivedAt) =>
+        Admit(() => RetainFrameCoreAsync(input, ordinal, receivedAt));
+
+    private async Task<CliRetainedFrame> RetainFrameCoreAsync(ReadOnlyMemory<byte> input, long ordinal, DateTimeOffset receivedAt)
     {
         if (integrityFailed) throw Invalid();
         if (ordinal <= 0 || receivedAt == default || input.Length is < 1 or > 262144) throw Invalid();
@@ -56,7 +62,7 @@ internal sealed class CliEventRecorder : IAsyncDisposable
         if (ordinal != frames.Count + 1L || frames.Count >= 4096) { integrityFailed = Unavailable = true; throw Invalid(); }
         var frame = new CliRetainedFrame(ordinal, receivedAt, input.ToArray());
         frames.Add(ordinal, frame); // Run/ordinal immutability is established before parsing or deriving kind/block IDs.
-        frame.Writing = WriteNewAsync(Path.Combine(directory, ordinal.ToString("D20") + ".frame"), frame.Bytes);
+        frame.Writing = journal.WriteFrameAsync(ordinal, frame.Bytes);
         try
         {
             await frame.Writing.WaitAsync(timeout);
@@ -68,8 +74,11 @@ internal sealed class CliEventRecorder : IAsyncDisposable
         catch { integrityFailed = Unavailable = true; throw Invalid(); }
     }
 
-    internal async Task<RecordedEvent> FrameEventAsync(CliRetainedFrame frame, SceneKind kind, int? blockIndex = null,
-        string? toolCall = null, string? toolName = null)
+    internal Task<RecordedEvent> FrameEventAsync(CliRetainedFrame frame, SceneKind kind, int? blockIndex = null,
+        string? toolCall = null, string? toolName = null) => Admit(() => FrameEventCoreAsync(frame, kind, blockIndex, toolCall, toolName));
+
+    private async Task<RecordedEvent> FrameEventCoreAsync(CliRetainedFrame frame, SceneKind kind, int? blockIndex,
+        string? toolCall, string? toolName)
     {
         SceneEvent observed;
         try
@@ -111,10 +120,12 @@ internal sealed class CliEventRecorder : IAsyncDisposable
             }
         }
         catch { integrityFailed = Unavailable = true; throw Invalid(); }
-        return await RecordAsync(observed, ProjectionDisposition.RawOnly);
+        return await RecordCoreAsync(observed, ProjectionDisposition.RawOnly);
     }
 
-    internal async Task<RecordedEvent> RecordAsync(SceneEvent observed, ProjectionDisposition projection)
+    internal Task<RecordedEvent> RecordAsync(SceneEvent observed, ProjectionDisposition projection) => Admit(() => RecordCoreAsync(observed, projection));
+
+    private async Task<RecordedEvent> RecordCoreAsync(SceneEvent observed, ProjectionDisposition projection)
     {
         SceneEventValidation.ValidatePayload(observed);
         await serial.WaitAsync();
@@ -124,18 +135,28 @@ internal sealed class CliEventRecorder : IAsyncDisposable
             var canonical = SceneEventJson.CanonicalContent(observed, Observed.Observed);
             if (!entries.TryGetValue(observed.SourceId, out var entry))
             {
-                var prefix = Path.Combine(directory, Hash(observed.SourceId));
-                entry = new(observed, canonical, projection, prefix);
+                var ordinal = entries.Count + 1L;
+                entry = new(observed, canonical, projection, journal.Prefix(ordinal), ordinal);
                 entries.Add(observed.SourceId, entry);
-                entry.Intent = WriteNewAsync(prefix + ".pending.json", Encoding.UTF8.GetBytes(SceneEventJson.Serialize(observed)));
+                entry.Intent = journal.WriteIntentAsync(new(ordinal, projection, observed));
             }
             else if (entry.Canonical != canonical || entry.Projection != projection) { integrityFailed = Unavailable = true; throw Invalid(); }
+            await entry.Intent.WaitAsync(timeout);
+            // Retaining a later literal fact is safe; transmitting it past an unresolved earlier intent is not.
+            foreach (var earlier in entries.Values)
+            {
+                if (ReferenceEquals(earlier, entry)) break;
+                if (!earlier.Confirmed) { Unavailable = true; throw Invalid(); }
+            }
             return await ConfirmAsync(entry, false);
         }
+        catch (Exception error) { LastFailure ??= "intent-publication:" + FailureKind(error); Unavailable = true; throw Invalid(); }
         finally { serial.Release(); }
     }
 
-    internal async Task FlushAsync()
+    internal Task FlushAsync() => Admit(async () => { await FlushCoreAsync(); return true; });
+
+    private async Task FlushCoreAsync()
     {
         await serial.WaitAsync();
         try
@@ -149,25 +170,37 @@ internal sealed class CliEventRecorder : IAsyncDisposable
 
     private async Task<RecordedEvent> ConfirmAsync(Entry entry, bool retry)
     {
-        if (entry.Confirmed) return entry.Receipt!;
+        var phase = "intent-publication";
         try
         {
             await entry.Intent.WaitAsync(timeout);
-            StandardCliLaunch.RealPath(entry.Path + ".pending.json");
-            if (!(await File.ReadAllBytesAsync(entry.Path + ".pending.json")).AsSpan().SequenceEqual(Encoding.UTF8.GetBytes(SceneEventJson.Serialize(entry.Event))))
-            { integrityFailed = true; throw Invalid(); }
+            phase = "journal-before-send"; await RequireJournalAsync();
+            if (entry.Confirmed) return entry.Receipt!;
             if (retry && entry.Response is { IsCompleted: true } && !entry.Response.IsCompletedSuccessfully) entry.Response = null;
             entry.Response ??= Task.Run(() => sink(entry.Event, CancellationToken.None));
-            var receipt = await entry.Response.WaitAsync(timeout);
+            phase = "sink-response"; var receipt = await entry.Response.WaitAsync(timeout);
+            phase = "journal-after-send"; await RequireJournalAsync();
+            phase = "receipt-validation";
             try { RequireReceipt(entry.Event, receipt, entry.Projection); }
-            catch { integrityFailed = true; throw; }
-            entry.Receipt = receipt;
-            entry.SavedReceipt ??= WriteNewAsync(entry.Path + ".receipt.json", JsonSerializer.SerializeToUtf8Bytes(receipt.Receipt));
-            await entry.SavedReceipt.WaitAsync(timeout); entry.Confirmed = true; return receipt;
+            catch { integrityFailed = true; entry.RejectedReceipt ??= journal.RejectReceiptAsync(entry.Ordinal); await entry.RejectedReceipt; throw; }
+            phase = "receipt-publication";
+            entry.SavedReceipt ??= journal.WriteReceiptAsync(entry.Ordinal, receipt.Receipt);
+            await entry.SavedReceipt.WaitAsync(timeout);
+            phase = "journal-after-receipt"; await RequireJournalAsync();
+            entry.Receipt = receipt; entry.Confirmed = true; return receipt;
         }
-        catch { Unavailable = true; throw Invalid(); }
+        catch (Exception error) { LastFailure ??= phase + ":" + FailureKind(error); Unavailable = true; throw Invalid(); }
     }
-
+    private async Task RequireJournalAsync()
+    {
+        try { await journal.RequireUnchangedAsync(); }
+        catch { integrityFailed = Unavailable = true; throw; }
+    }
+    private static string FailureKind(Exception error) => error switch
+    {
+        TimeoutException => "timeout", InvalidDataException => "invalid-data", IOException => "io",
+        UnauthorizedAccessException => "access", OperationCanceledException => "cancelled", MindStoreException => "contract", _ => "other"
+    };
     internal static void RequireReceipt(SceneEvent expected, RecordedEvent actual, ProjectionDisposition projection)
     {
         if (actual?.Event is null || actual.Receipt is null || actual.Metadata is null || actual.Receipt.Seq <= 0 ||
@@ -177,30 +210,51 @@ internal sealed class CliEventRecorder : IAsyncDisposable
             throw Invalid();
     }
 
-    public async ValueTask DisposeAsync()
+    private Task<T> Admit<T>(Func<Task<T>> action)
     {
-        await serial.WaitAsync();
+        TaskCompletionSource<T> completion;
+        lock (lifecycle)
+        {
+            ObjectDisposedException.ThrowIf(disposal is not null, this);
+            completion = new(TaskCreationOptions.RunContinuationsAsynchronously); admitted.Add(completion.Task);
+        }
+        _ = CompleteOperationAsync(action, completion); return completion.Task;
+    }
+    private static async Task CompleteOperationAsync<T>(Func<Task<T>> action, TaskCompletionSource<T> completion)
+    {
+        try { completion.SetResult(await action()); } catch (Exception error) { completion.SetException(error); }
+    }
+    public ValueTask DisposeAsync()
+    {
+        TaskCompletionSource completion;
+        lock (lifecycle)
+        {
+            if (disposal is not null) return new(disposal);
+            completion = new(TaskCreationOptions.RunContinuationsAsynchronously); disposal = completion.Task;
+        }
+        _ = CloseAsync(completion); return new(disposal);
+    }
+    private async Task CloseAsync(TaskCompletionSource completion)
+    {
         try
         {
+            Task[] operations; lock (lifecycle) operations = admitted.ToArray();
+            try { await Task.WhenAll(operations); } catch { }
             var originals = frames.Values.Select(frame => frame.Writing).Concat(entries.Values.SelectMany(entry =>
-                new Task?[] { entry.Intent, entry.Response, entry.SavedReceipt }.OfType<Task>())).ToArray();
-            try { await Task.WhenAll(originals); } catch { /* No pending original is abandoned; failures remain unavailable. */ }
+                new Task?[] { entry.Intent, entry.Response, entry.SavedReceipt, entry.RejectedReceipt }.OfType<Task>())).ToArray();
+            try { await Task.WhenAll(originals); } catch { /* Every admitted original settles before the owner lock releases. */ }
+            journal.Dispose(); completion.SetResult();
         }
-        finally { serial.Release(); }
+        catch { completion.SetException(Invalid()); }
     }
 
-    private static async Task WriteNewAsync(string path, ReadOnlyMemory<byte> bytes)
-    {
-        StandardCliLaunch.RealPath(path);
-        await using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-        await file.WriteAsync(bytes); await file.FlushAsync(); file.Flush(true);
-    }
     internal static string RequiredText(JsonElement value, string field)
     { var text = value.GetProperty(field).GetString(); SceneEventValidation.Identifier(text); return text!; }
     internal static string Hash(string value) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
     private static InvalidDataException Invalid() => new("claude_recording_unconfirmed");
-    private sealed class Entry(SceneEvent observed, string canonical, ProjectionDisposition projection, string path)
+    private sealed class Entry(SceneEvent observed, string canonical, ProjectionDisposition projection, string path, long ordinal)
     {
+        internal long Ordinal { get; } = ordinal;
         internal SceneEvent Event { get; } = observed;
         internal string Canonical { get; } = canonical;
         internal ProjectionDisposition Projection { get; } = projection;
@@ -208,6 +262,7 @@ internal sealed class CliEventRecorder : IAsyncDisposable
         internal Task Intent { get; set; } = Task.CompletedTask;
         internal Task<RecordedEvent>? Response;
         internal Task? SavedReceipt;
+        internal Task? RejectedReceipt;
         internal RecordedEvent? Receipt;
         internal bool Confirmed;
     }

@@ -23,6 +23,7 @@ internal static class ClaudeSubagentHookFiles
     }
 
     internal static void RequireDirectory(string path) => Require(path, true);
+    internal static void RequireFile(string path) => Require(path, false);
     private static void Require(string path, bool directory)
     {
         if (!Path.IsPathFullyQualified(path)) throw ClaudeSubagentHook.Invalid();

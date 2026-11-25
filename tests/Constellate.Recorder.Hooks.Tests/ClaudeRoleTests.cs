@@ -167,7 +167,11 @@ public sealed class ClaudeRoleTests
         var launch = await StandardCliLaunch.PrepareCodingAsync(options, default);
         await using var recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, TimeSpan.FromSeconds(1));
         var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask); long ordinal = 0;
-        Task Feed(object value) => protocol.AcceptAsync(JsonSerializer.SerializeToUtf8Bytes(value), ++ordinal, DateTimeOffset.UtcNow);
+        async Task Feed(object value)
+        {
+            try { await protocol.AcceptAsync(JsonSerializer.SerializeToUtf8Bytes(value), ++ordinal, DateTimeOffset.UtcNow); }
+            catch { Assert.Fail("Controlled role protocol failed; recorder phase/cause: " + (recorder.LastFailure ?? "not reported")); }
+        }
         await Feed(new { type = "system", subtype = "init", session_id = "native:role", tools = options.MindTools.Select(tool => "mcp__constellate__" + tool).Concat(options.Target is null ? ["Read"] : new[] { "Read", "Write" }),
             plugins = Array.Empty<object>(), mcp_servers = new[] { new { name = "constellate", status = "connected" } } });
         await Feed(ClaudeCaptureTests.Use("api", "Read", new { file_path = "FixtureApi.md" })); await Feed(ClaudeCaptureTests.Return("api", "ABI"));
