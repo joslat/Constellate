@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "5b74811f52ab6dbeb8cba5f48832c32a8b678d0ca4f37f938390d72a0706e508",
-  "updatedAt": "2026-11-25T08:54:58.5068958+00:00",
+  "sourceFingerprint": "9deb405d8f9ae1e6fe1b0649825cc1423420818a007c8e6a87fd0797a35deaf1",
+  "updatedAt": "2026-11-25T09:45:15.2477285+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Reviewed Budget repair integrated; prepare new clean qualification.",
-  "summary": "Both reviewers accept the two-file repair and native2+247results. Commit a624e50 is safely integrated into H13 authoring; seven notice-tooling pins are unchanged. Original94failed run remains archived. The next clean full run is expected to include2,888 tests, but has not started.",
+  "headline": "Windows qualification accepted; reviewed publication is next.",
+  "summary": "Both independent final reviews accepted the clean b8be084 Windows qualification: 2,888 tests and all 12 stages passed. Both kits preserve the exact CLI notice; all archive bytes are checked. Reviewed publication is next. New Linux full/kit, macOS, human, freeze and release gates remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -15,17 +15,18 @@
   "constraints": [
     "Finish each active delivery phase before starting its dependent phase. Keep one implementation package active with its reviews and integration.",
     "Repository work and automated tests. No computer use unless explicitly requested.",
+    "WSL is available for shutdown to free memory. Our Linux jobs are finished; continue on native Windows and do not restart WSL.",
     "Verified increments do not mean a whole track is complete.",
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "7df09c7",
+    "revision": "b8be084",
     "platform": "Native Windows x64 / non-elevated",
     "command": "pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests",
-    "passed": 2887,
+    "passed": 2888,
     "failed": 0,
     "skipped": 0,
-    "note": "Complete clean native Windows7df09c7 PASS:11suites2887/0/0,12stages0, normalNoProfile/short-temp/source/Git/symlink prerequisites. Separate13/33/21 checks;633-file original/relocated kits and21/22 replay routes pass. Native Linux same7df also passes2887/12stages with612-file kits. All21pins/307build/7public inputs and both checked archives accepted by correctness/design reviewers. Actual GUI/macOS/human/freeze/notices/new-person/release remain open; original failed evidence and unconfirmed causes retained.",
+    "note": "Complete clean native Windows b8be084 qualification PASS: 11 suites, 2,888 passed, zero failed or skipped; all 12 stage exits 0. Separate 13 qualification, 102 helper and 21 failure checks; both 634-file inventories and authored/recorded replays verified. Non-elevated NoProfile shell and fresh short-path/Git/symlink prerequisites recorded. All nine reviewed hashes, 310 build inputs and seven public inputs match. Both kits pass six exact CLI notice assertions. The evidence archive is fully rehashed and both final independent reviews accepted. Native Linux full qualification remains the older 7df09c7 baseline; no new Linux kit, macOS, GUI, human, freeze or release acceptance is claimed.",
     "suites": [
       [
         "CheckpointLab",
@@ -37,7 +38,7 @@
       ],
       [
         "Budget",
-        246
+        247
       ],
       [
         "Checks",
@@ -142,13 +143,13 @@
   "next": [
     {
       "task": "H13",
-      "title": "Finish focused Budget boundary repair",
-      "reason": "Original failed run is archived. Prove deterministic RED, then same-assertion post-settlement GREEN/component suites and both reviews before a new clean full qualification."
+      "title": "Publish reviewed Windows H13 qualification",
+      "reason": "Both final reviews accepted the source and actual Windows artifacts. Publish under standing authority, verify remote main, and update the original checkout only through guarded clean fast-forward. No new Linux full/kit or release acceptance."
     },
     {
       "task": "B7",
       "title": "Native macOS verification remains blocked",
-      "reason": "User confirms no Mac runner. Keep the platform requirement and original failures visible while independent H11 source work proceeds."
+      "reason": "User confirms no Mac runner. Native macOS and full B7 remain actual platform requirements; accepted Windows H13 evidence does not satisfy them."
     }
   ],
   "tracks": [
@@ -1559,8 +1560,8 @@
         {
           "id": "H13",
           "title": "Retain versioned CLI license in replay kits",
-          "status": "active",
-          "detail": "V2 source/component acceptance from both independent reviewers; P2 findings closed and Windows/Linux102+13 pass. Clean reviewed-source qualification/new-kit evidence remain pending.",
+          "status": "review",
+          "detail": "Both independent source/component and final artifact reviews accepted the bounded repair. Clean native Windows qualification passed 2,888 tests and all 12 stages; both 634-file kits pass six exact-notice checks, with fully checked archive. Reviewed publication is pending. No new Linux full/kit or release clearance.",
           "phase": "release",
           "evidence": [
             "tracks/H-cli-notice-preservation.md",
@@ -1576,6 +1577,26 @@
     }
   ],
   "activity": [
+    {
+      "title": "25 November: Windows H13 qualification accepted",
+      "detail": "Both final independent reviews accepted 2,888 linked passing tests, all 12 stages, both 634-file kits and exact CLI notice bindings. No required source/artifact findings. Reviewed publication is next; actual Linux/Mac/human/freeze/rights gates remain open."
+    },
+    {
+      "title": "Exact notice and archive bytes verified",
+      "detail": "Both kit copies pass six exact-notice assertions. All 2,068 archived source files and 2,069 ZIP entries were independently rehashed, zero mismatch/reparse; 838,202,590-byte archive SHA A2553BE4...0AC3A47. Original failures remain preserved."
+    },
+    {
+      "title": "New clean run completes first suite61/0/0",
+      "detail": "Sameb8be084 originalprocess live. Remaining solution/kit stagespending. Priorfailure/repair35files830,819bytescopied+rehashed into privatehandover; outcomesunchanged."
+    },
+    {
+      "title": "New b8be084 clean build passed",
+      "detail": "Originalinvocation SDK/Relate/restore/build0;4m42s0warnings/errors. Fullsolution testsactive; counts remainpending."
+    },
+    {
+      "title": "New clean b8be084 full command started once",
+      "detail": "Actualfresh9pin/non-elevatedNoProfile/short-temp/Git/symlink/fileIO prerequisites pass. SDK/Relate/restore0; laterstages pending. Failed94source/evidence untouched."
+    },
     {
       "title": "Reviewed Budget repair integrated",
       "detail": "Both source/component reviews accept; isolated two-file commita624e50 merges ff-only into H13 candidate. Original94failure preserved. Fresh clean source and normal-shell prerequisites precede new fullqualification."
@@ -5231,9 +5252,9 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "H13 · notice preservation plan",
-    "title": "Prepare the reviewed integrated retry",
-    "summary": "Both reviewers accept the two-file repair and native2+247results. Commit a624e50 is safely integrated into H13 authoring; seven notice-tooling pins are unchanged. Original94failed run remains archived. The next clean full run is expected to include2,888 tests, but has not started.",
+    "scope": "H13 · reviewed Windows qualification",
+    "title": "Publish the accepted qualification",
+    "summary": "Both independent final reviews accepted the clean b8be084 Windows qualification: 2,888 tests and all 12 stages passed. Both kits preserve the exact CLI notice; all archive bytes are checked. Reviewed publication is next. New Linux full/kit, macOS, human, freeze and release gates remain open.",
     "steps": [
       {
         "id": "scope",
@@ -5263,79 +5284,84 @@
         "id": "preflight",
         "title": "Fresh clean shell prerequisites",
         "status": "done",
-        "detail": "Clean94e88f2, seven reviewed pins, non-elevated NoProfile, short D: temp, Git/symlink/durable file checks pass."
+        "detail": "Clean b8be084 checkout and nine reviewed file hashes verified. Non-elevated NoProfile shell, short D: temp paths, disposable Git, symlink and durable file checks passed."
       },
       {
         "id": "restore",
         "title": "SDK, Relate and restore",
         "status": "done",
-        "detail": "All three original stage exits0."
+        "detail": "The SDK, pinned Relate binary and package restore stages each exited 0."
       },
       {
         "id": "build",
         "title": "Clean solution build",
         "status": "done",
-        "detail": "Exit0;6m18s; zero warnings/errors."
+        "detail": "Build exited 0 in 4 min 42 sec, with zero warnings and zero errors."
       },
       {
         "id": "solution",
         "title": "Complete solution tests",
-        "status": "blocked",
-        "detail": "Original94 run terminaltestexit1;2886/1/0 across11unique linked suites. Later toolkit/kit stages did not run. Failed archive43files verified."
+        "status": "done",
+        "detail": "All eleven suites completed: 2,888 passed, zero failed or skipped; test stage exited 0. Store passed 325. Both ordinary and locked-facts Budget cancellation scenarios passed. Final evidence audit remains pending."
       },
       {
         "id": "budget-repair",
         "title": "Budget test-only boundary repair",
         "status": "done",
-        "detail": "Both reviews accepted; Windows/Linux2focused+247full pass. Exact two-file commita624e50 integrated ff-only; sameassertions/deadlines and H13tooling unchanged."
+        "detail": "Both independent reviews accepted the two-file test repair. Windows and Linux each passed 2 focused and 247 Budget tests. Repair a624e50 and records b8be084 are integrated; release tooling hashes are unchanged."
       },
       {
         "id": "tooling",
         "title": "Qualification and helper checks",
-        "status": "planned",
-        "detail": "Original full runner must execute and record its13 qualification and102 helper checks."
+        "status": "done",
+        "detail": "The full runner completed all 13 qualification and 102 helper checks with zero failures; both stages exited 0."
       },
       {
         "id": "kit",
         "title": "Build the native replay kit",
-        "status": "planned",
-        "detail": "New kit must preserve exact2,955-byte CLI notice with actual SDK/core evidence; no release clearance."
+        "status": "done",
+        "detail": "Native Windows publish exited 0. Both 634-file kit inventories and the shared manifest hash are verified against clean b8be084, all 310 build inputs and seven public inputs. ReleaseReady remains false."
       },
       {
         "id": "replay",
         "title": "Relocate and verify both replays",
-        "status": "planned",
-        "detail": "Hash-complete copied kit, authored21/recorded22,24rows, exact words/stale/provenance and original-child closure."
+        "status": "done",
+        "detail": "Both relocated replay routes passed: 21 authored events and 22 recorded events, each with all 24 rows, exact words, expected stale holders and child-process closure. UI was not initialized; kit hashes stayed unchanged."
       },
       {
         "id": "failures",
         "title": "Native failure and integrity checks",
-        "status": "planned",
-        "detail": "Actual failure/nonpromotion cases and final unchanged source identity."
+        "status": "done",
+        "detail": "All 21 native failure checks passed, including actual publish-failure handling. Final source HEAD and clean status match; all nine reviewed file hashes are unchanged."
       },
       {
         "id": "artifacts",
         "title": "Notice and archive evidence",
-        "status": "planned",
-        "detail": "Check exact notice and SDK match in both kits; rehash all archived evidence."
+        "status": "done",
+        "detail": "Both kits passed all six exact-notice assertions. All 633 baseline files were rehashed; 603 common files are identical. The 838,202,590-byte archive retains 2,068 source files plus its inventory; every archived/source byte is rehashed, with zero reparse entries and all originals retained."
       },
       {
         "id": "accept",
         "title": "Final evidence reviews and integration",
-        "status": "planned",
-        "detail": "Both artifact reviews, required findings closed, then normal reviewed publication and safe original-checkout fast-forward."
+        "status": "active",
+        "detail": "Both final independent reviews accepted the Windows source and artifacts with no required findings. The archive is fully checked. Normal publication and guarded original-checkout fast-forward are the remaining integration actions."
       }
     ],
     "evidence": [
       {
         "label": "Budget repair components",
         "value": "2 focused +247 full per OS",
-        "detail": "Windows/Linux both0failures/skips;2sourcepins exact. No new full solution or kit acceptance."
+        "detail": "Windows and Linux: zero failures or skips, with both source hashes verified. Full solution and new kit acceptance remain pending."
+      },
+      {
+        "label": "Preserved original94qualification",
+        "value": "2,886 passed · 1 failed",
+        "detail": "All 11 TRX results, source records and exit codes reconciled. The 43-file archive was fully rehashed. The failure remains recorded; later kit stages did not run."
       },
       {
         "label": "Current clean native Windows run",
-        "value": "2,886 pass ·1 fail",
-        "detail": "All11suites reconciled. Original JSON/testexit1/sourceclean and43-file archive preserved. No new kit was built."
+        "value": "2,888 passed · 11 of 11 suites",
+        "detail": "Original qualification exited 0 after all 12 stages. Full test identity, source, inventory, notice, replay and failure evidence reconciled. The complete archive is checked and both independent final reviews accepted. Normal publication remains pending."
       },
       {
         "label": "Affected native checks",

@@ -1,7 +1,10 @@
 # H13: exact Copilot CLI notice preservation
 
-25 November 2026. Current status: both independent source/component reviews accept revision2 with no
-remaining required findings. New clean Windows qualification is active at reviewed94e88f2. No final packaging or redistribution approval.
+25 November 2026. Current status: both independent correctness/design source, component and
+final artifact reviews accept the bounded H13 Windows increment with no required source or
+artifact findings. Clean b8be084 qualification passes2,888tests/all12stages; the full archive
+is independently checked. Reviewed publication is next. Original94e88f2 remains failed and
+preserved. No new Linux full/kit, macOS, human, freeze or redistribution approval.
 
 ## Confirmed defect and bounded repair
 
@@ -121,7 +124,7 @@ frozen H10/H4/H5 package, legal approval or release acceptance ran. The historic
 remains an immutable description of its original kits and64open groups; root-notice repair
 in a future new kit does not retroactively change those records or close all rights gaps.
 
-## Fresh clean Windows run active
+## First clean Windows run (94e88f2, later preserved failed)
 
 Reviewed source commit94e88f2d5660f88da2ac0738fbf193b17cba7654 is in a fresh, equally short
 D: clone with independent Git objects. Seven exact reviewed pins match; all303unchanged
@@ -197,3 +200,109 @@ in [repair verification](2026-11-25-budget-facts-settlement.md).
 The additional theory case makes the expected next full solution2,888, not a result yet.
 A new fresh short clean source and repeated normal-shell prerequisites precede the original
 full command once. Failed94e88f2 remains preserved and failed; no new kit is claimed.
+
+## New clean integrated b8be084 qualification active
+
+Reviewed two-file repaira624e50 plus accepted-recordsb8be0849b0f7404c76466fdd28702cf15eeabea5
+is cloned into another fresh equally short D: source with independent Git objects. All nine
+reviewed source pins match. The actual fresh non-elevated NoProfile shell reapplies D: temp/
+home/cache; Git/symlink/durable-file prerequisites pass again. Invocation1 marker08:55:47UTC
+binds the original full command to this exact clean source. SDK/Relate/restore exit0; new
+build/tests/kit/replay/failure/final-source evidence is pending. Expected2,888 is not a count
+claim. Original94failedcheckout/JSON/archive remain untouched.
+
+The same newb8be084 run completes build exit0 in4m41.67s with0warnings/errors. It now
+starts the full solution stage. No new whole-suite or kit result is inferred;2,888 remains
+expected until terminal linked TRXs reconcile. Frozen source stays unchanged.
+
+The new run's first completed suite is CheckpointLab61/0/0. Remaining solution suites
+continue. An exact35-file/830,819-byte copy of prior failed/repair evidence is retained
+with the new coordinator and rehashed, without replacing any original or claiming a new
+result. Expected2,888 remains unproven until final linked counts and exits.
+
+At09:17:51UTC the same invocation has five terminal passing suites: CheckpointLab61,
+App513, Budget247, Checks31 and Contracts387, totaling1,239passed/0failed/0unexecuted.
+Both ordinary and locked-facts cancellation scenarios are Passed in the current Budget
+TRX with distinct test/execution IDs. Six suites and later tooling/kit/replay/failure stages
+remain pending. This partial result does not establish full qualification or new kit
+acceptance. Frozen source remains unchanged; no retry or interruption occurs.
+
+At09:20:42UTC eight terminal suites total1,683passed/0failed/0unexecuted. Memory59,
+Host379 and Mind6 also pass. Recorder.Ahp, Recorder.Hooks and Store remain pending,
+followed by every kit/replay/failure stage. The same original invocation continues.
+
+At09:23:40UTC ten terminal suites total2,563passed/0failed/0unexecuted. Recorder.Ahp585
+and Recorder.Hooks295 pass; Store is the last pending solution suite. No overall test
+exit or new kit result is yet available. The same original invocation continues.
+
+User memory constraint at09:26:48UTC: WSL may be stopped now. Read-only Linux process
+inventory finds no active Constellate Linux check/build jobs; current Store test processes
+are native Windows executables using only local C:/D: inputs. No shutdown is performed
+by this agent and no stopped state is claimed. Do not invoke/restart WSL while continuing
+native Windows qualification. Prior accepted native Linux scope is unchanged; no new
+Linux full run or kit is implied.
+
+## New run: complete solution and tooling stages pass
+
+At09:29:12UTC all11 terminal suites report2,888passed/0failed/0unexecuted, and testexit0.
+Store325 passes. Both current Budget cancellation scenarios are Passed. Qualification13/0
+and helpers102/0 also complete with actualstageexits0. The same invocation starts native
+Windows kit publishing. This is not yet full qualification: kit/relocation/replays/failure/
+source-audit/archive and final evidence reviews remain pending. No WSL invocation occurs.
+
+Native kit-build exits0 with PublishExit0, clean exactb8be084 source, win-x64 and634 payload
+files. Actual manifest SHA256:
+F62B625CBCEF8364D3C46D0C5879B9E716927A4D7F0D93DF51ACCA06A5C64DBA.
+The same run now verifies its relocated copy. Replay/failure/final-audit/archive/review
+acceptance remains pending. ReleaseReady staysfalse; no distribution or platform expansion.
+
+## Complete Windows qualification and artifact reconciliation
+
+Original invocation1 terminates exit0 after all12stage exits0. Original qualification.json
+SHA256:1FF03BD79989055F47FE3D6A8B9A1B91B0BB3BB1E973FB1146448CA2BAA8F2A1.
+A separate mechanical audit reconciles11unique suites/2,888linked definitions and executions,
+allpassed/nootheroutcomes, normal shell/preflight,9reviewedpins, finalcleanHEAD,310build and
+7public inputs against source and both634-file inventories. Qualification13/helper102 and
+actualnativefailure21 pass. Both authored21/recorded22 replay routes pass24rows/exactwords/
+staleholders/childabsence withUiInitializedfalse and unchanged kit hashes.
+
+The tracked real-kit notice regression runs separately on original and relocated kits:
+6/0 each, proving2955-byteB968notice, manifestcoverage, actualRIDSDKassembly match and
+separateunresolvedCLIrecord withReleaseReadyfalse. Raw command/stdout/stderr/exit retained.
+Baseline633actualfiles rehashed against pinned7dfmanifest. Exactcomparison finds603common
+files byte-identical, only1newCLIrootnotice,0removed,28rebuilt repositoryDLL/PDB/EXE files and
+2reviewed notice/disclosuremetadata changes. Runtime/project/public source scope, dependency
+libraries and runtime target are unchanged. Rebuilt product binaries are not claimed byte-
+identical across commit informational versions/sourcepaths. No unexpected payload delta.
+
+Audit tools/pinned baseline manifest are byte-copied into coordinator evidence. Full private
+archive/rehash and both final independent correctness/design artifact reviews are active.
+No publication or full rights/platform/human acceptance is claimed at this point. WSL stays
+unused, preserving the user's memory constraint.
+
+The private Windows archive completes:838,202,590bytes,2,068sourcefiles plusinventory,
+2,069entries,0reparse. Every archive entry and original source file is rehashed; originals
+remain retained. Archive SHA256:
+A2553BE4B582DA85826ADA1B02FE3A3AE69C84C1BB31F4284729725070AC3A47.
+Both final artifact reviews remain active; neither source nor reviewed executable inputs
+change. Read-only publication preflight finds remote main and the clean original checkout
+still atf4077a433d4312b7894992d1c26f43ebfc23890c. No publication yet.
+
+## Final independent acceptance and record closure
+
+Correctness independently accepts exactb8be084 Windows qualification after linking all11
+TRXs/2,888passes,12zero stage exits,9pins,310build/7public inputs, both634-file inventories,
+notice/cache/published-SDK bindings, both6-case notice regressions, payload delta and original
+failed94archive preservation. Design independently accepts both replay/provenance/origin
+witnesses, actualpublish42stdout/stderr/nonpromotion evidence, all35priorrepaircopies and
+every2,068archive/sourcefile plusinventory. Wholearchive838,202,590bytes/SHA A2553BE4...0AC3A47
+matches; zero mismatch/missing/reparse. No required source or artifact findings remain.
+Neither reviewer edits, runs tests/replays, probes WSL/UNC/Docker or launches UI.
+
+Mechanical record closure: the old top status, H13taskdetail and progress.next still referred
+to active qualification or the completed Budget repair. They now state terminal Windows
+acceptance and pending reviewed publication, with actual new Linux full/kit, macOS/B7,
+manual/human, freeze, rights and release gates explicitly open. Both reviewers classify this
+as routine record refresh, requiring no new unchanged-code review round. Stamp/Check and
+diff--check validate the corrected records. H13 integration waits for normal publication;
+no source/executable/build/test input changes after qualifiedb8be084.

@@ -6,19 +6,32 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**25 November H13 reviewed Budget repair integrated; new clean qualification next.**
-Both independent reviews accept controlledRED1/1, focused2/0 and full247/0 on native Windows
-and Linux with exact pins/linked results. Two-file test commita624e50 integrates ff-only;
-seven H13 notice-tooling pins are unchanged. Failed94e88f2 remains preserved:11suites
-2,886/1/0, originalJSON/source/preflight/streams/TRXs and checked43-file archive. Commit
-current records, then new fresh short source with nine reviewed pins and repeated normal-
-shell prerequisites before original full command once. Expected count2,888 is not execution
-evidence. See [repair verification](reviews/2026-11-25-budget-facts-settlement.md).
+**25 November H13 clean b8be084: Windows qualification and both final reviews accepted; publication next.**
+Original full command exits0 after all12stages:11suites2,888passed/0failed/0unexecuted,
+qualification13/helper102/nativefailure21 checks. Both634-file inventories match the
+manifest and all310build/7public inputs;9reviewedpins and final cleanHEAD are unchanged.
+Both authored21/recorded22 replay routes pass24rows/exactwords/staleholders/childabsence,
+with noUI. Original and relocated kits each pass6exactCLI-notice assertions. Baseline633
+files rehashed:603common byte-identical,1exactnotice added,0removed;28rebuilt project outputs
+and2reviewed metadata changes, no unexpected delta or runtime/project/public source change.
+Qualification JSON SHA2561FF03BD79989055F47FE3D6A8B9A1B91B0BB3BB1E973FB1146448CA2BAA8F2A1.
+The838,202,590-byte private archive fully rehashes2,068sourcefiles+inventory,0reparse; all
+originals retained. Both independent final artifact reviews accept with no required source/artifact findings;
+mechanical stale status fields are corrected. Normal publication and guarded original-checkout
+fast-forward are next. New Linux full/kit, macOS/B7, human/freeze/rights/release remain open.
+ReleaseReady=false; original94 failed evidence remains preserved. See
+[current qualification](reviews/2026-11-25-cli-notice-preservation.md).
+
+At09:26:48UTC the user needs WSL stopped to free memory. Read-only process inspection
+finds no active Constellate Linux jobs. Current Store qualification uses native Windows
+dotnet/testhost/Relate and D: source/temp, independently of WSL. The user can stop WSL
+now; the coordinator neither shuts it down nor claims it has stopped. Continue native
+Windows work and do not invoke/restart WSL. Earlier native Linux evidence remains retained.
 
 The system drive reached about 230 MB free. All 608 files / 532,158,762 bytes in only the
 old authoring Ahp/Budget obj caches were archived and hash-read back on the owned evidence
 volume before duplicate removal; original checkouts, qualification roots, failures and
-fixtures/previews are untouched. C free is about 0.76 GB. New work uses a fresh short D:
+fixtures/previews are untouched. C free was about 0.76 GB after that relief; most recent observation is about 4.6 GB. New work uses a fresh short D:
 clone, private temp/home/cache and no global cleanup or configuration changes.
 
 H12 remains accepted: exact 633 Windows / 612 Linux matrix, 60 component/container records,
