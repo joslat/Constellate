@@ -33,11 +33,135 @@ refresh. At qualification time, main and the original clean checkout were `b742a
 all previous failed runs, checkouts and local changes; original-checkout updates use only a
 clean guarded fast-forward. No reset, stash or clean is permitted.
 
-Overall progress remains **76/91 milestones**. H15 now has **5/8 delivery checkpoints**
-complete, while its new actual workflow remains **0/14 steps, 0/13 functional criteria and
-0 native screenshots** verified. Provider response and one actual harness Mind-read now pass.
-Restore native control, then run the full joint workflow and actual human composer action. D9 quality is unassessed. Required platform,
+Overall progress remains **76/91 milestones**. H15 has **6/8 delivery checkpoints** complete.
+Only **2/14 startup steps and0/13 full functional criteria** are verified. The fourth native
+instance now has seven exact screenshots across the four views and header interaction checks;
+13 capture observations are retained across attempts. Provider response and one actual harness
+Mind-read pass. [Native screenshot/design review](reviews/2026-11-25-native-ui-first-look.md)
+records five prioritised findings; the bounded header repair is active.
+Review and repair native header/input, then run the full joint workflow and actual human composer action. D9 quality is unassessed. Required platform,
 rights, freeze and final release gates remain open.
+
+## UI001 reviewed integration checkpoint
+
+Reviewed App code6e970b0 is integrated in the coordinator:8 focused and563 fullApp cases pass,
+with0 failed/unexecuted, original exit0 and empty component stderr. Both independent final
+source/component reviews accept with no required findings. Root verified563 unique test IDs,
+executions, definitions and entries. The only post-test edit was a mechanically verified
+EOF-only test-file newline cleanup; runtime source/binaries remain identical.
+
+All68 engineering evidence files are archived and rehashed, originals retained. Four existing
+coordinator documentation edits were snapshotted and remained byte-identical through the
+fast-forward. Main was freshly fetched at9f44358 and includes8013a32. No reset/stash/clean.
+[Bounded change, commands, source pins, reviews and preserved evidence](reviews/2026-11-25-native-window-input.md).
+
+A fresh short clean checkout and normal-shell Git/symlink probes precede one original full
+qualification command. The accepted1b5c408/2,956-test full qualification remains the prior
+baseline, not verification of this changed runtime source. NativeW01 shows a readable Debug
+header, but computer control remains stopped afterEscape beforeW02drag. Human clarification,
+actual native interaction, H15/D9 and all delivery/release gates remain open.
+
+## Current native UI review and bounded repair
+
+25 November 2026: the user explicitly authorized opening and normal interaction with the
+owned native Constellate app, then requested real screenshots and comparison with the current
+design. This supersedes the earlier current-window Start permission blocker; the full delivery
+goal is active. Do not repeat routine Start questions. Actual product-rule composer approval
+remains human-only.
+
+Attempt03 subsequently exited0 with drained pipes at19:01:19Z; the close actor/cause is not
+established. A fourth unchanged qualified instance opened at19:06:52Z under original owner34399,
+PID29716. All prior artifacts, unknown click outcome, rejected/unexecuted recovery and the
+closed-attempt archive remain unchanged. This fourth startup is not persistence acceptance.
+
+The user reports an immovable header, overlapping title characters and some inert mouse
+areas. Exact Avalonia12.1.6 source confirms that the framework title overlay shares the app's
+40px integrated scope bar and that the scope has no native TitleBar role. Native screenshot,
+drag and navigation reproduction is active. Track D worktree Q owns one bounded header fix;
+no general frame redesign or unsupported mouse root cause is inferred. Preserve native caption
+buttons, resize/maximize, OS title/accessibility, truthful controls and the Night design.
+
+Require meaningful RED/GREEN, affected/App tests, both independent correctness/design reviews
+and a clean full qualification for changed runtime source before using its artifact for the
+joint workflow. First-look design findings are recorded for D9; its85/100 gate, category floors,
+human usability review and maximum two fix rounds remain unchanged and unassessed.
+
+## UI001 header repair: focused engineering passes
+
+The isolated Track D diff changes only MainWindow.cs, App.axaml and the new WindowChromeTests.
+It retains Full native decorations and the40px integrated scope, registers TitleBar for the
+scope surface and User for the allowance button, and inherits Fluent's original decoration
+theme while hiding only its duplicate title panel. Window uses a Window style key, so a
+private class selector applies the theme. A documented190px reserve covers pinned Fluent's
+maximum four45px captions, three2px gaps and4px clearance without production reflection or
+a copied template.
+
+Prospective missing-role RED4 is retained; initial infrastructure/probe failures and two
+6-pass/2-fail intermediate counterexamples are preserved separately. Exact final focused
+run header-green-2 has8 passed/0 failed/0 unexecuted and original exit0. Both independent
+correctness/design source reviews accept the three stable pins with no required findings.
+The original fullApp component execution59800 completed563/0/0 with exit0 and empty stderr;
+it includes all affected groups and was not duplicated for a separate subset count.
+
+Candidate05 is the already-built, source-reviewed Debug binary,337 payload files pinned;
+original normal owner88254 retains PID17256. It starts only focused real native header,
+drag, caption and resize checks while component tests continue. No Start/model, composer,
+account refresh/reset or new full qualification is involved. This is engineering evidence,
+not native fixed acceptance, H15 full-case completion, D9 or release. Candidate04 exited0
+with drained pipes at19:22:17Z; its close actor/cause is unconfirmed and all artifacts remain.
+
+## Native candidate05: user stopped control
+
+The actual1442x901 startup JPEG shows a single readable scope/header and four separate
+caption controls, with nonblank accessible OS title. SHA256
+78C1BD6975FEE32BD7C8C9A9771639FCFD6F36FF095BD3F8DE75447AD3061B15.
+This confirms title-overprint removal in the reviewed Debug candidate only; it is not a
+clean-qualified or full native interaction acceptance.
+
+The user pressed physicalEscape during W02's read-only observation. The controller reported
+the exact ComputerUse stop instruction and stopped immediately. **No repaired drag was
+attempted; W03-W08 are unrun.** No further UI input is issued without a new human instruction.
+Original app owner88254 is retained; no close/model/composer/account action was sent.
+The stop record and original partial capture/metadata/controller evidence were copied and
+rehashed privately; all originals remain. Repository checks continue independently.
+
+## H15 native execution history
+
+A fresh child connection to the same approved sky API works even though Root's original
+MCP connection remains closed. Native import, inventory and actual returned-window capture
+succeeded; no global app restart or settings change was needed. The earlier user reconnection
+question is no longer a prerequisite.
+
+The qualified 1b5c408 native app was opened after all 642 payload files were rehashed. The user
+closed that first instance before any coding entry existed; its original exit 0 and drained
+pipes are retained. The user explicitly requested reopen. The second owned startup uses the
+same explicit Bitdeer/GLM configuration in a fresh test context. It is not S12 persistence proof.
+
+The reopened live window and persisted workspace identity match. One exact native JPEG
+(2048x1152, SHA256 A253FF95F333ECB022F9CA5C12408B75BE09C13C2620FB2CB223FCDD55EC1597)
+is retained privately with actual capture/window/source metadata. The tool returns JPEG;
+no PNG conversion or mislabel was used. DPI is not reported. Root retains the original app
+process/exit/streams. Native artifact staging uses the writable workspace after Node's D-path
+write was refused; Root copies and rehashes originals into the private run evidence.
+
+At the earlier initial-capture checkpoint, H15 had6/8 delivery checkpoints,2/14 initial steps
+and one native screenshot; UI001 was visibly recorded with its cause then unconfirmed.
+The later first-look review above supersedes that diagnosis: native drag reproduction and
+exact framework/source inspection now explain the missing drag role and overlapping title.
+Importer/control generation, checks, proposal and the actual human composer action remain
+pending. D9 is unassessed. The private actual trace remains unaccepted at D:/cq/j15/evidence.
+
+Historical attempt03 startup workspace and1442x901 capture are verified; it has since closed
+with exit0, cause unconfirmed. No Start/model/check/composer action was delegated in that
+instance. The latest broad native interaction grant now resolves the former Start question;
+all earlier uncertainty and evidence remain. No full native functional acceptance is claimed.
+
+Both closed native attempts and their control/capture/source evidence are now preserved:
+D:/cq/j15-closed-20261125/closed-native-attempts.zip, 540,800 bytes, 77 source files plus
+inventory. SHA256 E8095A184D6DCA57BFC0FC2152B4F8E0EA682E32BDFB7AB0AE6293EF02658108.
+Every archive entry and original was rehashed; originals remain. The current live store and
+attempt03 were explicitly excluded. A normal exit does not establish who closed the window
+or an underlying product failure. No task/input retry was used for preservation.
 
 ## H15 real-service readiness follow-up
 
