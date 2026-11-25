@@ -167,3 +167,22 @@ published interfaces and its own existing fixture/proxy pattern. The package rem
 there is no external project/path dependency or extension activation. The audit covers additive
 DDL AND guarded migrations/backfills, not a claim of DDL-only bootstrap. A package/options change
 requires a new audit before retaining the exact-Outdated single retry.
+
+## 25 November: unchanged Copilot CLI root notice
+
+The 2,955-byte GitHub Copilot CLI 1.0.109 root LICENSE.md is preserved unchanged under
+tools/release/notices/copilot-cli-1.0.109. It is the separate GitHub Copilot CLI License,
+not SDK MIT metadata or Constellate's Apache-2.0 license. SHA256:
+B9680937E10425BF19862908856C16ED274E6B81A1368BD62BE7A757EAB21628.
+
+Source: the exact SDK 1.0.31-acquired CLI 1.0.109 runtime archive, with original CLI package
+metadata and SDK props/targets retained in H12's reviewed private evidence. The adjacent
+notice.json records the upstream versioned release URL pattern and exact notice pin. No
+implementation, binary or reference-project file is copied. No wording/line-ending change
+is made. Current upstream main has different section 8 wording and is not substituted.
+
+New replay-kit tooling copies that notice only when published CLI core content matches the
+actual versioned SDK build-cache metadata and expected license. It records the CLI separately
+from SDK package declarations. This repairs root notice omission; nested notices, service
+terms, eligibility and redistribution conditions remain unresolved. No whole-payload rights
+or release approval is inferred. Original qualified kits are retained unchanged.

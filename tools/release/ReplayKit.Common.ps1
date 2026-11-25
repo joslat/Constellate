@@ -172,3 +172,106 @@ function Invoke-ReplayKitProcess([string]$Executable, [string[]]$Arguments, [str
     if ($cleanup.Count) { throw ('Process cleanup unconfirmed: ' + ($cleanup -join '; ')) }
     return $result
 }
+
+# Supplemental CLI terms are separate from the SDK package's license metadata.
+function Copy-ReplayKitCliNotice([string]$Checkout,[string]$Stage,[hashtable]$Dependencies,[hashtable]$Assets,[string]$RuntimeIdentifier) {
+    $checkoutRoot=Assert-ReplayKitRealPath $Checkout
+    $stageRoot=Assert-ReplayKitRealPath $Stage
+    $platforms=@{'win-x64'='win32-x64';'win-arm64'='win32-arm64';'linux-x64'='linux-x64';'linux-arm64'='linux-arm64';'osx-x64'='darwin-x64';'osx-arm64'='darwin-arm64'}
+    if (-not $platforms.ContainsKey($RuntimeIdentifier)) { throw 'Unsupported CLI notice platform.' }
+    $native='app/runtimes/'+$RuntimeIdentifier+'/native/'
+    $runtimeLibrary=if($RuntimeIdentifier.StartsWith('win-')){'copilot_runtime.dll'}elseif($RuntimeIdentifier.StartsWith('osx-')){'libcopilot_runtime.dylib'}else{'libcopilot_runtime.so'}
+    $sdkKeys=@($Dependencies.libraries.Keys|Where-Object { $_.Split('/',2)[0] -ieq 'GitHub.Copilot.SDK' })
+    if ($sdkKeys.Count -eq 0) {
+        foreach($name in @('copilot','copilot.exe','copilot-runtime','copilot-runtime.exe',$runtimeLibrary)) {
+            if ([IO.File]::Exists((Join-Path $stageRoot ($native+$name)))) { throw 'Published CLI has no supported SDK identity.' }
+        }
+        return
+    }
+    $pinRoot='tools/release/notices/copilot-cli-1.0.109/'
+    $pinPath=Get-ReplayKitFile $checkoutRoot ($pinRoot+'notice.json')
+    if ([IO.FileInfo]::new($pinPath).Length -gt 65536) { throw 'Oversized CLI notice pin.' }
+    $pin=Get-Content -LiteralPath $pinPath -Raw -Encoding UTF8|ConvertFrom-Json -AsHashtable
+    if ($pin.SchemaVersion -ne 1 -or $pin.Id -cne 'GitHub.Copilot.CLI' -or $pin.Version -cne '1.0.109' -or $pin.SdkId -cne 'GitHub.Copilot.SDK' -or $pin.SdkVersion -cne '1.0.31' -or
+        $pin.LicenseFile -cne 'LICENSE.md' -or $pin.LicenseSha256 -cnotmatch '^[0-9A-F]{64}$' -or $pin.LicenseBytes -le 0 -or $pin.LicenseBytes -gt 1048576) { throw 'Unsupported CLI notice pin.' }
+    $sdkKey=$pin.SdkId+'/'+$pin.SdkVersion
+    if ($sdkKeys.Count -ne 1 -or $sdkKeys[0] -cne $sdkKey -or $Dependencies.libraries[$sdkKey].type -cne 'package') { throw 'No reviewed notice for the published SDK identity.' }
+    $targetName=[string]$Dependencies.runtimeTarget.name
+    if (-not $Dependencies.targets -or -not $targetName.EndsWith('/'+$RuntimeIdentifier,[StringComparison]::Ordinal) -or
+        -not $Dependencies.targets.ContainsKey($targetName) -or -not $Dependencies.targets[$targetName].ContainsKey($sdkKey)) { throw 'Published SDK is missing from the active RID runtime target.' }
+    $sdkRuntime=$Dependencies.targets[$targetName][$sdkKey].runtime
+    $sdkAssets=@($sdkRuntime.Keys|Where-Object {[IO.Path]::GetFileName($_) -ceq 'GitHub.Copilot.SDK.dll'})
+    if ($sdkAssets.Count -ne 1) { throw 'Active SDK runtime assembly declaration is missing or ambiguous.' }
+    $package=$null
+    foreach($cache in $Assets.packageFolders.Keys) {
+        $candidate=Join-Path $cache ($pin.SdkId.ToLowerInvariant()+'/'+$pin.SdkVersion)
+        if ([IO.Directory]::Exists($candidate)) { $package=Assert-ReplayKitRealPath $candidate; break }
+    }
+    if (-not $package) { throw 'Restored SDK notice metadata is missing.' }
+    $xmls=@{}
+    foreach($relative in @('github.copilot.sdk.nuspec','build/GitHub.Copilot.SDK.props')) {
+        $file=Get-ReplayKitFile $package $relative
+        if ([IO.FileInfo]::new($file).Length -gt 1048576) { throw 'Oversized SDK notice metadata.' }
+        $settings=[Xml.XmlReaderSettings]::new();$settings.DtdProcessing=[Xml.DtdProcessing]::Prohibit;$settings.XmlResolver=$null
+        $reader=[Xml.XmlReader]::Create($file,$settings);$document=[Xml.XmlDocument]::new();$document.XmlResolver=$null
+        try {$document.Load($reader)} finally {$reader.Dispose()}
+        $xmls[$relative]=$document
+    }
+    $spec=$xmls['github.copilot.sdk.nuspec']
+    $id=$spec.SelectSingleNode("/*[local-name()='package']/*[local-name()='metadata']/*[local-name()='id']")
+    $version=$spec.SelectSingleNode("/*[local-name()='package']/*[local-name()='metadata']/*[local-name()='version']")
+    if (-not $id -or -not $version -or $id.InnerText -cne $pin.SdkId -or $version.InnerText -cne $pin.SdkVersion) { throw 'Restored SDK identity differs.' }
+    $sdkSource=Get-ReplayKitFile $package $sdkAssets[0]
+    $sdkPublishedRelative='app/GitHub.Copilot.SDK.dll'
+    $sdkPublished=Get-ReplayKitFile $stageRoot $sdkPublishedRelative
+    $sdkHash=(Get-FileHash -LiteralPath $sdkSource).Hash;$sdkBytes=[IO.FileInfo]::new($sdkSource).Length
+    if ([IO.FileInfo]::new($sdkPublished).Length -ne $sdkBytes -or (Get-FileHash -LiteralPath $sdkPublished).Hash -cne $sdkHash) { throw 'Published SDK assembly does not match its restored runtime asset.' }
+    $sdkMatch=[pscustomobject]@{RuntimeTarget=$targetName;Path=$sdkPublishedRelative;CachedAsset=$sdkAssets[0];Bytes=$sdkBytes;Sha256=$sdkHash}
+    $cliVersions=$xmls['build/GitHub.Copilot.SDK.props'].SelectNodes("/*[local-name()='Project']/*[local-name()='PropertyGroup']/*[local-name()='CopilotCliVersion']")
+    if ($cliVersions.Count -ne 1 -or $cliVersions[0].InnerText -cne $pin.Version) { throw 'No reviewed notice for the configured CLI version.' }
+    # This is the current Constellate publish pipeline, not a general MSBuild resolver.
+    $bundleRelative='src/Constellate.Recorder.Ahp/obj/Release/net10.0/'+$RuntimeIdentifier+'/copilot-cli/'+$pin.Version+'/'+$platforms[$RuntimeIdentifier]
+    $bundle=Assert-ReplayKitRealPath (Join-Path $checkoutRoot $bundleRelative)
+    $metadataPath=Get-ReplayKitFile $bundle 'package.json'
+    if ([IO.FileInfo]::new($metadataPath).Length -gt 65536) { throw 'Oversized CLI bundle metadata.' }
+    $metadata=Get-Content -LiteralPath $metadataPath -Raw -Encoding UTF8|ConvertFrom-Json -AsHashtable
+    if ($metadata.name -cne '@github/copilot' -or $metadata.version -cne $pin.Version -or $metadata.license -cne 'SEE LICENSE IN LICENSE.md') { throw 'Actual CLI bundle metadata differs from the reviewed notice.' }
+    $marker=Get-ReplayKitFile $bundle '.copilot-runtime-complete'
+    if ([IO.FileInfo]::new($marker).Length -gt 1024 -or [IO.File]::ReadAllText($marker).Trim() -cne $pin.Version) { throw 'Actual CLI bundle is incomplete or has another version.' }
+    $license=Get-ReplayKitFile $checkoutRoot ($pinRoot+$pin.LicenseFile)
+    $bundleLicense=Get-ReplayKitFile $bundle 'LICENSE.md'
+    foreach($file in @($license,$bundleLicense)) {
+        if ([IO.FileInfo]::new($file).Length -ne $pin.LicenseBytes -or (Get-FileHash -LiteralPath $file).Hash -cne $pin.LicenseSha256) { throw 'Exact reviewed CLI license bytes differ.' }
+    }
+    $suffix=if($RuntimeIdentifier.StartsWith('win-')){'.exe'}else{''}
+    $matched=@()
+    $core=@(
+        @{Source='prebuilds/'+$platforms[$RuntimeIdentifier]+'/copilot-runtime'+$suffix;Published=@(('copilot'+$suffix),('copilot-runtime'+$suffix))},
+        @{Source='prebuilds/'+$platforms[$RuntimeIdentifier]+'/runtime.node';Published=@('runtime.node',$runtimeLibrary)}
+    )
+    foreach($asset in $core) {
+        $source=Get-ReplayKitFile $bundle $asset.Source
+        $hash=(Get-FileHash -LiteralPath $source).Hash;$bytes=[IO.FileInfo]::new($source).Length
+        foreach($name in $asset.Published) {
+            $relative=$native+$name;$published=Get-ReplayKitFile $stageRoot $relative
+            if ([IO.FileInfo]::new($published).Length -ne $bytes -or (Get-FileHash -LiteralPath $published).Hash -cne $hash) { throw 'Published CLI content does not match the actual versioned bundle; custom or unsupported association refused.' }
+            $matched += [pscustomobject]@{Path=$relative;CachedAsset=$asset.Source;Bytes=$bytes;Sha256=$hash}
+        }
+    }
+    $noticeRelative='notices/GitHub.Copilot.CLI/'+$pin.Version+'/LICENSE.md'
+    $destination=Assert-ReplayKitRealPath (Join-Path $stageRoot $noticeRelative)
+    if (-not (Test-ReplayKitInside $destination $stageRoot) -or [IO.File]::Exists($destination) -or [IO.Directory]::Exists($destination)) { throw 'Supplemental notice destination already exists or is unconfined.' }
+    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($destination))
+    [void](Assert-ReplayKitRealPath $destination)
+    [IO.File]::Copy($license,$destination,$false)
+    if ((Get-FileHash -LiteralPath $destination).Hash -cne $pin.LicenseSha256) { throw 'Copied CLI notice bytes differ; incomplete staging is retained.' }
+    return [pscustomobject]@{
+        Id=$pin.Id;Version=$pin.Version;IntroducedBy=$sdkKey
+        LicenseDeclaration=$metadata.license;LicenseSource=$pin.SourceArchive.Replace('<platform>',$platforms[$RuntimeIdentifier])
+        SourceMetadataSha256=(Get-FileHash -LiteralPath $metadataPath).Hash
+        MatchedSdkAssembly=$sdkMatch
+        MatchedPublishedCoreFiles=$matched
+        PreservedNoticeFiles=@([pscustomobject]@{Path=$noticeRelative;Bytes=$pin.LicenseBytes;Sha256=$pin.LicenseSha256})
+        NoticeReview='Unresolved: root license preserved; nested components, eligibility, service terms and redistribution conditions remain separately unverified.'
+    }
+}

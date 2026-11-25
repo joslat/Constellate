@@ -28,6 +28,144 @@ try {
     Check ($inventory[0].Sha256 -ceq (Get-FileHash -LiteralPath (Join-Path $root 'A.txt')).Hash) 'Inventory must hash actual bytes.'
     Check (@(Get-ReplayKitInventory $root @('z.txt')).Count -eq 2) 'Only exact excluded paths may be omitted.'
     Check (@(Get-ReplayKitNoticeFiles $root).Count -eq 1) 'Nested license files must be discovered.'
+
+    # File fixtures exercise notice behavior; no fixture binary is executed.
+    $noticePinSource=Join-Path $checkout 'tools/release/notices/copilot-cli-1.0.109'
+    $noticeRid=Get-ReplayKitNativeRid
+    $noticePlatform=@{'win-x64'='win32-x64';'win-arm64'='win32-arm64';'linux-x64'='linux-x64';'linux-arm64'='linux-arm64';'osx-x64'='darwin-x64';'osx-arm64'='darwin-arm64'}[$noticeRid]
+    $noticeSuffix=if($noticeRid.StartsWith('win-')){'.exe'}else{''}
+    $noticeRuntime=if($noticeRid.StartsWith('win-')){'copilot_runtime.dll'}elseif($noticeRid.StartsWith('osx-')){'libcopilot_runtime.dylib'}else{'libcopilot_runtime.so'}
+    function New-NoticeFixture([switch]$WithoutCli) {
+        $fixture=Join-Path $root ('notice-'+[Guid]::NewGuid().ToString('N'))
+        $source=Join-Path $fixture 'checkout';$stage=Join-Path $fixture 'kit';$cache=Join-Path $fixture 'nuget'
+        $pin=Join-Path $source 'tools/release/notices/copilot-cli-1.0.109'
+        [void][IO.Directory]::CreateDirectory($pin);[void][IO.Directory]::CreateDirectory($stage)
+        foreach($name in @('LICENSE.md','notice.json')) {[IO.File]::Copy((Join-Path $noticePinSource $name),(Join-Path $pin $name),$false)}
+        $package=Join-Path $cache 'github.copilot.sdk/1.0.31'
+        [void][IO.Directory]::CreateDirectory((Join-Path $package 'build'))
+        $spec=Join-Path $package 'github.copilot.sdk.nuspec'
+        [IO.File]::WriteAllText($spec,'<package><metadata><id>GitHub.Copilot.SDK</id><version>1.0.31</version></metadata></package>')
+        $props=Join-Path $package 'build/GitHub.Copilot.SDK.props'
+        [IO.File]::WriteAllText($props,'<Project><PropertyGroup><CopilotCliVersion>1.0.109</CopilotCliVersion></PropertyGroup></Project>')
+        $bundle=Join-Path $source ('src/Constellate.Recorder.Ahp/obj/Release/net10.0/'+$noticeRid+'/copilot-cli/1.0.109/'+$noticePlatform)
+        [void][IO.Directory]::CreateDirectory($bundle)
+        [IO.File]::WriteAllText((Join-Path $bundle 'package.json'),'{"name":"@github/copilot","version":"1.0.109","license":"SEE LICENSE IN LICENSE.md"}')
+        [IO.File]::WriteAllText((Join-Path $bundle '.copilot-runtime-complete'),('1.0.109'+[Environment]::NewLine))
+        [IO.File]::Copy((Join-Path $pin 'LICENSE.md'),(Join-Path $bundle 'LICENSE.md'),$false)
+        $prebuild=Join-Path $bundle ('prebuilds/'+$noticePlatform);[void][IO.Directory]::CreateDirectory($prebuild)
+        [IO.File]::WriteAllText((Join-Path $prebuild ('copilot-runtime'+$noticeSuffix)),'opaque wrapper fixture; never executed')
+        [IO.File]::WriteAllText((Join-Path $prebuild 'runtime.node'),'opaque runtime fixture; never executed')
+        $sdkAsset='lib/net8.0/GitHub.Copilot.SDK.dll'
+        $sdkSource=Join-Path $package $sdkAsset
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($sdkSource))
+        [IO.File]::WriteAllText($sdkSource,'opaque SDK fixture; never executed')
+        [void][IO.Directory]::CreateDirectory((Join-Path $stage 'app'))
+        if(-not $WithoutCli){[IO.File]::Copy($sdkSource,(Join-Path $stage 'app/GitHub.Copilot.SDK.dll'),$false)}
+        $runtimeTarget='.NETCoreApp,Version=v10.0/'+$noticeRid
+        $sdkTarget=@{'GitHub.Copilot.SDK/1.0.31'=@{runtime=@{$sdkAsset=@{}}}}
+        $native=Join-Path $stage ('app/runtimes/'+$noticeRid+'/native')
+        [void][IO.Directory]::CreateDirectory($native)
+        if(-not $WithoutCli) {
+            foreach($name in @('copilot','copilot-runtime')) {[IO.File]::Copy((Join-Path $prebuild ('copilot-runtime'+$noticeSuffix)),(Join-Path $native ($name+$noticeSuffix)),$false)}
+            foreach($name in @('runtime.node',$noticeRuntime)) {[IO.File]::Copy((Join-Path $prebuild 'runtime.node'),(Join-Path $native $name),$false)}
+        }
+        [IO.File]::WriteAllText((Join-Path $stage 'runtime.keep'),'runtime sentinel')
+        [IO.File]::WriteAllText((Join-Path $source 'source.keep'),'source sentinel')
+        return [pscustomobject]@{Root=$fixture;Source=$source;Stage=$stage;Pin=$pin;Package=$package;Props=$props;Spec=$spec;Bundle=$bundle;Native=$native;Deps=@{libraries=@{'GitHub.Copilot.SDK/1.0.31'=@{type='package'}};runtimeTarget=@{name=$runtimeTarget};targets=@{$runtimeTarget=$sdkTarget}};Assets=@{packageFolders=@{$cache=@{}}}}
+    }
+    function Invoke-NoticeFixture($Fixture) { Copy-ReplayKitCliNotice $Fixture.Source $Fixture.Stage $Fixture.Deps $Fixture.Assets $noticeRid }
+    function Refuses-NoticeFixture($Fixture,[string]$ExpectedMessage) {
+        $before=(Get-ReplayKitInventory $Fixture.Stage|ConvertTo-Json -Depth 5 -Compress)
+        $errorRecord=$null
+        try {Invoke-NoticeFixture $Fixture|Out-Null} catch {$errorRecord=$_}
+        Check ($null -ne $errorRecord -and $errorRecord.Exception.Message.Contains($ExpectedMessage)) ('Notice refusal must preserve the intended failure: '+$ExpectedMessage)
+        Check ((Get-ReplayKitInventory $Fixture.Stage|ConvertTo-Json -Depth 5 -Compress) -ceq $before) 'Notice refusal must not create/replace output or runtime files.'
+        Check ([IO.File]::ReadAllText((Join-Path $Fixture.Source 'source.keep')) -ceq 'source sentinel') 'Notice refusal must preserve source sentinel.'
+    }
+    $noticeGood=New-NoticeFixture
+    $copied=@(Invoke-NoticeFixture $noticeGood)
+    $noticeFile=Get-ReplayKitFile $noticeGood.Stage 'notices/GitHub.Copilot.CLI/1.0.109/LICENSE.md'
+    Check ($copied.Count -eq 1 -and $copied[0].Id -ceq 'GitHub.Copilot.CLI' -and $copied[0].Version -ceq '1.0.109' -and $copied[0].IntroducedBy -ceq 'GitHub.Copilot.SDK/1.0.31') 'CLI identity must be distinct from SDK package terms.'
+    Check ([Convert]::ToHexString([IO.File]::ReadAllBytes($noticeFile)) -ceq [Convert]::ToHexString([IO.File]::ReadAllBytes((Join-Path $noticeGood.Pin 'LICENSE.md')))) 'Notice bytes must be preserved exactly.'
+    Check ($copied[0].MatchedPublishedCoreFiles.Count -eq 4 -and $copied[0].PreservedNoticeFiles[0].Sha256 -ceq (Get-FileHash -LiteralPath $noticeFile).Hash -and $copied[0].NoticeReview.StartsWith('Unresolved:')) 'Matched content and notice hash must not imply clearance.'
+    Check ([IO.File]::ReadAllText((Join-Path $noticeGood.Stage 'runtime.keep')) -ceq 'runtime sentinel') 'Successful notice copy must preserve runtime files.'
+    Check ($copied[0].MatchedSdkAssembly.Path -ceq 'app/GitHub.Copilot.SDK.dll' -and $copied[0].MatchedSdkAssembly.Sha256 -ceq (Get-FileHash -LiteralPath (Join-Path $noticeGood.Stage 'app/GitHub.Copilot.SDK.dll')).Hash) 'Actual published SDK bytes must match the active restored asset.'
+    Refuses-NoticeFixture $noticeGood 'Supplemental notice destination already exists'
+    $case=New-NoticeFixture
+    $case.Deps.libraries=@{'GitHub.Copilot.SDK/9.0.0'=@{type='package'}}
+    Refuses-NoticeFixture $case 'No reviewed notice for the published SDK identity'
+    $case=New-NoticeFixture
+    [IO.File]::WriteAllText($case.Props,'<Project><PropertyGroup><CopilotCliVersion>1.0.110</CopilotCliVersion></PropertyGroup></Project>')
+    Refuses-NoticeFixture $case 'No reviewed notice for the configured CLI version'
+    $case=New-NoticeFixture
+    [IO.File]::WriteAllText((Join-Path $case.Bundle 'package.json'),'{"name":"@github/copilot","version":"1.0.110","license":"SEE LICENSE IN LICENSE.md"}')
+    Refuses-NoticeFixture $case 'Actual CLI bundle metadata differs'
+    $case=New-NoticeFixture
+    [IO.File]::WriteAllText((Join-Path $case.Native ('copilot'+$noticeSuffix)),'custom CLI; SDK defaults unchanged')
+    Refuses-NoticeFixture $case 'Published CLI content does not match'
+    $case=New-NoticeFixture
+    [IO.File]::Delete((Join-Path $case.Native 'runtime.node'))
+    Refuses-NoticeFixture $case 'Missing or unconfined file'
+    $case=New-NoticeFixture
+    [IO.File]::WriteAllText((Join-Path $case.Pin 'LICENSE.md'),'changed license')
+    Refuses-NoticeFixture $case 'Exact reviewed CLI license bytes differ'
+    $case=New-NoticeFixture
+    [IO.File]::WriteAllText((Join-Path $case.Bundle 'LICENSE.md'),'different bundle license')
+    Refuses-NoticeFixture $case 'Exact reviewed CLI license bytes differ'
+    $case=New-NoticeFixture
+    [IO.File]::Delete($case.Props)
+    Refuses-NoticeFixture $case 'Missing or unconfined file'
+    $case=New-NoticeFixture
+    [IO.File]::WriteAllText($case.Spec,'<package><metadata><id>Other</id><version>1.0.31</version></metadata></package>')
+    Refuses-NoticeFixture $case 'Restored SDK identity differs'
+    $case=New-NoticeFixture
+    [IO.File]::WriteAllText($case.Props,'<!DOCTYPE Project [<!ENTITY unsafe SYSTEM "file:///must-not-read">]><Project><PropertyGroup><CopilotCliVersion>&unsafe;</CopilotCliVersion></PropertyGroup></Project>')
+    Refuses-NoticeFixture $case 'DTD is prohibited'
+    $case=New-NoticeFixture
+    [IO.File]::WriteAllText((Join-Path $case.Bundle '.copilot-runtime-complete'),'other')
+    Refuses-NoticeFixture $case 'Actual CLI bundle is incomplete'
+    $case=New-NoticeFixture
+    [IO.File]::Delete((Join-Path $case.Stage 'app/GitHub.Copilot.SDK.dll'))
+    Refuses-NoticeFixture $case 'Missing or unconfined file'
+    $case=New-NoticeFixture
+    [IO.File]::WriteAllText((Join-Path $case.Stage 'app/GitHub.Copilot.SDK.dll'),'different SDK with original library declaration')
+    Refuses-NoticeFixture $case 'Published SDK assembly does not match'
+    $case=New-NoticeFixture
+    $case.Deps.targets[$case.Deps.runtimeTarget.name].Remove('GitHub.Copilot.SDK/1.0.31')
+    Refuses-NoticeFixture $case 'Published SDK is missing from the active RID runtime target'
+    $case=New-NoticeFixture
+    $case.Deps.runtimeTarget.name='.NETCoreApp,Version=v10.0/other-rid'
+    Refuses-NoticeFixture $case 'Published SDK is missing from the active RID runtime target'
+    $case=New-NoticeFixture
+    $case.Deps.targets[$case.Deps.runtimeTarget.name]['GitHub.Copilot.SDK/1.0.31'].runtime=@{}
+    Refuses-NoticeFixture $case 'Active SDK runtime assembly declaration is missing or ambiguous'
+    $case=New-NoticeFixture
+    $case.Deps.libraries=@{};$case.Deps.targets=@{}
+    foreach($name in @('copilot','copilot-runtime')) {[IO.File]::Delete((Join-Path $case.Native ($name+$noticeSuffix)))}
+    [IO.File]::Delete((Join-Path $case.Native 'runtime.node'))
+    [IO.File]::Delete((Join-Path $case.Stage 'app/GitHub.Copilot.SDK.dll'))
+    Refuses-NoticeFixture $case 'Published CLI has no supported SDK identity'
+    $case=New-NoticeFixture -WithoutCli
+    $case.Deps.libraries=@{};$case.Deps.targets=@{}
+    Check (@(Invoke-NoticeFixture $case).Count -eq 0 -and -not (Test-Path -LiteralPath (Join-Path $case.Stage 'notices'))) 'No shipped SDK/CLI must not invent CLI notice records.'
+    $case=New-NoticeFixture
+    $case.Deps.libraries=@{};$case.Deps.targets=@{}
+    Refuses-NoticeFixture $case 'Published CLI has no supported SDK identity'
+    $case=New-NoticeFixture
+    $linkedSource=Join-Path $case.Pin 'LICENSE.md'
+    [IO.File]::Delete($linkedSource)
+    [void][IO.File]::CreateSymbolicLink($linkedSource,(Join-Path $noticePinSource 'LICENSE.md'))
+    try {Refuses-NoticeFixture $case 'Redirected path is not permitted'} finally {[IO.File]::Delete($linkedSource)}
+    $case=New-NoticeFixture
+    $outside=Join-Path $case.Root 'outside';[void][IO.Directory]::CreateDirectory($outside)
+    $destinationLink=Join-Path $case.Stage 'notices'
+    [void][IO.Directory]::CreateSymbolicLink($destinationLink,$outside)
+    try {
+        Refuses {Invoke-NoticeFixture $case} 'Redirected notice destination must be refused.'
+        Check (@([IO.Directory]::EnumerateFileSystemEntries($outside)).Count -eq 0) 'Notice redirect target must remain untouched.'
+        Check ([IO.File]::ReadAllText((Join-Path $case.Stage 'runtime.keep')) -ceq 'runtime sentinel') 'Notice redirect refusal must preserve runtime sentinel.'
+    } finally {[IO.Directory]::Delete($destinationLink)}
+
     foreach ($relative in @('../z.txt','/z.txt','nested/../z.txt','nested\LICENSE.txt','missing','z.txt:other')) {
         Refuses { Get-ReplayKitFile $root $relative } 'Traversal, rooted, missing and ambiguous paths must be refused.'
     }

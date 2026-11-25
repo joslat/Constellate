@@ -6,16 +6,24 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**25 November H12 payload evidence audit accepted.** Both final independent correctness
-and design reviews accept the exact 633 Windows / 612 Linux matrix, 60 component/container
-records, 1,003 evidence IDs and reviewed 64 known open gap groups. The P2 checker owner/support
-finding is closed in preserved revision 2: 19 negative cases reject; positive data, original
-kits and 307 build / 7 public inputs remain unchanged. Full notice bytes, both audit revisions
-and original qualification/failure evidence are retained. CLI 1.0.109 root LICENSE.md omission
-is confirmed and remains a notice gap. No source, kit, support-profile, legal clearance or
-actual gate changes. Scope the next eligible notice-evidence follow-up; actual H5/freeze,
-native macOS/B7, manual/human and release acceptance remain open. See [accepted audit](reviews/2026-11-25-payload-notice-audit.md)
-and [bounded brief](tracks/H-payload-notice-audit.md).
+**25 November H13 source/component reviews accepted.** Both independent reviewers close
+P2 active SDK/RID/assembly identity and orphan-runtime refusal findings. Native Windows and
+Linux each pass102helper/13qualification assertions with exact source pins. The actual
+original-kit missing-notice RED and all intermediate failures/source versions remain intact.
+Commit reviewed source, then fresh short D: clean qualification with repeated non-elevated
+NoProfile Git/symlink/temp prerequisites and the original full command once. No new full
+solution or kit acceptance yet. See [current repair evidence](reviews/2026-11-25-cli-notice-preservation.md).
+
+The system drive reached about 230 MB free. All 608 files / 532,158,762 bytes in only the
+old authoring Ahp/Budget obj caches were archived and hash-read back on the owned evidence
+volume before duplicate removal; original checkouts, qualification roots, failures and
+fixtures/previews are untouched. C free is about 0.76 GB. New work uses a fresh short D:
+clone, private temp/home/cache and no global cleanup or configuration changes.
+
+H12 remains accepted: exact 633 Windows / 612 Linux matrix, 60 component/container records,
+1,003 evidence IDs, 19 rejected negative controls and 64 known open gap groups. Its immutable
+historical kits and versioned audit evidence are retained. Native macOS/B7, manual/human,
+freeze/H10/H4/H5/H6 and release acceptance retain their actual prerequisites.
 
 ### Earlier checkpoints (historical)
 

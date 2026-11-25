@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "cde3b039410588de3e90c0fe269cf7cd3dffb440390deb82e2583cdb5cfcc85b",
-  "updatedAt": "2026-11-25T07:07:28.6574708+00:00",
+  "sourceFingerprint": "0b5f245a7940ca2540fca5c1c364fc1ff871c4890fb302a013f85ded47ae0c01",
+  "updatedAt": "2026-11-25T07:55:17.9795885+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Payload evidence audit accepted; notice gaps remain open.",
-  "summary": "Both independent reviews accept H12: all 1,245 Windows/Linux file records, exact notice evidence and 19 rejected negative controls. The checker attribution finding is fixed and all original evidence preserved. 64 known gap groups remain for follow-up; qualification, human and release gates retain their actual status.",
+  "headline": "Both reviews accepted the notice fix; clean qualification next.",
+  "summary": "Both independent source/component reviews close the P2 identity/refusal findings. Each native host passes 102 helper and 13 qualification-regression assertions. The reviewed source will be committed and qualified from a fresh short D: checkout; no new full-run or release result is claimed yet.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -141,9 +141,9 @@
   ],
   "next": [
     {
-      "task": "H12",
-      "title": "Scope the notice-gap follow-up",
-      "reason": "The bounded inventory is accepted. Resolve eligible exact-version notice evidence from the 64 known gap groups under the unchanged RC profile; final packaging and actual release gates remain separate."
+      "task": "H13",
+      "title": "Run fresh clean reviewed qualification",
+      "reason": "Both source/component reviews accepted. Verify exact new source and fresh normal-shell prerequisites on D:, then original full command once; all old artifacts remain unchanged."
     },
     {
       "task": "B7",
@@ -1555,11 +1555,47 @@
             "H11"
           ],
           "requiresGate": "presence"
+        },
+        {
+          "id": "H13",
+          "title": "Retain versioned CLI license in replay kits",
+          "status": "active",
+          "detail": "V2 source/component acceptance from both independent reviewers; P2 findings closed and Windows/Linux102+13 pass. Clean reviewed-source qualification/new-kit evidence remain pending.",
+          "phase": "release",
+          "evidence": [
+            "tracks/H-cli-notice-preservation.md",
+            "reviews/2026-11-25-cli-notice-plan.md",
+            "reviews/2026-11-25-cli-notice-preservation.md"
+          ],
+          "dependsOn": [
+            "H12"
+          ],
+          "requiresGate": "presence"
         }
       ]
     }
   ],
   "activity": [
+    {
+      "title": "H13 source accepted by both reviewers",
+      "detail": "Actual SDK/payload identity and orphan runtime findings closed. Commit and clean qualification follow; no new full-run acceptance yet."
+    },
+    {
+      "title": "H13 P2 fixes pass on both native hosts",
+      "detail": "Active RID SDK asset/published assembly match and orphan CLI runtime refusal added. Each OS 102+13 checks pass; prior evidence retained. Independent rechecks before full qualification."
+    },
+    {
+      "title": "H13 affected checks pass on both native hosts",
+      "detail": "83 helper and 13 qualification-regression assertions each OS. Original missing-notice RED, initial array issue and SDK PATH prerequisite failure retained. Reviews then clean full qualification next."
+    },
+    {
+      "title": "H13 plan accepted with identity clarification",
+      "detail": "Published CLI bytes must match exact-version metadata/cache; SDK defaults alone cannot choose a license. Actual missing-notice artifact regression precedes the fix."
+    },
+    {
+      "title": "H13 notice-preservation plan prepared",
+      "detail": "Exact CLI root notice omission selected after H12. Code changes wait for both plan reviews; short D: workspace avoids C storage pressure. All original evidence preserved."
+    },
     {
       "title": "H12 accepted by both final reviewers",
       "detail": "P2 closed; exact file coverage, full notice preservation, final archive and 19 negative cases verified. Known notice/eligibility gaps and actual release gates remain open."
@@ -5163,79 +5199,71 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "H12 · accepted evidence audit",
-    "title": "Payload file coverage and known gaps reviewed",
-    "summary": "Both independent reviews accept H12: all 1,245 Windows/Linux file records, exact notice evidence and 19 rejected negative controls. The checker attribution finding is fixed and all original evidence preserved. 64 known gap groups remain for follow-up; qualification, human and release gates retain their actual status.",
+    "scope": "H13 · notice preservation plan",
+    "title": "Prepare the clean reviewed qualification",
+    "summary": "Both independent source/component reviews close the P2 identity/refusal findings. Each native host passes 102 helper and 13 qualification-regression assertions. The reviewed source will be committed and qualified from a fresh short D: checkout; no new full-run or release result is claimed yet.",
     "steps": [
       {
         "id": "scope",
-        "title": "Review scope and acceptance",
+        "title": "Review bounded plan",
         "status": "done",
-        "detail": "Both independent plan reviews accepted. Exact declarations, many-to-many provenance, explicit known gaps and finite negative controls are required."
+        "detail": "Both reviews accepted; exact published-content/version linkage and same-props/wrong-content refusal incorporated."
       },
       {
-        "id": "bind",
-        "title": "Bind the qualified payloads",
+        "id": "red",
+        "title": "Preserve the failing behavior",
         "status": "done",
-        "detail": "Exact 633 Windows / 612 Linux rows bound to accepted manifests; original kit and qualification inputs unchanged."
+        "detail": "Retain old kit omission and add a focused behavioral regression."
       },
       {
-        "id": "trace",
-        "title": "Trace component evidence",
+        "id": "fix",
+        "title": "Preserve exact versioned notice",
         "status": "done",
-        "detail": "60 component/container records and 1,003 evidence hashes. Exact content matches stay separate from declared or inferred origin."
-      },
-      {
-        "id": "gaps",
-        "title": "Record concrete gaps",
-        "status": "done",
-        "detail": "64 open groups. Versioned CLI root license omitted; native/font/runtime and separate eligibility evidence remain open."
+        "detail": "Pin exact notice/SDK/CLI, safe copy and unresolved inventory; no runtime asset edits."
       },
       {
         "id": "verify",
-        "title": "Verify and independently review",
+        "title": "Run affected checks and reviews",
         "status": "done",
-        "detail": "Both independent correctness/design reviews accept v2. P2 owner/support finding closed; all 19 negative cases rejected. Source/kits unchanged and full audit archived."
+        "detail": "Both final source/component reviews accepted; both P2 findings closed. Windows/Linux 102+13 checks pass with exact pins."
+      },
+      {
+        "id": "qualify",
+        "title": "Qualify clean reviewed source",
+        "status": "active",
+        "detail": "Commit reviewed source, fresh short D: clone, exact source pins, non-elevated NoProfile and repeated Git/symlink/temp prerequisites before the original full command once."
       }
     ],
     "evidence": [
       {
-        "label": "Payload evidence coverage",
-        "value": "1,245 / 1,245 files",
-        "detail": "633 Windows and 612 Linux; explicit evidence and inferences, no redistribution approval."
+        "label": "Affected native checks",
+        "value": "102 + 13 pass on each OS",
+        "detail": "Actual SDK/RID/assembly content and orphan runtime refusals covered. All prior versions/results retained; no new full qualification."
       },
       {
-        "label": "Audit consistency checks",
-        "value": "19 negative cases rejected",
-        "detail": "Both final reviews accepted; P2 closed. 64 known gap groups remain open."
+        "label": "Accepted H12 baseline",
+        "value": "1,245 files reviewed",
+        "detail": "Both reviews accept the matrix; 64 known groups remain open."
       },
       {
-        "label": "Clean native Windows7df09c7",
-        "value": "2,887 passed ·12 stages zero",
-        "detail": "All12 stages pass; complete mechanical audit and both independent final artifact reviews accepted. GUI/macOS/new-person/release remain separate."
+        "label": "Confirmed root notice omission",
+        "value": "CLI 1.0.109",
+        "detail": "Exact 2,955-byte versioned license retained privately; absent from both original kits."
       },
       {
-        "label": "Accepted native Linux7df09c7",
-        "value": "2,887 passed ·12 stages zero",
-        "detail": "Both final reviews and1993-file archive byte/mode comparison accepted. Native macOS/manual/human/release remain separate."
+        "label": "Byte-preserving storage relief",
+        "value": "608 cache files archived",
+        "detail": "532,158,762 bytes preserved and verified before removing reproducible authoring duplicates. Original runs untouched."
       }
     ],
     "links": [
       {
-        "label": "Payload audit and known gaps",
+        "label": "H13 scope and verification",
+        "href": "tracks/H-cli-notice-preservation.md"
+      },
+      {
+        "label": "Accepted payload evidence audit",
         "href": "reviews/2026-11-25-payload-notice-audit.md"
-      },
-      {
-        "label": "Current Linux attempt and recovery",
-        "href": "reviews/2026-11-25-linux-native-followup.md"
-      },
-      {
-        "label": "Accepted Windows qualification",
-        "href": "reviews/2026-11-25-rendered-preview-fixture.md"
-      },
-      {
-        "label": "Native access/path repair",
-        "href": "reviews/2026-11-25-windows-native-paths.md"
       },
       {
         "label": "Execution plan",

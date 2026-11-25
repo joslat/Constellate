@@ -1,0 +1,12 @@
+{
+  "SchemaVersion": 1,
+  "Id": "GitHub.Copilot.CLI",
+  "Version": "1.0.109",
+  "SdkId": "GitHub.Copilot.SDK",
+  "SdkVersion": "1.0.31",
+  "LicenseFile": "LICENSE.md",
+  "LicenseBytes": 2955,
+  "LicenseSha256": "B9680937E10425BF19862908856C16ED274E6B81A1368BD62BE7A757EAB21628",
+  "SourceArchive": "https://github.com/github/copilot-cli/releases/download/v1.0.109/github-copilot-1.0.109-<platform>.tgz",
+  "Provenance": "Unchanged root notice from exact 1.0.109 SDK-acquired bundle, independently retained and reviewed during H12; current upstream main is not a substitute."
+}
