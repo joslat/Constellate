@@ -180,19 +180,25 @@ public sealed class ClaudeUsageTests
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
 
-    [Fact]
-    public async Task CallerCancellationSettlesTheOriginalChildBeforePropagating()
+    [Theory]
+    [InlineData("never-initialize")]
+    [InlineData("never-initialize-locked-facts")]
+    public async Task CallerCancellationSettlesTheOriginalChildBeforePropagating(string scenario)
     {
         var root = Root(); using var cancel = new CancellationTokenSource();
         Task<ClaudeUsageResult>? read = null;
         try
         {
-            read = Controlled(root, "never-initialize", cancel.Token);
+            read = Controlled(root, scenario, cancel.Token);
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             while (!Directory.Exists(root) || Directory.GetFiles(root, "fixture-facts.json", SearchOption.AllDirectories).Length == 0)
                 await Task.Delay(10, deadline.Token);
-            var pid = Facts(root).GetProperty("pid").GetInt32(); cancel.Cancel();
+            if (scenario == "never-initialize-locked-facts")
+                while (Directory.GetFiles(root, "fixture-facts.locked", SearchOption.AllDirectories).Length == 0)
+                    await Task.Delay(10, deadline.Token);
+            cancel.Cancel();
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => read);
+            var pid = Facts(root).GetProperty("pid").GetInt32();
             AssertGone(pid);
         }
         finally

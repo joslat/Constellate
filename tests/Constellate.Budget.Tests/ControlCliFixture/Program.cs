@@ -30,6 +30,12 @@ async Task<JsonElement> Request(string expected)
 }
 async Task Reply(string id, object response) => await Console.Out.WriteLineAsync(JsonSerializer.Serialize(new { type = "control_response", response = new { subtype = "success", request_id = id, response } }));
 var initialize = await Request("initialize");
+if (scenario == "never-initialize-locked-facts")
+{
+    using var heldFacts = File.Open(Path.Combine(cwd, "fixture-facts.json"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+    File.WriteAllText(Path.Combine(cwd, "fixture-facts.locked"), "exclusive facts handle acquired");
+    await Task.Delay(Timeout.Infinite); return 93;
+}
 if (scenario == "never-initialize") { await Task.Delay(Timeout.Infinite); return 93; }
 if (scenario == "reverse") { await Console.Out.WriteLineAsync("{\"type\":\"control_request\",\"request_id\":\"reverse\",\"request\":{\"subtype\":\"can_use_tool\"}}"); return 0; }
 if (scenario == "overlong") { await Console.Out.WriteLineAsync(new string('x', 65_537)); return 0; }
