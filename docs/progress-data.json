@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "1d58bd1290d768b3c6eb0f3f84bd2eb260f038e1a89409bb6114570a07281312",
-  "updatedAt": "2026-11-25T19:50:51.4556593+00:00",
+  "sourceFingerprint": "be69b5f3a27f77e5cfd4597e56c8113f3a31e7519deb1c61a85dd73dd9a5911a",
+  "updatedAt": "2026-11-25T20:51:01.3323214+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Header repair integrated:563 App tests pass; clean qualification next",
-  "summary": "The required answer to the current-instance Start question is still missing after three consecutive goal turns. Current native app60132 remains open; no input is sent. Initial2/14steps and all preserved evidence remain valid. The full delivery scope and downstream gates remain unchanged.",
+  "headline": "Clean Windows qualification accepted: 2,980 passed, all 12 stages",
+  "summary": "Clean native Windows qualification at 2159c2b is accepted: 2,980 passed, zero failed or unexecuted, all 12 stages successful, and both final reviews complete. The header repair is integrated and all evidence is preserved. Native input remains stopped after Escape, pending your clarification. The real joint workflow, human approval, D9 and release gates remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -20,13 +20,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "1b5c408",
+    "revision": "2159c2b",
     "platform": "Native Windows x64 / non-elevated",
     "command": "pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests",
-    "passed": 2956,
+    "passed": 2980,
     "failed": 0,
     "skipped": 0,
-    "note": "Clean 1b5c408 passed 2,956 tests and all12 stages; both final reviews accepted. H15 has6/8 delivery checkpoints,2/14 startup observations and0/13 full functional criteria. Current native header/input review and bounded App repair are active; D9 remains unscored.",
+    "note": "Clean 2159c2b ran once in a normal, non-elevated NoProfile Windows shell: 2,980 passed, zero failed or unexecuted, and all 12 stages exited 0. Both final reviewers accepted the source, both 642-file inventories, 46 pins, 311 build inputs, seven public inputs and the 2,061-file archive. Native GUI, human, H15, D9 and release acceptance remain open.",
     "suites": [
       [
         "CheckpointLab",
@@ -34,7 +34,7 @@
       ],
       [
         "App",
-        555
+        563
       ],
       [
         "Budget",
@@ -66,7 +66,7 @@
       ],
       [
         "Hook recorder",
-        321
+        337
       ],
       [
         "Store",
@@ -143,8 +143,8 @@
   "next": [
     {
       "task": "H15",
-      "title": "Finish App component checks and clean qualification",
-      "reason": "User stopped native control with physicalEscape before repaired drag validation. Keep UI input stopped pending new human instruction. Component/source/evidence work continues; full real joint and D9 await required native/human evidence."
+      "title": "Publish the accepted repair; resume native only after clarification",
+      "reason": "Full clean qualification and both final artifact reviews are accepted. Guarded publication is next. Native control is stopped after Escape; the resume question is pending. Native movement, the real joint workflow, human approval, D9 and release remain open."
     },
     {
       "task": "B7",
@@ -1603,7 +1603,7 @@
           "id": "H15",
           "title": "First real joint harness / shared-mind / native-app acceptance",
           "status": "active",
-          "detail": "6/8 delivery checkpoints; real fullcase remains open. Header repair6e970b0 integrated after8focused/563App pass and both final source/component reviews. NativeDebug W01headerclean; physicalEscape stoppedW02before drag, remainingnativechecks pendingclarification. Clean fullqualification next;2/14historicalstartupsteps,0/13fullcriteria; all originalevidence retained.",
+          "detail": "6/8 delivery checkpoints. Clean 2159c2b passed 2,980 tests and all 12 stages; both final reviewers accepted the source, artifacts and preserved evidence. Native W01 shows a readable header. Escape stopped W02 before a drag; remaining native checks await clarification. Historical startup evidence is 2/14 steps, with 0/13 full functional criteria accepted. D9 is unscored.",
           "phase": "release",
           "evidence": [
             "acceptance/index.html",
@@ -1617,7 +1617,8 @@
             "reviews/2026-11-25-byok-windows-qualification.md",
             "acceptance/harness-readiness.json",
             "reviews/2026-11-25-bitdeer-real-readiness.md",
-            "reviews/2026-11-25-native-window-input.md"
+            "reviews/2026-11-25-native-window-input.md",
+            "reviews/2026-11-25-native-header-windows-qualification.md"
           ],
           "dependsOn": [
             "H14",
@@ -1632,6 +1633,30 @@
     }
   ],
   "activity": [
+    {
+      "title": "Clean Windows qualification accepted by both reviewers",
+      "detail": "One original run passed 2,980 tests and all 12 stages. Both kit inventories, 46 source pins and the 818,447,355-byte archive match. All 2,061 archived files and retained originals were independently rehashed, including all nine publisher records. Native and human acceptance remain open."
+    },
+    {
+      "title": "All2980clean solution tests pass; nativekitbuilt",
+      "detail": "Eleven unique suites/2980passed/0failed/unexecuted verified. Store325 closeslastsuite.13qualificationchecks,113helpers andkitbuildexit0;642payloadfiles,manifestFA1CFEE...929753. Fullqualificationstillpendingremainingreplay/artifact/finalsource stages."
+    },
+    {
+      "title": "Ten clean suites pass2655/0/0; Store remains",
+      "detail": "CurrentrawTRX reconciliation includesApp563,Host379andupdatedHooks337, allwithuniqueIDs/definitions/entries andzerootheroutcomes. Fullqualificationstilllive; Store andlaterartifactchecks remain."
+    },
+    {
+      "title": "Clean App suite563/0/0;624currentrun passes",
+      "detail": "Two raw currentTRX files reconcile624uniquePassedoutcomes,0failed/unexecuted:CheckpointLab61 andApp563. ReleaseApp reflects final8EBtestsource; entirequalification remainslive/partial. Nine suites andalllaterartifactstages pending."
+    },
+    {
+      "title": "Clean build passes; firstsolution suite61/0/0",
+      "detail": "Original8992 stilllive. SDK/Relate/restore/build exit0; Releasebuild4m10.88s,0warnings/errors. CurrentrawTRX reconciles61CheckpointLabpasses,0fail/unexecuted. Fullqualification andremaining11-suite reconciliation pending."
+    },
+    {
+      "title": "Clean2159c2b fullqualification started once",
+      "detail": "NormalNoProfileWindows PowerShell7.6.9,SDK10.0.404,shortcheckout/TEMP/TMP,46pins andbothGit/symlink/durableprobes passed. Originalowner8992 running; evidenceguid e294cf5743ae442492398e3a9105ac82. No completionorNativeUI claim."
+    },
     {
       "title": "Header repair integrated after563 App passes and both final reviews",
       "detail": "6e970b0 fast-forwarded into coordinator; all4existing documentation files byte-preserved. Raw563results/IDs/executions/defs/entries reconcile,exit0/stderr0.68-file engineering archive verified. Fresh clean qualification next; computercontrol stopped pendinghumanclarification."
@@ -5544,8 +5569,8 @@
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
     "scope": "H15 · real joint acceptance",
-    "title": "Qualify the reviewed native header repair",
-    "summary": "Reviewed6e970b0 integrated with existing coordinator edits byte-preserved.8 focused and563 fullApp tests pass; both final source/component reviews accept. ActualDebug startup title is clear; native input remains stopped afterEscape pending clarification. Fresh clean fullqualification follows. No H15/D9/native-movement/release acceptance.",
+    "title": "Publish the reviewed repair; native validation awaits clarification",
+    "summary": "Both final reviewers accepted clean 2159c2b: 2,980 tests, all 12 stages, 13 qualification checks, 113 helper checks, 21 failure checks, both kit inventories and the complete evidence archive. Native control remains stopped after Escape. This does not complete the real joint workflow, D9 or release.",
     "steps": [
       {
         "id": "baseline",
@@ -5563,7 +5588,7 @@
         "id": "route",
         "title": "Explicit scoped Bitdeer/GLM launch",
         "status": "done",
-        "detail": "Reviewed C commit 1a43fd5 is integrated with App wiring. The fixed explicit route preserves default environment stripping and handoff protections; actual service behavior is not yet verified."
+        "detail": "Explicit scoped Bitdeer/GLM route integrated and source-reviewed; actual one-message provider readiness and native harness Mind-read are accepted in their recorded scopes. Full native joint workflow remains open."
       },
       {
         "id": "component",
@@ -5575,7 +5600,7 @@
         "id": "app-route",
         "title": "Qualify the integrated App BYOK route",
         "status": "done",
-        "detail": "Both final reviewers accepted clean 1b5c408: 2,956 passed, all 12 stages passed, 42 pins, both 642-file inventories, 311 build and seven public inputs. Primary archive and publisher companion verified. Actual model/native UI remain unverified."
+        "detail": "Latest clean2159c2b qualification accepted:2980passed,all12stages0,46pins,2x642-file inventories,311build and7publicinputs; bothfinalreviewers and sealed2061-file archive accepted. Actual fullnative/human workflow remains unverified."
       },
       {
         "id": "readiness",
@@ -5597,6 +5622,11 @@
       }
     ],
     "evidence": [
+      {
+        "label": "Current clean Windows qualification",
+        "value": "Accepted: 2,980 passed; all 12 stages successful",
+        "detail": "One clean run of 2159c2b in a normal NoProfile Windows shell. Both final reviewers accepted 11 suites and 2,980 linked results, 46 source pins, 311 build inputs, seven public inputs, both 642-file payloads and all 2,061 archived files with retained originals. No failed qualification stages."
+      },
       {
         "label": "Final header source/component acceptance",
         "value": "8 focused +563 App passed · both final reviews accept",
@@ -5669,6 +5699,10 @@
       }
     ],
     "links": [
+      {
+        "label": "Accepted clean Windows header qualification",
+        "href": "reviews/2026-11-25-native-header-windows-qualification.md"
+      },
       {
         "label": "Native header repair: code, tests and final reviews",
         "href": "reviews/2026-11-25-native-window-input.md"

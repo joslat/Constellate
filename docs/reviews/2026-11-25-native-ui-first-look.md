@@ -10,6 +10,12 @@ because the header would not move, characters overlapped, and controls differed 
 design. Product-rule approval remains human-only. All previous failed/uncertain native runs,
 qualification artifacts and local changes are preserved.
 
+Current disposition: UI001's bounded source repair passed its focused/App checks and
+[clean Windows qualification](2026-11-25-native-header-windows-qualification.md), with both
+final engineering reviews accepted. Native W01's title is clear; movement remains unverified
+because Escape stopped the next observation. The original first-look evidence below is
+retained; UI002-UI005 remain D9 candidates and no D9 score/round is assigned.
+
 ## Evidence and comparisons
 
 Actual startup artifact `native-startup-workspace.jpg`:1442x901,81,203bytes, SHA256

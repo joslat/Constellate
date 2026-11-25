@@ -3,7 +3,8 @@
 25 November 2026. Reviewed code commit `6e970b0607e83984a148702c4a0c9ca94aef6a2e`, based on
 `9f44358`, is integrated in the coordinator. Scope: two App runtime files and one App test
 file. Both independent correctness and design reviewers accept the source/component evidence
-with no required findings. Full clean qualification and remaining native interactions are pending.
+with no required findings. [Clean Windows qualification](2026-11-25-native-header-windows-qualification.md)
+now passes all twelve stages and 2,980 tests; remaining native interactions are pending.
 
 ## Confirmed problem and bounded change
 
@@ -107,11 +108,12 @@ was attempted; W03-W08 remain unrun.** The exact reported stop and partial origi
 preserved; no further native input is sent pending the user's clarification. Native drag,
 text drag, caption actions, minimum-size resizing and owned Close remain incomplete.
 
-Next: from a fresh clean short checkout, reverify normal-shell Git-init and symlink probes,
-then run the original full qualification once:
+Completed follow-up: clean short checkout 2159c2b reverified normal-shell Git-init and symlink
+probes, then ran the original full qualification once:
 
 `pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests`
 
-No new full qualification, actual joint workflow, product-rule approval, D9 score/round,
-macOS/Linux acceptance, freeze or release readiness is claimed here. Overall remains 76/91;
+The linked qualification report records 2,980/0/0, all twelve stages and both final artifact
+reviews. No actual joint workflow, product-rule approval, D9 score/round, current macOS/Linux
+acceptance, freeze or release readiness is claimed here. Overall remains 76/91;
 H15 remains active and D9 unassessed.

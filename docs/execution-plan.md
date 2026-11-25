@@ -6,43 +6,54 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
-**H15 engineering qualification is accepted at `1b5c408`; the real joint workflow remains open.**
-The exact command ran once from clean detached checkout B, in a non-elevated native Windows
-NoProfile shell with short TEMP/TMP paths reapplied:
+**Clean native Windows qualification2159c2b is accepted by both final reviewers.** The
+original command ran once from fresh detached checkout v2, in a normal non-elevated
+NoProfile shell with short TEMP/TMP reapplied and both Git/symlink/durable probe locations
+passed:
 
 `pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests`
 
-All 12 stages passed. All 11 suites completed: **2,956 passed, 0 failed, 0 unexecuted**.
-The build had zero warnings/errors; 113 helper checks, 13 qualification checks and 21 native
-failure checks passed. Both final independent correctness/design reviews accepted the source
-and artifacts with no remaining required findings.
+All twelve stages exited0. All eleven suites reconcile **2,980 passed,0failed,0unexecuted**;
+the build had0warnings/errors. Qualificationchecks13, helpers113 and failurehandlingchecks21
+pass. Both original/relocated642-file inventories,46reviewedpins,311buildinputs and7public
+inputs match. The two no-UI replay witnesses remain labelled authored21/store-recorded22.
 
-All 42 reviewed pins, both 642-file inventories, 311 build inputs and seven public inputs
-match. Both no-window replay witnesses and CLI notice regressions pass. Comparison to the
-accepted `8a9a1b2` baseline found 614 identical files, 28 rebuilt repository binaries/symbols,
-no added/removed paths, and unchanged dependency notices. Exactly ten reviewed runtime C#
-paths changed. This is automated Windows qualification, not native UI or provider acceptance.
+Both independent final correctness/design reviews accept code, actual outcomes, artifacts
+and preserved evidence with no required findings. All2,061 source/archive files were
+independently rehashed; the2062-entry818,447,355-byte archive includes the entire current
+nine-record publisher diagnostics tree and17-byte file-shaped obstruction. Every original
+and earlier failure remains; no reset/stash/clean was used.
+[Complete qualification, source, archive and review record](reviews/2026-11-25-native-header-windows-qualification.md).
 
-The primary archive and all originals were rehashed. A P2 omission of separate raw publisher
-logs was closed with an indexed companion, preserving the primary archive unchanged. Both
-reviewers verified the companion and closed the finding; no qualification rerun was needed.
-[Complete source, test, archive and review record](reviews/2026-11-25-byok-windows-qualification.md).
+Header code6e970b0 changes two runtime paths plus one test file. Relative to accepted1b5c408,
+614payload files are identical and28repositoryoutputs rebuilt, with no path/dependency/
+notice changes. OnlyMainWindow.cs/App.axaml differ in the published311-file input set.
+Prior1b5c408/2,956-test qualification remains immutable historical evidence.
 
-Normal publication to the approved main branch carries the reviewed code and this report-only
-refresh. At qualification time, main and the original clean checkout were `b742aa9`. Preserve
-all previous failed runs, checkouts and local changes; original-checkout updates use only a
-clean guarded fast-forward. No reset, stash or clean is permitted.
+Overall remains **76/91 milestones** and H15 **6/8 delivery checkpoints**. The real joint
+workflow has historical2/14startup observations and0/13completedfullfunctionalcriteria.
+NativeDebugW01 shows a readable header; physicalEscape stoppedW02observation before any
+repaired drag. Native input remains stopped pending user clarification. No actual native
+movement/caption/minimumsize, human, fullH15, D9, other-platform, rights/freeze or release
+acceptance is inferred. Next eligible work is normal guarded publication, then native work
+only if the user resumes it; product-rule composer approval remains human-only.
 
-Overall progress remains **76/91 milestones**. H15 has **6/8 delivery checkpoints** complete.
-Only **2/14 startup steps and0/13 full functional criteria** are verified. The fourth native
-instance now has seven exact screenshots across the four views and header interaction checks;
-13 capture observations are retained across attempts. Provider response and one actual harness
-Mind-read pass. [Native screenshot/design review](reviews/2026-11-25-native-ui-first-look.md)
-records five prioritised findings; the bounded header repair is active.
-Review and repair native header/input, then run the full joint workflow and actual human composer action. D9 quality is unassessed. Required platform,
-rights, freeze and final release gates remain open.
+## Latest qualification: terminal evidence
 
-## UI001 reviewed integration checkpoint
+Source2159c2b68f51473bb43a0f059807244552f18447, original owner8992, completed once with
+observed exit0. Root verifier59727 and private archive26779 also completed0. Allsource/head/
+status/pin checks are unchanged. NativeWindows10.0.19045, PowerShell7.6.9, SDK10.0.404,
+normalNoProfile, TEMP/TMP D:/cq/c13/u. No qualifier retries were started.
+
+Original qualification.json:
+D:/cq/c13/v2/.relate/native-qualification/e294cf5743ae442492398e3a9105ac82/qualification.json.
+SHA256 BBB5F58F40F96DDA68D522FDE272CC2D25CA35DF4B6C3AF7177753A9F38A76C6.
+Manifest SHA256 FA1CFEEDEE77021CCD451CCEC336BC448748AF12EF78F84F321F0FA147929753.
+Primary archive SHA256 4D4E30120E759298E955FA438296C13DDEB706DD5136F6399126A44541CCA56D.
+No failed qualification stages. The expected native publisherexit42 fixture and success0
+control are preserved as passed failure-handling checks.
+
+## Historical UI001 source/component checkpoint
 
 Reviewed App code6e970b0 is integrated in the coordinator:8 focused and563 fullApp cases pass,
 with0 failed/unexecuted, original exit0 and empty component stderr. Both independent final
@@ -61,7 +72,7 @@ baseline, not verification of this changed runtime source. NativeW01 shows a rea
 header, but computer control remains stopped afterEscape beforeW02drag. Human clarification,
 actual native interaction, H15/D9 and all delivery/release gates remain open.
 
-## Current native UI review and bounded repair
+## Historical native UI review and bounded repair
 
 25 November 2026: the user explicitly authorized opening and normal interaction with the
 owned native Constellate app, then requested real screenshots and comparison with the current
@@ -86,7 +97,7 @@ and a clean full qualification for changed runtime source before using its artif
 joint workflow. First-look design findings are recorded for D9; its85/100 gate, category floors,
 human usability review and maximum two fix rounds remain unchanged and unassessed.
 
-## UI001 header repair: focused engineering passes
+## Historical UI001 focused engineering checks
 
 The isolated Track D diff changes only MainWindow.cs, App.axaml and the new WindowChromeTests.
 It retains Full native decorations and the40px integrated scope, registers TitleBar for the
