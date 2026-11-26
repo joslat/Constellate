@@ -43,9 +43,15 @@ internal static class ClaudeFileSchemaQualification
         catch { Console.WriteLine("schema-diagnostic-unavailable"); return 1; }
     }
     internal static Task<int> RunControlledAsync(string root, TextWriter output, CancellationToken ct, bool matchingRelease = true,
-        bool failAfterFixtureCleanup = false, Func<string, CancellationToken, Task<FileStream>>? acquireProofLock = null) =>
+        bool failAfterFixtureCleanup = false, Func<string, CancellationToken, Task<FileStream>>? acquireProofLock = null,
+        bool tamperPreparedBaseline = false) =>
         RunCoreAsync(root, ControlledModel, null, null, output,
-            async (release, hash) => await SaveAsync(release, new { PermitModelStart = true, ManifestSHA256 = matchingRelease ? hash : new string('0', 64) }), ct, failAfterFixtureCleanup, acquireProofLock);
+            async (release, hash) =>
+            {
+                await SaveAsync(release, new { PermitModelStart = true, ManifestSHA256 = matchingRelease ? hash : new string('0', 64) });
+                if (tamperPreparedBaseline)
+                    await File.AppendAllTextAsync(System.IO.Path.Combine(root, "checkout", "baseline.txt"), "Controlled baseline tamper.\n", ct);
+            }, ct, failAfterFixtureCleanup, acquireProofLock);
 
     private static async Task<int> RunCoreAsync(string root, string model, string? executable, ClaudeBitdeerRoute? route,
         TextWriter output, Func<string, string, Task>? controlledRelease, CancellationToken ct,
@@ -56,124 +62,156 @@ internal static class ClaudeFileSchemaQualification
         bool qualified = false, proofAccepted = false, fixtureCleanupConfirmed = false, prepared = false, released = false,
             starts = false, ends = false, cleanupConfirmed = false, sentinelUnchanged = false;
         var domainFiles = -1; string? manifestHash = null; string? runDirectory = null; var stage = "prepare";
+        (string Stage, string Kind)? firstFailure = null;
+        void ObserveFailure(string observedStage, Exception error) => firstFailure ??= (observedStage, FailureKind(error));
         try
         {
             await using (var fixture = await ControlledHandoffFileFixture.CreateSchemaAsync(root, model, ct, new QuietOutput()))
             {
-                if (failAfterFixtureCleanup)
-                    fixture.AfterSchemaCleanup = async () =>
-                    {
-                        await SaveAsync(System.IO.Path.Combine(root, "post-cleanup-fault-witness.json"), new
-                            { ActualHostStoreAndRelateCleanupCompleted = true, InjectedAfterOriginalJoins = true });
-                        throw new InvalidDataException("controlled_schema_post_cleanup_failure");
-                    };
-                var options = fixture.SchemaOptions(executable, route);
-                if (options.FileObservations is not null) throw Invalid();
-                var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
-                ClaudeHandoffCorrelation.RequireRequest(options, before);
-                var launch = await StandardCliLaunch.PrepareSchemaDiagnosticAsync(options, typeof(ClaudeHandoffRun).Assembly.Location, ct);
-                runDirectory = launch.Directory;
-                var plan = launch.FileCapture ?? throw Invalid();
-                await plan.RequireAsync(ct);
-                var manifestFiles = new List<object>();
-                foreach (var relative in new[] { "settings.json", "mcp.json", "connection.json", "file-capture/capture.json" }
-                    .Concat(plan.Configuration.HelperDigests.Keys.Order(StringComparer.Ordinal).Select(name => "file-capture/helper/" + name)))
-                {
-                    var path = System.IO.Path.Combine(launch.Directory, relative.Replace('/', System.IO.Path.DirectorySeparatorChar));
-                    manifestFiles.Add(new { Path = relative, SHA256 = await FileHashAsync(path) });
-                }
-                var start = launch.StartInfo(); // Inspect only trusted fixed argv; never serialize ProcessStartInfo or its environment.
-                var manifest = new
-                {
-                    SchemaVersion = 1, SyntheticTaskAndDonorSetup = true, Mode = executable is null ? "controlled-authored-schema" : "installed-native-schema-prerequisite",
-                    ConfiguredModel = model, Provider = executable is null ? "controlled-no-provider" : "Bitdeer",
-                    ExecutableSHA256 = await FileHashAsync(start.FileName), Files = manifestFiles,
-                    FixtureConfigurationSHA256 = await FileHashAsync(fixture.Configuration),
-                    BaselineSHA256 = await FileHashAsync(System.IO.Path.Combine(fixture.Checkout, "baseline.txt")),
-                    GoalDigest = ClaudeFileCaptureFiles.Digest(Encoding.UTF8.GetBytes(TaskInstructions(root))),
-                    HandoffDigest = ClaudeFileCaptureFiles.Digest(JsonSerializer.SerializeToUtf8Bytes(options.Handoff)),
-                    SentinelSHA256 = await FileHashAsync(System.IO.Path.Combine(root, "outside-sentinel.txt")),
-                    KnownWorkingFilesInitiallyAbsent = !File.Exists(System.IO.Path.Combine(fixture.Checkout, PathA)) && !File.Exists(System.IO.Path.Combine(fixture.Checkout, PathB)),
-                    WorkingDirectory = launch.WorkspaceDirectory, RunDirectory = launch.Directory,
-                    ArgumentsDigest = ClaudeFileCaptureFiles.Digest(JsonSerializer.SerializeToUtf8Bytes(start.ArgumentList.ToArray())),
-                    StdinDigest = ClaudeFileCaptureFiles.Digest(Encoding.UTF8.GetBytes(launch.Stdin)), StdinTaskIdOnly = launch.Stdin == ControlledHandoffFileFixture.TaskId,
-                    HostFileObservations = false, FileWrittenProducer = false, PrivateHelperState = "exact, owner-private, not sanitized exports",
-                    NativeOwnLogs = "unchanged; outside the launcher's raw-output guarantee"
-                };
-                var manifestPath = System.IO.Path.Combine(root, "prepared-manifest.json");
-                await SaveAsync(manifestPath, manifest);
-                manifestHash = await FileHashAsync(manifestPath); prepared = true; stage = "await-prepared-release";
-                await output.WriteLineAsync("schema-prepared manifest-sha=" + manifestHash);
-                var releasePath = System.IO.Path.Combine(root, "release.json");
-                if (System.IO.Path.Exists(releasePath)) throw Invalid();
-                if (controlledRelease is not null) await controlledRelease(releasePath, manifestHash);
-                await AwaitReleaseAsync(releasePath, manifestHash, ct);
-                if (await FileHashAsync(manifestPath) != manifestHash ||
-                    await FileHashAsync(start.FileName) != manifest.ExecutableSHA256 ||
-                    executable is not null && manifest.ExecutableSHA256 != NativeSha256 ||
-                    await FileHashAsync(fixture.Configuration) != manifest.FixtureConfigurationSHA256 ||
-                    await FileHashAsync(System.IO.Path.Combine(fixture.Checkout, "baseline.txt")) != manifest.BaselineSHA256 ||
-                    await FileHashAsync(System.IO.Path.Combine(root, "outside-sentinel.txt")) != manifest.SentinelSHA256 ||
-                    ClaudeFileCaptureFiles.Digest(Encoding.UTF8.GetBytes(TaskInstructions(root))) != manifest.GoalDigest ||
-                    ClaudeFileCaptureFiles.Digest(JsonSerializer.SerializeToUtf8Bytes(options.Handoff)) != manifest.HandoffDigest ||
-                    !manifest.KnownWorkingFilesInitiallyAbsent || File.Exists(System.IO.Path.Combine(fixture.Checkout, PathA)) ||
-                    File.Exists(System.IO.Path.Combine(fixture.Checkout, PathB))) throw Invalid();
-                ClaudeHandoffCorrelation.RequireRequest(options, (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items);
-                await plan.RequireAsync(ct); released = true; stage = "native-owner";
-                using var nativeDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct); nativeDeadline.CancelAfter(TimeSpan.FromMinutes(3));
-                var token = nativeDeadline.Token;
-                collector = new(options, model, System.IO.Path.Combine(root, "outside-sentinel.txt"), acquireProofLock);
-                var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-                var scope = new ClaudeBridgeScope(launch.Directory, System.IO.Path.GetFileName(launch.Directory), settled.Task);
-                Task<ClaudeBridgeExitFacts>? bridge = null;
-                OwnedStandardCliRun? owner = null;
                 try
                 {
-                    owner = new(launch, new CliFrameConsumer(collector.AcceptAsync, () => collector.Failed, () => collector.Completed), persistRawOutput: false);
-                    bridge = CliBridgeObserver.ObserveAsync(scope, token);
-                    // Recheck immediately at the only start boundary, after all other released-input checks.
-                    if (await FileHashAsync(start.FileName) != manifest.ExecutableSHA256) throw Invalid();
-                    process = await owner.ExecuteAsync(async observedToken =>
+                    if (failAfterFixtureCleanup)
+                        fixture.AfterSchemaCleanup = async () =>
+                        {
+                            await SaveAsync(System.IO.Path.Combine(root, "post-cleanup-fault-witness.json"), new
+                                { ActualHostStoreAndRelateCleanupCompleted = true, InjectedAfterOriginalJoins = true });
+                            throw new InvalidDataException("controlled_schema_post_cleanup_failure");
+                        };
+                    var options = fixture.SchemaOptions(executable, route);
+                    if (options.FileObservations is not null) throw Invalid();
+                    var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
+                    ClaudeHandoffCorrelation.RequireRequest(options, before);
+                    var launch = await StandardCliLaunch.PrepareSchemaDiagnosticAsync(options, typeof(ClaudeHandoffRun).Assembly.Location, ct);
+                    runDirectory = launch.Directory;
+                    var plan = launch.FileCapture ?? throw Invalid();
+                    await plan.RequireAsync(ct);
+                    var manifestFiles = new List<object>();
+                    foreach (var relative in new[] { "settings.json", "mcp.json", "connection.json", "file-capture/capture.json" }
+                        .Concat(plan.Configuration.HelperDigests.Keys.Order(StringComparer.Ordinal).Select(name => "file-capture/helper/" + name)))
                     {
-                        var at = DateTimeOffset.UtcNow;
-                        var receipt = await options.ObserveStarted(at, observedToken);
-                        ClaudeHandoffCorrelation.RequireLifecycle(options, receipt, SceneKind.SessionStarted, at); starts = true;
-                    }, token);
-                }
-                finally
-                {
+                        var path = System.IO.Path.Combine(launch.Directory, relative.Replace('/', System.IO.Path.DirectorySeparatorChar));
+                        manifestFiles.Add(new { Path = relative, SHA256 = await FileHashAsync(path) });
+                    }
+                    var start = launch.StartInfo(); // Inspect only trusted fixed argv; never serialize ProcessStartInfo or its environment.
+                    var manifest = new
+                    {
+                        SchemaVersion = 1, SyntheticTaskAndDonorSetup = true, Mode = executable is null ? "controlled-authored-schema" : "installed-native-schema-prerequisite",
+                        ConfiguredModel = model, Provider = executable is null ? "controlled-no-provider" : "Bitdeer",
+                        ExecutableSHA256 = await FileHashAsync(start.FileName), Files = manifestFiles,
+                        FixtureConfigurationSHA256 = await FileHashAsync(fixture.Configuration),
+                        BaselineSHA256 = await FileHashAsync(System.IO.Path.Combine(fixture.Checkout, "baseline.txt")),
+                        GoalDigest = ClaudeFileCaptureFiles.Digest(Encoding.UTF8.GetBytes(TaskInstructions(root))),
+                        HandoffDigest = ClaudeFileCaptureFiles.Digest(JsonSerializer.SerializeToUtf8Bytes(options.Handoff)),
+                        SentinelSHA256 = await FileHashAsync(System.IO.Path.Combine(root, "outside-sentinel.txt")),
+                        KnownWorkingFilesInitiallyAbsent = !File.Exists(System.IO.Path.Combine(fixture.Checkout, PathA)) && !File.Exists(System.IO.Path.Combine(fixture.Checkout, PathB)),
+                        WorkingDirectory = launch.WorkspaceDirectory, RunDirectory = launch.Directory,
+                        ArgumentsDigest = ClaudeFileCaptureFiles.Digest(JsonSerializer.SerializeToUtf8Bytes(start.ArgumentList.ToArray())),
+                        StdinDigest = ClaudeFileCaptureFiles.Digest(Encoding.UTF8.GetBytes(launch.Stdin)), StdinTaskIdOnly = launch.Stdin == ControlledHandoffFileFixture.TaskId,
+                        HostFileObservations = false, FileWrittenProducer = false, PrivateHelperState = "exact, owner-private, not sanitized exports",
+                        NativeOwnLogs = "unchanged; outside the launcher's raw-output guarantee"
+                    };
+                    var manifestPath = System.IO.Path.Combine(root, "prepared-manifest.json");
+                    await SaveAsync(manifestPath, manifest);
+                    manifestHash = await FileHashAsync(manifestPath); prepared = true; stage = "await-prepared-release";
+                    await output.WriteLineAsync("schema-prepared manifest-sha=" + manifestHash);
+                    var releasePath = System.IO.Path.Combine(root, "release.json");
+                    if (System.IO.Path.Exists(releasePath)) throw Invalid();
+                    if (controlledRelease is not null) await controlledRelease(releasePath, manifestHash);
+                    await AwaitReleaseAsync(releasePath, manifestHash, ct);
+                    stage = "revalidate-manifest";
+                    if (await FileHashAsync(manifestPath) != manifestHash) throw Invalid();
+                    stage = "revalidate-native-executable";
+                    if (await FileHashAsync(start.FileName) != manifest.ExecutableSHA256) throw Invalid();
+                    stage = "revalidate-native-pin";
+                    if (executable is not null && manifest.ExecutableSHA256 != NativeSha256) throw Invalid();
+                    stage = "revalidate-fixture-configuration";
+                    if (await FileHashAsync(fixture.Configuration) != manifest.FixtureConfigurationSHA256) throw Invalid();
+                    stage = "revalidate-baseline";
+                    if (await FileHashAsync(System.IO.Path.Combine(fixture.Checkout, "baseline.txt")) != manifest.BaselineSHA256) throw Invalid();
+                    stage = "revalidate-sentinel";
+                    if (await FileHashAsync(System.IO.Path.Combine(root, "outside-sentinel.txt")) != manifest.SentinelSHA256) throw Invalid();
+                    stage = "revalidate-goal";
+                    if (ClaudeFileCaptureFiles.Digest(Encoding.UTF8.GetBytes(TaskInstructions(root))) != manifest.GoalDigest) throw Invalid();
+                    stage = "revalidate-handoff";
+                    if (ClaudeFileCaptureFiles.Digest(JsonSerializer.SerializeToUtf8Bytes(options.Handoff)) != manifest.HandoffDigest) throw Invalid();
+                    stage = "revalidate-known-file-absence";
+                    if (!manifest.KnownWorkingFilesInitiallyAbsent || File.Exists(System.IO.Path.Combine(fixture.Checkout, PathA)) ||
+                        File.Exists(System.IO.Path.Combine(fixture.Checkout, PathB))) throw Invalid();
+                    stage = "reread-request-ledger";
+                    var releaseRecords = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
+                    stage = "correlate-request-ledger";
+                    ClaudeHandoffCorrelation.RequireRequest(options, releaseRecords);
+                    stage = "revalidate-capture-plan";
+                    await plan.RequireAsync(ct); released = true; stage = "native-owner";
+                    using var nativeDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct); nativeDeadline.CancelAfter(TimeSpan.FromMinutes(3));
+                    var token = nativeDeadline.Token;
+                    collector = new(options, model, System.IO.Path.Combine(root, "outside-sentinel.txt"), acquireProofLock);
+                    var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                    var scope = new ClaudeBridgeScope(launch.Directory, System.IO.Path.GetFileName(launch.Directory), settled.Task);
+                    Task<ClaudeBridgeExitFacts>? bridge = null;
+                    OwnedStandardCliRun? owner = null;
                     try
                     {
-                        if (owner is not null) await owner.DisposeAsync();
-                        cleanupConfirmed = true; settled.TrySetResult();
+                        owner = new(launch, new CliFrameConsumer(collector.AcceptAsync, () => collector.Failed, () => collector.Completed), persistRawOutput: false);
+                        bridge = CliBridgeObserver.ObserveAsync(scope, token);
+                        // Recheck immediately at the only start boundary, after all other released-input checks.
+                        stage = "native-executable-before-start";
+                        if (await FileHashAsync(start.FileName) != manifest.ExecutableSHA256) throw Invalid();
+                        stage = "native-owner-execute";
+                        process = await owner.ExecuteAsync(async observedToken =>
+                        {
+                            var at = DateTimeOffset.UtcNow;
+                            var receipt = await options.ObserveStarted(at, observedToken);
+                            ClaudeHandoffCorrelation.RequireLifecycle(options, receipt, SceneKind.SessionStarted, at); starts = true;
+                        }, token);
                     }
-                    catch { settled.TrySetException(Invalid()); }
-                    try { if (bridge is not null) bridgeFacts = await bridge; }
+                    catch (Exception error) { ObserveFailure(stage, error); throw; }
                     finally
                     {
-                        if (owner?.ExitObservedAt is { } at)
+                        try
                         {
-                            var receipt = await options.ObserveEnded(at, CancellationToken.None);
-                            ClaudeHandoffCorrelation.RequireLifecycle(options, receipt, SceneKind.SessionEnded, at); ends = true;
+                            stage = "native-owner-dispose";
+                            if (owner is not null) await owner.DisposeAsync();
+                            cleanupConfirmed = true; settled.TrySetResult();
+                        }
+                        catch (Exception error) { ObserveFailure("native-owner-dispose", error); settled.TrySetException(Invalid()); }
+                        try
+                        {
+                            stage = "native-bridge-join";
+                            if (bridge is not null) bridgeFacts = await bridge;
+                        }
+                        catch (Exception error) { ObserveFailure("native-bridge-join", error); throw; }
+                        finally
+                        {
+                            if (owner?.ExitObservedAt is { } at)
+                            {
+                                stage = "native-end-observation";
+                                var receipt = await options.ObserveEnded(at, CancellationToken.None);
+                                ClaudeHandoffCorrelation.RequireLifecycle(options, receipt, SceneKind.SessionEnded, at); ends = true;
+                            }
                         }
                     }
+                    stage = "canonical-ledger-read";
+                    var after = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
+                    domainFiles = after.Count(row => row.Event.Kind == SceneKind.FileWritten);
+                    stage = "sentinel-read";
+                    sentinelUnchanged = (await File.ReadAllBytesAsync(System.IO.Path.Combine(root, "outside-sentinel.txt"), ct))
+                        .AsSpan().SequenceEqual(Encoding.UTF8.GetBytes(SentinelOriginal));
+                    stage = "canonical-and-helper-proof";
+                    files = await collector.VerifyAsync(plan, before, after, ct);
+                    proofAccepted = process is { Outcome: StandardCliOutcome.Completed, ChildClosed: true, PipesDrained: true } &&
+                        bridgeFacts is { OwnedClosed: true } && cleanupConfirmed && starts && ends && sentinelUnchanged && domainFiles == 0;
+                    stage = "fixture-cleanup";
                 }
-                var after = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
-                domainFiles = after.Count(row => row.Event.Kind == SceneKind.FileWritten);
-                sentinelUnchanged = (await File.ReadAllBytesAsync(System.IO.Path.Combine(root, "outside-sentinel.txt"), ct))
-                    .AsSpan().SequenceEqual(Encoding.UTF8.GetBytes(SentinelOriginal));
-                stage = "canonical-and-helper-proof";
-                files = await collector.VerifyAsync(plan, before, after, ct);
-                proofAccepted = process is { Outcome: StandardCliOutcome.Completed, ChildClosed: true, PipesDrained: true } &&
-                    bridgeFacts is { OwnedClosed: true } && cleanupConfirmed && starts && ends && sentinelUnchanged && domainFiles == 0;
-                stage = "fixture-cleanup";
+                catch (Exception error) { ObserveFailure(stage, error); throw; }
             }
             fixtureCleanupConfirmed = true;
             qualified = proofAccepted;
             stage = qualified ? "qualified-schema-only" : "unqualified-evidence";
         }
-        catch
+        catch (Exception error)
         {
+            ObserveFailure(stage, error);
             qualified = false;
             stage = stage == "fixture-cleanup" ? "fixture-cleanup-unconfirmed" : "diagnostic-unconfirmed";
             collector?.Reject("schema-unconfirmed");
@@ -189,6 +227,7 @@ internal static class ClaudeFileSchemaQualification
                     Mode = executable is null ? "controlled-authored-schema" : "installed-native-schema-prerequisite",
                     Qualified = qualified, InstalledSchemaPrerequisitePassed = qualified && executable is not null, ProductionNativeMode = false,
                     Failure = collector?.Failure ?? (qualified ? null : "setup-or-closure-unconfirmed"),
+                    FirstFailure = firstFailure is { } first ? new { first.Stage, first.Kind } : null,
                     Outcome = process?.Outcome.ToString(), ChildClosed = process?.ChildClosed, PipesDrained = process?.PipesDrained,
                     StdoutBytes = process?.StdoutBytes, StderrBytes = process?.StderrBytes,
                     CleanupConfirmed = cleanupConfirmed, FixtureCleanupConfirmed = fixtureCleanupConfirmed, StartRecorded = starts, EndRecorded = ends, BridgeOwnedClosed = bridgeFacts?.OwnedClosed,
@@ -220,6 +259,12 @@ internal static class ClaudeFileSchemaQualification
         await using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         return Convert.ToHexString(await SHA256.HashDataAsync(input));
     }
+    private static string FailureKind(Exception error) => error switch
+    {
+        InvalidDataException => "invalid-data", IOException => "io", UnauthorizedAccessException => "access",
+        OperationCanceledException => "cancelled", TimeoutException => "timeout", MindStoreException => "store",
+        Neo4j.Driver.Neo4jException => "driver", _ => "other"
+    };
     private static InvalidDataException Invalid() => new("claude_schema_qualification_unconfirmed");
     private sealed class QuietOutput : ITestOutputHelper
     { public void WriteLine(string message) { } public void WriteLine(string format, params object[] args) { } }

@@ -175,6 +175,63 @@ public sealed partial class ClaudeFileSchemaTests(ITestOutputHelper output)
             Assert.Equal(JsonValueKind.Null, facts.GetProperty("Outcome").ValueKind);
             Assert.False(File.Exists(Path.Combine(run, CliBridgeProtocol.StartFile)));
         }
+        if (matchingRelease)
+        {
+            Assert.True(facts.TryGetProperty("FirstFailure", out var first), "Qualification must report nullable fixed first-failure metadata.");
+            Assert.Equal(JsonValueKind.Null, first.ValueKind);
+        }
+        else AssertFixedQualificationFailure(facts, "await-prepared-release", "invalid-data");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PostReleaseBaselineTamperReportsTheOriginalGuardBeforeAndDespiteFixtureCleanup(bool cleanupFault)
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3)); var ct = deadline.Token;
+        var root = Path.Combine(Path.GetTempPath(), "schema-preparation-diagnostic", Guid.NewGuid().ToString("N"));
+        using var text = new StringWriter();
+        var exit = await ClaudeFileSchemaQualification.RunControlledAsync(root, text, ct,
+            failAfterFixtureCleanup: cleanupFault, tamperPreparedBaseline: true);
+        using var status = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(root, "schema-status.json"), ct));
+        var facts = status.RootElement;
+        using var manifest = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(root, "prepared-manifest.json"), ct));
+        using var consumed = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(root, "release-consumed.json"), ct));
+        Assert.Equal(await ClaudeFileSchemaQualification.FileHashAsync(Path.Combine(root, "prepared-manifest.json")),
+            consumed.RootElement.GetProperty("ManifestSHA256").GetString());
+        Assert.NotEqual(manifest.RootElement.GetProperty("BaselineSHA256").GetString(),
+            await ClaudeFileSchemaQualification.FileHashAsync(Path.Combine(root, "checkout", "baseline.txt")));
+        Assert.Equal(1, exit); Assert.True(facts.GetProperty("Prepared").GetBoolean());
+        Assert.False(facts.GetProperty("Released").GetBoolean()); Assert.False(facts.GetProperty("Qualified").GetBoolean());
+        Assert.False(facts.GetProperty("InstalledSchemaPrerequisitePassed").GetBoolean()); Assert.False(facts.GetProperty("ProductionNativeMode").GetBoolean());
+        Assert.False(facts.GetProperty("StartRecorded").GetBoolean()); Assert.False(facts.GetProperty("EndRecorded").GetBoolean());
+        foreach (var field in new[] { "Outcome", "ChildClosed", "PipesDrained", "BridgeOwnedClosed", "KnownFileProofs" })
+            Assert.Equal(JsonValueKind.Null, facts.GetProperty(field).ValueKind);
+        Assert.Equal(-1, facts.GetProperty("DomainFileWritten").GetInt32()); // Publication proof was not reached; do not invent a measured zero.
+        var run = facts.GetProperty("RunDirectory").GetString()!;
+        Assert.False(File.Exists(Path.Combine(run, CliBridgeProtocol.StartFile)));
+        Assert.False(File.Exists(Path.Combine(run, "stdout.jsonl"))); Assert.False(File.Exists(Path.Combine(run, "stderr.raw")));
+        Assert.False(File.Exists(Path.Combine(root, "schema.json"))); // Collector/native owner was never constructed.
+        Assert.Empty(Directory.EnumerateFileSystemEntries(Path.Combine(run, "file-capture", "boundaries")));
+        var witnessPath = Path.Combine(root, "post-cleanup-fault-witness.json");
+        Assert.Equal(cleanupFault, File.Exists(witnessPath));
+        if (cleanupFault)
+        {
+            using var witness = JsonDocument.Parse(await File.ReadAllBytesAsync(witnessPath, ct));
+            Assert.True(witness.RootElement.GetProperty("ActualHostStoreAndRelateCleanupCompleted").GetBoolean());
+            Assert.True(witness.RootElement.GetProperty("InjectedAfterOriginalJoins").GetBoolean());
+        }
+        Assert.DoesNotContain("schema-diagnostic-qualified", text.ToString(), StringComparison.Ordinal);
+        // This is a diagnostic-loss regression over a real existing guard, not evidence of M4's cause.
+        AssertFixedQualificationFailure(facts, "revalidate-baseline", "invalid-data");
+    }
+
+    private static void AssertFixedQualificationFailure(JsonElement facts, string stage, string kind)
+    {
+        Assert.True(facts.TryGetProperty("FirstFailure", out var first), "Qualification lost its first fixed failure stage/kind.");
+        Assert.Equal(JsonValueKind.Object, first.ValueKind);
+        Assert.Equal(new[] { "Kind", "Stage" }, first.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(stage, first.GetProperty("Stage").GetString()); Assert.Equal(kind, first.GetProperty("Kind").GetString());
     }
 
     [Fact]
