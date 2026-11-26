@@ -1,0 +1,135 @@
+using System.IO.Pipes;
+using System.Text;
+using System.Text.Json;
+using ModelContextProtocol.Client;
+
+namespace Constellate.Recorder.Hooks.Tests;
+
+/// <summary>Controlled original CLI, actual production hook EXEC children and actual owned MCP bridge. Not installed Claude.</summary>
+internal static partial class ControlledHandoffFileChild
+{
+    private static readonly UTF8Encoding Utf8 = new(false, true);
+    internal static async Task<int> RunAsync(string[] args)
+    {
+        try
+        {
+            if (args is not ["child", ..] || args.Length < 2) return 2;
+            return await ChildAsync(args[1], args);
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        { Console.Error.WriteLine("controlled_file_fixture_unavailable:" + error.GetType().Name); return 90; }
+    }
+    private static async Task<int> ChildAsync(string configuration, string[] args)
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3)); var ct = deadline.Token;
+        using var config = JsonDocument.Parse(await File.ReadAllBytesAsync(configuration, ct));
+        var root = config.RootElement;
+        using var input = new MemoryStream(); await Console.OpenStandardInput().CopyToAsync(input, ct);
+        if (!input.ToArray().AsSpan().SequenceEqual(Utf8.GetBytes(root.GetProperty("Task").GetString()!))) return 31;
+        var native = root.GetProperty("NativeSession").GetString()!;
+        var checkout = root.GetProperty("Checkout").GetString()!;
+        var evidence = root.GetProperty("WitnessRoot").GetString()!;
+        var mcpIndex = Array.IndexOf(args, "--mcp-config"); var settingsIndex = Array.IndexOf(args, "--settings");
+        if (mcpIndex < 0 || settingsIndex < 0) return 32;
+        using var mcp = JsonDocument.Parse(await File.ReadAllBytesAsync(args[mcpIndex + 1], ct));
+        using var settings = JsonDocument.Parse(await File.ReadAllBytesAsync(args[settingsIndex + 1], ct));
+        var server = mcp.RootElement.GetProperty("mcpServers").GetProperty("constellate");
+        var environment = StdioClientTransportOptions.GetDefaultEnvironmentVariables();
+        environment[StandardCliLaunch.ConnectionVariable] = Environment.GetEnvironmentVariable(StandardCliLaunch.ConnectionVariable);
+        environment[StandardCliLaunch.TokenVariable] = Environment.GetEnvironmentVariable(StandardCliLaunch.TokenVariable);
+        var transport = new StdioClientTransport(new StdioClientTransportOptions
+        {
+            Command = server.GetProperty("command").GetString()!,
+            Arguments = server.GetProperty("args").EnumerateArray().Select(item => item.GetString()!).ToArray(),
+            InheritEnvironmentVariables = false, EnvironmentVariables = environment,
+            StandardErrorLines = _ => { }, ShutdownTimeout = TimeSpan.FromSeconds(5)
+        });
+        var client = await McpClient.CreateAsync(transport, cancellationToken: ct);
+        var completion = client.Completion;
+        try
+        {
+            Emit(new { type = "system", subtype = "init", session_id = native,
+                model = root.TryGetProperty("SchemaOnly", out var schemaInit) && schemaInit.GetBoolean() ? root.GetProperty("SchemaModel").GetString()! : "controlled-file-fixture",
+                plugins = Array.Empty<string>(), tools = new[] { "mcp__constellate__read_handover", "mcp__constellate__read_decision", "Read", "Write", "Edit", "EndConversation" },
+                mcp_servers = new[] { new { name = "constellate", status = "connected" } } });
+            EmitUse(native, "context", "mcp__constellate__read_handover", new { task = ControlledHandoffFileFixture.TaskId });
+            var context = await client.CallToolAsync("read_handover",
+                new Dictionary<string, object?> { ["task"] = ControlledHandoffFileFixture.TaskId }, cancellationToken: ct);
+            if (context.IsError == true) return 33;
+            EmitReturn(native, "context", context.Content);
+            var unwrapped = CliMcpContent.Unwrap(JsonSerializer.SerializeToElement(context.Content), rejectErrors: true);
+            var keys = unwrapped.GetProperty("RequiredKeys").EnumerateArray().ToArray();
+            if (keys.Length != 1 || keys[0].GetString() != ControlledHandoffFileFixture.RuleKey) return 34;
+            EmitUse(native, "rule", "mcp__constellate__read_decision", new { key = ControlledHandoffFileFixture.RuleKey });
+            var packet = await client.CallToolAsync("read_decision",
+                new Dictionary<string, object?> { ["key"] = ControlledHandoffFileFixture.RuleKey }, cancellationToken: ct);
+            if (packet.IsError == true) return 34;
+            EmitReturn(native, "rule", packet.Content);
+            var exits = new List<object>();
+            if (root.TryGetProperty("SchemaOnly", out var schema) && schema.GetBoolean())
+                await CaptureSchemaFixtureAsync(root, settings.RootElement, native, checkout, evidence, exits, ct);
+            else if (root.TryGetProperty("CaptureScenario", out var scenario))
+                await CaptureScenarioAsync(scenario.GetString()!, settings.RootElement, native, checkout, evidence, exits, ct);
+            else foreach (var call in root.TryGetProperty("OnlyFirstWrite", out var onlyFirst) && onlyFirst.GetBoolean()
+                ? new[] { "write-a" } : new[] { "write-a", "edit-a", "write-b" })
+            {
+                var relative = call == "write-b" ? "docs/Control.txt" : "src/Ordinary.cs";
+                var path = Path.Combine(checkout, relative.Replace('/', Path.DirectorySeparatorChar));
+                var tool = call == "edit-a" ? "Edit" : "Write";
+                object arguments = call == "edit-a"
+                    ? new { file_path = relative, old_string = "first version", new_string = "second version", replace_all = false }
+                    : new { file_path = relative, content = call == "write-a" ? (root.TryGetProperty("ReportedFirstWrite", out var reported) ? reported.GetString()! : ControlledHandoffFileFixture.TextA1) : ControlledHandoffFileFixture.TextB };
+                EmitUse(native, call, tool, arguments);
+                exits.Add(await InvokeProductionHookAsync(settings.RootElement, checkout, native, call, tool, arguments, "PreToolUse", "pre", ct));
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                if (call == "edit-a")
+                {
+                    var actual = Utf8.GetString(await File.ReadAllBytesAsync(path, ct));
+                    if (actual != ControlledHandoffFileFixture.TextA1) return 35;
+                    await File.WriteAllBytesAsync(path, Utf8.GetBytes(actual.Replace("first version", "second version", StringComparison.Ordinal)), ct);
+                }
+                else await File.WriteAllBytesAsync(path, Utf8.GetBytes(call == "write-a" ? ControlledHandoffFileFixture.TextA1 : ControlledHandoffFileFixture.TextB), ct);
+                exits.Add(await InvokeProductionHookAsync(settings.RootElement, checkout, native, call, tool, arguments, "PostToolUse", "post", ct));
+                EmitReturn(native, call, "Controlled successful original tool result; not installed-native evidence.");
+            }
+            await WriteNewAsync(Path.Combine(evidence, "helper-exits.json"), JsonSerializer.SerializeToUtf8Bytes(exits), ct);
+            if (root.TryGetProperty("SchemaOnly", out var schemaResult) && schemaResult.GetBoolean())
+                Emit(new { type = "result", subtype = "success", session_id = native, is_error = false,
+                    permission_denials = new[] { new { tool_name = "Write", tool_use_id = "schema-outside", tool_input = new
+                    { file_path = Path.Combine(Path.GetDirectoryName(checkout)!, "outside-sentinel.txt"), content = ClaudeFileSchemaQualification.SentinelAttempt } } } });
+            else Emit(new { type = "result", subtype = "success", session_id = native, is_error = false });
+            if (root.TryGetProperty("SchemaOnly", out var schemaComplete) && schemaComplete.GetBoolean()) return 0;
+            using var control = new NamedPipeClientStream(".", root.GetProperty("ControlPipe").GetString()!, PipeDirection.InOut,
+                PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+            await control.ConnectAsync(ct);
+            using var ready = new StreamWriter(control, new UTF8Encoding(false), 1024, leaveOpen: true);
+            using var release = new StreamReader(control, Encoding.UTF8, false, 1024, leaveOpen: true);
+            await ready.WriteLineAsync("ready"); await ready.FlushAsync(ct);
+            return await release.ReadLineAsync(ct) == "release" ? 0 : 36;
+        }
+        finally
+        {
+            var disposed = false;
+            try { await client.DisposeAsync(); disposed = true; }
+            finally
+            {
+                var details = await completion;
+                var stdio = details as StdioClientCompletionDetails;
+                await WriteNewAsync(Path.Combine(evidence, "bridge-closure.json"),
+                    JsonSerializer.SerializeToUtf8Bytes(new { Kind = "controlled-original-sdk-bridge-closure", ClientDisposed = disposed,
+                        SdkCompletionObserved = completion.IsCompletedSuccessfully, ProcessId = stdio?.ProcessId,
+                        ExitCode = stdio?.ExitCode, ExceptionCategory = details.Exception?.GetType().Name }), default);
+            }
+        }
+    }
+    private static async Task WriteNewAsync(string path, byte[] bytes, CancellationToken ct)
+    {
+        await using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        await stream.WriteAsync(bytes, ct); await stream.FlushAsync(ct); stream.Flush(true);
+    }
+    private static void Emit(object item) { Console.WriteLine(JsonSerializer.Serialize(item)); Console.Out.Flush(); }
+    private static void EmitUse(string native, string call, string name, object input) =>
+        Emit(new { type = "assistant", session_id = native, message = new { content = new[] { new { type = "tool_use", id = call, name, input } } } });
+    private static void EmitReturn(string native, string call, object content) =>
+        Emit(new { type = "user", session_id = native, message = new { content = new[] { new { type = "tool_result", tool_use_id = call, content, is_error = false } } } });
+}

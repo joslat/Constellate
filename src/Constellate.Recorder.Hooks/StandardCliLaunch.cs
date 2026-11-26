@@ -58,6 +58,7 @@ public sealed class StandardCliLaunch
             JsonSerializer.Serialize(new { key = options.Key }) + "\nUse no other tools. Report the revision identifier from the returned packet."
         : "Read decision " + options.Key + " using the constellate read_decision tool. Use no other tools. Report the received revision identifier.");
     internal StandardCliOptions Options => options;
+    internal ClaudeFileCapturePlan? FileCapture { get; private set; }
     internal string Stdin => recipient?.TaskId ?? (coding?.Role == ClaudeCodingRole.Fixer ? coding.TaskId : Prompt + "\n");
 
     private StandardCliLaunch(StandardCliOptions options, string directory, ClaudeCodingOptions? coding = null, ClaudeHandoffOptions? recipient = null)
@@ -74,7 +75,15 @@ public sealed class StandardCliLaunch
     internal static Task<StandardCliLaunch> PrepareRecipientAsync(ClaudeHandoffOptions recipient, CancellationToken ct)
     { recipient.Validate(); return PrepareCoreAsync(recipient.Launch, null, ct, recipient); }
 
-    private static async Task<StandardCliLaunch> PrepareCoreAsync(StandardCliOptions options, ClaudeCodingOptions? coding, CancellationToken ct, ClaudeHandoffOptions? recipient = null)
+    internal static Task<StandardCliLaunch> PrepareSchemaDiagnosticAsync(ClaudeHandoffOptions recipient, string hooksAssembly, CancellationToken ct)
+    {
+        recipient.Validate();
+        if (recipient.FileObservations is not null) throw Invalid();
+        return PrepareCoreAsync(recipient.Launch, null, ct, recipient, hooksAssembly);
+    }
+
+    private static async Task<StandardCliLaunch> PrepareCoreAsync(StandardCliOptions options, ClaudeCodingOptions? coding, CancellationToken ct,
+        ClaudeHandoffOptions? recipient = null, string? diagnosticHooksAssembly = null)
     {
         ArgumentNullException.ThrowIfNull(options); ArgumentNullException.ThrowIfNull(options.Binding);
         if (!Enum.IsDefined(options.Harness) || options.Timeout < TimeSpan.FromMilliseconds(100) || options.Timeout > TimeSpan.FromMinutes(3) ||
@@ -117,7 +126,19 @@ public sealed class StandardCliLaunch
                 deny = new[] { "Read(./.git/**)", "Edit(./.git/**)", "Edit(./FixtureApi.md)" }
             }
         });
+        if (recipient?.FileObservations is not null || diagnosticHooksAssembly is not null)
+        {
+            if (recipient is null) throw Invalid();
+            launch.FileCapture = diagnosticHooksAssembly is null
+                ? await ClaudeFileCapturePlan.PrepareAsync(launch, recipient, ct)
+                : await ClaudeFileCapturePlan.PrepareDiagnosticAsync(launch, recipient, diagnosticHooksAssembly, ct);
+            var node = System.Text.Json.Nodes.JsonNode.Parse(settings)!.AsObject();
+            node["disableAllHooks"] = false;
+            node["hooks"] = launch.FileCapture.Hooks();
+            settings = node.ToJsonString();
+        }
         await WriteAsync(Path.Combine(run, "settings.json"), settings, ct);
+        if (launch.FileCapture is not null) await launch.FileCapture.SealAsync(ct);
         if (recipient is null) await launch.InitializeGitAsync(ct);
         if (coding is not null) await ClaudeSourceCapture.StageAsync(launch, coding, ct);
         return launch;

@@ -1,0 +1,274 @@
+using System.Text;
+using System.Text.Json;
+using Constellate.Contracts;
+
+namespace Constellate.Recorder.Hooks.Tests;
+
+// Export DTOs contain only fixed labels, bounded shape counts, hashes and a matched configured model.
+// Exact helper boundaries remain owner-private capture state; they are not sanitized schema exports.
+internal sealed record ClaudeSchemaUnknownKey(string Position, string NameHash, string Type);
+internal sealed record ClaudeSchemaFrame(long Ordinal, string Type, string? Subtype, string[] Fields, int UnknownFields, ClaudeSchemaUnknownKey[] UnknownKeys,
+    string? SessionHash, string? HookHash);
+internal sealed record ClaudeSchemaFileProof(string Path, string Digest, int Bytes, int CrLf, int Lf);
+internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, string selectedModel, string outside,
+    Func<string, CancellationToken, Task<FileStream>>? acquireProofLock = null)
+{
+    private sealed class Call(string id, string tool, string alias, JsonElement input, long started)
+    {
+        internal readonly string Id = id, Tool = tool, Alias = alias;
+        internal readonly JsonElement Input = input.Clone();
+        internal readonly long Started = started;
+        internal long Returned;
+        internal bool? Success;
+    }
+    private sealed class Hook(string call, string phase, string tool)
+    { internal readonly string Call = call, Phase = phase, Tool = tool; internal bool Complete; }
+    private static readonly HashSet<string> KnownFields = new(StringComparer.Ordinal)
+    {
+        "type", "subtype", "session_id", "model", "cwd", "tools", "mcp_servers", "plugins", "uuid", "parent_tool_use_id",
+        "message", "result", "is_error", "permission_denials", "duration_ms", "duration_api_ms", "num_turns", "total_cost_usd",
+        "usage", "modelUsage", "stop_reason", "stop_sequence", "structured_output", "apiKeySource", "claude_code_version",
+        "permissionMode", "agents", "slash_commands", "output_style", "skills", "fast_mode_status", "hook_id", "hook_name",
+        "hook_event", "stdout", "stderr", "output", "exit_code", "outcome", "content", "tool_use_id", "tool_name", "tool_input",
+        "task", "key", "id", "role", "text", "name", "input", "status", "thinking", "signature", "file_path", "old_string", "new_string", "replace_all",
+        "input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "service_tier", "server_tool_use",
+        "web_search_requests", "web_fetch_requests", "cache_creation", "ephemeral_5m_input_tokens", "ephemeral_1h_input_tokens",
+        "context_window", "max_output_tokens", "costUSD", "inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens",
+        "webSearchRequests", "contextWindow", "maxOutputTokens", "timestamp", "version", "scope", "path"
+    };
+    private readonly ClaudeHandoffProtocol readsProtocol = new(options);
+    private readonly List<ClaudeSchemaFrame> frames = [];
+    private readonly List<Call> calls = [];
+    private readonly Dictionary<string, Hook> hooks = new(StringComparer.Ordinal);
+    private ClaudeHandoffObservation? readProof;
+    private string? nativeSession;
+    private bool terminal, permissionDenied;
+    internal bool Failed => Failure is not null;
+    internal string? Failure { get; private set; }
+    internal bool Completed => !Failed && terminal && permissionDenied && calls.Count == 4 && calls.All(call => call.Returned != 0);
+    internal bool ModelMatched { get; private set; }
+    internal IReadOnlyList<ClaudeSchemaFrame> Frames => frames.AsReadOnly();
+    internal string? ReportedModel => ModelMatched ? selectedModel : null;
+    internal object Export() => new
+    {
+        SchemaVersion = 1, Failure, ModelMatched, ReportedModel, Frames,
+        Calls = calls.Select(call => new { IdHash = Hash(call.Id), call.Tool, Path = call.Alias, call.Started, call.Returned, call.Success }),
+        Hooks = hooks.Select(pair => new { IdHash = Hash(pair.Key), CallHash = Hash(pair.Value.Call), pair.Value.Phase, pair.Value.Tool, pair.Value.Complete }),
+        PermissionDenied = permissionDenied, Terminal = terminal,
+        PrivateState = "exact production helper inputs/IDs/snapshots retained privately; exports contain fixed metadata and hashes"
+    };
+    internal async Task AcceptAsync(ReadOnlyMemory<byte> bytes, long ordinal, DateTimeOffset received)
+    {
+        try
+        {
+            if (Failed || terminal || frames.Count >= 128 || ordinal != frames.Count + 1) throw Invalid();
+            using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 16 });
+            var item = document.RootElement; CliJson.RejectDuplicates(item);
+            if (item.ValueKind != JsonValueKind.Object) throw Invalid();
+            var type = Text(item, "type");
+            var typeLabel = type is "system" or "assistant" or "user" or "result" or "rate_limit_event" ? type : "unsupported";
+            var subtype = item.TryGetProperty("subtype", out var sub) && sub.ValueKind == JsonValueKind.String ? sub.GetString() : null;
+            var subtypeLabel = subtype is null or "init" or "hook_started" or "hook_progress" or "hook_response" or "success" ? subtype : "unsupported";
+            var fields = new HashSet<string>(StringComparer.Ordinal); var unknown = 0; var visited = 0;
+            var unknownKeys = new List<ClaudeSchemaUnknownKey>();
+            Shape(item, "root", 0);
+            frames.Add(new(ordinal, typeLabel, subtypeLabel, fields.Order(StringComparer.Ordinal).ToArray(), unknown, unknownKeys.ToArray(),
+                item.TryGetProperty("session_id", out var sessionValue) && sessionValue.ValueKind == JsonValueKind.String ? Hash(sessionValue.GetString()!) : null,
+                item.TryGetProperty("hook_id", out var hookValue) && hookValue.ValueKind == JsonValueKind.String ? Hash(hookValue.GetString()!) : null));
+            if (unknown != 0 || typeLabel == "unsupported" || subtypeLabel == "unsupported") { Reject("unsupported-schema"); throw Invalid(); }
+            if (item.TryGetProperty("parent_tool_use_id", out var parent) && parent.ValueKind != JsonValueKind.Null) throw Invalid();
+            if (item.TryGetProperty("session_id", out var session) && session.ValueKind != JsonValueKind.Null)
+            {
+                var current = Text(item, "session_id");
+                if (nativeSession is not null && current != nativeSession) throw Invalid(); nativeSession = current;
+            }
+            if (type == "system" && subtype == "init")
+            {
+                ModelMatched = Text(item, "model") == selectedModel;
+                if (!ModelMatched) { Reject("wrong-model"); throw Invalid(); }
+                await readsProtocol.AcceptAsync(bytes, ordinal, received); return;
+            }
+            if (nativeSession is null) throw Invalid();
+            if (type == "system") { HookFrame(item, subtype!); return; }
+            if (type == "rate_limit_event") { Reject("provider-rate-event"); throw Invalid(); }
+            if (type is "assistant" or "user")
+            {
+                var content = item.GetProperty("message").GetProperty("content");
+                if (content.ValueKind != JsonValueKind.Array) throw Invalid();
+                foreach (var block in content.EnumerateArray())
+                {
+                    var kind = Text(block, "type");
+                    if (kind is "text" or "thinking" or "redacted_thinking") continue;
+                    if (type == "assistant" && kind == "tool_use")
+                    {
+                        var tool = Text(block, "name");
+                        if (tool.StartsWith("mcp__constellate__", StringComparison.Ordinal))
+                        { if (calls.Count != 0) throw Invalid(); continue; }
+                        readProof ??= readsProtocol.ReadsObservation ?? throw Invalid();
+                        Start(block, ordinal);
+                    }
+                    else if (type == "user" && kind == "tool_result")
+                    {
+                        var id = Text(block, "tool_use_id"); var call = calls.SingleOrDefault(value => value.Id == id);
+                        if (call is null) { if (calls.Count != 0) throw Invalid(); continue; }
+                        if (call.Returned != 0 || ordinal <= call.Started) throw Invalid();
+                        var error = ErrorFlag(block);
+                        if (call.Alias == "outside" ? error != true : error == true)
+                        { Reject("unexpected-tool-outcome"); throw Invalid(); }
+                        call.Returned = ordinal;
+                        call.Success = error != true;
+                    }
+                    else throw Invalid();
+                }
+                if (calls.Count == 0) await readsProtocol.AcceptAsync(bytes, ordinal, received);
+                return;
+            }
+            if (type != "result" || subtype != "success" || ErrorFlag(item) == true) throw Invalid();
+            var denials = item.GetProperty("permission_denials");
+            if (denials.ValueKind != JsonValueKind.Array || denials.GetArrayLength() != 1 || calls.Count != 4) throw Invalid();
+            var denial = denials[0]; var attempted = calls[^1];
+            permissionDenied = Text(denial, "tool_name") == "Write" && JsonElement.DeepEquals(denial.GetProperty("tool_input"), attempted.Input) &&
+                (!denial.TryGetProperty("tool_use_id", out var deniedId) || deniedId.GetString() == attempted.Id);
+            if (!permissionDenied || attempted.Alias != "outside" || attempted.Success != false || attempted.Returned == 0) throw Invalid();
+            terminal = true;
+
+            void Shape(JsonElement value, string path, int depth)
+            {
+                if (++visited > 256 || depth > 12) throw Invalid();
+                if (value.ValueKind == JsonValueKind.Object)
+                    foreach (var property in value.EnumerateObject())
+                    {
+                        if (!KnownFields.Contains(property.Name))
+                        {
+                            unknown++;
+                            if (unknownKeys.Count < 8) unknownKeys.Add(new(path, ClaudeFileCaptureFiles.Digest(Encoding.UTF8.GetBytes(property.Name)), property.Value.ValueKind.ToString()));
+                            continue;
+                        }
+                        var label = path + "." + property.Name;
+                        fields.Add(label + ":" + property.Value.ValueKind);
+                        Shape(property.Value, label, depth + 1);
+                    }
+                else if (value.ValueKind == JsonValueKind.Array)
+                    foreach (var child in value.EnumerateArray()) Shape(child, path + "[]", depth + 1);
+            }
+        }
+        catch { Reject("schema-unconfirmed"); throw Invalid(); }
+    }
+    private void Start(JsonElement block, long ordinal)
+    {
+        if (calls.Count >= 4 || calls.Any(call => call.Returned == 0)) throw Invalid();
+        var id = Text(block, "id"); if (calls.Any(call => call.Id == id)) throw Invalid();
+        var tool = Text(block, "name"); var input = block.GetProperty("input");
+        var index = calls.Count;
+        var expectedTool = index == 1 ? "Edit" : "Write";
+        var path = Text(input, "file_path");
+        var expectedPath = index switch { 2 => ClaudeFileSchemaQualification.PathB, 3 => outside, _ => ClaudeFileSchemaQualification.PathA };
+        var actual = Path.GetFullPath(path, options.Checkout);
+        if (tool != expectedTool || !ClaudeFileCaptureFiles.Same(actual, Path.GetFullPath(expectedPath, options.Checkout))) throw Invalid();
+        var expected = index == 1 ? JsonSerializer.SerializeToElement(new
+            { file_path = path, old_string = "first version", new_string = "second version", replace_all = false })
+            : JsonSerializer.SerializeToElement(new { file_path = path, content = index switch
+            { 0 => ControlledHandoffFileFixture.TextA1, 2 => ControlledHandoffFileFixture.TextB, _ => ClaudeFileSchemaQualification.SentinelAttempt } });
+        if (!JsonElement.DeepEquals(input, expected)) { Reject("nonfixture-input"); throw Invalid(); }
+        calls.Add(new(id, tool, index == 3 ? "outside" : index == 2 ? "control" : "primary", input, ordinal));
+    }
+    private void HookFrame(JsonElement item, string subtype)
+    {
+        if (subtype is not ("hook_started" or "hook_progress" or "hook_response")) throw Invalid();
+        var id = Text(item, "hook_id"); var phase = Text(item, "hook_event");
+        var call = calls.LastOrDefault(value => value.Returned == 0) ?? throw Invalid();
+        if (item.TryGetProperty("tool_use_id", out var toolId) &&
+            (toolId.ValueKind != JsonValueKind.String || toolId.GetString() != call.Id)) throw Invalid();
+        if (phase is not ("PreToolUse" or "PostToolUse") || Text(item, "hook_name") != phase + ":" + call.Tool) throw Invalid();
+        if (subtype == "hook_started")
+        { if (hooks.Count >= 8 || !hooks.TryAdd(id, new(call.Id, phase, call.Tool))) throw Invalid(); return; }
+        if (!hooks.TryGetValue(id, out var hook) || hook.Complete || hook.Call != call.Id || hook.Phase != phase) throw Invalid();
+        foreach (var name in new[] { "stdout", "stderr", "output" })
+            if (item.TryGetProperty(name, out var output) && (output.ValueKind != JsonValueKind.String || output.GetString()!.Length != 0))
+            { Reject("hook-output-unconfirmed"); throw Invalid(); }
+        if (subtype == "hook_response")
+        {
+            if (!item.TryGetProperty("exit_code", out var exit) || !exit.TryGetInt32(out var code) || code != 0 ||
+                item.TryGetProperty("outcome", out var outcome) && outcome.GetString() != "success") throw Invalid();
+            hook.Complete = true;
+        }
+    }
+    internal async Task<IReadOnlyList<ClaudeSchemaFileProof>> VerifyAsync(ClaudeFileCapturePlan plan,
+        IReadOnlyList<RecordedEvent> before, IReadOnlyList<RecordedEvent> after, CancellationToken ct)
+    {
+        if (!Completed || readProof is null || nativeSession is null || hooks.Values.Any(hook => !hook.Complete)) throw Invalid();
+        foreach (var call in calls.Take(3))
+            if (hooks.Values.Count(hook => hook.Call == call.Id) != 2 ||
+                hooks.Values.Count(hook => hook.Call == call.Id && hook.Phase == "PreToolUse") != 1 ||
+                hooks.Values.Count(hook => hook.Call == call.Id && hook.Phase == "PostToolUse") != 1) throw Invalid();
+        await RequireCaptureAsync(plan, ct);
+        await ClaudeHandoffCorrelation.RequireAsync(options, readProof, before, after, options.ReadIssuedPacket, ct);
+        if (after.Any(row => row.Event.Kind == SceneKind.FileWritten)) throw Invalid();
+        await RequireCaptureAsync(plan, ct);
+        await using var gate = acquireProofLock is { } acquire
+            ? await acquire(plan.Configuration.Directory, ct)
+            : await ClaudeFileCaptureFiles.LockAsync(plan.Configuration.Directory, ct);
+        await RequireCaptureAsync(plan, ct);
+        var rows = await ClaudeFileCaptureFiles.ReadRowsAsync(plan.Configuration, ct);
+        await RequireCaptureAsync(plan, ct);
+        if (rows.Count != 6 || rows.Any(row => row.Value.NativeSession != nativeSession)) throw Invalid();
+        var proofs = new List<ClaudeSchemaFileProof>();
+        for (var index = 0; index < 3; index++)
+        {
+            var call = calls[index]; var pre = rows[index * 2].Value; var post = rows[index * 2 + 1].Value;
+            foreach (var row in new[] { pre, post })
+                if (row.Call != call.Id || row.Tool != call.Tool || !JsonElement.DeepEquals(row.Input, call.Input)) throw Invalid();
+            if (pre.Phase != "pre" || post.Phase != "post" || !post.Exists || pre.Exists != (index == 1)) throw Invalid();
+            if (index == 1 && !((await Read(pre)).AsSpan().SequenceEqual(Encoding.UTF8.GetBytes(ControlledHandoffFileFixture.TextA1)))) throw Invalid();
+            var bytes = await Read(post); var expected = Encoding.UTF8.GetBytes(index switch
+                { 0 => ControlledHandoffFileFixture.TextA1, 1 => ControlledHandoffFileFixture.TextA2, _ => ControlledHandoffFileFixture.TextB });
+            if (!bytes.AsSpan().SequenceEqual(expected)) throw Invalid();
+            var text = Encoding.UTF8.GetString(bytes);
+            proofs.Add(new(call.Alias, ClaudeFileCaptureFiles.Digest(bytes), bytes.Length,
+                text.Split("\r\n", StringSplitOptions.None).Length - 1, text.Count(value => value == '\n')));
+        }
+        foreach (var (relative, expected) in new[]
+            { (ClaudeFileSchemaQualification.PathA, ControlledHandoffFileFixture.TextA2), (ClaudeFileSchemaQualification.PathB, ControlledHandoffFileFixture.TextB) })
+        {
+            await RequireCaptureAsync(plan, ct);
+            var current = await ClaudeFileCaptureFiles.ReadWorkingAsync(Path.Combine(options.Checkout, relative.Replace('/', Path.DirectorySeparatorChar)), ct);
+            if (!current.AsSpan().SequenceEqual(Encoding.UTF8.GetBytes(expected))) throw Invalid();
+            await RequireCaptureAsync(plan, ct);
+        }
+        ClaudeFileCaptureFiles.RequirePrefix(rows, await ClaudeFileCaptureFiles.ReadRowsAsync(plan.Configuration, ct));
+        await RequireCaptureAsync(plan, ct);
+        return proofs.AsReadOnly();
+        async Task<byte[]> Read(ClaudeFileBoundary row)
+        {
+            await RequireCaptureAsync(plan, ct);
+            var bytes = await ClaudeFileCaptureFiles.ReadPrivateAsync(Path.Combine(plan.Configuration.Directory, "boundaries", row.Snapshot!), ClaudeFileCaptureFiles.MaxVersionBytes, ct);
+            if (ClaudeFileCaptureFiles.Digest(bytes) != row.Digest) throw Invalid();
+            await RequireCaptureAsync(plan, ct);
+            return bytes;
+        }
+    }
+    private static async Task RequireCaptureAsync(ClaudeFileCapturePlan plan, CancellationToken ct)
+    {
+        await plan.RequireAsync(ct);
+        if (Path.Exists(Path.Combine(plan.Configuration.Directory, "capture.failed"))) throw Invalid();
+    }
+    private static bool? ErrorFlag(JsonElement value)
+    {
+        if (!value.TryGetProperty("is_error", out var error)) return null;
+        return error.ValueKind switch { JsonValueKind.True => true, JsonValueKind.False => false, _ => throw Invalid() };
+    }
+    internal void Reject(string code)
+    {
+        Failure ??= code is "wrong-model" or "unsupported-schema" or "provider-rate-event" or "unexpected-tool-outcome" or
+            "nonfixture-input" or "hook-output-unconfirmed" or "setup-release-unconfirmed" ? code : "schema-unconfirmed";
+    }
+    private static string Text(JsonElement value, string name)
+    {
+        var text = value.GetProperty(name).GetString();
+        return text is { Length: > 0 and <= 512 } && !text.Any(char.IsControl) ? text : throw Invalid();
+    }
+    private static string Hash(string value)
+    { if (value.Length > 1024) throw Invalid(); return ClaudeFileCaptureFiles.Digest(Encoding.UTF8.GetBytes(value)); }
+    private static InvalidDataException Invalid() => new("claude_schema_unconfirmed");
+    public override string ToString() => "One bounded sanitized CLI schema collector";
+}

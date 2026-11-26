@@ -21,6 +21,8 @@ public sealed class ClaudeHandoffOptions(string executable, string dotnetExecuta
     internal Func<CancellationToken, Task<IReadOnlyList<RecordedEvent>>> ReadCanonical { get; } = readCanonical;
     internal Func<string, CancellationToken, Task<Packet>> ReadIssuedPacket { get; } = readIssuedPacket;
     public bool AllowFileTools { get; init; }
+    // Trusted owner opt-in. No hook receives this callback or ledger authority.
+    [JsonIgnore] public ClaudeHandoffFileObservationOptions? FileObservations { get; init; }
     public TimeSpan Timeout { get; init; } = TimeSpan.FromMinutes(2);
     public int CaptureByteLimit { get; init; } = 1_048_576;
     [JsonIgnore] public ClaudeBitdeerRoute? BitdeerRoute { get; init; }
@@ -43,6 +45,15 @@ public sealed class ClaudeHandoffOptions(string executable, string dotnetExecuta
         if (!Path.IsPathFullyQualified(Checkout) || !Directory.Exists(Checkout) || Binding is null ||
             ObserveStarted is null || ObserveEnded is null || ReadCanonical is null || ReadIssuedPacket is null || ObserveBridge is null)
             throw Invalid();
+        if (FileObservations is { } files)
+        {
+            if (!AllowFileTools || files.ObserveFile is null) throw Invalid();
+            foreach (var path in new[] { privateParent, files.HooksAssembly, dotnetExecutable })
+            {
+                if (!Path.IsPathFullyQualified(path) || path.Any(char.IsControl)) throw Invalid();
+                StandardCliLaunch.RealPath(path); ClaudeFileCaptureFiles.Separate(Checkout, path);
+            }
+        }
         StandardCliLaunch.RealPath(Checkout);
         var request = new SceneEvent(0, "host:handover-validation", DateTimeOffset.UtcNow, Binding.Workspace,
             Handoff.GetProperty("from").GetString(), HarnessId.Copilot, SceneKind.HandoffRequested, Observed.Observed,
