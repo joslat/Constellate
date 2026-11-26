@@ -50,6 +50,7 @@ public sealed class StandardCliLaunch
     private readonly StandardCliOptions options;
     private readonly ClaudeCodingOptions? coding;
     private readonly ClaudeHandoffOptions? recipient;
+    private readonly bool schemaDiagnostic;
     public string Directory { get; }
     public string WorkspaceDirectory { get; }
     internal string Configuration { get; }
@@ -61,8 +62,10 @@ public sealed class StandardCliLaunch
     internal ClaudeFileCapturePlan? FileCapture { get; private set; }
     internal string Stdin => recipient?.TaskId ?? (coding?.Role == ClaudeCodingRole.Fixer ? coding.TaskId : Prompt + "\n");
 
-    private StandardCliLaunch(StandardCliOptions options, string directory, ClaudeCodingOptions? coding = null, ClaudeHandoffOptions? recipient = null)
+    private StandardCliLaunch(StandardCliOptions options, string directory, ClaudeCodingOptions? coding = null,
+        ClaudeHandoffOptions? recipient = null, bool schemaDiagnostic = false)
     {
+        this.schemaDiagnostic = schemaDiagnostic;
         this.options = options; this.coding = coding; this.recipient = recipient; Directory = directory; WorkspaceDirectory = recipient?.Checkout ?? Path.Combine(directory, "workspace");
         Configuration = Path.Combine(directory, "mcp.json");
     }
@@ -100,7 +103,7 @@ public sealed class StandardCliLaunch
         if (!Path.IsPathFullyQualified(options.PrivateParent)) throw Invalid();
         RealPath(options.PrivateParent); System.IO.Directory.CreateDirectory(options.PrivateParent); RealPath(options.PrivateParent);
         var run = Path.Combine(options.PrivateParent, "standard-cli-" + Guid.NewGuid().ToString("N")); CreatePrivate(run);
-        var launch = new StandardCliLaunch(options, run, coding, recipient);
+        var launch = new StandardCliLaunch(options, run, coding, recipient, schemaDiagnostic: diagnosticHooksAssembly is not null);
         if (recipient is null) CreatePrivate(launch.WorkspaceDirectory);
         await WriteAsync(Path.Combine(run, ".gitignore"), "*\n", ct);
         await WriteAsync(Path.Combine(run, "connection.json"), JsonSerializer.Serialize(new
@@ -159,6 +162,7 @@ public sealed class StandardCliLaunch
         {
             if (recipient is not null)
             {
+                if (schemaDiagnostic) Add("--include-hook-events");
                 Add("--print", "--output-format", "stream-json", "--verbose", "--model", "sonnet", "--effort", "low",
                     "--restricted", "--setting-sources", "", "--settings", Path.Combine(Directory, "settings.json"),
                     "--strict-mcp-config", "--mcp-config", Configuration, "--tools", recipient.AllowFileTools ? "Read,Write,Edit" : "", "--allowedTools");

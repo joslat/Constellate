@@ -3,15 +3,16 @@ using System.Text.Json;
 namespace Constellate.Recorder.Hooks.Tests;
 
 internal sealed record ClaudeSdkOriginalCall(string Tool, JsonElement Input);
+internal sealed record ClaudeSdkBuiltinResult(string Tool, string FilePath, string Checkout);
 internal enum ClaudeSdkShapeDisposition { Ordinary, Known, Opaque, Rejected }
 
 // Optional metadata observed in reviewed2.1.331 shapes. It supplies no receipt, permission,
 // billing, delegation or success fact. Every new name is scoped to a frame and structural path.
 internal static class ClaudeSdkMetadataShape
 {
-    private enum Kind { None, String, Boolean, Number, Object, StringArray, ObjectArray, Null, EmptyArray, EmptyObject }
+    private enum Kind { None, String, Boolean, Number, Object, Array, StringOrNull, StringArray, ObjectArray, Null, EmptyArray, EmptyObject }
     internal static ClaudeSdkShapeDisposition Describe(string frame, string path, JsonElement parent, JsonProperty property,
-        string selectedModel, Func<string, ClaudeSdkOriginalCall?> original, out string label)
+        string selectedModel, Func<string, ClaudeSdkOriginalCall?> original, ClaudeSdkBuiltinResult? builtinResult, out string label)
     {
         label = path + "." + property.Name;
         if (path is "root.modelUsage" or "root.model_usage_since_last_result")
@@ -27,11 +28,39 @@ internal static class ClaudeSdkMetadataShape
             return frame == "assistant" && call is not null && property.Value.ValueKind == JsonValueKind.Object &&
                 JsonElement.DeepEquals(property.Value, call.Input) ? ClaudeSdkShapeDisposition.Known : ClaudeSdkShapeDisposition.Rejected;
         }
+        if (path == "root" && property.Name == "tool_use_result" && builtinResult is not null)
+            return frame == "user" && HasBuiltinFields(property.Value, builtinResult.Tool)
+                ? ClaudeSdkShapeDisposition.Known : ClaudeSdkShapeDisposition.Rejected;
         if (path == "root.tool_use_result")
         {
-            // These are SDK duplicate payload leaves, never the original tool_result authority.
-            var kind = property.Name switch { "content" => Kind.String, "structuredContent" or "_meta" => Kind.Object, _ => Kind.None };
-            return frame == "user" && Matches(property.Value, kind) ? ClaudeSdkShapeDisposition.Opaque : ClaudeSdkShapeDisposition.Rejected;
+            // The original message result remains authority. File mirrors are selected only by
+            // that same current result's pending, confined original call, never by wrapper shape.
+            if (builtinResult is not null)
+            {
+                if (frame != "user") return ClaudeSdkShapeDisposition.Rejected;
+                var kind = property.Name switch
+                {
+                    "filePath" => Kind.String,
+                    "originalFile" => Kind.StringOrNull,
+                    "structuredPatch" => Kind.Array,
+                    "gitDiff" => Kind.Object,
+                    "userModified" => Kind.Boolean,
+                    "type" or "content" when builtinResult.Tool == "Write" => Kind.String,
+                    "oldString" or "newString" when builtinResult.Tool == "Edit" => Kind.String,
+                    "replaceAll" when builtinResult.Tool == "Edit" => Kind.Boolean,
+                    _ => Kind.None
+                };
+                if (!Matches(property.Value, kind)) return ClaudeSdkShapeDisposition.Rejected;
+                if (property.Name == "type" && property.Value.GetString() is not ("create" or "update"))
+                    return ClaudeSdkShapeDisposition.Rejected;
+                if (property.Name == "filePath" && !ClaudeFileCaptureFiles.Same(builtinResult.FilePath,
+                    Path.GetFullPath(property.Value.GetString()!, builtinResult.Checkout))) return ClaudeSdkShapeDisposition.Rejected;
+                // Only outer kinds and existing recursive size/depth bounds are checked for
+                // patch/GitDiff bodies. Their keys/values do not enter schema exports or proof.
+                return ClaudeSdkShapeDisposition.Opaque;
+            }
+            var duplicateKind = property.Name switch { "content" => Kind.String, "structuredContent" or "_meta" => Kind.Object, _ => Kind.None };
+            return frame == "user" && Matches(property.Value, duplicateKind) ? ClaudeSdkShapeDisposition.Opaque : ClaudeSdkShapeDisposition.Rejected;
         }
         if (path is "root.modelUsage.<selected-model>" or "root.model_usage_since_last_result.<selected-model>")
         {
@@ -153,6 +182,16 @@ internal static class ClaudeSdkMetadataShape
         }
         return ClaudeSdkShapeDisposition.Ordinary;
     }
+    // Write/create wrapper fields were observed in m2. Update, Edit and optional GitDiff are
+    // documented SDK shapes only; this policy makes no claim of installed native acceptance.
+    private static bool HasBuiltinFields(JsonElement value, string tool)
+    {
+        if (value.ValueKind != JsonValueKind.Object || tool is not ("Write" or "Edit")) return false;
+        var required = tool == "Write"
+            ? new[] { "type", "filePath", "content", "structuredPatch", "originalFile" }
+            : new[] { "filePath", "oldString", "newString", "originalFile", "structuredPatch", "userModified", "replaceAll" };
+        return required.All(name => value.TryGetProperty(name, out _));
+    }
     private static ClaudeSdkShapeDisposition Check(bool frameMatches, JsonElement value, Kind kind) =>
         frameMatches && Matches(value, kind) ? ClaudeSdkShapeDisposition.Known : ClaudeSdkShapeDisposition.Rejected;
     private static bool Matches(JsonElement value, Kind kind) => kind switch
@@ -161,6 +200,8 @@ internal static class ClaudeSdkMetadataShape
         Kind.Boolean => value.ValueKind is JsonValueKind.True or JsonValueKind.False,
         Kind.Number => value.ValueKind == JsonValueKind.Number,
         Kind.Object => value.ValueKind == JsonValueKind.Object,
+        Kind.Array => value.ValueKind == JsonValueKind.Array,
+        Kind.StringOrNull => value.ValueKind is JsonValueKind.String or JsonValueKind.Null,
         Kind.ObjectArray => value.ValueKind == JsonValueKind.Array && value.EnumerateArray().All(item => item.ValueKind == JsonValueKind.Object),
         Kind.Null => value.ValueKind == JsonValueKind.Null,
         Kind.StringArray => value.ValueKind == JsonValueKind.Array && value.EnumerateArray().All(item => item.ValueKind == JsonValueKind.String),
