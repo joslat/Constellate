@@ -808,3 +808,21 @@ Still unrun/unaccepted: current-source Unix/macOS execution; actual model/harnes
 joint acceptance; human/new-person acceptance; D9 usability/design score; whole C9 lifecycle/tool
 hooks and Git file attribution; formal feature freeze and final release. Overall stays 76/91,
 H15 stays held after Escape, and the persistent delivery goal remains active.
+### Reviewed publication completed
+
+Fresh fetch confirms approved main was a7506ba and an ancestor of the accepted candidate.
+A normal non-force push publishes d1533ed3bd969a70c7bc51e790cb1a311004fe42 to the established
+private repository/main. The remote head is verified. Only the four accepted record files
+differ from qualified 0dd4c93; every 314 build input, seven public input and 65 curated pin
+remains byte-identical.
+
+Original C:\git\Constellate was clean at the guarded a7506ba before a fresh fetch and exact-head
+fast-forward to d1533ed. It is clean afterwards; all 31 native visual-evidence files and all
+65 qualified pins match. Nothing was stashed, reset or force-pushed. No GUI launch/input occurred.
+The publication proof lives outside all sealed evidence roots:
+C:\cq\c14\e\publication-0dd4c93\published-build-and-original-fast-forward.json.
+
+The documentation follow-up preserves these qualified inputs and records this actual outcome.
+This bounded source/component/Windows-qualification increment is closed and published.
+Whole C9 remains active for the next reviewed lifecycle/tool-hook or Git-attribution increment.
+Native H15/D9 and actual other-platform/human/freeze/release gates stay open.

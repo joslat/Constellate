@@ -40,11 +40,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "fbcb1d9148585961c6adf2ff8e2324865d65af9b329c583c9a6dcd69ab65d5c7",
-  "updatedAt": "2026-11-26T06:32:46.0901177+00:00",
+  "sourceFingerprint": "064a0b35bf0bea8609821845e56230a55b5f099b70ebecaac85ea31782593213",
+  "updatedAt": "2026-11-26T06:37:35.2466115+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Windows increment accepted: 3,069 tests passed",
-  "summary": "Both independent final reviews accepted the clean 0dd4c93 Windows qualification and preserved evidence. All 3,069 tests and 12 stages passed. The reviewed increment is ready for publication; broader C9, native UI, human and other-platform gates remain open.",
+  "headline": "Reviewed Windows increment published",
+  "summary": "The accepted build and records are published as d1533ed. Clean qualification 0dd4c93 passed 3,069 tests and all 12 stages, with both final reviews and the complete archive verified. The original checkout is clean and all 31 visual files are unchanged. Whole C9 and later acceptance gates remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -66,7 +66,7 @@
     "passed": 3069,
     "failed": 0,
     "skipped": 0,
-    "note": "Clean 0dd4c93 (code 07d9d4e) ran once in a non-elevated NoProfile shell with short TEMP/TMP and both native prerequisite locations. All 12 stages and 13/113/21 checks passed. Both final independent reviews and the 2,814-file archive passed. All 65 pins, 314 build inputs, seven public inputs and both 642-file inventories match. GUI/human/whole-C9/current-other-platform/release acceptance remains open.",
+    "note": "Clean 0dd4c93 (code 07d9d4e) ran once: 3,069 passed, all 12 stages and 13/113/21 checks. Both final reviews and the 2,814-file archive passed; 65 pins, 314 build inputs, seven public inputs and both 642-file inventories match. Reviewed d1533ed is published; the original checkout was safely fast-forwarded and 31 visual files preserved. Documentation follow-ups retain all qualified inputs. No native GUI/human/whole-C9/current-other-platform/release acceptance.",
     "suites": [
       [
         "CheckpointLab",
@@ -183,8 +183,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Publish the accepted increment and preserve the original checkout",
-      "reason": "Both final reviews passed. Freeze the four updated records, verify all qualified inputs, fresh-fetch the approved main and use a normal non-force push. Fast-forward the clean original only under exact-head and 31-file visual guards. Then assess the next bounded C9 gap."
+      "title": "Assess the next bounded C9 hook-floor gap",
+      "reason": "The latency/path increment is accepted and published. Review the existing capability and remaining maturity criteria before selecting one small behavior change. General lifecycle/tool hooks and Git file attribution remain open; C12 stays behind its prerequisites."
     },
     {
       "task": "B7",
@@ -1690,6 +1690,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "Reviewed increment published; original evidence preserved",
+      "detail": "Normal push publishes d1533ed. Original C was safely fast-forwarded, clean, with all 31 visual files and 65 qualified pins intact. Accepted clean source remains 0dd4c93; milestone count stays 76/91. The next bounded C9 gap remains to be selected."
+    },
     {
       "title": "Clean Windows qualification and evidence accepted",
       "detail": "Both final reviewers found no required findings. 3,069 tests and all 12 stages passed; every file in the 2,814-file archive matches. Accepted baseline advances to 0dd4c93; milestone total stays 76/91. Publication is next."
@@ -5914,8 +5918,8 @@
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
     "scope": "C9 · production hook floor",
-    "title": "Publish the accepted Windows increment",
-    "summary": "Both independent final reviews accepted the clean 0dd4c93 Windows qualification and preserved evidence. All 3,069 tests and 12 stages passed. The reviewed increment is ready for publication; broader C9, native UI, human and other-platform gates remain open.",
+    "title": "Accepted Windows increment published",
+    "summary": "The accepted build and records are published as d1533ed. Clean qualification 0dd4c93 passed 3,069 tests and all 12 stages, with both final reviews and the complete archive verified. The original checkout is clean and all 31 visual files are unchanged. Whole C9 and later acceptance gates remain open.",
     "steps": [
       {
         "id": "assess",
@@ -5950,8 +5954,8 @@
       {
         "id": "review",
         "title": "Review, integrate and verify the bounded increment",
-        "status": "active",
-        "detail": "Both final reviews accepted with no required findings. All 2,814 original/archive files and eight link witnesses match. Normal reviewed publication and guarded original-checkout fast-forward remain; all 31 visual files are guarded."
+        "status": "done",
+        "detail": "Both final independent reviews accepted without required findings. Reviewed d1533ed was published by normal push; the original checkout was safely fast-forwarded. All qualified inputs and 31 visual files match. This increment is closed; whole C9 remains active."
       }
     ],
     "evidence": [
@@ -5963,7 +5967,7 @@
       {
         "label": "Current clean Windows qualification",
         "value": "Accepted · 3,069 tests · 12 stages",
-        "detail": "Both independent final reviews, qualification verifier, archiver and separate archive verifier passed. No failed stage. Native UI, real harness, current other-platform, human, whole-C9 and release gates remain open."
+        "detail": "Accepted and published. Original qualification, independent verifier, archiver and separate archive verifier all returned 0; both final reviews found no required findings. Broader C9, real harness, native UI, current other platforms, human and release gates remain open."
       },
       {
         "label": "C9 technical readiness",
@@ -5972,8 +5976,8 @@
       },
       {
         "label": "Published accepted Windows increment",
-        "value": "Qualified 33915cd / code 3c092ea",
-        "detail": "Qualified 33915cd passed 3,029 tests and all 12 stages; both final reviews/archive accepted. Published a69d4c8 preserves every qualified build/public input. Original C cleanly fast-forwarded, all original evidence retained. Prior 2159c2b remains immutable for paused native acceptance."
+        "value": "Qualified 0dd4c93 · published d1533ed",
+        "detail": "3,069 tests and all 12 stages passed. Both final reviews and all archive bytes verified. The original checkout is clean; original visual evidence and prior failures remain intact. Qualified runtime code is 07d9d4e."
       },
       {
         "label": "Held native acceptance",
