@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -10,10 +11,27 @@ public sealed record ClaudeHandoffObservation(string NativeSession, string? Repo
     JsonElement Handoff, string WorkingDirectory, string ContextSourceId, IReadOnlyList<string> RequiredKeys,
     IReadOnlyList<ClaudeHandoffRead> Reads);
 
+// Fixed diagnostics only. No input/identifier values, exception messages or new acceptance facts.
+internal sealed record ClaudeHandoffRefusal(long Ordinal, string Code, bool? UuidDuplicate, bool? CallDuplicate,
+    bool? TaskMatches, bool? KeyExpected, string? CallHash, string? ToolCategory);
 /// <summary>Native control/tool results only. Assistant text is never a context or rule receipt.</summary>
 internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
 {
     private sealed record Call(string Name, string Key) { internal bool Returned; }
+    private enum RefusalCode
+    {
+        MalformedFrame, ProtocolViolation, DuplicateUuid, NestedScope, SessionMismatch, InvalidCallIdentifier,
+        CallLimit, DuplicateCall, TaskShapeMismatch, TaskMismatch, ContextPending, ContextUnavailable,
+        UnexpectedDecisionKey, UnsupportedTool
+    }
+    private sealed class RefusalState(long ordinal)
+    {
+        internal RefusalCode Code = RefusalCode.MalformedFrame;
+        internal bool? UuidDuplicate, CallDuplicate, TaskMatches, KeyExpected;
+        internal string? CallHash, ToolCategory;
+        internal ClaudeHandoffRefusal Freeze() => new(ordinal, Code.ToString(), UuidDuplicate, CallDuplicate,
+            TaskMatches, KeyExpected, CallHash, ToolCategory);
+    }
     private static readonly JsonSerializerOptions StrictPacketJson = new(SceneEventJson.Options) { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
     private readonly Dictionary<string, Call> calls = new(StringComparer.Ordinal);
     private readonly HashSet<string> frameIds = new(StringComparer.Ordinal);
@@ -30,23 +48,29 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
     internal ClaudeHandoffObservation? ReadsObservation => context is not null && context.RequiredKeys.All(key => reads.Any(read => read.Key == key))
         ? context with { Reads = Array.AsReadOnly(reads.ToArray()) } : null;
     internal bool Failed { get; private set; }
+    internal ClaudeHandoffRefusal? FirstRefusal { get; private set; }
     internal bool Complete => !Failed && successful && context is not null &&
         context.RequiredKeys.All(key => reads.Any(read => read.Key == key)) && calls.Values.All(call => call.Returned || call.Name == "EndConversation");
     internal ClaudeHandoffObservation? Observation => Complete ? context! with { Reads = Array.AsReadOnly(reads.ToArray()) } : null;
 
     internal async Task AcceptAsync(ReadOnlyMemory<byte> bytes, long ordinal, DateTimeOffset receivedAt)
     {
+        var diagnostic = new RefusalState(ordinal);
         try
         {
             using var document = JsonDocument.Parse(new UTF8Encoding(false, true).GetString(bytes.Span));
-            var item = document.RootElement; CliJson.RejectDuplicates(item);
+            var item = document.RootElement; diagnostic.Code = RefusalCode.ProtocolViolation; CliJson.RejectDuplicates(item);
             if (ended || item.ValueKind != JsonValueKind.Object) throw Invalid();
-            if (item.TryGetProperty("uuid", out var uuid) && uuid.ValueKind != JsonValueKind.Null && !frameIds.Add(Text(item, "uuid"))) throw Invalid();
-            if (item.TryGetProperty("parent_tool_use_id", out var parent) && parent.ValueKind != JsonValueKind.Null) throw Invalid();
+            if (item.TryGetProperty("uuid", out var uuid) && uuid.ValueKind != JsonValueKind.Null)
+            {
+                diagnostic.UuidDuplicate = !frameIds.Add(Text(item, "uuid"));
+                if (diagnostic.UuidDuplicate == true) throw Refuse(diagnostic, RefusalCode.DuplicateUuid);
+            }
+            if (item.TryGetProperty("parent_tool_use_id", out var parent) && parent.ValueKind != JsonValueKind.Null) throw Refuse(diagnostic, RefusalCode.NestedScope);
             if (item.TryGetProperty("session_id", out var id) && id.ValueKind != JsonValueKind.Null)
             {
                 var current = Text(item, "session_id"); SceneEventValidation.Identifier(current);
-                if (session is not null && current != session) throw Invalid(); session = current;
+                if (session is not null && current != session) throw Refuse(diagnostic, RefusalCode.SessionMismatch); session = current;
             }
             var type = Text(item, "type");
             if (type == "system")
@@ -71,8 +95,10 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
                 if (blocks.ValueKind != JsonValueKind.Array) throw Invalid();
                 foreach (var block in blocks.EnumerateArray())
                 {
+                    diagnostic.CallHash = diagnostic.ToolCategory = null;
+                    diagnostic.CallDuplicate = diagnostic.TaskMatches = diagnostic.KeyExpected = null;
                     var kind = Text(block, "type");
-                    if (type == "assistant" && kind == "tool_use") Start(Text(block, "id"), Text(block, "name"), block.GetProperty("input"), ordinal);
+                    if (type == "assistant" && kind == "tool_use") Start(Text(block, "id"), Text(block, "name"), block.GetProperty("input"), ordinal, diagnostic);
                     else if (type == "user" && kind == "tool_result") await FinishAsync(Text(block, "tool_use_id"), block, ordinal, receivedAt);
                     else if (kind is not ("text" or "thinking" or "redacted_thinking")) throw Invalid();
                 }
@@ -88,27 +114,40 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
             if (type != "rate_limit_event") throw Invalid();
             return;
         }
-        catch { Failed = true; throw Invalid(); }
+        catch { Failed = true; FirstRefusal ??= diagnostic.Freeze(); throw Invalid(); }
     }
 
-    private void Start(string id, string name, JsonElement input, long ordinal)
+    private void Start(string id, string name, JsonElement input, long ordinal, RefusalState diagnostic)
     {
-        SceneEventValidation.Identifier(id);
-        if (calls.Count >= 512 || calls.ContainsKey(id)) throw Invalid();
+        try { SceneEventValidation.Identifier(id); }
+        catch { diagnostic.Code = RefusalCode.InvalidCallIdentifier; throw; }
+        diagnostic.CallHash = DiagnosticIdentityHash("call", id);
+        diagnostic.ToolCategory = DiagnosticToolCategory(name);
+        if (calls.Count >= 512) throw Refuse(diagnostic, RefusalCode.CallLimit);
+        diagnostic.CallDuplicate = calls.ContainsKey(id);
+        if (diagnostic.CallDuplicate == true) throw Refuse(diagnostic, RefusalCode.DuplicateCall);
         var key = "";
         if (name == "mcp__constellate__read_handover")
-        { Exact(input, "task"); if (Text(input, "task") != options.TaskId || calls.Values.Any(call => call.Name == name && !call.Returned)) throw Invalid(); }
+        {
+            try { Exact(input, "task"); }
+            catch { diagnostic.Code = RefusalCode.TaskShapeMismatch; throw; }
+            diagnostic.TaskMatches = Text(input, "task") == options.TaskId;
+            if (diagnostic.TaskMatches == false) throw Refuse(diagnostic, RefusalCode.TaskMismatch);
+            if (calls.Values.Any(call => call.Name == name && !call.Returned)) throw Refuse(diagnostic, RefusalCode.ContextPending);
+        }
         else if (name == "mcp__constellate__read_decision")
         {
             Exact(input, "key"); key = Text(input, "key");
-            if (context is null || !context.RequiredKeys.Contains(key, StringComparer.Ordinal)) throw Invalid();
+            if (context is null) throw Refuse(diagnostic, RefusalCode.ContextUnavailable);
+            diagnostic.KeyExpected = context.RequiredKeys.Contains(key, StringComparer.Ordinal);
+            if (diagnostic.KeyExpected == false) throw Refuse(diagnostic, RefusalCode.UnexpectedDecisionKey);
         }
         else if (name is "Read" or "Write" or "Edit")
         {
             if (!options.AllowFileTools || context is null || context.RequiredKeys.Any(required => !reads.Any(read => read.Key == required))) throw Invalid();
             RequireFilePath(Text(input, "file_path"));
         }
-        else if (name != "EndConversation") throw Invalid();
+        else if (name != "EndConversation") throw Refuse(diagnostic, RefusalCode.UnsupportedTool);
         calls.Add(id, new(name, key));
         fileCapture?.Start(session!, id, name, input, ordinal);
     }
@@ -163,5 +202,18 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
     private static void Exact(JsonElement value, params string[] fields)
     { if (value.ValueKind != JsonValueKind.Object || !value.EnumerateObject().Select(item => item.Name).Order().SequenceEqual(fields.Order())) throw Invalid(); }
     private static string Text(JsonElement value, string name) => value.GetProperty(name).GetString() ?? throw Invalid();
+    private static InvalidDataException Refuse(RefusalState state, RefusalCode code)
+    { state.Code = code; return Invalid(); }
+    internal static string DiagnosticToolCategory(string name) => name switch
+    {
+        "mcp__constellate__read_handover" => "ReadHandover", "mcp__constellate__read_decision" => "ReadDecision",
+        "Read" => "Read", "Write" => "Write", "Edit" => "Edit", "EndConversation" => "EndConversation", _ => "Unknown"
+    };
+    internal static string? DiagnosticIdentityHash(string domain, string? value)
+    {
+        if (domain is not ("uuid" or "message" or "call") || value is null || value.Length > 1024) return null;
+        try { return "sha256:" + Convert.ToHexStringLower(SHA256.HashData(new UTF8Encoding(false, true).GetBytes("schema:" + domain + "\0" + value))); }
+        catch (Exception error) when (error is CryptographicException or ArgumentException) { return null; }
+    }
     private static InvalidDataException Invalid() => new("claude_handoff_protocol_unconfirmed");
 }

@@ -8,7 +8,9 @@ namespace Constellate.Recorder.Hooks.Tests;
 // Exact helper boundaries remain owner-private capture state; they are not sanitized schema exports.
 internal sealed record ClaudeSchemaUnknownKey(string Position, string NameHash, string Type);
 internal sealed record ClaudeSchemaFrame(long Ordinal, string Type, string? Subtype, string[] Fields, int UnknownFields, ClaudeSchemaUnknownKey[] UnknownKeys,
-    string? SessionHash, string? HookHash);
+    string? SessionHash, string? HookHash, string? UuidHash, string? MessageHash);
+internal sealed record ClaudeSchemaRefusal(long Ordinal, string Stage, string Code, string? UuidHash, string? MessageHash,
+    string? CallHash, string? ToolCategory, bool? TaskMatches, bool? KeyExpected, bool? UuidDuplicate, bool? CallDuplicate);
 internal sealed record ClaudeSchemaFileProof(string Path, string Digest, int Bytes, int CrLf, int Lf);
 internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, string selectedModel, string outside,
     Func<string, CancellationToken, Task<FileStream>>? acquireProofLock = null)
@@ -46,13 +48,14 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
     private bool terminal, permissionDenied;
     internal bool Failed => Failure is not null;
     internal string? Failure { get; private set; }
+    internal ClaudeSchemaRefusal? FirstRefusal { get; private set; }
     internal bool Completed => !Failed && terminal && permissionDenied && calls.Count == 4 && calls.All(call => call.Returned != 0);
     internal bool ModelMatched { get; private set; }
     internal IReadOnlyList<ClaudeSchemaFrame> Frames => frames.AsReadOnly();
     internal string? ReportedModel => ModelMatched ? selectedModel : null;
     internal object Export() => new
     {
-        SchemaVersion = 1, Failure, ModelMatched, ReportedModel, Frames,
+        SchemaVersion = 1, Failure, FirstRefusal, ModelMatched, ReportedModel, Frames,
         Calls = calls.Select(call => new { IdHash = Hash(call.Id), call.Tool, Path = call.Alias, call.Started, call.Returned, call.Success }),
         Hooks = hooks.Select(pair => new { IdHash = Hash(pair.Key), CallHash = Hash(pair.Value.Call), pair.Value.Phase, pair.Value.Tool, pair.Value.Complete }),
         PermissionDenied = permissionDenied, Terminal = terminal,
@@ -60,12 +63,19 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
     };
     internal async Task AcceptAsync(ReadOnlyMemory<byte> bytes, long ordinal, DateTimeOffset received)
     {
+        var stage = "Boundary"; var code = "FrameUnavailable";
+        string? uuidHash = null, messageHash = null, callHash = null, toolCategory = null;
+        ClaudeHandoffRefusal? delegated = null;
         try
         {
             if (Failed || terminal || frames.Count >= 128 || ordinal != frames.Count + 1) throw Invalid();
+            stage = "Decode"; code = "MalformedFrame";
             using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 16 });
             var item = document.RootElement; CliJson.RejectDuplicates(item);
             if (item.ValueKind != JsonValueKind.Object) throw Invalid();
+            uuidHash = IdentityHash(item, "uuid", "uuid");
+            if (item.TryGetProperty("message", out var identityMessage)) messageHash = IdentityHash(identityMessage, "id", "message");
+            stage = "Shape"; code = "UnsupportedSchema";
             var type = Text(item, "type");
             var typeLabel = type is "system" or "assistant" or "user" or "result" or "rate_limit_event" ? type : "unsupported";
             var subtype = item.TryGetProperty("subtype", out var sub) && sub.ValueKind == JsonValueKind.String ? sub.GetString() : null;
@@ -84,8 +94,10 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
             Shape(item, "root", 0);
             frames.Add(new(ordinal, typeLabel, subtypeLabel, fields.Order(StringComparer.Ordinal).ToArray(), unknown, unknownKeys.ToArray(),
                 item.TryGetProperty("session_id", out var sessionValue) && sessionValue.ValueKind == JsonValueKind.String ? Hash(sessionValue.GetString()!) : null,
-                item.TryGetProperty("hook_id", out var hookValue) && hookValue.ValueKind == JsonValueKind.String ? Hash(hookValue.GetString()!) : null));
+                item.TryGetProperty("hook_id", out var hookValue) && hookValue.ValueKind == JsonValueKind.String ? Hash(hookValue.GetString()!) : null,
+                uuidHash, messageHash));
             if (unknown != 0 || typeLabel == "unsupported" || subtypeLabel == "unsupported") { Reject("unsupported-schema"); throw Invalid(); }
+            stage = "Scope"; code = "ScopeMismatch";
             if (item.TryGetProperty("parent_tool_use_id", out var parent) && parent.ValueKind != JsonValueKind.Null) throw Invalid();
             if (item.TryGetProperty("session_id", out var session) && session.ValueKind != JsonValueKind.Null)
             {
@@ -94,40 +106,58 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
             }
             if (type == "system" && subtype == "init")
             {
+                stage = "Model"; code = "WrongModel";
                 ModelMatched = Text(item, "model") == selectedModel;
                 if (!ModelMatched) { Reject("wrong-model"); throw Invalid(); }
-                await readsProtocol.AcceptAsync(bytes, ordinal, received); return;
+                stage = "ReadProtocol"; code = "ProtocolRejected";
+                try { await readsProtocol.AcceptAsync(bytes, ordinal, received); }
+                catch
+                {
+                    if (readsProtocol.FirstRefusal is { } refusal && refusal.Ordinal == ordinal)
+                    { delegated = refusal; code = refusal.Code; callHash = refusal.CallHash; toolCategory = refusal.ToolCategory; }
+                    throw;
+                }
+                return;
             }
             if (nativeSession is null) throw Invalid();
             if (type == "system")
             {
                 if (subtype == "thinking_tokens")
                 {
+                    stage = "Telemetry"; code = "TelemetryIncomplete";
                     if (!ModelMatched || !item.TryGetProperty("estimated_tokens", out _) && !item.TryGetProperty("estimated_tokens_delta", out _)) throw Invalid();
                     return; // Reported opaque metadata only: no read, call, delivery, cost or budget fact.
                 }
+                stage = "Hook"; code = "HookMetadataRejected";
                 HookFrame(item, subtype!); return;
             }
-            if (type == "rate_limit_event") { Reject("provider-rate-event"); throw Invalid(); }
+            if (type == "rate_limit_event") { stage = "Provider"; code = "ProviderRateEvent"; Reject("provider-rate-event"); throw Invalid(); }
             if (type is "assistant" or "user")
             {
+                stage = "Blocks"; code = "BlockRejected";
                 var content = item.GetProperty("message").GetProperty("content");
                 if (content.ValueKind != JsonValueKind.Array) throw Invalid();
                 foreach (var block in content.EnumerateArray())
                 {
+                    stage = "Blocks"; code = "BlockRejected"; callHash = toolCategory = null;
                     var kind = Text(block, "type");
                     if (kind is "text" or "thinking" or "redacted_thinking") continue;
                     if (type == "assistant" && kind == "tool_use")
                     {
                         var tool = Text(block, "name");
+                        stage = "ToolDispatch"; code = "ReadProofUnavailable";
+                        callHash = IdentityHash(block, "id", "call"); toolCategory = ClaudeHandoffProtocol.DiagnosticToolCategory(tool);
                         if (tool.StartsWith("mcp__constellate__", StringComparison.Ordinal))
-                        { if (calls.Count != 0) throw Invalid(); continue; }
+                        { if (calls.Count != 0) { code = "MindCallAfterFileSequence"; throw Invalid(); } continue; }
                         readProof ??= readsProtocol.ReadsObservation ?? throw Invalid();
+                        stage = "FileStart"; code = "FileStartRejected";
                         Start(block, ordinal);
                     }
                     else if (type == "user" && kind == "tool_result")
                     {
-                        var id = Text(block, "tool_use_id"); var call = calls.SingleOrDefault(value => value.Id == id);
+                        stage = "FileResult"; code = "FileResultRejected";
+                        var id = Text(block, "tool_use_id"); callHash = ClaudeHandoffProtocol.DiagnosticIdentityHash("call", id);
+                        var call = calls.SingleOrDefault(value => value.Id == id);
                         if (call is null) { if (calls.Count != 0) throw Invalid(); continue; }
                         if (call.Returned != 0 || ordinal <= call.Started) throw Invalid();
                         var error = ErrorFlag(block);
@@ -138,10 +168,21 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
                     }
                     else throw Invalid();
                 }
-                if (calls.Count == 0) await readsProtocol.AcceptAsync(bytes, ordinal, received);
+                if (calls.Count == 0)
+                {
+                    stage = "ReadProtocol"; code = "ProtocolRejected"; callHash = toolCategory = null;
+                    try { await readsProtocol.AcceptAsync(bytes, ordinal, received); }
+                    catch
+                    {
+                        if (readsProtocol.FirstRefusal is { } refusal && refusal.Ordinal == ordinal)
+                        { delegated = refusal; code = refusal.Code; callHash = refusal.CallHash; toolCategory = refusal.ToolCategory; }
+                        throw;
+                    }
+                }
                 if (type == "assistant") foreach (var pending in pendingInputs) originalInputs[pending.Key] = pending.Value;
                 return;
             }
+            stage = "Terminal"; code = "TerminalRejected";
             if (type != "result" || subtype != "success" || ErrorFlag(item) == true) throw Invalid();
             var denials = item.GetProperty("permission_denials");
             if (denials.ValueKind != JsonValueKind.Array || denials.GetArrayLength() != 1 || calls.Count != 4) throw Invalid();
@@ -180,7 +221,12 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
                     foreach (var child in value.EnumerateArray()) CountOpaque(child, depth + 1);
             }
         }
-        catch { Reject("schema-unconfirmed"); throw Invalid(); }
+        catch
+        {
+            FirstRefusal ??= new(ordinal, stage, code, uuidHash, messageHash, callHash, toolCategory,
+                delegated?.TaskMatches, delegated?.KeyExpected, delegated?.UuidDuplicate, delegated?.CallDuplicate);
+            Reject("schema-unconfirmed"); throw Invalid();
+        }
     }
     private void Start(JsonElement block, long ordinal)
     {
@@ -294,6 +340,11 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
     {
         var text = value.GetProperty(name).GetString();
         return text is { Length: > 0 and <= 512 } && !text.Any(char.IsControl) ? text : throw Invalid();
+    }
+    private static string? IdentityHash(JsonElement parent, string name, string domain)
+    {
+        if (parent.ValueKind != JsonValueKind.Object || !parent.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.String) return null;
+        return ClaudeHandoffProtocol.DiagnosticIdentityHash(domain, value.GetString());
     }
     private static string Hash(string value)
     { if (value.Length > 1024) throw Invalid(); return ClaudeFileCaptureFiles.Digest(Encoding.UTF8.GetBytes(value)); }
