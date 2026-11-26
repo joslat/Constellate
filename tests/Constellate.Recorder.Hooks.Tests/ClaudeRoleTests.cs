@@ -38,8 +38,8 @@ public sealed class ClaudeRoleTests(ITestOutputHelper diagnosticOutput)
         { ExpectedRevision = ClaudeCaptureTests.Rule, ExpectedEvidence = evidence, FailedImporter = source };
         var launch = await StandardCliLaunch.PrepareCodingAsync(options, default);
         await using var recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, TimeSpan.FromSeconds(1));
-        var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask); long ordinal = 0;
-        Task Feed(object value) => protocol.AcceptAsync(JsonSerializer.SerializeToUtf8Bytes(value), ++ordinal, DateTimeOffset.UtcNow);
+        var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask);
+        var Feed = CreateAuthoredFeed("authored-proposer-independent-reads", sequence, launch, protocol, recorder);
         Task RuleStart() => Feed(ClaudeCaptureTests.Use("rule", "mcp__constellate__read_decision", new { key = "import.checkpoint" }));
         Task EvidenceStart(string check) => Feed(ClaudeCaptureTests.Use("evidence", "mcp__constellate__read_evidence", new { check }));
         Task RuleReturn(Revision rule) => Feed(ClaudeCaptureTests.Return("rule", new Packet("packet:proposer", [rule])));
@@ -169,12 +169,8 @@ public sealed class ClaudeRoleTests(ITestOutputHelper diagnosticOutput)
         { ExpectedRevision = rule, FailedImporter = role == ClaudeCodingRole.Control ? null : source, ExpectedEvidence = role == ClaudeCodingRole.Proposer ? evidence : null };
         var launch = await StandardCliLaunch.PrepareCodingAsync(options, default);
         await using var recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, TimeSpan.FromSeconds(1));
-        var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask); long ordinal = 0;
-        async Task Feed(object value)
-        {
-            try { await protocol.AcceptAsync(JsonSerializer.SerializeToUtf8Bytes(value), ++ordinal, DateTimeOffset.UtcNow); }
-            catch { Assert.Fail("Controlled role protocol failed; recorder phase/cause: " + (recorder.LastFailure ?? "not reported")); }
-        }
+        var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask);
+        var Feed = CreateAuthoredFeed("authored-fixed-role", role.ToString(), launch, protocol, recorder);
         await Feed(new { type = "system", subtype = "init", session_id = "native:role", tools = options.MindTools.Select(tool => "mcp__constellate__" + tool).Concat(options.Target is null ? ["Read"] : new[] { "Read", "Write" }),
             plugins = Array.Empty<object>(), mcp_servers = new[] { new { name = "constellate", status = "connected" } } });
         await Feed(ClaudeCaptureTests.Use("api", "Read", new { file_path = "FixtureApi.md" })); await Feed(ClaudeCaptureTests.Return("api", "ABI"));
@@ -216,8 +212,8 @@ public sealed class ClaudeRoleTests(ITestOutputHelper diagnosticOutput)
             sink.Record, _ => Task.FromResult<IReadOnlyList<RecordedEvent>>(sink.Events.ToArray())) { InitialAssumption = assumption };
         var launch = await StandardCliLaunch.PrepareCodingAsync(options, default);
         await using var recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, TimeSpan.FromSeconds(1));
-        var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask); long ordinal = 0;
-        Task Feed(object value) => protocol.AcceptAsync(JsonSerializer.SerializeToUtf8Bytes(value), ++ordinal, DateTimeOffset.UtcNow);
+        var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask);
+        var Feed = CreateAuthoredFeed("authored-initial-assumption", definitelyAbsent ? "definitely-absent" : "reported-present", launch, protocol, recorder);
         await Feed(ClaudeCaptureTests.Init());
         await Feed(ClaudeCaptureTests.Use("list", "mcp__constellate__list_decisions", new { task = "qualification" }));
         await Feed(ClaudeCaptureTests.Return("list", definitelyAbsent ? Array.Empty<object>() : new object[] { new { Key = "import.checkpoint" } }));
@@ -244,8 +240,8 @@ public sealed class ClaudeRoleTests(ITestOutputHelper diagnosticOutput)
             _ => Task.FromResult<IReadOnlyList<RecordedEvent>>(sink.Events.ToArray())) { InitialAssumption = assumption };
         var launch = await StandardCliLaunch.PrepareCodingAsync(options, default);
         await using var recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, TimeSpan.FromSeconds(1));
-        var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask); long ordinal = 0;
-        Task Feed(object value) => protocol.AcceptAsync(JsonSerializer.SerializeToUtf8Bytes(value), ++ordinal, DateTimeOffset.UtcNow);
+        var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask);
+        var Feed = CreateAuthoredFeed("authored-initial-head-readback", role.ToString(), launch, protocol, recorder);
         await Feed(new { type = "system", subtype = "init", session_id = "native:missing-initial-readback", tools = options.MindTools.Select(tool => "mcp__constellate__" + tool).Concat(new[] { "Read", "Write" }),
             plugins = Array.Empty<object>(), mcp_servers = new[] { new { name = "constellate", status = "connected" } } });
         if (role == ClaudeCodingRole.Importer)
@@ -287,8 +283,8 @@ public sealed class ClaudeRoleTests(ITestOutputHelper diagnosticOutput)
             _ => Task.FromResult<IReadOnlyList<RecordedEvent>>(sink.Events.ToArray())) { InitialAssumption = assumption };
         var launch = await StandardCliLaunch.PrepareCodingAsync(options, default);
         await using var recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, TimeSpan.FromSeconds(1));
-        var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask); long ordinal = 0;
-        Task Feed(object value) => protocol.AcceptAsync(JsonSerializer.SerializeToUtf8Bytes(value), ++ordinal, DateTimeOffset.UtcNow);
+        var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask);
+        var Feed = CreateAuthoredFeed("authored-initial-absence", role + ":" + mutation, launch, protocol, recorder);
         await Feed(new { type = "system", subtype = "init", session_id = "native:initial", tools = options.MindTools.Select(tool => "mcp__constellate__" + tool).Concat(new[] { "Read", "Write" }),
             plugins = Array.Empty<object>(), mcp_servers = new[] { new { name = "constellate", status = "connected" } } });
         if (role == ClaudeCodingRole.Importer)
@@ -319,5 +315,36 @@ public sealed class ClaudeRoleTests(ITestOutputHelper diagnosticOutput)
             }
         }
         Assert.True(protocol.Failed); Assert.Equal(0, protocol.MindReads); Assert.Null(protocol.Write);
+    }
+
+    // Called once per direct fixture, with labels supplied only by these authored test cases.
+    private Func<object, Task> CreateAuthoredFeed(string fixture, string sequence, StandardCliLaunch launch,
+        ClaudeCodingProtocol protocol, CliEventRecorder recorder)
+    {
+        long ordinal = 0; var firstFailureReported = false;
+        return async value =>
+        {
+            try { await protocol.AcceptAsync(JsonSerializer.SerializeToUtf8Bytes(value), ++ordinal, DateTimeOffset.UtcNow); }
+            catch
+            {
+                if (!firstFailureReported)
+                {
+                    firstFailureReported = true;
+                    try
+                    {
+                        diagnosticOutput.WriteLine(JsonSerializer.Serialize(new
+                        {
+                            Fixture = fixture, Stage = "first-frame-rejection", Sequence = sequence,
+                            Ordinal = ordinal, PrivateRunPathSHA256 = CliEventRecorder.Hash(launch.Directory),
+                            recorder.FrameCount, recorder.Unavailable, recorder.ReceiptsConfirmed,
+                            RecorderFailure = recorder.LastFailure ?? "not reported", ProtocolFailed = protocol.Failed,
+                            CapturedUtc = DateTimeOffset.UtcNow
+                        }));
+                    }
+                    catch { /* Diagnostics cannot replace the original protocol/recorder exception. */ }
+                }
+                throw;
+            }
+        };
     }
 }
