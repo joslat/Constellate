@@ -550,3 +550,173 @@ A read-only remote audit confirms codex/c16-owned-file-checkpoint at
 ba6d225303acf12108c8a66441d39fa8301c21a7. The reviewed checkpoint is safely published;
 this documentation-only update records later failed work and does not publish its code.
 Private run artifacts, transcripts and credentials remain excluded from Git.
+
+### Bounded test-only failure-phase diagnostic
+
+Both independent read-only investigations linked the failed authored fixture to 11 retained
+frames and 21 matching intent/receipt pairs, including the proposal return. The last return
+frame is byte-identical to four nearby passing positive fixtures. The 1.2897026-second span
+between final intent and receipt covers several operations and separate waits; it identifies
+no timeout phase and proves neither timely confirmation nor successful post-receipt validation.
+The original LastFailure was not exported, so its precise cause remains unconfirmed.
+
+A bounded diagnostic is admitted only in the first ClaudeRoleTests theory's local Feed helper,
+SHA256 6BAEB5EDF368A49BA1293089E474FE739B1ABFA562DEC2F7189872799E0F1A5F.
+Its first caught refusal emits fixed fixture/stage labels, the authored InlineData sequence,
+ordinal, a hash of the owned run path, existing recorder codes/flags and UTC observation time.
+A nested catch shields diagnostic generation/output and a bare throw preserves the original
+exception. The same one-second waits, assertions, payloads, sink, ordering and disposal remain.
+No production change or new scenario is added, and no behavioral RED is invented.
+
+One build and the existing 13-case method are prepared with the normal parallel profile,
+fresh short D TEMP/TMP and CLI-home paths, the existing shared package cache, source/module
+pins, original process waits and both drains. A focused pass would establish nonrecurrence,
+not diagnose the original failure. Broader component acceptance, publication of the two changed
+files and any fourth native release remain pending. No model or GUI is part of this check.
+
+Focused diagnostic command:
+```powershell
+pwsh -NoProfile -File D:\cq\c16\e\proposer-failure-diagnostic\Invoke-RootProposerDiagnostic01.ps1 -AdmissionFile D:\cq\c16\e\proposer-failure-diagnostic\root-proposer-diagnostic-01-admission.json
+```
+Original 14526 exited 0: build 25820 and test 55620 both exited 0 with original waits and both
+drains complete. Exact 13/13 cases match the original method's names and unique linked result,
+definition, entry and execution identities. All 93 source and 133 module pins match; 21 own
+module copies verify. Both independent reviewers accept source and focused evidence. The eight
+expected-negative cases each emit once; positive cases emit no diagnostic. TRX SHA256
+6F5EF4FDD68FB5159F70E8998E6545001F5B2FBE61603E607DBC5A9104DF651C.
+
+The failed authored fixture is separately preserved: 64 files, 12 directories, 21,159 bytes,
+all original/copy hashes equal, no reparses and every copied object independently verified
+owner-only/protected. Originals remain unchanged. The copy inventory SHA256 is
+500CA37E30C39288DBC51A55FAD8D2B27B9DB0D2E756BAFD35E601219DDBA06B.
+
+One unfiltered full component check is now running as original 56729. It reuses the same accepted
+build without rebuilding/restoring, retains the normal D22 parallel profile and every timeout,
+and uses fresh short pc1/h-pc1 paths with the existing package cache. This is broader coverage
+of the changed diagnostic source, not an unchanged retry for green. Final review/publication
+remain pending; the historical failure cause is still unconfirmed. No model or UI is released.
+
+### Second full component failure: another missing phase diagnostic
+
+Original 56729 is terminal exit 1: **556 passed, one failed, zero unexecuted (557 total)**.
+The full command was:
+```powershell
+pwsh -NoProfile -File D:\cq\c16\e\proposer-failure-diagnostic\Invoke-RootProposerComponent01.ps1 -AdmissionFile D:\cq\c16\e\proposer-failure-diagnostic\root-proposer-component-01-admission.json
+```
+All original 557 logical cases and 193 method groups match, with unique within-run result,
+definition, execution and entry links. All 93 source/133 module pins and 21 retained own-module
+copies are unchanged. Original test 29624 exited 1; its original wait and both drains completed.
+Raw TRX SHA256 A4526879E74AA0AF4CD3215ABE0DF3B555BC68948B3F9FDDB6F51575FB12211B.
+Root's retained root-component-failure-verification.json records these checks.
+
+The different failing case is InitialAbsenceRequiresAnAcknowledgedExactHeadAndNoOverlappingRead,
+Importer / changed-read-same-id-text. The generic refusal occurs at line 340 during valid setup,
+before the intentional changed-read-return refusal. That source line contains two awaited feeds;
+the raw stack alone identifies neither await nor recorder phase. This helper did not report
+LastFailure. The proposer group passes; neither historical failure is explained by this fact.
+
+Both independent scope reviews accept a private same-file CreateAuthoredFeed factory for all
+five direct authored-frame helpers. Each invocation owns its ordinal and first-failure state,
+preserves exact serialization/UTC/await and emits the same 11-field best-effort fixed diagnostic.
+The existing FixedRoles Assert.Fail mask will be replaced by a bare rethrow; assertions,
+payloads, sinks, disposal, one-second budgets and production behavior stay unchanged. Concrete
+source review and one class-focused check remain required before another component check.
+No code is published, no deadline is relaxed, and no fourth native/model run is released.
+
+The second fixture is now positively linked and preserved separately: 37 files, 12 directories,
+11,708 bytes, unchanged original/copy hashes, no reparses and owner-only protected permissions
+verified for every copied object. Inventory SHA256
+9B3DCEFA25AC40E070D464A064E5B97BC286FC01B3E03376DA0911FEC0EE4076.
+Its six frames and 11 intent/receipt pairs include a valid initial ACK and the accepted next read
+start. Therefore the failure is in recording that read start, after semantic admission; the
+precise recorder phase remains unreported. Its 1.3899675-second final intent-to-receipt span
+covers multiple operations and does not prove a particular timeout.
+
+Concrete shared factory SHA256 B491560CC3E90FDC9D31F61F1A9D27C45D5D27EECB17176CB63A7961076AD658
+is accepted by both source reviewers. Exactly five helpers instantiate separate ordinal/once
+closures. The 11-field best-effort diagnostic and bare rethrow preserve original exceptions;
+FixedRoles' old Assert.Fail conversion is deliberately removed. All existing one-second waits,
+assertions, payloads, options, sinks, disposal and production guards remain unchanged.
+
+A mechanical runner preparation typo changed two module-count guards from 133 to 313. Preflight
+rejected it before any case/TEMP/CLI-home creation, process, build, probe or test. The original
+runner/admission and root-role-diagnostic-01-preflight-refusal.json are preserved. Only those
+count guards and their explanatory label were corrected; frozen source and inputs did not change.
+This was not a test failure or behavioral RED.
+
+The first actual class-focused command is running as original 92104:
+```powershell
+pwsh -NoProfile -File D:\cq\c16\e\proposer-failure-diagnostic\Invoke-RootRoleDiagnostic01.ps1 -AdmissionFile D:\cq\c16\e\proposer-failure-diagnostic\root-role-diagnostic-01-corrected-admission.json
+```
+It selects all 31 existing cases/6 methods in ClaudeRoleTests, with the same normal profile,
+short rd1/h-rd1 paths, shared package cache and original process/drain evidence. No model/UI,
+code publication or full qualification is released. Any nonrecurrence still leaves the precise
+historical causes unconfirmed.
+
+Original 92104 exited 0: **31 passed, zero failed/unexecuted across six existing role methods**.
+Build 50532/test 55128 both exited 0 with original waits and both drains completed. Root verifies
+all original case names, unique result/definition/entry/execution links, 93 frozen source pins,
+133 module pins and 21 retained own-module copies. Exactly 21 expected-negative diagnostics use
+only the 11 safe fields; their recorder code is not reported and Unavailable is false. These are
+intentional semantic refusals, not observed recorder failures. TRX SHA256
+E186BEF7343BCE7E90CF560CAE05CD0D604E5237F5BB18E06821CCEF3084D2C5.
+
+The full runner initially refused previously used rc1/h-rc1 scratch paths before any case,
+process, probe or test was created. Its candidate/admission and refusal record are preserved;
+existing scratch contents are untouched. Fresh rdc01/h-rdc01 paths were positively absent and
+only these path bindings changed. No test retry is hidden by this preflight correction.
+
+One full unfiltered component check now runs as original 38239 on the identical passing build:
+```powershell
+pwsh -NoProfile -File D:\cq\c16\e\proposer-failure-diagnostic\Invoke-RootRoleComponent01.ps1 -AdmissionFile D:\cq\c16\e\proposer-failure-diagnostic\root-role-component-01-fresh-path-admission.json
+```
+It uses --no-build --no-restore, the normal D22 parallel profile, every unchanged deadline,
+fresh short paths, the shared package cache and source/module/original process/drain checks.
+Both final evidence reviews/publication await its terminal result. Historical causes stay
+unconfirmed; no fresh model/GUI/full qualification or platform acceptance is implied.
+
+### Shared reporter full component passes; final review pending
+
+Original 38239 exited 0: **557 passed, zero failed/unexecuted**, reusing the accepted 31-case
+build without rebuilding/restoring. Root independently verifies all original 557 logical cases,
+193 method groups and unique result/definition/execution/entry links. All 93 current/copied
+source pins, 133 current output pins and 21 own-module copies match. Original test 54068 exited
+0; its original wait and both drains completed. TRX SHA256
+433538FAEF5F2F5FEF68934E3148115F0C562E947FE994D911D8B434BB75134B.
+Normal D22 parallel settings and all one-second role-recorder budgets/assertions are unchanged.
+
+The 21 role-refusal outputs contain the exact 11 safe fields and show intentional semantic
+refusal, with no recorder unavailability/failure. Four existing file-limit fixture outputs use
+a different legitimate schema. Root's first verifier selected authored-* too broadly and
+rejected those unrelated outputs; only its role-label/class selector was corrected. The
+unchanged TRX and source were verified again without rerunning tests. Both verifier attempts
+and the scope correction are preserved in the private evidence record.
+
+Both final source/evidence reviews are requested for the same frozen policy 27BBA013 and
+reporter B491560C. This component pass supports bounded guidance/diagnostic behavior, not a
+confirmed fix for the two historical failures. Their precise causes remain unconfirmed, and
+every original plus its privately preserved fixture remains retained. No fourth native run,
+normal producer, full clean qualification, GUI, human or other-platform acceptance is claimed.
+
+### Bounded guidance/observability checkpoint accepted
+
+Both independent final correctness and design/source/artifact reviews accept with no required
+findings. Each independently checked 31 focused and 557 full cases, the exact prior identities,
+193-method union, all 93 current/copied source pins, 133 modules and 21 own-module copies,
+normal profile, original process/drain closure and the safe diagnostic scope. Acceptance is for
+bounded guidance and test observability only. Historical 71363/56729 remain preserved failures
+with UNCONFIRMED precise causes; no timeout repair or native effectiveness is claimed.
+
+Reviewed source commit f368b9e4701d87aa5d014770d51f93afa5038d82 contains exactly the policy and
+ClaudeRoleTests changes. Coordinator integration 4fe71d07cbee76b10813668d8af90565616c2ea6 has
+identical reviewed build inputs. Physical source hashes and canonical LF Git blob hashes are
+bound in reviewed-source-index-binding.json; committed and integrated object IDs match.
+A post-integration evidence collector initially included four null task-wait outputs; those
+metadata-only rows were removed after preserving the initial record, with exact two-path/blob
+verification. The commit/merge had already completed; neither source nor tests were repeated.
+
+The source worktree is clean, coordinator documentation is preserved, original C/main is
+untouched, and publication to the existing development checkpoint branch is prepared. Main's
+clean qualification gate stays unchanged. Before a fourth actual attempt, verify fresh short
+paths, executable/module/source pins, non-elevated prerequisites and the actual launch manifest.
+No native/model/normal producer/full qualification/GUI/human/platform/release gate closes here.

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "b7f689bfb7ff190268a548cfce025018fa35585e203971786be96bffa1ade453",
-  "updatedAt": "2026-11-26T18:38:41.0778343+00:00",
+  "sourceFingerprint": "4c29718592938a50bec5e1799c025e7dcb7911db64156237e87d1905aad86dae",
+  "updatedAt": "2026-11-26T19:08:23.6369779+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Guidance check: 556 passed, one failure under investigation",
-  "summary": "Reviewed checkpoint 9ffefc8 is on the remote; main remains qualified ba6d225. Later uncommitted guidance built successfully, but its full component run finished 556 passed and one failed proposer case. Cause is unconfirmed; publication and another native run are held. M1/M2/M3 and all failed qualifications are preserved. Package 5/8; overall 76/91.",
+  "headline": "Guidance and diagnostics accepted; checkpoint prepared",
+  "summary": "Both independent reviews accept source f368b9e after 31 focused and 557 full component passes. The policy preserves the complete opaque task ID; shared test diagnostics retain safe failure phases and original exceptions. Historical failures remain preserved with unconfirmed causes. Integrated as 4fe71d0 for the development checkpoint; main stays qualified ba6d225. Real native effectiveness and clean qualification remain open. Package 5/8; overall 76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Diagnose the failed proposer preservation case",
-      "reason": "Original 71363 ended 556 passed/1 failed in the existing evidence-first proposer case. Preserve its TRX and fixture journals; identify the cause before accepting the policy change. Keep strict task matching, deadlines, approval and ownership guards. No unchanged full retry or fourth native grant."
+      "title": "Validate the reviewed guidance in the installed harness",
+      "reason": "Source f368b9e has passing focused/component evidence and both final reviews. After publishing, prepare one fresh clean-source native attempt with current prerequisites and a separately inspected actual manifest. Keep strict task matching, all bounds and the existing Bitdeer route; stop on refusal."
     },
     {
       "task": "B7",
@@ -636,7 +636,7 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "active",
-          "detail": "Host 427/427 and recorder checkpoint 557/557 accepted by both reviews; source 0e4feca is remote. M3 stopped at strict task mismatch. Later uncommitted guidance has a clean build but one failed proposer case (556/557); cause is under investigation. Native producer, clean qualification and broader C9 remain open.",
+          "detail": "Host 427/427 and current recorder 31 focused/557 full cases accepted by both reviews. Source f368b9e clarifies opaque IDs and preserves test failure phases; prior failed originals remain unexplained and retained. Current actual native effectiveness, production producer and clean qualification remain open.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-25-c9-rescheduling.md",
@@ -5979,7 +5979,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Five package gates complete. The accepted 557-pass compatibility checkpoint is remote. A later policy-only change has source review approval and a clean build, but its full suite failed one of 557 cases. Diagnosis and final component acceptance are pending; no new model release.",
+    "summary": "Five package gates complete. Guidance and diagnostic source f368b9e is accepted after 31/31 focused and 557/557 full cases plus both final reviews. Reviewed bytes and integrated blobs match. Development publication is prepared; actual installed-schema effectiveness remains the next gate.",
     "steps": [
       {
         "id": "scope",
@@ -6015,7 +6015,7 @@
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
         "status": "active",
-        "detail": "M3 task mismatch preserved. Guidance source 27BBA013 has source review approval; build passed. Original 71363 ended 556 passed/1 failed in an existing proposer case. Failure cause is unconfirmed; guidance remains uncommitted and no fourth native attempt is released."
+        "detail": "Clean reviewed source f368b9e has both final reviews, 31 focused and 557 full passes. Guidance effectiveness requires one fresh actual attempt with pinned executable/modules, short paths and actual-manifest review. Historical failures remain unconfirmed; no native 4 release yet."
       },
       {
         "id": "production-native",
@@ -6048,8 +6048,8 @@
       },
       {
         "label": "Recorder component",
-        "value": "557 passed at accepted checkpoint",
-        "detail": "Accepted source 0e4feca passed the exact 538 prior plus 19 compatibility cases, with both final reviews. Its later uncommitted guidance run finished 556 passed/1 failed; final acceptance is pending. Current native and clean qualification gates remain open."
+        "value": "557 passed · both final reviews accepted",
+        "detail": "Source f368b9e passed 31 focused and 557 full cases; exact 557-case/193-method coverage, 93 source pins, 133 modules and 21 retained own copies verify. Both reviews accept; original waits/drains closed. No historical cause repair, native effectiveness or full qualification is inferred."
       },
       {
         "label": "Actual native capture",
