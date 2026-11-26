@@ -28,6 +28,7 @@ public sealed partial class ClaudeFileSchemaTests
         Assert.False(facts.GetProperty("Qualified").GetBoolean());
         Assert.False(facts.GetProperty("InstalledSchemaPrerequisitePassed").GetBoolean());
         Assert.DoesNotContain("schema-diagnostic-qualified", text.ToString(), StringComparison.Ordinal);
+        AssertFixedQualificationFailure(facts, "fixture-cleanup", "invalid-data");
     }
 
     [Theory]
