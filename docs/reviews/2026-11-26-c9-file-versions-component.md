@@ -71,3 +71,8 @@ replayable outputs will be cleaned after their use and compact evidence preserva
 ## Bounded diagnostic follow-up accepted
 
 Source811dcf0 adds immutable first-refusal details and10 meaningful diagnostic regressions without changing validation guards/defaults/public exceptions. Final55focused and538full (513prior+15SDK+10diagnostic) pass; both independent source/component reviews accept, no requiredfindings. Exact92source/133module/21copy and originalexit/drain proofs are retained. See [complete diagnostic evidence and actual failed native-run limitation](2026-11-26-c9-schema-diagnostic.md). Actualm1cause remainsunconfirmed; no installed-native/schema success, productionnative, cleanqualification, GUI or wholeC9 acceptance follows.
+
+
+## Native compatibility follow-up accepted
+
+Source0e4feca (integration68d2f447) closes the observed builtin-SDK mirror metadata gap and missing schema-only lifecycle-emission flag.74focused/557full pass; both independent source/component reviews accept no requiredfindings, exact93source/133output/21copy and originaljoinsverified. Metadata remainsnonauthority/current-result/pathbound and normal launch/EXEC/protocol/Host/producer behaviorunchanged. [Full evidence and native limitations](2026-11-26-c9-schema-diagnostic.md). M1/m2remainfailed; freshcurrentnative, producer, cleanqualification, GUI/platform/human/releasegates remainopen.

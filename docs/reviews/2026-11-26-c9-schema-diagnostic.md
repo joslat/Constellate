@@ -393,3 +393,70 @@ The lifecycle flag is selected only by private schema preparation; normal recipi
 and normal FileObservations arguments remain unchanged. EXEC helpers remain unchanged.
 Prospective tests are now admitted and freeze for Root's RED before runtime edits. No new native
 model, producer or full qualification grant follows from scope acceptance.
+### Native compatibility regression: exact observed failures reproduced
+
+Original29650 stopped at build before tests: xUnit2031 required Assert.Single's predicate overload.
+That is a preserved prerequisite failure, not behavioral RED. Root verified the sole assertion
+syntax correction and unchanged semantics/runtime; no analyzer was disabled. The final test file
+is47EF9C35DE38F0133D8C74BBADF736E32F0E80FFFD3F1F004E6CB683D3C66630.
+
+Fresh original38939 built0 with0warnings/errors, selected exact19 cases and terminated1:
+15 strict controls passed;3 known builtin-mirror compatibility positives failed at schema admission,
+and1 prepare-only diagnostic lifecycle test failed only at the missing flag assertion. Its prior
+normal/generic/FileObservations argument, EXEC, task-input and no-producer assertions passed.
+TRX07CED27350775CA9EEC15233FBE42C169D2D7592C463C247EEEE06F70FAA97C7.
+All93source/133module bindings and original waits/drains verify. Original evidence and Root
+classification are in D:\cq\c16\e\native-compatibility\root-native-compatibility-red-02.
+
+This admits the reviewed bounded four-file fix with the corrected test file frozen. It does not
+accept current-native Edit or the full native gate. Focused74, full557 and both independent final
+reviews are the next verification gates; no third model, full qualification or GUI is released.
+### Compatibility focused GREEN
+
+Original60452 terminated0: exact74/74 passed (55prior+19new),0failed/skipped, build0 and74unique
+result identities. All93source/133module bindings, original exit receipts and both drains verify.
+TRX38E90AD81640D1F3D6B2BF5AA45D1DA6A069D8BCAD0611BCB9BC0BA5E47380EC; local e\native-compatibility\root-native-compatibility-green-01.
+Both source reviews find no required issues in the bounded current-result/path metadata handling
+and schema-only flag. The full557 component run will reuse this exact build, followed by final
+independent evidence acceptance/publication. No fresh native/model or full qualification release.
+## Bounded native compatibility correction accepted at source0e4feca
+
+Both independent final correctness and design reviews accept the four-file correction with no
+required findings. Source0e4fecab908358778959b0f64ba2362b2c4ac918 is integrated as
+68d2f447d8e7d050e441c2ef3d7c4fcc44ffcc40. All93 tested physical source inputs stayed unchanged
+through commit; all4 canonical Git blobs match integration. Three pending coordinator documents
+were copied/hash-verified before merge and remained unchanged.
+
+The builtin duplicate result now binds to one same-frame original result, a still-pending
+confined Write/Edit call and its original normalized path. Tool-specific outer fields/types and
+Write's enum are strict; bounded opaque content/patch/Git-diff metadata supplies no result,
+permission, user-edit, helper, canonical or artifact authority. A private diagnostic marker adds
+--include-hook-events only for schema preparation. Normal recipient/FileObservations/generic
+arguments, EXEC hooks, protocol, Host and producer behavior remain unchanged.
+
+Final component command:
+```powershell
+pwsh -NoProfile -File D:\cq\c16\e\native-compatibility\Invoke-RootNativeCompatibilityComponent01.ps1 -AdmissionFile D:\cq\c16\e\native-compatibility\root-native-compatibility-component-01-admission.json
+```
+Original59573 exited0:557passed,0failed,0skipped, reusing the exact passing74-case build with
+--no-build --no-restore and no filter. Native non-elevated NoProfile prerequisites and the normal
+D22 profile were retained. Root and both reviewers independently checked the logical557-case
+union (538prior+19new),193 method groups, display multiplicities and every unique linked
+result/execution/definition/entry. All93 source/133 output pins and21 own-module copies match.
+Original child12316/birth2026-11-26T18:10:48.7420011Z exited0 and both output drains completed.
+TRX31D982439F4DAE95E638832C4A93E8EDB6ED3BB270706F0CF34D7EA5870E1B21.
+
+Final evidence and acceptance: D:\cq\c16\e\native-compatibility\root-native-compatibility-component-01,
+including root-component-verification.json, root-final-review-acceptance.json and
+reviewed-source-index-binding.json. The initial analyzer prerequisite failure and corrected
+19-case RED remain immutable. A mechanical747-vs557 runner count typo was caught and corrected
+before admission/execution; its prior candidate is retained and no test run used it.
+
+This accepts the bounded fix/source and controlled component evidence. Current-installed Edit,
+full native lifecycle/permission/snapshot proof and normal native ledger publication are still
+unproven. Both actualm1/m2 failures remain preserved; m1's precise cause stays unconfirmed and
+m2 is not retroactively accepted. No third model run, clean integrated qualification, GUI,
+human/other-platform/freeze/release acceptance occurred. A new clean-source actual attempt needs
+fresh short paths, executable/module/prerequisite checks and a separate actual-manifest release.
+Overall76/91 and package5/8 remain unchanged; main stays last clean-qualifiedba6d225. Reviewed
+source and these reports are prepared for the existing development checkpoint branch.
