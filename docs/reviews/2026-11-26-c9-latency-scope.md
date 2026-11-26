@@ -55,3 +55,15 @@ Scope-L1/P2 is closed. The selected package may now proceed to an isolated Hooks
 honest missing-capability RED checks, implementation and affected/component verification.
 Source and final artifact reviews remain required. This accepts the plan only: no new metric,
 actual harness latency, whole-C9 or native/human/release acceptance is claimed.
+
+## Isolated implementation assignment
+
+Root committed/published the accepted scope as `a7506baa7f1dc49c8015d92841d46b92c3935dcd`.
+Original main is cleanly fast-forwarded; qualified build/public inputs remain unchanged.
+New clean active worktree `D:/cq/c13/l`, branch `codex/c9-frame-receipt-latency`, starts at that
+commit with the exact reviewed brief. The previous frozen `c9` worktree is untouched.
+A separate owned evidence root is `D:/cq/c13/evidence/c9-frame-receipt-latency`.
+The implementation owner is assigned Hooks source/tests, labelled feature RED first, then
+bounded implementation, affected/full component checks and controlled real Host/Relate result
+serialization. Root owns progress and final review/integration. No source acceptance, GREEN,
+actual harness timing or new full qualification is claimed by this assignment.

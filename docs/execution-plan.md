@@ -50,21 +50,29 @@ Native H15 remains held after Escape and keeps priority when native control resu
 immutable qualified `2159c2b`. Repository work may continue. C7 quota, macOS/current-other-platform,
 human/D9/freeze/release gates stay open. No denominator, threshold or fixed date moves.
 
-## Next C9 proposal: whole-frame local confirmation timing
+## Current C9 increment: source/component accepted, integration pending
 
-Read-only Root/maturity/design assessments select the missing measurement seam in the existing
-owned Claude producer, before expanding general hooks or Git attribution. A confirmed sample
-covers the whole callback and every derived validated, durably saved, journal-checked receipt;
-it excludes native occurrence, pipe backlog, exact store commit and UI arrival. Production
-facts carry immutable bounded timestamped snapshots; failure/pending coverage stays explicit.
-[Concrete brief](tracks/C-cli-receipt-latency.md) and
-[scope decision](reviews/2026-11-26-c9-latency-scope.md).
-Both independent concrete correctness/design scope reviews accept amended brief SHA C887B4ED
-with no required findings. Scope-L1/P2 clarifies sample identity and entered-only coverage.
-Implementation may now start in an isolated Hooks worktree, beginning with honest feature RED
-checks. No new measured result or actual-harness claim exists yet. All existing authority, operational deadlines and strict
-journal/permission/newer-edit protections remain. This does not close C9 or select C12.
+The bounded frame-entry-to-confirmed-receipt observations and fixture hardening now pass
+the ordinary complete Hooks command once: **409 passed, zero failed/unexecuted**, owner30140
+exit0,1.4542minutes,actualfour-way overlap. Both independent final correctness/design reviews
+accept frozen v5 source/component evidence with no required findings. Root independently
+reconciles all409 identities,59source/48module pins and copies, exact materialized profile,
+original process/log/testhost closure and all three controlled helper facts.
 
+The final two-file test-resource policy matches existing App/Store practice: maxParallelThreads4,
+parallel collections/conservative scheduling, copied by the Hooks test csproj. It leaves all
+cases, explicit within-case concurrency/timing assertions and production defaults unchanged.
+The preceding identical-binary pair yielded A16=405/409 and B4=409/409. Historical full runs
+and A16 remain preserved; underlying storage/scheduling/starvation causes are unconfirmed.
+Controlled clocks establish correlation and timing-fault neutrality, not elapsed performance.
+
+Root selects guarded integration and one clean native Windows full qualification of the
+reviewed integrated source. Existing local documentation changes and all failed evidence
+are preserved. Published33915cd/3,029 remains the accepted full baseline until then.
+[Source, exact ordinary command, reviews and hashes](reviews/2026-11-26-c9-receipt-latency.md);
+[consolidated diagnosis and limits](reviews/2026-11-26-hooks-concurrency-diagnosis.md).
+Whole C9, general lifecycle/Git attribution/actual harness latency, C12, held H15/D9,
+human/platform/freeze/release gates remain open.
 ## C9 engineering history
 
 The following dated sections retain intermediate observations. The accepted current state is
