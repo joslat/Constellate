@@ -32,11 +32,19 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
 
     internal async Task AcceptAsync(ReadOnlyMemory<byte> bytes, long ordinal, DateTimeOffset receivedAt)
     {
+        // Exact local boundary: actual callback entry before retention, to successful completion of ALL derived observations.
+        var callback = recorder.EnterFrameCallback(ordinal); var succeeded = false;
+        try { await AcceptCoreAsync(bytes, ordinal, receivedAt, callback); succeeded = true; }
+        finally { recorder.CompleteFrameCallback(callback, succeeded); }
+    }
+
+    private async Task AcceptCoreAsync(ReadOnlyMemory<byte> bytes, long ordinal, DateTimeOffset receivedAt, CliFrameReceiptLatency.Callback? callback)
+    {
         try
         {
             var frame = await recorder.RetainFrameAsync(bytes, ordinal, receivedAt);
             await ownerStarted; // Retention precedes derived identities, even when owner-start acknowledgement is pending.
-            await recorder.FrameEventAsync(frame, SceneKind.HarnessObserved);
+            await recorder.FrameEventAsync(frame, SceneKind.HarnessObserved, callback: callback);
             var item = frame.Json; var type = Text(item, "type");
             if (ended) throw Invalid();
             if (item.TryGetProperty("uuid", out var uuid) && uuid.ValueKind != JsonValueKind.Null && !eventIds.Add(uuid.GetString()!)) throw Invalid();
@@ -75,13 +83,13 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
                     if (type == "assistant" && kind == "tool_use")
                     {
                         var call = Start(Text(block, "id"), Text(block, "name"), block.GetProperty("input"), ordinal);
-                        await recorder.FrameEventAsync(frame, SceneKind.ToolCalled, index, call.Id, call.Name);
+                        await recorder.FrameEventAsync(frame, SceneKind.ToolCalled, index, call.Id, call.Name, callback);
                     }
                     else if (type == "user" && kind == "tool_result")
                     {
                         var id = Text(block, "tool_use_id");
                         if (!calls.TryGetValue(id, out var call) || call.Returned) throw Invalid();
-                        await recorder.FrameEventAsync(frame, SceneKind.ToolReturned, index, call.Id, call.Name);
+                        await recorder.FrameEventAsync(frame, SceneKind.ToolReturned, index, call.Id, call.Name, callback);
                         Finish(call, block, ordinal);
                     }
                     else if (kind is not ("text" or "thinking" or "redacted_thinking")) throw Invalid();

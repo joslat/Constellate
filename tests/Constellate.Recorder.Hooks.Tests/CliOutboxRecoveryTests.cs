@@ -22,7 +22,11 @@ public sealed class CliOutboxRecoveryTests
         }, TimeSpan.FromMilliseconds(30));
         try
         {
-            await Assert.ThrowsAsync<InvalidDataException>(() => recorder.RecordAsync(first, ProjectionDisposition.Applied));
+            var firstAttempt = recorder.RecordAsync(first, ProjectionDisposition.Applied);
+            try { await firstAttempt; } catch { /* Inspect admission before classifying the same original failure. */ }
+            Assert.True(calls.Count == 1 && calls[0] == first.SourceId,
+                "fixture:prefix-first-sink-admission:" + (recorder.LastFailure ?? "not reported"));
+            await Assert.ThrowsAsync<InvalidDataException>(() => firstAttempt);
             await Assert.ThrowsAsync<InvalidDataException>(() => recorder.RecordAsync(later, ProjectionDisposition.Applied));
             Assert.Equal(new[] { first.SourceId }, calls);
         }
@@ -54,10 +58,15 @@ public sealed class CliOutboxRecoveryTests
     {
         var root = PrivateRun(); var ledger = new ClaudeCaptureTests.RecordingSink();
         var start = Event("ordered-start", at: DateTimeOffset.UtcNow); var end = Event("ordered-end", SceneKind.SessionEnded, start.At.AddHours(-1));
+        // Positive publication gets a bounded budget; the injected fault is an immediate exception after commit.
         await using (var writer = new CliEventRecorder(root, "run:ordered", Binding(), async (item, ct) =>
-        { await ledger.Record(item, ct); throw new IOException(); }, TimeSpan.FromMilliseconds(30)))
+        { await ledger.Record(item, ct); throw new IOException(); }, TimeSpan.FromSeconds(10)))
         {
-            await Assert.ThrowsAsync<InvalidDataException>(() => writer.RecordAsync(start, ProjectionDisposition.Applied));
+            var firstAttempt = writer.RecordAsync(start, ProjectionDisposition.Applied);
+            try { await firstAttempt; } catch { /* A generic failure alone does not prove the injected after-commit loss. */ }
+            Assert.True(ledger.Events.Count == 1 && ledger.Events[0].Event.SourceId == start.SourceId,
+                "fixture:ordered-first-commit:" + (writer.LastFailure ?? "not reported"));
+            await Assert.ThrowsAsync<InvalidDataException>(() => firstAttempt);
             await Assert.ThrowsAsync<InvalidDataException>(() => writer.RecordAsync(end, ProjectionDisposition.Applied));
         }
         await ledger.Record(Event("unrelated"), CancellationToken.None);
@@ -80,11 +89,17 @@ public sealed class CliOutboxRecoveryTests
     [Fact]
     public async Task AnUnfinishedValidPrefixAndOrphanRawFrameNeedNoInventedClosure()
     {
-        var root = PrivateRun(); var ledger = new ClaudeCaptureTests.RecordingSink();
-        await using (var writer = new CliEventRecorder(root, "run:unfinished", Binding(), (_, _) => throw new IOException(), TimeSpan.FromMilliseconds(30)))
+        var root = PrivateRun(); var ledger = new ClaudeCaptureTests.RecordingSink(); var sinkEntered = false;
+        await using (var writer = new CliEventRecorder(root, "run:unfinished", Binding(), (_, _) => { sinkEntered = true; throw new IOException(); }, TimeSpan.FromMilliseconds(30)))
         {
-            await writer.RetainFrameAsync(JsonSerializer.SerializeToUtf8Bytes(new { type = "assistant" }), 1, DateTimeOffset.UtcNow);
-            await Assert.ThrowsAsync<InvalidDataException>(() => writer.RecordAsync(Event("unfinished"), ProjectionDisposition.Applied));
+            try { await writer.RetainFrameAsync(JsonSerializer.SerializeToUtf8Bytes(new { type = "assistant" }), 1, DateTimeOffset.UtcNow); }
+            catch { Assert.Fail("fixture:unfinished-frame-publication:" + (writer.LastFailure ?? "not reported")); }
+            Assert.True(writer.FrameCount == 1 && Directory.GetFiles(Path.Combine(root, "cli-recording"), "*.frame").Length == 1,
+                "fixture:unfinished-frame-prerequisite:" + (writer.LastFailure ?? "not reported"));
+            var intentAttempt = writer.RecordAsync(Event("unfinished"), ProjectionDisposition.Applied);
+            try { await intentAttempt; } catch { /* Require actual sink admission before interpreting the expected failure. */ }
+            Assert.True(sinkEntered, "fixture:unfinished-intent-sink-admission:" + (writer.LastFailure ?? "not reported"));
+            await Assert.ThrowsAsync<InvalidDataException>(() => intentAttempt);
         }
         var frame = Assert.Single(Directory.GetFiles(Path.Combine(root, "cli-recording"), "*.frame"));
         var before = await File.ReadAllBytesAsync(frame);

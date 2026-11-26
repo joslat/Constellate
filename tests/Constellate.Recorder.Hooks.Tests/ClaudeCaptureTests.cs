@@ -151,28 +151,48 @@ public sealed class ClaudeCaptureTests
     public async Task InvalidNativeActionsNeverProduceACompletedWriteProof(string mutation)
     {
         var sink = new RecordingSink(); var options = CodingOptions(sink); var launch = await StandardCliLaunch.PrepareCodingAsync(options, default);
-        await using var recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), options.Launch.Binding, sink.Record, TimeSpan.FromSeconds(1));
+        await using var recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), options.Launch.Binding, sink.Record, options.EventTimeout);
         var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask); long ordinal = 0;
         Task Feed(object value) => protocol.AcceptAsync(JsonSerializer.SerializeToUtf8Bytes(value), ++ordinal, DateTimeOffset.UtcNow);
-        await Feed(Init());
-        await Assert.ThrowsAsync<InvalidDataException>(async () =>
+        async Task Positive(string stage, object value)
         {
-            if (mutation == "parent") { await Feed(new { type = "assistant", parent_tool_use_id = "delegated", message = new { content = Array.Empty<object>() } }); return; }
-            if (mutation == "foreign") { await Feed(Use("foreign", "Bash", new { command = "forbidden" })); return; }
-            if (mutation == "result-without-start") { await Feed(Return("missing", "text")); return; }
-            if (mutation == "write-before-read") { await Feed(Use("write", "Write", new { file_path = "ImportBatch.cs", content = "source" })); return; }
-            await Feed(Use("api", "Read", new { file_path = "FixtureApi.md" })); await Feed(Return("api", "ABI"));
-            if (mutation == "duplicate-call") { await Feed(Use("api", "Read", new { file_path = "FixtureApi.md" })); return; }
-            await Feed(Use("list", "mcp__constellate__list_decisions", new { task = "qualification" }));
-            await Feed(Return("list", new[] { new { Key = "import.checkpoint" } }));
-            await Feed(Use("read", "mcp__constellate__read_decision", mutation == "wrong-key" ? new { key = "peer" } : new { key = "import.checkpoint" }));
-            await Feed(Return("read", Packet));
-            await Feed(Use("write", "Write", new { file_path = mutation == "outside" ? "../ImportBatch.cs" : "ImportBatch.cs", content = "source" }));
-            await Feed(Return("write", "failed", true));
-        });
+            try { await Feed(value); }
+            catch { Assert.Fail("fixture:invalid-actions-" + stage + ":" + (recorder.LastFailure ?? "not reported")); }
+            Assert.True(!protocol.Failed && recorder.ReceiptsConfirmed,
+                "fixture:invalid-actions-" + stage + "-prerequisite:" + (recorder.LastFailure ?? "not reported"));
+        }
+        await Positive("initialization", Init());
+        Func<Task> rejected;
+        if (mutation == "parent") rejected = () => Feed(new { type = "assistant", parent_tool_use_id = "delegated", message = new { content = Array.Empty<object>() } });
+        else if (mutation == "foreign") rejected = () => Feed(Use("foreign", "Bash", new { command = "forbidden" }));
+        else if (mutation == "result-without-start") rejected = () => Feed(Return("missing", "text"));
+        else if (mutation == "write-before-read") rejected = () => Feed(Use("write", "Write", new { file_path = "ImportBatch.cs", content = "source" }));
+        else
+        {
+            await Positive("api-read-start", Use("api", "Read", new { file_path = "FixtureApi.md" }));
+            await Positive("api-read-return", Return("api", "ABI"));
+            if (mutation == "duplicate-call") rejected = () => Feed(Use("api", "Read", new { file_path = "FixtureApi.md" }));
+            else
+            {
+                await Positive("list-start", Use("list", "mcp__constellate__list_decisions", new { task = "qualification" }));
+                await Positive("list-return", Return("list", new[] { new { Key = "import.checkpoint" } }));
+                if (mutation == "wrong-key") rejected = () => Feed(Use("read", "mcp__constellate__read_decision", new { key = "peer" }));
+                else
+                {
+                    await Positive("decision-read-start", Use("read", "mcp__constellate__read_decision", new { key = "import.checkpoint" }));
+                    await Positive("decision-read-return", Return("read", Packet));
+                    if (mutation == "outside") rejected = () => Feed(Use("write", "Write", new { file_path = "../ImportBatch.cs", content = "source" }));
+                    else
+                    {
+                        await Positive("write-start", Use("write", "Write", new { file_path = "ImportBatch.cs", content = "source" }));
+                        rejected = () => Feed(Return("write", "failed", true));
+                    }
+                }
+            }
+        }
+        await Assert.ThrowsAsync<InvalidDataException>(rejected);
         Assert.True(protocol.Failed); Assert.False(protocol.Complete); Assert.Null(protocol.Write);
     }
-
     [Fact]
     public async Task RealHostSyntheticWriterRecordsRawFramesOneExactArtifactAndPhysicalClosure()
     {

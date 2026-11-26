@@ -48,6 +48,7 @@ public sealed class ClaudeCodingOptions(StandardCliOptions launch, ClaudeCodingR
     public ClaudeSourceInput? FailedImporter { get; init; }
     public string? InitialAssumption { get; init; }
     public TimeSpan EventTimeout { get; init; } = TimeSpan.FromSeconds(10);
+    internal TimeProvider FrameReceiptClock { get; init; } = TimeProvider.System;
     internal string DecisionKey => Role == ClaudeCodingRole.Control ? "summary.format" : "import.checkpoint";
     internal string? Target => Role == ClaudeCodingRole.Proposer ? null : Role == ClaudeCodingRole.Control ? "SummaryExport.cs" : "ImportBatch.cs";
     internal string[] MindTools => Role switch
@@ -119,6 +120,7 @@ public sealed record ClaudeCodingFacts(ClaudeCodingState State, ClaudeCodingRole
     int MindReads, int FileWrites, bool RecordingConfirmed, bool SourceCaptured, ClaudeBridgeExitFacts? Bridge)
 {
     public DateTimeOffset? CliExitObservedAt { get; init; }
+    public ClaudeFrameReceiptLatencySnapshot? FrameReceiptLatency { get; init; }
     public string NativeTurnIds => "not reported";
     public string NativeTailCompleteness => "not reported";
 }
@@ -174,7 +176,7 @@ public sealed class ClaudeCodingRun : IAsyncDisposable
             var launch = await Retain(StandardCliLaunch.PrepareCodingAsync(options, deadline.Token)).WaitAsync(deadline.Token);
             PrivateDirectory = launch.Directory;
             var run = Path.GetFileName(launch.Directory);
-            var eventRecorder = new CliEventRecorder(launch.Directory, run, options.Launch.Binding, options.Sink, options.EventTimeout); recorder = eventRecorder;
+            var eventRecorder = new CliEventRecorder(launch.Directory, run, options.Launch.Binding, options.Sink, options.EventTimeout, options.FrameReceiptClock); recorder = eventRecorder;
             var before = await ReadCanonicalAsync(deadline.Token);
             if (Path.Exists(Path.Combine(launch.Directory, CliBridgeProtocol.StartFile)) || Path.Exists(Path.Combine(launch.Directory, CliBridgeProtocol.CompletionFile))) throw Invalid();
             var codingProtocol = new ClaudeCodingProtocol(launch, options, eventRecorder, ownerStarted.Task); protocol = codingProtocol;
@@ -227,7 +229,7 @@ public sealed class ClaudeCodingRun : IAsyncDisposable
             process?.Outcome, owner?.ProcessId is not null, process?.ChildClosed == true, process?.PipesDrained == true,
             protocol?.NativeSessionReported == true, protocol?.ResultSuccessful == true, protocol?.MindReads ?? 0,
             protocol?.Write is null ? 0 : 1, recorder?.ReceiptsConfirmed == true, source is not null, bridgeFacts)
-            { CliExitObservedAt = owner?.ExitObservedAt }, source));
+            { CliExitObservedAt = owner?.ExitObservedAt, FrameReceiptLatency = recorder?.CaptureFrameLatencySnapshot() }, source));
     }
 
     private async Task SettleOwnerAsync()

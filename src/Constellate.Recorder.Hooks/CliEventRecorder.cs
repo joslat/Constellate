@@ -30,6 +30,7 @@ internal sealed class CliEventRecorder : IAsyncDisposable
     private readonly Dictionary<string, Entry> entries = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim serial = new(1, 1);
     private readonly CliOutboxJournal journal;
+    private readonly CliFrameReceiptLatency frameLatency;
     private readonly object lifecycle = new();
     private readonly List<Task> admitted = [];
     private Task? disposal;
@@ -37,14 +38,18 @@ internal sealed class CliEventRecorder : IAsyncDisposable
     internal bool Unavailable { get; private set; }
     internal string? LastFailure { get; private set; }
     internal int FrameCount => frames.Count;
+    internal ClaudeFrameReceiptLatencySnapshot? CaptureFrameLatencySnapshot() => frameLatency.Snapshot();
+    internal CliFrameReceiptLatency.Callback? EnterFrameCallback(long ordinal) => frameLatency.Enter(ordinal);
+    internal void CompleteFrameCallback(CliFrameReceiptLatency.Callback? callback, bool succeeded) => frameLatency.Returned(callback, succeeded);
     internal bool ReceiptsConfirmed => !Unavailable && entries.Values.All(entry => entry.Confirmed);
     internal bool Contains(SceneEvent observed) => entries.TryGetValue(observed.SourceId, out var entry) &&
         entry.Confirmed && entry.Canonical == SceneEventJson.CanonicalContent(observed, Observed.Observed);
 
-    internal CliEventRecorder(string directory, string run, StandardCliBinding binding, ClaudeEventSink sink, TimeSpan timeout)
+    internal CliEventRecorder(string directory, string run, StandardCliBinding binding, ClaudeEventSink sink, TimeSpan timeout, TimeProvider? frameClock = null)
     {
         this.run = run; this.binding = binding; this.sink = sink; this.timeout = timeout;
         journal = CliOutboxJournal.Create(directory, run, binding); this.directory = journal.Directory;
+        frameLatency = new(run, frameClock ?? TimeProvider.System);
     }
 
     internal Task<CliRetainedFrame> RetainFrameAsync(ReadOnlyMemory<byte> input, long ordinal, DateTimeOffset receivedAt) =>
@@ -63,22 +68,24 @@ internal sealed class CliEventRecorder : IAsyncDisposable
         var frame = new CliRetainedFrame(ordinal, receivedAt, input.ToArray());
         frames.Add(ordinal, frame); // Run/ordinal immutability is established before parsing or deriving kind/block IDs.
         frame.Writing = journal.WriteFrameAsync(ordinal, frame.Bytes);
+        var phase = "frame-publication";
         try
         {
             await frame.Writing.WaitAsync(timeout);
+            phase = "frame-json-validation";
             using var document = JsonDocument.Parse(frame.Bytes);
             CliJson.RejectDuplicates(document.RootElement);
             if (document.RootElement.ValueKind != JsonValueKind.Object) throw Invalid();
             frame.Json = document.RootElement.Clone(); return frame;
         }
-        catch { integrityFailed = Unavailable = true; throw Invalid(); }
+        catch (Exception error) { LastFailure ??= phase + ":" + FailureKind(error); integrityFailed = Unavailable = true; throw Invalid(); }
     }
 
     internal Task<RecordedEvent> FrameEventAsync(CliRetainedFrame frame, SceneKind kind, int? blockIndex = null,
-        string? toolCall = null, string? toolName = null) => Admit(() => FrameEventCoreAsync(frame, kind, blockIndex, toolCall, toolName));
+        string? toolCall = null, string? toolName = null, CliFrameReceiptLatency.Callback? callback = null) => Admit(() => FrameEventCoreAsync(frame, kind, blockIndex, toolCall, toolName, callback));
 
     private async Task<RecordedEvent> FrameEventCoreAsync(CliRetainedFrame frame, SceneKind kind, int? blockIndex,
-        string? toolCall, string? toolName)
+        string? toolCall, string? toolName, CliFrameReceiptLatency.Callback? callback)
     {
         SceneEvent observed;
         try
@@ -120,6 +127,7 @@ internal sealed class CliEventRecorder : IAsyncDisposable
             }
         }
         catch { integrityFailed = Unavailable = true; throw Invalid(); }
+        frameLatency.Derived(callback, observed);
         return await RecordCoreAsync(observed, ProjectionDisposition.RawOnly);
     }
 
@@ -187,7 +195,9 @@ internal sealed class CliEventRecorder : IAsyncDisposable
             entry.SavedReceipt ??= journal.WriteReceiptAsync(entry.Ordinal, receipt.Receipt);
             await entry.SavedReceipt.WaitAsync(timeout);
             phase = "journal-after-receipt"; await RequireJournalAsync();
-            entry.Receipt = receipt; entry.Confirmed = true; return receipt;
+            entry.Receipt = receipt; entry.Confirmed = true;
+            frameLatency.Acknowledged(entry.Event.SourceId, receipt.Receipt);
+            return receipt;
         }
         catch (Exception error) { LastFailure ??= phase + ":" + FailureKind(error); Unavailable = true; throw Invalid(); }
     }
