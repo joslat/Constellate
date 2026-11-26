@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "3bbde807546a42ee655fba7248aa3ed57c6238147ef8c9a6f00369733497902d",
-  "updatedAt": "2026-11-26T17:41:21.5844843+00:00",
+  "sourceFingerprint": "f1fe1bc15a081b3f52f75502ef305281140a05aeb8ac4a083e08a61f4719fd6c",
+  "updatedAt": "2026-11-26T17:54:44.0513230+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Reviewed diagnostics published · 538 recorder tests passed",
-  "summary": "Reviewed Host427/427 and recorder538/538 accepted by both reviews. Source811dcf0, reports and tracker are committed and pushed to codex/c16-owned-file-checkpoint, verified atc9b3603. The original real-harness refusal is preserved; causeunconfirmed. Fresh changed-source schema diagnosis is next.5/8 package;76/91 unchanged.",
+  "headline": "Native compatibility scope reviewed; regression preparation active",
+  "summary": "Actual changed-source run reached a real Write and retained its exact37-byte snapshot with2correlated helper boundaries. It failed on five unsupported SDK result metadata fields; lifecycle emission flag is also missing from the diagnostic launch. Both failures preserved. Bounded compatibility scope is under review; no new model grant.5/8 package;76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Prepare the changed-source actual schema diagnosis",
-      "reason": "Source811dcf0 passes55focused/538full and bothreviews; refusaldiagnostics now identify the real guard safely. Preserve original64603, bind a fresh attempt to clean reviewedsource/executable/modules, inspect its actual preparedmanifest, then separately release once. No unchangedretry."
+      "title": "Close the observed native compatibility gaps",
+      "reason": "Preservedactualm2 proves builtinWrite resultmetadata mismatch andmissingdiagnostic lifecycle-emissionoptin. Review confinedmirrorbinding+schema-onlyflag scope, establishmeaningfulRED, fix/runfocusedcomponent/reviews, then considerfreshchanged-sourceactualattempt."
     },
     {
       "task": "B7",
@@ -636,7 +636,7 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "active",
-          "detail": "Reviewed Host427/427 and recorder538/538 accepted by both final reviews. Actual installed schema attempt64603 failed conservatively; cause unconfirmed. Bounded first-refusal diagnostics repaired/reviewed at811dcf0. Fresh schema observation, native production receipts, cleanqualification and broaderC9 remain open.",
+          "detail": "Host427/427 and recorder538/538 reviewed/published. Actualm2 firstnativeWrite+snapshot/pre/post captured; fails65SDKmirrorschema, diagnostic hookemissionflagmissing. Bounded compatibility correction under scope review. Nativecomplete/producer/cleanqualification/broaderC9 stillopen.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-25-c9-rescheduling.md",
@@ -1658,6 +1658,10 @@
     }
   ],
   "activity": [
+    {
+      "title": "First real native Write and snapshot captured",
+      "detail": "Fresh47985/811dcf0 exits1at65ShapeUnsupported; known37-byteA1,2pre/posthelperboundaries/callhash/clearedenv verified. FiveSDKmirrorfieldnamesmatched; hookemissionoptinmissing, helpersdidrun. Bothactualoriginalspreserved; no unchangedretry orfullqualification.5/8package;76/91."
+    },
     {
       "title": "538 recorder cases and both final reviews accepted",
       "detail": "Final55focused/538full pass with exact92source/133module/21copy and identity/join proof. Diagnosticloss andlate-Mind label defects closed; source811dcf0 integratedf7ef0235. Actualm1causeunconfirmed; no secondmodel/fullqualification/GUI grant.5/8 package;76/91 unchanged."
@@ -5963,7 +5967,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Five package gates complete. Final55focused/538full and both final reviews accepted. Reviewed source811dcf0 and reports are committed/pushed; directremote verification passed. Next is a separately reviewed fresh changed-source actual schema attempt; original failed run stays preserved.",
+    "summary": "Five package gates complete. Actualm2 captured firstWrite/pre-post/snapshot; refusalcause andmissing lifecycle-emissionoptin confirmed. Both reviews accepted confinedmetadata compatibility and schema-onlyflag scope, including clearly labelled documented Edit variants. Prospective regressions are being prepared; no newmodelgrant.",
     "steps": [
       {
         "id": "scope",
@@ -5999,7 +6003,7 @@
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
         "status": "active",
-        "detail": "Actual64603 failed InvalidProtocol and remainspreserved/causeunconfirmed. Reviewed diagnostic correction passes55/538 and both reviews. Prepare a fresh changed-source attempt, inspect actual manifest and separately release; no secondmodelgrant yet."
+        "detail": "Actual47985 preserved: nativefirstWrite+37byteA1+2helperboundaries; frame65SDKmirrorunsupported. Scopeaccepted bybothreviews for same-current-call/path typedmetadata +schema-onlyinclude-hook-events; prospective tests first, thenRED/fix/component/reviews. No newmodelgrant."
       },
       {
         "id": "production-native",
@@ -6034,6 +6038,11 @@
         "label": "Recorder component",
         "value": "538 passed · both final reviews accepted",
         "detail": "Exact513prior+15SDK+10diagnostic cases,92source/133module/21owncopy bindings, unique linked identities and originaljoins verified. Source811dcf0. Installed-native/schema and cleanqualification remain pending."
+      },
+      {
+        "label": "Actual native capture",
+        "value": "1 Write · 2 helper boundaries",
+        "detail": "Actualm2 physical/retained37-byteA1, chain/nativecallhash and cleared helper environments verified. Refused SDKmirrorat65 before completednative/ledger acceptance; not a passing schema gate."
       }
     ],
     "links": [

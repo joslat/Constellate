@@ -310,3 +310,86 @@ Overall76/91 and package5/8 are unchanged. Development publication remains on
 codex/c16-owned-file-checkpoint; main remains the last clean-qualifiedba6d225.
 
 Development publication verified: remote codex/c16-owned-file-checkpoint atc9b3603c624dbdcbce38b65b45d0caf0d03a1f3b contains reviewedsource811dcf0 and allupdatedreports/tracker; direct ls-remote andsourceancestrychecks passed. Main remainsba6d225. Coordinator andsource checkoutsclean; private runtime evidenceexcluded. This metadatafollow-uprecordstheobservedpublication without changing sourceoracceptance.
+
+## Second actual attempt: first native Write and confirmed metadata refusal
+
+Fresh clean source811dcf0 and the accepted92source/133module bytes were bound to a new short-path
+runner. Non-elevated native PowerShell7 NoProfile repeated disposable Git init, symlink
+create/read/delete and durable create/flush/read successfully. No build/restore ran. Root reviewed
+the actual8 staged files,4 helper module hashes, owner-private/reparse protections, exact native
+settings and task-only input. ManifestCC27F3B98BA52F87A2AA1F733D775CB9E4A1598FD29CEC32DD0D2F9987C9AE6D
+was atomically released once at17:45:07UTC.
+
+Command:
+```powershell
+pwsh -NoProfile -File D:\cq\c16\e\native-schema-preparation\Invoke-NativeSchemaPreparation02.ps1 -AdmissionFile D:\cq\c16\e\native-schema-preparation\native-schema-admission-02.json
+```
+
+Original47985/driver37440 (birth2026-11-26T17:43:38.5041253Z) exited1. Unlike the unclassifiedm1
+refusal, this run's first diagnostic identifies frame65, Shape/UnsupportedSchema. Five field-name
+hashes positively match root.tool_use_result keys type:String, filePath:String, structuredPatch:
+Array, originalFile:Null and userModified:False; content:String was already recognized. The
+existing policy recognizes only the MCP duplicate wrapper there. This is the confirmed direct
+cause of m2's refusal. Its observed values remain private/unretained; no value is inferred.
+
+The parser admitted the handover/rule-read sequence and first Write at frame64. A real37-byte
+owned file equals the authored first-version bytes. Two private helper pre/post records have
+ordinals1/2, an exact chain, the same call hash as the original native Write and cleared helper
+environments. The retained post snapshot and physical file both hash to
+03BA686962BCBC366DB0EB000AAA25EE5840DC1B5E544AF188E1D2E029D2031D.
+These are observed native partial facts, not completed canonical artifact/lineage acceptance.
+
+Root initially said no capture boundaries were present before counting the files. That statement
+was incorrect: the private directory contains2 records and1 snapshot. Native helpers did run;
+no hook-execution defect is established. SDK hook frames were absent. The reviewed diagnostic
+launch omits --include-hook-events, which pinned2.1.332 --help documents for lifecycle emission.
+The [official CLI reference](https://code.claude.com/docs/en/cli-reference) likewise requires
+that opt-in for these events. The existing EXEC command+args form is supported by the
+[official hook reference](https://code.claude.com/docs/en/hooks#command-hook-fields); retain it.
+This identifies an emission/configuration omission, not evidence that --restricted suppressed hooks.
+The local --help-only probe passed0 with provider credential variables removed from its child;
+it was not another model run. HelpSHA B296AD20ED563E8C57033BD8570724D63A508DD5A7C1DE126E95EDCBC73461F3.
+
+Original native child, drains, lifecycle receipts and bridge owner closed; sentinel unchanged,
+DomainFileWritten=0, Host Files/producer disabled. FixtureCleanupConfirmed=false remains an
+unconfirmed flag, not a diagnosed cleanup defect. Outer original driver exited1 and both drains
+completed; all92 source/133 module bytes stayed unchanged, no storage hold. Qualified=false;
+no unchanged retry/fallback. Bothm1 andm2 remain immutable; m1's specific cause is still unconfirmed.
+
+Originals: D:\cq\c16\m2\schema.json and schema-status.json; Root verification and all preparation/
+release/terminal evidence: D:\cq\c16\e\native-schema-preparation-02\root-native-verification.json.
+SchemaSHA DD7E5A2D2BA07B0CD73AF63C3657B9C88F5D642D53EB5F467C58B2E54BFBCEF5;
+statusSHA AABA694CB7E2F996E9298776DA28503A152AFA2B351CB55270B4F92618A9C6A3.
+
+### Proposed bounded compatibility correction
+
+Independent scope reviews are requested for four files: collector, existing SDK metadata policy,
+StandardCliLaunch and prospective tests. Bind the builtin mirror to the same original user-result
+ID/current pending confined Write/Edit; accept only observed wrapper names/types, exact canonical
+filePath correspondence and bounded opaque payloads with no authority. Keep unknown/foreign/
+ambiguous/type/path/size/privacy rejection and native outcome/canonical/helper/denial proofs.
+Only Write's schema is observed; no additional Edit-only keys are invented. Add a private
+schema-diagnostic launch marker for --include-hook-events, leaving generic/default/normal
+FileObservations argv and EXEC helper form unchanged. New meaningful regressions freeze for RED
+before implementation; focused/component checks and both final reviews precede publication or
+any fresh model release. No protocol/Host/producer, permission or rule-approval change is proposed.
+No native3 model grant, normal native producer run, full qualification, GUI, human/other-platform
+or release acceptance occurred. Overall76/91 and package5/8 remain unchanged.
+### Scope accepted, including documented compatibility variants
+
+Both independent correctness/design reviewers accept the bounded four-file scope. Root and
+reviewers opened the current [official tool output types](https://code.claude.com/docs/en/agent-sdk/typescript#tool-output-types).
+That primary source supports separate typed Write/Edit wrappers, nullable original text,
+Boolean flags and optional Git-diff metadata. These documented variants can be covered now;
+Edit/update/Git-diff fixtures remain explicitly documentation-based authored compatibility,
+separate from m2's observed Write shape and from current-native qualification.
+
+Bind to exactly one result in the same user frame, its still-pending confined original call and
+canonical original path. Keep tool-specific outer fields/types and Write's create/update enum
+strict. Content, patches and Git-diff bodies remain bounded opaque duplicates; this establishes
+outer-kind/bound checks, not detailed hunk schema or any success/permission/bytes/attribution/
+newer-user-edit authority. All original outcome/helper/canonical/denial guards remain.
+The lifecycle flag is selected only by private schema preparation; normal recipient, generic
+and normal FileObservations arguments remain unchanged. EXEC helpers remain unchanged.
+Prospective tests are now admitted and freeze for Root's RED before runtime edits. No new native
+model, producer or full qualification grant follows from scope acceptance.
