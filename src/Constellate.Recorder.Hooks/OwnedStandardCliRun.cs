@@ -32,10 +32,17 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
     private readonly StandardCliLaunch launch;
     private readonly CliFrameConsumer? codingConsumer;
     private readonly Action<CliBoundedCleanupObservation>? observeBoundedCleanup;
+    private readonly bool persistRawOutput;
     public OwnedStandardCliRun(StandardCliLaunch launch) : this(launch, null) { }
     internal OwnedStandardCliRun(StandardCliLaunch launch, CliFrameConsumer? consumer,
-        Action<CliBoundedCleanupObservation>? observeBoundedCleanup = null)
-    { this.launch = launch; codingConsumer = consumer; this.observeBoundedCleanup = observeBoundedCleanup; }
+        Action<CliBoundedCleanupObservation>? observeBoundedCleanup = null, bool persistRawOutput = true)
+    {
+        // Schema qualification supplies its own sanitizing consumer. This controls only our raw sinks,
+        // not anything that consumer or the native client independently persists.
+        if (!persistRawOutput) ArgumentNullException.ThrowIfNull(consumer);
+        this.launch = launch; codingConsumer = consumer; this.observeBoundedCleanup = observeBoundedCleanup;
+        this.persistRawOutput = persistRawOutput;
+    }
     private readonly object sync = new();
     private readonly CancellationTokenSource lifetime = new();
     private Process? child;
@@ -160,7 +167,9 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
     {
         try
         {
-            await using var file = new FileStream(Path.Combine(launch.Directory, name), FileMode.CreateNew, FileAccess.Write, FileShare.Read);
+            await using Stream file = persistRawOutput
+                ? new FileStream(Path.Combine(launch.Directory, name), FileMode.CreateNew, FileAccess.Write, FileShare.Read)
+                : Stream.Null;
             using var line = new MemoryStream(); var buffer = new byte[4096]; long total = 0; long ordinal = 0; int read; var parse = json;
             while ((read = await source.ReadAsync(buffer)) != 0)
             {

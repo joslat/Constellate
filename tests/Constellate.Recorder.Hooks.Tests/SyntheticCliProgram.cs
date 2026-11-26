@@ -10,9 +10,12 @@ namespace Constellate.Recorder.Hooks.Tests;
 internal static class SyntheticCliProgram
 {
     internal const string EvidenceFirstProposal = "Controlled evidence-backed proposal; no human approval.";
+    internal const string SchemaStdoutMarker = "constellate-synthetic-schema-stdout-sentinel-c9";
+    internal const string SchemaStderrMarker = "constellate-synthetic-schema-stderr-sentinel-c9";
 
     public static async Task<int> Main(string[] args)
     {
+        if (args.Length >= 3 && args[0] == "--c15-file-version-fixture") return await ControlledHandoffFileChild.RunAsync(args[1..]);
         if (args.Length == 2 && args[0] == "--c9-outbox-helper") return await CliOutboxRecoveryProcessTests.RunHelperAsync(args[1]);
         if (args.Length > 0 && args[0] == "--inspect-bitdeer-route")
         { Console.WriteLine(JsonSerializer.Serialize(new { Matched = ClaudeBitdeerRouteTests.ChildRouteMatchesFixture() })); return 0; }
@@ -26,6 +29,7 @@ internal static class SyntheticCliProgram
             foreach (var line in await File.ReadAllLinesAsync(args[1])) Console.WriteLine(line);
             return 0;
         }
+        if (args.Length > 0 && args[0] == "--qualify-claude-file-schema") return await ClaudeFileSchemaQualification.DispatchAsync(args);
         if (args.Length > 0 && args[0] == "--qualify-claude-source") return await ClaudeSourceQualification.DispatchAsync(args);
         if (args.Length == 3 && args[0] is "bridge" or "bridge-owned" && args[1] == "--connection-env" && args[2] == StandardCliLaunch.ConnectionVariable)
             return await StandardCliQualification.BridgeAsync();
@@ -48,6 +52,17 @@ internal static class SyntheticCliProgram
                 var output = Console.OpenStandardOutput();
                 foreach (var value in bytes) { await output.WriteAsync(new[] { value }); await output.FlushAsync(); }
                 return 0;
+            }
+            if (mode == "schema-markers")
+            {
+                Emit(new { type = "synthetic-schema", value = SchemaStdoutMarker });
+                Console.Error.WriteLine(SchemaStderrMarker); return 0;
+            }
+            if (mode == "schema-stdout-flood") { Console.WriteLine(new string('x', 2048)); return 0; }
+            if (mode == "schema-long-frame")
+            {
+                Console.Write(new string('x', 262145)); Console.Out.Flush();
+                await Task.Delay(Timeout.InfiniteTimeSpan); return 0;
             }
             if (mode == "flood") { for (var i = 0; i < 1000; i++) await Console.Error.WriteAsync(new string('x', 1024)); return 0; }
             if (mode == "invalid") { Console.WriteLine("{invalid"); await Task.Delay(Timeout.InfiniteTimeSpan); return 0; }

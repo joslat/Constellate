@@ -24,12 +24,17 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
     private bool ended;
     private bool successful;
     private ClaudeHandoffObservation? context;
+    private ClaudeHandoffFileCapture? fileCapture;
+    internal void AttachFileCapture(ClaudeHandoffFileCapture value)
+    { if (options.FileObservations is null || fileCapture is not null) throw Invalid(); fileCapture = value; }
+    internal ClaudeHandoffObservation? ReadsObservation => context is not null && context.RequiredKeys.All(key => reads.Any(read => read.Key == key))
+        ? context with { Reads = Array.AsReadOnly(reads.ToArray()) } : null;
     internal bool Failed { get; private set; }
     internal bool Complete => !Failed && successful && context is not null &&
         context.RequiredKeys.All(key => reads.Any(read => read.Key == key)) && calls.Values.All(call => call.Returned || call.Name == "EndConversation");
     internal ClaudeHandoffObservation? Observation => Complete ? context! with { Reads = Array.AsReadOnly(reads.ToArray()) } : null;
 
-    internal Task AcceptAsync(ReadOnlyMemory<byte> bytes, long ordinal, DateTimeOffset receivedAt)
+    internal async Task AcceptAsync(ReadOnlyMemory<byte> bytes, long ordinal, DateTimeOffset receivedAt)
     {
         try
         {
@@ -57,7 +62,7 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
                 if (servers.ValueKind != JsonValueKind.Array || servers.GetArrayLength() != 1 || Text(servers[0], "name") != "constellate" || Text(servers[0], "status") != "connected") throw Invalid();
                 if (item.TryGetProperty("model", out var reported) && reported.ValueKind != JsonValueKind.Null)
                 { model = reported.GetString(); if (model is null || model.Length > 512 || model.Any(char.IsControl)) throw Invalid(); }
-                initialized = true; return Task.CompletedTask;
+                initialized = true; return;
             }
             if (!initialized) throw Invalid();
             if (type is "assistant" or "user")
@@ -67,26 +72,26 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
                 foreach (var block in blocks.EnumerateArray())
                 {
                     var kind = Text(block, "type");
-                    if (type == "assistant" && kind == "tool_use") Start(Text(block, "id"), Text(block, "name"), block.GetProperty("input"));
-                    else if (type == "user" && kind == "tool_result") Finish(Text(block, "tool_use_id"), block);
+                    if (type == "assistant" && kind == "tool_use") Start(Text(block, "id"), Text(block, "name"), block.GetProperty("input"), ordinal);
+                    else if (type == "user" && kind == "tool_result") await FinishAsync(Text(block, "tool_use_id"), block, ordinal, receivedAt);
                     else if (kind is not ("text" or "thinking" or "redacted_thinking")) throw Invalid();
                 }
-                return Task.CompletedTask;
+                return;
             }
             if (type == "result")
             {
                 ended = true;
                 if (Text(item, "subtype") != "success" || item.TryGetProperty("is_error", out var error) && error.GetBoolean() ||
                     item.TryGetProperty("permission_denials", out var denied) && (denied.ValueKind != JsonValueKind.Array || denied.GetArrayLength() != 0)) throw Invalid();
-                successful = true; if (!Complete) throw Invalid(); return Task.CompletedTask;
+                successful = true; if (!Complete) throw Invalid(); return;
             }
             if (type != "rate_limit_event") throw Invalid();
-            return Task.CompletedTask;
+            return;
         }
         catch { Failed = true; throw Invalid(); }
     }
 
-    private void Start(string id, string name, JsonElement input)
+    private void Start(string id, string name, JsonElement input, long ordinal)
     {
         SceneEventValidation.Identifier(id);
         if (calls.Count >= 512 || calls.ContainsKey(id)) throw Invalid();
@@ -105,9 +110,10 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
         }
         else if (name != "EndConversation") throw Invalid();
         calls.Add(id, new(name, key));
+        fileCapture?.Start(session!, id, name, input, ordinal);
     }
 
-    private void Finish(string id, JsonElement block)
+    private async Task FinishAsync(string id, JsonElement block, long ordinal, DateTimeOffset receivedAt)
     {
         if (!calls.TryGetValue(id, out var call) || call.Returned || block.TryGetProperty("is_error", out var failed) && failed.GetBoolean()) throw Invalid();
         if (call.Name.StartsWith("mcp__constellate__", StringComparison.Ordinal))
@@ -141,6 +147,7 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
             }
         }
         call.Returned = true;
+        if (fileCapture is not null) await fileCapture.ReturnedAsync(session!, id, ordinal, receivedAt);
     }
 
     private void RequireFilePath(string value)

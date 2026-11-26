@@ -45,6 +45,10 @@ internal sealed class CliEventRecorder : IAsyncDisposable
     internal bool Contains(SceneEvent observed) => entries.TryGetValue(observed.SourceId, out var entry) &&
         entry.Confirmed && entry.Canonical == SceneEventJson.CanonicalContent(observed, Observed.Observed);
 
+    internal RecordedEvent? ConfirmedReceipt(SceneEvent observed) =>
+        entries.TryGetValue(observed.SourceId, out var entry) && entry.Confirmed &&
+        entry.Canonical == SceneEventJson.CanonicalContent(observed, Observed.Observed) ? entry.Receipt : null;
+
     internal CliEventRecorder(string directory, string run, StandardCliBinding binding, ClaudeEventSink sink, TimeSpan timeout, TimeProvider? frameClock = null,
         Action<CliJournalValidationObservation>? observeJournalValidation = null, TimeProvider? journalValidationClock = null)
     {

@@ -4,6 +4,7 @@ internal static class Program
 {
     public static async Task<int> Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "claude-file-hook") return await ClaudeFileHook.MainAsync(args);
         using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         return await RunAsync(args, Console.OpenStandardInput(), Console.Error, cancellation.Token);
     }
