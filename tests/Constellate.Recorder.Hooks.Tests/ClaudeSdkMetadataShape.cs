@@ -1,0 +1,171 @@
+using System.Text.Json;
+
+namespace Constellate.Recorder.Hooks.Tests;
+
+internal sealed record ClaudeSdkOriginalCall(string Tool, JsonElement Input);
+internal enum ClaudeSdkShapeDisposition { Ordinary, Known, Opaque, Rejected }
+
+// Optional metadata observed in reviewed2.1.331 shapes. It supplies no receipt, permission,
+// billing, delegation or success fact. Every new name is scoped to a frame and structural path.
+internal static class ClaudeSdkMetadataShape
+{
+    private enum Kind { None, String, Boolean, Number, Object, StringArray, ObjectArray, Null, EmptyArray, EmptyObject }
+    internal static ClaudeSdkShapeDisposition Describe(string frame, string path, JsonElement parent, JsonProperty property,
+        string selectedModel, Func<string, ClaudeSdkOriginalCall?> original, out string label)
+    {
+        label = path + "." + property.Name;
+        if (path is "root.modelUsage" or "root.model_usage_since_last_result")
+        {
+            label = path + ".<selected-model>";
+            return frame == "result/success" && property.Name == selectedModel && property.Value.ValueKind == JsonValueKind.Object
+                ? ClaudeSdkShapeDisposition.Known : ClaudeSdkShapeDisposition.Rejected;
+        }
+        if (path == "root.wire_tool_inputs")
+        {
+            label = path + ".<observed-call>";
+            var call = original(property.Name);
+            return frame == "assistant" && call is not null && property.Value.ValueKind == JsonValueKind.Object &&
+                JsonElement.DeepEquals(property.Value, call.Input) ? ClaudeSdkShapeDisposition.Known : ClaudeSdkShapeDisposition.Rejected;
+        }
+        if (path == "root.tool_use_result")
+        {
+            // These are SDK duplicate payload leaves, never the original tool_result authority.
+            var kind = property.Name switch { "content" => Kind.String, "structuredContent" or "_meta" => Kind.Object, _ => Kind.None };
+            return frame == "user" && Matches(property.Value, kind) ? ClaudeSdkShapeDisposition.Opaque : ClaudeSdkShapeDisposition.Rejected;
+        }
+        if (path is "root.modelUsage.<selected-model>" or "root.model_usage_since_last_result.<selected-model>")
+        {
+            var kind = property.Name switch
+            {
+                "canonicalModel" or "costBasis" or "provider" => Kind.String,
+                "cacheCreationEphemeral1hInputTokens" or "cacheCreationEphemeral5mInputTokens" or "cacheCreationInputTokens" or
+                    "cacheReadInputTokens" or "contextWindow" or "costUSD" or "inputTokens" or "maxOutputTokens" or "outputTokens" or
+                    "thinkingTokens" or "webSearchRequests" => Kind.Number,
+                _ => Kind.None
+            };
+            return Check(frame == "result/success", property.Value, kind);
+        }
+        if (path is "root.tool_use_meta[]" or "root.tool_result_meta[]")
+        {
+            var use = path == "root.tool_use_meta[]";
+            var kind = property.Name switch
+            {
+                "id" => Kind.String,
+                "tool_name" or "display_name" or "server_display_name" when use => Kind.String,
+                "permission_decision" when !use => Kind.Object,
+                _ => Kind.None
+            };
+            if (Check(frame == (use ? "assistant" : "user"), property.Value, kind) == ClaudeSdkShapeDisposition.Rejected)
+                return ClaudeSdkShapeDisposition.Rejected;
+            if (!parent.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String || original(id.GetString()!) is null)
+                return ClaudeSdkShapeDisposition.Rejected;
+            // Display/server/tool-name strings are opaque SDK labels; original message blocks remain authority.
+            return ClaudeSdkShapeDisposition.Known;
+        }
+        if (path == "root.tool_result_meta[].permission_decision")
+            return Check(frame == "user", property.Value, property.Name is "decision" or "reason_type" or "source" ? Kind.String : Kind.None);
+        if (path == "root.message.usage")
+            return Check(frame == "assistant", property.Value, property.Name is "input_tokens" or "output_tokens" ? Kind.Number : Kind.None);
+        if (path == "root.message" && (property.Name is "context_management" or "usage"))
+            return Check(frame == "assistant", property.Value, property.Name == "context_management" ? Kind.Null : Kind.Object);
+        if ((path is "root.mcp_servers[]" or "root.plugins[]") && property.Name == "source")
+            return Check(frame == "system/init", property.Value, Kind.String);
+        if (path == "root.usage")
+        {
+            var kind = property.Name switch
+            {
+                "input_tokens" or "output_tokens" or "cache_creation_input_tokens" or "cache_read_input_tokens" => Kind.Number,
+                "inference_geo" or "service_tier" or "speed" => Kind.String,
+                "fallback_credit" => Kind.Null,
+                "iterations" => Kind.EmptyArray,
+                "cache_creation" or "output_tokens_details" or "server_tool_use" => Kind.Object,
+                _ => Kind.None
+            };
+            return Check(frame == "result/success", property.Value, kind);
+        }
+        if (path is "root.usage.cache_creation" or "root.usage.output_tokens_details" or "root.usage.server_tool_use")
+        {
+            var allowed = path switch
+            {
+                "root.usage.cache_creation" => property.Name is "ephemeral_1h_input_tokens" or "ephemeral_5m_input_tokens",
+                "root.usage.output_tokens_details" => property.Name == "thinking_tokens",
+                _ => property.Name is "web_fetch_requests" or "web_search_requests"
+            };
+            return Check(frame == "result/success", property.Value, allowed ? Kind.Number : Kind.None);
+        }
+        if (path == "root.subagent_stats")
+        {
+            var kind = property.Name switch
+            {
+                "by_type" => Kind.EmptyObject,
+                "killed" or "refused" or "requested" => Kind.Object,
+                "completed" or "failed" or "max_depth" or "spawned" or "spawned_by_subagents" or "started_in_background" => Kind.Number,
+                _ => Kind.None
+            };
+            return Check(frame == "result/success", property.Value, kind);
+        }
+        if (path is "root.subagent_stats.killed" or "root.subagent_stats.refused" or "root.subagent_stats.requested")
+        {
+            var allowed = path switch
+            {
+                "root.subagent_stats.killed" => property.Name is "parent" or "system" or "user",
+                "root.subagent_stats.refused" => property.Name is "budget" or "concurrency_limit" or "depth_limit",
+                _ => property.Name is "background" or "foreground" or "unset"
+            };
+            return Check(frame == "result/success", property.Value, allowed ? Kind.Number : Kind.None);
+        }
+        if (path != "root") return ClaudeSdkShapeDisposition.Ordinary;
+        if (frame == "system/thinking_tokens")
+            return Check(true, property.Value, property.Name switch
+            {
+                "type" or "subtype" or "session_id" or "uuid" => Kind.String,
+                "timestamp" or "estimated_tokens" or "estimated_tokens_delta" => Kind.Number,
+                _ => Kind.None
+            });
+        if (property.Name is "fast_mode_state" or "fast_mode_disabled_reason")
+            return Check(frame is "system/init" or "result/success", property.Value, Kind.String);
+        var (requiredFrame, rootKind) = property.Name switch
+        {
+            "apiKeySource" or "claude_code_version" or "cwd" or "original_cwd" or "output_style" or
+                "permissionMode" or "powershell_path" or "view_mode" => ("system/init", Kind.String),
+            "analytics_disabled" or "per_turn_effort_active" or "product_feedback_disabled" or "sandbox_enabled" or
+                "served_by_anthropic" or "ultrathink_available" or "ultrathink_typed_raises" => ("system/init", Kind.Boolean),
+            "additional_directories" or "agents" or "capabilities" or "skills" or "slash_commands" => ("system/init", Kind.StringArray),
+            "thinking_display" => ("assistant", Kind.String), "thinking_duration_ms" => ("assistant", Kind.Number),
+            "tool_use_meta" => ("assistant", Kind.ObjectArray), "wire_tool_inputs" => ("assistant", Kind.Object),
+            "tool_result_meta" => ("user", Kind.ObjectArray), "tool_use_result" => ("user", Kind.Object),
+            "modelUsage" or "model_usage_since_last_result" or "subagent_stats" or "usage" => ("result/success", Kind.Object),
+            "api_error_status" => ("result/success", Kind.Null),
+            "result" or "stop_reason" or "terminal_reason" => ("result/success", Kind.String),
+            "duration_api_ms" or "duration_ms" or "first_content_frame_ms" or "num_turns" or "queued_turn_count" or "result_index" or
+                "safety_stops" or "time_to_request_ms" or "total_cost_usd" or "ttft_ms" or "ttft_stream_ms" => ("result/success", Kind.Number),
+            "estimated_tokens" or "estimated_tokens_delta" => ("system/thinking_tokens", Kind.Number),
+            _ => ("", Kind.None)
+        };
+        if (rootKind != Kind.None)
+        {
+            var disposition = Check(frame == requiredFrame, property.Value, rootKind);
+            if (disposition == ClaudeSdkShapeDisposition.Rejected || rootKind != Kind.ObjectArray) return disposition;
+            foreach (var item in property.Value.EnumerateArray())
+                if (!item.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String || original(id.GetString()!) is null)
+                    return ClaudeSdkShapeDisposition.Rejected;
+            return ClaudeSdkShapeDisposition.Known;
+        }
+        return ClaudeSdkShapeDisposition.Ordinary;
+    }
+    private static ClaudeSdkShapeDisposition Check(bool frameMatches, JsonElement value, Kind kind) =>
+        frameMatches && Matches(value, kind) ? ClaudeSdkShapeDisposition.Known : ClaudeSdkShapeDisposition.Rejected;
+    private static bool Matches(JsonElement value, Kind kind) => kind switch
+    {
+        Kind.String => value.ValueKind == JsonValueKind.String,
+        Kind.Boolean => value.ValueKind is JsonValueKind.True or JsonValueKind.False,
+        Kind.Number => value.ValueKind == JsonValueKind.Number,
+        Kind.Object => value.ValueKind == JsonValueKind.Object,
+        Kind.ObjectArray => value.ValueKind == JsonValueKind.Array && value.EnumerateArray().All(item => item.ValueKind == JsonValueKind.Object),
+        Kind.Null => value.ValueKind == JsonValueKind.Null,
+        Kind.StringArray => value.ValueKind == JsonValueKind.Array && value.EnumerateArray().All(item => item.ValueKind == JsonValueKind.String),
+        Kind.EmptyArray => value.ValueKind == JsonValueKind.Array && value.GetArrayLength() == 0,
+        Kind.EmptyObject => value.ValueKind == JsonValueKind.Object && !value.EnumerateObject().Any(),
+        _ => false
+    };
+}

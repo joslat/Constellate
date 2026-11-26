@@ -40,6 +40,7 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
     private readonly List<ClaudeSchemaFrame> frames = [];
     private readonly List<Call> calls = [];
     private readonly Dictionary<string, Hook> hooks = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ClaudeSdkOriginalCall> originalInputs = new(StringComparer.Ordinal);
     private ClaudeHandoffObservation? readProof;
     private string? nativeSession;
     private bool terminal, permissionDenied;
@@ -68,7 +69,16 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
             var type = Text(item, "type");
             var typeLabel = type is "system" or "assistant" or "user" or "result" or "rate_limit_event" ? type : "unsupported";
             var subtype = item.TryGetProperty("subtype", out var sub) && sub.ValueKind == JsonValueKind.String ? sub.GetString() : null;
-            var subtypeLabel = subtype is null or "init" or "hook_started" or "hook_progress" or "hook_response" or "success" ? subtype : "unsupported";
+            var subtypeLabel = subtype is null or "init" or "hook_started" or "hook_progress" or "hook_response" or "thinking_tokens" or "success" ? subtype : "unsupported";
+            var frameKind = type is "system" or "result" ? type + "/" + subtype : type;
+            var pendingInputs = new Dictionary<string, ClaudeSdkOriginalCall>(StringComparer.Ordinal);
+            if (type == "assistant" && item.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.Object &&
+                message.TryGetProperty("content", out var body) && body.ValueKind == JsonValueKind.Array)
+                foreach (var block in body.EnumerateArray())
+                    if (block.ValueKind == JsonValueKind.Object && block.TryGetProperty("type", out var blockType) && blockType.GetString() == "tool_use")
+                        if (!pendingInputs.TryAdd(Text(block, "id"), new(Text(block, "name"), block.GetProperty("input").Clone()))) throw Invalid();
+            ClaudeSdkOriginalCall? OriginalInput(string id) => pendingInputs.TryGetValue(id, out var current) ? current
+                : originalInputs.TryGetValue(id, out var known) ? known : null;
             var fields = new HashSet<string>(StringComparer.Ordinal); var unknown = 0; var visited = 0;
             var unknownKeys = new List<ClaudeSchemaUnknownKey>();
             Shape(item, "root", 0);
@@ -89,7 +99,15 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
                 await readsProtocol.AcceptAsync(bytes, ordinal, received); return;
             }
             if (nativeSession is null) throw Invalid();
-            if (type == "system") { HookFrame(item, subtype!); return; }
+            if (type == "system")
+            {
+                if (subtype == "thinking_tokens")
+                {
+                    if (!ModelMatched || !item.TryGetProperty("estimated_tokens", out _) && !item.TryGetProperty("estimated_tokens_delta", out _)) throw Invalid();
+                    return; // Reported opaque metadata only: no read, call, delivery, cost or budget fact.
+                }
+                HookFrame(item, subtype!); return;
+            }
             if (type == "rate_limit_event") { Reject("provider-rate-event"); throw Invalid(); }
             if (type is "assistant" or "user")
             {
@@ -121,6 +139,7 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
                     else throw Invalid();
                 }
                 if (calls.Count == 0) await readsProtocol.AcceptAsync(bytes, ordinal, received);
+                if (type == "assistant") foreach (var pending in pendingInputs) originalInputs[pending.Key] = pending.Value;
                 return;
             }
             if (type != "result" || subtype != "success" || ErrorFlag(item) == true) throw Invalid();
@@ -138,18 +157,27 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
                 if (value.ValueKind == JsonValueKind.Object)
                     foreach (var property in value.EnumerateObject())
                     {
-                        if (!KnownFields.Contains(property.Name))
+                        var sdk = ClaudeSdkMetadataShape.Describe(frameKind, path, value, property, selectedModel, OriginalInput, out var label);
+                        if (sdk == ClaudeSdkShapeDisposition.Rejected || sdk == ClaudeSdkShapeDisposition.Ordinary && !KnownFields.Contains(property.Name))
                         {
                             unknown++;
                             if (unknownKeys.Count < 8) unknownKeys.Add(new(path, ClaudeFileCaptureFiles.Digest(Encoding.UTF8.GetBytes(property.Name)), property.Value.ValueKind.ToString()));
                             continue;
                         }
-                        var label = path + "." + property.Name;
                         fields.Add(label + ":" + property.Value.ValueKind);
-                        Shape(property.Value, label, depth + 1);
+                        if (sdk == ClaudeSdkShapeDisposition.Opaque) CountOpaque(property.Value, depth + 1);
+                        else Shape(property.Value, label, depth + 1);
                     }
                 else if (value.ValueKind == JsonValueKind.Array)
                     foreach (var child in value.EnumerateArray()) Shape(child, path + "[]", depth + 1);
+            }
+            void CountOpaque(JsonElement value, int depth)
+            {
+                if (++visited > 256 || depth > 12) throw Invalid();
+                if (value.ValueKind == JsonValueKind.Object)
+                    foreach (var property in value.EnumerateObject()) CountOpaque(property.Value, depth + 1);
+                else if (value.ValueKind == JsonValueKind.Array)
+                    foreach (var child in value.EnumerateArray()) CountOpaque(child, depth + 1);
             }
         }
         catch { Reject("schema-unconfirmed"); throw Invalid(); }
