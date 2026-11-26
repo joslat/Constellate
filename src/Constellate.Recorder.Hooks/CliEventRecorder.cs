@@ -45,10 +45,11 @@ internal sealed class CliEventRecorder : IAsyncDisposable
     internal bool Contains(SceneEvent observed) => entries.TryGetValue(observed.SourceId, out var entry) &&
         entry.Confirmed && entry.Canonical == SceneEventJson.CanonicalContent(observed, Observed.Observed);
 
-    internal CliEventRecorder(string directory, string run, StandardCliBinding binding, ClaudeEventSink sink, TimeSpan timeout, TimeProvider? frameClock = null)
+    internal CliEventRecorder(string directory, string run, StandardCliBinding binding, ClaudeEventSink sink, TimeSpan timeout, TimeProvider? frameClock = null,
+        Action<CliJournalValidationObservation>? observeJournalValidation = null, TimeProvider? journalValidationClock = null)
     {
         this.run = run; this.binding = binding; this.sink = sink; this.timeout = timeout;
-        journal = CliOutboxJournal.Create(directory, run, binding); this.directory = journal.Directory;
+        journal = CliOutboxJournal.Create(directory, run, binding, observeJournalValidation, journalValidationClock); this.directory = journal.Directory;
         frameLatency = new(run, frameClock ?? TimeProvider.System);
     }
 

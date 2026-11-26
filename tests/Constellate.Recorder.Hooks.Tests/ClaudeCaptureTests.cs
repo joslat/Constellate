@@ -3,10 +3,11 @@ using System.Text.Json;
 using Constellate.Contracts;
 using Constellate.Mind.Host;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Constellate.Recorder.Hooks.Tests;
 
-public sealed class ClaudeCaptureTests
+public sealed class ClaudeCaptureTests(ITestOutputHelper diagnosticOutput)
 {
     internal static readonly Revision Rule = new("synthetic-r1", "Synthetic literal rule.\r\nCafé 🌟", "agent-inferred", "proposed", DateTimeOffset.Parse("2026-11-17T13:00:00+01:00"), true);
     internal static readonly Packet Packet = new("synthetic-packet", [Rule]);
@@ -199,14 +200,16 @@ public sealed class ClaudeCaptureTests
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(80)); var ct = timeout.Token;
         await using var fixture = await StandardCliRunTests.RealFixture.StartAsync(StandardCliHarness.ClaudeCode, ct, decisionKey: "import.checkpoint", coding: true);
         var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
+        var diagnostics = new CodingCaptureDiagnostics("capture.synthetic-writer");
         var options = new ClaudeCodingOptions(LaunchOptions("coding", fixture.Binding, productionBridge: true), ClaudeCodingRole.Importer, "qualification", "Produce the one synthetic source file for this fixture.",
-            Encoding.UTF8.GetBytes("Synthetic ABI only; no implementation or rule words."), fixture.RecordCodingAsync,
-            async token => (await fixture.Store.ReadEventsAsync(0, 1000, token)).Items) { ExpectedRevision = fixture.Rule };
+            Encoding.UTF8.GetBytes("Synthetic ABI only; no implementation or rule words."), diagnostics.Wrap(fixture.RecordCodingAsync),
+            async token => (await fixture.Store.ReadEventsAsync(0, 1000, token)).Items) { ExpectedRevision = fixture.Rule, ObserveJournalValidation = diagnostics.ObserveJournalValidation, ObserveBoundedCleanup = diagnostics.ObserveBoundedCleanup };
         var run = new ClaudeCodingRun(options);
         try
         {
             var original = run.ExecuteAsync(ct); Assert.Same(original, run.ExecuteAsync(ct));
             var result = await original.WaitAsync(TimeSpan.FromSeconds(65));
+            diagnostics.Report(diagnosticOutput, result, run.PrivateDirectory);
             Assert.Equal(ClaudeCodingState.Closed, result.Facts.State);
             Assert.True(result.Facts.ChildClosed && result.Facts.PipesDrained && result.Facts.RecordingConfirmed);
             Assert.True(result.Facts.Bridge is { IdentityMatched: true, ExitObserved: true });
@@ -241,11 +244,14 @@ public sealed class ClaudeCaptureTests
         var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
         var key = role == ClaudeCodingRole.Control ? "summary.format" : "import.checkpoint";
         const string assumption = "Synthetic initial rule with café 🌟.\r\nLiteral second line.";
+        var diagnostics = new CodingCaptureDiagnostics("capture.initial-assumption." + role);
         var options = new ClaudeCodingOptions(LaunchOptions(role == ClaudeCodingRole.Control ? "coding-control-initial" : "coding-initial", fixture.Binding, key, productionBridge: true),
-            role, "qualification", "Discover the relevant synthetic rule and produce the one source file.", Encoding.UTF8.GetBytes("Synthetic signatures only."), fixture.RecordCodingAsync,
-            async token => (await fixture.Store.ReadEventsAsync(0, 1000, token)).Items) { InitialAssumption = assumption };
+            role, "qualification", "Discover the relevant synthetic rule and produce the one source file.", Encoding.UTF8.GetBytes("Synthetic signatures only."), diagnostics.Wrap(fixture.RecordCodingAsync),
+            async token => (await fixture.Store.ReadEventsAsync(0, 1000, token)).Items) { InitialAssumption = assumption, ObserveJournalValidation = diagnostics.ObserveJournalValidation, ObserveBoundedCleanup = diagnostics.ObserveBoundedCleanup };
         await using var run = new ClaudeCodingRun(options);
-        var result = await run.ExecuteAsync(ct).WaitAsync(TimeSpan.FromSeconds(65)); Assert.Equal(ClaudeCodingState.Closed, result.Facts.State);
+        var result = await run.ExecuteAsync(ct).WaitAsync(TimeSpan.FromSeconds(65));
+        diagnostics.Report(diagnosticOutput, result, run.PrivateDirectory);
+        Assert.Equal(ClaudeCodingState.Closed, result.Facts.State);
         Assert.True(result.Facts.Bridge is { IdentityMatched: true, ExitObserved: true }); Assert.Equal(1, result.Facts.MindReads);
         var added = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items.Skip(before.Count).ToArray();
         var proposed = Assert.Single(added, item => item.Event.Kind == SceneKind.InputNeeded);

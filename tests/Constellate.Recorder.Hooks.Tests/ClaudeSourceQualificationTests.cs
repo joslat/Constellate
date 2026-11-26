@@ -2,10 +2,11 @@ using System.Text.Json;
 using Constellate.Contracts;
 using Constellate.Mind.Host;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Constellate.Recorder.Hooks.Tests;
 
-public sealed class ClaudeSourceQualificationTests
+public sealed class ClaudeSourceQualificationTests(ITestOutputHelper diagnosticOutput)
 {
     [Theory]
     [InlineData("missing-opt-in")]
@@ -53,7 +54,9 @@ public sealed class ClaudeSourceQualificationTests
         // Keep the composed private run below Git for Windows' ordinary path limits.
         var parent = Path.Combine(StandardCliRunTests.Checkout(), "tests", "Constellate.Recorder.Hooks.Tests", "obj", "q", Guid.NewGuid().ToString("N"));
         StandardCliQualification.CreatePrivate(parent); using var output = new StringWriter();
+        var diagnostics = new CodingCaptureDiagnostics("source-qualification." + mode, observeSink: false);
         var exit = await ClaudeSourceQualification.RunControlledAsync(mode, parent, output, timeout.Token);
+        diagnostics.ReportComposition(diagnosticOutput, parent);
         Assert.Equal(expected ? 0 : 1, exit);
         var root = Assert.Single(Directory.GetDirectories(parent, "qualification-*"));
         using var status = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(root, "status.json")));

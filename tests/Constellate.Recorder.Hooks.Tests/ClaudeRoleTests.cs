@@ -2,10 +2,11 @@ using System.Text;
 using System.Text.Json;
 using Constellate.Contracts;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Constellate.Recorder.Hooks.Tests;
 
-public sealed class ClaudeRoleTests
+public sealed class ClaudeRoleTests(ITestOutputHelper diagnosticOutput)
 {
     [Theory]
     [InlineData("evidence-first")]
@@ -112,14 +113,16 @@ public sealed class ClaudeRoleTests
         var launchOptions = ClaudeCaptureTests.LaunchOptions("proposer-evidence-first", fixture.Binding, productionBridge: true);
         var input = Path.Combine(launchOptions.PrivateParent, "failed-input.cs"); await File.WriteAllBytesAsync(input, bytes, ct);
         var source = new ClaudeSourceInput(input, digest, artifact);
+        var diagnostics = new CodingCaptureDiagnostics("role.evidence-first-proposer");
         var options = new ClaudeCodingOptions(launchOptions,
             ClaudeCodingRole.Proposer, "qualification", "Inspect the rule, source and exact failed check before proposing.",
-            Encoding.UTF8.GetBytes("Controlled ABI signatures only."), fixture.RecordCodingAsync,
+            Encoding.UTF8.GetBytes("Controlled ABI signatures only."), diagnostics.Wrap(fixture.RecordCodingAsync),
             async token => (await fixture.Store.ReadEventsAsync(0, 1000, token)).Items)
-        { ExpectedRevision = fixture.Rule, ExpectedEvidence = evidence, FailedImporter = source };
+        { ExpectedRevision = fixture.Rule, ExpectedEvidence = evidence, FailedImporter = source, ObserveJournalValidation = diagnostics.ObserveJournalValidation, ObserveBoundedCleanup = diagnostics.ObserveBoundedCleanup };
         await using var run = new ClaudeCodingRun(options);
         var original = run.ExecuteAsync(ct); Assert.Same(original, run.ExecuteAsync(ct));
         var result = await original.WaitAsync(TimeSpan.FromSeconds(65));
+        diagnostics.Report(diagnosticOutput, result, run.PrivateDirectory);
         Assert.Equal(ClaudeCodingState.Closed, result.Facts.State); Assert.True(result.Facts.RecordingConfirmed);
         Assert.True(result.Facts.ChildClosed); Assert.True(result.Facts.PipesDrained);
         Assert.True(result.Facts.Bridge is { IdentityMatched: true, ExitObserved: true, DisposalAcknowledged: true, OwnedClosed: true });

@@ -20,14 +20,22 @@ public sealed class StandardCliResult(StandardCliOutcome outcome, int? exitCode,
     public override string ToString() => "One bounded CLI capture result";
 }
 
+internal sealed record CliBoundedCleanupObservation(string WaitStage, string Disposition, string? ExceptionCategory,
+    string? StdoutTaskStatus, bool? StdoutResult, string? StderrTaskStatus, bool? StderrResult,
+    string? ExitTaskStatus, string? StartTaskStatus, int CaptureFailure, bool StopUncertain)
+{
+    public string Boundary => "captured at existing bounded cleanup point; sequential reads, not atomic; delivered after operational result is frozen";
+}
 /// <summary>One original process/capture/close task. No resume, fallback, adoption or implicit second attempt.</summary>
 public sealed class OwnedStandardCliRun : IAsyncDisposable
 {
     private readonly StandardCliLaunch launch;
     private readonly CliFrameConsumer? codingConsumer;
+    private readonly Action<CliBoundedCleanupObservation>? observeBoundedCleanup;
     public OwnedStandardCliRun(StandardCliLaunch launch) : this(launch, null) { }
-    internal OwnedStandardCliRun(StandardCliLaunch launch, CliFrameConsumer? consumer)
-    { this.launch = launch; codingConsumer = consumer; }
+    internal OwnedStandardCliRun(StandardCliLaunch launch, CliFrameConsumer? consumer,
+        Action<CliBoundedCleanupObservation>? observeBoundedCleanup = null)
+    { this.launch = launch; codingConsumer = consumer; this.observeBoundedCleanup = observeBoundedCleanup; }
     private readonly object sync = new();
     private readonly CancellationTokenSource lifetime = new();
     private Process? child;
@@ -74,6 +82,7 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
             return Task.CompletedTask;
         }, () => protocol.Failed, () => protocol.Observation is not null, () => protocol.Observation);
         var outcome = StandardCliOutcome.StartUnavailable;
+        CliBoundedCleanupObservation? cleanupObservation = null;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct, lifetime.Token); deadline.CancelAfter(launch.Options.Timeout);
         try
         {
@@ -96,13 +105,25 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
         finally
         {
             Stop();
+            var waitStage = "none"; var disposition = "completed"; string? exceptionCategory = null;
             try
             {
-                if (originalExit is not null) await originalExit.WaitAsync(TimeSpan.FromSeconds(10));
-                if (originalStdout is not null && originalStderr is not null) await Task.WhenAll(originalStdout, originalStderr).WaitAsync(TimeSpan.FromSeconds(10));
-                if (observedStart is { IsCompleted: false }) await observedStart.WaitAsync(TimeSpan.FromSeconds(1));
+                if (originalExit is not null) { waitStage = "exit"; await originalExit.WaitAsync(TimeSpan.FromSeconds(10)); }
+                if (originalStdout is not null && originalStderr is not null)
+                { waitStage = "pipes"; await Task.WhenAll(originalStdout, originalStderr).WaitAsync(TimeSpan.FromSeconds(10)); }
+                if (observedStart is { IsCompleted: false }) { waitStage = "start"; await observedStart.WaitAsync(TimeSpan.FromSeconds(1)); }
             }
-            catch { stopUncertain = true; }
+            catch (Exception error)
+            {
+                stopUncertain = true;
+                disposition = error is TimeoutException ? "timeout" : "failure";
+                exceptionCategory = error switch
+                {
+                    TimeoutException => nameof(TimeoutException), OperationCanceledException => nameof(OperationCanceledException),
+                    UnauthorizedAccessException => nameof(UnauthorizedAccessException), IOException => nameof(IOException), _ => "OtherException"
+                };
+            }
+            cleanupObservation = CaptureBoundedCleanup(waitStage, disposition, exceptionCategory);
         }
         var closed = child is null || child.HasExited;
         var drained = child is null || originalStdout?.IsCompletedSuccessfully == true && originalStdout.Result && originalStderr?.IsCompletedSuccessfully == true && originalStderr.Result;
@@ -112,9 +133,29 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
         var observation = outcome == StandardCliOutcome.Completed ? consumer.Observation?.Invoke() : null;
         var result = new StandardCliResult(outcome, closed && child is not null ? child.ExitCode : null, closed, drained,
             stdoutBytes, stderrBytes, observation, ProcessId is not null && (codingConsumer is null ? observation is null : outcome != StandardCliOutcome.Completed));
+        DeliverBoundedCleanup(cleanupObservation);
         return result;
     }
 
+    private CliBoundedCleanupObservation? CaptureBoundedCleanup(string waitStage, string disposition, string? exceptionCategory)
+    {
+        if (observeBoundedCleanup is null) return null;
+        try
+        {
+            var stdout = originalStdout; var stderr = originalStderr;
+            return new(waitStage, disposition, exceptionCategory,
+                stdout?.Status.ToString(), stdout?.IsCompletedSuccessfully == true ? stdout.Result : null,
+                stderr?.Status.ToString(), stderr?.IsCompletedSuccessfully == true ? stderr.Result : null,
+                originalExit?.Status.ToString(), observedStart?.Status.ToString(), captureFailure, stopUncertain);
+        }
+        catch { return null; } // Missing observation never changes the original cleanup.
+    }
+    private void DeliverBoundedCleanup(CliBoundedCleanupObservation? observation)
+    {
+        if (observation is null || observeBoundedCleanup is null) return;
+        try { observeBoundedCleanup(observation); }
+        catch { /* The original operational result is already frozen; diagnostics cannot qualify it. */ }
+    }
     private async Task<bool> CaptureAsync(Stream source, string name, bool json, CliFrameConsumer consumer)
     {
         try

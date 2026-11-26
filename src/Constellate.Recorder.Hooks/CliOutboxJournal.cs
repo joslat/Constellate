@@ -13,6 +13,26 @@ internal sealed record CliOutboxIntent([property: JsonRequired] long Ordinal,
     [property: JsonRequired] ProjectionDisposition Projection, [property: JsonRequired] SceneEvent Event);
 internal sealed record CliOutboxEntry(CliOutboxIntent Intent, EventReceipt? Receipt);
 
+internal sealed record CliJournalValidationPhaseObservation(string Phase, string InclusiveScope,
+    long Entered, long Completed, long Failed, long Timed, long TimingUnavailable,
+    double? InclusiveTotalMilliseconds, double? InclusiveMaxMilliseconds);
+internal sealed record CliFileGuardObservation(CliJournalValidationPhaseObservation Path,
+    CliJournalValidationPhaseObservation? WindowsAclAcquisition, CliJournalValidationPhaseObservation? WindowsAclValidation)
+{
+    public string Boundary => "existing whole-validation file guards only; Windows-only regions unreported on other platforms";
+    public string Overlap => "guard regions nest inside FileGuard, catalog/read-hash and whole validation; do not add nested inclusive totals";
+}
+internal sealed record CliJournalValidationObservation(long Entered, long Completed, long Failed, long Timed,
+    long TimingUnavailable, double? InclusiveTotalMilliseconds, double? InclusiveMaxMilliseconds)
+{
+    public CliJournalValidationPhaseObservation? Catalog { get; init; }
+    public CliJournalValidationPhaseObservation? FileGuard { get; init; }
+    public CliJournalValidationPhaseObservation? ReadHash { get; init; }
+    public CliFileGuardObservation? FileGuardDetails { get; init; }
+    public string Boundary => "original RequireUnchangedCoreAsync body including awaits; per-journal inclusive timing";
+    public string ObservationPoint => "after original body completion/failure; earlier records are immutable";
+    public string Overlap => "file guard nests inside catalog and read/hash; inclusive totals also overlap callbacks/lifecycle; do not add";
+}
 /// <summary>One exclusively owned, private, bounded journal. Published bytes are never replaced or removed.</summary>
 internal sealed class CliOutboxJournal : IDisposable
 {
@@ -22,13 +42,29 @@ internal sealed class CliOutboxJournal : IDisposable
     private readonly FileStream owner;
     private readonly Dictionary<string, byte[]> published = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim publication = new(1, 1);
+    private readonly Action<CliJournalValidationObservation>? observeValidation;
+    private readonly TimeProvider validationClock;
+    private long validationsEntered, validationsCompleted, validationsFailed, validationsTimed, validationTimingUnavailable;
+    private double validationTotalMilliseconds, validationMaxMilliseconds;
+    private readonly ValidationPhase? catalogPhase, fileGuardPhase, readHashPhase;
+    private readonly ClaudeSubagentHookFiles.ValidationFileGuardPhases? fileGuardDetails;
     internal string Directory { get; }
     internal CliOutboxManifest Manifest { get; }
 
-    private CliOutboxJournal(string directory, CliOutboxManifest manifest, FileStream owner, byte[] manifestBytes)
-    { Directory = directory; Manifest = manifest; this.owner = owner; published.Add("manifest.json", SHA256.HashData(manifestBytes)); }
+    private CliOutboxJournal(string directory, CliOutboxManifest manifest, FileStream owner, byte[] manifestBytes,
+        Action<CliJournalValidationObservation>? observeValidation = null, TimeProvider? validationClock = null)
+    {
+        Directory = directory; Manifest = manifest; this.owner = owner; published.Add("manifest.json", SHA256.HashData(manifestBytes));
+        this.observeValidation = observeValidation; this.validationClock = validationClock ?? TimeProvider.System;
+        if (observeValidation is not null)
+        {
+            catalogPhase = new(this.validationClock); fileGuardPhase = new(this.validationClock); readHashPhase = new(this.validationClock);
+            fileGuardDetails = new(this.validationClock);
+        }
+    }
 
-    internal static CliOutboxJournal Create(string runDirectory, string run, StandardCliBinding binding)
+    internal static CliOutboxJournal Create(string runDirectory, string run, StandardCliBinding binding,
+        Action<CliJournalValidationObservation>? observeValidation = null, TimeProvider? validationClock = null)
     {
         ValidateBinding(binding); SceneEventValidation.Identifier(run);
         var full = FullRun(runDirectory); var directory = Path.Combine(full, "cli-recording");
@@ -42,7 +78,7 @@ internal sealed class CliOutboxJournal : IDisposable
             var manifestBytes = JsonSerializer.SerializeToUtf8Bytes(manifest, SceneEventJson.Options);
             using (var file = OpenNew(path))
             { file.Write(manifestBytes); file.Flush(true); }
-            return new(directory, manifest, owner, manifestBytes);
+            return new(directory, manifest, owner, manifestBytes, observeValidation, validationClock);
         }
         catch { owner?.Dispose(); throw Invalid(); }
     }
@@ -124,21 +160,87 @@ internal sealed class CliOutboxJournal : IDisposable
     }
     private async Task RequireUnchangedCoreAsync()
     {
-        ClaudeSubagentHookFiles.RequireDirectory(Directory);
-        var names = new HashSet<string>(StringComparer.Ordinal); long bytes = 0;
-        foreach (var path in System.IO.Directory.EnumerateFileSystemEntries(Directory))
+        var observation = BeginValidationObservation(); var completed = false;
+        var catalogStart = catalogPhase?.Begin(); var catalogCompleted = false;
+        try
         {
-            ClaudeSubagentHookFiles.RequireFile(path); var name = Path.GetFileName(path);
-            bytes = checked(bytes + new FileInfo(path).Length); if (bytes > MaxBytes || names.Count > MaxFiles) throw Invalid();
-            if (name == "owner.lock") { if (new FileInfo(path).Length != 0) throw Invalid(); continue; }
-            if (!names.Add(name) || !published.ContainsKey(name)) throw Invalid();
+            ClaudeSubagentHookFiles.RequireDirectory(Directory);
+            var names = new HashSet<string>(StringComparer.Ordinal); long bytes = 0;
+            foreach (var path in System.IO.Directory.EnumerateFileSystemEntries(Directory))
+            {
+                var guardStart = fileGuardPhase?.Begin(); var guardCompleted = false;
+                try { ClaudeSubagentHookFiles.RequireFile(path, fileGuardDetails); guardCompleted = true; }
+                finally { fileGuardPhase?.Complete(guardStart, guardCompleted); }
+                var name = Path.GetFileName(path);
+                bytes = checked(bytes + new FileInfo(path).Length); if (bytes > MaxBytes || names.Count > MaxFiles) throw Invalid();
+                if (name == "owner.lock") { if (new FileInfo(path).Length != 0) throw Invalid(); continue; }
+                if (!names.Add(name) || !published.ContainsKey(name)) throw Invalid();
+            }
+            if (names.Count != published.Count) throw Invalid();
+            catalogCompleted = true; catalogPhase?.Complete(catalogStart, true);
+            var readHashStart = readHashPhase?.Begin(); var readHashCompleted = false;
+            try
+            {
+                foreach (var name in names) await RequireFileUnchangedAsync(name, name.EndsWith(".frame", StringComparison.Ordinal) ? 262144 : ContractLimits.MaxIngressBytes + 4096, fileGuardPhase, fileGuardDetails);
+                readHashCompleted = true;
+            }
+            finally { readHashPhase?.Complete(readHashStart, readHashCompleted); }
+            completed = true;
         }
-        if (names.Count != published.Count) throw Invalid();
-        foreach (var name in names) await RequireFileUnchangedAsync(name, name.EndsWith(".frame", StringComparison.Ordinal) ? 262144 : ContractLimits.MaxIngressBytes + 4096);
+        finally
+        {
+            if (!catalogCompleted) catalogPhase?.Complete(catalogStart, false);
+            CompleteValidationObservation(observation, completed);
+        }
     }
-    private async Task RequireFileUnchangedAsync(string name, int limit)
+    private (bool Enabled, long? Started) BeginValidationObservation()
     {
-        if (!published.TryGetValue(name, out var expected) || !SHA256.HashData(await ReadAsync(Path.Combine(Directory, name), limit)).AsSpan().SequenceEqual(expected)) throw Invalid();
+        if (observeValidation is null) return (false, null);
+        long? started = null;
+        try { started = validationClock.GetTimestamp(); } catch { /* Optional clocks cannot change validation. */ }
+        validationsEntered++;
+        return (true, started);
+    }
+    private void CompleteValidationObservation((bool Enabled, long? Started) observation, bool completed)
+    {
+        if (!observation.Enabled) return;
+        long? ended = null;
+        try { ended = validationClock.GetTimestamp(); } catch { }
+        if (completed) validationsCompleted++; else validationsFailed++;
+        var timed = false;
+        if (observation.Started is { } start && ended is { } end)
+        {
+            try
+            {
+                var milliseconds = validationClock.GetElapsedTime(start, end).TotalMilliseconds;
+                if (milliseconds >= 0 && double.IsFinite(milliseconds))
+                {
+                    validationTotalMilliseconds += milliseconds;
+                    validationMaxMilliseconds = Math.Max(validationMaxMilliseconds, milliseconds);
+                    validationsTimed++; timed = true;
+                }
+            }
+            catch { /* Unavailable timing is explicit, never substituted with a duration. */ }
+        }
+        if (!timed) validationTimingUnavailable++;
+        try
+        {
+            observeValidation!(new(validationsEntered, validationsCompleted, validationsFailed, validationsTimed,
+                validationTimingUnavailable, validationsTimed == 0 ? null : validationTotalMilliseconds,
+                validationsTimed == 0 ? null : validationMaxMilliseconds)
+            {
+                Catalog = catalogPhase?.Snapshot("catalog", "existing directory requirement and catalog/membership/size pass; includes first file guards"),
+                FileGuard = fileGuardPhase?.Snapshot("file-guard", "existing path/ACL RequireFile calls at catalog and validation-read sites; nested inclusive"),
+                ReadHash = readHashPhase?.Snapshot("read-hash", "existing per-file bounded read/hash loop; includes second file guards and awaits"),
+                FileGuardDetails = fileGuardDetails?.Snapshot()
+            });
+        }
+        catch { /* Optional observations cannot approve a failed validation or fail an intact one. */ }
+    }
+    private async Task RequireFileUnchangedAsync(string name, int limit, ValidationPhase? validationFileGuard = null,
+        ClaudeSubagentHookFiles.ValidationFileGuardPhases? validationFileGuardDetails = null)
+    {
+        if (!published.TryGetValue(name, out var expected) || !SHA256.HashData(await ReadAsync(Path.Combine(Directory, name), limit, validationFileGuard, validationFileGuardDetails)).AsSpan().SequenceEqual(expected)) throw Invalid();
     }
     internal string Prefix(long ordinal) => Path.Combine(Directory, ordinal.ToString("D20", System.Globalization.CultureInfo.InvariantCulture));
     internal Task WriteIntentAsync(CliOutboxIntent intent)
@@ -170,9 +272,12 @@ internal sealed class CliOutboxJournal : IDisposable
         // Same private metadata publication boundary as the existing subagent outbox. A crash remainder is retained, not repaired.
         await ClaudeSubagentHookFiles.WriteNewAsync(path, value.ToArray(), CancellationToken.None);
     }
-    internal static async Task<byte[]> ReadAsync(string path, int limit)
+    internal static async Task<byte[]> ReadAsync(string path, int limit, ValidationPhase? validationFileGuard = null,
+        ClaudeSubagentHookFiles.ValidationFileGuardPhases? validationFileGuardDetails = null)
     {
-        ClaudeSubagentHookFiles.RequireFile(path);
+        var guardStart = validationFileGuard?.Begin(); var guardCompleted = false;
+        try { ClaudeSubagentHookFiles.RequireFile(path, validationFileGuardDetails); guardCompleted = true; }
+        finally { validationFileGuard?.Complete(guardStart, guardCompleted); }
         await using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (input.Length is < 1 || input.Length > limit) throw Invalid();
         using var bytes = new MemoryStream(); var buffer = new byte[8192];
@@ -200,6 +305,42 @@ internal sealed class CliOutboxJournal : IDisposable
             if (intent.Projection != ProjectionDisposition.RawOnly || cli.GetProperty("run").GetString() != manifest.Run) throw Invalid();
         }
         else if (value.Kind is not (SceneKind.SessionStarted or SceneKind.SessionEnded or SceneKind.FileWritten)) throw Invalid();
+    }
+    // Only the owning journal's validation read path receives this memory-only context.
+    internal sealed class ValidationPhase(TimeProvider clock)
+    {
+        private long entered, completed, failed, timed, unavailable;
+        private double totalMilliseconds, maxMilliseconds;
+        internal long? Begin()
+        {
+            long? started = null;
+            try { started = clock.GetTimestamp(); } catch { }
+            entered++; return started;
+        }
+        internal void Complete(long? started, bool succeeded)
+        {
+            long? ended = null;
+            try { ended = clock.GetTimestamp(); } catch { }
+            if (succeeded) completed++; else failed++;
+            var measured = false;
+            if (started is { } start && ended is { } end)
+            {
+                try
+                {
+                    var milliseconds = clock.GetElapsedTime(start, end).TotalMilliseconds;
+                    if (milliseconds >= 0 && double.IsFinite(milliseconds))
+                    {
+                        totalMilliseconds += milliseconds; maxMilliseconds = Math.Max(maxMilliseconds, milliseconds);
+                        timed++; measured = true;
+                    }
+                }
+                catch { }
+            }
+            if (!measured) unavailable++;
+        }
+        internal CliJournalValidationPhaseObservation Snapshot(string phase, string scope) =>
+            new(phase, scope, entered, completed, failed, timed, unavailable,
+                timed == 0 ? null : totalMilliseconds, timed == 0 ? null : maxMilliseconds);
     }
     private static string FullRun(string directory)
     {

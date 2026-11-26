@@ -49,6 +49,9 @@ public sealed class ClaudeCodingOptions(StandardCliOptions launch, ClaudeCodingR
     public string? InitialAssumption { get; init; }
     public TimeSpan EventTimeout { get; init; } = TimeSpan.FromSeconds(10);
     internal TimeProvider FrameReceiptClock { get; init; } = TimeProvider.System;
+    internal Action<CliJournalValidationObservation>? ObserveJournalValidation { get; init; }
+    internal TimeProvider? JournalValidationClock { get; init; }
+    internal Action<CliBoundedCleanupObservation>? ObserveBoundedCleanup { get; init; }
     internal string DecisionKey => Role == ClaudeCodingRole.Control ? "summary.format" : "import.checkpoint";
     internal string? Target => Role == ClaudeCodingRole.Proposer ? null : Role == ClaudeCodingRole.Control ? "SummaryExport.cs" : "ImportBatch.cs";
     internal string[] MindTools => Role switch
@@ -176,11 +179,11 @@ public sealed class ClaudeCodingRun : IAsyncDisposable
             var launch = await Retain(StandardCliLaunch.PrepareCodingAsync(options, deadline.Token)).WaitAsync(deadline.Token);
             PrivateDirectory = launch.Directory;
             var run = Path.GetFileName(launch.Directory);
-            var eventRecorder = new CliEventRecorder(launch.Directory, run, options.Launch.Binding, options.Sink, options.EventTimeout, options.FrameReceiptClock); recorder = eventRecorder;
+            var eventRecorder = new CliEventRecorder(launch.Directory, run, options.Launch.Binding, options.Sink, options.EventTimeout, options.FrameReceiptClock, options.ObserveJournalValidation, options.JournalValidationClock); recorder = eventRecorder;
             var before = await ReadCanonicalAsync(deadline.Token);
             if (Path.Exists(Path.Combine(launch.Directory, CliBridgeProtocol.StartFile)) || Path.Exists(Path.Combine(launch.Directory, CliBridgeProtocol.CompletionFile))) throw Invalid();
             var codingProtocol = new ClaudeCodingProtocol(launch, options, eventRecorder, ownerStarted.Task); protocol = codingProtocol;
-            var processOwner = new OwnedStandardCliRun(launch, new CliFrameConsumer(codingProtocol.AcceptAsync, () => codingProtocol.Failed, () => codingProtocol.Complete) { IncludeEmptyFrames = true }); owner = processOwner;
+            var processOwner = new OwnedStandardCliRun(launch, new CliFrameConsumer(codingProtocol.AcceptAsync, () => codingProtocol.Failed, () => codingProtocol.Complete) { IncludeEmptyFrames = true }, options.ObserveBoundedCleanup); owner = processOwner;
             var scope = new ClaudeBridgeScope(launch.Directory, run, cliSettled.Task);
             bridge = Retain(Task.Run(() => options.ObserveBridge(scope, deadline.Token)));
             process = await processOwner.ExecuteAsync(async _ =>

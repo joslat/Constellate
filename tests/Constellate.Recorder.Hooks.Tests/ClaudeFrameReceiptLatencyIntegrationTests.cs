@@ -2,10 +2,11 @@ using System.Text;
 using System.Text.Json;
 using Constellate.Contracts;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Constellate.Recorder.Hooks.Tests;
 
-public sealed class ClaudeFrameReceiptLatencyIntegrationTests
+public sealed class ClaudeFrameReceiptLatencyIntegrationTests(ITestOutputHelper diagnosticOutput)
 {
     [Theory]
     [InlineData("available")]
@@ -16,10 +17,11 @@ public sealed class ClaudeFrameReceiptLatencyIntegrationTests
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(80)); var ct = timeout.Token;
         await using var fixture = await StandardCliRunTests.RealFixture.StartAsync(StandardCliHarness.ClaudeCode, ct, decisionKey: "import.checkpoint", coding: true);
         var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
+        var diagnostics = new CodingCaptureDiagnostics("latency.integration." + timing, "deterministic injected frame clock; not actual elapsed latency");
         var clock = new ClaudeFrameReceiptLatencyTests.ControlledClock
         { ThrowTimestamp = timing == "timestamp-unavailable", ThrowUtc = timing == "snapshot-unavailable" };
         async Task<RecordedEvent> Sink(SceneEvent item, CancellationToken token)
-        { var receipt = await fixture.RecordCodingAsync(item, token); clock.Advance(3); return receipt; }
+        { var receipt = await diagnostics.Observe(fixture.RecordCodingAsync, item, token); clock.Advance(3); return receipt; }
         var options = new ClaudeCodingOptions(ClaudeCaptureTests.LaunchOptions("coding", fixture.Binding, productionBridge: true),
             ClaudeCodingRole.Importer, "qualification", "Produce the one synthetic source file for this controlled fixture.",
             Encoding.UTF8.GetBytes("Synthetic ABI only; no implementation or rule words."), Sink,
@@ -27,6 +29,7 @@ public sealed class ClaudeFrameReceiptLatencyIntegrationTests
         { ExpectedRevision = fixture.Rule, FrameReceiptClock = clock };
         await using var run = new ClaudeCodingRun(options); var original = run.ExecuteAsync(ct); Assert.Same(original, run.ExecuteAsync(ct));
         var result = await original.WaitAsync(TimeSpan.FromSeconds(65));
+        diagnostics.Report(diagnosticOutput, result, run.PrivateDirectory);
         Assert.Equal(ClaudeCodingState.Closed, result.Facts.State);
         Assert.True(result.Facts.ProcessStarted && result.Facts.ChildClosed && result.Facts.PipesDrained && result.Facts.RecordingConfirmed);
         Assert.True(result.Facts.Bridge is { IdentityMatched: true, ExitObserved: true, OwnedClosed: true });
