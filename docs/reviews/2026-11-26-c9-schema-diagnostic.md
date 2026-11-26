@@ -104,3 +104,47 @@ open. The last qualified main remains ba6d225;76/91milestones is unchanged.
 Remote publication confirmed26November16:24UTC: development branch codex/c16-owned-file-checkpoint at initial commit10c06c38bae37f2a3aa2ff130a68f7a8175f173a, containing reviewed sourcef4a241a plusall11reports/tracker documents. DirectremoteSHAverificationpassed; mainstaysba6d225. Thisfollow-uprecordsactualpublication andmarks5/8packagegatesdone; parent76/91isunchanged. Privateevidence remainsoutsideGit.
 
 [Verified development checkpoint on GitHub](https://github.com/joslat/Constellate/tree/codex/c16-owned-file-checkpoint).
+
+## Actual preparation preflight: existing native schema gap
+
+The installed executable still matches2.1.332.0/SHAE6652F9170A07DF45F1DB3E0520F1DF0F7B385181FF74F70F49398A67B5FD320.
+Process/user BITDEER_API_KEY presence was checked without displaying its value; no provider
+request or new native process was started. The intended existing route remainszai-org/GLM-5.3.
+
+Before spending the attempt, Root compared field/type metadata from the previously reviewed
+actualClaude2.1.331 eight-frame Mind read. This exposes an existing gap in the authored schema
+examples: SDK init flags such as served_by_anthropic/fast_mode_state and additional optional
+SDK/result/telemetry metadata, plus dynamic model/call maps, are not recognized by the current
+collector. Starting it unchanged would reject known metadata before useful file evidence.
+
+Field/type-only input (no values/transcript; dynamic call/model keys replaced by fixed labels):
+D:\cq\c16\e\prior-native-sdk-shapes-sanitized.json,
+SHACD4276F084C7F79EE4255F1E2AD55C8BFA3E1906DDCA273259E4EF1F7A9FF4D1.
+There are180metadata entries and at most94visited nodes/frame. Original private evidence stays
+in the existing archive; the new compatibility input does not contain raw native IDs or content.
+This is prior-version compatibility evidence, not acceptance of the current installed binary.
+
+A minimal compatibility proposal/regression is now scoped. It must keep unknown-schema/privacy
+bounds and all core identity/tool/canonical-read/helper/denial checks, with no default/public
+producer change or blanket unknown-field allowance. No actual model release has occurred.
+
+## Recorded SDK compatibility closed
+
+The first derived180-entry metadata view incorrectly deduplicated without frame identity.
+It remains historical; corrected input0C2243974B6BE5F55799BE3C9B370859F4AB70F4DEC52B9BF0C933B741CE0E85
+retains244entries across all8native frames and exact type/subtype contexts. Dynamic IDs/values
+are omitted. Both reviewers use this corrected provenance.
+
+The first SDK filter selected0tests; that exit0 is not verification and remains preserved.
+The corrected exact-method run demonstrates6known-shape rejections while8strict controls pass.
+RED TRX36B1D6720102A8D82D5D309BEFC0EA1C2F3BB8074155B4B8EFAA666AF9533B46.
+The diagnostic now recognizes only observed frame/path/type metadata; model/call maps bind to
+selected/original identities and inputs, duplicate SDK payloads remain bounded non-authority,
+and unknown schema/privacy/core proof checks stay strict. Production/default modes are untouched.
+
+Original33341 passes45/45: exact30base+14recorded+1corrected-init/cross-frame coverage.
+All90source inputs,133module pins,21copies and original exit/drains verify. Both independent
+source/focused reviews accept with no findings; no broader component repeat is justified by
+this diagnostic-only delta. GREEN TRX5169404CB8FDF1DC2109ABCC9DB9C11CDA02365424FB93EC04E81A76763570E7.
+Reviewed sourcec1f71b006a54a619ec3919a01cb8ad78e9148bdf follows the published513-case checkpoint.
+Actual current2.1.332/model/provider/hook-policy acceptance is still unrun and separately gated.
