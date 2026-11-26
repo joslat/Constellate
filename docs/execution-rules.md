@@ -165,6 +165,23 @@ scope rather than stopping at a proposed solution. Every report states what ran,
 what was not run. Unknown observations say “not reported”; authored fixtures remain labelled
 design data until a real recording replaces them.
 
+### Storage hygiene (owner direction, 26 November)
+
+Before a build package, check actual free capacity on its output, TEMP/TMP, CLI-home and package
+cache drives. Prefer short D-side disposable paths and reuse the existing package cache; a new
+CLI home must not silently create another full NuGet cache. Required fresh-build/fixture copies
+remain valid test inputs, but do not keep duplicate bin/obj trees and unpacked replay kits after
+verification and preservation have closed the increment.
+
+Keep one canonical verified evidence set, source/input hashes, reports/TRX, necessary original
+trace/state and findings, including failures. Preserve uncommitted source as verified patches and
+files before retiring a worktree. Check every local branch tip, ownership, active processes and
+reparse points; remove only owned inactive scratch/generated outputs. Delete links themselves,
+never their targets. Record exact paths, failures and measured free space. Retire merged disposable
+checkouts promptly after preservation. Keep the coordinator, user source, real stores, credentials,
+reference repositories and other users' processes protected. Do not prune Docker volumes or change
+pagefiles as a cleanup side effect. Capacity recovery does not resume a user-paused delivery goal.
+
 ## 8. Respect the delivery gates
 
 | Date (2026, Europe/Zurich) | Gate |
@@ -198,3 +215,7 @@ Declare the delivery goal complete only when the delivered scope and required re
 checks and deliverables have supporting evidence. A budget/access limit, missing human approval,
 unavailable platform or incomplete track is not completion. Record what would unlock progress.
 The persistent goal remains subject to the available tools, permissions and usage limits.
+
+### Reviewed development checkpoints (26 November refinement)
+
+Commit and back up each bounded increment after source/component checks and both reviews pass; do not hold accepted code locally until an entire parent milestone closes. A development checkpoint must state its unrun native/human/platform/qualification gates. Preserve main's existing qualification gate and the original checkout. This changes checkpoint cadence, not acceptance criteria or milestone completion.

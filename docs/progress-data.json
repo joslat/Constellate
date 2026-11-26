@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "064a0b35bf0bea8609821845e56230a55b5f099b70ebecaac85ea31782593213",
-  "updatedAt": "2026-11-26T06:37:35.2466115+00:00",
+  "sourceFingerprint": "f2df07210401d100092f9cf72bcedf87777f1fb7f267edbabb710af8fd21a8f4",
+  "updatedAt": "2026-11-26T16:23:36.6229778+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Reviewed Windows increment published",
-  "summary": "The accepted build and records are published as d1533ed. Clean qualification 0dd4c93 passed 3,069 tests and all 12 stages, with both final reviews and the complete archive verified. The original checkout is clean and all 31 visual files are unchanged. Whole C9 and later acceptance gates remain open.",
+  "headline": "513 checks accepted; committing the development checkpoint",
+  "summary": "Deterministic P2 RED confirmed: the old code called Host once after a failure marker appeared during a real pre-publication lock wait; expected zero. Source/module pins and original closure prerequisites verify. Bounded post-wait revalidation fix is underway. Native/model remains gated; overall 76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -13,8 +13,9 @@
     "authority": "build-authority.md"
   },
   "constraints": [
+    "The user resumed development on 26 November. Use fresh short D paths, shared package cache and bounded evidence; retired Cq runners are invalid. Real native/model runs require concrete release after focused gates. No GUI action is released by this C9 package.",
     "Finish each active delivery phase before starting its dependent phase. Keep one implementation package active with its reviews and integration.",
-    "User25November authorized native Constellate validation, then physicalEscape stopped control. UI input remains stopped pending explicit clarification; repository checks continue. No terminal/Codex/auth/security UI automation; product-rule approval stays human-only.",
+    "User26November explicitly renews ordinary native Constellate inspection and pictures. Both capture runtimes currently fail before selecting the app (kernel-asset path error3). No extra resume approval is needed for that inspection when transport recovers. No terminal/Codex/auth/security UI automation; product-rule approval stays human-only.",
     "WSL is available for shutdown to free memory. Our Linux jobs are finished; continue on native Windows and do not restart WSL.",
     "Verified increments do not mean a whole track is complete.",
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
@@ -143,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Assess the next bounded C9 hook-floor gap",
-      "reason": "The latency/path increment is accepted and published. Review the existing capability and remaining maturity criteria before selecting one small behavior change. General lifecycle/tool hooks and Git file attribution remain open; C12 stays behind its prerequisites."
+      "title": "Establish focused missing-capability evidence",
+      "reason": "Run the guarded Host regressions and separately admitted controlled recorder case, preserve every result, then implement the bounded Host/recorder capture path. Installed native evidence, independent reviews and full clean qualification remain later gates."
     },
     {
       "task": "B7",
@@ -635,7 +636,7 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "active",
-          "detail": "Bounded recovery and callback-to-receipt observations are accepted with clean Windows 0dd4c93: 3,069 tests, all 12 stages and both final independent reviews. The fresh ancestor path guard preserves all protections. Earlier failures and unconfirmed causes remain sealed. General lifecycle/tool hooks and Git file-version attribution remain open.",
+          "detail": "Resumed after storage cleanup. Both scope reviews accepted F1-F4. Fresh D source restored and focused Host regression running; recorder regression preparation admitted. No behavioral RED or capture implementation accepted yet. Whole C9 remains open.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-25-c9-rescheduling.md",
@@ -644,7 +645,9 @@
             "tracks/C-cli-outbox-recovery.md",
             "reviews/2026-11-25-cli-outbox-recovery.md",
             "reviews/2026-11-25-c9-windows-qualification.md",
-            "reviews/2026-11-26-c9-latency-windows-qualification.md"
+            "reviews/2026-11-26-c9-latency-windows-qualification.md",
+            "tracks/C-owned-file-versions.md",
+            "reviews/2026-11-26-c9-file-version-scope.md"
           ],
           "dependsOn": [
             "C2",
@@ -963,7 +966,8 @@
           "evidence": [
             "acceptance/ui-ux-gate.md",
             "acceptance/ui-ux-gate.json",
-            "reviews/2026-11-25-ui-ux-gate.md"
+            "reviews/2026-11-25-ui-ux-gate.md",
+            "reviews/2026-11-26-native-ui-rereview.md"
           ],
           "dependsOn": [
             "H15",
@@ -1611,7 +1615,7 @@
           "id": "H15",
           "title": "First real joint harness / shared-mind / native-app acceptance",
           "status": "blocked",
-          "detail": "6/8 delivery checkpoints. Clean 2159c2b passed 2,980 tests and all 12 stages; both final reviewers accepted the source, artifacts and preserved evidence. Native W01 shows a readable header. Escape stopped W02 before a drag; remaining native checks await clarification. Historical startup evidence is 2/14 steps, with 0/13 full functional criteria accepted. D9 is unscored.",
+          "detail": "6/8 delivery checkpoints. Earlier source-pinned engineering qualification remains accepted. W01 proves readable title only; native drag/resize/captions remain unverified. The user renewed inspection26November, but capture runtime initialization fails before app selection. Historical startup2/14 and full functional0/13 remain; D9 unscored.",
           "phase": "release",
           "evidence": [
             "acceptance/index.html",
@@ -1626,7 +1630,8 @@
             "acceptance/harness-readiness.json",
             "reviews/2026-11-25-bitdeer-real-readiness.md",
             "reviews/2026-11-25-native-window-input.md",
-            "reviews/2026-11-25-native-header-windows-qualification.md"
+            "reviews/2026-11-25-native-header-windows-qualification.md",
+            "reviews/2026-11-26-native-ui-rereview.md"
           ],
           "dependsOn": [
             "H14",
@@ -1637,12 +1642,13 @@
           ],
           "requiresGate": "presence",
           "blocker": {
-            "reason": "Physical Escape stopped Computer Use before W02 drag. Current native input is stopped; the existing resume clarification is unanswered. Qualified engineering and publication are complete, but actual native/human workflow evidence is incomplete.",
-            "unblocksWhen": "The user clarifies that native validation may resume, or supplies an explicitly agreed manual validation path. Preserve the human composer requirement and source-pinned candidate.",
+            "reason": "Native inspection is user-authorized, but both supported capture runtimes fail before app selection: failed to write kernel assets (os error3), including after reset. No fresh screenshot/input. The actual native/human workflow remains incomplete.",
+            "unblocksWhen": "Capture transport works again or an agreed manual path supplies actual source-pinned native evidence. Continue ordinary authorized app inspection without asking for the same permission again; preserve human-only composer approval.",
             "evidence": [
               "reviews/2026-11-25-native-header-windows-qualification.md",
               "reviews/2026-11-25-c9-rescheduling.md",
-              "execution-plan.md"
+              "execution-plan.md",
+              "reviews/2026-11-26-native-ui-rereview.md"
             ]
           }
         }
@@ -1650,6 +1656,70 @@
     }
   ],
   "activity": [
+    {
+      "title": "Publication-window P2 has a genuine failing reproduction",
+      "detail": "Held-lock original37619 proves Host callback occurs before post-send failure detection. One callback vs expectedzero; final unavailable flag does not undo publication. RED retained; bounded revalidation fix follows. No native model released;76/91 unchanged."
+    },
+    {
+      "title": "Independent privacy precheck found a required proof-window fix",
+      "detail": "Plan/failure validation occurs before an awaited lock and can miss intervening tamper until after send. Root requires post-wait proof checks and deterministic zero-publication tests. Current isolation original preserved; no native/provider run released. Overall76/91."
+    },
+    {
+      "title": "Complete focused safety set passes",
+      "detail": "Original 8338: 11/11 passed without rebuild/restore of passing4586 candidate. Tests enforce cached uncertainty and joined originals, not clean-closure promotion. Privacy guards and reviewed native schema prerequisite remain next. Host427/427 and overall76/91 unchanged."
+    },
+    {
+      "title": "Cancellation cleanup under independent diagnosis",
+      "detail": "Ten safety/retry cases passed; one actual Run disposal remains cleanup-unconfirmed. Source-backed observer cancellation path identified, historical cause not captured. Root selects safe affected-case diagnostics without weakening waits, deadlines or assertions. Native/model remains held; overall76/91."
+    },
+    {
+      "title": "Safety batch build caught test-analyzer errors",
+      "detail": "Original 64243 preserves five concrete test-only analyzer failures before execution. Production Hooks compiled; no guard result claimed. Worker fixes assertion/guarded ACL enumeration, with original evidence retained. First production GREEN and accepted Host remain valid; 76/91 unchanged."
+    },
+    {
+      "title": "First production helper/Run integration passes",
+      "detail": "Original 32483 passes live Write/Edit A + Write B, snapshots/lineage and real Relate reopen/provenance using production helper and Run. Controlled child only; no native model/performance claim. Negative/recovery components next. Host 427/427 accepted; milestones stay 76/91."
+    },
+    {
+      "title": "Host accepted/integrated; recorder production work released",
+      "detail": "Full Host427/427 and both independent source/evidence reviews accept. Root locally integrates5d4b5df preserving9 pending docs; supplies exact readonly Host overlay to recorder. Controlled missing-capture RED confirmed.24 closed Host output folders cleaned,3.35GiB logical. No native/model/UI release;76/91 unchanged."
+    },
+    {
+      "title": "Controlled missing-capture RED confirmed; Host full/reviews running",
+      "detail": "Original recorder evidence has all prerequisites and clean joins; explicit StdOut parsing fixes a classifier false negative without rerun. Extra Host validation found one null-source guard-order bug, now fixed. Complete unfiltered Host plus both source reviews active.76/91 unchanged."
+    },
+    {
+      "title": "Host focused checks pass; recorder fixture corrected",
+      "detail": "All 27 Host callback cases pass. The recorder missing-capability assertion was reached, but strict RED correctly rejected a cleanup-order failure. Root reviewed the test-only correction; one new original is running. Raw failures remain retained. Milestones stay 76/91."
+    },
+    {
+      "title": "Development resumed from verified recovery",
+      "detail": "User reactivated goal. Fresh fetch: ba6d225. Short D Host/Hooks checkouts restore all 11 preserved files. Three focused Host tests are running; recorder runner preparation admitted. Existing cache reused, storage guard active, old failures kept. No native/model/UI release; 76/91 unchanged."
+    },
+    {
+      "title": "Storage cleanup complete; recovery and Git state verified",
+      "detail": "Cq: 55.48 GiB retired after verified preservation; five linked worktrees and six standalone clones removed, all 69 tips merged. D: 241 outputs / 27.86 GiB removed with zero errors. Free: C: 74.25 / D: 29.99 GiB. Original C is clean; failures and unfinished patches are retained. Long-path incident resolved and preserved. Cleanup is now required after verified increments. Delivery remains paused at 76/91."
+    },
+    {
+      "title": "Scope closed; regression preparation preserved pending disk space",
+      "detail": "F1-F4 accepted by both reviewers. Cleanup removed only2,534 exact task-cache duplicates (1.84GB). Corrected Host build failed three assertion analyzer checks before tests; corrections staged on D. C then fell to ~2.5MB free. All builds held; user resource question pending.76/91 and D9 unscored unchanged."
+    },
+    {
+      "title": "Host regression build failed before tests; storage correction in progress",
+      "detail": "Original48458 preserves MSB3021/MSB3027/MSB3923 disk-full evidence. Fresh CLIHOME used a duplicate cache; Root is verifying byte-identical task-created copies before reclaiming them. No source capability pass or behavioral RED. Both accepted scope reviews remain valid."
+    },
+    {
+      "title": "C9 scope accepted; guarded regressions started",
+      "detail": "Fresh main remains ba6d225 with8013a32 ancestor. Both reviewers close F1-F4. Clean short Host/recorder worktrees created; original Host RED48458 runs from guarded absolute paths in a non-elevated shell. No actual model/UI release; whole C9 stays open."
+    },
+    {
+      "title": "Requested UI review completed on preserved images; fresh capture blocked",
+      "detail": "Root and independent design review confirm UI001-005. Title text improved in prior W01; movement remains unverified. Both capture runtimes fail before app selection, including after reset. User authorization is renewed; H15/D9 and 76/91 do not advance."
+    },
+    {
+      "title": "Selected live file-version capture; authority finding addressed",
+      "detail": "The generic handover has no artifact producer. The next package adds Write/Edit version evidence while retaining model least authority. Host-only callback and exact intent retries are now explicit; final scope closure precedes source work. Overall stays 76/91."
+    },
     {
       "title": "Reviewed increment published; original evidence preserved",
       "detail": "Normal push publishes d1533ed. Original C was safely fast-forwarded, clean, with all 31 visual files and 65 qualified pins intact. Accepted clean source remains 0dd4c93; milestone count stays 76/91. The next bounded C9 gap remains to be selected."
@@ -5877,153 +5947,119 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "C9 · production hook floor",
-    "title": "Accepted Windows increment published",
-    "summary": "The accepted build and records are published as d1533ed. Clean qualification 0dd4c93 passed 3,069 tests and all 12 stages, with both final reviews and the complete archive verified. The original checkout is clean and all 31 visual files are unchanged. Whole C9 and later acceptance gates remain open.",
+    "scope": "C9 · Live owned file versions",
+    "title": "Close the owned-file package through explicit gates",
+    "summary": "Host 427/427 and recorder 513/513 are accepted by both independent reviews. Source is committed as f4a241a; reports and tracker are being checkpointed for remote backup. The package now shows its own gates below. Whole-C9 and overall 76/91 completion remain unchanged.",
     "steps": [
       {
-        "id": "assess",
-        "title": "Identify the residual gap and production seam",
-        "status": "done",
-        "detail": "Root plus separate maturity/design reads confirm no elapsed timing in current facts; broad hooks and Git watcher remain absent. Prefer a bounded observational measurement without altering authority."
-      },
-      {
         "id": "scope",
-        "title": "Review the concrete measurement and missing-data contract",
+        "title": "Define capture and authority boundaries",
         "status": "done",
-        "detail": "Correctness and design both accept amended brief SHA C887B4ED with no required findings. Scope-L1 P2 closed: exact key identity, separate duplicate rejection coverage and unknown pre-callback input."
+        "detail": "Reviewed scope preserves Host-only writing, human approval, strict ownership and truthful observations."
       },
       {
-        "id": "regression",
-        "title": "Establish failing missing-capability checks",
+        "id": "host",
+        "title": "Verify Host admission and recovery",
         "status": "done",
-        "detail": "Original63412 exit1:3executed/1passed/2failed/0unexecuted. Both expected null-snapshot failures come from a clearly labelled prospective API scaffold. Root verifies unique identities, unchanged57source47module pins and copies; existing producer behavior unchanged."
+        "detail": "427/427 Host tests; both reviews accepted. Exact retries and post-end protections retained."
       },
       {
-        "id": "implement",
-        "title": "Implement bounded observations in owned Claude results",
+        "id": "capture",
+        "title": "Verify immutable file capture",
         "status": "done",
-        "detail": "Test-only diagnostics compiled0warnings/errors; all5reviewhashes,60source and48module copies bind. Runnerincident retained/audited; newactualtargetguards verified."
+        "detail": "483/483 recorder checks accepted; lock-window and snapshot-binding defects repaired with preserved RED/GREEN evidence."
       },
       {
-        "id": "verify",
-        "title": "Verify affected, component and real Host persistence paths",
+        "id": "diagnostic",
+        "title": "Verify the safe schema diagnostic",
         "status": "done",
-        "detail": "Clean 0dd4c93 passed once: 3,069 tests, all 12 stages and 13/113/21 checks. All 65 pins, both 642-file inventories, 314 build inputs and seven public inputs match. The archived evidence and all current source bytes verify independently."
+        "detail": "30/30 focused and 513/513 full recorder cases pass; both final reviews accepted. Five findings closed; this is controlled evidence."
       },
       {
-        "id": "review",
-        "title": "Review, integrate and verify the bounded increment",
-        "status": "done",
-        "detail": "Both final independent reviews accepted without required findings. Reviewed d1533ed was published by normal push; the original checkout was safely fast-forwarded. All qualified inputs and 31 visual files match. This increment is closed; whole C9 remains active."
+        "id": "checkpoint",
+        "title": "Commit and push the reviewed checkpoint",
+        "status": "active",
+        "detail": "Source f4a241a committed and integrated. Publishing source, reports and tracker to the development branch; main stays at its qualified revision."
+      },
+      {
+        "id": "installed-schema",
+        "title": "Observe the real installed harness schema",
+        "status": "planned",
+        "detail": "Prepare the exact Bitdeer/GLM run, inspect actual hashes, then release one original attempt. No actual model has run in this package."
+      },
+      {
+        "id": "production-native",
+        "title": "Validate normal production native capture",
+        "status": "planned",
+        "detail": "Require actual Write/Edit/two-file capture and matching Host/Relate receipts after schema compatibility is established."
+      },
+      {
+        "id": "qualification",
+        "title": "Clean-qualify reviewed integrated source",
+        "status": "planned",
+        "detail": "Run the original clean Windows qualification after native checks and reviews. Broader C9, UI, human, other-platform and release gates remain separate."
       }
     ],
     "evidence": [
       {
-        "label": "Current reviewed component",
-        "value": "26 affected + 426 component tests passed",
-        "detail": "Both independent final reviews accepted the component with no required findings. Every existing case and all 17 new protection cases are retained. Earlier failures and the current evidence archive are preserved; historical causes remain unconfirmed."
+        "label": "Accepted Windows baseline",
+        "value": "3,069 tests · 12 stages",
+        "detail": "Qualified 0dd4c93, code 07d9d4e, published through ba6d225. Both reviews and every archive byte verified. Original files, newline formats and 31 visual files preserved."
       },
       {
-        "label": "Current clean Windows qualification",
-        "value": "Accepted · 3,069 tests · 12 stages",
-        "detail": "Accepted and published. Original qualification, independent verifier, archiver and separate archive verifier all returned 0; both final reviews found no required findings. Broader C9, real harness, native UI, current other platforms, human and release gates remain open."
-      },
-      {
-        "label": "C9 technical readiness",
-        "value": "C2 + B10 complete; backend verified",
-        "detail": "The prior Live phase is verified. C9 has no recorded H15 dependency. Readiness becomes active work only through this explicit coordinator scheduling decision."
-      },
-      {
-        "label": "Published accepted Windows increment",
-        "value": "Qualified 0dd4c93 · published d1533ed",
-        "detail": "3,069 tests and all 12 stages passed. Both final reviews and all archive bytes verified. The original checkout is clean; original visual evidence and prior failures remain intact. Qualified runtime code is 07d9d4e."
+        "label": "Host boundary accepted",
+        "value": "427 passed · both reviews accepted",
+        "detail": "48 new + 379 prior; 427 unique result IDs and 426 display names preserved. All 38 module copies and source pins match. Source 5d4b5df locally integrated as d5834a7. Completed Host outputs cleaned: 3.35 GiB; evidence retained."
       },
       {
         "label": "Held native acceptance",
-        "value": "H15: 6/8 checkpoints; no full criteria accepted",
-        "detail": "Historical startup evidence is 2/14 steps and 0/13 full functional criteria. Escape stopped W02 before a drag; the resume question is pending. D9 remains unscored."
+        "value": "Authorized · capture unavailable · D9 unscored",
+        "detail": "User renews native UI inspection. Both supported runtimes fail before app selection, including after reset; no fresh image/input. Preserved actual screenshots reviewed independently; UI001 movement and UI002-005 remain open. No D9 score/round."
       },
       {
-        "label": "Preserved failed qualification16516",
-        "value": "FAILED at test · 3,044 passed / 8 failed / 0 unexecuted",
-        "detail": "Original16516 terminal1; all11suites complete in rawTRX. App563, Host379, Store325pass. Qualification checks/helpers/kit/replay/failure stages unrun. Source61pins unchanged; both new archives verified and originals retained."
+        "label": "Recorder component",
+        "value": "513 passed · 483 prior + 30 diagnostic",
+        "detail": "Both final reviews accepted the exact full suite, 87 source pins, 133 module pins and 21 own-module copies. Installed-native acceptance remains pending."
       }
     ],
     "links": [
       {
-        "label": "C9 scheduling authority and boundaries",
-        "href": "reviews/2026-11-25-c9-rescheduling.md"
+        "label": "Active native schema diagnostic scope",
+        "href": "reviews/2026-11-26-c9-schema-diagnostic.md"
       },
       {
-        "label": "Existing Recorder brief",
-        "href": "tracks/C-recorder.md"
+        "label": "Accepted recorder component and confirmed causes",
+        "href": "reviews/2026-11-26-c9-file-versions-component.md"
+      },
+      {
+        "label": "Resumed package and current results",
+        "href": "reviews/2026-11-26-c9-resume-after-cleanup.md"
+      },
+      {
+        "label": "Concrete file-version acceptance brief",
+        "href": "tracks/C-owned-file-versions.md"
+      },
+      {
+        "label": "Scope findings and dispositions",
+        "href": "reviews/2026-11-26-c9-file-version-scope.md"
       },
       {
         "label": "Accepted Windows qualification",
-        "href": "reviews/2026-11-25-native-header-windows-qualification.md"
-      },
-      {
-        "label": "Real joint acceptance manual",
-        "href": "acceptance/index.html"
-      },
-      {
-        "label": "C9 maturity matrix",
-        "href": "reviews/2026-11-25-c9-maturity.md"
-      },
-      {
-        "label": "Prospective recovery acceptance brief",
-        "href": "tracks/C-cli-outbox-recovery.md"
-      },
-      {
-        "label": "C9 regression and implementation evidence",
-        "href": "reviews/2026-11-25-cli-outbox-recovery.md"
-      },
-      {
-        "label": "Current clean integrated Windows qualification",
-        "href": "reviews/2026-11-25-c9-windows-qualification.md"
-      },
-      {
-        "label": "Proposed next C9 latency acceptance brief",
-        "href": "tracks/C-cli-receipt-latency.md"
-      },
-      {
-        "label": "Latency scope decision and review",
-        "href": "reviews/2026-11-26-c9-latency-scope.md"
-      },
-      {
-        "label": "Current latency implementation and raw checks",
-        "href": "reviews/2026-11-26-c9-receipt-latency.md"
-      },
-      {
-        "label": "Consolidated concurrency diagnosis and bounded experiment",
-        "href": "reviews/2026-11-26-hooks-concurrency-diagnosis.md"
-      },
-      {
-        "label": "Failed clean Windows qualification and preserved evidence",
         "href": "reviews/2026-11-26-c9-latency-windows-qualification.md"
       },
       {
-        "label": "Selected bounded local-validation and cleanup probe",
-        "href": "tracks/C-cli-local-validation-probe.md"
+        "label": "Recorder maturity and whole-track obligations",
+        "href": "reviews/2026-11-25-c9-maturity.md"
       },
       {
-        "label": "Selected bounded validation-phase measurement",
-        "href": "tracks/C-cli-validation-phase-probe.md"
+        "label": "Native joint acceptance manual",
+        "href": "acceptance/index.html"
       },
       {
-        "label": "Selected bounded file-guard measurement",
-        "href": "tracks/C-cli-file-guard-probe.md"
-      },
-      {
-        "label": "Selected bounded ancestor metadata repair",
-        "href": "tracks/C-cli-path-guard-repair.md"
-      },
-      {
-        "label": "Selected remaining-failure observer wiring",
-        "href": "tracks/C-cli-path-remaining-diagnostics.md"
+        "label": "Requested native UI rereview and capture blocker",
+        "href": "reviews/2026-11-26-native-ui-rereview.md"
       }
     ],
-    "countLabel": "C9 repository checkpoints"
+    "countLabel": "Owned-file package gates"
   }
 }

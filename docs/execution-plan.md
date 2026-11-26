@@ -4,6 +4,27 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 [the build plan](design/build-plan.md). This tracker records evidence and current work; it does
 not approve contracts or change product scope.
 
+## C9 resumed after cleanup
+
+The user explicitly resumed the delivery goal on 26 November. Cleanup-time pause records below
+are historical. Fresh main fetch is still ba6d225; restored short D Host/Hooks worktrees preserve
+the original C repository and every failed qualification. Scope F1-F4 remains accepted.
+Host427/427 and both independent reviews accept; reviewed5d4b5df is locally integrated as d5834a7.
+The recorder missing-capture RED is confirmed; bounded production helper/Run implementation and
+focused/component tests are active. No actual native/model/UI run is released.
+[Resume scope, ownership, exact paths and evidence](reviews/2026-11-26-c9-resume-after-cleanup.md).
+Overall remains **76/91**. Keep the new storage hygiene; old Cq runners must not be invoked.
+
+## Delivery paused; owner-authorized storage cleanup
+
+The user paused development. Only the later explicit storage cleanup is active. Do not resume
+implementation, tests, model calls or native UI because disk space becomes available.
+All 69 Cq branch tips are merged into main; unfinished C15 edits are retained as patches/source.
+Evidence is verified at D:\Constellate-kept-20261126; all old Cq checkouts are retired. D cleanup removed 241 generated-output directories. C/D have about 74/30 GiB free.
+Original C repo, D coordinator, real stores and both failed qualifications stay protected.
+[Cleanup, retention, verification and storage hygiene](reviews/2026-11-26-storage-cleanup.md).
+Overall remains **76/91**. The historical development checkpoint below remains unchanged.
+
 ## Current checkpoint
 
 **Clean native Windows qualification 0dd4c93 is accepted for the bounded C9 latency/path increment
@@ -36,8 +57,40 @@ The prior cleanup failures' exact cause and any causal speedup remain unconfirme
 Overall remains **76/91**. This bounded increment is accepted; whole C9 remains active for
 general lifecycle/tool hooks and Git file-version attribution. C12 does not start from this pass.
 H15 retains 6/8 delivery checkpoints, historical 2/14 startup and 0/13 full functional criteria.
-Native control remains stopped after Escape; D9 is unscored. Current other-platform, human,
+The user renewed native UI inspection; fresh capture is blocked by runtime initialization (os error3). D9 remains unscored. Current other-platform, human,
 feature-freeze and final-release gates remain open. No threshold, denominator or fixed date moves.
+
+## Requested native UI rereview: capture blocked
+
+The user explicitly renewed native inspection and requested pictures of the reported header
+overlap, inert areas and design differences. Both supported capture runtimes fail before
+app selection with kernel-asset path error3, including after reset; no new capture/input occurs.
+This replaces the prior unanswered-resume blocker with a concrete capture infrastructure blocker.
+
+Root and an independent design reviewer inspected the preserved25November actual images and
+current design previews. UI001's later W01 proves title clarity only; native movement remains
+unverified. UI002-UI005 remain open navigation/control/hierarchy/empty-timeline findings.
+[Current review, evidence limits and finite exit checks](reviews/2026-11-26-native-ui-rereview.md).
+A new local comparison page links the unchanged originals. No code, model or test rerun.
+H15 is still6/8 delivery checkpoints; D9 stays unscored and overall stays76/91.
+## Current C9 package: live owned file versions (scope review)
+
+The previous latency/path increment is closed and published. Root selects the next bounded
+[owned file-version package](tracks/C-owned-file-versions.md), covering ordinary handover
+project files and native Write/Edit versions rather than another fixed Importer role.
+Private hooks capture candidates only; original native calls/results and canonical rule reads
+must match before the parent publishes a live literal FileWritten observation.
+
+Scope review found recipient registration exclusivity prevents a generic Files observer.
+The amended brief explicitly names Root-owned minimal Host changes: default-off in-process
+observation callback, preserved recipient Capabilities=None/exclusivity, immutable Host intent
+admission before end, exact prior-intent retries after exit and closed-owner refusal.
+Both final scope reviewers accept amended SHA284623B4 and close F1-F4. Fresh C15 Host/Hooks worktrees are pinned to freshly fetched main ba6d225. Original48458 failed for insufficient disk; corrected18077 reached test compilation and failed three xUnit2031 assertions. No tests or behavioral RED. Corrections and small-source backups are staged on D; C fell to about2.5MB free. Further builds are held pending space; TrackC preserves its preparation. Source/component/native/full-qualification gates remain.
+[Findings, evidence and limits](reviews/2026-11-26-c9-file-version-scope.md).
+
+Only prospective API/test preparation and the two preserved guarded builds were released. Recorder production implementation, native/model runs and GUI actions are not released by this package. The installed
+native schema and actual mode acceptance remain separate gates. C14 evidence and original files
+stay frozen; whole C9 remains active and no later dependent package starts.
 
 ## Previous accepted checkpoint: 33915cd
 
@@ -1898,3 +1951,17 @@ replay proof. Four passes remain scaffold tests for unimplemented/unintegrated f
 [integration evidence](reviews/2026-11-16-recorded-loop-integration.md) for the full breakdown.
 D's app increment is still being corrected/reviewed in its worktree. Gate1 is not yet declared
 complete, and native app/store composition, live harness and cross-platform execution remain.
+
+26 November C9 finding update: publication-window P2 reproduced then repaired; exact held-lock GREEN76423 passes with zero Host callbacks, independent review accepted. Full component/native/final integration gates remain; see [current evidence](reviews/2026-11-26-c9-resume-after-cleanup.md#publication-window-p2-repaired-and-independently-closed).
+
+26 November C9 full component: original71432 passed444/444 (426prior+18new), no failures/skips; source77/output133pins stable. Both source/component reviews underway. Internal no-raw/schema prerequisite active; actual provider/native and integrated qualification pending. See current C9 resume report.
+
+26 November C9 final review: C1snapshot-reread digest binding reproduced14826then repaired/GREEN4602;7internal no-raw privacy/limit rows pass. C2feature-specific capture matrix active;444old candidate pass retained. Final reviews and changed-source component/native/qualification gates remain. See current resume report.
+
+26 November C9 changed recorder full component:483/483passed,0failed/skipped, exact426prior+57new,82source/133outputpinsstable and original2393exit/drainscomplete. Finalsource/componentreviewevidenceissued; actualnative/schema/GUI/integratedqualification remainunrun. See currentC9resume report.
+
+26 November both final independent reviewers ACCEPT483/483recorder source/component, no requiredfindings. Bounded causes/fixes/evidence and remainingnativegates: [componentacceptance](reviews/2026-11-26-c9-file-versions-component.md). Nextschema-onlydiagnostic preparationauthorized; no actualmodel/nativeexecutionrelease yet.
+
+26 November C9 schema-onlydiagnostic implementation active under [concrete scope/privacy boundary](reviews/2026-11-26-c9-schema-diagnostic.md). Internalproductionhelper factoringadmitted withnoFileWritten callback/producer, realHostFilesdisabled, no-rawownedconsumer. Source/syntheticreviewandseparatehashboundone-shot release stillrequired; noactualmodelrunstarted.
+
+26 November reviewed development checkpoint: Host427/427 plus recorder513/513 accepted by both final reviewers. Sourcef4a241a (Hostparent5d4b5df) integrated asfca4bfa, all87tested physical source pins and11pending docs preserved. S1-S5closed; actualnative/schema/model/production/cleanqualification remainopen. Publish code/docs to codex/c16-owned-file-checkpoint; keep main at lastqualifiedba6d225. Expose package subgates instead of waiting for wholeC9 to show progress.
