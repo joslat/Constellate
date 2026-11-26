@@ -462,3 +462,91 @@ Overall76/91 and package5/8 remain unchanged; main stays last clean-qualifiedba6
 source and these reports are prepared for the existing development checkpoint branch.
 
 Publication verified: remote codex/c16-owned-file-checkpoint atafc637cf25e20b0451e3c2a8d94c4469ffebaf45 contains reviewedsource0e4feca and allreports/tracker. Directremote/ancestrychecks and cleancoordinatorpassed; mainremainsba6d225. Privateactualrun/state/credential/transcript artifactsremainexcluded. This follow-uprecordstheobservedpublication only; no native3/qualificationgrant.
+
+## Third actual attempt: strict task identity refusal
+
+Clean source0e4feca/accepted93source133modules and pinned2.1.332 were rechecked. Non-elevated
+native NoProfile Git/symlink/durable prerequisites passed with fresh ns3/h-ns3/m3 paths; actual
+8input/private/EXEC/task-only settings and helper module hashes were inspected. Root atomically
+released manifest847E63307DBC8EFE2DD99936EF49BA686E58111D7C681CFCEA43556C6515444D onceat18:21:23UTC.
+Original93036/driver18276 (birth2026-11-26T18:19:48.9898247Z) exited1.
+
+The first refusal is frame9, ReadProtocol/TaskMismatch. It identifies ReadHandover, TaskMatches=false,
+UuidDuplicate=false and CallDuplicate=false; every recorded field shape was known. The supplied
+stdin digest is the exact expected task-only digest, and the owner writes launch.Stdin with strict
+UTF8 then closes input. The model's task parameter differed from the supplied task identifier;
+this is the confirmed refusal cause. Its literal value is not retained, so no specific prefix
+stripping, normalization, transport defect or relation to m1's unknown cause is inferred.
+
+No file call, hook or private capture boundary occurred. The m2 compatibility paths were not
+reached; this run neither proves nor disproves their native effect. Native/outer original closure,
+both drains, lifecycle/bridge receipts and sentinel preservation verify; DomainFileWritten=0.
+All93source/133module bytes stayed unchanged; no storage hold. FixtureCleanupConfirmed=false
+remains unconfirmed, not a diagnosed cleanup failure. No unchanged retry or account/model fallback.
+Originals m1/m2/m3 remain immutable; the original failed Windows qualifications remain preserved too.
+
+M3schemaSHA 4847ADF05C88DEB9B78A7DFE79E98BDF3E64B48EABED8713B848ABA320855DAB; statusSHA 0BB5BC1799C6DF546091A836CDC049AEE5F6A6A4AA1A720714EF3BE1AB88E6DF.
+Local evidence: D:\cq\c16\m3\schema.json and schema-status.json;
+D:\cq\c16\e\native-schema-preparation-03\root-native-verification.json and original preparation/
+release/terminal receipts. No raw model output/keys/transcripts enter Git.
+
+A read-only bounded handoff-guidance review is underway. Existing policy says exacttask but does
+not explicitly distinguish an opaque identifier from a key:value label. A concise guidance
+clarification may require literal copying of the entire initial identifier, including punctuation/
+prefixes, while preserving task-id-only input, exact matching, Host scope and all authority guards.
+This is a prompt-quality hypothesis, not a confirmed transport/code bug or a deterministic repair.
+No lexical assertion will be called evidence of model compliance or fabricated as behavioral RED.
+Existing task-id byte/preparation/strict mismatch checks and independent source/evidence reviews
+remain appropriate; effectiveness requires a fresh real run. No source change or fourth model grant
+has yet occurred; full qualification/normal native producer/GUI/platform/human/release remain open.
+
+### One bounded opaque-ID guidance hypothesis admitted
+
+Author and both reviewers found no concrete Constellate transport/forwarding defect: the task
+identifier is stored unchanged, written with strict UTF8 and passed to the bridge/parser without
+normalization; the observed wire-tool input equals its original native input. M3 supplies no
+literal wrong value or specific transformation. The strict task check remains correct.
+
+Both scope and source reviews accept a policy-only opening clarification in ClaudeHandoffOptions,
+SHA27BBA013253EBE975D63FE21DA3D105AA3D5409C66D0963CE20012BBA2DD8B4F. It treats the complete initial
+message as opaque identifier data, preserves its characters with JSON escaping only, forbids
+parsing/normalization/guessing and stops on refusal. Remaining rule/approval/ownership policy,
+stdin, guards, flags, API and tests are unchanged. This is one bounded guidance hypothesis;
+it makes no transport-fix or guaranteed model-effectiveness claim.
+
+Existing behavioral coverage includes actual controlled-child bytes for task:雪-opaque, strict
+wrong-task refusal and ordinary preparation/defaults. One build plus unfiltered557-case component
+run will cover these and the unchanged suite; a separate duplicated focused run or lexical prompt
+assertion would add no evidence of model compliance. No new behavioral RED is invented. Both
+final evidence reviews/publication and a separate fresh native release remain required.
+
+### Opaque-ID guidance component failure: publication held
+
+The admitted original command was:
+```powershell
+pwsh -NoProfile -File D:\cq\c16\e\opaque-task-guidance\Invoke-RootOpaqueTaskComponent01.ps1 -AdmissionFile D:\cq\c16\e\opaque-task-guidance\root-opaque-task-component-01-admission.json
+```
+Original 71363 is terminal exit 1. Build passed; the unfiltered full recorder suite ended
+**556 passed, one failed, zero skipped (557 total)**. The failed existing case is
+ClaudeRoleTests.ProposerIndependentReadsRequireExactSuccessfulInputsBeforeProposal,
+sequence evidence-first. It failed while accepting the authored proposal return at test line 90;
+ClaudeCodingProtocol reported claude_coding_protocol_unconfirmed. The handover policy is not
+consumed by this direct coding-protocol fixture, but the precise failure cause is unconfirmed.
+Do not label it a policy regression, unrelated flake, or resolved timeout without evidence.
+
+All frozen source/module pins remained unchanged. The original build/test processes and both
+output drains completed. Preserve completion.json, raw TRX and authored fixture journals under
+D:\cq\c16\e\opaque-task-guidance\root-opaque-task-component-01 and the existing fixture tree.
+Raw TRX SHA256 E4F19DED5804D805E54C28CD9907B2A330FE314229F8AF0030074ADCCC5838D4.
+
+The policy remains uncommitted. Final component acceptance and both final evidence reviews are
+pending; source-only review approval does not close them. No unchanged full-suite retry,
+fourth native model release, normal producer run, full clean qualification, GUI, human or
+other-platform acceptance occurred. Diagnose the preserved counterexample before proceeding;
+no deadline, scope, permission, recovery or newer-user-edit protection is relaxed.
+
+A read-only remote audit confirms codex/c16-owned-file-checkpoint at
+9ffefc8594a6d0b0f6c0981e191fb59a2af272f2 and main at
+ba6d225303acf12108c8a66441d39fa8301c21a7. The reviewed checkpoint is safely published;
+this documentation-only update records later failed work and does not publish its code.
+Private run artifacts, transcripts and credentials remain excluded from Git.

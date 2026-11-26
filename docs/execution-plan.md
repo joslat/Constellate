@@ -6,14 +6,22 @@ not approve contracts or change product scope.
 
 ## C9 resumed after cleanup
 
-The user explicitly resumed the delivery goal on 26 November. Cleanup-time pause records below
-are historical. Fresh main fetch is still ba6d225; restored short D Host/Hooks worktrees preserve
-the original C repository and every failed qualification. Scope F1-F4 remains accepted.
-Host427/427 and both independent reviews accept; reviewed5d4b5df is locally integrated as d5834a7.
-The recorder missing-capture RED is confirmed; bounded production helper/Run implementation and
-focused/component tests are active. No actual native/model/UI run is released.
-[Resume scope, ownership, exact paths and evidence](reviews/2026-11-26-c9-resume-after-cleanup.md).
-Overall remains **76/91**. Keep the new storage hygiene; old Cq runners must not be invoked.
+The user resumed delivery on 26 November. Cleanup-time pause records below are historical.
+The original C checkout remains clean at qualified main ba6d225. Reviewed Host 427/427 and
+recorder compatibility 74 focused/557 full, with both independent reviews, are backed up on
+codex/c16-owned-file-checkpoint; direct remote verification found 9ffefc8.
+
+Three real native attempts are preserved. M2 captured one Write and its helper boundaries before
+an unsupported metadata refusal. M3 stopped at a wrong task argument before file operations;
+the strict guard worked, and no specific task transformation or transport defect is proven.
+The later policy-only guidance change remains uncommitted: build passed, but original 71363's
+full component check finished **556 passed and one failed** in the existing evidence-first
+proposer case. Its cause is under investigation. No unchanged full retry, fourth native attempt
+or clean qualification is released. Previous acceptance is not assigned to this modified source.
+
+[Current source, commands, failures and publication evidence](reviews/2026-11-26-c9-schema-diagnostic.md).
+Overall remains **76/91**, with **5/8** owned-file package gates complete. Preserve original
+qualifications and native attempts, short D paths and the existing shared package cache.
 
 ## Delivery paused; owner-authorized storage cleanup
 

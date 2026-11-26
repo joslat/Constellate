@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "eba15a5bc6b7fe54a067b72b92416d41a6b5b396aa0d229b9bb1a1d5a134a0be",
-  "updatedAt": "2026-11-26T18:17:37.6488055+00:00",
+  "sourceFingerprint": "b7f689bfb7ff190268a548cfce025018fa35585e203971786be96bffa1ade453",
+  "updatedAt": "2026-11-26T18:38:41.0778343+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "557 tests passed · native compatibility correction published",
-  "summary": "Reviewed source0e4feca, reports and tracker are committed/pushed to the developmentcheckpoint, verified atafc637c.74focused/557full and bothfinalreviews accepted. Actualm2firstWrite/helperproof and bothfailednativeoriginals preserved. Freshrealverification next; mainunchanged.5/8package;76/91.",
+  "headline": "Guidance check: 556 passed, one failure under investigation",
+  "summary": "Reviewed checkpoint 9ffefc8 is on the remote; main remains qualified ba6d225. Later uncommitted guidance built successfully, but its full component run finished 556 passed and one failed proposer case. Cause is unconfirmed; publication and another native run are held. M1/M2/M3 and all failed qualifications are preserved. Package 5/8; overall 76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Verify the repaired wiring on a fresh real harness run",
-      "reason": "Clean reviewed0e4feca passes74focused/557full and bothreviews. PreserveM1/M2, bindfreshshortpaths/pinnednative/modules/prerequisites, inspectactualpreparedmanifest andseparatelyrelease once. No unchangedretry oraccountfallback."
+      "title": "Diagnose the failed proposer preservation case",
+      "reason": "Original 71363 ended 556 passed/1 failed in the existing evidence-first proposer case. Preserve its TRX and fixture journals; identify the cause before accepting the policy change. Keep strict task matching, deadlines, approval and ownership guards. No unchanged full retry or fourth native grant."
     },
     {
       "task": "B7",
@@ -636,7 +636,7 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "active",
-          "detail": "Host427/427 and recorder557/557 accepted by bothreviews. Actualm2firstWrite/helperpre-post retained; its metadata/visibility gaps corrected/reviewed at0e4feca. Freshnativecomplete/producer/cleanqualification and broaderC9 remainopen.",
+          "detail": "Host 427/427 and recorder checkpoint 557/557 accepted by both reviews; source 0e4feca is remote. M3 stopped at strict task mismatch. Later uncommitted guidance has a clean build but one failed proposer case (556/557); cause is under investigation. Native producer, clean qualification and broader C9 remain open.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-25-c9-rescheduling.md",
@@ -1658,6 +1658,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "Guidance component failure preserved; code publication held",
+      "detail": "Original 71363 ended build 0/test 1: 556 passed, one failed evidence-first proposer case. All source and module pins remained stable. Failure cause is unconfirmed; no unchanged full retry or native 4. Direct remote audit confirmed checkpoint 9ffefc8 and main ba6d225. Overall 76/91; package 5/8."
+    },
+    {
+      "title": "Wrong-task native call refused before file work",
+      "detail": "M3original93036TERM1 at9ReadProtocol.TaskMismatch; allshapesknown, exactstdinverified, nofile/hook/boundary/domainwrites. Parent/drains/lifecycle/bridgeclosed,sentinelunchanged. Bothmetadatafixpathsnotreached; M1/M2/M3retained. Guidance reviewonly/no newmodelgrant;76/91."
+    },
     {
       "title": "Native compatibility fix accepted after557 full passes",
       "detail": "Source0e4feca integrated68d2f447;74focused/557full andbothfinalreviews accepted. Exactcurrentresult/pathbound opaqueSDKmetadata andschema-onlyhookeventflag; defaultauthority/EXEC/permissions intact. Realnativegate stillopen, alloriginals preserved;5/8package,76/91."
@@ -5971,7 +5979,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Five package gates complete. The observed native SDK metadata and diagnostic lifecycle-visibility gaps are corrected and published atsource0e4feca.74focused/557full and bothfinalreviews accepted. Nextfreshrealmanifest/release remains required; previousactualfailures preserved.",
+    "summary": "Five package gates complete. The accepted 557-pass compatibility checkpoint is remote. A later policy-only change has source review approval and a clean build, but its full suite failed one of 557 cases. Diagnosis and final component acceptance are pending; no new model release.",
     "steps": [
       {
         "id": "scope",
@@ -6001,13 +6009,13 @@
         "id": "checkpoint",
         "title": "Commit and push the reviewed checkpoint",
         "status": "done",
-        "detail": "Source0e4feca with reports/tracker published to codex/c16-owned-file-checkpoint; directremote verification atafc637c. Source/coordinator clean. Main remains lastqualifiedba6d225; private runtime evidence local."
+        "detail": "Reviewed source 0e4feca and its reports are published to codex/c16-owned-file-checkpoint; direct remote verification found 9ffefc8. Main remains qualified ba6d225. Later guidance is uncommitted; private runtime evidence stays local."
       },
       {
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
         "status": "active",
-        "detail": "M1/m2failedoriginals preserved; m2realfirstWrite/pre-post/snapshot observed. Metadata+schema-onlyvisibility fix accepted74focused/557full/bothreviews at0e4feca. Preparefresh clean-source actualmanifest/release; no native3grantyet."
+        "detail": "M3 task mismatch preserved. Guidance source 27BBA013 has source review approval; build passed. Original 71363 ended 556 passed/1 failed in an existing proposer case. Failure cause is unconfirmed; guidance remains uncommitted and no fourth native attempt is released."
       },
       {
         "id": "production-native",
@@ -6040,8 +6048,8 @@
       },
       {
         "label": "Recorder component",
-        "value": "557 passed · both final reviews accepted",
-        "detail": "Exact538prior+19compatibility cases,193methodgroups,93source/133module/21owncopy bindings and originaljoins verified. Source0e4feca; realcurrent-native/cleanqualification remainpending."
+        "value": "557 passed at accepted checkpoint",
+        "detail": "Accepted source 0e4feca passed the exact 538 prior plus 19 compatibility cases, with both final reviews. Its later uncommitted guidance run finished 556 passed/1 failed; final acceptance is pending. Current native and clean qualification gates remain open."
       },
       {
         "label": "Actual native capture",
