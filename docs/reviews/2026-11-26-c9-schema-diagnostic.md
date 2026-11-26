@@ -100,3 +100,7 @@ and the tracker. It is not a release/main publication. Every failed run and priv
 retained locally; transcripts, credentials and runtime stores are excluded from Git. Actual
 installed-native/model/schema success, normal production capture and clean qualification remain
 open. The last qualified main remains ba6d225;76/91milestones is unchanged.
+
+Remote publication confirmed26November16:24UTC: development branch codex/c16-owned-file-checkpoint at initial commit10c06c38bae37f2a3aa2ff130a68f7a8175f173a, containing reviewed sourcef4a241a plusall11reports/tracker documents. DirectremoteSHAverificationpassed; mainstaysba6d225. Thisfollow-uprecordsactualpublication andmarks5/8packagegatesdone; parent76/91isunchanged. Privateevidence remainsoutsideGit.
+
+[Verified development checkpoint on GitHub](https://github.com/joslat/Constellate/tree/codex/c16-owned-file-checkpoint).
