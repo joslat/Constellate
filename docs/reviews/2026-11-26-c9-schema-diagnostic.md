@@ -460,3 +460,5 @@ human/other-platform/freeze/release acceptance occurred. A new clean-source actu
 fresh short paths, executable/module/prerequisite checks and a separate actual-manifest release.
 Overall76/91 and package5/8 remain unchanged; main stays last clean-qualifiedba6d225. Reviewed
 source and these reports are prepared for the existing development checkpoint branch.
+
+Publication verified: remote codex/c16-owned-file-checkpoint atafc637cf25e20b0451e3c2a8d94c4469ffebaf45 contains reviewedsource0e4feca and allreports/tracker. Directremote/ancestrychecks and cleancoordinatorpassed; mainremainsba6d225. Privateactualrun/state/credential/transcript artifactsremainexcluded. This follow-uprecordstheobservedpublication only; no native3/qualificationgrant.

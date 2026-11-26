@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "d822a577c0764592c3e4aeef299dade545ce4432295edbd8a646252821d5284a",
-  "updatedAt": "2026-11-26T18:16:47.4493316+00:00",
+  "sourceFingerprint": "eba15a5bc6b7fe54a067b72b92416d41a6b5b396aa0d229b9bb1a1d5a134a0be",
+  "updatedAt": "2026-11-26T18:17:37.6488055+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "557 recorder tests accepted; native compatibility fix ready",
-  "summary": "Actualm2firstWrite andhelpercapture exposed SDKmetadata/visibility gaps. The bounded fix passes74focused/557full and bothfinalreviews; source0e4feca is integrated for publication. Bothactualfailurespreserved. Freshnativeverification remainsnext; no fullqualification.5/8package;76/91.",
+  "headline": "557 tests passed · native compatibility correction published",
+  "summary": "Reviewed source0e4feca, reports and tracker are committed/pushed to the developmentcheckpoint, verified atafc637c.74focused/557full and bothfinalreviews accepted. Actualm2firstWrite/helperproof and bothfailednativeoriginals preserved. Freshrealverification next; mainunchanged.5/8package;76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -5971,7 +5971,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Five package gates complete. Both native compatibility gaps are corrected at source0e4feca:74focused/557full and bothfinalreviews accepted. Same-current-result/path binding, privacy, authority and normal launch defaults retained. Fresh native schema verification remains next; previousactualfailures preserved.",
+    "summary": "Five package gates complete. The observed native SDK metadata and diagnostic lifecycle-visibility gaps are corrected and published atsource0e4feca.74focused/557full and bothfinalreviews accepted. Nextfreshrealmanifest/release remains required; previousactualfailures preserved.",
     "steps": [
       {
         "id": "scope",
@@ -6001,7 +6001,7 @@
         "id": "checkpoint",
         "title": "Commit and push the reviewed checkpoint",
         "status": "done",
-        "detail": "Reviewed source0e4feca integrated68d2f447 for development publication with current reports/tracker. Main stays lastqualifiedba6d225; private runtime evidence remains local."
+        "detail": "Source0e4feca with reports/tracker published to codex/c16-owned-file-checkpoint; directremote verification atafc637c. Source/coordinator clean. Main remains lastqualifiedba6d225; private runtime evidence local."
       },
       {
         "id": "installed-schema",
