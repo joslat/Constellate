@@ -197,3 +197,114 @@ Next: isolate the semantic refusal; if discarded facts prevent a cause claim, ad
 fixed-label/hash-only diagnostic with meaningful regressions and independent reviews before
 considering a distinct changed-source actual attempt. No GUI, normal production native run,
 full clean qualification, other-platform, human or release acceptance was performed here.
+## Bounded first-refusal diagnostic decision
+
+Both independent failure diagnoses accept a diagnostics-only increment. The actual first run
+cannot establish whether its refusal was a task, tool, identity, UUID or state check. The proven
+problem is diagnostic information loss, not a proven production acceptance defect.
+
+Keep one immutable first-refusal description per existing parser/collector owner. Use fixed
+stage/reason labels, ordinal and nullable current-frame comparison facts. Identifier hashes
+must distinguish UUID, message ID and call ID with separate domains. Tool category is a fixed
+allowlist or unknown. No raw or hashed arbitrary tool name, input, text, exception or credential
+enters the export. Comparisons not evaluated remain null. Collector branch diagnostics are
+required before delegated read validation as well as copying a delegated parser refusal.
+
+No accepted/rejected input, original exception/Failed behavior, message-ID semantics, process
+ownership, waits, callbacks or default/public feature behavior changes. In particular, do not
+add message-ID deduplication or relax UUID, task, call, canonical-read or privacy checks. A
+valid shared message ID with distinct frame UUIDs remains valid. Tests must establish wrong-task,
+unknown-tool, duplicate-UUID/call diagnosis, first-refusal immutability, null pre-extraction facts
+and recursive export leak protections using authored safe sentinels. Prospective tests freeze
+for Root's guarded RED before implementation. Both final source/evidence reviews remain required.
+
+This decision authorizes bounded source/test work only. It does not release another native/model
+attempt, production capture or full clean qualification. The original failed attempt stays immutable.
+## First-refusal regression: genuine diagnostic RED
+
+Original56655 terminated1. The native non-elevated NoProfile runner repeated Git/symlink/durable
+prerequisites, built with0warnings/errors and selected exactly9 prospective rows across5 methods.
+All9 fail on the missing diagnostic contract:7 missing collector snapshots,1 missing valid-frame
+export key and1 absent internal protocol diagnostic property. Existing rejection/fixed-exception
+checks and the valid split-message acceptance check execute successfully before those assertions.
+This proves diagnostic loss, not9 new acceptance bugs or the actual native run's cause.
+
+All91 source/133 module pins stayed stable and original build/test waits and both drains completed.
+TRX393B07EF6378B65AE4C5724C9B865825761E99E13F3920590ECB475774D3C067;
+frozen test SHA CDCB9FF8B7D43745F3CD690BB257AA2555CE24736F586F5DF1D9812392038567.
+Original evidence and Root classification: D:\cq\c16\e\semantic-diagnostics\root-semantic-red-01.
+The bounded first-refusal implementation is now admitted with that test file unchanged. Focused
+GREEN, appropriate component checks and both final reviews remain required. No further model,
+provider, native UI or full qualification run was released.
+## First-refusal focused GREEN and remaining label finding
+
+Original1401 terminated0: exact54/54 passed (45prior+9new),0failed/skipped, build0,54unique
+linked result identities,91source/133module bindings stable, original exits and both drains complete.
+TRX12D23966EFB5BC57DB82359F8CA7F81B5B9F68B1528DC5365F6AA2679F0FCB39. Original D:\cq\c16\e\semantic-diagnostics\root-semantic-green-01
+is preserved with its source/module copies. This is diagnostic regression acceptance only.
+
+Design review has no required findings. Correctness found one required label correction: an
+existing refusal of a Mind call after file calls begin is labelled ReadProofUnavailable, although
+read proof already exists. Keep the guard and exception, reproduce that inaccurate label with
+one supplemental case, then give that branch an accurate fixed code. This does not explain
+m1, whose file-call count was0. Source edits were held until original1401 was terminal.
+Full component, final finding closure, publication and any new separately released native run
+remain pending. No unchanged native retry or full qualification has run.
+## Label finding reproduced, fixed and focused GREEN
+
+Original15870 terminated1 with exactly1 supplemental regression failure: line26 expected
+MindCallAfterFileSequence but actual ReadProofUnavailable. Its valid-read/file admission,
+original rejection/exception, first-refusal immutability and unchanged call-count assertions
+all passed first. Build0,92source/133modulepins stable, original waits/drains complete.
+RED TRXF4AD2B79462508C515903C376701C9BF1D18BFAF9CCBF2FBAFB05F6CA1DFE8A8.
+
+The minimal correction assigns the accurate fixed code at the unchanged existing guard; no
+acceptance/order/exception change. Collector SHA1F274A1EEE40C69FCC9FF9BE2B6131C2C21E70C3FD05911C4151086E954AC97E.
+Protocol9C39F2F3437376CCFA50C3F300BD3A77AD7A0E178EFF17613FF9F7B80EE6E6CD,
+original nine-case testCDCB9FF8B7D43745F3CD690BB257AA2555CE24736F586F5DF1D9812392038567,
+and supplemental test3D8295A7C901A7CA3A6F426D283431A8AAB78C266164364901DF8875BA1064E3
+are frozen. Both source reviews have no remaining required findings.
+
+Final focused original21422 terminated0:55/55 passed,0failed/skipped, build0, exact45prior+10new
+cases and55unique linked identities. All92 source/133 module bindings and original exits/drains
+verify. TRX9A05A61E76E8AAE1BBCBA8D0CA003DC2C758062EC390EBA39C100228BE57A94E;
+D:\cq\c16\e\semantic-diagnostics\root-semantic-green-02\root-green-verification.json.
+The final whole-component check will reuse this exact build with no rebuild/restore. Full result,
+both final component evidence reviews and reviewed publication remain pending. Actual m1's cause
+is still unconfirmed; this bounded diagnostic increment is not installed-native acceptance.
+## Reviewed diagnostic increment closed at source811dcf0
+
+Both independent final correctness and design reviews accept the final four-file increment,
+with no required findings. Source811dcf068f3b6c08192e6b2a4c71a852c94702ae is integrated as
+f7ef0235a8a1fb20f1124b2bc104dd85699a011b. All92 tested physical source bytes stayed unchanged
+through commit; all4 normalized Git blobs match integration. Three pending coordinator documents
+were copied/hash-verified before merge and remained unchanged. Root's original C checkout/main
+remains untouched atba6d225.
+
+Final component command, using the exact final55 GREEN build:
+```powershell
+pwsh -NoProfile -File D:\cq\c16\e\semantic-diagnostics\Invoke-RootSemanticComponent01.ps1 -AdmissionFile D:\cq\c16\e\semantic-diagnostics\root-semantic-component-01-admission.json
+```
+Original87091 exited0:538passed,0failed,0skipped. The actual dotnet test command uses the absolute
+Hooks test project, Release, --no-build --no-restore, -m:1, /nodeReuse:false, normalD22 profile,
+console/TRX loggers and unchanged5m blame-hang limit; it has no test filter. Root and both reviewers
+independently reconciled the exact538-case union (513prior+15SDK+10diagnostics), every unique
+linked result/execution/definition/entry and display-name multiplicity. All92 source/133 output
+pins and21 retained own-module copies match. Original child23544/birth2026-11-26T17:33:21.5609751Z
+exited0; both output drains completed. TRXD2406F05EA16E247F0CC9DBC9E21D00D70BDAE24AEDC74C7792C7AA0C66ECCCE.
+
+Local final evidence: D:\cq\c16\e\semantic-diagnostics\root-semantic-component-01,
+including root-component-verification.json, root-final-review-acceptance.json and
+reviewed-source-index-binding.json. All REDs, earlier GREEN candidates and original actualm1
+remain immutable. Existing cache was reused; no full rebuild/restore, additional native/model
+run or GUI took place for this acceptance. Controlled cases exercise real helper processes,
+Host and Relate but remain controlled evidence, not installed-native capture acceptance.
+
+The confirmed repaired problem is loss/misclassification of refusal diagnostics. The actualm1
+semantic cause is still **unconfirmed**. No task/tool/UUID value is inferred. A future fresh
+changed-source actual attempt can now report its first real failing guard without retaining raw
+content. Such an attempt still requires its own prepared-manifest review/release; no second
+model grant has been consumed or issued here. Schema success, normal native production capture,
+clean integrated qualification, broaderC9, UI/human/other-platform/freeze/release gates remain open.
+Overall76/91 and package5/8 are unchanged. Development publication remains on
+codex/c16-owned-file-checkpoint; main remains the last clean-qualifiedba6d225.

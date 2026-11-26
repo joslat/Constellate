@@ -67,3 +67,7 @@ No installed-native/provider/model, GUI, human, new integrated clean qualificati
 other-platform or release acceptance is claimed. The historical3,069-test qualification and
 76/91milestone count are unchanged. Current outputs are retained for the next prerequisite;
 replayable outputs will be cleaned after their use and compact evidence preservation close.
+
+## Bounded diagnostic follow-up accepted
+
+Source811dcf0 adds immutable first-refusal details and10 meaningful diagnostic regressions without changing validation guards/defaults/public exceptions. Final55focused and538full (513prior+15SDK+10diagnostic) pass; both independent source/component reviews accept, no requiredfindings. Exact92source/133module/21copy and originalexit/drain proofs are retained. See [complete diagnostic evidence and actual failed native-run limitation](2026-11-26-c9-schema-diagnostic.md). Actualm1cause remainsunconfirmed; no installed-native/schema success, productionnative, cleanqualification, GUI or wholeC9 acceptance follows.

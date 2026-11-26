@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "f7a425e859d268d114f22f698585003c215e2aa5970a4b5bb052fec9ae2ff092",
-  "updatedAt": "2026-11-26T17:11:40.5202125+00:00",
+  "sourceFingerprint": "5a46b19ec729133fba114810f5e974b090b651324f536cd07bee739c53ae4ab6",
+  "updatedAt": "2026-11-26T17:40:16.1443874+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Real harness attempt preserved; isolating protocol refusal",
-  "summary": "Reviewed Host427/427, recorder513/513 and SDK45/45 are pushed. The first actual Claude2.1.332/BitdeerGLM5.3 schema run failed protocol validation before file capture. Child/drains/bridge closed; sentinel unchanged. Exact cause remains unconfirmed. Package5/8; overall76/91.",
+  "headline": "538 recorder tests accepted; real-harness diagnosis next",
+  "summary": "Reviewed Host427/427 and recorder538/538 are accepted by both independent reviews. The original actual harness refusal is preserved; bounded diagnostics now identify the first rejecting guard without raw content. Reviewed source811dcf0 is integrated for development publication. No second model run or clean qualification yet;5/8 package and76/91 unchanged.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Isolate the actual harness protocol refusal",
-      "reason": "Preserved actual64603 failed before file hooks with0unknown schema fields. Identify a reproducible cause or improve fixed-label/hash-only diagnosis, retain strict controls and obtain independent reviews before any distinct changed-source model attempt."
+      "title": "Prepare the changed-source actual schema diagnosis",
+      "reason": "Source811dcf0 passes55focused/538full and bothreviews; refusaldiagnostics now identify the real guard safely. Preserve original64603, bind a fresh attempt to clean reviewedsource/executable/modules, inspect its actual preparedmanifest, then separately release once. No unchangedretry."
     },
     {
       "task": "B7",
@@ -636,7 +636,7 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "active",
-          "detail": "Resumed after storage cleanup. Both scope reviews accepted F1-F4. Fresh D source restored and focused Host regression running; recorder regression preparation admitted. No behavioral RED or capture implementation accepted yet. Whole C9 remains open.",
+          "detail": "Reviewed Host427/427 and recorder538/538 accepted by both final reviews. Actual installed schema attempt64603 failed conservatively; cause unconfirmed. Bounded first-refusal diagnostics repaired/reviewed at811dcf0. Fresh schema observation, native production receipts, cleanqualification and broaderC9 remain open.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-25-c9-rescheduling.md",
@@ -647,7 +647,9 @@
             "reviews/2026-11-25-c9-windows-qualification.md",
             "reviews/2026-11-26-c9-latency-windows-qualification.md",
             "tracks/C-owned-file-versions.md",
-            "reviews/2026-11-26-c9-file-version-scope.md"
+            "reviews/2026-11-26-c9-file-version-scope.md",
+            "reviews/2026-11-26-c9-file-versions-component.md",
+            "reviews/2026-11-26-c9-schema-diagnostic.md"
           ],
           "dependsOn": [
             "C2",
@@ -1656,6 +1658,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "538 recorder cases and both final reviews accepted",
+      "detail": "Final55focused/538full pass with exact92source/133module/21copy and identity/join proof. Diagnosticloss andlate-Mind label defects closed; source811dcf0 integratedf7ef0235. Actualm1causeunconfirmed; no secondmodel/fullqualification/GUI grant.5/8 package;76/91 unchanged."
+    },
+    {
+      "title": "Diagnostic loss reproduced before implementation",
+      "detail": "Guarded original56655 built cleanly and selected9cases; all fail solely missing diagnostics after existing acceptance/refusal assertions. The exact unchanged tests now gate a bounded correction. No actual-native-cause claim or second model run."
+    },
     {
       "title": "First real installed-harness attempt preserved",
       "detail": "Native Windows non-elevated Git/symlink/durable-write prerequisites passed. Actual Claude2.1.332/BitdeerGLM5.3 exited1 InvalidProtocol:15 recognized frames,0filecalls/hooks; child/drains/bridge/lifecycle closed, sentinel unchanged. Exactcause unconfirmed; no unchangedretry.5/8 package;76/91."
@@ -5953,7 +5963,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Five package gates complete. One actual installed Claude/Bitdeer schema attempt ran and was preserved: InvalidProtocol,15 frames,0 unknown fields,0 file calls/hooks. Diagnose the exact semantic refusal before any changed-source run. Overall76/91 remains unchanged.",
+    "summary": "Five package gates complete. The diagnostic correction is accepted by both final reviews:55/55focused and538/538full with exact source/module/identity proofs. Source811dcf0 is integrated. Next is a separately reviewed fresh changed-source actual schema attempt; the original failed run stays preserved.",
     "steps": [
       {
         "id": "scope",
@@ -5977,19 +5987,19 @@
         "id": "diagnostic",
         "title": "Verify the safe schema diagnostic",
         "status": "done",
-        "detail": "30/30 focused and 513/513 full recorder cases pass; both final reviews accepted. Five findings closed; this is controlled evidence."
+        "detail": "Diagnostic loss reproduced and repaired with immutable fixed refusal reasons, bounded separated identity hashes, no raw content and unchanged guards.55focused/538full, both final reviews accepted; controlled evidence."
       },
       {
         "id": "checkpoint",
         "title": "Commit and push the reviewed checkpoint",
         "status": "done",
-        "detail": "Reviewed source c1f71b0 and reports pushed through remote9457c51 on codex/c16-owned-file-checkpoint. All11 development worktrees verified clean/included before this new evidence update. Main remains qualified ba6d225; private runtime evidence stays local."
+        "detail": "Reviewed source811dcf0 integrated asf7ef0235 for codex/c16-owned-file-checkpoint publication with reports and tracker. Main stays lastqualifiedba6d225; private runtime evidence stays local."
       },
       {
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
         "status": "active",
-        "detail": "Actual attempt64603 exited1: InvalidProtocol before file capture. All15 shapes recognized; exact rejected tool/input/frame identity was not exported. Original child/drains/bridge/lifecycle closed; sentinel unchanged; fixture-cleanup acceptance unconfirmed. Diagnose with bounded safe evidence; no unchanged retry."
+        "detail": "Actual64603 failed InvalidProtocol and remainspreserved/causeunconfirmed. Reviewed diagnostic correction passes55/538 and both reviews. Prepare a fresh changed-source attempt, inspect actual manifest and separately release; no secondmodelgrant yet."
       },
       {
         "id": "production-native",
@@ -6022,8 +6032,8 @@
       },
       {
         "label": "Recorder component",
-        "value": "513 passed · 483 prior + 30 diagnostic",
-        "detail": "Both final reviews accepted the exact full suite, 87 source pins, 133 module pins and 21 own-module copies. Installed-native acceptance remains pending."
+        "value": "538 passed · both final reviews accepted",
+        "detail": "Exact513prior+15SDK+10diagnostic cases,92source/133module/21owncopy bindings, unique linked identities and originaljoins verified. Source811dcf0. Installed-native/schema and cleanqualification remain pending."
       }
     ],
     "links": [
