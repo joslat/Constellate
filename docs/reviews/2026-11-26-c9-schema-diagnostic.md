@@ -720,3 +720,10 @@ untouched, and publication to the existing development checkpoint branch is prep
 clean qualification gate stays unchanged. Before a fourth actual attempt, verify fresh short
 paths, executable/module/source pins, non-elevated prerequisites and the actual launch manifest.
 No native/model/normal producer/full qualification/GUI/human/platform/release gate closes here.
+
+Publication observed: codex/c16-owned-file-checkpoint at
+b3fcacaca2731df341aa849d4709ac5f87b4ceb5 contains reviewed source f368b9e, integration 4fe71d0
+and acceptance reports. Direct remote/ancestry checks pass; source and coordinator are clean.
+Main remains ba6d225. This follow-up records that observed source publication without changing
+code or acceptance scope. Exact later report-only remote head is kept in the private publication
+receipt, avoiding a self-referential documentation hash. No fourth native run has occurred.

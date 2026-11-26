@@ -22,7 +22,7 @@ A shared test-only reporter now preserves existing safe phase metadata and origi
 across the five helpers. **31/31** focused and **557/557** full component cases pass with
 unchanged one-second budgets/assertions and normal parallel profile. Both final correctness and
 design reviews accept source f368b9e; integration 4fe71d0 matches the reviewed source blobs.
-The development checkpoint is prepared for publication. Actual guidance effectiveness, a fresh
+The development checkpoint is published and remotely verified through b3fcaca. Actual guidance effectiveness, a fresh
 native run, normal producer and clean qualification remain separate unproven gates.
 
 [Current commands, findings, failed runs and publication evidence](reviews/2026-11-26-c9-schema-diagnostic.md).
