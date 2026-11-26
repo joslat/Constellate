@@ -38,6 +38,15 @@ public sealed class HandoffService : IAsyncDisposable
     private readonly CancellationTokenSource lifetime = new();
     private readonly List<Task> operations = [];
     private readonly Dictionary<string, Packet> issuedPackets = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, FileIntent> fileIntents = new(StringComparer.Ordinal);
+    private sealed class FileIntent(SceneEvent observed, string canonical, string artifactId, string path)
+    {
+        public SceneEvent Event { get; } = observed;
+        public string Canonical { get; } = canonical;
+        public string ArtifactId { get; } = artifactId;
+        public string Path { get; } = path;
+        public RecordedEvent? Receipt { get; set; }
+    }
     private HandoffAttempt? current;
     private RecordedEvent? authorization;
     private SceneEvent? startedEvent;
@@ -137,6 +146,86 @@ public sealed class HandoffService : IAsyncDisposable
         return saved;
     }, ct);
 
+    /// <summary>Owner-only literal file observations. New intents require a live recipient; exact admitted retries retain their authority after exit.</summary>
+    public Task<RecordedEvent> ObserveFileAsync(HandoffAttempt attempt, SceneEvent observed, CancellationToken ct = default)
+    {
+        lock (sync) Publish(ct);
+        if (!configuration.AllowFileObservations) throw Forbidden();
+        var path = ValidateFileObservation(observed);
+        // Freeze caller-owned JSON before queuing: the caller may dispose its document during another operation.
+        var captured = observed with { Payload = observed.Payload.Clone() };
+        var canonical = SceneEventJson.CanonicalContent(captured, Observed.Observed);
+        var artifact = captured.Payload.GetProperty("Artifact");
+        var artifactId = artifact.GetProperty("id").GetString()!;
+        return Run(async token =>
+        {
+            RequireCurrent(attempt);
+            if (authorization is null || !admitted || !started) throw Forbidden();
+            if (fileIntents.TryGetValue(captured.SourceId, out var intent))
+            {
+                if (!intent.Event.At.EqualsExact(captured.At) || intent.Canonical != canonical)
+                    throw Conflict("The admitted file observation is immutable.");
+                if (intent.Receipt is not null) return intent.Receipt;
+            }
+            else
+            {
+                // End admission, even with a lost/failed append, closes admission of all new file facts.
+                if (endedEvent is not null || fileIntents.Count >= 64) throw Forbidden();
+                if (fileIntents.Values.Any(item => item.ArtifactId == artifactId))
+                    throw Conflict("An artifact id already identifies another admitted observation.");
+                if (!fileIntents.Values.Any(item => SameFilePath(item.Path, path)) &&
+                    fileIntents.Values.Select(item => item.Path).Distinct(FilePathComparer).Count() >= 16) throw Forbidden();
+                if (captured.Payload.TryGetProperty("SUPERSEDES", out var previous))
+                {
+                    var predecessor = fileIntents.Values.SingleOrDefault(item => item.ArtifactId == previous.GetString());
+                    if (predecessor?.Receipt is null || !SameFilePath(predecessor.Path, path))
+                        throw Forbidden();
+                }
+                intent = new(captured, canonical, artifactId, path);
+                // This is Host admission, not merely a client outbox entry. Retain before the first append.
+                lock (sync) { Publish(token); fileIntents.Add(captured.SourceId, intent); }
+            }
+            var saved = await RecordAsync(intent.Event, EventCapabilities.Files, token).ConfigureAwait(false);
+            lock (sync) { Publish(token); intent.Receipt = saved; }
+            return saved;
+        }, ct);
+    }
+
+    private static StringComparer FilePathComparer => OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+    private static bool SameFilePath(string left, string right) => FilePathComparer.Equals(left, right);
+    private string ValidateFileObservation(SceneEvent observed)
+    {
+        SceneEventValidation.ValidateEnvelope(observed);
+        if (observed.Seq != 0 || observed.At == default || observed.Kind != SceneKind.FileWritten ||
+            observed.How != Observed.Observed || observed.Workspace != workspace || observed.Session != recipient.Session ||
+            observed.Harness != recipient.Harness || observed.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal))
+            throw Forbidden();
+        if (!SceneEventValidation.ValidatePayload(observed)) throw Forbidden();
+        var artifact = observed.Payload.GetProperty("Artifact");
+        if (artifact.ValueKind != JsonValueKind.Object) throw Forbidden();
+        var digest = artifact.GetProperty("digest").GetString()!;
+        if (digest.Length != 71 || !digest.StartsWith("sha256:", StringComparison.Ordinal) ||
+            digest.Skip(7).Any(value => value is not (>= '0' and <= '9' or >= 'a' and <= 'f'))) throw Forbidden();
+        if (artifact.TryGetProperty("commit", out var commit))
+        {
+            var value = commit.GetString()!;
+            if (value.Length is not (40 or 64) || value.Any(ch => ch is not (>= '0' and <= '9' or >= 'a' and <= 'f')))
+                throw Forbidden();
+        }
+        var path = artifact.GetProperty("path").GetString()!;
+        var parts = path.Split('/');
+        if (path.Any(char.IsControl) || path.Contains('\\') || path.Contains(':') || Path.IsPathRooted(path) ||
+            parts.Any(part => part is "" or "." or ".." ||
+                new[] { ".git", ".relate", ".mind", ".claude", ".codex", "AGENTS.md", "CLAUDE.md" }.Contains(part, StringComparer.OrdinalIgnoreCase) ||
+                OperatingSystem.IsWindows() && (part.EndsWith(' ') || part.EndsWith('.')))) throw Forbidden();
+        // This boundary checks grammar/confinement only. The recorder validates actual immutable bytes;
+        // rereading a later working file here would misattribute newer user edits to the earlier call.
+        var full = Path.GetFullPath(path, configuration.Checkout);
+        var relative = Path.GetRelativePath(configuration.Checkout, full);
+        if (Path.IsPathFullyQualified(relative) || relative is "." or ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            throw Forbidden();
+        return full;
+    }
     internal Task<object> CallAsync(SourceRegistration caller, string name, JsonElement arguments, CancellationToken ct) => Run<object>(async token =>
     {
         if (!IsRecipient(caller) || authorization is null || !started || ended) throw Forbidden();

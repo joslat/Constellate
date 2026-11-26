@@ -10,7 +10,7 @@ using Xunit;
 namespace Constellate.Mind.Host.Tests;
 
 /// <summary>Controlled lifecycle/native-proof callbacks; actual HTTP/MCP and owned Git, no model or native harness.</summary>
-public sealed class HandoffHostTests
+public sealed partial class HandoffHostTests
 {
     [Fact]
     public async Task StdioRecipientExposesOnlyItsTwoToolsAndReturnsItsOwnContextAndPackets()
@@ -393,7 +393,7 @@ public sealed class HandoffHostTests
         public HandoffService Service => host.Handoffs!;
         public Task<object> DirectReadAsync(string key, CancellationToken ct) => new MindDispatcher(port, "checkpoint-lab", Service)
             .CallAsync(recipient, "read_decision", JsonSerializer.SerializeToElement(new { key }), ct);
-        public static async Task<Fixture> StartAsync(InterceptLedger? port = null, Func<string, bool>? quiescent = null)
+        public static async Task<Fixture> StartAsync(InterceptLedger? port = null, Func<string, bool>? quiescent = null, bool allowFileObservations = false)
         {
             var repository = await WorkspaceInitializationTests.Repository.CreateAsync();
             try
@@ -407,7 +407,7 @@ public sealed class HandoffHostTests
                 var recipient = new SourceRegistration(Token("recipient-owner"), "recipient-owner", "recipient", HarnessId.ClaudeCode, canUseTools: true);
                 var host = await MindHost.StartAsync(port, new("checkpoint-lab",
                     [new(Token("donor-owner"), "donor-owner", "donor", HarnessId.Copilot, canUseTools: true), recipient])
-                { Handoff = new(repository.Workspace, "task-import", "Resume the selected task safely.", "recipient-owner", ["donor"], quiescent ?? (_ => true)) });
+                { Handoff = new(repository.Workspace, "task-import", "Resume the selected task safely.", "recipient-owner", ["donor"], quiescent ?? (_ => true)) { AllowFileObservations = allowFileObservations } });
                 return new(repository, ledger, host, port, recipient);
             }
             catch { await repository.DisposeAsync(); throw; }
@@ -472,12 +472,13 @@ public sealed class HandoffHostTests
     private sealed class InterceptLedger : IMindStore
     {
         public LedgerDouble Inner { get; } = new();
+        public Func<SceneEvent, CancellationToken, Task>? BeforeRecord { get; init; }
         public Func<SceneEvent, RecordedEvent, Task>? AfterRecord { get; init; }
         public Func<RecordedEvent, RecordedEvent>? Alter { get; init; }
         public Func<Packet, CancellationToken, Task>? AfterRead { get; init; }
         public Func<Packet, Packet>? AlterRead { get; init; }
         public async Task<RecordedEvent> RecordAsync(SceneEvent e, EventContext context, CancellationToken ct)
-        { var saved = await Inner.RecordAsync(e, context, ct); if (AfterRecord is not null) await AfterRecord(e, saved); return Alter is null ? saved : Alter(saved); }
+        { if (BeforeRecord is not null) await BeforeRecord(e, ct); var saved = await Inner.RecordAsync(e, context, ct); if (AfterRecord is not null) await AfterRecord(e, saved); return Alter is null ? saved : Alter(saved); }
         public async Task<Packet> ReadDecisionAsync(SessionRef s, string key, CancellationToken ct)
         { var packet = await Inner.ReadDecisionAsync(s, key, ct); if (AfterRead is not null) await AfterRead(packet, ct); return AlterRead is null ? packet : AlterRead(packet); }
         public Task<Revision> ProposeRevisionAsync(SessionRef s, string key, string text, EvidenceRef[] evidence, CancellationToken ct) => Inner.ProposeRevisionAsync(s, key, text, evidence, ct);
