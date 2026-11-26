@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "5a46b19ec729133fba114810f5e974b090b651324f536cd07bee739c53ae4ab6",
-  "updatedAt": "2026-11-26T17:40:16.1443874+00:00",
+  "sourceFingerprint": "3bbde807546a42ee655fba7248aa3ed57c6238147ef8c9a6f00369733497902d",
+  "updatedAt": "2026-11-26T17:41:21.5844843+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "538 recorder tests accepted; real-harness diagnosis next",
-  "summary": "Reviewed Host427/427 and recorder538/538 are accepted by both independent reviews. The original actual harness refusal is preserved; bounded diagnostics now identify the first rejecting guard without raw content. Reviewed source811dcf0 is integrated for development publication. No second model run or clean qualification yet;5/8 package and76/91 unchanged.",
+  "headline": "Reviewed diagnostics published · 538 recorder tests passed",
+  "summary": "Reviewed Host427/427 and recorder538/538 accepted by both reviews. Source811dcf0, reports and tracker are committed and pushed to codex/c16-owned-file-checkpoint, verified atc9b3603. The original real-harness refusal is preserved; causeunconfirmed. Fresh changed-source schema diagnosis is next.5/8 package;76/91 unchanged.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -5963,7 +5963,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Five package gates complete. The diagnostic correction is accepted by both final reviews:55/55focused and538/538full with exact source/module/identity proofs. Source811dcf0 is integrated. Next is a separately reviewed fresh changed-source actual schema attempt; the original failed run stays preserved.",
+    "summary": "Five package gates complete. Final55focused/538full and both final reviews accepted. Reviewed source811dcf0 and reports are committed/pushed; directremote verification passed. Next is a separately reviewed fresh changed-source actual schema attempt; original failed run stays preserved.",
     "steps": [
       {
         "id": "scope",
@@ -5993,7 +5993,7 @@
         "id": "checkpoint",
         "title": "Commit and push the reviewed checkpoint",
         "status": "done",
-        "detail": "Reviewed source811dcf0 integrated asf7ef0235 for codex/c16-owned-file-checkpoint publication with reports and tracker. Main stays lastqualifiedba6d225; private runtime evidence stays local."
+        "detail": "Source811dcf0 and reports/tracker published to codex/c16-owned-file-checkpoint, directremote verification atc9b3603. Coordinator/source checkouts clean. Main stays lastqualifiedba6d225; runtime evidence remains local."
       },
       {
         "id": "installed-schema",
