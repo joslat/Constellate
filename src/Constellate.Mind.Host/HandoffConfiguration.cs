@@ -6,6 +6,8 @@ namespace Constellate.Mind.Host;
 public sealed class HandoffConfiguration(string checkout, string taskId, string goal, string recipientOwner,
     IReadOnlyList<string> sourceSessions, Func<string, bool> sourceIsQuiescent)
 {
+    /// <summary>Trusted owner opt-in only; recipient registrations remain least-authority.</summary>
+    public bool AllowFileObservations { get; init; }
     public string Checkout { get; } = checkout;
     public string TaskId { get; } = taskId;
     public string Goal { get; } = goal;
