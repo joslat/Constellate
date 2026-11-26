@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "052bcd2112573a953bc9ddc02de65e741ed25fd59a60829dd9c4215fa1b29d6b",
-  "updatedAt": "2026-11-26T19:56:43.8186041+00:00",
+  "sourceFingerprint": "c7da4b6d1fc30249f0085d6453229b9fc614e87ce5533e6dd0f2a41b24528469",
+  "updatedAt": "2026-11-26T19:59:52.5701289+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Diagnostic change accepted; publishing saved handover",
-  "summary": "Current change complete: reviewed source 627af5d retains the first qualifier failure through cleanup. Five affected and all 559 component cases pass; both final reviews accept. Handover and plan are saved; checkpoint publication and requested pause are closing. M4 cause remains unconfirmed, with no new model attempt. C9 package 5/8; overall 76/91.",
+  "headline": "Paused at C9 5/8 · verified checkpoint and handover saved",
+  "summary": "Stopped after the owner-requested diagnostic increment. Source 627af5d, plan and handover are published after 5 affected/559 full component passes and both final reviews. No work is running and no further native/model attempt was started. M4 cause remains unconfirmed; native effectiveness, production capture and clean qualification remain open. Package 5/8; overall 76/91.",
   "goal": {
-    "status": "active",
-    "controllerStatus": "active",
+    "status": "paused",
+    "controllerStatus": "paused",
     "text": "Deliver tracks A-H autonomously; qualify standard-model CLIs, complete the first live story on Claude Code, preserve full reviews and delivery evidence.",
     "rules": "execution-rules.md",
     "authority": "build-authority.md"
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Finish verification, publish handover and pause",
-      "reason": "Complete this diagnostic increment only: full component result, required fixes, both final reviews, reviewed commit/push and saved state/plan/documentation. Then pause the persistent goal and stop. No M5, native/model attempt or later delivery package."
+      "title": "Await owner resume; read the saved handover",
+      "reason": "Current change and verification are complete. Preserve the reviewed checkpoint and original evidence. Do not resume automatically, rerun consumed one-shot cases, or start M5/model/UI work. After explicit owner authorization, use the handover for the fresh source/module-bound investigation."
     },
     {
       "task": "B7",
@@ -5979,7 +5979,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Five of eight gates remain complete. The current diagnostic change is accepted after 5 focused/559 full passes and both final reviews. Source 627af5d is integrated as ff11250 with matching reviewed blobs. Save/publish the handover and pause; no later native/model or package work starts.",
+    "summary": "Paused by owner request after the current diagnostic change, verification, fixes and both reviews. Reviewed source 627af5d and the concrete takeover handover are saved remotely. No native/model or next-package work starts until the owner resumes. Installed-schema gate 6 remains incomplete.",
     "steps": [
       {
         "id": "scope",
@@ -6009,7 +6009,7 @@
         "id": "checkpoint",
         "title": "Commit and push the reviewed checkpoint",
         "status": "done",
-        "detail": "Source f368b9e, integration 4fe71d0 and acceptance reports are published to codex/c16-owned-file-checkpoint; direct remote and ancestry checks verify b3fcaca. Main remains qualified ba6d225. Private runtime evidence stays local; no new native or qualification acceptance."
+        "detail": "Reviewed source 627af5d, integration ff11250 and handover/reports are published to codex/c16-owned-file-checkpoint, directly verified through 38c475e. Final report-only head is in the private receipt/STATUS. Main remains qualified ba6d225; all source checkouts clean."
       },
       {
         "id": "installed-schema",

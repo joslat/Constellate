@@ -846,3 +846,11 @@ no tests were repeated for commit metadata. M4 and the historical failures remai
 with unconfirmed original causes. No native/model retry, full qualification or broader gate
 is accepted. [The saved handover](2026-11-26-c9-pause-handover.md) records next authorized steps.
 The user requested pausing after publication; no further package is started.
+
+Publication observed: codex/c16-owned-file-checkpoint at
+38c475ecd20cb032930302eeba3592880892f50f contains accepted source627af5d, integrationff11250,
+all reports, the updated plan and saved handover. Direct remote/ancestry checks passed and all
+three checkouts were clean. This report-only pause record changes no code. The exact final
+remote head is saved privately without a self-referential documentation hash. Work stops at
+the owner's requested boundary; the persistent full delivery goal is paused, not complete.
+No further native/model/qualification/package work was started.

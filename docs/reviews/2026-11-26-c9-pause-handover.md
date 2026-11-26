@@ -4,7 +4,7 @@
 
 The owner requested finishing this diagnostic change, verification and fixes, saving the state,
 plan and documentation, then stopping for another agent. The current change is complete and
-both reviews accept it. Only checkpoint/handover publication and the controller pause remain.
+both reviews accept it. The checkpoint is published and work is paused at the owner's stop boundary.
 **Do not start a native/model run or a later package without a new user instruction to resume.**
 The full delivery goal is unfinished; a pause is not acceptance of the release.
 
@@ -148,3 +148,5 @@ canonical evidence set and retire only owned inactive replayable outputs after p
 Do not recreate the old C:\cq bulk worktrees, erase failure evidence, alter Docker/pagefiles,
 clean reference projects, or mutate another user's work. GitHub Actions allowance is exhausted;
 local verified checks are valid and reviewed build/report pushes use [skip ci].
+
+Publication observed: development checkpoint 38c475ecd20cb032930302eeba3592880892f50f contains source 627af5d and this handover; direct remote/ancestry checks passed. This final pause note changes no code. The exact final report-only remote head is recorded in STATUS.json and the private publication receipt. The persistent delivery objective remains unfinished and is paused by owner request.

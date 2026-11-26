@@ -4,7 +4,7 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 [the build plan](design/build-plan.md). This tracker records evidence and current work; it does
 not approve contracts or change product scope.
 
-## Owner-requested stop after the current diagnostic change
+## Paused after the completed diagnostic change
 
 The user directed: finish this change, verification and fixes, then stop and save the state,
 plan and documentation for another agent. Finish only the qualifier first-failure diagnostic
@@ -17,7 +17,7 @@ Current diagnostic change is now accepted: source 627af5d, integration ff11250, 
 suite reuses the tested build, preserves all deadlines/profile/guards and has exact coverage
 and artifact bindings. M4's cause remains unconfirmed; no model retry or full qualification ran.
 [Saved takeover handover](reviews/2026-11-26-c9-pause-handover.md) contains exact state, evidence,
-known limits and resume steps. Only publication/controller pause remain before stopping.
+known limits and resume steps. The checkpoint is published and the owner-requested pause is applied at this handover close; no further work is running.
 ## C9 resumed after cleanup
 
 The user resumed delivery on 26 November. Cleanup-time pause records below are historical.
