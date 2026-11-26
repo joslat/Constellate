@@ -50,29 +50,39 @@ Native H15 remains held after Escape and keeps priority when native control resu
 immutable qualified `2159c2b`. Repository work may continue. C7 quota, macOS/current-other-platform,
 human/D9/freeze/release gates stay open. No denominator, threshold or fixed date moves.
 
-## Current C9 increment: source/component accepted, integration pending
+## Current C9 increment: clean qualification failed; diagnosis selected
 
-The bounded frame-entry-to-confirmed-receipt observations and fixture hardening now pass
-the ordinary complete Hooks command once: **409 passed, zero failed/unexecuted**, owner30140
-exit0,1.4542minutes,actualfour-way overlap. Both independent final correctness/design reviews
-accept frozen v5 source/component evidence with no required findings. Root independently
-reconciles all409 identities,59source/48module pins and copies, exact materialized profile,
-original process/log/testhost closure and all three controlled helper facts.
+Reviewed code6ecfcdb was integrated with all six existing coordinator documentation changes
+preserved, then frozen as cleanb8b8ace. Ordinary Hooks409/409 and both final source/component
+reviews passed. The one original full native Windows qualification16516 subsequently returned
+**1** at **test**: **3,052executed,3,044passed,8failed,0unexecuted across11suites**.
+All failures are Hooks; App563, Host379 and Store325 pass. Clean source and all61pins remain
+unchanged. SDK/Relate/restore/build pass; later qualification/packaging/replay checks were not run.
 
-The final two-file test-resource policy matches existing App/Store practice: maxParallelThreads4,
-parallel collections/conservative scheduling, copied by the Hooks test csproj. It leaves all
-cases, explicit within-case concurrency/timing assertions and production defaults unchanged.
-The preceding identical-binary pair yielded A16=405/409 and B4=409/409. Historical full runs
-and A16 remain preserved; underlying storage/scheduling/starvation causes are unconfirmed.
-Controlled clocks establish correlation and timing-fault neutrality, not elapsed performance.
+Root verifies every test identity/link and preserves the complete raw/coordinator evidence,
+actual59source/48testmodule/7production files and136positively linked helper files. Both the
+failed qualification and all prior latency engineering evidence have verified immutable archives.
+No source is published or original-main fast-forwarded; accepted33915cd/3,029 remains the baseline.
+[Exact command, qualification.json, failures, reviews and archives](reviews/2026-11-26-c9-latency-windows-qualification.md).
 
-Root selects guarded integration and one clean native Windows full qualification of the
-reviewed integrated source. Existing local documentation changes and all failed evidence
-are preserved. Published33915cd/3,029 remains the accepted full baseline until then.
-[Source, exact ordinary command, reviews and hashes](reviews/2026-11-26-c9-receipt-latency.md);
-[consolidated diagnosis and limits](reviews/2026-11-26-hooks-concurrency-diagnosis.md).
-Whole C9, general lifecycle/Git attribution/actual harness latency, C12, held H15/D9,
-human/platform/freeze/release gates remain open.
+One positively linked failed composition confirmed receipts and bridge closure but retained
+CleanupUncertain/PipesDrained=false. Late callback processing and source support an uncertain
+bounded pipe-completion observation; the exact original wait/catch and common cause remain
+unconfirmed. Other direct cases need safe pre-assert facts and explicit ownership links.
+Never promote the earlier uncertain process result after disposal.
+
+The selected next action is bounded test-only diagnostics in a separate short checkout,
+review of the actual diff, then one affected run of the eight failed rows plus their negative
+control. All original tasks, assertions,10s/30s operational guards and profile remain.
+No unchanged full retry or deadline relaxation is selected. Whole C9, general hooks/Git
+attribution/actual harness latency, C12, held H15/D9 and human/platform/release gates remain open.
+The subsequent nine-row diagnostic completed3passed/6failed with complete case-bound facts.
+Both independent artifact reviews accept the evidence only; operational acceptance remains
+withheld. Root copied653known runtime files. Four System-clock failed cases spend12–18s in
+callbacks versus0.15–0.31s across observed sink tasks. Repeated local journal validation and
+the exact bounded cleanup wait are now the two selected measured unknowns.
+[Bounded internal local-validation/cleanup probe and invariants](tracks/C-cli-local-validation-probe.md).
+Both required probe-source P2 findings are closed. Guarded build0 and the one focused four-row run17799 passed; both final artifact reviews accept diagnostic evidence. The writer measured105validations/10.048s inclusive with successful pipe cleanup. Overlapping lifecycle/callback scopes do not prove a10s breach or historical cause; a narrower validation subphase remains next. No production repair or full retry is selected. The selected [two-file validation-phase probe](tracks/C-cli-validation-phase-probe.md) now separates existing catalog, per-file guard and read/hash spans under the same optional local observer. The corrected phase source passes both reviews, guarded build0 and the one four-row run48532; both artifact reviews accept evidence. Existing5,999RequireFile calls measure10.619s nested within11.634s whole validation. The350-file phase probe is sealed. The [three-file innermost guard probe](tracks/C-cli-file-guard-probe.md) completed5/5 with both final source/artifact reviews accepted. Path spans8.192s dominate ACL acquisition1.163s and identity/rules0.132s; actual Windows permission rejection passes. Preserve the probe before separately scoping a one-fresh-attributes-per-ancestor candidate. No repair speedup or historical cause is claimed. The343-file guard diagnostic is sealed. A [two-file ancestor metadata repair](tracks/C-cli-path-guard-repair.md) is selected: one fresh attributes result per ancestor, real link/missing-path protection tests, historical affected context then full component/clean qualification gates. Both source reviews and guarded build0 pass, but affected48851 is24/26: all13native+4protection rows pass, Control/Proposer remainUnconfirmed. Exact cleanup observers are unset in those fixtures. The902-file failed-run evidence is sealed. A [two-fixture observer hookup](tracks/C-cli-path-remaining-diagnostics.md) is passed both source reviews, guarded build0 and current exact26/26run50692. All three new cleanup observations completed. Production DLL matches prior failed48851; historical cause is unconfirmed/nonrecurrence only. Both final affected artifact reviews accept26/26; Root selected and ran one normal full426verification. Original56850 is terminal0:426passed/0failed/unexecuted. Exact409baseline+17new identities,62source/48module pins/copies/profile and9coding/13native markers verify. Both final component reviews accept without required findings;1,683-file evidence archive is sealed and verified. Reviewed13-path source07d9d4e fast-forwards the coordinator with all10pending docs preserved and62source bytes exact. Root selects one fresh clean qualification after documentation freeze and both-location native prerequisites; no qualification/replay or publication yet.
 ## C9 engineering history
 
 The following dated sections retain intermediate observations. The accepted current state is

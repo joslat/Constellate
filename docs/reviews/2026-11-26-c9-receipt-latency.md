@@ -385,3 +385,13 @@ changes were snapshotted first and remained byte-identical across integration. I
 source bytes match the frozen author copies. No stash, reset or cleanup was used.
 The accepted source/component result now proceeds to one fresh clean Windows qualification,
 including solution tests, packaging, both replay routes and native failure checks.
+
+## Clean Windows qualification started once
+
+Frozen integrated source b8b8ace40e4a36612507d0bea3bb283a55deb8e1 (code6ecfcdb)
+is detached and clean at C:\cq\c14\v. D had only3.27GB free; C had39GB, so fresh
+short C-drive source/TEMP/TMP paths were selected without deleting or moving any old evidence.
+The same normal non-elevated NoProfile shell reapplied C:\cq\c14\t, verified61unique reviewed
+pins, and passed disposable Git-init, symlink creation/read/deletion and durable flush/rename
+at both intended locations. The original full command is now running once, owner16516.
+No complete solution, replay or qualification result is claimed from this live state.

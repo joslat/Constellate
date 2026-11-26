@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "0c2d26e8e1479c49829b31cc83d5525804ba6236a497c6738074ec82d0406aba",
-  "updatedAt": "2026-11-26T00:51:17.9361302+00:00",
+  "sourceFingerprint": "45923f2b30a68aa7651324f6dd6856808cd5ddec749d5e67b6f45146b8c13338",
+  "updatedAt": "2026-11-26T05:16:07.3724087+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Reviewed latency source integrated; clean Windows qualification next",
-  "summary": "The ordinary command passed all409 with the reviewed copied four-thread test profile and no overrides/probe. Root and both reviewers verify frozen source, modules, case identities and owned cleanup. Historical stress failures remain preserved with causes unconfirmed. Clean integrated Windows qualification is next; accepted3,029baseline and76/91milestones remain.",
+  "headline": "426/426 component accepted; clean qualification next",
+  "summary": "Both independent reviews accept current source and426/426Hooks checks, no required findings.1,683-file evidence is sealed; reviewed07d9d4e integrates with all pending documentation preserved. Root selects one clean integrated qualification; no publication or new qualification result.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -143,8 +143,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Run one clean Windows qualification of reviewed code 6ecfcdb",
-      "reason": "Guarded integration is complete and source hashes match. Use a fresh short clean checkout, short TEMP/TMP, non-elevated NoProfile shell and both Git/symlink probes; preserve every original run."
+      "title": "Run one clean integrated Windows qualification",
+      "reason": "Current affected/component gate and both independent reviews pass. Freeze reviewed integrated source in a new short clean checkout; reapply short TEMP/TMP/non-elevatedNoProfile and both-location Git/symlink/durable probes. Run original full command once; preserve every outcome."
     },
     {
       "task": "B7",
@@ -1649,6 +1649,102 @@
     }
   ],
   "activity": [
+    {
+      "title": "Component accepted, evidence sealed, reviewed source integrated",
+      "detail": "Both reviewers accept426/426;1,683-file archive independently verified.13-path source07d9d4e integrates preserving10pending docs. Original checkout and earlier failures untouched; fresh qualification selected, not started."
+    },
+    {
+      "title": "Full Hooks426/426passed on the original process",
+      "detail": "Root verifies exact409baseline+17new coverage, unique TRX links and all62source/48module copies/profile. Independent final component reviews/preservation pending; no integration/qualification/nativeUI claim."
+    },
+    {
+      "title": "Full426Hooks verification running on its original owner",
+      "detail": "Root56850 live; exactmodule/source guards and normalprofile preserved. Predeclared409baseline+17new case set prevents omission. No source changes or qualification/integration yet; await actual terminal and full reviews."
+    },
+    {
+      "title": "Affected artifact gate accepted; full426verification selected",
+      "detail": "Both reviewers accept26/26current evidence. Root records nonrecurrence because production matches earlier failure. One normal unfiltered Hooks426run selected on exactmodules; author preparing runner only, no result yet."
+    },
+    {
+      "title": "Current26-row diagnostic passes with exact cleanup observations",
+      "detail": "Root50692 terminal0;26/26passes. Control/Importer/Proposer completed streams with no capture/stop failure. Same production DLL as prior24/26run; nonrecurrence only. Exact cases/pins/fixture links verified; final artifact gate before full426."
+    },
+    {
+      "title": "Failed path run sealed; existing observer wiring selected",
+      "detail": "ArchiveEC6F4436 verifies902files/903entries plus622regular originals/copies and8link metadata nodes, never followed/copied. NewbriefBADFDF8B allows only4test assignments; same26-row context after review. No new execution or production change."
+    },
+    {
+      "title": "Focused repair run passes24/26; two workflows remain unconfirmed",
+      "detail": "All13native FS+4protection cases pass. Control/Proposer fail originalClosed assertion with realCleanupUncertain/pipesfalse. Root and both artifact reviews verify complete evidence but withhold operational/full426 gates. Preserve original; expose existing observer seams next."
+    },
+    {
+      "title": "Guard evidence sealed; bounded path repair selected",
+      "detail": "ArchiveEE032295 verifies343files/344entries and both70-file fixtures/ACL witness. BriefB598B36E permits onlyRealPath/new FS tests: consolidate one redundant query, retain every logical guard. Source implementation only, no repair tests yet."
+    },
+    {
+      "title": "Guard probe passes five tests and identifies path work",
+      "detail": "Both reviews accept.5999path spans8.192s versus1.163s ACLread/0.132s identity-rules. Actual ACL tamper rejected without repair; native witness linked by exact test window. All61source48modules/copies verified. Preserve before a bounded path-query repair; no full retry."
+    },
+    {
+      "title": "Selected the innermost file-guard measurement",
+      "detail": "Brief1127A95E permits only helper/journal/regression edits. Fixed path, ACL-acquisition and identity/rule spans retain every operation. Add one real permission-tamper Fact:5rows planned after reviews and admission. No new execution or repair."
+    },
+    {
+      "title": "Phase diagnostic sealed with runtime and every original retained",
+      "detail": "Private56C15C2D archive verifies350files/351entries; all source/archive bytes and embedded inventory match. Root independently rehashes linked68-file/26,754-byte runtime source/copy. No writes under sealed phase root; no repair/full retry selected."
+    },
+    {
+      "title": "Phase evidence accepted; file-guard region localized",
+      "detail": "Root48532 passed4/4. Both final reviews and Root verify61source48module/copies and actualwriter links.5999existing RequireFile spans total10.619s within11.634s wholevalidation; no timing gaps/failures. Preserve first; no operational fix or full retry."
+    },
+    {
+      "title": "Phase source accepted; guarded build passes",
+      "detail": "P2 scope leak closed with explicitcontext plus actual reader boundary regression. Build95287 terminal0, zero warnings/errors6.69s;61source48module/copies/profile verified. One four-row Root48532 live; no test result yet."
+    },
+    {
+      "title": "Source review catches a diagnostic boundary leak",
+      "detail": "Shared manifest reader could increment phase timing outside the promised whole-validation scope. Both reviewers require explicit opt-in context and actual-reader regression. Protection/read/await counts retained; no execution yet."
+    },
+    {
+      "title": "Selected the next bounded validation measurement",
+      "detail": "Freshbrief66FDB23C permits only journal/new-regression edits. Three fixed inclusive buckets separate existing catalog, fileguard and read/hash work; no newreads/tasks/deadline/guardchanges. Prior archive sealed; no source/build/test result yet."
+    },
+    {
+      "title": "Local diagnostic sealed with all original bytes retained",
+      "detail": "Private archive3E18AAD0 contains370sourcefiles/371entries, allbytes/inventory verified. One linked runtime68files/26,750bytes copied/rehashed. No writes to sealed evidence, no full retry; historical failures unresolved."
+    },
+    {
+      "title": "Four-row local probe passes; evidence accepted independently",
+      "detail": "Root17799 terminal0; all4unique cases pass and61source/48module copies verified. Writer105validation bodies total10.048s inclusively; actual cleanup pipes/completed. Both artifact reviews accept evidence only; no cause/fix inferred for earlier6failures or full qualification."
+    },
+    {
+      "title": "Local probe source accepted and guarded build passes",
+      "detail": "Both P2 findings closed by independent source reviews. Native non-elevated NoProfile build0, zero warnings/errors,5.02s; actual C14d target guards,61source/48module copies and normal profile verified. Four focused rows admitted next; no result yet."
+    },
+    {
+      "title": "Two required diagnostic-source findings selected for correction",
+      "detail": "Independent reviews caught an unrelated new fixture watchdog and cleanup callback delivery before result freeze. Existing production10s/10s/1s guards stay. Third meaningful neutrality regression added: four focused rows planned, none run."
+    },
+    {
+      "title": "Nine-case diagnostics reproduce six operational failures",
+      "detail": "Original59900exit1;9/3pass/6fail/0unexecuted. Bothartifactreviewsacceptcompletecaseboundevidence;60/48pinsstable. FourSystem-clockcallbacktotals12–18sdominate0.15–0.31sobservedsinktotals. Localcauseunconfirmed; no full retry."
+    },
+    {
+      "title": "Separate diagnostic checkout assigned after evidence sealing",
+      "detail": "C:/cq/c14/d at b8b8ace with fresh short TEMP/TMP/CLIhome. Four affected test classes plus at most one bounded helper; no production edits. Author may compile and freeze, but no test until actual-diff reviews and Root admission. Original C14v, oldL and archives stay immutable."
+    },
+    {
+      "title": "Full clean qualification failed; evidence sealed",
+      "detail": "Original16516 exit1/test. Raw11suites reconcile3,052executed/3,044pass/8Hooksfail/0unexecuted; all61pins unchanged. Failed304filearchive and prior1,889fileengineeringarchive rehashed and retained. No unchanged full retry; bounded diagnostics next."
+    },
+    {
+      "title": "App563 and four other suites pass",
+      "detail": "Original clean16516 now has five completed suites and1,289passing tests, no failures/unexecuted in those files. Remaining six suites and full artifact gate are pending; no qualification acceptance yet."
+    },
+    {
+      "title": "Clean native Windows qualification started once",
+      "detail": "b8b8ace; original16516;61pins and both prerequisite locations pass in non-elevated NoProfile shell. Fresh C-drive short paths avoid D capacity pressure without deleting/moving evidence. No result inferred from partial output."
+    },
     {
       "title": "Ordinary409/409 and both final source reviews accepted",
       "detail": "Original30140 exit0, copiedprofile4/true/conservative, no overrides/probe. Root verifies59source48modules and all409identities/closure. Guarded integration/fullcleanqualification next; earlierstressfailures andcauseunknowns retained."
@@ -5761,8 +5857,8 @@
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
     "scope": "C9 · production hook floor",
-    "title": "Integrate reviewed latency observations and qualify clean Windows source",
-    "summary": "Code 6ecfcdb is integrated with all six prior coordinator documentation changes preserved byte for byte. Ordinary Hooks: 409/409; both independent final source/component reviews accepted. Freeze clean integrated source and run the original full Windows qualification once.",
+    "title": "Qualify the reviewed integrated Windows candidate",
+    "summary": "Both independent reviews accept current source and426/426Hooks checks, no required findings.1,683-file evidence is sealed; reviewed07d9d4e integrates with all pending documentation preserved. Root selects one clean integrated qualification; no publication or new qualification result.",
     "steps": [
       {
         "id": "assess",
@@ -5786,19 +5882,19 @@
         "id": "implement",
         "title": "Implement bounded observations in owned Claude results",
         "status": "done",
-        "detail": "All10frozen paths accepted by independent correctness/design reviews; only observational runtime changes and bounded fixture/config updates. Human/store/journal authority unchanged."
+        "detail": "Test-only diagnostics compiled0warnings/errors; all5reviewhashes,60source and48module copies bind. Runnerincident retained/audited; newactualtargetguards verified."
       },
       {
         "id": "verify",
         "title": "Verify affected, component and real Host persistence paths",
-        "status": "done",
-        "detail": "Ordinary30140 exit0:409/409/0/0, overlap4,59source48modules exact; no settings/xUnitoverride/privateprobe. Controlled helper facts/owned closure verified; deterministic clocks explicitly not performance."
+        "status": "active",
+        "detail": "Affected26 and full426passed once on reviewed62source/48module pins. Both final reviews accepted; all original failures and current1,683-file archive sealed. Fresh clean qualification remains the integrated gate; component success does not explain earlier failures."
       },
       {
         "id": "review",
         "title": "Review, integrate and verify the bounded increment",
-        "status": "active",
-        "detail": "Both final source/component reviews accept with no required findings. Root now owns guarded integration and one clean Windows full qualification; historical failures remain preserved."
+        "status": "review",
+        "detail": "Source07d9d4e contains only13reviewed source/test paths; coordinator fast-forward preserves10existing pending docs byte-for-byte. Fresh remote maina750is ancestor. Next freeze documentation and run one clean original qualification after native prerequisites. No publication/nativeUI/release acceptance."
       }
     ],
     "evidence": [
@@ -5816,6 +5912,11 @@
         "label": "Held native acceptance",
         "value": "H15: 6/8 checkpoints; no full criteria accepted",
         "detail": "Historical startup evidence is 2/14 steps and 0/13 full functional criteria. Escape stopped W02 before a drag; the resume question is pending. D9 remains unscored."
+      },
+      {
+        "label": "Original qualification owner16516",
+        "value": "FAILED at test · 3,044 passed / 8 failed / 0 unexecuted",
+        "detail": "Original16516 terminal1; all11suites complete in rawTRX. App563, Host379, Store325pass. Qualification checks/helpers/kit/replay/failure stages unrun. Source61pins unchanged; both new archives verified and originals retained."
       }
     ],
     "links": [
@@ -5866,6 +5967,30 @@
       {
         "label": "Consolidated concurrency diagnosis and bounded experiment",
         "href": "reviews/2026-11-26-hooks-concurrency-diagnosis.md"
+      },
+      {
+        "label": "Failed clean Windows qualification and preserved evidence",
+        "href": "reviews/2026-11-26-c9-latency-windows-qualification.md"
+      },
+      {
+        "label": "Selected bounded local-validation and cleanup probe",
+        "href": "tracks/C-cli-local-validation-probe.md"
+      },
+      {
+        "label": "Selected bounded validation-phase measurement",
+        "href": "tracks/C-cli-validation-phase-probe.md"
+      },
+      {
+        "label": "Selected bounded file-guard measurement",
+        "href": "tracks/C-cli-file-guard-probe.md"
+      },
+      {
+        "label": "Selected bounded ancestor metadata repair",
+        "href": "tracks/C-cli-path-guard-repair.md"
+      },
+      {
+        "label": "Selected remaining-failure observer wiring",
+        "href": "tracks/C-cli-path-remaining-diagnostics.md"
       }
     ],
     "countLabel": "C9 repository checkpoints"
