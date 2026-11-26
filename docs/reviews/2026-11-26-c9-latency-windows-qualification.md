@@ -665,3 +665,146 @@ failed C14v checkout or its qualification. No new full qualification has started
 Unrun: fresh integrated qualification/replay, actual models/harness, native GUI interaction,
 Unix/macOS current-source execution, human/D9/whole-C9/release acceptance. Historical cause,
 exact old cleanup boundary and causal speedup remain unconfirmed.
+### New original clean qualification is running on0dd4c93
+
+Documentation freeze0dd4c9347d827a28fc5a8b02d6bff0a0c8b84400 contains reviewed code07d9d4e.
+New detached clean C:\cq\c14\w matches all62accepted Hooks inputs byte-for-byte and the normal
+D22source profile; frozen progress -Check passes.65unique qualification pins are the prior61
+union the13reviewed paths (four new pins). Every65pin matches coordinator and clean checkout.
+Independent verifier/archiver are mechanically adapted only for3069total/426Hooks/65pins/head;
+inverse substitutions restore prior scripts exactly. Root fixes the expected eleven-suite
+3,069-ID/name population before launch: all3,052prior IDs retained plus17new protection/native
+rows. Truncated theory display names retain their distinct IDs and name multiplicity.
+
+Root mechanically admits runner0653A9C003C2A2D6CA1E932C34C52043970F7A6494DCA935FF877EAFCB6C419E,
+then launches original unified owner32150 once with actual tool working directory C14w.
+Fresh same-shell preflight at05:27:39Z passes native Windows/non-elevated/NoProfile, SDK10.0.404,
+PowerShell7.6.9/Git2.56.1; TEMP/TMP=C:\cq\c14\wt and CLIhomewh. Both intended locations pass
+disposable Git-init, actual symlink create/read/delete, durable flush/rename/read and confined
+probe deletion. No parallel/settings overrides. Existing post-result test descriptors write only
+to a fresh current-user-only private destination. Original full command remains:
+
+    pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests
+
+Actual raw evidence:
+C:\cq\c14\w\.relate\native-qualification\05e66a777445472c97c51b21fe46f189.
+Coordinator evidence: C:\cq\c14\e\qualification-0dd4c93-windows.
+SDK/Relate/restore stages have returned0; original full run remains active, no complete result.
+Root alone observes32150. No restart on observation timeout, no writes to W, source/case changes,
+unrelated tests or publication during qualification. Failed B8and all older archives remain.
+Original clean build returned0 with0warnings/errors in68.84seconds. The physically copied
+normal Hooks profile remains D22A07B99DBEEEF7ED807ADA282594EEC015010951E18DA2290BD9227A4B92FC.
+Root retains62reviewed source copies and48freshly built module copies during the original run;
+root-built-hooks-snapshot.json SHA55DFDFD7E993647524AF134679A59E77B2D41E3CA97C351EBBFD236C68700CD3
+binds their exact hashes for later terminal reconciliation. No extra build/test ran.
+The first completed suite is CheckpointLab61/61/0failed/unexecuted. Remaining ten suites and
+full test/replay/qualification result are pending; no final acceptance or count promotion.
+Original32150 remains live. Six completed suites now pass1,348/1,348 with0failed/unexecuted: CheckpointLab61, App563, Budget247, Checks31, Contracts387, Memory59. Host/Mind/AHP/Hooks/Store and later qualification stages remain pending. These are partial observations, not final qualification acceptance.
+
+Original32150:8/11complete,1,733passed/0failed/unexecuted. Host379/Mind6 nowpass, joining previoussix. AHP/Hooks/Store and later stages remain pending; no final acceptance.
+
+Original32150:9/11complete,2,318passed/0failed/unexecuted. AHP585nowpasses. Hooks426/Store325 and later stages remain pending; no final qualification acceptance.
+
+Original 32150: 10 of 11 suites complete, 2,744 passed, 0 failed or unexecuted. All 426 Hooks cases now pass in the original full clean qualification context. Store 325 and later stages remain pending. Both independent final integrated artifact audits are underway; no final qualification acceptance or historical cause/speedup claim.
+
+### Verification finding: App v3 IDs change with the clean checkout path
+
+The independent correctness audit finds all 563 current App raw test IDs differ from the
+preserved baseline. The original expected-set file (SHA 91226EA8) remains unchanged. Root's
+initial assumption that every suite's raw IDs remain stable across checkouts was incorrect.
+
+All 563 App logical cases match exactly by display name, class, method and adapter, with no
+missing or extra cases. Every current ID, execution, definition and test entry is unique and
+correctly linked; all 563 outcomes pass. App source is unchanged between B8 and 0dd4c93.
+The other suites continue to require exact baseline ID/name pairs.
+
+The pinned [xUnit v3 3.2.2 implementation](https://github.com/xunit/xunit/blob/v3-3.2.2/src/xunit.v3.common/Utility/UniqueIDGenerator.cs)
+uses the assembly path in its assembly ID when no .uniqueid override exists; descendants
+include parent IDs. Both physical App directories lack that override. Their actual common
+library is identical, SHA E4175BC165D01B9828ACDC996776370ADF4F8D0A5865E75EC9DED17FB70258A9,
+version 3.2.2.0. Root invokes only that common library's pure assembly-ID calculation: changing
+the V path to W changes the computed ID. No App/test assembly was loaded or test rediscovered.
+
+Additive proof: root-app-v3-path-identity-proof.json, SHA
+D63E8C6FF7671AD8477A9D6CCC580A4B5171772CE792865F562AB4FA01B4FDDC.
+Additive 563-case reconciliation: root-app-v3-identity-reconciliation.json, SHA
+7F443F36AC455F8C031C4CF4CE91C1F39A947BBC9624DC4BA4E3795164EFFA9D.
+Both live under the current qualification coordinator. The original expectation/results are
+preserved. Root corrects this App-only cross-checkout metadata assumption and retains exact
+logical coverage and strict within-run linkage. The two independent final audits include this
+disposition. No source/test change, qualification retry, skipped-case allowance, date-gate
+change or historical product failure/cause/speedup claim is involved.
+All eleven original solution suites now pass: 3,069 executed/passed, 0 failed or unexecuted.
+Root independently verifies every expected logical case, unique result/definition/execution/entry
+link and all 110 source/module original/copy hashes. The other ten suites retain exact 2,506
+ID/name pairs; App's 563 exact logical cases use the explicitly reviewed path-identity correction.
+Receipt root-solution-case-reconciliation.json SHA
+52753369BB1EB89B0DD11731515B7D87A98401CC327087A5CD0DFA25A1E08E0C.
+
+Both independent reviewers accept the App-only metadata finding disposition with no logical
+coverage or within-run identity waiver. Qualification regressions13/0, helper regressions113/0,
+native kit build and relocated kit verification have also returned0. Nine of twelve original
+stages pass. Original32150 remains active in native failure checks; final source guards, original
+terminal, independent verifier/archive and both final integrated acceptance conclusions remain.
+### Original qualification complete; archive independently verified
+
+Original owner 32150 returned terminal 0; all 12 original stages returned 0. Actual JSON:
+C:\cq\c14\w\.relate\native-qualification\05e66a777445472c97c51b21fe46f189\qualification.json,
+SHA256 6DBEE707B8849BDE3DBD607D3A4EAF3B1C2A19376EE5FE3F82C9AF0AACB0B139.
+Source 0dd4c9347d827a28fc5a8b02d6bff0a0c8b84400 is clean and all 65 pins remain unchanged.
+3,069/3,069 tests pass across 11 suites; qualification/helper/native failure checks are 13/113/21.
+There are no failed current stages. ReleaseReady, NativeGuiAcceptance and NewPersonAcceptance
+remain false. This command did not execute an actual model/harness or native interaction.
+
+Independent verifier 10227 returned 0. Both 642-file inventories, 314 build inputs and 7 public
+inputs match. The authored 21-event and store-recorded 22-event routes each verify 24 rows,
+exact words, stale holders, provenance and original-child absence with UI initialization false.
+
+Current Hooks artifacts are preserved from 22 positively bound areas: 629 regular files,
+107 regular subdirectories, 369,424 bytes and 8 original metadata-only links. Root independently
+checks every original/copy byte and original link fact. Manifest SHA A4B655BB8A3BB152D9440C1D56D9028D823541CA3DB0C042C16EFA8073ABCD81.
+
+Archiver 99344 and the separate archive verifier 18102 returned 0. Private archive:
+C:\cq\c14\e\qualification-0dd4c93-preserved\evidence.zip,
+SHA256 60A4E7AEAFB36DBC593785E3A292FB965E7EA8B4B2BFE6F0A11B2CB7CC6802E5.
+2,814 source files / 2,815 entries including embedded inventory; 2,179,163,802 source bytes,
+824,476,550 compressed bytes. All current source/member names, lengths and hashes and embedded
+inventory bytes match independently. All six evidence areas are sealed; no further writes to
+the raw qualification, coordinator, relocated kit, replay, failure or publish-build roots.
+Original files, current actual PublishBuilds witnesses and every earlier failure remain.
+
+Both final integrated audits are completing their archive checks. Final acceptance/publication
+remain pending those conclusions. The whole C9 task, native H15/D9, actual current other-platform
+execution, human acceptance, formal freeze and release gates remain open. Historical cleanup
+cause and causal speedup remain unconfirmed.
+### Final independent acceptance
+
+Both separate final reviewers accept the frozen 0dd4c93 Windows engineering qualification
+(code 07d9d4e) and complete preserved evidence, with no required findings. Each independently
+verifies all 3,069 logical cases and within-run links, all 65 reviewed pins, 62 source/48 module
+originals and copies, both 642-file kits, 314 build inputs, seven public inputs and direct replay/
+refusal witnesses. Each rehashes every archive member and all six current source areas:
+2,814 original files, exact 2,815 unique entries, byte-identical embedded inventory, zero reparses.
+The current nine actual PublishBuilds files, including intentional native-failure exits and the
+file-shaped obstruction, are retained. These are successful negative checks, not failed stages.
+
+The final original runtime checks pass independently: all 629 original regular files and their
+copies, 369,424 bytes, eight unchanged literal link targets (five present/three absent), nine
+case/run/descriptor/Safe-report bindings and 13 explicit native fixture identities. Links are
+represented by metadata and original nodes remain intact. The App-only identity finding is
+closed with original expectations and results unchanged. No other required finding remains.
+
+Root accepts this bounded Windows increment. Current command result: exit 0; 3,069 passed,
+zero failed or unexecuted; all 12 stages passed; no failed current stages. All original failed
+runs and historical cause uncertainty remain. This is current operational verification of
+the reviewed candidate, not a historical cleanup-cause or causal-speedup proof.
+
+Publication to the standing approved repository/main follows this accepted record. The original
+checkout is still clean at a7506ba, and a fresh pre-publication guard binds all 31 ignored native
+visual-evidence files. Normal non-force publication and a guarded fast-forward must preserve
+all qualified inputs, original local work and screenshots. No native launch or interaction ran.
+
+Still unrun/unaccepted: current-source Unix/macOS execution; actual model/harness and native GUI
+joint acceptance; human/new-person acceptance; D9 usability/design score; whole C9 lifecycle/tool
+hooks and Git file attribution; formal feature freeze and final release. Overall stays 76/91,
+H15 stays held after Escape, and the persistent delivery goal remains active.

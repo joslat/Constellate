@@ -6,6 +6,41 @@ not approve contracts or change product scope.
 
 ## Current checkpoint
 
+**Clean native Windows qualification 0dd4c93 is accepted for the bounded C9 latency/path increment
+(code 07d9d4e).** The original full command ran once in a fresh non-elevated NoProfile shell:
+**3,069 passed, zero failed/unexecuted across 11 suites; all 12 stages returned 0**.
+Build: zero warnings/errors. Qualification/helper/native failure checks: 13/113/21 passed.
+Both short-path Git/symlink/durable prerequisite locations passed; all 65 reviewed pins remained
+unchanged. No failed current stage exists.
+
+Both separate final correctness and design/source/artifact/archive reviews accept with no
+required findings. Root's independent verifier, archiver and separate archive verifier returned 0.
+Both 642-file inventories, 314 build inputs and seven public inputs match. The App runner's
+path-dependent xUnit v3 IDs are explicitly reconciled to all 563 logical cases; every other
+suite retains exact expected ID/name pairs, and all within-run result links are unique.
+
+The private sealed archive has 2,814 original files and 2,815 entries, SHA256
+60A4E7AEAFB36DBC593785E3A292FB965E7EA8B4B2BFE6F0A11B2CB7CC6802E5.
+Every original/archive byte and embedded inventory verifies independently. The source qualification
+JSON is SHA256 6DBEE707B8849BDE3DBD607D3A4EAF3B1C2A19376EE5FE3F82C9AF0AACB0B139.
+[Commands, actual qualification.json, failures, reviews and evidence](reviews/2026-11-26-c9-latency-windows-qualification.md).
+All earlier failures, accepted 33915cd and the paused native 2159c2b remain immutable.
+Reviewed publication is the next integration step; original C is still clean at a7506ba.
+
+The path guard uses one fresh attributes query per ancestor, rejects reparses, permits missing
+creation tails and propagates other errors. Permission, fresh owner/identity, journal/hash,
+recovery and newer-user-edit protections remain. Frame receipt observations measure the adapter
+callback through durable validated receipt; general native-arrival latency remains unreported.
+The prior cleanup failures' exact cause and any causal speedup remain unconfirmed.
+
+Overall remains **76/91**. This bounded increment is accepted; whole C9 remains active for
+general lifecycle/tool hooks and Git file-version attribution. C12 does not start from this pass.
+H15 retains 6/8 delivery checkpoints, historical 2/14 startup and 0/13 full functional criteria.
+Native control remains stopped after Escape; D9 is unscored. Current other-platform, human,
+feature-freeze and final-release gates remain open. No threshold, denominator or fixed date moves.
+
+## Previous accepted checkpoint: 33915cd
+
 **Clean native Windows qualification `33915cd` is accepted for the bounded C9 recovery increment.**
 The original full command ran once: **3,029 passed, zero failed/unexecuted across 11 suites;
 all 12 stages exit 0**. Build: zero warnings/errors. Qualification/helper/native failure checks:
@@ -29,7 +64,7 @@ historical 2/14 startup and 0/13 full functional criteria. Native input remains 
 Escape pending the existing user clarification. D9 is unscored. Human approval, actual
 platform acceptance, feature freeze and release gates remain unchanged.
 
-## Current repository package: C9 recovery increment accepted
+## Previous repository package: C9 recovery increment accepted
 
 Reviewed Hooks code `3c092ea` implements prospective owner-bound outbox restart reconciliation,
 an unresolved-prefix producer barrier, whole-journal checks across reader/sink waits and a
@@ -50,7 +85,7 @@ Native H15 remains held after Escape and keeps priority when native control resu
 immutable qualified `2159c2b`. Repository work may continue. C7 quota, macOS/current-other-platform,
 human/D9/freeze/release gates stay open. No denominator, threshold or fixed date moves.
 
-## Current C9 increment: clean qualification failed; diagnosis selected
+## C9 latency/path engineering history: failed qualification and diagnosis
 
 Reviewed code6ecfcdb was integrated with all six existing coordinator documentation changes
 preserved, then frozen as cleanb8b8ace. Ordinary Hooks409/409 and both final source/component
@@ -82,7 +117,7 @@ withheld. Root copied653known runtime files. Four System-clock failed cases spen
 callbacks versus0.15–0.31s across observed sink tasks. Repeated local journal validation and
 the exact bounded cleanup wait are now the two selected measured unknowns.
 [Bounded internal local-validation/cleanup probe and invariants](tracks/C-cli-local-validation-probe.md).
-Both required probe-source P2 findings are closed. Guarded build0 and the one focused four-row run17799 passed; both final artifact reviews accept diagnostic evidence. The writer measured105validations/10.048s inclusive with successful pipe cleanup. Overlapping lifecycle/callback scopes do not prove a10s breach or historical cause; a narrower validation subphase remains next. No production repair or full retry is selected. The selected [two-file validation-phase probe](tracks/C-cli-validation-phase-probe.md) now separates existing catalog, per-file guard and read/hash spans under the same optional local observer. The corrected phase source passes both reviews, guarded build0 and the one four-row run48532; both artifact reviews accept evidence. Existing5,999RequireFile calls measure10.619s nested within11.634s whole validation. The350-file phase probe is sealed. The [three-file innermost guard probe](tracks/C-cli-file-guard-probe.md) completed5/5 with both final source/artifact reviews accepted. Path spans8.192s dominate ACL acquisition1.163s and identity/rules0.132s; actual Windows permission rejection passes. Preserve the probe before separately scoping a one-fresh-attributes-per-ancestor candidate. No repair speedup or historical cause is claimed. The343-file guard diagnostic is sealed. A [two-file ancestor metadata repair](tracks/C-cli-path-guard-repair.md) is selected: one fresh attributes result per ancestor, real link/missing-path protection tests, historical affected context then full component/clean qualification gates. Both source reviews and guarded build0 pass, but affected48851 is24/26: all13native+4protection rows pass, Control/Proposer remainUnconfirmed. Exact cleanup observers are unset in those fixtures. The902-file failed-run evidence is sealed. A [two-fixture observer hookup](tracks/C-cli-path-remaining-diagnostics.md) is passed both source reviews, guarded build0 and current exact26/26run50692. All three new cleanup observations completed. Production DLL matches prior failed48851; historical cause is unconfirmed/nonrecurrence only. Both final affected artifact reviews accept26/26; Root selected and ran one normal full426verification. Original56850 is terminal0:426passed/0failed/unexecuted. Exact409baseline+17new identities,62source/48module pins/copies/profile and9coding/13native markers verify. Both final component reviews accept without required findings;1,683-file evidence archive is sealed and verified. Reviewed13-path source07d9d4e fast-forwards the coordinator with all10pending docs preserved and62source bytes exact. Root selects one fresh clean qualification after documentation freeze and both-location native prerequisites; no qualification/replay or publication yet.
+Both required probe-source P2 findings are closed. Guarded build0 and the one focused four-row run17799 passed; both final artifact reviews accept diagnostic evidence. The writer measured105validations/10.048s inclusive with successful pipe cleanup. Overlapping lifecycle/callback scopes do not prove a10s breach or historical cause; a narrower validation subphase remains next. No production repair or full retry is selected. The selected [two-file validation-phase probe](tracks/C-cli-validation-phase-probe.md) now separates existing catalog, per-file guard and read/hash spans under the same optional local observer. The corrected phase source passes both reviews, guarded build0 and the one four-row run48532; both artifact reviews accept evidence. Existing5,999RequireFile calls measure10.619s nested within11.634s whole validation. The350-file phase probe is sealed. The [three-file innermost guard probe](tracks/C-cli-file-guard-probe.md) completed5/5 with both final source/artifact reviews accepted. Path spans8.192s dominate ACL acquisition1.163s and identity/rules0.132s; actual Windows permission rejection passes. Preserve the probe before separately scoping a one-fresh-attributes-per-ancestor candidate. No repair speedup or historical cause is claimed. The343-file guard diagnostic is sealed. A [two-file ancestor metadata repair](tracks/C-cli-path-guard-repair.md) is selected: one fresh attributes result per ancestor, real link/missing-path protection tests, historical affected context then full component/clean qualification gates. Both source reviews and guarded build0 pass, but affected48851 is24/26: all13native+4protection rows pass, Control/Proposer remainUnconfirmed. Exact cleanup observers are unset in those fixtures. The902-file failed-run evidence is sealed. A [two-fixture observer hookup](tracks/C-cli-path-remaining-diagnostics.md) is passed both source reviews, guarded build0 and current exact26/26run50692. All three new cleanup observations completed. Production DLL matches prior failed48851; historical cause is unconfirmed/nonrecurrence only. Both final affected artifact reviews accept26/26; Root selected and ran one normal full426verification. Original56850 is terminal0:426passed/0failed/unexecuted. Exact409baseline+17new identities,62source/48module pins/copies/profile and9coding/13native markers verify. Both final component reviews accept without required findings;1,683-file evidence archive is sealed and verified. Reviewed13-path source07d9d4e fast-forwards the coordinator with all10pending docs preserved and62source bytes exact. Frozen 0dd4c93/code 07d9d4e passed its one original clean qualification (32150): 3,069 tests, all 12 stages, 13/113/21 tooling and native failure checks, zero failures. All 65 pins, both 642-file inventories, 314 build inputs and seven public inputs match. The App-only xUnit v3 relocation identity correction preserves all 563 logical cases and within-run linkage. Independent verifier, private 2,814-file archive and separate archive verifier passed. Both final integrated audits are completing archive checks; publication and broader acceptance remain pending.
 ## C9 engineering history
 
 The following dated sections retain intermediate observations. The accepted current state is
@@ -133,7 +168,7 @@ before any send (P2). The author now owns one bounded reproduction/fix batch. No
 whole C9 or release acceptance; current Windows qualification2159c2b remains historical and
 unchanged. [Failure and required dispositions](reviews/2026-11-25-cli-outbox-recovery.md).
 
-## Latest qualification: terminal evidence
+## Earlier qualification: terminal evidence
 
 Source2159c2b68f51473bb43a0f059807244552f18447, original owner8992, completed once with
 observed exit0. Root verifier59727 and private archive26779 also completed0. Allsource/head/
