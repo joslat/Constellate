@@ -727,3 +727,122 @@ and acceptance reports. Direct remote/ancestry checks pass; source and coordinat
 Main remains ba6d225. This follow-up records that observed source publication without changing
 code or acceptance scope. Exact later report-only remote head is kept in the private publication
 receipt, avoiding a self-referential documentation hash. No fourth native run has occurred.
+
+### M4 preparation consumed release, then refused before model start
+
+Clean published source f368b9e and the exact accepted 93 source/133 module pins were bound to
+fresh m4/ns4/h-ns4 paths. The pinned CLI remains 2.1.332.0/E6652F91. Native non-elevated NoProfile
+Git/symlink/durable prerequisites passed. The actual eight private inputs, exact EXEC hooks,
+permission bounds, owner-private directories, task-only stdin and production MindHost bridge
+were inspected. Token handoff is via the child environment, not serialized into MCP JSON.
+Two Root pre-release verifier assumptions were corrected against reviewed source; private inputs
+were unchanged and no model had started during those checks.
+
+Prepared manifest ECC6E48595BFE2FDCE4BF86E92229BA055377CA2EFC0AB9491785C1D71084BCB was created
+19:12:28.762Z. Root atomically authorized its exact release at 19:18:48.64Z; the driver consumed
+it at 19:18:48.670Z. Original 46048/driver 42452 then exited 1. schema-status.json says Prepared=true,
+Released=false, diagnostic-unconfirmed/setup-or-closure-unconfirmed. No schema.json, native
+outcome, lifecycle start/end or child/bridge facts exist. Source control flow places the refusal
+after AwaitRelease and before native-owner; the precise post-release guard remains unconfirmed.
+This is a failed preparation, not a fourth actual model failure or an efficacy result.
+
+Root verifies all 93 source/133 module pins unchanged and the original parent wait/both drains
+completed. Physical sentinel bytes still match the prepared hash. The qualifier's false sentinel
+and cleanup flags are unreached/unconfirmed observations, not evidence of mutation or a diagnosed
+cleanup defect; DomainFileWritten=-1 means not reported. Both original actual Windows qualification
+failures, actual M1/M2/M3 and this M4 preparation remain preserved. The one-attempt flag in the
+release receipt records authorization only; actual model launch did not occur.
+
+Evidence: D:\cq\c16\e\native-schema-preparation-04\root-native-verification.json and original
+preparation/release/consumption/status/terminal receipts; exact private state remains local.
+Read-only author and correctness investigations are active. Do not assume expiry from the
+six-minute wait, extend deadlines, retry unchanged, fall back to an account model, or claim that
+policy guidance passed or failed. Full qualification and production/UI/platform gates stay open.
+
+Both independent M4 investigations confirm retained input hashes/current path and private ACL
+checks pass. No relevant handoff/grant expiry condition was found in these post-release guards;
+the ten-minute AwaitRelease window was not exceeded. These checks cannot exclude a transient
+read, access, store, correlation or plan failure at the original boundary. Precise cause remains
+unconfirmed. No additional store/native/model operation was run to infer one.
+
+Both scope reviewers accept an immutable fixed FirstFailure { Stage, Kind } status record,
+captured before owner/fixture cleanup can erase a primary failure, with whitelisted categories
+and no exception messages, arbitrary types, IDs, keys or object dumps. Existing check order,
+short-circuit behavior, I/O count, guards, deadlines and acceptance must remain unchanged.
+
+Step 1 adds only a default-false controlled baseline-tamper seam plus diagnostic-loss regressions;
+no metadata implementation is present. Native Dispatch cannot opt into the seam. Frozen source:
+qualification 4294DB1D5F627E31ACA8937F08A6366DB355DDB085203C8EB054F2856C42C7A2;
+tests 0628EA58A5C103862430A534A37941F150DD306980BEC8845EE4D3404919D8CB.
+Original f368 source copies remain preserved locally.
+
+One build plus exact five selected cases is running as original 27553:
+```powershell
+pwsh -NoProfile -File D:\cq\c16\e\preparation-failure-diagnostic\Invoke-RootPreparationDiagnosticRed01.ps1 -AdmissionFile D:\cq\c16\e\preparation-failure-diagnostic\root-preparation-diagnostic-red-01-admission.json
+```
+Selection: existing exact-release composition false/true (2), new actual baseline-tamper
+normal/secondary-cleanup-fault cases (2), unchanged cleanup-proof control (1). Expected diagnostic
+RED is four missing-metadata assertion failures and one unchanged control pass. It does not
+reproduce or establish M4's cause. Root must inspect the actual result before implementation.
+No provider credentials, installed model, UI or full qualification is part of this run.
+
+Original 27553 is terminal: build 0/test 1, exactly four missing-FirstFailure assertion failures
+and one unchanged cleanup-control pass. All prior real guard, no-native-start and secondary
+cleanup-witness assertions reached their expected states. Root verifies exact five-case links,
+93 source/133 module pins and original build 49524/test 22792 wait/drain closure. Diagnostic RED
+TRX SHA256 FE93DE774728277D644D6C582C0AC07BAA146A5C0CE267D98439E529831A4071.
+This confirms diagnostic loss only; M4's original cause remains unconfirmed.
+
+Step 2 is admitted within the reviewed scope. One proportionate amendment adds a FirstFailure
+assertion to the existing cleanup-only Guard test, sharing the partial-class helper; this avoids
+a duplicate scenario. Scope is now three owned test files, with unchanged five focused/559 full
+prospective cases. Preserve the first safe immutable tuple before every relevant teardown,
+including the existing swallowed owner-disposal failure, without changing exception handling,
+check order, I/O count, deadlines, guards or qualification semantics.
+
+The user requests stopping after this change/verification/fixes. Complete this diagnostic
+increment and both reviews, commit/push, update handover/plan/tracker, then pause the goal.
+No new native/model attempt, full qualification or later delivery work is released.
+
+Frozen implementation: qualification F28F43C7D49710C9D3AD38F9D201D56397A82624F2D422174FF827701E818243,
+Tests 0628EA58A5C103862430A534A37941F150DD306980BEC8845EE4D3404919D8CB,
+GuardTests 8D17743BE8F03D353A0F755AD661DBE9D79F03D637E042E66F2A04DA9AD7BCDE.
+Both independent source reviews accept with no required findings. The once-captured tuple stores
+only fixed Stage/Kind strings; captures precede every relevant teardown and preserve existing
+swallowed-disposal settlement handling. Sequential guards retain original order/I/O/conditions.
+
+Original 53458 GREEN command:
+```powershell
+pwsh -NoProfile -File D:\cq\c16\e\preparation-failure-diagnostic\Invoke-RootPreparationDiagnosticGreen01.ps1 -AdmissionFile D:\cq\c16\e\preparation-failure-diagnostic\root-preparation-diagnostic-green-01-admission.json
+```
+Build 52108/test 39552 both exited 0 with original waits/drains complete. Exact five selected
+cases passed. Root verifies all five controlled status files: no failure (1), await-prepared-release
+invalid-data (1), revalidate-baseline invalid-data (2, including secondary cleanup fault), and
+fixture-cleanup invalid-data (1). Acceptance/no-native-start guards remain unchanged. All 93
+source/133 module pins and 21 own copies match. TRX SHA256
+B4AB0114B24D1DCD59E01A03D91304B14D3B8984898E605C00DA4B27AAEEAAD2.
+
+One full 559-case component check is running as original 96869, reusing that exact build:
+```powershell
+pwsh -NoProfile -File D:\cq\c16\e\preparation-failure-diagnostic\Invoke-RootPreparationDiagnosticComponent01.ps1 -AdmissionFile D:\cq\c16\e\preparation-failure-diagnostic\root-preparation-diagnostic-component-01-admission.json
+```
+It uses --no-build --no-restore, the unchanged normal profile, short qpc01/h-qpc01 paths and
+existing package cache. Final evidence reviews remain pending. This is the last verification
+package before the requested saved handover/pause; no further native/model run is released.
+
+### Final diagnostic checkpoint accepted for saved handover
+
+Original 96869 exited 0:559 passed, zero failed/unexecuted; exact prior557 plus2 new baseline
+cases,194 methods, unique linked identities. It reused the accepted five-case build. All93
+source inputs/133 modules/21 own copies match; original19400 and both drains completed.
+TRX SHA256 49750F0D1C8A038AD52D3B07A12E722FDED7852145ABCE4EFE62858629F6FC5B.
+Both final correctness and design/source/artifact reviews accept, no required findings. Seven
+controlled statuses retain only safe Stage/Kind-or-null; all21 role controls are semantic refusals.
+
+Source627af5de360b22e97b192d6e8aed18d92b7d8789 is clean; coordinator integration
+ff112506a3b3869a981df54d7a7be61c35d64b8d matches all reviewed canonical build inputs.
+reviewed-source-index-binding.json and integration.json bind tested raw bytes to Git objects;
+no tests were repeated for commit metadata. M4 and the historical failures remain preserved
+with unconfirmed original causes. No native/model retry, full qualification or broader gate
+is accepted. [The saved handover](2026-11-26-c9-pause-handover.md) records next authorized steps.
+The user requested pausing after publication; no further package is started.

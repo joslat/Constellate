@@ -4,6 +4,20 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 [the build plan](design/build-plan.md). This tracker records evidence and current work; it does
 not approve contracts or change product scope.
 
+## Owner-requested stop after the current diagnostic change
+
+The user directed: finish this change, verification and fixes, then stop and save the state,
+plan and documentation for another agent. Finish only the qualifier first-failure diagnostic
+increment, its affected/full component tests, required fixes and both final reviews. Commit and
+push the reviewed checkpoint, record a concrete handover and update the visual tracker, then
+pause the persistent goal and stop. No further native/model attempt or later package starts.
+The full delivery objective remains unfinished; pausing does not grant release acceptance.
+Current diagnostic change is now accepted: source 627af5d, integration ff11250, 5/5 affected and
+559/559 full component cases, both final reviews closed without required findings. The full
+suite reuses the tested build, preserves all deadlines/profile/guards and has exact coverage
+and artifact bindings. M4's cause remains unconfirmed; no model retry or full qualification ran.
+[Saved takeover handover](reviews/2026-11-26-c9-pause-handover.md) contains exact state, evidence,
+known limits and resume steps. Only publication/controller pause remain before stopping.
 ## C9 resumed after cleanup
 
 The user resumed delivery on 26 November. Cleanup-time pause records below are historical.
@@ -25,6 +39,12 @@ design reviews accept source f368b9e; integration 4fe71d0 matches the reviewed s
 The development checkpoint is published and remotely verified through b3fcaca. Actual guidance effectiveness, a fresh
 native run, normal producer and clean qualification remain separate unproven gates.
 
+Current gate 6/8 is blocked on a qualifier diagnostic gap, not on a reported model refusal.
+M4 consumed the inspected release but stopped before native-owner; no actual fourth model run
+occurred. All retained hashes and current permission checks pass; the precise original guard
+remains unconfirmed. Both reviewers accept a bounded two-file first-failure diagnostic scope.
+Original 27553 now runs five controlled regression/control cases before implementation; no
+model, UI or clean qualification is released. Gates 7 and 8 remain waiting.
 [Current commands, findings, failed runs and publication evidence](reviews/2026-11-26-c9-schema-diagnostic.md).
 Overall remains **76/91**, with **5/8** owned-file package gates complete. Preserve original
 qualifications and native attempts, short D paths and the existing shared package cache.

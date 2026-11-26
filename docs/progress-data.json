@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "e29190a55d16edb8be23c6e379be1fbfbcd94ad440ff5a480277008149d43d67",
-  "updatedAt": "2026-11-26T19:09:45.3047823+00:00",
+  "sourceFingerprint": "052bcd2112573a953bc9ddc02de65e741ed25fd59a60829dd9c4215fa1b29d6b",
+  "updatedAt": "2026-11-26T19:56:43.8186041+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Reviewed guidance and diagnostics published",
-  "summary": "Both independent reviews accept source f368b9e after 31 focused and 557 full component passes. The policy preserves the complete opaque task ID; shared test diagnostics retain safe failure phases and original exceptions. Historical failures remain preserved with unconfirmed causes. Integrated as 4fe71d0 for the development checkpoint; main stays qualified ba6d225. Real native effectiveness and clean qualification remain open. Package 5/8; overall 76/91.",
+  "headline": "Diagnostic change accepted; publishing saved handover",
+  "summary": "Current change complete: reviewed source 627af5d retains the first qualifier failure through cleanup. Five affected and all 559 component cases pass; both final reviews accept. Handover and plan are saved; checkpoint publication and requested pause are closing. M4 cause remains unconfirmed, with no new model attempt. C9 package 5/8; overall 76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Validate the reviewed guidance in the installed harness",
-      "reason": "Source f368b9e has passing focused/component evidence and both final reviews. After publishing, prepare one fresh clean-source native attempt with current prerequisites and a separately inspected actual manifest. Keep strict task matching, all bounds and the existing Bitdeer route; stop on refusal."
+      "title": "Finish verification, publish handover and pause",
+      "reason": "Complete this diagnostic increment only: full component result, required fixes, both final reviews, reviewed commit/push and saved state/plan/documentation. Then pause the persistent goal and stop. No M5, native/model attempt or later delivery package."
     },
     {
       "task": "B7",
@@ -5979,7 +5979,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Five package gates complete. Reviewed source f368b9e and its reports are published on the development checkpoint branch after 31 focused/557 full passes and both final reviews. Source/coordinator are clean; main remains qualified ba6d225. Actual installed-harness effectiveness is the next gate.",
+    "summary": "Five of eight gates remain complete. The current diagnostic change is accepted after 5 focused/559 full passes and both final reviews. Source 627af5d is integrated as ff11250 with matching reviewed blobs. Save/publish the handover and pause; no later native/model or package work starts.",
     "steps": [
       {
         "id": "scope",
@@ -6015,7 +6015,7 @@
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
         "status": "active",
-        "detail": "Clean reviewed source f368b9e has both final reviews, 31 focused and 557 full passes. Guidance effectiveness requires one fresh actual attempt with pinned executable/modules, short paths and actual-manifest review. Historical failures remain unconfirmed; no native 4 release yet."
+        "detail": "M4 remains an unexplained pre-native preparation refusal. The fixed failure-phase diagnostic is accepted with 5/559 passes and two reviews, ready for the next authorized investigation. User requested handover and pause; no M5/native attempt was prepared."
       },
       {
         "id": "production-native",
@@ -6048,8 +6048,8 @@
       },
       {
         "label": "Recorder component",
-        "value": "557 passed · both final reviews accepted",
-        "detail": "Source f368b9e passed 31 focused and 557 full cases; exact 557-case/193-method coverage, 93 source pins, 133 modules and 21 retained own copies verify. Both reviews accept; original waits/drains closed. No historical cause repair, native effectiveness or full qualification is inferred."
+        "value": "559 passed · both final reviews accepted",
+        "detail": "Source 627af5d: exact prior 557 plus 2 new cases/194 methods; 93 source pins, 133 modules and 21 copies match. Seven controlled statuses verify safe primary-failure retention. Original waits/drains closed; no installed-native or full qualification claim."
       },
       {
         "label": "Actual native capture",
@@ -6058,6 +6058,7 @@
       }
     ],
     "links": [
+      {"label":"Current saved handover and stop boundary","href":"reviews/2026-11-26-c9-pause-handover.md"},
       {
         "label": "Verified remote development checkpoint",
         "href": "reviews/2026-11-26-c9-schema-diagnostic.md"
