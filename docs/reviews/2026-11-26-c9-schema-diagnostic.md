@@ -148,3 +148,52 @@ source/focused reviews accept with no findings; no broader component repeat is j
 this diagnostic-only delta. GREEN TRX5169404CB8FDF1DC2109ABCC9DB9C11CDA02365424FB93EC04E81A76763570E7.
 Reviewed sourcec1f71b006a54a619ec3919a01cb8ad78e9148bdf follows the published513-case checkpoint.
 Actual current2.1.332/model/provider/hook-policy acceptance is still unrun and separately gated.
+
+## First installed-native attempt: preserved protocol refusal
+
+On 26 November, the preparation-only runner was bound to clean reviewed source
+c1f71b006a54a619ec3919a01cb8ad78e9148bdf, all90 accepted source inputs and133 compiled-module
+pins. The native non-elevated PowerShell7 NoProfile shell repeated disposable Git initialization,
+symlink creation/read/deletion and durable create/flush/read successfully. Short D-side TEMP/TMP
+and the existing package cache were reapplied. No build, restore or full qualification ran.
+
+Command:
+```powershell
+pwsh -NoProfile -File D:\cq\c16\e\native-schema-preparation\Invoke-NativeSchemaPreparation01.ps1 -AdmissionFile D:\cq\c16\e\native-schema-preparation\native-schema-admission.json
+```
+
+The original driver40508 (birth2026-11-26T17:05:46.9800256Z, tool session64603) prepared its
+actual8 helper/configuration files. Root checked their hashes, the4 helper modules against the
+passing build, owner-private/no-reparse access, exact12-entry deny set, both hook argv, deterministic
+inputs and task-id-only stdin. Two manual-review checks were corrected without changing product
+inputs: an erroneous expected deny count14, then PowerShell's automatic DateTime conversion in
+an exact birth-string comparison. The same original driver remained live. Root atomically released
+manifest13BCD48C51F09C989434BBD437C3A193D3A7B5CBE5D508B38EAD6624B71FE383 at17:08:57UTC.
+
+One actual installed Claude2.1.332 / Bitdeer zai-org/GLM-5.3 attempt ran and exited1 with
+InvalidProtocol. All15 exported frames contain0 unknown fields; the selected model matched.
+The last frame is an assistant tool_use shape with input.task. There are0 recorded file calls
+and0 hooks. The export does not retain that tool's literal name/input, frame UUID or the precise
+semantic refusal, so its root cause is **unconfirmed**. Do not infer a malformed model call,
+duplicate UUID, provider outage or hook failure from these facts.
+
+Original native child closure, both stream drains, start/end receipts and bridge owner closure
+are confirmed. SentinelUnchanged=true; DomainFileWritten=0. FixtureCleanupConfirmed=false remains
+an acceptance limitation; no cleanup acceptance is inferred from the other closure facts. The
+original driver also exited and both outer drains completed. All90 source/133 module pins stayed
+unchanged; no storage hold occurred. This attempt is consumed, retained and will not be rerun
+unchanged. Schema acceptance, production native capture and clean qualification remain open;
+package5/8 and overall76/91 are unchanged.
+
+Local original evidence: D:\cq\c16\m1\schema.json and schema-status.json; preparation, admission,
+manifest-review, atomic-release and terminal receipts in D:\cq\c16\e\native-schema-preparation-01.
+Sanitized schema SHA E69C1925FD223F6FF1217A4D699132ED6EA0C92F95F272763DA9BA14F6380A33;
+status SHA0687BB4922B61820C750FFFDBA2B8F6F98CE78F04EB18C6B2C92B65262D0200F.
+Raw native frames/credentials were not persisted by this qualifier or committed. Native client
+own logs remain outside that guarantee. Real Host/Relate fixture task/donor setup is explicitly
+authored test setup, with Host Files disabled and no FileWritten producer callback.
+
+Next: isolate the semantic refusal; if discarded facts prevent a cause claim, add the smallest
+fixed-label/hash-only diagnostic with meaningful regressions and independent reviews before
+considering a distinct changed-source actual attempt. No GUI, normal production native run,
+full clean qualification, other-platform, human or release acceptance was performed here.
