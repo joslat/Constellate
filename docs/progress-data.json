@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "5269cd6016ac147ec01903ba3cc9d2172a1f22a09b0e1e281018e9b28dc0562e",
-  "updatedAt": "2026-11-28T22:54:41.2849666+00:00",
+  "sourceFingerprint": "969bccbb3834d3d8a89909483dd3e36fd4db4bdbb4527ae614e3f9e217c64c1b",
+  "updatedAt": "2026-11-28T22:57:01.4661320+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "C9 gate 06: fresh model approval required; M14 closed",
-  "summary": "C9 remains 5/8; overall progress is 76/91. M14 expired without release or model start after automatic approval review blocked the grant. Original process/drains closed; both final evidence reviews accepted. The packet and old approval request are closed. A request for one fresh attempt is pending; no replacement has been prepared. Reviewed 37/664 source remains published, and M13 remains unexplained.",
+  "headline": "Delivery blocked: explicit approval needed for a fresh model run",
+  "summary": "The delivery goal is blocked pending specific model-run approval. C9 remains 5/8 and overall progress is 76/91. M14 closed before model start; its evidence and both reviews are preserved. Reviewed source still passes 37 focused and 664 component checks. No replacement is prepared. Gates 07/08 depend on real-harness acceptance, GUI work remains stopped, and no Mac runner is available.",
   "goal": {
-    "status": "active",
-    "controllerStatus": "active",
+    "status": "blocked",
+    "controllerStatus": "blocked",
     "text": "Deliver tracks A-H autonomously; qualify standard-model CLIs, complete the first live story on Claude Code, preserve full reviews and delivery evidence.",
     "rules": "execution-rules.md",
     "authority": "build-authority.md"
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Await explicit approval for one fresh real-harness attempt",
-      "reason": "Automatic approval review requires specific trusted consent for a new live model grant. M14 is exhausted; fresh approval is requested for the same reviewed operation before preparing any replacement. No workaround, automatic retry or extra unchanged tests."
+      "title": "Await explicit approval for one fresh reviewed model attempt",
+      "reason": "The same automatic-review missing-consent blocker persisted across three goal turns. Goal status is now blocked, with the full objective unchanged. The fresh approval request is pending; no model, replacement preparation or dependent gate can proceed without the required authorization."
     },
     {
       "task": "B7",
@@ -6014,7 +6014,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "C9 remains 5/8; overall progress is 76/91. M14 expired without release or model start after automatic approval review blocked the grant. Original process/drains closed; both final evidence reviews accepted. The packet and old approval request are closed. A request for one fresh attempt is pending; no replacement has been prepared. Reviewed 37/664 source remains published, and M13 remains unexplained.",
+    "summary": "The delivery goal is blocked pending specific model-run approval. C9 remains 5/8 and overall progress is 76/91. M14 closed before model start; its evidence and both reviews are preserved. Reviewed source still passes 37 focused and 664 component checks. No replacement is prepared. Gates 07/08 depend on real-harness acceptance, GUI work remains stopped, and no Mac runner is available.",
     "steps": [
       {
         "id": "scope",
@@ -6049,7 +6049,7 @@
       {
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
-        "status": "active",
+        "status": "blocked",
         "detail": "M13 remains the last actual model failure. M14 did not reach model start: automatic approval review withheld the grant, then the original10minute preparation wait expired. Source/binary integrity and process closure verified. No further run is authorized."
       },
       {

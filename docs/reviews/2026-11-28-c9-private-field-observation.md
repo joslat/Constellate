@@ -131,3 +131,24 @@ manifest inspection before at most one model run. This is a request only: no rep
 M15 artifact, driver, model grant or private-field inspection is authorized or prepared. The old
 M14 live-only question is expired. Await actual trusted consent; time/goal continuation is not
 approval. Current published source37/664 remains accepted and all originals are preserved.
+## Delivery goal blocked after the required audit
+
+The same missing-specific-approval condition persisted across three consecutive goal turns:
+(1) automatic review rejected the grant before execution; (2) the original release wait expired
+and its closed failure was independently reviewed/published; (3) authoritative state still shows
+no fresh approval and no replacement prepared. The prior turn made progress by closing/preserving
+the original process; that did not remove the approval condition. No model result is fabricated.
+
+Current clean heads: originalmainba6d225,sourcef1bae72,coordinator2b7860b before this status record.
+The source37/664checkpoint and both source/evidence reviews remain accepted. M14 is terminal and
+closed;07/08are dependent, GUI work remains prohibited and actualMac verification lacks a runner.
+There is no meaningful eligible implementation/test action that removes the current blocker.
+Repeating unchanged suites or preparing an unauthorized successor is not progress.
+
+get_goal reconfirmed the full original objective. update_goal returned statusblocked; no scope
+was reduced and the goal was not marked complete or paused. The pending request is explicit
+approval for one fresh attempt of the same reviewed BitdeerGLM-5.3 fixture operation, followed by
+fresh private preparation and actual-manifest inspection. No such preparation has begun. Actual
+trusted approval is needed; automatic goal continuations and elapsed time are not consent.
+Automatic approval review's stated reason remains live model execution/potential external transfer
+without specific trusted user approval. No workaround is attempted.

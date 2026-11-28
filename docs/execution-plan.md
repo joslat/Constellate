@@ -2185,3 +2185,10 @@ reviews accept. Packet closed; old approval question expired; no restart or M15 
 A fresh one-attempt model approval request is pending. No model/privatecapture/newqualification
 ran; M13 causeunknown,06/07/08open, C9 5/8,overall76/91. Preserve accepted37/664 and all originals.
 [Verified outcome and blocker](reviews/2026-11-28-c9-private-field-observation.md).
+## Goal controller: blocked pending explicit model approval
+
+After the same missing-consent blocker recurred across three consecutive goal turns and all
+safe closure/review/publication work was completed, update_goal returnedblocked. The full
+objective remains unchanged and incomplete. Source37/664 remains accepted; M14closedwithoutmodel,
+no replacement prepared,06blocked/07-08dependent. Await the pending fresh one-attempt approval.
+See the operational review for exact evidence and automatic approval review's rejection reason.
