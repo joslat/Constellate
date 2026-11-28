@@ -7,30 +7,25 @@ not approve contracts or change product scope.
 
 ## Current diagnostic checkpoint on 28 November 2026
 
-The schema-only producer request is accepted: source `6d9a4ee`, integration `80208c9`, published
-checkpoint `186b809`. The meaningful regression first failed once with eight controls passing;
-then 9/9 focused and 590/590 full recorder cases passed. Both independent final reviews accept
-without required findings. Exact prior coverage and source/module/copy/process evidence verify.
-Ordinary defaults and all caps, permissions, timeouts, route/model/effort and authority remain.
+Source `8d14060`, integration `e05eae0`, is accepted:20/20 SDK checks,36/36 affected semantic/
+deadline checks,605/605 full recorder cases, exact prior590+15coverage and both final reviews
+without required findings. All96source/133module/21copies and original process closure verify.
+Bounded assistant SDK metadata support retains strict paths/types/enums and complex/unknown
+rejection; prospective error indicators keep fixed reported categories, no private text/authority.
 
-C9 remains **5/8**, overall **76/91**. The subsequent real M8 /55502 closed1 at frame2 with
-Shape/UnsupportedSchema:18rejected/unrecognized metadata properties, first8hashed descriptors
-retained,0calls/hooks. Native-reported model matched the configured route; that is not proof
-of server inference success or request honoring. Child/streams/bridge/lifecycle/owner joins,
-sentinel/Domain0 and95source/133module pins verify. Fixture cleanup's positive flag remains
-unconfirmed, not a diagnosed defect. No unchanged retry or full qualification is selected.
+Five semantic fixtures explicitly use configured EventTimeout(default10s) in place of their
+hardcoded1s. Production defaults, the sixth constructor-failure1s, dedicated real deadline/
+late-join tests, original assertions/ownership/disposal and normal profile remain unchanged.
+This fixture-budget amendment is not a publication/performance repair. Original61334 and65487
+one-second failures and all38files of the latter fixture remain preserved, cause unknown.
 
-Read-only source/primary-SDK analysis is active. The first8descriptors match public SDK fields
-and types; that identifies a metadata compatibility gap but does not explain the10unretained
-properties or establish a healthy/API-error-free reply. Evaluate bounded current SDK envelope
-compatibility together with explicit fail-closed provider-error observations. No new source
-implementation or M9 release is admitted yet. A bounded three-file scope now has tests-only admission before meaningful RED, focused/full605 and both final reviews. Earlier M7 frame-budget failure and M6/M5 differences stay
-preserved; effective thinking-request honoring remains unproven.
-
-Original61334 remains588/1 on receipt publication, internal cause unknown. Late receipt/later
-passes do not fix or reproduce it. All originals and its22-file preserved fixture remain.
-Main/original C stay qualified `ba6d225` and untouched. Production native, clean qualification,
-UI/human/other-platform/release gates remain open. [Evidence](reviews/2026-11-28-c9-resume.md).
+C9 stays **5/8**, overall **76/91**. Native gate6 remains open: M8 /55502 failed frame2 metadata,
+18rejections/8retained public SDK matches/10unretained fields; healthy reply vs API error unknown.
+Prospective diagnostics do not reconstruct M8 or prove thinking-request honoring/M7 resolution.
+Next: publish this reviewed checkpoint, then one separately inspected fresh native case. No
+unchanged retry or cap/permission/default waiver. Main/original C stay qualified `ba6d225`.
+Production native, clean qualification, UI/human/platform/release gates remain open.
+[Current commands and evidence](reviews/2026-11-28-c9-resume.md).
 ## Resumed by owner on 28 November 2026
 
 The owner explicitly asked to continue. The26November pause/stop sections below are historical.
