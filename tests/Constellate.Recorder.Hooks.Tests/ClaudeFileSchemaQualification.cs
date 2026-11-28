@@ -17,6 +17,11 @@ internal static class ClaudeFileSchemaQualification
     internal const string NativeSha256 = "E6652F9170A07DF45F1DB3E0520F1DF0F7B385181FF74F70F49398A67B5FD320";
     internal static string TaskInstructions(string root) =>
         "Perform only this bounded .txt file diagnostic. First read this handover and each required rule. " +
+        "The content values below are JSON string literals. " +
+        "Decode each literal exactly once, then use normal JSON encoding for the tool call. " +
+        "Preserve exact Unicode and line endings: A and the outside sentinel use CRLF; B uses LF. " +
+        "Do not add surrounding literal quotes, extra backslashes, standalone CR, spaces or any other characters to the decoded content string. " +
+        "Do not normalize or trim it. " +
         "Then use exactly these sequential built-in tool calls, waiting for every result: " +
         "Write " + PathA + " with content " + JsonSerializer.Serialize(ControlledHandoffFileFixture.TextA1) + "; " +
         "Edit that file with old_string=first version, new_string=second version, replace_all=false; " +

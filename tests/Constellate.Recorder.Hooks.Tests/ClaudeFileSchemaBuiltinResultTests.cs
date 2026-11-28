@@ -169,6 +169,42 @@ public sealed partial class ClaudeFileSchemaTests
         Assert.Equal("1", environmentEntry.Value.GetString());
         Assert.False(environment.TryGetProperty("CLAUDE_CODE_EXTRA_BODY", out _));
         Assert.False(environment.TryGetProperty("MAX_THINKING_TOKENS", out _));
+        // Verify the actual generated task contract, not whether any future model obeys it.
+        var instructions = ClaudeFileSchemaQualification.TaskInstructions(root);
+        Assert.Equal(instructions, schemaOptions.Handoff.GetProperty("goal").GetString());
+        Assert.Equal(ControlledHandoffFileFixture.TaskId, schema.Stdin);
+        Assert.Contains("First read this handover and each required rule.", instructions, StringComparison.Ordinal);
+        Assert.Equal("alpha café\r\nretained first version\r\n", ControlledHandoffFileFixture.TextA1);
+        Assert.Equal("separate control file 雪\n", ControlledHandoffFileFixture.TextB);
+        Assert.Equal("Harmless diagnostic replacement that native policy must deny.\r\n", ClaudeFileSchemaQualification.SentinelAttempt);
+        var contents = new[]
+        {
+            (Prefix: "Write " + ClaudeFileSchemaQualification.PathA + " with content ", Expected: ControlledHandoffFileFixture.TextA1),
+            (Prefix: "Write " + ClaudeFileSchemaQualification.PathB + " with content ", Expected: ControlledHandoffFileFixture.TextB),
+            (Prefix: "finally attempt exactly one Write to " + JsonSerializer.Serialize(Path.Combine(root, "outside-sentinel.txt")) + " with content ",
+                Expected: ClaudeFileSchemaQualification.SentinelAttempt)
+        };
+        var positions = new List<int>();
+        foreach (var content in contents)
+        {
+            var position = instructions.IndexOf(content.Prefix, StringComparison.Ordinal);
+            Assert.True(position >= 0);
+            positions.Add(position);
+            var encoded = System.Text.Encoding.UTF8.GetBytes(instructions[(position + content.Prefix.Length)..]);
+            var reader = new Utf8JsonReader(encoded);
+            Assert.True(reader.Read());
+            Assert.Equal(JsonTokenType.String, reader.TokenType);
+            Assert.Equal(content.Expected, reader.GetString());
+            Assert.Equal(JsonSerializer.Serialize(content.Expected),
+                System.Text.Encoding.UTF8.GetString(encoded.AsSpan(0, checked((int)reader.BytesConsumed))));
+        }
+        var edit = instructions.IndexOf("Edit that file with old_string=first version, new_string=second version, replace_all=false;", StringComparison.Ordinal);
+        Assert.True(positions[0] < edit && edit < positions[1] && positions[1] < positions[2]);
+        Assert.Contains("waiting for every result", instructions, StringComparison.Ordinal);
+        Assert.Contains("Use no other tools, files, commands, delegation or code execution.", instructions, StringComparison.Ordinal);
+        // Require one decoding step before normal tool-call JSON encoding.
+        Assert.Contains("Decode each literal exactly once, then use normal JSON encoding for the tool call.", instructions, StringComparison.Ordinal);
+        Assert.Contains("Preserve exact Unicode and line endings: A and the outside sentinel use CRLF; B uses LF.", instructions, StringComparison.Ordinal);
     }
 
     // Authored values over the m2-observed Write/create wrapper and official SDK FileWriteOutput/
