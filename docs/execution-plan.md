@@ -7,25 +7,33 @@ not approve contracts or change product scope.
 
 ## Current diagnostic checkpoint on 28 November 2026
 
-Source `8d14060`, integration `e05eae0`, is accepted:20/20 SDK checks,36/36 affected semantic/
-deadline checks,605/605 full recorder cases, exact prior590+15coverage and both final reviews
-without required findings. All96source/133module/21copies and original process closure verify.
-Bounded assistant SDK metadata support retains strict paths/types/enums and complex/unknown
-rejection; prospective error indicators keep fixed reported categories, no private text/authority.
+Accepted source `8d14060` /integration `e05eae0` is published in `2201a49`:20SDK,36affected and
+605full recorder passes, both independent final reviews. Exact590+15coverage/211methods,
+96source/133module/21copies and original process closure verify. Five semantic fixtures explicitly
+align to configured EventTimeout(default10s); production defaults and dedicated real timeout/
+late-join tests are unchanged. Failed1s originals/38-file fixture remain, delay causes unknown.
 
-Five semantic fixtures explicitly use configured EventTimeout(default10s) in place of their
-hardcoded1s. Production defaults, the sixth constructor-failure1s, dedicated real deadline/
-late-join tests, original assertions/ownership/disposal and normal profile remain unchanged.
-This fixture-budget amendment is not a publication/performance repair. Original61334 and65487
-one-second failures and all38files of the latter fixture remain preserved, cause unknown.
+C9 stays **5/8**, overall **76/91**. M9/11688 failed with an explicit API-error wrapper/category
+unknown before tools. A separate reviewed tool-disabled control then independently returned
+HTTP400/invalid_request_error, with all original waits/drains closed and no Host/store/MCP/tools.
+The specific rejected parameter and M9's exact cause remain unconfirmed. A read-only model
+catalog returns200 and lists GLM-5.3, which does not establish inference permission or health.
 
-C9 stays **5/8**, overall **76/91**. Native gate6 remains open: M8 /55502 failed frame2 metadata,
-18rejections/8retained public SDK matches/10unretained fields; healthy reply vs API error unknown.
-Prospective diagnostics do not reconstruct M8 or prove thinking-request honoring/M7 resolution.
-Next: publish this reviewed checkpoint, then one separately inspected fresh native case. No
-unchanged retry or cap/permission/default waiver. Main/original C stay qualified `ba6d225`.
-Production native, clean qualification, UI/human/platform/release gates remain open.
-[Current commands and evidence](reviews/2026-11-28-c9-resume.md).
+The reviewed isolated CLI control02 returned the same generic HTTP400. A direct minimal
+Messages request with thinkingdisabled also returned400. Omitting only that optional request
+property on fresh direct02 returned HTTP200/Complete=true, reported GLM5.3 match,16input and64
+output tokens, thinking content and stop=max_tokens. This establishes minimal inference on the
+same route/key/model; it does not prove a textual answer, universal cause or native acceptance.
+The direct01 metadata reader separately had a locally reproduced PowerShell automatic-variable
+collision; exact authored error/success fixtures pass after renaming. Original01 is preserved.
+
+Next prepare a bounded schema-only producer correction using documented CLI omission controls
+instead of the incompatible disabled-thinking override. Keep128frames, defaults, timers,
+permissions, ownership and normal producer unchanged. Affected/component checks and both final
+reviews precede fresh actual inputs/one-start manifest release. Vendor thinking defaults and
+M7's cap outcome remain unproven. No unchanged qualification retry, account/model fallback,
+release/gate award or main change. Counts5/8 and76/91 remain.
+[Commands and current evidence](reviews/2026-11-28-c9-resume.md).
 ## Resumed by owner on 28 November 2026
 
 The owner explicitly asked to continue. The26November pause/stop sections below are historical.
