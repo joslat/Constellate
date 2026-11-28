@@ -40,20 +40,20 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "c7da4b6d1fc30249f0085d6453229b9fc614e87ce5533e6dd0f2a41b24528469",
-  "updatedAt": "2026-11-26T19:59:52.5701289+00:00",
+  "sourceFingerprint": "f7953fd8afa80b67b94101964e623998913f56417c7b45509456afec347227c2",
+  "updatedAt": "2026-11-28T08:47:13.0758711+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Paused at C9 5/8 · verified checkpoint and handover saved",
-  "summary": "Stopped after the owner-requested diagnostic increment. Source 627af5d, plan and handover are published after 5 affected/559 full component passes and both final reviews. No work is running and no further native/model attempt was started. M4 cause remains unconfirmed; native effectiveness, production capture and clean qualification remain open. Package 5/8; overall 76/91.",
+  "headline": "Gate 6/8 · diagnostic accepted: 28 focused + 576 component passes",
+  "summary": "Bounded input-mismatch diagnostics are verified and accepted by both final reviews. All 28 focused and 576 full recorder cases pass; exact prior/new coverage and artifact hashes match. Source dc52c43 is integrated as bbcfc18. M5 specific mismatch remains unconfirmed. Next: a fresh inspected native case. Package 5/8; overall 76/91.",
   "goal": {
-    "status": "paused",
+    "status": "active",
     "controllerStatus": "paused",
     "text": "Deliver tracks A-H autonomously; qualify standard-model CLIs, complete the first live story on Claude Code, preserve full reviews and delivery evidence.",
     "rules": "execution-rules.md",
     "authority": "build-authority.md"
   },
   "constraints": [
-    "The user resumed development on 26 November. Use fresh short D paths, shared package cache and bounded evidence; retired Cq runners are invalid. Real native/model runs require concrete release after focused gates. No GUI action is released by this C9 package.",
+    "The owner explicitly resumed on 28 November. Use fresh short D paths, the shared package cache and bounded evidence. Retired Cq runners are invalid. Real native/model runs require concrete release after focused gates. No GUI action is released by this C9 package.",
     "Finish each active delivery phase before starting its dependent phase. Keep one implementation package active with its reviews and integration.",
     "User26November explicitly renews ordinary native Constellate inspection and pictures. Both capture runtimes currently fail before selecting the app (kernel-asset path error3). No extra resume approval is needed for that inspection when transport recovers. No terminal/Codex/auth/security UI automation; product-rule approval stays human-only.",
     "WSL is available for shutdown to free memory. Our Linux jobs are finished; continue on native Windows and do not restart WSL.",
@@ -184,8 +184,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Await owner resume; read the saved handover",
-      "reason": "Current change and verification are complete. Preserve the reviewed checkpoint and original evidence. Do not resume automatically, rerun consumed one-shot cases, or start M5/model/UI work. After explicit owner authorization, use the handover for the fresh source/module-bound investigation."
+      "title": "Prepare one fresh real native schema case",
+      "reason": "Reviewed dc52c43 / integration bbcfc18 passes 28 focused and 576 component cases with both final reviews. Preserve every failure. Publish, verify fresh short-path non-elevated prerequisites and exact CLI/source/module pins, inspect the actual manifest, then separately release one native case. Do not infer M5 cause or relax guards."
     },
     {
       "task": "B7",
@@ -676,7 +676,7 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "active",
-          "detail": "Host 427/427 and current recorder 31 focused/557 full cases accepted by both reviews. Source f368b9e clarifies opaque IDs and preserves test failure phases; prior failed originals remain unexplained and retained. Current actual native effectiveness, production producer and clean qualification remain open.",
+          "detail": "Host 427/427 and recorder dc52c43 with 28 focused/576 full controlled cases accepted by both final reviews. M5 failed exact first-Write input equality; specific difference unknown. Safe diagnostics now preserve future fixed field facts without raw input. Native effectiveness, normal producer and clean qualification remain open.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-25-c9-rescheduling.md",
@@ -689,7 +689,8 @@
             "tracks/C-owned-file-versions.md",
             "reviews/2026-11-26-c9-file-version-scope.md",
             "reviews/2026-11-26-c9-file-versions-component.md",
-            "reviews/2026-11-26-c9-schema-diagnostic.md"
+            "reviews/2026-11-26-c9-schema-diagnostic.md",
+            "reviews/2026-11-28-c9-resume.md"
           ],
           "dependsOn": [
             "C2",
@@ -1698,6 +1699,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "Diagnostic increment accepted after 576 recorder passes",
+      "detail": "dc52c43 / bbcfc18: 28 focused + 576 component cases, exact prior 559 plus new 17, both final reviews accepted. RED and all native failures retained. Gate 6 awaits a fresh inspected real run; 5/8 package, 76/91 overall."
+    },
+    {
+      "title": "Resumed native run refused; bounded diagnostic tests admitted",
+      "detail": "M5 / 68667 is terminal exit 1 with real GLM-5.3 and 84 frames; exact first-Write input equality refused, no file calls/hooks admitted. Both scope reviews accept minimal safe mismatch metadata. New controlled tests precede implementation; no native retry, guard relaxation or milestone promotion."
+    },
     {
       "title": "Guidance component failure preserved; code publication held",
       "detail": "Original 71363 ended build 0/test 1: 556 passed, one failed evidence-first proposer case. All source and module pins remained stable. Failure cause is unconfirmed; no unchanged full retry or native 4. Direct remote audit confirmed checkpoint 9ffefc8 and main ba6d225. Overall 76/91; package 5/8."
@@ -6019,7 +6028,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Paused by owner request after the current diagnostic change, verification, fixes and both reviews. Reviewed source 627af5d and the concrete takeover handover are saved remotely. No native/model or next-package work starts until the owner resumes. Installed-schema gate 6 remains incomplete.",
+    "summary": "The diagnostic increment is accepted after meaningful RED, 28 focused/576 component passes and both final reviews. Gate 6 remains open: publish this checkpoint, then inspect and release one fresh real native case. Equality, normal profile, deadlines and authority stay unchanged.",
     "steps": [
       {
         "id": "scope",
@@ -6043,19 +6052,19 @@
         "id": "diagnostic",
         "title": "Verify the safe schema diagnostic",
         "status": "done",
-        "detail": "First-refusal diagnostics plus observed/documented builtinSDKmetadata and schema-onlyhook visibility accepted.74focused/557full, bothfinalreviews; strict current-result/path/privacy/authority/default guards retained. Controlled evidence; nativegate remains open."
+        "detail": "Bounded first-refusal, primary-failure and input-mismatch diagnostics accepted on dc52c43: 28 focused/576 component cases and both final reviews. Controlled evidence; exact input/path/authority/privacy/deadline/default guards retained."
       },
       {
         "id": "checkpoint",
         "title": "Commit and push the reviewed checkpoint",
         "status": "done",
-        "detail": "Reviewed source 627af5d, integration ff11250 and handover/reports are published to codex/c16-owned-file-checkpoint, directly verified through 38c475e. Final report-only head is in the private receipt/STATUS. Main remains qualified ba6d225; all source checkouts clean."
+        "detail": "Reviewed source dc52c43 is integrated as bbcfc18 with exact Git blobs/working bytes. Final reports accompany the development checkpoint. Main remains qualified ba6d225; source checkout clean."
       },
       {
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
         "status": "active",
-        "detail": "M4 remains an unexplained pre-native preparation refusal. The fixed failure-phase diagnostic is accepted with 5/559 passes and two reviews, ready for the next authorized investigation. User requested handover and pause; no M5/native attempt was prepared."
+        "detail": "M5 / 68667 exited 1: first real Write refused on exact input, no calls/hooks admitted. Specific difference unknown. Safe diagnostics now accepted: 28 focused/576 component cases and both final reviews. Fresh native effectiveness remains required; no passing gate yet."
       },
       {
         "id": "production-native",
@@ -6088,8 +6097,8 @@
       },
       {
         "label": "Recorder component",
-        "value": "559 passed · both final reviews accepted",
-        "detail": "Source 627af5d: exact prior 557 plus 2 new cases/194 methods; 93 source pins, 133 modules and 21 copies match. Seven controlled statuses verify safe primary-failure retention. Original waits/drains closed; no installed-native or full qualification claim."
+        "value": "576 passed · both final reviews accepted",
+        "detail": "dc52c43: exact prior 559 plus 17 new cases / 200 methods; 94 source pins, 133 modules and 21 copies match. Focused build reused, original waits/drains closed. M5 difference unknown; no native/full qualification acceptance."
       },
       {
         "label": "Actual native capture",
@@ -6098,14 +6107,17 @@
       }
     ],
     "links": [
-      {"label":"Current saved handover and stop boundary","href":"reviews/2026-11-26-c9-pause-handover.md"},
+      {
+        "label": "Current resumed state and next gate",
+        "href": "reviews/2026-11-28-c9-resume.md"
+      },
       {
         "label": "Verified remote development checkpoint",
         "href": "reviews/2026-11-26-c9-schema-diagnostic.md"
       },
       {
         "label": "Active native schema diagnostic scope",
-        "href": "reviews/2026-11-26-c9-schema-diagnostic.md"
+        "href": "reviews/2026-11-28-c9-resume.md"
       },
       {
         "label": "Accepted recorder component and confirmed causes",
@@ -6113,7 +6125,7 @@
       },
       {
         "label": "Resumed package and current results",
-        "href": "reviews/2026-11-26-c9-resume-after-cleanup.md"
+        "href": "reviews/2026-11-28-c9-resume.md"
       },
       {
         "label": "Concrete file-version acceptance brief",

@@ -4,7 +4,25 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 [the build plan](design/build-plan.md). This tracker records evidence and current work; it does
 not approve contracts or change product scope.
 
-## Paused after the completed diagnostic change
+## Resumed by owner on 28 November 2026
+
+The owner explicitly asked to continue. The26November pause/stop sections below are historical.
+At resume, original/source/coordinator were clean and remote heads were unchanged. Native Windows, capacity,
+credential presence and the pinned CLI were rechecked. C9 owned-file package remains5/8;
+gate06 is current installed-harness validation, with production capture and clean qualification
+still waiting. Source627af5d's559component passes and both reviews remain accepted.
+[Resume evidence and current next action](reviews/2026-11-28-c9-resume.md).
+The persistent controller still reports paused; this turn's work is explicitly owner-authorized.
+No GUI or account fallback is released. Preserve all failed originals and exact safety guards.
+M5 reached real GLM-5.3 but its first Write failed exact fixture-input equality. Original terminal
+evidence is preserved; the specific difference is unconfirmed. Both reviewers accepted a two-file
+safe diagnostic scope. New controlled regressions precede implementation and final verification;
+gate6 remains open. No unchanged retry is released.
+The bounded diagnostic increment is now accepted: source dc52c43 / integration bbcfc18, 28/28
+focused and 576/576 full recorder cases, exact prior/new coverage, both independent final reviews
+without required findings. Publish this checkpoint, then separately inspect/release a fresh native
+case. Gates 7/8 and broader release acceptance remain waiting.
+## Historical 26 November pause after the completed diagnostic change
 
 The user directed: finish this change, verification and fixes, then stop and save the state,
 plan and documentation for another agent. Finish only the qualifier first-failure diagnostic
@@ -18,7 +36,7 @@ suite reuses the tested build, preserves all deadlines/profile/guards and has ex
 and artifact bindings. M4's cause remains unconfirmed; no model retry or full qualification ran.
 [Saved takeover handover](reviews/2026-11-26-c9-pause-handover.md) contains exact state, evidence,
 known limits and resume steps. The checkpoint is published and the owner-requested pause is applied at this handover close; no further work is running.
-## C9 resumed after cleanup
+## Historical 26 November C9 resume after cleanup
 
 The user resumed delivery on 26 November. Cleanup-time pause records below are historical.
 The original C checkout remains clean at qualified main ba6d225. Reviewed Host 427/427 and
