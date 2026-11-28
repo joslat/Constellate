@@ -20,10 +20,13 @@ public sealed class StandardCliResult(StandardCliOutcome outcome, int? exitCode,
     public override string ToString() => "One bounded CLI capture result";
 }
 
+internal sealed record CliStdoutProgress(string LastRegion, long LastAttemptedOrdinal, bool EofObserved);
+
 internal sealed record CliBoundedCleanupObservation(string WaitStage, string Disposition, string? ExceptionCategory,
     string? StdoutTaskStatus, bool? StdoutResult, string? StderrTaskStatus, bool? StderrResult,
     string? ExitTaskStatus, string? StartTaskStatus, int CaptureFailure, bool StopUncertain)
 {
+    public CliStdoutProgress? Stdout { get; init; }
     public string Boundary => "captured at existing bounded cleanup point; sequential reads, not atomic; delivered after operational result is frozen";
 }
 /// <summary>One original process/capture/close task. No resume, fallback, adoption or implicit second attempt.</summary>
@@ -48,6 +51,8 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
     private Process? child;
     private Task<StandardCliResult>? execution;
     private Task? disposal;
+    private bool standaloneCaptureAdmitted;
+    private Task<bool>? standaloneCapture;
     private Task? observedStart;
     private Task? originalExit;
     private Task<bool>? originalStdout;
@@ -56,8 +61,12 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
     private bool stopUncertain;
     private long stdoutBytes;
     private long stderrBytes;
+    private int stdoutRegion;
+    private long stdoutAttemptedOrdinal;
+    private int stdoutEof;
     public int? ProcessId { get; private set; }
     internal DateTimeOffset? ExitObservedAt { get; private set; }
+    internal Task? OriginalExitForTest => originalExit;
 
     public Task<StandardCliResult> ExecuteAsync(Func<CancellationToken, Task> recordObservedStart, CancellationToken ct = default)
     {
@@ -66,6 +75,7 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
         lock (sync)
         {
             ObjectDisposedException.ThrowIf(disposal is not null, this);
+            if (standaloneCaptureAdmitted) throw new InvalidOperationException("standalone_capture_already_admitted");
             if (execution is not null) return execution;
             completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
             execution = completion.Task;
@@ -105,6 +115,8 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
             await observedStart.WaitAsync(token);
             await child.StandardInput.WriteAsync(launch.Stdin.AsMemory(), deadline.Token); child.StandardInput.Close();
             await originalExit.WaitAsync(deadline.Token);
+            await Task.WhenAll(originalStdout, originalStderr).WaitAsync(deadline.Token);
+            deadline.Token.ThrowIfCancellationRequested();
             outcome = child.ExitCode == 0 ? StandardCliOutcome.Completed : StandardCliOutcome.NativeFailure;
         }
         catch (OperationCanceledException) { outcome = StandardCliOutcome.Cancelled; }
@@ -153,7 +165,8 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
             return new(waitStage, disposition, exceptionCategory,
                 stdout?.Status.ToString(), stdout?.IsCompletedSuccessfully == true ? stdout.Result : null,
                 stderr?.Status.ToString(), stderr?.IsCompletedSuccessfully == true ? stderr.Result : null,
-                originalExit?.Status.ToString(), observedStart?.Status.ToString(), captureFailure, stopUncertain);
+                originalExit?.Status.ToString(), observedStart?.Status.ToString(), captureFailure, stopUncertain)
+            { Stdout = SnapshotStdoutProgress() };
         }
         catch { return null; } // Missing observation never changes the original cleanup.
     }
@@ -163,47 +176,98 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
         try { observeBoundedCleanup(observation); }
         catch { /* The original operational result is already frozen; diagnostics cannot qualify it. */ }
     }
+    // Controlled-stream proof only: no process authority, wrapper task or implicit disposal join.
+    internal Task<bool> CaptureStdoutForTest(Stream source, CliFrameConsumer consumer)
+    {
+        ArgumentNullException.ThrowIfNull(source); ArgumentNullException.ThrowIfNull(consumer);
+        lock (sync)
+        {
+            ObjectDisposedException.ThrowIf(disposal is not null, this);
+            if (execution is not null || standaloneCaptureAdmitted)
+                throw new InvalidOperationException("standalone_capture_already_admitted");
+            standaloneCaptureAdmitted = true;
+            standaloneCapture = CaptureAsync(source, "stdout.jsonl", true, consumer);
+            return standaloneCapture;
+        }
+    }
+    internal CliStdoutProgress? SnapshotStdoutProgressForTest() => SnapshotStdoutProgress();
+
+    private CliStdoutProgress? SnapshotStdoutProgress()
+    {
+        try
+        {
+            var region = Volatile.Read(ref stdoutRegion);
+            if (region == 0) return null;
+            var label = region switch
+            {
+                1 => "output-open", 2 => "read", 3 => "retain-output", 4 => "line-processing",
+                5 => "consumer", 6 => "flush-or-output-disposal", _ => "unavailable"
+            };
+            return new(label, Interlocked.Read(ref stdoutAttemptedOrdinal), Volatile.Read(ref stdoutEof) != 0);
+        }
+        catch { return null; }
+    }
+
     private async Task<bool> CaptureAsync(Stream source, string name, bool json, CliFrameConsumer consumer)
     {
         try
         {
+            Region(1);
             await using Stream file = persistRawOutput
                 ? new FileStream(Path.Combine(launch.Directory, name), FileMode.CreateNew, FileAccess.Write, FileShare.Read)
                 : Stream.Null;
-            using var line = new MemoryStream(); var buffer = new byte[4096]; long total = 0; long ordinal = 0; int read; var parse = json;
-            while ((read = await source.ReadAsync(buffer)) != 0)
+            try
             {
-                var retain = (int)Math.Min(read, Math.Max(0, launch.Options.CaptureByteLimit - total));
-                if (retain > 0) await file.WriteAsync(buffer.AsMemory(0, retain));
-                total += read; if (json) stdoutBytes = total; else stderrBytes = total;
-                if (total > launch.Options.CaptureByteLimit) { Interlocked.CompareExchange(ref captureFailure, 1, 0); Stop(); parse = false; }
-                if (!parse) continue;
-                for (var index = 0; index < read; index++)
+                using var line = new MemoryStream(); var buffer = new byte[4096]; long total = 0; long ordinal = 0; int read; var parse = json;
+                while (true)
                 {
-                    if (buffer[index] == (byte)'\n')
+                    Region(2);
+                    read = await source.ReadAsync(buffer);
+                    if (read == 0) { if (json) Volatile.Write(ref stdoutEof, 1); break; }
+                    Region(3);
+                    var retain = (int)Math.Min(read, Math.Max(0, launch.Options.CaptureByteLimit - total));
+                    if (retain > 0) await file.WriteAsync(buffer.AsMemory(0, retain));
+                    total += read; if (json) stdoutBytes = total; else stderrBytes = total;
+                    if (total > launch.Options.CaptureByteLimit) { Interlocked.CompareExchange(ref captureFailure, 1, 0); Stop(); parse = false; }
+                    if (!parse) continue;
+                    Region(4);
+                    for (var index = 0; index < read; index++)
                     {
-                        if (line.Length > 0 || consumer.IncludeEmptyFrames)
+                        if (buffer[index] == (byte)'\n')
                         {
-                            try { await consumer.Accept(line.ToArray(), ++ordinal, DateTimeOffset.UtcNow); }
-                            catch { protocolFailed(); }
-                            if (consumer.Failed()) protocolFailed();
+                            if (line.Length > 0 || consumer.IncludeEmptyFrames)
+                            {
+                                try { await consumer.Accept(line.ToArray(), ObserveOrdinal(++ordinal), DateTimeOffset.UtcNow); }
+                                catch { protocolFailed(); }
+                                if (consumer.Failed()) protocolFailed();
+                                Region(4);
+                            }
+                            line.SetLength(0);
                         }
-                        line.SetLength(0);
+                        else { line.WriteByte(buffer[index]); if (line.Length > 262144) protocolFailed(); }
+                        if (!parse) break;
                     }
-                    else { line.WriteByte(buffer[index]); if (line.Length > 262144) protocolFailed(); }
-                    if (!parse) break;
                 }
+                if (parse && line.Length != 0)
+                {
+                    try { await consumer.Accept(line.ToArray(), ObserveOrdinal(++ordinal), DateTimeOffset.UtcNow); if (consumer.Failed()) protocolFailed(); }
+                    catch { protocolFailed(); }
+                }
+                Region(6);
+                await file.FlushAsync();
+                return true;
+                void protocolFailed() { Interlocked.CompareExchange(ref captureFailure, 2, 0); parse = false; Stop(); }
             }
-            if (parse && line.Length != 0)
-            {
-                try { await consumer.Accept(line.ToArray(), ++ordinal, DateTimeOffset.UtcNow); if (consumer.Failed()) protocolFailed(); }
-                catch { protocolFailed(); }
-            }
-            await file.FlushAsync();
-            return true;
-            void protocolFailed() { Interlocked.CompareExchange(ref captureFailure, 2, 0); parse = false; Stop(); }
+            finally { Region(6); } // Inclusive flush/output-disposal boundary, never a claim that disposal completed.
         }
         catch { Interlocked.CompareExchange(ref captureFailure, 2, 0); Stop(); return false; }
+
+        void Region(int value) { if (json) Volatile.Write(ref stdoutRegion, value); }
+        long ObserveOrdinal(long value)
+        {
+            if (json) { Interlocked.Exchange(ref stdoutAttemptedOrdinal, value); Region(5); }
+            return value; // Same argument position: after ToArray/increment and before received time/Accept.
+        }
     }
 
     private void Stop()
@@ -221,6 +285,8 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
         lock (sync)
         {
             if (disposal is not null) return new(disposal);
+            if (standaloneCaptureAdmitted && standaloneCapture?.IsCompleted != true)
+                throw new InvalidOperationException("standalone_capture_original_not_joined");
             completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
             disposal = completion.Task;
         }

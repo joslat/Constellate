@@ -124,7 +124,7 @@ internal sealed class CodingCaptureDiagnostics(string caseId, string frameClock 
                     State = facts.State.ToString(), Outcome = facts.ProcessOutcome?.ToString(),
                     facts.ProcessStarted, facts.ChildClosed, facts.PipesDrained, facts.NativeSessionReported,
                     facts.NativeResultSuccessful, facts.MindReads, facts.FileWrites, facts.RecordingConfirmed,
-                    facts.SourceCaptured, facts.CliExitObservedAt,
+                    facts.SourceCaptured, facts.CliExitObservedAt, facts.PreOwnerFailure,
                     Bridge = facts.Bridge is null ? null : new
                     {
                         facts.Bridge.IdentityMatched, facts.Bridge.ExitObserved, facts.Bridge.ExitCode,

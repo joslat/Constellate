@@ -118,10 +118,13 @@ public sealed class ClaudeSourceObservation(SceneEvent observation, string snaps
     public override string ToString() => "One exact observed Claude source snapshot and receipt";
 }
 
+internal sealed record CliPreOwnerFailure(string Stage, string Category, int? IOExceptionHResult);
+
 public sealed record ClaudeCodingFacts(ClaudeCodingState State, ClaudeCodingRole Role, StandardCliOutcome? ProcessOutcome,
     bool ProcessStarted, bool ChildClosed, bool PipesDrained, bool NativeSessionReported, bool NativeResultSuccessful,
     int MindReads, int FileWrites, bool RecordingConfirmed, bool SourceCaptured, ClaudeBridgeExitFacts? Bridge)
 {
+    internal CliPreOwnerFailure? PreOwnerFailure { get; init; }
     public DateTimeOffset? CliExitObservedAt { get; init; }
     public ClaudeFrameReceiptLatencySnapshot? FrameReceiptLatency { get; init; }
     public string NativeTurnIds => "not reported";
@@ -171,18 +174,25 @@ public sealed class ClaudeCodingRun : IAsyncDisposable
     {
         StandardCliResult? process = null; ClaudeCodingProtocol? protocol = null;
         ClaudeBridgeExitFacts? bridgeFacts = null; ClaudeSourceObservation? source = null; var confirmed = false;
+        CliPreOwnerFailure? preOwnerFailure = null; var preOwnerStage = "validate-options";
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct, lifetime.Token);
         try
         {
             options.Validate();
             deadline.CancelAfter(options.Launch.Timeout + TimeSpan.FromSeconds(20));
+            preOwnerStage = "prepare-launch";
             var launch = await Retain(StandardCliLaunch.PrepareCodingAsync(options, deadline.Token)).WaitAsync(deadline.Token);
             PrivateDirectory = launch.Directory;
             var run = Path.GetFileName(launch.Directory);
+            preOwnerStage = "create-recorder";
             var eventRecorder = new CliEventRecorder(launch.Directory, run, options.Launch.Binding, options.Sink, options.EventTimeout, options.FrameReceiptClock, options.ObserveJournalValidation, options.JournalValidationClock); recorder = eventRecorder;
+            preOwnerStage = "read-canonical";
             var before = await ReadCanonicalAsync(deadline.Token);
+            preOwnerStage = "validate-bridge-scope";
             if (Path.Exists(Path.Combine(launch.Directory, CliBridgeProtocol.StartFile)) || Path.Exists(Path.Combine(launch.Directory, CliBridgeProtocol.CompletionFile))) throw Invalid();
+            preOwnerStage = "create-protocol";
             var codingProtocol = new ClaudeCodingProtocol(launch, options, eventRecorder, ownerStarted.Task); protocol = codingProtocol;
+            preOwnerStage = "create-owner";
             var processOwner = new OwnedStandardCliRun(launch, new CliFrameConsumer(codingProtocol.AcceptAsync, () => codingProtocol.Failed, () => codingProtocol.Complete) { IncludeEmptyFrames = true }, options.ObserveBoundedCleanup); owner = processOwner;
             var scope = new ClaudeBridgeScope(launch.Directory, run, cliSettled.Task);
             bridge = Retain(Task.Run(() => options.ObserveBridge(scope, deadline.Token)));
@@ -221,7 +231,11 @@ public sealed class ClaudeCodingRun : IAsyncDisposable
                 confirmed &= eventRecorder.ReceiptsConfirmed;
             }
         }
-        catch { confirmed = false; }
+        catch (Exception error)
+        {
+            confirmed = false;
+            if (owner is null) preOwnerFailure ??= ObservePreOwnerFailure(preOwnerStage, error);
+        }
         finally
         {
             ownerStarted.TrySetException(Invalid());
@@ -232,7 +246,22 @@ public sealed class ClaudeCodingRun : IAsyncDisposable
             process?.Outcome, owner?.ProcessId is not null, process?.ChildClosed == true, process?.PipesDrained == true,
             protocol?.NativeSessionReported == true, protocol?.ResultSuccessful == true, protocol?.MindReads ?? 0,
             protocol?.Write is null ? 0 : 1, recorder?.ReceiptsConfirmed == true, source is not null, bridgeFacts)
-            { CliExitObservedAt = owner?.ExitObservedAt, FrameReceiptLatency = recorder?.CaptureFrameLatencySnapshot() }, source));
+            { PreOwnerFailure = preOwnerFailure, CliExitObservedAt = owner?.ExitObservedAt, FrameReceiptLatency = recorder?.CaptureFrameLatencySnapshot() }, source));
+    }
+
+    private static CliPreOwnerFailure? ObservePreOwnerFailure(string stage, Exception error)
+    {
+        try
+        {
+            var category = error switch
+            {
+                InvalidDataException => "invalid-data", UnauthorizedAccessException => "access",
+                OperationCanceledException => "cancelled", TimeoutException => "timeout",
+                IOException => "io", _ => "other"
+            };
+            return new(stage, category, error is IOException io ? io.HResult : null);
+        }
+        catch { return null; } // Unavailable diagnostics never replace the original unconfirmed outcome.
     }
 
     private async Task SettleOwnerAsync()

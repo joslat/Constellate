@@ -85,7 +85,7 @@ public sealed class ClaudeCaptureTests(ITestOutputHelper diagnosticOutput)
     {
         var response = new TaskCompletionSource<RecordedEvent>(TaskCreationOptions.RunContinuationsAsynchronously); var calls = 0;
         var admitted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var clock = new LostAckDeadlineClock(); TaskCompletionSource<long>? beforeSend = null;
+        var clock = new ControlledRecorderDeadlineClock(); TaskCompletionSource<long>? beforeSend = null;
         var observation = Start(); var watchdog = TimeSpan.FromSeconds(5);
         var recorder = new CliEventRecorder(PrivateRoot(), "run:ack", StandardCliProtocolTests.Binding(), (_, _) =>
         {
@@ -305,8 +305,8 @@ public sealed class ClaudeCaptureTests(ITestOutputHelper diagnosticOutput)
         Encoding.UTF8.GetBytes("Synthetic ABI only."), sink.Record, _ => Task.FromResult<IReadOnlyList<RecordedEvent>>(sink.Events.ToArray())) { ExpectedRevision = Rule };
     internal static string PrivateRoot()
     { var path = Path.Combine(StandardCliRunTests.Checkout(), "tests", "Constellate.Recorder.Hooks.Tests", "obj", "claude-capture", Guid.NewGuid().ToString("N")); StandardCliLaunch.RealPath(path); Directory.CreateDirectory(path); return path; }
-    // One-shot deadline control for the lost-ack semantic fixture only; no observation clock is changed.
-    private sealed class LostAckDeadlineClock : TimeProvider
+    // One-shot deadline control for recorder semantic fixtures only; no observation clock is changed.
+    internal sealed class ControlledRecorderDeadlineClock : TimeProvider
     {
         private readonly object sync = new();
         private readonly List<DeadlineTimer> timers = [];
@@ -385,7 +385,7 @@ public sealed class ClaudeCaptureTests(ITestOutputHelper diagnosticOutput)
                 return new(timer.Drained.Task);
             }
         }
-        private sealed class DeadlineTimer(LostAckDeadlineClock owner, TimerCallback callback, object? state) : ITimer
+        private sealed class DeadlineTimer(ControlledRecorderDeadlineClock owner, TimerCallback callback, object? state) : ITimer
         {
             internal readonly TimerCallback Callback = callback;
             internal readonly object? State = state;
