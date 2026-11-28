@@ -29,7 +29,8 @@ internal static class SyntheticCliProgram
             foreach (var line in await File.ReadAllLinesAsync(args[1])) Console.WriteLine(line);
             return 0;
         }
-        if (args.Length > 0 && args[0] == "--qualify-claude-file-schema") return await ClaudeFileSchemaQualification.DispatchAsync(args);
+        if (args.Length > 0 && args[0] is "--qualify-claude-file-schema" or "--qualify-claude-file-schema-streaming")
+            return await ClaudeFileSchemaQualification.DispatchAsync(args);
         if (args.Length > 0 && args[0] == "--qualify-claude-source") return await ClaudeSourceQualification.DispatchAsync(args);
         if (args.Length == 3 && args[0] is "bridge" or "bridge-owned" && args[1] == "--connection-env" && args[2] == StandardCliLaunch.ConnectionVariable)
             return await StandardCliQualification.BridgeAsync();
@@ -58,6 +59,8 @@ internal static class SyntheticCliProgram
                 Emit(new { type = "synthetic-schema", value = SchemaStdoutMarker });
                 Console.Error.WriteLine(SchemaStderrMarker); return 0;
             }
+            if (mode is "schema-record-blank" or "schema-record-malformed")
+            { Console.WriteLine(mode == "schema-record-blank" ? "" : "{"); return 0; }
             if (mode == "schema-stdout-flood") { Console.WriteLine(new string('x', 2048)); return 0; }
             if (mode == "schema-long-frame")
             {

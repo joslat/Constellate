@@ -22,8 +22,10 @@ internal sealed record ClaudeSchemaInputMeasurement(string Status, int MaxUtf16C
 internal sealed record ClaudeSchemaInputMismatch(long Ordinal, int CallIndex, string Tool, int InputFieldCount,
     int ExtraFieldCount, int MissingFieldCount, IReadOnlyList<ClaudeSchemaInputField> Fields,
     ClaudeSchemaInputMeasurement? ContentMeasurement);
+internal enum ClaudeSchemaProfile { Legacy128, Streaming4096Semantic128 }
 internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, string selectedModel, string outside,
-    Func<string, CancellationToken, Task<FileStream>>? acquireProofLock = null)
+    Func<string, CancellationToken, Task<FileStream>>? acquireProofLock = null,
+    ClaudeSchemaProfile profile = ClaudeSchemaProfile.Legacy128)
 {
     private sealed class Call(string id, string tool, string alias, JsonElement input, long started)
     {
@@ -58,16 +60,35 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
     private ClaudeHandoffObservation? readProof;
     private string? nativeSession;
     private bool terminal, permissionDenied;
+    internal ClaudeSchemaProfile Profile { get; } = profile;
+    private bool Streaming => Profile == ClaudeSchemaProfile.Streaming4096Semantic128;
+    private long physicalSeen;
+    private int validatedTelemetry, semanticAttempted, semanticAdmitted;
+    internal string BudgetPolicy => Streaming ? "streaming-physical4096-semantic128-v1" : "legacy-physical128-v1";
+    internal bool HasValidatedPrefix => Streaming && !Failed && physicalSeen == frames.Count &&
+        physicalSeen == validatedTelemetry + semanticAdmitted && frames.Select((frame, index) => frame.Ordinal == index + 1).All(value => value);
+    internal bool WholeStreamValidated(StandardCliResult? original) => Streaming && Completed && HasValidatedPrefix &&
+        original is { Outcome: StandardCliOutcome.Completed, ChildClosed: true, PipesDrained: true };
+    internal object? Accounting(StandardCliResult? original = null) => !Streaming ? null : new
+    {
+        PhysicalLimit = 4096, SemanticLimit = 128, PhysicalSeen = physicalSeen, RetainedFrames = frames.Count,
+        ValidatedTelemetry = validatedTelemetry, SemanticAttempted = semanticAttempted, SemanticAdmitted = semanticAdmitted,
+        RefusedRecords = physicalSeen - validatedTelemetry - semanticAdmitted,
+        FirstRefusedOrdinal = FirstRefusal?.Ordinal,
+        Coverage = WholeStreamValidated(original) ? "complete-through-eof" : FirstRefusal is not null ? "refused-prefix" : "validated-prefix",
+        UnparsedTailRecords = "not reported after refusal or owner failure"
+    };
     internal bool Failed => Failure is not null;
     internal string? Failure { get; private set; }
     internal ClaudeSchemaRefusal? FirstRefusal { get; private set; }
-    internal bool Completed => !Failed && terminal && permissionDenied && calls.Count == 4 && calls.All(call => call.Returned != 0);
+    internal bool Completed => !Failed && terminal && permissionDenied && calls.Count == 4 && calls.All(call => call.Returned != 0) &&
+        (!Streaming || HasValidatedPrefix);
     internal bool ModelMatched { get; private set; }
     internal IReadOnlyList<ClaudeSchemaFrame> Frames => frames.AsReadOnly();
     internal string? ReportedModel => ModelMatched ? selectedModel : null;
     internal object Export() => new
     {
-        SchemaVersion = 1, Failure, FirstRefusal, FirstInputMismatch = firstInputMismatch, ModelMatched, ReportedModel, Frames,
+        SchemaVersion = 1, BudgetPolicy, StreamAccounting = Accounting(), Failure, FirstRefusal, FirstInputMismatch = firstInputMismatch, ModelMatched, ReportedModel, Frames,
         Calls = calls.Select(call => new { IdHash = Hash(call.Id), call.Tool, Path = call.Alias, call.Started, call.Returned, call.Success }),
         Hooks = hooks.Select(pair => new { IdHash = Hash(pair.Key), CallHash = Hash(pair.Value.Call), pair.Value.Phase, pair.Value.Tool, pair.Value.Complete }),
         PermissionDenied = permissionDenied, Terminal = terminal,
@@ -79,9 +100,20 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
         string? uuidHash = null, messageHash = null, callHash = null, toolCategory = null;
         ClaudeHandoffRefusal? delegated = null;
         ClaudeSchemaAssistantError? assistantError = null;
+        var semanticCandidate = false; var refused = false;
         try
         {
-            if (Failed || terminal || frames.Count >= 128 || ordinal != frames.Count + 1) throw Invalid();
+            if (!Streaming)
+            {
+                if (Failed || terminal || frames.Count >= 128 || ordinal != frames.Count + 1) throw Invalid();
+            }
+            else
+            {
+                if (Failed) throw Invalid();
+                physicalSeen++;
+                if (physicalSeen > 4096) { code = "PhysicalFrameLimit"; throw Invalid(); }
+                if (terminal || ordinal != physicalSeen) throw Invalid();
+            }
             stage = "Decode"; code = "MalformedFrame";
             using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 16 });
             var item = document.RootElement; CliJson.RejectDuplicates(item);
@@ -134,6 +166,12 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
                 var current = Text(item, "session_id");
                 if (nativeSession is not null && current != nativeSession) throw Invalid(); nativeSession = current;
             }
+            if (Streaming && !(type == "system" && subtype == "thinking_tokens"))
+            {
+                stage = "Budget"; code = "SemanticFrameLimit";
+                if (++semanticAttempted > 128) throw Invalid();
+                semanticCandidate = true;
+            }
             if (type == "system" && subtype == "init")
             {
                 stage = "Model"; code = "WrongModel";
@@ -156,6 +194,14 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
                 {
                     stage = "Telemetry"; code = "TelemetryIncomplete";
                     if (!ModelMatched || !item.TryGetProperty("estimated_tokens", out _) && !item.TryGetProperty("estimated_tokens_delta", out _)) throw Invalid();
+                    if (Streaming)
+                    {
+                        // Shape already checked the CLOSED seven-key vocabulary, including all optional kinds.
+                        // An explicit same-session bounded identity is required before earning an exemption.
+                        if (Text(item, "session_id") != nativeSession) throw Invalid();
+                        SceneEventValidation.Identifier(Text(item, "uuid"));
+                        validatedTelemetry++;
+                    }
                     return; // Reported opaque metadata only: no read, call, delivery, cost or budget fact.
                 }
                 stage = "Hook"; code = "HookMetadataRejected";
@@ -255,9 +301,16 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
         }
         catch
         {
+            refused = true;
+            if (Streaming && !Failed && physicalSeen <= 4096 && frames.Count < physicalSeen)
+                frames.Add(new(ordinal, "unavailable", null, [], 0, [], null, null, uuidHash, messageHash));
             FirstRefusal ??= new(ordinal, stage, code, uuidHash, messageHash, callHash, toolCategory,
                 delegated?.TaskMatches, delegated?.KeyExpected, delegated?.UuidDuplicate, delegated?.CallDuplicate, delegated?.TaskDifference, assistantError);
             Reject("schema-unconfirmed"); throw Invalid();
+        }
+        finally
+        {
+            if (semanticCandidate && !refused) semanticAdmitted++;
         }
     }
     private static ClaudeSchemaAssistantError? DescribeAssistantError(JsonElement item)

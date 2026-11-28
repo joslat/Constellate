@@ -52,11 +52,13 @@ internal static partial class ControlledHandoffFileChild
                 model = root.TryGetProperty("SchemaOnly", out var schemaInit) && schemaInit.GetBoolean() ? root.GetProperty("SchemaModel").GetString()! : "controlled-file-fixture",
                 plugins = Array.Empty<string>(), tools = new[] { "mcp__constellate__read_handover", "mcp__constellate__read_decision", "Read", "Write", "Edit", "EndConversation" },
                 mcp_servers = new[] { new { name = "constellate", status = "connected" } } });
+            EmitSchemaProgress(root, native, 0);
             EmitUse(native, "context", "mcp__constellate__read_handover", new { task = ControlledHandoffFileFixture.TaskId });
             var context = await client.CallToolAsync("read_handover",
                 new Dictionary<string, object?> { ["task"] = ControlledHandoffFileFixture.TaskId }, cancellationToken: ct);
             if (context.IsError == true) return 33;
             EmitReturn(native, "context", context.Content);
+            EmitSchemaProgress(root, native, 1);
             var unwrapped = CliMcpContent.Unwrap(JsonSerializer.SerializeToElement(context.Content), rejectErrors: true);
             var keys = unwrapped.GetProperty("RequiredKeys").EnumerateArray().ToArray();
             if (keys.Length != 1 || keys[0].GetString() != ControlledHandoffFileFixture.RuleKey) return 34;
@@ -65,9 +67,13 @@ internal static partial class ControlledHandoffFileChild
                 new Dictionary<string, object?> { ["key"] = ControlledHandoffFileFixture.RuleKey }, cancellationToken: ct);
             if (packet.IsError == true) return 34;
             EmitReturn(native, "rule", packet.Content);
+            EmitSchemaProgress(root, native, 2);
             var exits = new List<object>();
             if (root.TryGetProperty("SchemaOnly", out var schema) && schema.GetBoolean())
+            {
                 await CaptureSchemaFixtureAsync(root, settings.RootElement, native, checkout, evidence, exits, ct);
+                EmitSchemaProgress(root, native, 3);
+            }
             else if (root.TryGetProperty("CaptureScenario", out var scenario))
                 await CaptureScenarioAsync(scenario.GetString()!, settings.RootElement, native, checkout, evidence, exits, ct);
             else foreach (var call in root.TryGetProperty("OnlyFirstWrite", out var onlyFirst) && onlyFirst.GetBoolean()
@@ -126,6 +132,13 @@ internal static partial class ControlledHandoffFileChild
     {
         await using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
         await stream.WriteAsync(bytes, ct); await stream.FlushAsync(ct); stream.Flush(true);
+    }
+    private static void EmitSchemaProgress(JsonElement root, string native, int batch)
+    {
+        if (!root.TryGetProperty("SchemaStreamingProgress", out var enabled) || enabled.ValueKind != JsonValueKind.True) return;
+        for (var index = 0; index < 50; index++)
+            Emit(new { type = "system", subtype = "thinking_tokens", session_id = native,
+                uuid = $"schema-progress-{batch}-{index}", timestamp = 123, estimated_tokens = batch * 50 + index + 1, estimated_tokens_delta = 1 });
     }
     private static void Emit(object item) { Console.WriteLine(JsonSerializer.Serialize(item)); Console.Out.Flush(); }
     private static void EmitUse(string native, string call, string name, object input) =>

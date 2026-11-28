@@ -27,7 +27,9 @@ internal static class ClaudeFileSchemaQualification
 
     internal static async Task<int> DispatchAsync(string[] args, Func<string, string?>? readVariable = null)
     {
-        if (args is not ["--qualify-claude-file-schema", "--allow-actual-model", var executable, "--bitdeer-model", var model, "--evidence-root", var root]) return 2;
+        if (args is not [var entry, "--allow-actual-model", var executable, "--bitdeer-model", var model, "--evidence-root", var root] ||
+            entry is not ("--qualify-claude-file-schema" or "--qualify-claude-file-schema-streaming")) return 2;
+        var profile = entry == "--qualify-claude-file-schema-streaming" ? ClaudeSchemaProfile.Streaming4096Semantic128 : ClaudeSchemaProfile.Legacy128;
         try
         {
             if (!System.IO.Path.IsPathFullyQualified(executable) || !File.Exists(executable) ||
@@ -38,24 +40,25 @@ internal static class ClaudeFileSchemaQualification
             // This runtime-only lookup never executes during authoring, discovery, prepare-only tests or a malformed opt-in.
             var credential = (readVariable ?? (name => Environment.GetEnvironmentVariable(name, EnvironmentVariableTarget.Process)))("BITDEER_API_KEY");
             var route = new ClaudeBitdeerRoute(model, credential ?? string.Empty);
-            return await RunCoreAsync(root, model, executable, route, Console.Out, null, CancellationToken.None);
+            return await RunCoreAsync(root, model, executable, route, Console.Out, null, CancellationToken.None, profile: profile);
         }
         catch { Console.WriteLine("schema-diagnostic-unavailable"); return 1; }
     }
     internal static Task<int> RunControlledAsync(string root, TextWriter output, CancellationToken ct, bool matchingRelease = true,
         bool failAfterFixtureCleanup = false, Func<string, CancellationToken, Task<FileStream>>? acquireProofLock = null,
-        bool tamperPreparedBaseline = false) =>
+        bool tamperPreparedBaseline = false, ClaudeSchemaProfile profile = ClaudeSchemaProfile.Legacy128) =>
         RunCoreAsync(root, ControlledModel, null, null, output,
             async (release, hash) =>
             {
                 await SaveAsync(release, new { PermitModelStart = true, ManifestSHA256 = matchingRelease ? hash : new string('0', 64) });
                 if (tamperPreparedBaseline)
                     await File.AppendAllTextAsync(System.IO.Path.Combine(root, "checkout", "baseline.txt"), "Controlled baseline tamper.\n", ct);
-            }, ct, failAfterFixtureCleanup, acquireProofLock);
+            }, ct, failAfterFixtureCleanup, acquireProofLock, profile);
 
     private static async Task<int> RunCoreAsync(string root, string model, string? executable, ClaudeBitdeerRoute? route,
         TextWriter output, Func<string, string, Task>? controlledRelease, CancellationToken ct,
-        bool failAfterFixtureCleanup = false, Func<string, CancellationToken, Task<FileStream>>? acquireProofLock = null)
+        bool failAfterFixtureCleanup = false, Func<string, CancellationToken, Task<FileStream>>? acquireProofLock = null,
+        ClaudeSchemaProfile profile = ClaudeSchemaProfile.Legacy128)
     {
         ClaudeFileSchemaCollector? collector = null; StandardCliResult? process = null; ClaudeBridgeExitFacts? bridgeFacts = null;
         IReadOnlyList<ClaudeSchemaFileProof>? files = null;
@@ -66,7 +69,8 @@ internal static class ClaudeFileSchemaQualification
         void ObserveFailure(string observedStage, Exception error) => firstFailure ??= (observedStage, FailureKind(error));
         try
         {
-            await using (var fixture = await ControlledHandoffFileFixture.CreateSchemaAsync(root, model, ct, new QuietOutput()))
+            await using (var fixture = await ControlledHandoffFileFixture.CreateSchemaAsync(root, model, ct, new QuietOutput(),
+                streamingProgress: executable is null && profile == ClaudeSchemaProfile.Streaming4096Semantic128))
             {
                 try
                 {
@@ -95,7 +99,17 @@ internal static class ClaudeFileSchemaQualification
                     var start = launch.StartInfo(); // Inspect only trusted fixed argv; never serialize ProcessStartInfo or its environment.
                     var manifest = new
                     {
-                        SchemaVersion = 1, SyntheticTaskAndDonorSetup = true, Mode = executable is null ? "controlled-authored-schema" : "installed-native-schema-prerequisite",
+                        SchemaVersion = 1, SyntheticTaskAndDonorSetup = true, Mode = Mode(executable is null, profile),
+                        BudgetPolicy = Policy(profile), BudgetLimits = new
+                        {
+                            PhysicalFrames = profile == ClaudeSchemaProfile.Streaming4096Semantic128 ? 4096 : 128,
+                            NonThinkingSemanticFrames = 128, StdoutBytes = options.CaptureByteLimit, StderrBytes = options.CaptureByteLimit,
+                            OwnerTimeoutMilliseconds = (long)options.Timeout.TotalMilliseconds, OuterTimeoutMilliseconds = 180000,
+                            RecordBytes = 262144, DecodeDepth = 16, ShapeDepth = 12, ShapeVisited = 256, UnknownDescriptors = 8,
+                            TelemetryExemption = profile == ClaudeSchemaProfile.Streaming4096Semantic128 ? "closed7-explicit-same-initialized-session-bounded-uuid-one-estimate" : "none",
+                            BlankRecords = profile == ClaudeSchemaProfile.Streaming4096Semantic128 ? "refuse" : "legacy-nonempty-records",
+                            CompleteAccountingRequired = profile == ClaudeSchemaProfile.Streaming4096Semantic128
+                        },
                         ConfiguredModel = model, Provider = executable is null ? "controlled-no-provider" : "Bitdeer",
                         ExecutableSHA256 = await FileHashAsync(start.FileName), Files = manifestFiles,
                         FixtureConfigurationSHA256 = await FileHashAsync(fixture.Configuration),
@@ -145,14 +159,15 @@ internal static class ClaudeFileSchemaQualification
                     await plan.RequireAsync(ct); released = true; stage = "native-owner";
                     using var nativeDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct); nativeDeadline.CancelAfter(TimeSpan.FromMinutes(3));
                     var token = nativeDeadline.Token;
-                    collector = new(options, model, System.IO.Path.Combine(root, "outside-sentinel.txt"), acquireProofLock);
+                    collector = new(options, model, System.IO.Path.Combine(root, "outside-sentinel.txt"), acquireProofLock, profile);
                     var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                     var scope = new ClaudeBridgeScope(launch.Directory, System.IO.Path.GetFileName(launch.Directory), settled.Task);
                     Task<ClaudeBridgeExitFacts>? bridge = null;
                     OwnedStandardCliRun? owner = null;
                     try
                     {
-                        owner = new(launch, new CliFrameConsumer(collector.AcceptAsync, () => collector.Failed, () => collector.Completed), persistRawOutput: false);
+                        owner = new(launch, new CliFrameConsumer(collector.AcceptAsync, () => collector.Failed, () => collector.Completed)
+                        { IncludeEmptyFrames = profile == ClaudeSchemaProfile.Streaming4096Semantic128 }, persistRawOutput: false);
                         bridge = CliBridgeObserver.ObserveAsync(scope, token);
                         // Recheck immediately at the only start boundary, after all other released-input checks.
                         stage = "native-executable-before-start";
@@ -200,7 +215,8 @@ internal static class ClaudeFileSchemaQualification
                     stage = "canonical-and-helper-proof";
                     files = await collector.VerifyAsync(plan, before, after, ct);
                     proofAccepted = process is { Outcome: StandardCliOutcome.Completed, ChildClosed: true, PipesDrained: true } &&
-                        bridgeFacts is { OwnedClosed: true } && cleanupConfirmed && starts && ends && sentinelUnchanged && domainFiles == 0;
+                        bridgeFacts is { OwnedClosed: true } && cleanupConfirmed && starts && ends && sentinelUnchanged && domainFiles == 0 &&
+                        (profile != ClaudeSchemaProfile.Streaming4096Semantic128 || CompleteOriginalStream(collector, process));
                     stage = "fixture-cleanup";
                 }
                 catch (Exception error) { ObserveFailure(stage, error); throw; }
@@ -224,7 +240,9 @@ internal static class ClaudeFileSchemaQualification
                 await SaveAsync(System.IO.Path.Combine(root, "schema-status.json"), new
                 {
                     SchemaVersion = 1, Stage = stage, SyntheticTaskAndDonorSetup = true, Prepared = prepared, Released = released, ManifestSHA256 = manifestHash, RunDirectory = runDirectory,
-                    Mode = executable is null ? "controlled-authored-schema" : "installed-native-schema-prerequisite",
+                    Mode = Mode(executable is null, profile), BudgetPolicy = Policy(profile),
+                    WholeStreamValidated = profile == ClaudeSchemaProfile.Streaming4096Semantic128 && CompleteOriginalStream(collector, process),
+                    StreamAccounting = collector?.Accounting(process),
                     Qualified = qualified, InstalledSchemaPrerequisitePassed = qualified && executable is not null, ProductionNativeMode = false,
                     Failure = collector?.Failure ?? (qualified ? null : "setup-or-closure-unconfirmed"),
                     FirstFailure = firstFailure is { } first ? new { first.Stage, first.Kind } : null,
@@ -240,6 +258,13 @@ internal static class ClaudeFileSchemaQualification
         await output.WriteLineAsync(qualified ? "schema-diagnostic-qualified" : "schema-diagnostic-unconfirmed");
         return qualified ? 0 : 1;
     }
+    private static string Policy(ClaudeSchemaProfile profile) => profile == ClaudeSchemaProfile.Streaming4096Semantic128
+        ? "streaming-physical4096-semantic128-v1" : "legacy-physical128-v1";
+    private static string Mode(bool controlled, ClaudeSchemaProfile profile) => profile == ClaudeSchemaProfile.Streaming4096Semantic128
+        ? controlled ? "controlled-authored-streaming-schema" : "installed-native-streaming-schema-prerequisite"
+        : controlled ? "controlled-authored-schema" : "installed-native-schema-prerequisite";
+    private static bool CompleteOriginalStream(ClaudeFileSchemaCollector? collector, StandardCliResult? original) =>
+        collector?.WholeStreamValidated(original) == true;
     private static async Task AwaitReleaseAsync(string path, string expectedHash, CancellationToken ct)
     {
         using var setup = CancellationTokenSource.CreateLinkedTokenSource(ct); setup.CancelAfter(TimeSpan.FromMinutes(10));

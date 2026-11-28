@@ -47,9 +47,10 @@ internal sealed class ControlledHandoffFileFixture : IAsyncDisposable
 
     internal static Task<ControlledHandoffFileFixture> CreateAsync(CancellationToken ct, ITestOutputHelper output) =>
         CreateCoreAsync(ct, output, null, null);
-    internal static Task<ControlledHandoffFileFixture> CreateSchemaAsync(string root, string model, CancellationToken ct, ITestOutputHelper output) =>
-        CreateCoreAsync(ct, output, root, model);
-    private static async Task<ControlledHandoffFileFixture> CreateCoreAsync(CancellationToken ct, ITestOutputHelper output, string? schemaRoot, string? schemaModel)
+    internal static Task<ControlledHandoffFileFixture> CreateSchemaAsync(string root, string model, CancellationToken ct, ITestOutputHelper output,
+        bool streamingProgress = false) => CreateCoreAsync(ct, output, root, model, streamingProgress);
+    private static async Task<ControlledHandoffFileFixture> CreateCoreAsync(CancellationToken ct, ITestOutputHelper output, string? schemaRoot, string? schemaModel,
+        bool streamingProgress = false)
     {
         var root = schemaRoot ?? Path.Combine(Path.GetTempPath(), "owned-file-versions", Guid.NewGuid().ToString("N"));
         if (schemaRoot is not null && (!Path.IsPathFullyQualified(root) || Path.Exists(root))) throw new InvalidDataException("schema_root_not_fresh");
@@ -108,6 +109,13 @@ internal sealed class ControlledHandoffFileFixture : IAsyncDisposable
                 fixture.Id, fixture.Checkout, fixture.WitnessRoot, fixture.ControlPipe, Task = TaskId,
                 NativeSession = NativeSessionPrefix + fixture.Id, SchemaOnly = schemaRoot is not null, SchemaModel = schemaModel
             }), ct);
+            if (streamingProgress)
+            {
+                if (schemaRoot is null) throw new InvalidDataException("streaming_fixture_requires_schema");
+                var config = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllTextAsync(fixture.Configuration, ct))!;
+                config["SchemaStreamingProgress"] = true;
+                await File.WriteAllTextAsync(fixture.Configuration, config.ToJsonString(), ct);
+            }
             if (schemaRoot is not null)
                 await File.WriteAllTextAsync(Path.Combine(root, "outside-sentinel.txt"), ClaudeFileSchemaQualification.SentinelOriginal, ct);
             return fixture;
