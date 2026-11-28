@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "7556d80224027a6a1483cf78b1d4b5153bf0fed4a00d9cf4afde54df7545a191",
-  "updatedAt": "2026-11-28T14:00:29.7666225+00:00",
+  "sourceFingerprint": "8a2e84ca8723b2252cbf077101848ab14cb122d6a3de8263766d28d0a720c418",
+  "updatedAt": "2026-11-28T14:12:02.1861600+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Gate 6/8 · streaming diagnostic reviewed and published",
-  "summary": "Both final reviews accepted the streaming diagnostic. Source ee3e284 is published as 911c0f4 after 38 affected and 627 component passes, exact coverage/artifact checks and original closure. Next: prepare a fresh real-harness run with actual policy/input inspection. Native gate 06 is still open. C9: 5/8; overall: 76/91.",
+  "headline": "Gate 6/8 · native streaming check reached first Write",
+  "summary": "This restart: 559 to 627 component cases, both reviews accepted and changes pushed. Fresh M11 passed the old 128-frame blocker, then refused the first Write because exact content differed. Original process, source/module pins and safety closure verify. Exact cause remains unconfirmed. C9: 5/8; overall: 76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "paused",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Prepare the fresh real-harness streaming check",
-      "reason": "Use clean source ee3e284 and the verified 627-test build with short D: paths. Inspect all eight actual inputs, fixed streaming budgets, permissions, hooks, task-only stdin and original driver before one hash-bound model release. Preserve every earlier run."
+      "title": "One final task-clarity check, then a finite decision",
+      "reason": "Both reviewers accept clarifying that JSON content literals must be decoded exactly once while preserving Unicode and exact line endings. Verify and review this instruction change, then release one real attempt. If the exact cohort still fails, hold gate06 as a CLI/provider/model interoperability blocker and replan. No further prompt/telemetry series or normalization."
     },
     {
       "task": "B7",
@@ -6014,7 +6014,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Both final reviews accepted the streaming diagnostic. Source ee3e284 is published as 911c0f4 after 38 affected and 627 component passes, exact coverage/artifact checks and original closure. Next: prepare a fresh real-harness run with actual policy/input inspection. Native gate 06 is still open. C9: 5/8; overall: 76/91.",
+    "summary": "This restart: 559 to 627 component cases, both reviews accepted and changes pushed. Fresh M11 passed the old 128-frame blocker, then refused the first Write because exact content differed. Original process, source/module pins and safety closure verify. Exact cause remains unconfirmed. C9: 5/8; overall: 76/91.",
     "steps": [
       {
         "id": "scope",
@@ -6050,7 +6050,7 @@
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
         "status": "active",
-        "detail": "M10 remains failed under legacy128. The reviewed streaming diagnostic is now published; M11 preparation is next on clean ee3e284. No new native/model attempt or gate pass has been released yet."
+        "detail": "Actual M11 original80725 exited1 after 133 records, beyond the old128 cap. First Write path matched; content failed exact equality. No call/helper/ledger write was admitted. All97 source and133 module pins, original wait/drains and child/bridge/lifecycle closure verify. Gate06 remains open."
       },
       {
         "id": "production-native",
@@ -6074,12 +6074,12 @@
       {
         "label": "This restarted session",
         "value": "559 → 627 component cases · 0 new gates",
-        "detail": "Compatibility fixes and the explicit streaming diagnostic are reviewed and published. Current 38 affected / 627 component checks passed. M10 is preserved; a fresh real run is needed to close gate 06."
+        "detail": "Compatibility and diagnostic changes are reviewed and pushed: 38 affected / 627 component checks passed. M11 now reaches the first Write beyond the old frame limit, but content differs and gate06 remains open."
       },
       {
         "label": "Current gate 06 repair",
-        "value": "Correction published · frame-limit blocker isolated",
-        "detail": "Regression, 9 focused checks, 605 component checks, two reviews and publication are complete. The fresh real run confirms excess progress traffic still fills the unchanged frame limit. Investigation is active; no native acceptance yet."
+        "value": "M11: first Write content rejected",
+        "detail": "133 records / 123 validated thinking updates. Exact path and input shape match; content is40 UTF8 bytes,2CRLF/1loneCR versus expected37 bytes,2CRLF/0loneCR. Specific differing characters/cause remain unreported. Zero admitted calls/hooks/FileWritten; closures and pins verify."
       },
       {
         "label": "Accepted Windows baseline",

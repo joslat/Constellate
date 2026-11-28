@@ -25,11 +25,16 @@ limit, with121retained thinking updates and0filecalls/hooks. No documented produ
 control was found; no consumer filtering/coalescing/resequencing was used. The new mode still
 requires the complete real joint proof before gate06 can pass. Controlled results are not native.
 
-C9 remains **5/8**, overall **76/91**. Prepare freshM11 on clean ee3e284/current627build/shortD
-TEMP/TMP and inspect exact new policy plus8privateinputs/ACLs/EXEC/task-only/bridge/pins before
-Root grants one atomic hash-bound start. No M11/model/full qualification has run yet. Normal
-HandoffProtocol thinking-progress support remains gate07 work after06 passes; clean qualification/
-gate08, UI/human/current other-platform/release stay open. Original/mainba6d225 remains clean.
+C9 remains **5/8**, overall **76/91**. FreshM11 original80725 ended1:133records,123validated
+thinking updates; first Write133 rejected on exact content equality. Path matches; expected37UTF8
+bytes versus measured40,2CRLF/1loneCR. No call/helper/ledger write was admitted. All97source/133module
+pins, original wait/drains and child/bridge/lifecycle closure verify; exact cause is unconfirmed.
+Both independent reviewers accept ONE final task-clarity amendment (decode shown JSON literals
+once, preserve Unicode/exact line endings), affected verification, review and one separate actual
+release. This is a guidance hypothesis, not an established repair. If that run cannot complete
+the exact cohort, hold06 as a pinned CLI/provider/model interoperability blocker and replan;
+no further prompt/telemetry series or normalization. Gate07 production, gate08 qualification,
+UI/human/current other-platform/release remain open. Original/mainba6d225 remains clean.
 [Current commands and evidence](reviews/2026-11-28-c9-resume.md).
 [Accepted streaming diagnostic decision](reviews/2026-11-28-c9-streaming-schema-boundary.md).
 ## Resumed by owner on 28 November 2026
