@@ -4,6 +4,20 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 [the build plan](design/build-plan.md). This tracker records evidence and current work; it does
 not approve contracts or change product scope.
 
+
+## Current diagnostic checkpoint on 28 November 2026
+
+Source76e30f3 /integration4167048 is accepted:26task-focused,31journal-focused and590full
+recorder cases, exact coverage/artifact bindings, both final reviews without required findings.
+Source is clean. Main ba6d225 and the original checkout remain untouched. Coordinator protocol
+line endings follow LF policy with exact reviewed Git blobs/normalized source; compiled CRLF
+source remains preserved in c16.
+
+C9 remains5/8, overall76/91. M6 exact-task refusal and M5 input difference remain unknown.
+Original61334 still failed588/1 on receipt publication; late matching receipt is not confirmed
+success and the later instrumented590pass does not explain/fix that cause. All originals and
+the22-file timestamp/hash-preserved fixture remain. Publish this checkpoint before a separately
+inspected fresh native case; no guard/deadline/profile/fallback or release acceptance change.
 ## Resumed by owner on 28 November 2026
 
 The owner explicitly asked to continue. The26November pause/stop sections below are historical.
@@ -24,6 +38,11 @@ without required findings. Publish this checkpoint, then separately inspect/rele
 case. Gates 7/8 and broader release acceptance remain waiting.
 The published checkpoint is 8c1521b. Subsequent actual M6 /32395 exited1 at frame2 TaskMismatch
 before file work. All closure/pin/sentinel protections verify; exact differing task remains unknown.
+Current component gate is held: task diagnostics pass26focused, but original61334 failed588/589
+on receipt-publication timeout while recording raw frame3. A matching receipt appeared~827ms
+after refusal; publication subphase remains unknown. Exact fixture/failed run are preserved.
+Both reviewers accept one-file test-only existing-observer localization; source is being prepared
+for31focused checks. No production deadline/profile change, unchanged full retry or native run.
 Independent task/stdin audit found no concrete wiring defect. Both reviewers accept bounded
 task-difference metadata; tests-only work precedes RED/implementation/verification. No unchanged retry.
 ## Historical 26 November pause after the completed diagnostic change
