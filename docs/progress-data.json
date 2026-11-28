@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "f7953fd8afa80b67b94101964e623998913f56417c7b45509456afec347227c2",
-  "updatedAt": "2026-11-28T08:47:13.0758711+00:00",
+  "sourceFingerprint": "a30bac17b3f15b8105b013413f6ecf3c9e9d993a2790309d2e3cbd76115976bb",
+  "updatedAt": "2026-11-28T09:03:22.9599939+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Gate 6/8 · diagnostic accepted: 28 focused + 576 component passes",
-  "summary": "Bounded input-mismatch diagnostics are verified and accepted by both final reviews. All 28 focused and 576 full recorder cases pass; exact prior/new coverage and artifact hashes match. Source dc52c43 is integrated as bbcfc18. M5 specific mismatch remains unconfirmed. Next: a fresh inspected native case. Package 5/8; overall 76/91.",
+  "headline": "Gate 6/8 · task-handoff diagnostics entering tests first",
+  "summary": "M6 exact-task refusal is preserved. Independent audit found no concrete task/stdin wiring defect; the emitted differing string was not retained. Both scope reviews accept minimal 512-unit length/prefix/suffix diagnostics with no characters or acceptance change. New regressions come first. Accepted code remains dc52c43 / 28 focused / 576 component passes, both final reviews. Package 5/8; overall 76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "paused",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Prepare one fresh real native schema case",
-      "reason": "Reviewed dc52c43 / integration bbcfc18 passes 28 focused and 576 component cases with both final reviews. Preserve every failure. Publish, verify fresh short-path non-elevated prerequisites and exact CLI/source/module pins, inspect the actual manifest, then separately release one native case. Do not infer M5 cause or relax guards."
+      "title": "Prove bounded task-difference observability with regressions",
+      "reason": "Both scope reviews accept fixed UTF16 lengths and disjoint prefix/suffix counts at the unchanged exact-task failure only. Freeze 13 new authored cases plus 13 existing controls, run meaningful RED, then bounded implementation and affected/component checks with both final reviews. No task text/hash, prompt/model change or new native release."
     },
     {
       "task": "B7",
@@ -1659,6 +1659,14 @@
     }
   ],
   "activity": [
+    {
+      "title": "M6 task mismatch refused before file capture",
+      "detail": "Original32395 terminal1, real GLM-5.3 /2frames, ReadProtocol.TaskMismatch. New file-input diagnostics correctly remain null before their guard. All94source/133module pins stable, joins/lifecycle/bridge/sentinel/Domain0 verify. Failure preserved; read-only source/launch audit active. Gate6 remains open."
+    },
+    {
+      "title": "Fresh native M6 manifest inspected and released once",
+      "detail": "dc52c43 / published 8c1521b. Normal-shell prerequisites passed; actual eight private inputs, EXEC hooks, production bridge, permissions, source/modules and driver identity verified. One release for 7150CD98...; original 32395 is active. This is authorization, not an assumed successful model/native result."
+    },
     {
       "title": "Diagnostic increment accepted after 576 recorder passes",
       "detail": "dc52c43 / bbcfc18: 28 focused + 576 component cases, exact prior 559 plus new 17, both final reviews accepted. RED and all native failures retained. Gate 6 awaits a fresh inspected real run; 5/8 package, 76/91 overall."
@@ -5988,7 +5996,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "The diagnostic increment is accepted after meaningful RED, 28 focused/576 component passes and both final reviews. Gate 6 remains open: publish this checkpoint, then inspect and release one fresh real native case. Equality, normal profile, deadlines and authority stay unchanged.",
+    "summary": "M6 failed before file work; no concrete launch/protocol wiring defect was found. A three-file privacy-safe task-difference diagnostic scope is accepted. Tests-only authoring precedes meaningful RED, implementation and full verification. No unchanged native retry.",
     "steps": [
       {
         "id": "scope",
@@ -6024,7 +6032,7 @@
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
         "status": "active",
-        "detail": "M5 / 68667 exited 1: first real Write refused on exact input, no calls/hooks admitted. Specific difference unknown. Safe diagnostics now accepted: 28 focused/576 component cases and both final reviews. Fresh native effectiveness remains required; no passing gate yet."
+        "detail": "M6 /32395 terminal1: real GLM-5.3, 2 frames, TaskMismatch before files. Source/stdin binding audit found no concrete defect; discarded argument unknown. Both reviewers accept bounded task-difference metadata. Tests-only work active; no next native run or gate pass."
       },
       {
         "id": "production-native",

@@ -22,6 +22,10 @@ The bounded diagnostic increment is now accepted: source dc52c43 / integration b
 focused and 576/576 full recorder cases, exact prior/new coverage, both independent final reviews
 without required findings. Publish this checkpoint, then separately inspect/release a fresh native
 case. Gates 7/8 and broader release acceptance remain waiting.
+The published checkpoint is 8c1521b. Subsequent actual M6 /32395 exited1 at frame2 TaskMismatch
+before file work. All closure/pin/sentinel protections verify; exact differing task remains unknown.
+Independent task/stdin audit found no concrete wiring defect. Both reviewers accept bounded
+task-difference metadata; tests-only work precedes RED/implementation/verification. No unchanged retry.
 ## Historical 26 November pause after the completed diagnostic change
 
 The user directed: finish this change, verification and fixes, then stop and save the state,
