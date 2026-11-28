@@ -7,45 +7,31 @@ not approve contracts or change product scope.
 
 ## Current diagnostic checkpoint on 28 November 2026
 
-Latest accepted source `f3866ba` is integrated and published as `b38f492` on the private development
-branch, directly verified. The schema-only launcher now requests documented thinking-parameter
-omission instead of forcing a disabled-thinking body. Normal modes/settings/defaults,128cap,
-permissions, timers, before-write/seal binding and authority remain unchanged.
+Accepted source `ee3e284`, integrated/published as `911c0f4`, adds only the explicit bounded
+streaming-schema diagnostic in six Hooks-test-infrastructure files. Both final independent
+reviews accept without required findings.38affected and627full cases pass: exact605prior+22new
+across219methods,97source/133modules/21retained copies and original waits/drains verify.
 
-Evidence: genuine RED1expected/8controls, GREEN9/9, full605/605 on the same build, both final
-reviews accepted. Exact605case identities/211methods,96source/133modules/21copies and original
-waits/drains verify. Prior SDK/fixture increments and all original failures remain preserved.
-The5earlier semantic fixture budget amendments are unchanged; receipt-delay causes stay unknown.
+The new opt-in policy is4096physical/128semantic with complete original-record accounting and
+closed7-key/same-session telemetry validation. It explicitly amends diagnostic budgets; legacy128
+and ordinary production defaults remain unchanged. Existing1MiB-per-stream, record/depth/node,
+owner120s/outer180s and privacy/authority bounds remain. Authored same-run proof retains226frames
+(200thinking updates/26semantic), all4calls/6hooks/3fileproofs, outside denial, sentinel/Domain0
+and complete EOF/fixture/child/pipe/bridge/lifecycle closure. Pinned default-serializer evidence
+bounds Frames JSON below24MiB successful/32MiB refused, not process RSS.
 
-Minimal direct inference on the same Bitdeer/GLM route returned400 with optional thinkingdisabled,
-then200 when that property was omitted. It used64thinkingtokens and stopped atmax_tokens. This
-supports the request-compatibility correction; it does not establish a textual OK answer, universal
-cause, force-off behavior or M7 repair. The separate helper-only PowerShell variable collision
-was reproduced/fixed on authored JSON, without retaining provider response text.
+M10 and all earlier failures are preserved. M10's first refusal129 is the original128physical
+limit, with121retained thinking updates and0filecalls/hooks. No documented producer suppression
+control was found; no consumer filtering/coalescing/resequencing was used. The new mode still
+requires the complete real joint proof before gate06 can pass. Controlled results are not native.
 
-C9 remains **5/8**, overall **76/91**. M10 original67898 failed at boundary129 before decode;
-128retained frames include121thinking-token updates. No file calls/hooks,0unknownfields; all
-owned closure, sentinel/Domain0 and96source/133module checks pass. M7's cap mechanism recurred;
-M10's native HTTP status and exact wire request remain unreported. The128guard worked as designed.
-
-Read-only research found no supported documented producer switch suppressing these progress
-messages. The SDK documents their emission even for redacted thinking. Undocumented binary
-coalescers also affect content deltas and are not selected. No unchanged retry/cap integer bump/
-consumer filtering/resequencing is released.
-
-Both independent scope reviews accept a separately named opt-in streaming-schema mode:
-preserve the legacy128physical mode; validate/account/retain every actual ordinal in the new
-mode with independent finite physical/semantic/byte/time bounds and the same complete4-operation
-read/helper/snapshot/denial/closure proof. This explicitly amends the qualification budget; it
-does not claim the old physical invariant remains unchanged. Root now releases only prospective tests and minimum callable seams for a meaningful old128
-behavioral RED; the new native entry is unavailable. Implementation follows Root RED verification.
-No model grant follows scope acceptance. Normal-production HandoffProtocol currently
-rejects thinking_tokens; reserve that bounded compatibility work for gate07 after06 passes.
-Production capture/gate07, clean qualification/gate08, UI/human, current other-platform and
-release obligations remain open. Mainba6d225 is clean and all original failures are preserved.
-[Commands and current evidence](reviews/2026-11-28-c9-resume.md).
-[Accepted streaming diagnostic scope](reviews/2026-11-28-c9-streaming-schema-boundary.md).
-
+C9 remains **5/8**, overall **76/91**. Prepare freshM11 on clean ee3e284/current627build/shortD
+TEMP/TMP and inspect exact new policy plus8privateinputs/ACLs/EXEC/task-only/bridge/pins before
+Root grants one atomic hash-bound start. No M11/model/full qualification has run yet. Normal
+HandoffProtocol thinking-progress support remains gate07 work after06 passes; clean qualification/
+gate08, UI/human/current other-platform/release stay open. Original/mainba6d225 remains clean.
+[Current commands and evidence](reviews/2026-11-28-c9-resume.md).
+[Accepted streaming diagnostic decision](reviews/2026-11-28-c9-streaming-schema-boundary.md).
 ## Resumed by owner on 28 November 2026
 
 The owner explicitly asked to continue. The26November pause/stop sections below are historical.

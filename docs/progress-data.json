@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "678f33bc760c11202c0ddc5ea2b97dc93b9be34361144b082b68b6efedae4282",
-  "updatedAt": "2026-11-28T13:10:20.6544437+00:00",
+  "sourceFingerprint": "7556d80224027a6a1483cf78b1d4b5153bf0fed4a00d9cf4afde54df7545a191",
+  "updatedAt": "2026-11-28T14:00:29.7666225+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Gate 6/8 · streaming diagnostic approved for regression staging",
-  "summary": "Both scope reviews accepted a separate bounded streaming diagnostic. The next work is test-first: prove the old 128-frame behavior fails the new scenario, then implement the reviewed mode. No new mode, native run or gate has passed. Current accepted component suite: 605 cases. C9: 5/8; overall: 76/91.",
+  "headline": "Gate 6/8 · streaming diagnostic reviewed and published",
+  "summary": "Both final reviews accepted the streaming diagnostic. Source ee3e284 is published as 911c0f4 after 38 affected and 627 component passes, exact coverage/artifact checks and original closure. Next: prepare a fresh real-harness run with actual policy/input inspection. Native gate 06 is still open. C9: 5/8; overall: 76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "paused",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Stage and verify the streaming-mode regression",
-      "reason": "Only tests and minimum callable seams are authorized first. Legacy 128-frame admission remains in place and the new native entry stays unavailable. Root must verify the behavioral RED before implementation; affected/full tests and both final reviews follow."
+      "title": "Prepare the fresh real-harness streaming check",
+      "reason": "Use clean source ee3e284 and the verified 627-test build with short D: paths. Inspect all eight actual inputs, fixed streaming budgets, permissions, hooks, task-only stdin and original driver before one hash-bound model release. Preserve every earlier run."
     },
     {
       "task": "B7",
@@ -6014,7 +6014,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Both scope reviews accepted a separate bounded streaming diagnostic. The next work is test-first: prove the old 128-frame behavior fails the new scenario, then implement the reviewed mode. No new mode, native run or gate has passed. Current accepted component suite: 605 cases. C9: 5/8; overall: 76/91.",
+    "summary": "Both final reviews accepted the streaming diagnostic. Source ee3e284 is published as 911c0f4 after 38 affected and 627 component passes, exact coverage/artifact checks and original closure. Next: prepare a fresh real-harness run with actual policy/input inspection. Native gate 06 is still open. C9: 5/8; overall: 76/91.",
     "steps": [
       {
         "id": "scope",
@@ -6038,19 +6038,19 @@
         "id": "diagnostic",
         "title": "Verify the safe schema diagnostic",
         "status": "done",
-        "detail": "Latest schema-only correction: one expected regression failure, eight passing controls, then 9 focused and 605 component passes. Both final reviews accepted. All 96 source, 133 module and 21 retained-copy hashes match. Defaults, caps, timers, permissions and authority remain intact."
+        "detail": "Accepted source ee3e284: 38 affected and 627 full component cases, exact 605 prior + 22 new, both final reviews. Explicit streaming policy, complete accounting and resource proof verified. Legacy/default behavior and production authority remain isolated."
       },
       {
         "id": "checkpoint",
         "title": "Commit and push the reviewed checkpoint",
         "status": "done",
-        "detail": "Reviewed source f3866ba is integrated and pushed as b38f492; the remote and both Git blobs are verified. Pending documentation and all failed evidence were preserved. Original checkout and main remain at ba6d225."
+        "detail": "Source ee3e284 is integrated and pushed as 911c0f4; all six Git blobs and the remote are verified. Five pending documents and all original evidence were preserved. Main and the original checkout stay at ba6d225."
       },
       {
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
         "status": "active",
-        "detail": "M10 / original 67898 failed at boundary 129 before decode. Of 128 retained frames, 121 were thinking-token updates; no unknown fields, file calls or hooks. All original closure, 96 source and 133 module checks passed. The rejected frame type is not reported. Gate remains open."
+        "detail": "M10 remains failed under legacy128. The reviewed streaming diagnostic is now published; M11 preparation is next on clean ee3e284. No new native/model attempt or gate pass has been released yet."
       },
       {
         "id": "production-native",
@@ -6067,9 +6067,14 @@
     ],
     "evidence": [
       {
+        "label": "Streaming diagnostic candidate",
+        "value": "38/38 affected · 627/627 component",
+        "detail": "Both final reviews accept the explicit policy and 38/627 evidence. Authored joint proof has 226 contiguous frames, full file/helper/denial evidence and complete EOF. This is controlled evidence; native acceptance is next."
+      },
+      {
         "label": "This restarted session",
-        "value": "559 → 605 component cases · 0 new gates",
-        "detail": "Compatibility fixes, 9 focused checks, 605 component passes, both reviews and publication are complete. M10 reached the frame limit before file calls. Gate 06 remains open; gates 07 and 08 have not started."
+        "value": "559 → 627 component cases · 0 new gates",
+        "detail": "Compatibility fixes and the explicit streaming diagnostic are reviewed and published. Current 38 affected / 627 component checks passed. M10 is preserved; a fresh real run is needed to close gate 06."
       },
       {
         "label": "Current gate 06 repair",
@@ -6093,8 +6098,8 @@
       },
       {
         "label": "Recorder component",
-        "value": "605 passed · both final reviews accepted",
-        "detail": "Source f3866ba: 9 focused checks and 605 full component cases passed across 211 methods. Exact coverage, 96 source files, 133 modules, 21 retained copies and both final reviews verify. Earlier failures and fixture-budget disclosures remain preserved."
+        "value": "627 passed · both final reviews accepted",
+        "detail": "Source ee3e284: exact 605 prior + 22 new cases across 219 methods. All 97 source inputs, 133 modules, 21 retained copies and original closure verify. No current full solution, native, performance or release claim."
       },
       {
         "label": "Actual native capture",

@@ -91,3 +91,29 @@ This is a material diagnostic budget amendment requiring Root's recorded authori
 Gate06 only passes on the full real joint schema/helper/denial/closure proof under the expressly reported new policy. It does not qualify ordinary production attachment or broaden normal defaults. The current production ClaudeHandoffProtocol treats system records as init-only and does not accept thinking_tokens; record that as future gate07 compatibility work. DO NOT implement it before06 passes.
 
 If4096 physical,128 semantic,1MiB, existing deadlines or any schema/proof/privacy/closure gate fails, preserve the exact failure and stop for evidence-based replanning. Never silently raise a cap, suppress telemetry, split evidence then call it joint, change a configured model/account or relabel an incomplete run passed.
+
+## Implementation release after the authored RED
+
+Root original91486 completed build0/test1 with22cases:10controls pass and12fail. The matching
+joint fixture's safe trace proves the original128physical guard refuses ordinal129 before file
+calls, with owned child/pipes/bridge/lifecycle closed. Originalsource97/module133 pins are stable;
+TRX851F79340C8FAB40910E778CA7BA8A2EC4A902B825F84CC80EDA69BBB098F244 and safe joint metadata
+are retained in root-streaming-schema-red-02. The earlier prestart metadata mismatch and actual
+build-only namespace failure remain preserved and do not count as behavioral RED.
+
+After that evidence Root releases the reviewed six-file implementation and the specified test
+expectation correction. Require FixtureCleanupConfirmed only for the successful matching case;
+the intentionally rejected release retains no-native-start/no-bridge/mismatch assertions and
+truthful unconfirmed failure metadata. No operational cleanup change is justified by that test.
+This does not accept implementation or authorize native/model execution. Affected/full checks,
+pinned resource evidence, both final reviews and actual-input one-shot release remain required.
+## Final controlled implementation acceptance and publication
+
+Both independent final correctness and design/privacy reviews accept sourceee3e284, integrated
+and pushed as911c0f4, without required findings. All six reviewed/tested Git blobs match.
+Actual38affected/full627 cases and exact605+22 identity union/219methods,97source/133modules/
+21copies, original process/drain closure,226-frame joint proof and pinned serializer resource
+bounds verify. Earlier failures and the explicit budget-amendment rationale remain preserved.
+This acceptance does not prove actual installed-native/model success, gate06, productiongate07,
+wholeC9, UI, portability, historical timing-cause resolution or release acceptance. FreshM11
+requires separate actual policy/input inspection and one hash-bound release after preparation.
