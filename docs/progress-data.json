@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "8a2e84ca8723b2252cbf077101848ab14cb122d6a3de8263766d28d0a720c418",
-  "updatedAt": "2026-11-28T14:12:02.1861600+00:00",
+  "sourceFingerprint": "a8bd6c146839b04dbf54b243607fce3d5024ae41a47ffe01a27367f834c17a62",
+  "updatedAt": "2026-11-28T14:25:33.5680513+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Gate 6/8 · native streaming check reached first Write",
-  "summary": "This restart: 559 to 627 component cases, both reviews accepted and changes pushed. Fresh M11 passed the old 128-frame blocker, then refused the first Write because exact content differed. Original process, source/module pins and safety closure verify. Exact cause remains unconfirmed. C9: 5/8; overall: 76/91.",
+  "headline": "Gate 6/8 · final task clarification published",
+  "summary": "This restart: 559 to 627 component cases. Final task clarification source0ed5142 is published as2cc22ca after38 affected passes and both final reviews. M11 passed the old frame blocker but rejected first-Write content. One final fresh real attempt is being prepared; no new gate yet. C9: 5/8; overall: 76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "paused",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "One final task-clarity check, then a finite decision",
-      "reason": "Both reviewers accept clarifying that JSON content literals must be decoded exactly once while preserving Unicode and exact line endings. Verify and review this instruction change, then release one real attempt. If the exact cohort still fails, hold gate06 as a CLI/provider/model interoperability blocker and replan. No further prompt/telemetry series or normalization."
+      "title": "Inspect and release the single final real-harness check",
+      "reason": "Prepare M12 on clean0ed5142/current38-test build and short D: paths. Inspect exact8privateinputs/policy/permissions/hooks/task-only/owner/source/module pins before atomic release. If the complete cohort still fails, preserve it and report a finite interoperability blocker/replan; no prompt/telemetry series or normalization."
     },
     {
       "task": "B7",
@@ -6014,7 +6014,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "This restart: 559 to 627 component cases, both reviews accepted and changes pushed. Fresh M11 passed the old 128-frame blocker, then refused the first Write because exact content differed. Original process, source/module pins and safety closure verify. Exact cause remains unconfirmed. C9: 5/8; overall: 76/91.",
+    "summary": "This restart: 559 to 627 component cases. Final task clarification source0ed5142 is published as2cc22ca after38 affected passes and both final reviews. M11 passed the old frame blocker but rejected first-Write content. One final fresh real attempt is being prepared; no new gate yet. C9: 5/8; overall: 76/91.",
     "steps": [
       {
         "id": "scope",
@@ -6038,13 +6038,13 @@
         "id": "diagnostic",
         "title": "Verify the safe schema diagnostic",
         "status": "done",
-        "detail": "Accepted source ee3e284: 38 affected and 627 full component cases, exact 605 prior + 22 new, both final reviews. Explicit streaming policy, complete accounting and resource proof verified. Legacy/default behavior and production authority remain isolated."
+        "detail": "Streaming baseline ee3e284:627full/38affected accepted. Final five-sentence task clarification0ed5142:38affected, exact unchanged627case inventory, both reviews; full627 was not rerun. No expected literals/guards/production changes."
       },
       {
         "id": "checkpoint",
         "title": "Commit and push the reviewed checkpoint",
         "status": "done",
-        "detail": "Source ee3e284 is integrated and pushed as 911c0f4; all six Git blobs and the remote are verified. Five pending documents and all original evidence were preserved. Main and the original checkout stay at ba6d225."
+        "detail": "Task clarification source0ed5142 is integrated and pushed as2cc22ca; both Git blobs and direct remote verified. Three pending docs preserved across integration. Original/mainba6d225 clean."
       },
       {
         "id": "installed-schema",
@@ -6066,6 +6066,11 @@
       }
     ],
     "evidence": [
+      {
+        "label": "Final task-clarity check",
+        "value": "38/38 affected · 0 added test cases",
+        "detail": "Source0ed5142/integration2cc22ca published after38/38 and both final reviews, no required findings. Exact16methods/97source/133modules/21copies and original closure verify. No cases added; full627 baseline remains ee3e284. Model compliance awaits the one final native attempt."
+      },
       {
         "label": "Streaming diagnostic candidate",
         "value": "38/38 affected · 627/627 component",

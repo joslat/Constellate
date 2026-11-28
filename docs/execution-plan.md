@@ -6,6 +6,10 @@ not approve contracts or change product scope.
 
 
 ## Current diagnostic checkpoint on 28 November 2026
+Final task clarification source `0ed5142`, integrated/pushed as `2cc22ca`, is accepted by both
+final reviews after38affected passes. Only five guidance sentences and one existing fact changed;
+exact literals/four calls/guards stay.627full is the accepted ee3e284 baseline, not rerun here.
+M12 preparation on clean0ed5142/current38build is next; actual-input inspection/release is separate.
 
 Accepted source `ee3e284`, integrated/published as `911c0f4`, adds only the explicit bounded
 streaming-schema diagnostic in six Hooks-test-infrastructure files. Both final independent
@@ -29,11 +33,12 @@ C9 remains **5/8**, overall **76/91**. FreshM11 original80725 ended1:133records,
 thinking updates; first Write133 rejected on exact content equality. Path matches; expected37UTF8
 bytes versus measured40,2CRLF/1loneCR. No call/helper/ledger write was admitted. All97source/133module
 pins, original wait/drains and child/bridge/lifecycle closure verify; exact cause is unconfirmed.
-Both independent reviewers accept ONE final task-clarity amendment (decode shown JSON literals
-once, preserve Unicode/exact line endings), affected verification, review and one separate actual
-release. This is a guidance hypothesis, not an established repair. If that run cannot complete
-the exact cohort, hold06 as a pinned CLI/provider/model interoperability blocker and replan;
-no further prompt/telemetry series or normalization. Gate07 production, gate08 qualification,
+Both final reviews now accept the bounded task-clarity amendment and affected38 evidence.
+After inspecting fresh M12 actual inputs, Root may release ONE final real attempt. This remains
+a guidance hypothesis, not an established M11 repair. If the exact cohort still fails, hold06
+as a pinned CLI/provider/model interoperability blocker and present a finite replan; no further
+prompt/telemetry series or normalization.
+Gate07 production, gate08 qualification,
 UI/human/current other-platform/release remain open. Original/mainba6d225 remains clean.
 [Current commands and evidence](reviews/2026-11-28-c9-resume.md).
 [Accepted streaming diagnostic decision](reviews/2026-11-28-c9-streaming-schema-boundary.md).
