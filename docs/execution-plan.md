@@ -7,22 +7,30 @@ not approve contracts or change product scope.
 
 ## Current diagnostic checkpoint on 28 November 2026
 
-The schema-only producer request is accepted at source `6d9a4ee`, integration `80208c9`:
-9/9 focused and 590/590 full recorder cases, exact prior coverage, immutable artifacts and both
-final independent reviews without required findings. The regression first failed at its new
-missing-control assertion, with eight controls passing. Ordinary harness settings stay unchanged.
-The exact nonsecret thinking-disabled request is sealed with the existing prepared input manifest.
+The schema-only producer request is accepted: source `6d9a4ee`, integration `80208c9`, published
+checkpoint `186b809`. The meaningful regression first failed once with eight controls passing;
+then 9/9 focused and 590/590 full recorder cases passed. Both independent final reviews accept
+without required findings. Exact prior coverage and source/module/copy/process evidence verify.
+Ordinary defaults and all caps, permissions, timeouts, route/model/effort and authority remain.
 
-C9 remains **5/8**, overall **76/91**. Actual CLI/provider honoring is unproven. Latest real M7
-/33824 failed at the unchanged128-frame boundary;121retained frames were thinking telemetry.
-Rejected129 was not decoded, so its type is unreported. Runtime/bridge/lifecycle/sentinel/Domain0
-and all pins verify. Next: publish the reviewed checkpoint, then one separately inspected fresh
-native case. No cap, filter, permission, route/model/effort, timeout/default or authority change.
+C9 remains **5/8**, overall **76/91**. The subsequent real M8 /55502 closed1 at frame2 with
+Shape/UnsupportedSchema:18rejected/unrecognized metadata properties, first8hashed descriptors
+retained,0calls/hooks. Native-reported model matched the configured route; that is not proof
+of server inference success or request honoring. Child/streams/bridge/lifecycle/owner joins,
+sentinel/Domain0 and95source/133module pins verify. Fixture cleanup's positive flag remains
+unconfirmed, not a diagnosed defect. No unchanged retry or full qualification is selected.
 
-M6 task and M5 input differences remain unknown. Original61334 remains588/1 on receipt
-publication; a late receipt and later passes do not explain/fix it. All originals and its22-file
-preserved fixture remain. Main/original C stay qualified `ba6d225` and untouched. Production
-native and clean qualification remain later gates. [Current evidence](reviews/2026-11-28-c9-resume.md).
+Read-only source/primary-SDK analysis is active. The first8descriptors match public SDK fields
+and types; that identifies a metadata compatibility gap but does not explain the10unretained
+properties or establish a healthy/API-error-free reply. Evaluate bounded current SDK envelope
+compatibility together with explicit fail-closed provider-error observations. No new source
+implementation or M9 release is admitted yet. A bounded three-file scope now has tests-only admission before meaningful RED, focused/full605 and both final reviews. Earlier M7 frame-budget failure and M6/M5 differences stay
+preserved; effective thinking-request honoring remains unproven.
+
+Original61334 remains588/1 on receipt publication, internal cause unknown. Late receipt/later
+passes do not fix or reproduce it. All originals and its22-file preserved fixture remain.
+Main/original C stay qualified `ba6d225` and untouched. Production native, clean qualification,
+UI/human/other-platform/release gates remain open. [Evidence](reviews/2026-11-28-c9-resume.md).
 ## Resumed by owner on 28 November 2026
 
 The owner explicitly asked to continue. The26November pause/stop sections below are historical.
