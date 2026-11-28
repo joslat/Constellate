@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "0c0b0b2c07649a87cbbb7e8bc9acaf00c8c3ec965a49074cd283152a72dbc5bf",
-  "updatedAt": "2026-11-28T22:44:14.9739031+00:00",
+  "sourceFingerprint": "5269cd6016ac147ec01903ba3cc9d2172a1f22a09b0e1e281018e9b28dc0562e",
+  "updatedAt": "2026-11-28T22:54:41.2849666+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "C9 gate 06: explicit approval needed for the prepared model grant",
-  "summary": "C9 remains 5/8; overall progress is 76/91. The actual M14 private manifest passed inspection and preparation is live. Automatic approval review rejected publishing the model permission file because it requires explicit approval for this specific new run and potential external transfer. No grant was published. Approval has been requested; the original bounded wait continues. M13 remains preserved and failed.",
+  "headline": "C9 gate 06: fresh model approval required; M14 closed",
+  "summary": "C9 remains 5/8; overall progress is 76/91. M14 expired without release or model start after automatic approval review blocked the grant. Original process/drains closed; both final evidence reviews accepted. The packet and old approval request are closed. A request for one fresh attempt is pending; no replacement has been prepared. Reviewed 37/664 source remains published, and M13 remains unexplained.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Await explicit model-grant approval and follow original preparation",
-      "reason": "Automatic approval review blocked the exact grant before execution. Do not bypass or assume consent. If explicit approval arrives while original39972/exec18713 remains live, revalidate the same manifest/identity before the authorized action. If its existing wait expires, preserve failure and stop the packet; no restart."
+      "title": "Await explicit approval for one fresh real-harness attempt",
+      "reason": "Automatic approval review requires specific trusted consent for a new live model grant. M14 is exhausted; fresh approval is requested for the same reviewed operation before preparing any replacement. No workaround, automatic retry or extra unchanged tests."
     },
     {
       "task": "B7",
@@ -6014,7 +6014,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "C9 remains 5/8; overall progress is 76/91. The actual M14 private manifest passed inspection and preparation is live. Automatic approval review rejected publishing the model permission file because it requires explicit approval for this specific new run and potential external transfer. No grant was published. Approval has been requested; the original bounded wait continues. M13 remains preserved and failed.",
+    "summary": "C9 remains 5/8; overall progress is 76/91. M14 expired without release or model start after automatic approval review blocked the grant. Original process/drains closed; both final evidence reviews accepted. The packet and old approval request are closed. A request for one fresh attempt is pending; no replacement has been prepared. Reviewed 37/664 source remains published, and M13 remains unexplained.",
     "steps": [
       {
         "id": "scope",
@@ -6050,7 +6050,7 @@
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
         "status": "active",
-        "detail": "M13 rejected the first Write at ordinal 143: the path matched, but the content differed. Cause remains unknown. The optional diagnostic now passes 37 focused and 664 component checks and both final reviews. No later real model run has occurred; gates 07 and 08 remain dependent."
+        "detail": "M13 remains the last actual model failure. M14 did not reach model start: automatic approval review withheld the grant, then the original10minute preparation wait expired. Source/binary integrity and process closure verified. No further run is authorized."
       },
       {
         "id": "production-native",

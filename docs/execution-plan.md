@@ -2176,3 +2176,12 @@ Root proposes one separately reviewed preparation/model packet using the same ro
 with explicit private-field opt-in and no relaxed native gate. M13 remains stopped. Any new packet
 failure, including pre-model, exhausts that packet. No preparation/model action is authorized yet.
 [Concrete proposal and decision rules](tracks/C-private-field-native-observation.md).
+## Current native blocker: M14 expired without model release
+
+Actual M14 inputs passed inspection; automatic approval review rejected publishing the grant
+before execution for missing specific trusted user approval. The original10minute wait expired:
+Released=false,StartRecorded=false,driverexit1 and bothdrains complete. Both final failure-evidence
+reviews accept. Packet closed; old approval question expired; no restart or M15 prepared.
+A fresh one-attempt model approval request is pending. No model/privatecapture/newqualification
+ran; M13 causeunknown,06/07/08open, C9 5/8,overall76/91. Preserve accepted37/664 and all originals.
+[Verified outcome and blocker](reviews/2026-11-28-c9-private-field-observation.md).

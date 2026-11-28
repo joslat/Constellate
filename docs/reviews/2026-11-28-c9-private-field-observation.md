@@ -100,3 +100,34 @@ indirect grant is attempted. The request remains pending; elapsed time is not co
 Model release is withheld. Continue following only the original process; if the existing release
 wait expires, preserve its terminal failure and stop this packet. Do not restart/replace it.
 Private-field inspection remains unadmitted. No real native result or qualification.json exists.
+## M14 original preparation timed out; packet closed without model launch
+
+Original18713 TERMINAL1. Original39972 birth2026-11-28T22:40:11.0781169Z exited1 at22:50:20.3386217Z;
+its original wait and both drains completed. The original10minute release wait expired with
+Prepared=true,Released=false,StartRecorded=false,Outcome=null and private disposition
+not-eligible/not-attempted. FirstFailure isawait-prepared-release/cancelled/phasewait. No grant,
+consumed marker, schema collector output or private payload exists. Private-inspection admission
+remainsfalse. This is an approval-blocked preparation timeout, not a model/schema regression.
+
+Root verified98current/canonical source inputs,133outputs,21owncopies and19prerequisite receipts
+unchanged. StatusSHA256ABB38D60F7F25F09271C74705D27E96D03B5D36453EE2AD8DF100819F05E63EE;
+root-terminal-verificationSHA256EB37894C69BFA8111A4813DD969BA656BB05FB9E4D5BECAAD47BA22A2B6AC7CB.
+FixtureCleanupConfirmed=false remains unconfirmed. Zero current processes withM14commandlines is
+a scoped observation, not a full cleanup claim. Native child/pipe facts are not reported because
+native ownership was not entered. Native event/proof counts are unreported, not invented zeros.
+
+The packet is closed/exhausted. The earlier approval request was explicitly valid only while the
+prepared process remainedlive; it is now expired. No automatic restart/replacement, M15 artifacts
+or model grant is authorized. Any further live model operation needs explicit trusted approval
+and a new concrete reviewed packet. Gate06 remains open,07/08dependent; C9 5/8,overall76/91.
+[Metadata-only joint trace](../acceptance/evidence/2026-11-28-c9-m14.json) records the expected and
+observed scope, with GUI/screenshots unreported. M13 cause remains unknown; no qualification.json.
+Both final independent failed-evidence reviews accept without required findings. Delivery goal active; automatic review's
+missing-approval condition is the remaining execution blocker.
+Both final failed-evidence reviews accept the exact original outcome and limits without required
+findings. Final review record is under the private case. Root requested explicit approval for
+one fresh attempt of the same reviewed operation, with fresh private preparation and actual
+manifest inspection before at most one model run. This is a request only: no replacement packet,
+M15 artifact, driver, model grant or private-field inspection is authorized or prepared. The old
+M14 live-only question is expired. Await actual trusted consent; time/goal continuation is not
+approval. Current published source37/664 remains accepted and all originals are preserved.
