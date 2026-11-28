@@ -180,7 +180,12 @@ public sealed partial class ClaudeFileSchemaTests(ITestOutputHelper output)
             Assert.True(facts.TryGetProperty("FirstFailure", out var first), "Qualification must report nullable fixed first-failure metadata.");
             Assert.Equal(JsonValueKind.Null, first.ValueKind);
         }
-        else AssertFixedQualificationFailure(facts, "await-prepared-release", "invalid-data");
+        else
+        {
+            AssertFixedQualificationFailure(facts, "await-prepared-release", "invalid-data");
+            var first = AssertReleaseLocalization(facts, "JSON-release-validation");
+            Assert.Equal(JsonValueKind.Null, first.GetProperty("IOExceptionHResult").ValueKind);
+        }
     }
 
     [Theory]
@@ -226,12 +231,97 @@ public sealed partial class ClaudeFileSchemaTests(ITestOutputHelper output)
         AssertFixedQualificationFailure(facts, "revalidate-baseline", "invalid-data");
     }
 
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReleaseReadFailureRetainsItsPhaseAndIOExceptionBeforeCleanup(bool cleanupFault)
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3)); var ct = deadline.Token;
+        var root = Path.Combine(Path.GetTempPath(), "schema-release-read-failure", Guid.NewGuid().ToString("N"));
+        using var text = new StringWriter();
+        FileStream? held = null;
+        try
+        {
+            var exit = await ClaudeFileSchemaQualification.RunControlledAsync(root, text, ct,
+                failAfterFixtureCleanup: cleanupFault, afterControlledReleasePublished: path =>
+                {
+                    held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
+                    return Task.CompletedTask;
+                });
+            using var status = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(root, "schema-status.json"), ct));
+            var facts = status.RootElement;
+            Assert.Equal(1, exit); AssertReleaseDidNotStart(facts, root);
+            AssertFixedQualificationFailure(facts, "await-prepared-release", "io");
+            Assert.False(File.Exists(Path.Combine(root, "release-consumed.json")));
+            Assert.Equal(cleanupFault, File.Exists(Path.Combine(root, "post-cleanup-fault-witness.json")));
+            if (cleanupFault)
+            {
+                using var witness = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(root, "post-cleanup-fault-witness.json"), ct));
+                Assert.True(witness.RootElement.GetProperty("ActualHostStoreAndRelateCleanupCompleted").GetBoolean());
+                Assert.True(witness.RootElement.GetProperty("InjectedAfterOriginalJoins").GetBoolean());
+            }
+            var first = AssertReleaseLocalization(facts, "private-file-validation-and-read");
+            var code = first.GetProperty("IOExceptionHResult").GetInt32();
+            if (OperatingSystem.IsWindows()) Assert.Equal(unchecked((int)0x80070020), code); //ERROR_SHARING_VIOLATION.
+            else Assert.NotEqual(0, code);
+        }
+        finally { held?.Dispose(); }
+    }
+
+    [Fact]
+    public async Task ConsumedMarkerCollisionReportsPublicationIOExceptionWithoutOverwritingOrStarting()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3)); var ct = deadline.Token;
+        var root = Path.Combine(Path.GetTempPath(), "schema-release-receipt-collision", Guid.NewGuid().ToString("N"));
+        const string existing = "Controlled pre-existing receipt: preserve these bytes.\n";
+        using var text = new StringWriter();
+        var exit = await ClaudeFileSchemaQualification.RunControlledAsync(root, text, ct,
+            afterControlledReleasePublished: path =>
+                File.WriteAllTextAsync(Path.Combine(Path.GetDirectoryName(path)!, "release-consumed.json"), existing, ct));
+        using var status = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(root, "schema-status.json"), ct));
+        var facts = status.RootElement;
+        Assert.Equal(1, exit); AssertReleaseDidNotStart(facts, root);
+        AssertFixedQualificationFailure(facts, "await-prepared-release", "io");
+        Assert.Equal(existing, await File.ReadAllTextAsync(Path.Combine(root, "release-consumed.json"), ct));
+        Assert.Single(Directory.GetFiles(root, "release-consumed.json.*.tmp"));
+        var first = AssertReleaseLocalization(facts, "consumed-marker-publication");
+        var code = first.GetProperty("IOExceptionHResult").GetInt32();
+        if (OperatingSystem.IsWindows()) Assert.Equal(unchecked((int)0x800700B7), code); //ERROR_ALREADY_EXISTS.
+        else Assert.NotEqual(0, code);
+    }
+
+    private static void AssertReleaseDidNotStart(JsonElement facts, string root)
+    {
+        Assert.True(facts.GetProperty("Prepared").GetBoolean());
+        Assert.False(facts.GetProperty("Released").GetBoolean()); Assert.False(facts.GetProperty("Qualified").GetBoolean());
+        Assert.False(facts.GetProperty("InstalledSchemaPrerequisitePassed").GetBoolean()); Assert.False(facts.GetProperty("ProductionNativeMode").GetBoolean());
+        Assert.False(facts.GetProperty("StartRecorded").GetBoolean()); Assert.False(facts.GetProperty("EndRecorded").GetBoolean());
+        foreach (var field in new[] { "Outcome", "ChildClosed", "PipesDrained", "BridgeOwnedClosed", "KnownFileProofs" })
+            Assert.Equal(JsonValueKind.Null, facts.GetProperty(field).ValueKind);
+        Assert.Equal(-1, facts.GetProperty("DomainFileWritten").GetInt32()); //No publication proof was reached.
+        var run = facts.GetProperty("RunDirectory").GetString()!;
+        Assert.False(File.Exists(Path.Combine(run, CliBridgeProtocol.StartFile)));
+        Assert.False(File.Exists(Path.Combine(root, "schema.json"))); //No collector/native owner was constructed.
+        Assert.False(File.Exists(Path.Combine(run, "stdout.jsonl"))); Assert.False(File.Exists(Path.Combine(run, "stderr.raw")));
+    }
+    private static JsonElement AssertReleaseLocalization(JsonElement facts, string phase)
+    {
+        var first = facts.GetProperty("FirstFailure");
+        Assert.True(first.TryGetProperty("ReleasePhase", out var actual), "First release failure lost its fixed inclusive phase.");
+        Assert.Equal(phase, actual.GetString());
+        Assert.True(first.TryGetProperty("IOExceptionHResult", out _), "First release failure lost its nullable numeric IOException.HResult.");
+        return first;
+    }
+
     private static void AssertFixedQualificationFailure(JsonElement facts, string stage, string kind)
     {
         Assert.True(facts.TryGetProperty("FirstFailure", out var first), "Qualification lost its first fixed failure stage/kind.");
         Assert.Equal(JsonValueKind.Object, first.ValueKind);
-        Assert.Equal(new[] { "Kind", "Stage" }, first.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(new[] { "IOExceptionHResult", "Kind", "ReleasePhase", "Stage" }, first.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal));
         Assert.Equal(stage, first.GetProperty("Stage").GetString()); Assert.Equal(kind, first.GetProperty("Kind").GetString());
+        Assert.Equal(kind == "io" ? JsonValueKind.Number : JsonValueKind.Null, first.GetProperty("IOExceptionHResult").ValueKind);
+        if (stage != "await-prepared-release") Assert.Equal(JsonValueKind.Null, first.GetProperty("ReleasePhase").ValueKind);
     }
 
     [Fact]

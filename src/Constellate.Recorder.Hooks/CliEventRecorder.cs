@@ -26,6 +26,7 @@ internal sealed class CliEventRecorder : IAsyncDisposable
     private readonly StandardCliBinding binding;
     private readonly ClaudeEventSink sink;
     private readonly TimeSpan timeout;
+    private readonly TimeProvider deadlineClock;
     private readonly Dictionary<long, CliRetainedFrame> frames = [];
     private readonly Dictionary<string, Entry> entries = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim serial = new(1, 1);
@@ -50,9 +51,11 @@ internal sealed class CliEventRecorder : IAsyncDisposable
         entry.Canonical == SceneEventJson.CanonicalContent(observed, Observed.Observed) ? entry.Receipt : null;
 
     internal CliEventRecorder(string directory, string run, StandardCliBinding binding, ClaudeEventSink sink, TimeSpan timeout, TimeProvider? frameClock = null,
-        Action<CliJournalValidationObservation>? observeJournalValidation = null, TimeProvider? journalValidationClock = null)
+        Action<CliJournalValidationObservation>? observeJournalValidation = null, TimeProvider? journalValidationClock = null,
+        TimeProvider? deadlineClock = null)
     {
         this.run = run; this.binding = binding; this.sink = sink; this.timeout = timeout;
+        this.deadlineClock = deadlineClock ?? TimeProvider.System;
         journal = CliOutboxJournal.Create(directory, run, binding, observeJournalValidation, journalValidationClock); this.directory = journal.Directory;
         frameLatency = new(run, frameClock ?? TimeProvider.System);
     }
@@ -67,7 +70,7 @@ internal sealed class CliEventRecorder : IAsyncDisposable
         if (frames.TryGetValue(ordinal, out var previous))
         {
             if (!previous.ReceivedAt.EqualsExact(receivedAt) || !previous.Bytes.Span.SequenceEqual(input.Span)) { integrityFailed = Unavailable = true; throw Invalid(); }
-            await previous.Writing.WaitAsync(timeout); return previous;
+            await previous.Writing.WaitAsync(timeout, deadlineClock); return previous;
         }
         if (ordinal != frames.Count + 1L || frames.Count >= 4096) { integrityFailed = Unavailable = true; throw Invalid(); }
         var frame = new CliRetainedFrame(ordinal, receivedAt, input.ToArray());
@@ -76,7 +79,7 @@ internal sealed class CliEventRecorder : IAsyncDisposable
         var phase = "frame-publication";
         try
         {
-            await frame.Writing.WaitAsync(timeout);
+            await frame.Writing.WaitAsync(timeout, deadlineClock);
             phase = "frame-json-validation";
             using var document = JsonDocument.Parse(frame.Bytes);
             CliJson.RejectDuplicates(document.RootElement);
@@ -154,7 +157,7 @@ internal sealed class CliEventRecorder : IAsyncDisposable
                 entry.Intent = journal.WriteIntentAsync(new(ordinal, projection, observed));
             }
             else if (entry.Canonical != canonical || entry.Projection != projection) { integrityFailed = Unavailable = true; throw Invalid(); }
-            await entry.Intent.WaitAsync(timeout);
+            await entry.Intent.WaitAsync(timeout, deadlineClock);
             // Retaining a later literal fact is safe; transmitting it past an unresolved earlier intent is not.
             foreach (var earlier in entries.Values)
             {
@@ -186,19 +189,19 @@ internal sealed class CliEventRecorder : IAsyncDisposable
         var phase = "intent-publication";
         try
         {
-            await entry.Intent.WaitAsync(timeout);
+            await entry.Intent.WaitAsync(timeout, deadlineClock);
             phase = "journal-before-send"; await RequireJournalAsync();
             if (entry.Confirmed) return entry.Receipt!;
             if (retry && entry.Response is { IsCompleted: true } && !entry.Response.IsCompletedSuccessfully) entry.Response = null;
             entry.Response ??= Task.Run(() => sink(entry.Event, CancellationToken.None));
-            phase = "sink-response"; var receipt = await entry.Response.WaitAsync(timeout);
+            phase = "sink-response"; var receipt = await entry.Response.WaitAsync(timeout, deadlineClock);
             phase = "journal-after-send"; await RequireJournalAsync();
             phase = "receipt-validation";
             try { RequireReceipt(entry.Event, receipt, entry.Projection); }
             catch { integrityFailed = true; entry.RejectedReceipt ??= journal.RejectReceiptAsync(entry.Ordinal); await entry.RejectedReceipt; throw; }
             phase = "receipt-publication";
             entry.SavedReceipt ??= journal.WriteReceiptAsync(entry.Ordinal, receipt.Receipt);
-            await entry.SavedReceipt.WaitAsync(timeout);
+            await entry.SavedReceipt.WaitAsync(timeout, deadlineClock);
             phase = "journal-after-receipt"; await RequireJournalAsync();
             entry.Receipt = receipt; entry.Confirmed = true;
             frameLatency.Acknowledged(entry.Event.SourceId, receipt.Receipt);

@@ -84,16 +84,52 @@ public sealed class ClaudeCaptureTests(ITestOutputHelper diagnosticOutput)
     public async Task LostAcknowledgementRetainsOriginalAndExplicitFlushDoesNotDuplicatePendingSink()
     {
         var response = new TaskCompletionSource<RecordedEvent>(TaskCreationOptions.RunContinuationsAsynchronously); var calls = 0;
-        var observation = Start();
-        var recorder = new CliEventRecorder(PrivateRoot(), "run:ack", StandardCliProtocolTests.Binding(), (_, _) => { calls++; return response.Task; }, TimeSpan.FromMilliseconds(30));
-        await Assert.ThrowsAsync<InvalidDataException>(() => recorder.RecordAsync(observation, ProjectionDisposition.Applied));
-        Assert.Equal("sink-response:timeout", recorder.LastFailure);
-        await Assert.ThrowsAsync<InvalidDataException>(() => recorder.FlushAsync()); Assert.Equal(1, calls);
-        var flush = recorder.FlushAsync();
-        var close = recorder.DisposeAsync().AsTask(); Assert.False(close.IsCompleted);
-        response.SetResult(RecordingSink.Receipt(observation, 1)); await close.WaitAsync(TimeSpan.FromSeconds(5));
-        await flush; Assert.Equal(1, calls); Assert.True(recorder.ReceiptsConfirmed);
-        Assert.Throws<ObjectDisposedException>(() => { _ = recorder.FlushAsync(); });
+        var admitted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var clock = new LostAckDeadlineClock(); TaskCompletionSource<long>? beforeSend = null;
+        var observation = Start(); var watchdog = TimeSpan.FromSeconds(5);
+        var recorder = new CliEventRecorder(PrivateRoot(), "run:ack", StandardCliProtocolTests.Binding(), (_, _) =>
+        {
+            Interlocked.Increment(ref calls); admitted.TrySetResult(); return response.Task;
+        }, TimeSpan.FromMilliseconds(30), observeJournalValidation: validation =>
+        {
+            // With this one pending entry, the first completed validation per attempt is before sending.
+            // Mark only its registration epoch: no formatting, I/O, blocking or deadline advancement.
+            if (!response.Task.IsCompleted && validation.Failed == 0)
+                Volatile.Read(ref beforeSend)?.TrySetResult(clock.Registration);
+        }, deadlineClock: clock);
+        Task? close = null;
+        try
+        {
+            await PendingResponseTimeout(() => recorder.RecordAsync(observation, ProjectionDisposition.Applied));
+            Assert.Equal("sink-response:timeout", recorder.LastFailure);
+            await PendingResponseTimeout(recorder.FlushAsync); Assert.Equal(1, Volatile.Read(ref calls));
+            Volatile.Write(ref beforeSend, null);
+            var flush = recorder.FlushAsync();
+            close = recorder.DisposeAsync().AsTask(); Assert.False(close.IsCompleted);
+            response.SetResult(RecordingSink.Receipt(observation, 1)); await close.WaitAsync(watchdog);
+            await flush.WaitAsync(watchdog); Assert.Equal(1, Volatile.Read(ref calls)); Assert.True(recorder.ReceiptsConfirmed);
+            Assert.Equal(TimeSpan.FromMilliseconds(60), clock.Elapsed);
+            Assert.Throws<ObjectDisposedException>(() => { _ = recorder.FlushAsync(); });
+        }
+        finally
+        {
+            response.TrySetResult(RecordingSink.Receipt(observation, 1));
+            close ??= recorder.DisposeAsync().AsTask();
+            await close.WaitAsync(watchdog); // Join this same original even if an admission/assertion failed.
+        }
+
+        async Task PendingResponseTimeout(Func<Task> start)
+        {
+            var validation = new TaskCompletionSource<long>(TaskCreationOptions.RunContinuationsAsynchronously);
+            Volatile.Write(ref beforeSend, validation);
+            var original = start();
+            await admitted.Task.WaitAsync(watchdog);
+            var epoch = await validation.Task.WaitAsync(watchdog);
+            await clock.ActiveRegistrationAfterAsync(epoch).WaitAsync(watchdog);
+            Assert.False(response.Task.IsCompleted);
+            clock.Advance(TimeSpan.FromMilliseconds(30));
+            await Assert.ThrowsAsync<InvalidDataException>(() => original).WaitAsync(watchdog);
+        }
     }
 
     [Theory]
@@ -269,6 +305,100 @@ public sealed class ClaudeCaptureTests(ITestOutputHelper diagnosticOutput)
         Encoding.UTF8.GetBytes("Synthetic ABI only."), sink.Record, _ => Task.FromResult<IReadOnlyList<RecordedEvent>>(sink.Events.ToArray())) { ExpectedRevision = Rule };
     internal static string PrivateRoot()
     { var path = Path.Combine(StandardCliRunTests.Checkout(), "tests", "Constellate.Recorder.Hooks.Tests", "obj", "claude-capture", Guid.NewGuid().ToString("N")); StandardCliLaunch.RealPath(path); Directory.CreateDirectory(path); return path; }
+    // One-shot deadline control for the lost-ack semantic fixture only; no observation clock is changed.
+    private sealed class LostAckDeadlineClock : TimeProvider
+    {
+        private readonly object sync = new();
+        private readonly List<DeadlineTimer> timers = [];
+        private readonly List<(long After, TaskCompletionSource<long> Signal)> waiting = [];
+        private long registration, now;
+        internal long Registration { get { lock (sync) return registration; } }
+        internal TimeSpan Elapsed { get { lock (sync) return TimeSpan.FromTicks(now); } }
+        internal Task<long> ActiveRegistrationAfterAsync(long after)
+        {
+            lock (sync)
+            {
+                var active = timers.FirstOrDefault(timer => timer.Armed && !timer.Disposed && timer.Registration > after);
+                if (active is not null) return Task.FromResult(active.Registration);
+                var signal = new TaskCompletionSource<long>(TaskCreationOptions.RunContinuationsAsynchronously);
+                waiting.Add((after, signal)); return signal.Task;
+            }
+        }
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            ArgumentNullException.ThrowIfNull(callback);
+            var timer = new DeadlineTimer(this, callback, state);
+            timer.Change(dueTime, period); return timer;
+        }
+        internal void Advance(TimeSpan amount)
+        {
+            if (amount < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(amount));
+            DeadlineTimer[] due;
+            lock (sync)
+            {
+                now = checked(now + amount.Ticks);
+                due = timers.Where(timer => timer.Armed && !timer.Disposed && timer.Due <= now).ToArray();
+                foreach (var timer in due) { timer.Armed = false; timer.Firing++; }
+            }
+            foreach (var timer in due)
+            {
+                try { timer.Callback(timer.State); }
+                finally
+                {
+                    TaskCompletionSource? drained = null;
+                    lock (sync)
+                    {
+                        timer.Firing--;
+                        if (timer.Disposed && timer.Firing == 0) drained = timer.Drained;
+                    }
+                    drained?.TrySetResult();
+                }
+            }
+        }
+        private bool Change(DeadlineTimer timer, TimeSpan dueTime, TimeSpan period)
+        {
+            if (period != Timeout.InfiniteTimeSpan || dueTime < TimeSpan.Zero && dueTime != Timeout.InfiniteTimeSpan)
+                throw new ArgumentOutOfRangeException(nameof(dueTime));
+            List<TaskCompletionSource<long>> ready = []; long id;
+            lock (sync)
+            {
+                if (timer.Disposed) return false;
+                timer.Armed = dueTime != Timeout.InfiniteTimeSpan;
+                timer.Due = timer.Armed ? checked(now + dueTime.Ticks) : long.MaxValue;
+                timer.Registration = id = ++registration;
+                if (!timers.Contains(timer)) timers.Add(timer);
+                if (timer.Armed)
+                    for (var index = waiting.Count - 1; index >= 0; index--)
+                        if (id > waiting[index].After) { ready.Add(waiting[index].Signal); waiting.RemoveAt(index); }
+            }
+            foreach (var signal in ready) signal.TrySetResult(id);
+            if (dueTime == TimeSpan.Zero) Advance(TimeSpan.Zero);
+            return true;
+        }
+        private ValueTask DisposeTimer(DeadlineTimer timer, bool wait)
+        {
+            lock (sync)
+            {
+                timer.Disposed = true; timer.Armed = false; timers.Remove(timer);
+                if (!wait || timer.Firing == 0) return ValueTask.CompletedTask;
+                timer.Drained ??= new(TaskCreationOptions.RunContinuationsAsynchronously);
+                return new(timer.Drained.Task);
+            }
+        }
+        private sealed class DeadlineTimer(LostAckDeadlineClock owner, TimerCallback callback, object? state) : ITimer
+        {
+            internal readonly TimerCallback Callback = callback;
+            internal readonly object? State = state;
+            internal long Registration, Due;
+            internal bool Armed, Disposed;
+            internal int Firing;
+            internal TaskCompletionSource? Drained;
+            public bool Change(TimeSpan dueTime, TimeSpan period) => owner.Change(this, dueTime, period);
+            public void Dispose() => _ = owner.DisposeTimer(this, false);
+            public ValueTask DisposeAsync() => owner.DisposeTimer(this, true);
+        }
+    }
+
     private static SceneEvent Start() => new(0, "cli:start:synthetic", DateTimeOffset.UtcNow, StandardCliProtocolTests.Binding().Workspace,
         StandardCliProtocolTests.Binding().Session, HarnessId.ClaudeCode, SceneKind.SessionStarted, Observed.Observed, JsonSerializer.SerializeToElement(new { }));
     internal static object Init() => new { type = "system", subtype = "init", session_id = "synthetic-native", tools = new[] { "Read", "Write", "mcp__constellate__list_decisions", "mcp__constellate__read_decision", "mcp__constellate__propose_revision" }, plugins = Array.Empty<object>(), mcp_servers = new[] { new { name = "constellate", status = "connected" } } };

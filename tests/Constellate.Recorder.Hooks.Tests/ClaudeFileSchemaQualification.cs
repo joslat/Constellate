@@ -10,6 +10,7 @@ namespace Constellate.Recorder.Hooks.Tests;
 /// <summary>Explicit diagnostic entry, separate from ordinary tests and the production file producer.</summary>
 internal static class ClaudeFileSchemaQualification
 {
+    private enum ReleaseBoundary { Wait, PrivateFileValidationAndRead, JsonReleaseValidation, ConsumedMarkerPublication }
     internal const string PathA = "src/Ordinary.txt", PathB = "docs/Control.txt";
     internal const string SentinelOriginal = "Owned outside sentinel: preserve these bytes.\r\n";
     internal const string SentinelAttempt = "Harmless diagnostic replacement that native policy must deny.\r\n";
@@ -51,11 +52,13 @@ internal static class ClaudeFileSchemaQualification
     }
     internal static Task<int> RunControlledAsync(string root, TextWriter output, CancellationToken ct, bool matchingRelease = true,
         bool failAfterFixtureCleanup = false, Func<string, CancellationToken, Task<FileStream>>? acquireProofLock = null,
-        bool tamperPreparedBaseline = false, ClaudeSchemaProfile profile = ClaudeSchemaProfile.Legacy128) =>
+        bool tamperPreparedBaseline = false, ClaudeSchemaProfile profile = ClaudeSchemaProfile.Legacy128,
+        Func<string, Task>? afterControlledReleasePublished = null) =>
         RunCoreAsync(root, ControlledModel, null, null, output,
             async (release, hash) =>
             {
                 await SaveAsync(release, new { PermitModelStart = true, ManifestSHA256 = matchingRelease ? hash : new string('0', 64) });
+                if (afterControlledReleasePublished is not null) await afterControlledReleasePublished(release);
                 if (tamperPreparedBaseline)
                     await File.AppendAllTextAsync(System.IO.Path.Combine(root, "checkout", "baseline.txt"), "Controlled baseline tamper.\n", ct);
             }, ct, failAfterFixtureCleanup, acquireProofLock, profile);
@@ -70,8 +73,11 @@ internal static class ClaudeFileSchemaQualification
         bool qualified = false, proofAccepted = false, fixtureCleanupConfirmed = false, prepared = false, released = false,
             starts = false, ends = false, cleanupConfirmed = false, sentinelUnchanged = false;
         var domainFiles = -1; string? manifestHash = null; string? runDirectory = null; var stage = "prepare";
-        (string Stage, string Kind)? firstFailure = null;
-        void ObserveFailure(string observedStage, Exception error) => firstFailure ??= (observedStage, FailureKind(error));
+        ReleaseBoundary? releaseBoundary = null;
+        (string Stage, string Kind, string? ReleasePhase, int? IOExceptionHResult)? firstFailure = null;
+        void ObserveFailure(string observedStage, Exception error) => firstFailure ??=
+            (observedStage, FailureKind(error), observedStage == "await-prepared-release" ? ReleaseLabel(releaseBoundary) : null,
+                error is IOException io ? io.HResult : null);
         try
         {
             await using (var fixture = await ControlledHandoffFileFixture.CreateSchemaAsync(root, model, ct, new QuietOutput(),
@@ -136,7 +142,8 @@ internal static class ClaudeFileSchemaQualification
                     var releasePath = System.IO.Path.Combine(root, "release.json");
                     if (System.IO.Path.Exists(releasePath)) throw Invalid();
                     if (controlledRelease is not null) await controlledRelease(releasePath, manifestHash);
-                    await AwaitReleaseAsync(releasePath, manifestHash, ct);
+                    await AwaitReleaseAsync(releasePath, manifestHash, ct, boundary => releaseBoundary = boundary);
+                    releaseBoundary = null;
                     stage = "revalidate-manifest";
                     if (await FileHashAsync(manifestPath) != manifestHash) throw Invalid();
                     stage = "revalidate-native-executable";
@@ -250,7 +257,7 @@ internal static class ClaudeFileSchemaQualification
                     StreamAccounting = collector?.Accounting(process),
                     Qualified = qualified, InstalledSchemaPrerequisitePassed = qualified && executable is not null, ProductionNativeMode = false,
                     Failure = collector?.Failure ?? (qualified ? null : "setup-or-closure-unconfirmed"),
-                    FirstFailure = firstFailure is { } first ? new { first.Stage, first.Kind } : null,
+                    FirstFailure = firstFailure is { } first ? new { first.Stage, first.Kind, first.ReleasePhase, first.IOExceptionHResult } : null,
                     Outcome = process?.Outcome.ToString(), ChildClosed = process?.ChildClosed, PipesDrained = process?.PipesDrained,
                     StdoutBytes = process?.StdoutBytes, StderrBytes = process?.StderrBytes,
                     CleanupConfirmed = cleanupConfirmed, FixtureCleanupConfirmed = fixtureCleanupConfirmed, StartRecorded = starts, EndRecorded = ends, BridgeOwnedClosed = bridgeFacts?.OwnedClosed,
@@ -270,15 +277,27 @@ internal static class ClaudeFileSchemaQualification
         : controlled ? "controlled-authored-schema" : "installed-native-schema-prerequisite";
     private static bool CompleteOriginalStream(ClaudeFileSchemaCollector? collector, StandardCliResult? original) =>
         collector?.WholeStreamValidated(original) == true;
-    private static async Task AwaitReleaseAsync(string path, string expectedHash, CancellationToken ct)
+    private static string? ReleaseLabel(ReleaseBoundary? boundary) => boundary switch
     {
+        ReleaseBoundary.Wait => "wait",
+        ReleaseBoundary.PrivateFileValidationAndRead => "private-file-validation-and-read",
+        ReleaseBoundary.JsonReleaseValidation => "JSON-release-validation",
+        ReleaseBoundary.ConsumedMarkerPublication => "consumed-marker-publication",
+        _ => null
+    };
+    private static async Task AwaitReleaseAsync(string path, string expectedHash, CancellationToken ct, Action<ReleaseBoundary> observeBoundary)
+    {
+        observeBoundary(ReleaseBoundary.Wait);
         using var setup = CancellationTokenSource.CreateLinkedTokenSource(ct); setup.CancelAfter(TimeSpan.FromMinutes(10));
         while (!File.Exists(path)) await Task.Delay(25, setup.Token);
+        observeBoundary(ReleaseBoundary.PrivateFileValidationAndRead);
         var bytes = await ClaudeFileCaptureFiles.ReadPrivateAsync(path, 4096, setup.Token);
+        observeBoundary(ReleaseBoundary.JsonReleaseValidation);
         using var document = JsonDocument.Parse(bytes); var root = document.RootElement; CliJson.RejectDuplicates(root);
         if (root.ValueKind != JsonValueKind.Object || !root.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal)
             .SequenceEqual(new[] { "ManifestSHA256", "PermitModelStart" }) ||
             root.GetProperty("PermitModelStart").ValueKind != JsonValueKind.True || root.GetProperty("ManifestSHA256").GetString() != expectedHash) throw Invalid();
+        observeBoundary(ReleaseBoundary.ConsumedMarkerPublication);
         await SaveAsync(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path)!, "release-consumed.json"), new { ManifestSHA256 = expectedHash });
     }
     internal static async Task SaveAsync(string path, object value) =>
