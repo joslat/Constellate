@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "1a1e72bec92d4574558c8a793daab094342269a00b0fe05729c3e4412e799726",
-  "updatedAt": "2026-11-28T20:49:41.4461457+00:00",
+  "sourceFingerprint": "6c93da51b9cd1e391e8c5e158a5487abbbf472c49f9722be5cf9f6cf78d3a967",
+  "updatedAt": "2026-11-28T21:26:36.8865955+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Gate 6/8 · reviewed 639-test checkpoint published",
-  "summary": "Goal active. All 639 recorder component checks and both final reviews pass. Six reviewed files are committed as f4cf26f and integrated/published as 72cd278; the source worktree is clean. Original failed evidence remains preserved. The conditional installed-harness qualification is next; no model launch or clean release acceptance yet. C9: 5/8; overall: 76/91.",
+  "headline": "Gate 6/8 · native Write mismatch; launch sequence stopped",
+  "summary": "Goal active. The reviewed 639-test code checkpoint is published. Actual M13 reached GLM-5.3 and consumed its grant, then refused first Write ordinal143: expected path, unequal content (748 UTF8 bytes; five lone CRs). Child/pipes/bridge closed and sentinel stayed unchanged. Gate06 failed; the one-launch sequence is stopped. The bounded default-off private diagnostic scope is accepted for tests-first repository preparation; no further native run is authorized. C9: 5/8; overall: 76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -500,7 +500,7 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Current Hooks component passes 639/639 with both final reviews; published C9 source is ready for conditional installed-native qualification. The earlier 3,069-test clean Windows run remains historical. Normal file capture, broader harness/platform and release acceptance stay open.",
+      "summary": "Hooks 639/639 and both reviews accepted; code and records published. Actual installed Claude/Bitdeer GLM-5.3 failed the exact-content fixture, so native C9 remains held and its one-launch sequence is stopped. No clean release, broader harness or current other-platform acceptance is implied.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "Latest C9 six-file source, controlled RED, 224/56 affected checks and full 639/639 are accepted by both independent reviews. Cancellation, retained originals, recovery, permission and newer-edit protections remain; native/model and whole-track acceptance stay open.",
@@ -636,7 +636,7 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "active",
-          "detail": "Host 427/427 and Hooks 639/639 accepted by both final reviews. The owner lifecycle fix and six-row semantic fixture correction are committed f4cf26f, integrated/published 72cd278. Installed-native schema (06), normal production capture (07) and clean qualification (08) remain open; all original failures are retained.",
+          "detail": "Published Host 427/427 and Hooks 639/639 remain accepted. Actual pinned Claude/Bitdeer GLM-5.3 M13 failed exact-content acceptance on its first Write; the one-launch sequence is exhausted. Native06, production07 and clean08 stay open. No cause or software fix for that content difference is established.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-25-c9-rescheduling.md",
@@ -6014,7 +6014,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Goal active. All 639 recorder component checks and both final reviews pass. Six reviewed files are committed as f4cf26f and integrated/published as 72cd278; the source worktree is clean. Original failed evidence remains preserved. The conditional installed-harness qualification is next; no model launch or clean release acceptance yet. C9: 5/8; overall: 76/91.",
+    "summary": "Goal active. The reviewed 639-test code checkpoint is published. Actual M13 reached GLM-5.3 and consumed its grant, then refused first Write ordinal143: expected path, unequal content (748 UTF8 bytes; five lone CRs). Child/pipes/bridge closed and sentinel stayed unchanged. Gate06 failed; the one-launch sequence is stopped. The bounded default-off private diagnostic scope is accepted for tests-first repository preparation; no further native run is authorized. C9: 5/8; overall: 76/91.",
     "steps": [
       {
         "id": "scope",
@@ -6050,7 +6050,7 @@
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
         "status": "active",
-        "detail": "Lifecycle and recovery prerequisites now pass the full 639-case component and both reviews. Clean tested source f4cf26f is published through equivalent 72cd278. Prepare and independently inspect the one conditional installed qualification; no launch has started. Production07 and clean08 remain dependent."
+        "detail": "Actual M13 consumed the inspected grant, matched GLM-5.3, then refused Write143 for wrong content (748 UTF8 bytes, five lone CRs; expected37/two CRLF). Safe closure and sentinel checks pass. No native acceptance or M14 authorization. Read-only task/parser checks found no cause; bounded default-off private observation is in tests-first preparation."
       },
       {
         "id": "production-native",

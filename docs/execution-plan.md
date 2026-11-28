@@ -5,36 +5,42 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: reviewed 639-test checkpoint committed and published
+## Current state: M13 failed exact-content acceptance; launch sequence stopped
 
-Goal ACTIVE. Source f4cf26f08e778e7e849bc7e0f7d1211bb9ad383b is clean. Its six reviewed files
-are integrated and published as72cd278caeac34d9c8d9a2dfe175e81ebec9b324 on the private development
-branch. Remote main remainsba6d225 and is included, along with handover8013a32. Original checkout,
-local changes, all failed runs and reference repositories remain preserved.
+Goal ACTIVE. Reviewed sourcef4cf26f is clean and published through code72cd278/reportf63944a.
+The full639 component and both final source/evidence reviews remain accepted. Original/main
+ba6d225 and all prior failed runs/local changes/reference repositories remain preserved.
 
-Both independent final source/evidence reviews accept 639/639 cases across224methods, exactly
-matching the preserved prior639 identity set. Root verifies97current/copied sources,133modules,
-21module copies and original42772 birth20:36:54.3644423Z closure with both drains. TRX SHA256
-8D09C5C99CF7B06A212EFF7999084A3589C7594992B528C02C37224AEEDE3A16. The causal owner regression,
-all six amended recovery fixtures, default clocks and protection/late-join controls pass.
+The one conditional installed run M13 was executed once. Actual private-input inspection passed,
+the exact two-field grant was durably closed/hashed before atomic publication and consumed, and
+native GLM-5.3 matched. Original38990/driver12620 birth20:59:43.7223688Z ended1 with both drains;
+no retries occurred. Root source97/modules133/21copies/18receipts verify unchanged. The first
+semantic refusal is Write ordinal143: path matches, content does not. Measured content748 UTF8
+bytes/5lone CR/0LF differs from expected37/two CRLF; no actual rejected text was retained.
 
-Normal capture now uses the remaining original launch deadline after child exit before the
-unchanged cleanup window; that deadline is never reset. The test-only clocks separate semantic
-sink faults from physical publication speed without changing production defaults, I/O or guards.
-The earlier preparation/M12 I/O causes remain unconfirmed. Do not equate these fixes with those
-historical causes or with a physical performance improvement.
+Retained prefix143 =133telemetry +10semantic attempts/9admitted. Whole stream is not validated,
+no file calls/hooks were admitted, no outside-denial proof exists. Child/pipes/bridge/start/end
+and sentinel safety are confirmed; DomainFileWritten0. Zero admitted calls/hooks is not proof of
+zero physical native activity; known files are absent, but fixture cleanup is not confirmed.
+Both independent failed-evidence reviews agree. Gate06 remains failed;07/08 are dependent/open.
 
-Integration verifies exact six changed blobs/physical files and97canonical Git build inputs.
-Four unchanged files have pre-existing CRLF representations differing only after normalization;
-none was overwritten. Native qualification must use clean D:\cq\c16\c atf4cf26f and revalidate
-all97exact tested physical pins plus the reviewed binaries. The prior four pending docs were
-backed up before integration; current review/tracker updates are being published separately.
+The finite one-launch sequence is exhausted. NO M14, model switch, fallback or automatic new
+sequence is authorized. Source/task/parser checks found no concrete defect: prepared goal digest
+matches source, comparison is direct and the same literal is used. Rejected content is absent
+from known helper/working artifacts; session persistence was disabled. Do not guess its origin,
+normalize content or relax equality to obtain a pass. M12's cause remains unresolved.
 
-Next: prepare and independently inspect the one conditional instrumented installed qualification
-using the approved finite policy. No model/native launch has been released yet. Any failure in
-that eventual launch, including pre-model setup, stops that attempt sequence; no automatic retry
-or guard relaxation. Production07 and clean full08 wait for actual06acceptance. C9 remains5/8,
-overall76/91. No GUI action or unavailable-platform acceptance is claimed.
+Safe next work: both scope reviewers accept a concrete optional OFF-by-default private diagnostic, eligible only for
+first fixture Write/A after all existing guards, exact two keys and the existing4096-unit cap.
+It would retain only the collector-decoded field and persist privately after frozen outcome and
+joined originals; safe exports must contain no raw value/hash/reconstructive derivatives. It
+cannot identify upstream origin by itself or recover M13. Root authorizes tests-first repository preparation on codex/c16-private-rejected-input;
+no retention/writer implementation precedes verified RED, and no new native run is authorized.
+
+[Sanitized real-run scenario, expectations and observations](acceptance/evidence/2026-11-28-c9-m13.json)
+records CLI behavior and reports GUI/screenshots as unobserved. Full evidence and commands are in
+[the review record](reviews/2026-11-28-c9-release-handshake.md). C9 5/8, overall76/91; no new
+qualification.json or release/platform/UI acceptance. The goal is not paused.
 ## Lifecycle repair investigation (earlier 28 November)
 
 GREEN218 and both independent evidence reviews pass. Selected two historical cases run once

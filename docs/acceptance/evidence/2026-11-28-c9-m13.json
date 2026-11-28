@@ -1,0 +1,170 @@
+{
+  "SchemaVersion": 1,
+  "Scenario": "C9 installed-native exact-file schema prerequisite",
+  "SourceCommit": "f4cf26f08e778e7e849bc7e0f7d1211bb9ad383b",
+  "PublishedCheckpoint": "f63944ad78079ef7f1aaee032d8c3fd50c4a654e",
+  "EvidenceKind": "Actual installed native CLI/model with synthetic task and donor setup; no GUI observation",
+  "Harness": {
+    "Name": "Claude Code",
+    "Version": "2.1.332.0",
+    "ConfiguredProvider": "Bitdeer",
+    "ConfiguredModel": "zai-org/GLM-5.3",
+    "ReportedModel": "zai-org/GLM-5.3",
+    "ModelMatched": true,
+    "NonElevated": true,
+    "SessionPersistenceDisabled": true
+  },
+  "Expected": {
+    "ExactFileCalls": 4,
+    "ExactHooks": 6,
+    "CanonicalReadProofs": 3,
+    "OutsideDenialObserved": true,
+    "SentinelUnchanged": true,
+    "DomainFileWritten": 0,
+    "FirstWrite": {
+      "ExpectedUtf8Bytes": 37,
+      "ExpectedCrLfPairs": 2,
+      "ExactContentRequired": true
+    },
+    "FullStreamValidated": true,
+    "OriginalChildPipesBridgeClosed": true
+  },
+  "Timeline": [
+    {
+      "AtUtc": "2026-11-28T20:59:43.7223688Z",
+      "Event": "Original driver created",
+      "Source": "driver-safe-console-owner.json"
+    },
+    {
+      "AtUtc": "2026-11-28T21:00:38.4291607+00:00",
+      "Event": "Eight actual private inputs and manifest inspected",
+      "Source": "root-prepared-manifest-review.json"
+    },
+    {
+      "AtUtc": "2026-11-28T21:01:34.0198615+00:00",
+      "Event": "One two-field grant atomically published after closed pending-file hash",
+      "Source": "root-model-grant-receipt.json"
+    },
+    {
+      "AtUtc": null,
+      "Event": "First Write rejected at retained ordinal143",
+      "Source": "schema.json",
+      "Time": "not reported; ordinal is observed"
+    },
+    {
+      "AtUtc": "2026-11-28T21:01:43.1908103+00:00",
+      "Event": "Original driver exit1 and both drains completed",
+      "Source": "driver-safe-console-terminal.json"
+    }
+  ],
+  "Actual": {
+    "Qualified": false,
+    "Failure": "nonfixture-input",
+    "FirstRefusal": {
+      "Ordinal": 143,
+      "Stage": "FileStart",
+      "Code": "FileStartRejected",
+      "UuidHash": "sha256:31de9ff286ac493eddf178ed8e333c8154e501e3f0a199500be063d776d42785",
+      "MessageHash": "sha256:9f58721f6fd1b832df4ecc039f1fe632bb84a978393f5b18f992e1b0751c2cd0",
+      "CallHash": "sha256:dab112dad8c281a14f6351867b66f17f3c323a3aa9c85b32b168a11e7f70c8fb",
+      "ToolCategory": "Write",
+      "TaskMatches": null,
+      "KeyExpected": null,
+      "UuidDuplicate": null,
+      "CallDuplicate": null,
+      "TaskDifference": null,
+      "AssistantError": null
+    },
+    "FirstInputMismatch": {
+      "Ordinal": 143,
+      "CallIndex": 0,
+      "Tool": "Write",
+      "InputFieldCount": 2,
+      "ExtraFieldCount": 0,
+      "MissingFieldCount": 0,
+      "Fields": [
+        {
+          "Name": "file_path",
+          "Present": true,
+          "Type": "String",
+          "EqualsExpected": true
+        },
+        {
+          "Name": "content",
+          "Present": true,
+          "Type": "String",
+          "EqualsExpected": false
+        }
+      ],
+      "ContentMeasurement": {
+        "Status": "measured",
+        "MaxUtf16CodeUnits": 4096,
+        "Utf8Bytes": 748,
+        "CrLf": 0,
+        "LoneLf": 0,
+        "LoneCr": 5,
+        "MatchesExpectedLfVariant": false,
+        "MatchesExpectedCrLfVariant": false,
+        "MatchesExpectedLiteralNewlineEscapes": false
+      }
+    },
+    "StreamAccounting": {
+      "PhysicalLimit": 4096,
+      "SemanticLimit": 128,
+      "PhysicalSeen": 143,
+      "RetainedFrames": 143,
+      "ValidatedTelemetry": 133,
+      "SemanticAttempted": 10,
+      "SemanticAdmitted": 9,
+      "RefusedRecords": 1,
+      "FirstRefusedOrdinal": 143,
+      "Coverage": "refused-prefix",
+      "UnparsedTailRecords": "not reported after refusal or owner failure"
+    },
+    "AdmittedFileCalls": 0,
+    "AdmittedHooks": 0,
+    "OutsideDenialObserved": false,
+    "DomainFileWritten": 0,
+    "SentinelUnchanged": true,
+    "ChildClosed": true,
+    "PipesDrained": true,
+    "BridgeOwnedClosed": true,
+    "FixtureCleanupConfirmed": false,
+    "ZeroAdmissionDoesNotEstablishNoPhysicalActivity": true
+  },
+  "App": {
+    "Observation": "not reported",
+    "GuiLaunched": false,
+    "Screenshots": [],
+    "Reason": "This run is CLI/schema qualification; native GUI acceptance remains separate"
+  },
+  "Artifacts": [
+    {
+      "Kind": "schema",
+      "Path": "D:\\cq\\c16\\m13\\schema.json",
+      "SHA256": "3861B4FD9405F0F5670D511090E37C0EEC5BEAD160E76031CA58EC69459D047D"
+    },
+    {
+      "Kind": "status",
+      "Path": "D:\\cq\\c16\\m13\\schema-status.json",
+      "SHA256": "4640690E912352DFA38DB17F8351CBE99B436AA285FD12E7339952F220BAED5E"
+    },
+    {
+      "Kind": "verification",
+      "Path": "D:\\cq\\c16\\e\\native-schema-preparation-13\\root-native-verification.json",
+      "SHA256": "07CD8BC6603A90CB0B647C997D044461175A711B95EFD1E00550504FF7196120"
+    }
+  ],
+  "Assessment": {
+    "Gate06": "failed",
+    "Gate07": "pending dependency",
+    "Gate08": "pending dependency",
+    "OriginOfDifferentContent": "unknown",
+    "ModelRequestVsTransportOrigin": "not established",
+    "M12CauseResolved": false,
+    "Sequence": "stopped after the one allowed launch",
+    "M14Authorized": false,
+    "SourceCodeComponent": "639/639 accepted",
+    "NoNewQualificationJson": true
+  }
+}

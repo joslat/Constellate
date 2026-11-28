@@ -355,3 +355,78 @@ This is a reviewed development/component checkpoint. No actual model, installed 
 clean full solution, UI, other-platform or whole-C9 acceptance is inferred. The old preparation,
 M12 release I/O and historical receipt timing causes remain unconfirmed. Prepare and review the
 one conditional instrumented launch next; any eventual failure stops that launch sequence.
+## M13 actual native execution: accepted failure evidence, finite sequence exhausted
+
+Both operational reviews accepted the frozen preparation packet and all18 bound prerequisite
+receipts. Root independently verified current97physical source/133binary pins, unchanged native
+2.1.332.0 SHA E665..., historical permission baseline and fresh paths. Admission EC00CA2F...
+authorizes preparation only; its original false bytes are preserved. The normal non-elevated
+NoProfile shell reapplies shortD paths, and actual Git/symlink/durable prerequisites all pass.
+
+    pwsh -NoProfile -File D:\cq\c16\e\native-schema-preparation\Invoke-NativeSchemaPreparation13.ps1 -AdmissionFile D:\cq\c16\e\native-schema-preparation\native-schema-admission-13.json
+    pwsh -NoProfile -File D:\cq\c16\e\native-schema-preparation\Inspect-NativeSchemaManifest13.ps1
+
+Original38990 starts driver12620 birth2026-11-28T20:59:43.7223688Z. Actual manifest SHA256
+875B27B544850A8E73941FC730E7512670006771D4124E9C28D3173E2544292B passes exact8 inputs/hooks/
+permission/private-owner/source/module/model/task/budget inspection; receipt SHA256
+930C2912EF1DA097550F1B751AC14779E9E8FC6855FA8B6E9D53DF6B095EEF0E. Root separately publishes
+one two-field grant21:01:34.0198615Z. The same-directory pending file is durable-flushed, closed,
+then hashed0DFB12351BF7218B65C7D1BA576E8AFC2F4F63B6E9D08CFA5144CC1F071166B6 before atomic
+no-overwrite move. No Root target read/stat/hash occurs before terminal. After terminal, the
+grant matches that hash and release-consumed binds875B... . This shows M13's current handshake
+worked; it neither proves M12's cause nor a historical sharing-conflict repair.
+
+M13 TERMINAL1: driver exits1 at21:01:43.1908103Z; original wait/both drains complete. All97current/
+copied sources,133modules/21copies/18receipts unchanged. Model matchedzai-org/GLM-5.3. Retained
+prefix143 has133validated telemetry,10semantic attempts/9admitted, then first refusal Write143,
+FileStartRejected/nonfixture-input. Path matches; content748decoded UTF8 bytes,5loneCR/0LF/0CRLF
+fails all known variants. Calls/hooks0, WholeStreamValidatedfalse, KnownFileProofsnull. Outer
+FirstFailure canonical-and-helper-proof is where qualification surfaced, not the earliest guard:
+FirstRefusal FileStart143 is the observed semantic rejection. No frame/semantic limit was hit.
+
+Native child/pipes/bridge closed, Start/End recorded, sentinel unchanged, DomainFileWritten0.
+Known working artifacts are absent. Zero admitted calls/hooks alone does NOT prove zero physical
+native execution; fixture cleanup remains unconfirmed. No raw launcher stdout/stderr/frame
+journals exist. Session persistence was disabled; no rejected literal survives in known private
+helper/working evidence. Read-only source checks bind actual goal digest to the reconstructed
+1139-byte goal and SAME37-byte/two-CRLF A1 constant; comparison is direct JsonElement equality.
+No concrete task-construction/decoder defect or origin of748bytes is established.
+
+Both independent failed-evidence reviews accept this disposition. Schema SHA256
+3861B4FD9405F0F5670D511090E37C0EEC5BEAD160E76031CA58EC69459D047D; status SHA256
+4640690E912352DFA38DB17F8351CBE99B436AA285FD12E7339952F220BAED5E;
+root-native-verification.json SHA25607CD8BC6603A90CB0B647C997D044461175A711B95EFD1E00550504FF7196120.
+The sanitized joint trace records expectations, actual CLI/refusal/closure and unobserved GUI:
+joint-acceptance-trace.json SHA256B808244DFCA7E24CED073B0C01F57FCE1FA98AC36BDEEF1E472B148FFD59BF40.
+A metadata-only copy is saved underdocs/acceptance/evidence/2026-11-28-c9-m13.json; no transcript
+or raw input is committed.
+
+The one-launch sequence is STOPPED and exhausted. No M14 or automatic model/prompt/fallback
+retry is authorized under this plan. Native06fails,07/08remain open; software639acceptance is
+preserved. No new qualification.json, UI, current-other-platform or release acceptance.
+
+Both reviewers consider optional private forensic instrumentation proportionate only with
+explicit opt-in, first fixture Write/A/call0 after existing guards, exact2string keys and4096
+UTF16 cap. It may expose only the compared decoded value privately after original tasks settle
+and outcome/refusal freeze; no raw/hash/reconstructive derivatives in safe exports. It cannot
+recover M13 or prove model-versus-provider/CLI origin. Concrete source/tests and a future native
+release are separate decisions. Source author is preparing a read-only implementation plan;
+no source edits or native attempt are authorized by this scope advice.
+Both reviewers accept the optional scope with the stated limits. Root authorizes tests-first
+repository preparation only, on new branchcodex/c16-private-rejected-input at cleanf4cf26f.
+Concrete plan covers ClaudeFileSchemaCollector, ClaudeFileSchemaQualification, an authored
+bad-first-Write ControlledHandoffFileChild mode, and one new partial test file. Flag
+--capture-rejected-fixture-write-a-content is accepted only with explicit streaming diagnostic
+opt-in; normal modes remain off. First Write/A/call0 must pass all existing guards, exact2string
+keys and4096UTF16 cap before one immutable decoded field can be retained. Future fixed private
+content.utf16le uses at most8192 lossless code-unit bytes, no BOM/replacement/normalization, and
+create-new/no-overwrite publication after positively joined originals and frozen result/refusal.
+Raw value/hash/reconstructive derivatives must stay out of all safe exports and Git.
+
+Planned22authored cases cover eligibility/default-off/caps, immutable first capture, privacy
+canaries, exact code-unit packing, held originals, capture failure and collision/reparse/ACL
+preservation. Initial source uses default-null seams to compile genuine missing-behavior RED;
+retention/writer implementation waits for accepted RED. No native model, M14 script, credential
+lookup or new sequence is authorized. This optional observation cannot recover M13 or establish
+upstream model/provider/CLI origin by itself. The existing639accepted source checkpoint remains
+published and all M13 evidence is preserved.
