@@ -5,17 +5,74 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current diagnostic checkpoint on 28 November 2026
+## Current state: reviewed 639-test checkpoint committed and published
+
+Goal ACTIVE. Source f4cf26f08e778e7e849bc7e0f7d1211bb9ad383b is clean. Its six reviewed files
+are integrated and published as72cd278caeac34d9c8d9a2dfe175e81ebec9b324 on the private development
+branch. Remote main remainsba6d225 and is included, along with handover8013a32. Original checkout,
+local changes, all failed runs and reference repositories remain preserved.
+
+Both independent final source/evidence reviews accept 639/639 cases across224methods, exactly
+matching the preserved prior639 identity set. Root verifies97current/copied sources,133modules,
+21module copies and original42772 birth20:36:54.3644423Z closure with both drains. TRX SHA256
+8D09C5C99CF7B06A212EFF7999084A3589C7594992B528C02C37224AEEDE3A16. The causal owner regression,
+all six amended recovery fixtures, default clocks and protection/late-join controls pass.
+
+Normal capture now uses the remaining original launch deadline after child exit before the
+unchanged cleanup window; that deadline is never reset. The test-only clocks separate semantic
+sink faults from physical publication speed without changing production defaults, I/O or guards.
+The earlier preparation/M12 I/O causes remain unconfirmed. Do not equate these fixes with those
+historical causes or with a physical performance improvement.
+
+Integration verifies exact six changed blobs/physical files and97canonical Git build inputs.
+Four unchanged files have pre-existing CRLF representations differing only after normalization;
+none was overwritten. Native qualification must use clean D:\cq\c16\c atf4cf26f and revalidate
+all97exact tested physical pins plus the reviewed binaries. The prior four pending docs were
+backed up before integration; current review/tracker updates are being published separately.
+
+Next: prepare and independently inspect the one conditional instrumented installed qualification
+using the approved finite policy. No model/native launch has been released yet. Any failure in
+that eventual launch, including pre-model setup, stops that attempt sequence; no automatic retry
+or guard relaxation. Production07 and clean full08 wait for actual06acceptance. C9 remains5/8,
+overall76/91. No GUI action or unavailable-platform acceptance is claimed.
+## Lifecycle repair investigation (earlier 28 November)
+
+GREEN218 and both independent evidence reviews pass. Selected two historical cases run once
+against that same build (original56506 TERMINAL1,2/2failed). Both child/bridge closures are
+positive; stdout is still inside its original consumer at ordinal10/9, EOFfalse, when the10s
+cleanup expires. Both later confirm12frames. The older Importer pre-owner failure did not recur;
+its cause and M12 remain unresolved. This is not a shared filesystem-cause claim.
+
+Both independent scope reviews support joining the SAME original stdout/stderr tasks under the
+SAME existing launch deadline before entering cleanup. This changes budget semantics explicitly:
+normal capture can use the remaining configured operation budget after child exit, including
+more than10seconds. The deadline is not reset; existing10s failure/cancellation cleanup remains.
+No file validation cache, new worker/capture, permission relaxation or frozen-result promotion.
+Controlled35 now proves3behavioral REDs with32passing controls; both final source reviews accept the two-line fix. GREEN224 RUNNING after build0. Keep cancellation/deadline
+controls before runtime correction. Root owns execution; focused checks/reviews/component/native
+conditions remain required. C9 stays5/8 and overall76/91. Goal ACTIVE; no GUI/model launch.
+## Startup/stdout diagnostic checkpoint (earlier 28 November)
+Owner explicitly reactivated the persistent goal; authoritative get_goal now reports ACTIVE.
+Continue repository implementation/diagnosis after checkpoints without routine continue prompts.
+Current active C9 package localizes pre-owner startup failure and stdout phase/ordinal/EOF at
+existing bounded-cleanup observation, with controlled tests and independent reviews. The held
+628/630 result is the next work item, not a request or reason to pause the delivery goal.
+No native GUI, new model launch, budget/profile/permission relaxation or later gate is released.
 Latest reviewed development source `e980684`, integrated as `73c8598`, fixes release error
 localization and makes one lost-ACK semantic test deterministic with a separate INTERNAL
 System-default deadline clock. Same production budgets/guards/observation clocks;30ms retained.
 Both final source/focused reviews accept153and135checks. Current full component is HELD:
 628/630, with corrected LostAck/new reporting rows passing. Importer pre-owner preparation and
 proposer10s stdout/consumer cleanup failures remain separately preserved; no shared M12 cause.
-Next PLANNED scope: fixed pre-owner failure metadata and stdout phase/last ordinal/EOF snapshot
+Current IMPLEMENTED scope: fixed pre-owner failure metadata and stdout phase/last ordinal/EOF snapshot
 at existing cleanup boundary, controlled checks, then causal repair. No new full/native retry,
 M13 preparation/model launch or later gate is released. C9 stays5/8, overall76/91; main untouched.
 [Focused issue, changes, commands and remaining blockers](reviews/2026-11-28-c9-release-handshake.md).
+Current runtime four-file candidate is frozen and accepted by both independent source reviewers
+without required findings. Root verified97source inputs and retained all11RED rows in the exact
+218row/89method affected union. GREEN original17609 is TERMINAL0:218/218 after build0; acceptance is
+based on the original TRX and Root97source/133module/execution-identity verification. Importer/Proposer reproductions
+remain held until GREEN evidence is reviewed. No full/model/GUI launch is released.
 
 
 Final task clarification source `0ed5142`, integrated/pushed as `2cc22ca`, is accepted by both

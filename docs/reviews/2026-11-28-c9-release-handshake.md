@@ -100,3 +100,258 @@ full clean qualification08, UI/platform and release acceptance remain unrun/pend
 Private fixed evidence roots under D:\cq\c16\e: native-schema-preparation-12,
 release-handshake-probe-02, release-phase-localization, ack-flush-failure and full630-stability-02.
 All32successful model-free disposable paths were deleted. Failed originals/evidence retained.
+## Active continuation: startup/stdout diagnostic RED verified
+
+The owner reactivated the goal; get_goal confirms ACTIVE. Safe repository work continues after
+checkpoints without a routine continue prompt. This is the same C9 package; no later gate opens.
+
+Four existing files stage internal default-null DTOs and a controlled-stream test entry. The
+entry invokes the exact CaptureAsync task, forbids real-execution overlap and second capture,
+and tests release all read/consumer gates and join that SAME original before owner disposal.
+EOF means the read returned0, not callback completion. Runtime failure/progress capture is not
+implemented in this RED snapshot; operation order, budgets, guards and frozen results remain.
+
+    pwsh -NoProfile -File D:\cq\c16\e\preowner-stdout-localization\Invoke-RootPreOwnerStdoutRed01.ps1 -AdmissionFile D:\cq\c16\e\preowner-stdout-localization\root-preowner-stdout-red-01-admission.json
+
+Original98389 TERMINAL1: build0, exact11rows/6methods =8expected null-metadata failures and3
+unchanged controls pass. Every failure follows actual refusal/ownership/capture preconditions:
+validation/file-obstructed preparation; held read/consumer; EOF including unterminated frame;
+held-consumer cleanup/frozen-success observer. Root rehashes97current/copied sources and133
+modules; original58908 birth19:48:27.8584984Z wait/both drains complete.
+TRX4D87479A0E4B98A33C6E44657619EE7F026EE349437BC4739929A220ED109BC7;
+root-red-verification.json retains the independent proof. This reproduces missing observations,
+not the cause of the historical full-run failures. Proposed inventory636/223 is not a pass count.
+
+Root now authorizes only the scope-reviewed fixed pre-owner primitive stage/category/IO code
+and stdout last-region/attempted-ordinal/actual-EOF observations at the existing snapshot boundary.
+Keep the unconditional catch, conditional pre-owner reporting, same ordinal evaluation point,
+inclusive flush/output-disposal label, sequential/non-atomic caveat and delivery after frozen
+result. No extra I/O/await/worker/retry or budget/profile/permission/result change. Controlled
+GREEN and both source/evidence reviews precede selected instrumented reproductions; no new full
+or installed-model qualification is released by this RED. Goal remains active.
+## Startup/stdout runtime observations: focused GREEN
+
+Four existing files now implement the bounded observations. Both independent source reviewers
+accept exact hashes6F36A67342EFF68E3E7B2C0D74D18DA7CC399605178D7693BD30D13777AA7B77
+(ClaudeCodingRun),56BB9CA5A2C467B27B474C6C4DEFE9535FFF50804056B8CCEB7B313BE4E320FE
+(OwnedStandardCliRun),C14A613CAA24FF5E557C6C805F2AEE027F466F47250C3F05051F7290D55F2633
+(CodingCaptureDiagnostics),C332092B6FD8C1195D76F9130BD4C7863B93B922DF88BC109F6322DE440A4689
+(CliLocalValidationProbeTests), with no required findings. Fixed stage/category/nullable IO code
+is captured only before owner creation, under the unconditional catch. Volatile stdout markers
+preserve original argument evaluation and record EOF only on an actual zero read. The sequential
+snapshot stays at existing cleanup and is delivered after result freeze. No new IO/await/worker,
+budget/permission/result/authority changes. The test seam returns the same original capture task.
+
+    pwsh -NoProfile -File D:\cq\c16\e\preowner-stdout-localization\Invoke-RootPreOwnerStdoutGreen01.ps1 -AdmissionFile D:\cq\c16\e\preowner-stdout-localization\root-preowner-stdout-green-01-admission.json
+
+Original17609 TERMINAL0: build0warnings/0errors, exact218/218pass across89methods. Root separately
+verifies212 selected identities from actual630 plus6new diagnostic rows, all11RED rows retained,
+unique TRX test/execution entries,97current/copied sources and133current modules. Original test
+34572 birth2026-11-28T19:55:29.8413398Z wait and both drains complete. TRX SHA256
+7CD22B4AB83A7D0D8EE7B304333AD759C44323EECA75370EAB2AE7A8135918F3;
+root-green-verification.json retains proof. Original RED and both historical failures preserved.
+
+This closes the focused diagnostic checks only. It establishes neither historical failure cause
+nor M12 repair. Selected instrumented Importer/Proposer reproductions follow evidence reviews;
+full component/native qualification, normal production07, clean08 and GUI/platform acceptance
+were not run here. C9 remains5/8, overall76/91. The delivery goal stays ACTIVE.
+## Selected instrumented reproductions: premature cleanup observed
+
+    pwsh -NoProfile -File D:\cq\c16\e\preowner-stdout-localization\Invoke-RootPreOwnerStdoutRepro01.ps1 -AdmissionFile D:\cq\c16\e\preowner-stdout-localization\root-preowner-stdout-repro-01-admission.json
+
+Both independent reviewers accept the frozen source and raw GREEN218 evidence (97sources,
+133modules/21copies, exact212 prior identities+6new, original joins). Root then releases only
+one no-build execution selecting the exact historical Importer1/Proposer1 display names.
+Original56506 TERMINAL1:2/2fail. Original41124 birth2026-11-28T20:00:44.6096009Z wait and both
+drains complete. All97current/copied sources and133modules remain exact. TRX SHA256
+A1356D8D229AC6C466091280BE8044BAC8206CD49342A88A3C7FA84551C0FA11;
+root-repro-verification.json SHA256EB743827D15D8426D75F56291B56695D7CD7936C0B2F85657DD2770356056C1D.
+
+Both now report child started/closed, native successful result, owned bridge closed and
+CleanupUncertain/PipesDrainedfalse. At bounded snapshot both wait on stdout consumer: Importer
+ordinal10/Proposer9, EOFfalse; stderr and exit complete, captureFailure0. Both later confirm all
+12frames and115journal validations/0failed. This confirms the premature operation-to-cleanup
+transition: current ExecuteCore awaits child exit, then immediately budgets remaining consumer
+work under10s cleanup despite unused30s launch budget. Exact callback/disk/scheduling costs are
+not established. The historical Importer no-start did not recur and stays unresolved; no M12
+cause is inferred.
+
+Both independent scope reviews accept the bounded correction: await SAME original stdout and
+stderr captures under SAME existing deadline before assigning normal outcome and entering
+finally. Make the budget change explicit: post-exit capture can exceed10seconds while using
+only remaining operation budget; never reset/extend the launch deadline. Preserve finally10s
+exit/10s pipes/1s start cleanup, result precedence/freezing, disposal joins, caps/protocol,
+permission/recovery/newer-edit checks. No journal cache or replacement worker/task.
+
+Author prepares controlled RED cases with positive original-exit observation, held callbacks
+across old cleanup boundary, cancellation and deadline/stuck negatives. Runtime correction,
+GREEN/affected/component and final reviews remain pending. No full/native/model/UI launch.
+C9 remains5/8; parent76/91. Goal ACTIVE.
+## Operation-budget causal RED and bounded repair decision
+
+    pwsh -NoProfile -File D:\cq\c16\e\owned-capture-operation-budget\Invoke-RootOwnedCaptureBudgetRed01.ps1 -AdmissionFile D:\cq\c16\e\owned-capture-operation-budget\root-owned-capture-budget-red-01-admission.json
+
+Original4450 TERMINAL1, build0, exact35rows/17methods:32prior controls pass and3genuine behavioral
+failures. Both positive rows first join the SAME actual original child-exit task, hold the same
+consumer11s after that exit, prove release remains within original30s launch budget, then fail
+because old operation already completed under10s cleanup. Ordinal2 separately proves EOF with
+an unfinished final consumer. The third row cancels after actual exit, releases the consumer,
+and observes Completed instead of required Cancelled. Root verifies raw assertions251/255,
+exact32 prior identities,97current/copied sources/133modules and original56992 birth
+2026-11-28T20:07:53.6658136Z wait/both drains complete. TRX SHA256
+D7045C5CAD542D66D10D6C0552BB8BCB7A703541BB92F7E1C48EDAABAC6046E0;
+root-budget-red-verification.json SHA2565251E2F50C6F32D852D3E34692411059C42C2EBE6F6C236DFDE4C7089BF9C258.
+This establishes owner lifecycle defects, not filesystem/scheduling throughput or old pre-owner/M12 cause.
+
+Both independent test/scope reviews accept the behavior checks. Design review also requires a
+nested-finally fixture correction: always invoke exact owner disposal even if its preceding15s
+original join fails. Preserve15s/5s limits and every assertion; do not mask uncertainty. Root
+authorizes that fix after preserving RED, along with only the operational await of SAME original
+stdout/stderr under SAME deadline and final token cancellation check before normal outcome.
+The final check prevents already-cancelled completion from winning a completed-task WaitAsync
+race. Existing cleanup and late-join/frozen-result protections remain. GREEN224 planned union:
+218 accepted focused +3 new +InitialAssumption Importer/Control2 +Proposer1. No execution yet.
+
+Both positively identified failed owned runs were separately retained:73files each,30,487 and
+28,456bytes, original and copy hashes match; protected owner roots retained. Preservation report
+SHA2567FD23A660681FD5DC5C2EB9B6778FC47BA87274AB1BC3B690DCAC04EFB1AD06D.
+No full/component/native/model/UI acceptance follows. Goal ACTIVE; C9 5/8, parent76/91.
+## Frozen runtime correction under focused verification
+
+Final four hashes: ClaudeCodingRun6F36A67342EFF68E3E7B2C0D74D18DA7CC399605178D7693BD30D13777AA7B77;
+OwnedStandardCliRun97F17A27242DBA952F494873C758E2EE8D7D733165D532FA27D811AC54284EF1;
+CodingCaptureDiagnosticsC14A613CAA24FF5E557C6C805F2AEE027F466F47250C3F05051F7290D55F2633;
+CliLocalValidationProbeTests7957420DF14F8F80515CD9BC4A22CF4E0E8186A5394AB3FB9A6CDBC9E1E6627B.
+Both independent final source and actual RED reviews accept without remaining findings; P2
+fixture lifetime correction is closed. Runtime delta from preserved RED is exactly two lines:
+await SAME stdout/stderr tasks under SAME deadline, then check that token before outcome.
+Test-only delta is nested finally attempting exact owner close if original join fails. No
+assertions, constants, original ownership, guards or cleanup clauses were relaxed.
+
+    pwsh -NoProfile -File D:\cq\c16\e\owned-capture-operation-budget\Invoke-RootOwnedCaptureBudgetGreen01.ps1 -AdmissionFile D:\cq\c16\e\owned-capture-operation-budget\root-owned-capture-budget-green-01-admission.json
+
+Root checks97source pins and actual224row/92method union: all prior218, all35RED rows, plus
+InitialAssumption Importer/Control2 and historical Proposer1. Original5385 is RUNNING after
+build0 (original44484 closed); test46140 birth2026-11-28T20:12:25.1351838Z. No pass inferred yet.
+No full/component/native/model/GUI run is released; old preparation/M12 causes remain open.
+## Focused GREEN accepted; full component running
+
+Original5385 TERMINAL0: build0, exact224/224 across92methods. Both independent final evidence
+reviews accept with no required findings. Root verifies exact215 prior630 identities plus6
+startup/stdout diagnostic rows and3 operation rows; unique linked executions,97current/copied
+sources,133modules/21copies and original build/test closure. TRX SHA256
+5FBFF5A4D49BA9CED4D45FA3097AE01E48BE51B8AFF3923C1F21712776838742;
+root-budget-green-verification.json SHA256904CCEA6581696D17C3A1612988E6D313F98BE14A7CFB2416FEBF366BBF94424.
+
+Importer/Control/Proposer all report Closed/Completed,12confirmed frames, real EOF/drain/bridge
+closure. Last sink completions are11.467/10.637/10.957seconds after child exit: the corrected
+operation genuinely survives the old10s cutoff. The held-consumer negative passes41.993seconds
+under unchanged30s operation+10s cleanup/45s watchdog and retains frozen uncertainty/original
+ownership until release. This supports lifecycle correction, not throughput improvement or the
+older no-start/M12 cause.
+
+    pwsh -NoProfile -File D:\cq\c16\e\owned-capture-operation-budget\Invoke-RootOwnedCaptureBudgetComponent01.ps1 -AdmissionFile D:\cq\c16\e\owned-capture-operation-budget\root-owned-capture-budget-component-01-admission.json
+
+Root verifies the actual component-no-build manifest,97source/133module bytes and six terminal
+GREEN224 proofs, then releases one normal full639 component run as original4218 (RUNNING).
+Admission2154BC344990D238F06FDD256605422663DBC00A9BFFD06CA6A239A26D82F992;
+false-before-root preserved. No filter/build/profile override, source edits, native/model or
+GUI preparation. Full acceptance and exact630+9/224-method union remain pending terminal evidence.
+## Full component terminal: lifecycle passes; two upstream fixture deadlines
+
+Original4218 TERMINAL1: exact639 rows across224methods,637passed/2failed/0skipped. No rebuild
+or filter. Original11968 birth2026-11-28T20:19:19.3296153Z wait/both drains complete. Root verifies
+all630prior identities plus9new,97current/copied sources,133modules/21copies. Importer, Control,
+Proposer and every new diagnostic/operation row pass under the full normal profile. Raw facts
+again report actual Closed/Completed, confirmed frames and drainage. This preserves the accepted
+owner lifecycle correction; full component acceptance remains held.
+
+TRX SHA256E01788ABE1C072CB93AFFC6AF5631A2848251AF1CA3BDEB8C4FCEBDEA389DBA8;
+root-failed-component-verification.json SHA2561D884FD74C0783537371EB71CFDFB2065147890868664E5247D40B301E02BBAE.
+
+The only failures are CliOutboxRecoveryTests.AnUnfinishedValidPrefixAndOrphanRawFrameNeedNoInventedClosure
+(line96, frame-publication:timeout) and UnresolvedPrefixCannotTransmitALaterLiteralEnd(pending:true)
+(line27, intent-publication:timeout). Neither reached its intended sink fault. Source uses the same
+30ms timeout for real durable publication and the deliberately failing/pending sink. No exact
+filesystem, scheduling or platform cause is inferred from the observed wait category.
+
+Both independent scope reviews are requested for a bounded test-only clock amendment: share
+existing controlled deadline clock from ClaudeCaptureTests; keep30/50ms values and every real
+I/O/guard/watchdog/assertion. Pending cases must positively observe sink admission, pre-send
+validation epoch and active timer before advancing once; immediate IOException cases do not
+advance. Strengthen intended sink-response:timeout/io classification. Batch same source coupling
+at four direct recorder constructors/six existing rows in CliOutboxRecoveryTests; leave the separate
+recovery-only admission/cancellation timeout unchanged. No production/default/observation clock
+or budget changes; no new framework/test rows. No source edits are released before scope review.
+
+No new full/native/model/GUI attempt is released by this failure. The goal remains ACTIVE and
+work continues into bounded fixture repair; this is not a pause or an external blocker. Current
+four lifecycle files remain uncommitted/frozen. C9 5/8, parent76/91; original C checkout untouched.
+Both independent scope reviews now accept the six-row/two-test-file clock amendment, including
+preventive correction of the same source coupling at the four unfailed rows. These are not four
+newly observed failures. Root authorizes implementation only: preserve 30/50 ms values and timer
+implementation, positive sink/pre-send epoch/active-registration gating for pending responses,
+exact sink-response categories and all original assertions. Use real watchdogs and finally joins
+for every error path, particularly LiveWriter. Keep recovery-only cancellation, production and
+observation clocks unchanged. Proposed affected union from actual639 is56rows/22methods:
+CliOutboxRecoveryTests48, LostAck1, default-System callback2, TimingRead1, coding-lifetime4.
+Author prepares frozen source and a false focused admission; no builds/runs/full/native prep.
+## Recovery fixture clock correction: source and focused evidence accepted
+
+New test-file hashes are ClaudeCaptureTests972ECEA51CB5E2AA7B2EFEB2F2BB63807FA88A843C6F2CB320564E3227190196
+and CliOutboxRecoveryTests1C7643B4B3A192F927CDEC4E43529EE76956ACDCBF0D4DA1CF5A8169D1E958F6.
+The prior four lifecycle/diagnostic hashes are unchanged. Both final source reviews accept:
+helper implementation unchanged except name/access/comment, exactly four intended methods/six
+existing rows amended, all non-target method regions byte-identical. Pending cases positively
+gate sink/pre-send epoch/active timer, advance once, and require sink-response:timeout; immediate
+I/O cases require actual admission/commit, zero advancement and sink-response:io. Real watchdogs
+and exact original close joins remain, including all LiveWriter error paths.
+
+    pwsh -NoProfile -File D:\cq\c16\e\outbox-semantic-clock\Invoke-RootOutboxSemanticClockGreen01.ps1 -AdmissionFile D:\cq\c16\e\outbox-semantic-clock\root-outbox-semantic-clock-green-01-admission.json
+
+Original70295 TERMINAL0: build0warnings/0errors, exact56/56 passes across22methods. Both final
+evidence reviews accept without required findings. Root separately verifies exact prior639
+subset identities, all six amended rows,97current/copied sources,133modules/21copies and original
+build54016/test5668 birth20:33:47.2873171Z closure. TRX SHA256
+B6B7CF2808BE4A12C965E907B486985DF7FE8773822721F1CDC9E1EB97F42178;
+root-outbox-clock-green-verification.json SHA2562AE0F316AE2E4F5D4C0474F28773A64F1E9E1E1D8AA01C418B9B274CE7245B9A.
+This accepts semantic fault-fixture separation, not filesystem latency or full component success.
+
+    pwsh -NoProfile -File D:\cq\c16\e\outbox-semantic-clock\Invoke-RootOutboxSemanticClockComponent01.ps1 -AdmissionFile D:\cq\c16\e\outbox-semantic-clock\root-outbox-semantic-clock-component-01-admission.json
+
+After both focused reviews, Root binds actual97sources/133modules/six terminal proofs and
+releases one normal no-build full639 run as original19878 (RUNNING). True admission SHA256
+4DA03A484D23737805F09B1744F1B12B1A17285B1241C5EF5527ABF6425629F7; false original preserved.
+No source edits, filter, profile override, commits or native/model preparation are allowed during
+this original run. All prior failed evidence stays intact. Full exact639 identities/224methods,
+final reviews and integration remain pending; C9 5/8 and overall76/91, goal ACTIVE.
+## Full component accepted and exact reviewed code published
+
+Original19878 TERMINAL0:639/639passed,0unexecuted,224methods, exact prior639 identities. Root
+verifies97current/copied sources,133modules/21copies, unique result links and original42772 birth
+2026-11-28T20:36:54.3644423Z exit0/wait/both drains. Critical Importer/Control/Proposer report
+Closed/Completed, confirmed12frames, EOF/drained pipes/closed bridges. The six recovery rows and
+all owner-budget regressions pass; the held negative preserves operational expiry plus cleanup
+and frozen uncertainty. Both independent final source and full evidence reviews accept without
+required findings. TRX SHA2568D09C5C99CF7B06A212EFF7999084A3589C7594992B528C02C37224AEEDE3A16;
+root-component-green-verification.json SHA2566031861332A260557FAEBBE3A0F6C52DEE94B2B0FD6ED26FFCAA79C3EF5F4D7A.
+
+Root commits exactly the six frozen files asf4cf26f08e778e7e849bc7e0f7d1211bb9ad383b; source worktree
+is clean and physical hashes unchanged. Cherry-pick72cd278caeac34d9c8d9a2dfe175e81ebec9b324 changes
+exactly those six paths. All six Git blobs and physical hashes match. Four pending coordinator
+docs are preserved byte-for-byte and backed up before integration. Full mapping confirms97
+canonical Git inputs equal;93physical inputs equal, with four pre-existing mixed-CRLF variations
+normalizing identically (HandoffFileObservationOptions, HandoffProtocol, StandardCliLaunch,
+HandoffConfiguration). Those files were not overwritten. Mapping SHA256
+57E8191CAD01A7A7FF666EDDA2EE79CE34FDD88BCA67737EB5F56FE8EC34415A. Qualify from clean sourcef4cf26f
+with exact tested97physical pins and reviewed module hashes; do not substitute a different build.
+
+Private GitHub repository1459285653 and push capability are reverified. Safe fetch confirms
+origin/mainba6d225 unchanged and included with8013a32. Source72cd278 is pushed without force to
+origin/codex/c16-owned-file-checkpoint and direct ls-remote readback matches. Original/main and
+all failed evidence remain untouched. Current documentation/progress publication follows.
+
+This is a reviewed development/component checkpoint. No actual model, installed qualification,
+clean full solution, UI, other-platform or whole-C9 acceptance is inferred. The old preparation,
+M12 release I/O and historical receipt timing causes remain unconfirmed. Prepare and review the
+one conditional instrumented launch next; any eventual failure stops that launch sequence.

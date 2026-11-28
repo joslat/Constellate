@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "4736d07d63628d102fa272320e6c2ce612a591a87fdc435812e035c69b4917c2",
-  "updatedAt": "2026-11-28T17:11:56.3240994+00:00",
+  "sourceFingerprint": "1a1e72bec92d4574558c8a793daab094342269a00b0fe05729c3e4412e799726",
+  "updatedAt": "2026-11-28T20:49:41.4461457+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Gate 6/8 · two integration failures remain",
-  "summary": "Reviewed source e980684 is integrated as73c8598. Release reporting passed153 affected checks; deterministic recovery/default-clock checks passed135. Latest full component:628/630, with LostAck and all new diagnostic rows passing. Importer preparation and proposer post-exit stdout cleanup remain unconfirmed. Full acceptance and the real model launch stay held. C9: 5/8; overall: 76/91.",
+  "headline": "Gate 6/8 · reviewed 639-test checkpoint published",
+  "summary": "Goal active. All 639 recorder component checks and both final reviews pass. Six reviewed files are committed as f4cf26f and integrated/published as 72cd278; the source worktree is clean. Original failed evidence remains preserved. The conditional installed-harness qualification is next; no model launch or clean release acceptance yet. C9: 5/8; overall: 76/91.",
   "goal": {
     "status": "active",
-    "controllerStatus": "paused",
+    "controllerStatus": "active",
     "text": "Deliver tracks A-H autonomously; qualify standard-model CLIs, complete the first live story on Claude Code, preserve full reviews and delivery evidence.",
     "rules": "execution-rules.md",
     "authority": "build-authority.md"
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Localize preparation and post-exit stdout ownership",
-      "reason": "One bounded next diagnostic package: fixed validation/preparation failure stage and safe exception/IO code; stdout phase/last ordinal/EOF snapshot at the existing cleanup boundary. Verify controlled no-start/held-callback/EOF cases before selected reproductions. Preserve original tasks, frozen outcomes, permissions and all budgets/profile. No unchanged full or model retry."
+      "title": "Implement and verify startup/stdout boundary observations",
+      "reason": "Use controlled validation/preparation refusal and held-consumer/EOF cases to prove the new fixed observations without extra I/O, worker, await or guard changes. Reproduce the two preserved integration failures with improved evidence, then make causal fixes and rerun affected/component checks. Continue autonomously through reviews and integration."
     },
     {
       "task": "B7",
@@ -500,12 +500,12 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Bounded CLI recovery and receipt observations pass clean native Windows qualification: 3,069 tests, all 12 stages and both final reviews. General lifecycle/tool hooks, Git file attribution, C12 and quota-bound C7 remain open.",
+      "summary": "Current Hooks component passes 639/639 with both final reviews; published C9 source is ready for conditional installed-native qualification. The earlier 3,069-test clean Windows run remains historical. Normal file capture, broader harness/platform and release acceptance stay open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "C21 Recorder167 and Host140 pass both final audits; one actual recipient receives context/two exact own packets, records one continuation and positively closes CLI/bridge/Relate. Controlled donor/task; no task/file outcome inferred.",
-        "design": "Task-only recipient stdin, explicit observed start/end, native/canonical/full-issued-packet correlation and retained original lifetimes reuse the existing adapter. Account readers do not establish task attachment.",
-        "report": "reviews/2026-11-18-task-only-handover.md"
+        "correctness": "Latest C9 six-file source, controlled RED, 224/56 affected checks and full 639/639 are accepted by both independent reviews. Cancellation, retained originals, recovery, permission and newer-edit protections remain; native/model and whole-track acceptance stay open.",
+        "design": "Original stdout/stderr completion shares the existing launch deadline before unchanged cleanup. Safe primitive diagnostics and deterministic sink-fault fixture clocks preserve real I/O, ownership, human approval and strict guards. No physical latency fix is claimed.",
+        "report": "reviews/2026-11-28-c9-release-handshake.md"
       },
       "tasks": [
         {
@@ -636,7 +636,7 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "active",
-          "detail": "Host427/427 and recorder76e30f3 with26task/31journal-focused and590fullcomponent cases accepted by both final reviews. Historical receipt-publication timeout remains unexplained/preserved; M5 input and M6 task literals unknown. Installed-native schema, normal producer and clean qualification remain open.",
+          "detail": "Host 427/427 and Hooks 639/639 accepted by both final reviews. The owner lifecycle fix and six-row semantic fixture correction are committed f4cf26f, integrated/published 72cd278. Installed-native schema (06), normal production capture (07) and clean qualification (08) remain open; all original failures are retained.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-25-c9-rescheduling.md",
@@ -6014,7 +6014,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Reviewed source e980684 is integrated as73c8598. Release reporting passed153 affected checks; deterministic recovery/default-clock checks passed135. Latest full component:628/630, with LostAck and all new diagnostic rows passing. Importer preparation and proposer post-exit stdout cleanup remain unconfirmed. Full acceptance and the real model launch stay held. C9: 5/8; overall: 76/91.",
+    "summary": "Goal active. All 639 recorder component checks and both final reviews pass. Six reviewed files are committed as f4cf26f and integrated/published as 72cd278; the source worktree is clean. Original failed evidence remains preserved. The conditional installed-harness qualification is next; no model launch or clean release acceptance yet. C9: 5/8; overall: 76/91.",
     "steps": [
       {
         "id": "scope",
@@ -6038,19 +6038,19 @@
         "id": "diagnostic",
         "title": "Verify the safe schema diagnostic",
         "status": "done",
-        "detail": "Earlier streaming/full627 diagnostic baseline accepted. Current release-phase/HResult reporting passes153 affected checks; recovery/deadline-clock coverage passes135, both source/focused reviews accepted. Full current630 remains held at628/630."
+        "detail": "Streaming diagnostic, fixed first-failure observations and lifecycle correction accepted. Latest full component is 639/639 across 224 methods, with both final source/evidence reviews. Prior failures remain preserved; no native or full release acceptance."
       },
       {
         "id": "checkpoint",
         "title": "Commit and push the reviewed checkpoint",
         "status": "done",
-        "detail": "Four reviewed source files committed e980684 and integrated73c8598; all4Git blobs verified and5pending docs preserved. Development checkpoint only: full component/release not accepted; original/mainba6d225 stays clean."
+        "detail": "Six source files committed f4cf26f, integrated/published 72cd278. Exact six code blobs/physical files and all 97 canonical build inputs match; four pending documentation files were backed up. Original main ba6d225 is preserved."
       },
       {
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
-        "status": "blocked",
-        "detail": "Gate06 held before new real-model launch. M12 pre-model release IO is preserved/unexplained. Current code has verified precise release reporting, but full630 has two separate preparation/stdout cleanup failures. No qualification/actual model retry was released."
+        "status": "active",
+        "detail": "Lifecycle and recovery prerequisites now pass the full 639-case component and both reviews. Clean tested source f4cf26f is published through equivalent 72cd278. Prepare and independently inspect the one conditional installed qualification; no launch has started. Production07 and clean08 remain dependent."
       },
       {
         "id": "production-native",
@@ -6066,6 +6066,11 @@
       }
     ],
     "evidence": [
+      {
+        "label": "Startup/stdout localization",
+        "value": "RED: 8 expected findings · 3 controls passed",
+        "detail": "Original98389: no-start validation/preparation refusals and exact capture-loop read/consumer/EOF distinctions reach missing metadata assertions.97source/133modules and original wait/drains verify. This proves diagnostic loss, not the historical startup or delay cause. Minimal implementation is active."
+      },
       {
         "label": "Recovery fixture correction",
         "value": "135/135 focused · LostAck passed in full run",
