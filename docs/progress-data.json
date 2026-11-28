@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "000f5a6a6e2e7a231aea5bbce200201baf52540f679e43b78afa24bc5320b503",
-  "updatedAt": "2026-11-28T12:38:31.1406680+00:00",
+  "sourceFingerprint": "678f33bc760c11202c0ddc5ea2b97dc93b9be34361144b082b68b6efedae4282",
+  "updatedAt": "2026-11-28T13:10:20.6544437+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Gate 6/8 · reviewed launcher correction published",
-  "summary": "The corrected launcher is reviewed and published. All 9 focused and 605 component checks passed, with exact coverage and artifact checks. Next: validate the installed harness from a clean checkout. C9: 5/8 gates; overall: 76/91 milestones.",
+  "headline": "Gate 6/8 · streaming diagnostic approved for regression staging",
+  "summary": "Both scope reviews accepted a separate bounded streaming diagnostic. The next work is test-first: prove the old 128-frame behavior fails the new scenario, then implement the reviewed mode. No new mode, native run or gate has passed. Current accepted component suite: 605 cases. C9: 5/8; overall: 76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "paused",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Prepare and validate the fresh installed-harness check",
-      "reason": "Use clean source f3866ba, short D: paths and the verified build. Inspect all eight private inputs, ACLs, hooks, task-only input and hashes before one native start. Preserve every failed run. Vendor reasoning and native acceptance still need evidence."
+      "title": "Stage and verify the streaming-mode regression",
+      "reason": "Only tests and minimum callable seams are authorized first. Legacy 128-frame admission remains in place and the new native entry stays unavailable. Root must verify the behavioral RED before implementation; affected/full tests and both final reviews follow."
     },
     {
       "task": "B7",
@@ -6014,7 +6014,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "The corrected launcher is reviewed and published. All 9 focused and 605 component checks passed, with exact coverage and artifact checks. Next: validate the installed harness from a clean checkout. C9: 5/8 gates; overall: 76/91 milestones.",
+    "summary": "Both scope reviews accepted a separate bounded streaming diagnostic. The next work is test-first: prove the old 128-frame behavior fails the new scenario, then implement the reviewed mode. No new mode, native run or gate has passed. Current accepted component suite: 605 cases. C9: 5/8; overall: 76/91.",
     "steps": [
       {
         "id": "scope",
@@ -6050,7 +6050,7 @@
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
         "status": "active",
-        "detail": "M9 failed before tools. A minimal provider request returned HTTP 400 with the optional thinking setting and HTTP 200 when it was omitted. Fresh M10 will validate the corrected launcher. Preparation is active; no new model start or native pass yet."
+        "detail": "M10 / original 67898 failed at boundary 129 before decode. Of 128 retained frames, 121 were thinking-token updates; no unknown fields, file calls or hooks. All original closure, 96 source and 133 module checks passed. The rejected frame type is not reported. Gate remains open."
       },
       {
         "id": "production-native",
@@ -6067,9 +6067,14 @@
     ],
     "evidence": [
       {
+        "label": "This restarted session",
+        "value": "559 → 605 component cases · 0 new gates",
+        "detail": "Compatibility fixes, 9 focused checks, 605 component passes, both reviews and publication are complete. M10 reached the frame limit before file calls. Gate 06 remains open; gates 07 and 08 have not started."
+      },
+      {
         "label": "Current gate 06 repair",
-        "value": "Corrected · reviewed · published",
-        "detail": "Completed: diagnosis, regression, 9 focused checks, 605 component checks, two reviews and publication. Next: real installed-harness validation. These are completed repair steps within the current gate."
+        "value": "Correction published · frame-limit blocker isolated",
+        "detail": "Regression, 9 focused checks, 605 component checks, two reviews and publication are complete. The fresh real run confirms excess progress traffic still fills the unchanged frame limit. Investigation is active; no native acceptance yet."
       },
       {
         "label": "Accepted Windows baseline",
@@ -6098,6 +6103,10 @@
       }
     ],
     "links": [
+      {
+        "label": "Accepted streaming diagnostic policy and limits",
+        "href": "reviews/2026-11-28-c9-streaming-schema-boundary.md"
+      },
       {
         "label": "Current resumed state and next gate",
         "href": "reviews/2026-11-28-c9-resume.md"

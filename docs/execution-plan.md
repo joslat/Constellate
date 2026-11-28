@@ -23,12 +23,28 @@ supports the request-compatibility correction; it does not establish a textual O
 cause, force-off behavior or M7 repair. The separate helper-only PowerShell variable collision
 was reproduced/fixed on authored JSON, without retaining provider response text.
 
-C9 remains **5/8**, overall **76/91**. Gate06 is real installed-harness validation. Fresh M10 may
-now be prepared with a clean checkout pinned to f3866ba, short D TEMP/TMP and the verified build;
-Root must inspect actual8inputs/ACLs/EXEC/strictTaskOnly/pins and grant one hash-bound start.
-No new native/model/full qualification has run. Production capture/gate07, clean qualification/
-gate08, UI/human, current other-platform and release obligations remain open. Mainba6d225 is clean.
+C9 remains **5/8**, overall **76/91**. M10 original67898 failed at boundary129 before decode;
+128retained frames include121thinking-token updates. No file calls/hooks,0unknownfields; all
+owned closure, sentinel/Domain0 and96source/133module checks pass. M7's cap mechanism recurred;
+M10's native HTTP status and exact wire request remain unreported. The128guard worked as designed.
+
+Read-only research found no supported documented producer switch suppressing these progress
+messages. The SDK documents their emission even for redacted thinking. Undocumented binary
+coalescers also affect content deltas and are not selected. No unchanged retry/cap integer bump/
+consumer filtering/resequencing is released.
+
+Both independent scope reviews accept a separately named opt-in streaming-schema mode:
+preserve the legacy128physical mode; validate/account/retain every actual ordinal in the new
+mode with independent finite physical/semantic/byte/time bounds and the same complete4-operation
+read/helper/snapshot/denial/closure proof. This explicitly amends the qualification budget; it
+does not claim the old physical invariant remains unchanged. Root now releases only prospective tests and minimum callable seams for a meaningful old128
+behavioral RED; the new native entry is unavailable. Implementation follows Root RED verification.
+No model grant follows scope acceptance. Normal-production HandoffProtocol currently
+rejects thinking_tokens; reserve that bounded compatibility work for gate07 after06 passes.
+Production capture/gate07, clean qualification/gate08, UI/human, current other-platform and
+release obligations remain open. Mainba6d225 is clean and all original failures are preserved.
 [Commands and current evidence](reviews/2026-11-28-c9-resume.md).
+[Accepted streaming diagnostic scope](reviews/2026-11-28-c9-streaming-schema-boundary.md).
 
 ## Resumed by owner on 28 November 2026
 
