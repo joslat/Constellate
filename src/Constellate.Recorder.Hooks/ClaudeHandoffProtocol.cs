@@ -12,8 +12,10 @@ public sealed record ClaudeHandoffObservation(string NativeSession, string? Repo
     IReadOnlyList<ClaudeHandoffRead> Reads);
 
 // Fixed diagnostics only. No input/identifier values, exception messages or new acceptance facts.
+internal sealed record ClaudeHandoffTaskDifference(string Status, int MaxUtf16CodeUnits, int? ActualUtf16Length,
+    int? ExpectedUtf16Length, int? CommonPrefixUtf16Length, int? CommonSuffixAfterPrefixUtf16Length);
 internal sealed record ClaudeHandoffRefusal(long Ordinal, string Code, bool? UuidDuplicate, bool? CallDuplicate,
-    bool? TaskMatches, bool? KeyExpected, string? CallHash, string? ToolCategory);
+    bool? TaskMatches, bool? KeyExpected, string? CallHash, string? ToolCategory, ClaudeHandoffTaskDifference? TaskDifference);
 /// <summary>Native control/tool results only. Assistant text is never a context or rule receipt.</summary>
 internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
 {
@@ -29,8 +31,9 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
         internal RefusalCode Code = RefusalCode.MalformedFrame;
         internal bool? UuidDuplicate, CallDuplicate, TaskMatches, KeyExpected;
         internal string? CallHash, ToolCategory;
+        internal ClaudeHandoffTaskDifference? TaskDifference;
         internal ClaudeHandoffRefusal Freeze() => new(ordinal, Code.ToString(), UuidDuplicate, CallDuplicate,
-            TaskMatches, KeyExpected, CallHash, ToolCategory);
+            TaskMatches, KeyExpected, CallHash, ToolCategory, TaskDifference);
     }
     private static readonly JsonSerializerOptions StrictPacketJson = new(SceneEventJson.Options) { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
     private readonly Dictionary<string, Call> calls = new(StringComparer.Ordinal);
@@ -97,6 +100,7 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
                 {
                     diagnostic.CallHash = diagnostic.ToolCategory = null;
                     diagnostic.CallDuplicate = diagnostic.TaskMatches = diagnostic.KeyExpected = null;
+                    diagnostic.TaskDifference = null;
                     var kind = Text(block, "type");
                     if (type == "assistant" && kind == "tool_use") Start(Text(block, "id"), Text(block, "name"), block.GetProperty("input"), ordinal, diagnostic);
                     else if (type == "user" && kind == "tool_result") await FinishAsync(Text(block, "tool_use_id"), block, ordinal, receivedAt);
@@ -131,8 +135,14 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
         {
             try { Exact(input, "task"); }
             catch { diagnostic.Code = RefusalCode.TaskShapeMismatch; throw; }
-            diagnostic.TaskMatches = Text(input, "task") == options.TaskId;
-            if (diagnostic.TaskMatches == false) throw Refuse(diagnostic, RefusalCode.TaskMismatch);
+            var actualTask = Text(input, "task");
+            diagnostic.TaskMatches = actualTask == options.TaskId;
+            if (diagnostic.TaskMatches == false)
+            {
+                try { diagnostic.TaskDifference = MeasureTaskDifference(actualTask, options.TaskId); }
+                catch { /* Optional numeric diagnostics cannot mask the original exact-task refusal. */ }
+                throw Refuse(diagnostic, RefusalCode.TaskMismatch);
+            }
             if (calls.Values.Any(call => call.Name == name && !call.Returned)) throw Refuse(diagnostic, RefusalCode.ContextPending);
         }
         else if (name == "mcp__constellate__read_decision")
@@ -204,6 +214,22 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
     private static string Text(JsonElement value, string name) => value.GetProperty(name).GetString() ?? throw Invalid();
     private static InvalidDataException Refuse(RefusalState state, RefusalCode code)
     { state.Code = code; return Invalid(); }
+    private static ClaudeHandoffTaskDifference MeasureTaskDifference(string actual, string expected)
+    {
+        const int limit = 512;
+        try
+        {
+            if (actual.Length > limit || expected.Length > limit)
+                return new("over-limit", limit, null, null, null, null);
+            var sharedLength = Math.Min(actual.Length, expected.Length); var prefix = 0; var suffix = 0;
+            while (prefix < sharedLength && actual[prefix] == expected[prefix]) prefix++;
+            // Count exact UTF16 code units only. A suffix may occupy only the remainder after
+            // the shared prefix, so prefix + suffix never exceeds either complete string.
+            while (suffix < sharedLength - prefix && actual[actual.Length - suffix - 1] == expected[expected.Length - suffix - 1]) suffix++;
+            return new("measured", limit, actual.Length, expected.Length, prefix, suffix);
+        }
+        catch { return new("unavailable", limit, null, null, null, null); }
+    }
     internal static string DiagnosticToolCategory(string name) => name switch
     {
         "mcp__constellate__read_handover" => "ReadHandover", "mcp__constellate__read_decision" => "ReadDecision",

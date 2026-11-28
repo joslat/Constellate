@@ -10,7 +10,8 @@ internal sealed record ClaudeSchemaUnknownKey(string Position, string NameHash, 
 internal sealed record ClaudeSchemaFrame(long Ordinal, string Type, string? Subtype, string[] Fields, int UnknownFields, ClaudeSchemaUnknownKey[] UnknownKeys,
     string? SessionHash, string? HookHash, string? UuidHash, string? MessageHash);
 internal sealed record ClaudeSchemaRefusal(long Ordinal, string Stage, string Code, string? UuidHash, string? MessageHash,
-    string? CallHash, string? ToolCategory, bool? TaskMatches, bool? KeyExpected, bool? UuidDuplicate, bool? CallDuplicate);
+    string? CallHash, string? ToolCategory, bool? TaskMatches, bool? KeyExpected, bool? UuidDuplicate, bool? CallDuplicate,
+    ClaudeHandoffTaskDifference? TaskDifference);
 internal sealed record ClaudeSchemaFileProof(string Path, string Digest, int Bytes, int CrLf, int Lf);
 internal sealed record ClaudeSchemaInputField(string Name, bool Present, string? Type, bool? EqualsExpected);
 internal sealed record ClaudeSchemaInputMeasurement(string Status, int MaxUtf16CodeUnits, int? Utf8Bytes,
@@ -250,7 +251,7 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
         catch
         {
             FirstRefusal ??= new(ordinal, stage, code, uuidHash, messageHash, callHash, toolCategory,
-                delegated?.TaskMatches, delegated?.KeyExpected, delegated?.UuidDuplicate, delegated?.CallDuplicate);
+                delegated?.TaskMatches, delegated?.KeyExpected, delegated?.UuidDuplicate, delegated?.CallDuplicate, delegated?.TaskDifference);
             Reject("schema-unconfirmed"); throw Invalid();
         }
     }
