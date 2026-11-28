@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "c8c709025a09a81ad33db88de4d2e671a828d0949a381e90957770cc2b7ed74f",
-  "updatedAt": "2026-11-28T14:36:15.4779724+00:00",
+  "sourceFingerprint": "4736d07d63628d102fa272320e6c2ce612a591a87fdc435812e035c69b4917c2",
+  "updatedAt": "2026-11-28T17:11:56.3240994+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Gate 6/8 · release setup held before model start",
-  "summary": "This restart: 559 to 627 component cases; reviewed compatibility changes and final38-check task clarification are pushed. M11 reached Write beyond the old frame cap but content differed. M12 then stopped on release-handshake I/O BEFORE model start. Exact I/O cause is unconfirmed; final actual attempt remains unused and held. C9: 5/8; overall: 76/91.",
+  "headline": "Gate 6/8 · two integration failures remain",
+  "summary": "Reviewed source e980684 is integrated as73c8598. Release reporting passed153 affected checks; deterministic recovery/default-clock checks passed135. Latest full component:628/630, with LostAck and all new diagnostic rows passing. Importer preparation and proposer post-exit stdout cleanup remain unconfirmed. Full acceptance and the real model launch stay held. C9: 5/8; overall: 76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "paused",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Reproduce and repair release setup locally before model start",
-      "reason": "Use a bounded model-free reproduction of private release-file path/ACL/read and consumed-marker publication. Establish the failing operation before a causal fix; preserve guards and all originals, verify/review any change. Only afterward separately release the one unused real-model attempt. No blind setup retry, normalization or prompt/telemetry series."
+      "title": "Localize preparation and post-exit stdout ownership",
+      "reason": "One bounded next diagnostic package: fixed validation/preparation failure stage and safe exception/IO code; stdout phase/last ordinal/EOF snapshot at the existing cleanup boundary. Verify controlled no-start/held-callback/EOF cases before selected reproductions. Preserve original tasks, frozen outcomes, permissions and all budgets/profile. No unchanged full or model retry."
     },
     {
       "task": "B7",
@@ -6014,7 +6014,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "This restart: 559 to 627 component cases; reviewed compatibility changes and final38-check task clarification are pushed. M11 reached Write beyond the old frame cap but content differed. M12 then stopped on release-handshake I/O BEFORE model start. Exact I/O cause is unconfirmed; final actual attempt remains unused and held. C9: 5/8; overall: 76/91.",
+    "summary": "Reviewed source e980684 is integrated as73c8598. Release reporting passed153 affected checks; deterministic recovery/default-clock checks passed135. Latest full component:628/630, with LostAck and all new diagnostic rows passing. Importer preparation and proposer post-exit stdout cleanup remain unconfirmed. Full acceptance and the real model launch stay held. C9: 5/8; overall: 76/91.",
     "steps": [
       {
         "id": "scope",
@@ -6038,19 +6038,19 @@
         "id": "diagnostic",
         "title": "Verify the safe schema diagnostic",
         "status": "done",
-        "detail": "Streaming baseline ee3e284:627full/38affected accepted. Final five-sentence task clarification0ed5142:38affected, exact unchanged627case inventory, both reviews; full627 was not rerun. No expected literals/guards/production changes."
+        "detail": "Earlier streaming/full627 diagnostic baseline accepted. Current release-phase/HResult reporting passes153 affected checks; recovery/deadline-clock coverage passes135, both source/focused reviews accepted. Full current630 remains held at628/630."
       },
       {
         "id": "checkpoint",
         "title": "Commit and push the reviewed checkpoint",
         "status": "done",
-        "detail": "Task clarification source0ed5142 is integrated and pushed as2cc22ca; both Git blobs and direct remote verified. Three pending docs preserved across integration. Original/mainba6d225 clean."
+        "detail": "Four reviewed source files committed e980684 and integrated73c8598; all4Git blobs verified and5pending docs preserved. Development checkpoint only: full component/release not accepted; original/mainba6d225 stays clean."
       },
       {
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
         "status": "blocked",
-        "detail": "M12 original29882 exited1 in await-prepared-release/io, before collector/native owner/model/lifecycle start.97source/133modules/21copies and original driver wait/drains verify. Release ACL/reparse audit passes; hash-reader conflict unsupported. Exact I/O operation unknown. One final actual model attempt remains unused, held for causal release setup repair."
+        "detail": "Gate06 held before new real-model launch. M12 pre-model release IO is preserved/unexplained. Current code has verified precise release reporting, but full630 has two separate preparation/stdout cleanup failures. No qualification/actual model retry was released."
       },
       {
         "id": "production-native",
@@ -6066,6 +6066,26 @@
       }
     ],
     "evidence": [
+      {
+        "label": "Recovery fixture correction",
+        "value": "135/135 focused · LostAck passed in full run",
+        "detail": "Optional internal deadline clock defaults to System. The one semantic test advances logical30ms twice, then verifies the same original response/flush/disposal with real files and5s watchdog. Production budgets, default-clock/late-owner controls and observation clocks remain unchanged."
+      },
+      {
+        "label": "Current full component",
+        "value": "628 passed · 2 failed · 630 exact cases",
+        "detail": "Original53372: exact627prior+3new/221methods, no skips,97source/133modules/21copies and original joins verify. LostAck passed. Importer failed before launch preparation returned; proposer crossed10s combined stdout/consumer cleanup bound. Full acceptance held; no model run."
+      },
+      {
+        "label": "Release error localization",
+        "value": "153/153 affected · controlled error codes verified",
+        "detail": "Read refusals now report0x80070020, receipt collision0x800700B7; all refuse without start, preserve bytes and retain the primary failure through cleanup. Exact97source/133modules/21copies and original closure verify. M12 historical I/O cause is still unknown."
+      },
+      {
+        "label": "Model-free release reproduction",
+        "value": "32/32 exact compiled handshakes passed",
+        "detail": "Same pending-create/flush/close/atomic-move/immediate-hash order. Exact accepted compiled methods and assembly pins; zero model/host/store calls. All successful disposable files deleted. This proves current isolated viability, not M12 cause or gate06 acceptance."
+      },
       {
         "label": "Current native release boundary",
         "value": "M12: I/O before model start",
@@ -6084,7 +6104,7 @@
       {
         "label": "This restarted session",
         "value": "559 → 627 component cases · 0 new gates",
-        "detail": "Reviewed compatibility/streaming work is pushed; full627 baseline and current task-clarity38 are distinct. M11 passed the old128 cap then rejected exact content; M12 stopped before model start. Zero new gates. Next is a bounded release setup repair, not another blind model retry."
+        "detail": "Accepted full baseline grew559 to627. Latest reviewed reporting/semantic fixes pass153and135 focused cases, but the newest full run is628/630 and is not accepted. C9 has zero new gate closures. All failed originals preserved; next scope is preparation/pipe localization."
       },
       {
         "label": "Current gate 06 repair",
@@ -6118,6 +6138,10 @@
       }
     ],
     "links": [
+      {
+        "label": "Release issue and bounded repair",
+        "href": "reviews/2026-11-28-c9-release-handshake.md"
+      },
       {
         "label": "Accepted streaming diagnostic policy and limits",
         "href": "reviews/2026-11-28-c9-streaming-schema-boundary.md"

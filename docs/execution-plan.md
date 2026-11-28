@@ -6,6 +6,17 @@ not approve contracts or change product scope.
 
 
 ## Current diagnostic checkpoint on 28 November 2026
+Latest reviewed development source `e980684`, integrated as `73c8598`, fixes release error
+localization and makes one lost-ACK semantic test deterministic with a separate INTERNAL
+System-default deadline clock. Same production budgets/guards/observation clocks;30ms retained.
+Both final source/focused reviews accept153and135checks. Current full component is HELD:
+628/630, with corrected LostAck/new reporting rows passing. Importer pre-owner preparation and
+proposer10s stdout/consumer cleanup failures remain separately preserved; no shared M12 cause.
+Next PLANNED scope: fixed pre-owner failure metadata and stdout phase/last ordinal/EOF snapshot
+at existing cleanup boundary, controlled checks, then causal repair. No new full/native retry,
+M13 preparation/model launch or later gate is released. C9 stays5/8, overall76/91; main untouched.
+[Focused issue, changes, commands and remaining blockers](reviews/2026-11-28-c9-release-handshake.md).
+
 
 Final task clarification source `0ed5142`, integrated/pushed as `2cc22ca`, is accepted by both
 final reviews after38affected passes.627full is the accepted ee3e284 baseline, not rerun here.
@@ -14,9 +25,13 @@ The atomic grant existed, but qualifier Released=false; no collector/schema/life
 Exact I/O origin is unconfirmed. Current release owner-only ACL/reparse audit passes; disposable
 shared-read/hash probe and independent installed-code inspection do not support a hash conflict.
 Gate06 is held on release setup; the one final ACTUAL model attempt remains unused.
-Next: bounded model-free reproduction of private path/ACL/read/consumed-marker publication;
-establish cause before a fix, affected verification and independent reviews, then separate actual
-manifest release. No blind setup/model retry or permission/content/guard relaxation.
+Follow-up32/32 exact compiled model-free release handshakes pass; this does not explain M12.
+Both reviewers approve fixing the diagnostic blind spot with fixed release-operation phases
+and first-failure numeric IOException.HResult, real filesystem refusal tests, affected/component
+verification and both final reviews. Preserve checks/order/privacy and all failed originals.
+The reviewed finite policy now permits ONE fresh instrumented qualification launch after those
+checks, observing current behavior despite unresolved M12. Any failure, INCLUDING pre-model,
+stops this sequence; no automatic setup/model/prompt retry. No current launch is released.
 Accepted source `ee3e284`, integrated/published as `911c0f4`, adds only the explicit bounded
 streaming-schema diagnostic in six Hooks-test-infrastructure files. Both final independent
 reviews accept without required findings.38affected and627full cases pass: exact605prior+22new
@@ -41,10 +56,10 @@ bytes versus measured40,2CRLF/1loneCR. No call/helper/ledger write was admitted.
 pins, original wait/drains and child/bridge/lifecycle closure verify; exact cause is unconfirmed.
 Both final reviews now accept the bounded task-clarity amendment and affected38 evidence.
 M12's setup failure consumed no actual-model attempt. The guidance remains a hypothesis,
-not an established M11 repair. Hold the remaining actual attempt until a causal release setup
-repair is verified/reviewed. If that actual model run still fails the exact cohort, hold06 as a
-pinned CLI/provider/model interoperability blocker and present a finite replan; no further
-prompt/telemetry series or normalization.
+not an established M11 repair; M12 remains an unresolved historical setup incident. After the
+reviewed diagnostic improvement and checks, only one fresh observed qualification launch is
+allowed, including pre-model outcome. Any failure stops; present a finite replan without
+additional prompt/telemetry series or normalization.
 Gate07 production, gate08 qualification,
 UI/human/current other-platform/release remain open. Original/mainba6d225 remains clean.
 [Current commands and evidence](reviews/2026-11-28-c9-resume.md).
