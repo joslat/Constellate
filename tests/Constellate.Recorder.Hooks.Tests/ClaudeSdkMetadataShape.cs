@@ -93,10 +93,38 @@ internal static class ClaudeSdkMetadataShape
         }
         if (path == "root.tool_result_meta[].permission_decision")
             return Check(frame == "user", property.Value, property.Name is "decision" or "reason_type" or "source" ? Kind.String : Kind.None);
+        // Current primary Message/Usage metadata is non-authoritative. Complex beta bodies
+        // remain unsupported; only these exact assistant paths, outer kinds and children pass.
         if (path == "root.message.usage")
-            return Check(frame == "assistant", property.Value, property.Name is "input_tokens" or "output_tokens" ? Kind.Number : Kind.None);
-        if (path == "root.message" && (property.Name is "context_management" or "usage"))
-            return Check(frame == "assistant", property.Value, property.Name == "context_management" ? Kind.Null : Kind.Object);
+        {
+            var kind = property.Name switch
+            {
+                "input_tokens" or "output_tokens" => Kind.Number,
+                "cache_creation_input_tokens" or "cache_read_input_tokens" => property.Value.ValueKind == JsonValueKind.Null ? Kind.Null : Kind.Number,
+                "inference_geo" or "service_tier" or "speed" => Kind.StringOrNull,
+                "cache_creation" or "output_tokens_details" or "server_tool_use" => property.Value.ValueKind == JsonValueKind.Null ? Kind.Null : Kind.Object,
+                "fallback_credit" => Kind.Null,
+                "iterations" => property.Value.ValueKind == JsonValueKind.Null ? Kind.Null : Kind.EmptyArray,
+                _ => Kind.None
+            };
+            if (property.Value.ValueKind == JsonValueKind.String &&
+                (property.Name == "service_tier" && property.Value.GetString() is not ("standard" or "priority" or "batch") ||
+                 property.Name == "speed" && property.Value.GetString() is not ("standard" or "fast")))
+                return ClaudeSdkShapeDisposition.Rejected;
+            return Check(frame == "assistant", property.Value, kind);
+        }
+        if (path is "root.message.usage.cache_creation" or "root.message.usage.output_tokens_details" or "root.message.usage.server_tool_use")
+        {
+            var allowed = path switch
+            {
+                "root.message.usage.cache_creation" => property.Name is "ephemeral_1h_input_tokens" or "ephemeral_5m_input_tokens",
+                "root.message.usage.output_tokens_details" => property.Name == "thinking_tokens",
+                _ => property.Name is "web_fetch_requests" or "web_search_requests"
+            };
+            return Check(frame == "assistant", property.Value, allowed ? Kind.Number : Kind.None);
+        }
+        if (path == "root.message" && (property.Name is "context_management" or "usage" or "diagnostics" or "container" or "stop_details"))
+            return Check(frame == "assistant", property.Value, property.Name == "usage" ? Kind.Object : Kind.Null);
         if ((path is "root.mcp_servers[]" or "root.plugins[]") && property.Name == "source")
             return Check(frame == "system/init", property.Value, Kind.String);
         if (path == "root.usage")

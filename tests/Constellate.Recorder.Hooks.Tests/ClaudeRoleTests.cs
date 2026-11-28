@@ -41,7 +41,7 @@ public sealed class ClaudeRoleTests(ITestOutputHelper diagnosticOutput)
         CliEventRecorder? recorder = null;
         try
         {
-            recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, TimeSpan.FromSeconds(1), observeJournalValidation: journalEvidence.Observe);
+            recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, options.EventTimeout, observeJournalValidation: journalEvidence.Observe);
             var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask);
             var Feed = CreateAuthoredFeed("authored-proposer-independent-reads", sequence, launch, protocol, recorder, journalEvidence);
             Task RuleStart() => Feed(ClaudeCaptureTests.Use("rule", "mcp__constellate__read_decision", new { key = "import.checkpoint" }));
@@ -181,7 +181,7 @@ public sealed class ClaudeRoleTests(ITestOutputHelper diagnosticOutput)
         CliEventRecorder? recorder = null;
         try
         {
-            recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, TimeSpan.FromSeconds(1), observeJournalValidation: journalEvidence.Observe);
+            recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, options.EventTimeout, observeJournalValidation: journalEvidence.Observe);
             var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask);
             var Feed = CreateAuthoredFeed("authored-fixed-role", role.ToString(), launch, protocol, recorder, journalEvidence);
             await Feed(new { type = "system", subtype = "init", session_id = "native:role", tools = options.MindTools.Select(tool => "mcp__constellate__" + tool).Concat(options.Target is null ? ["Read"] : new[] { "Read", "Write" }),
@@ -233,7 +233,7 @@ public sealed class ClaudeRoleTests(ITestOutputHelper diagnosticOutput)
         CliEventRecorder? recorder = null;
         try
         {
-            recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, TimeSpan.FromSeconds(1), observeJournalValidation: journalEvidence.Observe);
+            recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, options.EventTimeout, observeJournalValidation: journalEvidence.Observe);
             var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask);
             var Feed = CreateAuthoredFeed("authored-initial-assumption", definitelyAbsent ? "definitely-absent" : "reported-present", launch, protocol, recorder, journalEvidence);
             await Feed(ClaudeCaptureTests.Init());
@@ -270,7 +270,7 @@ public sealed class ClaudeRoleTests(ITestOutputHelper diagnosticOutput)
         CliEventRecorder? recorder = null;
         try
         {
-            recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, TimeSpan.FromSeconds(1), observeJournalValidation: journalEvidence.Observe);
+            recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, options.EventTimeout, observeJournalValidation: journalEvidence.Observe);
             var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask);
             var Feed = CreateAuthoredFeed("authored-initial-head-readback", role.ToString(), launch, protocol, recorder, journalEvidence);
             await Feed(new { type = "system", subtype = "init", session_id = "native:missing-initial-readback", tools = options.MindTools.Select(tool => "mcp__constellate__" + tool).Concat(new[] { "Read", "Write" }),
@@ -322,7 +322,7 @@ public sealed class ClaudeRoleTests(ITestOutputHelper diagnosticOutput)
         CliEventRecorder? recorder = null;
         try
         {
-            recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, TimeSpan.FromSeconds(1), observeJournalValidation: journalEvidence.Observe);
+            recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory), launchOptions.Binding, sink.Record, options.EventTimeout, observeJournalValidation: journalEvidence.Observe);
             var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask);
             var Feed = CreateAuthoredFeed("authored-initial-absence", role + ":" + mutation, launch, protocol, recorder, journalEvidence);
             await Feed(new { type = "system", subtype = "init", session_id = "native:initial", tools = options.MindTools.Select(tool => "mcp__constellate__" + tool).Concat(new[] { "Read", "Write" }),

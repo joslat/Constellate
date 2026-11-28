@@ -9,9 +9,11 @@ namespace Constellate.Recorder.Hooks.Tests;
 internal sealed record ClaudeSchemaUnknownKey(string Position, string NameHash, string Type);
 internal sealed record ClaudeSchemaFrame(long Ordinal, string Type, string? Subtype, string[] Fields, int UnknownFields, ClaudeSchemaUnknownKey[] UnknownKeys,
     string? SessionHash, string? HookHash, string? UuidHash, string? MessageHash);
+// A reported SDK error category is not independent evidence of provider execution or cause.
+internal sealed record ClaudeSchemaAssistantError(string Classification, string Kind, string? Category);
 internal sealed record ClaudeSchemaRefusal(long Ordinal, string Stage, string Code, string? UuidHash, string? MessageHash,
     string? CallHash, string? ToolCategory, bool? TaskMatches, bool? KeyExpected, bool? UuidDuplicate, bool? CallDuplicate,
-    ClaudeHandoffTaskDifference? TaskDifference);
+    ClaudeHandoffTaskDifference? TaskDifference, ClaudeSchemaAssistantError? AssistantError);
 internal sealed record ClaudeSchemaFileProof(string Path, string Digest, int Bytes, int CrLf, int Lf);
 internal sealed record ClaudeSchemaInputField(string Name, bool Present, string? Type, bool? EqualsExpected);
 internal sealed record ClaudeSchemaInputMeasurement(string Status, int MaxUtf16CodeUnits, int? Utf8Bytes,
@@ -76,6 +78,7 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
         var stage = "Boundary"; var code = "FrameUnavailable";
         string? uuidHash = null, messageHash = null, callHash = null, toolCategory = null;
         ClaudeHandoffRefusal? delegated = null;
+        ClaudeSchemaAssistantError? assistantError = null;
         try
         {
             if (Failed || terminal || frames.Count >= 128 || ordinal != frames.Count + 1) throw Invalid();
@@ -87,6 +90,8 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
             if (item.TryGetProperty("message", out var identityMessage)) messageHash = IdentityHash(identityMessage, "id", "message");
             stage = "Shape"; code = "UnsupportedSchema";
             var type = Text(item, "type");
+            try { if (type == "assistant") assistantError = DescribeAssistantError(item); }
+            catch { /* Optional fixed indicators cannot replace the original shape/refusal path. */ }
             var typeLabel = type is "system" or "assistant" or "user" or "result" or "rate_limit_event" ? type : "unsupported";
             var subtype = item.TryGetProperty("subtype", out var sub) && sub.ValueKind == JsonValueKind.String ? sub.GetString() : null;
             var subtypeLabel = subtype is null or "init" or "hook_started" or "hook_progress" or "hook_response" or "thinking_tokens" or "success" ? subtype : "unsupported";
@@ -251,9 +256,22 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
         catch
         {
             FirstRefusal ??= new(ordinal, stage, code, uuidHash, messageHash, callHash, toolCategory,
-                delegated?.TaskMatches, delegated?.KeyExpected, delegated?.UuidDuplicate, delegated?.CallDuplicate, delegated?.TaskDifference);
+                delegated?.TaskMatches, delegated?.KeyExpected, delegated?.UuidDuplicate, delegated?.CallDuplicate, delegated?.TaskDifference, assistantError);
             Reject("schema-unconfirmed"); throw Invalid();
         }
+    }
+    private static ClaudeSchemaAssistantError? DescribeAssistantError(JsonElement item)
+    {
+        if (!item.TryGetProperty("error", out var error)) return null;
+        var kind = error.ValueKind.ToString();
+        if (error.ValueKind != JsonValueKind.String) return new("malformed", kind, null);
+        foreach (var category in new[]
+        {
+            "authentication_failed", "oauth_org_not_allowed", "account_on_hold", "billing_error", "rate_limit", "overloaded",
+            "invalid_request", "model_not_found", "server_error", "max_output_tokens", "cloud_credential_error", "unknown"
+        })
+            if (error.ValueEquals(category)) return new("recognized", kind, category);
+        return new("unrecognized", kind, null);
     }
     private void Start(JsonElement block, long ordinal)
     {
