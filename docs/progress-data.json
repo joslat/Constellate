@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "a8bd6c146839b04dbf54b243607fce3d5024ae41a47ffe01a27367f834c17a62",
-  "updatedAt": "2026-11-28T14:25:33.5680513+00:00",
+  "sourceFingerprint": "c8c709025a09a81ad33db88de4d2e671a828d0949a381e90957770cc2b7ed74f",
+  "updatedAt": "2026-11-28T14:36:15.4779724+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Gate 6/8 · final task clarification published",
-  "summary": "This restart: 559 to 627 component cases. Final task clarification source0ed5142 is published as2cc22ca after38 affected passes and both final reviews. M11 passed the old frame blocker but rejected first-Write content. One final fresh real attempt is being prepared; no new gate yet. C9: 5/8; overall: 76/91.",
+  "headline": "Gate 6/8 · release setup held before model start",
+  "summary": "This restart: 559 to 627 component cases; reviewed compatibility changes and final38-check task clarification are pushed. M11 reached Write beyond the old frame cap but content differed. M12 then stopped on release-handshake I/O BEFORE model start. Exact I/O cause is unconfirmed; final actual attempt remains unused and held. C9: 5/8; overall: 76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "paused",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Inspect and release the single final real-harness check",
-      "reason": "Prepare M12 on clean0ed5142/current38-test build and short D: paths. Inspect exact8privateinputs/policy/permissions/hooks/task-only/owner/source/module pins before atomic release. If the complete cohort still fails, preserve it and report a finite interoperability blocker/replan; no prompt/telemetry series or normalization."
+      "title": "Reproduce and repair release setup locally before model start",
+      "reason": "Use a bounded model-free reproduction of private release-file path/ACL/read and consumed-marker publication. Establish the failing operation before a causal fix; preserve guards and all originals, verify/review any change. Only afterward separately release the one unused real-model attempt. No blind setup retry, normalization or prompt/telemetry series."
     },
     {
       "task": "B7",
@@ -6014,7 +6014,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "This restart: 559 to 627 component cases. Final task clarification source0ed5142 is published as2cc22ca after38 affected passes and both final reviews. M11 passed the old frame blocker but rejected first-Write content. One final fresh real attempt is being prepared; no new gate yet. C9: 5/8; overall: 76/91.",
+    "summary": "This restart: 559 to 627 component cases; reviewed compatibility changes and final38-check task clarification are pushed. M11 reached Write beyond the old frame cap but content differed. M12 then stopped on release-handshake I/O BEFORE model start. Exact I/O cause is unconfirmed; final actual attempt remains unused and held. C9: 5/8; overall: 76/91.",
     "steps": [
       {
         "id": "scope",
@@ -6049,8 +6049,8 @@
       {
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
-        "status": "active",
-        "detail": "Actual M11 original80725 exited1 after 133 records, beyond the old128 cap. First Write path matched; content failed exact equality. No call/helper/ledger write was admitted. All97 source and133 module pins, original wait/drains and child/bridge/lifecycle closure verify. Gate06 remains open."
+        "status": "blocked",
+        "detail": "M12 original29882 exited1 in await-prepared-release/io, before collector/native owner/model/lifecycle start.97source/133modules/21copies and original driver wait/drains verify. Release ACL/reparse audit passes; hash-reader conflict unsupported. Exact I/O operation unknown. One final actual model attempt remains unused, held for causal release setup repair."
       },
       {
         "id": "production-native",
@@ -6067,6 +6067,11 @@
     ],
     "evidence": [
       {
+        "label": "Current native release boundary",
+        "value": "M12: I/O before model start",
+        "detail": "Grant written but qualifier Released=false; no collector/schema/native start. Original29882/driver48984 closed;97source/133modules/21copies verify. Native child/bridge facts are unreported and DomainFileWritten=-1. Sentinel independently unchanged. Exact I/O origin unknown; final real-model attempt unspent."
+      },
+      {
         "label": "Final task-clarity check",
         "value": "38/38 affected · 0 added test cases",
         "detail": "Source0ed5142/integration2cc22ca published after38/38 and both final reviews, no required findings. Exact16methods/97source/133modules/21copies and original closure verify. No cases added; full627 baseline remains ee3e284. Model compliance awaits the one final native attempt."
@@ -6079,7 +6084,7 @@
       {
         "label": "This restarted session",
         "value": "559 → 627 component cases · 0 new gates",
-        "detail": "Compatibility and diagnostic changes are reviewed and pushed: 38 affected / 627 component checks passed. M11 now reaches the first Write beyond the old frame limit, but content differs and gate06 remains open."
+        "detail": "Reviewed compatibility/streaming work is pushed; full627 baseline and current task-clarity38 are distinct. M11 passed the old128 cap then rejected exact content; M12 stopped before model start. Zero new gates. Next is a bounded release setup repair, not another blind model retry."
       },
       {
         "label": "Current gate 06 repair",
