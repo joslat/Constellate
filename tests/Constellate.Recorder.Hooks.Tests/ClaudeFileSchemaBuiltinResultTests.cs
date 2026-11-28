@@ -164,15 +164,11 @@ public sealed partial class ClaudeFileSchemaTests
         var environment = schemaRoot.GetProperty("env");
         Assert.Equal(JsonValueKind.Object, environment.ValueKind);
         var environmentEntry = Assert.Single(environment.EnumerateObject());
-        Assert.Equal("CLAUDE_CODE_EXTRA_BODY", environmentEntry.Name);
+        Assert.Equal("CLAUDE_CODE_DISABLE_THINKING", environmentEntry.Name);
         Assert.Equal(JsonValueKind.String, environmentEntry.Value.ValueKind);
-        Assert.Equal("{\"thinking\":{\"type\":\"disabled\"}}", environmentEntry.Value.GetString());
-        using var requestBody = JsonDocument.Parse(environmentEntry.Value.GetString()!);
-        var thinking = Assert.Single(requestBody.RootElement.EnumerateObject());
-        Assert.Equal("thinking", thinking.Name); Assert.Equal(JsonValueKind.Object, thinking.Value.ValueKind);
-        var thinkingType = Assert.Single(thinking.Value.EnumerateObject());
-        Assert.Equal("type", thinkingType.Name); Assert.Equal(JsonValueKind.String, thinkingType.Value.ValueKind);
-        Assert.Equal("disabled", thinkingType.Value.GetString());
+        Assert.Equal("1", environmentEntry.Value.GetString());
+        Assert.False(environment.TryGetProperty("CLAUDE_CODE_EXTRA_BODY", out _));
+        Assert.False(environment.TryGetProperty("MAX_THINKING_TOKENS", out _));
     }
 
     // Authored values over the m2-observed Write/create wrapper and official SDK FileWriteOutput/

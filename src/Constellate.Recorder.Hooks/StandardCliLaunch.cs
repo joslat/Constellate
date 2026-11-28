@@ -142,7 +142,7 @@ public sealed class StandardCliLaunch
             {
                 node["alwaysThinkingEnabled"] = false;
                 node["env"] = new System.Text.Json.Nodes.JsonObject
-                { ["CLAUDE_CODE_EXTRA_BODY"] = "{\"thinking\":{\"type\":\"disabled\"}}" };
+                { ["CLAUDE_CODE_DISABLE_THINKING"] = "1" };
             }
             settings = node.ToJsonString();
         }
