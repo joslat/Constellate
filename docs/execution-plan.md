@@ -7,33 +7,29 @@ not approve contracts or change product scope.
 
 ## Current diagnostic checkpoint on 28 November 2026
 
-Accepted source `8d14060` /integration `e05eae0` is published in `2201a49`:20SDK,36affected and
-605full recorder passes, both independent final reviews. Exact590+15coverage/211methods,
-96source/133module/21copies and original process closure verify. Five semantic fixtures explicitly
-align to configured EventTimeout(default10s); production defaults and dedicated real timeout/
-late-join tests are unchanged. Failed1s originals/38-file fixture remain, delay causes unknown.
+Latest accepted source `f3866ba` is integrated and published as `b38f492` on the private development
+branch, directly verified. The schema-only launcher now requests documented thinking-parameter
+omission instead of forcing a disabled-thinking body. Normal modes/settings/defaults,128cap,
+permissions, timers, before-write/seal binding and authority remain unchanged.
 
-C9 stays **5/8**, overall **76/91**. M9/11688 failed with an explicit API-error wrapper/category
-unknown before tools. A separate reviewed tool-disabled control then independently returned
-HTTP400/invalid_request_error, with all original waits/drains closed and no Host/store/MCP/tools.
-The specific rejected parameter and M9's exact cause remain unconfirmed. A read-only model
-catalog returns200 and lists GLM-5.3, which does not establish inference permission or health.
+Evidence: genuine RED1expected/8controls, GREEN9/9, full605/605 on the same build, both final
+reviews accepted. Exact605case identities/211methods,96source/133modules/21copies and original
+waits/drains verify. Prior SDK/fixture increments and all original failures remain preserved.
+The5earlier semantic fixture budget amendments are unchanged; receipt-delay causes stay unknown.
 
-The reviewed isolated CLI control02 returned the same generic HTTP400. A direct minimal
-Messages request with thinkingdisabled also returned400. Omitting only that optional request
-property on fresh direct02 returned HTTP200/Complete=true, reported GLM5.3 match,16input and64
-output tokens, thinking content and stop=max_tokens. This establishes minimal inference on the
-same route/key/model; it does not prove a textual answer, universal cause or native acceptance.
-The direct01 metadata reader separately had a locally reproduced PowerShell automatic-variable
-collision; exact authored error/success fixtures pass after renaming. Original01 is preserved.
+Minimal direct inference on the same Bitdeer/GLM route returned400 with optional thinkingdisabled,
+then200 when that property was omitted. It used64thinkingtokens and stopped atmax_tokens. This
+supports the request-compatibility correction; it does not establish a textual OK answer, universal
+cause, force-off behavior or M7 repair. The separate helper-only PowerShell variable collision
+was reproduced/fixed on authored JSON, without retaining provider response text.
 
-Next prepare a bounded schema-only producer correction using documented CLI omission controls
-instead of the incompatible disabled-thinking override. Keep128frames, defaults, timers,
-permissions, ownership and normal producer unchanged. Affected/component checks and both final
-reviews precede fresh actual inputs/one-start manifest release. Vendor thinking defaults and
-M7's cap outcome remain unproven. No unchanged qualification retry, account/model fallback,
-release/gate award or main change. Counts5/8 and76/91 remain.
+C9 remains **5/8**, overall **76/91**. Gate06 is real installed-harness validation. Fresh M10 may
+now be prepared with a clean checkout pinned to f3866ba, short D TEMP/TMP and the verified build;
+Root must inspect actual8inputs/ACLs/EXEC/strictTaskOnly/pins and grant one hash-bound start.
+No new native/model/full qualification has run. Production capture/gate07, clean qualification/
+gate08, UI/human, current other-platform and release obligations remain open. Mainba6d225 is clean.
 [Commands and current evidence](reviews/2026-11-28-c9-resume.md).
+
 ## Resumed by owner on 28 November 2026
 
 The owner explicitly asked to continue. The26November pause/stop sections below are historical.
