@@ -68,6 +68,13 @@ internal static partial class ControlledHandoffFileChild
             if (packet.IsError == true) return 34;
             EmitReturn(native, "rule", packet.Content);
             EmitSchemaProgress(root, native, 2);
+            if (root.TryGetProperty("SchemaRejectedWriteA", out var rejectedWrite) && rejectedWrite.ValueKind == JsonValueKind.True)
+            {
+                if (!root.TryGetProperty("SchemaOnly", out var schemaCapture) || schemaCapture.ValueKind != JsonValueKind.True) return 37;
+                EmitUse(native, "schema-refused-write-a", "Write", new
+                { file_path = ClaudeFileSchemaQualification.PathA, content = ClaudeFileSchemaQualification.ControlledRejectedWriteAContent });
+                return 0; // Authored refusal scenario: no actual file/helper write or model operation.
+            }
             var exits = new List<object>();
             if (root.TryGetProperty("SchemaOnly", out var schema) && schema.GetBoolean())
             {

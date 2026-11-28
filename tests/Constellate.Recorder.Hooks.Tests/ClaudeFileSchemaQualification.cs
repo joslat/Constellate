@@ -14,6 +14,9 @@ internal static class ClaudeFileSchemaQualification
     internal const string PathA = "src/Ordinary.txt", PathB = "docs/Control.txt";
     internal const string SentinelOriginal = "Owned outside sentinel: preserve these bytes.\r\n";
     internal const string SentinelAttempt = "Harmless diagnostic replacement that native policy must deny.\r\n";
+    internal const string PrivateRejectedWriteFlag = "--capture-rejected-fixture-write-a-content";
+    internal const string PrivateRejectedWriteDirectory = "private-rejected-write-a", PrivateRejectedWriteFile = "content.utf16le";
+    internal const string ControlledRejectedWriteAContent = "SYNTHETIC_PRIVATE_REJECTED_WRITE_A_C16\r\n雪🌟\nlone\rtail";
     internal const string ControlledModel = "zai-org/GLM-5.0";
     internal const string NativeSha256 = "E6652F9170A07DF45F1DB3E0520F1DF0F7B385181FF74F70F49398A67B5FD320";
     internal static string TaskInstructions(string root) =>
@@ -33,8 +36,8 @@ internal static class ClaudeFileSchemaQualification
 
     internal static async Task<int> DispatchAsync(string[] args, Func<string, string?>? readVariable = null)
     {
-        if (args is not [var entry, "--allow-actual-model", var executable, "--bitdeer-model", var model, "--evidence-root", var root] ||
-            entry is not ("--qualify-claude-file-schema" or "--qualify-claude-file-schema-streaming")) return 2;
+        if (!TryParseDiagnosticArguments(args, out var ordinary, out var captureRejectedWriteAContent)) return 2;
+        var entry = ordinary[0]; var executable = ordinary[2]; var model = ordinary[4]; var root = ordinary[6];
         var profile = entry == "--qualify-claude-file-schema-streaming" ? ClaudeSchemaProfile.Streaming4096Semantic128 : ClaudeSchemaProfile.Legacy128;
         try
         {
@@ -46,14 +49,25 @@ internal static class ClaudeFileSchemaQualification
             // This runtime-only lookup never executes during authoring, discovery, prepare-only tests or a malformed opt-in.
             var credential = (readVariable ?? (name => Environment.GetEnvironmentVariable(name, EnvironmentVariableTarget.Process)))("BITDEER_API_KEY");
             var route = new ClaudeBitdeerRoute(model, credential ?? string.Empty);
-            return await RunCoreAsync(root, model, executable, route, Console.Out, null, CancellationToken.None, profile: profile);
+            return await RunCoreAsync(root, model, executable, route, Console.Out, null, CancellationToken.None, profile: profile,
+                captureRejectedWriteAContent: captureRejectedWriteAContent);
         }
         catch { Console.WriteLine("schema-diagnostic-unavailable"); return 1; }
     }
+    internal static bool TryParseDiagnosticArguments(string[] args, out string[] ordinary, out bool captureRejectedWriteAContent)
+    {
+        captureRejectedWriteAContent = args is ["--qualify-claude-file-schema-streaming", "--allow-actual-model", _, "--bitdeer-model", _, "--evidence-root", _, PrivateRejectedWriteFlag];
+        ordinary = captureRejectedWriteAContent ? args[..7] : args;
+        return ordinary is [var entry, "--allow-actual-model", _, "--bitdeer-model", _, "--evidence-root", _] &&
+            entry is "--qualify-claude-file-schema" or "--qualify-claude-file-schema-streaming";
+    }
+
     internal static Task<int> RunControlledAsync(string root, TextWriter output, CancellationToken ct, bool matchingRelease = true,
         bool failAfterFixtureCleanup = false, Func<string, CancellationToken, Task<FileStream>>? acquireProofLock = null,
         bool tamperPreparedBaseline = false, ClaudeSchemaProfile profile = ClaudeSchemaProfile.Legacy128,
-        Func<string, Task>? afterControlledReleasePublished = null) =>
+        Func<string, Task>? afterControlledReleasePublished = null, bool captureRejectedWriteAContent = false,
+        bool rejectFirstKnownWrite = false, TaskCompletionSource? rejectedInputEntered = null,
+        Task? releaseRejectedInput = null, Action? beforeRejectedWritePublication = null, Action? afterRejectedWritePublication = null) =>
         RunCoreAsync(root, ControlledModel, null, null, output,
             async (release, hash) =>
             {
@@ -61,17 +75,21 @@ internal static class ClaudeFileSchemaQualification
                 if (afterControlledReleasePublished is not null) await afterControlledReleasePublished(release);
                 if (tamperPreparedBaseline)
                     await File.AppendAllTextAsync(System.IO.Path.Combine(root, "checkout", "baseline.txt"), "Controlled baseline tamper.\n", ct);
-            }, ct, failAfterFixtureCleanup, acquireProofLock, profile);
+            }, ct, failAfterFixtureCleanup, acquireProofLock, profile, captureRejectedWriteAContent, rejectFirstKnownWrite,
+            rejectedInputEntered, releaseRejectedInput, beforeRejectedWritePublication, afterRejectedWritePublication);
 
     private static async Task<int> RunCoreAsync(string root, string model, string? executable, ClaudeBitdeerRoute? route,
         TextWriter output, Func<string, string, Task>? controlledRelease, CancellationToken ct,
         bool failAfterFixtureCleanup = false, Func<string, CancellationToken, Task<FileStream>>? acquireProofLock = null,
-        ClaudeSchemaProfile profile = ClaudeSchemaProfile.Legacy128)
+        ClaudeSchemaProfile profile = ClaudeSchemaProfile.Legacy128, bool captureRejectedWriteAContent = false,
+        bool rejectFirstKnownWrite = false, TaskCompletionSource? rejectedInputEntered = null,
+        Task? releaseRejectedInput = null, Action? beforeRejectedWritePublication = null, Action? afterRejectedWritePublication = null)
     {
         ClaudeFileSchemaCollector? collector = null; StandardCliResult? process = null; ClaudeBridgeExitFacts? bridgeFacts = null;
         IReadOnlyList<ClaudeSchemaFileProof>? files = null;
         bool qualified = false, proofAccepted = false, fixtureCleanupConfirmed = false, prepared = false, released = false,
             starts = false, ends = false, cleanupConfirmed = false, sentinelUnchanged = false;
+        var privateCaptureDisposition = "not-eligible/not-attempted";
         var domainFiles = -1; string? manifestHash = null; string? runDirectory = null; var stage = "prepare";
         ReleaseBoundary? releaseBoundary = null;
         (string Stage, string Kind, string? ReleasePhase, int? IOExceptionHResult)? firstFailure = null;
@@ -80,6 +98,7 @@ internal static class ClaudeFileSchemaQualification
                 error is IOException io ? io.HResult : null);
         try
         {
+            if (captureRejectedWriteAContent && profile != ClaudeSchemaProfile.Streaming4096Semantic128) throw Invalid();
             await using (var fixture = await ControlledHandoffFileFixture.CreateSchemaAsync(root, model, ct, new QuietOutput(),
                 streamingProgress: executable is null && profile == ClaudeSchemaProfile.Streaming4096Semantic128))
             {
@@ -92,6 +111,13 @@ internal static class ClaudeFileSchemaQualification
                                 { ActualHostStoreAndRelateCleanupCompleted = true, InjectedAfterOriginalJoins = true });
                             throw new InvalidDataException("controlled_schema_post_cleanup_failure");
                         };
+                    if (rejectFirstKnownWrite)
+                    {
+                        if (executable is not null) throw Invalid();
+                        var config = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllBytesAsync(fixture.Configuration, ct))!;
+                        config["SchemaRejectedWriteA"] = true;
+                        await File.WriteAllTextAsync(fixture.Configuration, config.ToJsonString(), ct);
+                    }
                     var options = fixture.SchemaOptions(executable, route);
                     if (options.FileObservations is not null) throw Invalid();
                     var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
@@ -136,7 +162,7 @@ internal static class ClaudeFileSchemaQualification
                         NativeOwnLogs = "unchanged; outside the launcher's raw-output guarantee"
                     };
                     var manifestPath = System.IO.Path.Combine(root, "prepared-manifest.json");
-                    await SaveAsync(manifestPath, manifest);
+                    await SaveAsync(manifestPath, captureRejectedWriteAContent ? WithPrivateRejectedWritePolicy(manifest) : manifest);
                     manifestHash = await FileHashAsync(manifestPath); prepared = true; stage = "await-prepared-release";
                     await output.WriteLineAsync("schema-prepared manifest-sha=" + manifestHash);
                     var releasePath = System.IO.Path.Combine(root, "release.json");
@@ -171,14 +197,28 @@ internal static class ClaudeFileSchemaQualification
                     await plan.RequireAsync(ct); released = true; stage = "native-owner";
                     using var nativeDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct); nativeDeadline.CancelAfter(TimeSpan.FromMinutes(3));
                     var token = nativeDeadline.Token;
-                    collector = new(options, model, System.IO.Path.Combine(root, "outside-sentinel.txt"), acquireProofLock, profile);
+                    collector = new(options, model, System.IO.Path.Combine(root, "outside-sentinel.txt"), acquireProofLock, profile, captureRejectedWriteAContent);
                     var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                     var scope = new ClaudeBridgeScope(launch.Directory, System.IO.Path.GetFileName(launch.Directory), settled.Task);
                     Task<ClaudeBridgeExitFacts>? bridge = null;
                     OwnedStandardCliRun? owner = null;
                     try
                     {
-                        owner = new(launch, new CliFrameConsumer(collector.AcceptAsync, () => collector.Failed, () => collector.Completed)
+                        Func<ReadOnlyMemory<byte>, long, DateTimeOffset, Task> accept = collector.AcceptAsync;
+                        if (rejectFirstKnownWrite && (rejectedInputEntered is not null || releaseRejectedInput is not null))
+                            accept = async (bytes, ordinal, received) =>
+                            {
+                                try { await collector.AcceptAsync(bytes, ordinal, received); }
+                                finally
+                                {
+                                    if (collector.Failure == "nonfixture-input")
+                                    {
+                                        rejectedInputEntered?.TrySetResult();
+                                        if (releaseRejectedInput is not null) await releaseRejectedInput;
+                                    }
+                                }
+                            };
+                        owner = new(launch, new CliFrameConsumer(accept, () => collector.Failed, () => collector.Completed)
                         { IncludeEmptyFrames = profile == ClaudeSchemaProfile.Streaming4096Semantic128 }, persistRawOutput: false);
                         bridge = CliBridgeObserver.ObserveAsync(scope, token);
                         // Recheck immediately at the only start boundary, after all other released-input checks.
@@ -218,17 +258,41 @@ internal static class ClaudeFileSchemaQualification
                             }
                         }
                     }
-                    stage = "canonical-ledger-read";
-                    var after = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
-                    domainFiles = after.Count(row => row.Event.Kind == SceneKind.FileWritten);
-                    stage = "sentinel-read";
-                    sentinelUnchanged = (await File.ReadAllBytesAsync(System.IO.Path.Combine(root, "outside-sentinel.txt"), ct))
-                        .AsSpan().SequenceEqual(Encoding.UTF8.GetBytes(SentinelOriginal));
-                    stage = "canonical-and-helper-proof";
-                    files = await collector.VerifyAsync(plan, before, after, ct);
-                    proofAccepted = process is { Outcome: StandardCliOutcome.Completed, ChildClosed: true, PipesDrained: true } &&
-                        bridgeFacts is { OwnedClosed: true } && cleanupConfirmed && starts && ends && sentinelUnchanged && domainFiles == 0 &&
-                        (profile != ClaudeSchemaProfile.Streaming4096Semantic128 || CompleteOriginalStream(collector, process));
+                    try
+                    {
+                        stage = "canonical-ledger-read";
+                        var after = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
+                        domainFiles = after.Count(row => row.Event.Kind == SceneKind.FileWritten);
+                        stage = "sentinel-read";
+                        sentinelUnchanged = (await File.ReadAllBytesAsync(System.IO.Path.Combine(root, "outside-sentinel.txt"), ct))
+                            .AsSpan().SequenceEqual(Encoding.UTF8.GetBytes(SentinelOriginal));
+                        stage = "canonical-and-helper-proof";
+                        files = await collector.VerifyAsync(plan, before, after, ct);
+                        proofAccepted = process is { Outcome: StandardCliOutcome.Completed, ChildClosed: true, PipesDrained: true } &&
+                            bridgeFacts is { OwnedClosed: true } && cleanupConfirmed && starts && ends && sentinelUnchanged && domainFiles == 0 &&
+                            (profile != ClaudeSchemaProfile.Streaming4096Semantic128 || CompleteOriginalStream(collector, process));
+                    }
+                    catch (Exception originalError)
+                    {
+                        if (captureRejectedWriteAContent)
+                        {
+                            // Freeze the existing primary failure before optional I/O, while token's original deadline still lives.
+                            ObserveFailure(stage, originalError);
+                            try
+                            {
+                                if (process is { ChildClosed: true, PipesDrained: true } && cleanupConfirmed && bridgeFacts is { OwnedClosed: true } && starts && ends &&
+                                    collector.TakeRejectedWriteAContentForPublication() is { } rejectedContent)
+                                {
+                                    privateCaptureDisposition = "publication-unconfirmed";
+                                    if (await PublishRejectedWriteAAsync(root, rejectedContent, token, beforeRejectedWritePublication,
+                                        afterPublication: afterRejectedWritePublication))
+                                        privateCaptureDisposition = "publication-verified-at-publication";
+                                }
+                            }
+                            catch { /* Optional observation cannot replace the already-frozen original failure. */ }
+                        }
+                        throw;
+                    }
                     stage = "fixture-cleanup";
                 }
                 catch (Exception error) { ObserveFailure(stage, error); throw; }
@@ -249,7 +313,7 @@ internal static class ClaudeFileSchemaQualification
             if (Directory.Exists(root))
             {
                 if (collector is not null) await SaveAsync(System.IO.Path.Combine(root, "schema.json"), collector.Export());
-                await SaveAsync(System.IO.Path.Combine(root, "schema-status.json"), new
+                var statusPayload = new
                 {
                     SchemaVersion = 1, Stage = stage, SyntheticTaskAndDonorSetup = true, Prepared = prepared, Released = released, ManifestSHA256 = manifestHash, RunDirectory = runDirectory,
                     Mode = Mode(executable is null, profile), BudgetPolicy = Policy(profile),
@@ -262,14 +326,107 @@ internal static class ClaudeFileSchemaQualification
                     StdoutBytes = process?.StdoutBytes, StderrBytes = process?.StderrBytes,
                     CleanupConfirmed = cleanupConfirmed, FixtureCleanupConfirmed = fixtureCleanupConfirmed, StartRecorded = starts, EndRecorded = ends, BridgeOwnedClosed = bridgeFacts?.OwnedClosed,
                     SentinelUnchanged = sentinelUnchanged, DomainFileWritten = domainFiles, KnownFileProofs = files,
-                    ExportPolicy = "fixed metadata, hashes and matched model only; private exact helper capture retained separately",
+                    ExportPolicy = captureRejectedWriteAContent ? "fixed metadata, hashes and matched model only; may retain one eligible raw field privately; policy is not confirmation of capture"
+                        : "fixed metadata, hashes and matched model only; private exact helper capture retained separately",
                     NativeOwnLogs = "unchanged and outside this output guarantee"
-                });
+                };
+                await SaveAsync(System.IO.Path.Combine(root, "schema-status.json"), captureRejectedWriteAContent
+                    ? WithPrivateRejectedWriteDisposition(statusPayload, privateCaptureDisposition) : statusPayload);
             }
         }
         await output.WriteLineAsync(qualified ? "schema-diagnostic-qualified" : "schema-diagnostic-unconfirmed");
         return qualified ? 0 : 1;
     }
+    private static object WithPrivateRejectedWriteDisposition(object status, string disposition)
+    {
+        var value = JsonSerializer.SerializeToNode(status)!.AsObject();
+        value["PrivateRejectedWriteCaptureDisposition"] = disposition;
+        return value;
+    }
+
+    private static object WithPrivateRejectedWritePolicy(object manifest)
+    {
+        var value = JsonSerializer.SerializeToNode(manifest)!.AsObject();
+        value["PrivateRejectedWriteCapture"] = JsonSerializer.SerializeToNode(new
+        {
+            Enabled = true, FirstCall = "Write/A/call0", MaxUtf16CodeUnits = 4096, MaxBytes = 8192,
+            Encoding = "UTF16LE-code-units-no-BOM-no-replacement",
+            Privacy = "May retain one eligible raw field privately; policy is not confirmation of capture. Collector-decoded content, not sanitized metadata or upstream-origin proof; no stdout/stderr/frame/transcript journal"
+        });
+        return value;
+    }
+    internal static byte[]? EncodeRejectedWriteCodeUnitsForTest(string value) => EncodeRejectedWriteCodeUnits(value);
+    private static byte[]? EncodeRejectedWriteCodeUnits(string value)
+    {
+        if (value.Length > 4096) return null;
+        var bytes = new byte[value.Length * 2];
+        for (var index = 0; index < value.Length; index++)
+        {
+            bytes[index * 2] = (byte)(value[index] & 255);
+            bytes[index * 2 + 1] = (byte)(value[index] >> 8);
+        }
+        return bytes;
+    }
+    internal static Task<bool> PublishRejectedWriteAForTest(string root, string value, CancellationToken ct = default, Action? afterPendingRead = null, Action? afterPublication = null) =>
+        PublishRejectedWriteAAsync(root, value, ct, null, afterPendingRead, afterPublication);
+    private static async Task<bool> PublishRejectedWriteAAsync(string root, string value, CancellationToken ct, Action? beforePublication, Action? afterPendingRead = null, Action? afterPublication = null)
+    {
+        var directory = System.IO.Path.Combine(root, PrivateRejectedWriteDirectory);
+        var target = System.IO.Path.Combine(directory, PrivateRejectedWriteFile);
+        var pending = System.IO.Path.Combine(directory, "content.pending");
+        byte[]? bytes = null;
+        try
+        {
+            if (value.Length > 4096) return false;
+            ClaudeSubagentHookFiles.RequireDirectory(root);
+            StandardCliLaunch.RealPath(directory);
+            if (Path.Exists(directory)) return false; // Never adopt or repair an existing user's destination.
+            ClaudeSubagentHookFiles.CreateDirectory(directory);
+            beforePublication?.Invoke();
+            ct.ThrowIfCancellationRequested();
+            bytes = EncodeRejectedWriteCodeUnits(value)!;
+            ClaudeSubagentHookFiles.RequireDirectory(root); ClaudeSubagentHookFiles.RequireDirectory(directory);
+            StandardCliLaunch.RealPath(pending); StandardCliLaunch.RealPath(target);
+            if (Path.Exists(target)) return false;
+            var options = new FileStreamOptions
+            { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None, Options = FileOptions.WriteThrough };
+            if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            await using (var output = new FileStream(pending, options))
+            {
+                await output.WriteAsync(bytes, ct); await output.FlushAsync(ct); output.Flush(true);
+            }
+            ClaudeSubagentHookFiles.RequireDirectory(root); ClaudeSubagentHookFiles.RequireDirectory(directory);
+            ClaudeSubagentHookFiles.RequireFile(pending); StandardCliLaunch.RealPath(target);
+            if (!await PrivateRejectedWriteBytesMatchAsync(pending, bytes, ct, afterPendingRead)) return false;
+            // The await above can yield: freshly validate every ancestry/owner/reparse boundary immediately before Move.
+            ClaudeSubagentHookFiles.RequireDirectory(root); ClaudeSubagentHookFiles.RequireDirectory(directory);
+            ClaudeSubagentHookFiles.RequireFile(pending); StandardCliLaunch.RealPath(target);
+            if (Path.Exists(target)) return false;
+            File.Move(pending, target, overwrite: false);
+            afterPublication?.Invoke(); // Controlled post-Move edit seam; no callback in native/default execution.
+            ClaudeSubagentHookFiles.RequireFile(target);
+            return await PrivateRejectedWriteBytesMatchAsync(target, bytes, ct); // Never roll back a changed/foreign published file.
+        }
+        catch { return false; } // Optional I/O never reaches the qualification's failure/outcome path.
+        finally
+        {
+            // Failed publication may leave one bounded owner-private pending artifact. Never delete through a potentially newer path.
+            if (bytes is not null) CryptographicOperations.ZeroMemory(bytes);
+        }
+    }
+
+    private static async Task<bool> PrivateRejectedWriteBytesMatchAsync(string path, byte[] expected, CancellationToken ct, Action? afterRead = null)
+    {
+        var actual = await ClaudeFileCaptureFiles.ReadPrivateAsync(path, 8192, ct);
+        try
+        {
+            var matches = actual.AsSpan().SequenceEqual(expected);
+            if (matches) afterRead?.Invoke(); // Controlled filesystem-race seam, absent from native/default execution.
+            return matches;
+        }
+        finally { CryptographicOperations.ZeroMemory(actual); }
+    }
+
     private static string Policy(ClaudeSchemaProfile profile) => profile == ClaudeSchemaProfile.Streaming4096Semantic128
         ? "streaming-physical4096-semantic128-v1" : "legacy-physical128-v1";
     private static string Mode(bool controlled, ClaudeSchemaProfile profile) => profile == ClaudeSchemaProfile.Streaming4096Semantic128

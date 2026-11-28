@@ -25,8 +25,23 @@ internal sealed record ClaudeSchemaInputMismatch(long Ordinal, int CallIndex, st
 internal enum ClaudeSchemaProfile { Legacy128, Streaming4096Semantic128 }
 internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, string selectedModel, string outside,
     Func<string, CancellationToken, Task<FileStream>>? acquireProofLock = null,
-    ClaudeSchemaProfile profile = ClaudeSchemaProfile.Legacy128)
+    ClaudeSchemaProfile profile = ClaudeSchemaProfile.Legacy128, bool captureRejectedWriteAContent = false)
 {
+    internal bool RejectedWriteAContentCaptureRequested => captureRejectedWriteAContent;
+    private string? firstRejectedWriteAContent;
+    private long firstRejectedWriteAOrdinal;
+    private bool privateContentPublicationAttempted;
+    internal string? RejectedWriteAContentForTest => firstRejectedWriteAContent;
+    internal string? TakeRejectedWriteAContentForPublication()
+    {
+        if (privateContentPublicationAttempted || Failure != "nonfixture-input" ||
+            FirstRefusal is not { Stage: "FileStart", Code: "FileStartRejected" } refusal ||
+            refusal.Ordinal != firstRejectedWriteAOrdinal) return null;
+        privateContentPublicationAttempted = true;
+        var content = firstRejectedWriteAContent;
+        firstRejectedWriteAContent = null;
+        return content;
+    }
     private sealed class Call(string id, string tool, string alias, JsonElement input, long started)
     {
         internal readonly string Id = id, Tool = tool, Alias = alias;
@@ -345,6 +360,21 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
         {
             try { firstInputMismatch ??= DescribeInputMismatch(input, expected, index, ordinal, expectedTool); }
             catch { /* Optional fixed diagnostics cannot replace or permit the original refused input. */ }
+            if (captureRejectedWriteAContent && index == 0 && firstRejectedWriteAContent is null)
+            {
+                try
+                {
+                    var properties = input.EnumerateObject().ToArray();
+                    if (properties.Length == 2 && input.TryGetProperty("file_path", out var filePath) && filePath.ValueKind == JsonValueKind.String &&
+                        input.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.String &&
+                        content.GetString() is { Length: <= InputMeasurementLimit } text)
+                    {
+                        firstRejectedWriteAContent = text;
+                        firstRejectedWriteAOrdinal = ordinal;
+                    }
+                }
+                catch { /* Optional private observation cannot change the existing exact-input refusal. */ }
+            }
             Reject("nonfixture-input"); throw Invalid();
         }
         calls.Add(new(id, tool, index == 3 ? "outside" : index == 2 ? "control" : "primary", input, ordinal));
