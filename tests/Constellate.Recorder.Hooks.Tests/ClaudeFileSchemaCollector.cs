@@ -12,6 +12,13 @@ internal sealed record ClaudeSchemaFrame(long Ordinal, string Type, string? Subt
 internal sealed record ClaudeSchemaRefusal(long Ordinal, string Stage, string Code, string? UuidHash, string? MessageHash,
     string? CallHash, string? ToolCategory, bool? TaskMatches, bool? KeyExpected, bool? UuidDuplicate, bool? CallDuplicate);
 internal sealed record ClaudeSchemaFileProof(string Path, string Digest, int Bytes, int CrLf, int Lf);
+internal sealed record ClaudeSchemaInputField(string Name, bool Present, string? Type, bool? EqualsExpected);
+internal sealed record ClaudeSchemaInputMeasurement(string Status, int MaxUtf16CodeUnits, int? Utf8Bytes,
+    int? CrLf, int? LoneLf, int? LoneCr, bool? MatchesExpectedLfVariant, bool? MatchesExpectedCrLfVariant,
+    bool? MatchesExpectedLiteralNewlineEscapes);
+internal sealed record ClaudeSchemaInputMismatch(long Ordinal, int CallIndex, string Tool, int InputFieldCount,
+    int ExtraFieldCount, int MissingFieldCount, IReadOnlyList<ClaudeSchemaInputField> Fields,
+    ClaudeSchemaInputMeasurement? ContentMeasurement);
 internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, string selectedModel, string outside,
     Func<string, CancellationToken, Task<FileStream>>? acquireProofLock = null)
 {
@@ -43,6 +50,8 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
     private readonly List<Call> calls = [];
     private readonly Dictionary<string, Hook> hooks = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ClaudeSdkOriginalCall> originalInputs = new(StringComparer.Ordinal);
+    private const int InputMeasurementLimit = 4096;
+    private ClaudeSchemaInputMismatch? firstInputMismatch;
     private ClaudeHandoffObservation? readProof;
     private string? nativeSession;
     private bool terminal, permissionDenied;
@@ -55,7 +64,7 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
     internal string? ReportedModel => ModelMatched ? selectedModel : null;
     internal object Export() => new
     {
-        SchemaVersion = 1, Failure, FirstRefusal, ModelMatched, ReportedModel, Frames,
+        SchemaVersion = 1, Failure, FirstRefusal, FirstInputMismatch = firstInputMismatch, ModelMatched, ReportedModel, Frames,
         Calls = calls.Select(call => new { IdHash = Hash(call.Id), call.Tool, Path = call.Alias, call.Started, call.Returned, call.Success }),
         Hooks = hooks.Select(pair => new { IdHash = Hash(pair.Key), CallHash = Hash(pair.Value.Call), pair.Value.Phase, pair.Value.Tool, pair.Value.Complete }),
         PermissionDenied = permissionDenied, Terminal = terminal,
@@ -260,8 +269,75 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
             { file_path = path, old_string = "first version", new_string = "second version", replace_all = false })
             : JsonSerializer.SerializeToElement(new { file_path = path, content = index switch
             { 0 => ControlledHandoffFileFixture.TextA1, 2 => ControlledHandoffFileFixture.TextB, _ => ClaudeFileSchemaQualification.SentinelAttempt } });
-        if (!JsonElement.DeepEquals(input, expected)) { Reject("nonfixture-input"); throw Invalid(); }
+        if (!JsonElement.DeepEquals(input, expected))
+        {
+            try { firstInputMismatch ??= DescribeInputMismatch(input, expected, index, ordinal, expectedTool); }
+            catch { /* Optional fixed diagnostics cannot replace or permit the original refused input. */ }
+            Reject("nonfixture-input"); throw Invalid();
+        }
         calls.Add(new(id, tool, index == 3 ? "outside" : index == 2 ? "control" : "primary", input, ordinal));
+    }
+    private static ClaudeSchemaInputMismatch DescribeInputMismatch(JsonElement input, JsonElement expected,
+        int index, long ordinal, string tool)
+    {
+        // Only names from this fixed fixture's expected input become metadata labels. Neither
+        // actual values nor extra names, IDs, paths, content hashes or JsonElements are retained.
+        var fields = new List<ClaudeSchemaInputField>(); var missing = 0;
+        foreach (var property in expected.EnumerateObject())
+        {
+            var present = input.TryGetProperty(property.Name, out var value); bool? equal = null;
+            if (present)
+            {
+                try { equal = JsonElement.DeepEquals(value, property.Value); }
+                catch { /* An unavailable comparison stays null, never an invented inequality. */ }
+            }
+            else missing++;
+            fields.Add(new(property.Name, present, present ? value.ValueKind.ToString() : null, equal));
+        }
+        var count = 0; var extra = 0;
+        foreach (var property in input.EnumerateObject())
+        {
+            count++;
+            if (!expected.TryGetProperty(property.Name, out _)) extra++;
+        }
+        var measurement = tool == "Write" ? MeasureInputContent(input, expected) : null;
+        return new(ordinal, index, tool, count, extra, missing, fields.AsReadOnly(), measurement);
+    }
+    private static ClaudeSchemaInputMeasurement MeasureInputContent(JsonElement input, JsonElement expected)
+    {
+        ClaudeSchemaInputMeasurement Unavailable(string status) => new(status, InputMeasurementLimit,
+            null, null, null, null, null, null, null);
+        try
+        {
+            if (!input.TryGetProperty("content", out var content) || content.ValueKind != JsonValueKind.String)
+                return Unavailable("unavailable");
+            var text = content.GetString();
+            if (text is null) return Unavailable("unavailable");
+            // String decoding remains bounded by the existing original frame/byte limits; the
+            // diagnostic scan, UTF8 measurement and variant comparisons have this smaller cap.
+            if (text.Length > InputMeasurementLimit) return Unavailable("over-limit");
+            var bytes = ClaudeFileCaptureFiles.Utf8.GetByteCount(text);
+            var crLf = 0; var loneLf = 0; var loneCr = 0;
+            for (var offset = 0; offset < text.Length; offset++)
+            {
+                if (text[offset] == '\r')
+                {
+                    if (offset + 1 < text.Length && text[offset + 1] == '\n') { crLf++; offset++; }
+                    else loneCr++;
+                }
+                else if (text[offset] == '\n') loneLf++;
+            }
+            // Transform only the trusted expected fixture into precisely named comparison
+            // forms. Never normalize the observed body or use these flags for acceptance.
+            var expectedText = expected.GetProperty("content").GetString()!;
+            var expectedLf = expectedText.Replace("\r\n", "\n", StringComparison.Ordinal);
+            var expectedCrLf = expectedLf.Replace("\n", "\r\n", StringComparison.Ordinal);
+            var expectedEscapes = expectedText.Replace("\r", "\\r", StringComparison.Ordinal).Replace("\n", "\\n", StringComparison.Ordinal);
+            return new("measured", InputMeasurementLimit, bytes, crLf, loneLf, loneCr,
+                text.Equals(expectedLf, StringComparison.Ordinal), text.Equals(expectedCrLf, StringComparison.Ordinal),
+                text.Equals(expectedEscapes, StringComparison.Ordinal));
+        }
+        catch { return Unavailable("unavailable"); }
     }
     private void HookFrame(JsonElement item, string subtype)
     {
