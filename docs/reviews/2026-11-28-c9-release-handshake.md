@@ -430,3 +430,112 @@ retention/writer implementation waits for accepted RED. No native model, M14 scr
 lookup or new sequence is authorized. This optional observation cannot recover M13 or establish
 upstream model/provider/CLI origin by itself. The existing639accepted source checkpoint remains
 published and all M13 evidence is preserved.
+
+The [bounded diagnostic brief](../tracks/C-private-rejected-input-diagnostic.md) records the four-file tests-first scope, exact data/lifetime/privacy contracts, proposed22 authored rows and unchanged native acceptance gate. It authorizes no new native attempt.
+
+## Optional private diagnostic: authored RED verified, implementation active
+
+Root ran once from C16 in a native non-elevated NoProfile shell:
+
+`pwsh -NoProfile -File D:\cq\c16\e\private-rejected-write-capture\Invoke-RootPrivateRejectedWriteRed01.ps1 -AdmissionFile D:\cq\c16\e\private-rejected-write-capture\root-private-rejected-write-red-01-admission.json`
+
+Original exec39638 ended1; build0 with zero warnings/errors. Exact34rows/14methods:
+25controls pass,9expected missing-feature assertions fail. The failures are four missing
+immutable snapshots, one lossless codec, two post-join private files, one publication-fault
+entry and one enabled manifest disclosure. Existing refusal/no-admission, lifecycle joins and
+success preconditions were reached; the policy assertion is disclosure, not a causal repair.
+Root independently checked98source current/canonical copies,133outputs,21ownmodulecopies,
+12prior exact controls and original build/test waits/bothdrains. Git/symlink/durable prerequisites
+passed. No model, provider, native qualification or GUI ran; no M14 authority.
+
+TRX SHA256:437D0909CCDC5F8BCACA0B244DA3C5BD55D05333CC629583E2CC1F5930D1D9B9.
+Root verification:52E54905E1AA39361C6A667BA59A74A707387CD5F3FEF1111C3B7A3567F8D6D6.
+Evidence:D:\cq\c16\e\private-rejected-write-capture\root-private-rejected-write-red-01.
+Root released bounded implementation under the reviewed diagnostic brief. Source remains
+fourtest-infrastructure files. Focused GREEN/fullcomponent/twofinalreviews are unrun.
+Accepted source checkpoint/full639 and M13/earlier failures remain preserved. C9 stays5/8,
+overall76/91,06active/07dependent/08dependent. Goal ACTIVE.
+## Optional diagnostic GREEN35 verified; independent preservation findings held
+
+Root ran once:
+`pwsh -NoProfile -File D:\cq\c16\e\private-rejected-write-capture\Invoke-RootPrivateRejectedWriteGreen01.ps1 -AdmissionFile D:\cq\c16\e\private-rejected-write-capture\root-private-rejected-write-green-01-admission.json`
+
+Original97540 TERMINAL0; build0 with0warnings/errors,35/35cases/15methods. The exact priorRED34
+identities remain, plus one malformed-private-flag credential guard. Root verified98canonical
+source/current bytes,133outputs,21owncopies and original build/test wait+bothdrains. Five real
+controlled qualifier cohorts confirm two private payload files only in eligible enabled refused
+runs; disabled/fault/success cohorts have none. No real native/model run occurred.
+TRX20BBFC96E13D5A7B92AEE6874DB048DC43ECABCCB0E80D5842FDEA9FE59C4AA8;
+RootproofA3EA5A5E15D91B189CB3201972814234A1D15BC42A38733A6FB3C687A79F29B7.
+
+Both independent source reviews require a P2 correction: timestamps/bytes checked before an
+await do not justify deleting the path after the read handle closes; a newer pending replacement
+could be removed. Correctness also requires fresh private ancestry/owner/reparse checks after
+awaited byte validation immediately before Move; otherwise a directory swap can relocate a
+foreign pending file before the final guard refuses. Remove automatic failed-pending deletion,
+retain one bounded private artifact, recheck before publication and add real interleaving tests.
+Design also requires disclosure to say it may retain raw content, without claiming capture on
+success/failure cases that retained none. Root accepts these findings. Source/full662 acceptance
+is HELD despite GREEN35. Existing template is unbound/false and unexecuted. Bounded same-four-file
+revision is active; no new native/model/M14/GUI authority, no qualification.json, no gate closure.
+## Corrected optional diagnostic: GREEN37 and both source reviews pass
+
+The final independent batch added a third P2: writerfalse may preserve a newer final file, so
+mere presence cannot establish capture. Fixed opt-in-only disposition now binds the writerbool;
+default status fields remain unchanged. Enabled policy says may-retain and does not confirm it.
+Automatic pending deletion is removed. Fresh private root/directory/pending/target guards follow
+the awaited byte check immediately before Move. Two new real filesystem Facts preserve swapped
+directory/foreign pending state and newer pending/final files. Existing fault Fact also edits
+after Move, asserts unconfirmed, preserves newer bytes and the exact original failure/outcome.
+
+Both final source reviews accept, no required findings. Four frozen hashes:
+collector CDC2D08720D04C1770FAB26FD8527D1009EF51019979D44FF645743DF9C443CF;
+qualification0A5283BCB16C0E499C8399862F893448B98AB1F01792B37B26CD99EE9ED91166;
+child3B384DF49EF50F3E70FD2D5344C534E5A6A18388548256EAE9E14FB0349FA65D;
+newtestsDB011BCC8BBD834B0BEA8AEED460A4FBADF54F4D5971ED746EBE81F1BB7A24FB.
+Root ran once:
+`pwsh -NoProfile -File D:\cq\c16\e\private-rejected-write-capture\Invoke-RootPrivateRejectedWriteGreen02.ps1 -AdmissionFile D:\cq\c16\e\private-rejected-write-capture\root-private-rejected-write-green-02-admission.json`
+Original48637 TERMINAL0, build0/0warnings/0errors,37/37cases/17methods (all prior35retained).
+Root checks98current/canonical source,133outputs,21copies and original waits/drains. Six actual
+controlled cohorts show2verified,2unconfirmed,1not-attempted and1default-no-property outcomes.
+TRX8E16BCF61274485611FD986621D2A2C79C31AC58B918D75804173B2F9CB589FE;
+RootproofDC441A45823077C08BD6CD394191A59361060252F1977E52C2B122D19C590145.
+
+Root separately binds all133same binaries and6actualGREEN37receipts into the full664packet;
+unbound/false originals and bound-false admission preserved. Original63414 is RUNNING once:
+`pwsh -NoProfile -File D:\cq\c16\e\private-rejected-write-capture\Invoke-RootPrivateRejectedWriteComponent02.ps1 -AdmissionFile D:\cq\c16\e\private-rejected-write-capture\root-private-rejected-write-component-02-admission.json`
+Normal unfiltered/no-build/no-restore; expectedprior639+new25=664/236methods. No result or full
+acceptance yet. Priorfull639/GREEN35/RED/M13 retained. No model/native/M14/GUI/fullqualification
+ran. C9 remains5/8 and76/91overall; M13 content origin unknown,07/08dependent, goalACTIVE.
+## Optional diagnostic full664 accepted and integrated
+
+Original63414 ended0, originaldotnet21572 birth2026-11-28T21:55:57.5805784Z and originalwait/both
+drains completed. Normal unfiltered/no-build/no-restore run:664/664,0failed,0skipped,236methods,
+exactprior639+new25/12newmethods.98current/canonical source inputs,133outputs,21copied ownmodules,
+6focused receipts and all unique linked result identities verify. Both final independent source
+and component evidence reviews accept without required findings; all three P2s are closed.
+Correctness also inspected12synthetic cohort artifacts for private bytes/ACLs/settlement/newer
+state/dispositions/export canaries. Design confirms scope and truthful status separation.
+TRX645B2EB44800001FA6D0F0324137413FD5A5EF610E30F75A7955826D3EC68737;
+Rootproof946C83F5DD600F97B0A18EBB738974566215537A5900292A4A997B65086BD5FD;
+final-review record4B1533E67146B3F46E853F4E517347ED80244F1F7231E7E6DC5782FF2A492929.
+
+Exactfourfiles committedclean asf1bae72dcd49baa1633db69803da9117da62650c, integrated/cherry-picked
+as84e19400ad20a58f7ef0134fdaba0e4ab8e1accc. Fourchanged Gitblobs/physicalfiles and98canonicalbuild
+inputs match. Four pre-existing unrelated CRLF-only differences remain unmodified. Fivepending
+coordinator documents preserved before integration underD:\cq\c13\evidence\private-rejected-write-integration-20261128:
+backupmapping9A704135E9E2ADD56E7DD0F2ACAB444FC19B333103093B134333DED91C397376;
+integrationmapping5E163C9062674AD8124E683C996CEBF7415ABB6E0FFA5CAAAFBFF7F9B31BA13E.
+Build provenance isGREEN37 atf4cf26f plus exactfrozen diagnosticdiff; full664 reused those133
+binaries. Commit/integration did not change tested physical source; this is not a postcommit
+clean rebuild or cleanrelease qualification. Fresh fetch confirms mainba6d225 includes8013a32;
+originalC checkout remainsclean. Private repository1459285653/push permission verified.
+Reviewed development checkpoint publication is next; main is preserved.
+
+M13 remainsfailed at firstcontent, originunknown. No new model/native/M14/GUI/fullqualification,
+qualification.json, currentotherplatform/human/wholeC9/release acceptance. Existing qualification
+3069/12stages and all failed originals remain preserved. C9stays5/8,overall76/91. GoalACTIVE.
+Normal push published reviewed code84e1940 to the approved existing private development branch
+origin/codex/c16-owned-file-checkpoint. Direct ls-remote readback matched84e19400ad20a58f7ef0134fdaba0e4ab8e1accc.
+Main remainsba6d225; no force push, source reset or original-checkout write. This documentation
+commit records the accepted component checkpoint; no native/M14 or new qualification is implied.

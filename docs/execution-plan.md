@@ -5,10 +5,10 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: M13 failed exact-content acceptance; launch sequence stopped
+## Current state: private diagnostic37/664 accepted and integrated; M13 still failed
 
-Goal ACTIVE. Reviewed sourcef4cf26f is clean and published through code72cd278/reportf63944a.
-The full639 component and both final source/evidence reviews remain accepted. Original/main
+Goal ACTIVE. Reviewed source f1bae72 is clean; integrated code 84e1940 is published.
+The 37 affected and 664 full component checks and both final reviews pass. Original/main
 ba6d225 and all prior failed runs/local changes/reference repositories remain preserved.
 
 The one conditional installed run M13 was executed once. Actual private-input inspection passed,
@@ -36,6 +36,15 @@ It would retain only the collector-decoded field and persist privately after fro
 joined originals; safe exports must contain no raw value/hash/reconstructive derivatives. It
 cannot identify upstream origin by itself or recover M13. Root authorizes tests-first repository preparation on codex/c16-private-rejected-input;
 no retention/writer implementation precedes verified RED, and no new native run is authorized.
+
+[Concrete default-off diagnostic contract and verification gate](tracks/C-private-rejected-input-diagnostic.md).
+Corrected GREEN37 passes with both source reviews accepted. All three P2 preservation/observation findings and wording are closed. Root-verified98source/133modules/21copies; original63414 full664 passed with no build/restore. Both final component/evidence reviews accepted. Sourcef1bae72 integrated84e1940 with4changedphysicalfiles/98canonicalinputs exact; fivependingdocs backedup and4preexistingCRLF-onlydifferences preserved. M13 still failed; no native/model launch.
+
+Focused optional-diagnostic RED34 is now verified: original39638 TERMINAL1, build0/test1,
+25 controls passed and9 expected missing-feature assertions failed, exact34cases/14methods.
+Root verified98source current/copies,133compiled outputs/21copies and original waits/drains.
+Bounded four-file implementation is active. This establishes missing observation/disclosure,
+not M13 content origin or a causal fix. Native/model launch remains unreleased;06/07/08 stay open.
 
 [Sanitized real-run scenario, expectations and observations](acceptance/evidence/2026-11-28-c9-m13.json)
 records CLI behavior and reports GUI/screenshots as unobserved. Full evidence and commands are in
