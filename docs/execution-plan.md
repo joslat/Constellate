@@ -7,17 +7,22 @@ not approve contracts or change product scope.
 
 ## Current diagnostic checkpoint on 28 November 2026
 
-Source76e30f3 /integration4167048 is accepted:26task-focused,31journal-focused and590full
-recorder cases, exact coverage/artifact bindings, both final reviews without required findings.
-Source is clean. Main ba6d225 and the original checkout remain untouched. Coordinator protocol
-line endings follow LF policy with exact reviewed Git blobs/normalized source; compiled CRLF
-source remains preserved in c16.
+The schema-only producer request is accepted at source `6d9a4ee`, integration `80208c9`:
+9/9 focused and 590/590 full recorder cases, exact prior coverage, immutable artifacts and both
+final independent reviews without required findings. The regression first failed at its new
+missing-control assertion, with eight controls passing. Ordinary harness settings stay unchanged.
+The exact nonsecret thinking-disabled request is sealed with the existing prepared input manifest.
 
-C9 remains5/8, overall76/91. M6 exact-task refusal and M5 input difference remain unknown.
-Original61334 still failed588/1 on receipt publication; late matching receipt is not confirmed
-success and the later instrumented590pass does not explain/fix that cause. All originals and
-the22-file timestamp/hash-preserved fixture remain. Publish this checkpoint before a separately
-inspected fresh native case; no guard/deadline/profile/fallback or release acceptance change.
+C9 remains **5/8**, overall **76/91**. Actual CLI/provider honoring is unproven. Latest real M7
+/33824 failed at the unchanged128-frame boundary;121retained frames were thinking telemetry.
+Rejected129 was not decoded, so its type is unreported. Runtime/bridge/lifecycle/sentinel/Domain0
+and all pins verify. Next: publish the reviewed checkpoint, then one separately inspected fresh
+native case. No cap, filter, permission, route/model/effort, timeout/default or authority change.
+
+M6 task and M5 input differences remain unknown. Original61334 remains588/1 on receipt
+publication; a late receipt and later passes do not explain/fix it. All originals and its22-file
+preserved fixture remain. Main/original C stay qualified `ba6d225` and untouched. Production
+native and clean qualification remain later gates. [Current evidence](reviews/2026-11-28-c9-resume.md).
 ## Resumed by owner on 28 November 2026
 
 The owner explicitly asked to continue. The26November pause/stop sections below are historical.

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "f21073a38acf300b634f7b747783a335a334ae9c947a81227e4350560511c688",
-  "updatedAt": "2026-11-28T10:06:29.2596327+00:00",
+  "sourceFingerprint": "b93aecf873435bd2125813fcaefa9b1c092f58dd5f85e4bd4fbfc34904807a96",
+  "updatedAt": "2026-11-28T10:43:20.2608438+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Gate 6/8 · diagnostics accepted after 590 recorder passes",
-  "summary": "Reviewed source76e30f3 / integration4167048 passes26task-focused,31journal-focused and590fullcomponent cases; both final reviews accepted. Historical588/1 publication timeout remains unexplained and preserved, notfixed by the pass. M5/M6 literal mismatches remainunknown. Next is one fresh inspected real native case after publication. Package5/8; overall76/91.",
+  "headline": "Gate 6/8 · reviewed producer request ready for native check",
+  "summary": "Source6d9a4ee/integration80208c9 accepted:9focused+590full recorder passes and both final reviews. Schema-only explicit thinking request is sealed; actual CLI/GLM honoring remains unproven. Next publish and inspect one fresh native case. Package5/8;overall76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "paused",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Prepare one fresh native schema case with accepted diagnostics",
-      "reason": "Publish76e30f3/4167048 and final reports. Verify fresh normal-shell Git/symlink/durable checks, source95/modules133/CLI pins and actual private manifest, then separately release one native case. Preserve all old failures, no unchangedretry/fallback/guardrelaxation; historical receipt-timeoutcause remains unknown."
+      "title": "Publish and inspect one fresh actual native case",
+      "reason": "Producer request configuration passed focused/full component and both final reviews. Preserve all prior failures; recheck fresh normal-shell prerequisites and exact actual8inputs including the new sealed controls before any one-shot model release."
     },
     {
       "task": "B7",
@@ -6004,7 +6004,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Four-file diagnostic increment accepted with exact source/module/case bindings and both final reviews. Publish this checkpoint, then inspect/release one fresh native case with new task/input observations. Original timeout stays open as a historical reliability finding.",
+    "summary": "Source6d9a4ee/integration80208c9 accepted:9focused+590full recorder passes and both final reviews. Schema-only explicit thinking request is sealed; actual CLI/GLM honoring remains unproven. Next publish and inspect one fresh native case. Package5/8;overall76/91.",
     "steps": [
       {
         "id": "scope",
@@ -6028,19 +6028,19 @@
         "id": "diagnostic",
         "title": "Verify the safe schema diagnostic",
         "status": "done",
-        "detail": "76e30f3: safe file-input/task-difference and test-only journal observations accepted.26+31focused/590component, both final reviews. Strict equality, ownership, permission, deadline/default guards intact; old588/1 cause unknown."
+        "detail": "6d9a4ee: schema-only explicit thinking request accepted after1RED+8controls,9GREEN/590component and both final reviews. Ordinary modes,128framecap and all authority/permission/time guards intact; historical61334cause unknown."
       },
       {
         "id": "checkpoint",
         "title": "Commit and push the reviewed checkpoint",
         "status": "done",
-        "detail": "Reviewed76e30f3 integrated4167048 with exact Git blobs; coordinator LF normalization documented, original compiled bytes preserved. Source checkout clean. Main remains qualifiedba6d225."
+        "detail": "Reviewed source6d9a4ee integrated80208c9 with exact Git blobs; normal LF policy and all pending docs preserved. Publication next. Main stays qualifiedba6d225."
       },
       {
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
         "status": "active",
-        "detail": "M6 /32395 failed exact task matching at frame2 before files; literal unknown. New bounded task and input metadata is accepted with590component cases and both reviews. A fresh actual native case is required; gate6 notpassed."
+        "detail": "M7capfailure retained. New schema-only explicit thinking.disabled request passes9focused checks; source/design accepted pending actual590component evidence. No new native release until finalreviews and separate actualinputinspection."
       },
       {
         "id": "production-native",
@@ -6074,7 +6074,7 @@
       {
         "label": "Recorder component",
         "value": "590 passed · both final reviews accepted",
-        "detail": "76e30f3: exact prior589 identities+constructor1 /206methods;95source/133module/21owncopies match.26task+31journal focus accepted; original589 failure retained with causeunknown. No native/whole-C9/qualification claim."
+        "detail": "Source6d9a4ee:9focused+590full, exact prior590identities/206methods;95source/133module/21owncopies verify. Both final reviews accepted; request efficacy and original61334cause unknown."
       },
       {
         "label": "Actual native capture",
