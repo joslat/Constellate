@@ -2168,3 +2168,11 @@ complete, and native app/store composition, live harness and cross-platform exec
 26 November freshactual47985on811dcf0 exits1 at65ShapeUnsupported: builtinWrite mirror5fieldnames/typespositivelymatched. FirstWrite64+actual37byteA1+2correlatedpre/posthelperrecords/snapshot verified; no fullnativeacceptance. Hookframesmissingbecauseemissionflagnotrequested, helpersDIDrun. Scope reviewpending exactbuiltinmirrorbinding +schema-onlyinclude-hook-events, preservingguards/EXEC/defaults. Bothm1/m2 originalsretained; no newmodel/fullqualification;76/91unchanged. See currentdiagnosticreport.
 
 26 November nativecompatibility source0e4feca integrated68d2f447 after74focused/557full passes andbothfinalreviews accepted. Exact93source/133output/21copy, methodunion andoriginaljoinsverified. Fix same-current-result/pathbound typedSDKmirror +schema-onlyinclude-hook-events; no default/Host/producer/permissionchange. M1/M2remainfailedpreserved; nextfresh changed-source actualmanifestrelease required, no thirdmodel/fullqualification yet. Publishrevieweddevelopmentcheckpoint;mainba6d225/76of91unchanged.
+
+## Proposed private-field native observation (28 November)
+
+Accepted source f1bae72/code84e1940/report05a11ad supplies a newly reviewed observation capability.
+Root proposes one separately reviewed preparation/model packet using the same route/task/budgets,
+with explicit private-field opt-in and no relaxed native gate. M13 remains stopped. Any new packet
+failure, including pre-model, exhausts that packet. No preparation/model action is authorized yet.
+[Concrete proposal and decision rules](tracks/C-private-field-native-observation.md).

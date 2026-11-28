@@ -40,11 +40,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "3b387a36bde60e4cb77bd4924823927e451a754db2334f69a75baf1311cf4d30",
-  "updatedAt": "2026-11-28T22:09:55.4538086+00:00",
+  "sourceFingerprint": "0c0b0b2c07649a87cbbb7e8bc9acaf00c8c3ec965a49074cd283152a72dbc5bf",
+  "updatedAt": "2026-11-28T22:44:14.9739031+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "C9 gate 06: reviewed diagnostic published; real harness remains open",
-  "summary": "C9 remains 5/8; overall progress is 76/91. The optional private mismatch diagnostic passed 37 focused and 664 component tests, with both final reviews accepted. Code is published as 84e1940. Original source, local changes and failed runs remain preserved. M13 still failed and its content origin is unknown. No new model run or full qualification has occurred; gates 07 and 08 remain dependent.",
+  "headline": "C9 gate 06: explicit approval needed for the prepared model grant",
+  "summary": "C9 remains 5/8; overall progress is 76/91. The actual M14 private manifest passed inspection and preparation is live. Automatic approval review rejected publishing the model permission file because it requires explicit approval for this specific new run and potential external transfer. No grant was published. Approval has been requested; the original bounded wait continues. M13 remains preserved and failed.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -184,8 +184,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Review a concrete follow-up for the real content mismatch",
-      "reason": "The default-off private diagnostic is reviewed, tested and published. Prepare a separate bounded operational decision to obtain useful evidence about the first rejected value. The exhausted M13 packet supplies no further launch authority. Preserve all failed originals and exact acceptance checks."
+      "title": "Await explicit model-grant approval and follow original preparation",
+      "reason": "Automatic approval review blocked the exact grant before execution. Do not bypass or assume consent. If explicit approval arrives while original39972/exec18713 remains live, revalidate the same manifest/identity before the authorized action. If its existing wait expires, preserve failure and stop the packet; no restart."
     },
     {
       "task": "B7",
@@ -6054,7 +6054,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "C9 remains 5/8; overall progress is 76/91. The optional private mismatch diagnostic passed 37 focused and 664 component tests, with both final reviews accepted. Code is published as 84e1940. Original source, local changes and failed runs remain preserved. M13 still failed and its content origin is unknown. No new model run or full qualification has occurred; gates 07 and 08 remain dependent.",
+    "summary": "C9 remains 5/8; overall progress is 76/91. The actual M14 private manifest passed inspection and preparation is live. Automatic approval review rejected publishing the model permission file because it requires explicit approval for this specific new run and potential external transfer. No grant was published. Approval has been requested; the original bounded wait continues. M13 remains preserved and failed.",
     "steps": [
       {
         "id": "scope",
@@ -6188,6 +6188,10 @@
       }
     ],
     "links": [
+      {
+        "label": "Proposed bounded native observation",
+        "href": "tracks/C-private-field-native-observation.md"
+      },
       {
         "label": "Bounded mismatch diagnostic contract",
         "href": "tracks/C-private-rejected-input-diagnostic.md"
