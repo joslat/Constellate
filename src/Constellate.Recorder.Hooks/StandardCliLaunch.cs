@@ -138,6 +138,12 @@ public sealed class StandardCliLaunch
             var node = System.Text.Json.Nodes.JsonNode.Parse(settings)!.AsObject();
             node["disableAllHooks"] = false;
             node["hooks"] = launch.FileCapture.Hooks();
+            if (diagnosticHooksAssembly is not null)
+            {
+                node["alwaysThinkingEnabled"] = false;
+                node["env"] = new System.Text.Json.Nodes.JsonObject
+                { ["CLAUDE_CODE_EXTRA_BODY"] = "{\"thinking\":{\"type\":\"disabled\"}}" };
+            }
             settings = node.ToJsonString();
         }
         await WriteAsync(Path.Combine(run, "settings.json"), settings, ct);

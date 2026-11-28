@@ -150,6 +150,29 @@ public sealed partial class ClaudeFileSchemaTests
         var schemaArgv = schema.StartInfo().ArgumentList;
         Assert.Contains("stream-json", schemaArgv); Assert.Contains("--verbose", schemaArgv);
         Assert.Single(schemaArgv, item => item == "--include-hook-events");
+        var coding = await StandardCliLaunch.PrepareCodingAsync(ClaudeCaptureTests.CodingOptions(new ClaudeCaptureTests.RecordingSink()), ct);
+        Assert.DoesNotContain("--include-hook-events", coding.StartInfo().ArgumentList);
+        foreach (var launch in new[] { normal, normalFiles, coding, generic })
+        {
+            using var ordinarySettings = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(launch.Directory, "settings.json"), ct));
+            Assert.False(ordinarySettings.RootElement.TryGetProperty("alwaysThinkingEnabled", out _));
+            Assert.False(ordinarySettings.RootElement.TryGetProperty("env", out _));
+        }
+        using var schemaSettings = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(schema.Directory, "settings.json"), ct));
+        var schemaRoot = schemaSettings.RootElement;
+        Assert.Equal(JsonValueKind.False, schemaRoot.GetProperty("alwaysThinkingEnabled").ValueKind);
+        var environment = schemaRoot.GetProperty("env");
+        Assert.Equal(JsonValueKind.Object, environment.ValueKind);
+        var environmentEntry = Assert.Single(environment.EnumerateObject());
+        Assert.Equal("CLAUDE_CODE_EXTRA_BODY", environmentEntry.Name);
+        Assert.Equal(JsonValueKind.String, environmentEntry.Value.ValueKind);
+        Assert.Equal("{\"thinking\":{\"type\":\"disabled\"}}", environmentEntry.Value.GetString());
+        using var requestBody = JsonDocument.Parse(environmentEntry.Value.GetString()!);
+        var thinking = Assert.Single(requestBody.RootElement.EnumerateObject());
+        Assert.Equal("thinking", thinking.Name); Assert.Equal(JsonValueKind.Object, thinking.Value.ValueKind);
+        var thinkingType = Assert.Single(thinking.Value.EnumerateObject());
+        Assert.Equal("type", thinkingType.Name); Assert.Equal(JsonValueKind.String, thinkingType.Value.ValueKind);
+        Assert.Equal("disabled", thinkingType.Value.GetString());
     }
 
     // Authored values over the m2-observed Write/create wrapper and official SDK FileWriteOutput/
