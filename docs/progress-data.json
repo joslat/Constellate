@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "24fd30fe237c772e5875fda63c89196e4ab1317f48c8d6e7d3aab8b4f3db3417",
-  "updatedAt": "2026-11-29T02:14:09.5896790+00:00",
+  "sourceFingerprint": "a32e106b2d8f4671d877734b82e4c6fee403c781ce243fcd158e3b4b5eeaa832",
+  "updatedAt": "2026-11-29T02:48:50.2576194+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Reviewed spending guard accepted and integrated; fresh native packet next",
-  "summary": "Both final reviews accept sourcecc954a9/integration5c67ef4 after678/678component cases,86cost-focused and9diagnostic reproductions. All99canonical inputs and preserved docs verified. Original660/18causesremainunknown; exception-report branches unexercised. Publishingrevieweddevelopment next, then freshcappednativepacket. Paid0; C9 5/8,76/91.",
+  "headline": "M15 failure reviewed; opt-in framing proposal under review, paid runs held",
+  "summary": "M15 real GLM-5.3 attempt failed at the first handover: its task argument lacked the required five-character prefix. Both reviews accept the failed evidence; no source wiring defect identified and upstream cause remains unknown. Original process/drains closed; private field ineligible. One model attempt, charge unreported; US$2 hold and remaining allowance quarantined. A free, read-only JSON-string framing proposal is being prepared. C9 5/8, overall76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Publish reviewed increment, then prepare a fresh capped native observation",
-      "reason": "Source/current678component accepted with both reviews. Preserve originalfailedruns and main; bind new source/modules, shared allowance, explicitcostcontrols and actualmanifest before model release."
+      "title": "Review JSON framing scope while provider cost is reconciled",
+      "reason": "Proposal only: same canonical ID and strict equality, explicit wire encoding and decode-once policy, ordinary defaults intact. Both independent scope reviews precede code. Paid/native attempts remain held until reconciled headroom."
     },
     {
       "task": "B7",
@@ -6014,7 +6014,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Both final reviews accept sourcecc954a9/integration5c67ef4 after678/678component cases,86cost-focused and9diagnostic reproductions. All99canonical inputs and preserved docs verified. Original660/18causesremainunknown; exception-report branches unexercised. Publishingrevieweddevelopment next, then freshcappednativepacket. Paid0; C9 5/8,76/91.",
+    "summary": "M15 real GLM-5.3 attempt failed at the first handover: its task argument lacked the required five-character prefix. Both reviews accept the failed evidence; no source wiring defect identified and upstream cause remains unknown. Original process/drains closed; private field ineligible. One model attempt, charge unreported; US$2 hold and remaining allowance quarantined. A free, read-only JSON-string framing proposal is being prepared. C9 5/8, overall76/91.",
     "steps": [
       {
         "id": "scope",
@@ -6044,13 +6044,13 @@
         "id": "checkpoint",
         "title": "Commit and push the reviewed checkpoint",
         "status": "done",
-        "detail": "Sourcecc954a9committed/integrated5c67ef4; all99canonical inputs match and7pendingdocs backed up/preserved. Four known newline-only differences intact. Reviewed development publication next; originalmainba6d225untouched."
+        "detail": "Sourcecc954a9integrated5c67ef4andpublishedwithrecordsad74885; directremotereadbackmatched. All99canonicalinputs/7backedupdocs preserved;4knownnewline differencesintact. Originalmainba6d225untouched."
       },
       {
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
         "status": "active",
-        "detail": "Useful fresh capped model attempts approved within sharedUS$5; no newpaidcall. Currentguard/diagnostic sourceand678component accepted. Prepare fresh actualmanifest packet after publication; M14closed/M13causeunknown. Reserve beforeattempt; unknowncost quarantines remainingallowance."
+        "detail": "M15actualfailedReadProtocol.TaskMismatch atordinal2; expected21units/actual16/full16unitsuffix meansrequired5prefixomitted. SourceID/policycorrectbyread-onlyaudit; modelCLIprovideroriginunconfirmed. Nativechild/pipes/bridgeclosed, domain0/sentinelunchanged, fixturecleanupunconfirmed. No eligibleprivatecapture. Furtherpaidheldforbillingreconciliation."
       },
       {
         "id": "production-native",
@@ -6066,6 +6066,11 @@
       }
     ],
     "evidence": [
+      {
+        "label": "Latest actual native attempt M15",
+        "value": "TaskMismatch at first handover · terminal1 · costunreported",
+        "detail": "2retainedprefixframes/1semanticadmitted; no fullEOF/nativeacceptance. Original44310/55176closed,99inputs/133outputs/21copiesverified. Privatecaptureineligible; noanalyzer. Shared5/hold2/allremainingquarantined; userUSDamountquestionpending."
+      },
       {
         "label": "Paid validation safeguard",
         "value": "86 +9 +678 passed · both reviews accepted · paid0",
@@ -6153,6 +6158,14 @@
       }
     ],
     "links": [
+      {
+        "label": "Proposed JSON task framing experiment",
+        "href": "tracks/C-task-id-json-framing.md"
+      },
+      {
+        "label": "Fresh capped native observation M15",
+        "href": "reviews/2026-11-29-c9-cost-capped-native-observation.md"
+      },
       {
         "label": "Current spending approval and verification",
         "href": "reviews/2026-11-29-native-spend-approval.md"

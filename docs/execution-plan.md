@@ -2212,3 +2212,16 @@ was not exercised. No deadline/permission/recovery/newer-edit change or original
 Source/build provenance and integration mapping are in the current spending review. Publish
 reviewed development state, then prepare one fresh actualmanifest-bound cost-capped observation
 under the sharedUS. No new model call/qualification yet;06open,07-08dependent,5/8,76/91.
+
+## Actual M15 closed: task-ID guard refusal (29 November)
+
+One approved capped native GLM-5.3 run stopped at ReadProtocol/TaskMismatch ordinal2:21expected
+UTF-16units,16actual, prefix0/suffix16, so requiredfive-unit prefix absent. Trusted source/stdin
+flow remains exact; no wiringdefect identified and model/CLI/providerorigin is unconfirmed.
+Original44310/55176wait+drains closed;99source/133outputs/21copies/18receipts verified; both
+finalfailed-evidence reviews accept. Privatecaptureineligible/analyzernotrun; M13unexplained.
+Actualchargeunknown; US retained and allremaining sharedUS quarantined.
+UserUSDamountquestionpending; no newroutineapproval/keyrequest orpaidretry. Read-only
+JSON-scalar framing proposal is eligible freework, not a confirmedfix. Sourcecc954a9 stays
+clean/reviewed678; no newqualification.json,06open/07-08notstarted, C9 5/8,76/91.
+See [actualM15evidence](reviews/2026-11-29-c9-cost-capped-native-observation.md).

@@ -139,3 +139,14 @@ Original main ba6d225 remains clean and preserved. Reviewed development publicat
 Actual native flag honor/provider billing/new qualification remain unverified. Next: a fresh
 reviewed packet on this exact source under the user's sharedUS, with reserve/quarantine
 policy and actual manifest inspection. M14 remains closed; no new native root or model run yet.
+
+## Published and fresh packet definitions being prepared
+
+Normal reviewed push published code5c67ef4 and recordsad748857ee452ee15bdc191d63e666e3c35365c9
+to the established private development ref. Direct remote readback matched; both worktrees were
+clean after publication, originalmain unchanged. Root reservedUS of the sharedUS
+for freshM15 BEFOREpreparation; paidcallsremain0. AllowancerecordSHA256
+167E20F86C09573BF0917F98D2D9C399180398D4660ADDC30FA665AD4C1464D3.
+A bounded agent is authoring only fresh scripts/spec/falseadmissions from acceptedM14logic
+with new99source/133module pins and exactCostControls inspection. Actualmodelroot/probes/
+process/model/grant/analyzerentry are not started. Root owns all executions and release.

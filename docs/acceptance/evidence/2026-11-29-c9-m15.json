@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "scenario": "C9 installed-native schema prerequisite M15",
+  "evidenceKind": "actual-native-Windows-CLI-with-real-local-Host-and-Relate",
+  "source": "cc954a9a71103dcf0bc4a613facc81aef4b5dd4f",
+  "harness": {
+    "name": "Claude Code",
+    "version": "2.1.332.0",
+    "reportedModel": "zai-org/GLM-5.3",
+    "modelMatched": true,
+    "provider": "Bitdeer"
+  },
+  "expected": {
+    "handoverTask": "exact full opaque task identifier, including its namespace prefix",
+    "taskUtf16Units": 21,
+    "schemaGate": "complete read/Write/Edit/two-file/outside-denial proof; unchanged sentinel and no domain FileWritten"
+  },
+  "actual": {
+    "qualified": false,
+    "outcome": "InvalidProtocol",
+    "firstRefusal": {
+      "ordinal": 2,
+      "stage": "ReadProtocol",
+      "code": "TaskMismatch",
+      "toolCategory": "ReadHandover",
+      "taskMatches": false,
+      "expectedUtf16Units": 21,
+      "actualUtf16Units": 16,
+      "commonPrefixUtf16Units": 0,
+      "commonSuffixUtf16Units": 16
+    },
+    "retainedPrefixFrames": 2,
+    "semanticAdmitted": 1,
+    "admittedCalls": 0,
+    "admittedHooks": 0,
+    "wholeStreamValidated": false,
+    "physicalActionsAfterRefusal": "not reported",
+    "upstreamOrigin": "unconfirmed",
+    "sourceWiringDefectIdentified": false
+  },
+  "settlement": {
+    "originalExec": 44310,
+    "originalExit": 1,
+    "originalWaitAndBothDrainsComplete": true,
+    "childClosed": true,
+    "pipesDrained": true,
+    "bridgeOwnedClosed": true,
+    "startAndEndRecorded": true,
+    "sentinelUnchanged": true,
+    "domainFileWritten": 0,
+    "fixtureCleanupConfirmed": false
+  },
+  "privateCapture": {
+    "disposition": "not-eligible/not-attempted",
+    "analyzerExecuted": false
+  },
+  "expense": {
+    "requestedClientBudgetUsd": "0.25",
+    "maxTurns": 8,
+    "sharedAllowanceUsd": 5,
+    "planningHoldUsd": 2,
+    "providerActualUsd": null,
+    "remainingAllowanceQuarantined": true,
+    "providerHardCapVerified": false
+  },
+  "app": {
+    "visualObservation": "not reported",
+    "guiLaunchedByThisOperation": false
+  },
+  "gates": {
+    "schema06": "failed",
+    "production07": "not started",
+    "cleanQualification08": "not started",
+    "newQualificationJsonCreated": false
+  },
+  "integrity": {
+    "sourceInputs": 99,
+    "outputs": 133,
+    "ownCopies": 21,
+    "prerequisiteReceipts": 18,
+    "proofSHA256": "95AFBBD999B2B84E9927131AE0FD9CC589722A8996EECBF75BA43D04A23B2962",
+    "schemaSHA256": "0662DAF4CFE0C5BC56718E6F3EC7A6B006834FD11831BC641283C69C30DB14A9",
+    "statusSHA256": "C4476A4964CEE84B385E00F77C4416F5C2B5C576C76038E557E9B5EABD50F566",
+    "finalFailureReviewsSHA256": "99F11CF8554DD923357D0E93D2499486FC3DE3011AA81720BD299AF20ED31D81"
+  },
+  "limitations": [
+    "This failure does not explain M13 content mismatch.",
+    "Task argument mismatch is observed; model/CLI/provider origin is not.",
+    "Admitted counts do not prove zero physical native actions.",
+    "Billing amount and limit enforcement are not reported.",
+    "No new qualification.json, GUI or gate pass."
+  ],
+  "recordedUtc": "2026-11-29T03:43:13.2887634+01:00"
+}
