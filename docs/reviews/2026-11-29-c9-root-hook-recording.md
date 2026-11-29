@@ -106,3 +106,12 @@ the broad affected94-case run then used about2m45s. Do not repeat it unchanged. 
 changes only the new/shared raw callback, use the26root/tool cases and reuse the68unchanged guards;
 broaden only for a concrete new integration risk. This preserves the accepted94 evidence while
 avoiding redundant checks. One active build area per owned tree remains until this increment closes.
+## Reviewed Host source checkpoint
+
+Both independent reviewers clear the Host portion with no required findings. Their review covers
+independent default-off authority, Hook-only RawOnly admission, current positive start, exact immutable
+post-end retries, separate256/1024limits, unchanged strict receipts, and the small shared raw-intent
+helper. Both verify all94 unique result links, exact prior84 inclusion,10new cases and original closure.
+Root commits and integrates this tested Host component now rather than holding it for the parent C9
+milestone. C producer/composition and final combined reviews remain pending; no native acceptance is
+inferred. The tested two-file physical Host integration in C stays unchanged while its author works.

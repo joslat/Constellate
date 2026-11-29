@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "49947edc2f933918c1a30beaa3b167bfc5d4bcb598832750e4ac141fadae286b",
-  "updatedAt": "2026-11-29T15:46:11.9980911+00:00",
+  "sourceFingerprint": "8c3a6c27f3d125ec857240cbb05e33fa647086d778c98d841dadba16e7f2d293",
+  "updatedAt": "2026-11-29T15:50:42.5055977+00:00",
   "timezone": "Europe/Madrid",
   "headline": "C9 root hooks · prior native increments accepted",
-  "summary": "Root-hook contract399/399 and both reviews accepted. Host implementation94/94 passes; recorderRED15 confirms6controls/9missing-capability gaps. Production helper/ordinary-run wiring now active. Prior native increments remain accepted; overall76/91.",
+  "summary": "Root-hook contract399/399 accepted; Host94/94 now accepted by both reviewers and integrated. Recorder producer implementation is active after observedRED15. Prior native increments remain accepted; overall76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -6086,7 +6086,7 @@
   "activeWork": {
     "scope": "C9 · root hook observations",
     "title": "Record actual root prompt and Stop notifications",
-    "summary": "Root-hook contract399/399 and both reviews accepted. Host implementation94/94 passes; recorderRED15 confirms6controls/9missing-capability gaps. Production helper/ordinary-run wiring now active. Prior native increments remain accepted; overall76/91.",
+    "summary": "Root-hook contract399/399 accepted; Host94/94 now accepted by both reviewers and integrated. Recorder producer implementation is active after observedRED15. Prior native increments remain accepted; overall76/91.",
     "countLabel": "Root-hook increment steps",
     "steps": [
       {
@@ -6111,7 +6111,7 @@
         "id": "implement",
         "title": "Wire private hooks and trusted recording",
         "status": "active",
-        "detail": "Trusted Host root-hook admission passes94affected checks; only2Root-owned Host files integrated intoC. Author now implements sealed helper, original-byte journal, validated-root pump and joins."
+        "detail": "Host94/94 and both independent Host reviews accepted; code committed/integrated. C author continues sealed helper, original-byte journal, validated-root pump and joins afterRED15."
       },
       {
         "id": "verify",
@@ -6146,7 +6146,7 @@
       {
         "label": "Current root-hook work",
         "value": "Contract399 GREEN · Host94 GREEN · RecorderRED15 observed",
-        "detail": "Both contract reviews accepted. Recorder producer implementation active after6controls/9expectedgaps; final combined source/evidence review and native acceptance remain open."
+        "detail": "Contract399 and Host94 accepted by both reviewers; Host code integrated. Recorder implementation active; final combined tests/reviews and installed-native acceptance remain open."
       },
       {
         "label": "Whole C9 / release",
