@@ -41,6 +41,8 @@ public sealed partial class RelateMindStore
                 if (ended is not null && Date(ended) != e.At) throw Error(MindStoreError.Conflict, "Session already ended at a different time.");
                 await Run(tx, "MATCH (s:Session {id:$session}) SET s.ended=datetime($at)", common);
                 break;
+            case SceneKind.ArtifactCommitObserved:
+                return await ProjectArtifactCommitAsync(tx, e, context, ct);
             case SceneKind.WorktreeObserved:
                 await ProjectWorktreeAsync(tx, e, context);
                 break;
