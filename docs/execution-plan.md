@@ -43,7 +43,8 @@ execution. [Demo-first decision, visual tracker QA and replay command](reviews/2
 The active App checkout was retired after verified compact preservation and remote source backup;4.37GiB generated outputs were cleaned at that checkpoint. The browser tracker remains open.
 
 Next is the complete current native App/human use case. H15 remains6/8; D9 is unscored. Broader
-C9 scope follows that demo under the user's replan. Overall remains76/91 and the full goal ACTIVE.
+C9 scope follows that demo under the user's replan. Overall remains76/91. The full goal controller
+is now blocked awaiting the existing native-demo/new-budget decision; its delivery scope is unchanged.
 No paid run or native App GUI is selected. Shared estimated spend4.69/5USD,0.31available; actual
 charges remain unreported. The current reviewed main integration carries productc320898 and
 complete f1de0db Windows engineering coverage compositionally; the original full command is
@@ -64,6 +65,20 @@ A separate clean zero-rule/store demo repository is prepared. Both reviewers acc
 integration and aligning the joint case's engineering prerequisite with the accepted complete
 compositional coverage. Native-run/additional-budget selection and human input remain pending.
 [Commands, actual startup and remaining boundaries](reviews/2026-11-29-demo-entry-readiness.md).
+
+Goal blocked audit29 November: the same nativeGUI/additional-budget authorization remained
+pending across three consecutive goal turns. Source integration, engineering coverage, public
+startup and both reviews are complete; no further dependent demo action is authorized. The
+existing async card asks for native clicks/screenshots and a new5USDplanningbudget (estimate3USD,
+no automatic retry or provider-enforced cap), with actual user composer input. No answer is not
+approval. No GUI/model run was launched. The controller is blocked, not complete or paused.
+
+The main push triggered CI46313521736 at f06a6ed; all three jobs are terminal failure with
+runner_id0 and no reported steps. No active CI job exists to follow, no build/test result or
+platform acceptance is inferred, and the cause is not independently established. CLI lookup
+returned401; the connected GitHub GET provided run/jobs, but rejects annotations. Credentials
+were not changed and no retry was requested.
+[Actual CI observation](acceptance/evidence/2026-11-29-main-ci-prestart.json).
 
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "source": "GitHub connector GET run and jobs",
+  "headSha": "f06a6ed353710b2b004def03182938e4c67bb54d",
+  "runId": 46313521736,
+  "url": "https://github.com/joslat/Constellate/actions/runs/46313521736",
+  "event": "push",
+  "status": "completed",
+  "conclusion": "failure",
+  "createdAt": "2026-11-29T21:41:11Z",
+  "updatedAt": "2026-11-29T21:41:14Z",
+  "jobs": [
+    {
+      "id": 141505073223,
+      "name": "Build and test (macos-latest)",
+      "status": "completed",
+      "conclusion": "failure",
+      "runnerId": 0,
+      "runnerName": "",
+      "reportedStepCount": 0,
+      "startedAt": "2026-11-29T21:41:11Z",
+      "completedAt": "2026-11-29T21:41:13Z",
+      "url": "https://github.com/joslat/Constellate/actions/runs/46313521736/job/141505073223"
+    },
+    {
+      "id": 141505073398,
+      "name": "Build and test (windows-latest)",
+      "status": "completed",
+      "conclusion": "failure",
+      "runnerId": 0,
+      "runnerName": "",
+      "reportedStepCount": 0,
+      "startedAt": "2026-11-29T21:41:12Z",
+      "completedAt": "2026-11-29T21:41:13Z",
+      "url": "https://github.com/joslat/Constellate/actions/runs/46313521736/job/141505073398"
+    },
+    {
+      "id": 141505073478,
+      "name": "Build and test (ubuntu-latest)",
+      "status": "completed",
+      "conclusion": "failure",
+      "runnerId": 0,
+      "runnerName": "",
+      "reportedStepCount": 0,
+      "startedAt": "2026-11-29T21:41:12Z",
+      "completedAt": "2026-11-29T21:41:13Z",
+      "url": "https://github.com/joslat/Constellate/actions/runs/46313521736/job/141505073478"
+    }
+  ],
+  "activeJobs": 0,
+  "sourceCodeFailureEstablished": false,
+  "cause": "Not independently established: jobs report runner_id 0 and no steps; annotation endpoint unavailable through connector",
+  "manualRetryRequested": false,
+  "nativePlatformAcceptance": false,
+  "lookupLimitations": {
+    "githubCli": "401 Bad credentials; no credentials changed",
+    "annotations": "Connector rejects check-run annotation endpoint"
+  }
+}
