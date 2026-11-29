@@ -60,3 +60,12 @@ grant. No paid run is authorized by this source-only implementation brief. C9 re
 overall 76/91; UI/platform/full qualification acceptance is unrun.
 
 Boundary clarification: source review found ClaudeHandoffProtocol.Start rejects outside-checkout Write/Edit paths before any tool result. A four-call production run cannot honestly be Completed. This amendment changes only the planned test operation split: schema four including denial; production positive three plus separate expected-negative security control. Existing production authority remains unchanged; no model action follows from this clarification.
+
+## Current accepted checkpoint — 29 November
+
+Native06 is accepted at M23/source05bac359 (installed Windows ASCII schema only), package6/8.
+Production07 and clean08 remain open. The bounded Hook.cs source amendment and metadata policy
+were explicitly scoped and independently reviewed; exact producer/path/denial protections remain.
+Current conservative planning is$4.99/$5 with actual charges unreported; no further paid run queued.
+See [the current acceptance record](../reviews/2026-11-29-c9-native-schema-accepted.md) for commands,
+repairs, failures, reviews and scope. Earlier budget/current-state paragraphs above are historical.

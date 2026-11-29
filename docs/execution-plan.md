@@ -5,38 +5,38 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: lean workflow saved; fresh-outside fixture accepted
+## Current state: native06 accepted; package6/8
 
-Lean delivery is standing policy in AGENTS.md and execution-rules#lean-delivery (506c2bf):
-proportional tests, accepted launch tooling, concurrent independent reviews, one combined result,
-and documentation at meaningful checkpoints. The latest native preparation/run took 54 seconds;
-that measures the run path, not the entire development cycle.
+Both independent reviews accept the actual installed Windows ASCII schema run M23. Source05bac359
+is integrated as703642f with11 tested physical source files matching. Original mainba6d225 remains
+clean/untouched; all failed qualifications/native attempts remain preserved.
 
-The bounded ASCII-only fixture change d631243 is accepted and integrated as 49fff45. The fourth
-Write now targets fresh absent outside-denied-new.txt, while the existing sentinel remains a
-separate unchanged-byte control. Schema operation plan v2 binds the target and point-in-time
-absence requirements in the prepared manifest. Existing files, directories and reparse points
-are refused without deletion or adoption. Default Unicode/CRLF, production's three-call plan,
-exact inputs, terminal denial, ownership, recovery and newer-edit protections remain unchanged.
+Original24652 returned0 with its wait and both drains complete. Native non-elevated NoProfile
+Git/symlink/durable prerequisites and actual private manifest/grant checks passed. The entire
+355-record stream validated through EOF (316telemetry+39semantic, zero refusals). Four calls
+returned: three successes and one exact outside denial. Seven SDK hooks, six in-bounds boundaries
+and three exact A1/A2/B1 proofs pass. Outside target absent, sentinel unchanged, no capture failure,
+and positive CLI/pipes/bridge/fixture cleanup. Schema-only authority stays FileWritten=0.
 
-Root observed RED 12: 2 passed/10 expected failures. Affected GREEN passed 266/266: all prior257
-plus nine new cases, zero failed/skipped. Build has zero warnings/errors; source506/outputs133
-remain stable and original process/wait/both drains closed. Both combined independent reviews
-accepted without required findings. Unchanged prior738 component evidence is reused; no new
-full759 run or native acceptance is claimed. No provider call ran for this increment.
+Confirmed engineering improvements: release-only bounded Windows sharing recovery (10affected),
+validated outside pre-observation/denial-event support (155affected), and bounded opaque result
+metadata (96affected). All three increments passed genuine RED/GREEN and combined independent
+reviews. Semantic inputs/results/final denial, ownership, permissions, recovery and newer-edit
+protections remain strict. Optional SDK decorations no longer trigger per-field patch cycles.
+Unchanged component evidence is reused; no new full799 or clean qualification is claimed.
 
-M19 remains a preserved native failure: four returned calls (three successes/outside error),
-six hooks and final success shape, but exact terminal denial was rejected. The existing-target
-precondition was a fixture confound; its role in M19 remains unconfirmed. Native06 stays open,
-07/08 dependent, C9 5/8 and overall76/91. UI/human/macOS/release gates remain separate.
+The C9 owned-file package advances5/8→6/8. Production07 is eligible for free read-only scoping of
+genuine live capture/Host publication; schema evidence cannot be retrospectively upgraded.
+Qualification08 follows actual07. Whole C9, overall76/91, general Unicode/CRLF fidelity, UI/human,
+other-platform and release gates remain separate/open. M17/M16 historical causes stay unconfirmed.
 
-Conservative provider planning remains $4.99 of the shared $5, actual charges unknown. Next:
-reassess those estimates against observed run scope before any useful paid run; no invoice or
-routine approval prerequisite. No unbudgeted retry. Original main/local changes/all failed runs
-remain preserved; the delivery goal stays active.
+Planning spend is$4.99 of the shared$5 after a documented estimate correction; actual charges
+are unreported, not an invoice prerequisite. $0.01 remains; no further paid run is queued. Free
+repository preparation continues. Latest full Windows qualification remains0dd4c93/3,069tests/
+12stages, with no new qualification.json for this source. Delivery goal stays active.
 
-[Combined change, commands and evidence](reviews/2026-11-29-c9-ascii-wiring.md) ·
-[Standing lean principles](execution-rules.md#lean-delivery)
+[Accepted06, repairs, commands and evidence](reviews/2026-11-29-c9-native-schema-accepted.md) ·
+[Lean principles](execution-rules.md#lean-delivery)
 
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 

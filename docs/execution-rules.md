@@ -127,6 +127,10 @@ rule and supersedes unnecessarily elaborate coordination practices.
   meaningful checks for the risk. Reversible, low-impact edits do not need new tests by default.
   Do not make model prose or exact formatting compliance stand in for protocol correctness;
   distinguish task-data fidelity from wiring and preserve counterexamples.
+- Validate facts at their authoritative boundary. Treat unused children of a recognized SDK
+  metadata container as bounded opaque decoration when they supply no authority. Preserve
+  container/identity limits, private-data boundaries and strict semantic checks; do not turn
+  optional metadata labels into repeated compatibility gates.
 - Run affected checks once, reuse accepted unchanged evidence, and expand only for a concrete
   failure, changed dependency or required acceptance gate. A full component or solution run
   must answer an actual regression question. Keep full qualification at its recorded gate.
