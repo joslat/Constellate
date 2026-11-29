@@ -21,7 +21,7 @@ FailureStage=artifact-failures. Test-ReplayKitFailures.ps1:155 Copy-Item failed 
 "There is not enough space on the disk" while copying the tampered kit. No product assertion
 failed. Source-head/status stages were not reached in that original invocation.
 
-[Exact original qualification.json](../acceptance/evidence/2026-11-29-git-app-qualification-original.json),
+[Original qualification.json, Git LF export](../acceptance/evidence/2026-11-29-git-app-qualification-original.json),
 SHA2560901DFE90D44542C989C88254C96A36FFBC7889C9F82E83D35FD72907F58EB05.
 Private original root:
 D:/cq/q2/c/.relate/native-qualification/89d07dde0d064880877ab6bbf24b8734.
@@ -103,7 +103,7 @@ the successful completion's fresh719MB tampered-kit copy; C had about41.9GiB.
 Correctness: native_window_correctness_review FINAL_ACCEPT, no required findings.
 Design: native_ui_design_review FINAL_ACCEPT, no required findings or scope-wording errors.
 Both independently verified actual solution rows, failure checks, source guards, kit bindings,
-preserved modules/source, exact published report copies and restored historical archive.
+preserved modules/source, report copies and restored historical archive.
 
 No current native GUI/mouse/title-bar/DPI, actual human composer/usability, complete current
 joint harness case, native macOS/other-platform, new-person, freeze or release acceptance ran.
@@ -112,3 +112,14 @@ do not establish that all designed controls are implemented or render properly. 
 Codex handover remain unavailable; global home workspace registry is deferred. D9 is unscored:
 85required, every category at least3/4, no critical/high defect, actual user review and both
 independent visual reviews, maximum two fix rounds. Overall76/91 and H15six/eight remain.
+## Raw evidence and Git export bytes
+
+Git normalizes tracked JSON text to LF. The linked report exports preserve all JSON values,
+while raw reports and their original hashes remain immutable in private evidence. Both committed
+Git blobs were compared byte-for-byte with LF-normalized raw reports; parsed JSON is equal.
+Working exported files were then made explicitly LF as well. No source, tests or stage results changed.
+
+| Report | Raw SHA256 | Git LF export SHA256 |
+|---|---|---|
+| original | 0901DFE90D44542C989C88254C96A36FFBC7889C9F82E83D35FD72907F58EB05 | 42E23B088AEB86C8AA59C2462A1C7D5DB7C4088BBF0DF43EC7EC598CED17B408 |
+| completion | A002E8B9913806E5628D772C6A96F3D733177341BE6516EFD5A5F46B96377706 | 7F886E40C6FC0A66CB0FBB5C2A874183C4A51FB9E786105F4A9D41ABA58436BE |
