@@ -1,10 +1,11 @@
 using System.Text;
 using System.Text.Json;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Constellate.Recorder.Hooks.Tests;
 
-public sealed class CliSchemaCaptureTests
+public sealed class CliSchemaCaptureTests(ITestOutputHelper diagnosticOutput)
 {
     [Theory]
     [InlineData(false)]
@@ -101,14 +102,50 @@ public sealed class CliSchemaCaptureTests
         AssertNoRawFiles(launch);
     }
 
-    private static Task<StandardCliLaunch> PrepareAsync(string mode, int limit = 1_048_576) => StandardCliLaunch.PrepareAsync(
-        new(StandardCliHarness.ClaudeCode, StandardCliRunTests.Dotnet(), StandardCliRunTests.Dotnet(),
-            typeof(SyntheticCliProgram).Assembly.Location, ClaudeCaptureTests.PrivateRoot(), "import.checkpoint", StandardCliProtocolTests.Binding())
+    private async Task<StandardCliLaunch> PrepareAsync(string mode, int limit = 1_048_576)
+    {
+        try
         {
-            Timeout = TimeSpan.FromSeconds(30), CaptureByteLimit = limit,
-            ExecutablePrefix = [typeof(SyntheticCliProgram).Assembly.Location, "--synthetic-cli", mode, "claude"]
-        });
-
+            return await StandardCliLaunch.PrepareAsync(
+                new(StandardCliHarness.ClaudeCode, StandardCliRunTests.Dotnet(), StandardCliRunTests.Dotnet(),
+                    typeof(SyntheticCliProgram).Assembly.Location, ClaudeCaptureTests.PrivateRoot(), "import.checkpoint", StandardCliProtocolTests.Binding())
+                {
+                    Timeout = TimeSpan.FromSeconds(30), CaptureByteLimit = limit,
+                    ExecutablePrefix = [typeof(SyntheticCliProgram).Assembly.Location, "--synthetic-cli", mode, "claude"]
+                });
+        }
+        catch (InvalidDataException error) when (error.Message == "standard_cli_launch_invalid")
+        {
+            try
+            {
+                object? Read(string key) { try { return error.Data[key]; } catch { return null; } }
+                string? Text(string key, string[] allowed) => Read(key) is string value && allowed.Contains(value, StringComparer.Ordinal) ? value : null;
+                int? Number(string key) => Read(key) is int value ? value : null;
+                bool? Flag(string key) => Read(key) is bool value ? value : null;
+                string? Status(string key) => Text(key, ["Created", "WaitingForActivation", "WaitingToRun", "Running",
+                    "WaitingForChildrenToComplete", "RanToCompletion", "Canceled", "Faulted"]);
+                object Snapshot(string prefix) => new
+                {
+                    Phase = Text(prefix + ".Phase", ["wait-for-original-exit-and-drains", "check-original-exit-code", "after-original-settlement"]),
+                    Kind = Text(prefix + ".Kind", ["cancelled", "io", "timeout", "invalid-data", "process", "other"]),
+                    IOExceptionHResult = Number(prefix + ".IOExceptionHResult"),
+                    ChildExited = Flag(prefix + ".ChildExited"), ExitCode = Number(prefix + ".ExitCode"),
+                    CallerCancelled = Flag(prefix + ".CallerCancelled"), LinkedCancelled = Flag(prefix + ".LinkedCancelled"),
+                    ExitTask = Status(prefix + ".ExitTask"), StdoutTask = Status(prefix + ".StdoutTask"),
+                    StderrTask = Status(prefix + ".StderrTask"), SettlementTask = Status(prefix + ".SettlementTask"),
+                    StdoutCharacters = Number(prefix + ".StdoutCharacters"), StderrCharacters = Number(prefix + ".StderrCharacters")
+                };
+                diagnosticOutput.WriteLine(JsonSerializer.Serialize(new
+                {
+                    Fixture = "CliSchemaCaptureTests", Boundary = "StandardCliPreparationRefusal",
+                    FirstPreTermination = Snapshot("GitInit.First"), FinalSameOriginalSettlement = Snapshot("GitInit.Final"),
+                    Interpretation = "cancellation-flags-are-observations-not-cause"
+                }));
+            }
+            catch { }
+            throw;
+        }
+    }
     private static void AssertNoRawFiles(StandardCliLaunch launch)
     {
         Assert.False(File.Exists(Path.Combine(launch.Directory, "stdout.jsonl")));

@@ -201,6 +201,7 @@ public sealed class StandardCliLaunch
                 "--disallowedTools", "mcp__constellate__list_decisions", "mcp__constellate__read_evidence", "mcp__constellate__propose_revision",
                 "--permission-mode", "manual", "--permission-prompts", "none", "--disable-slash-commands", "--no-chrome", "--no-session-persistence");
             }
+            if (options.BitdeerRoute?.CostCapped == true) Add("--max-budget-usd", "0.25", "--max-turns", "8");
         }
         else
         {
@@ -238,28 +239,88 @@ public sealed class StandardCliLaunch
         start.Environment["GIT_CONFIG_GLOBAL"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
         foreach (var value in new[] { "--no-optional-locks", "-c", "core.fsmonitor=false", "init", "--quiet", "--template=" + empty }) start.ArgumentList.Add(value);
         using var child = Process.Start(start) ?? throw Invalid();
-        async Task Drain(StreamReader reader)
+        var stdoutCharacters = 0; var stderrCharacters = 0;
+        async Task Drain(StreamReader reader, bool isStdout)
         {
             var buffer = new char[1024]; var total = 0; int read;
-            while ((read = await reader.ReadAsync(buffer)) != 0) { total += read; if (total > 8192) throw Invalid(); }
+            while ((read = await reader.ReadAsync(buffer)) != 0)
+            {
+                total += read;
+                if (isStdout) Volatile.Write(ref stdoutCharacters, total); else Volatile.Write(ref stderrCharacters, total);
+                if (total > 8192) throw Invalid();
+            }
         }
-        var stdout = Drain(child.StandardOutput); var stderr = Drain(child.StandardError);
+        var stdout = Drain(child.StandardOutput, true); var stderr = Drain(child.StandardError, false);
         var exit = child.WaitForExitAsync(); var settlement = Task.WhenAll(stdout, stderr, exit);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct); deadline.CancelAfter(TimeSpan.FromSeconds(10));
+        InvalidDataException? firstFailure = null;
+        var phase = "wait-for-original-exit-and-drains";
+        // Fixed primitive reads are sequential observations, not an atomic process snapshot.
+        void Attach(InvalidDataException failure, string boundary, string observedPhase, Exception? error)
+        {
+            void Put(string name, Func<object?> read)
+            {
+                try { failure.Data["GitInit." + boundary + "." + name] = read(); } catch { }
+            }
+            bool? exited = null; int? exitCode = null;
+            try { exited = child.HasExited; } catch { }
+            if (exited == true) try { exitCode = child.ExitCode; } catch { }
+            Put("Phase", () => observedPhase);
+            Put("Kind", () => error switch
+            {
+                null => null, OperationCanceledException => "cancelled", InvalidDataException => "invalid-data",
+                IOException => "io", TimeoutException => "timeout",
+                System.ComponentModel.Win32Exception => "process", _ => "other"
+            });
+            Put("IOExceptionHResult", () => error is IOException io ? io.HResult : null);
+            Put("ChildExited", () => exited); Put("ExitCode", () => exitCode);
+            Put("CallerCancelled", () => ct.IsCancellationRequested);
+            Put("LinkedCancelled", () => deadline.IsCancellationRequested);
+            Put("ExitTask", () => exit.Status.ToString()); Put("StdoutTask", () => stdout.Status.ToString());
+            Put("StderrTask", () => stderr.Status.ToString()); Put("SettlementTask", () => settlement.Status.ToString());
+            Put("StdoutCharacters", () => Volatile.Read(ref stdoutCharacters));
+            Put("StderrCharacters", () => Volatile.Read(ref stderrCharacters));
+        }
+        void CarryFirst(InvalidDataException replacement)
+        {
+            if (firstFailure is null) return;
+            foreach (var name in new[] { "Phase", "Kind", "IOExceptionHResult", "ChildExited", "ExitCode",
+                "CallerCancelled", "LinkedCancelled", "ExitTask", "StdoutTask", "StderrTask", "SettlementTask",
+                "StdoutCharacters", "StderrCharacters" })
+            {
+                try
+                {
+                    var value = firstFailure.Data["GitInit.First." + name];
+                    if (value is null or string or bool or int) replacement.Data["GitInit.First." + name] = value;
+                }
+                catch { }
+            }
+        }
         try
         {
             await settlement.WaitAsync(deadline.Token);
+            phase = "check-original-exit-code";
             if (child.ExitCode != 0) throw Invalid();
         }
-        catch { throw Invalid(); }
+        catch (Exception error)
+        {
+            var failure = Invalid(); try { Attach(failure, "First", phase, error); } catch { }
+            firstFailure = failure; throw failure;
+        }
         finally
         {
             try { if (!child.HasExited) child.Kill(entireProcessTree: true); } catch { }
             // Preserve/join the same original exit and streams; timeout does not mean they settled.
-            try { await settlement; } catch { throw Invalid(); }
+            try { await settlement; }
+            catch (Exception error)
+            {
+                var failure = Invalid(); try { CarryFirst(failure); } catch { }
+                try { Attach(failure, "Final", "after-original-settlement", error); } catch { }
+                throw failure;
+            }
+            if (firstFailure is not null) try { Attach(firstFailure, "Final", "after-original-settlement", null); } catch { }
         }
     }
-
     internal static void RealPath(string path)
     {
         for (var current = Path.GetFullPath(path); current is not null; current = Path.GetDirectoryName(current))
