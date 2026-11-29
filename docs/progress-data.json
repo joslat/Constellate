@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "4da1c5dd06959d1727049f5a6c5d64e62b2278aaf4b629552bc849e34661abc9",
-  "updatedAt": "2026-11-29T08:41:44.6010507+00:00",
+  "sourceFingerprint": "e430080c486d99e49b5b1c591466ae02670259da60271737f96b90306c2021bb",
+  "updatedAt": "2026-11-29T09:27:48.3533181+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Free Relate idle comparison running; initial reads passed",
-  "summary": "M16 stopped before inference; both evidence reviews accept and its unused reservation settles0. M15 estimate2 leaves3 USD estimated headroom, no invoice wait. Real local comparison12022 is running: server/default/liveness/lifetime initial reads passed; six-minute idle result pending. C9 5/8;76/91.",
+  "headline": "Idle fix accepted and integrated; fresh native check next",
+  "summary": "Real idleRED/GREEN,Store325 andHooks702 passed; both final reviews accepted. Sourcee5bbdee integrated9f0dcd6 with504 exact inputs. Next fresh estimate-capped native observation;3 USD available. C9 5/8;76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Run the free real-Relate idle comparison",
-      "reason": "Capture default/liveness/fresh connection outcomes and bounded driver code after one idle period, without model calls. Establish the local cause before a separately reviewed fresh native attempt. M15 invoice is not a prerequisite."
+      "title": "Prepare a fresh estimate-capped native observation",
+      "reason": "Bounded Store increment accepted and integrated. Reserve2 USD for useful fresh native attempt within3 USD estimated headroom, preserve old evidence, rerun actual Windows prerequisites and inspect fresh packet before release."
     },
     {
       "task": "B7",
@@ -1659,6 +1659,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-11-29",
+      "title": "Actual idle pooled-read counterexample; bounded fix scope accepted",
+      "detail": "Probe12022 defaultlate failedServiceUnavailable after360000ms while same serveralive; liveness0/lifetime4m/fresh passed, originalwait/drainsjoined. Both scope reviews approve one SDK liveness setting and shipped production RED/GREEN lab. ExactM16cause unconfirmed; no native gate or budget increase."
+    },
     {
       "date": "2026-11-29",
       "title": "Free real Relate comparison started; initial reads pass",
@@ -6059,7 +6064,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "M16 stopped before inference; both evidence reviews accept and its unused reservation settles0. M15 estimate2 leaves3 USD estimated headroom, no invoice wait. Real local comparison12022 is running: server/default/liveness/lifetime initial reads passed; six-minute idle result pending. C9 5/8;76/91.",
+    "summary": "Real idleRED/GREEN,Store325 andHooks702 passed; both final reviews accepted. Sourcee5bbdee integrated9f0dcd6 with504 exact inputs. Next fresh estimate-capped native observation;3 USD available. C9 5/8;76/91.",
     "steps": [
       {
         "id": "scope",
@@ -6095,7 +6100,7 @@
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
         "status": "active",
-        "detail": "M16 is terminal before inference: local Relate request-ledger reread failed after grant consumption. Exact driver cause unknown; native counts and cleanup unreported. First allowance ACL inspection failed, one reviewed correction and I2 inspection passed. Preparing a free real idle-connection comparison; no M16 retry or paid-model failure claim."
+        "detail": "Idle regression/fix accepted by both final reviews after realRED/GREEN and fullStore325/Hooks702. Sourcee5bbdee integrated9f0dcd6. Preparing fresh native observation next under estimate approval; M16closed and exactcauseunconfirmed."
       },
       {
         "id": "production-native",
@@ -6213,6 +6218,10 @@
       }
     ],
     "links": [
+      {
+        "label": "Real idle regression and accepted bounded fix",
+        "href": "reviews/2026-11-29-relate-idle-liveness.md"
+      },
       {
         "label": "Proposed JSON task framing experiment",
         "href": "tracks/C-task-id-json-framing.md"

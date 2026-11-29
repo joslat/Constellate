@@ -5,36 +5,48 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: estimate-approved work resumed; free Relate comparison running
+## Current state: bounded idle-read fix accepted and integrated; native check next
 
-The user expressly permits reasonable estimates within the shared5 USD allowance; exact
-billing is not required. M15 remains conservatively accounted at2 USD, with actual cost unknown.
-M16 failed BEFOREnative inference and its unused reservation settles to0. Estimated headroom
-is3 USD. No invoice blockade or extra routine approval applies.
+The user expressly permits reasonable estimates within the shared5 USD allowance; exact billing
+is not a prerequisite. M15 is conservatively estimated at2 USD; actual charge is not reported.
+M16 never invoked inference and settles0 planning spend. Ledger10FC43EA confirms3 USD available.
+Plan2 USD for the next useful native attempt, giving aggregate estimate4 and1 USD headroom.
 
-M16 original46138/qualifier62736 closed with original wait and both drains complete. Fresh
-Windows Git/symlink/durable prerequisites passed. Initial manifest inspection caught foreign
-inherited ACLs on the owned allowance JSON; both reviewers approved one correction preserving
-bytes/owner/group/parent permissions. I2 passed and one grant was consumed. The later failure
-was the RELATE request-ledger reread, before Released=true, collector creation or Claude start.
-Schema.json is absent by that source path. Exact driver cause is unknown; native metrics and
-fixture cleanup are not reported. Both final failed-evidence reviews accept proof36E695D0.
-M16 is closed and is not retried. This is not a failed paid model call or JSON efficacy result.
+M16 is CLOSED and will not be retried. Grant was consumed, then request-ledger reread failed
+before Released=true, collector creation or native start. Original46138/qualifier62736 wait and
+both drains completed. One reviewed allowance ACL correction let I2 inspection pass. Exact M16
+driver cause and fixture cleanup remain unconfirmed; failure proof36E695D0 and both reviews stand.
 
-A separate FREE local probe is running as original12022 against one fresh pinned Relate server.
-It compiled with0warnings/errors after bounded ownership/reporting fixes and both source reviews.
-Initial default/liveness/lifetime clients all opened the store and read successfully. After6min
-without probe-initiated calls it compares pooled default, liveness0, lifetime4min and fresh-default
-reads. Empty-data/ordered results cannot alone prove M16's cause. No provider/model call, product
-source/configuration change or whole-solution repeat is part of this comparison.
+A separate free comparison12022 found default pooled idle read failing while the same server
+stayed alive; liveness0, lifetime4min and fresh-default reads passed. Root then shipped a real
+production-owner/store regression with one explicitly authored fixture event. Baseline93122
+failed its FIRST late read after360007ms (ServiceUnavailable19ms); candidate75161 passed after
+360016ms with the identical complete page (37ms). Same lab, no intervening query/reopen/retry.
+Only Store DLL/PDB differ. Production disposal and outer original wait/reads completed; private
+Relate-owner wait/drains are not reported by its public API. No harness model was called.
 
-Framing sourcece2b780/publishedb480ad7 retains accepted57affected/702component evidence and both
-final reviews. Originalmainba6d225, local changes, failed qualifications and prior runs remain
-preserved. C9 stays5/8 and overall76/91. Production07 and clean qualification08 still need actual
-schema06 acceptance. No new qualification.json, human/UI, macOS or release acceptance.
+The fix adds only WithConnectionLivenessCheckTimeout(TimeSpan.Zero), retaining1s connection
+timeout. It adds a connection-validation round trip; no application query replay/retry, auth,
+permission, recovery, lease, composer or canonical-input protections change. The standalone6min
+lab stays outside ordinary solution/xUnit, preserving the normal5min hang observer.
 
-Build work resumed at the user's direction; saved controller last reportedblocked and has no
-agent resume API. That bookkeeping state does not stop the authorized work in this chat.
+Full Store325/325 and Hooks702/702 passed, no failures/skips. Root7F992A6B verified stable504
+source inputs,130/133 outputs, the exact GREEN StoreDLL in both suites, normal4-thread profiles
+and original process/read closure. Recorded-story test also passed. Both final independent
+correctness/design reviews accept with no required findings (421B2F5E). README publication only
+removed a stale authoring sentence; runtime source/project remained identical to the runs.
+
+Sourcee5bbdee is clean; integrated9f0dcd6 has all504 tested inputs and4 package files exactly
+physically equal. Five pending docs were backed up and preserved. Next: publish the records, then
+prepare a fresh native observation on this accepted source within the estimate allowance. M16
+stays closed. Native schema06, production07 and clean qualification08 remain actual gates.
+
+Originalmainba6d225, local changes, failed qualifications and prior runs remain preserved.
+C9 stays5/8 and overall76/91. No new qualification.json, human/UI, macOS or release acceptance.
+Build work is active by user direction; saved controller last reports blocked and has no resume
+API. That bookkeeping state does not stop authorized work here.
+
+[Confirmed observation, bounded change, verification and limits](reviews/2026-11-29-relate-idle-liveness.md).
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 
 Goal ACTIVE. Reviewed source f1bae72 is clean; integrated code 84e1940 is published.

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "scenario": "Real production Relate idle read",
+  "syntheticFixture": true,
+  "harnessModelInvoked": false,
+  "nativeWindows": true,
+  "elevated": false,
+  "baseline": {
+    "original": 93122,
+    "initialItems": 1,
+    "idleMilliseconds": 360007,
+    "firstLateRead": "ServiceUnavailableException",
+    "lateMilliseconds": 19,
+    "exitCode": 1
+  },
+  "candidate": {
+    "original": 75161,
+    "initialItems": 1,
+    "idleMilliseconds": 360016,
+    "firstLateRead": "passed",
+    "completePageEqual": true,
+    "lateMilliseconds": 37,
+    "exitCode": 0
+  },
+  "verification": {
+    "storePassed": 325,
+    "hooksPassed": 702,
+    "failed": 0,
+    "skipped": 0,
+    "sourceInputs": 504,
+    "componentOutputs": [
+      130,
+      133
+    ],
+    "bothFinalReviewsAccepted": true,
+    "rootProof": "7F992A6B4459508A6244FFBAB6231B32FB076A1F887BF79939BEC12182B38648",
+    "reviewProof": "421B2F5E856C9A9938EDA5191F54A7C58A9BD5BDE02765E95B6DC80AA01A3A3E"
+  },
+  "sourceCommit": "e5bbdeeca9cbd604843f17352824ab9690ab5898",
+  "integrationCommit": "9f0dcd6c463c00eca17070f4db63e5b5d7c1dc0b",
+  "limits": [
+    "Private production Relate original wait/drains not exposed",
+    "M16 exact cause unconfirmed",
+    "Native schema and full qualification not run",
+    "UI/screenshots not observed"
+  ]
+}
