@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.ExceptionServices;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Serialization;
 using Constellate.Contracts;
@@ -59,6 +60,26 @@ public static class GitWorkspaceDiscovery
         return new(checkout, Path.GetDirectoryName(common)!, git, common, branch);
     }
 
+    /// <summary>Reads one locally available full HEAD commit without inspecting working files or the index.
+    /// A captured commit is an observation, not a lock on HEAD or a claim of complete repository history.</summary>
+    public static async Task<(string Repository, string Commit)> ReadHeadAsync(string directory, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+        var first = await DiscoverAsync(directory, ct).ConfigureAwait(false);
+        var result = await GitAsync(first.Checkout,
+            ["--no-lazy-fetch", "--no-replace-objects", "rev-parse", "--verify", "HEAD^{commit}"], ct).ConfigureAwait(false);
+        var commit = Text(result.Bytes).TrimEnd('\r', '\n');
+        if (result.Exit != 0 || commit.Length is not (40 or 64) ||
+            !commit.All(character => character is >= '0' and <= '9' or >= 'a' and <= 'f' or >= 'A' and <= 'F')) throw Conflict();
+        var last = await DiscoverAsync(first.Checkout, ct).ConfigureAwait(false);
+        if (!SamePath(first.Checkout, last.Checkout) || !SamePath(first.CommonDirectory, last.CommonDirectory) ||
+            !SamePath(first.GitDirectory, last.GitDirectory)) throw Conflict();
+        ct.ThrowIfCancellationRequested();
+        var common = Path.GetFullPath(last.CommonDirectory);
+        var repository = "repo:" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
+            OperatingSystem.IsWindows() ? common.ToUpperInvariant() : common)));
+        return (repository, commit.ToLowerInvariant());
+    }
     internal static async Task<(int Exit, byte[] Bytes)> GitAsync(string checkout, IReadOnlyList<string> arguments, CancellationToken ct,
         int maxBytes = 32768)
     {
