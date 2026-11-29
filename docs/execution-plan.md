@@ -25,14 +25,17 @@ reviews. Semantic inputs/results/final denial, ownership, permissions, recovery 
 protections remain strict. Optional SDK decorations no longer trigger per-field patch cycles.
 Unchanged component evidence is reused; no new full799 or clean qualification is claimed.
 
-The C9 owned-file package advances5/8→6/8. Production07 is eligible for free read-only scoping of
+The C9 owned-file package advances5/8→6/8. Production07 is active in free tests-first implementation of
 genuine live capture/Host publication; schema evidence cannot be retrospectively upgraded.
 Qualification08 follows actual07. Whole C9, overall76/91, general Unicode/CRLF fidelity, UI/human,
 other-platform and release gates remain separate/open. M17/M16 historical causes stay unconfirmed.
 
 Planning spend is$4.99 of the shared$5 after a documented estimate correction; actual charges
 are unreported, not an invoice prerequisite. $0.01 remains; no further paid run is queued. Free
-repository preparation continues. Latest full Windows qualification remains0dd4c93/3,069tests/
+repository preparation continues. Source branch codex/c18-native-production07 reproduced21selected
+checks:14controls passed/7missing-wiring failures, with no model call. A bounded production qualifier,
+normal JSON transport/telemetry and explicit raw-output policy are under implementation.
+[07 scope](tracks/C-native-production-files.md). Latest full Windows qualification remains0dd4c93/3,069tests/
 12stages, with no new qualification.json for this source. Delivery goal stays active.
 
 [Accepted06, repairs, commands and evidence](reviews/2026-11-29-c9-native-schema-accepted.md) ·
