@@ -5,34 +5,32 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: root-hook recording selected; earlier increments accepted
+## Current state: owned-file 06/07/08 and root-hook increment accepted
 
 Owned-file06/07/08 are complete: package8/8, publishedmainb08d77f, clean Windows3511/all12 stages,
-both reviews and preserved archives. The board advanced to the next C9 increment; the old package
-was not reset. Overall completion remains76/91 because whole C9 still has explicit remaining scope.
+both reviews and preserved archives. The board advanced to later C9 increments; this work was not reset.
+Native tool-recording M25 is accepted separately:5 calls/5 results/10 reopened RawOnly receipts.
 
-The selected ordinary-handover tool-recording increment now also passes its actual native check M25
-and both final independent reviews with no required findings. Reviewed source29d4b7c, integratede2a8cf1:
-120 affected recorder checks,84 Host checks,25 qualifier/default checks, all0 failures/skips and builds
-0 warnings/errors. Native original59228 exits0 with original wait and both drains closed:5 literal
-calls/5 results,10 RawOnly canonical/reopened receipts,3 file versions/3 reopened receipts/1 lineage,
-publication before SessionEnded and positive process/stream/bridge/fixture cleanup. Authored setup;
-upstream model execution and actual billing remain independently unreported.
+The next root-hook increment is now also accepted8/8. Source8a3efcc/integration916fc6c passes
+293 distinct affected cases,94 Host checks,399 Contracts checks,28 qualifier checks and both final
+source/readiness reviews. Actual installed native Windows M26 passes with1 UserPromptSubmit/1 Stop,
+2 RawOnly canonical/reopened receipts, exact private bytes and publication before SessionEnded.
+Existing tools/files/lineage and exact original wait/drains/cleanup all verify. Both final actual-evidence
+reviews accept without required findings. Native run was non-elevated; original evidence is preserved.
 
-Reviewed source is backed up on codex/c16-owned-file-checkpoint. Main stays at its last full qualified
-source; no extra full-solution repeat is selected for this bounded increment. Private raw provenance
-is retained with metadata-only reports. Exact native runtime133 files were archived and hash-verified;
-38 inactive generated directories cleaned,3.39GiB recovered, D free7.31GiB. Original checkout/local
-changes/failed runs/reference repositories remain preserved. No GUI action or new paid run is active.
+Whole C9 remains active and overall completion remains76/91. Remaining scope includes explicit
+turn/text semantics, general root attachment, Git proof, genuine occurrence-to-store latency,
+broader harnesses and Unicode fidelity; UI/human/current-other-platform/release gates stay separate.
+Next is a read-only selection of one remaining C9 behavior, then the smallest adequate implementation.
+No next implementation, paid run or GUI session is selected by this checkpoint.
 
-Next selected package: actual root-hook notifications in ordinary handovers. Focused contract baseline12 (8controls/4gaps) now passes80 including68existingCLI cases,0warnings/errors/failures/skips. Both independent contract reviews accepted b796800 with no required findings; complete Contracts399/399 passes. HostRED10 (7controls/3gaps) is nowGREEN94/94; recorderRED15 (6controls/9gaps) is observed,0warnings/errors/skips. C sourceee65a58/integrationa9fda37 is accepted by both final reviews;293distinct affected cases verified using289unchanged passes+4focused rechecks, production bytes unchanged. Installed-native root-hook gate remains: prepare existing qualifier opt-in, focused checks/review then one useful affordable run. No paid run is selected. See [root-hook work and exit](reviews/2026-11-29-c9-root-hook-recording.md).
-Explicit turns/general root attachment, Git proof, genuine occurrence-to-store latency, broader
-harnesses and Unicode fidelity remain open alongside UI/human/current-other-platform/release gates.
-Evidence-informed shared provider estimate4.59/5 after reported M25numeric usage revision, actual costs unknown.0.41available; a same-task native root-hook check may reserve0.40 after readiness, no paid attempt reserved yet. Goal ACTIVE.
-
-[Acceptance, commands and remaining scope](reviews/2026-11-29-c9-residual-maturity.md) ·
-[Tool-recording brief](tracks/C-handoff-tool-observations.md) ·
+Shared estimated spend4.69/5USD,0.31 available; actual charges remain unknown. Runtime and controlled
+scratch archives were hash-verified before inactive output cleanup. Mainb08d77f stays the last full
+qualification; bounded increments are on codex/c16-owned-file-checkpoint. No repeated full suite ran.
+[Native root-hook acceptance and commands](reviews/2026-11-29-c9-root-hook-recording.md) ·
+[Remaining C9 scope](reviews/2026-11-29-c9-residual-maturity.md) ·
 [Accepted owned-file8/8](reviews/2026-11-29-c9-owned-file-windows-qualification.md)
+
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 
 Goal ACTIVE. Reviewed source f1bae72 is clean; integrated code 84e1940 is published.

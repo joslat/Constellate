@@ -1,7 +1,7 @@
 # C9 residual maturity after owned-file acceptance
 
-Current result: the selected ordinary-handover tool-recording increment is accepted on native Windows
-(M25, both final reviews). The previous owned-file package remains closed 8/8. Whole C9 remains active.
+Current result: ordinary-handover root hooks M26 and tool recording M25 are accepted on native Windows
+(both final reviews). Root-hook package8/8 and previous owned-file06/07/08 remain closed. Whole C9 remains active.
 
 29 November2026. Root and a separate read-only recorder audit reviewed currentmainb08d77f and
 accepted source/evidence. This supersedes the Nov25 inventory's current-state claims, retaining
@@ -9,8 +9,8 @@ its historical report. No new whole-track acceptance is inferred from an8/8compo
 
 | Requirement | Accepted current state | Remaining scope |
 |---|---|---|
-| Owned lifecycle | Native Claude coding/handover start/end; separate native rootStop/subagent slices | General installed root lifecycle/turn hooks; Stop is not process exit |
-| Tool/turn observations | Fixed-role journal, AHP mapping and native M25 ordinary handover calls/results accepted | Explicit observed turns and general automatic attachment remain open |
+| Owned lifecycle | Native Claude coding/handover start/end; separate native rootStop/subagent slices | M26 literal submit/Stop receipts accepted; general automatic attachment and explicit turn semantics remain open. Stop is not process exit |
+| Tool/turn observations | Fixed-role journal, AHP mapping and native M25 ordinary handover calls/results accepted | M26 literal root notifications accepted; explicit observed turns/text and general automatic attachment remain open |
 | Interruption/reconnect | Prospective owned durable journals, canonical-prefix barrier and restart recovery accepted | Arbitraryoldsession/credential/process adoption remains unsupported |
 | File versions | ActualM24 genericconfined Write/Edit3versions/reopenedlineage; cleanWindows3511/all12stages accepted | Completefilesystemhistory andgeneralnativeUnicode/CRLF fidelity unaccepted |
 | Git | Confinement/source/check-out stamps | No watcher or positive blob/commit proof; commitcoverage staysnotreported |

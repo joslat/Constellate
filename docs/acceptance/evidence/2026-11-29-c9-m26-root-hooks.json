@@ -1,0 +1,77 @@
+{
+  "SchemaVersion": 1,
+  "Scenario": "C9 ordinary Claude handover root-hook recording",
+  "Run": "M26",
+  "SourceCommit": "8a3efcc641f4d03d81f9701c1ef97c77819ab446",
+  "IntegratedCommit": "916fc6ce4785de0f14ac7df3a2c13dc2242e7af7",
+  "EvidenceKind": "Actual installed native CLI with authored task and donor setup; metadata-only export",
+  "Environment": {
+    "NativeWindows": true,
+    "NonElevated": true,
+    "NoProfile": true,
+    "Provider": "Bitdeer",
+    "ConfiguredModel": "zai-org/GLM-5.3",
+    "NativeModelExecuted": null,
+    "ActualProviderChargeUsd": null
+  },
+  "Command": "pwsh -NoProfile -File D:\\cq\\as1\\e\\Invoke-NativeProduction07-M26.ps1",
+  "Expected": {
+    "RootSubmitAndStop": true,
+    "CanonicalRawOnlyAndReopenedReceipts": true,
+    "OriginalBytesAndBeforeSessionEnd": true,
+    "ToolsAndFileLineagePreserved": true,
+    "OriginalWaitAndBothDrainsClosed": true
+  },
+  "Observed": {
+    "Qualified": true,
+    "RootHooks": {
+      "Enabled": true,
+      "NotificationCount": 2,
+      "UserPromptSubmitCount": 1,
+      "StopCount": 1,
+      "CanonicalReceiptsVerified": true,
+      "OriginalBytesVerified": true,
+      "BeforeSessionEndVerified": true,
+      "ReopenedReceipts": 2,
+      "Meaning": "literal notifications; no turn/task completion or native-occurrence-time claim"
+    },
+    "Tools": {
+      "Enabled": true,
+      "ToolCalledCount": 5,
+      "ToolReturnedCount": 5,
+      "CanonicalReceiptsVerified": true,
+      "ReopenedReceipts": 10,
+      "PrivateJournalAndRawLogsVerified": true,
+      "Reporting": "metadata-and-receipts-only; raw frames and stdout/stderr stay owner-private"
+    },
+    "FileVersions": 3,
+    "FileReopenedReceipts": 3,
+    "Supersessions": 1,
+    "CleanupConfirmed": true,
+    "ExitCode": 0,
+    "OriginalWaitCompleted": true,
+    "StdoutDrainCompleted": true,
+    "StderrDrainCompleted": true,
+    "FailureStage": null,
+    "FailureKind": null,
+    "CommitCoverage": "not reported"
+  },
+  "App": {
+    "Gui": "not run",
+    "Screenshots": "not captured",
+    "VisualAcceptance": "not established"
+  },
+  "Reviews": {
+    "Correctness": "native_window_correctness_review: FINAL_ACCEPT, no required findings",
+    "Design": "native_ui_design_review: FINAL_ACCEPT, no required findings"
+  },
+  "StatusSHA256": "49D11FA60B4860C02111AD1014EDDB58CC7F83760B6FF838366198EBD323CDF3",
+  "ManifestSHA256": "9212FB0D4E18AB133D49567D10468B13CFFEF0CADC7677AF718E5EF462003A80",
+  "AcceptedRuntimeSHA256": "57B78EC28A88349DEB516E65766D034AE0A75258B6380CA41C024C4B95394412",
+  "Limits": [
+    "Literal notifications do not establish completed turns/tasks or native occurrence timestamps",
+    "Whole C9, UI/human, current other-platform and release gates remain open",
+    "Raw frames, logs and credentials stay private"
+  ],
+  "PackageStatus": "Root-hook increment accepted 8/8; prior owned-file 06/07/08 remains accepted 8/8"
+}

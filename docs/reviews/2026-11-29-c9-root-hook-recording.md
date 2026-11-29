@@ -218,3 +218,41 @@ production core remains accepted and unchanged. Root releases the minimal implem
 observed RED, then focused checks and the same two independent final-readiness reviews precede any
 native model release. No additional paid run is reserved or started. Actual native Root acceptance
 remains open; the existing5USD estimate approval is sufficient for a defensible0.40run after readiness.
+## Accepted native Windows M26: root-hook package 8/8
+
+The installed native check passed on source8a3efcc (integration916fc6c), in a normal,
+non-elevated PowerShell7 NoProfile shell. Git initialization and symlink create/read/delete passed.
+The additive qualifier selector --observe-root-hooks uses the existing private tools/files route.
+
+```powershell
+pwsh -NoProfile -File D:\cq\as1\e\root-hooks\Invoke-RecorderChecks.ps1 -Label green-06 -Filter 'FullyQualifiedName~Constellate.Recorder.Hooks.Tests.ClaudeFileSchemaTests.Production07'
+# 28 passed, 0 failed/skipped; build 0 warnings/errors
+pwsh -NoProfile -File D:\cq\as1\e\Invoke-NativeProduction07-M26.ps1
+# production-prepared manifest-sha=9212FB0D4E18AB133D49567D10468B13CFFEF0CADC7677AF718E5EF462003A80
+# production-qualified; exit 0
+```
+
+Original34532 (birth16:42:55.2911075Z) exited0 at16:44:30.4943542Z; the exact original wait
+and both drains closed. Actual evidence:1 UserPromptSubmit and1 Stop,2 RawOnly canonical/reopened
+receipts, exact original bytes and publication before SessionEnded. Existing5 tool calls/5 results/
+10 reopened receipts,3 file versions/3 reopened receipts/1 supersession and fixture/process/stream/
+bridge cleanup all verify. FailureStage and FailureKind are null. Commit coverage is not reported.
+Literal hooks do not prove completed turns/tasks or native occurrence time.
+
+Both final actual-evidence reviews accepted with no required findings: correctness
+native_window_correctness_review; design native_ui_design_review. The reviewed scope includes
+9 sealed inputs, actual four-handler configuration, grant consumption, source/runtime binding,
+root provenance and canonical/reopened receipts. Root-hook package8/8 is accepted; prior owned-file
+06/07/08 and native tool M25 acceptance remain closed. Whole C9 and UI/human/platform/release remain open.
+
+Status SHA256:49D11FA60B4860C02111AD1014EDDB58CC7F83760B6FF838366198EBD323CDF3.
+The original native root and all failed runs remain private and preserved. Accepted runtime133 files
+were archived with every original/entry hash verified:57B78EC28A88349DEB516E65766D034AE0A75258B6380CA41C024C4B95394412.
+Controlled scratch407 files were likewise preserved:999A2378CCA61F427B4792C3097ACB03536036D0B1675EB81E35555472C6E757.
+Only inactive generated bin/obj outputs were cleaned; source/evidence and reference projects remain.
+
+Shared planning estimate is4.69/5USD,0.31 available, no further paid attempt reserved. This uses
+client-reported numeric usage with headroom; actual invoice/model execution is independently unreported.
+No GUI/screenshots, new full-solution repeat, other-platform or release acceptance ran for this increment.
+Mainb08d77f remains the last full qualification; the development branch carries this bounded increment.
+[Sanitized expected/observed joint trace](../acceptance/evidence/2026-11-29-c9-m26-root-hooks.json).

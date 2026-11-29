@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "816f6f3f90f85e9bb14980002e62629ddc05cc962b7300b31093256871193a47",
-  "updatedAt": "2026-11-29T16:37:13.5639109+00:00",
+  "sourceFingerprint": "98082f319be05dacfc721f1f39ec39098c778bbfd67b9c8f2f2d4c45a39a1731",
+  "updatedAt": "2026-11-29T16:54:59.4559167+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Root-hook source accepted · native gate next",
-  "summary": "Root-hook source accepted: 293 affected cases, 94 Host tests, 399 Contracts tests and both reviews. Native qualifier baseline confirms 1 control and 2 missing features; implementation is active. No new paid run.",
+  "headline": "Root hooks accepted · 8/8 · native Windows",
+  "summary": "Owned-file 06/07/08 stays accepted. Native tool recording M25 and root hooks M26 now pass with both reviews. Whole C9 remains active; overall 76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Verify installed native root-hook path",
-      "reason": "Controlled source accepted. Reuse production qualifier for actual root/tool/file receipts and reopen, after focused selector checks/reviews. One estimated0.40same-task run fits existing allowance."
+      "title": "Select the next remaining C9 behavior",
+      "reason": "Owned-file 06/07/08, tools M25 and root hooks M26 are accepted. Read-only selection among remaining turn/text, attachment, Git, latency, harness and fidelity requirements; no new implementation or paid run selected."
     },
     {
       "task": "B7",
@@ -1661,6 +1661,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-11-29",
+      "title": "Native root-hook increment accepted 8/8",
+      "detail": "M26: 1 submit/1 Stop, 2 reopened RawOnly receipts, 5 tool pairs and 3 file versions preserved. Both final reviews accept. Prior 06/07/08 remains complete; whole C9 and overall76/91 remain open."
+    },
     {
       "date": "2026-11-29",
       "title": "Owned-file8/8 and next native tool increment accepted",
@@ -6086,7 +6091,7 @@
   "activeWork": {
     "scope": "C9 · root hook observations",
     "title": "Record actual root prompt and Stop notifications",
-    "summary": "Root-hook source accepted: 293 affected cases, 94 Host tests, 399 Contracts tests and both reviews. Native qualifier baseline confirms 1 control and 2 missing features; implementation is active. No new paid run.",
+    "summary": "Owned-file 06/07/08 stays accepted. Native tool recording M25 and root hooks M26 now pass with both reviews. Whole C9 remains active; overall 76/91.",
     "countLabel": "Root-hook increment steps",
     "steps": [
       {
@@ -6129,13 +6134,13 @@
         "id": "publish",
         "title": "Integrate and preserve the reviewed increment",
         "status": "done",
-        "detail": "Reviewed C sourceee65a58 integrateda9fda37; exact20sourcefiles preserved, priorfailures retained. Main stays last fully qualifiedb08d77f; current native gate open."
+        "detail": "Reviewed source 8a3efcc integrated 916fc6c; accepted runtime and scratch archived, original failures preserved. Main b08d77f remains last full qualification."
       },
       {
         "id": "native",
         "title": "Verify installed Claude root hooks",
-        "status": "active",
-        "detail": "Existing qualifier baseline: 3 cases, 1 control passed / 2 expected gaps, 0 warnings/errors/skips. Minimal root-hook selector and receipt checks are being wired. A $0.40 native check fits the $0.41 planning allowance."
+        "status": "done",
+        "detail": "M26 passed: 1 UserPromptSubmit/1 Stop, 2 reopened RawOnly receipts, exact bytes/before-end verified; existing tools/files and original closure pass. Both final reviews accepted."
       }
     ],
     "evidence": [
@@ -6151,13 +6156,13 @@
       },
       {
         "label": "Current root-hook work",
-        "value": "ACCEPTED SOURCE · 293 affected cases",
-        "detail": "Contracts399/Host94 and both final reviews accepted. Root sourceee65a58; exact production bytes reused across focused legacy expectation fix. Actual native root hooks unrun."
+        "value": "ACCEPTED · 8/8 · actual native M26",
+        "detail": "1 submit/1 Stop; 2 RawOnly reopened receipts, exact bytes and before-end verified. 293 affected/94 Host/399 Contracts/28 qualifier checks; both reviews accepted."
       },
       {
         "label": "Whole C9 / release",
         "value": "Active · overall76/91",
-        "detail": "Broader C9, UI/human/platform/release gates remain open. Planning estimate $4.59 / $5; actual billing unknown. No new paid run reserved. Cleaned 3.35 GiB of Host outputs; D: has 7.22 GiB free."
+        "detail": "Whole C9, UI/human/platform/release remain open. Planning estimate $4.69 / $5; actual billing unknown. No active native run; evidence retained and inactive outputs cleaned."
       }
     ],
     "links": [
