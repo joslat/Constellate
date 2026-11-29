@@ -5,42 +5,32 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: native06 accepted; package6/8
+## Current state: production07 implementation accepted; package6/8
 
-Both independent reviews accept the actual installed Windows ASCII schema run M23. Source05bac359
-is integrated as703642f with11 tested physical source files matching. Original mainba6d225 remains
-clean/untouched; all failed qualifications/native attempts remain preserved.
+Native06 remains independently accepted: M23/source05bac359 validated355EOF/4calls/7hooks/
+3exactASCIIproofs/exactoutside-denial/positivecleanup. This was schema authority only, FileWritten0.
 
-Original24652 returned0 with its wait and both drains complete. Native non-elevated NoProfile
-Git/symlink/durable prerequisites and actual private manifest/grant checks passed. The entire
-355-record stream validated through EOF (316telemetry+39semantic, zero refusals). Four calls
-returned: three successes and one exact outside denial. Seven SDK hooks, six in-bounds boundaries
-and three exact A1/A2/B1 proofs pass. Outside target absent, sentinel unchanged, no capture failure,
-and positive CLI/pipes/bridge/fixture cleanup. Schema-only authority stays FileWritten=0.
+The ten-file production07 implementation is now accepted by correctness and design reviews.
+Source608c5f6 is integrated as6e99e5a with all ten tested physical files matching. Controlled
+production/Host/Relate capture passes113affected checks, then21reporting checks after the one
+P2 unknown-vs-zero correction; unchanged92results reused. The successful authored composition
+verifies three versions, three reopened matching receipts, one lineage, separate control ancestry,
+publication before session end and positive cleanup. Actual native07 remains unrun; no gate advanced.
 
-Confirmed engineering improvements: release-only bounded Windows sharing recovery (10affected),
-validated outside pre-observation/denial-event support (155affected), and bounded opaque result
-metadata (96affected). All three increments passed genuine RED/GREEN and combined independent
-reviews. Semantic inputs/results/final denial, ownership, permissions, recovery and newer-edit
-protections remain strict. Optional SDK decorations no longer trigger per-field patch cycles.
-Unchanged component evidence is reused; no new full799 or clean qualification is claimed.
+M21's2 USD full-context reserve was consistently revised to the same small ASCII scenario asM18:
+0.75estimated, originalledger/history preserved. Planning prior spend3.74/5; one0.75 native07 attempt
+would bring the aggregate estimate to4.49. Actual charges are unknown; estimates are not hard caps.
+Root will reuse the existing native launcher, inspect the actual private prepared original and
+issue one matching grant under standing authority. No new model has started at this checkpoint.
 
-The C9 owned-file package advances5/8→6/8. Production07 is active in free tests-first implementation of
-genuine live capture/Host publication; schema evidence cannot be retrospectively upgraded.
-Qualification08 follows actual07. Whole C9, overall76/91, general Unicode/CRLF fidelity, UI/human,
-other-platform and release gates remain separate/open. M17/M16 historical causes stay unconfirmed.
+Original mainba6d225, local/reference files and all failed qualifications/native attempts remain.
+Owned-file package6/8, whole C9 and overall76/91 stay unchanged. Qualification08 follows actual07.
+Latest full Windows qualification remains0dd4c93/3069tests/all12stages; no new qualification.json.
+UI/human/other-platform/general fidelity/release requirements remain open. Delivery goal ACTIVE.
 
-Planning spend is$4.99 of the shared$5 after a documented estimate correction; actual charges
-are unreported, not an invoice prerequisite. $0.01 remains; no further paid run is queued. Free
-repository preparation continues. Source branch codex/c18-native-production07 reproduced21selected
-checks:14controls passed/7missing-wiring failures, with no model call. A bounded production qualifier,
-normal JSON transport/telemetry and explicit raw-output policy are under implementation.
-[07 scope](tracks/C-native-production-files.md). Latest full Windows qualification remains0dd4c93/3,069tests/
-12stages, with no new qualification.json for this source. Delivery goal stays active.
-
-[Accepted06, repairs, commands and evidence](reviews/2026-11-29-c9-native-schema-accepted.md) ·
+[07 implementation, tests, reviews and next run](reviews/2026-11-29-c9-native-production.md) ·
+[Accepted06](reviews/2026-11-29-c9-native-schema-accepted.md) ·
 [Lean principles](execution-rules.md#lean-delivery)
-
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 
 Goal ACTIVE. Reviewed source f1bae72 is clean; integrated code 84e1940 is published.

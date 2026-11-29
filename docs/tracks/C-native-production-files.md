@@ -49,8 +49,12 @@ Implementation owns src/Constellate.Recorder.Hooks and its matching tests only. 
 Store, App, root README, reference-project or global-setting edits. Product human composer
 approval and Host-only ledger writes remain unchanged.
 
-The accepted06 managed runtime is preserved privately before rebuilding (133 hash-verified files,
-approximately7.7MB). All original failed runs remain. Current provider planning is$4.99/$5;
-actual charges are unreported, with no invoice prerequisite. Free implementation and controlled
-verification are eligible. No new paid/native run, preparation or credential lookup is released
-by this source-only brief; a useful live attempt must fit the standing allowance.
+The accepted06 managed runtime is preserved privately (133 hash-verified files, approximately7.7MB).
+All original failures remain. Implementation608c5f6/integration6e99e5a is accepted by both reviews:
+113affected checks, then21corrected-report checks; unchanged92results reused. Actual07 remains unrun.
+See [the combined record](../reviews/2026-11-29-c9-native-production.md).
+
+Provider prior planning spend is3.74/5 after the documented consistent M21 estimate revision;
+actual charges are unreported. One useful production07 attempt is estimated0.75, aggregate4.49.
+Root owns runtime preparation, actual manifest inspection and the one-shot grant under standing
+user authority. Implementation/review agents do not launch models or look up credentials.

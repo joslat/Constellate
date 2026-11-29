@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "6d05776df8384c417a8a0839e29dc7198d7ab94e9c305ff978d652b3c6104f69",
-  "updatedAt": "2026-11-29T12:49:52.0925034+00:00",
+  "sourceFingerprint": "a3be8ba85e32bc3b844d2b46876c68000f100cdee0fcdc7d392f5490d68ab0d6",
+  "updatedAt": "2026-11-29T13:10:28.7497141+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "06 passed · real native schema · package6/8",
-  "summary": "Native06 accepted; package6/8. Production07 baseline21:14controls pass/7expected gaps. Implementing real production qualifier, trusted JSON wire/telemetry and raw-output policy; live07 unrun. Planning4.99/5,actualbillunknown; no paidcalls queued.",
+  "headline": "06 accepted · 07 implementation ready · package6/8",
+  "summary": "Production07 implementation accepted by both reviews:113affected plus21reporting checks, unchanged92reused. Real native07 pending; package6/8 and76/91 unchanged. Planning3.74/5; one0.75attempt fits estimated4.49 total; actualchargesunknown.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Scope genuine production capture07",
-      "reason": "Native06 accepted. Reuse the production3-call path with actual capture/writer and HostRelate versions/lineage; do not upgrade schema artifacts. Free scoping only while planning budget has .01 remaining."
+      "title": "Run genuine native production capture07",
+      "reason": "Reviewed implementationready:113affected+21reporting, bothreviews. Reuse originalnativeowner with emptyinstalledprefix, inspectpreparedmanifestandreleaseonce;0.75estimate fits4.49sharedtotal. Accept onlyactual3versions/lineage/reopenedreceipts/cleanup."
     },
     {
       "task": "B7",
@@ -650,7 +650,8 @@
             "reviews/2026-11-26-c9-file-version-scope.md",
             "reviews/2026-11-26-c9-file-versions-component.md",
             "reviews/2026-11-26-c9-schema-diagnostic.md",
-            "reviews/2026-11-28-c9-resume.md"
+            "reviews/2026-11-28-c9-resume.md",
+            "reviews/2026-11-29-c9-native-production.md"
           ],
           "dependsOn": [
             "C2",
@@ -6079,7 +6080,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Native06 accepted; package6/8. Production07 baseline21:14controls pass/7expected gaps. Implementing real production qualifier, trusted JSON wire/telemetry and raw-output policy; live07 unrun. Planning4.99/5,actualbillunknown; no paidcalls queued.",
+    "summary": "Production07 implementation accepted by both reviews:113affected plus21reporting checks, unchanged92reused. Real native07 pending; package6/8 and76/91 unchanged. Planning3.74/5; one0.75attempt fits estimated4.49 total; actualchargesunknown.",
     "steps": [
       {
         "id": "scope",
@@ -6121,7 +6122,7 @@
         "id": "production-native",
         "title": "Validate normal production native capture",
         "status": "active",
-        "detail": "07 tests-first implementation in codex/c18-native-production07. RED21=14pass/7expected missing-wiring failures; real old authored3-version/reopen controls ran, no provider call. Wire exact prepared production owner, JSON/default isolation, telemetry and raw-output policy. Native07 stillunrun."
+        "detail": "Source608c5f6/integration6e99e5a accepted by both reviews. Controlled actualpublisher/HostRelate passes113affected and21reporting checks;3versions/3reopenedreceipts/1lineage/cleanup. Real native07 stillpending; no gateadvance."
       },
       {
         "id": "qualification",
@@ -6132,127 +6133,36 @@
     ],
     "evidence": [
       {
-        "label": "Production07 baseline",
-        "value": "RED21 · 14controls pass · 7expected gaps",
-        "detail": "Original red-07 build0W/E,511source/133outputs stable; originalwait/drainsclosed. TRX BAD356D5...; modelcalledfalse. Implementation underway, no native acceptance."
+        "label": "Production07 implementation",
+        "value": "113 affected +21 reporting · both reviews accepted",
+        "detail": "Real controlled helpers/Host/Relate:3versions/3reopenedmatchingreceipts/1supersession, separatecontrol, publicationbeforeend, cleanup. Nullable unknown observations corrected; unchanged92resultsreused. Actualnative07 unrun."
       },
       {
         "label": "Native installed schema06",
         "value": "PASS · 355EOF · 4calls · 7hooks · 3proofs",
-        "detail": "M23 source05bac359, actualWindows/nonElevated/NoProfile/BitdeerGLM5.3. Exactoutside denial, unchangedsentinel, absentoutside, positivecleanup; both reviewsaccepted. Schemaauthorityonly,DomainFileWritten0; no07/08/UI/Unicodeclaim."
+        "detail": "M23 Windows/nonElevated/BitdeerGLM5.3, exactdenial/outsideabsent/unchangedsentinel/positivecleanup. Both reviews accept schemaonly; FileWritten0. No production07 or fidelity/UI claim."
       },
       {
-        "label": "Lean decoder boundary",
-        "value": "96/96 affected · both reviews accepted",
-        "detail": "Optional SDK result decorations are bounded opaque data, with container/id guards and strict authoritative results/finaldenial preserved. Reused unchanged155 production/protection cases; no new full799 claim."
+        "label": "Native07 estimate",
+        "value": "One useful attempt estimated0.75 · total4.49/5",
+        "detail": "Priorplanning3.74 after consistent M21 smalltaskestimate revision; originalledgerpreserved. Actualbillunknown; no invoiceprerequisite or providerhardcap. Actualprivateinspection/grant required."
       },
       {
-        "label": "Fresh outside-target fixture",
-        "value": "266/266 affected; both reviews accepted",
-        "detail": "Source d631243/integration49fff45. Genuine RED12:2pass/10fail; GREEN all prior257+9new. Existing entries preserved; sentinel/default/terminal checks retained. Prior738 component reused, no full759/native claim."
+        "label": "Clean qualification08",
+        "value": "Pending actual07 · latest full baseline3069/12",
+        "detail": "No newqualification.json. Latest fullWindows0dd4c93 remains3069tests/all12stages; bothfailedqualifications preserved."
       },
       {
-        "label": "Latest preparation M16",
-        "value": "Pre-model Relate failure · original process closed",
-        "detail": "M16 proof36E695D0: grant consumed, Releasedfalse, FirstFailure reread-request-ledger/driver; collector never created. Source100/outputs133/copies21 and17receipts verified. Native/model results and fixture cleanup unreported. No inference cost attributed to M16."
-      },
-      {
-        "label": "JSON task framing experiment",
-        "value": "57 focused + 702 component passed",
-        "detail": "Default-off schema-only experiment accepted by both final reviews. Exact prior678 plus24 new cases,250methods; source100,outputs133,copies21 and original waits/drains verified. Sourcece2b780/integrationb480ad7. No installed-model efficacy claim."
-      },
-      {
-        "label": "Latest actual native attempt M15",
-        "value": "TaskMismatch at first handover · charge unknown",
-        "detail": "M15 actual cost is not reported and is conservatively planned at2 USD. M16 never reached inference and settles0 planning spend; estimated remaining3 USD. User estimate approval is active; no invoice prerequisite."
-      },
-      {
-        "label": "Paid validation safeguard",
-        "value": "86 +9 +678 passed · both reviews accepted · paid0",
-        "detail": "Acceptedfive-file fixedopt-in and Gitlocalization sourcecc954a9/integration5c67ef4. Quarantineallremainingallowance on unknownpaidcost. Clientestimate/assumedcontext do notprove providerbillingcap; real enforcementunverified."
-      },
-      {
-        "label": "Private mismatch diagnostic",
-        "value": "37 focused · 664 component · both reviews accepted",
-        "detail": "Exact prior 639 plus 25 new cases: 664 cases across 236 methods, zero failures or skips. Verified 98 source inputs, 133 reused outputs, 21 copies, six receipts and original process closure. All three P2 findings are closed. Published code: 84e1940. No new native acceptance."
-      },
-      {
-        "label": "Startup/stdout localization",
-        "value": "218/218 affected passed · causal owner repair reviewed",
-        "detail": "Preserved initial RED and laterGREEN218 localize missing startup/capture observations. Subsequent same-original stream join correction passed224affected and639component checks with both reviews. Historical startup and M12 causes remain unresolved."
-      },
-      {
-        "label": "Recovery fixture correction",
-        "value": "135/135 focused · LostAck passed in full run",
-        "detail": "Optional internal deadline clock defaults to System. The one semantic test advances logical30ms twice, then verifies the same original response/flush/disposal with real files and5s watchdog. Production budgets, default-clock/late-owner controls and observation clocks remain unchanged."
-      },
-      {
-        "label": "Current full component",
-        "value": "678/678 passed · 243 methods · both reviews accepted",
-        "detail": "Original46965exit0, same normal profile, no filter/build/restore, exact133outputs fromnew9-casebuild; all99inputs/21copies/currentcaseunion verified. Original660/18remainsunexplained/preserved; no newnative/qualification."
-      },
-      {
-        "label": "Release error localization",
-        "value": "153/153 affected · controlled error codes verified",
-        "detail": "Read refusals now report0x80070020, receipt collision0x800700B7; all refuse without start, preserve bytes and retain the primary failure through cleanup. Exact97source/133modules/21copies and original closure verify. M12 historical I/O cause is still unknown."
-      },
-      {
-        "label": "Model-free release reproduction",
-        "value": "32/32 exact compiled handshakes passed",
-        "detail": "Same pending-create/flush/close/atomic-move/immediate-hash order. Exact accepted compiled methods and assembly pins; zero model/host/store calls. All successful disposable files deleted. This proves current isolated viability, not M12 cause or gate06 acceptance."
-      },
-      {
-        "label": "Historical M12 release failure",
-        "value": "M12: I/O before model start",
-        "detail": "M12 failed with I/O before model start; exact origin unresolved and all evidence preserved. LaterM13 consumed its grant and reached the model, then failed the separate first-content contract. Do not use M13 to claim M12 explained."
-      },
-      {
-        "label": "Earlier task-clarity check",
-        "value": "38/38 affected · 0 added test cases",
-        "detail": "Source0ed5142/integration2cc22ca published after38/38 and both final reviews, no required findings. Exact16methods/97source/133modules/21copies and original closure verify. No cases added; full627 baseline remains ee3e284. Model compliance awaits the one final native attempt."
-      },
-      {
-        "label": "Earlier streaming diagnostic checkpoint",
-        "value": "38/38 affected · 627/627 component",
-        "detail": "Both final reviews accept the explicit policy and 38/627 evidence. Authored joint proof has 226 contiguous frames, full file/helper/denial evidence and complete EOF. This is controlled evidence; native acceptance is next."
-      },
-      {
-        "label": "This restarted session",
-        "value": "559 → 664 accepted cases · 0 new native gates",
-        "detail": "Reviewed streaming, lifecycle and recovery repairs are followed by the published private diagnostic. The actual M13 mismatch remains unexplained. Gates 06, 07 and 08 remain open; C9 stays 5/8 and overall progress stays 76/91."
-      },
-      {
-        "label": "Current gate 06 repair",
-        "value": "M13: first Write content mismatch · cause unknown",
-        "detail": "143 retained prefix frames:133thinking telemetry +10semantic attempts/9admitted. Expected path matches; decoded content748UTF8bytes/5loneCR differs from expected37/twoCRLF. Actual text unavailable. Child/pipes/bridge close and sentinel unchanged. Optional private observation is under implementation; no native acceptance/new launch."
-      },
-      {
-        "label": "Accepted Windows baseline",
-        "value": "3,069 tests · 12 stages",
-        "detail": "Qualified 0dd4c93, code 07d9d4e, published through ba6d225. Both reviews and every archive byte verified. Original files, newline formats and 31 visual files preserved."
-      },
-      {
-        "label": "Host boundary accepted",
-        "value": "427 passed · both reviews accepted",
-        "detail": "48 new + 379 prior; 427 unique result IDs and 426 display names preserved. All 38 module copies and source pins match. Source 5d4b5df locally integrated as d5834a7. Completed Host outputs cleaned: 3.35 GiB; evidence retained."
-      },
-      {
-        "label": "Held native acceptance",
-        "value": "Authorized · capture unavailable · D9 unscored",
-        "detail": "User renews native UI inspection. Both supported runtimes fail before app selection, including after reset; no fresh image/input. Preserved actual screenshots reviewed independently; UI001 movement and UI002-005 remain open. No D9 score/round."
-      },
-      {
-        "label": "Recorder component",
-        "value": "664 passed · reviewed and integrated",
-        "detail": "Acceptedsourcef1bae72/integration84e1940;25new authoredcases beyondprior639. Full664/236methods,0fail/skip and both final source/evidence reviews pass. Physicaltestedinputs unchanged aftercommit; build occurred atf4cf26f+frozen diagnosticdiff, full reusedsame133outputs."
-      },
-      {
-        "label": "Actual native capture",
-        "value": "1 Write · 2 helper boundaries",
-        "detail": "Actualm2 physical/retained37-byteA1, chain/nativecallhash and cleared helper environments verified. Refused SDKmirrorat65 before completednative/ledger acceptance; not a passing schema gate."
+        "label": "Package and release boundaries",
+        "value": "6/8 gates · overall76/91 · broader gates open",
+        "detail": "WholeC9/generalUnicodeCRLF/UIhuman/currentotherplatform/releaseacceptance remainopen. D9unscored; historicalcausesnotretroactivelyresolved."
       }
     ],
     "links": [
+      {
+        "label": "Production07 implementation and reviews",
+        "href": "reviews/2026-11-29-c9-native-production.md"
+      },
       {
         "label": "Production07 scope",
         "href": "tracks/C-native-production-files.md"
