@@ -48,7 +48,7 @@ public sealed class RelateProcess : IAsyncDisposable
         var child = new Process { StartInfo = start };
         var address = new Uri($"bolt://127.0.0.1:{port}");
         var driver = GraphDatabase.Driver(address, AuthTokens.Basic("constellate", password),
-            configuration => configuration.WithConnectionTimeout(TimeSpan.FromSeconds(1)));
+            configuration => configuration.WithConnectionTimeout(TimeSpan.FromSeconds(1)).WithConnectionLivenessCheckTimeout(TimeSpan.Zero));
         var owner = new RelateProcess(child, driver, address);
         void Capture(object sender, DataReceivedEventArgs line)
         {
