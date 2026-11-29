@@ -20,7 +20,7 @@ Deliver this behavior in dependency order, without redefining completion around 
 4. Verify the real Git→Host→Relate→App path and exact version lineage. Keep controlled component
    evidence separate from actual native harness and native UI/final joint acceptance.
 
-Steps1–2 are accepted. The owned watcher and end-to-end stages3–4 remain open. This is not whole Git/C9 acceptance.
+Steps1–3 are accepted. Stage4 Git/ledger/App verification remains open. This is not whole Git/C9 acceptance.
 The full delivery objective, milestone76/91 and all outstanding platform/human/release gates remain.
 
 ## Active exact-content proof
@@ -298,3 +298,123 @@ Relate→App verification. Whole C9 and76/91 remain open. No paid model, native 
 or release qualification repeat, or other-platform acceptance ran. Provider estimate remains4.69/5USD,
 0.31 available and actual charges unknown. Mainb08d77f remains the last fully qualified main; reviewed
 bounded work is backed up on the existing development branch.
+
+## Stage3 active: owned watcher and narrow HEAD reader
+
+The accepted owned-file06/07/08 package stays complete8/8. Current Git delivery remains2/4;
+this is subsequent C9 work, not a reset of06. Source baseline963b63e is preserved and pushed.
+Two clean owned track worktrees were prepared: A at D:/cq/gw1/a for the narrow Store HEAD seam,
+B at D:/cq/gw1/b for Host watcher/configuration/tests. Root owns the shared Store source copy.
+
+ReadHeadAsync reuses the existing guarded Git discovery/process reader. It returns one full
+local commit and the existing opaque physical repository identity; replacement objects/lazy
+fetch stay disabled. It does not inspect working files/index, hold HEAD fixed or claim history
+completeness. Before/after discovery binds the result to the same physical checkout/common/Git dirs.
+
+```powershell
+pwsh -NoProfile -File D:\cq\gw1\e-a\Invoke-HeadChecks.ps1 -Label green-01 -Filter 'FullyQualifiedName~Constellate.Store.Relate.Tests.GitHeadObservationTests'
+# 4 passed,0 failed/skipped; build0 warnings/errors
+```
+
+Actual native Git cases cover ordinary/linked/detached identity, an independent repository,
+locked newer working bytes/index plus repository-command non-execution, unborn/missing/cancelled
+reads and full SHA256 commit ids.534 source inputs/130 outputs stayed stable; original build28992
+and test51280 plus their retained waits/stdout/stderr drains closed. TRX SHA256:
+D86778D487F0D88E7453242C9760703C23CF05D8A82D81D9E9A44D3344E322C8.
+No RED baseline was required for this new reader; it is not a reproduced defect repair.
+
+Host authoring is active: a default-off, lifetime-owned modest polling loop starts only from
+confirmed known FileWritten receipts, uses exact content proofs, admits a separate trusted Git
+event and keeps observing after the recipient ends. Uncertain failures retain the exact first
+intent for explicit owner retry; recipient authority stays unchanged. Tests and both final reviews
+are pending. Stage3 is not accepted. No native harness, GUI, model, full solution/qualification
+or other-platform check ran. Shared provider estimate remains4.69/5USD; actual charges unknown.
+## Stage3 review regressions and bounded fixes
+
+Initial Host build green-01 ended1 with two CS9124 test-fixture errors; production compiled but
+no tests ran. All535 source inputs stayed stable, original57520/wait/both drains closed, and the
+five changed physical source files are preserved. Root corrected fixture disposal to use its
+existing Repository/Store properties. No test failure or component pass is claimed for that build.
+
+The two independent reviews identified required P2 findings only:
+
+- Recovery: fresh HEAD discovery preceded reconciliation of a retained immutable append. After
+  an actual Applied append lost its acknowledgement, changing HEAD to an unborn ref prevented
+  acknowledgement recovery. Root's real Git/Relate regression fails Expected1/Actual0 confirmed.
+- Resources: all file/observed-commit negative pairs and matching first intents were retained for
+  the entire Host lifetime. A new inert, trusted capacity option and real limit1 regression show
+  the old watcher admitting a second membership rather than stopping unavailable. No OOM or
+  stress-run claim is made.
+
+```powershell
+pwsh -NoProfile -File D:\cq\gw1\e-b\Invoke-WatcherChecks.ps1 -Label red-01 -Filter 'FullyQualifiedName~GitWatcherRetryReconcilesTheFrozenAppendEvenWhenHeadBecameUnavailable|FullyQualifiedName~GitWatcherStopsAtItsFiniteObservationLimitWithoutDroppingTheFirstMembership'
+# 2 failed at the intended assertions,0 passed/skipped; build0 warnings/errors
+```
+
+The watcher implementation stayed exactly C4F47CCA979CC6156667567D103574B7E470BDC848086D1994CE136B06FDF509
+for RED. Capacity configuration was inert there.535 source inputs/423 outputs stayed stable;
+original7924/64084, retained waits and both pipe drains closed. TRX SHA256:
+3C317CA671F93D1953E21DEB0D552EC0EA6082E214926558FD59EECEE980C3B6.
+Exact changed source and eight relevant compiled-module copies remain with the failed run.
+
+Root implemented the bounded corrections: reconcile first intents before fresh discovery, clear
+negative cache on HEAD transition, retain at most1024 positive/pending intents (owner may lower
+this to1..1024), and stop unavailable before a further first admission without evicting identity.
+The original observer/Run/joins and least-authority path remain. Final source is FF27DA6A; tests
+C8BAF0A3 preserve the six prior fact bodies and add the two actual regressions. green-02 is running
+all8 watcher facts plus directly affected Handoff cases; final review/evidence acceptance is pending.
+The independent source rereview is clear so far. Stage3 remains active, Git2/4; stage4 is unstarted.
+No model, GUI, full qualification or other-platform run occurred. The shared estimate is unchanged.
+## Stage3 accepted and integrated
+
+```powershell
+pwsh -NoProfile -File D:\cq\gw1\e-b\Invoke-WatcherChecks.ps1 -Label green-02 -Filter 'FullyQualifiedName~Constellate.Mind.Host.Tests.RealLedgerFlowTests.GitWatcher|FullyQualifiedName~Constellate.Mind.Host.Tests.Handoff'
+# 102 passed,0 failed/skipped; build0 warnings/errors (19.74s), tests178s
+```
+
+Eight real Git/Relate watcher facts and94 affected Handoff cases pass. Both actual RED regressions
+now pass without changing their assertions; the lost-ACK/unborn-HEAD case also recovers its exact
+first intent when the retained-intent limit is full. Defaults/opt-in/applied-receipt admission,
+post-exit versions, mismatches/newer edits, recipient transport refusal, lost/raw acknowledgements,
+unavailable HEAD, finite admission and original uncooperative-write shutdown all verify.
+
+535 source inputs/423 compiled outputs stayed stable. Original33052/63532, retained waits and both
+pipe drains closed with exit0. TRX SHA256:
+297F3AF685B844CE51A4C972B2A53EF2E2234BC0E57A814B56D7D0BFCEA5F822.
+The four separately verified HEAD-reader facts remain4/4; their source is unchanged.
+
+Both final reviewers accept with no remaining required findings: correctness
+native_window_correctness_review; design native_ui_design_review. Both P2s are closed.
+Final source pins: GitFF27DA6AB7B8E8013DEB4607DE182B388D85E72D43643BDCC66E8F2CCA63DA62;
+configuration028F8056FA8E6C35C9A84EF4983AC9268A53ADD9A6A9F448E3CF9788E96F005F;
+serviceC073140BB90E190ECF36D7F08C433DB16CBB36184EA82AFD4E3E402B4EF2E1D7;
+testsC8BAF0A3AF26AF151B5421AAF57CBA56236BFFB03B0A7779F4BFF31C19D50C4D.
+
+Store source97924a1c6de8937011a1fd8379189f278e614775 and dependent Host source
+ e6e666f90a8261107d30259a9e91eb815c456171 are fast-forward integrated; no source merge was needed.
+All535 Host-run physical inputs match the coordinator, plus the separately tested new HEAD test.
+Thirteen prior canonical-identical formatting copies were preserved privately before alignment.
+Source branches and the approved development backup were pushed/read back; main staysb08d77f.
+
+One compact archive preserves95 exact changed-source, relevant compiled-module, manifest and
+final evidence files (96entries), every entry hash verified: owner-private
+D:/cq/gw1/stage3-accepted-source-modules.zip, SHA256:
+C6BD6D744373F7E13137FD72E584F67874694F2A496A742A41731010748C9E70.
+It is not a self-contained runtime: unchanged third-party assets are regenerable from pinned
+inputs and are not duplicated. Original compile failure, both RED failures and their source/module
+copies remain separately preserved. Only2303 owned generated files/3.36GiB plus inactive clean
+checkout copies were removed after process checks, verified preservation and remote source backup.
+D free6.82GiB. Source originals, references, both original qualification failures and real stores remain.
+Historical runner paths now refer to retired checkouts; recreate the pinned source before reuse.
+
+Accepted scope: an opted-in Host owns the actual read-only polling loop, uses only confirmed
+known artifact versions, observes full local commits after recipient exit and records a separate
+trusted membership without rewriting original FileWritten, lineage, receipts or lifecycle.
+Negative caching covers one HEAD; positive/uncertain first intents are capped at1024 (trusted
+owner may lower1..1024). Hitting capacity stops unavailable without dropping retry identity.
+
+Git delivery is3/4. Next is normal App opt-in and real Git→Host→Relate→App correlation. Native
+harness/App/UI and final joint acceptance remain separate and unrun; human approval and genuine
+platform/release gates remain. No model, GUI, full solution/qualification repeat or other-platform
+run occurred. Shared estimated spend4.69/5USD is unchanged; actual charges unknown. Whole C9,
+overall76/91 and the full delivery goal remain active. Stage4 has not started.

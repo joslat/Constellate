@@ -5,7 +5,7 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: Git proof and durable membership accepted
+## Current state: owned Git watcher accepted; App verification next
 
 Owned-file06/07/08 are complete: package8/8, publishedmainb08d77f, clean Windows3511/all12 stages,
 both reviews and preserved archives. The board advanced to later C9 increments; this work was not reset.
@@ -28,12 +28,14 @@ App/Host/Git/Relate affected checks pass21/21 (0W/E/fail/skip), both final revie
 5d2ad47 integratedb573882. Actual installed-native App/final joint acceptance remains unrun.
 Source/runtime evidence and6 headless frames were archived before3.35GiB of generated outputs
 were cleaned. [App wiring acceptance](reviews/2026-11-29-app-handover-recording.md).
-C9 Git stages1–2 of4 are accepted: exact proof16realGit checks/both reviews, then the additive
-membership contract413/413 and durable Store9/9/both final reviews. Source06d3e75 integrated4042fd2.
-The real recovery regression closed P2: a new source cannot recreate a lost applied edge or replace
-first provenance. Actual Git/Relate post-exit, multi-commit, native close/reopen, atomic refusal and
-unchanged original history verify. Runtime plus all135 fixture files are archived before cleanup.
-Next is an owned read-only watcher/Host path, then Git/ledger/App verification; neither is started.
+C9 Git stages1–3 of4 are accepted. Exact-content proof and durable membership retain their
+accepted16/413/9-case evidence. The owned watcher adds4 real-Git HEAD checks and102 affected
+Host checks (8 real Git/Relate watcher facts plus94 prior Handoff cases),0W/E/fail/skip, with both
+independent final reviews accepted. The recovery and resource P2s were reproduced then closed.
+Store seam97924a1 and Hoste6e666f are integrated and remotely backed up with exact tested inputs.
+Next is stage4: normal App opt-in, Git/ledger/App correlation and exact version lineage; it is unstarted.
+A compact95-file source/module/evidence archive is verified;3.36GiB generated outputs were cleaned
+and both inactive worktrees retired after remote backup. D free6.82GiB; original failures remain.
 No paid run or GUI session is selected. See [Git evidence and remaining stages](reviews/2026-11-29-c9-git-commit-observation.md).
 Shared estimated spend4.69/5USD,0.31 available; actual charges remain unknown. Runtime and controlled
 scratch archives were hash-verified before inactive output cleanup. Mainb08d77f stays the last full
