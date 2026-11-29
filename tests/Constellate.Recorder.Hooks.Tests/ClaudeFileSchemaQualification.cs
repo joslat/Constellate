@@ -36,7 +36,7 @@ internal static class ClaudeFileSchemaQualification
 
     internal static async Task<int> DispatchAsync(string[] args, Func<string, string?>? readVariable = null)
     {
-        if (!TryParseDiagnosticArguments(args, out var ordinary, out var captureRejectedWriteAContent, out var costCapped)) return 2;
+        if (!TryParseDiagnosticArguments(args, out var ordinary, out var captureRejectedWriteAContent, out var costCapped, out var taskIdJson)) return 2;
         var entry = ordinary[0]; var executable = ordinary[2]; var model = ordinary[4]; var root = ordinary[6];
         var profile = entry == "--qualify-claude-file-schema-streaming" ? ClaudeSchemaProfile.Streaming4096Semantic128 : ClaudeSchemaProfile.Legacy128;
         try
@@ -50,19 +50,26 @@ internal static class ClaudeFileSchemaQualification
             var credential = (readVariable ?? (name => Environment.GetEnvironmentVariable(name, EnvironmentVariableTarget.Process)))("BITDEER_API_KEY");
             var route = new ClaudeBitdeerRoute(model, credential ?? string.Empty, costCapped);
             return await RunCoreAsync(root, model, executable, route, Console.Out, null, CancellationToken.None, profile: profile,
-                captureRejectedWriteAContent: captureRejectedWriteAContent, costCapped: costCapped);
+                captureRejectedWriteAContent: captureRejectedWriteAContent, costCapped: costCapped, taskIdJson: taskIdJson);
         }
         catch { Console.WriteLine("schema-diagnostic-unavailable"); return 1; }
     }
     internal static bool TryParseDiagnosticArguments(string[] args, out string[] ordinary, out bool captureRejectedWriteAContent) =>
-        TryParseDiagnosticArguments(args, out ordinary, out captureRejectedWriteAContent, out _);
+        TryParseDiagnosticArguments(args, out ordinary, out captureRejectedWriteAContent, out _, out _);
 
     internal static bool TryParseDiagnosticArguments(string[] args, out string[] ordinary,
-        out bool captureRejectedWriteAContent, out bool costCapped)
+        out bool captureRejectedWriteAContent, out bool costCapped) =>
+        TryParseDiagnosticArguments(args, out ordinary, out captureRejectedWriteAContent, out costCapped, out _);
+
+    internal static bool TryParseDiagnosticArguments(string[] args, out string[] ordinary,
+        out bool captureRejectedWriteAContent, out bool costCapped, out bool taskIdJson)
     {
-        costCapped = args is ["--qualify-claude-file-schema-streaming", "--allow-actual-model", _,
+        taskIdJson = args is ["--qualify-claude-file-schema-streaming", "--allow-actual-model", _,
+            "--bitdeer-model", _, "--evidence-root", _, PrivateRejectedWriteFlag, "--cost-capped", "--task-id-json"];
+        var costArgs = taskIdJson ? args[..9] : args;
+        costCapped = costArgs is ["--qualify-claude-file-schema-streaming", "--allow-actual-model", _,
             "--bitdeer-model", _, "--evidence-root", _, PrivateRejectedWriteFlag, "--cost-capped"];
-        var privateArgs = costCapped ? args[..8] : args;
+        var privateArgs = costCapped ? costArgs[..8] : costArgs;
         captureRejectedWriteAContent = privateArgs is ["--qualify-claude-file-schema-streaming", "--allow-actual-model", _,
             "--bitdeer-model", _, "--evidence-root", _, PrivateRejectedWriteFlag];
         ordinary = captureRejectedWriteAContent ? privateArgs[..7] : privateArgs;
@@ -74,7 +81,7 @@ internal static class ClaudeFileSchemaQualification
         bool tamperPreparedBaseline = false, ClaudeSchemaProfile profile = ClaudeSchemaProfile.Legacy128,
         Func<string, Task>? afterControlledReleasePublished = null, bool captureRejectedWriteAContent = false,
         bool rejectFirstKnownWrite = false, TaskCompletionSource? rejectedInputEntered = null,
-        Task? releaseRejectedInput = null, Action? beforeRejectedWritePublication = null, Action? afterRejectedWritePublication = null, bool costCapped = false) =>
+        Task? releaseRejectedInput = null, Action? beforeRejectedWritePublication = null, Action? afterRejectedWritePublication = null, bool costCapped = false, bool taskIdJson = false) =>
         RunCoreAsync(root, ControlledModel, null,
             costCapped ? new ClaudeBitdeerRoute(ControlledModel, ClaudeBitdeerRouteTests.FixtureCredential, costCapped: true) : null, output,
             async (release, hash) =>
@@ -84,14 +91,14 @@ internal static class ClaudeFileSchemaQualification
                 if (tamperPreparedBaseline)
                     await File.AppendAllTextAsync(System.IO.Path.Combine(root, "checkout", "baseline.txt"), "Controlled baseline tamper.\n", ct);
             }, ct, failAfterFixtureCleanup, acquireProofLock, profile, captureRejectedWriteAContent, rejectFirstKnownWrite,
-            rejectedInputEntered, releaseRejectedInput, beforeRejectedWritePublication, afterRejectedWritePublication, costCapped);
+            rejectedInputEntered, releaseRejectedInput, beforeRejectedWritePublication, afterRejectedWritePublication, costCapped, taskIdJson);
 
     private static async Task<int> RunCoreAsync(string root, string model, string? executable, ClaudeBitdeerRoute? route,
         TextWriter output, Func<string, string, Task>? controlledRelease, CancellationToken ct,
         bool failAfterFixtureCleanup = false, Func<string, CancellationToken, Task<FileStream>>? acquireProofLock = null,
         ClaudeSchemaProfile profile = ClaudeSchemaProfile.Legacy128, bool captureRejectedWriteAContent = false,
         bool rejectFirstKnownWrite = false, TaskCompletionSource? rejectedInputEntered = null,
-        Task? releaseRejectedInput = null, Action? beforeRejectedWritePublication = null, Action? afterRejectedWritePublication = null, bool costCapped = false)
+        Task? releaseRejectedInput = null, Action? beforeRejectedWritePublication = null, Action? afterRejectedWritePublication = null, bool costCapped = false, bool taskIdJson = false)
     {
         ClaudeFileSchemaCollector? collector = null; StandardCliResult? process = null; ClaudeBridgeExitFacts? bridgeFacts = null;
         IReadOnlyList<ClaudeSchemaFileProof>? files = null;
@@ -108,6 +115,7 @@ internal static class ClaudeFileSchemaQualification
         {
             if (captureRejectedWriteAContent && profile != ClaudeSchemaProfile.Streaming4096Semantic128) throw Invalid();
             if (costCapped != (route?.CostCapped == true) || (costCapped && !captureRejectedWriteAContent)) throw Invalid();
+            if (taskIdJson && (!costCapped || profile != ClaudeSchemaProfile.Streaming4096Semantic128)) throw Invalid();
             await using (var fixture = await ControlledHandoffFileFixture.CreateSchemaAsync(root, model, ct, new QuietOutput(),
                 streamingProgress: executable is null && profile == ClaudeSchemaProfile.Streaming4096Semantic128))
             {
@@ -127,11 +135,17 @@ internal static class ClaudeFileSchemaQualification
                         config["SchemaRejectedWriteA"] = true;
                         await File.WriteAllTextAsync(fixture.Configuration, config.ToJsonString(), ct);
                     }
+                    if (taskIdJson && executable is null)
+                    {
+                        var config = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllBytesAsync(fixture.Configuration, ct))!;
+                        config["SchemaTaskIdJson"] = true; // The qualifier never selects the authored transport-only probe.
+                        await File.WriteAllTextAsync(fixture.Configuration, config.ToJsonString(), ct);
+                    }
                     var options = fixture.SchemaOptions(executable, route);
                     if (options.FileObservations is not null) throw Invalid();
                     var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
                     ClaudeHandoffCorrelation.RequireRequest(options, before);
-                    var launch = await StandardCliLaunch.PrepareSchemaDiagnosticAsync(options, typeof(ClaudeHandoffRun).Assembly.Location, ct);
+                    var launch = await StandardCliLaunch.PrepareSchemaDiagnosticAsync(options, typeof(ClaudeHandoffRun).Assembly.Location, ct, taskIdJson);
                     runDirectory = launch.Directory;
                     var plan = launch.FileCapture ?? throw Invalid();
                     await plan.RequireAsync(ct);
@@ -173,6 +187,7 @@ internal static class ClaudeFileSchemaQualification
                     var manifestPath = System.IO.Path.Combine(root, "prepared-manifest.json");
                     object manifestOutput = captureRejectedWriteAContent ? WithPrivateRejectedWritePolicy(manifest) : manifest;
                     if (costCapped) manifestOutput = WithCostControls(manifestOutput, start);
+                    if (taskIdJson) manifestOutput = WithTaskInput(manifestOutput, options, launch);
                     await SaveAsync(manifestPath, manifestOutput);
                     manifestHash = await FileHashAsync(manifestPath); prepared = true; stage = "await-prepared-release";
                     await output.WriteLineAsync("schema-prepared manifest-sha=" + manifestHash);
@@ -347,6 +362,21 @@ internal static class ClaudeFileSchemaQualification
         }
         await output.WriteLineAsync(qualified ? "schema-diagnostic-qualified" : "schema-diagnostic-unconfirmed");
         return qualified ? 0 : 1;
+    }
+    private static object WithTaskInput(object manifest, ClaudeHandoffOptions options, StandardCliLaunch launch)
+    {
+        var canonical = options.TaskId;
+        _ = ClaudeFileCaptureFiles.Utf8.GetByteCount(canonical);
+        var wire = launch.Stdin;
+        if (wire != JsonSerializer.Serialize(canonical)) throw Invalid();
+        var value = JsonSerializer.SerializeToNode(manifest)!.AsObject();
+        value["TaskInput"] = JsonSerializer.SerializeToNode(new
+        {
+            WireEncoding = "json-string-scalar-v1", WireDigest = ClaudeFileCaptureFiles.Digest(ClaudeFileCaptureFiles.Utf8.GetBytes(wire)),
+            CanonicalTaskDigest = ClaudeFileCaptureFiles.Digest(ClaudeFileCaptureFiles.Utf8.GetBytes(canonical)),
+            CanonicalUtf16Length = canonical.Length, CanonicalTaskIdOnlyAfterOneDecode = true, StrictUtf8 = true, Decode = "exactly-once"
+        });
+        return value;
     }
     private static object WithCostControls(object manifest, System.Diagnostics.ProcessStartInfo start)
     {

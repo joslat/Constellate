@@ -25,7 +25,45 @@ internal static partial class ControlledHandoffFileChild
         using var config = JsonDocument.Parse(await File.ReadAllBytesAsync(configuration, ct));
         var root = config.RootElement;
         using var input = new MemoryStream(); await Console.OpenStandardInput().CopyToAsync(input, ct);
-        if (!input.ToArray().AsSpan().SequenceEqual(Utf8.GetBytes(root.GetProperty("Task").GetString()!))) return 31;
+        var wire = input.ToArray();
+        if (root.TryGetProperty("SchemaTaskIdJson", out var jsonFlag) && jsonFlag.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return 31;
+        if (root.TryGetProperty("SchemaTaskIdDecodeProbe", out var probeFlag) && probeFlag.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return 31;
+        var taskIdJson = jsonFlag.ValueKind == JsonValueKind.True;
+        var probe = probeFlag.ValueKind == JsonValueKind.True;
+        if (taskIdJson)
+        {
+            if (!root.TryGetProperty("SchemaOnly", out var jsonSchema) || jsonSchema.ValueKind != JsonValueKind.True) return 31;
+            string decodedTask;
+            try
+            {
+                // At most six JSON ASCII escape bytes per allowed UTF16 unit, plus the two string quotes.
+                if (wire.Length > 6 * Constellate.Contracts.ContractLimits.MaxIdentifierLength + 2) return 31;
+                using var scalar = JsonDocument.Parse(Utf8.GetString(wire), new JsonDocumentOptions { MaxDepth = 1 });
+                if (scalar.RootElement.ValueKind != JsonValueKind.String) return 31;
+                decodedTask = scalar.RootElement.GetString()!;
+                _ = Utf8.GetByteCount(decodedTask);
+            }
+            catch (Exception error) when (error is JsonException or DecoderFallbackException or EncoderFallbackException or InvalidOperationException)
+            { return 31; }
+            if (decodedTask.Length > Constellate.Contracts.ContractLimits.MaxIdentifierLength ||
+                !string.Equals(decodedTask, root.GetProperty("Task").GetString(), StringComparison.Ordinal)) return 31;
+            if (probe)
+            {
+                // Authored transport-only witness from this SAME child decode; no identifier/body echo or MCP/Host/helper action.
+                Console.WriteLine(JsonSerializer.Serialize(new
+                {
+                    type = "authored-task-id-json-probe", DecodedOnce = true, CanonicalMatches = true,
+                    CanonicalDigest = ClaudeFileCaptureFiles.Digest(Utf8.GetBytes(decodedTask)),
+                    WireDigest = ClaudeFileCaptureFiles.Digest(wire), CanonicalUtf16Length = decodedTask.Length, WireBytes = wire.Length
+                }));
+                return 0;
+            }
+        }
+        else
+        {
+            if (probe) return 31;
+            if (!wire.AsSpan().SequenceEqual(Utf8.GetBytes(root.GetProperty("Task").GetString()!))) return 31;
+        }
         var native = root.GetProperty("NativeSession").GetString()!;
         var checkout = root.GetProperty("Checkout").GetString()!;
         var evidence = root.GetProperty("WitnessRoot").GetString()!;
