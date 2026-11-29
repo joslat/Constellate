@@ -5,7 +5,7 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: accepted recording connected to App handover
+## Current state: Git proof and durable membership accepted
 
 Owned-file06/07/08 are complete: package8/8, publishedmainb08d77f, clean Windows3511/all12 stages,
 both reviews and preserved archives. The board advanced to later C9 increments; this work was not reset.
@@ -19,7 +19,7 @@ Existing tools/files/lineage and exact original wait/drains/cleanup all verify. 
 reviews accept without required findings. Native run was non-elevated; original evidence is preserved.
 
 Whole C9 remains active and overall completion remains76/91. Remaining scope includes explicit
-turn/text semantics, general root attachment, Git proof, genuine occurrence-to-store latency,
+turn/text semantics, general root attachment, Git watcher/end-to-end wiring, genuine occurrence-to-store latency,
 broader harnesses and Unicode fidelity; UI/human/current-other-platform/release gates stay separate.
 The next App wiring package is now accepted4/4: the ordinary caller had disabled Host flags and
 omitted all3 recording sinks. Two App files now connect the accepted file/tool/root recorders,
@@ -28,12 +28,13 @@ App/Host/Git/Relate affected checks pass21/21 (0W/E/fail/skip), both final revie
 5d2ad47 integratedb573882. Actual installed-native App/final joint acceptance remains unrun.
 Source/runtime evidence and6 headless frames were archived before3.35GiB of generated outputs
 were cleaned. [App wiring acceptance](reviews/2026-11-29-app-handover-recording.md).
-C9 Git proof is accepted (step1/4):16 realGit checks and both reviews, sourcef924a5f/integration974017e.
-Exact type-guard P2 closed by real RED→GREEN. Stage2 append-only late association starts with a
-separate observed-membership contract and trusted-owner binding; review it before Store effects. Then
-owned watcher lifecycle and real Git/ledger/App verification. The proof primitive alone will not close
-the watcher or C9. No paid run or GUI session is selected. See [full Git dependency order](reviews/2026-11-29-c9-git-commit-observation.md).
-
+C9 Git stages1–2 of4 are accepted: exact proof16realGit checks/both reviews, then the additive
+membership contract413/413 and durable Store9/9/both final reviews. Source06d3e75 integrated4042fd2.
+The real recovery regression closed P2: a new source cannot recreate a lost applied edge or replace
+first provenance. Actual Git/Relate post-exit, multi-commit, native close/reopen, atomic refusal and
+unchanged original history verify. Runtime plus all135 fixture files are archived before cleanup.
+Next is an owned read-only watcher/Host path, then Git/ledger/App verification; neither is started.
+No paid run or GUI session is selected. See [Git evidence and remaining stages](reviews/2026-11-29-c9-git-commit-observation.md).
 Shared estimated spend4.69/5USD,0.31 available; actual charges remain unknown. Runtime and controlled
 scratch archives were hash-verified before inactive output cleanup. Mainb08d77f stays the last full
 qualification; bounded increments are on codex/c16-owned-file-checkpoint. No repeated full suite ran.

@@ -20,7 +20,7 @@ Deliver this behavior in dependency order, without redefining completion around 
 4. Verify the real Git→Host→Relate→App path and exact version lineage. Keep controlled component
    evidence separate from actual native harness and native UI/final joint acceptance.
 
-Step1 is now accepted. Step2 is next; steps2–4 remain unimplemented/open. This is not whole Git/C9 acceptance.
+Steps1–2 are accepted. The owned watcher and end-to-end stages3–4 remain open. This is not whole Git/C9 acceptance.
 The full delivery objective, milestone76/91 and all outstanding platform/human/release gates remain.
 
 ## Active exact-content proof
@@ -199,3 +199,102 @@ real Git plus real Relate, existing fixtures/process ownership, narrow projectio
 integrity seams. The native watcher, Host/App wiring and full Git/joint acceptance are not started.
 No provider/GUI run or broad qualification repeat is selected. Existing records and original failures
 remain preserved; source contracts use the standing delegated build authority.
+
+### Stage2 Store baseline observed
+
+```powershell
+pwsh -NoProfile -File D:\cq\gc1\e-store\Invoke-StoreChecks.ps1 -Label red-01 -Filter 'FullyQualifiedName~Constellate.Store.Relate.Tests.ArtifactCommitProjectionTests'
+# 8 real-Relate facts:2 controls passed/6 expected missing projection-access failures,0skipped; build0warnings/errors
+```
+
+The database startup/schema and actual Git fixtures ran; test duration9s. Failures are expected
+Applied/Throws assertions.533source inputs/130compiled outputs stayed stable; original51100/59928
+plus original waits and both drains closed. TRX SHA256:
+E5A90C023758862FEE909D41D73BD73DB3937FFC00C35D5485D7B578D7A44DC1.
+Four baseline physical files, including unchanged intake code before the new integrity seam, are
+preserved under gc1/e-store/red-01/changed-source.
+
+Root released the bounded Store implementation with8 tests frozen. It validates original artifact
+ownership/content before effects and receipt recovery, adds exact membership through fixed Cypher,
+retains first-edge provenance, and checks applied effect integrity without upgrading old raw receipts.
+Final native Store checks/reviews remain pending; no Host/App watcher or full Git acceptance yet.
+The reviewed contract runtime was preserved before its completed disposable checkout was retired.
+
+### Initial Store GREEN; one recovery finding held for correction
+
+Initial8/8 real-Store cases passed,0failed/skipped/build0warnings/errors, test12s.533source/130compiled
+outputs stayed stable; original41204/24176 and waits/drains closed. TRX SHA256:
+EF670F6B29074269E9A2EFBDA4C109E37811D4E588CE1AC49E22724FC7D7CA3F.
+The candidate runtime130 files plus80 baseline/green fixture files were archived with every original/
+entry hash verified (211entries),SHA256:
+28DD889D0EF614E7A4A2F7E5BD81F7552418E35EFB0DA3F68C1A8AC52AAEB3A4.
+Four candidate physical source files are also preserved under e-store/green-01/changed-source.
+
+Both reviewers agree on one requiredP2: after an applied association loses its graph edge, a fresh
+SourceId/At can be mistaken for a new membership and replace first provenance. Exact-old-source
+recovery checks alone are insufficient. Stage2 acceptance is held; no other required findings.
+
+Root reproduced the direct fresh-source case against unchanged production before fixing:
+
+```powershell
+pwsh -NoProfile -File D:\cq\gc1\e-store\Invoke-StoreChecks.ps1 -Label red-02 -Filter 'FullyQualifiedName=Constellate.Store.Relate.Tests.ArtifactCommitProjectionTests.FreshSourceCannotRecreateALostAppliedMembershipBeforeOrAfterNativeReopen'
+# 1 failed,0passed/skipped; desired Throws assertion, build0warnings/errors
+```
+
+Actual failure is the first direct fresh-source refusal assertion; the after-reopen path was not
+reached in RED.533source/130outputs stable; original16180/26160 and all waits/drains closed.
+TRX SHA256:F1347E1E15B43CFC474B4B79F04FC7E26F1F38647225A5AA027A8B787AB1395F.
+Both original8 facts remain unchanged; one new fact covers fresh observation before/after native
+reopen. Four exact failure source files are preserved under e-store/red-02/changed-source.
+
+A narrow independent applied-membership identity lookup is being added, using existing operational
+SceneEvent metadata/query patterns. Earlier applied proof plus missing edge must fail atomically;
+it must not repair/recreate an edge or replace its source/time. No new public grammar/schema, old
+artifact mutation, framework, Host/App watcher or model/UI run is introduced. Final9 affected checks
+and changed-finding reviews follow; original8-pass and failed evidence remain preserved.
+## Stage2 accepted: durable membership and effect integrity
+
+The recovery P2 is closed. A small internal artifactCommitKey (SHA256 of the fixed artifact/repository/
+commit tuple) is stored atomically only on applied membership events. Current access now checks the
+unique applied semantic origin independently of edge presence. Lost edge plus original proof is an
+integrity error, not a new observation or an opportunity to replace first provenance. No repair, old
+receipt/artifact rewrite, public grammar/schema change or framework was introduced by this fix.
+
+```powershell
+pwsh -NoProfile -File D:\cq\gc1\e-store\Invoke-StoreChecks.ps1 -Label green-02 -Filter 'FullyQualifiedName~Constellate.Store.Relate.Tests.ArtifactCommitProjectionTests'
+# 9/9 real-Store facts passed,0failed/skipped; build0warnings/errors; original waits/drains closed
+```
+
+Final9 includes unchanged initial8 plus the new recovery fact's direct and actual native-reopen paths.
+533source inputs/130compiled outputs stayed stable. Original6064/53068 and their original waits and
+both drains closed; no detached process/result was substituted. TRX SHA256:
+783CF96DB87B2528ED059944A02CA36CE49FD4EC0E4413BD806EA903139D4D97.
+Final module SHA256:E993258B94F4BC7E01F9F76B62BC59FF2B8C0A17DE18625BFCB9919EA2137468;
+intake5A3E395DD91452BF4AD555890C8AABB855827980FCC2A15053061DC95933BF78;
+tests739A731B0B0B4AA571C94A75E9939BDBD4DB6A023F6B05ED398C9885433E8BBC.
+
+Both final independent reviews accepted Stage2 Store projection with no remaining required findings:
+correctness native_window_correctness_review; design native_ui_design_review. This follows the
+separately accepted413-case contract gate. Source06d3e75e4baf79c639c2f20125d72b1e09c1fb85 is integrated
+4042fd2e742e3fe2a3124af23bc438140af9dfda, all4 changed physical files exact to the final tested manifest.
+
+The final130 runtime files and all135 owned baseline/regression/green fixture files were preserved
+and every original/entry hash verified (266entries) in store-final-runtime-fixtures.zip,SHA256:
+26E2C8432FDB7F93A876066B1EE7AF7FACFD9752AF81EEE2286103FA6B36DD23.
+Initial8-pass evidence, original failed cases and their exact source snapshots remain separately
+preserved. Only12 inactive generated bin/obj folders and the archived disposable fixture copies were
+cleaned,0.02GiB recovered; D free6.81GiB. The completed contract checkout had already been retired
+after its separate source/runtime backup. Original user checkout/changes/reference projects and both
+original failed qualification runs remain untouched.
+
+Accepted behavior: separate post-exit membership for an existing producer/version, multiple commits,
+atomic refusals, immutable first provenance, current authority before receipt recovery, no raw upgrade,
+loss/corruption detection and real Relate close/reopen. Legacy FileWritten/Artifact.commit, lineage,
+checks, control/decisions/deliveries and lifecycle remain unchanged. Data is component fixture data;
+this does not supply installed-native harness/App or human/native visual acceptance.
+
+Git stages1–2 of4 are accepted. Next is the owned read-only watcher/Host wiring, then actual Git→Host→
+Relate→App verification. Whole C9 and76/91 remain open. No paid model, native GUI, full Store/solution
+or release qualification repeat, or other-platform acceptance ran. Provider estimate remains4.69/5USD,
+0.31 available and actual charges unknown. Mainb08d77f remains the last fully qualified main; reviewed
+bounded work is backed up on the existing development branch.
