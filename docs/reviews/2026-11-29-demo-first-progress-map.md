@@ -124,3 +124,32 @@ MemoryView.cs (read-only decision/revision browsing) and docs/design/screens.md/
 No current native screenshot was invented for this inventory. D9 remainsunscored and requires
 H15 plus actual user review, full applicable spec disposition,85score/categoryfloor3 and at
 most two fix rounds. Do not claim that all mockup controls are implemented or render correctly.
+
+## Current full-suite checkpoint (qualification still running)
+
+On the original frozenf1de0db run, the clean full App suite reports574passed,0failed/skipped.
+This strengthens engineering evidence, not native GUI/human or final qualification acceptance.
+Current per-suite reports and hashes are privately recorded in D:/cq/q2/e/partial-suites.json;
+all11 targets and later packaging stages must still complete through the original owner.
+
+Timing audit of the preserved prior passing q1 archive: App20m24s, Store9m24s, Hooks5m17s;
+all reported suite durations total about43minutes. A long current suite alone is not a new
+failure. The auxiliary read-only disk-size inventory was cancelled through its original exec
+handle to prioritize qualification I/O; no source, archive or evidence was modified by that scan.
+
+## Proposed complete-workflow cost (not selected or reserved)
+
+Reuse the earlier native planning basis for the full four-role case:4roles ×8nominal API rounds
+×(32,768input tokens ×1.40USD/million +8,192output tokens ×4.40USD/million) =2.62144USD,
+rounded to3USD. This deliberately ignores the discount on the
+[primary Bitdeer model listing](https://www.bitdeer.ai/en/services/ai-inference/mdl-danujva0a5a5rh87sdlg).
+The rates are the higher conservative basis already used in the accepted native-run record.
+This is an estimate, not a measured invoice, token cap or guaranteed billing ceiling. Ordinary
+coding uses its unchanged product deadlines; no new maximum-turn or dollar-limit flag is claimed.
+The case has four original roles and no automatic retry or credit-based fallback.
+
+The prior shared estimate remains4.69/5USD with0.31unreserved; no new run is selected or charged.
+M24 did not persist raw output, so missing numeric usage cannot justify lowering its old0.75
+settlement. Preserve that unknown rather than manufacture headroom. The new case records the
+proposed3USD estimate separately, with reserved0, for concrete runtime selection after the
+current clean gate. Current GUI/computer-use restriction and human-only input still apply.

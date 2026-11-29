@@ -56,8 +56,24 @@
       "shared_conservative_estimate_usd": 4.69,
       "selected": false,
       "actual_charges_independently_reported": false,
-      "requirement": "A concrete complete-workflow estimate must fit remaining authorized spend before selection; do not substitute repeated tiny probes.",
-      "joint_run_cost_bound_usd": null
+      "requirement": "No paid joint run is selected. Proposed3USD estimate exceeds the0.31USD remaining in the prior planning allowance; selection must respect actual user authorization. Keep old estimates and unknown actual billing intact; do not invent a lower settlement.",
+      "joint_run_cost_bound_usd": null,
+      "proposed_workflow_estimate_usd": 3.0,
+      "estimate_basis": {
+        "source": "https://www.bitdeer.ai/en/services/ai-inference/mdl-danujva0a5a5rh87sdlg",
+        "input_tokens_per_round": 32768,
+        "output_usd_per_million": 4.4,
+        "output_tokens_per_round": 8192,
+        "nominal_api_rounds_per_role": 8,
+        "discounts_assumed": false,
+        "hard_billing_cap": false,
+        "rounded_estimate_usd": 3.0,
+        "input_usd_per_million": 1.4,
+        "roles": 4,
+        "arithmetic_usd": 2.62144,
+        "scope": "Planning assumption using the prior accepted native-run conservative rate basis; not measured usage or a guarantee. Four original roles, unchanged product deadlines, no automatic retry."
+      },
+      "reserved_usd": 0.0
     }
   },
   "criteria": [
