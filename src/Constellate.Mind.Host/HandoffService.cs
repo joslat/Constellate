@@ -39,8 +39,9 @@ public sealed class HandoffService : IAsyncDisposable
     private readonly List<Task> operations = [];
     private readonly Dictionary<string, Packet> issuedPackets = new(StringComparer.Ordinal);
     private readonly Dictionary<string, FileIntent> fileIntents = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, ToolIntent> toolIntents = new(StringComparer.Ordinal);
-    private sealed record ToolIntent(SceneEvent Event, string Canonical)
+    private readonly Dictionary<string, RawIntent> toolIntents = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, RawIntent> rootHookIntents = new(StringComparer.Ordinal);
+    private sealed record RawIntent(SceneEvent Event, string Canonical)
     {
         public RecordedEvent? Receipt { get; set; }
     }
@@ -196,6 +197,19 @@ public sealed class HandoffService : IAsyncDisposable
         }, ct);
     }
 
+    /// <summary>Trusted owner literal root-hook metadata, never turn completion or recipient transport authority.</summary>
+    public Task<RecordedEvent> ObserveRootHookAsync(HandoffAttempt attempt, SceneEvent observed, CancellationToken ct = default)
+    {
+        lock (sync) Publish(ct);
+        if (!configuration.AllowRootHookObservations) throw Forbidden();
+        SceneEventValidation.ValidateEnvelope(observed);
+        if (observed.Seq != 0 || observed.At == default || observed.Kind != SceneKind.HarnessObserved ||
+            observed.How != Observed.Observed || observed.Workspace != workspace || observed.Session != recipient.Session ||
+            observed.Harness != recipient.Harness || observed.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal))
+            throw Forbidden();
+        if (SceneEventValidation.ValidatePayload(observed) || !observed.Payload.TryGetProperty("Hook", out _)) throw Forbidden();
+        return ObserveRawAsync(attempt, observed, rootHookIntents, 256, ct);
+    }
     /// <summary>Trusted owner raw tool observations; recipient transport authority is unchanged.</summary>
     public Task<RecordedEvent> ObserveToolAsync(HandoffAttempt attempt, SceneEvent observed, CancellationToken ct = default)
     {
@@ -212,24 +226,30 @@ public sealed class HandoffService : IAsyncDisposable
             !cli.TryGetProperty("blockIndex", out var block) || !block.TryGetInt32(out var index) || index < 0 ||
             cli.TryGetProperty("parentToolUseId", out var parent) && parent.ValueKind != JsonValueKind.Null ||
             cli.GetProperty("type").GetString() != (observed.Kind == SceneKind.ToolCalled ? "assistant" : "user")) throw Forbidden();
+        // The existing512-call limit permits1024 literal call/return observations.
+        return ObserveRawAsync(attempt, observed, toolIntents, 1024, ct);
+    }
+
+    private Task<RecordedEvent> ObserveRawAsync(HandoffAttempt attempt, SceneEvent observed,
+        Dictionary<string, RawIntent> intents, int capacity, CancellationToken ct)
+    {
         var captured = observed with { Payload = observed.Payload.Clone() };
         var canonical = SceneEventJson.CanonicalContent(captured, Observed.Observed);
         return Run(async token =>
         {
             RequireCurrent(attempt);
             if (authorization is null || !admitted || !started) throw Forbidden();
-            if (toolIntents.TryGetValue(captured.SourceId, out var intent))
+            if (intents.TryGetValue(captured.SourceId, out var intent))
             {
                 if (!intent.Event.At.EqualsExact(captured.At) || intent.Canonical != canonical)
-                    throw Conflict("The admitted tool observation is immutable.");
+                    throw Conflict("The admitted raw observation is immutable.");
                 if (intent.Receipt is not null) return intent.Receipt;
             }
             else
             {
-                // The existing 512-call limit permits at most 1024 literal call/return observations.
-                if (endedEvent is not null || toolIntents.Count >= 1024) throw Forbidden();
+                if (endedEvent is not null || intents.Count >= capacity) throw Forbidden();
                 intent = new(captured, canonical);
-                lock (sync) { Publish(token); toolIntents.Add(captured.SourceId, intent); }
+                lock (sync) { Publish(token); intents.Add(captured.SourceId, intent); }
             }
             var saved = await RecordAsync(intent.Event, EventCapabilities.None, token, ProjectionDisposition.RawOnly).ConfigureAwait(false);
             lock (sync) { Publish(token); intent.Receipt = saved; }

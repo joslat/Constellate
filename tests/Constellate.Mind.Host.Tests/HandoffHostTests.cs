@@ -393,7 +393,7 @@ public sealed partial class HandoffHostTests
         public HandoffService Service => host.Handoffs!;
         public Task<object> DirectReadAsync(string key, CancellationToken ct) => new MindDispatcher(port, "checkpoint-lab", Service)
             .CallAsync(recipient, "read_decision", JsonSerializer.SerializeToElement(new { key }), ct);
-        public static async Task<Fixture> StartAsync(InterceptLedger? port = null, Func<string, bool>? quiescent = null, bool allowFileObservations = false, bool allowToolObservations = false)
+        public static async Task<Fixture> StartAsync(InterceptLedger? port = null, Func<string, bool>? quiescent = null, bool allowFileObservations = false, bool allowToolObservations = false, bool allowRootHookObservations = false)
         {
             var repository = await WorkspaceInitializationTests.Repository.CreateAsync();
             try
@@ -407,7 +407,7 @@ public sealed partial class HandoffHostTests
                 var recipient = new SourceRegistration(Token("recipient-owner"), "recipient-owner", "recipient", HarnessId.ClaudeCode, canUseTools: true);
                 var host = await MindHost.StartAsync(port, new("checkpoint-lab",
                     [new(Token("donor-owner"), "donor-owner", "donor", HarnessId.Copilot, canUseTools: true), recipient])
-                { Handoff = new(repository.Workspace, "task-import", "Resume the selected task safely.", "recipient-owner", ["donor"], quiescent ?? (_ => true)) { AllowFileObservations = allowFileObservations, AllowToolObservations = allowToolObservations } });
+                { Handoff = new(repository.Workspace, "task-import", "Resume the selected task safely.", "recipient-owner", ["donor"], quiescent ?? (_ => true)) { AllowFileObservations = allowFileObservations, AllowToolObservations = allowToolObservations, AllowRootHookObservations = allowRootHookObservations } });
                 return new(repository, ledger, host, port, recipient);
             }
             catch { await repository.DisposeAsync(); throw; }
