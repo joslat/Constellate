@@ -153,3 +153,17 @@ M24 did not persist raw output, so missing numeric usage cannot justify lowering
 settlement. Preserve that unknown rather than manufacture headroom. The new case records the
 proposed3USD estimate separately, with reserved0, for concrete runtime selection after the
 current clean gate. Current GUI/computer-use restriction and human-only input still apply.
+
+## Case/trace byte binding correction
+
+The29-Nov plan edits introduced CRLF pretty-printing. Their physical case SHA256 matched the
+trace locally, while Git normalized the tracked case to LF; a clean checkout would therefore
+reject the case/trace binding. Old physical05247875 and canonicalF5933643 demonstrated the mismatch.
+No native run or approval was made from that plan.
+
+The case and trace are now explicitly UTF8/LF. Expected case SHA256:
+F59336439E01711804A3FDC3736F808981305AFF95DED76DCF504912B0E34A9C.
+The existing renderer passed both the local tracked files and exact staged Git blobs exported
+privately under D:/cq/q2/e/canonical-case-check/. No new test/framework was added; the actual
+13functional/sixvisual/14step requirements and planned/unexecuted status are unchanged.
+App code, currentf1de0db qualification source and its original process were untouched.
