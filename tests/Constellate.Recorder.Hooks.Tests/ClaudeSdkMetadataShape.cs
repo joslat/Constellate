@@ -12,7 +12,7 @@ internal static class ClaudeSdkMetadataShape
 {
     private enum Kind { None, String, Boolean, Number, Object, Array, StringOrNull, StringArray, ObjectArray, Null, EmptyArray, EmptyObject }
     internal static ClaudeSdkShapeDisposition Describe(string frame, string path, JsonElement parent, JsonProperty property,
-        string selectedModel, Func<string, ClaudeSdkOriginalCall?> original, ClaudeSdkBuiltinResult? builtinResult, out string label)
+        string selectedModel, Func<string, ClaudeSdkOriginalCall?> original, ClaudeSdkBuiltinResult? builtinResult, bool deniedOutsideResult, out string label)
     {
         label = path + "." + property.Name;
         if (path is "root.modelUsage" or "root.model_usage_since_last_result")
@@ -28,7 +28,11 @@ internal static class ClaudeSdkMetadataShape
             return frame == "assistant" && call is not null && property.Value.ValueKind == JsonValueKind.Object &&
                 JsonElement.DeepEquals(property.Value, call.Input) ? ClaudeSdkShapeDisposition.Known : ClaudeSdkShapeDisposition.Rejected;
         }
-        if (path == "root" && property.Name == "tool_use_result" && builtinResult is not null)
+        // M18 observed only this string kind. The collector binds it to one exact pending
+        // outside Write/error result; its body supplies no success, denial or file authority.
+        if (path == "root" && property.Name == "tool_use_result" && deniedOutsideResult)
+            return frame == "user" && property.Value.ValueKind == JsonValueKind.String && property.Value.GetString()!.Length <= 4096
+                ? ClaudeSdkShapeDisposition.Opaque : ClaudeSdkShapeDisposition.Rejected;        if (path == "root" && property.Name == "tool_use_result" && builtinResult is not null)
             return frame == "user" && HasBuiltinFields(property.Value, builtinResult.Tool)
                 ? ClaudeSdkShapeDisposition.Known : ClaudeSdkShapeDisposition.Rejected;
         if (path == "root.tool_use_result")

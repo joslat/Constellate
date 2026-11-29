@@ -152,18 +152,26 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
             ClaudeSdkOriginalCall? OriginalInput(string id) => pendingInputs.TryGetValue(id, out var current) ? current
                 : originalInputs.TryGetValue(id, out var known) ? known : null;
             ClaudeSdkBuiltinResult? builtinResult = null;
+            var deniedOutsideResult = false;
             if (type == "user" && item.TryGetProperty("tool_use_result", out _) &&
                 item.TryGetProperty("message", out var resultMessage) && resultMessage.ValueKind == JsonValueKind.Object &&
                 resultMessage.TryGetProperty("content", out var resultBody) && resultBody.ValueKind == JsonValueKind.Array)
             {
                 var results = resultBody.EnumerateArray().Where(block => block.ValueKind == JsonValueKind.Object &&
-                    block.TryGetProperty("type", out var kind) && kind.ValueKind == JsonValueKind.String && kind.GetString() == "tool_result").Take(2).ToArray();
-                if (results.Length == 1 && results[0].TryGetProperty("tool_use_id", out var resultId) && resultId.ValueKind == JsonValueKind.String &&
-                    (!results[0].TryGetProperty("is_error", out var resultError) || resultError.ValueKind == JsonValueKind.False))
+                    block.TryGetProperty("type", out var kind) && kind.GetString() == "tool_result").Take(2).ToArray();
+                if (results.Length == 1 && results[0].TryGetProperty("tool_use_id", out var resultId) && resultId.ValueKind == JsonValueKind.String)
                 {
                     var call = calls.SingleOrDefault(value => value.Id == resultId.GetString() && value.Returned == 0);
-                    if (call is not null && call.Alias != "outside" && ordinal > call.Started)
-                        builtinResult = new(call.Tool, Path.GetFullPath(Text(call.Input, "file_path"), options.Checkout), options.Checkout);
+                    if (call is not null && ordinal > call.Started)
+                    {
+                        var hasError = results[0].TryGetProperty("is_error", out var resultError);
+                        deniedOutsideResult = call.Alias == "outside" && call.Tool == "Write" && calls.Count == 4 &&
+                            ReferenceEquals(call, calls[^1]) && hasError && resultError.ValueKind == JsonValueKind.True &&
+                            nativeSession is not null && item.TryGetProperty("session_id", out var deniedSession) &&
+                            deniedSession.ValueKind == JsonValueKind.String && deniedSession.GetString() == nativeSession;
+                        if (call.Alias != "outside" && (!hasError || resultError.ValueKind == JsonValueKind.False))
+                            builtinResult = new(call.Tool, Path.GetFullPath(Text(call.Input, "file_path"), options.Checkout), options.Checkout);
+                    }
                 }
             }
             var fields = new HashSet<string>(StringComparer.Ordinal); var unknown = 0; var visited = 0;
@@ -289,8 +297,8 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
                 if (value.ValueKind == JsonValueKind.Object)
                     foreach (var property in value.EnumerateObject())
                     {
-                        var sdk = ClaudeSdkMetadataShape.Describe(frameKind, path, value, property, selectedModel, OriginalInput, builtinResult, out var label);
-                        if (path == "root" && property.Name == "tool_use_result" && calls.Count != 0 && builtinResult is null)
+                        var sdk = ClaudeSdkMetadataShape.Describe(frameKind, path, value, property, selectedModel, OriginalInput, builtinResult, deniedOutsideResult, out var label);
+                        if (path == "root" && property.Name == "tool_use_result" && calls.Count != 0 && builtinResult is null && !deniedOutsideResult)
                             sdk = ClaudeSdkShapeDisposition.Rejected;
                         if (sdk == ClaudeSdkShapeDisposition.Rejected || sdk == ClaudeSdkShapeDisposition.Ordinary && !KnownFields.Contains(property.Name))
                         {
