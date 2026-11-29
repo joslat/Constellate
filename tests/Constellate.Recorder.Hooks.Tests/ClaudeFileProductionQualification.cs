@@ -12,7 +12,7 @@ internal static class ClaudeFileProductionQualification
     private const string Entry = "--qualify-claude-file-production", Model = "zai-org/GLM-5.3";
     internal static bool TryParseArguments(string[] args, out string[] ordinary)
     {
-        ordinary = args is [Entry, "--allow-actual-model", _, "--bitdeer-model", _, "--evidence-root", _, "--observe-tools"] ? args[..7] : args;
+        ordinary = args is [Entry, "--allow-actual-model", _, "--bitdeer-model", _, "--evidence-root", _, "--observe-tools" or "--observe-root-hooks"] ? args[..7] : args;
         return ordinary is [Entry, "--allow-actual-model", var executable, "--bitdeer-model", Model, "--evidence-root", var root] &&
             Path.IsPathFullyQualified(executable) && Path.IsPathFullyQualified(root) &&
             !executable.Any(char.IsControl) && !root.Any(char.IsControl);
@@ -32,18 +32,18 @@ internal static class ClaudeFileProductionQualification
             if (key is null) return 2;
             var route = new ClaudeBitdeerRoute(Model, key, costCapped: true);
             using var setup = new CancellationTokenSource(TimeSpan.FromMinutes(12));
-            return await RunCoreAsync(root, executable, route, Console.Out, null, setup.Token, observeTools: args.Length == 8);
+            return await RunCoreAsync(root, executable, route, Console.Out, null, setup.Token, observeTools: args.Length == 8, observeRootHooks: args.Length == 8 && args[7] == "--observe-root-hooks");
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         { await SafeOutputAsync(Console.Out, "production-qualification-unconfirmed"); return 1; }
     }
-    internal static Task<int> RunControlledAsync(string root, TextWriter output, CancellationToken ct, bool matchingRelease = true, bool observeTools = false) =>
+    internal static Task<int> RunControlledAsync(string root, TextWriter output, CancellationToken ct, bool matchingRelease = true, bool observeTools = false, bool observeRootHooks = false) =>
         RunCoreAsync(root, null, new(ClaudeBitdeerRouteTests.FixtureModel, ClaudeBitdeerRouteTests.FixtureCredential, costCapped: true), output,
             (path, hash) => ClaudeFileSchemaQualification.SaveAsync(path, new
-            { PermitModelStart = true, ManifestSHA256 = matchingRelease ? hash : new string('0', 64) }), ct, observeTools);
+            { PermitModelStart = true, ManifestSHA256 = matchingRelease ? hash : new string('0', 64) }), ct, observeTools || observeRootHooks, observeRootHooks);
 
     private static async Task<int> RunCoreAsync(string root, string? executable, ClaudeBitdeerRoute route,
-        TextWriter output, Func<string, string, Task>? controlledRelease, CancellationToken ct, bool observeTools)
+        TextWriter output, Func<string, string, Task>? controlledRelease, CancellationToken ct, bool observeTools, bool observeRootHooks)
     {
         ControlledHandoffFileFixture? fixture = null; ClaudeHandoffRun? run = null; Task<ClaudeHandoffResult>? original = null;
         ClaudeHandoffResult? result = null;
@@ -51,6 +51,8 @@ internal static class ClaudeFileProductionQualification
         var callbacks = 0; int? fileWrittenCount = null, reopenedReceipts = null, supersessions = null;
         bool? publishedBeforeEnd = null, toolReceiptsVerified = null, toolFilesVerified = null;
         int? toolCalls = null, toolReturns = null, reopenedTools = null;
+        int? rootNotifications = null, userPrompts = null, stops = null, reopenedRoots = null;
+        bool? rootReceiptsVerified = null, rootBytesVerified = null, rootBeforeEndVerified = null;
         string? runDirectory = null; string? manifestHash = null;
         var stage = "prepare-owned-fixture"; string? failureStage = null; string? failureKind = null;
         void Fail(Exception error)
@@ -66,14 +68,21 @@ internal static class ClaudeFileProductionQualification
         try
         {
             fixture = await ControlledHandoffFileFixture.CreateAsync(ct, new QuietOutput(), asciiFixture: true,
-                ownerRoot: root, productionResultOnly: executable is null, toolObservations: observeTools);
+                ownerRoot: root, productionResultOnly: executable is null, toolObservations: observeTools, rootHookObservations: observeRootHooks);
+            if (observeRootHooks && executable is null)
+            {
+                var authored = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllBytesAsync(fixture.Configuration, ct))!;
+                authored["RootHookScenario"] = "paired";
+                await File.WriteAllTextAsync(fixture.Configuration, authored.ToJsonString(), ct);
+            }
             var seed = fixture.Options(async (observation, token) =>
             {
                 var saved = await fixture.Service.ObserveFileAsync(fixture.Attempt, observation, token);
                 Interlocked.Increment(ref callbacks); return saved;
             }, executable: executable, route: route);
             ClaudeEventSink? toolObserver = observeTools ? fixture.ObserveToolAsync : null;
-            var options = SelectedOptions(seed, toolObserver);
+            ClaudeEventSink? rootObserver = observeRootHooks ? fixture.ObserveRootHookAsync : null;
+            var options = SelectedOptions(seed, toolObserver, rootObserver);
             var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
             ClaudeHandoffCorrelation.RequireRequest(options, before);
             stage = "prepare-original-run";
@@ -85,6 +94,11 @@ internal static class ClaudeFileProductionQualification
             foreach (var relative in new[] { "settings.json", "mcp.json", "connection.json", "file-capture/capture.json" }
                 .Concat(plan.Configuration.HelperDigests.Keys.Order(StringComparer.Ordinal).Select(name => "file-capture/helper/" + name)))
                 sealedFiles.Add((relative, await ClaudeFileSchemaQualification.FileHashAsync(Path.Combine(runDirectory, relative.Replace('/', Path.DirectorySeparatorChar)))));
+            if (observeRootHooks)
+            {
+                var rootPlan = launch.RootHooks ?? throw Invalid(); await rootPlan.RequireAsync(ct);
+                sealedFiles.Add(("root-hook-capture/capture.json", await ClaudeFileSchemaQualification.FileHashAsync(rootPlan.ConfigurationPath)));
+            }
             var start = launch.StartInfo(); // Never serialize ProcessStartInfo, credentials or its environment.
             var executableHash = await ClaudeFileSchemaQualification.FileHashAsync(start.FileName);
             if (executable is not null && executableHash != ClaudeFileSchemaQualification.NativeSha256) throw Invalid();
@@ -124,6 +138,20 @@ internal static class ClaudeFileProductionQualification
                 });
                 manifestOutput = selected;
             }
+            if (observeRootHooks)
+            {
+                var selected = JsonSerializer.SerializeToNode(manifestOutput)!.AsObject();
+                selected["RootHookRecording"] = JsonSerializer.SerializeToNode(new
+                {
+                    Enabled = true, HostOwnerOptIn = true, Projection = "raw-only", EventKind = "HarnessObserved",
+                    Events = new[] { "UserPromptSubmit", "Stop" }, Configuration = "root-hook-capture/capture.json",
+                    ConfigurationSHA256 = sealedFiles.Single(file => file.Relative == "root-hook-capture/capture.json").SHA256,
+                    PrivateOriginalStdinSelected = true, ToolRecordingAndPrivateRawPersistenceImplied = true,
+                    RootIdentity = "successfully-validated-stream-init",
+                    Meaning = "literal notifications; no turn/task completion or native-occurrence-time claim"
+                });
+                manifestOutput = selected;
+            }
             await ClaudeFileSchemaQualification.SaveAsync(manifestPath, manifestOutput);
             manifestHash = await ClaudeFileSchemaQualification.FileHashAsync(manifestPath);
             stage = "await-prepared-release";
@@ -140,6 +168,7 @@ internal static class ClaudeFileProductionQualification
             foreach (var file in sealedFiles)
                 if (await ClaudeFileSchemaQualification.FileHashAsync(Path.Combine(runDirectory, file.Relative.Replace('/', Path.DirectorySeparatorChar))) != file.SHA256) throw Invalid();
             await plan.RequireAsync(ct); RequireInitiallyAbsent(fixture.Checkout);
+            if (observeRootHooks) await (launch.RootHooks ?? throw Invalid()).RequireFreshAsync(ct);
             using var executionDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
             executionDeadline.CancelAfter(TimeSpan.FromMinutes(3));
             stage = "execute-exact-original";
@@ -166,6 +195,13 @@ internal static class ClaudeFileProductionQualification
                 toolCalls = verified.Calls; toolReturns = verified.Returns; toolReceiptsVerified = true;
                 toolFilesVerified = true;
             }
+            if (observeRootHooks)
+            {
+                stage = "verify-root-hook-observations";
+                var verified = await VerifyRootHooksAsync(runDirectory, options, launch, result, canonical, ended.Receipt.Seq, ct);
+                rootNotifications = verified.Notifications; userPrompts = verified.Prompts; stops = verified.Stops;
+                rootReceiptsVerified = true; rootBytesVerified = true; rootBeforeEndVerified = true;
+            }
             stage = "reopen-real-store";
             var revision = observation.Reads.Single().Packet.Includes.Single().Id;
             var reopened = await fixture.ReopenAsync(revision, ct);
@@ -185,6 +221,13 @@ internal static class ClaudeFileProductionQualification
                 if (reopenedTools != observations.Count) throw Invalid();
             }
             else if (HasRawOutput(runDirectory)) throw Invalid();
+            if (observeRootHooks)
+            {
+                var observations = result.RootHookObservations ?? throw Invalid();
+                reopenedRoots = observations.Count(saved => reopened.Events.Any(item => item.Receipt == saved.Receipt &&
+                    item.Metadata.Projection == ProjectionDisposition.RawOnly && SceneEventJson.Serialize(item.Event) == SceneEventJson.Serialize(saved.Event)));
+                if (reopenedRoots != observations.Count) throw Invalid();
+            }
             qualified = true;
         }
         catch (Exception error) when (error is not OutOfMemoryException) { Fail(error); }
@@ -235,6 +278,18 @@ internal static class ClaudeFileProductionQualification
                     });
                     status = selected;
                 }
+                if (observeRootHooks)
+                {
+                    var selected = JsonSerializer.SerializeToNode(status)!.AsObject();
+                    selected["RootHookRecording"] = JsonSerializer.SerializeToNode(new
+                    {
+                        Enabled = true, NotificationCount = rootNotifications, UserPromptSubmitCount = userPrompts, StopCount = stops,
+                        CanonicalReceiptsVerified = rootReceiptsVerified, OriginalBytesVerified = rootBytesVerified,
+                        BeforeSessionEndVerified = rootBeforeEndVerified, ReopenedReceipts = reopenedRoots,
+                        Meaning = "literal notifications; no turn/task completion or native-occurrence-time claim"
+                    });
+                    status = selected;
+                }
                 await ClaudeFileSchemaQualification.SaveAsync(Path.Combine(root, "production-status.json"), status);
             }
             catch (Exception error) when (error is not OutOfMemoryException)
@@ -243,7 +298,7 @@ internal static class ClaudeFileProductionQualification
         await SafeOutputAsync(output, qualified ? "production-qualified" : "production-unconfirmed");
         return qualified ? 0 : 1;
     }
-    private static ClaudeHandoffOptions SelectedOptions(ClaudeHandoffOptions seed, ClaudeEventSink? toolObserver)
+    private static ClaudeHandoffOptions SelectedOptions(ClaudeHandoffOptions seed, ClaudeEventSink? toolObserver, ClaudeEventSink? rootObserver)
     {
         var launch = seed.Launch;
         return new(launch.Executable, launch.Dotnet, launch.BridgeAssembly, launch.PrivateParent, seed.Checkout, seed.TaskId,
@@ -251,8 +306,48 @@ internal static class ClaudeFileProductionQualification
         {
             AllowFileTools = true, FileObservations = seed.FileObservations, ToolObservations = toolObserver, BitdeerRoute = seed.BitdeerRoute,
             ObserveBridge = seed.ObserveBridge, ExecutablePrefix = seed.ExecutablePrefix, Timeout = seed.Timeout,
-            CaptureByteLimit = seed.CaptureByteLimit, JsonTaskId = true, PersistRawOutput = toolObserver is not null
+            CaptureByteLimit = seed.CaptureByteLimit, JsonTaskId = true, PersistRawOutput = toolObserver is not null,
+            RootHookObservations = rootObserver is null ? null : new(typeof(ClaudeHandoffRun).Assembly.Location, rootObserver)
         };
+    }
+    private static async Task<(int Notifications, int Prompts, int Stops)> VerifyRootHooksAsync(string directory,
+        ClaudeHandoffOptions options, StandardCliLaunch launch, ClaudeHandoffResult result,
+        IReadOnlyList<RecordedEvent> canonical, long endedSequence, CancellationToken ct)
+    {
+        var native = result.Observation?.NativeSession ?? throw Invalid();
+        var rows = result.RootHookObservations ?? throw Invalid(); var plan = launch.RootHooks ?? throw Invalid();
+        if (rows.Count is < 2 or > 256 || options.RootHookObservations is null || options.ToolObservations is null || !options.PersistRawOutput) throw Invalid();
+        await plan.RequireAsync(ct);
+        var journal = Path.Combine(directory, "root-hook-observations", "cli-recording");
+        ClaudeSubagentHookFiles.RequireFile(Path.Combine(journal, "manifest.json"));
+        var prompts = 0; var stops = 0; long previous = 0;
+        for (var index = 0; index < rows.Count; index++)
+        {
+            var row = rows[index];
+            if (row.Event.Kind != SceneKind.HarnessObserved || row.Metadata.Projection != ProjectionDisposition.RawOnly ||
+                row.Receipt.Seq <= previous || row.Receipt.Seq >= endedSequence ||
+                !canonical.Any(stored => stored.Receipt == row.Receipt && stored.Metadata.Projection == ProjectionDisposition.RawOnly &&
+                    SceneEventJson.Serialize(stored.Event) == SceneEventJson.Serialize(row.Event))) throw Invalid();
+            var hook = row.Event.Payload.GetProperty("Hook"); var ordinal = hook.GetProperty("ordinal").GetInt64();
+            if (ordinal != index + 1) throw Invalid();
+            var bytes = await ClaudeFileCaptureFiles.ReadPrivateAsync(Path.Combine(journal,
+                ordinal.ToString("D20", System.Globalization.CultureInfo.InvariantCulture) + ".frame"), 262144, ct);
+            // Reconstruct metadata only from exact private bytes and this run's successfully validated native init.
+            // Never print bodies, read the referenced transcript, synthesize prompt IDs or infer a completed turn.
+            var original = ClaudeRootHookObservation.Create(bytes, options.Checkout, native, options.Binding,
+                Path.GetFileName(directory), ordinal, row.Event.At);
+            CliEventRecorder.RequireReceipt(original, row, ProjectionDisposition.RawOnly);
+            switch (hook.GetProperty("event").GetString())
+            {
+                case "UserPromptSubmit": prompts++; break;
+                case "Stop": stops++; break;
+                default: throw Invalid();
+            }
+            previous = row.Receipt.Seq;
+        }
+        await plan.RequireAsync(ct);
+        if (prompts < 1 || stops < 1) throw Invalid();
+        return (rows.Count, prompts, stops);
     }
     private static async Task<(int Calls, int Returns)> VerifyToolsAsync(string directory, ClaudeHandoffResult result,
         IReadOnlyList<RecordedEvent> canonical, long endedSequence, CancellationToken ct)
