@@ -71,3 +71,33 @@ Client controls remain unchanged. No new paid run has started at this checkpoint
 Actual native07, clean qualification08, Unicode/CRLF fidelity, broader C9, UI/human, current other
 platforms and release acceptance remain open. Latest full Windows qualification remains0dd4c93:
 3069tests/all12stages. No new qualification.json exists for this increment.
+
+## Actual native07 acceptance: M24
+
+Both independent reviewers accept Windows ASCII native production capture with no required findings.
+Original64804, birth2026-11-29T13:11:42.2643636Z, exited0 at13:13:08.2038723Z with its original wait
+and both drains closed. This was the pinned installed Claude executable and reviewed608c5f6 runtime,
+empty authored prefix, Bitdeer configured route and GLM-5.3 reported-model check. Task/donor setup is authored.
+
+Root inspected all eight actual private inputs and owner-only ACLs, native pin, task wire, cost controls,
+production Host observation/publisher and owned loopback bridge before the one matching grant.
+Manifest6EAB4AF4509CE72FC4F304327C06F1D46AD93872E3F5FE9292E2DB4D68BC7EC4;
+grant3C36B660D9F5D587030154DADDD4AD332D89E92D6D891D3422228479A73B7513 consumed.
+No model-root probes/reads occurred between grant publication and original wait/drain closure.
+
+Status9D9772A5F0D8BED9CEB01BE32180DE7DA80D59C3CBABDC2DED577EEE4AFD8915 reports
+Qualified/InstalledNativeProductionPassed=true, Completed, correlated reads/start/end, three actual
+FileWritten versions, three reopened applied receipts, one A1-to-A2 supersession, separate control ancestry,
+publication before SessionEnded, and positive child/pipes/bridge/owner/fixture cleanup. RawOutputPersisted=false.
+The accepted verifier checked exact private and physical A1/A2/B1 bytes. Stderr is empty.
+Private originals remain D:/cq/as1/e/m24 and D:/cq/as1/m24; combined run.json holds inspection/result/estimate.
+
+Correctness native_window_correctness_review and design native_ui_design_review both accept this
+actual07 scope. The package advances6/8 to7/8. Independent upstream model execution and actual billing
+remain unreported, as do commit coverage, general Unicode/CRLF fidelity, UI/human/current-other-platform
+and whole-C9/release acceptance. No schema06 artifact was upgraded into production authority.
+
+The0.75 planning reservation settles to0.75 estimated spend: aggregate4.49/5, remaining0.51; actualcostnull.
+Clean qualification08 is now eligible. Root read tools/release/README.md: use a fresh short clean checkout,
+short TEMP/TMP, pinned SDK, PowerShell7.4+, Git and disposable Git-init/symlink-create/delete probes.
+Run the original full command once; preserve all prior and new evidence. No08 acceptance yet.

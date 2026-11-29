@@ -5,30 +5,25 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: production07 implementation accepted; package6/8
+## Current state: native07 accepted; package7/8
 
-Native06 remains independently accepted: M23/source05bac359 validated355EOF/4calls/7hooks/
-3exactASCIIproofs/exactoutside-denial/positivecleanup. This was schema authority only, FileWritten0.
+Both independent reviewers accept M24 for Windows ASCII native production capture, no required findings.
+Source608c5f6/integration6e99e5a remains clean/reviewed;113affected plus21reporting checks passed, unchanged92reused.
+Original64804 returned0 with its original wait and both drains closed. The actual installed CLI used an empty
+synthetic prefix and the inspected production Host/publisher path: three exact versions, three reopened
+applied receipts, one supersession, separate control ancestry, publication before session end, correlated
+reads/lifecycle and positive process/bridge/store-fixture cleanup. No raw output persistence.
 
-The ten-file production07 implementation is now accepted by correctness and design reviews.
-Source608c5f6 is integrated as6e99e5a with all ten tested physical files matching. Controlled
-production/Host/Relate capture passes113affected checks, then21reporting checks after the one
-P2 unknown-vs-zero correction; unchanged92results reused. The successful authored composition
-verifies three versions, three reopened matching receipts, one lineage, separate control ancestry,
-publication before session end and positive cleanup. Actual native07 remains unrun; no gate advanced.
+Native06 remains accepted separately. Owned-file package advances6/8 to7/8. Actual upstream model execution,
+billing, commit coverage, general Unicode/CRLF, UI/human/current-other-platform/whole-C9/release remain unreported
+or open as applicable. Overall76/91 unchanged. Originalmain/localchanges/references/all failed runs preserved.
 
-M21's2 USD full-context reserve was consistently revised to the same small ASCII scenario asM18:
-0.75estimated, originalledger/history preserved. Planning prior spend3.74/5; one0.75 native07 attempt
-would bring the aggregate estimate to4.49. Actual charges are unknown; estimates are not hard caps.
-Root will reuse the existing native launcher, inspect the actual private prepared original and
-issue one matching grant under standing authority. No new model has started at this checkpoint.
+Qualification08 is now active for one full run from a fresh clean short checkout after prerequisite probes.
+Root read tools/release/README.md. Latest full Windows evidence remains0dd4c93/3069tests/all12stages;
+there is no new qualification.json yet. No GUI or provider run is part of this qualification.
+Planning spend4.49/5 after settling M24's0.75 estimate; remaining0.51, actualchargesunknown. Delivery goal ACTIVE.
 
-Original mainba6d225, local/reference files and all failed qualifications/native attempts remain.
-Owned-file package6/8, whole C9 and overall76/91 stay unchanged. Qualification08 follows actual07.
-Latest full Windows qualification remains0dd4c93/3069tests/all12stages; no new qualification.json.
-UI/human/other-platform/general fidelity/release requirements remain open. Delivery goal ACTIVE.
-
-[07 implementation, tests, reviews and next run](reviews/2026-11-29-c9-native-production.md) ·
+[07 implementation and actual acceptance](reviews/2026-11-29-c9-native-production.md) ·
 [Accepted06](reviews/2026-11-29-c9-native-schema-accepted.md) ·
 [Lean principles](execution-rules.md#lean-delivery)
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed

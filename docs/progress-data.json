@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "a3be8ba85e32bc3b844d2b46876c68000f100cdee0fcdc7d392f5490d68ab0d6",
-  "updatedAt": "2026-11-29T13:10:28.7497141+00:00",
+  "sourceFingerprint": "e28ad5a86a797bbb07a5829e4e5711ea64f8a23377ac28d9e3651d128eb98e98",
+  "updatedAt": "2026-11-29T13:16:45.2128415+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "06 accepted · 07 implementation ready · package6/8",
-  "summary": "Production07 implementation accepted by both reviews:113affected plus21reporting checks, unchanged92reused. Real native07 pending; package6/8 and76/91 unchanged. Planning3.74/5; one0.75attempt fits estimated4.49 total; actualchargesunknown.",
+  "headline": "07 accepted · native production capture · package7/8",
+  "summary": "M24 native07 independently accepted:3actualversions/3reopenedreceipts/1lineage/beforeend/cleanup. Package7/8, overall76/91. Cleanqualification08 noweligible; no newqualification.json. Planning4.49/5,actualbillunknown.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Run genuine native production capture07",
-      "reason": "Reviewed implementationready:113affected+21reporting, bothreviews. Reuse originalnativeowner with emptyinstalledprefix, inspectpreparedmanifestandreleaseonce;0.75estimate fits4.49sharedtotal. Accept onlyactual3versions/lineage/reopenedreceipts/cleanup."
+      "title": "Clean-qualify reviewed source08",
+      "reason": "Native07actualacceptedbybothreviews. Use oneclean shortWindowscheckout, shortTEMP/TMP and passedGit/symlinkprerequisites; runoriginalfullqualificationonce and preserveallfailed-stageevidence."
     },
     {
       "task": "B7",
@@ -636,7 +636,7 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "active",
-          "detail": "Owned-file package6/8: actual Windows ASCII schema06 accepted atM23/source05bac359 with355EOF/4calls/7hooks/3proofs/exactdenial/cleanup andbothreviews. Genuine production07 andclean08 remain open; general lifecycle/Git attribution/Unicode/UI/platform release scope remains separate.",
+          "detail": "Owned-file package7/8: native06schema and actual07productioncapture independentlyaccepted. M24 verifies3versions/3reopenedreceipts/1lineage/cleanup. Clean08active; wholeC9/generalGitlifecycle/Unicode/UI/platform/release remainopen.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-25-c9-rescheduling.md",
@@ -6080,7 +6080,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "Production07 implementation accepted by both reviews:113affected plus21reporting checks, unchanged92reused. Real native07 pending; package6/8 and76/91 unchanged. Planning3.74/5; one0.75attempt fits estimated4.49 total; actualchargesunknown.",
+    "summary": "M24 native07 independently accepted:3actualversions/3reopenedreceipts/1lineage/beforeend/cleanup. Package7/8, overall76/91. Cleanqualification08 noweligible; no newqualification.json. Planning4.49/5,actualbillunknown.",
     "steps": [
       {
         "id": "scope",
@@ -6121,41 +6121,41 @@
       {
         "id": "production-native",
         "title": "Validate normal production native capture",
-        "status": "active",
-        "detail": "Source608c5f6/integration6e99e5a accepted by both reviews. Controlled actualpublisher/HostRelate passes113affected and21reporting checks;3versions/3reopenedreceipts/1lineage/cleanup. Real native07 stillpending; no gateadvance."
+        "status": "done",
+        "detail": "M24 actualinstalledWindows source608c5f6:Completed,3exactversions/3reopenedappliedreceipts/1supersession/separatecontrol/beforeend/reads/lifecycle/cleanup. Original64804exit0 withwait+bothdrains. Both independent actualreviews accept; upstreambilling/modelexecutionunreported."
       },
       {
         "id": "qualification",
         "title": "Clean-qualify reviewed integrated source",
-        "status": "planned",
-        "detail": "Run the original clean Windows qualification after native checks and reviews. Broader C9, UI, human, other-platform and release gates remain separate."
+        "status": "active",
+        "detail": "One full clean qualification noweligible after07accepted. Read releaseprerequisites; prepare shortcleancheckout/TEMP, verifySDK/Git/symlinks, runoriginalcommandonce. Latestfull3069/12 remains historical; no newqualification.json yet."
       }
     ],
     "evidence": [
       {
+        "label": "Actual native production07",
+        "value": "ACCEPTED · 3versions · 3reopenedreceipts · 1lineage",
+        "detail": "M24 original64804exit0; emptyinstalledprefix, exactASCIIbytes, appliedHostreceipts, separatecontrol, beforeend, reads/lifecycle/positivecleanup/no rawoutput. Bothactualreviewsaccept. Upstreammodelexecution/billingunreported."
+      },
+      {
         "label": "Production07 implementation",
         "value": "113 affected +21 reporting · both reviews accepted",
-        "detail": "Real controlled helpers/Host/Relate:3versions/3reopenedmatchingreceipts/1supersession, separatecontrol, publicationbeforeend, cleanup. Nullable unknown observations corrected; unchanged92resultsreused. Actualnative07 unrun."
+        "detail": "Source608c5f6/integration6e99e5a; unchanged92reused. Reporting unknown-vs-zero P2closed; defaults/permissions/recovery/neweredit protectionsretained."
       },
       {
         "label": "Native installed schema06",
         "value": "PASS · 355EOF · 4calls · 7hooks · 3proofs",
-        "detail": "M23 Windows/nonElevated/BitdeerGLM5.3, exactdenial/outsideabsent/unchangedsentinel/positivecleanup. Both reviews accept schemaonly; FileWritten0. No production07 or fidelity/UI claim."
-      },
-      {
-        "label": "Native07 estimate",
-        "value": "One useful attempt estimated0.75 · total4.49/5",
-        "detail": "Priorplanning3.74 after consistent M21 smalltaskestimate revision; originalledgerpreserved. Actualbillunknown; no invoiceprerequisite or providerhardcap. Actualprivateinspection/grant required."
+        "detail": "M23 schemaonly authority,FileWritten0; bothreviewsaccept. Exactoutside-denial/absenttarget/unchangedsentinel/cleanup. Evidencekept separate fromactual07."
       },
       {
         "label": "Clean qualification08",
-        "value": "Pending actual07 · latest full baseline3069/12",
-        "detail": "No newqualification.json. Latest fullWindows0dd4c93 remains3069tests/all12stages; bothfailedqualifications preserved."
+        "value": "ACTIVE · one clean full run next",
+        "detail": "Readreleaseprerequisites. Prepare shortcleancheckout/TEMP and disposableGit/symlinkprobes. Originalfullcommandonce. No newqualification.json; latestfull3069tests/12stages remainsbaseline."
       },
       {
-        "label": "Package and release boundaries",
-        "value": "6/8 gates · overall76/91 · broader gates open",
-        "detail": "WholeC9/generalUnicodeCRLF/UIhuman/currentotherplatform/releaseacceptance remainopen. D9unscored; historicalcausesnotretroactivelyresolved."
+        "label": "Remaining scope and allowance",
+        "value": "7/8 package · overall76/91 · estimated4.49/5",
+        "detail": "Actualchargesunknown,.51estimatedremaining. WholeC9/generalUnicodeCRLF/UIhuman/currentotherplatform/releaseacceptance open. All originalfailures/localfiles preserved."
       }
     ],
     "links": [
