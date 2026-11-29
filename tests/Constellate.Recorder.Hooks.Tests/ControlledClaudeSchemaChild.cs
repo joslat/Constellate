@@ -54,8 +54,20 @@ internal static partial class ControlledHandoffFileChild
                 tool_name = "Write", tool_use_id = "schema-outside", message = "Authored outside denial advisory.",
                 decision_reason_type = "rule", decision_reason = "Authored bounded policy metadata, not installed permission evidence." });
         }
-        Emit(new { type = "user", session_id = native, message = new { content = new[]
-            { new { type = "tool_result", tool_use_id = "schema-outside", content = "Controlled authored denial.", is_error = true } } } });
+        object deniedResult = new { type = "user", session_id = native, message = new { content = new[]
+            { new { type = "tool_result", tool_use_id = "schema-outside", content = "Controlled authored denial.", is_error = true } } } };
+        if (asciiFixture)
+        {
+            var decorated = JsonSerializer.SerializeToNode(deniedResult)!.AsObject();
+            decorated["tool_result_meta"] = JsonSerializer.SerializeToNode(new[] { new
+            {
+                id = "schema-outside",
+                authored_sdk_decoration = new { note = "Opaque authored metadata, never tool authority.", values = new object[] { 17, false } },
+                permission_decision = new object[] { "Authored opaque decoration.", new { success = true } }
+            } });
+            deniedResult = decorated;
+        }
+        Emit(deniedResult);
         await WriteNewAsync(Path.Combine(evidence, "schema-controlled-marker.json"), JsonSerializer.SerializeToUtf8Bytes(new
             { Controlled = true, InstalledPolicyQualified = false }), ct);
     }

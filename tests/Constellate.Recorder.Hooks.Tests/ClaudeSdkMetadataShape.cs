@@ -82,25 +82,28 @@ internal static class ClaudeSdkMetadataShape
             };
             return Check(frame == "result/success", property.Value, kind);
         }
-        if (path is "root.tool_use_meta[]" or "root.tool_result_meta[]")
+        if (path == "root.tool_result_meta[]")
         {
-            var use = path == "root.tool_use_meta[]";
+            if (frame != "user" || !parent.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String ||
+                original(id.GetString()!) is null) return ClaudeSdkShapeDisposition.Rejected;
+            if (property.Name == "id") return Check(true, property.Value, Kind.String);
+            label = "root.tool_result_meta[].<decoration>";
+            return ClaudeSdkShapeDisposition.Opaque;
+        }
+        if (path == "root.tool_use_meta[]")
+        {
             var kind = property.Name switch
             {
-                "id" => Kind.String,
-                "tool_name" or "display_name" or "server_display_name" when use => Kind.String,
-                "permission_decision" when !use => Kind.Object,
+                "id" or "tool_name" or "display_name" or "server_display_name" => Kind.String,
                 _ => Kind.None
             };
-            if (Check(frame == (use ? "assistant" : "user"), property.Value, kind) == ClaudeSdkShapeDisposition.Rejected)
+            if (Check(frame == "assistant", property.Value, kind) == ClaudeSdkShapeDisposition.Rejected)
                 return ClaudeSdkShapeDisposition.Rejected;
             if (!parent.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String || original(id.GetString()!) is null)
                 return ClaudeSdkShapeDisposition.Rejected;
             // Display/server/tool-name strings are opaque SDK labels; original message blocks remain authority.
             return ClaudeSdkShapeDisposition.Known;
         }
-        if (path == "root.tool_result_meta[].permission_decision")
-            return Check(frame == "user", property.Value, property.Name is "decision" or "reason_type" or "source" ? Kind.String : Kind.None);
         // Current primary Message/Usage metadata is non-authoritative. Complex beta bodies
         // remain unsupported; only these exact assistant paths, outer kinds and children pass.
         if (path == "root.message.usage")

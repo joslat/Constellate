@@ -183,6 +183,7 @@ public sealed partial class ClaudeFileSchemaTests
         Assert.True(schema.RootElement.GetProperty("PermissionDenied").GetBoolean());
         Assert.Equal(4, schema.RootElement.GetProperty("Calls").GetArrayLength()); Assert.Equal(7, schema.RootElement.GetProperty("Hooks").GetArrayLength());
         Assert.Contains(schema.RootElement.GetProperty("Frames").EnumerateArray(), frame => frame.GetProperty("Type").GetString() == "system" && frame.GetProperty("Subtype").GetString() == "permission_denied");
+        Assert.Contains(schema.RootElement.GetProperty("Frames").EnumerateArray(), frame => frame.GetProperty("Type").GetString() == "user" && frame.GetProperty("Fields").EnumerateArray().Any(field => field.GetString()!.StartsWith("root.tool_result_meta[].<decoration>:", StringComparison.Ordinal)));
         using var manifest = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(root, "prepared-manifest.json"), ct));
         var prepared = manifest.RootElement;
         var captureDirectory = Path.Combine(prepared.GetProperty("RunDirectory").GetString()!, "file-capture");
