@@ -334,12 +334,10 @@ public sealed class ClaudeHandoffFileProtectionTests(ITestOutputHelper output)
             Assert.True(releaseError.HResult == unchecked((int)0x8007006D) || releaseError.Message == "Pipe is broken.",
                 "Unexpected cancellation-release IO category");
         }
-        Assert.IsAssignableFrom<OperationCanceledException>(observerError);
-        Assert.Equal(TaskStatus.Canceled, originalObserver!.Status);
-        var uncertainty = Assert.IsType<InvalidDataException>(closingError);
-        Assert.Equal("claude_handoff_cleanup_unconfirmed", uncertainty.Message);
-        Assert.Same(uncertainty, helperError);
-        Assert.Null(result!.Bridge);
+        Assert.Null(observerError); Assert.Null(closingError); Assert.Null(helperError);
+        Assert.NotNull(originalObserver); Assert.Equal(TaskStatus.RanToCompletion, originalObserver.Status);
+        var bridge = Assert.IsType<ClaudeBridgeExitFacts>(result!.Bridge);
+        Assert.True(bridge.OwnedClosed); Assert.Equal(await originalObserver, bridge);
         Assert.False(result.ReadsCorrelated);
         Assert.True(result.Files!.CaptureUnavailable);
         Assert.Empty(result.Files.Versions);

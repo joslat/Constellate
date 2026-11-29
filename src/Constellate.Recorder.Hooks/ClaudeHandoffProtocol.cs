@@ -51,6 +51,8 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
     private string? session;
     private string? model;
     private bool initialized;
+    private readonly TaskCompletionSource<string> validatedRoot = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    internal string? ValidatedRootSession => validatedRoot.Task.IsCompletedSuccessfully ? validatedRoot.Task.Result : null;
     private bool ended;
     private bool successful;
     private ClaudeHandoffObservation? context;
@@ -104,7 +106,7 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
                 if (servers.ValueKind != JsonValueKind.Array || servers.GetArrayLength() != 1 || Text(servers[0], "name") != "constellate" || Text(servers[0], "status") != "connected") throw Invalid();
                 if (item.TryGetProperty("model", out var reported) && reported.ValueKind != JsonValueKind.Null)
                 { model = reported.GetString(); if (model is null || model.Length > 512 || model.Any(char.IsControl)) throw Invalid(); }
-                initialized = true; return;
+                initialized = true; validatedRoot.TrySetResult(session!); return;
             }
             if (!initialized) throw Invalid();
             if (type is "assistant" or "user")

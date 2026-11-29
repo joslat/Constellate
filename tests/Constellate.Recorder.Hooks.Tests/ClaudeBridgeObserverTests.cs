@@ -59,6 +59,39 @@ public sealed class ClaudeBridgeObserverTests(ITestOutputHelper diagnostics)
         finally { settled.TrySetResult(); await Join(child, stdout, stderr, original); }
     }
 
+    [Fact]
+    public async Task BoundCallerCancellationStillReturnsObservedClosureAfterOriginalCliSettlement()
+    {
+        var launch = await StandardCliLaunch.PrepareAsync(ClaudeCaptureTests.LaunchOptions("wait"));
+        using var child = Process.Start(launch.StartInfo())!;
+        var stdout = child.StandardOutput.ReadToEndAsync(); var stderr = child.StandardError.ReadToEndAsync();
+        var originalExit = child.WaitForExitAsync();
+        var identity = new CliBridgeIdentity(Path.GetFileName(launch.Directory), child.Id, CliProcessCreation.Read(child));
+        await Publish(launch.Directory, CliBridgeProtocol.StartFile, identity);
+        var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var bound = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var cancellation = new CancellationTokenSource();
+        var original = CliBridgeObserver.ObserveAsync(new(launch.Directory, identity.Run, settled.Task), cancellation.Token,
+            () => bound.TrySetResult(), TimeSpan.FromMilliseconds(20));
+        try
+        {
+            await bound.Task.WaitAsync(TimeSpan.FromSeconds(5)); cancellation.Cancel();
+            Assert.False(settled.Task.IsCompleted); Assert.False(original.IsCompleted);
+            Assert.False(child.HasExited); Assert.False(originalExit.IsCompleted);
+            settled.TrySetResult();
+            var facts = await original.WaitAsync(TimeSpan.FromSeconds(10));
+            await originalExit;
+            Assert.True(originalExit.IsCompletedSuccessfully && child.HasExited);
+            Assert.True(facts.IdentityMatched && facts.ExitObserved && facts.OwnedClosed);
+            Assert.True(facts.StopRequested); Assert.Equal(child.ExitCode, facts.ExitCode);
+            Assert.Null(facts.DisposalAcknowledged); // No completion signal was published.
+        }
+        finally
+        {
+            settled.TrySetResult(); child.StandardInput.Close();
+            await Join(child, stdout, stderr, original); await originalExit;
+        }
+    }
     [Theory]
     [InlineData("run")]
     [InlineData("pid")]

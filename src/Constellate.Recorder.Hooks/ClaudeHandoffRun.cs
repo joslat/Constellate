@@ -10,6 +10,8 @@ public sealed record ClaudeHandoffResult(bool ReadsCorrelated, StandardCliResult
     public ClaudeHandoffFilesSnapshot? Files { get; init; }
     // Immutable confirmed metadata-only observations; null means unselected or not reported.
     public IReadOnlyList<RecordedEvent>? ToolObservations { get; init; }
+    // Confirmed literal notifications only; null means unselected or not reported.
+    public IReadOnlyList<RecordedEvent>? RootHookObservations { get; init; }
     public string FileCapture => Files is { Versions.Count: > 0 } ? "observed" : "not reported";
     public override string ToString() => "One task-only recipient observation; task success not reported";
 }
@@ -28,6 +30,7 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
     private bool cleanupUncertain;
     private ClaudeHandoffFileCapture? files;
     private CliEventRecorder? toolRecorder;
+    private ClaudeRootHookCapture? rootHooks;
     public string PrivateDirectory => launch.Directory;
     internal StandardCliLaunch PreparedLaunch => launch; // Trusted owner inspects this exact original, never another preparation.
     private ClaudeHandoffRun(ClaudeHandoffOptions options, StandardCliLaunch launch) { this.options = options; this.launch = launch; }
@@ -77,7 +80,7 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
         OwnedStandardCliRun? owner = null; Task<ClaudeBridgeExitFacts>? bridge = null;
         StandardCliResult? process = null; ClaudeBridgeExitFacts? bridgeFacts = null;
         var startRecorded = false; var endRecorded = false; var endAttempted = false; var correlated = false;
-        var lifecycle = new List<RecordedEvent>();
+        var lifecycle = new List<RecordedEvent>(); var rootValid = true;
         try
         {
             var before = await ReadCanonicalAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
@@ -100,6 +103,14 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
                 lock (sync) files = capture;
                 protocol.AttachFileCapture(capture);
             }
+            if (launch.RootHooks is { } rootPlan)
+            {
+                await rootPlan.RequireFreshAsync(token).ConfigureAwait(false);
+                var selected = options.RootHookObservations ?? throw Invalid();
+                var capture = new ClaudeRootHookCapture(rootPlan, options.Binding, () => protocol.ValidatedRootSession,
+                    (observation, readToken) => RunOwned(() => selected.ObserveHook(observation, readToken)), launch.Directory);
+                lock (sync) rootHooks = capture;
+            }
             owner = new(launch, new CliFrameConsumer(protocol.AcceptAsync, () => protocol.Failed, () => protocol.Complete) { IncludeEmptyFrames = true }, persistRawOutput: options.PersistRawOutput);
             var scope = new ClaudeBridgeScope(launch.Directory, Path.GetFileName(launch.Directory), cliSettled.Task);
             bridge = RunOwned(() => options.ObserveBridge(scope, token));
@@ -114,6 +125,7 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
             try { await owner.DisposeAsync().ConfigureAwait(false); cliSettled.TrySetResult(); }
             catch { lock (sync) cleanupUncertain = true; cliSettled.TrySetException(Invalid()); throw; }
             if (files is not null) await files.JoinSinksAsync().ConfigureAwait(false);
+            if (rootHooks is not null) rootValid = await rootHooks.CompleteAsync().ConfigureAwait(false);
             if (toolRecorder is not null) await toolRecorder.DisposeAsync().ConfigureAwait(false);
             bridgeFacts = await bridge.ConfigureAwait(false);
             if (owner.ExitObservedAt is { } exitAt)
@@ -124,13 +136,16 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
             }
             token.ThrowIfCancellationRequested();
             if (process is { Outcome: StandardCliOutcome.Completed, ChildClosed: true, PipesDrained: true } && bridgeFacts.OwnedClosed &&
-                startRecorded && endRecorded && protocol.Observation is { } observed)
+                startRecorded && endRecorded && rootValid && protocol.Observation is { } observed)
             {
                 var after = await ReadCanonicalAsync(token).ConfigureAwait(false);
                 foreach (var saved in lifecycle)
                     if (!after.Any(record => record.Receipt == saved.Receipt && record.Metadata.Projection == ProjectionDisposition.Applied &&
                         SceneEventJson.Serialize(record.Event) == SceneEventJson.Serialize(saved.Event))) throw Invalid();
                 foreach (var saved in protocol.ToolObservations ?? [])
+                    if (!after.Any(record => record.Receipt == saved.Receipt && record.Metadata.Projection == ProjectionDisposition.RawOnly &&
+                        SceneEventJson.Serialize(record.Event) == SceneEventJson.Serialize(saved.Event))) throw Invalid();
+                foreach (var saved in rootHooks?.Snapshot() ?? [])
                     if (!after.Any(record => record.Receipt == saved.Receipt && record.Metadata.Projection == ProjectionDisposition.RawOnly &&
                         SceneEventJson.Serialize(record.Event) == SceneEventJson.Serialize(saved.Event))) throw Invalid();
                 await ClaudeHandoffCorrelation.RequireAsync(options, observed, before, after,
@@ -149,6 +164,9 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
                 if (toolRecorder is not null)
                     try { await toolRecorder.DisposeAsync().ConfigureAwait(false); }
                     catch (Exception error) when (error is not OutOfMemoryException) { lock (sync) cleanupUncertain = true; correlated = false; }
+                if (rootHooks is not null)
+                    try { rootValid = await rootHooks.CompleteAsync().ConfigureAwait(false); if (!rootValid) correlated = false; }
+                    catch (Exception error) when (error is not OutOfMemoryException) { lock (sync) cleanupUncertain = true; correlated = false; }
                 if (!endAttempted && owner.ExitObservedAt is { } exitAt)
                 {
                     endAttempted = true;
@@ -161,6 +179,9 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
                 }
             }
             else cliSettled.TrySetResult();
+            if (owner is null && rootHooks is not null)
+                try { _ = await rootHooks.CompleteAsync().ConfigureAwait(false); }
+                catch (Exception error) when (error is not OutOfMemoryException) { lock (sync) cleanupUncertain = true; correlated = false; }
             if (bridge is not null)
                 try { bridgeFacts = await bridge.ConfigureAwait(false); }
                 catch (Exception error) when (error is not OutOfMemoryException) { lock (sync) cleanupUncertain = true; correlated = false; }
@@ -169,7 +190,7 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
         {
             if (closed || ct.IsCancellationRequested || lifetime.IsCancellationRequested) correlated = false;
             return new(correlated, process, bridgeFacts, startRecorded, endRecorded, correlated ? protocol.Observation : null)
-            { Files = files?.Snapshot(), ToolObservations = protocol.ToolObservations };
+            { Files = files?.Snapshot(), ToolObservations = protocol.ToolObservations, RootHookObservations = rootHooks?.Snapshot() };
         }
     }
 
@@ -211,6 +232,8 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
                         try { await files.DisposeAsync().ConfigureAwait(false); } catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
                     if (toolRecorder is not null)
                         try { await toolRecorder.DisposeAsync().ConfigureAwait(false); } catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+                    if (rootHooks is not null)
+                        try { await rootHooks.DisposeAsync().ConfigureAwait(false); } catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
                     lock (sync) failed |= cleanupUncertain;
                     if (failed) throw new InvalidDataException("claude_handoff_cleanup_unconfirmed");
                 }

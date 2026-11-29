@@ -38,7 +38,9 @@ internal static class CliBridgeObserver
             try
             {
                 identityBound?.Invoke();
-                await scope.CliSettled.WaitAsync(ct);
+                try { await scope.CliSettled.WaitAsync(ct); }
+                catch (OperationCanceledException error) when (ct.IsCancellationRequested && error.CancellationToken == ct)
+                { /* Caller cancellation never replaces the original settlement/exit joins below. */ }
                 try { await exit.WaitAsync(exitObservation, ct); }
                 catch (Exception error) when (error is TimeoutException or OperationCanceledException) { }
             }

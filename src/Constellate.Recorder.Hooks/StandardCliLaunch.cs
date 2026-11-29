@@ -61,6 +61,7 @@ public sealed class StandardCliLaunch
         : "Read decision " + options.Key + " using the constellate read_decision tool. Use no other tools. Report the received revision identifier.");
     internal StandardCliOptions Options => options;
     internal ClaudeFileCapturePlan? FileCapture { get; private set; }
+    internal ClaudeRootHookPlan? RootHooks { get; private set; }
     internal string Stdin => recipient is not null
         ? taskIdJson ? JsonSerializer.Serialize(recipient.TaskId) : recipient.TaskId
         : coding?.Role == ClaudeCodingRole.Fixer ? coding.TaskId : Prompt + "\n";
@@ -155,8 +156,23 @@ public sealed class StandardCliLaunch
             }
             settings = node.ToJsonString();
         }
+        if (recipient?.RootHookObservations is not null)
+        {
+            launch.RootHooks = await ClaudeRootHookPlan.PrepareAsync(launch, recipient, ct);
+            var node = System.Text.Json.Nodes.JsonNode.Parse(settings)!.AsObject(); node["disableAllHooks"] = false;
+            var hooks = node["hooks"]?.AsObject() ?? new System.Text.Json.Nodes.JsonObject();
+            if (node["hooks"] is null) node["hooks"] = hooks;
+            foreach (var entry in launch.RootHooks.Hooks())
+            {
+                if (hooks[entry.Key] is System.Text.Json.Nodes.JsonArray existing)
+                    foreach (var handler in entry.Value!.AsArray()) existing.Add(handler!.DeepClone());
+                else hooks[entry.Key] = entry.Value!.DeepClone();
+            }
+            settings = node.ToJsonString();
+        }
         await WriteAsync(Path.Combine(run, "settings.json"), settings, ct);
         if (launch.FileCapture is not null) await launch.FileCapture.SealAsync(ct);
+        if (launch.RootHooks is not null) await launch.RootHooks.SealAsync(ct);
         if (recipient is null) await launch.InitializeGitAsync(ct);
         if (coding is not null) await ClaudeSourceCapture.StageAsync(launch, coding, ct);
         return launch;

@@ -36,7 +36,7 @@ internal static class ClaudeFileHook
     }
     private static readonly string[] AllowedEnvironment = ["PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "USERPROFILE", "HOME", "APPDATA",
             "LOCALAPPDATA", "PROGRAMDATA", "DOTNET_ROOT", "DOTNET_ROOT_X64", "COMSPEC", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE"];
-    private static void ClearInheritedEnvironment()
+    internal static void ClearInheritedEnvironment()
     {
         foreach (var name in Environment.GetEnvironmentVariables().Keys.Cast<string>().ToArray())
             if (!AllowedEnvironment.Contains(name, StringComparer.OrdinalIgnoreCase)) Environment.SetEnvironmentVariable(name, null);

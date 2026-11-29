@@ -304,6 +304,10 @@ internal sealed class CliOutboxJournal : IDisposable
         {
             if (intent.Projection != ProjectionDisposition.RawOnly || cli.GetProperty("run").GetString() != manifest.Run) throw Invalid();
         }
+        else if (value.Payload.TryGetProperty("Hook", out var hook))
+        {
+            if (intent.Projection != ProjectionDisposition.RawOnly || hook.GetProperty("run").GetString() != manifest.Run) throw Invalid();
+        }
         else if (value.Kind is not (SceneKind.SessionStarted or SceneKind.SessionEnded or SceneKind.FileWritten)) throw Invalid();
     }
     // Only the owning journal's validation read path receives this memory-only context.

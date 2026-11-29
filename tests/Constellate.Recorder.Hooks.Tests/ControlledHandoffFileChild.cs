@@ -31,6 +31,9 @@ internal static partial class ControlledHandoffFileChild
         if (root.TryGetProperty("ProductionResultOnly", out var resultMode) && resultMode.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return 31;
         var productionResultOnly = resultMode.ValueKind == JsonValueKind.True;
         if (productionResultOnly && (schemaOnly || !asciiFixture)) return 31;
+        var rootScenario = root.TryGetProperty("RootHookScenario", out var rootMode) ? rootMode.GetString() : null;
+        var rootOnly = root.TryGetProperty("RootHookReadOnly", out var rootReadOnly) && rootReadOnly.GetBoolean();
+        if ((rootScenario is not null || rootOnly) && (!productionResultOnly || schemaOnly)) return 31;
         using var input = new MemoryStream(); await Console.OpenStandardInput().CopyToAsync(input, ct);
         var wire = input.ToArray();
         if (root.TryGetProperty("SchemaTaskIdJson", out var jsonFlag) && jsonFlag.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return 31;
@@ -93,9 +96,13 @@ internal static partial class ControlledHandoffFileChild
         var completion = client.Completion;
         try
         {
+            var rootInputs = rootScenario is null ? Array.Empty<byte[]>() : ControlledRootHookScenario.Inputs(rootScenario, native, checkout).ToArray();
+            var rootExits = new List<object>();
+            if (rootInputs.Length != 0) rootExits.Add(await ControlledRootHookScenario.InvokeAsync(settings.RootElement, checkout, rootInputs[0], ct));
             Emit(new { type = "system", subtype = "init", session_id = native,
                 model = root.TryGetProperty("SchemaOnly", out var schemaInit) && schemaInit.GetBoolean() ? root.GetProperty("SchemaModel").GetString()! : "controlled-file-fixture",
-                plugins = Array.Empty<string>(), tools = new[] { "mcp__constellate__read_handover", "mcp__constellate__read_decision", "Read", "Write", "Edit", "EndConversation" },
+                plugins = Array.Empty<string>(), tools = rootOnly ? new[] { "mcp__constellate__read_handover", "mcp__constellate__read_decision", "EndConversation" }
+                    : new[] { "mcp__constellate__read_handover", "mcp__constellate__read_decision", "Read", "Write", "Edit", "EndConversation" },
                 mcp_servers = new[] { new { name = "constellate", status = "connected" } } });
             EmitSchemaProgress(root, native, 0);
             EmitUse(native, "context", "mcp__constellate__read_handover", new { task = ControlledHandoffFileFixture.TaskId });
@@ -113,6 +120,8 @@ internal static partial class ControlledHandoffFileChild
             if (packet.IsError == true) return 34;
             EmitReturn(native, "rule", packet.Content);
             EmitSchemaProgress(root, native, 2);
+            foreach (var rootInput in rootInputs.Skip(1)) rootExits.Add(await ControlledRootHookScenario.InvokeAsync(settings.RootElement, checkout, rootInput, ct));
+            if (rootInputs.Length != 0) await WriteNewAsync(Path.Combine(evidence, "root-helper-exits.json"), JsonSerializer.SerializeToUtf8Bytes(rootExits), ct);
             if (root.TryGetProperty("SchemaRejectedWriteA", out var rejectedWrite) && rejectedWrite.ValueKind == JsonValueKind.True)
             {
                 if (!root.TryGetProperty("SchemaOnly", out var schemaCapture) || schemaCapture.ValueKind != JsonValueKind.True) return 37;
@@ -128,7 +137,7 @@ internal static partial class ControlledHandoffFileChild
             }
             else if (root.TryGetProperty("CaptureScenario", out var scenario))
                 await CaptureScenarioAsync(scenario.GetString()!, settings.RootElement, native, checkout, evidence, exits, ct);
-            else foreach (var call in root.TryGetProperty("OnlyFirstWrite", out var onlyFirst) && onlyFirst.GetBoolean()
+            else if (!rootOnly) foreach (var call in root.TryGetProperty("OnlyFirstWrite", out var onlyFirst) && onlyFirst.GetBoolean()
                 ? new[] { "write-a" } : new[] { "write-a", "edit-a", "write-b" })
             {
                 var relative = call == "write-b" ? "docs/Control.txt" : asciiFixture ? ClaudeFileSchemaQualification.PathA : "src/Ordinary.cs";

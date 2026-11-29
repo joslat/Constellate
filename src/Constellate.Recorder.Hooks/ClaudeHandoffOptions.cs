@@ -25,6 +25,8 @@ public sealed class ClaudeHandoffOptions(string executable, string dotnetExecuta
     [JsonIgnore] public ClaudeHandoffFileObservationOptions? FileObservations { get; init; }
     // Trusted parent sink only. Selected recording retains the existing bounded private frame journal.
     [JsonIgnore] public ClaudeEventSink? ToolObservations { get; init; }
+    // Trusted helper/sink selection; no writer authority enters the native hook environment.
+    [JsonIgnore] public ClaudeHandoffRootHookObservationOptions? RootHookObservations { get; init; }
     [JsonIgnore] public bool JsonTaskId { get; init; }
     [JsonIgnore] public bool PersistRawOutput { get; init; } = true;
     public TimeSpan Timeout { get; init; } = TimeSpan.FromMinutes(2);
@@ -54,6 +56,16 @@ public sealed class ClaudeHandoffOptions(string executable, string dotnetExecuta
     {
         SceneEventValidation.Identifier(TaskId);
         if (ToolObservations is not null && !PersistRawOutput) throw Invalid();
+        if (RootHookObservations is { } roots)
+        {
+            if (!PersistRawOutput || roots.ObserveHook is null) throw Invalid();
+            foreach (var path in new[] { privateParent, roots.HooksAssembly, dotnetExecutable })
+            {
+                if (!Path.IsPathFullyQualified(path) || path.Any(char.IsControl)) throw Invalid();
+                StandardCliLaunch.RealPath(path); ClaudeFileCaptureFiles.Separate(Checkout, path);
+            }
+            if (!File.Exists(roots.HooksAssembly)) throw Invalid();
+        }
         if (!Path.IsPathFullyQualified(Checkout) || !Directory.Exists(Checkout) || Binding is null ||
             ObserveStarted is null || ObserveEnded is null || ReadCanonical is null || ReadIssuedPacket is null || ObserveBridge is null)
             throw Invalid();
