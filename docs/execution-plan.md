@@ -5,9 +5,9 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: framing experiment locally accepted; native schema still open
+## Current state: reviewed M16 definitions disabled; blocked on actual M15 cost
 
-Goal ACTIVE. Source ce2b780 is integrated and published as b480ad7 after both independent final reviews
+Goal BLOCKED on actual M15 billing reconciliation. Source ce2b780 is integrated and published as b480ad7 after both independent final reviews
 accepted with no required findings. Build0, focused57/23 and full702/250 passed; the exact
 prior678plus24 new identities,100source inputs/copies,133outputs,21own copies, normal profile
 and original waits/drains are verified. The full suite reused the successful focused build.
@@ -22,10 +22,15 @@ Both failed-evidence reviews agree. Actual provider charge is unknown: the share
 allowance is quarantined until reconciled. US$2 is a planning hold, not a reported charge.
 No further paid attempt, packet or automatic retry is released.
 
-Safe next action: reconcile M15's charge, then prepare a fresh reviewed/inspected native
-packet on accepted source with the explicit JSON option and honest TaskInput manifest checks.
-Never reuse M15 or weaken task matching. Production07 and clean qualification08 remain
-dependent on actual schema06 success. No new qualification.json has been produced.
+Free M16 definitions are complete and accepted by both independent reviews.30 offline
+metadata checks pass; restored allowance path guards are source-reviewed, not runtime-tested.
+All nine originals, final definitions and evidence are saved; all permissions/CostReconciled
+remain FALSE. No actual preparation, modelroot, key lookup, grant or paid execution is released.
+The same cost condition persisted across at least three goal turns; all useful free work in
+this phase is exhausted. Controller is BLOCKED, not paused or complete. The pending input is
+M15's actual USD charge. Reconcile it and rebind a fresh reservation before separately admitting
+any preparation. Never reuse M15 or weaken matching. Production07/qualification08 remain
+behind actual schema06; no new qualification.json has been produced.
 
 Original main ba6d225 stays clean; local changes, both failed qualifications, prior failed
 runs and reference repositories remain preserved. Six pending documents were backed up

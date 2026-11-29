@@ -140,3 +140,97 @@ A normal non-force push published b480ad7c8e69a65e741c322bba8d77837807a0d0 to th
 private codex/c16-owned-file-checkpoint ref. Direct remote readback matched. Original main
 remains ba6d225 and untouched. Documentation records are committed alongside this acceptance;
 no additional test, native run, billing reconciliation or gate advancement is implied.
+## Zero-spend next-packet definitions while cost is unresolved
+
+The accepted code and both worktrees remain clean at published records8d1a5c4/sourcece2b780.
+Root revalidated the allowance: one actual paid attempt, unknown charge, unchanged ledger
+BE648069E335008FFB6CB98501169EFE557D8561629A1FCBC8FB7F73AE503C29. No paid permission is released.
+
+A bounded official-documentation check on29November found no documented retrospective
+billing/usage-history endpoint in the API index or authentication reference reviewed:
+[API reference](https://developers.bitdeer.ai/docs/api),
+[authentication](https://developers.bitdeer.ai/docs/api/authentication).
+This is a limited negative search result, not proof that no account API exists. No guessed
+endpoint, authenticated provider request, console/UI action, support message or model call ran.
+The existing text question for the M15 charge remains pending; no API key is requested.
+
+There is useful work before that answer: Root authorizes only fresh M16 script/spec/input
+DEFINITIONS and FALSE admissions, derived from the accepted closed M15 definitions and the
+accepted100-source/133-output framing candidate. This refines the next-action sequence:
+definitions and independent reviews may finish free of charge; actual prerequisite/preparation
+execution, modelroot creation, credentials, release/grant, model calls and private analysis
+remain unreleased until billing reconciliation and Root's concrete admission.
+
+Only runtime delta: the tenth local --task-id-json flag and actual manifest inspection of
+StdinTaskIdOnly=false, wire StdinDigest and exactly7TaskInput facts. All canonical identity,
+cost controls, permissions, original-process/drain ownership, private capture eligibility,
+closed-before-hash-before-atomic-publication and no-observer rules remain required.
+Future paths are declared fresh; neither M15 nor an old packet can be retried. These are
+operational definitions, not native evidence, model-compliance proof or gate advancement.
+## M16 definitions frozen; offline checks and one path-protection finding
+
+Author READY_DEFINITIONS produced nine disabled files. DriverEB948DD9/inspectorFBA1734F and
+inputs57D43DCA bind accepted100source/133outputs, full702 and the ten local qualifier arguments.
+No entrypoint, prerequisite, runtime root, credential lookup, model/grant or analyzer ran.
+One authoring command exceeded Windows command length and was refused before execution;
+definition writes were split. That incident is recorded in the private README without a transcript.
+
+Root evaluated only the SAME AST-extracted pure budget/TaskInput validators. The first offline
+fixture attempt stopped at synthetic known-cost2.99: binary-double available arithmetic yielded
+0.009999999999999787 instead of decimal0.01. The guard correctly refused inconsistent metadata.
+That fixture incident is preserved; Root corrected only fixture arithmetic to decimal.
+The retained Verify-M16DefinitionsOffline.ps1 then passed all30checks, parsed3scripts/5JSON,
+verified identical budget bodies, unchanged nine files and unchanged held ledger. Proof:
+A63C251DE35A738913051EA6EF1476A1386C139522C6F18E7827B1661583D712.
+Synthetic positive fixtures are not actual reconciliation or native evidence. No main body ran.
+
+Design review identified one required P2: the new allowance wrappers dropped existing
+path protection. Restore driver No-Reparse plus file-kind checks and inspector Require-Private
+before hashing/reading the fixed allowance path. Original definitions must be preserved;
+the two pure functions stay byte-identical, allowing the30-check evidence to be reused after
+AST identity verification. No new framework, extra runtime test or paid attempt is needed.
+All other bindings reviewed cleanly; final definitions acceptance awaits this bounded fix.
+## M16 corrected definitions accepted; delivery blocked on actual cost
+
+Both independent final definition reviews ACCEPT with no required findings. P2 is closed:
+driver No-Reparse/regular-file and inspector Require-Private protections precede the first
+allowance hash/read. All nine originals are preserved. The budget/TaskInput bodies are exactly
+unchanged, so the30 offline pure checks remain applicable without repetition. Path wrappers
+were source-reviewed only; no actual preparation or operational entrypoint was exercised.
+
+Final driver065B0EBDC24B0DB1B905149839F6C6D7E2EEB2FECB592C5993ABA7DE5EA2CF1C;
+inspector732D4B59AE1EC859892E3CB279E3BD1B1EAADE199A5DDD13E9F37D8CE583CBD0;
+spec5F8DA2095C2825FE96B409022999CE1E023842920DF834D9F6B07C56B51BC185;
+false admissionB6C02A8B422FC834ED56A3CB4BEA98F036C19547207C8C37E330AE43CE156C44.
+Inputs57D43DCA and other five file pins retain the original definition bindings.
+Root correction proofEB7991F96CE65FAB86884459A5B5BFD9DCED56CA1F5D700A2CFBF0DD54F5996E verifies
+nine backups, final bindings,100source inputs,133outputs, unchanged budget and absent runtime
+paths. All four operational-policy pins match. Final independent review record:
+96D98D224B1D524F93B684CA644219956956E53F7AF77D0DB5B10F3D9944BE0F.
+
+The native script definitions remain at D:/cq/c16/e/native-json-task-observation; every
+preparation/model/private admission and CostReconciled is FALSE. Current held ledgerBE648069
+cannot admit the packet, even if preparation alone is accidentally enabled. Future Root must
+reconcile the actual M15 charge, create a consistent fresh reservation if headroom permits,
+rebind the declared hashes, and separately admit actual preparation/manifest inspection/release.
+Definition review is not operational readiness, billing reconciliation or native acceptance.
+
+Only offline validation was run in this continuation:
+
+```powershell
+pwsh -NoProfile -File D:\cq\c16\e\task-json-wire\Verify-M16DefinitionsOffline.ps1
+# 30/30 pure-function metadata checks; 3 scripts/5 JSON parsed; no script main body
+```
+
+Not run: actual M16 preparation/prerequisites, credential lookup, provider/model request,
+grant publication, private analysis, production07, clean qualification08, GUI or new platform
+acceptance. Existing source57/702 evidence remains unchanged; no new qualification.json.
+
+Blocked audit: the same unknown M15 charge persisted through the post-M15 observation,
+the previous framing-acceptance goal turn, and this disabled-definition goal turn. All useful
+free work in this phase is now reviewed and saved. Execution rule2 keeps07/08 dependent on
+actual06; no live native process or justified unchanged test repeat can move that gate.
+The pending text question asks only for the billed amount, never a key. Goal controller
+returned BLOCKED on29November; full delivery objective is unchanged and is not complete/paused.
+C9 stays5/8 and overall76/91. Original source, both failed qualifications and prior runs remain
+preserved. Resume from the saved definitions only after the external cost condition changes.
