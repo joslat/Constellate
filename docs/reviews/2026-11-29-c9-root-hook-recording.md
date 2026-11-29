@@ -59,3 +59,50 @@ semantics, Hook-only HarnessObserved/RawOnly metadata, max256newintents. Recipie
 not change. The initial scaffold refuses every call; focused real Host tests establish the RED before
 implementation. Track C is authoring its compact ordinary-run/helper regression batch; no producer
 implementation precedes Root-observed RED. No installed-native/model/GUI execution is selected.
+## Host passes; recorder RED observed; implementation active
+
+Actual HostRED10:7controls passed/3expected positive-capability failures,0skip/build0warnings/errors,
+stable517source/423outputs, original wait and both drains closed. Host now implements the separate
+trusted default-off callback. It reuses one private raw-intent admission/retry helper with the existing
+tool path, preserving1024tool and256hook capacity, exact receipt checks and closed end admission.
+
+```powershell
+pwsh -NoProfile -File D:\cq\c16\e\root-hooks\Invoke-HostChecks.ps1 -Label red-01 -Filter 'FullyQualifiedName~HandoffHostTests.RootHook'
+# 10cases:7passed/3expectedfail/0skipped
+pwsh -NoProfile -File D:\cq\c16\e\root-hooks\Invoke-HostChecks.ps1 -Label green-01 -Filter 'FullyQualifiedName~HandoffHostTests'
+# 94passed/0failed/0skipped, build0warnings/errors
+```
+
+HostREDTRX41FBB5201735BB1BA2F5FADB3F5FC11C7BDFA9B69F9BC79B7EDAB16458E68596.
+HostGREENTRXF4019D256A49B11FCFAC33940ACCB4ACC04CEFEA2129C8425EAA01087032186B.
+The94 include all existing handover/file/tool guards plus10new root-hook admission cases. Source/output
+pins stayed stable and original tasks/drains closed. Host work remains local pending final combined
+review; its four exact tested changed source files are privately preserved. Only the two Root-owned
+Host production files were integrated into C for same-package composition; author ownership is intact.
+
+RecorderRED01 was compile-only CS0136 at ControlledHandoffFileChild.cs123, a loop-local input name;
+no tests ran. Only that local was renamed rootInput. All eight original changed source files were
+preserved and verified against their original hashes, including exact reconstruction of the old local
+name. Initial archival preflight refused a substring reconstruction; word-boundary reconstruction
+matched the original hash before preservation. Neither preflight started a test or model.
+
+```powershell
+pwsh -NoProfile -File D:\cq\as1\e\root-hooks\Invoke-RecorderChecks.ps1 -Label red-02 -Filter 'FullyQualifiedName~Constellate.Recorder.Hooks.Tests.ClaudeHandoffTests.RootHookObservations'
+# 15cases:6controls passed/9expected missing-capability failures,0skipped/build0warnings/errors
+```
+
+RecorderREDTRX506B1B3C5C8F14D448C89CD9AB03494CB9DA7FEF6D84D1FC0157F349C6C8D84A.
+All520source/133outputs stable; original wait/drains closed. This includes actual missing ordinary-run
+hook installation and existing-journal Hook recovery, alongside explicitly inert new API/factory
+scaffolds. It is not a regression in previously supported production capture.
+
+Root released C producer implementation only after this observed RED. Author now wires sealed private
+hooks, original bytes/candidates, validated native-root binding, recorder/journal, real Host callback,
+pump/sink joins and frozen results. No new provider, installed native harness, GUI or full qualification
+ran. Final affected checks and both final implementation/evidence reviews remain required.
+
+Time observation: cold Host baseline build consumed about3minutes after generated-output cleanup;
+the broad affected94-case run then used about2m45s. Do not repeat it unchanged. If a later Host finding
+changes only the new/shared raw callback, use the26root/tool cases and reuse the68unchanged guards;
+broaden only for a concrete new integration risk. This preserves the accepted94 evidence while
+avoiding redundant checks. One active build area per owned tree remains until this increment closes.

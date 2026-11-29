@@ -25,7 +25,7 @@ is retained with metadata-only reports. Exact native runtime133 files were archi
 38 inactive generated directories cleaned,3.39GiB recovered, D free7.31GiB. Original checkout/local
 changes/failed runs/reference repositories remain preserved. No GUI action or new paid run is active.
 
-Next selected package: actual root-hook notifications in ordinary handovers. Focused contract baseline12 (8controls/4gaps) now passes80 including68existingCLI cases,0warnings/errors/failures/skips. Both independent contract reviews accepted b796800 with no required findings; complete Contracts399/399 passes. Host and recorder production RED are active before implementation. No paid run is selected. See [root-hook work and exit](reviews/2026-11-29-c9-root-hook-recording.md).
+Next selected package: actual root-hook notifications in ordinary handovers. Focused contract baseline12 (8controls/4gaps) now passes80 including68existingCLI cases,0warnings/errors/failures/skips. Both independent contract reviews accepted b796800 with no required findings; complete Contracts399/399 passes. HostRED10 (7controls/3gaps) is nowGREEN94/94; recorderRED15 (6controls/9gaps) is observed,0warnings/errors/skips. C producer implementation is active, final combined checks/reviews remain. No paid run is selected. See [root-hook work and exit](reviews/2026-11-29-c9-root-hook-recording.md).
 Explicit turns/general root attachment, Git proof, genuine occurrence-to-store latency, broader
 harnesses and Unicode fidelity remain open alongside UI/human/current-other-platform/release gates.
 Shared provider estimate4.99/5, actual costs unknown; no further paid attempt reserved. Goal ACTIVE.

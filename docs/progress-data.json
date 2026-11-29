@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "83e6729275ee2d8eaeac53edde0d37de665a1975c6db3a3a01e1743c8172c18c",
-  "updatedAt": "2026-11-29T15:35:00.3151317+00:00",
+  "sourceFingerprint": "49947edc2f933918c1a30beaa3b167bfc5d4bcb598832750e4ac141fadae286b",
+  "updatedAt": "2026-11-29T15:46:11.9980911+00:00",
   "timezone": "Europe/Madrid",
   "headline": "C9 root hooks · prior native increments accepted",
-  "summary": "Root-hook contract accepted by both reviewers and full Contracts399/399. Production Host/recorder baselines active before wiring. Previous owned-file8/8 and native tool recording remain accepted. Overall76/91; no new model run.",
+  "summary": "Root-hook contract399/399 and both reviews accepted. Host implementation94/94 passes; recorderRED15 confirms6controls/9missing-capability gaps. Production helper/ordinary-run wiring now active. Prior native increments remain accepted; overall76/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -145,7 +145,7 @@
     {
       "task": "C9",
       "title": "Record root hook notifications",
-      "reason": "Reviewed contractb796800/399passed is ready. Establish actual Host/ordinary-run/helper RED, then implement bounded production wiring; no paid run selected."
+      "reason": "Contract accepted; Host94passes; real recorderRED15observed. Finish bounded production wiring, run affected composition, obtain final independent reviews. No paid run selected."
     },
     {
       "task": "B7",
@@ -500,7 +500,7 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Owned-file8/8 and M25 native tool recording accepted. Next root-hook contract399/399 and both reviews accepted; Host/recorder RED active before producer wiring. Whole C9 remains open.",
+      "summary": "Prior owned-file8/8/M25 accepted. Root-hook contract399/bothreviews accepted; Host94passes; recorderRED15=6controls/9gaps. Production wiring active, finalchecks/reviews/nativeacceptance pending; wholeC9 remainsopen.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "FINAL_ACCEPT source/readiness and actual M25 evidence, no required findings; previous owned-file06/07/08 accepted. Broader C9 unaccepted.",
@@ -6086,7 +6086,7 @@
   "activeWork": {
     "scope": "C9 · root hook observations",
     "title": "Record actual root prompt and Stop notifications",
-    "summary": "Root-hook contract accepted by both reviewers and full Contracts399/399. Production Host/recorder baselines active before wiring. Previous owned-file8/8 and native tool recording remain accepted. Overall76/91; no new model run.",
+    "summary": "Root-hook contract399/399 and both reviews accepted. Host implementation94/94 passes; recorderRED15 confirms6controls/9missing-capability gaps. Production helper/ordinary-run wiring now active. Prior native increments remain accepted; overall76/91.",
     "countLabel": "Root-hook increment steps",
     "steps": [
       {
@@ -6104,14 +6104,14 @@
       {
         "id": "baseline",
         "title": "Reproduce missing production wiring",
-        "status": "active",
-        "detail": "Host API scaffold intentionally refuses all; small10-case Host baseline running. C author preparing ordinary-run/helper RED before producer implementation."
+        "status": "done",
+        "detail": "Actual HostRED10=7controls/3gaps and recorderRED15=6controls/9gaps,0W/E/skip, stable source/output/original closure. Compile-only attempt preserved separately."
       },
       {
         "id": "implement",
         "title": "Wire private hooks and trusted recording",
-        "status": "planned",
-        "detail": "Explicit default-off hook selection; bounded original native input, immutable candidates, Host-only raw receipts and original task joins."
+        "status": "active",
+        "detail": "Trusted Host root-hook admission passes94affected checks; only2Root-owned Host files integrated intoC. Author now implements sealed helper, original-byte journal, validated-root pump and joins."
       },
       {
         "id": "verify",
@@ -6144,9 +6144,9 @@
         "detail": "M25 and both final reviews accepted, affected120/84/25 passed; published51b6c5f. Not reset."
       },
       {
-        "label": "Current hook contract",
-        "value": "ACCEPTED CONTRACT · 399 component checks",
-        "detail": "12new cases plus387old Contracts pass. Both reviews accept separate raw Hook grammar; production recording remains unimplemented."
+        "label": "Current root-hook work",
+        "value": "Contract399 GREEN · Host94 GREEN · RecorderRED15 observed",
+        "detail": "Both contract reviews accepted. Recorder producer implementation active after6controls/9expectedgaps; final combined source/evidence review and native acceptance remain open."
       },
       {
         "label": "Whole C9 / release",
