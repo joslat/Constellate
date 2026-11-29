@@ -19,6 +19,15 @@ internal sealed record ClaudeHandoffRefusal(long Ordinal, string Code, bool? Uui
 /// <summary>Native control/tool results only. Assistant text is never a context or rule receipt.</summary>
 internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
 {
+    private readonly CliEventRecorder? toolRecorder;
+    private readonly List<RecordedEvent> toolObservations = [];
+    internal ClaudeHandoffProtocol(ClaudeHandoffOptions options, CliEventRecorder toolRecorder) : this(options)
+    {
+        if (options.ToolObservations is null || !options.PersistRawOutput) throw Invalid();
+        this.toolRecorder = toolRecorder;
+    }
+    // Confirmed literal observations only; missing returns and late recovery do not rewrite this snapshot.
+    internal IReadOnlyList<RecordedEvent>? ToolObservations => toolRecorder is null ? null : Array.AsReadOnly(toolObservations.ToArray());
     private sealed record Call(string Name, string Key) { internal bool Returned; }
     private enum RefusalCode
     {
@@ -61,6 +70,7 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
         var diagnostic = new RefusalState(ordinal);
         try
         {
+            var retained = toolRecorder is null ? null : await toolRecorder.RetainFrameAsync(bytes, ordinal, receivedAt);
             using var document = JsonDocument.Parse(new UTF8Encoding(false, true).GetString(bytes.Span));
             var item = document.RootElement; diagnostic.Code = RefusalCode.ProtocolViolation; CliJson.RejectDuplicates(item);
             if (ended || item.ValueKind != JsonValueKind.Object) throw Invalid();
@@ -101,15 +111,23 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
             {
                 var blocks = item.GetProperty("message").GetProperty("content");
                 if (blocks.ValueKind != JsonValueKind.Array) throw Invalid();
+                var blockIndex = 0;
                 foreach (var block in blocks.EnumerateArray())
                 {
                     diagnostic.CallHash = diagnostic.ToolCategory = null;
                     diagnostic.CallDuplicate = diagnostic.TaskMatches = diagnostic.KeyExpected = null;
                     diagnostic.TaskDifference = null;
                     var kind = Text(block, "type");
-                    if (type == "assistant" && kind == "tool_use") Start(Text(block, "id"), Text(block, "name"), block.GetProperty("input"), ordinal, diagnostic);
-                    else if (type == "user" && kind == "tool_result") await FinishAsync(Text(block, "tool_use_id"), block, ordinal, receivedAt);
+                    if (type == "assistant" && kind == "tool_use")
+                    {
+                        var call = Text(block, "id"); var name = Text(block, "name");
+                        Start(call, name, block.GetProperty("input"), ordinal, diagnostic);
+                        await ObserveToolAsync(retained, SceneKind.ToolCalled, blockIndex, call, name);
+                    }
+                    else if (type == "user" && kind == "tool_result")
+                        await FinishAsync(Text(block, "tool_use_id"), block, ordinal, receivedAt, retained, blockIndex);
                     else if (kind is not ("text" or "thinking" or "redacted_thinking")) throw Invalid();
+                    blockIndex++;
                 }
                 return;
             }
@@ -180,9 +198,20 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
         fileCapture?.Start(session!, id, name, input, ordinal);
     }
 
-    private async Task FinishAsync(string id, JsonElement block, long ordinal, DateTimeOffset receivedAt)
+    private async Task ObserveToolAsync(CliRetainedFrame? frame, SceneKind kind, int blockIndex, string call, string name)
     {
-        if (!calls.TryGetValue(id, out var call) || call.Returned || block.TryGetProperty("is_error", out var failed) && failed.GetBoolean()) throw Invalid();
+        if (toolRecorder is null) return;
+        if (frame is null) throw Invalid();
+        toolObservations.Add(await toolRecorder.FrameEventAsync(frame, kind, blockIndex, call, name));
+    }
+    private async Task FinishAsync(string id, JsonElement block, long ordinal, DateTimeOffset receivedAt,
+        CliRetainedFrame? frame, int blockIndex)
+    {
+        if (!calls.TryGetValue(id, out var call) || call.Returned) throw Invalid();
+        var failed = block.TryGetProperty("is_error", out var error) && error.GetBoolean();
+        // A matched literal error is a real return observation, while all existing success guards still refuse it.
+        await ObserveToolAsync(frame, SceneKind.ToolReturned, blockIndex, id, call.Name);
+        if (failed) throw Invalid();
         if (call.Name.StartsWith("mcp__constellate__", StringComparison.Ordinal))
         {
             var result = CliMcpContent.Unwrap(block.GetProperty("content"), rejectErrors: true); CliJson.RejectDuplicates(result);

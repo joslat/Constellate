@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Constellate.Recorder.Hooks.Tests;
 
-public sealed class ClaudeHandoffTests
+public sealed partial class ClaudeHandoffTests
 {
     [Fact]
     public async Task PrepareUsesSelectedCheckoutTaskOnlyAndNoFixtureOrRepositoryInitialization()

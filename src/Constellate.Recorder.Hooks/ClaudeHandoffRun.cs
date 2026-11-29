@@ -8,6 +8,8 @@ public sealed record ClaudeHandoffResult(bool ReadsCorrelated, StandardCliResult
 {
     public string TaskSuccess => "not reported";
     public ClaudeHandoffFilesSnapshot? Files { get; init; }
+    // Immutable confirmed metadata-only observations; null means unselected or not reported.
+    public IReadOnlyList<RecordedEvent>? ToolObservations { get; init; }
     public string FileCapture => Files is { Versions.Count: > 0 } ? "observed" : "not reported";
     public override string ToString() => "One task-only recipient observation; task success not reported";
 }
@@ -25,6 +27,7 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
     private bool closed;
     private bool cleanupUncertain;
     private ClaudeHandoffFileCapture? files;
+    private CliEventRecorder? toolRecorder;
     public string PrivateDirectory => launch.Directory;
     internal StandardCliLaunch PreparedLaunch => launch; // Trusted owner inspects this exact original, never another preparation.
     private ClaudeHandoffRun(ClaudeHandoffOptions options, StandardCliLaunch launch) { this.options = options; this.launch = launch; }
@@ -80,6 +83,15 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
             var before = await ReadCanonicalAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
             ClaudeHandoffCorrelation.RequireRequest(options, before);
             if (Path.Exists(Path.Combine(launch.Directory, CliBridgeProtocol.StartFile)) || Path.Exists(Path.Combine(launch.Directory, CliBridgeProtocol.CompletionFile))) throw Invalid();
+            if (options.ToolObservations is { } observeTools)
+            {
+                var root = Path.Combine(launch.Directory, "tool-observations");
+                ClaudeSubagentHookFiles.CreateDirectory(root);
+                var recorder = new CliEventRecorder(root, Path.GetFileName(launch.Directory), options.Binding,
+                    (observation, readToken) => RunOwned(() => observeTools(observation, readToken)), TimeSpan.FromSeconds(10));
+                lock (sync) toolRecorder = recorder;
+                protocol = new(options, recorder);
+            }
             if (launch.FileCapture is { } filePlan)
             {
                 await filePlan.RequireAsync(token).ConfigureAwait(false);
@@ -102,6 +114,7 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
             try { await owner.DisposeAsync().ConfigureAwait(false); cliSettled.TrySetResult(); }
             catch { lock (sync) cleanupUncertain = true; cliSettled.TrySetException(Invalid()); throw; }
             if (files is not null) await files.JoinSinksAsync().ConfigureAwait(false);
+            if (toolRecorder is not null) await toolRecorder.DisposeAsync().ConfigureAwait(false);
             bridgeFacts = await bridge.ConfigureAwait(false);
             if (owner.ExitObservedAt is { } exitAt)
             {
@@ -117,6 +130,9 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
                 foreach (var saved in lifecycle)
                     if (!after.Any(record => record.Receipt == saved.Receipt && record.Metadata.Projection == ProjectionDisposition.Applied &&
                         SceneEventJson.Serialize(record.Event) == SceneEventJson.Serialize(saved.Event))) throw Invalid();
+                foreach (var saved in protocol.ToolObservations ?? [])
+                    if (!after.Any(record => record.Receipt == saved.Receipt && record.Metadata.Projection == ProjectionDisposition.RawOnly &&
+                        SceneEventJson.Serialize(record.Event) == SceneEventJson.Serialize(saved.Event))) throw Invalid();
                 await ClaudeHandoffCorrelation.RequireAsync(options, observed, before, after,
                     (packet, readToken) => RunOwned(() => options.ReadIssuedPacket(packet, readToken)), token).ConfigureAwait(false);
                 correlated = true;
@@ -130,6 +146,9 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
                 try { await owner.DisposeAsync().ConfigureAwait(false); cliSettled.TrySetResult(); }
                 catch { lock (sync) cleanupUncertain = true; cliSettled.TrySetException(Invalid()); correlated = false; }
                 if (files is not null) await files.JoinSinksAsync().ConfigureAwait(false);
+                if (toolRecorder is not null)
+                    try { await toolRecorder.DisposeAsync().ConfigureAwait(false); }
+                    catch (Exception error) when (error is not OutOfMemoryException) { lock (sync) cleanupUncertain = true; correlated = false; }
                 if (!endAttempted && owner.ExitObservedAt is { } exitAt)
                 {
                     endAttempted = true;
@@ -150,7 +169,7 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
         {
             if (closed || ct.IsCancellationRequested || lifetime.IsCancellationRequested) correlated = false;
             return new(correlated, process, bridgeFacts, startRecorded, endRecorded, correlated ? protocol.Observation : null)
-            { Files = files?.Snapshot() };
+            { Files = files?.Snapshot(), ToolObservations = protocol.ToolObservations };
         }
     }
 
@@ -190,6 +209,8 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
                     catch (Exception error) when (error is not OutOfMemoryException) { /* Known operation faults remain unconfirmed; every original has still settled. */ }
                     if (files is not null)
                         try { await files.DisposeAsync().ConfigureAwait(false); } catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+                    if (toolRecorder is not null)
+                        try { await toolRecorder.DisposeAsync().ConfigureAwait(false); } catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
                     lock (sync) failed |= cleanupUncertain;
                     if (failed) throw new InvalidDataException("claude_handoff_cleanup_unconfirmed");
                 }

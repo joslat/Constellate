@@ -46,12 +46,12 @@ internal sealed class ControlledHandoffFileFixture : IAsyncDisposable
         Binding = new(new(host.Address, "mcp"), Workspace, Recipient, "file-recipient-owner", token);
     }
 
-    internal static Task<ControlledHandoffFileFixture> CreateAsync(CancellationToken ct, ITestOutputHelper output, bool asciiFixture = false, string? ownerRoot = null, bool productionResultOnly = false) =>
-        CreateCoreAsync(ct, output, null, null, asciiFixture: asciiFixture, ownerRoot: ownerRoot, productionResultOnly: productionResultOnly);
+    internal static Task<ControlledHandoffFileFixture> CreateAsync(CancellationToken ct, ITestOutputHelper output, bool asciiFixture = false, string? ownerRoot = null, bool productionResultOnly = false, bool toolObservations = false) =>
+        CreateCoreAsync(ct, output, null, null, asciiFixture: asciiFixture, ownerRoot: ownerRoot, productionResultOnly: productionResultOnly, toolObservations: toolObservations);
     internal static Task<ControlledHandoffFileFixture> CreateSchemaAsync(string root, string model, CancellationToken ct, ITestOutputHelper output,
         bool streamingProgress = false, bool asciiFixture = false) => CreateCoreAsync(ct, output, root, model, streamingProgress, asciiFixture);
     private static async Task<ControlledHandoffFileFixture> CreateCoreAsync(CancellationToken ct, ITestOutputHelper output, string? schemaRoot, string? schemaModel,
-        bool streamingProgress = false, bool asciiFixture = false, string? ownerRoot = null, bool productionResultOnly = false)
+        bool streamingProgress = false, bool asciiFixture = false, string? ownerRoot = null, bool productionResultOnly = false, bool toolObservations = false)
     {
         var root = schemaRoot ?? ownerRoot ?? Path.Combine(Path.GetTempPath(), "owned-file-versions", Guid.NewGuid().ToString("N"));
         if ((schemaRoot is not null && ownerRoot is not null) || productionResultOnly && (schemaRoot is not null || !asciiFixture) ||
@@ -85,7 +85,7 @@ internal sealed class ControlledHandoffFileFixture : IAsyncDisposable
                  new(recipientToken, "file-recipient-owner", Recipient, HarnessId.ClaudeCode, canUseTools: true)])
             {
                 Handoff = new(checkout, TaskId, goal, "file-recipient-owner", ["file-donor"], _ => true)
-                { AllowFileObservations = schemaRoot is null } // Schema diagnosis has no file-publication authority.
+                { AllowFileObservations = schemaRoot is null, AllowToolObservations = toolObservations } // Schema diagnosis has no file-publication authority.
             }, ct);
             using var handler = new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false };
             using var setup = new HttpClient(handler) { BaseAddress = host.Address };
@@ -143,6 +143,10 @@ internal sealed class ControlledHandoffFileFixture : IAsyncDisposable
             throw;
         }
     }
+
+    // Trusted fixture owner only; the native child never receives this observer authority.
+    internal Task<RecordedEvent> ObserveToolAsync(SceneEvent observation, CancellationToken ct) =>
+        Service.ObserveToolAsync(Attempt, observation, ct);
 
     internal ClaudeHandoffOptions Options(ClaudeEventSink observe,
         Func<CancellationToken, Task<IReadOnlyList<RecordedEvent>>>? readCanonical = null, string? privateParent = null, bool observeFiles = true,

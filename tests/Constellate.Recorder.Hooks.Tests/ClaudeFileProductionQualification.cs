@@ -12,15 +12,15 @@ internal static class ClaudeFileProductionQualification
     private const string Entry = "--qualify-claude-file-production", Model = "zai-org/GLM-5.3";
     internal static bool TryParseArguments(string[] args, out string[] ordinary)
     {
-        ordinary = args;
-        return args is [Entry, "--allow-actual-model", var executable, "--bitdeer-model", Model, "--evidence-root", var root] &&
+        ordinary = args is [Entry, "--allow-actual-model", _, "--bitdeer-model", _, "--evidence-root", _, "--observe-tools"] ? args[..7] : args;
+        return ordinary is [Entry, "--allow-actual-model", var executable, "--bitdeer-model", Model, "--evidence-root", var root] &&
             Path.IsPathFullyQualified(executable) && Path.IsPathFullyQualified(root) &&
             !executable.Any(char.IsControl) && !root.Any(char.IsControl);
     }
     internal static async Task<int> DispatchAsync(string[] args, Func<string, string?>? readVariable = null)
     {
-        if (!TryParseArguments(args, out _)) return 2;
-        var executable = args[2]; var root = args[6];
+        if (!TryParseArguments(args, out var ordinary)) return 2;
+        var executable = ordinary[2]; var root = ordinary[6];
         try
         {
             if (!OperatingSystem.IsWindows() || !File.Exists(executable) || Path.Exists(root) ||
@@ -32,24 +32,26 @@ internal static class ClaudeFileProductionQualification
             if (key is null) return 2;
             var route = new ClaudeBitdeerRoute(Model, key, costCapped: true);
             using var setup = new CancellationTokenSource(TimeSpan.FromMinutes(12));
-            return await RunCoreAsync(root, executable, route, Console.Out, null, setup.Token);
+            return await RunCoreAsync(root, executable, route, Console.Out, null, setup.Token, observeTools: args.Length == 8);
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         { await SafeOutputAsync(Console.Out, "production-qualification-unconfirmed"); return 1; }
     }
-    internal static Task<int> RunControlledAsync(string root, TextWriter output, CancellationToken ct, bool matchingRelease = true) =>
+    internal static Task<int> RunControlledAsync(string root, TextWriter output, CancellationToken ct, bool matchingRelease = true, bool observeTools = false) =>
         RunCoreAsync(root, null, new(ClaudeBitdeerRouteTests.FixtureModel, ClaudeBitdeerRouteTests.FixtureCredential, costCapped: true), output,
             (path, hash) => ClaudeFileSchemaQualification.SaveAsync(path, new
-            { PermitModelStart = true, ManifestSHA256 = matchingRelease ? hash : new string('0', 64) }), ct);
+            { PermitModelStart = true, ManifestSHA256 = matchingRelease ? hash : new string('0', 64) }), ct, observeTools);
 
     private static async Task<int> RunCoreAsync(string root, string? executable, ClaudeBitdeerRoute route,
-        TextWriter output, Func<string, string, Task>? controlledRelease, CancellationToken ct)
+        TextWriter output, Func<string, string, Task>? controlledRelease, CancellationToken ct, bool observeTools)
     {
         ControlledHandoffFileFixture? fixture = null; ClaudeHandoffRun? run = null; Task<ClaudeHandoffResult>? original = null;
         ClaudeHandoffResult? result = null;
         var qualified = false; var cleanup = false; var fixtureCleanup = false; var released = false;
         var callbacks = 0; int? fileWrittenCount = null, reopenedReceipts = null, supersessions = null;
-        bool? publishedBeforeEnd = null; string? runDirectory = null; string? manifestHash = null;
+        bool? publishedBeforeEnd = null, toolReceiptsVerified = null, toolFilesVerified = null;
+        int? toolCalls = null, toolReturns = null, reopenedTools = null;
+        string? runDirectory = null; string? manifestHash = null;
         var stage = "prepare-owned-fixture"; string? failureStage = null; string? failureKind = null;
         void Fail(Exception error)
         {
@@ -64,13 +66,14 @@ internal static class ClaudeFileProductionQualification
         try
         {
             fixture = await ControlledHandoffFileFixture.CreateAsync(ct, new QuietOutput(), asciiFixture: true,
-                ownerRoot: root, productionResultOnly: executable is null);
+                ownerRoot: root, productionResultOnly: executable is null, toolObservations: observeTools);
             var seed = fixture.Options(async (observation, token) =>
             {
                 var saved = await fixture.Service.ObserveFileAsync(fixture.Attempt, observation, token);
                 Interlocked.Increment(ref callbacks); return saved;
             }, executable: executable, route: route);
-            var options = SelectedOptions(seed);
+            ClaudeEventSink? toolObserver = observeTools ? fixture.ObserveToolAsync : null;
+            var options = SelectedOptions(seed, toolObserver);
             var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
             ClaudeHandoffCorrelation.RequireRequest(options, before);
             stage = "prepare-original-run";
@@ -103,13 +106,24 @@ internal static class ClaudeFileProductionQualification
                 KnownWorkingFilesInitiallyAbsent = true, WorkingDirectory = launch.WorkspaceDirectory, RunDirectory = runDirectory,
                 ArgumentsDigest = ClaudeFileCaptureFiles.Digest(JsonSerializer.SerializeToUtf8Bytes(start.ArgumentList.ToArray())),
                 StdinDigest = ClaudeFileCaptureFiles.Digest(ClaudeFileCaptureFiles.Utf8.GetBytes(launch.Stdin)), StdinTaskIdOnly = false,
-                HostFileObservations = true, FileWrittenProducer = true, PersistRawOutput = false,
+                HostFileObservations = true, FileWrittenProducer = true, PersistRawOutput = options.PersistRawOutput,
                 OwnerTimeoutMilliseconds = (long)options.Timeout.TotalMilliseconds, ExecutionOuterTimeoutMilliseconds = 180000,
                 NativeOwnLogs = "unchanged; outside the launcher's raw-output guarantee"
             };
             var manifestPath = Path.Combine(root, "prepared-manifest.json");
             var manifestOutput = ClaudeFileSchemaQualification.WithTaskInput(
                 ClaudeFileSchemaQualification.WithCostControls(manifest, start), options, launch);
+            if (observeTools)
+            {
+                var selected = JsonSerializer.SerializeToNode(manifestOutput)!.AsObject();
+                selected["ToolRecording"] = JsonSerializer.SerializeToNode(new
+                {
+                    Enabled = true, HostOwnerOptIn = true, Projection = "raw-only",
+                    PrivateFrameJournalSelected = true, PersistRawOutputSelected = true,
+                    Reporting = "metadata-and-receipts-only; raw frames and stdout/stderr stay owner-private"
+                });
+                manifestOutput = selected;
+            }
             await ClaudeFileSchemaQualification.SaveAsync(manifestPath, manifestOutput);
             manifestHash = await ClaudeFileSchemaQualification.FileHashAsync(manifestPath);
             stage = "await-prepared-release";
@@ -145,6 +159,13 @@ internal static class ClaudeFileProductionQualification
             var ended = canonical.Single(item => item.Event.Kind == SceneKind.SessionEnded && item.Event.Session == ControlledHandoffFileFixture.Recipient);
             publishedBeforeEnd = result.Files.Versions.All(version => version.Observation.Recorded.Receipt.Seq < ended.Receipt.Seq);
             if (publishedBeforeEnd is not true || supersessions != 1) throw Invalid();
+            if (observeTools)
+            {
+                stage = "verify-tool-observations";
+                var verified = await VerifyToolsAsync(runDirectory, result, canonical, ended.Receipt.Seq, ct);
+                toolCalls = verified.Calls; toolReturns = verified.Returns; toolReceiptsVerified = true;
+                toolFilesVerified = true;
+            }
             stage = "reopen-real-store";
             var revision = observation.Reads.Single().Packet.Includes.Single().Id;
             var reopened = await fixture.ReopenAsync(revision, ct);
@@ -155,7 +176,15 @@ internal static class ClaudeFileProductionQualification
                     SceneEventJson.CanonicalContent(item.Event, Observed.Observed) == SceneEventJson.CanonicalContent(version.Observation.Event, Observed.Observed) &&
                     item.Metadata.Projection == ProjectionDisposition.Applied) &&
                 reopened.Recipients.Any(item => item.Session == ControlledHandoffFileFixture.Recipient && item.Artifact == version.Observation.ArtifactId && item.Revision == revision));
-            if (reopenedReceipts != 3 || HasRawOutput(runDirectory)) throw Invalid();
+            if (reopenedReceipts != 3) throw Invalid();
+            if (observeTools)
+            {
+                var observations = result.ToolObservations ?? throw Invalid();
+                reopenedTools = observations.Count(saved => reopened.Events.Any(item => item.Receipt == saved.Receipt &&
+                    item.Metadata.Projection == ProjectionDisposition.RawOnly && SceneEventJson.Serialize(item.Event) == SceneEventJson.Serialize(saved.Event)));
+                if (reopenedTools != observations.Count) throw Invalid();
+            }
+            else if (HasRawOutput(runDirectory)) throw Invalid();
             qualified = true;
         }
         catch (Exception error) when (error is not OutOfMemoryException) { Fail(error); }
@@ -175,7 +204,7 @@ internal static class ClaudeFileProductionQualification
         {
             try
             {
-                await ClaudeFileSchemaQualification.SaveAsync(Path.Combine(root, "production-status.json"), new
+                object status = new
                 {
                     SchemaVersion = 1, Mode = Mode(executable), Qualified = qualified,
                     NativeModelExecuted = executable is null ? (bool?)false : null,
@@ -193,7 +222,20 @@ internal static class ClaudeFileProductionQualification
                     ReopenedReceipts = reopenedReceipts, SupersessionCount = supersessions, PublishedBeforeSessionEnd = publishedBeforeEnd,
                     RawOutputPersisted = runDirectory is not null ? (bool?)HasRawOutput(runDirectory) : null,
                     FailureStage = failureStage, FailureKind = failureKind, CommitCoverage = "not reported"
-                });
+                };
+                if (observeTools)
+                {
+                    var selected = JsonSerializer.SerializeToNode(status)!.AsObject();
+                    selected["ToolRecording"] = JsonSerializer.SerializeToNode(new
+                    {
+                        Enabled = true, ToolCalledCount = toolCalls, ToolReturnedCount = toolReturns,
+                        CanonicalReceiptsVerified = toolReceiptsVerified, ReopenedReceipts = reopenedTools,
+                        PrivateJournalAndRawLogsVerified = toolFilesVerified,
+                        Reporting = "metadata-and-receipts-only; raw frames and stdout/stderr stay owner-private"
+                    });
+                    status = selected;
+                }
+                await ClaudeFileSchemaQualification.SaveAsync(Path.Combine(root, "production-status.json"), status);
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             { qualified = false; await SafeOutputAsync(output, "production-status-persistence-unconfirmed"); }
@@ -201,16 +243,73 @@ internal static class ClaudeFileProductionQualification
         await SafeOutputAsync(output, qualified ? "production-qualified" : "production-unconfirmed");
         return qualified ? 0 : 1;
     }
-    private static ClaudeHandoffOptions SelectedOptions(ClaudeHandoffOptions seed)
+    private static ClaudeHandoffOptions SelectedOptions(ClaudeHandoffOptions seed, ClaudeEventSink? toolObserver)
     {
         var launch = seed.Launch;
         return new(launch.Executable, launch.Dotnet, launch.BridgeAssembly, launch.PrivateParent, seed.Checkout, seed.TaskId,
             seed.Binding, seed.Handoff, seed.ObserveStarted, seed.ObserveEnded, seed.ReadCanonical, seed.ReadIssuedPacket)
         {
-            AllowFileTools = true, FileObservations = seed.FileObservations, BitdeerRoute = seed.BitdeerRoute,
+            AllowFileTools = true, FileObservations = seed.FileObservations, ToolObservations = toolObserver, BitdeerRoute = seed.BitdeerRoute,
             ObserveBridge = seed.ObserveBridge, ExecutablePrefix = seed.ExecutablePrefix, Timeout = seed.Timeout,
-            CaptureByteLimit = seed.CaptureByteLimit, JsonTaskId = true, PersistRawOutput = false
+            CaptureByteLimit = seed.CaptureByteLimit, JsonTaskId = true, PersistRawOutput = toolObserver is not null
         };
+    }
+    private static async Task<(int Calls, int Returns)> VerifyToolsAsync(string directory, ClaudeHandoffResult result,
+        IReadOnlyList<RecordedEvent> canonical, long endedSequence, CancellationToken ct)
+    {
+        var observed = result.Observation ?? throw Invalid();
+        var files = result.Files ?? throw Invalid(); var rows = result.ToolObservations ?? throw Invalid();
+        var expected = new Dictionary<string, string>(StringComparer.Ordinal) { [observed.ContextCall] = "mcp__constellate__read_handover" };
+        foreach (var read in observed.Reads) expected.Add(read.NativeCall, "mcp__constellate__read_decision");
+        foreach (var file in files.Versions) expected.Add(file.NativeCall, file.Tool);
+        if (expected.Count != 5 || rows.Count is < 10 or > 12) throw Invalid();
+        var calls = new Dictionary<string, RecordedEvent>(StringComparer.Ordinal);
+        var returns = new Dictionary<string, RecordedEvent>(StringComparer.Ordinal);
+        var journal = Path.Combine(directory, "tool-observations", "cli-recording");
+        foreach (var path in new[] { Path.Combine(directory, "stdout.jsonl"), Path.Combine(directory, "stderr.raw"), Path.Combine(journal, "manifest.json") })
+            ClaudeSubagentHookFiles.RequireFile(path);
+        foreach (var row in rows)
+        {
+            if (row.Event.Kind is not (SceneKind.ToolCalled or SceneKind.ToolReturned) || row.Metadata.Projection != ProjectionDisposition.RawOnly ||
+                row.Receipt.Seq >= endedSequence || row.Event.Session != ControlledHandoffFileFixture.Recipient ||
+                !canonical.Any(stored => stored.Receipt == row.Receipt && stored.Metadata.Projection == ProjectionDisposition.RawOnly &&
+                    SceneEventJson.Serialize(stored.Event) == SceneEventJson.Serialize(row.Event))) throw Invalid();
+            var cli = row.Event.Payload.GetProperty("Cli"); var id = cli.GetProperty("toolCallId").GetString() ?? throw Invalid();
+            var tool = cli.GetProperty("toolName").GetString() ?? throw Invalid();
+            if (cli.GetProperty("nativeSessionId").GetString() != observed.NativeSession ||
+                cli.GetProperty("run").GetString() != Path.GetFileName(directory) ||
+                (expected.TryGetValue(id, out var required) ? tool != required : tool != "EndConversation")) throw Invalid();
+            var called = row.Event.Kind == SceneKind.ToolCalled;
+            if (cli.GetProperty("type").GetString() != (called ? "assistant" : "user") ||
+                !(called ? calls : returns).TryAdd(id, row)) throw Invalid();
+            var ordinal = cli.GetProperty("ordinal").GetInt64(); var index = cli.GetProperty("blockIndex").GetInt32();
+            if (ordinal is < 1 or > 4096 || index < 0) throw Invalid();
+            // Inspect the retained original privately. Only fixed booleans/counts leave this verifier.
+            var bytes = await ClaudeFileCaptureFiles.ReadPrivateAsync(Path.Combine(journal, ordinal.ToString("D20", System.Globalization.CultureInfo.InvariantCulture) + ".frame"), 262144, ct);
+            if (bytes.Length != cli.GetProperty("frameBytes").GetInt32() || ClaudeFileCaptureFiles.Digest(bytes) != cli.GetProperty("frameDigest").GetString()) throw Invalid();
+            using var frame = JsonDocument.Parse(ClaudeFileCaptureFiles.Utf8.GetString(bytes)); var value = frame.RootElement;
+            CliJson.RejectDuplicates(value);
+            if (value.GetProperty("type").GetString() != (called ? "assistant" : "user") ||
+                value.GetProperty("session_id").GetString() != observed.NativeSession) throw Invalid();
+            var blocks = value.GetProperty("message").GetProperty("content");
+            if (blocks.ValueKind != JsonValueKind.Array || index >= blocks.GetArrayLength()) throw Invalid();
+            var block = blocks[index];
+            if (block.GetProperty("type").GetString() != (called ? "tool_use" : "tool_result") ||
+                block.GetProperty(called ? "id" : "tool_use_id").GetString() != id ||
+                called && block.GetProperty("name").GetString() != tool ||
+                !called && block.TryGetProperty("is_error", out var error) && error.GetBoolean()) throw Invalid();
+        }
+        foreach (var pair in expected)
+            if (!calls.TryGetValue(pair.Key, out var call) || !returns.TryGetValue(pair.Key, out var returned) ||
+                returned.Receipt.Seq <= call.Receipt.Seq || returned.Event.Payload.GetProperty("Cli").GetProperty("ordinal").GetInt64() <=
+                    call.Event.Payload.GetProperty("Cli").GetProperty("ordinal").GetInt64()) throw Invalid();
+        foreach (var pair in returns)
+            if (!calls.TryGetValue(pair.Key, out var call) ||
+                call.Event.Payload.GetProperty("Cli").GetProperty("toolName").GetString() != pair.Value.Event.Payload.GetProperty("Cli").GetProperty("toolName").GetString() ||
+                pair.Value.Receipt.Seq <= call.Receipt.Seq || pair.Value.Event.Payload.GetProperty("Cli").GetProperty("ordinal").GetInt64() <=
+                    call.Event.Payload.GetProperty("Cli").GetProperty("ordinal").GetInt64()) throw Invalid();
+        if (calls.Values.Count(row => row.Event.Payload.GetProperty("Cli").GetProperty("toolName").GetString() == "EndConversation") > 1) throw Invalid();
+        return (calls.Count, returns.Count);
     }
     private static async Task VerifyFilesAsync(ControlledHandoffFileFixture fixture, StandardCliLaunch launch,
         ClaudeHandoffResult result, IReadOnlyList<RecordedEvent> canonical, CancellationToken ct)
