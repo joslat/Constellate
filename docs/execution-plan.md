@@ -5,39 +5,36 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: reviewed M16 definitions disabled; blocked on actual M15 cost
+## Current state: estimate-approved work resumed; free Relate comparison running
 
-Goal BLOCKED on actual M15 billing reconciliation. Source ce2b780 is integrated and published as b480ad7 after both independent final reviews
-accepted with no required findings. Build0, focused57/23 and full702/250 passed; the exact
-prior678plus24 new identities,100source inputs/copies,133outputs,21own copies, normal profile
-and original waits/drains are verified. The full suite reused the successful focused build.
-The default-off JSON option is confined to schema qualification; canonical task equality,
-raw defaults, permission/recovery/newer-edit protections and human approval remain intact.
-This is local transport/component acceptance, not installed-model compliance.
+The user expressly permits reasonable estimates within the shared5 USD allowance; exact
+billing is not required. M15 remains conservatively accounted at2 USD, with actual cost unknown.
+M16 failed BEFOREnative inference and its unused reservation settles to0. Estimated headroom
+is3 USD. No invoice blockade or extra routine approval applies.
 
-The one approved native M15 attempt closed with ReadProtocol/TaskMismatch at ordinal2.
-The decoded tool argument omitted the known task ID's five-character prefix. Source audit
-found the complete ID sent unchanged; model/CLI/provider origin remains unconfirmed.
-Both failed-evidence reviews agree. Actual provider charge is unknown: the shared US$5
-allowance is quarantined until reconciled. US$2 is a planning hold, not a reported charge.
-No further paid attempt, packet or automatic retry is released.
+M16 original46138/qualifier62736 closed with original wait and both drains complete. Fresh
+Windows Git/symlink/durable prerequisites passed. Initial manifest inspection caught foreign
+inherited ACLs on the owned allowance JSON; both reviewers approved one correction preserving
+bytes/owner/group/parent permissions. I2 passed and one grant was consumed. The later failure
+was the RELATE request-ledger reread, before Released=true, collector creation or Claude start.
+Schema.json is absent by that source path. Exact driver cause is unknown; native metrics and
+fixture cleanup are not reported. Both final failed-evidence reviews accept proof36E695D0.
+M16 is closed and is not retried. This is not a failed paid model call or JSON efficacy result.
 
-Free M16 definitions are complete and accepted by both independent reviews.30 offline
-metadata checks pass; restored allowance path guards are source-reviewed, not runtime-tested.
-All nine originals, final definitions and evidence are saved; all permissions/CostReconciled
-remain FALSE. No actual preparation, modelroot, key lookup, grant or paid execution is released.
-The same cost condition persisted across at least three goal turns; all useful free work in
-this phase is exhausted. Controller is BLOCKED, not paused or complete. The pending input is
-M15's actual USD charge. Reconcile it and rebind a fresh reservation before separately admitting
-any preparation. Never reuse M15 or weaken matching. Production07/qualification08 remain
-behind actual schema06; no new qualification.json has been produced.
+A separate FREE local probe is running as original12022 against one fresh pinned Relate server.
+It compiled with0warnings/errors after bounded ownership/reporting fixes and both source reviews.
+Initial default/liveness/lifetime clients all opened the store and read successfully. After6min
+without probe-initiated calls it compares pooled default, liveness0, lifetime4min and fresh-default
+reads. Empty-data/ordered results cannot alone prove M16's cause. No provider/model call, product
+source/configuration change or whole-solution repeat is part of this comparison.
 
-Original main ba6d225 stays clean; local changes, both failed qualifications, prior failed
-runs and reference repositories remain preserved. Six pending documents were backed up
-before integration; all100canonical inputs match and four known newline-only differences
-were retained. C9 remains5/8 and overall76/91. Human/UI, macOS and release gates are separate.
-Details: [framing acceptance](reviews/2026-11-29-c9-task-json-framing.md) and
-[M15 evidence](reviews/2026-11-29-c9-cost-capped-native-observation.md).
+Framing sourcece2b780/publishedb480ad7 retains accepted57affected/702component evidence and both
+final reviews. Originalmainba6d225, local changes, failed qualifications and prior runs remain
+preserved. C9 stays5/8 and overall76/91. Production07 and clean qualification08 still need actual
+schema06 acceptance. No new qualification.json, human/UI, macOS or release acceptance.
+
+Build work resumed at the user's direction; saved controller last reportedblocked and has no
+agent resume API. That bookkeeping state does not stop the authorized work in this chat.
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 
 Goal ACTIVE. Reviewed source f1bae72 is clean; integrated code 84e1940 is published.

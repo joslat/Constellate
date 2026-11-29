@@ -1,0 +1,55 @@
+{
+  "scenario": "C9 M16 actual schema prerequisite with JSON-framed opaque task",
+  "evidenceClass": "real local preparation and attempted release; native inference not reached",
+  "source": "ce2b7806b57461faeb4fcfc680f8869f2ffa0532",
+  "configuredProvider": "Bitdeer",
+  "configuredModel": "zai-org/GLM-5.3",
+  "reportedModel": null,
+  "expected": {
+    "decodeCanonicalTaskExactlyOnce": true,
+    "nativeSchemaValidated": true,
+    "fourConfinedFileCalls": true,
+    "canonicalIdentityPreserved": true,
+    "noProductionFileWriter": true
+  },
+  "observed": {
+    "nativeWindows": true,
+    "nonElevated": true,
+    "prerequisitesPassed": true,
+    "initialInspection": "failed: allowance-file foreign inherited ACEs",
+    "reviewedI2Correction": "owner-only Access DACL; bytes/owner/group/parent unchanged",
+    "correctiveInspection": "passed",
+    "grantPublishedUtc": "2026-11-29T08:13:00.5232711+00:00",
+    "grantConsumed": true,
+    "released": false,
+    "nativeInferenceInvocationReached": false,
+    "schemaCollectorCreated": false,
+    "schemaJsonPresent": false,
+    "firstFailure": {
+      "stage": "reread-request-ledger",
+      "kind": "driver",
+      "code": "not reported"
+    },
+    "originalRootExec": 46138,
+    "originalQualifierPid": 62736,
+    "originalBirthUtc": "2026-11-29T08:06:23.3441006Z",
+    "originalTerminalUtc": "2026-11-29T08:13:04.5257725Z",
+    "originalWaitAndDrainsComplete": true,
+    "fixtureCleanup": "unconfirmed",
+    "nativeCounts": "not reported",
+    "privateCapture": "not-eligible/not-attempted",
+    "analyzerRun": false
+  },
+  "budget": {
+    "basis": "user-approved estimates",
+    "M15PlanningUsd": 2,
+    "M16PlanningSettlementUsd": 0,
+    "actualProviderChargeUsd": null,
+    "invoiceRequired": false
+  },
+  "visualArtifacts": [],
+  "visualStatus": "not run: current goal excludes GUI/computer use",
+  "terminalProofSHA256": "36E695D0A8BCD775179AE233EC2A2F7ADAEB40ACAD3868520CA5D8676594C053",
+  "qualificationJsonProduced": false,
+  "actualSchemaGatePassed": false
+}

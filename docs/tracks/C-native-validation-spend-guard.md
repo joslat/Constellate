@@ -85,3 +85,26 @@ The five-file composite includes the separately reviewed two-file Git diagnostic
 shared). Both final reviews accept sourcecc954a9/integration5c67ef4 with current678/243passes.
 Earlier86cost-focused and9diagnostic reproductions pass. Original660/18causes remainunknown;
 there is no provider-hard-cap, installed-enforcement or native/full-qualification claim.
+
+## Current authority: user-approved estimates, 29 November 2026
+
+The user clarified: "why are we blocked again? I already approved useful runs under $5.
+Can you estimate the cost and keep going within that limit?"
+This supersedes this document's earlier provider-invoice/quarantine prerequisite. Continue
+useful bounded attempts using clearly labelled reasonable estimates within the same shared
+US$5 allowance. Do not wait for an exact M15 invoice and do not label an estimate reconciled.
+
+At undiscounted input1.40/output4.40 USD per million tokens, the explicit nominal scenario of
+8requests each131072input/8192output costs1.7563648 USD. It is a planning scenario, not proof
+of request count or a provider hard cap. Account conservatively for M15 at2 USD and reserve
+2 USD for the useful JSON-framed M16 attempt: aggregate4 USD leaves1 USD uncommitted.
+Actual provider charges remain null/not reported. Preserve the native0.25 estimated cap,
+8turns,8192output/131072assumed context and120s/180s owner/outer limits. No automatic retries
+or model/account changes follow. Future runs require useful new evidence and enough estimated
+headroom; never silently increase the user's5 USD total.
+
+Operational admission now checks explicit estimate approval, labelled estimate basis,
+M15 planning debit, exact fresh M16 reservation and consistent aggregate accounting below5.
+CostReconciled staysfalse until actual billing is known. Keep file/path protections and all
+canonical identity, privacy, approval, permission, recovery and newer-edit protections intact.
+The schema/production/clean-qualification gates remain actual evidence requirements.

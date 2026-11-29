@@ -150,3 +150,35 @@ for freshM15 BEFOREpreparation; paidcallsremain0. AllowancerecordSHA256
 A bounded agent is authoring only fresh scripts/spec/falseadmissions from acceptedM14logic
 with new99source/133module pins and exactCostControls inspection. Actualmodelroot/probes/
 process/model/grant/analyzerentry are not started. Root owns all executions and release.
+
+## User correction: resume using reasonable estimates
+
+29 November 2026, Europe/Madrid. User expressly authorizes estimate-based continuation under
+the existing shared5 USD ceiling. Root acknowledges the prior unknown-invoice blockade was
+an overly conservative interpretation, not a missing user approval. Exact billing is no longer
+a prerequisite. Existing unknown actuals remain unknown; no invented invoice is recorded.
+
+The old BE648069 allowance is preserved before amendment. Version2 ledger7EAE9B90E921CA6D2EDA95363224BF91FF30C22F4E6C9DE48DE70D81C52AEBC8 uses
+BudgetBasis=user-approved-estimate-v1, M15 planning debit2, M16 reservation2 and remaining1.
+The nominal8-request/full-context/full-output scenario is1.7563648 USD at full list rates;
+the per-run2 allowance is an estimate with headroom, not a guaranteed provider clamp.
+Actual M15 cost remainsnull and CostReconciled=false. No new model had started at amendment.
+Root is amending only the M16 operational budget checks, with bounded offline checks and two
+independent reviews, then proceeding to actual fresh preparation/inspection/release. The
+previous blocked audits are historical and cannot be reused to demand the same invoice.
+## M16 unused reservation settled; free store comparison
+
+M16 original46138 closed1 before native inference. StatusReleasedfalse/Outcomenull and pinned
+source order prove the failed reread-request-ledger precedes collector/native-owner creation.
+Both failed-evidence reviews accept terminal proof36E695D0; final reviewsEE2D684790B44D702332C541BBE0007EAB3309C56EF99B6A8CD9321B9DE66F3A.
+The old7EAE allowance bytes are frozen/preserved. Root settled only the M16 PLANNING reservation
+to0, preserving owner-only DACL on the exact existing file. Current ledger
+10FC43EA8EED5BACA7CBEBD7D3AA9DA60BDB595C99C59CAF260A49E3F26B56D4 records M15estimate2,
+M16planning0, one observed model attempt since original approval, and estimated remaining3.
+Provider invoice fields remainnull; this is positive pre-model settlement, not billing data.
+
+The real no-model idle probe uses existing assemblies and a fresh local store. Root build0,
+0warnings/errors. Sourcecleanup/reporting findings were fixed before execution and both source
+reviews accepted. Actual original12022 has started: server and all three initial clients/reads
+succeeded. It will compare after6min and retain safe type/code/process facts. No inference budget
+is used. No M16 retry, source fix or stale-connection cause is implied by preparation alone.

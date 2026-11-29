@@ -1,12 +1,12 @@
 # Schema-only JSON task framing: local acceptance
 
-Current status: ACCEPTED locally by both independent reviews. Source ce2b7806b57461faeb4fcfc680f8869f2ffa0532
-is integrated as b480ad7c8e69a65e741c322bba8d77837807a0d0. Build0, focused57/57 and full702/702
-passed. This is a default-off schema experiment, not evidence of installed-model compliance.
-Further paid attempts remain held because the M15 charge is unknown. The chronological
-preparation/RED records below are retained, including the two test-fixture corrections.
-
-
+Current state: the user resumed estimate-based validation; an exact invoice is not required.
+Source ce2b780/published b480ad7 remains locally accepted:57affected/702component and both reviews.
+M16 passed actual preparation/inspection after one reviewed allowance-file ACL correction, but
+failed the Relate request-ledger reread after grant consumption and BEFORE native inference.
+No M16 model call occurred; actual schema/production/qualification gates remain open.
+A free real-Relate idle comparison is being prepared to investigate the local driver failure.
+The original failures and chronological records below remain preserved.
 29 November 2026. Both scope reviews accept the bounded five-file, default-off experiment.
 M15's prefix omission is observed, but no source stripping was identified and upstream origin
 remains unconfirmed. This is an input-clarity experiment, not a confirmed fix. Paid/native
@@ -234,3 +234,90 @@ The pending text question asks only for the billed amount, never a key. Goal con
 returned BLOCKED on29November; full delivery objective is unchanged and is not complete/paused.
 C9 stays5/8 and overall76/91. Original source, both failed qualifications and prior runs remain
 preserved. Resume from the saved definitions only after the external cost condition changes.
+## User resumes estimate-based work; actual M16 grant published
+
+The later user direction supersedes the invoice prerequisite and prior blocked audits. Root
+acknowledges that blockade was overly conservative. Full-list pricing supports a nominal
+8-request scenario1.7563648 USD; planning2 for M15 plus2 reserved for M16 totals4 and leaves1.
+Actual charges remain unknown; ledger7EAE9B90 uses explicit user-approved-estimate-v1 and
+CostReconciled=false.18 changed budget checks pass (BE1573D8),12 unchanged TaskInput checks
+are reused, and both estimate-policy reviews accept. A stale quarantine receipt literal was
+corrected; source/product code remains unchanged at ce2b780 with accepted57/702 evidence.
+
+Root admitted actual preparation (admission2AF3760A); original46138 retains qualifier62736,
+born08:06:23.3441006Z. Fresh non-elevated NoProfile Git/symlink/durable checks passed.
+The first actual inspector failed on the allowance file's inherited foreign ACLs, before any
+model release. Packet/fixture ACLs were private; ledger had2foreign inherited rules. Failure
+DA17E6CC and original owner/group/descriptor metadata are preserved.
+
+Both reviewers accepted one explicit changed-ACL correction M16-I2. Root held the exact file
+read/share-read with ChangePermissions rights, checked its7EAE bytes/owner, modified only the
+Access DACL to protected owner FullControl, and verified unchanged bytes/owner/group and parent
+ACL. No file-data write access or owner/group/SACL change was requested. CorrectionAC2E6D79.
+One corrective inspector invocation passed; first failure remains failed. I2 terminal0DAE1D7F,
+actual receiptA5952CA6 binds manifestC6407507D35544737717173AEDB0FA08DF54D97EC690A7D4071C92AE1FEB3ABB,
+100source/133modules, exact cost controls and seven JSON TaskInput facts. NativeModel not yet
+released at that inspection; no guard was weakened and no source test repeat was needed.
+
+Root then published one exact two-field model grant: private create-new pending, durable flush,
+close, hash CLOSED pending, no-overwrite atomic move. Root will perform no read/stat/hash/
+enumeration of the grant or model root until original46138 and both drains are terminal.
+Actual result is pending; no schema/production/qualification/UI acceptance is claimed.
+The five original operational-policy/allowance snapshots were frozen before preparation.
+## M16 terminal: local Relate failure before inference
+
+Original46138 terminated1. Qualifier62736 (born08:06:23.3441006Z) closed08:13:04.5257725Z with
+its original wait and both drains complete. Grant was consumed, but status38BE6C95827C5DCEF4F6885448E60C0590A44523F6178605070C9A7DAA222C43 reports
+Released=false, Outcome=null and FirstFailure={Stage:reread-request-ledger,Kind:driver}.
+No schema.json exists because the collector/native owner are constructed only after that read.
+This establishes that the native inference invocation path was not reached. Model identity,
+stream/call/hook/native closure, sentinel/domain counts and fixture cleanup remain unreported;
+do not turn null/-1/default values into successes or zero observations. Private capture was
+ineligible and the analyzer was not run. The exact driver cause remains unconfirmed.
+
+Root terminal proof36E695D0A8BCD775179AE233EC2A2F7ADAEB40ACAD3868520CA5D8676594C053 verifies
+100current/canonical source copies,133outputs,21own copies,17actual prerequisite receipts,
+final component reviews, five frozen original policies/allowance, inspected manifest and
+closed-pending-matched grant. The five copies were frozen BEFOREpreparation at
+D:/cq/c16/e/task-json-wire/m16-frozen-operational-records/record-pins.json, not inside the case.
+M16 remains closed. A later attempt needs a separately reviewed fresh operation.
+
+One postterminal read tried schema.json before checking its presence. It was absent by the
+pre-model source path, and the shell continued: its null-to-array counts of1 are invalid
+metadata and are not used in any evidence, status or gate. All native counts are not reported.
+
+A free local real-Relate probe is being authored to compare default pooled reads, liveness
+checks, a short connection lifetime and a fresh client after the same6-minute idle. The pinned
+server store checkpoint timestamps line up with five minutes after startup; that is only a
+correlation, not an established cause. Production source/configuration is unchanged. The
+probe will capture bounded exception type/code and owned process state, never raw messages,
+auth values, environment or server output. No inference request is needed for that comparison.
+## Free real-store idle comparison started
+
+Both M16 failed-evidence reviews accept: final recordEE2D6847, unused planning settlement0,
+provider actualsnull, M15estimated2 and remaining3. Exact driver cause remains unconfirmed.
+
+The new private diagnostic ProgramFE1C3818584A55DC2BC45C9CD8197B08F3DAC4523FABC0923A2CFEB76F830EC8
+and projectA75AE450 were independently reviewed. Root preserved the first unexecuted source/build,
+fixed successful-Start ownership, best-effort reporting, guaranteed-first owned-server cleanup,
+individual original waits/drains, truthful persistence failure and nullable unmeasured times.
+Both source reviews accepted; no test framework or product/configuration change was added.
+Root local restore/build succeeded with0warnings/errors; rebuilt assembly
+5A45FA5907D5749404AE53DDF8FE5270CDB9D24DB87E8003CA6ED5FE47CD1D28 uses four existing DLLs.
+One initial admission-writing command refused assignment to reserved PowerShell $false before
+any mutation; corrected local variable then bound true admissionC1CD2723 with false version kept.
+
+Root executed the single free comparison as original12022:
+
+```powershell
+dotnet D:\cq\c16\e\relate-idle-probe\bin\Release\net10.0\RelateIdleProbe.dll --admission D:\cq\c16\e\relate-idle-probe\probe-admission.json
+```
+
+The fresh server started; default/liveness/lifetime clients opened and initial real store reads
+all succeeded. It is awaiting6min with no probe-initiated calls; internal driver/backend activity
+is unobserved. After that, compare default/liveness0/lifetime4min/fresh-default on the same empty
+bootstrap. This is an ordered limited diagnostic, not full M16-data reproduction or a proved
+cause/fix. Per-call cancellation is cooperative; no hard completion bound is claimed. Raw server
+streams drain to Stream.Null; only bounded type/code/stage/process metadata is retained. No API
+key/model request or product source build is involved. Original handle12022 must be retained;
+observation timeouts do not authorize restart. Actual result and closure reviews are pending.
