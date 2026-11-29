@@ -198,3 +198,23 @@ estimate4.59/5,0.41available, no new run reserved. One same-task root-hook check
 6turns/21589total inputs and unchanged tiny task/tool data. Root hooks print no model context. These
 remain planning assumptions, not request/usage bounds or provider caps. No extra spending approval
 is needed for a useful run within the already approved estimate allowance; no run has started yet.
+## Native qualifier preparation and storage cleanup
+
+The inactive reviewed Host build area is cleaned after source/evidence preservation:24owned bin/obj
+directories,3.35GiB recovered, D free7.22GiB. Host source remains clean7c916b7; the active C build area
+and all evidence/reference/original runs remain. Record: root-hooks/generated-output-cleanup.json.
+
+The existing production qualifier gets one additive terminal --observe-root-hooks mode, implying
+tools/private raw selection; no new program. Its tests-first optional argument is inert for the RED.
+
+```powershell
+pwsh -NoProfile -File D:\cq\as1\e\root-hooks\Invoke-RecorderChecks.ps1 -Label red-05 -Filter 'FullyQualifiedName~Constellate.Recorder.Hooks.Tests.ClaudeFileSchemaTests.Production07RootHookRecording'
+# 3cases:1control passed/2expectedmissing-feature failures,0skipped/build0warnings/errors
+```
+
+TRX3C7A376F18F94D013E307F01F0A88191607B43AE6A237C4DE4D6A1CD0ADB2057.
+All526source/133outputs stable; original wait/drains closed. Only two qualifier/test files are changed;
+production core remains accepted and unchanged. Root releases the minimal implementation after this
+observed RED, then focused checks and the same two independent final-readiness reviews precede any
+native model release. No additional paid run is reserved or started. Actual native Root acceptance
+remains open; the existing5USD estimate approval is sufficient for a defensible0.40run after readiness.
