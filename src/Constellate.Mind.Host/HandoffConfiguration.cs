@@ -8,6 +8,7 @@ public sealed class HandoffConfiguration(string checkout, string taskId, string 
 {
     /// <summary>Trusted owner opt-in only; recipient registrations remain least-authority.</summary>
     public bool AllowFileObservations { get; init; }
+    public bool AllowToolObservations { get; init; }
     public string Checkout { get; } = checkout;
     public string TaskId { get; } = taskId;
     public string Goal { get; } = goal;

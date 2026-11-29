@@ -39,6 +39,11 @@ public sealed class HandoffService : IAsyncDisposable
     private readonly List<Task> operations = [];
     private readonly Dictionary<string, Packet> issuedPackets = new(StringComparer.Ordinal);
     private readonly Dictionary<string, FileIntent> fileIntents = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ToolIntent> toolIntents = new(StringComparer.Ordinal);
+    private sealed record ToolIntent(SceneEvent Event, string Canonical)
+    {
+        public RecordedEvent? Receipt { get; set; }
+    }
     private sealed class FileIntent(SceneEvent observed, string canonical, string artifactId, string path)
     {
         public SceneEvent Event { get; } = observed;
@@ -191,6 +196,46 @@ public sealed class HandoffService : IAsyncDisposable
         }, ct);
     }
 
+    /// <summary>Trusted owner raw tool observations; recipient transport authority is unchanged.</summary>
+    public Task<RecordedEvent> ObserveToolAsync(HandoffAttempt attempt, SceneEvent observed, CancellationToken ct = default)
+    {
+        lock (sync) Publish(ct);
+        if (!configuration.AllowToolObservations) throw Forbidden();
+        SceneEventValidation.ValidateEnvelope(observed);
+        if (observed.Seq != 0 || observed.At == default || observed.Kind is not (SceneKind.ToolCalled or SceneKind.ToolReturned) ||
+            observed.How != Observed.Observed || observed.Workspace != workspace || observed.Session != recipient.Session ||
+            observed.Harness != recipient.Harness || observed.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal))
+            throw Forbidden();
+        if (SceneEventValidation.ValidatePayload(observed) || !observed.Payload.TryGetProperty("Cli", out var cli)) throw Forbidden();
+        if (!cli.TryGetProperty("toolCallId", out var call) || call.ValueKind != JsonValueKind.String ||
+            !cli.TryGetProperty("toolName", out var tool) || tool.ValueKind != JsonValueKind.String ||
+            !cli.TryGetProperty("blockIndex", out var block) || !block.TryGetInt32(out var index) || index < 0 ||
+            cli.TryGetProperty("parentToolUseId", out var parent) && parent.ValueKind != JsonValueKind.Null ||
+            cli.GetProperty("type").GetString() != (observed.Kind == SceneKind.ToolCalled ? "assistant" : "user")) throw Forbidden();
+        var captured = observed with { Payload = observed.Payload.Clone() };
+        var canonical = SceneEventJson.CanonicalContent(captured, Observed.Observed);
+        return Run(async token =>
+        {
+            RequireCurrent(attempt);
+            if (authorization is null || !admitted || !started) throw Forbidden();
+            if (toolIntents.TryGetValue(captured.SourceId, out var intent))
+            {
+                if (!intent.Event.At.EqualsExact(captured.At) || intent.Canonical != canonical)
+                    throw Conflict("The admitted tool observation is immutable.");
+                if (intent.Receipt is not null) return intent.Receipt;
+            }
+            else
+            {
+                // The existing 512-call limit permits at most 1024 literal call/return observations.
+                if (endedEvent is not null || toolIntents.Count >= 1024) throw Forbidden();
+                intent = new(captured, canonical);
+                lock (sync) { Publish(token); toolIntents.Add(captured.SourceId, intent); }
+            }
+            var saved = await RecordAsync(intent.Event, EventCapabilities.None, token, ProjectionDisposition.RawOnly).ConfigureAwait(false);
+            lock (sync) { Publish(token); intent.Receipt = saved; }
+            return saved;
+        }, ct);
+    }
     private static StringComparer FilePathComparer => OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
     private static bool SameFilePath(string left, string right) => FilePathComparer.Equals(left, right);
     private string ValidateFileObservation(SceneEvent observed)
@@ -291,11 +336,11 @@ public sealed class HandoffService : IAsyncDisposable
             kind, Observed.Observed, JsonSerializer.SerializeToElement(payload));
         SceneEventValidation.ValidatePayload(observed); return observed;
     }
-    private async Task<RecordedEvent> RecordAsync(SceneEvent observed, EventCapabilities capability, CancellationToken ct)
+    private async Task<RecordedEvent> RecordAsync(SceneEvent observed, EventCapabilities capability, CancellationToken ct, ProjectionDisposition projection = ProjectionDisposition.Applied)
     {
         var saved = await store.RecordAsync(observed, new(workspace, observed.Session, observed.Harness, Owner, Observed.Observed,
             capability | EventCapabilities.HostIdentity), ct).ConfigureAwait(false);
-        if (saved.Metadata.Projection != ProjectionDisposition.Applied || saved.Metadata.Export != ExportStatus.NotApplicable ||
+        if (saved.Metadata.Projection != projection || saved.Metadata.Export != ExportStatus.NotApplicable ||
             string.IsNullOrWhiteSpace(saved.Receipt.Id) || saved.Receipt.Id.Length > ContractLimits.MaxIdentifierLength ||
             saved.Receipt.Workspace != workspace || saved.Receipt.SourceId != observed.SourceId || saved.Receipt.Seq != saved.Event.Seq ||
             saved.Event.Seq <= 0 || saved.Event.SourceId != observed.SourceId || !saved.Event.At.EqualsExact(observed.At) ||
