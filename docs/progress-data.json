@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "969bccbb3834d3d8a89909483dd3e36fd4db4bdbb4527ae614e3f9e217c64c1b",
-  "updatedAt": "2026-11-28T22:57:01.4661320+00:00",
+  "sourceFingerprint": "24fd30fe237c772e5875fda63c89196e4ab1317f48c8d6e7d3aab8b4f3db3417",
+  "updatedAt": "2026-11-29T02:14:09.5896790+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Delivery blocked: explicit approval needed for a fresh model run",
-  "summary": "The delivery goal is blocked pending specific model-run approval. C9 remains 5/8 and overall progress is 76/91. M14 closed before model start; its evidence and both reviews are preserved. Reviewed source still passes 37 focused and 664 component checks. No replacement is prepared. Gates 07/08 depend on real-harness acceptance, GUI work remains stopped, and no Mac runner is available.",
+  "headline": "Reviewed spending guard accepted and integrated; fresh native packet next",
+  "summary": "Both final reviews accept sourcecc954a9/integration5c67ef4 after678/678component cases,86cost-focused and9diagnostic reproductions. All99canonical inputs and preserved docs verified. Original660/18causesremainunknown; exception-report branches unexercised. Publishingrevieweddevelopment next, then freshcappednativepacket. Paid0; C9 5/8,76/91.",
   "goal": {
-    "status": "blocked",
-    "controllerStatus": "blocked",
+    "status": "active",
+    "controllerStatus": "active",
     "text": "Deliver tracks A-H autonomously; qualify standard-model CLIs, complete the first live story on Claude Code, preserve full reviews and delivery evidence.",
     "rules": "execution-rules.md",
     "authority": "build-authority.md"
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Await explicit approval for one fresh reviewed model attempt",
-      "reason": "The same automatic-review missing-consent blocker persisted across three goal turns. Goal status is now blocked, with the full objective unchanged. The fresh approval request is pending; no model, replacement preparation or dependent gate can proceed without the required authorization."
+      "title": "Publish reviewed increment, then prepare a fresh capped native observation",
+      "reason": "Source/current678component accepted with both reviews. Preserve originalfailedruns and main; bind new source/modules, shared allowance, explicitcostcontrols and actualmanifest before model release."
     },
     {
       "task": "B7",
@@ -6014,7 +6014,7 @@
   "activeWork": {
     "scope": "C9 · Live owned file versions",
     "title": "Close the owned-file package through explicit gates",
-    "summary": "The delivery goal is blocked pending specific model-run approval. C9 remains 5/8 and overall progress is 76/91. M14 closed before model start; its evidence and both reviews are preserved. Reviewed source still passes 37 focused and 664 component checks. No replacement is prepared. Gates 07/08 depend on real-harness acceptance, GUI work remains stopped, and no Mac runner is available.",
+    "summary": "Both final reviews accept sourcecc954a9/integration5c67ef4 after678/678component cases,86cost-focused and9diagnostic reproductions. All99canonical inputs and preserved docs verified. Original660/18causesremainunknown; exception-report branches unexercised. Publishingrevieweddevelopment next, then freshcappednativepacket. Paid0; C9 5/8,76/91.",
     "steps": [
       {
         "id": "scope",
@@ -6038,19 +6038,19 @@
         "id": "diagnostic",
         "title": "Verify the safe schema diagnostic",
         "status": "done",
-        "detail": "Streaming and lifecycle checkpoints retained. Latest optional private diagnostic passes37affected/664full component checks with both final source/evidence reviews. First-value capture, permission/newer-edit preservation and truthful publication disposition verified; no actual native acceptance."
+        "detail": "Current controlled Hooks678/243 and both final reviews accepted; fixed spending opt-in and safe Git diagnostics preserve authority/lifetimes. Original660/18and REDs retained; diagnosticexceptionbranches unexercised, actual native acceptance pending."
       },
       {
         "id": "checkpoint",
         "title": "Commit and push the reviewed checkpoint",
         "status": "done",
-        "detail": "Reviewed source f1bae72 is committed cleanly, integrated and published as 84e1940. All four changed code files and 98 canonical inputs match. Five pending documents were backed up; four unrelated newline differences remain intact. Original main ba6d225 is preserved."
+        "detail": "Sourcecc954a9committed/integrated5c67ef4; all99canonical inputs match and7pendingdocs backed up/preserved. Four known newline-only differences intact. Reviewed development publication next; originalmainba6d225untouched."
       },
       {
         "id": "installed-schema",
         "title": "Observe the real installed harness schema",
-        "status": "blocked",
-        "detail": "M13 remains the last actual model failure. M14 did not reach model start: automatic approval review withheld the grant, then the original10minute preparation wait expired. Source/binary integrity and process closure verified. No further run is authorized."
+        "status": "active",
+        "detail": "Useful fresh capped model attempts approved within sharedUS$5; no newpaidcall. Currentguard/diagnostic sourceand678component accepted. Prepare fresh actualmanifest packet after publication; M14closed/M13causeunknown. Reserve beforeattempt; unknowncost quarantines remainingallowance."
       },
       {
         "id": "production-native",
@@ -6066,6 +6066,11 @@
       }
     ],
     "evidence": [
+      {
+        "label": "Paid validation safeguard",
+        "value": "86 +9 +678 passed · both reviews accepted · paid0",
+        "detail": "Acceptedfive-file fixedopt-in and Gitlocalization sourcecc954a9/integration5c67ef4. Quarantineallremainingallowance on unknownpaidcost. Clientestimate/assumedcontext do notprove providerbillingcap; real enforcementunverified."
+      },
       {
         "label": "Private mismatch diagnostic",
         "value": "37 focused · 664 component · both reviews accepted",
@@ -6083,8 +6088,8 @@
       },
       {
         "label": "Current full component",
-        "value": "664/664 passed · 236 methods",
-        "detail": "Original run 63414 completed successfully with normal settings, no filter, build or restore. Both final reviews accepted the exact case set and retained evidence. Source f1bae72 is clean; integrated code 84e1940 is published. Clean release, native and platform acceptance remain open."
+        "value": "678/678 passed · 243 methods · both reviews accepted",
+        "detail": "Original46965exit0, same normal profile, no filter/build/restore, exact133outputs fromnew9-casebuild; all99inputs/21copies/currentcaseunion verified. Original660/18remainsunexplained/preserved; no newnative/qualification."
       },
       {
         "label": "Release error localization",
@@ -6148,6 +6153,14 @@
       }
     ],
     "links": [
+      {
+        "label": "Current spending approval and verification",
+        "href": "reviews/2026-11-29-native-spend-approval.md"
+      },
+      {
+        "label": "Bounded spending guard and allowance rule",
+        "href": "tracks/C-native-validation-spend-guard.md"
+      },
       {
         "label": "Proposed bounded native observation",
         "href": "tracks/C-private-field-native-observation.md"

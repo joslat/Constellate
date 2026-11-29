@@ -80,3 +80,21 @@ service: equivalent local/native verification is valid, with honest source/OS sc
 failures. Required platform execution, actual human approval and fixed dates remain in force.
 See the [bounded implementation brief](tracks/C-standard-cli-qualification.md) and
 [review record](reviews/2026-11-17-standard-cli-replan.md).
+
+## Model validation approval and spending limit (29 November)
+
+The user explicitly approved the pending attempt and useful subsequent attempts:
+
+> attempt approved and al the others - if not too expensive (<5USD) and it makes full sense.
+
+This supplies trusted approval for useful real-harness/model validation without repeated routine
+permission prompts. Root conservatively applies a shared total ceiling of US$5 to the remaining
+paid validation, including retries, until the user changes that limit. Reuse the configured
+Bitdeer/GLM BYOK route; no account/credit fallback. Keep per-attempt source/evidence reviews,
+actual private-manifest inspection, independent model release, truthful outcomes and all security/
+human-composer requirements. Prior closed packets stay closed. Each paid action needs a useful
+question and a bounded cost allocation; no unchanged retry solely to seek green evidence.
+
+The goal controller is active after the user's explicit resume. Record measured provider cost
+when available, distinguish estimates/reservations, and retain a conservative reservation for
+unknown usage. Do not represent a CLI client estimate as a provider-enforced billing guarantee.

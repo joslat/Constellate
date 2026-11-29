@@ -2176,7 +2176,7 @@ Root proposes one separately reviewed preparation/model packet using the same ro
 with explicit private-field opt-in and no relaxed native gate. M13 remains stopped. Any new packet
 failure, including pre-model, exhausts that packet. No preparation/model action is authorized yet.
 [Concrete proposal and decision rules](tracks/C-private-field-native-observation.md).
-## Current native blocker: M14 expired without model release
+## Historical consent blocker: M14 expired without model release
 
 Actual M14 inputs passed inspection; automatic approval review rejected publishing the grant
 before execution for missing specific trusted user approval. The original10minute wait expired:
@@ -2185,10 +2185,30 @@ reviews accept. Packet closed; old approval question expired; no restart or M15 
 A fresh one-attempt model approval request is pending. No model/privatecapture/newqualification
 ran; M13 causeunknown,06/07/08open, C9 5/8,overall76/91. Preserve accepted37/664 and all originals.
 [Verified outcome and blocker](reviews/2026-11-28-c9-private-field-observation.md).
-## Goal controller: blocked pending explicit model approval
+## Historical goal-controller consent block (resolved 29 November)
 
 After the same missing-consent blocker recurred across three consecutive goal turns and all
 safe closure/review/publication work was completed, update_goal returnedblocked. The full
 objective remains unchanged and incomplete. Source37/664 remains accepted; M14closedwithoutmodel,
 no replacement prepared,06blocked/07-08dependent. Await the pending fresh one-attempt approval.
 See the operational review for exact evidence and automatic approval review's rejection reason.
+## Current resume: spending guard before fresh native validation (29 November)
+
+The user approved the fresh and useful subsequent paid attempts belowUS; get_goal confirms
+active. This supersedes the historical consent blocker above. M14 stays closed and preserved.
+Root applies a sharedUS; no paid calls since approval. Both scope reviews accept a
+four-file, default-off trusted spending guard. Unknown actual usage quarantines the remaining
+allowance before another paid attempt. Implementation starts tests first; authored checks do not
+prove provider billing or native enforcement. Gate06 remains open,07-08dependent, C9 5/8,76/91.
+See [bounded scope](tracks/C-native-validation-spend-guard.md) and
+[authority/evidence](reviews/2026-11-29-native-spend-approval.md).
+
+## Current accepted increment: spending guard and Git localization (29 November)
+
+Sourcecc954a9 integrated5c67ef4 after both final source/component reviews accepted. Current
+Hooks678/243passed, exactprior664plus14new;86cost-focused and9changed-diagnostic cases pass.
+Original660/18failedfull is preserved, its causes remainunknown, and exceptional Git metadata
+was not exercised. No deadline/permission/recovery/newer-edit change or originalmain mutation.
+Source/build provenance and integration mapping are in the current spending review. Publish
+reviewed development state, then prepare one fresh actualmanifest-bound cost-capped observation
+under the sharedUS. No new model call/qualification yet;06open,07-08dependent,5/8,76/91.
