@@ -30,9 +30,7 @@ Contracts, Store, default byte fixtures, root README, global configuration and r
 unchanged. If a production source edit is actually needed, return its bounded proposal first.
 
 Thread one default-false choice through existing qualifier/fixture/collector/authored-child seams,
-using one fixed tuple/goal generator, not a new abstraction layer. The same selected tuple must be
-available to later real production07, whose actual ClaudeHandoffRun/capture/ObserveFileAsync must
-remain the writer. Do not reuse ReportedFirstWrite: that is a deliberate negative reporting seam
+using one fixed tuple/goal generator, not a new abstraction layer. The same selected value tuple must be available to later real production07, whose actual ClaudeHandoffRun/capture/ObserveFileAsync remains the writer. Schema06 uses four calls including the outside denial; production07 positive completion uses only the three in-bounds calls. Bind distinct operation-plan IDs and exact goals. Production RequireFilePath must continue rejecting outside starts; verify that separately as an expected negative outcome, never as Completed. Do not reuse ReportedFirstWrite: that is a deliberate negative reporting seam
 and does not change actual file bytes. Choose a clear explicit local CLI opt-in, reject malformed
 or misplaced opt-ins before credential access or preparation, and keep prior defaults identical.
 Bind a fixed scenario ID and value digest in the prepared manifest; preserve root-specific Goal
@@ -44,8 +42,7 @@ Author meaningful tests first; Root observes baseline RED before implementation.
 default behavior, pre-credential argument refusal, generated/bootstrap/captured goal and selected
 expected-value agreement, strict rejection of changed bytes/quotes/backslashes/newlines/wrong Edit
 fields in both scenarios. Actual controlled schema composition must retain outside denial, EOF
-and zero FileWritten authority; controlled production composition with the same ASCII tuple must
-publish exactly three versions/lineage and reopened Host/Relate receipts. Label controlled/authored
+and zero FileWritten authority; controlled production composition with the same ASCII tuple must genuinely complete three in-bounds operations, publish exactly three versions/lineage and reopened Host/Relate receipts. A separate production outside-path negative check must remain refused. Label controlled/authored
 runs honestly. Existing Unicode/newline, recovery and newer-edit protections must keep passing.
 
 Root owns builds, tests, worktrees, Git, probes and all native/model decisions. Run affected/full
@@ -61,3 +58,5 @@ add no provider inference cost. Any future fresh native attempt needs a defensib
 within that remainder, actual Windows prerequisites/manifest inspection and a separate one-shot
 grant. No paid run is authorized by this source-only implementation brief. C9 remains 5/8;
 overall 76/91; UI/platform/full qualification acceptance is unrun.
+
+Boundary clarification: source review found ClaudeHandoffProtocol.Start rejects outside-checkout Write/Edit paths before any tool result. A four-call production run cannot honestly be Completed. This amendment changes only the planned test operation split: schema four including denial; production positive three plus separate expected-negative security control. Existing production authority remains unchanged; no model action follows from this clarification.

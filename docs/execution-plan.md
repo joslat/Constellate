@@ -43,8 +43,15 @@ package, affected/full checks and two final reviews before any useful paid decis
 
 Originalmainba6d225, local changes and all failed qualifications/runs remain preserved. C9 stays
 5/8 and overall76/91. No new qualification.json, UI/screenshots, human, macOS or release acceptance.
-Build work is active at the user's direction; last saved controllerblocked is bookkeeping only.
+Build work and the goal controller are ACTIVE, explicitly resumed by the user on29 November.
 
+Current checkpoint: AS1 genuine RED36 (27controls pass/9expected failures) is preserved. The small
+fixture implementation passed focused36/36; one full affected Hooks run is active on those same
+binaries without rebuild (expected738). Correctness/design reviewers assess the same diff and
+combined result concurrently. The user's lean principles are now standing in AGENTS.md and
+execution-rules#lean-delivery. Reuse accepted launch safeguards, keep one consolidated native
+binding/result, batch progress at meaningful checkpoints, and retain the $1 planning remainder.
+No new provider call or production07 native preparation is part of this local verification.
 [Accepted Store fix](reviews/2026-11-29-relate-idle-liveness.md) ·
 [M17 failed evidence](reviews/2026-11-29-c9-m17.md) ·
 [Bounded ASCII scenario](tracks/C-native-ascii-wiring.md)

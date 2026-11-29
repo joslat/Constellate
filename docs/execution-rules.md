@@ -114,18 +114,38 @@ A review is complete when findings have evidence-backed dispositions. A claim of
 without findings or an explicit scope and no-findings result is insufficient. If an independent
 review cannot run, record the missing review and continue other eligible work; do not claim it ran.
 
-### Proportionate coordination
+### Lean delivery
 
-After the18 November pace review, batch each increment around one meaningful behavior change.
-Keep the two independent correctness/design reviews and evidence-backed finding closure.
-Combine final verification evidence into those reviews; do not add separate reviewer approval
-rounds for unchanged runners, declared hash substitutions or routine documentation updates.
-The coordinator checks those mechanically. Reuse accepted component evidence when source and
-behavior are unchanged. Repeat checks only for changed code, failures or concrete unresolved
-concerns. Maintain progress after material changes, but batch Git documentation commits with
-the increment instead of committing every partial observation. This preserves the gates while
-reducing coordination overhead; it does not waive required tests or truthful limitations.
+On 29 November the user explicitly directed leaner processes, tests, development and validation,
+and continual reassessment for over-engineering. This strengthens the pragmatic architecture
+rule and supersedes unnecessarily elaborate coordination practices.
 
+- Choose the smallest change that delivers the required observable behavior. Before adding a
+  layer, option, framework, artifact or process step, establish why existing code or evidence
+  cannot do the job. Prefer removing complexity over generalizing a one-off need.
+- Test outcomes and credible failure modes, not implementation structure. Use the smallest
+  meaningful checks for the risk. Reversible, low-impact edits do not need new tests by default.
+  Do not make model prose or exact formatting compliance stand in for protocol correctness;
+  distinguish task-data fidelity from wiring and preserve counterexamples.
+- Run affected checks once, reuse accepted unchanged evidence, and expand only for a concrete
+  failure, changed dependency or required acceptance gate. A full component or solution run
+  must answer an actual regression question. Keep full qualification at its recorded gate.
+- Keep independent correctness and design reviews, running them concurrently on the same final
+  diff and combined verification record. Re-review changed findings; do not create extra rounds
+  for unchanged launchers, mechanical hash/path bindings or routine documentation.
+- Reuse accepted launch and verification machinery. Prefer one concise binding/result record
+  over re-authored packet families, duplicate inventories, repeated hashing and new infrastructure.
+  Preserve actual permissions, private-data boundaries, original failures and truthful evidence.
+- Batch documentation and dashboard updates at meaningful implementation/test/review/integration
+  checkpoints. Routine reads, internal checks and intermediate decisions are not new checkpoints.
+  Keep a compact handover; avoid repeatedly rewriting the same state in several places.
+- Watch where time goes. After roughly 15 minutes without behavioral progress, reassess scope,
+  assumptions and coordination overhead, simplify the next step and report the actual bottleneck.
+  Keep work on the current gate; defer dependent work until its prerequisite passes.
+
+Lean delivery does not waive human composer approval, exact input/ownership protections,
+recovery/newer-edit safety, known failure preservation or genuine native/release acceptance.
+Use the shortest process that still establishes those requirements.
 ## 6. Verify integration before marking a track complete
 
 Run the track's acceptance tests, relevant solution tests and the checkpoint replay against the

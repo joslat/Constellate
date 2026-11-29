@@ -38,6 +38,11 @@ The reviewed Windows-first refinement uses B10 for usable startup/reopen accepta
 C15/C9, while full portable B7 and the hosted incident remain open for release. See
 `docs/reviews/2026-11-17-windows-first-checkpoint.md`; no dependent work starts before B10 passes.
 
+On 29 November the user directed pragmatic, lean delivery across development, tests, reviews and
+validation. Use the smallest adequate implementation and evidence; reuse accepted tooling and
+unchanged checks, combine independent reviews, and batch progress at meaningful checkpoints.
+Reassess and remove over-engineering when process overhead overtakes behavioral progress.
+Follow [Lean delivery](docs/execution-rules.md#lean-delivery); preserve protected product semantics.
 Keep docs/progress-data.json and docs/progress.html current after each material update, following
 execution rule7. The user clarified that computer use was not requested; do not initiate UI
 automation or native UI launches without a later explicit request. Continue repository work/tests.
