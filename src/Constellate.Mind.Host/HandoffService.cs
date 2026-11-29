@@ -25,7 +25,7 @@ public sealed class HandoffAttempt
 }
 
 /// <summary>App-owned authorization and recipient reads. No method that starts/confirms a hand-over is mapped to a transport.</summary>
-public sealed class HandoffService : IAsyncDisposable
+public sealed partial class HandoffService : IAsyncDisposable
 {
     internal const string Owner = "constellate-handover";
     private readonly IMindStore store;
@@ -192,7 +192,7 @@ public sealed class HandoffService : IAsyncDisposable
                 lock (sync) { Publish(token); fileIntents.Add(captured.SourceId, intent); }
             }
             var saved = await RecordAsync(intent.Event, EventCapabilities.Files, token).ConfigureAwait(false);
-            lock (sync) { Publish(token); intent.Receipt = saved; }
+            lock (sync) { Publish(token); intent.Receipt = saved; StartGitWatchingLocked(); }
             return saved;
         }, ct);
     }

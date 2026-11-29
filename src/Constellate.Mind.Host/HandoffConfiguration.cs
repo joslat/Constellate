@@ -8,6 +8,10 @@ public sealed class HandoffConfiguration(string checkout, string taskId, string 
 {
     /// <summary>Trusted owner opt-in only; recipient registrations remain least-authority.</summary>
     public bool AllowFileObservations { get; init; }
+    public bool AllowGitObservations { get; init; }
+    private const int MaxAllowedGitObservations = 1024;
+    /// <summary>Finite retained observations for this owned action, including uncertain first intents. The trusted owner may lower this limit.</summary>
+    public int MaxGitObservations { get; init; } = MaxAllowedGitObservations;
     public bool AllowToolObservations { get; init; }
     public bool AllowRootHookObservations { get; init; }
     public string Checkout { get; } = checkout;
@@ -21,6 +25,10 @@ public sealed class HandoffConfiguration(string checkout, string taskId, string 
     internal void Validate(IReadOnlyList<SourceRegistration> sources)
     {
         SceneEventValidation.Identifier(TaskId); SceneEventValidation.Identifier(RecipientOwner);
+        if (MaxGitObservations is < 1 or > MaxAllowedGitObservations)
+            throw new ArgumentException("The owned Git observation limit must be between 1 and 1024.");
+        if (AllowGitObservations && !AllowFileObservations)
+            throw new ArgumentException("Git observations require confirmed owned file observations.");
         if (!Path.IsPathFullyQualified(Checkout) || string.IsNullOrWhiteSpace(Goal) || Goal.Length > ContractLimits.MaxRevisionTextLength ||
             SourceSessions.Count == 0 || SourceSessions.Distinct(StringComparer.Ordinal).Count() != SourceSessions.Count || SourceIsQuiescent is null)
             throw new ArgumentException("A trusted checkout, task goal and owned source set are required.");
