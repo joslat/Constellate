@@ -5,26 +5,30 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: native07 accepted; package7/8
+## Current state: owned-file package8/8 accepted
 
-Both independent reviewers accept M24 for Windows ASCII native production capture, no required findings.
-Source608c5f6/integration6e99e5a remains clean/reviewed;113affected plus21reporting checks passed, unchanged92reused.
-Original64804 returned0 with its original wait and both drains closed. The actual installed CLI used an empty
-synthetic prefix and the inspected production Host/publisher path: three exact versions, three reopened
-applied receipts, one supersession, separate control ancestry, publication before session end, correlated
-reads/lifecycle and positive process/bridge/store-fixture cleanup. No raw output persistence.
+The original full clean Windows command atbcb90cc completed0:3511passed/0failed/0skipped in11suites,
+all12stages and13qualification/113helper/21failurechecks. Both headless replay routes pass24rows,
+exactwords/staleholders/childabsence; both642-file payloads match. Original47028 wait/drains closed;
+source stayedclean. Both final independent reviews accept08, no remaining required findings.
 
-Native06 remains accepted separately. Owned-file package advances6/8 to7/8. Actual upstream model execution,
-billing, commit coverage, general Unicode/CRLF, UI/human/current-other-platform/whole-C9/release remain unreported
-or open as applicable. Overall76/91 unchanged. Originalmain/localchanges/references/all failed runs preserved.
+Accepted06installedASCII schema and actual07productioncapture remain separately supported. All8/8
+owned-file gates nowclose. WholeC9 and overall76/91 remainunchanged pending the remaining maturity
+criteria; UI/human/generalUnicodeCRLF/commitcoverage/currentotherplatform/nativeMac/release remainopen.
+No qualification stage failed and no historical failure cause was retrospectively claimed.
 
-Qualification08 is now active for one full run from a fresh clean short checkout after prerequisite probes.
-Root read tools/release/README.md. Latest full Windows evidence remains0dd4c93/3069tests/all12stages;
-there is no new qualification.json yet. No GUI or provider run is part of this qualification.
-Planning spend4.49/5 after settling M24's0.75 estimate; remaining0.51, actualchargesunknown. Delivery goal ACTIVE.
+The guarded2039-file main archive and verified9-file publisher-log supplement preserve all evidence.
+The preservation P2 isclosed. Source binding explicitly records four checkout-only CRLF-to-LF changes;
+qualifierbytesmatch. About7GiB of completed generated outputs werecleaned; Dfree7.32GiB atcheck.
+Originalcheckout/localchanges/references/bothfailedqualifications andnative07runtime remainpreserved.
 
-[07 implementation and actual acceptance](reviews/2026-11-29-c9-native-production.md) ·
-[Accepted06](reviews/2026-11-29-c9-native-schema-accepted.md) ·
+Qualifiedsourcebcb90cc includes safelyfetched currentmainba6d225. Reviewed source publication follows
+standing authority; originalCcheckout staysuntouched. Next: audit wholeC9's residual requirements against
+the maturity matrix, choose/cut one bounded package in deliveryorder, and continue the active goal.
+Provider planning4.49/5, actualcostunknown; no paidmodel used for fullqualification. Delivery goal ACTIVE.
+
+[Full qualification, reviews, artifacts and remaining scope](reviews/2026-11-29-c9-owned-file-windows-qualification.md) ·
+[Actual07 acceptance](reviews/2026-11-29-c9-native-production.md) ·
 [Lean principles](execution-rules.md#lean-delivery)
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 

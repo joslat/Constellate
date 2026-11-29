@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "e28ad5a86a797bbb07a5829e4e5711ea64f8a23377ac28d9e3651d128eb98e98",
-  "updatedAt": "2026-11-29T13:16:45.2128415+00:00",
+  "sourceFingerprint": "8f39495ca5327770823e6cbce078142d3afd029c578f23559b86a5ac938b6052",
+  "updatedAt": "2026-11-29T14:26:15.1949491+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "07 accepted · native production capture · package7/8",
-  "summary": "M24 native07 independently accepted:3actualversions/3reopenedreceipts/1lineage/beforeend/cleanup. Package7/8, overall76/91. Cleanqualification08 noweligible; no newqualification.json. Planning4.49/5,actualbillunknown.",
+  "headline": "Owned-file package accepted · 8/8 gates",
+  "summary": "CleanWindows bcb90cc accepted:3511tests/all12stages/13+113+21checks, both finalreviews. Ownedfile8/8; wholeC9 residualauditnext. About7GiBcleaned, all evidence/originalfailurespreserved. Overall76/91; broaderUI/platform/releasegates open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -21,13 +21,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "0dd4c93",
+    "revision": "bcb90cc",
     "platform": "Native Windows x64 / non-elevated",
     "command": "pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests",
-    "passed": 3069,
+    "passed": 3511,
     "failed": 0,
     "skipped": 0,
-    "note": "Clean 0dd4c93 (code 07d9d4e) ran once: 3,069 passed, all 12 stages and 13/113/21 checks. Both final reviews and the 2,814-file archive passed; 65 pins, 314 build inputs, seven public inputs and both 642-file inventories match. Reviewed d1533ed is published; the original checkout was safely fast-forwarded and 31 visual files preserved. Documentation follow-ups retain all qualified inputs. No native GUI/human/whole-C9/current-other-platform/release acceptance.",
+    "note": "Accepted cleanWindows bcb90cc (productionownedfile608c5f6/integration6e99e5a):3511/0/0 across11suites, all12stages,13/113/21checks. Bothreviews accept andall2048preservedsourcefiles acrossmain+supplementverified. Ownedfile8/8 only; wholeC9/UI/human/nativeMac/currentotherplatform/releaseopen. Originalcheckout/failedruns preserved, about7GiB generatedoutputs cleaned.",
     "suites": [
       [
         "CheckpointLab",
@@ -55,7 +55,7 @@
       ],
       [
         "Host",
-        379
+        427
       ],
       [
         "Mind",
@@ -67,7 +67,7 @@
       ],
       [
         "Hook recorder",
-        426
+        820
       ],
       [
         "Store",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Clean-qualify reviewed source08",
-      "reason": "Native07actualacceptedbybothreviews. Use oneclean shortWindowscheckout, shortTEMP/TMP and passedGit/symlinkprerequisites; runoriginalfullqualificationonce and preserveallfailed-stageevidence."
+      "title": "Audit residual whole-C9 criteria",
+      "reason": "Owned-file package8/8 accepted withreal06/07/fullclean08. Reconcile remainingmust/should criteria withcurrentmaturity/design, chooseoneboundedpackageorjustifiedcut; do notrerunacceptedunchangedchecks."
     },
     {
       "task": "B7",
@@ -636,7 +636,7 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "active",
-          "detail": "Owned-file package7/8: native06schema and actual07productioncapture independentlyaccepted. M24 verifies3versions/3reopenedreceipts/1lineage/cleanup. Clean08active; wholeC9/generalGitlifecycle/Unicode/UI/platform/release remainopen.",
+          "detail": "Owned-file package8/8 accepted: actualnative06/07 andfullclean08 atbcb90cc3511tests/all12stages,bothreviews,verifiedpreservation. WholeC9 residualmaturityaudit next; lifecycle/Git/harness/generalUnicode/UI/platform/release scope notretrospectivelyclaimed.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-25-c9-rescheduling.md",
@@ -651,7 +651,8 @@
             "reviews/2026-11-26-c9-file-versions-component.md",
             "reviews/2026-11-26-c9-schema-diagnostic.md",
             "reviews/2026-11-28-c9-resume.md",
-            "reviews/2026-11-29-c9-native-production.md"
+            "reviews/2026-11-29-c9-native-production.md",
+            "reviews/2026-11-29-c9-owned-file-windows-qualification.md"
           ],
           "dependsOn": [
             "C2",
@@ -6079,8 +6080,8 @@
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
     "scope": "C9 · Live owned file versions",
-    "title": "Close the owned-file package through explicit gates",
-    "summary": "M24 native07 independently accepted:3actualversions/3reopenedreceipts/1lineage/beforeend/cleanup. Package7/8, overall76/91. Cleanqualification08 noweligible; no newqualification.json. Planning4.49/5,actualbillunknown.",
+    "title": "Owned-file package accepted",
+    "summary": "CleanWindows bcb90cc accepted:3511tests/all12stages/13+113+21checks, both finalreviews. Ownedfile8/8; wholeC9 residualauditnext. About7GiBcleaned, all evidence/originalfailurespreserved. Overall76/91; broaderUI/platform/releasegates open.",
     "steps": [
       {
         "id": "scope",
@@ -6127,38 +6128,42 @@
       {
         "id": "qualification",
         "title": "Clean-qualify reviewed integrated source",
-        "status": "active",
-        "detail": "One full clean qualification noweligible after07accepted. Read releaseprerequisites; prepare shortcleancheckout/TEMP, verifySDK/Git/symlinks, runoriginalcommandonce. Latestfull3069/12 remains historical; no newqualification.json yet."
+        "status": "done",
+        "detail": "Accepted by both independent reviews: originalfullcleanbcb90cc3511/0/0 across11suites, all12stages and13/113/21checks, bothreplays/payloads/source/cleanup pass. Mainarchive+publisher-log supplementverified; preservationP2closed. No broadreleaseclaim."
       }
     ],
     "evidence": [
       {
-        "label": "Actual native production07",
-        "value": "ACCEPTED · 3versions · 3reopenedreceipts · 1lineage",
-        "detail": "M24 original64804exit0; emptyinstalledprefix, exactASCIIbytes, appliedHostreceipts, separatecontrol, beforeend, reads/lifecycle/positivecleanup/no rawoutput. Bothactualreviewsaccept. Upstreammodelexecution/billingunreported."
+        "label": "Clean Windows qualification08",
+        "value": "ACCEPTED · 3511 tests · 12 stages",
+        "detail": "Originalfullcommandonce,bcb90ccclean,11suites3511/0/0 and13/113/21checks. Bothpayloads/replays/nativefailurefixture/sourceclosure pass. Bothfinalreviewsaccept; nofailedstages."
       },
       {
-        "label": "Production07 implementation",
-        "value": "113 affected +21 reporting · both reviews accepted",
-        "detail": "Source608c5f6/integration6e99e5a; unchanged92reused. Reporting unknown-vs-zero P2closed; defaults/permissions/recovery/neweredit protectionsretained."
+        "label": "Actual native production07",
+        "value": "ACCEPTED · 3versions · 3reopenedreceipts · 1lineage",
+        "detail": "M24 installedCLI/realHostRelate/emptyauthoredprefix, exactASCIIbytes, separatecontrol/beforeend/reads/lifecycle/positivecleanup, bothreviews. Authoredtasksetup; upstreambilling/modelexecutionindependentlyunreported."
       },
       {
         "label": "Native installed schema06",
-        "value": "PASS · 355EOF · 4calls · 7hooks · 3proofs",
-        "detail": "M23 schemaonly authority,FileWritten0; bothreviewsaccept. Exactoutside-denial/absenttarget/unchangedsentinel/cleanup. Evidencekept separate fromactual07."
+        "value": "ACCEPTED · 355EOF · 4calls · 7hooks · 3proofs",
+        "detail": "M23 schemaauthorityonly,FileWritten0; exactoutside-denial/absenttarget/unchangedsentinel/cleanup. Bothreviewsaccepted separately fromproduction07."
       },
       {
-        "label": "Clean qualification08",
-        "value": "ACTIVE · one clean full run next",
-        "detail": "Readreleaseprerequisites. Prepare shortcleancheckout/TEMP and disposableGit/symlinkprobes. Originalfullcommandonce. No newqualification.json; latestfull3069tests/12stages remainsbaseline."
+        "label": "Evidence and cleanup",
+        "value": "Verified archives · 2048 preserved files · about7GiBcleaned",
+        "detail": "Main2039files+9-filepublisher-log supplement verified/rehashed; originalsretained. PreservationP2closed. Onlycompletedgeneratedbin/objcleaned, source/evidence/native07runtime/originalfailedqualifications retained. Dfree7.32GiBatcheck."
       },
       {
-        "label": "Remaining scope and allowance",
-        "value": "7/8 package · overall76/91 · estimated4.49/5",
-        "detail": "Actualchargesunknown,.51estimatedremaining. WholeC9/generalUnicodeCRLF/UIhuman/currentotherplatform/releaseacceptance open. All originalfailures/localfiles preserved."
+        "label": "Remaining delivery scope",
+        "value": "Ownedfile8/8 · wholeC9 audit next · overall76/91",
+        "detail": "GeneralUnicodeCRLF/commitcoverage/lifecycleGit/harness/UIhuman/currentotherplatform/nativeMac/release remainopen asapplicable. D9unscored; truthfulscope retained. Providerestimate4.49/5,actualbillunknown."
       }
     ],
     "links": [
+      {
+        "label": "Accepted full Windows qualification08",
+        "href": "reviews/2026-11-29-c9-owned-file-windows-qualification.md"
+      },
       {
         "label": "Production07 implementation and reviews",
         "href": "reviews/2026-11-29-c9-native-production.md"
