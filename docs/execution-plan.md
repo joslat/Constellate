@@ -5,7 +5,35 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: private diagnostic37/664 accepted and integrated; M13 still failed
+## Current state: framing experiment locally accepted; native schema still open
+
+Goal ACTIVE. Source ce2b780 is integrated and published as b480ad7 after both independent final reviews
+accepted with no required findings. Build0, focused57/23 and full702/250 passed; the exact
+prior678plus24 new identities,100source inputs/copies,133outputs,21own copies, normal profile
+and original waits/drains are verified. The full suite reused the successful focused build.
+The default-off JSON option is confined to schema qualification; canonical task equality,
+raw defaults, permission/recovery/newer-edit protections and human approval remain intact.
+This is local transport/component acceptance, not installed-model compliance.
+
+The one approved native M15 attempt closed with ReadProtocol/TaskMismatch at ordinal2.
+The decoded tool argument omitted the known task ID's five-character prefix. Source audit
+found the complete ID sent unchanged; model/CLI/provider origin remains unconfirmed.
+Both failed-evidence reviews agree. Actual provider charge is unknown: the shared US$5
+allowance is quarantined until reconciled. US$2 is a planning hold, not a reported charge.
+No further paid attempt, packet or automatic retry is released.
+
+Safe next action: reconcile M15's charge, then prepare a fresh reviewed/inspected native
+packet on accepted source with the explicit JSON option and honest TaskInput manifest checks.
+Never reuse M15 or weaken task matching. Production07 and clean qualification08 remain
+dependent on actual schema06 success. No new qualification.json has been produced.
+
+Original main ba6d225 stays clean; local changes, both failed qualifications, prior failed
+runs and reference repositories remain preserved. Six pending documents were backed up
+before integration; all100canonical inputs match and four known newline-only differences
+were retained. C9 remains5/8 and overall76/91. Human/UI, macOS and release gates are separate.
+Details: [framing acceptance](reviews/2026-11-29-c9-task-json-framing.md) and
+[M15 evidence](reviews/2026-11-29-c9-cost-capped-native-observation.md).
+## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 
 Goal ACTIVE. Reviewed source f1bae72 is clean; integrated code 84e1940 is published.
 The 37 affected and 664 full component checks and both final reviews pass. Original/main
