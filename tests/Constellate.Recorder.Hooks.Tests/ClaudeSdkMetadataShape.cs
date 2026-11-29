@@ -15,6 +15,10 @@ internal static class ClaudeSdkMetadataShape
         string selectedModel, Func<string, ClaudeSdkOriginalCall?> original, ClaudeSdkBuiltinResult? builtinResult, bool deniedOutsideResult, out string label)
     {
         label = path + "." + property.Name;
+        if (frame == "system/permission_denied" && path == "root" &&
+            property.Name is "message" or "decision_reason" or "decision_reason_type")
+            return property.Value.ValueKind == JsonValueKind.String && property.Value.GetString()!.Length <= 4096
+                ? ClaudeSdkShapeDisposition.Opaque : ClaudeSdkShapeDisposition.Rejected;
         if (path is "root.modelUsage" or "root.model_usage_since_last_result")
         {
             label = path + ".<selected-model>";

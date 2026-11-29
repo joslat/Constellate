@@ -5,7 +5,7 @@ namespace Constellate.Recorder.Hooks.Tests;
 
 internal static partial class ControlledHandoffFileChild
 {
-    private static async Task<object> InvokeProductionHookAsync(JsonElement settings, string checkout, string native,
+    internal static async Task<object> InvokeProductionHookAsync(JsonElement settings, string checkout, string native,
         string call, string tool, object arguments, string hookEvent, string phase, CancellationToken ct, string? parent = null, string? agent = null)
     {
         var handler = settings.GetProperty("hooks").GetProperty(hookEvent)[0].GetProperty("hooks")[0];

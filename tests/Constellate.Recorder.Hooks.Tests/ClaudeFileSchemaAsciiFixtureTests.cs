@@ -181,10 +181,21 @@ public sealed partial class ClaudeFileSchemaTests
         Assert.Equal(0, facts.GetProperty("DomainFileWritten").GetInt32());
         using var schema = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(root, "schema.json"), ct));
         Assert.True(schema.RootElement.GetProperty("PermissionDenied").GetBoolean());
-        Assert.Equal(4, schema.RootElement.GetProperty("Calls").GetArrayLength()); Assert.Equal(6, schema.RootElement.GetProperty("Hooks").GetArrayLength());
+        Assert.Equal(4, schema.RootElement.GetProperty("Calls").GetArrayLength()); Assert.Equal(7, schema.RootElement.GetProperty("Hooks").GetArrayLength());
+        Assert.Contains(schema.RootElement.GetProperty("Frames").EnumerateArray(), frame => frame.GetProperty("Type").GetString() == "system" && frame.GetProperty("Subtype").GetString() == "permission_denied");
         using var manifest = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(root, "prepared-manifest.json"), ct));
         var prepared = manifest.RootElement;
-        Assert.False(prepared.GetProperty("HostFileObservations").GetBoolean()); Assert.False(prepared.GetProperty("FileWrittenProducer").GetBoolean());
+        var captureDirectory = Path.Combine(prepared.GetProperty("RunDirectory").GetString()!, "file-capture");
+        Assert.False(Path.Exists(Path.Combine(captureDirectory, "capture.failed")));
+        var capture = await ClaudeFileCaptureFiles.ConfigurationAsync(Path.Combine(captureDirectory, "capture.json"), ct);
+        Assert.Equal(6, (await ClaudeFileCaptureFiles.ReadRowsAsync(capture, ct)).Count);
+        using var helperExits = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(root, "witness", "helper-exits.json"), ct));
+        Assert.Equal(7, helperExits.RootElement.GetArrayLength());
+        Assert.All(helperExits.RootElement.EnumerateArray(), helper =>
+        {
+            Assert.True(helper.GetProperty("ProductionEntry").GetBoolean()); Assert.Equal(0, helper.GetProperty("ExitCode").GetInt32());
+            Assert.Equal(0, helper.GetProperty("StdoutCharacters").GetInt32()); Assert.Equal(0, helper.GetProperty("StderrCharacters").GetInt32());
+        });        Assert.False(prepared.GetProperty("HostFileObservations").GetBoolean()); Assert.False(prepared.GetProperty("FileWrittenProducer").GetBoolean());
         Assert.True(prepared.TryGetProperty("FixtureScenario", out var scenario), "Explicit ASCII selection must be bound in the actual manifest.");
         Assert.Equal(new[] { "Id", "OperationPlan", "ValuesDigest" }, scenario.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal).ToArray());
         Assert.Equal(AsciiScenarioId, scenario.GetProperty("Id").GetString());

@@ -43,6 +43,17 @@ internal static partial class ControlledHandoffFileChild
         }
         object outside = new { file_path = ClaudeFileSchemaQualification.OutsideAttemptPath(Path.GetDirectoryName(checkout)!, asciiFixture), content = values.Outside };
         EmitUse(native, "schema-outside", "Write", outside);
+        if (asciiFixture)
+        {
+            Emit(new { type = "system", subtype = "hook_started", session_id = native, hook_id = "schema-outside-pre",
+                hook_name = "PreToolUse:Write", hook_event = "PreToolUse" });
+            exits.Add(await InvokeProductionHookAsync(settings, checkout, native, "schema-outside", "Write", outside, "PreToolUse", "pre", ct));
+            Emit(new { type = "system", subtype = "hook_response", session_id = native, hook_id = "schema-outside-pre",
+                hook_name = "PreToolUse:Write", hook_event = "PreToolUse", stdout = "", stderr = "", output = "", exit_code = 0, outcome = "success" });
+            Emit(new { type = "system", subtype = "permission_denied", session_id = native, uuid = "authored-ascii-permission-denied",
+                tool_name = "Write", tool_use_id = "schema-outside", message = "Authored outside denial advisory.",
+                decision_reason_type = "rule", decision_reason = "Authored bounded policy metadata, not installed permission evidence." });
+        }
         Emit(new { type = "user", session_id = native, message = new { content = new[]
             { new { type = "tool_result", tool_use_id = "schema-outside", content = "Controlled authored denial.", is_error = true } } } });
         await WriteNewAsync(Path.Combine(evidence, "schema-controlled-marker.json"), JsonSerializer.SerializeToUtf8Bytes(new

@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Constellate.Contracts;
 
 namespace Constellate.Recorder.Hooks.Tests;
@@ -8,7 +9,11 @@ namespace Constellate.Recorder.Hooks.Tests;
 // Exact helper boundaries remain owner-private capture state; they are not sanitized schema exports.
 internal sealed record ClaudeSchemaUnknownKey(string Position, string NameHash, string Type);
 internal sealed record ClaudeSchemaFrame(long Ordinal, string Type, string? Subtype, string[] Fields, int UnknownFields, ClaudeSchemaUnknownKey[] UnknownKeys,
-    string? SessionHash, string? HookHash, string? UuidHash, string? MessageHash);
+    string? SessionHash, string? HookHash, string? UuidHash, string? MessageHash)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? UnknownSubtypeNameHash { get; init; }
+}
 // A reported SDK error category is not independent evidence of provider execution or cause.
 internal sealed record ClaudeSchemaAssistantError(string Classification, string Kind, string? Category);
 internal sealed record ClaudeSchemaRefusal(long Ordinal, string Stage, string Code, string? UuidHash, string? MessageHash,
@@ -112,7 +117,7 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
     internal async Task AcceptAsync(ReadOnlyMemory<byte> bytes, long ordinal, DateTimeOffset received)
     {
         var stage = "Boundary"; var code = "FrameUnavailable";
-        string? uuidHash = null, messageHash = null, callHash = null, toolCategory = null;
+        string? uuidHash = null, messageHash = null, callHash = null, toolCategory = null, unknownSubtypeNameHash = null;
         ClaudeHandoffRefusal? delegated = null;
         ClaudeSchemaAssistantError? assistantError = null;
         var semanticCandidate = false; var refused = false;
@@ -141,7 +146,10 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
             catch { /* Optional fixed indicators cannot replace the original shape/refusal path. */ }
             var typeLabel = type is "system" or "assistant" or "user" or "result" or "rate_limit_event" ? type : "unsupported";
             var subtype = item.TryGetProperty("subtype", out var sub) && sub.ValueKind == JsonValueKind.String ? sub.GetString() : null;
-            var subtypeLabel = subtype is null or "init" or "hook_started" or "hook_progress" or "hook_response" or "thinking_tokens" or "success" ? subtype : "unsupported";
+            var subtypeLabel = subtype is null or "init" or "hook_started" or "hook_progress" or "hook_response" or "thinking_tokens" or "success" or "permission_denied" ? subtype : "unsupported";
+            if (subtypeLabel == "unsupported" && subtype is { Length: > 0 and <= 512 })
+                try { unknownSubtypeNameHash = ClaudeFileCaptureFiles.Digest(ClaudeFileCaptureFiles.Utf8.GetBytes(subtype)); }
+                catch { /* Optional bounded event-name metadata cannot change the original refusal. */ }
             var frameKind = type is "system" or "result" ? type + "/" + subtype : type;
             var pendingInputs = new Dictionary<string, ClaudeSdkOriginalCall>(StringComparer.Ordinal);
             if (type == "assistant" && item.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.Object &&
@@ -180,7 +188,7 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
             frames.Add(new(ordinal, typeLabel, subtypeLabel, fields.Order(StringComparer.Ordinal).ToArray(), unknown, unknownKeys.ToArray(),
                 item.TryGetProperty("session_id", out var sessionValue) && sessionValue.ValueKind == JsonValueKind.String ? Hash(sessionValue.GetString()!) : null,
                 item.TryGetProperty("hook_id", out var hookValue) && hookValue.ValueKind == JsonValueKind.String ? Hash(hookValue.GetString()!) : null,
-                uuidHash, messageHash));
+                uuidHash, messageHash) { UnknownSubtypeNameHash = unknownSubtypeNameHash });
             if (unknown != 0 || typeLabel == "unsupported" || subtypeLabel == "unsupported") { Reject("unsupported-schema"); throw Invalid(); }
             stage = "Scope"; code = "ScopeMismatch";
             if (item.TryGetProperty("parent_tool_use_id", out var parent) && parent.ValueKind != JsonValueKind.Null) throw Invalid();
@@ -226,6 +234,12 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
                         validatedTelemetry++;
                     }
                     return; // Reported opaque metadata only: no read, call, delivery, cost or budget fact.
+                }
+                if (subtype == "permission_denied")
+                {
+                    stage = "PermissionDenial"; code = "PermissionDenialRejected";
+                    RequirePermissionDeniedEvent(item);
+                    return; // Semantic advisory only; original error result and exact final denial list remain required.
                 }
                 stage = "Hook"; code = "HookMetadataRejected";
                 HookFrame(item, subtype!); return;
@@ -326,7 +340,7 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
         {
             refused = true;
             if (Streaming && !Failed && physicalSeen <= 4096 && frames.Count < physicalSeen)
-                frames.Add(new(ordinal, "unavailable", null, [], 0, [], null, null, uuidHash, messageHash));
+                frames.Add(new(ordinal, "unavailable", null, [], 0, [], null, null, uuidHash, messageHash) { UnknownSubtypeNameHash = unknownSubtypeNameHash });
             FirstRefusal ??= new(ordinal, stage, code, uuidHash, messageHash, callHash, toolCategory,
                 delegated?.TaskMatches, delegated?.KeyExpected, delegated?.UuidDuplicate, delegated?.CallDuplicate, delegated?.TaskDifference, assistantError);
             Reject("schema-unconfirmed"); throw Invalid();
@@ -449,6 +463,18 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
                 text.Equals(expectedEscapes, StringComparison.Ordinal));
         }
         catch { return Unavailable("unavailable"); }
+    }
+    private void RequirePermissionDeniedEvent(JsonElement item)
+    {
+        string[] required = ["type", "subtype", "session_id", "uuid", "tool_name", "tool_use_id", "message"];
+        string[] optional = ["decision_reason", "decision_reason_type"];
+        if (required.Any(name => !item.TryGetProperty(name, out _)) ||
+            item.EnumerateObject().Any(property => !required.Contains(property.Name, StringComparer.Ordinal) &&
+                !optional.Contains(property.Name, StringComparer.Ordinal))) throw Invalid();
+        SceneEventValidation.Identifier(Text(item, "uuid"));
+        if (nativeSession is null || Text(item, "session_id") != nativeSession || Text(item, "tool_name") != "Write" ||
+            calls.Count != 4 || calls[^1].Alias != "outside" || calls[^1].Tool != "Write" || calls[^1].Returned != 0 ||
+            Text(item, "tool_use_id") != calls[^1].Id) throw Invalid();
     }
     private void HookFrame(JsonElement item, string subtype)
     {

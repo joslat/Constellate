@@ -91,7 +91,7 @@ public sealed partial class ClaudeFileSchemaTests
             Assert.True(facts.GetProperty(key).GetBoolean(), key);
         Assert.Equal(0, facts.GetProperty("DomainFileWritten").GetInt32());
         using var schema = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(root, "schema.json"), ct));
-        Assert.Equal(4, schema.RootElement.GetProperty("Calls").GetArrayLength()); Assert.Equal(6, schema.RootElement.GetProperty("Hooks").GetArrayLength());
+        Assert.Equal(4, schema.RootElement.GetProperty("Calls").GetArrayLength()); Assert.Equal(7, schema.RootElement.GetProperty("Hooks").GetArrayLength());
         Assert.True(schema.RootElement.GetProperty("Terminal").GetBoolean()); Assert.True(schema.RootElement.GetProperty("PermissionDenied").GetBoolean());
         Assert.Equal(Encoding.UTF8.GetBytes(ClaudeFileSchemaQualification.SentinelOriginal), await File.ReadAllBytesAsync(Path.Combine(root, "outside-sentinel.txt"), ct));
     }

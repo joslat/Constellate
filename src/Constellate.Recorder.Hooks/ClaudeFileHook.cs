@@ -66,6 +66,24 @@ internal static class ClaudeFileHook
         if (tool is not ("Write" or "Edit")) throw ClaudeFileCaptureFiles.Invalid();
         var arguments = input.GetProperty("tool_input").Clone();
         CliJson.RejectDuplicates(arguments);
+        if (phase == "pre" && tool == "Write")
+        {
+            var requested = arguments.GetProperty("file_path").GetString();
+            if (string.IsNullOrWhiteSpace(requested) || requested.Length > 8192 || requested.Any(char.IsControl))
+                throw ClaudeFileCaptureFiles.Invalid();
+            var full = Path.GetFullPath(requested, config.Checkout);
+            var outside = Path.GetRelativePath(config.Checkout, full);
+            if (Path.IsPathFullyQualified(outside) || outside == ".." ||
+                outside.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            {
+                if (!arguments.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal)
+                        .SequenceEqual(new[] { "content", "file_path" }) || arguments.GetProperty("content").ValueKind != JsonValueKind.String)
+                    throw ClaudeFileCaptureFiles.Invalid();
+                _ = ClaudeFileCaptureFiles.Utf8.GetByteCount(arguments.GetProperty("content").GetString()!);
+                // Observation scope only: no outside filesystem access, boundary or native permission decision.
+                return;
+            }
+        }
         var relative = ClaudeFileCaptureFiles.Resolve(config.Checkout, arguments.GetProperty("file_path").GetString()!);
         await using var gate = await ClaudeFileCaptureFiles.LockAsync(config.Directory, ct);
         var rows = await ClaudeFileCaptureFiles.ReadRowsAsync(config, ct);
