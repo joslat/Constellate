@@ -29,6 +29,8 @@ internal static class SyntheticCliProgram
             foreach (var line in await File.ReadAllLinesAsync(args[1])) Console.WriteLine(line);
             return 0;
         }
+        if (args.Length > 0 && args[0] == "--qualify-claude-file-production")
+            return await ClaudeFileProductionQualification.DispatchAsync(args);
         if (args.Length > 0 && args[0] is "--qualify-claude-file-schema" or "--qualify-claude-file-schema-streaming")
             return await ClaudeFileSchemaQualification.DispatchAsync(args);
         if (args.Length > 0 && args[0] == "--qualify-claude-source") return await ClaudeSourceQualification.DispatchAsync(args);

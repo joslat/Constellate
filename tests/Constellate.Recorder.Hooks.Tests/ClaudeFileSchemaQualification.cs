@@ -431,7 +431,7 @@ internal static class ClaudeFileSchemaQualification
         await output.WriteLineAsync(qualified ? "schema-diagnostic-qualified" : "schema-diagnostic-unconfirmed");
         return qualified ? 0 : 1;
     }
-    private static object WithTaskInput(object manifest, ClaudeHandoffOptions options, StandardCliLaunch launch)
+    internal static object WithTaskInput(object manifest, ClaudeHandoffOptions options, StandardCliLaunch launch)
     {
         var canonical = options.TaskId;
         _ = ClaudeFileCaptureFiles.Utf8.GetByteCount(canonical);
@@ -446,7 +446,7 @@ internal static class ClaudeFileSchemaQualification
         });
         return value;
     }
-    private static object WithCostControls(object manifest, System.Diagnostics.ProcessStartInfo start)
+    internal static object WithCostControls(object manifest, System.Diagnostics.ProcessStartInfo start)
     {
         string Argument(string flag, string expected)
         {
@@ -595,6 +595,9 @@ internal static class ClaudeFileSchemaQualification
             }
         }
     }
+    internal static Task AwaitPreparedReleaseAsync(string path, string expectedHash, CancellationToken ct) =>
+        AwaitReleaseAsync(path, expectedHash, ct, _ => { });
+
     private static async Task AwaitReleaseAsync(string path, string expectedHash, CancellationToken ct, Action<ReleaseBoundary> observeBoundary)
     {
         observeBoundary(ReleaseBoundary.Wait);

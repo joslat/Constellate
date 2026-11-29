@@ -46,15 +46,17 @@ internal sealed class ControlledHandoffFileFixture : IAsyncDisposable
         Binding = new(new(host.Address, "mcp"), Workspace, Recipient, "file-recipient-owner", token);
     }
 
-    internal static Task<ControlledHandoffFileFixture> CreateAsync(CancellationToken ct, ITestOutputHelper output, bool asciiFixture = false) =>
-        CreateCoreAsync(ct, output, null, null, asciiFixture: asciiFixture);
+    internal static Task<ControlledHandoffFileFixture> CreateAsync(CancellationToken ct, ITestOutputHelper output, bool asciiFixture = false, string? ownerRoot = null, bool productionResultOnly = false) =>
+        CreateCoreAsync(ct, output, null, null, asciiFixture: asciiFixture, ownerRoot: ownerRoot, productionResultOnly: productionResultOnly);
     internal static Task<ControlledHandoffFileFixture> CreateSchemaAsync(string root, string model, CancellationToken ct, ITestOutputHelper output,
         bool streamingProgress = false, bool asciiFixture = false) => CreateCoreAsync(ct, output, root, model, streamingProgress, asciiFixture);
     private static async Task<ControlledHandoffFileFixture> CreateCoreAsync(CancellationToken ct, ITestOutputHelper output, string? schemaRoot, string? schemaModel,
-        bool streamingProgress = false, bool asciiFixture = false)
+        bool streamingProgress = false, bool asciiFixture = false, string? ownerRoot = null, bool productionResultOnly = false)
     {
-        var root = schemaRoot ?? Path.Combine(Path.GetTempPath(), "owned-file-versions", Guid.NewGuid().ToString("N"));
-        if (schemaRoot is not null && (!Path.IsPathFullyQualified(root) || Path.Exists(root))) throw new InvalidDataException("schema_root_not_fresh");
+        var root = schemaRoot ?? ownerRoot ?? Path.Combine(Path.GetTempPath(), "owned-file-versions", Guid.NewGuid().ToString("N"));
+        if ((schemaRoot is not null && ownerRoot is not null) || productionResultOnly && (schemaRoot is not null || !asciiFixture) ||
+            (schemaRoot is not null || ownerRoot is not null) && (!Path.IsPathFullyQualified(root) || Path.Exists(root)))
+            throw new InvalidDataException("fixture_root_or_mode_invalid");
         var goal = asciiFixture ? ClaudeFileSchemaQualification.TaskInstructions(root, true, schemaRoot is not null)
             : schemaRoot is null ? Goal : ClaudeFileSchemaQualification.TaskInstructions(root);
         Directory.CreateDirectory(Path.GetDirectoryName(root)!); ClaudeSubagentHookFiles.CreateDirectory(root);
@@ -111,12 +113,19 @@ internal sealed class ControlledHandoffFileFixture : IAsyncDisposable
                 fixture.Id, fixture.Checkout, fixture.WitnessRoot, fixture.ControlPipe, Task = TaskId,
                 NativeSession = NativeSessionPrefix + fixture.Id, SchemaOnly = schemaRoot is not null, SchemaModel = schemaModel
             }), ct);
+            if (productionResultOnly)
+            {
+                var config = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllBytesAsync(fixture.Configuration, ct))!;
+                config["ProductionResultOnly"] = true;
+                await File.WriteAllTextAsync(fixture.Configuration, config.ToJsonString(), ct);
+            }
             if (asciiFixture)
             {
                 var config = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllBytesAsync(fixture.Configuration, ct))!;
                 config["FixtureScenario"] = JsonSerializer.SerializeToNode(ClaudeFileSchemaQualification.FixtureScenario(schemaRoot is not null));
                 await File.WriteAllTextAsync(fixture.Configuration, config.ToJsonString(), ct);
-            }            if (streamingProgress)
+            }
+            if (streamingProgress)
             {
                 if (schemaRoot is null) throw new InvalidDataException("streaming_fixture_requires_schema");
                 var config = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllTextAsync(fixture.Configuration, ct))!;
@@ -139,17 +148,17 @@ internal sealed class ControlledHandoffFileFixture : IAsyncDisposable
         Func<CancellationToken, Task<IReadOnlyList<RecordedEvent>>>? readCanonical = null, string? privateParent = null, bool observeFiles = true,
         Func<ClaudeBridgeScope, CancellationToken, Task<ClaudeBridgeExitFacts>>? observeBridge = null, string? hooksAssembly = null,
         Func<string, CancellationToken, Task<FileStream>>? acquirePublicationLock = null,
-        Func<string, CancellationToken, Task<byte[]>>? readSemanticsSnapshot = null) => new(StandardCliRunTests.Dotnet(), StandardCliRunTests.Dotnet(),
+        Func<string, CancellationToken, Task<byte[]>>? readSemanticsSnapshot = null, string? executable = null, ClaudeBitdeerRoute? route = null) => new(executable ?? StandardCliRunTests.Dotnet(), StandardCliRunTests.Dotnet(),
         typeof(MindHost).Assembly.Location, privateParent ?? PrivateParent, Checkout, TaskId, Binding, Attempt.Details,
         (at, token) => Service.ObserveStartedAsync(Attempt, at, token),
         (at, token) => Service.ObserveEndedAsync(Attempt, at, token),
         readCanonical ?? (async token => (await Store.ReadEventsAsync(0, 1000, token)).Items), Service.ReadIssuedPacketAsync)
     {
         AllowFileTools = true,
-        ObserveBridge = observeBridge ?? CliBridgeObserver.ObserveAsync,
+        ObserveBridge = observeBridge ?? CliBridgeObserver.ObserveAsync, BitdeerRoute = route,
         FileObservations = observeFiles ? new(hooksAssembly ?? typeof(ClaudeHandoffRun).Assembly.Location, observe)
         { AcquirePublicationLock = acquirePublicationLock, ReadSemanticsSnapshot = readSemanticsSnapshot } : null,
-        ExecutablePrefix = [typeof(SyntheticCliProgram).Assembly.Location, "--c15-file-version-fixture", "child", Configuration]
+        ExecutablePrefix = executable is null ? [typeof(SyntheticCliProgram).Assembly.Location, "--c15-file-version-fixture", "child", Configuration] : []
     };
 
     // No FileWritten delegate exists on the diagnostic options; the Host also withholds Files authority.

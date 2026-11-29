@@ -23,6 +23,8 @@ public sealed class ClaudeHandoffOptions(string executable, string dotnetExecuta
     public bool AllowFileTools { get; init; }
     // Trusted owner opt-in. No hook receives this callback or ledger authority.
     [JsonIgnore] public ClaudeHandoffFileObservationOptions? FileObservations { get; init; }
+    [JsonIgnore] public bool JsonTaskId { get; init; }
+    [JsonIgnore] public bool PersistRawOutput { get; init; } = true;
     public TimeSpan Timeout { get; init; } = TimeSpan.FromMinutes(2);
     public int CaptureByteLimit { get; init; } = 1_048_576;
     [JsonIgnore] public ClaudeBitdeerRoute? BitdeerRoute { get; init; }

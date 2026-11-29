@@ -78,6 +78,11 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
             var type = Text(item, "type");
             if (type == "system")
             {
+                if (Text(item, "subtype") == "thinking_tokens")
+                {
+                    RequireThinkingMetadata(item);
+                    return; // Typed advisory only: no packet, file, receipt, permission, cost or completion fact.
+                }
                 if (Text(item, "subtype") != "init" || initialized || session is null) throw Invalid();
                 if (item.TryGetProperty("plugins", out var plugins)) CliMindReadProtocol.CheckBundledPluginMetadata(plugins);
                 var allowed = ClaudeHandoffOptions.MindTools.Select(tool => "mcp__constellate__" + tool)
@@ -121,6 +126,19 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
         catch { Failed = true; FirstRefusal ??= diagnostic.Freeze(); throw Invalid(); }
     }
 
+    private void RequireThinkingMetadata(JsonElement item)
+    {
+        string[] names = ["type", "subtype", "session_id", "uuid", "timestamp", "estimated_tokens", "estimated_tokens_delta"];
+        if (!initialized || session is null || !item.TryGetProperty("session_id", out var current) ||
+            current.ValueKind != JsonValueKind.String || current.GetString() != session ||
+            !item.TryGetProperty("uuid", out var identity) || identity.ValueKind != JsonValueKind.String ||
+            !item.TryGetProperty("estimated_tokens", out _) && !item.TryGetProperty("estimated_tokens_delta", out _) ||
+            item.EnumerateObject().Any(property => !names.Contains(property.Name, StringComparer.Ordinal))) throw Invalid();
+        SceneEventValidation.Identifier(identity.GetString()!);
+        foreach (var name in new[] { "timestamp", "estimated_tokens", "estimated_tokens_delta" })
+            if (item.TryGetProperty(name, out var value) && (value.ValueKind != JsonValueKind.Number ||
+                !value.TryGetDouble(out var number) || !double.IsFinite(number) || number < 0)) throw Invalid();
+    }
     private void Start(string id, string name, JsonElement input, long ordinal, RefusalState diagnostic)
     {
         try { SceneEventValidation.Identifier(id); }

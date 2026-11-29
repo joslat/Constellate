@@ -26,6 +26,7 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
     private bool cleanupUncertain;
     private ClaudeHandoffFileCapture? files;
     public string PrivateDirectory => launch.Directory;
+    internal StandardCliLaunch PreparedLaunch => launch; // Trusted owner inspects this exact original, never another preparation.
     private ClaudeHandoffRun(ClaudeHandoffOptions options, StandardCliLaunch launch) { this.options = options; this.launch = launch; }
 
     /// <summary>Timestamped owner snapshot; later flush/recovery never changes an older result.</summary>
@@ -87,7 +88,7 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
                 lock (sync) files = capture;
                 protocol.AttachFileCapture(capture);
             }
-            owner = new(launch, new CliFrameConsumer(protocol.AcceptAsync, () => protocol.Failed, () => protocol.Complete) { IncludeEmptyFrames = true });
+            owner = new(launch, new CliFrameConsumer(protocol.AcceptAsync, () => protocol.Failed, () => protocol.Complete) { IncludeEmptyFrames = true }, persistRawOutput: options.PersistRawOutput);
             var scope = new ClaudeBridgeScope(launch.Directory, Path.GetFileName(launch.Directory), cliSettled.Task);
             bridge = RunOwned(() => options.ObserveBridge(scope, token));
             process = await owner.ExecuteAsync(async startedToken =>

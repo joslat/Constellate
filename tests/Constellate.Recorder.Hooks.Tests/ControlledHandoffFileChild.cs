@@ -28,15 +28,18 @@ internal static partial class ControlledHandoffFileChild
         var asciiFixture = root.TryGetProperty("FixtureScenario", out var selectedFixture);
         if (asciiFixture && !JsonElement.DeepEquals(selectedFixture, ClaudeFileSchemaQualification.FixtureScenario(schemaOnly))) return 31;
         var values = ClaudeFileSchemaQualification.FixtureValues(asciiFixture);
+        if (root.TryGetProperty("ProductionResultOnly", out var resultMode) && resultMode.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return 31;
+        var productionResultOnly = resultMode.ValueKind == JsonValueKind.True;
+        if (productionResultOnly && (schemaOnly || !asciiFixture)) return 31;
         using var input = new MemoryStream(); await Console.OpenStandardInput().CopyToAsync(input, ct);
         var wire = input.ToArray();
         if (root.TryGetProperty("SchemaTaskIdJson", out var jsonFlag) && jsonFlag.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return 31;
         if (root.TryGetProperty("SchemaTaskIdDecodeProbe", out var probeFlag) && probeFlag.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return 31;
-        var taskIdJson = jsonFlag.ValueKind == JsonValueKind.True;
+        var taskIdJson = jsonFlag.ValueKind == JsonValueKind.True || productionResultOnly;
         var probe = probeFlag.ValueKind == JsonValueKind.True;
         if (taskIdJson)
         {
-            if (!root.TryGetProperty("SchemaOnly", out var jsonSchema) || jsonSchema.ValueKind != JsonValueKind.True) return 31;
+            if (!schemaOnly && !productionResultOnly || probe && !schemaOnly) return 31;
             string decodedTask;
             try
             {
@@ -154,6 +157,7 @@ internal static partial class ControlledHandoffFileChild
                     { file_path = ClaudeFileSchemaQualification.OutsideAttemptPath(Path.GetDirectoryName(checkout)!, asciiFixture), content = values.Outside } } } });
             else Emit(new { type = "result", subtype = "success", session_id = native, is_error = false });
             if (root.TryGetProperty("SchemaOnly", out var schemaComplete) && schemaComplete.GetBoolean()) return 0;
+            if (productionResultOnly) return 0;
             using var control = new NamedPipeClientStream(".", root.GetProperty("ControlPipe").GetString()!, PipeDirection.InOut,
                 PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
             await control.ConnectAsync(ct);

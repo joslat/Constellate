@@ -79,7 +79,11 @@ public sealed class StandardCliLaunch
     { coding.Validate(); return PrepareCoreAsync(coding.Launch, coding, ct); }
 
     internal static Task<StandardCliLaunch> PrepareRecipientAsync(ClaudeHandoffOptions recipient, CancellationToken ct)
-    { recipient.Validate(); return PrepareCoreAsync(recipient.Launch, null, ct, recipient); }
+    {
+        recipient.Validate();
+        if (recipient.JsonTaskId) _ = new UTF8Encoding(false, true).GetByteCount(recipient.TaskId);
+        return PrepareCoreAsync(recipient.Launch, null, ct, recipient, taskIdJson: recipient.JsonTaskId);
+    }
 
     internal static Task<StandardCliLaunch> PrepareSchemaDiagnosticAsync(ClaudeHandoffOptions recipient, string hooksAssembly, CancellationToken ct, bool taskIdJson = false)
     {
@@ -93,7 +97,7 @@ public sealed class StandardCliLaunch
         ClaudeHandoffOptions? recipient = null, string? diagnosticHooksAssembly = null, bool taskIdJson = false)
     {
         ArgumentNullException.ThrowIfNull(options); ArgumentNullException.ThrowIfNull(options.Binding);
-        if (taskIdJson && (recipient is null || diagnosticHooksAssembly is null)) throw Invalid();
+        if (taskIdJson && recipient is null) throw Invalid();
         if (!Enum.IsDefined(options.Harness) || options.Timeout < TimeSpan.FromMilliseconds(100) || options.Timeout > TimeSpan.FromMinutes(3) ||
             options.CaptureByteLimit is < 1024 or > 4_194_304) throw Invalid();
         if (options.BitdeerRoute is not null && options.Harness != StandardCliHarness.ClaudeCode) throw Invalid();
