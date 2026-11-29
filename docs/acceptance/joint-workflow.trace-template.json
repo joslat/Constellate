@@ -2,7 +2,7 @@
   "schema_version": 1,
   "is_template": true,
   "case_id": "joint-windows-01",
-  "case_sha256": "621AAAC7442DB3D2DE300785DB2E320FD8EC9D4035D51FCB5FCC35DA3E04BAD4",
+  "case_sha256": "ED1F8DFBCA6EDD11C3D5401175037DEEAC9B91F9D87D4A8953909E4E75995373",
   "run_id": null,
   "status": "not_started",
   "started_at_utc": null,
@@ -18,9 +18,10 @@
   "no_mocks_verified": false,
   "accepted": false,
   "prerequisites_pending": [
-    "New clean full qualification after reviewed reader repairs",
-    "Bitdeer catalogue HTTP403/access and exact GLM scoped-route verification",
-    "Windows control runtime restored"
+    "One current clean native Windows qualification after accepted focused checks and both reviews",
+    "Selection of a current native App/human workflow within the active execution boundary",
+    "A defensible complete four-role estimate within remaining authorized spend; no extra paid smoke probes",
+    "Actual returned native window observations and human composer input; historical capture failure is not a current result"
   ],
   "steps": [
     {

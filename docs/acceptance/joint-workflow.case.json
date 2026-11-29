@@ -13,21 +13,23 @@
   ],
   "scope": {
     "platform": "native Windows",
-    "data": "New owned CheckpointLab workspace with 24 rows and real deliberately faulty importer behaviour",
-    "harness": "Claude Code selected for Bitdeer/GLM BYOK; exact model, access and scoped product route remain unqualified",
+    "data": "One new explicitly selected owned Git repository for the24-row CheckpointLab story, with zero existing decision heads and no preseeded .mind rules/store. Use the same selected repository for close/reopen; .relate/store and workspace.identity are the persistence boundary.",
+    "harness": "Claude Code with Bitdeer/GLM-5.3 BYOK. Bounded native CLI/owned-recording qualification is accepted; this complete current native App/human workflow has not run.",
     "no_mocks": true,
     "synthetic_or_replayed_events_allowed_as_acceptance": false,
     "native_ui_authorized_by_user": "2026-11-25",
     "wsl_or_docker_allowed": false,
-    "whole_release_acceptance": false
+    "whole_release_acceptance": false,
+    "current_native_run_selected": false
   },
   "preconditions": [
-    "Current H14 qualification failure is preserved, repaired with native proof and reviews, then qualified before joint execution.",
-    "Windows computer-control runtime is healthy and can observe the returned owned Constellate window; failed tooling preflight is not app acceptance.",
-    "User selected Bitdeer with GLM. Verify the exact available model and scoped Claude Code BYOK wiring before inference. Never fall back to a Copilot-credit route.",
+    "Reviewed current source must pass one clean native Windows full qualification before joint execution. Earlier bcb90cc3511/all12stages and all original failures remain preserved; later component passes alone are not a new full qualification.",
+    "Observe the actual returned owned native Constellate window. Historical26-Nov capture failure is retained separately; browser tracker success does not prove current native App capture or interaction.",
+    "Reuse accepted bounded Claude/Bitdeer GLM-5.3 qualification and current source wiring. Confirm actual requested/reported model and tool receipts in this real case; no extra model smoke probe or Copilot-credit fallback.",
     "Use real product initialization, trusted private session launch and real Relate/Mind host; no direct fabricated ledger writes.",
     "Inspect generated code before execution and restrict edits to the owned fixture.",
-    "Discover exact app controls from current window state; missing wiring is a failure, not a reason to substitute a test backdoor."
+    "Discover exact app controls from current window state; missing wiring is a failure, not a reason to substitute a test backdoor.",
+    "Launch ordinary --live with absolute --dotnet, --claude-executable and --workspace paths, --harness claude-code and --claude-bitdeer-model. Start with zero existing decision heads; no manual R1 seeding. For J11 reopen that exact --workspace and inspect history, without restarting generation."
   ],
   "human_approval": {
     "required": true,
@@ -47,7 +49,16 @@
       "unexpected file edit",
       "UI cannot reach the required product action"
     ],
-    "raw_evidence": "Keep original runs and private transcripts outside Git; publish only sanitized fixture evidence."
+    "raw_evidence": "Keep original runs and private transcripts outside Git; publish only sanitized fixture evidence.",
+    "current_scope": "This document plans the real workflow; it does not launch a GUI or model. Current active goal permits repository work and native Windows qualification and explicitly excludes native GUI/computer use. Human composer input remains user-only.",
+    "paid_run": {
+      "remaining_planning_usd": 0.31,
+      "shared_conservative_estimate_usd": 4.69,
+      "selected": false,
+      "actual_charges_independently_reported": false,
+      "requirement": "A concrete complete-workflow estimate must fit remaining authorized spend before selection; do not substitute repeated tiny probes.",
+      "joint_run_cost_bound_usd": null
+    }
   },
   "criteria": [
     {
@@ -182,7 +193,7 @@
       "id": "S01",
       "title": "Open a new real workspace",
       "actor": "automation",
-      "action": "Use the normal product entrypoint and actual workspace initialization. Bootstrap only the declared fixture assumptions through supported product paths.",
+      "action": "Use the normal product entrypoint against a new owned selected Git repository with zero existing decision heads and no preseeded .mind rules or store. Do not seed R1 manually: Importer and Control establish their initial assumptions through the ordinary supported tool flow. Retain the exact --workspace path, workspace.identity and .relate/store for S12.",
       "expected": {
         "harness": [],
         "constellate": [
@@ -488,7 +499,7 @@
       "id": "S12",
       "title": "Close and reopen owned app",
       "actor": "automation",
-      "action": "Close only the owned test instance through the supported product flow; reopen the same persisted workspace.",
+      "action": "Close only the owned instance through the supported flow and positively join its original owners. Reopen the exact same selected --workspace and inspect persisted approved words/provenance. Do not press Start checkpoint task again against the completed store. New private run/session credentials differ; original workspace identity and canonical prefix persist.",
       "expected": {
         "harness": [],
         "constellate": [
@@ -584,7 +595,7 @@
     "confidence_limits"
   ],
   "demo": {
-    "pitch": "Correct it once. The next session starts from what you approved.",
+    "pitch": "Teach it once. Watch the next agent use what you approved.",
     "target_seconds": 115,
     "beats": [
       {
@@ -608,7 +619,14 @@
         "show": "Select the check, follow actual provenance, then show the Relate query/store."
       }
     ],
-    "evidence_rule": "Use the actual completed cohort; label recording source and any omitted waiting time. No invented events or fake live capture."
+    "evidence_rule": "Use the actual completed cohort; label recording source and any omitted waiting time. No invented events or fake live capture.",
+    "value_priority": [
+      "Primary: human-approved project knowledge survives a fresh task-only agent and produces a real passing result.",
+      "Visual focus: observed failure, pending human gate, stale holders, fresh delivery and selected provenance; no fabricated activity.",
+      "Optional capstone: current ordinary cross-harness handover only after that exact route passes; not a prerequisite for this first H15 case.",
+      "Later: richer work-style/general-principle examples, governed cross-project promotion and general read-only overseer coordination."
+    ],
+    "cross_harness_status": "Current App route is scoped Copilot-to-Claude; Codex destination is unavailable. Earlier bounded cross-harness proof remains separately labelled; no new route is claimed here."
   },
   "remaining_release_gates": [
     "Native macOS/B7 and other required platform evidence",
@@ -618,18 +636,27 @@
     "Human usability/design review and final video/README/submission"
   ],
   "model_route_plan": {
-    "status": "selected_not_executed",
+    "status": "bounded_native_qualification_accepted_joint_not_executed",
     "harness": "Claude Code",
     "provider": "Bitdeer",
     "model_family": "GLM",
     "candidate_model_id": "zai-org/GLM-5.3",
-    "exact_available_model_verified": false,
+    "exact_available_model_verified": true,
     "anthropic_base_url": "https://api-inference.bitdeer.ai",
     "credential_environment_variable": "BITDEER_API_KEY",
     "credential_value_recorded": false,
-    "credential_name_present": true,
-    "product_route_wiring_verified": false,
+    "credential_name_present": null,
+    "product_route_wiring_verified": true,
     "official_setup_reference": "https://developers.bitdeer.ai/docs/guides/integrations/claude-code-cli",
-    "copilot_credit_fallback_allowed": false
+    "copilot_credit_fallback_allowed": false,
+    "verification_basis": "Historical accepted native requested/reported GLM-5.3 packets and bounded owned tools/files/root-hook cases; source/component forwarding is verified. This is not an independent upstream serving/billing attestation or a guarantee of future model availability.",
+    "current_joint_app_execution_verified": false,
+    "credential_presence": "Not inspected for a new paid joint launch; no credential value is recorded.",
+    "evidence": [
+      "harness-readiness.json",
+      "../reviews/2026-11-25-bitdeer-real-readiness.md",
+      "../reviews/2026-11-29-c9-root-hook-recording.md#accepted-native-windows-m26-root-hook-package-88",
+      "evidence/2026-11-29-c9-m26-root-hooks.json"
+    ]
   }
 }

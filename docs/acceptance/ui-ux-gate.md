@@ -1,6 +1,6 @@
 # D9: finite native UI, UX and design acceptance
 
-25 November 2026. User asks for scored, specification-led review and bounded improvement
+Policy25 November2026; status refreshed29 November. User asks for scored, specification-led review and bounded improvement
 rounds. Reuse existing D9; no extra milestone is needed. Overall count remains 76/91.
 D9 follows H15's real joint workflow and precedes feature-freeze acceptance. Planning this
 rubric does not start redesign while H15 wiring is active. The fixed dates remain unchanged.
@@ -8,13 +8,13 @@ rubric does not start redesign while H15 wiring is active. The fixed dates remai
 ## Three different measurements
 
 - Overall: 76 of 91 named delivery milestones are verified within their stated scopes.
-- H15: four of eight delivery checkpoints are done, covering preparation and controlled
-  engineering. They are not four successful real scenarios. The new joint case has zero of
+- H15: six of eight delivery checkpoints are done, covering preparation and controlled
+  engineering. They are not six successful real scenarios. The new joint case has zero of
   14 actual steps verified, zero of 13 functional criteria verified and zero native captures.
 - D9: not assessed. Never show missing observations as a zero quality score or a passing score.
 
 The four small harness smoke briefs are additional scenarios: Claude read/artifact checks,
-then gated Copilot BYOK equivalents. They are all unrun and do not replace the complete story.
+then gated Copilot BYOK equivalents. They do not replace the complete story; do not add model smoke probes merely to open this gate.
 Historical actual Claude/headless acceptance remains valid at its own older source; it is not
 an execution of the new Bitdeer/native-app case.
 
@@ -119,6 +119,7 @@ build-plan order, or record the remaining blocker. Do not lower85, fabricate evi
 the date or waive core safety/approval/provenance. Any threshold/scope amendment is separately
 recorded and reviewed under standing authority, with the old failed assessment retained.
 
-No actual D9 score, round, user review or native capture exists yet. Current blockers remain
-Bitdeer access/enabled model and unavailable native-control transport. Repository wiring work
-continues; this is the acceptance policy, not a passed release.
+D9 remains unscored: no complete current capture set, actual usability review or assessed round.
+Bounded native Bitdeer/GLM qualification is accepted; the26-Nov capture failure is historical.
+The full current native App/human case, source qualification and concrete paid-run selection are
+still required. This policy does not launch a GUI/model or declare release acceptance.

@@ -66,3 +66,61 @@ This verifies selected historical observations through a real isolated Relate st
 replay receipts. It did not execute the historical source, recovery check, harness or model, and
 it does not replace the current native App/human demo. The priority board now marks the two
 completed path checkpoints honestly and points at the remaining joint/human gate.
+
+## Current joint-demo route audit
+
+Both independent read-only source audits (native_window_correctness_review and
+native_ui_design_review) found no required App wiring gap for the normal selected-workspace
+Claude/BYOK route. It connects all four owned roles, immutable source review/check actions,
+proposal, actual human composer Send, fresh task-ID-only Fixer, stale-holder query and selected
+passing-check provenance. Startup Create/Record/Prepare itself dispatches no model.
+
+One P2 plan ambiguity was corrected before any joint execution: baseline generation requires
+zero existing decision heads. S01 now explicitly uses a new owned selected repository without
+preseeded .mind rules/store; Importer and Control establish their assumptions through the
+supported flow. The exact same selected repository is reopened for S12/J11, inspecting retained
+identity, receipts, approved words and provenance without restarting generation. Existing
+SelectedWorkspaceTests:683 covers that storage/identity/receipt behavior with controlled coding;
+it is not current native/human acceptance.
+
+All13 functional criteria, six minimum visual criteria and14 actual steps remain required and
+unexecuted in the current joint trace. D9 remains85required/92stretch, category floor3, maximum
+two fix rounds and unscored. Historical provider/capture records remain unchanged. The existing
+manual generator verifies the new case/trace identity; it still refuses to certify acceptance.
+
+## Demo value and current UI implementation limits
+
+The user's29-Nov ideas prioritize shared project knowledge, working preferences, cross-harness
+handover and an overseer. The strongest short story remains: teach once, watch the next agent
+retrieve and apply the approved rule, then select the result to expose its provenance. Project
+rules and personal working principles use the same governed concept; additional knowledge
+examples must be genuine approved rules, not decorative seeded approvals.
+
+A cross-harness handover is the most valuable optional capstone once its ordinary product route
+is evidenced. Current normal App handover is specifically configured Copilot-to-Claude, and
+Codex is explicitly unavailable as a destination. Earlier bounded cross-harness read evidence is
+not current App acceptance. Do not promise Claude-to-Codex transfer or spend Copilot credits to
+manufacture the capstone. The Proposer already supplies a bounded overseer role: it reads the
+real failed check and rule and proposes a correction; the human still decides. General autonomous
+fleet control and separate per-agent mind copying are broader scope behind the first demo.
+One shared project mind and explicit private session connections directly meet the knowledge
+continuity need without adding multiple stores to this first story.
+
+GUI implementation is substantial but not the complete design acceptance. Fourteen of the15 App milestones
+cover their stated engineering scopes; they are not a percentage of finished visual design.
+
+| Area | Implemented / evidenced scope | Remaining limitation |
+|---|---|---|
+| Workspace, Timeline, Memory | Current rule/session/file/check projection, selection and linked history; bounded headless/recorded proofs | Current native navigation, clipping, DPI and full spec comparison unaccepted |
+| Composer and workflow | Proposal, exact user words, source inspection/checks and task-only Fixer wired; earlier actual headless cohort retained | Physical current native composer and complete H15 workflow unrun |
+| Inspector and Git | Separate immutable commit associations, producer links before bounded history; two actual controlled frames inspected | Native interaction unaccepted; multi-version graph crowding noted for D9 |
+| Workflow runs / worktrees | Observed-run trays, timeline grouping and worktree bands implemented in accepted bounded presentation scope | General live capture/attachment and external control are not universally implemented |
+| Handover / presence | Scoped Copilot-to-Claude handover and known-workspace/account reports | Codex destination unavailable; global home-workspace registry deferred |
+| Other designed controls | Supported actions have explicit availability/read-only states | DictationButton is permanently disabled; full mockup settings/model-control and Memory pin/retract actions are not established by current acceptance |
+
+Sources inspected: src/Constellate.App/MainWindow.cs (DictationButton),
+MainWindow.Handover.cs (Codex unavailable), MainWindow.Presence.cs (one loaded workspace),
+MemoryView.cs (read-only decision/revision browsing) and docs/design/screens.md/current mockups.
+No current native screenshot was invented for this inventory. D9 remainsunscored and requires
+H15 plus actual user review, full applicable spec disposition,85score/categoryfloor3 and at
+most two fix rounds. Do not claim that all mockup controls are implemented or render correctly.

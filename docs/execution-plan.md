@@ -2268,3 +2268,23 @@ UserUSDamountquestionpending; no newroutineapproval/keyrequest orpaidretry. Read
 JSON-scalar framing proposal is eligible freework, not a confirmedfix. Sourcecc954a9 stays
 clean/reviewed678; no newqualification.json,06open/07-08notstarted, C9 5/8,76/91.
 See [actualM15evidence](reviews/2026-11-29-c9-cost-capped-native-observation.md).
+
+### Demo-entry clean qualification in progress
+
+One full clean native Windows qualification is running on reviewedf1de0db in freshD:/cq/q2/c.
+Focused checks and both reviews passed first. The unchanged accepted runner uses shortD TEMP,
+the shared NuGet cache and normal non-elevated PowerShell; disposable Git initialization and
+symlink creation/read/deletion passed. OriginalPID28996 and original exec63515 remain owned;
+wait/drains must settle before any restart or outcome. No source edits occur in that checkout.
+No GUI/model is launched. This closes the existing current-source demo-entry requirement if
+all stages pass; it is not another accessory C9 increment.
+
+Before startup, the older passing q1 archive hash/previous entry verification and source ancestry
+were checked. Only its inactive clean checkout and owned generated TEMP were retired, recovering
+2.42GiB. Eight disposable test links were removed as links with target bytes unchanged; metadata
+and the old qualification JSON/archive remain. Original failed qualifications were untouched.
+
+The joint case/manual now retains all13 functional/six visual criteria and actual-human input,
+reuses accepted bounded native GLM evidence, labels26-Nov capture failure as historical and
+requires the same selected --workspace for persistent close/reopen. D9 remains85/92 with two
+maximum fix rounds and is unscored. No real joint step was marked executed by these corrections.
