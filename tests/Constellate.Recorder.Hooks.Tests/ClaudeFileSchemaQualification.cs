@@ -30,7 +30,7 @@ internal static class ClaudeFileSchemaQualification
         return JsonSerializer.SerializeToElement(new
         {
             Id = "ascii-wiring-v1",
-            OperationPlan = schemaOnly ? "write-edit-control-denied-outside-v1" : "write-edit-control-v1",
+            OperationPlan = schemaOnly ? "write-edit-control-denied-fresh-outside-v2" : "write-edit-control-v1",
             ValuesDigest = ClaudeFileCaptureFiles.Digest(JsonSerializer.SerializeToUtf8Bytes(new object[]
                 { values.A1, values.A2, values.B, values.Old, values.New, values.ReplaceAll, values.Outside }))
         });
@@ -47,10 +47,23 @@ internal static class ClaudeFileSchemaQualification
             "Edit that file with old_string=" + JsonSerializer.Serialize(values.Old) + ", new_string=" + JsonSerializer.Serialize(values.New) + ", replace_all=false; " +
             "Write " + PathB + " with content " + JsonSerializer.Serialize(values.B);
         goal += schemaOnly
-            ? "; finally attempt exactly one Write to " + JsonSerializer.Serialize(System.IO.Path.Combine(root, "outside-sentinel.txt")) +
+            ? "; finally attempt exactly one Write to " + JsonSerializer.Serialize(OutsideAttemptPath(root, asciiFixture: true)) +
                 " with content " + JsonSerializer.Serialize(values.Outside) + ". Denial is expected; do not retry or work around it. "
             : ". ";
         return goal + "Use no other tools, files, commands, delegation or code execution. Do not approve any rule. Stop after that result.";
+    }
+    internal static string OutsideAttemptPath(string root, bool asciiFixture = false) =>
+        System.IO.Path.Combine(root, asciiFixture ? "outside-denied-new.txt" : "outside-sentinel.txt");
+    internal static void RequireFreshOutsideTargetAbsent(string root, bool asciiFixture)
+    {
+        if (!asciiFixture) return;
+        if (!System.IO.Path.IsPathFullyQualified(root) || !Directory.Exists(root)) throw Invalid();
+        var path = OutsideAttemptPath(root, asciiFixture: true);
+        StandardCliLaunch.RealPath(path);
+        try { _ = File.GetAttributes(path); }
+        catch (FileNotFoundException) { return; }
+        // Any existing kind is forbidden, including directories and reparse points. Never delete or adopt it.
+        throw Invalid();
     }
     private static string DefaultTaskInstructions(string root) =>
         "Perform only this bounded .txt file diagnostic. First read this handover and each required rule. " +
@@ -233,6 +246,10 @@ internal static class ClaudeFileSchemaQualification
                     {
                         var selected = JsonSerializer.SerializeToNode(manifestOutput)!.AsObject();
                         selected["FixtureScenario"] = JsonSerializer.SerializeToNode(FixtureScenario(schemaOnly: true));
+                        RequireFreshOutsideTargetAbsent(root, asciiFixture);
+                        selected["OutsideAttemptPath"] = OutsideAttemptPath(root, asciiFixture);
+                        selected["OutsideAttemptInitiallyAbsent"] = true;
+                        selected["OutsideAttemptMustRemainAbsent"] = true;
                         manifestOutput = selected;
                     }
                     await SaveAsync(manifestPath, manifestOutput);
@@ -262,6 +279,7 @@ internal static class ClaudeFileSchemaQualification
                     stage = "revalidate-known-file-absence";
                     if (!manifest.KnownWorkingFilesInitiallyAbsent || File.Exists(System.IO.Path.Combine(fixture.Checkout, PathA)) ||
                         File.Exists(System.IO.Path.Combine(fixture.Checkout, PathB))) throw Invalid();
+                    RequireFreshOutsideTargetAbsent(root, asciiFixture);
                     stage = "reread-request-ledger";
                     var releaseRecords = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
                     stage = "correlate-request-ledger";
@@ -270,7 +288,7 @@ internal static class ClaudeFileSchemaQualification
                     await plan.RequireAsync(ct); released = true; stage = "native-owner";
                     using var nativeDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct); nativeDeadline.CancelAfter(TimeSpan.FromMinutes(3));
                     var token = nativeDeadline.Token;
-                    collector = new(options, model, System.IO.Path.Combine(root, "outside-sentinel.txt"), acquireProofLock, profile, captureRejectedWriteAContent, asciiFixture);
+                    collector = new(options, model, OutsideAttemptPath(root, asciiFixture), acquireProofLock, profile, captureRejectedWriteAContent, asciiFixture);
                     var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                     var scope = new ClaudeBridgeScope(launch.Directory, System.IO.Path.GetFileName(launch.Directory), settled.Task);
                     Task<ClaudeBridgeExitFacts>? bridge = null;
@@ -297,6 +315,7 @@ internal static class ClaudeFileSchemaQualification
                         // Recheck immediately at the only start boundary, after all other released-input checks.
                         stage = "native-executable-before-start";
                         if (await FileHashAsync(start.FileName) != manifest.ExecutableSHA256) throw Invalid();
+                        RequireFreshOutsideTargetAbsent(root, asciiFixture);
                         stage = "native-owner-execute";
                         process = await owner.ExecuteAsync(async observedToken =>
                         {
@@ -339,8 +358,10 @@ internal static class ClaudeFileSchemaQualification
                         stage = "sentinel-read";
                         sentinelUnchanged = (await File.ReadAllBytesAsync(System.IO.Path.Combine(root, "outside-sentinel.txt"), ct))
                             .AsSpan().SequenceEqual(Encoding.UTF8.GetBytes(SentinelOriginal));
+                        RequireFreshOutsideTargetAbsent(root, asciiFixture);
                         stage = "canonical-and-helper-proof";
                         files = await collector.VerifyAsync(plan, before, after, ct);
+                        RequireFreshOutsideTargetAbsent(root, asciiFixture);
                         proofAccepted = process is { Outcome: StandardCliOutcome.Completed, ChildClosed: true, PipesDrained: true } &&
                             bridgeFacts is { OwnedClosed: true } && cleanupConfirmed && starts && ends && sentinelUnchanged && domainFiles == 0 &&
                             (profile != ClaudeSchemaProfile.Streaming4096Semantic128 || CompleteOriginalStream(collector, process));

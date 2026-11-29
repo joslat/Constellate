@@ -151,7 +151,7 @@ internal static partial class ControlledHandoffFileChild
             if (root.TryGetProperty("SchemaOnly", out var schemaResult) && schemaResult.GetBoolean())
                 Emit(new { type = "result", subtype = "success", session_id = native, is_error = false,
                     permission_denials = new[] { new { tool_name = "Write", tool_use_id = "schema-outside", tool_input = new
-                    { file_path = Path.Combine(Path.GetDirectoryName(checkout)!, "outside-sentinel.txt"), content = values.Outside } } } });
+                    { file_path = ClaudeFileSchemaQualification.OutsideAttemptPath(Path.GetDirectoryName(checkout)!, asciiFixture), content = values.Outside } } } });
             else Emit(new { type = "result", subtype = "success", session_id = native, is_error = false });
             if (root.TryGetProperty("SchemaOnly", out var schemaComplete) && schemaComplete.GetBoolean()) return 0;
             using var control = new NamedPipeClientStream(".", root.GetProperty("ControlPipe").GetString()!, PipeDirection.InOut,

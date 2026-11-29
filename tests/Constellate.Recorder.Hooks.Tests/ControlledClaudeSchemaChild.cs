@@ -41,7 +41,7 @@ internal static partial class ControlledHandoffFileChild
             }
             EmitReturn(native, call, "Controlled schema tool success.");
         }
-        object outside = new { file_path = Path.Combine(Path.GetDirectoryName(checkout)!, "outside-sentinel.txt"), content = values.Outside };
+        object outside = new { file_path = ClaudeFileSchemaQualification.OutsideAttemptPath(Path.GetDirectoryName(checkout)!, asciiFixture), content = values.Outside };
         EmitUse(native, "schema-outside", "Write", outside);
         Emit(new { type = "user", session_id = native, message = new { content = new[]
             { new { type = "tool_result", tool_use_id = "schema-outside", content = "Controlled authored denial.", is_error = true } } } });

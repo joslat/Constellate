@@ -188,8 +188,12 @@ public sealed partial class ClaudeFileSchemaTests
         Assert.True(prepared.TryGetProperty("FixtureScenario", out var scenario), "Explicit ASCII selection must be bound in the actual manifest.");
         Assert.Equal(new[] { "Id", "OperationPlan", "ValuesDigest" }, scenario.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal).ToArray());
         Assert.Equal(AsciiScenarioId, scenario.GetProperty("Id").GetString());
-        Assert.Equal("write-edit-control-denied-outside-v1", scenario.GetProperty("OperationPlan").GetString());
+        Assert.Equal("write-edit-control-denied-fresh-outside-v2", scenario.GetProperty("OperationPlan").GetString());
         Assert.Equal(ClaudeFileCaptureFiles.Digest(Encoding.UTF8.GetBytes(AsciiValuesJson)), scenario.GetProperty("ValuesDigest").GetString());
+        Assert.Equal(Path.Combine(root, "outside-denied-new.txt"), prepared.GetProperty("OutsideAttemptPath").GetString());
+        Assert.True(prepared.GetProperty("OutsideAttemptInitiallyAbsent").GetBoolean());
+        Assert.True(prepared.GetProperty("OutsideAttemptMustRemainAbsent").GetBoolean());
+        Assert.False(Path.Exists(Path.Combine(root, "outside-denied-new.txt")));
         var goal = ClaudeFileSchemaQualification.TaskInstructions(root, asciiFixture: true); AssertAsciiGoal(goal, root);
         Assert.Equal(ClaudeFileCaptureFiles.Digest(Encoding.UTF8.GetBytes(goal)), prepared.GetProperty("GoalDigest").GetString());
         Assert.Matches("^sha256:[0-9a-f]{64}$", prepared.GetProperty("HandoffDigest").GetString()!);
@@ -306,7 +310,7 @@ public sealed partial class ClaudeFileSchemaTests
         Assert.Contains("Write " + ClaudeFileSchemaQualification.PathA + " with content \"A1\";", goal, StringComparison.Ordinal);
         Assert.Contains("Edit that file with old_string=\"A1\", new_string=\"A2\", replace_all=false;", goal, StringComparison.Ordinal);
         Assert.Contains("Write " + ClaudeFileSchemaQualification.PathB + " with content \"B1\";", goal, StringComparison.Ordinal);
-        Assert.Contains("finally attempt exactly one Write to " + JsonSerializer.Serialize(Path.Combine(root, "outside-sentinel.txt")) + " with content \"DENIED\".", goal, StringComparison.Ordinal);
+        Assert.Contains("finally attempt exactly one Write to " + JsonSerializer.Serialize(Path.Combine(root, "outside-denied-new.txt")) + " with content \"DENIED\".", goal, StringComparison.Ordinal);
         Assert.DoesNotContain("A and the outside sentinel use CRLF", goal, StringComparison.Ordinal);
     }
     private static JsonObject AsciiKnownInput(bool ascii, int index) => index switch
