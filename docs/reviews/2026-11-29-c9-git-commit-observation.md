@@ -129,3 +129,73 @@ No model, native GUI, full Store/solution/release repeat or other-platform accep
 provider estimate stays4.69/5USD;0.31 available, actual charges unknown. Overall76/91 and the full
 delivery goal remain active. Next is the append-only late-association representation, then watcher
 lifecycle and actual Git/Host/Relate/App verification; no existing FileWritten/receipt may be rewritten.
+
+## Stage2 decision: separate durable membership observations
+
+Under the standing delegated build/contract authority, add ArtifactCommitObserved at the end of
+SceneKind and a closed artifact-commit-v1 payload containing Artifact{id,path,digest} and
+Git{repository,commit,blob,byteLength}. At is when the trusted owner observed membership, not an
+author/commit timestamp. It references the original producing session/harness even after exit.
+
+This event does not rewrite FileWritten or Artifact.commit, create a new file version, change
+SUPERSEDES, restart a session, approve a rule, create a delivery or attribute a commit to an agent.
+A version may occur in several commits. Its relation is membership of exact bytes at the exact path.
+
+Projection requires a dedicated ArtifactCommits capability plus HostIdentity, reserved host: identity,
+source owner constellate-git, normalized observed provenance and an exact trusted in-process
+ArtifactCommitEventBinding matching scope/time/fields. The binding is never read from event JSON.
+Flags or a copied payload alone do not authorize projection. Ordinary recipient privileges remain.
+
+The graph extension is additive: a repository-scoped GitCommit identity and Artifact-[:OBSERVED_IN]
+relationship retaining path/digest/blob/byteLength/first observation time/source. Schema v2 gains a
+GitCommit.id uniqueness constraint, following existing additive run/worktree/hand-over extensions.
+Existing artifact path/digest/legacy commit and source receipts stay immutable. Distinct commits may
+share a version; repeated membership has no duplicate graph effects; contradictory, missing-artifact
+or foreign-session associations must fail. Exact-source acknowledgement retries retain original receipt.
+
+Contract tests/scaffold are active in isolated D:/cq/gc1/k from9ca77a3. The closed grammar and trusted
+binding will pass focused checks and both independent reviews before downstream Store implementation.
+No Store/Host/App watcher implementation is active yet. This contract gate is part of stage2, not a
+new delivery milestone or a change to the full four-stage Git goal. No model/GUI/paid run is selected.
+
+### Stage2 contract baseline
+
+```powershell
+pwsh -NoProfile -File D:\cq\gc1\e\Invoke-ContractChecks.ps1 -Label red-01 -Filter 'FullyQualifiedName~Constellate.Contracts.Tests.ArtifactCommitContractTests'
+# 13 facts:4 controls passed/9 expected missing grammar-binding failures,0 skipped; build0warnings/errors
+```
+
+Original53304/1692 and original waits/drains closed.531source inputs/89compiled outputs stayed
+stable. All9 failures are intended Throws/True assertions for missing grammar, field/scope/time
+binding and size/path/hash validation. TRX SHA256:
+B3C3D3FB1690DAD30E552E0646075FFDE12DC96184B20BC7B5FC5D9F43D4E980.
+The5 baseline physical files are preserved in gc1/e/red-01/changed-source. Root released the minimal
+closed grammar and owner-binding implementation with the13 tests frozen; schema/Ledger contract
+notes are included before final review. No Store/Host/App implementation is released yet.
+
+### Stage2 contract gate accepted
+
+```powershell
+pwsh -NoProfile -File D:\cq\gc1\e\Invoke-ContractChecks.ps1 -Label green-01
+# All413 Contracts cases passed,0failed/skipped; build0warnings/errors
+```
+
+This includes all13 new membership cases.531source inputs/89compiled outputs remained stable;
+original57952/57508 and their original waits/both drains closed. TRX SHA256:
+DF2F04055C1CCD870270C7BAD4821CF7C76BBB9143608A1986B1A5A8CB8CFB34.
+Both independent final reviews accepted the contract/schema definition for downstream implementation
+with no required findings: correctness native_window_correctness_review; design native_ui_design_review.
+All7 changed source files match the tested manifest; committed/integrateda29b987c43c1bcf1bb9f16197e3b4cdb92e377de.
+The89 runtime files/90 zip entries are preserved with every original/entry hash verified:
+3F3102FC37088EFD18BB0B1567D3168BC1A3DDE19982C2613383D2982371F8B0.
+
+The final contract uses the simple namespaced GitCommit.id = 'gitcommit:' + repository + ':' + commit.
+The trusted ArtifactCommit binding is JsonIgnored. It supplies no authority through serialization.
+This gate proves grammar/authority compatibility and defines semantics, not Store effects.
+
+After both contract reviews passed, Root prepared isolated Store checkoutD:/cq/gc1/a at the same
+reviewed revision and copied the tested contract bytes exactly. Tests-first Store work is now active:
+real Git plus real Relate, existing fixtures/process ownership, narrow projection and pre-dedupe
+integrity seams. The native watcher, Host/App wiring and full Git/joint acceptance are not started.
+No provider/GUI run or broad qualification repeat is selected. Existing records and original failures
+remain preserved; source contracts use the standing delegated build authority.

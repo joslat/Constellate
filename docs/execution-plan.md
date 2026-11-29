@@ -29,7 +29,8 @@ App/Host/Git/Relate affected checks pass21/21 (0W/E/fail/skip), both final revie
 Source/runtime evidence and6 headless frames were archived before3.35GiB of generated outputs
 were cleaned. [App wiring acceptance](reviews/2026-11-29-app-handover-recording.md).
 C9 Git proof is accepted (step1/4):16 realGit checks and both reviews, sourcef924a5f/integration974017e.
-Exact type-guard P2 closed by real RED→GREEN. Next is append-only late associations,
+Exact type-guard P2 closed by real RED→GREEN. Stage2 append-only late association starts with a
+separate observed-membership contract and trusted-owner binding; review it before Store effects. Then
 owned watcher lifecycle and real Git/ledger/App verification. The proof primitive alone will not close
 the watcher or C9. No paid run or GUI session is selected. See [full Git dependency order](reviews/2026-11-29-c9-git-commit-observation.md).
 
