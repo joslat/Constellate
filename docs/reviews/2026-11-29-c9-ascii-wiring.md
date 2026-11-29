@@ -29,3 +29,30 @@ The denied-result compatibility patch16bfe48/integration186488e passed257affecte
 Source auditfound the outsideWrite targets an EXISTINGsentinel, a real overwrite preconditionconfound. ClaudeWrite read-before-overwrite reports make this a plausible cause, not proof ofM19'sunretainederror ordeniallist. Smallnexttest: distinct freshabsent outsideattemptpath, unchangedexistingSentinel, same4calls/6hooks/3proofs/exactterminaldenial. Refuseexisting/reparse targets; point-in-timeabsencechecks atprep/prestart/postjoin are notatomicabsenceguarantees. No validatorrelaxation, newReadtool or paidretry implied.
 
 Currentconservativecostestimates total4.99USD/5, actualchargesunknown. Records retained underD:/cq/as1/e/m19/run.json; activegoalcontinuesfreeevidence/sourcework. Gate06 remains5/8;07/08unaccepted.
+
+## Fresh outside target accepted; lean checkpoint
+
+Source d631243577e11f3edd2c35054bc61cf681963fc2 integrated as
+49fff450c3ab34855a491576508cdb32d7edbfe1 with all five tested physical files matching.
+Only test-project files changed. ASCII schema plan write-edit-control-denied-fresh-outside-v2
+uses outside-denied-new.txt; default and production plans remain unchanged. The manifest binds
+this target and absence requirements. Checks refuse any existing entry before start and after
+joined proof without deleting/adopting it. These are point-in-time checks, not atomic absence.
+The sentinel remains unchanged and exact final denial validation is untouched.
+
+Root's red-03 ran12 cases:2pass/10expectedfail. The final affected command was:
+
+```powershell
+pwsh -NoProfile -File D:\cq\as1\e\Invoke-AsciiChecks.ps1 -Label green-03 -Filter 'FullyQualifiedName~Constellate.Recorder.Hooks.Tests.ClaudeFileSchemaTests'
+```
+
+Build0/zero warnings/errors;266passed/0failed/0skipped. All prior257 cases plus9new, unique and
+linked. Source506/outputs133 stable; original63768 wait and both drains completed. TRX SHA256
+8BA423CF4F90389F43A9D6E1617B8A993D5F5EAA42406B4577F168859E486F0F. Both independent combined
+correctness/design reviews accepted with no required findings. Evidence is under
+D:/cq/as1/e/green-03 and fresh-outside-acceptance.json. Reuse unaffected738; no full759 claim.
+
+Not run: another provider/native attempt, production07, clean qualification08, GUI or other-platform
+acceptance. M19's exact refusal cause is still unconfirmed;06remains open. Planning spend stays
+$4.99/$5 with actual charges unknown. The workflow uses one affected run, concurrent reviews,
+accepted machinery and one combined record, with no separate unchanged-packet review.

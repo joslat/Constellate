@@ -5,43 +5,39 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: lean process active; native06 terminal-denial check remains
+## Current state: lean workflow saved; fresh-outside fixture accepted
 
-The user resumed the goal and directed pragmatic lean delivery on29 November. Standing principles
-are committed/pushed in AGENTS.md and execution-rules#lean-delivery (506c2bf). Use proportional
-checks, accepted machinery, combined parallel reviews and one result per meaningful checkpoint.
-The latest real preparation+run took54seconds, replacing the earlier22-minute packet/review cycle.
+Lean delivery is standing policy in AGENTS.md and execution-rules#lean-delivery (506c2bf):
+proportional tests, accepted launch tooling, concurrent independent reviews, one combined result,
+and documentation at meaningful checkpoints. The latest native preparation/run took 54 seconds;
+that measures the run path, not the entire development cycle.
 
-Accepted changes: Store idle liveness fix e5bbdee/integration9f0dcd6 (real6min RED/GREEN,325Store/
-702Hooks); explicit default-off ASCII fixture2bdb398/integration3bc2825 (36focused/738component);
-matched bounded denied-result metadata16bfe48/integration186488e (257affected,12new,unaffected738
-reused). Both combined independent reviews accepted each change. No new full750 run is claimed.
-OriginaldefaultUnicode/CRLF,canonical equality,permissions,recovery/newer-edit,EOF and ownership
-protections remain. Originalmainba6d225/localchanges/allfailedruns remain preserved.
+The bounded ASCII-only fixture change d631243 is accepted and integrated as 49fff45. The fourth
+Write now targets fresh absent outside-denied-new.txt, while the existing sentinel remains a
+separate unchanged-byte control. Schema operation plan v2 binds the target and point-in-time
+absence requirements in the prepared manifest. Existing files, directories and reparse points
+are refused without deletion or adoption. Default Unicode/CRLF, production's three-call plan,
+exact inputs, terminal denial, ownership, recovery and newer-edit protections remain unchanged.
 
-M18reached4calls/6hooks,then rejected observed roottool_use_result:String on its outside error.
-Timestamp was initially blamed incorrectly and corrected; it was already supported. The bounded
-observer fix preserves original errors/finaldenial authority and all unknown-field controls.
+Root observed RED 12: 2 passed/10 expected failures. Affected GREEN passed 266/266: all prior257
+plus nine new cases, zero failed/skipped. Build has zero warnings/errors; source506/outputs133
+remain stable and original process/wait/both drains closed. Both combined independent reviews
+accepted without required findings. Unchanged prior738 component evidence is reused; no new
+full759 run or native acceptance is claimed. No provider call ran for this increment.
 
-FreshM19 original24006/qualifier36400 is CLOSED1 with originalwait/bothdrains. ActualWin/nonElevated/
-NoProfileGit/symlink/durable checks and inspectedmanifest605F5C69 passed; one closed grant59E3B214
-was published, blindwindow respected. All4filecalls returned:3successes/outsideerror;6hooks. Final
-resultsuccess207 has no unknownfields/inputmismatch, but exactterminaldenialvalidation refused it.
-Whole stream,permissiondenial andfixturecleanup remain unconfirmed. No06acceptance or generic
-fidelity claim. M17'swrongcontent andM16'sexactcause remain preserved/unconfirmed.
+M19 remains a preserved native failure: four returned calls (three successes/outside error),
+six hooks and final success shape, but exact terminal denial was rejected. The existing-target
+precondition was a fixture confound; its role in M19 remains unconfirmed. Native06 stays open,
+07/08 dependent, C9 5/8 and overall76/91. UI/human/macOS/release gates remain separate.
 
-One consolidated record per native attempt: D:/cq/as1/e/m18/run.json and m19/run.json. Next free
-read-only/source audit checks whether writing the existing outside sentinel hits Read-before-Write
-before actualpermissionchecking. It is a hypothesis,not a confirmed M19reason. Consider a fresh
-absent outsideattempt path with separateunchangedsentinel; never acceptgenerictoolerrorasdenial.
-No unchanged modelretry or unbudgetedcall.
+Conservative provider planning remains $4.99 of the shared $5, actual charges unknown. Next:
+reassess those estimates against observed run scope before any useful paid run; no invoice or
+routine approval prerequisite. No unbudgeted retry. Original main/local changes/all failed runs
+remain preserved; the delivery goal stays active.
 
-Conservative provider estimates: M15$2+M16$0+M17$2+M18$0.75+M19$0.24=$4.99 of shared$5;
-actual charges remain unknown and no invoice prerequisite applies. Currentremainingplanning$0.01.
-Local diagnosis/fixes are free. C9stays5/8;overall76/91. Native07,cleanqualification08,UI/human/
-macOS/release remain separate and unaccepted. The delivery goal/controller isACTIVE.
+[Combined change, commands and evidence](reviews/2026-11-29-c9-ascii-wiring.md) ·
+[Standing lean principles](execution-rules.md#lean-delivery)
 
-[Lean principles](execution-rules.md#lean-delivery) · [ASCII fixture/M18](reviews/2026-11-29-c9-ascii-wiring.md)
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 
 Goal ACTIVE. Reviewed source f1bae72 is clean; integrated code 84e1940 is published.
