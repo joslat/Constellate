@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "63989ffb78ba290ade6b46a22595cc502c2c5e6110997b82bbcb4c2826c6a882",
-  "updatedAt": "2026-11-29T15:12:14.5670495+00:00",
+  "sourceFingerprint": "0caf6b7c1c795ec8108399ce5145038d21e2474bc1ac497dc34f1c33330f847d",
+  "updatedAt": "2026-11-29T15:20:32.8203702+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "C9 tool observations · owned-file8/8 accepted",
-  "summary": "Owned-file 06/07/08 are accepted: 8/8, clean Windows 3,511 tests. Next C9 tool-recording increment passes recorder120, Host84 and qualifier25; both reviews accepted. One native check is next, estimated $0.50 within shared $5. Overall76/91 remains.",
+  "headline": "Native tool recording accepted · owned-file8/8 complete",
+  "summary": "Owned-file06/07/08 closed8/8. Next C9 tool-recording increment also passes actual native M25 and both reviews:5calls/5results/10reopenedRawOnly receipts. Affected checks120/84/25 pass. Overall76/91; broader C9 and release gates remain.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Verify native handover tool observations",
-      "reason": "Reviewed implementation and affected checks pass. Run one selected native check with private raw journaling; no full-solution repeat. Preserve the completed owned-file package."
+      "title": "Select the next bounded C9 requirement",
+      "reason": "Owned-file8/8 and native tool recording accepted. Use residual audit to select the smallest remaining production gap; no repeated full qualification or paid run selected."
     },
     {
       "task": "B7",
@@ -500,11 +500,11 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Owned-file8/8 accepted at mainb08d77f, clean Windows3511/all12stages. Next tool-recording increment passes120/84/25 and both reviews; native verification next. General turn/Git/arrival/harness/UI/platform scope remains open.",
+      "summary": "Owned-file8/8 and next native tool-recording increment accepted. Current tool checks120/84/25 and native5calls5results10reopenedreceipts pass both final reviews. Whole C9 remains open for turns/root/Git/arrival/harness/fidelity and later gates.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Tool-recording source/readiness accepted by independent correctness reviewer, no required findings; native acceptance pending. Previous owned-file06/07/08 accepted.",
-        "design": "Tool-recording source/readiness accepted by independent design reviewer, no required findings; existing private journal and separate Host RawOnly seam reused.",
+        "correctness": "FINAL_ACCEPT source/readiness and actual M25 evidence, no required findings; previous owned-file06/07/08 accepted. Broader C9 unaccepted.",
+        "design": "FINAL_ACCEPT source/readiness and actual M25 evidence, no required findings; existing private journal/separate RawOnly Host callback, no new framework or authority.",
         "report": "reviews/2026-11-29-c9-residual-maturity.md"
       },
       "tasks": [
@@ -1661,6 +1661,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-11-29",
+      "title": "Owned-file8/8 and next native tool increment accepted",
+      "detail": "06/07/08 closed;3511 clean Windows tests. Tool recording now passes native5calls5results10reopenedRawOnly receipts and both reviews.120/84/25 affected checks;3.39GiB cleaned. Whole C9 remains active."
+    },
     {
       "date": "2026-11-29",
       "title": "07 implementation: full production route reproduced",
@@ -6080,8 +6085,8 @@
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
     "scope": "C9 · ordinary handover tool observations",
-    "title": "Record native tool pairs beyond fixed roles",
-    "summary": "Owned-file 06/07/08 are accepted: 8/8, clean Windows 3,511 tests. Next C9 tool-recording increment passes recorder120, Host84 and qualifier25; both reviews accepted. One native check is next, estimated $0.50 within shared $5. Overall76/91 remains.",
+    "title": "Native tool calls and results accepted",
+    "summary": "Owned-file06/07/08 closed8/8. Next C9 tool-recording increment also passes actual native M25 and both reviews:5calls/5results/10reopenedRawOnly receipts. Affected checks120/84/25 pass. Overall76/91; broader C9 and release gates remain.",
     "steps": [
       {
         "id": "scope",
@@ -6104,20 +6109,20 @@
       {
         "id": "verify",
         "title": "Verify affected real paths and protections",
-        "status": "active",
-        "detail": "Recorder120, Host84 and qualifier25 pass with stable inputs/outputs and original closure. One native tool-recording run remains."
+        "status": "done",
+        "detail": "120 recorder,84 Host and25 qualifier checks pass. Actual native M25 verifies5calls5returns/10reopenedRawOnly receipts,3versions/lineage/beforeend andpositivecleanup."
       },
       {
         "id": "review",
         "title": "Complete independent correctness and design review",
         "status": "done",
-        "detail": "Independent correctness and design final reviews accepted the bounded source and controlled readiness, no required findings."
+        "detail": "Both independent source/readiness and final native-evidence reviews accept the bounded increment with no required findings."
       },
       {
         "id": "publish",
         "title": "Integrate, record and publish the bounded change",
-        "status": "active",
-        "detail": "Host84513f2 and recorder29d4b7c committed and integrated; development checkpoint follows. Native tool acceptance remains unrun."
+        "status": "done",
+        "detail": "Reviewed code backed up on development branch; source29d4b7c/integratione2a8cf1. Native acceptance and private evidence recorded; main stays last fully qualifiedb08d77f.3.39GiB cleaned."
       }
     ],
     "evidence": [
@@ -6128,18 +6133,18 @@
       },
       {
         "label": "Current Host tool admission",
-        "value": "GREEN · 84 affected checks",
+        "value": "GREEN · 84 affected Host checks",
         "detail": "16newcases inclchild/privilegedreturn/invalidprojection/failedend guards plusalloldhandover/filecases. OwnerOnlyRawOnly/defaultoff, recipientstillwithoutPOSTauthority."
       },
       {
         "label": "Current recorder behavior",
-        "value": "GREEN · 120 affected checks · 21 new cases",
-        "detail": "120 affected recorder checks plus25 qualifier/default checks pass. Both independent reviews accepted. Actual native tool-recording check is next."
+        "value": "ACCEPTED · 5 native calls /5 results /10 reopened receipts",
+        "detail": "Actual installed Windows CLI, private raw journal, RawOnly Host receipts and file protections verified. Both final reviews accepted; authored setup, upstream model/billing unreported."
       },
       {
         "label": "Whole C9 and release",
         "value": "Active · overall76/91 · remaining breadth explicit",
-        "detail": "Whole C9 and release breadth remain open. Provider estimate4.49 plus0.50 reserved =4.99/5; actual bill unknown."
+        "detail": "Whole C9, turns/root attachment/Git/arrival/harness/fidelity/UI/human/platform/release remain open. Shared provider estimate4.99/5; actual bill unknown. No further paid run reserved."
       }
     ],
     "links": [

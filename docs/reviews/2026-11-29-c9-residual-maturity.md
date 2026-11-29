@@ -1,5 +1,8 @@
 # C9 residual maturity after owned-file acceptance
 
+Current result: the selected ordinary-handover tool-recording increment is accepted on native Windows
+(M25, both final reviews). The previous owned-file package remains closed 8/8. Whole C9 remains active.
+
 29 November2026. Root and a separate read-only recorder audit reviewed currentmainb08d77f and
 accepted source/evidence. This supersedes the Nov25 inventory's current-state claims, retaining
 its historical report. No new whole-track acceptance is inferred from an8/8component package.
@@ -7,7 +10,7 @@ its historical report. No new whole-track acceptance is inferred from an8/8compo
 | Requirement | Accepted current state | Remaining scope |
 |---|---|---|
 | Owned lifecycle | Native Claude coding/handover start/end; separate native rootStop/subagent slices | General installed root lifecycle/turn hooks; Stop is not process exit |
-| Tool/turn observations | Fixed-role ClaudeCodingProtocol tool journal; AHP native raw mapping | OrdinaryHandoffRun does not journal native tool pairs; no inferred turn boundaries |
+| Tool/turn observations | Fixed-role journal, AHP mapping and native M25 ordinary handover calls/results accepted | Explicit observed turns and general automatic attachment remain open |
 | Interruption/reconnect | Prospective owned durable journals, canonical-prefix barrier and restart recovery accepted | Arbitraryoldsession/credential/process adoption remains unsupported |
 | File versions | ActualM24 genericconfined Write/Edit3versions/reopenedlineage; cleanWindows3511/all12stages accepted | Completefilesystemhistory andgeneralnativeUnicode/CRLF fidelity unaccepted |
 | Git | Confinement/source/check-out stamps | No watcher or positive blob/commit proof; commitcoverage staysnotreported |
@@ -108,3 +111,49 @@ per million =0.4718592 plus margin. Shared estimate including reservation4.99/5;
 These are planning assumptions, not measured requests, usage or a provider bill cap. Existing client
 controls remain unchanged. Actual original prepared-manifest inspection and one release precede
 execution. No additional full qualification is selected for this bounded increment.
+## M25 actual native acceptance
+
+Both final actual-evidence reviews return FINAL_ACCEPT, no required findings, on unchanged reviewed
+source29d4b7c2eca27b5431d5f9bb0c02a0ad8e06eca7 (coordinator integratione2a8cf1). The actual installed,
+pinned Windows Claude CLI ran with the configured Bitdeer/GLM5.3 route and no executable prefix.
+The setup/task/donor are authored. Upstream model execution and actual provider charges remain
+independently unreported; this is not a billing, Unicode, broader harness or whole-C9 acceptance.
+
+```powershell
+pwsh -NoProfile -File D:\cq\as1\e\Invoke-NativeProduction07-M25.ps1
+# Original59228 exited0; original wait and stdout/stderr drains closed.
+# Qualified:true; 5 ToolCalled +5 ToolReturned;10 RawOnly receipts verified after reopen.
+# 3 file versions/3 reopened file receipts/1 supersession; before SessionEnded; cleanup confirmed.
+```
+
+Original birth2026-11-29T15:13:32.5353888Z, terminal2026-11-29T15:15:02.4239687Z.
+Normal non-elevated NoProfile Windows; shortD TEMP/TMP, disposableGit, symlink create/read/delete
+and durable-file prerequisites passed. Actual eight owner-private prepared inputs were inspected
+before a single durably closed, hashed, atomically published grant. The exact original then consumed
+it. No private-root probes occurred after publication until the original and both drains closed.
+
+Manifest73D3B093915B10CFEB961892845B3AF24E61D945B5F65B6355BF1D34F0CF766E.
+Status5AC0F4EDAAA5D373839B1278C318F137B3E7662DE13B1944739B76769E45AA33.
+Private originals: D:/cq/as1/m25 and D:/cq/as1/e/m25. Raw frame/journal references and canonical/reopened
+receipts were verified; reports contain metadata/counts only. Native stdout/stderr and journal remain
+owner-private and are not committed. No tool facts gained delivery, file, approval or turn authority.
+
+The two outer preparation checks stopped before the native wrapper started: first the read-only
+comparison noticed reviewed Host test integration; then an outer PowerShell variable used reserved
+Host. Corrected bindings account for the two test-only paths against accepted Host evidence; all
+production inputs and133 compiled outputs matched. No model/native retry occurred. This did not
+require a new build or repeated tests. Source binding is retained outside the private run root.
+
+Actual-evidence correctness and design reviewers independently verify five literal tool pairs,
+ten RawOnly canonical/reopened receipts, source/manifest/grant binding, original closure, private
+provenance, three file versions/lineage and cleanup. Both return no required findings. Explicit turns,
+automatic root attachment/Git proof, occurrence-to-store latency, broader harness/platform/fidelity,
+UI/human and release obligations remain open. Commit coverage remains not reported.
+
+Planning estimate0.50 settled: shared estimate4.99/5,0.01 remaining, actual cost unknown; no further
+paid run reserved. The exact133-file runtime is preserved in a134-entry private archive, every source
+and entry hash checked:6303EF0B24490F36B2D381DB687CE24CDF2D094021CB20C269D981EDEA5A3D6D.
+After both reviews,38 inactive owned bin/obj directories were removed, freeing3.39GiB;16 generated
+symlinks were unlinked themselves before deleting their generated parent. D free7.31GiB. Sources,
+real native evidence, original failed runs and the accepted owned-file qualification remain intact.
+No full qualification, native GUI, other-platform or release acceptance was rerun or claimed.

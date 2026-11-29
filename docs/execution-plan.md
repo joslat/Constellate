@@ -5,29 +5,33 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: next C9 tool-recording increment at native verification
+## Current state: owned-file and tool-recording increments accepted
 
-The previous owned-file package is closed 8/8 and published on main b08d77f. Native06/07 and full
-clean Windows08 passed: 3,511 tests, all12 stages, both reviews and preserved archives. Those gates
-remain closed. The board now displays the next bounded increment; it has not reset the old package.
+Owned-file06/07/08 are complete: package8/8, publishedmainb08d77f, clean Windows3511/all12 stages,
+both reviews and preserved archives. The board advanced to the next C9 increment; the old package
+was not reset. Overall completion remains76/91 because whole C9 still has explicit remaining scope.
 
-Ordinary Claude handovers now support explicitly selected native tool call/result journaling through
-the existing private recorder and separate trusted Host RawOnly callback. Both independent final
-reviews accept source29d4b7c (Host84513f2) with no required findings. Affected checks pass recorder120,
-Host84 and qualifier25, all0 failures/skips and build0 warnings/errors. Originals and both drains
-closed; source/output manifests remain stable. Reviewed source is integrated; native acceptance is next.
+The selected ordinary-handover tool-recording increment now also passes its actual native check M25
+and both final independent reviews with no required findings. Reviewed source29d4b7c, integratede2a8cf1:
+120 affected recorder checks,84 Host checks,25 qualifier/default checks, all0 failures/skips and builds
+0 warnings/errors. Native original59228 exits0 with original wait and both drains closed:5 literal
+calls/5 results,10 RawOnly canonical/reopened receipts,3 file versions/3 reopened receipts/1 lineage,
+publication before SessionEnded and positive process/stream/bridge/fixture cleanup. Authored setup;
+upstream model execution and actual billing remain independently unreported.
 
-One M25 native check is selected using the existing launcher and terminal --observe-tools opt-in.
-It retains bounded raw frames/logs privately and reports metadata only. Estimate0.50USD, shared planning
-total4.99/5 including reservation; actual costs remain unknown. No extra full qualification repeat.
+Reviewed source is backed up on codex/c16-owned-file-checkpoint. Main stays at its last full qualified
+source; no extra full-solution repeat is selected for this bounded increment. Private raw provenance
+is retained with metadata-only reports. Exact native runtime133 files were archived and hash-verified;
+38 inactive generated directories cleaned,3.39GiB recovered, D free7.31GiB. Original checkout/local
+changes/failed runs/reference repositories remain preserved. No GUI action or new paid run is active.
 
-C9 remains active and overall completion remains76/91. Explicit turns, general root attachment/Git
-proof, genuine occurrence-to-store latency, broader harnesses, Unicode fidelity and UI/human/current
-other-platform/release obligations remain open. Original checkout, failed runs and reference projects
-are preserved. No native GUI is launched. Continue in dependency order under the active delivery goal.
+Next: select the smallest remaining C9 requirement from the residual audit in dependency order.
+Explicit turns/general root attachment, Git proof, genuine occurrence-to-store latency, broader
+harnesses and Unicode fidelity remain open alongside UI/human/current-other-platform/release gates.
+Shared provider estimate4.99/5, actual costs unknown; no further paid attempt reserved. Goal ACTIVE.
 
-[Current audit and verification](reviews/2026-11-29-c9-residual-maturity.md) ·
-[Bounded tool-recording scope](tracks/C-handoff-tool-observations.md) ·
+[Acceptance, commands and remaining scope](reviews/2026-11-29-c9-residual-maturity.md) ·
+[Tool-recording brief](tracks/C-handoff-tool-observations.md) ·
 [Accepted owned-file8/8](reviews/2026-11-29-c9-owned-file-windows-qualification.md)
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 
