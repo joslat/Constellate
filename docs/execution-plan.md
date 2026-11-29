@@ -10,7 +10,7 @@ not approve contracts or change product scope.
 The user expressly permits reasonable estimates within the shared5 USD allowance; exact billing
 is not a prerequisite. M15 is conservatively estimated at2 USD; actual charge is not reported.
 M16 never invoked inference and settles0 planning spend. Ledger10FC43EA confirms3 USD available.
-Plan2 USD for the next useful native attempt, giving aggregate estimate4 and1 USD headroom.
+Root reserved2 USD for fresh M17 in ledger92237A4, giving aggregate estimate4 and1 USD uncommitted headroom. Actual M17 has not started.
 
 M16 is CLOSED and will not be retried. Grant was consumed, then request-ledger reread failed
 before Released=true, collector creation or native start. Original46138/qualifier62736 wait and
@@ -37,8 +37,7 @@ correctness/design reviews accept with no required findings (421B2F5E). README p
 removed a stale authoring sentence; runtime source/project remained identical to the runs.
 
 Sourcee5bbdee is clean; integrated9f0dcd6 has all504 tested inputs and4 package files exactly
-physically equal. Five pending docs were backed up and preserved. Next: publish the records, then
-prepare a fresh native observation on this accepted source within the estimate allowance. M16
+physically equal. Five pending docs were backed up and preserved. Published checkpoint8dd31e9 is directly remote-verified. Next: verify fresh native definitions, then prepare one observation on this accepted source within the estimate allowance. M16
 stays closed. Native schema06, production07 and clean qualification08 remain actual gates.
 
 Originalmainba6d225, local changes, failed qualifications and prior runs remain preserved.
