@@ -5,31 +5,30 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: owned-file package8/8 accepted
+## Current state: next C9 tool-recording increment at native verification
 
-The original full clean Windows command atbcb90cc completed0:3511passed/0failed/0skipped in11suites,
-all12stages and13qualification/113helper/21failurechecks. Both headless replay routes pass24rows,
-exactwords/staleholders/childabsence; both642-file payloads match. Original47028 wait/drains closed;
-source stayedclean. Both final independent reviews accept08, no remaining required findings.
+The previous owned-file package is closed 8/8 and published on main b08d77f. Native06/07 and full
+clean Windows08 passed: 3,511 tests, all12 stages, both reviews and preserved archives. Those gates
+remain closed. The board now displays the next bounded increment; it has not reset the old package.
 
-Accepted06installedASCII schema and actual07productioncapture remain separately supported. All8/8
-owned-file gates nowclose. WholeC9 and overall76/91 remainunchanged pending the remaining maturity
-criteria; UI/human/generalUnicodeCRLF/commitcoverage/currentotherplatform/nativeMac/release remainopen.
-No qualification stage failed and no historical failure cause was retrospectively claimed.
+Ordinary Claude handovers now support explicitly selected native tool call/result journaling through
+the existing private recorder and separate trusted Host RawOnly callback. Both independent final
+reviews accept source29d4b7c (Host84513f2) with no required findings. Affected checks pass recorder120,
+Host84 and qualifier25, all0 failures/skips and build0 warnings/errors. Originals and both drains
+closed; source/output manifests remain stable. Reviewed source is integrated; native acceptance is next.
 
-The guarded2039-file main archive and verified9-file publisher-log supplement preserve all evidence.
-The preservation P2 isclosed. Source binding explicitly records four checkout-only CRLF-to-LF changes;
-qualifierbytesmatch. About7GiB of completed generated outputs werecleaned; Dfree7.32GiB atcheck.
-Originalcheckout/localchanges/references/bothfailedqualifications andnative07runtime remainpreserved.
+One M25 native check is selected using the existing launcher and terminal --observe-tools opt-in.
+It retains bounded raw frames/logs privately and reports metadata only. Estimate0.50USD, shared planning
+total4.99/5 including reservation; actual costs remain unknown. No extra full qualification repeat.
 
-Qualifiedsourcebcb90cc includes safelyfetched currentmainba6d225. Reviewed source publication follows
-standing authority; originalCcheckout staysuntouched. Next: audit wholeC9's residual requirements against
-the maturity matrix, choose/cut one bounded package in deliveryorder, and continue the active goal.
-Provider planning4.49/5, actualcostunknown; no paidmodel used for fullqualification. Delivery goal ACTIVE.
+C9 remains active and overall completion remains76/91. Explicit turns, general root attachment/Git
+proof, genuine occurrence-to-store latency, broader harnesses, Unicode fidelity and UI/human/current
+other-platform/release obligations remain open. Original checkout, failed runs and reference projects
+are preserved. No native GUI is launched. Continue in dependency order under the active delivery goal.
 
-[Full qualification, reviews, artifacts and remaining scope](reviews/2026-11-29-c9-owned-file-windows-qualification.md) ·
-[Actual07 acceptance](reviews/2026-11-29-c9-native-production.md) ·
-[Lean principles](execution-rules.md#lean-delivery)
+[Current audit and verification](reviews/2026-11-29-c9-residual-maturity.md) ·
+[Bounded tool-recording scope](tracks/C-handoff-tool-observations.md) ·
+[Accepted owned-file8/8](reviews/2026-11-29-c9-owned-file-windows-qualification.md)
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 
 Goal ACTIVE. Reviewed source f1bae72 is clean; integrated code 84e1940 is published.

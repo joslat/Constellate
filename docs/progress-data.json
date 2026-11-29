@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "8f39495ca5327770823e6cbce078142d3afd029c578f23559b86a5ac938b6052",
-  "updatedAt": "2026-11-29T14:26:15.1949491+00:00",
+  "sourceFingerprint": "63989ffb78ba290ade6b46a22595cc502c2c5e6110997b82bbcb4c2826c6a882",
+  "updatedAt": "2026-11-29T15:12:14.5670495+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Owned-file package accepted · 8/8 gates",
-  "summary": "CleanWindows bcb90cc accepted:3511tests/all12stages/13+113+21checks, both finalreviews. Ownedfile8/8; wholeC9 residualauditnext. About7GiBcleaned, all evidence/originalfailurespreserved. Overall76/91; broaderUI/platform/releasegates open.",
+  "headline": "C9 tool observations · owned-file8/8 accepted",
+  "summary": "Owned-file 06/07/08 are accepted: 8/8, clean Windows 3,511 tests. Next C9 tool-recording increment passes recorder120, Host84 and qualifier25; both reviews accepted. One native check is next, estimated $0.50 within shared $5. Overall76/91 remains.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Audit residual whole-C9 criteria",
-      "reason": "Owned-file package8/8 accepted withreal06/07/fullclean08. Reconcile remainingmust/should criteria withcurrentmaturity/design, chooseoneboundedpackageorjustifiedcut; do notrerunacceptedunchangedchecks."
+      "title": "Verify native handover tool observations",
+      "reason": "Reviewed implementation and affected checks pass. Run one selected native check with private raw journaling; no full-solution repeat. Preserve the completed owned-file package."
     },
     {
       "task": "B7",
@@ -500,12 +500,12 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Hooks: 664/664 component checks and both final reviews accepted. The private diagnostic is published as 84e1940. Actual Claude/Bitdeer GLM-5.3 M13 still failed the exact-content fixture; origin is unknown. Native, clean-release, broader-harness and other-platform acceptance remain open.",
+      "summary": "Owned-file8/8 accepted at mainb08d77f, clean Windows3511/all12stages. Next tool-recording increment passes120/84/25 and both reviews; native verification next. General turn/Git/arrival/harness/UI/platform scope remains open.",
       "wholeTrackComplete": false,
       "reviews": {
-        "correctness": "Private diagnostic source and 37/664 evidence accepted by both independent reviewers; all preservation and observation findings closed. Existing permissions, recovery and newer-edit protections remain. M13 and whole-track acceptance stay open.",
-        "design": "Original stdout/stderr completion shares the existing launch deadline before unchanged cleanup. Safe primitive diagnostics and deterministic sink-fault fixture clocks preserve real I/O, ownership, human approval and strict guards. No physical latency fix is claimed.",
-        "report": "reviews/2026-11-28-c9-release-handshake.md"
+        "correctness": "Tool-recording source/readiness accepted by independent correctness reviewer, no required findings; native acceptance pending. Previous owned-file06/07/08 accepted.",
+        "design": "Tool-recording source/readiness accepted by independent design reviewer, no required findings; existing private journal and separate Host RawOnly seam reused.",
+        "report": "reviews/2026-11-29-c9-residual-maturity.md"
       },
       "tasks": [
         {
@@ -6079,87 +6079,78 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "C9 · Live owned file versions",
-    "title": "Owned-file package accepted",
-    "summary": "CleanWindows bcb90cc accepted:3511tests/all12stages/13+113+21checks, both finalreviews. Ownedfile8/8; wholeC9 residualauditnext. About7GiBcleaned, all evidence/originalfailurespreserved. Overall76/91; broaderUI/platform/releasegates open.",
+    "scope": "C9 · ordinary handover tool observations",
+    "title": "Record native tool pairs beyond fixed roles",
+    "summary": "Owned-file 06/07/08 are accepted: 8/8, clean Windows 3,511 tests. Next C9 tool-recording increment passes recorder120, Host84 and qualifier25; both reviews accepted. One native check is next, estimated $0.50 within shared $5. Overall76/91 remains.",
     "steps": [
       {
         "id": "scope",
-        "title": "Define capture and authority boundaries",
+        "title": "Select the missing production behavior",
         "status": "done",
-        "detail": "Reviewed scope preserves Host-only writing, human approval, strict ownership and truthful observations."
+        "detail": "Root+read-onlyaudit identify normalhandover rawtooljournalgap. Existingjournal/Hostseam reused; no newcontracts/framework/globalwatcher."
       },
       {
-        "id": "host",
-        "title": "Verify Host admission and recovery",
+        "id": "regression",
+        "title": "Establish the small failing baseline",
         "status": "done",
-        "detail": "427/427 Host tests; both reviews accepted. Exact retries and post-end protections retained."
+        "detail": "ActualHostRED12=10pass/2expectedfail; recorderRED20=8pass/12expectedfail, builds0W/E, no skips, inputs/outputs stable. Preflight/compile-onlyattempts preserved separately."
       },
       {
-        "id": "capture",
-        "title": "Verify immutable file capture",
+        "id": "implement",
+        "title": "Wire trusted recording and raw-only Host admission",
         "status": "done",
-        "detail": "483/483 recorder checks accepted; lock-window and snapshot-binding defects repaired with preserved RED/GREEN evidence."
+        "detail": "Coretrustedrecorder+separateHostRawOnlyadmission implemented. Recorder20/20 plusheld-sink cancellation guard; Host16newcases plusoldhandover/files allpass."
       },
       {
-        "id": "diagnostic",
-        "title": "Verify the safe schema diagnostic",
-        "status": "done",
-        "detail": "Controlled Hooks 702/250 and both final reviews accepted. Default-off JSON framing preserves raw defaults, canonical equality and all authority/lifetime safeguards. Actual installed-model compliance remains unproven."
+        "id": "verify",
+        "title": "Verify affected real paths and protections",
+        "status": "active",
+        "detail": "Recorder120, Host84 and qualifier25 pass with stable inputs/outputs and original closure. One native tool-recording run remains."
       },
       {
-        "id": "checkpoint",
-        "title": "Commit and push the reviewed checkpoint",
+        "id": "review",
+        "title": "Complete independent correctness and design review",
         "status": "done",
-        "detail": "Reviewed framing source ce2b780 integrated and published as b480ad7. Direct remote readback matched; all100 canonical inputs equal. Six documents backed up; four known newline differences preserved. Original main ba6d225 untouched."
+        "detail": "Independent correctness and design final reviews accepted the bounded source and controlled readiness, no required findings."
       },
       {
-        "id": "installed-schema",
-        "title": "Observe the real installed harness schema",
-        "status": "done",
-        "detail": "M23 original24652 returned0; whole355EOF/4returnedcalls/7completehooks/6boundaries/3exact2byteproofs/exactterminaldenial/positivecleanup. Both independent reviews accept installed Windows ASCII schema only; FileWritten0. Source05bac359/integration703642f."
-      },
-      {
-        "id": "production-native",
-        "title": "Validate normal production native capture",
-        "status": "done",
-        "detail": "M24 actualinstalledWindows source608c5f6:Completed,3exactversions/3reopenedappliedreceipts/1supersession/separatecontrol/beforeend/reads/lifecycle/cleanup. Original64804exit0 withwait+bothdrains. Both independent actualreviews accept; upstreambilling/modelexecutionunreported."
-      },
-      {
-        "id": "qualification",
-        "title": "Clean-qualify reviewed integrated source",
-        "status": "done",
-        "detail": "Accepted by both independent reviews: originalfullcleanbcb90cc3511/0/0 across11suites, all12stages and13/113/21checks, bothreplays/payloads/source/cleanup pass. Mainarchive+publisher-log supplementverified; preservationP2closed. No broadreleaseclaim."
+        "id": "publish",
+        "title": "Integrate, record and publish the bounded change",
+        "status": "active",
+        "detail": "Host84513f2 and recorder29d4b7c committed and integrated; development checkpoint follows. Native tool acceptance remains unrun."
       }
     ],
     "evidence": [
       {
-        "label": "Clean Windows qualification08",
-        "value": "ACCEPTED · 3511 tests · 12 stages",
-        "detail": "Originalfullcommandonce,bcb90ccclean,11suites3511/0/0 and13/113/21checks. Bothpayloads/replays/nativefailurefixture/sourceclosure pass. Bothfinalreviewsaccept; nofailedstages."
+        "label": "Previous owned-file package",
+        "value": "ACCEPTED · 8/8 · 3511 tests · 12 stages",
+        "detail": "Publishedmainb08d77f; acceptednative06/07/fullclean08, bothreviews, verifiedarchives and~7GiBcleanup. This completedpackage isnotreset."
       },
       {
-        "label": "Actual native production07",
-        "value": "ACCEPTED · 3versions · 3reopenedreceipts · 1lineage",
-        "detail": "M24 installedCLI/realHostRelate/emptyauthoredprefix, exactASCIIbytes, separatecontrol/beforeend/reads/lifecycle/positivecleanup, bothreviews. Authoredtasksetup; upstreambilling/modelexecutionindependentlyunreported."
+        "label": "Current Host tool admission",
+        "value": "GREEN · 84 affected checks",
+        "detail": "16newcases inclchild/privilegedreturn/invalidprojection/failedend guards plusalloldhandover/filecases. OwnerOnlyRawOnly/defaultoff, recipientstillwithoutPOSTauthority."
       },
       {
-        "label": "Native installed schema06",
-        "value": "ACCEPTED · 355EOF · 4calls · 7hooks · 3proofs",
-        "detail": "M23 schemaauthorityonly,FileWritten0; exactoutside-denial/absenttarget/unchangedsentinel/cleanup. Bothreviewsaccepted separately fromproduction07."
+        "label": "Current recorder behavior",
+        "value": "GREEN · 120 affected checks · 21 new cases",
+        "detail": "120 affected recorder checks plus25 qualifier/default checks pass. Both independent reviews accepted. Actual native tool-recording check is next."
       },
       {
-        "label": "Evidence and cleanup",
-        "value": "Verified archives · 2048 preserved files · about7GiBcleaned",
-        "detail": "Main2039files+9-filepublisher-log supplement verified/rehashed; originalsretained. PreservationP2closed. Onlycompletedgeneratedbin/objcleaned, source/evidence/native07runtime/originalfailedqualifications retained. Dfree7.32GiBatcheck."
-      },
-      {
-        "label": "Remaining delivery scope",
-        "value": "Ownedfile8/8 · wholeC9 audit next · overall76/91",
-        "detail": "GeneralUnicodeCRLF/commitcoverage/lifecycleGit/harness/UIhuman/currentotherplatform/nativeMac/release remainopen asapplicable. D9unscored; truthfulscope retained. Providerestimate4.49/5,actualbillunknown."
+        "label": "Whole C9 and release",
+        "value": "Active · overall76/91 · remaining breadth explicit",
+        "detail": "Whole C9 and release breadth remain open. Provider estimate4.49 plus0.50 reserved =4.99/5; actual bill unknown."
       }
     ],
     "links": [
+      {
+        "label": "Current residual C9 audit",
+        "href": "reviews/2026-11-29-c9-residual-maturity.md"
+      },
+      {
+        "label": "Selected tool-recording brief",
+        "href": "tracks/C-handoff-tool-observations.md"
+      },
       {
         "label": "Accepted full Windows qualification08",
         "href": "reviews/2026-11-29-c9-owned-file-windows-qualification.md"
@@ -6257,6 +6248,6 @@
         "href": "reviews/2026-11-26-native-ui-rereview.md"
       }
     ],
-    "countLabel": "Owned-file package gates"
+    "countLabel": "Tool-recording increment steps"
   }
 }
