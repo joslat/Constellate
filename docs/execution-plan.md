@@ -5,45 +5,47 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: owned Git watcher accepted; App verification next
+## Current priority: demo first, current wiring gate then one real use case
 
-Owned-file06/07/08 are complete: package8/8, publishedmainb08d77f, clean Windows3511/all12 stages,
-both reviews and preserved archives. The board advanced to later C9 increments; this work was not reset.
-Native tool-recording M25 is accepted separately:5 calls/5 results/10 reopened RawOnly receipts.
+On 29 November the user explicitly prioritized the first coordinated demo and dogfooding over
+accessory breadth. Finish the active App wiring corrections, verify the existing keyless recorded
+story on this build, then complete one current native App/human workflow on the selected Claude
+BYOK route. Its acceptance is failing importer23/24, independent unchanged control, exact actual
+human composer sentence, fresh task-only fixer24/24 and selectable provenance to that sentence.
+Earlier actual four-role evidence remains valid; it does not substitute for current native/human
+acceptance. Broader capture, general attachment, latency/Unicode breadth and extra polish follow
+this demo gate. Permission, recovery, newer-user-edit, truthful observation and fixed release
+gates remain required. This reorders eligible work; it does not close C9, H15, D9 or the full goal.
+The visual tracker now separates milestone completion, component proof, harness capability and
+demo readiness, and each red zone names why, next action, owner and required evidence.
 
-The next root-hook increment is now also accepted8/8. Source8a3efcc/integration916fc6c passes
-293 distinct affected cases,94 Host checks,399 Contracts checks,28 qualifier checks and both final
-source/readiness reviews. Actual installed native Windows M26 passes with1 UserPromptSubmit/1 Stop,
-2 RawOnly canonical/reopened receipts, exact private bytes and publication before SessionEnded.
-Existing tools/files/lineage and exact original wait/drains/cleanup all verify. Both final actual-evidence
-reviews accept without required findings. Native run was non-elevated; original evidence is preserved.
+## Current state: Git/App4/4 accepted; keyless verification passed
 
-Whole C9 remains active and overall completion remains76/91. Remaining scope includes explicit
-turn/text semantics, general root attachment, Git watcher/end-to-end wiring, genuine occurrence-to-store latency,
-broader harnesses and Unicode fidelity; UI/human/current-other-platform/release gates stay separate.
-The next App wiring package is now accepted4/4: the ordinary caller had disabled Host flags and
-omitted all3 recording sinks. Two App files now connect the accepted file/tool/root recorders,
-preserve existing file-tool consent/recipient limits and disclose private raw retention. Real local
-App/Host/Git/Relate affected checks pass21/21 (0W/E/fail/skip), both final reviews accept; source
-5d2ad47 integratedb573882. Actual installed-native App/final joint acceptance remains unrun.
-Source/runtime evidence and6 headless frames were archived before3.35GiB of generated outputs
-were cleaned. [App wiring acceptance](reviews/2026-11-29-app-handover-recording.md).
-C9 Git stages1–3 of4 are accepted. Exact-content proof and durable membership retain their
-accepted16/413/9-case evidence. The owned watcher adds4 real-Git HEAD checks and102 affected
-Host checks (8 real Git/Relate watcher facts plus94 prior Handoff cases),0W/E/fail/skip, with both
-independent final reviews accepted. The recovery and resource P2s were reproduced then closed.
-Store seam97924a1 and Hoste6e666f are integrated and remotely backed up with exact tested inputs.
-Next is stage4: normal App opt-in, Git/ledger/App correlation and exact version lineage; it is unstarted.
-A compact95-file source/module/evidence archive is verified;3.36GiB generated outputs were cleaned
-and both inactive worktrees retired after remote backup. D free6.82GiB; original failures remain.
-No paid run or GUI session is selected. See [Git evidence and remaining stages](reviews/2026-11-29-c9-git-commit-observation.md).
-Shared estimated spend4.69/5USD,0.31 available; actual charges remain unknown. Runtime and controlled
-scratch archives were hash-verified before inactive output cleanup. Mainb08d77f stays the last full
-qualification; bounded increments are on codex/c16-owned-file-checkpoint. No repeated full suite ran.
-[Native root-hook acceptance and commands](reviews/2026-11-29-c9-root-hook-recording.md) ·
-[Remaining C9 scope](reviews/2026-11-29-c9-residual-maturity.md) ·
-[Accepted owned-file8/8](reviews/2026-11-29-c9-owned-file-windows-qualification.md)
+Owned-file06/07/08 and native M25/M26 remain accepted; their exact original evidence and full
+Windows3511/all12stages remain preserved. Git stages4/4 are now accepted within bounded component
+scope. Sourcec320898 is integrated with539 exact physical inputs. Normal App consent, separate
+immutable commit history, bounded inspector paging and truthful Git retry notices are verified.
+A real owner-close Git-write cancellation P2 is reproduced and fixed without closing Host
+receipt APIs before original drains. Both final independent reviewers accept.
 
+Affected verification:38 distinct App cases compositionally (37 retained passes plus1 corrected
+real Git/Host/Relate/App scenario),9 Host cases,0warnings/errors/failures/skips in accepted passes.
+Two new actual headless frames were inspected. All original failures and exact changed source/
+modules are preserved. Fixture workspace and off-thread dispatcher mistakes were corrected
+without relaxing production validation, polling deadlines or acceptance assertions.
+[Commands, failures, review and component limits](reviews/2026-11-29-c9-git-commit-observation.md#stage4-accepted-normal-app-correlation).
+
+The currentc320898 binary also verifies the existing keyless recording through real Relate:
+22selected events,2ruleheads,2staleholders and1passing-checkprovenance; original dotnet/Relate
+and drains closed. Console verification only: no new source/check/harness/model or native UI
+execution. [Demo-first decision, visual tracker QA and replay command](reviews/2026-11-29-demo-first-progress-map.md).
+
+Next is the complete current native App/human use case. H15 remains6/8; D9 is unscored. Broader
+C9 scope follows that demo under the user's replan. Overall remains76/91 and the full goal ACTIVE.
+No paid run or native App GUI is selected. Shared estimated spend4.69/5USD,0.31available; actual
+charges remain unreported. Mainb08d77f remains the last fully qualified integration; these bounded
+increments are not a new full qualification. The requested browser tracker alone was inspected
+and left open on loopback. Original C checkout, references and failed qualifications are intact.
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 
 Goal ACTIVE. Reviewed source f1bae72 is clean; integrated code 84e1940 is published.

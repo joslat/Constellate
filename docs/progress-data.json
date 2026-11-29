@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "07f447595c619075d170afea05870daac8df674d6bf8e01235852ab4513d896c",
-  "updatedAt": "2026-11-29T19:04:48.9663519+00:00",
+  "sourceFingerprint": "4e59f56b0f8d7f0d5b0b17dff765e7b99bd33e902e3245e06f642bdc62007063",
+  "updatedAt": "2026-11-29T20:01:26.3685507+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Git commit links · owned watcher 3/4 accepted",
-  "summary": "Owned-file 06/07/08 remains complete (8/8). Git stages 1–3 are accepted: 4 HEAD-reader and 102 affected Host checks pass, both reviews accepted, both P2s closed. App correlation is next. Overall 76/91.",
+  "headline": "Demo first · progress & verification",
+  "summary": "Core components and earlier real agent coordination are proven. Our priority is one current-build checkpoint story, with actual human approval and visible provenance. The wheel shows 76/91 milestones; it does not certify full product or native-demo acceptance.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -15,7 +15,7 @@
   "constraints": [
     "The owner explicitly resumed on 28 November. Use fresh short D paths, the shared package cache and bounded evidence. Retired Cq runners are invalid. Real native/model runs require concrete release after focused gates. No GUI action is released by this C9 package.",
     "Finish each active delivery phase before starting its dependent phase. Keep one implementation package active with its reviews and integration.",
-    "User26November explicitly renews ordinary native Constellate inspection and pictures. Both capture runtimes currently fail before selecting the app (kernel-asset path error3). No extra resume approval is needed for that inspection when transport recovers. No terminal/Codex/auth/security UI automation; product-rule approval stays human-only.",
+    "The 26-Nov native capture initialization failure is historical. Current native App/human acceptance has not been run; this package authorized the requested browser tracker QA only. Human composer approval stays human-only.",
     "WSL is available for shutdown to free memory. Our Linux jobs are finished; continue on native Windows and do not restart WSL.",
     "Verified increments do not mean a whole track is complete.",
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
@@ -143,14 +143,14 @@
   ],
   "next": [
     {
-      "task": "C9",
-      "title": "Verify Git commit observations in the App",
-      "reason": "Owned watcher stage 3 is accepted and backed up. Enable the normal App path and verify real Git/Host/Relate/App version correlation, preserving original history and recipient limits. Native UI/human gates stay separate."
+      "title": "Complete one current native App / human demo",
+      "reason": "Current wiring and current keyless console verification pass. The next required proof is the complete real correction loop with actual composer input and matching native observations; broader recorder scope follows.",
+      "task": "H15"
     },
     {
-      "task": "B7",
       "title": "Native macOS verification remains blocked",
-      "reason": "User confirms no Mac runner. Native macOS and full B7 remain actual platform requirements; accepted Windows H13 evidence does not satisfy them."
+      "reason": "No Mac runner is available. This remains a release portability gate, separate from the first Windows demo.",
+      "task": "B7"
     }
   ],
   "tracks": [
@@ -500,7 +500,7 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Native file/tools/root and normalAppwiring accepted. Gitstages1–2 accepted:16proof checks,413contracts,9realStore/bothreviews. Ownedwatcher and Git→App evidence stillopen; whole C9 active.",
+      "summary": "Native Claude file, tool and literal root-hook slices are accepted. Git proof, Store and Host stages 1–3 are accepted; App wiring and owner-close checks are active. Broader capture waits behind the first current native demo.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "FINAL_ACCEPT bounded root-hook source/controlled evidence, P2 closed,293distinct cases; actual installed-native gate unrun.",
@@ -636,7 +636,7 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "active",
-          "detail": "Owned-file 06/07/08 accepted 8/8; native tools/root hooks and App recording wiring accepted. Git stages 1–3/4 now accepted (16 proof, 413 contract, 9 Store, 4 HEAD and 102 affected Host checks; both reviews). App correlation is next. Broader turn/attachment/arrival/harness/fidelity and native App/UI/human/platform/release remain open.",
+          "detail": "Owned-file06/07/08, native tools/root hooks and normal App recording wiring are accepted. Git stages4/4 accepted: prior proof/Store/Host evidence plus38 affected App cases compositionally,9 Host cases and both final reviews. Sourcec320898. Demo first: broader turn/attachment/arrival/harness/fidelity follows the current native App/human use case; whole C9 remains open.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-25-c9-rescheduling.md",
@@ -652,7 +652,9 @@
             "reviews/2026-11-26-c9-schema-diagnostic.md",
             "reviews/2026-11-28-c9-resume.md",
             "reviews/2026-11-29-c9-native-production.md",
-            "reviews/2026-11-29-c9-owned-file-windows-qualification.md"
+            "reviews/2026-11-29-c9-owned-file-windows-qualification.md",
+            "reviews/2026-11-29-c9-git-commit-observation.md",
+            "acceptance/evidence/2026-11-29-c9-git-app.json"
           ],
           "dependsOn": [
             "C2",
@@ -1620,7 +1622,7 @@
           "id": "H15",
           "title": "First real joint harness / shared-mind / native-app acceptance",
           "status": "blocked",
-          "detail": "6/8 delivery checkpoints. Earlier source-pinned engineering qualification remains accepted. W01 proves readable title only; native drag/resize/captions remain unverified. The user renewed inspection26November, but capture runtime initialization fails before app selection. Historical startup2/14 and full functional0/13 remain; D9 unscored.",
+          "detail": "6/8 delivery checkpoints. Earlier real CLI coordination and engineering proofs are retained. Current native App actions, physical composer input and full joint J01–J13 acceptance remain open. W01 proved title readability only; the 26-Nov capture failure is historical, not a fresh runtime result. D9 remains unscored.",
           "phase": "release",
           "evidence": [
             "acceptance/index.html",
@@ -1647,8 +1649,8 @@
           ],
           "requiresGate": "presence",
           "blocker": {
-            "reason": "Native inspection is user-authorized, but both supported capture runtimes fail before app selection: failed to write kernel assets (os error3), including after reset. No fresh screenshot/input. The actual native/human workflow remains incomplete.",
-            "unblocksWhen": "Capture transport works again or an agreed manual path supplies actual source-pinned native evidence. Continue ordinary authorized app inspection without asking for the same permission again; preserve human-only composer approval.",
+            "reason": "The complete current-build native App/human workflow has not yet passed J01-J13. Earlier real CLI coordination is retained; the 26-Nov capture initialization failure is historical and has not been retested for current native App acceptance.",
+            "unblocksWhen": "After the current wiring gate, complete one source-pinned native workflow with actual human composer input, matching harness/ledger facts and genuine screenshots. Preserve all historical failures and approval semantics.",
             "evidence": [
               "reviews/2026-11-25-native-header-windows-qualification.md",
               "reviews/2026-11-25-c9-rescheduling.md",
@@ -1661,6 +1663,11 @@
     }
   ],
   "activity": [
+    {
+      "title": "Demo first · Git/App4/4 and current keyless verification",
+      "detail": "Sourcec320898:38 distinct App cases compositionally plus9 Host cases and both reviews accepted. Current console replay verifies22 recorded events through real Relate without GUI/model. Updated visual wheel, architecture, harness/test layers and four actionable red zones. Current native App/human H15 remains6/8; overall76/91.",
+      "date": "2026-11-29"
+    },
     {
       "date": "2026-11-29",
       "title": "Owned Git watcher accepted · stage 3/4",
@@ -6124,74 +6131,859 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "C9 · Git commit observations",
-    "title": "Connect recorded file versions to observed commits",
-    "summary": "Owned-file 06/07/08 remains complete (8/8). Git stages 1–3 are accepted: 4 HEAD-reader and 102 affected Host checks pass, both reviews accepted, both P2s closed. App correlation is next. Overall 76/91.",
-    "countLabel": "Git observation delivery stages",
+    "links": [
+      {
+        "label": "Git/App evidence",
+        "href": "reviews/2026-11-29-c9-git-commit-observation.md"
+      },
+      {
+        "label": "Demo-first plan and tracker review",
+        "href": "reviews/2026-11-29-demo-first-progress-map.md"
+      },
+      {
+        "label": "Real joint criteria",
+        "href": "acceptance/joint-workflow.case.json"
+      },
+      {
+        "label": "UI/UX gate",
+        "href": "acceptance/ui-ux-gate.md"
+      }
+    ],
+    "title": "Prove one current workflow from failure to fix",
     "steps": [
       {
-        "id": "proof",
-        "title": "Prove exact committed file content",
+        "title": "Close current App wiring",
         "status": "done",
-        "detail": "16/16realGit facts,0W/E/fail/skip,529source/130outputs stable; both finalreviews accept. Actual-typeP2 regression reproduced/fixed. Sourcef924a5f integrated974017e; finalruntime archived before cleanup."
+        "detail": "Sourcec320898:38 affected App cases compositionally plus9 Host cases,0W/E/fail/skip in accepted passes and both independent reviews; two component frames retained.",
+        "id": "wiring"
       },
       {
-        "id": "durable",
-        "title": "Persist append-only late commit associations",
+        "title": "Verify current keyless recorded story",
         "status": "done",
-        "detail": "Contract413+bothreviews, Store9/9+bothreviews accepted. Postexit/multiCommit/nativeReopen/atomicrefusal/immutablehistory verified; freshSourcecannotrepairlostedge. Source06d3e75 integrated4042fd2. Runtime+135fixtures archived before cleanup."
+        "detail": "Current accepted App binary:22 recorded events,2 rule heads,2 stale holders,1 passing-check provenance; original dotnet/Relate closed. Console verification only, no GUI/model/source/check execution.",
+        "id": "replay"
       },
       {
-        "id": "watch",
-        "title": "Wire the owned Git watcher",
-        "status": "done",
-        "detail": "ACCEPTED: 4/4 HEAD checks and 102/102 affected Host cases; both final reviews. Exact frozen recovery works after HEAD loss; retained state is bounded. Source 97924a1/e6e666f integrated and pushed."
+        "title": "Complete current native App / human workflow",
+        "status": "blocked",
+        "detail": "H15 remains6/8. Need actual human composer sentence, matching native harness/ledger/file/check facts and genuine current App screenshots across the complete correction loop. Historical evidence and controlled callbacks do not close this gate.",
+        "id": "joint"
       },
       {
-        "id": "joint",
-        "title": "Verify Git, ledger and App correlation",
+        "title": "Capture the short demo and refine usability",
         "status": "planned",
-        "detail": "Actual Git/Host/Relate/App evidence with exact file lineage. Native harness/UI and human acceptance remain separately required."
+        "detail": "After the live gate, show a result tracing to the human sentence; assess navigation/design under the existing D9 score and bounded iteration gate.",
+        "id": "presentation"
       }
     ],
     "evidence": [
       {
-        "label": "Owned-file06/07/08",
-        "value": "ACCEPTED · 8/8",
-        "detail": "3511cleanWindows/all12stages and both reviews; source/evidence preserved."
+        "value": "ACCEPTED ·4/4",
+        "detail": "38 distinct App cases compositionally and9 Host cases; both reviews. All original failures preserved.",
+        "label": "Git/App integration"
       },
       {
-        "label": "Native tools and root hooks",
-        "value": "ACCEPTED · M25/M26",
-        "detail": "Literal tools/root receipts, exact bytes, files and original closure accepted; root package8/8."
+        "value": "VERIFIED ·22 events",
+        "detail": "Currentc320898 binary, real Relate, console only; not a new harness/source/check execution.",
+        "label": "Keyless recorded replay"
       },
       {
-        "label": "Normal App recording wiring",
-        "value": "ACCEPTED · 4/4",
-        "detail": "21affected checks and both reviews;5d2ad47/integrationb573882.3.35GiB outputs cleaned."
-      },
-      {
-        "label": "Whole C9 / joint / release",
-        "value": "Open · overall76/91",
-        "detail": "Git 3/4 accepted. Normal App correlation, broader C9, native UI/human/platform/release remain. No model run; estimate 4.69/5 unchanged. Compact evidence preserved and 3.36GiB generated outputs cleaned; D free 6.82GiB."
+        "value": "OPEN ·H15 6/8",
+        "detail": "Native App/human workflow and D9 score remain unaccepted; whole C9 and release remain open.",
+        "label": "Current joint/human"
       }
     ],
-    "links": [
+    "countLabel": "Demo path checkpoints",
+    "scope": "Demo first",
+    "summary": "Git/App component4/4 and both reviews accepted. Current-build keyless replay verified22 recorded events through real Relate without GUI/model. Next is the current native App/human use case; broader C9 breadth waits. Overall76/91."
+  },
+  "overview": {
+    "priority": {
+      "title": "Demo first: show one correction changing real work",
+      "summary": "The core and earlier real CLI coordination are proven. The complete current native-app rehearsal is not accepted yet. Finish the current wiring fixes, show the recorded story, then run one current live use case with actual human approval.",
+      "cutLine": "Broader capture, general attachment, latency metrics, Unicode breadth and extra polish wait behind the first usable demo. Permission, recovery, newer-edit and truthful-evidence protections remain required.",
+      "next": [
+        {
+          "title": "Close the current App wiring fixes",
+          "status": "done",
+          "detail": "Acceptedc320898:38 affected App cases compositionally,9 Host cases, two rendered component frames and both reviews.",
+          "taskIds": [
+            "C9"
+          ],
+          "evidence": [
+            {
+              "label": "Current Git/App gate",
+              "href": "reviews/2026-11-29-c9-git-commit-observation.md"
+            }
+          ]
+        },
+        {
+          "title": "Verify the keyless recorded story (console)",
+          "status": "done",
+          "detail": "Currentc320898 binary replayed22 selected observations through real Relate;2 rule heads,2 stale holders and passing-check provenance. No GUI or new harness/model/check execution.",
+          "taskIds": [
+            "H3"
+          ],
+          "evidence": [
+            {
+              "label": "Evidence",
+              "href": "reviews/2026-11-19-recorded-replay.md"
+            }
+          ]
+        },
+        {
+          "title": "One current live native-app use case",
+          "status": "blocked",
+          "detail": "Selected Claude BYOK route: failing importer, independent control, actual composer sentence, task-only fresh fixer and passing-check provenance.",
+          "taskIds": [
+            "H15"
+          ],
+          "evidence": [
+            {
+              "label": "13 real criteria",
+              "href": "acceptance/joint-workflow.case.json"
+            }
+          ]
+        },
+        {
+          "title": "Record the short demo, then polish",
+          "status": "planned",
+          "detail": "Lead with the path from a result to the human sentence. Usability review, frozen recording and release packages follow.",
+          "taskIds": [
+            "D9",
+            "H7",
+            "H10"
+          ],
+          "evidence": [
+            {
+              "label": "UI/UX gate",
+              "href": "acceptance/ui-ux-gate.md"
+            }
+          ]
+        }
+      ]
+    },
+    "architecture": {
+      "nodes": [
+        {
+          "id": "app",
+          "label": "Desktop App",
+          "status": "active",
+          "scope": "Current native acceptance open",
+          "keywords": [
+            "AVALONIA",
+            "PROVENANCE",
+            "COMPOSER"
+          ],
+          "detail": "Live/replay views and controlled Git presentation/shutdown integration pass. Current native navigation and physical composer input remain open.",
+          "evidence": [
+            {
+              "label": "Evidence",
+              "href": "reviews/2026-11-18-actual-claude-cohort.md"
+            },
+            {
+              "label": "Evidence",
+              "href": "reviews/2026-11-26-native-ui-rereview.md"
+            }
+          ]
+        },
+        {
+          "id": "host",
+          "label": "Mind Host",
+          "status": "done",
+          "scope": "Bounded Host core / owner-close accepted",
+          "keywords": [
+            "MCP",
+            "HTTP",
+            "ONLY WRITER"
+          ],
+          "detail": "Scoped sessions, exact receipts and human-only approval. Git stops with its owning workspace while receipt APIs remain alive for original drains;9 affected cases pass.",
+          "evidence": [
+            {
+              "label": "Host / Git proof",
+              "href": "reviews/2026-11-29-c9-git-commit-observation.md"
+            }
+          ]
+        },
+        {
+          "id": "rules",
+          "label": "Decision engine",
+          "status": "done",
+          "scope": "Accepted bounded core",
+          "keywords": [
+            "RULES",
+            "PACKETS",
+            "EXACT WORDS"
+          ],
+          "detail": "Agents propose; humans approve. A delivery records the exact revision each session received.",
+          "evidence": [
+            {
+              "label": "Evidence",
+              "href": "reviews/2026-11-18-actual-claude-cohort.md"
+            }
+          ]
+        },
+        {
+          "id": "relate",
+          "label": "Relate store",
+          "status": "done",
+          "scope": "Real native persistence verified",
+          "keywords": [
+            "RELATE",
+            "BOLT",
+            "NEO4J DRIVER"
+          ],
+          "detail": "One database for ledger and memory. Parameterized writes, immutable version provenance and real close/reopen checks.",
+          "evidence": [
+            {
+              "label": "Persistence evidence",
+              "href": "reviews/2026-11-29-c9-git-commit-observation.md"
+            }
+          ]
+        },
+        {
+          "id": "recorders",
+          "label": "Harness recorders",
+          "status": "active",
+          "scope": "Owned Claude slices proven; breadth deferred",
+          "keywords": [
+            "CLI",
+            "HOOKS",
+            "SDK"
+          ],
+          "detail": "Actual lifecycle, file versions, tools and literal root notices. General attachment, turns and broader capture remain.",
+          "evidence": [
+            {
+              "label": "Native M26",
+              "href": "acceptance/evidence/2026-11-29-c9-m26-root-hooks.json"
+            }
+          ]
+        },
+        {
+          "id": "vscode",
+          "label": "Visual Studio Code / Agent Host",
+          "status": "planned",
+          "scope": "Read-only discovery proven; external control deferred",
+          "keywords": [
+            "VS CODE",
+            "AHP",
+            "READ-ONLY"
+          ],
+          "detail": "Installed catalogue and retained turns were observed. External session creation/control is not accepted; SDK-owned sessions are a separate route.",
+          "evidence": [
+            {
+              "label": "Evidence",
+              "href": "execution-plan.md"
+            },
+            {
+              "label": "Evidence",
+              "href": "execution-plan.md"
+            }
+          ]
+        },
+        {
+          "id": "checks",
+          "label": "Behavior checks",
+          "status": "done",
+          "scope": "Real importer / control evidence",
+          "keywords": [
+            "23 → 24",
+            "ARTIFACT HASH",
+            "CONTROL"
+          ],
+          "detail": "Row-17 recovery, unchanged exporter and passing-result provenance were proved in the earlier four-role Claude story.",
+          "evidence": [
+            {
+              "label": "Evidence",
+              "href": "reviews/2026-11-18-actual-claude-cohort.md"
+            }
+          ]
+        },
+        {
+          "id": "memory",
+          "label": "Shared memory",
+          "status": "done",
+          "scope": "Bounded same-store workflow accepted",
+          "keywords": [
+            "AGENTMEMORY",
+            "SAME STORE"
+          ],
+          "detail": "Memory and curated rules use Relate; no second database and no model approval of rules.",
+          "evidence": [
+            {
+              "label": "Evidence",
+              "href": "reviews/2026-11-19-memory-search.md"
+            }
+          ]
+        },
+        {
+          "id": "git",
+          "label": "Owned Git observer",
+          "status": "done",
+          "scope": "Exact-content Git/Store/Host/App component accepted",
+          "keywords": [
+            "EXACT BLOB",
+            "READ-ONLY",
+            "POST-EXIT"
+          ],
+          "detail": "Known bytes at full local commits, preserving newer edits and immutable history. Stages4/4 accepted; controlled App presentation is distinct from installed-harness/native UI acceptance.",
+          "evidence": [
+            {
+              "label": "Git stages",
+              "href": "reviews/2026-11-29-c9-git-commit-observation.md"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "app",
+          "to": "host",
+          "status": "active",
+          "label": "Owned actions, live receipts and composer"
+        },
+        {
+          "from": "host",
+          "to": "rules",
+          "status": "done",
+          "label": "Scoped MCP rule reads and proposals"
+        },
+        {
+          "from": "host",
+          "to": "relate",
+          "status": "done",
+          "label": "Only writer; parameterized Cypher over Bolt"
+        },
+        {
+          "from": "recorders",
+          "to": "host",
+          "status": "done",
+          "label": "Verified owned observations and receipts"
+        },
+        {
+          "from": "vscode",
+          "to": "recorders",
+          "status": "planned",
+          "label": "AHP retained reads only; external control deferred"
+        },
+        {
+          "from": "checks",
+          "to": "host",
+          "status": "done",
+          "label": "Checks tied to exact artifacts"
+        },
+        {
+          "from": "memory",
+          "to": "host",
+          "status": "done",
+          "label": "Host-owned same-store memory"
+        },
+        {
+          "from": "git",
+          "to": "host",
+          "status": "done",
+          "label": "Separate observed commit membership"
+        },
+        {
+          "from": "host",
+          "to": "app",
+          "status": "active",
+          "label": "Canonical projection; current native proof pending"
+        }
+      ]
+    },
+    "harnesses": [
       {
-        "label": "Git requirement, order and evidence",
-        "href": "reviews/2026-11-29-c9-git-commit-observation.md"
+        "id": "claude",
+        "name": "Claude Code",
+        "status": "active",
+        "route": "Selected demo route · CLI / hooks / MCP · Bitdeer / GLM BYOK",
+        "cells": [
+          {
+            "key": "mind",
+            "label": "Mind / tool connection",
+            "status": "done",
+            "detail": "Exact native/canonical packets and earlier four-role story.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "reviews/2026-11-18-actual-claude-cohort.md"
+              }
+            ]
+          },
+          {
+            "key": "lifecycle",
+            "label": "Lifecycle / hooks",
+            "status": "done",
+            "detail": "Owned native start/end and M26 literal prompt/Stop. Stop is not task completion.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "reviews/2026-11-29-c9-owned-file-windows-qualification.md"
+              },
+              {
+                "href": "reviews/2026-11-29-c9-root-hook-recording.md#accepted-native-windows-m26-root-hook-package-88",
+                "label": "Native M26 root-hook evidence"
+              }
+            ]
+          },
+          {
+            "key": "files",
+            "label": "File versions",
+            "status": "done",
+            "detail": "M24–M26 exact versions, tools and reopened receipts.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "reviews/2026-11-29-c9-owned-file-windows-qualification.md"
+              },
+              {
+                "href": "reviews/2026-11-29-c9-root-hook-recording.md#accepted-native-windows-m26-root-hook-package-88",
+                "label": "Native M26 root-hook evidence"
+              }
+            ]
+          },
+          {
+            "key": "joint",
+            "label": "Current native App",
+            "status": "planned",
+            "detail": "Complete current App/human rehearsal still required.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "reviews/2026-11-26-native-ui-rereview.md"
+              }
+            ]
+          }
+        ]
       },
       {
-        "label": "Accepted App wiring",
-        "href": "reviews/2026-11-29-app-handover-recording.md"
+        "id": "codex",
+        "name": "Codex",
+        "status": "planned",
+        "route": "CLI / MCP · bounded native reads; broader capture deferred",
+        "cells": [
+          {
+            "key": "mind",
+            "label": "Mind reads",
+            "status": "done",
+            "detail": "Fresh session read exact Claude-origin R2.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "reviews/2026-11-18-codex-shared-mind.md"
+              }
+            ]
+          },
+          {
+            "key": "lifecycle",
+            "label": "Lifecycle / hooks",
+            "status": "planned",
+            "detail": "Physical closure observed; general adapter not accepted.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "execution-plan.md"
+              }
+            ]
+          },
+          {
+            "key": "files",
+            "label": "File versions",
+            "status": "planned",
+            "detail": "Broader tool/file capture remains open.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "execution-plan.md"
+              }
+            ]
+          },
+          {
+            "key": "joint",
+            "label": "Current native App",
+            "status": "planned",
+            "detail": "No current full native App acceptance.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "reviews/2026-11-26-native-ui-rereview.md"
+              }
+            ]
+          }
+        ]
       },
       {
-        "label": "Accepted native root hooks",
-        "href": "reviews/2026-11-29-c9-root-hook-recording.md"
+        "id": "copilot",
+        "name": "GitHub Copilot",
+        "status": "blocked",
+        "route": "Private SDK wiring proven; model/capture route retains HTTP 402",
+        "cells": [
+          {
+            "key": "mind",
+            "label": "Private wiring only",
+            "status": "done",
+            "detail": "SDK authentication and catalogue were verified without a model. This is not a native model read_decision proof.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "execution-plan.md"
+              }
+            ]
+          },
+          {
+            "key": "lifecycle",
+            "label": "SDK lifecycle",
+            "status": "done",
+            "detail": "Owned empty/private sessions and cleanup slices only.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "execution-plan.md"
+              }
+            ]
+          },
+          {
+            "key": "files",
+            "label": "Model / file capture",
+            "status": "blocked",
+            "detail": "C7 quota HTTP 402 before capture. This does not block the selected Claude demo.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "reviews/2026-11-16-copilot-route-qualification.md"
+              }
+            ]
+          },
+          {
+            "key": "joint",
+            "label": "Current native App",
+            "status": "planned",
+            "detail": "Copilot-credit route is not selected.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "execution-plan.md"
+              }
+            ]
+          }
+        ]
       },
       {
-        "label": "Remaining C9 scope",
-        "href": "reviews/2026-11-29-c9-residual-maturity.md"
+        "id": "ahp",
+        "name": "VS Code / AHP",
+        "status": "planned",
+        "route": "Agent Host Protocol observation; separate from MCP / SDK control",
+        "cells": [
+          {
+            "key": "mind",
+            "label": "Discovery / reads",
+            "status": "done",
+            "detail": "Installed catalogue and retained turns observed.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "execution-plan.md"
+              }
+            ]
+          },
+          {
+            "key": "lifecycle",
+            "label": "Create / control",
+            "status": "planned",
+            "detail": "External creation stayed uncertain and was deferred.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "execution-plan.md"
+              }
+            ]
+          },
+          {
+            "key": "files",
+            "label": "Live capture",
+            "status": "planned",
+            "detail": "Retained reads are not live latency or complete source capture.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "reviews/2026-11-29-c9-owned-file-windows-qualification.md"
+              }
+            ]
+          },
+          {
+            "key": "joint",
+            "label": "Current native App",
+            "status": "planned",
+            "detail": "No accepted AHP-driven coordinated demo.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "execution-plan.md"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "id": "unit",
+        "title": "Domain / contracts / deterministic behavior",
+        "status": "done",
+        "detail": "Accepted core checks preserve exact words, authority and recovery. Five pure App commit-projection facts and the bounded1024-row presentation case pass.",
+        "evidence": [
+          {
+            "label": "Evidence",
+            "href": "execution-plan.md"
+          }
+        ]
+      },
+      {
+        "id": "component",
+        "title": "Real Git → Host → Relate",
+        "status": "done",
+        "detail": "Accepted stage3:4 HEAD and102 affected Host cases. Owner-close correction passes all9 affected Git/Host/Relate facts with intended RED preserved; both reviews accept.",
+        "evidence": [
+          {
+            "label": "Component proof",
+            "href": "reviews/2026-11-29-c9-git-commit-observation.md"
+          }
+        ]
+      },
+      {
+        "id": "app",
+        "title": "App wiring + headless presentation",
+        "status": "done",
+        "detail": "38 distinct affected cases accepted compositionally (37 retained +1 corrected scenario), two actual headless frames and both reviews. Real Git/Host/Relate with controlled recipient; no native UI acceptance.",
+        "evidence": [
+          {
+            "label": "G1–G6",
+            "href": "acceptance/evidence/2026-11-29-c9-git-app.json"
+          }
+        ]
+      },
+      {
+        "id": "native",
+        "title": "Actual harness execution",
+        "status": "done",
+        "detail": "Earlier four-role Claude story, child/worktree proofs, bounded Codex reads and native M24–M26 slices.",
+        "evidence": [
+          {
+            "label": "Evidence",
+            "href": "reviews/2026-11-18-actual-claude-cohort.md"
+          },
+          {
+            "label": "Evidence",
+            "href": "reviews/2026-11-18-codex-shared-mind.md"
+          },
+          {
+            "href": "reviews/2026-11-29-c9-root-hook-recording.md#accepted-native-windows-m26-root-hook-package-88",
+            "label": "Native M26 root-hook evidence"
+          }
+        ]
+      },
+      {
+        "id": "joint",
+        "title": "Current native joint / human acceptance",
+        "status": "blocked",
+        "detail": "H15 is 6/8 delivery checkpoints. Current native actions, physical composer input and genuine screenshots remain unaccepted. D9 is unscored.",
+        "evidence": [
+          {
+            "label": "Evidence",
+            "href": "reviews/2026-11-26-native-ui-rereview.md"
+          }
+        ]
+      },
+      {
+        "id": "windows",
+        "title": "Last full clean Windows qualification",
+        "status": "done",
+        "detail": "bcb90cc: 3,511 passed, 0 failed/skipped, all 12 stages. Later increments are not a new full qualification.",
+        "evidence": [
+          {
+            "label": "Qualification",
+            "href": "reviews/2026-11-29-c9-owned-file-windows-qualification.md"
+          }
+        ]
+      },
+      {
+        "id": "release",
+        "title": "Current portable / frozen release",
+        "status": "planned",
+        "detail": "Current full qualification, native macOS, frozen recording, fresh-person run and packages remain release gates.",
+        "evidence": [
+          {
+            "label": "Evidence",
+            "href": "execution-plan.md"
+          },
+          {
+            "label": "Evidence",
+            "href": "tracks/H-release-readiness.md"
+          }
+        ]
+      }
+    ],
+    "demos": [
+      {
+        "id": "recorded",
+        "title": "Keyless recorded story",
+        "status": "done",
+        "detail": "22 public Applied observations selected from132 originals. Reverified through real Relate on currentc320898 App binary; console only, no fresh harness/model/check execution. Native visual rehearsal still required.",
+        "command": "pwsh -NoProfile -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Verify -Moment Passing",
+        "evidence": [
+          {
+            "label": "Evidence",
+            "href": "reviews/2026-11-19-recorded-replay.md"
+          },
+          {
+            "label": "Current verification",
+            "href": "reviews/2026-11-29-demo-first-progress-map.md#current-build-keyless-recorded-story"
+          }
+        ]
+      },
+      {
+        "id": "liveproof",
+        "title": "Real agent coordination proof",
+        "status": "done",
+        "detail": "Four native Claude roles: 23→24, unchanged control, stale query and provenance. Approval by reference, not physical composer typing. Child/worktree and bounded cross-harness proofs also exist.",
+        "evidence": [
+          {
+            "label": "Evidence",
+            "href": "reviews/2026-11-18-actual-claude-cohort.md"
+          },
+          {
+            "label": "Evidence",
+            "href": "reviews/2026-11-18-worktree-native-qualification.md"
+          },
+          {
+            "label": "Evidence",
+            "href": "reviews/2026-11-18-observed-subagent-native.md"
+          },
+          {
+            "label": "Evidence",
+            "href": "reviews/2026-11-18-codex-shared-mind.md"
+          }
+        ]
+      },
+      {
+        "id": "current",
+        "title": "Current live native-App demo",
+        "status": "blocked",
+        "detail": "Current component wiring is accepted. Complete the current native rehearsal with actual human input; replay or controlled callbacks cannot close H15.",
+        "evidence": [
+          {
+            "label": "Real use case",
+            "href": "acceptance/joint-workflow.case.json"
+          }
+        ]
+      },
+      {
+        "id": "submission",
+        "title": "Hackathon presentation",
+        "status": "planned",
+        "detail": "Working use case first; then the short result-to-your-sentence video, fresh frozen capture and release artifacts.",
+        "evidence": [
+          {
+            "label": "Evidence",
+            "href": "execution-plan.md"
+          }
+        ]
+      }
+    ],
+    "blockers": [
+      {
+        "id": "H15",
+        "title": "Current live native-App demo",
+        "status": "blocked",
+        "why": "The full current native/human joint use case is not accepted: 6/8 delivery checkpoints. The previous capture-runtime failure is historical, not proof of the current runtime.",
+        "nextAction": "Finish the current wiring checks, verify the keyless recorded story, then rehearse one pinned live Claude use case with actual human composer input.",
+        "owner": "Agent prepares and fixes wiring; you supply the actual composer sentence and usability actions.",
+        "proof": "Current native actions and screenshots, real matching harness/ledger receipts, your exact typed sentence, 24/24 passing provenance and confirmed closure; J01–J13 plus visual criteria.",
+        "demoImpact": "Blocks claiming a complete current live native demo. Does not block the recorded demo.",
+        "taskIds": [
+          "H15",
+          "C9"
+        ],
+        "architectureIds": [
+          "app",
+          "host",
+          "recorders",
+          "git"
+        ],
+        "evidence": [
+          {
+            "label": "Real use-case criteria",
+            "href": "acceptance/joint-workflow.case.json"
+          },
+          {
+            "label": "Current wiring evidence",
+            "href": "reviews/2026-11-29-c9-git-commit-observation.md"
+          }
+        ]
+      },
+      {
+        "id": "C7",
+        "title": "Copilot model / capture quota",
+        "status": "blocked",
+        "why": "The preserved fixed Copilot SDK route returned HTTP 402 before model tool calls or source capture. Private SDK/session wiring was proved separately.",
+        "nextAction": "Use the selected Claude BYOK route for this demo. Revisit Copilot later with a separately approved supported route and one bounded qualification; do not blindly retry the failed credit route.",
+        "owner": "Agent for later route setup; any account or spending decision remains yours.",
+        "proof": "A real selected Copilot session reads the mind, produces scoped observations and closes with matching canonical evidence, without consuming the rejected credit route.",
+        "demoImpact": "Does not block the selected Windows / Claude demo. Broader harness support remains incomplete.",
+        "taskIds": [
+          "C7",
+          "C12"
+        ],
+        "architectureIds": [
+          "recorders"
+        ],
+        "evidence": [
+          {
+            "label": "Preserved Copilot failure",
+            "href": "reviews/2026-11-16-copilot-route-qualification.md"
+          }
+        ]
+      },
+      {
+        "id": "B7",
+        "title": "Native macOS acceptance",
+        "status": "blocked",
+        "why": "No native Mac runner is established. Earlier Windows/Linux acceptance cannot prove native macOS behavior.",
+        "nextAction": "Obtain a native Mac runner, then run the pinned current acceptance command and preserve its actual source, environment and results. Continue the Windows demo independently.",
+        "owner": "External native Mac runner + agent.",
+        "proof": "Actual native macOS initialization/reopen and required qualification evidence; no cross-compile or borrowed platform claim.",
+        "demoImpact": "Release / portability gate. Does not block a Windows demo.",
+        "taskIds": [
+          "B7"
+        ],
+        "architectureIds": [],
+        "evidence": [
+          {
+            "label": "Portable acceptance",
+            "href": "tracks/B-stable-reopen-acceptance.md"
+          }
+        ]
+      },
+      {
+        "id": "F8",
+        "title": "Copilot gauge / account comparison",
+        "status": "blocked",
+        "why": "Acquisition is implemented, but agreement with an independently displayed value for the same account and time window has not been observed.",
+        "nextAction": "When Copilot coverage is revisited, compare the App gauge with a supported same-account display in the same observation window. Keep missing values unreported.",
+        "owner": "You / supported account display, with the agent recording the comparison.",
+        "proof": "Matching account, allowance/reset window, timestamp and displayed value with independent evidence.",
+        "demoImpact": "Copilot-specific verification. Does not block the first Claude story.",
+        "taskIds": [
+          "F8"
+        ],
+        "architectureIds": [],
+        "evidence": [
+          {
+            "label": "Allowance evidence",
+            "href": "reviews/2026-11-16-observed-allowance.md"
+          }
+        ]
       }
     ]
   }

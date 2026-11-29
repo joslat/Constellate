@@ -20,19 +20,98 @@
     @media(max-width:650px){.dependency-graph{grid-template-columns:1fr}.dependency-arrow{transform:rotate(90deg)}.dependency-picker select{width:100%;min-width:0}.delivery-flow li{flex-basis:100%}}
     .workboard{margin:26px 0;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}.workboard[hidden]{display:none}.work-head{display:flex;justify-content:space-between;align-items:start;gap:22px}.work-head h2{font-size:25px;margin:7px 0 10px}.work-head p{max-width:850px;color:var(--muted);line-height:1.65;font-size:13px}.work-count{text-align:right;white-space:nowrap;font-size:12px;color:var(--muted)}.work-count strong{display:block;font-size:34px;color:var(--ink);font-weight:550}.work-meter{height:5px;background:var(--line);border-radius:6px;overflow:hidden;margin:20px 0}.work-meter span{display:block;height:100%;background:var(--green)}.work-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;list-style:none;padding:0}.work-step{position:relative;border:1px solid var(--line);border-left:3px solid var(--line);border-radius:8px;padding:16px;min-width:0}.work-step.done{border-left-color:var(--green)}.work-step.active,.work-step.review{border-left-color:var(--blue)}.work-step.blocked{border-left-color:var(--amber)}.work-step strong{display:block;font-size:14px;line-height:1.4;margin:12px 0 7px}.work-step p{font-size:12px;line-height:1.6;color:var(--muted);margin:0}.work-step-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.work-number{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.work-evidence{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}.work-evidence article{border-top:1px solid var(--line);padding-top:14px}.work-evidence h3{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}.work-value{font-size:19px;font-weight:550}.work-evidence p{font-size:11px;line-height:1.6;color:var(--muted)}.work-links{font-size:12px;line-height:1.7;color:var(--muted);margin-top:14px}.work-links a{color:var(--blue)}@media(max-width:850px){.work-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.work-evidence{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){.workboard{padding:16px}.work-head{display:block}.work-count{text-align:left;margin:14px 0}.work-count strong{display:inline;font-size:22px;margin-right:7px}.work-steps{grid-template-columns:1fr}}
       .quality-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}.quality-category{border:1px solid var(--line);border-radius:10px;padding:14px}.quality-category strong{display:block;font-size:13px}.quality-category p{font-size:12px;color:var(--muted);line-height:1.5;margin:7px 0 0}.quality-category .quality-rating{font-size:20px;color:var(--blue);font-variant-numeric:tabular-nums}@media(max-width:800px){.quality-categories{grid-template-columns:1fr}}
+
+    /* Overview uses one status palette; blue is reserved for links and brand accents. */
+    :root{--orange:#ffb66e;--red:#ff9698}
+    html{scroll-behavior:smooth;scroll-padding-top:78px}section[id]{scroll-margin-top:86px}
+    .active,.review{--status:var(--orange)}.blocked{--status:var(--red)}
+    .gate.open,.delivery-flow li.active{border-top-color:var(--orange)}
+    .work-step.active,.work-step.review{border-left-color:var(--orange)}
+    .work-step.blocked,.blocker{border-left-color:var(--red)}
+    .quick-nav{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:5;padding:12px 0;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:thin}
+    .quick-nav a{flex:0 0 auto;padding:8px 11px;border-radius:7px;text-decoration:none;color:var(--muted);font-size:12px}.quick-nav a:hover{background:var(--raised);color:var(--ink)}
+    .overview{margin:4px 0 30px}.overview-top{display:grid;grid-template-columns:minmax(320px,.92fr) minmax(0,1.08fr);gap:28px;align-items:center}
+    .orbit-panel{min-width:0;padding:18px 20px 12px;background:radial-gradient(ellipse at 50% 42%,#20314a88,transparent 65%);border:1px solid var(--line);border-radius:var(--radius)}
+    .orbit-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.orbit-head h2{font-size:18px}.orbit-head a{font-size:11px}
+    .orbit{display:block;width:100%;max-width:510px;margin:-4px auto -9px;overflow:visible}.orbit .track-band{fill:var(--panel);stroke:var(--line);stroke-width:1}.orbit a:hover .track-band,.orbit a:focus-visible .track-band{fill:var(--raised);stroke:var(--ink);stroke-width:2}.orbit a:focus-visible{outline:none}
+    .orbit .task-tick{fill:var(--status,var(--gray));opacity:.92;transition:opacity .15s}.orbit a:hover .task-tick{opacity:1;stroke:var(--ink);stroke-width:1}
+    .orbit .track-letter{fill:var(--ink);font:600 20px ui-monospace,Consolas,monospace;pointer-events:none}.orbit .wheel-count{fill:var(--ink);font-size:46px;font-weight:600;letter-spacing:-2px}.orbit .wheel-caption{fill:var(--muted);font-size:12px}.orbit .wheel-small{fill:var(--muted);font-size:10px;letter-spacing:.03em}.orbit .wheel-kicker{fill:var(--green);font-size:10px;letter-spacing:.16em}
+    .track-key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.track-key button{text-align:left;display:grid;grid-template-columns:23px minmax(0,1fr) auto;gap:8px;padding:9px 10px;font-size:11px;align-items:center;background:transparent}.track-key .key-letter{font:600 12px ui-monospace,Consolas,monospace}.track-key .key-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.track-key .key-count{color:var(--muted);font-variant-numeric:tabular-nums;font-size:10px}.track-key button[aria-pressed=true]{background:var(--raised);color:var(--ink);border-color:var(--ink)}
+    .overview-legend{display:flex;flex-wrap:wrap;gap:8px 13px;margin:15px 0 8px;color:var(--muted);font-size:11px}.overview-legend span{display:flex;gap:5px;align-items:center}.orbit-note{font-size:10px;line-height:1.6;color:var(--muted);margin:10px 0 2px}
+    .priority-panel{min-width:0}.priority-panel h2{font-size:clamp(26px,2.7vw,38px);line-height:1.15;letter-spacing:-.035em;margin:12px 0 15px}.priority-copy{font-size:14px;line-height:1.75;color:var(--muted);max-width:650px}.priority-cut{padding:13px 15px;border-left:3px solid var(--orange);background:var(--panel);font-size:12px;line-height:1.65;margin:18px 0}.priority-cut strong{color:var(--orange)}.priority-next{list-style:none;display:grid;gap:10px;padding:0;margin:18px 0 0;counter-reset:priority}.priority-next li{counter-increment:priority;display:grid;grid-template-columns:27px minmax(0,1fr);gap:10px}.priority-next li:before{content:counter(priority,decimal-leading-zero);font:11px ui-monospace,Consolas,monospace;color:var(--muted);padding-top:7px}.priority-next h3{font-size:13px;line-height:1.5;margin:5px 0}.priority-next p{font-size:12px;color:var(--muted);line-height:1.6;margin:3px 0}.evidence-links{display:flex;flex-wrap:wrap;gap:5px 12px;margin:9px 0 0;font-size:11px;line-height:1.6}.related-tasks{font-size:11px;line-height:1.6;margin-top:8px}
+    .overview-section{margin:34px 0 0;padding-top:27px;border-top:1px solid var(--line)}.overview-heading{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:15px}.overview-heading h2{font-size:23px}.overview-heading p{font-size:12px;color:var(--muted);max-width:750px;line-height:1.65;margin:0}.missing-overview{border:1px dashed var(--line);border-radius:12px;padding:22px;color:var(--muted);font-size:13px;line-height:1.7}
+    .demo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.demo-card{min-width:0;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--status,var(--gray));border-radius:10px;padding:20px}.demo-card h3{font-size:21px;letter-spacing:-.025em;line-height:1.25;margin:14px 0 11px}.demo-card p{font-size:12px;line-height:1.7;color:var(--muted);margin:0}.demo-card code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:11px;margin-top:13px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font:11px/1.6 ui-monospace,Consolas,monospace}
+    .architecture-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.architecture-node{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;transition:opacity .15s,border-color .15s}.architecture-node.is-selected{border-color:var(--ink)}.architecture-node.is-dim,.connection.is-dim{opacity:.43}.node-select{display:flex;justify-content:space-between;gap:8px;align-items:start;text-align:left;width:100%;border:0;background:none!important;padding:0;color:var(--ink)!important}.node-select h3{font-size:17px;line-height:1.35}.node-scope{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:12px 0 8px}.node-keywords{display:flex;gap:6px 12px;flex-wrap:wrap;min-height:31px}.node-keywords strong{font:600 clamp(20px,2vw,27px) ui-monospace,Consolas,monospace;color:var(--ink);letter-spacing:-.04em}.architecture-node p{font-size:12px;color:var(--muted);line-height:1.7;margin:10px 0 0}.map-instruction{font-size:11px;color:var(--muted);line-height:1.6;margin:14px 0}.connection-grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0}.connection{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;border:1px solid var(--line);border-left:3px solid var(--status,var(--gray));border-radius:8px;padding:12px 14px;background:var(--panel);transition:opacity .15s}.connection-route{font-size:12px;font-weight:550;line-height:1.6;overflow-wrap:anywhere}.connection-arrow{color:var(--status,var(--gray));font-size:17px;margin:0 6px}.connection small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:5px;line-height:1.6}.map-reset{font-size:11px;padding:7px 10px}
+    .matrix-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;scrollbar-width:thin}.capability-matrix{border-collapse:collapse;width:100%;font-size:12px;text-align:left;min-width:650px}.capability-matrix th,.capability-matrix td{padding:15px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:top;min-width:145px}.capability-matrix tr:last-child>*{border-bottom:0}.capability-matrix tr>*:last-child{border-right:0}.capability-matrix thead th{background:var(--raised);font-size:11px;letter-spacing:.04em}.capability-matrix tbody th{background:var(--panel);position:sticky;left:0;z-index:1;min-width:180px;max-width:230px}.capability-matrix tbody td{background:color-mix(in srgb,var(--status,var(--gray)) 5%,var(--bg))}.harness-name{font-size:17px;display:block;margin-bottom:10px}.harness-route{font-size:11px;color:var(--muted);line-height:1.65;font-weight:400;margin:10px 0 0}.capability-matrix details{margin-top:10px}.capability-matrix summary{cursor:pointer;font-size:11px;color:var(--muted)}.capability-matrix details p{font-size:11px;line-height:1.7;color:var(--muted);margin-bottom:0}.matrix-hint{font-size:10px;color:var(--muted);margin-top:10px}
+    .readiness-layers{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0;counter-reset:layer}.readiness-layer{counter-increment:layer;display:grid;grid-template-columns:30px minmax(0,1fr);gap:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:17px}.readiness-layer:before{content:counter(layer,decimal-leading-zero);font:12px ui-monospace,Consolas,monospace;color:var(--status,var(--gray));padding-top:4px}.readiness-layer h3{font-size:15px;margin:11px 0 7px;line-height:1.4}.readiness-layer p{font-size:12px;color:var(--muted);line-height:1.7;margin:0}.overview-footnote{font-size:11px;color:var(--muted);line-height:1.75;margin:15px 0}
+    @media(min-width:1450px){.architecture-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(max-width:1000px){.overview-top{grid-template-columns:minmax(280px,.9fr) minmax(0,1fr);gap:20px}.orbit-panel{padding:15px}.architecture-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-card{padding:16px}.demo-card h3{font-size:18px}}
+    @media(max-width:760px){.overview-top{grid-template-columns:1fr}.orbit{max-width:470px}.priority-panel{padding-top:7px}.demo-grid{grid-template-columns:1fr}.demo-card h3{font-size:22px}.overview-heading{display:block}.overview-heading p{margin-top:8px}.connection-grid{grid-template-columns:1fr}.quick-nav{margin:0 -4px;padding-left:4px;padding-right:4px}.hero{padding-bottom:18px}}
+    @media(max-width:480px){.shell{padding:15px}.overview{margin-top:0}.orbit-panel{padding:14px 10px}.orbit-head h2{font-size:16px}.orbit-head a{font-size:10px}.track-key button{padding:8px 6px;gap:5px;font-size:10px}.track-key .key-count{font-size:9px}.track-key .key-letter{font-size:11px}.architecture-grid,.readiness-layers{grid-template-columns:1fr}.overview-section{margin-top:26px;padding-top:22px}.priority-panel h2{font-size:29px}.connection{grid-template-columns:1fr}.connection .badge{justify-self:start}.footer{overflow-wrap:anywhere}.orbit-note{font-size:10px}.stats{gap:9px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.task-tick,.architecture-node,.connection{transition:none}}
+    @media print{.quick-nav,.map-reset{display:none}.overview-top{grid-template-columns:1fr 1fr}.architecture-grid{grid-template-columns:repeat(3,1fr)}.demo-grid{grid-template-columns:repeat(3,1fr)}.architecture-node.is-dim,.connection.is-dim{opacity:1}.matrix-wrap{overflow:visible}.capability-matrix{min-width:0}.orbit{max-width:400px}}
+
+
+    .orbit-wrap{position:relative;width:100%;max-width:510px;margin:auto}.orbit-wrap .orbit{margin:0 auto}.wheel-center{position:absolute;inset:26% 25%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;pointer-events:none}.wheel-center>span{font-size:9px;letter-spacing:.12em;color:var(--green)}.wheel-center strong{font-size:clamp(28px,3.4vw,46px);font-weight:600;letter-spacing:-.06em;white-space:nowrap;line-height:1.1}.wheel-center>div{font-size:12px;color:var(--muted)}.wheel-center small{font-size:10px;color:var(--muted)}.node-select .node-label{font-size:17px;line-height:1.35;font-weight:600}.architecture-node h3{margin:0}
+    @media(max-width:480px){.wheel-center{gap:5px}.wheel-center>div{font-size:11px}.wheel-center small{font-size:9px}.wheel-center>span{font-size:8px;letter-spacing:.08em}}
+
+    .live-dot{background:var(--status,var(--gray))}
+
+    .red-zones-board{padding:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--red) 7%,var(--panel)),var(--bg));border:1px solid color-mix(in srgb,var(--red) 40%,var(--line));border-radius:var(--radius)}.red-zones-board .overview-heading{align-items:start}.red-zone-kicker{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--red);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.red-zone-kicker .dot{width:8px;height:8px;background:var(--red)}.red-zones-board h2{font-size:25px}.red-zone-filter{flex:0 0 auto;border-color:var(--red);color:var(--red);padding:10px 14px;background:var(--bg)}.red-zone-filter:hover{background:color-mix(in srgb,var(--red) 12%,var(--bg))}.red-zone-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}.red-zone{min-width:0;border:1px solid var(--line);border-top:3px solid var(--red);border-radius:10px;padding:20px;background:var(--panel);scroll-margin-top:86px}.red-zone.is-highlighted{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 20%,transparent)}.red-zone-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.red-zone-reference{font:10px ui-monospace,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}.red-zone h3{font-size:20px;letter-spacing:-.02em;line-height:1.3;margin:15px 0}.red-zone h3:focus-visible,#red-zones-heading:focus-visible{outline:2px solid var(--red);outline-offset:5px}.red-zone-action{border-left:3px solid var(--red);padding:11px 13px;background:color-mix(in srgb,var(--red) 6%,var(--bg));border-radius:0 6px 6px 0}.red-zone-action>span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--red)}.red-zone-action p{font-size:14px;line-height:1.65;margin:7px 0 0;color:var(--ink)}.red-zone-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 18px;margin:19px 0}.red-zone-facts>div{min-width:0}.red-zone-why,.red-zone-impact{grid-column:1/-1}.red-zone-facts dt{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}.red-zone-facts dd{margin:0;font-size:12px;line-height:1.7;color:var(--ink)}.red-zone-impact dd{color:var(--muted)}.red-zone-related{border-top:1px solid var(--line);margin-top:17px;padding-top:8px}.red-zone-task{padding:8px 0}.red-zone-task summary{font-size:12px;font-weight:550;cursor:pointer;line-height:1.6}.red-zone-task>div{padding-top:11px;font-size:12px;line-height:1.7}.red-zone-task p{color:var(--muted);line-height:1.7}.red-zone-task a{font-size:11px}.red-zone-unrecorded{font-size:11px;line-height:1.6;color:var(--muted)}.redzone-link{display:inline-block;margin-top:12px;color:var(--red);font-size:12px;font-weight:600;line-height:1.6}.red-zone-selection{font-size:11px;color:var(--muted);line-height:1.65;margin:12px 0 0}.orbit-note a{white-space:nowrap;color:var(--red)}
+    @media(max-width:760px){.red-zone-cards{grid-template-columns:1fr}.red-zone-filter{margin-top:13px}}
+    @media(max-width:480px){.red-zones-board{padding:16px 12px}.red-zones-board h2{font-size:23px}.red-zone{padding:16px}.red-zone-facts{grid-template-columns:1fr}.red-zone h3{font-size:19px}}
+    @media print{.red-zone-filter{display:none}.red-zone-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.red-zones-board{break-before:auto}.red-zone{break-inside:avoid}}
+
+
+    /* Keep intrinsic content inside its own panel; only the nav and matrix scroll sideways. */
+    body{overflow-wrap:anywhere}.shell,main,.layout>*,.side,.side-panel,.stats>*,.gates>*,.activity-item,.delivery,.workboard,.dependency-column,.work-head>*{min-width:0}
+    .top{min-width:0;flex-wrap:wrap}.brand,.top-right{min-width:0;max-width:100%}
+    .stats,.gates{grid-template-columns:repeat(4,minmax(0,1fr))}.gate h3{min-width:0}
+    .quick-nav{min-width:0;max-width:100%}.matrix-wrap{min-width:0;max-width:100%}
+    .side-panel p,.side-panel li,.activity-item strong,.activity-item p,.evidence code,.work-links,.review-row{overflow-wrap:anywhere}
+    .work-count{white-space:normal}.capability-cell-label{display:block;font-size:12px;font-weight:600;line-height:1.5;margin-bottom:9px;color:var(--ink)}
+    .capability-cell-scope{font-size:11px;line-height:1.7;color:var(--muted);margin:11px 0 0}
+    @media(max-width:1050px){.gates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
-<div class="shell">
+<div class="shell" id="top">
   <header class="top"><div class="brand"><img src="images/logo.png" alt=""><div><strong>CONSTELLATE</strong><div class="eyebrow" style="margin-top:5px">Development progress</div></div></div><div class="top-right"><span class="scope"><span class="live-dot"></span><span id="goal-status"></span></span><label class="refresh"><input id="auto-refresh" type="checkbox" checked> Refresh every 60s</label></div></header>
+  <nav class="quick-nav" aria-label="Progress sections"><a href="#overview">Overview</a><a href="#build-priority">Current priority</a><a href="#demo-readiness">Demo readiness</a><a href="#red-zones" data-show-red-zones>Red zones</a><a href="#architecture">Architecture</a><a href="#capabilities">Harnesses</a><a href="#test-readiness">Test layers</a><a href="#track-browser">All tasks</a><a href="#quality-gate">UI acceptance</a></nav>
   <main>
     <section class="hero" aria-labelledby="headline"><div class="eyebrow">One plan · Eight tracks · Evidence before completion</div><h1 id="headline"></h1><p id="summary"></p><p class="stamp" id="updated"></p></section>
+
+    <section class="overview" id="overview" aria-label="Build overview">
+      <div class="overview-top">
+        <section class="orbit-panel" aria-labelledby="orbit-heading">
+          <div class="orbit-head"><h2 id="orbit-heading">Eight tracks. Every milestone.</h2><a href="#track-browser">Explore tasks ↓</a></div>
+          <div id="track-orbit"></div><div class="track-key" id="track-key" aria-label="Choose a track"></div>
+          <div class="overview-legend" id="overview-legend"></div>
+          <p class="orbit-note">One outer segment is one tracked milestone. Select a segment for its task, or a letter for its track. Milestone counts do not measure effort or product readiness. <a href="#red-zones" data-show-red-zones>Show red zones →</a></p>
+        </section>
+        <section class="priority-panel" id="build-priority" aria-labelledby="priority-title"><div class="eyebrow">Current priority · build to the first real demo</div><h2 id="priority-title"></h2><p class="priority-copy" id="priority-summary"></p><div class="priority-cut" id="priority-cut"></div><ol class="priority-next" id="priority-next"></ol></section>
+      </div>
+      <section class="overview-section" id="demo-readiness" aria-labelledby="demo-heading"><div class="overview-heading"><h2 id="demo-heading">What can we demonstrate?</h2><p>Recorded replay, real CLI evidence and a current native App rehearsal are separate claims. Each card keeps its own scope.</p></div><div class="demo-grid" id="demo-grid"></div></section>
+
+      <section class="overview-section red-zones-board" id="red-zones" aria-labelledby="red-zones-heading">
+        <div class="red-zone-kicker"><span class="dot" aria-hidden="true"></span><span id="red-zone-count"></span></div>
+        <div class="overview-heading"><div><h2 id="red-zones-heading" tabindex="-1">Red zones · how to unblock</h2><p>A blocked checkpoint needs an action, an owner and proof. Open a red wheel segment or component to reach its next step.</p></div><button class="red-zone-filter" type="button" data-show-red-zones>Show red zones ↓</button></div>
+        <p class="red-zone-selection" id="red-zone-selection" aria-live="polite">The cards below keep the recorded reason separate from the next action and acceptance proof. The task browser remains explorable.</p>
+        <div class="red-zone-cards" id="red-zone-cards"></div>
+      </section>
+      <section class="overview-section" id="architecture" aria-labelledby="architecture-heading"><div class="overview-heading"><h2 id="architecture-heading">How the pieces connect</h2><p>Component readiness and connection readiness are distinct. Large protocol labels locate the route; details and evidence explain its limits.</p></div><div class="architecture-grid" id="architecture-nodes"></div><div class="map-instruction"><span id="architecture-focus" aria-live="polite">Select a component to highlight its connections.</span> <button class="map-reset" id="architecture-reset" type="button">Show all connections</button></div><ul class="connection-grid" id="architecture-links" aria-label="Observed and planned architecture connections"></ul></section>
+      <section class="overview-section" id="capabilities" aria-labelledby="capabilities-heading"><div class="overview-heading"><h2 id="capabilities-heading">Harness capability matrix</h2><p>A configured connector does not imply full control. Every cell names the supported route and the observation that backs it.</p></div><div class="matrix-wrap" id="harness-matrix" tabindex="0" role="region" aria-label="Harness capabilities; scroll horizontally for more columns"></div><p class="matrix-hint">On narrow screens, scroll the table sideways. Open a cell's details for limits and evidence.</p></section>
+      <section class="overview-section" id="test-readiness" aria-labelledby="readiness-heading"><div class="overview-heading"><h2 id="readiness-heading">Tests → architecture → real readiness</h2><p>A passing component, an older native proof and the current joint workflow answer different questions. No layer substitutes for the next.</p></div><ol class="readiness-layers" id="readiness-layers"></ol><p class="overview-footnote">Green means the named scope has evidence. Orange means active or under review. Red means blocked. Gray means planned or deferred. None of these colors grants human approval or whole-product acceptance.</p></section>
+    </section>
+
     <section class="workboard" id="active-work" aria-labelledby="work-title" hidden><div class="work-head"><div><div class="eyebrow" id="work-scope"></div><h2 id="work-title"></h2><p id="work-summary"></p></div><div class="work-count"><strong id="work-completed"></strong><span id="work-count-label">delivery checkpoints verified</span></div></div><div class="work-meter" id="work-meter" role="img"><span></span></div><p id="work-actual" class="fine"></p><ol class="work-steps" id="work-steps"></ol><div class="work-evidence" id="work-evidence"></div><p class="work-links" id="work-links"></p></section>
     <section class="stats" id="stats" aria-label="Progress totals"></section>
     <section class="gates" id="gates" aria-label="Delivery gates"></section>
     <section class="delivery" aria-labelledby="delivery-heading"><h2 id="delivery-heading">Delivery order, across the tracks</h2><p id="dependency-note"></p><ol class="delivery-flow" id="delivery-flow" aria-label="Phase dependency chain"></ol><div class="dependency-picker"><label for="dependency-task">Explore a task's direct dependencies</label><select id="dependency-task"></select></div><div class="dependency-graph" id="dependency-graph" aria-label="Direct task prerequisite graph"></div><div class="dependency-state" id="dependency-state" aria-live="polite"></div></section>
     <section class="workboard" id="quality-gate" aria-labelledby="quality-title"><div class="eyebrow">D9 · after real joint H15 acceptance</div><h2 id="quality-title">UI / UX and design acceptance</h2><p class="fine">Compare the actual native app with the approved specifications. Missing observations stay unassessed. A score alone never accepts the milestone.</p><div class="work-evidence" id="quality-summary"></div><div id="quality-categories" class="quality-categories"></div><ul id="quality-hard-checks" class="fine"></ul><p id="quality-stop" class="fine"></p><p class="work-links"><a href="acceptance/ui-ux-gate.md">Rubric, specification matrix and stop rule</a> · <a href="acceptance/ui-ux-gate.json">Current unassessed scorecard</a></p></section>
-    <div class="layout"><section aria-labelledby="track-heading"><div class="section-head"><div><h2 id="track-heading">Ownership tracks and milestones</h2><p>A–H group component owners; the phase chain above sets delivery order. Reviews cover named increments. Counts do not estimate effort or whole-product completion.</p></div><button id="expand-all" type="button">Expand all</button></div><div class="toolbar"><input id="search" type="search" placeholder="Find a track, task or evidence…" aria-label="Search tracks and tasks"><select id="track-filter" aria-label="Filter by track"><option value="all">All tracks</option></select></div><div class="filters" id="filters" aria-label="Filter task status"></div><div class="legend" id="legend"></div><div class="tracks" id="tracks"></div></section>
+    <div class="layout" id="track-browser"><section aria-labelledby="track-heading"><div class="section-head"><div><h2 id="track-heading">Ownership tracks and milestones</h2><p>A–H group component owners; the phase chain above sets delivery order. Reviews cover named increments. Counts do not estimate effort or whole-product completion.</p></div><button id="expand-all" type="button">Expand all</button></div><div class="toolbar"><input id="search" type="search" placeholder="Find a track, task or evidence…" aria-label="Search tracks and tasks"><select id="track-filter" aria-label="Filter by track"><option value="all">All tracks</option></select></div><div class="filters" id="filters" aria-label="Filter task status"></div><div class="legend" id="legend"></div><div class="tracks" id="tracks"></div></section>
     <aside class="side" aria-label="Next work and verification"><section class="side-panel"><div class="eyebrow" style="margin-bottom:8px">Critical path</div><h2>What comes next</h2><ol class="next" id="next"></ol></section><section class="side-panel evidence"><h2>Local test evidence</h2><p id="test-summary"></p><code id="test-command"></code><div id="suites"></div><p id="test-note"></p></section><section class="side-panel evidence"><h2>Hosted CI history</h2><div id="ci-latest"></div><h3>Last accepted hosted build</h3><div class="ci-tags" id="ci-platforms"></div><p id="ci-summary"></p><a id="ci-link" target="_blank" rel="noopener noreferrer">Open accepted CI evidence ↗</a><div class="constraints" id="constraints"></div></section></aside></div>
     <section class="activity" aria-labelledby="activity-heading"><h2 id="activity-heading">Latest evidence and decisions</h2><div class="activity-grid" id="activity"></div></section>
     <noscript>This dashboard needs JavaScript for local filters and task details. The complete data is available in <a href="progress-data.json">progress-data.json</a> and the narrative is in <a href="execution-plan.md">execution-plan.md</a>.</noscript>
@@ -40,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "07f447595c619075d170afea05870daac8df674d6bf8e01235852ab4513d896c",
-  "updatedAt": "2026-11-29T19:04:48.9663519+00:00",
+  "sourceFingerprint": "4e59f56b0f8d7f0d5b0b17dff765e7b99bd33e902e3245e06f642bdc62007063",
+  "updatedAt": "2026-11-29T20:01:26.3685507+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Git commit links · owned watcher 3/4 accepted",
-  "summary": "Owned-file 06/07/08 remains complete (8/8). Git stages 1–3 are accepted: 4 HEAD-reader and 102 affected Host checks pass, both reviews accepted, both P2s closed. App correlation is next. Overall 76/91.",
+  "headline": "Demo first · progress \u0026 verification",
+  "summary": "Core components and earlier real agent coordination are proven. Our priority is one current-build checkpoint story, with actual human approval and visible provenance. The wheel shows 76/91 milestones; it does not certify full product or native-demo acceptance.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -55,7 +134,7 @@
   "constraints": [
     "The owner explicitly resumed on 28 November. Use fresh short D paths, the shared package cache and bounded evidence. Retired Cq runners are invalid. Real native/model runs require concrete release after focused gates. No GUI action is released by this C9 package.",
     "Finish each active delivery phase before starting its dependent phase. Keep one implementation package active with its reviews and integration.",
-    "User26November explicitly renews ordinary native Constellate inspection and pictures. Both capture runtimes currently fail before selecting the app (kernel-asset path error3). No extra resume approval is needed for that inspection when transport recovers. No terminal/Codex/auth/security UI automation; product-rule approval stays human-only.",
+    "The 26-Nov native capture initialization failure is historical. Current native App/human acceptance has not been run; this package authorized the requested browser tracker QA only. Human composer approval stays human-only.",
     "WSL is available for shutdown to free memory. Our Linux jobs are finished; continue on native Windows and do not restart WSL.",
     "Verified increments do not mean a whole track is complete.",
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
@@ -183,14 +262,14 @@
   ],
   "next": [
     {
-      "task": "C9",
-      "title": "Verify Git commit observations in the App",
-      "reason": "Owned watcher stage 3 is accepted and backed up. Enable the normal App path and verify real Git/Host/Relate/App version correlation, preserving original history and recipient limits. Native UI/human gates stay separate."
+      "title": "Complete one current native App / human demo",
+      "reason": "Current wiring and current keyless console verification pass. The next required proof is the complete real correction loop with actual composer input and matching native observations; broader recorder scope follows.",
+      "task": "H15"
     },
     {
-      "task": "B7",
       "title": "Native macOS verification remains blocked",
-      "reason": "User confirms no Mac runner. Native macOS and full B7 remain actual platform requirements; accepted Windows H13 evidence does not satisfy them."
+      "reason": "No Mac runner is available. This remains a release portability gate, separate from the first Windows demo.",
+      "task": "B7"
     }
   ],
   "tracks": [
@@ -540,7 +619,7 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Native file/tools/root and normalAppwiring accepted. Gitstages1–2 accepted:16proof checks,413contracts,9realStore/bothreviews. Ownedwatcher and Git→App evidence stillopen; whole C9 active.",
+      "summary": "Native Claude file, tool and literal root-hook slices are accepted. Git proof, Store and Host stages 1–3 are accepted; App wiring and owner-close checks are active. Broader capture waits behind the first current native demo.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "FINAL_ACCEPT bounded root-hook source/controlled evidence, P2 closed,293distinct cases; actual installed-native gate unrun.",
@@ -676,7 +755,7 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "active",
-          "detail": "Owned-file 06/07/08 accepted 8/8; native tools/root hooks and App recording wiring accepted. Git stages 1–3/4 now accepted (16 proof, 413 contract, 9 Store, 4 HEAD and 102 affected Host checks; both reviews). App correlation is next. Broader turn/attachment/arrival/harness/fidelity and native App/UI/human/platform/release remain open.",
+          "detail": "Owned-file06/07/08, native tools/root hooks and normal App recording wiring are accepted. Git stages4/4 accepted: prior proof/Store/Host evidence plus38 affected App cases compositionally,9 Host cases and both final reviews. Sourcec320898. Demo first: broader turn/attachment/arrival/harness/fidelity follows the current native App/human use case; whole C9 remains open.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-25-c9-rescheduling.md",
@@ -692,7 +771,9 @@
             "reviews/2026-11-26-c9-schema-diagnostic.md",
             "reviews/2026-11-28-c9-resume.md",
             "reviews/2026-11-29-c9-native-production.md",
-            "reviews/2026-11-29-c9-owned-file-windows-qualification.md"
+            "reviews/2026-11-29-c9-owned-file-windows-qualification.md",
+            "reviews/2026-11-29-c9-git-commit-observation.md",
+            "acceptance/evidence/2026-11-29-c9-git-app.json"
           ],
           "dependsOn": [
             "C2",
@@ -1660,7 +1741,7 @@
           "id": "H15",
           "title": "First real joint harness / shared-mind / native-app acceptance",
           "status": "blocked",
-          "detail": "6/8 delivery checkpoints. Earlier source-pinned engineering qualification remains accepted. W01 proves readable title only; native drag/resize/captions remain unverified. The user renewed inspection26November, but capture runtime initialization fails before app selection. Historical startup2/14 and full functional0/13 remain; D9 unscored.",
+          "detail": "6/8 delivery checkpoints. Earlier real CLI coordination and engineering proofs are retained. Current native App actions, physical composer input and full joint J01–J13 acceptance remain open. W01 proved title readability only; the 26-Nov capture failure is historical, not a fresh runtime result. D9 remains unscored.",
           "phase": "release",
           "evidence": [
             "acceptance/index.html",
@@ -1687,8 +1768,8 @@
           ],
           "requiresGate": "presence",
           "blocker": {
-            "reason": "Native inspection is user-authorized, but both supported capture runtimes fail before app selection: failed to write kernel assets (os error3), including after reset. No fresh screenshot/input. The actual native/human workflow remains incomplete.",
-            "unblocksWhen": "Capture transport works again or an agreed manual path supplies actual source-pinned native evidence. Continue ordinary authorized app inspection without asking for the same permission again; preserve human-only composer approval.",
+            "reason": "The complete current-build native App/human workflow has not yet passed J01-J13. Earlier real CLI coordination is retained; the 26-Nov capture initialization failure is historical and has not been retested for current native App acceptance.",
+            "unblocksWhen": "After the current wiring gate, complete one source-pinned native workflow with actual human composer input, matching harness/ledger facts and genuine screenshots. Preserve all historical failures and approval semantics.",
             "evidence": [
               "reviews/2026-11-25-native-header-windows-qualification.md",
               "reviews/2026-11-25-c9-rescheduling.md",
@@ -1701,6 +1782,11 @@
     }
   ],
   "activity": [
+    {
+      "title": "Demo first · Git/App4/4 and current keyless verification",
+      "detail": "Sourcec320898:38 distinct App cases compositionally plus9 Host cases and both reviews accepted. Current console replay verifies22 recorded events through real Relate without GUI/model. Updated visual wheel, architecture, harness/test layers and four actionable red zones. Current native App/human H15 remains6/8; overall76/91.",
+      "date": "2026-11-29"
+    },
     {
       "date": "2026-11-29",
       "title": "Owned Git watcher accepted · stage 3/4",
@@ -6164,74 +6250,859 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "C9 · Git commit observations",
-    "title": "Connect recorded file versions to observed commits",
-    "summary": "Owned-file 06/07/08 remains complete (8/8). Git stages 1–3 are accepted: 4 HEAD-reader and 102 affected Host checks pass, both reviews accepted, both P2s closed. App correlation is next. Overall 76/91.",
-    "countLabel": "Git observation delivery stages",
+    "links": [
+      {
+        "label": "Git/App evidence",
+        "href": "reviews/2026-11-29-c9-git-commit-observation.md"
+      },
+      {
+        "label": "Demo-first plan and tracker review",
+        "href": "reviews/2026-11-29-demo-first-progress-map.md"
+      },
+      {
+        "label": "Real joint criteria",
+        "href": "acceptance/joint-workflow.case.json"
+      },
+      {
+        "label": "UI/UX gate",
+        "href": "acceptance/ui-ux-gate.md"
+      }
+    ],
+    "title": "Prove one current workflow from failure to fix",
     "steps": [
       {
-        "id": "proof",
-        "title": "Prove exact committed file content",
+        "title": "Close current App wiring",
         "status": "done",
-        "detail": "16/16realGit facts,0W/E/fail/skip,529source/130outputs stable; both finalreviews accept. Actual-typeP2 regression reproduced/fixed. Sourcef924a5f integrated974017e; finalruntime archived before cleanup."
+        "detail": "Sourcec320898:38 affected App cases compositionally plus9 Host cases,0W/E/fail/skip in accepted passes and both independent reviews; two component frames retained.",
+        "id": "wiring"
       },
       {
-        "id": "durable",
-        "title": "Persist append-only late commit associations",
+        "title": "Verify current keyless recorded story",
         "status": "done",
-        "detail": "Contract413+bothreviews, Store9/9+bothreviews accepted. Postexit/multiCommit/nativeReopen/atomicrefusal/immutablehistory verified; freshSourcecannotrepairlostedge. Source06d3e75 integrated4042fd2. Runtime+135fixtures archived before cleanup."
+        "detail": "Current accepted App binary:22 recorded events,2 rule heads,2 stale holders,1 passing-check provenance; original dotnet/Relate closed. Console verification only, no GUI/model/source/check execution.",
+        "id": "replay"
       },
       {
-        "id": "watch",
-        "title": "Wire the owned Git watcher",
-        "status": "done",
-        "detail": "ACCEPTED: 4/4 HEAD checks and 102/102 affected Host cases; both final reviews. Exact frozen recovery works after HEAD loss; retained state is bounded. Source 97924a1/e6e666f integrated and pushed."
+        "title": "Complete current native App / human workflow",
+        "status": "blocked",
+        "detail": "H15 remains6/8. Need actual human composer sentence, matching native harness/ledger/file/check facts and genuine current App screenshots across the complete correction loop. Historical evidence and controlled callbacks do not close this gate.",
+        "id": "joint"
       },
       {
-        "id": "joint",
-        "title": "Verify Git, ledger and App correlation",
+        "title": "Capture the short demo and refine usability",
         "status": "planned",
-        "detail": "Actual Git/Host/Relate/App evidence with exact file lineage. Native harness/UI and human acceptance remain separately required."
+        "detail": "After the live gate, show a result tracing to the human sentence; assess navigation/design under the existing D9 score and bounded iteration gate.",
+        "id": "presentation"
       }
     ],
     "evidence": [
       {
-        "label": "Owned-file06/07/08",
-        "value": "ACCEPTED · 8/8",
-        "detail": "3511cleanWindows/all12stages and both reviews; source/evidence preserved."
+        "value": "ACCEPTED ·4/4",
+        "detail": "38 distinct App cases compositionally and9 Host cases; both reviews. All original failures preserved.",
+        "label": "Git/App integration"
       },
       {
-        "label": "Native tools and root hooks",
-        "value": "ACCEPTED · M25/M26",
-        "detail": "Literal tools/root receipts, exact bytes, files and original closure accepted; root package8/8."
+        "value": "VERIFIED ·22 events",
+        "detail": "Currentc320898 binary, real Relate, console only; not a new harness/source/check execution.",
+        "label": "Keyless recorded replay"
       },
       {
-        "label": "Normal App recording wiring",
-        "value": "ACCEPTED · 4/4",
-        "detail": "21affected checks and both reviews;5d2ad47/integrationb573882.3.35GiB outputs cleaned."
-      },
-      {
-        "label": "Whole C9 / joint / release",
-        "value": "Open · overall76/91",
-        "detail": "Git 3/4 accepted. Normal App correlation, broader C9, native UI/human/platform/release remain. No model run; estimate 4.69/5 unchanged. Compact evidence preserved and 3.36GiB generated outputs cleaned; D free 6.82GiB."
+        "value": "OPEN ·H15 6/8",
+        "detail": "Native App/human workflow and D9 score remain unaccepted; whole C9 and release remain open.",
+        "label": "Current joint/human"
       }
     ],
-    "links": [
+    "countLabel": "Demo path checkpoints",
+    "scope": "Demo first",
+    "summary": "Git/App component4/4 and both reviews accepted. Current-build keyless replay verified22 recorded events through real Relate without GUI/model. Next is the current native App/human use case; broader C9 breadth waits. Overall76/91."
+  },
+  "overview": {
+    "priority": {
+      "title": "Demo first: show one correction changing real work",
+      "summary": "The core and earlier real CLI coordination are proven. The complete current native-app rehearsal is not accepted yet. Finish the current wiring fixes, show the recorded story, then run one current live use case with actual human approval.",
+      "cutLine": "Broader capture, general attachment, latency metrics, Unicode breadth and extra polish wait behind the first usable demo. Permission, recovery, newer-edit and truthful-evidence protections remain required.",
+      "next": [
+        {
+          "title": "Close the current App wiring fixes",
+          "status": "done",
+          "detail": "Acceptedc320898:38 affected App cases compositionally,9 Host cases, two rendered component frames and both reviews.",
+          "taskIds": [
+            "C9"
+          ],
+          "evidence": [
+            {
+              "label": "Current Git/App gate",
+              "href": "reviews/2026-11-29-c9-git-commit-observation.md"
+            }
+          ]
+        },
+        {
+          "title": "Verify the keyless recorded story (console)",
+          "status": "done",
+          "detail": "Currentc320898 binary replayed22 selected observations through real Relate;2 rule heads,2 stale holders and passing-check provenance. No GUI or new harness/model/check execution.",
+          "taskIds": [
+            "H3"
+          ],
+          "evidence": [
+            {
+              "label": "Evidence",
+              "href": "reviews/2026-11-19-recorded-replay.md"
+            }
+          ]
+        },
+        {
+          "title": "One current live native-app use case",
+          "status": "blocked",
+          "detail": "Selected Claude BYOK route: failing importer, independent control, actual composer sentence, task-only fresh fixer and passing-check provenance.",
+          "taskIds": [
+            "H15"
+          ],
+          "evidence": [
+            {
+              "label": "13 real criteria",
+              "href": "acceptance/joint-workflow.case.json"
+            }
+          ]
+        },
+        {
+          "title": "Record the short demo, then polish",
+          "status": "planned",
+          "detail": "Lead with the path from a result to the human sentence. Usability review, frozen recording and release packages follow.",
+          "taskIds": [
+            "D9",
+            "H7",
+            "H10"
+          ],
+          "evidence": [
+            {
+              "label": "UI/UX gate",
+              "href": "acceptance/ui-ux-gate.md"
+            }
+          ]
+        }
+      ]
+    },
+    "architecture": {
+      "nodes": [
+        {
+          "id": "app",
+          "label": "Desktop App",
+          "status": "active",
+          "scope": "Current native acceptance open",
+          "keywords": [
+            "AVALONIA",
+            "PROVENANCE",
+            "COMPOSER"
+          ],
+          "detail": "Live/replay views and controlled Git presentation/shutdown integration pass. Current native navigation and physical composer input remain open.",
+          "evidence": [
+            {
+              "label": "Evidence",
+              "href": "reviews/2026-11-18-actual-claude-cohort.md"
+            },
+            {
+              "label": "Evidence",
+              "href": "reviews/2026-11-26-native-ui-rereview.md"
+            }
+          ]
+        },
+        {
+          "id": "host",
+          "label": "Mind Host",
+          "status": "done",
+          "scope": "Bounded Host core / owner-close accepted",
+          "keywords": [
+            "MCP",
+            "HTTP",
+            "ONLY WRITER"
+          ],
+          "detail": "Scoped sessions, exact receipts and human-only approval. Git stops with its owning workspace while receipt APIs remain alive for original drains;9 affected cases pass.",
+          "evidence": [
+            {
+              "label": "Host / Git proof",
+              "href": "reviews/2026-11-29-c9-git-commit-observation.md"
+            }
+          ]
+        },
+        {
+          "id": "rules",
+          "label": "Decision engine",
+          "status": "done",
+          "scope": "Accepted bounded core",
+          "keywords": [
+            "RULES",
+            "PACKETS",
+            "EXACT WORDS"
+          ],
+          "detail": "Agents propose; humans approve. A delivery records the exact revision each session received.",
+          "evidence": [
+            {
+              "label": "Evidence",
+              "href": "reviews/2026-11-18-actual-claude-cohort.md"
+            }
+          ]
+        },
+        {
+          "id": "relate",
+          "label": "Relate store",
+          "status": "done",
+          "scope": "Real native persistence verified",
+          "keywords": [
+            "RELATE",
+            "BOLT",
+            "NEO4J DRIVER"
+          ],
+          "detail": "One database for ledger and memory. Parameterized writes, immutable version provenance and real close/reopen checks.",
+          "evidence": [
+            {
+              "label": "Persistence evidence",
+              "href": "reviews/2026-11-29-c9-git-commit-observation.md"
+            }
+          ]
+        },
+        {
+          "id": "recorders",
+          "label": "Harness recorders",
+          "status": "active",
+          "scope": "Owned Claude slices proven; breadth deferred",
+          "keywords": [
+            "CLI",
+            "HOOKS",
+            "SDK"
+          ],
+          "detail": "Actual lifecycle, file versions, tools and literal root notices. General attachment, turns and broader capture remain.",
+          "evidence": [
+            {
+              "label": "Native M26",
+              "href": "acceptance/evidence/2026-11-29-c9-m26-root-hooks.json"
+            }
+          ]
+        },
+        {
+          "id": "vscode",
+          "label": "Visual Studio Code / Agent Host",
+          "status": "planned",
+          "scope": "Read-only discovery proven; external control deferred",
+          "keywords": [
+            "VS CODE",
+            "AHP",
+            "READ-ONLY"
+          ],
+          "detail": "Installed catalogue and retained turns were observed. External session creation/control is not accepted; SDK-owned sessions are a separate route.",
+          "evidence": [
+            {
+              "label": "Evidence",
+              "href": "execution-plan.md"
+            },
+            {
+              "label": "Evidence",
+              "href": "execution-plan.md"
+            }
+          ]
+        },
+        {
+          "id": "checks",
+          "label": "Behavior checks",
+          "status": "done",
+          "scope": "Real importer / control evidence",
+          "keywords": [
+            "23 → 24",
+            "ARTIFACT HASH",
+            "CONTROL"
+          ],
+          "detail": "Row-17 recovery, unchanged exporter and passing-result provenance were proved in the earlier four-role Claude story.",
+          "evidence": [
+            {
+              "label": "Evidence",
+              "href": "reviews/2026-11-18-actual-claude-cohort.md"
+            }
+          ]
+        },
+        {
+          "id": "memory",
+          "label": "Shared memory",
+          "status": "done",
+          "scope": "Bounded same-store workflow accepted",
+          "keywords": [
+            "AGENTMEMORY",
+            "SAME STORE"
+          ],
+          "detail": "Memory and curated rules use Relate; no second database and no model approval of rules.",
+          "evidence": [
+            {
+              "label": "Evidence",
+              "href": "reviews/2026-11-19-memory-search.md"
+            }
+          ]
+        },
+        {
+          "id": "git",
+          "label": "Owned Git observer",
+          "status": "done",
+          "scope": "Exact-content Git/Store/Host/App component accepted",
+          "keywords": [
+            "EXACT BLOB",
+            "READ-ONLY",
+            "POST-EXIT"
+          ],
+          "detail": "Known bytes at full local commits, preserving newer edits and immutable history. Stages4/4 accepted; controlled App presentation is distinct from installed-harness/native UI acceptance.",
+          "evidence": [
+            {
+              "label": "Git stages",
+              "href": "reviews/2026-11-29-c9-git-commit-observation.md"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": "app",
+          "to": "host",
+          "status": "active",
+          "label": "Owned actions, live receipts and composer"
+        },
+        {
+          "from": "host",
+          "to": "rules",
+          "status": "done",
+          "label": "Scoped MCP rule reads and proposals"
+        },
+        {
+          "from": "host",
+          "to": "relate",
+          "status": "done",
+          "label": "Only writer; parameterized Cypher over Bolt"
+        },
+        {
+          "from": "recorders",
+          "to": "host",
+          "status": "done",
+          "label": "Verified owned observations and receipts"
+        },
+        {
+          "from": "vscode",
+          "to": "recorders",
+          "status": "planned",
+          "label": "AHP retained reads only; external control deferred"
+        },
+        {
+          "from": "checks",
+          "to": "host",
+          "status": "done",
+          "label": "Checks tied to exact artifacts"
+        },
+        {
+          "from": "memory",
+          "to": "host",
+          "status": "done",
+          "label": "Host-owned same-store memory"
+        },
+        {
+          "from": "git",
+          "to": "host",
+          "status": "done",
+          "label": "Separate observed commit membership"
+        },
+        {
+          "from": "host",
+          "to": "app",
+          "status": "active",
+          "label": "Canonical projection; current native proof pending"
+        }
+      ]
+    },
+    "harnesses": [
       {
-        "label": "Git requirement, order and evidence",
-        "href": "reviews/2026-11-29-c9-git-commit-observation.md"
+        "id": "claude",
+        "name": "Claude Code",
+        "status": "active",
+        "route": "Selected demo route · CLI / hooks / MCP · Bitdeer / GLM BYOK",
+        "cells": [
+          {
+            "key": "mind",
+            "label": "Mind / tool connection",
+            "status": "done",
+            "detail": "Exact native/canonical packets and earlier four-role story.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "reviews/2026-11-18-actual-claude-cohort.md"
+              }
+            ]
+          },
+          {
+            "key": "lifecycle",
+            "label": "Lifecycle / hooks",
+            "status": "done",
+            "detail": "Owned native start/end and M26 literal prompt/Stop. Stop is not task completion.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "reviews/2026-11-29-c9-owned-file-windows-qualification.md"
+              },
+              {
+                "href": "reviews/2026-11-29-c9-root-hook-recording.md#accepted-native-windows-m26-root-hook-package-88",
+                "label": "Native M26 root-hook evidence"
+              }
+            ]
+          },
+          {
+            "key": "files",
+            "label": "File versions",
+            "status": "done",
+            "detail": "M24–M26 exact versions, tools and reopened receipts.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "reviews/2026-11-29-c9-owned-file-windows-qualification.md"
+              },
+              {
+                "href": "reviews/2026-11-29-c9-root-hook-recording.md#accepted-native-windows-m26-root-hook-package-88",
+                "label": "Native M26 root-hook evidence"
+              }
+            ]
+          },
+          {
+            "key": "joint",
+            "label": "Current native App",
+            "status": "planned",
+            "detail": "Complete current App/human rehearsal still required.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "reviews/2026-11-26-native-ui-rereview.md"
+              }
+            ]
+          }
+        ]
       },
       {
-        "label": "Accepted App wiring",
-        "href": "reviews/2026-11-29-app-handover-recording.md"
+        "id": "codex",
+        "name": "Codex",
+        "status": "planned",
+        "route": "CLI / MCP · bounded native reads; broader capture deferred",
+        "cells": [
+          {
+            "key": "mind",
+            "label": "Mind reads",
+            "status": "done",
+            "detail": "Fresh session read exact Claude-origin R2.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "reviews/2026-11-18-codex-shared-mind.md"
+              }
+            ]
+          },
+          {
+            "key": "lifecycle",
+            "label": "Lifecycle / hooks",
+            "status": "planned",
+            "detail": "Physical closure observed; general adapter not accepted.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "execution-plan.md"
+              }
+            ]
+          },
+          {
+            "key": "files",
+            "label": "File versions",
+            "status": "planned",
+            "detail": "Broader tool/file capture remains open.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "execution-plan.md"
+              }
+            ]
+          },
+          {
+            "key": "joint",
+            "label": "Current native App",
+            "status": "planned",
+            "detail": "No current full native App acceptance.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "reviews/2026-11-26-native-ui-rereview.md"
+              }
+            ]
+          }
+        ]
       },
       {
-        "label": "Accepted native root hooks",
-        "href": "reviews/2026-11-29-c9-root-hook-recording.md"
+        "id": "copilot",
+        "name": "GitHub Copilot",
+        "status": "blocked",
+        "route": "Private SDK wiring proven; model/capture route retains HTTP 402",
+        "cells": [
+          {
+            "key": "mind",
+            "label": "Private wiring only",
+            "status": "done",
+            "detail": "SDK authentication and catalogue were verified without a model. This is not a native model read_decision proof.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "execution-plan.md"
+              }
+            ]
+          },
+          {
+            "key": "lifecycle",
+            "label": "SDK lifecycle",
+            "status": "done",
+            "detail": "Owned empty/private sessions and cleanup slices only.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "execution-plan.md"
+              }
+            ]
+          },
+          {
+            "key": "files",
+            "label": "Model / file capture",
+            "status": "blocked",
+            "detail": "C7 quota HTTP 402 before capture. This does not block the selected Claude demo.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "reviews/2026-11-16-copilot-route-qualification.md"
+              }
+            ]
+          },
+          {
+            "key": "joint",
+            "label": "Current native App",
+            "status": "planned",
+            "detail": "Copilot-credit route is not selected.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "execution-plan.md"
+              }
+            ]
+          }
+        ]
       },
       {
-        "label": "Remaining C9 scope",
-        "href": "reviews/2026-11-29-c9-residual-maturity.md"
+        "id": "ahp",
+        "name": "VS Code / AHP",
+        "status": "planned",
+        "route": "Agent Host Protocol observation; separate from MCP / SDK control",
+        "cells": [
+          {
+            "key": "mind",
+            "label": "Discovery / reads",
+            "status": "done",
+            "detail": "Installed catalogue and retained turns observed.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "execution-plan.md"
+              }
+            ]
+          },
+          {
+            "key": "lifecycle",
+            "label": "Create / control",
+            "status": "planned",
+            "detail": "External creation stayed uncertain and was deferred.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "execution-plan.md"
+              }
+            ]
+          },
+          {
+            "key": "files",
+            "label": "Live capture",
+            "status": "planned",
+            "detail": "Retained reads are not live latency or complete source capture.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "reviews/2026-11-29-c9-owned-file-windows-qualification.md"
+              }
+            ]
+          },
+          {
+            "key": "joint",
+            "label": "Current native App",
+            "status": "planned",
+            "detail": "No accepted AHP-driven coordinated demo.",
+            "evidence": [
+              {
+                "label": "Evidence",
+                "href": "execution-plan.md"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "id": "unit",
+        "title": "Domain / contracts / deterministic behavior",
+        "status": "done",
+        "detail": "Accepted core checks preserve exact words, authority and recovery. Five pure App commit-projection facts and the bounded1024-row presentation case pass.",
+        "evidence": [
+          {
+            "label": "Evidence",
+            "href": "execution-plan.md"
+          }
+        ]
+      },
+      {
+        "id": "component",
+        "title": "Real Git → Host → Relate",
+        "status": "done",
+        "detail": "Accepted stage3:4 HEAD and102 affected Host cases. Owner-close correction passes all9 affected Git/Host/Relate facts with intended RED preserved; both reviews accept.",
+        "evidence": [
+          {
+            "label": "Component proof",
+            "href": "reviews/2026-11-29-c9-git-commit-observation.md"
+          }
+        ]
+      },
+      {
+        "id": "app",
+        "title": "App wiring + headless presentation",
+        "status": "done",
+        "detail": "38 distinct affected cases accepted compositionally (37 retained +1 corrected scenario), two actual headless frames and both reviews. Real Git/Host/Relate with controlled recipient; no native UI acceptance.",
+        "evidence": [
+          {
+            "label": "G1–G6",
+            "href": "acceptance/evidence/2026-11-29-c9-git-app.json"
+          }
+        ]
+      },
+      {
+        "id": "native",
+        "title": "Actual harness execution",
+        "status": "done",
+        "detail": "Earlier four-role Claude story, child/worktree proofs, bounded Codex reads and native M24–M26 slices.",
+        "evidence": [
+          {
+            "label": "Evidence",
+            "href": "reviews/2026-11-18-actual-claude-cohort.md"
+          },
+          {
+            "label": "Evidence",
+            "href": "reviews/2026-11-18-codex-shared-mind.md"
+          },
+          {
+            "href": "reviews/2026-11-29-c9-root-hook-recording.md#accepted-native-windows-m26-root-hook-package-88",
+            "label": "Native M26 root-hook evidence"
+          }
+        ]
+      },
+      {
+        "id": "joint",
+        "title": "Current native joint / human acceptance",
+        "status": "blocked",
+        "detail": "H15 is 6/8 delivery checkpoints. Current native actions, physical composer input and genuine screenshots remain unaccepted. D9 is unscored.",
+        "evidence": [
+          {
+            "label": "Evidence",
+            "href": "reviews/2026-11-26-native-ui-rereview.md"
+          }
+        ]
+      },
+      {
+        "id": "windows",
+        "title": "Last full clean Windows qualification",
+        "status": "done",
+        "detail": "bcb90cc: 3,511 passed, 0 failed/skipped, all 12 stages. Later increments are not a new full qualification.",
+        "evidence": [
+          {
+            "label": "Qualification",
+            "href": "reviews/2026-11-29-c9-owned-file-windows-qualification.md"
+          }
+        ]
+      },
+      {
+        "id": "release",
+        "title": "Current portable / frozen release",
+        "status": "planned",
+        "detail": "Current full qualification, native macOS, frozen recording, fresh-person run and packages remain release gates.",
+        "evidence": [
+          {
+            "label": "Evidence",
+            "href": "execution-plan.md"
+          },
+          {
+            "label": "Evidence",
+            "href": "tracks/H-release-readiness.md"
+          }
+        ]
+      }
+    ],
+    "demos": [
+      {
+        "id": "recorded",
+        "title": "Keyless recorded story",
+        "status": "done",
+        "detail": "22 public Applied observations selected from132 originals. Reverified through real Relate on currentc320898 App binary; console only, no fresh harness/model/check execution. Native visual rehearsal still required.",
+        "command": "pwsh -NoProfile -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Verify -Moment Passing",
+        "evidence": [
+          {
+            "label": "Evidence",
+            "href": "reviews/2026-11-19-recorded-replay.md"
+          },
+          {
+            "label": "Current verification",
+            "href": "reviews/2026-11-29-demo-first-progress-map.md#current-build-keyless-recorded-story"
+          }
+        ]
+      },
+      {
+        "id": "liveproof",
+        "title": "Real agent coordination proof",
+        "status": "done",
+        "detail": "Four native Claude roles: 23→24, unchanged control, stale query and provenance. Approval by reference, not physical composer typing. Child/worktree and bounded cross-harness proofs also exist.",
+        "evidence": [
+          {
+            "label": "Evidence",
+            "href": "reviews/2026-11-18-actual-claude-cohort.md"
+          },
+          {
+            "label": "Evidence",
+            "href": "reviews/2026-11-18-worktree-native-qualification.md"
+          },
+          {
+            "label": "Evidence",
+            "href": "reviews/2026-11-18-observed-subagent-native.md"
+          },
+          {
+            "label": "Evidence",
+            "href": "reviews/2026-11-18-codex-shared-mind.md"
+          }
+        ]
+      },
+      {
+        "id": "current",
+        "title": "Current live native-App demo",
+        "status": "blocked",
+        "detail": "Current component wiring is accepted. Complete the current native rehearsal with actual human input; replay or controlled callbacks cannot close H15.",
+        "evidence": [
+          {
+            "label": "Real use case",
+            "href": "acceptance/joint-workflow.case.json"
+          }
+        ]
+      },
+      {
+        "id": "submission",
+        "title": "Hackathon presentation",
+        "status": "planned",
+        "detail": "Working use case first; then the short result-to-your-sentence video, fresh frozen capture and release artifacts.",
+        "evidence": [
+          {
+            "label": "Evidence",
+            "href": "execution-plan.md"
+          }
+        ]
+      }
+    ],
+    "blockers": [
+      {
+        "id": "H15",
+        "title": "Current live native-App demo",
+        "status": "blocked",
+        "why": "The full current native/human joint use case is not accepted: 6/8 delivery checkpoints. The previous capture-runtime failure is historical, not proof of the current runtime.",
+        "nextAction": "Finish the current wiring checks, verify the keyless recorded story, then rehearse one pinned live Claude use case with actual human composer input.",
+        "owner": "Agent prepares and fixes wiring; you supply the actual composer sentence and usability actions.",
+        "proof": "Current native actions and screenshots, real matching harness/ledger receipts, your exact typed sentence, 24/24 passing provenance and confirmed closure; J01–J13 plus visual criteria.",
+        "demoImpact": "Blocks claiming a complete current live native demo. Does not block the recorded demo.",
+        "taskIds": [
+          "H15",
+          "C9"
+        ],
+        "architectureIds": [
+          "app",
+          "host",
+          "recorders",
+          "git"
+        ],
+        "evidence": [
+          {
+            "label": "Real use-case criteria",
+            "href": "acceptance/joint-workflow.case.json"
+          },
+          {
+            "label": "Current wiring evidence",
+            "href": "reviews/2026-11-29-c9-git-commit-observation.md"
+          }
+        ]
+      },
+      {
+        "id": "C7",
+        "title": "Copilot model / capture quota",
+        "status": "blocked",
+        "why": "The preserved fixed Copilot SDK route returned HTTP 402 before model tool calls or source capture. Private SDK/session wiring was proved separately.",
+        "nextAction": "Use the selected Claude BYOK route for this demo. Revisit Copilot later with a separately approved supported route and one bounded qualification; do not blindly retry the failed credit route.",
+        "owner": "Agent for later route setup; any account or spending decision remains yours.",
+        "proof": "A real selected Copilot session reads the mind, produces scoped observations and closes with matching canonical evidence, without consuming the rejected credit route.",
+        "demoImpact": "Does not block the selected Windows / Claude demo. Broader harness support remains incomplete.",
+        "taskIds": [
+          "C7",
+          "C12"
+        ],
+        "architectureIds": [
+          "recorders"
+        ],
+        "evidence": [
+          {
+            "label": "Preserved Copilot failure",
+            "href": "reviews/2026-11-16-copilot-route-qualification.md"
+          }
+        ]
+      },
+      {
+        "id": "B7",
+        "title": "Native macOS acceptance",
+        "status": "blocked",
+        "why": "No native Mac runner is established. Earlier Windows/Linux acceptance cannot prove native macOS behavior.",
+        "nextAction": "Obtain a native Mac runner, then run the pinned current acceptance command and preserve its actual source, environment and results. Continue the Windows demo independently.",
+        "owner": "External native Mac runner + agent.",
+        "proof": "Actual native macOS initialization/reopen and required qualification evidence; no cross-compile or borrowed platform claim.",
+        "demoImpact": "Release / portability gate. Does not block a Windows demo.",
+        "taskIds": [
+          "B7"
+        ],
+        "architectureIds": [],
+        "evidence": [
+          {
+            "label": "Portable acceptance",
+            "href": "tracks/B-stable-reopen-acceptance.md"
+          }
+        ]
+      },
+      {
+        "id": "F8",
+        "title": "Copilot gauge / account comparison",
+        "status": "blocked",
+        "why": "Acquisition is implemented, but agreement with an independently displayed value for the same account and time window has not been observed.",
+        "nextAction": "When Copilot coverage is revisited, compare the App gauge with a supported same-account display in the same observation window. Keep missing values unreported.",
+        "owner": "You / supported account display, with the agent recording the comparison.",
+        "proof": "Matching account, allowance/reset window, timestamp and displayed value with independent evidence.",
+        "demoImpact": "Copilot-specific verification. Does not block the first Claude story.",
+        "taskIds": [
+          "F8"
+        ],
+        "architectureIds": [],
+        "evidence": [
+          {
+            "label": "Allowance evidence",
+            "href": "reviews/2026-11-16-observed-allowance.md"
+          }
+        ]
       }
     ]
   }
@@ -6426,11 +7297,11 @@
   }
   // END QUALITY SCORE
 
-  const labels = {done:'Verified',active:'In progress',review:'In review',blocked:'Blocked',planned:'Planned',deferred:'Deferred'};
+  const labels = {done:'Done',active:'Active',review:'In review',blocked:'Blocked',planned:'Planned',deferred:'Deferred'};
   const phases = {recorded:'Recorded loop',live:'First live harness',collaboration:'Ordered additions',release:'Release'};
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const badge = status => `<span class="badge ${status}"><span class="dot"></span>${labels[status]}</span>`;
-  const safeHref = href => /^(?:\.\.\/|[a-zA-Z0-9_-])[^:\\]*$/.test(href) || href.startsWith('https://github.com/joslat/Constellate/') ? href : '#';
+  const safeHref = value => { const href=typeof value==='string'?value:''; return /^(?:\.\.\/|[a-zA-Z0-9_-])[^:\\]*$/.test(href) || href.startsWith('https://github.com/joslat/Constellate/') ? href : '#'; };
   const tasks = data.tracks.flatMap(track => track.tasks);
   const taskById = new Map(tasks.map(task=>[task.id,task]));
   const gateById = new Map(data.deliveryFlow.map(gate=>[gate.id,gate]));
@@ -6553,6 +7424,7 @@
     document.getElementById('tracks').innerHTML = cards || '<div class="empty">No milestones match these filters.</div>';
     document.querySelectorAll('.track').forEach(element => element.addEventListener('toggle',()=>{element.open?expanded.add(element.dataset.track):expanded.delete(element.dataset.track);remember();}));
     document.body.dataset.mode = select.value === 'all' ? 'all' : 'focus';
+    document.querySelectorAll('#track-key button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.viewTrack===select.value)));
     remember();
   }
   document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{mode=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));render();}));
@@ -6575,7 +7447,142 @@
   document.getElementById('constraints').innerHTML = data.constraints.map(note=>`<p>${esc(note)}</p>`).join('');
   document.getElementById('activity').innerHTML = data.activity.map(item=>`<article class="activity-item"><strong>${esc(item.title)}</strong><p>${esc(item.detail)}</p></article>`).join('');
   document.getElementById('document-links').innerHTML = data.links.map(link=>`<a href="${esc(safeHref(link.href))}">${esc(link.title)}</a>`).join('');
+  function renderOverview() {
+  function renderRedZones(nodes) {
+  const lists = value => Array.isArray(value) ? value : [];
+  const curated = lists(data.overview?.blockers).filter(item => normalizedStatus(item?.status) === 'blocked');
+  const zones = curated.map((item, index) => ({ ...item, id: String(item.id || 'recorded-' + index),
+    taskIds: lists(item.taskIds), architectureIds: lists(item.architectureIds) }));
+  tasks.filter(task => task.status === 'blocked' && !zones.some(zone => zone.taskIds.includes(task.id))).forEach(task => zones.push({
+    id: 'task-' + task.id, title: task.id + ' · ' + task.title, status: 'blocked', why: task.detail,
+    nextAction: 'Unblock action not recorded.', owner: 'Owner not recorded.', proof: 'Acceptance proof not recorded.',
+    demoImpact: 'Demo impact not recorded.', taskIds: [task.id], architectureIds: [], evidence: lists(task.evidence), fallback: true
+  }));
+  nodes.filter(node => normalizedStatus(node.status) === 'blocked' && !zones.some(zone => zone.architectureIds.includes(node.id))).forEach(node => zones.push({
+    id: 'architecture-' + node.id, title: node.label, status: 'blocked', why: node.detail,
+    nextAction: 'Unblock action not recorded.', owner: 'Owner not recorded.', proof: 'Acceptance proof not recorded.',
+    demoImpact: 'Demo impact not recorded.', taskIds: [], architectureIds: [node.id], evidence: lists(node.evidence), fallback: true
+  }));
+  document.getElementById('red-zone-count').textContent = zones.length ? zones.length + ' red zones' : 'No red zones recorded';
+  document.getElementById('red-zone-cards').innerHTML = zones.length ? zones.map((zone, index) => {
+    const related = zone.taskIds.map(id => taskById.get(id)).filter(Boolean);
+    return `<article class="red-zone blocked" id="red-zone-${index + 1}" aria-labelledby="red-zone-heading-${index + 1}" data-red-zone-index="${index}"><div class="red-zone-top">${stateBadge(zone.status)}<span class="red-zone-reference">${esc(zone.taskIds.join(' · ') || zone.architectureIds.join(' · '))}</span></div><h3 id="red-zone-heading-${index + 1}" tabindex="-1">${esc(zone.title)}</h3>${zone.fallback ? '<p class="red-zone-unrecorded">The blocked state is recorded; a specific unblock plan has not been supplied.</p>' : ''}<div class="red-zone-action"><span>Next action</span><p>${esc(zone.nextAction || 'Unblock action not recorded.')}</p></div><dl class="red-zone-facts"><div class="red-zone-why"><dt>Why it is blocked</dt><dd>${esc(zone.why || 'Reason not recorded.')}</dd></div><div><dt>Who owns the next action</dt><dd>${esc(zone.owner || 'Owner not recorded.')}</dd></div><div><dt>Done when</dt><dd>${esc(zone.proof || 'Acceptance proof not recorded.')}</dd></div><div class="red-zone-impact"><dt>Demo impact</dt><dd>${esc(zone.demoImpact || 'Demo impact not recorded.')}</dd></div></dl>${linksFor(zone.evidence)}${related.length ? `<div class="red-zone-related">${related.map(task => `<details class="red-zone-task" data-blocker-task-detail="${esc(task.id)}"><summary>${esc(task.id + ' · ' + task.title)}</summary><div>${stateBadge(task.status)}<p>${esc(task.detail)}</p><p class="fine">${esc(readiness(task))}</p>${linksFor(task.evidence)}<a href="#task-${esc(task.id)}" data-next="${esc(task.id)}">Open full task and dependencies →</a></div></details>`).join('')}</div>` : ''}</article>`;
+  }).join('') : '<p class="missing-overview">No blocked zones are recorded in this snapshot. This is not a product-readiness or acceptance claim.</p>';
+  function openRedZones(taskId, nodeId) {
+    mode = 'blocked'; search.value = ''; select.value = 'all';
+    tasks.filter(task => task.status === 'blocked').forEach(task => expanded.add(task.id[0]));
+    document.querySelectorAll('[data-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === 'blocked')));
+    render();
+    const index = zones.findIndex(zone => taskId ? zone.taskIds.includes(taskId) : nodeId ? zone.architectureIds.includes(nodeId) : false);
+    document.querySelectorAll('[data-red-zone-index]').forEach(card => card.classList.toggle('is-highlighted', Number(card.dataset.redZoneIndex) === index));
+    const target = index >= 0 ? document.getElementById('red-zone-' + (index + 1)) : document.getElementById('red-zones');
+    if (taskId) target?.querySelectorAll('[data-blocker-task-detail]').forEach(detail => { if (detail.dataset.blockerTaskDetail === taskId) detail.open = true; });
+    target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    const heading = index >= 0 ? document.getElementById('red-zone-heading-' + (index + 1)) : document.getElementById('red-zones-heading');
+    heading?.focus({ preventScroll: true });
+    document.getElementById('red-zone-selection').textContent = index >= 0 ? 'Showing unblock actions for ' + zones[index].title + '. The task browser below is filtered to blocked milestones.' : 'Showing every recorded red zone. The task browser below is filtered to blocked milestones.';
+  }
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-show-red-zones], [data-blocked-task], [data-blocked-node]');
+    if (!trigger) return;
+    event.preventDefault();
+    openRedZones(trigger.dataset.blockedTask, trigger.dataset.blockedNode);
+  });
+}
+
+  const overview = data.overview || {};
+  const goalDot=document.querySelector('.live-dot');
+  if(goalDot) goalDot.classList.add(Object.hasOwn(labels, data.goal?.status) ? data.goal.status : 'planned');
+  const normalizedStatus = value => Object.hasOwn(labels, String(value || '').toLowerCase()) ? String(value).toLowerCase() : 'planned';
+  const stateBadge = value => {
+    const state = normalizedStatus(value);
+    return `<span class="badge ${state}"><span class="dot"></span>${esc(Object.hasOwn(labels, String(value || '').toLowerCase()) ? labels[state] : 'Not reported')}</span>`;
+  };
+  const linksFor = evidence => Array.isArray(evidence) && evidence.length
+    ? `<div class="evidence-links">${evidence.map(link => typeof link === 'string' ? { label: 'Evidence', href: link } : link).map(link => `<a href="${esc(safeHref(link?.href))}">${esc(link?.label || 'Evidence')}</a>`).join('')}</div>` : '';
+  const missing = message => `<div class="missing-overview">${esc(message)}</div>`;
+  const coordinates = (radius, angle) => {
+    const radians = angle * Math.PI / 180;
+    return [260 + radius * Math.cos(radians), 260 + radius * Math.sin(radians)];
+  };
+  const ring = (inner, outer, start, end) => {
+    const a = coordinates(outer, start), b = coordinates(outer, end), c = coordinates(inner, end), d = coordinates(inner, start);
+    const point = value => value.map(number => number.toFixed(2)).join(' ');
+    return `M ${point(a)} A ${outer} ${outer} 0 ${end - start > 180 ? 1 : 0} 1 ${point(b)} L ${point(c)} A ${inner} ${inner} 0 ${end - start > 180 ? 1 : 0} 0 ${point(d)} Z`;
+  };
+  const verified = tasks.filter(task => task.status === 'done').length;
+  const sweep = 360 / Math.max(data.tracks.length, 1);
+  const wheel = data.tracks.map((track, index) => {
+    const start = -90 + index * sweep + 2, end = -90 + (index + 1) * sweep - 2;
+    const middle = coordinates(175, (start + end) / 2), complete = track.tasks.filter(task => task.status === 'done').length;
+    const ticks = track.tasks.map((task, taskIndex) => {
+      const step = (end - start) / Math.max(track.tasks.length, 1);
+      const gap = Math.min(.65, step / 5);
+      return `<a href="${task.status === 'blocked' ? '#red-zones' : '#task-' + esc(task.id)}" ${task.status === 'blocked' ? 'data-blocked-task' : 'data-next'}="${esc(task.id)}" tabindex="-1" aria-label="${esc(task.id + ': ' + task.title + ', ' + (labels[task.status] || 'Not reported') + (task.status === 'blocked' ? ', show how to unblock' : ''))}"><path class="task-tick ${normalizedStatus(task.status)}" d="${ring(204, 222, start + step * taskIndex + gap, start + step * (taskIndex + 1) - gap)}"><title>${esc(task.id + ' · ' + task.title + ' · ' + (labels[task.status] || 'Not reported'))}</title></path></a>`;
+    }).join('');
+    return `<a href="#track-${esc(track.id)}" data-view-track="${esc(track.id)}" tabindex="0" aria-label="${esc(track.id + ', ' + track.name + ': ' + complete + ' of ' + track.tasks.length + ' milestones verified')}"><path class="track-band" d="${ring(154, 195, start, end)}"></path><text class="track-letter" x="${middle[0].toFixed(2)}" y="${(middle[1] + 7).toFixed(2)}" text-anchor="middle">${esc(track.id)}</text></a>${ticks}`;
+  }).join('');
+  document.getElementById('track-orbit').innerHTML = `<div class="orbit-wrap"><svg class="orbit" viewBox="0 0 520 520" role="group" aria-labelledby="wheel-title wheel-description"><title id="wheel-title">${verified} of ${tasks.length} tracked milestones verified</title><desc id="wheel-description">Eight ownership tracks, with each milestone shown as a separate colored segment. The count is not a product-readiness percentage. Use the track buttons below to open details.</desc>${wheel}<circle cx="260" cy="260" r="132" fill="var(--bg)" stroke="var(--line)"></circle></svg><div class="wheel-center" aria-hidden="true"><span>TRACKED MILESTONES</span><strong>${verified} / ${tasks.length}</strong><div>milestones verified</div><small>not product readiness</small></div></div>`;
+  document.getElementById('track-key').innerHTML = data.tracks.map(track => `<button type="button" data-view-track="${esc(track.id)}" aria-pressed="false"><span class="key-letter">${esc(track.id)}</span><span class="key-name">${esc(track.name)}</span><span class="key-count">${track.tasks.filter(task => task.status === 'done').length}/${track.tasks.length}</span></button>`).join('');
+  document.getElementById('overview-legend').innerHTML = Object.keys(labels).map(status => `<span class="${status}"><i class="dot" aria-hidden="true"></i>${esc(labels[status])} ${tasks.filter(task => task.status === status).length}</span>`).join('');
+  const priority = overview.priority;
+  document.getElementById('priority-title').textContent = priority?.title || 'Current build priority is not reported';
+  document.getElementById('priority-summary').textContent = priority?.summary || 'Explore the recorded milestones below. A current demo-readiness claim needs its own named evidence.';
+  const cut = document.getElementById('priority-cut');
+  cut.hidden = !priority?.cutLine;
+  if (priority?.cutLine) cut.innerHTML = `<strong>Keep the scope clear.</strong> ${esc(priority.cutLine)}`;
+  document.getElementById('priority-next').innerHTML = (priority?.next || []).map(item => `<li><div>${stateBadge(item.status)}<h3>${esc(item.title)}</h3><p>${esc(item.detail)}</p>${Array.isArray(item.taskIds) && item.taskIds.length ? `<div class="related-tasks">${item.taskIds.map(id => `<a href="#task-${esc(id)}" data-next="${esc(id)}">${esc(id)}</a>`).join(' · ')}</div>` : ''}${linksFor(item.evidence)}</div></li>`).join('');
+  const demos = Array.isArray(overview.demos) ? overview.demos : [];
+  document.getElementById('demo-grid').innerHTML = demos.length ? demos.map(demo => `<article class="demo-card ${normalizedStatus(demo.status)}">${stateBadge(demo.status)}<h3>${esc(demo.title)}</h3><p>${esc(demo.detail)}</p>${demo.command ? `<code>${esc(demo.command)}</code>` : ''}${linksFor(demo.evidence)}</article>`).join('') : ['Recorded replay', 'Real CLI evidence', 'Current native App rehearsal'].map(title => `<article class="demo-card planned"><span class="badge planned"><span class="dot"></span>Not reported</span><h3>${title}</h3><p>This snapshot has no curated demo-readiness observation for this scope.</p></article>`).join('');
+  const nodes = Array.isArray(overview.architecture?.nodes) ? overview.architecture.nodes : [];
+  const connections = Array.isArray(overview.architecture?.links) ? overview.architecture.links : [];
+  const nodeById = new Map(nodes.map(node => [node.id, node]));
+  renderRedZones(nodes);
+  document.getElementById('architecture-nodes').innerHTML = nodes.length ? nodes.map(node => `<article class="architecture-node ${normalizedStatus(node.status)}" data-map-node="${esc(node.id)}"><button class="node-select" type="button" data-architecture-node="${esc(node.id)}" aria-pressed="false"><span class="node-label">${esc(node.label)}</span>${stateBadge(node.status)}</button><div class="node-scope">${esc(node.scope)}</div><div class="node-keywords">${(node.keywords || []).map(word => `<strong>${esc(word)}</strong>`).join('')}</div><p>${esc(node.detail)}</p>${normalizedStatus(node.status) === 'blocked' ? `<a class="redzone-link" href="#red-zones" data-blocked-node="${esc(node.id)}">How to unblock →</a>` : ''}${linksFor(node.evidence)}</article>`).join('') : missing('Architecture overview is not recorded in this snapshot. The original track tasks and evidence remain available below.');
+  document.getElementById('architecture-links').innerHTML = connections.map(link => `<li class="connection ${normalizedStatus(link.status)}" data-map-from="${esc(link.from)}" data-map-to="${esc(link.to)}"><div class="connection-route">${esc(nodeById.get(link.from)?.label || link.from)}<span class="connection-arrow" aria-label="connects to">→</span>${esc(nodeById.get(link.to)?.label || link.to)}<small>${esc(link.label)}</small></div>${stateBadge(link.status)}</li>`).join('');
+  function focusArchitecture(id) {
+    const related = new Set(id ? [id] : nodes.map(node => node.id));
+    connections.forEach(link => { if (!id || link.from === id || link.to === id) { related.add(link.from); related.add(link.to); } });
+    document.querySelectorAll('[data-map-node]').forEach(node => {
+      node.classList.toggle('is-dim', !related.has(node.dataset.mapNode));
+      node.classList.toggle('is-selected', node.dataset.mapNode === id);
+    });
+    document.querySelectorAll('[data-architecture-node]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.architectureNode === id)));
+    document.querySelectorAll('[data-map-from]').forEach(link => link.classList.toggle('is-dim', !!id && link.dataset.mapFrom !== id && link.dataset.mapTo !== id));
+    document.getElementById('architecture-focus').textContent = id ? `${nodeById.get(id)?.label || id}: highlighting its recorded connections. All status labels remain visible.` : 'Select a component to highlight its connections.';
+  }
+  document.getElementById('architecture-nodes').addEventListener('click', event => {
+    const button = event.target.closest('[data-architecture-node]');
+    if (button) focusArchitecture(button.getAttribute('aria-pressed') === 'true' ? null : button.dataset.architectureNode);
+  });
+  document.getElementById('architecture-reset').addEventListener('click', () => focusArchitecture(null));
+  const harnesses = Array.isArray(overview.harnesses) ? overview.harnesses : [];
+  const columns = new Map();
+  harnesses.forEach(harness => (harness.cells || []).forEach(cell => { if (!columns.has(cell.key)) columns.set(cell.key, cell.label); }));
+  document.getElementById('harness-matrix').innerHTML = harnesses.length ? `<table class="capability-matrix"><caption class="eyebrow" style="text-align:left;padding:14px">Capabilities by harness · scoped evidence only</caption><thead><tr><th scope="col">Harness / attachment route</th>${[...columns].map(([, label]) => `<th scope="col">${esc(label)}</th>`).join('')}</tr></thead><tbody>${harnesses.map(harness => `<tr><th scope="row"><span class="harness-name">${esc(harness.name)}</span>${stateBadge(harness.status)}<p class="harness-route">${esc(harness.route)}</p></th>${[...columns].map(([key]) => {
+    const cell = (harness.cells || []).find(item => item.key === key);
+    return cell ? `<td class="${normalizedStatus(cell.status)}"><strong class="capability-cell-label">${esc(cell.label || 'Capability label not reported')}</strong>${stateBadge(cell.status)}<p class="capability-cell-scope">${esc(cell.detail || 'Scope not reported.')}</p>${Array.isArray(cell.evidence) && cell.evidence.length ? `<details><summary>Evidence</summary>${linksFor(cell.evidence)}</details>` : '<p class="fine">Evidence not recorded.</p>'}</td>` : '<td><span class="fine">Not reported</span></td>';
+  }).join('')}</tr>`).join('')}</tbody></table>` : missing('Harness capabilities are not reported in this snapshot. Configuration alone is not evidence of an attached or controllable session.');
+  const layers = Array.isArray(overview.tests) ? overview.tests : [];
+  document.getElementById('readiness-layers').innerHTML = layers.length ? layers.map(layer => `<li class="readiness-layer ${normalizedStatus(layer.status)}"><div>${stateBadge(layer.status)}<h3>${esc(layer.title)}</h3><p>${esc(layer.detail)}</p>${linksFor(layer.evidence)}</div></li>`).join('') : `<li class="missing-overview">Readiness layers are not reported. Local test totals alone do not accept a current native workflow.</li>`;
+  document.addEventListener('click', event => {
+    const link = event.target.closest('[data-view-track]');
+    if (!link) return;
+    event.preventDefault();
+    const id = link.dataset.viewTrack;
+    if (!data.tracks.some(track => track.id === id)) return;
+    mode = 'all'; search.value = ''; select.value = id; expanded.add(id);
+    document.querySelectorAll('[data-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === 'all')));
+    document.querySelectorAll('#track-key button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.viewTrack === id)));
+    render();
+    const target = document.getElementById('track-' + id);
+    target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    target?.querySelector('summary')?.focus({ preventScroll: true });
+  });
+}
   render();
+  renderOverview();
+  document.querySelectorAll('#track-key button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.viewTrack===select.value)));
   setInterval(()=>{if(document.getElementById('auto-refresh').checked && document.visibilityState==='visible' && document.activeElement!==search){remember();location.reload();}},60000);
 })();
 </script>

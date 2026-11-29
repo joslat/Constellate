@@ -20,7 +20,7 @@ Deliver this behavior in dependency order, without redefining completion around 
 4. Verify the real Git→Host→Relate→App path and exact version lineage. Keep controlled component
    evidence separate from actual native harness and native UI/final joint acceptance.
 
-Steps1–3 are accepted. Stage4 Git/ledger/App verification remains open. This is not whole Git/C9 acceptance.
+All4 Git delivery stages are accepted within their bounded component scope. Current native App/human and whole C9 acceptance remain open; see the final Stage4 section.
 The full delivery objective, milestone76/91 and all outstanding platform/human/release gates remain.
 
 ## Active exact-content proof
@@ -418,3 +418,94 @@ harness/App/UI and final joint acceptance remain separate and unrun; human appro
 platform/release gates remain. No model, GUI, full solution/qualification repeat or other-platform
 run occurred. Shared estimated spend4.69/5USD is unchanged; actual charges unknown. Whole C9,
 overall76/91 and the full delivery goal remain active. Stage4 has not started.
+## Stage4 active: normal App and real-ledger correlation
+
+Stage3 is accepted before this work starts. One fresh App checkout D:/cq/ga1/d, branch
+codex/d-git-commit-observations, is pinned to3643fb4. The existing App runner, D-side TEMP and
+package cache are reused. No source is changed in the original checkout or reference projects.
+
+Confirmed gaps: normal ConfigureHandover omits AllowGitObservations, and the artifact inspector
+shows only immutable ArtifactNode.Commit from FileWritten. The new path must use existing
+file-tool consent and show later observed associations separately, without changing that field,
+producer/session end, original receipts, rule deliveries or exact words. Missing/raw-only/unmatched
+and future-fence observations cannot create a displayed association.
+
+Focused criteria and expected/observed states are recorded in the companion JSON. Real Git,
+MindHost, Relate, normal App composition and rendered controls are required for this component.
+Existing controlled-recipient fixture observations remain labelled controlled; they do not prove
+an installed native harness, native window/mouse behavior, human usability or final joint acceptance.
+No model or GUI launch is selected. All required component checks and both final reviews must pass;
+no scoring average can waive a failed invariant. UI/UX scoring stays at its separate existing gate.
+
+[Structured component scenarios](../acceptance/evidence/2026-11-29-c9-git-app.json).
+## Stage4 accepted: normal App correlation
+
+Sourcec3208982ea90a3235c91068d7dc89a1bd474a4c4 is independently accepted and fast-forward
+integrated. All539 physical tested inputs match the coordinator. Four canonical-identical
+formatting copies were preserved before aligning their bytes. No Contracts change was needed.
+
+Normal App consent now enables the owned Git observer with existing file-tool opt-in. Separate
+Applied-only, exact-version commit associations preserve ArtifactNode.Commit, original producer,
+receipts, session end and selected-sequence fences. Inspector producer/check links remain above
+the history, with three associations per page and first/previous/next/latest controls. The Host
+status and1024-intent/read-only disclosure remain scoped; Git retry never launches a recipient.
+A failed Git retry has its own notice and cannot revoke confirmed handover.
+
+A genuine owner-close P2 was reproduced: a cooperative Git append could hold the serial gate
+while App shutdown joined final receipts before Host disposal supplied cancellation. The trusted
+JsonIgnored owning-workspace token now cancels only the Git loop/append before ledger and
+recipient joins; Host receipt APIs remain alive for original drains. Default cancellation is None;
+no recipient grant or end-of-session fact changed. Intended RED:1 failed, TRX
+C2E84FA87E2149D2BF6BA7A5C41446F7B2A5352BF2E758EE825C1B7DF78BC9A8.
+
+```powershell
+pwsh -NoProfile -File D:\cq\ga1\e-host\Invoke-HostChecks.ps1 -Label green-01 -Filter 'FullyQualifiedName~Constellate.Mind.Host.Tests.RealLedgerFlowTests.GitWatcher'
+# 9passed,0failed/skipped;0warnings/errors; original38264/58716 waits and both drains closed
+```
+
+Host source539/output423 stable; TRX:
+65CC7956CF3CB7ACBA77465E502322BC617FEE573FBC019678121DA53613B091.
+
+```powershell
+pwsh -NoProfile -File D:\cq\ga1\e\Invoke-AppChecks.ps1 -Label green-02 -Filter 'FullyQualifiedName~Constellate.App.Tests.ArtifactCommitProjectionTests|FullyQualifiedName~Constellate.App.Tests.HandoverTests|FullyQualifiedName~Constellate.App.Tests.ReplayTests'
+# 37passed,1failed,0skipped;0warnings/errors; original46628/58740 waits/drains closed
+pwsh -NoProfile -File D:\cq\ga1\e\Invoke-AppChecks.ps1 -Label green-04 -Filter 'FullyQualifiedName~Constellate.App.Tests.HandoverTests.GitObservationsUseNormalAppConsentAndRealHostLedgerThenRenderSeparateFencedMemberships'
+# 1passed,0failed/skipped;0warnings/errors; original61048/64128 waits/drains closed
+```
+
+The38 distinct affected App cases are accepted compositionally:37 unchanged retained passes
+plus the corrected integration case. This is not a claim of one full38-case green run. The final
+run retained539source/476compiled inputs unchanged. Its TRX:
+F5B89B2F5F18B24C96F1F873806A9E87600DCB0FE67945E9B0343E82497B7306.
+The retained37-pass TRX remains0BBF21DD72C0964B6684B7A4E1F67A7E6A4644FBA9EF9C753DFFB180CFA9F3A3.
+
+The failed integration fixture had two concrete defects, neither justifies relaxing production
+validation. First it emitted checkpoint-lab instead of the actual live:<GUID> binding workspace;
+the Host correctly refused it. Correcting that left a second Receiving failure. A test-only capture
+and rethrow exposed InvalidOperationException from Dispatcher.RunJobs inside the background
+recipient callback. Intended diagnostic RED02 TRX:
+EA4B9F8660BED02CD05E143EE53F15C6873D0D3E0BABFAF64B45F1AD1AEB528F.
+WaitGit now pumps UI jobs only when Dispatcher.UIThread.CheckAccess succeeds. Polling delay,
+deadline and all assertions are unchanged. The original failed runs, exact changed source and
+changed test modules remain preserved, including the earlier compile-only helper return error.
+
+The real controlled scenario confirms same-HEAD new known versions, three exact memberships,
+post-recipient-exit recording, unchanged newer user edits, no uncommitted attribution, selected
+fences, unavailable HEAD and owner retry/stale-button refusal without recipient relaunch. Five
+pure projection facts and synthetic1024-row pagination also pass. The synthetic case is not
+observed history. Prior accepted Store9 durable reopen evidence is reused; full App reopen was
+not newly exercised.
+
+Both final independent reviewers accept with no remaining required findings: correctness
+native_window_correctness_review; design native_ui_design_review. Both actual headless frames
+were inspected: git-app-controlled-observer-status.png and git-app-controlled-artifact-membership.png
+under private D:/cq/ga1/headless-frames/. They show3confirmed/watching after recipient end,
+separate commit membership and legacy Commit:notreported, with producer links preceding history.
+Graph crowding belongs to the still-open D9 usability review; these are controlled renderings,
+not native window/mouse, human composer or installed-harness App acceptance.
+
+Git delivery is4/4 within this component scope. Whole C9/H15/D9 and overall76/91 remain open.
+No paid model, native App GUI, new full solution/release qualification or other-platform run
+occurred. The last full clean Windows qualification remainsbcb90cc/3511/all12stages. Under the
+user's demo-first direction, broader recorder breadth waits behind the first current native/human
+use case. Original source, local changes, references and both original qualification failures remain.

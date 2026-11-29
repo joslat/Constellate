@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-29",
+  "scope": "C9 Git stage4 controlled component acceptance",
+  "sourceBaseline": "3643fb4fcc0433204317e2a63a8e8483a52579a1",
+  "state": "accepted-component",
+  "requiredRealComponents": [
+    "Git",
+    "MindHost",
+    "Relate",
+    "normal App composition",
+    "App presentation"
+  ],
+  "recipient": "Controlled fixture callbacks; no installed-native harness claim",
+  "acceptance": "All required scenarios and two independent reviews pass; no invariant may be averaged away.",
+  "scenarios": [
+    {
+      "id": "G1",
+      "expected": "Normal App consent: Git observer follows the existing explicit file-tool option; recipient transport still cannot write or approve.",
+      "status": "passed",
+      "observed": "Normal App enables Git only with existing explicit file-tool consent; owner-only configuration and recipient transport restrictions retained. Real opted-in callback accepted; Host default-off/opt-in refusal facts pass.",
+      "evidence": [
+        "reviews/2026-11-29-c9-git-commit-observation.md#stage4-accepted-normal-app-correlation"
+      ]
+    },
+    {
+      "id": "G2",
+      "expected": "Real file callback, Git commit, owned Host and Relate receipt reach the App scene as an exact artifact/path/digest/blob/repository association; legacy write-time commit stays unchanged.",
+      "status": "passed",
+      "observed": "Actual Git, owned Host and Relate recorded three exact separate memberships visible in the App; original ArtifactNode.Commit remained null/not reported.",
+      "evidence": [
+        "reviews/2026-11-29-c9-git-commit-observation.md#stage4-accepted-normal-app-correlation"
+      ]
+    },
+    {
+      "id": "G3",
+      "expected": "A newly confirmed known version is examined at an already observed HEAD; later commits can retain earlier version associations without replacing first receipts.",
+      "status": "passed",
+      "observed": "A second known version with identical bytes was confirmed at the same HEAD. Later version membership retained the first two immutable associations; duplicate/future producer projections were refused.",
+      "evidence": [
+        "reviews/2026-11-29-c9-git-commit-observation.md#stage4-accepted-normal-app-correlation"
+      ]
+    },
+    {
+      "id": "G4",
+      "expected": "Post-recipient-exit commit observations remain visible without resurrecting the session or attributing mismatched/uncommitted/newer working edits.",
+      "status": "passed",
+      "observed": "A third membership arrived after the recipient ended, without reopening the session. Uncommitted content was not attributed and a newer user edit remained byte-for-byte intact.",
+      "evidence": [
+        "reviews/2026-11-29-c9-git-commit-observation.md#stage4-accepted-normal-app-correlation"
+      ]
+    },
+    {
+      "id": "G5",
+      "expected": "Selected sequence fences, raw-only rows and mismatched artifact/producer data cannot manufacture associations; immutable original facts survive canonical reopen where exercised.",
+      "status": "passed",
+      "observed": "Five pure projection facts pass for canonical Applied provenance, selected sequence fences, raw/authored/unmatched/wrong-producer rows and immutable deduplication. Prior accepted Store9 durable reopen evidence reused; no new full App reopen was run.",
+      "evidence": [
+        "reviews/2026-11-29-c9-git-commit-observation.md#stage4-accepted-normal-app-correlation"
+      ]
+    },
+    {
+      "id": "G6",
+      "expected": "Headless artifact details and handover disclosure/status/retry display actual observations, missing/unavailable states and explicit owner retry without relaunch; original provenance remains selectable.",
+      "status": "passed",
+      "observed": "Actual headless frames show 3 confirmed/watching, separate commit/blob/repository facts and original producer links before history. Synthetic1024-row paging passes; actual unavailable HEAD and explicit/stale Git retry preserve confirmed handover and one recipient execution.",
+      "evidence": [
+        "reviews/2026-11-29-c9-git-commit-observation.md#stage4-accepted-normal-app-correlation"
+      ]
+    }
+  ],
+  "verification": {
+    "app": {
+      "retainedPassedRun": "green-02",
+      "compiledOutputs": 476,
+      "sourceStable": true,
+      "sourceInputs": 539,
+      "distinctCases": 38,
+      "correctedTrxSha256": "F5B89B2F5F18B24C96F1F873806A9E87600DCB0FE67945E9B0343E82497B7306",
+      "originalProcesses": [
+        61048,
+        64128
+      ],
+      "retainedTrxSha256": "0BBF21DD72C0964B6684B7A4E1F67A7E6A4644FBA9EF9C753DFFB180CFA9F3A3",
+      "correctedPassedRun": "green-04",
+      "method": "37 unchanged prior passes plus one corrected integration pass; not a single full38-pass run",
+      "binariesStable": true
+    },
+    "host": {
+      "failed": 0,
+      "regressionRedSha256": "C2E84FA87E2149D2BF6BA7A5C41446F7B2A5352BF2E758EE825C1B7DF78BC9A8",
+      "trxSha256": "65CC7956CF3CB7ACBA77465E502322BC617FEE573FBC019678121DA53613B091",
+      "passed": 9,
+      "skipped": 0
+    },
+    "privateRoot": "D:/cq/ga1",
+    "failuresPreserved": [
+      "green-01 compile-only helper return error",
+      "green-02 initial integration failure with wrong workspace fixture",
+      "green-03 remaining Receiving failure",
+      "red-02 exact background dispatcher-access exception",
+      "e-host/red-01 cooperative Git-write shutdown timeout"
+    ],
+    "errors": 0,
+    "integration": "539 exact physical inputs; four canonical-identical formatting copies preserved before alignment",
+    "warnings": 0,
+    "originalWaitsAndDrainsCompleted": true
+  },
+  "visualArtifacts": [
+    {
+      "sha256": "DE0EBC3D053C487E0A25F799190CE392CF3597A1E08FE551492A9A34256C77B8",
+      "path": "D:/cq/ga1/headless-frames/git-app-controlled-artifact-membership.png",
+      "kind": "Actual controlled headless rendering; not native desktop"
+    },
+    {
+      "sha256": "8E3BC78C025B271A06E605F727C76AC4B672A0B524EF7394B814F8A39A964A1F",
+      "path": "D:/cq/ga1/headless-frames/git-app-controlled-observer-status.png",
+      "kind": "Actual controlled headless rendering; not native desktop"
+    }
+  ],
+  "reviews": {
+    "correctness": {
+      "reviewer": "native_window_correctness_review",
+      "result": "FINAL_ACCEPT",
+      "requiredFindings": 0
+    },
+    "design": {
+      "reviewer": "native_ui_design_review",
+      "result": "FINAL_ACCEPT",
+      "requiredFindings": 0
+    }
+  },
+  "notRun": [
+    "Installed native harness/App joint workflow",
+    "Native GUI/mouse/title-bar/DPI acceptance",
+    "Actual human composer/usability acceptance",
+    "Full solution/release qualification repeat",
+    "Other-platform acceptance",
+    "Paid model request",
+    "Full App close/reopen scenario"
+  ],
+  "overallMilestones": "76/91",
+  "wholeC9": "open",
+  "sourceCommit": "c3208982ea90a3235c91068d7dc89a1bd474a4c4"
+}
