@@ -40,6 +40,8 @@ The currentc320898 binary also verifies the existing keyless recording through r
 and drains closed. Console verification only: no new source/check/harness/model or native UI
 execution. [Demo-first decision, visual tracker QA and replay command](reviews/2026-11-29-demo-first-progress-map.md).
 
+The active App checkout was retired after verified compact preservation and remote source backup;4.37GiB generated outputs were cleaned and D free is6.80GiB. The browser tracker remains open. 
+
 Next is the complete current native App/human use case. H15 remains6/8; D9 is unscored. Broader
 C9 scope follows that demo under the user's replan. Overall remains76/91 and the full goal ACTIVE.
 No paid run or native App GUI is selected. Shared estimated spend4.69/5USD,0.31available; actual

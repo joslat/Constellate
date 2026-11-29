@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "4e59f56b0f8d7f0d5b0b17dff765e7b99bd33e902e3245e06f642bdc62007063",
-  "updatedAt": "2026-11-29T20:01:26.3685507+00:00",
+  "sourceFingerprint": "38cf539827638e7be9feeb556f009d1689197e83ccc5f3933daa2391711266c2",
+  "updatedAt": "2026-11-29T20:04:30.1749460+00:00",
   "timezone": "Europe/Madrid",
   "headline": "Demo first · progress & verification",
   "summary": "Core components and earlier real agent coordination are proven. Our priority is one current-build checkpoint story, with actual human approval and visible provenance. The wheel shows 76/91 milestones; it does not certify full product or native-demo acceptance.",
@@ -1665,7 +1665,7 @@
   "activity": [
     {
       "title": "Demo first · Git/App4/4 and current keyless verification",
-      "detail": "Sourcec320898:38 distinct App cases compositionally plus9 Host cases and both reviews accepted. Current console replay verifies22 recorded events through real Relate without GUI/model. Updated visual wheel, architecture, harness/test layers and four actionable red zones. Current native App/human H15 remains6/8; overall76/91.",
+      "detail": "Sourcec320898:38 distinct App cases compositionally plus9 Host cases and both reviews accepted. Current console replay verifies22 recorded events through real Relate without GUI/model. Updated visual wheel, architecture, harness/test layers and four actionable red zones. Current native App/human H15 remains6/8; overall76/91. Source and evidence are pushed; a verified5.55MB archive preserves188 files, and4.37GiB generated outputs were cleaned after retiring the inactive merged checkout. D free6.80GiB.",
       "date": "2026-11-29"
     },
     {

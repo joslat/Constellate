@@ -509,3 +509,18 @@ No paid model, native App GUI, new full solution/release qualification or other-
 occurred. The last full clean Windows qualification remainsbcb90cc/3511/all12stages. Under the
 user's demo-first direction, broader recorder breadth waits behind the first current native/human
 use case. Original source, local changes, references and both original qualification failures remain.
+
+### Preservation and cleanup
+
+Accepted source and public records are remotely backed up at895f704 (codec320898). The private
+compact archive D:/cq/ga1/stage4-source-evidence.zip retains188 files/189 entries,5,549,400bytes,
+SHA256 66C865DD5C1B5AD9ECA436C7E32A7BBAE359D80930BA714BB5FBD61A6647CDE9.
+Every entry was read and verified. It includes exact changed source/modules, run manifests/TRX,
+original failed-run evidence, both new headless frames, tracker captures and keyless replay state;
+it is not a self-contained runtime. Original evidence also remains loose privately.
+
+After confirming the source was integrated/pushed, the checkout was clean, no owned runtime was
+active and no reparse point was present, only D:/cq/ga1/d was retired. This removed2540 generated
+files/4,694,370,600bytes (4.37GiB); D free grew from2.39 to6.80GiB. The user-facing tracker server
+was retained. Original C checkout, real stores, references, package cache and original failed
+qualifications were untouched. Historical command paths need a recreated pinned source checkout.
