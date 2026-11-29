@@ -28,7 +28,10 @@ App/Host/Git/Relate affected checks pass21/21 (0W/E/fail/skip), both final revie
 5d2ad47 integratedb573882. Actual installed-native App/final joint acceptance remains unrun.
 Source/runtime evidence and6 headless frames were archived before3.35GiB of generated outputs
 were cleaned. [App wiring acceptance](reviews/2026-11-29-app-handover-recording.md).
-Next is one remaining C9 requirement; no later implementation, paid run or GUI session is active.
+C9 Git proof is accepted (step1/4):16 realGit checks and both reviews, sourcef924a5f/integration974017e.
+Exact type-guard P2 closed by real RED→GREEN. Next is append-only late associations,
+owned watcher lifecycle and real Git/ledger/App verification. The proof primitive alone will not close
+the watcher or C9. No paid run or GUI session is selected. See [full Git dependency order](reviews/2026-11-29-c9-git-commit-observation.md).
 
 Shared estimated spend4.69/5USD,0.31 available; actual charges remain unknown. Runtime and controlled
 scratch archives were hash-verified before inactive output cleanup. Mainb08d77f stays the last full
