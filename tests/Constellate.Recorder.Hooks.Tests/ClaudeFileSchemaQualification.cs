@@ -581,13 +581,27 @@ internal static class ClaudeFileSchemaQualification
         ReleaseBoundary.ConsumedMarkerPublication => "consumed-marker-publication",
         _ => null
     };
+    internal static async Task<byte[]> ReadReleaseFileAsync(string path, CancellationToken ct)
+    {
+        for (var retry = 0; ; retry++)
+        {
+            ct.ThrowIfCancellationRequested();
+            try { return await ClaudeFileCaptureFiles.ReadPrivateAsync(path, 4096, ct); }
+            catch (IOException error) when (OperatingSystem.IsWindows() &&
+                error.HResult == unchecked((int)0x80070020) && retry < 4)
+            {
+                ct.ThrowIfCancellationRequested();
+                await Task.Delay(25, ct);
+            }
+        }
+    }
     private static async Task AwaitReleaseAsync(string path, string expectedHash, CancellationToken ct, Action<ReleaseBoundary> observeBoundary)
     {
         observeBoundary(ReleaseBoundary.Wait);
         using var setup = CancellationTokenSource.CreateLinkedTokenSource(ct); setup.CancelAfter(TimeSpan.FromMinutes(10));
         while (!File.Exists(path)) await Task.Delay(25, setup.Token);
         observeBoundary(ReleaseBoundary.PrivateFileValidationAndRead);
-        var bytes = await ClaudeFileCaptureFiles.ReadPrivateAsync(path, 4096, setup.Token);
+        var bytes = await ReadReleaseFileAsync(path, setup.Token);
         observeBoundary(ReleaseBoundary.JsonReleaseValidation);
         using var document = JsonDocument.Parse(bytes); var root = document.RootElement; CliJson.RejectDuplicates(root);
         if (root.ValueKind != JsonValueKind.Object || !root.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal)
