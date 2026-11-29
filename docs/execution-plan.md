@@ -5,56 +5,43 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: M17 failure preserved and reviewed; bounded ASCII wiring work next
+## Current state: lean process active; native06 terminal-denial check remains
 
-Budget consent is resolved. The user explicitly permits estimates for useful runs within shared
-US$5; no invoice is needed. M15 is conservatively estimated at$2, M16 positively never invoked
-inference ($0), and closed M17 is conservatively estimated at$2. Total planning$4; $1 available.
-Actual provider charges remain unknown. Settlement ledger7AFDB4B9 preserves owner-only ACLs and
-original reservation92237A4. M17 is closed and will not be retried.
+The user resumed the goal and directed pragmatic lean delivery on29 November. Standing principles
+are committed/pushed in AGENTS.md and execution-rules#lean-delivery (506c2bf). Use proportional
+checks, accepted machinery, combined parallel reviews and one result per meaningful checkpoint.
+The latest real preparation+run took54seconds, replacing the earlier22-minute packet/review cycle.
 
-The bounded Store idle fix is accepted and published. Genuine production RED93122 failed its
-first late read after360007ms; unchanged lab GREEN75161 passed after360016ms with an identical
-nonempty page. Store325 and Hooks702 passed; both final reviews accepted. Sourcee5bbdee and
-integration9f0dcd6 have504 exact tested inputs. Published records8dd31e9 and scope6863941 are
-remote-verified. This fixes the reproduced idle-reuse regression; M16's exact cause stays unknown.
+Accepted changes: Store idle liveness fix e5bbdee/integration9f0dcd6 (real6min RED/GREEN,325Store/
+702Hooks); explicit default-off ASCII fixture2bdb398/integration3bc2825 (36focused/738component);
+matched bounded denied-result metadata16bfe48/integration186488e (257affected,12new,unaffected738
+reused). Both combined independent reviews accepted each change. No new full750 run is claimed.
+OriginaldefaultUnicode/CRLF,canonical equality,permissions,recovery/newer-edit,EOF and ownership
+protections remain. Originalmainba6d225/localchanges/allfailedruns remain preserved.
 
-Fresh M17 original20660/qualifier59916 passed actual non-elevated NoProfile Windows Git/symlink/
-durable prerequisites and manifest inspection. One closed/hashed grant was published; Root did
-not observe grant/model-root files until original wait and both drains completed. The actual
-native response reported matching GLM-5.3. Earlier TaskMismatch did not recur, with no causal JSON
-framing claim. First Write ordinal81 had the right path but wrong decoded content. Retained81:
-72telemetry+9semantic attempts/8admitted. Whole stream/tail remain unvalidated/not reported.
-Zero admitted calls/hooks/domain events does not establish zero physical activity. Native child,
-pipes, bridge and cleanup are positive; fixture cleanup is unconfirmed. No gate advances.
+M18reached4calls/6hooks,then rejected observed roottool_use_result:String on its outside error.
+Timestamp was initially blamed incorrectly and corrected; it was already supported. The bounded
+observer fix preserves original errors/finaldenial authority and all unknown-field controls.
 
-The frozen 14-key private analyzer after terminal found stable/agreed33UTF16 units/34UTF8 bytes,
-one LF/no CR/NUL, categoryother/plain/no-known relation. It does not establish a newline-only
-fault or upstream cause. No raw value/hash/transcript was exported. Root verified101native/
-504fullsource,133outputs,21copies,25receipts,five frozen records and grant. Proof69BBADAE and
-safeanalysisF19DD6C6; both final failure reviews accepted (F71E48B0). Source-only inspection found
-no internal trimming/normalization or second content decoding on the relevant path.
+FreshM19 original24006/qualifier36400 is CLOSED1 with originalwait/bothdrains. ActualWin/nonElevated/
+NoProfileGit/symlink/durable checks and inspectedmanifest605F5C69 passed; one closed grant59E3B214
+was published, blindwindow respected. All4filecalls returned:3successes/outsideerror;6hooks. Final
+resultsuccess207 has no unknownfields/inputmismatch, but exactterminaldenialvalidation refused it.
+Whole stream,permissiondenial andfixturecleanup remain unconfirmed. No06acceptance or generic
+fidelity claim. M17'swrongcontent andM16'sexactcause remain preserved/unconfirmed.
 
-The design reviewer recommends an explicit default-off tiny ASCII wiring fixture, not another
-unchanged model retry or diagnostic expansion. Keep original Unicode/CRLF failures open. The
-new scenario must preserve exact equality and every4call/6hook/3proof/denial/EOF/closure/authority
-invariant, then real production07 remains separate. Next: fresh isolated Track C tests-first
-package, affected/full checks and two final reviews before any useful paid decision within$1.
+One consolidated record per native attempt: D:/cq/as1/e/m18/run.json and m19/run.json. Next free
+read-only/source audit checks whether writing the existing outside sentinel hits Read-before-Write
+before actualpermissionchecking. It is a hypothesis,not a confirmed M19reason. Consider a fresh
+absent outsideattempt path with separateunchangedsentinel; never acceptgenerictoolerrorasdenial.
+No unchanged modelretry or unbudgetedcall.
 
-Originalmainba6d225, local changes and all failed qualifications/runs remain preserved. C9 stays
-5/8 and overall76/91. No new qualification.json, UI/screenshots, human, macOS or release acceptance.
-Build work and the goal controller are ACTIVE, explicitly resumed by the user on29 November.
+Conservative provider estimates: M15$2+M16$0+M17$2+M18$0.75+M19$0.24=$4.99 of shared$5;
+actual charges remain unknown and no invoice prerequisite applies. Currentremainingplanning$0.01.
+Local diagnosis/fixes are free. C9stays5/8;overall76/91. Native07,cleanqualification08,UI/human/
+macOS/release remain separate and unaccepted. The delivery goal/controller isACTIVE.
 
-Current checkpoint: AS1 genuine RED36 (27controls pass/9expected failures) is preserved. The small
-fixture implementation passed focused36/36; one full affected Hooks run is active on those same
-binaries without rebuild (expected738). Correctness/design reviewers assess the same diff and
-combined result concurrently. The user's lean principles are now standing in AGENTS.md and
-execution-rules#lean-delivery. Reuse accepted launch safeguards, keep one consolidated native
-binding/result, batch progress at meaningful checkpoints, and retain the $1 planning remainder.
-No new provider call or production07 native preparation is part of this local verification.
-[Accepted Store fix](reviews/2026-11-29-relate-idle-liveness.md) ·
-[M17 failed evidence](reviews/2026-11-29-c9-m17.md) ·
-[Bounded ASCII scenario](tracks/C-native-ascii-wiring.md)
+[Lean principles](execution-rules.md#lean-delivery) · [ASCII fixture/M18](reviews/2026-11-29-c9-ascii-wiring.md)
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 
 Goal ACTIVE. Reviewed source f1bae72 is clean; integrated code 84e1940 is published.
