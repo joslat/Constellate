@@ -115,3 +115,86 @@ helper. Both verify all94 unique result links, exact prior84 inclusion,10new cas
 Root commits and integrates this tested Host component now rather than holding it for the parent C9
 milestone. C producer/composition and final combined reviews remain pending; no native acceptance is
 inferred. The tested two-file physical Host integration in C stays unchanged while its author works.
+## Focused producer result and confirmed cancellation defect
+
+First implementation GREEN01 was compile-only, no tests: copied Root-owned Host source bytes matched
+the reviewed component, but Copy-Item retained15:34/15:38timestamps older than C's15:40reference DLL.
+That DLL lacked the new API. Root invalidated only those two source timestamps, retaining exact bytes;
+normal rebuild resolved the stale reference. Evidence host-build-rebinding.json records all pins.
+
+Actual GREEN02:14/15passed,0skipped/build0warnings/errors,524source/133outputs stable, original wait
+and both drains closed. Both file/no-file real helper/Host/Relate compositions pass. Sole failure is
+the original selected-sink cancellation case, ending claude_handoff_cleanup_unconfirmed at disposal.
+TRXB8C3F3383D750C6AA871FC5257022E979D925BF603F3AF36D5310AD4119D8158.
+
+One direct real-process regression was added to the existing bridge observer tests, with production
+observer and original15cases unchanged. It positively binds creation identity, cancels while CLI
+settlement is held, confirms no premature completion/stop, then settles and waits the original exit.
+
+```powershell
+pwsh -NoProfile -File D:\cq\as1\e\root-hooks\Invoke-RecorderChecks.ps1 -Label red-03 -Filter 'FullyQualifiedName=Constellate.Recorder.Hooks.Tests.ClaudeBridgeObserverTests.BoundCallerCancellationStillReturnsObservedClosureAfterOriginalCliSettlement'
+# 1failed with TaskCanceledException at CliBridgeObserver41/54 after original join; build0warnings/errors
+```
+
+DirectREDTRX043A925385BCB3FABE1F9FAAE48CC543F4C47FAFE8F826F34DC4AF14CAA95396.
+Original tasks/drains closed,524source/133outputs stable. Confirmed source defect: caller cancellation
+from CliSettled.WaitAsync escapes after the finally already joins the creation-checked original exit,
+discarding factual closure. Root releases a narrow post-identity cancellation catch around that await;
+other faults, actual CLI settlement, exact original exit, no early stop and uncertainty guards remain.
+The unchanged original15case and direct regression must pass after the fix before acceptance.
+Both reviewers are checking frozen root-hook core while this isolated observer correction is pending.
+No installed-native/model/UI or full qualification ran; previous accepted packages are intact.
+## Controlled implementation accepted and integrated
+
+Both independent reviewers return FINAL_ACCEPT with no remaining required findings. Reviewed source
+ee65a58d717e42a0f52f65fb55d39094bc89fada is integrated asa9fda3712ba5b506e3a6a92731c2da197c95a8a4;
+Host7c916b7/contractb796800 remain accepted. Twenty changed C source files and524final inputs were
+verified and preserved before Git integration. Only Root's two Host copies were restored; author work
+was retained. Git initially refused stale index metadata despite clean canonical dependency blobs;
+explicit index refresh established clean paths before the successful dependency cherry-pick.
+
+Actual affected verification is293distinct cases:289unchanged primary passes plus4final focused
+rechecks. GREEN03 was292pass/1old-expectation failure. The old file-protection cancellation test
+explicitly expected discarded bridge facts and cleanup_unconfirmed; its outcome assertions now
+require no observer/disposal errors and exact equality with the completed original's observed closure.
+All held-original/no-early-end/cancelled-correlation/CaptureUnavailable/empty-version/no-promotion
+assertions remain. GREEN04 was compile-only xUnit1031 from a blocking .Result assertion; corrected
+await only, no production change. The failure records remain intact.
+
+```powershell
+pwsh -NoProfile -File D:\cq\as1\e\root-hooks\Invoke-RecorderChecks.ps1 -Label green-03 -Filter 'FullyQualifiedName~ClaudeHandoff|FullyQualifiedName~ClaudeBridgeObserverTests|FullyQualifiedName~ClaudeRootStopHookTests|FullyQualifiedName~ClaudeSubagentHookTests|FullyQualifiedName~CliOutboxRecovery|FullyQualifiedName~ClaudeFileSchemaTests.Production07'
+# 293cases:292passed/1obsolete-expectation failure,0skipped/build0warnings/errors
+pwsh -NoProfile -File D:\cq\as1\e\root-hooks\Invoke-RecorderChecks.ps1 -Label green-05 -Filter 'FullyQualifiedName=Constellate.Recorder.Hooks.Tests.ClaudeHandoffFileProtectionTests.CancellationAndDisposalJoinTheAdmittedOriginalBeforeRecipientEnd|FullyQualifiedName=Constellate.Recorder.Hooks.Tests.ClaudeHandoffTests.RootHookObservationsCancellationJoinsTheOriginalPumpAndTrustedSinkBeforeEnd|FullyQualifiedName=Constellate.Recorder.Hooks.Tests.ClaudeBridgeObserverTests.BoundCallerCancellationStillReturnsObservedClosureAfterOriginalCliSettlement|FullyQualifiedName=Constellate.Recorder.Hooks.Tests.ClaudeHandoffTests.RootHookObservationsLateFailureMarkerDuringOriginalReadIsRefusedBeforePublication'
+# 4passed/0failed/0skipped/build0warnings/errors; every original affected case now covered
+```
+
+Final focusedTRX0715FB4206887442AEF67C5873F0CA499147315C715E80F41BE9454610387B0E.
+All original waits/drains closed and input/output pins stayed stable. GREEN03to05 changes exactlyone
+test source input and only the test DLL/PDB among133outputs; every production byte is identical.
+The exact prior test bytes match its actual GREEN03hash, with a preserved assertion-only diff.
+The concise affected-verification.json records mapping, not an inflated296distinct-test claim.
+Contract399/399 and Host94/94 remain accepted. No further whole-suite repetition is warranted.
+
+Installed-native root-hook acceptance is still unrun. The next action is a small opt-in extension to
+the existing production qualifier, preserving original task/launch/grant/cost/private-data machinery.
+It will validate root notifications together with existing tools/files. No new program/framework.
+Defaultseven-argument and --observe-tools modes remain unchanged. Focused addendum checks and both
+reviews precede any original native release. Whole C9, turn words/completion, attachment/Git/arrival,
+broader harnesses/fidelity/UI/human/platform/release remain open. Fully qualifiedmainb08d77f is unchanged.
+
+## Evidence-informed spending estimate
+
+AcceptedM25's private final result reports1301input,20288cache-read input,0cache-created input and572
+output tokens. These are client-reported numeric observations, not independently measured usage or
+a provider invoice. Charging all21589inputs at the previously verified full input rate1.40USD/million
+and572outputs at4.40 gives0.0327414USD. Settled planning estimate0.10 allows over3x that basis, replacing
+the0.50nominal reserve-style estimate. Native model execution/actual charges remain independently
+unreported; no refund or guaranteed bill cap is asserted. Original ledger/history retained.
+
+Source result-frameSHA256AF195D8624D17EAB876059C4B1D624DB42E19008ECBF56336E88C5EFBB7906D5;
+metadata-only evidence m25-reported-usage-planning.json in the private spending guard. Revised shared
+estimate4.59/5,0.41available, no new run reserved. One same-task root-hook check can reasonably reserve
+0.40:8nominal requests at8192input/full8192output =0.3801088 plus margin, informed by M25's reported
+6turns/21589total inputs and unchanged tiny task/tool data. Root hooks print no model context. These
+remain planning assumptions, not request/usage bounds or provider caps. No extra spending approval
+is needed for a useful run within the already approved estimate allowance; no run has started yet.

@@ -25,10 +25,10 @@ is retained with metadata-only reports. Exact native runtime133 files were archi
 38 inactive generated directories cleaned,3.39GiB recovered, D free7.31GiB. Original checkout/local
 changes/failed runs/reference repositories remain preserved. No GUI action or new paid run is active.
 
-Next selected package: actual root-hook notifications in ordinary handovers. Focused contract baseline12 (8controls/4gaps) now passes80 including68existingCLI cases,0warnings/errors/failures/skips. Both independent contract reviews accepted b796800 with no required findings; complete Contracts399/399 passes. HostRED10 (7controls/3gaps) is nowGREEN94/94; recorderRED15 (6controls/9gaps) is observed,0warnings/errors/skips. C producer implementation is active, final combined checks/reviews remain. No paid run is selected. See [root-hook work and exit](reviews/2026-11-29-c9-root-hook-recording.md).
+Next selected package: actual root-hook notifications in ordinary handovers. Focused contract baseline12 (8controls/4gaps) now passes80 including68existingCLI cases,0warnings/errors/failures/skips. Both independent contract reviews accepted b796800 with no required findings; complete Contracts399/399 passes. HostRED10 (7controls/3gaps) is nowGREEN94/94; recorderRED15 (6controls/9gaps) is observed,0warnings/errors/skips. C sourceee65a58/integrationa9fda37 is accepted by both final reviews;293distinct affected cases verified using289unchanged passes+4focused rechecks, production bytes unchanged. Installed-native root-hook gate remains: prepare existing qualifier opt-in, focused checks/review then one useful affordable run. No paid run is selected. See [root-hook work and exit](reviews/2026-11-29-c9-root-hook-recording.md).
 Explicit turns/general root attachment, Git proof, genuine occurrence-to-store latency, broader
 harnesses and Unicode fidelity remain open alongside UI/human/current-other-platform/release gates.
-Shared provider estimate4.99/5, actual costs unknown; no further paid attempt reserved. Goal ACTIVE.
+Evidence-informed shared provider estimate4.59/5 after reported M25numeric usage revision, actual costs unknown.0.41available; a same-task native root-hook check may reserve0.40 after readiness, no paid attempt reserved yet. Goal ACTIVE.
 
 [Acceptance, commands and remaining scope](reviews/2026-11-29-c9-residual-maturity.md) ·
 [Tool-recording brief](tracks/C-handoff-tool-observations.md) ·
