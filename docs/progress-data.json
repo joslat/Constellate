@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "98082f319be05dacfc721f1f39ec39098c778bbfd67b9c8f2f2d4c45a39a1731",
-  "updatedAt": "2026-11-29T16:54:59.4559167+00:00",
+  "sourceFingerprint": "cf83420657a0599fb0d4502698ad8a2a2295867ba5defde5e15b738e36b44fca",
+  "updatedAt": "2026-11-29T17:13:39.9288708+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Root hooks accepted · 8/8 · native Windows",
-  "summary": "Owned-file 06/07/08 stays accepted. Native tool recording M25 and root hooks M26 now pass with both reviews. Whole C9 remains active; overall 76/91.",
+  "headline": "App handover recording accepted · 4/4",
+  "summary": "Normal App handover now connects the accepted file/tool/root recorders.21 affected tests and both reviews pass;3.35GiB of generated outputs cleaned.06/07/08 stays complete; whole C9 and overall76/91 remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -145,7 +145,7 @@
     {
       "task": "C9",
       "title": "Select the next remaining C9 behavior",
-      "reason": "Owned-file 06/07/08, tools M25 and root hooks M26 are accepted. Read-only selection among remaining turn/text, attachment, Git, latency, harness and fidelity requirements; no new implementation or paid run selected."
+      "reason": "Prior native file/tool/root packages and ordinary App wiring are accepted. Remaining turn/text, attachment, Git, arrival, broader harness/fidelity requirements remain explicit. No further paid run or implementation selected."
     },
     {
       "task": "B7",
@@ -500,7 +500,7 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Prior owned-file8/8 and M25 accepted. Root-hook sourceee65a58 accepted:293affected/Host94/Contracts399/bothreviews. Installed-native root-hook readiness next; wholeC9 and latergates open.",
+      "summary": "Owned-file06/07/08 and M25/M26 native tools/root hooks accepted. Normal App recording wiring now passes21affected tests and both reviews. Whole C9 still has explicit turn/attachment/Git/arrival/harness/fidelity scope.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "FINAL_ACCEPT bounded root-hook source/controlled evidence, P2 closed,293distinct cases; actual installed-native gate unrun.",
@@ -636,7 +636,7 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "active",
-          "detail": "Owned-file package8/8 accepted: actualnative06/07 andfullclean08 atbcb90cc3511tests/all12stages,bothreviews,verifiedpreservation. WholeC9 residualmaturityaudit next; lifecycle/Git/harness/generalUnicode/UI/platform/release scope notretrospectivelyclaimed.",
+          "detail": "Owned-file06/07/08 accepted8/8, full cleanWindows3511/all12stages; native toolsM25/rootM26 accepted. App wiring now accepted4/4 with21affectedchecks/bothreviews. Actual installed-native App joint execution and remaining turn/text, attachment, Git, genuine arrival, harness breadth/fidelity still open. No wholeC9 acceptance.",
           "phase": "live",
           "evidence": [
             "reviews/2026-11-25-c9-rescheduling.md",
@@ -1661,6 +1661,16 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-11-29",
+      "title": "Normal App recording wiring accepted",
+      "detail": "21/21 affected checks and both reviews; existing sinks connected without new writer authority. Source5d2ad47 integratedb573882.482runtime/framefiles archived;3.35GiB generated outputs cleaned. No paid/nativeApp/GUI/fullqualification repeat."
+    },
+    {
+      "date": "2026-11-29",
+      "title": "Selected ordinary App recording integration",
+      "detail": "Source plus independent audit confirms existing recorders are omitted in normal App handover. Reusing them before adding Git/turn features; real App/Host/Relate baseline active, no model/UI action."
+    },
     {
       "date": "2026-11-29",
       "title": "Native root-hook increment accepted 8/8",
@@ -6089,58 +6099,34 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "C9 · root hook observations",
-    "title": "Record actual root prompt and Stop notifications",
-    "summary": "Owned-file 06/07/08 stays accepted. Native tool recording M25 and root hooks M26 now pass with both reviews. Whole C9 remains active; overall 76/91.",
-    "countLabel": "Root-hook increment steps",
+    "scope": "C9 · App handover recording",
+    "title": "Connect existing recorders to the normal handover",
+    "summary": "Normal App handover now connects the accepted file/tool/root recorders.21 affected tests and both reviews pass;3.35GiB of generated outputs cleaned.06/07/08 stays complete; whole C9 and overall76/91 remain open.",
+    "countLabel": "App wiring checkpoints",
     "steps": [
       {
-        "id": "scope",
-        "title": "Select production gap and limits",
-        "status": "done",
-        "detail": "Read-only audit confirms ordinary handover has tools/files but no root-turn hook recording. Reuse owned helper/journal/Host; preserve full C9 remaining scope."
-      },
-      {
-        "id": "contract",
-        "title": "Validate and review separate hook provenance",
-        "status": "done",
-        "detail": "Both contract reviews accepted b796800, no required findings;80focused and399complete Contracts pass,0failed/skip, originalclosed."
-      },
-      {
         "id": "baseline",
-        "title": "Reproduce missing production wiring",
+        "title": "Reproduce the missing App wiring",
         "status": "done",
-        "detail": "Actual HostRED10=7controls/3gaps and recorderRED15=6controls/9gaps,0W/E/skip, stable source/output/original closure. Compile-only attempt preserved separately."
+        "detail": "Four focused cases reproduced missing wiring,0 controls passed/4expected failures, build0W/E; stable527source/476outputs, originals/drains closed."
       },
       {
-        "id": "implement",
-        "title": "Wire private hooks and trusted recording",
+        "id": "connect",
+        "title": "Connect existing owner callbacks",
         "status": "done",
-        "detail": "Sealed helper/pump/root binding/private raw provenance implemented. Verified post-read guard and exact bound-cancellation fix;100ms idle cadence, no lost original joins."
+        "detail": "Existing Host flags, sealed helper and owner sinks connected in two App files. Existing file-tools consent gates file recording. Local raw retention disclosed; no recipient writer authority."
       },
       {
         "id": "verify",
-        "title": "Verify actual helper, Host and Relate path",
+        "title": "Verify affected handover behavior",
         "status": "done",
-        "detail": "293distinct cases covered:289unchanged passing primary cases+4focused passing rechecks. Production bytes unchanged; all originals/drains closed. Controlled helper/Host/Relate scope."
+        "detail": "All21 affected HandoverTests pass,0fail/skip, build0W/E;527source/476outputs stable. Real App/Host/Git/Relate with controlled facts and actual production preparation;6headless frames."
       },
       {
         "id": "review",
-        "title": "Review final behavior and evidence",
+        "title": "Review, integrate and preserve",
         "status": "done",
-        "detail": "Both final independent correctness/design reviews FINAL_ACCEPT, no required findings. Post-read P2 and cancellation fact-loss defect closed with real regressions."
-      },
-      {
-        "id": "publish",
-        "title": "Integrate and preserve the reviewed increment",
-        "status": "done",
-        "detail": "Reviewed source 8a3efcc integrated 916fc6c; accepted runtime and scratch archived, original failures preserved. Main b08d77f remains last full qualification."
-      },
-      {
-        "id": "native",
-        "title": "Verify installed Claude root hooks",
-        "status": "done",
-        "detail": "M26 passed: 1 UserPromptSubmit/1 Stop, 2 reopened RawOnly receipts, exact bytes/before-end verified; existing tools/files and original closure pass. Both final reviews accepted."
+        "detail": "Both final reviews FINAL_ACCEPT, no required findings. Source5d2ad47 integratedb573882, all4physicalfiles exact. Runtime+frames archived;3.35GiB generated outputs cleaned. Installed-native App/visual acceptance remains open."
       }
     ],
     "evidence": [
@@ -6155,17 +6141,21 @@
         "detail": "M25 and both final reviews accepted, affected120/84/25 passed; published51b6c5f. Not reset."
       },
       {
-        "label": "Current root-hook work",
-        "value": "ACCEPTED · 8/8 · actual native M26",
-        "detail": "1 submit/1 Stop; 2 RawOnly reopened receipts, exact bytes and before-end verified. 293 affected/94 Host/399 Contracts/28 qualifier checks; both reviews accepted."
+        "label": "Previous native root-hook package",
+        "value": "ACCEPTED · 8/8 · M26",
+        "detail": "1 submit/1 Stop, 2 reopened RawOnly receipts, companion tools/files and cleanup verified; both final reviews accepted. Not reset."
       },
       {
         "label": "Whole C9 / release",
         "value": "Active · overall76/91",
-        "detail": "Whole C9, UI/human/platform/release remain open. Planning estimate $4.69 / $5; actual billing unknown. No active native run; evidence retained and inactive outputs cleaned."
+        "detail": "Whole C9, actual App joint, UI/human/platform/release remain open. Planning $4.69/$5 unchanged;0.31 available, billing unknown. No active run. App cleanup recovered3.35GiB; D free6.84GiB."
       }
     ],
     "links": [
+      {
+        "label": "App wiring gap and verification",
+        "href": "reviews/2026-11-29-app-handover-recording.md"
+      },
       {
         "label": "Current root-hook brief",
         "href": "tracks/C-root-hook-observations.md"

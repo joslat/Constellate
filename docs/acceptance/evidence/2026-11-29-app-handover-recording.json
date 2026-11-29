@@ -1,0 +1,39 @@
+{
+  "SchemaVersion": 1,
+  "Scenario": "Normal App handover uses existing owned recorders",
+  "EvidenceKind": "Real local App/Host/Git/Relate with controlled recipient observations and actual production preparation; not installed-native App execution",
+  "SourceCommit": "5d2ad47b425d9c100d8690e513f0c4af4732fa19",
+  "IntegratedCommit": "b573882d7af77ba8d12f499eb1a091b63ccd680f",
+  "Expected": {
+    "FileCaptureFollowsExistingConsent": true,
+    "OwnerToolAndRootSinksConnected": true,
+    "RecipientCannotPostEvents": true,
+    "ExactAdmittedRetryAfterEnd": true,
+    "NewPostEndFactRefused": true,
+    "PrivateRetentionDisclosed": true,
+    "NoTaskOrCommitSuccessInferred": true
+  },
+  "Observed": {
+    "BaselineFailed": 4,
+    "AffectedPassed": 21,
+    "AffectedFailed": 0,
+    "Skipped": 0,
+    "BuildWarnings": 0,
+    "BuildErrors": 0,
+    "SourceInputsStable": 527,
+    "CompiledOutputsStable": 476,
+    "OriginalWaitAndBothDrainsClosed": true,
+    "Correctness": "FINAL_ACCEPT, no required findings",
+    "Design": "FINAL_ACCEPT, no required findings",
+    "HeadlessFrames": 6,
+    "NativeGui": "not run",
+    "InstalledNativeApp": "not run",
+    "ProviderRequests": 0,
+    "FullQualification": "not repeated for this bounded change"
+  },
+  "TRXSHA256": "8C911B2C581E56B2906D408FF194C9039BD8577D199AE54C8B29F92A02FDE67C",
+  "RuntimeArchiveSHA256": "F8E573F9758CC8504966C241BB36946184670ABC3A8795A376A1F1D46813DEB6",
+  "PackageStatus": "accepted 4/4",
+  "WholeC9": "open",
+  "OverallMilestones": "76/91"
+}

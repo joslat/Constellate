@@ -5,7 +5,7 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: owned-file 06/07/08 and root-hook increment accepted
+## Current state: accepted recording connected to App handover
 
 Owned-file06/07/08 are complete: package8/8, publishedmainb08d77f, clean Windows3511/all12 stages,
 both reviews and preserved archives. The board advanced to later C9 increments; this work was not reset.
@@ -21,8 +21,14 @@ reviews accept without required findings. Native run was non-elevated; original 
 Whole C9 remains active and overall completion remains76/91. Remaining scope includes explicit
 turn/text semantics, general root attachment, Git proof, genuine occurrence-to-store latency,
 broader harnesses and Unicode fidelity; UI/human/current-other-platform/release gates stay separate.
-Next is a read-only selection of one remaining C9 behavior, then the smallest adequate implementation.
-No next implementation, paid run or GUI session is selected by this checkpoint.
+The next App wiring package is now accepted4/4: the ordinary caller had disabled Host flags and
+omitted all3 recording sinks. Two App files now connect the accepted file/tool/root recorders,
+preserve existing file-tool consent/recipient limits and disclose private raw retention. Real local
+App/Host/Git/Relate affected checks pass21/21 (0W/E/fail/skip), both final reviews accept; source
+5d2ad47 integratedb573882. Actual installed-native App/final joint acceptance remains unrun.
+Source/runtime evidence and6 headless frames were archived before3.35GiB of generated outputs
+were cleaned. [App wiring acceptance](reviews/2026-11-29-app-handover-recording.md).
+Next is one remaining C9 requirement; no later implementation, paid run or GUI session is active.
 
 Shared estimated spend4.69/5USD,0.31 available; actual charges remain unknown. Runtime and controlled
 scratch archives were hash-verified before inactive output cleanup. Mainb08d77f stays the last full
