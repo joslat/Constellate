@@ -30,6 +30,11 @@ public static partial class SceneEventValidation
         var payload = observed.Payload;
         if (payload.TryGetProperty("handoverProtocol", out _)) return Handover(observed);
         if (payload.TryGetProperty("resetBalanceProtocol", out _)) return EnteredResetBalance(observed);
+        if (payload.TryGetProperty("Hook", out var hook))
+        {
+            RootHookObservation(observed, hook);
+            return false; // A literal callback is neither turn completion nor domain authority.
+        }
         if (payload.TryGetProperty("Cli", out var cli))
         {
             CliObservation(observed, cli);

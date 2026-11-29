@@ -418,3 +418,18 @@ Interaction.id and Decision.key as properties; give each note a portable name fo
 ASCII-readable prefix plus the full SHA-256 of its logical identity. Relationships use the exact
 id/key properties. This reviewed Windows correction supersedes the design's illustrative bare-key
 filenames while retaining readable text and links. Preserve exact approved Unicode/whitespace.
+
+## Raw root-hook provenance
+
+The optional `Hook` payload, protocol `claude-code-root-hook-v1`, records literal owned Claude
+`UserPromptSubmit`/`Stop` callback provenance as `HarnessObserved`. Its closed executable grammar is
+[RootHookObservationValidation.cs](RootHookObservationValidation.cs). It contains intake time and
+private-frame digest/count, observer run/ordinal, native session and optional native prompt UUID;
+Stop also carries its literal active flag. Prompt/reply bodies remain only in explicitly selected
+owner-private evidence. No new labels, store operation or database schema version is introduced.
+
+These records always remain RawOnly, including under all event capabilities. They never project
+words, approval, delivery, files, lifecycle or turn completion. A submitted prompt can be blocked,
+and a Stop callback can lead to further work; neither records process exit or task success.
+Missing native prompt IDs, pairs and emission time remain unreported. See the coordinator's
+[bounded recording brief](../../docs/tracks/C-root-hook-observations.md).
