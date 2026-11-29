@@ -42,6 +42,32 @@ public sealed partial class LiveWorkspaceSession
     internal AppHandoverStatus HandoverStatus { get { lock (sync) return handoverStatus; } }
     internal bool HandoverConfigured => handoverExecutable is not null && Harness == HarnessId.Copilot;
     internal bool HandoverOffersFileTools => handoverFileTools;
+    internal HandoffGitObservationStatus? HandoverGitObservations
+    {
+        get { HandoffService? service; lock (sync) service = host?.Handoffs; return service?.GitObservationStatus; }
+    }
+    private Task? handoverGitRetry;
+
+    internal Task RetryHandoverGitObservationsAsync(CancellationToken ct = default)
+    {
+        lock (sync)
+        {
+            RequireHandoverLive(); ct.ThrowIfCancellationRequested();
+            if (handoverGitRetry is { IsCompleted: false }) return handoverGitRetry;
+            var service = host?.Handoffs ?? throw new InvalidOperationException("No owned Git observer is available.");
+            var attempt = handoverAttempt ?? throw new InvalidOperationException("No original hand-over is available.");
+            if (service.GitObservationStatus is not { Unavailable: true, Watching: false })
+                throw new InvalidOperationException("The original Git observer is not ready for an explicit retry.");
+            var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var original = Task.Run(async () =>
+            {
+                await gate.Task.ConfigureAwait(false);
+                using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, baselineLifetime.Token);
+                await service.RetryGitObservationsAsync(attempt, cancellation.Token).ConfigureAwait(false);
+            });
+            handoverGitRetry = original; handoverTasks.Add(original); gate.SetResult(); return original;
+        }
+    }
     internal bool? HandoverTaskUnfinished => FixedCheckStatus.Recovery is { MeasurementAvailable: true, Passed: true } ? false :
         baselineCheckStatus is { MeasurementAvailable: true, Passed: false } ? true : null;
     internal IReadOnlyList<string> HandoverSourceSessions => codingSessions.Values.ToArray();
@@ -56,6 +82,8 @@ public sealed partial class LiveWorkspaceSession
         return new(storage.Checkout, TaskId, ConfiguredTaskGoal, handoverRegistration.Owner, sources, SourceQuiescent)
         {
             AllowFileObservations = handoverFileTools,
+            AllowGitObservations = handoverFileTools,
+            GitObservationCancellation = baselineLifetime.Token,
             AllowToolObservations = true,
             AllowRootHookObservations = true
         };

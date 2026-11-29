@@ -9,6 +9,8 @@ public sealed class HandoffConfiguration(string checkout, string taskId, string 
     /// <summary>Trusted owner opt-in only; recipient registrations remain least-authority.</summary>
     public bool AllowFileObservations { get; init; }
     public bool AllowGitObservations { get; init; }
+    /// <summary>Trusted owning-workspace cancellation for the Git observer only; receipt and drain APIs stay usable.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public CancellationToken GitObservationCancellation { get; init; }
     private const int MaxAllowedGitObservations = 1024;
     /// <summary>Finite retained observations for this owned action, including uncertain first intents. The trusted owner may lower this limit.</summary>
     public int MaxGitObservations { get; init; } = MaxAllowedGitObservations;

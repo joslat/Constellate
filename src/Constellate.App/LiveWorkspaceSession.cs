@@ -330,9 +330,10 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             try { await resource.DisposeAsync().ConfigureAwait(false); }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         }
-        await Close(ledger).ConfigureAwait(false);
+        // Cancel owned work and its Git observer before joining readers/native drains. Keep Host receipt APIs alive.
         try { baselineLifetime.Cancel(); }
         catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        await Close(ledger).ConfigureAwait(false);
         // The quota adapter returns only after its original disposal path settles. It exposes no independent runtime-close ACK.
         foreach (var originalAllowance in AllowanceTasks())
             try { await originalAllowance.ConfigureAwait(false); }

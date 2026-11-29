@@ -34,7 +34,7 @@ public sealed partial class MainWindow
     }
 
     // The exact original workflow is ActionCompletion; no discarded executor or dispatcher wait on close.
-    private void HandoverAction(Func<CancellationToken, Task<Action?>> action)
+    private void HandoverAction(Func<CancellationToken, Task<Action?>> action, string? failureNotice = null)
     {
         if (_windowClosed || _actionPending || _workspace is null || _controller.IsReplay || !_controller.FeedAvailable || _controller.View == ReplayView.Presence) return;
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -45,7 +45,7 @@ public sealed partial class MainWindow
             Action? update = null; string? notice = null;
             try { update = await action(_windowLifetime.Token).ConfigureAwait(false); }
             catch (Exception error) when (error is not OutOfMemoryException)
-            { notice = "Hand-over not confirmed. Original observations are retained; no native work was repeated."; }
+            { notice = failureNotice ?? "Hand-over not confirmed. Original observations are retained; no native work was repeated."; }
             if (!_windowClosed) Dispatcher.UIThread.Post(() =>
             {
                 if (_windowClosed) return;
@@ -127,6 +127,15 @@ public sealed partial class MainWindow
         Text("Codex · task destination unavailable");
         Text(owner.HandoverOffersFileTools ? "Offered scope: mind reads and selected-repository Read / Write / Edit. Verified file versions will be recorded; task success is not inferred."
             : "Offered scope: hand-over context and current rule reads only. File tools are disabled.");
+        if (owner.HandoverOffersFileTools)
+            Text("With file tools selected, committed bytes are observed read-only while this workspace is open, including after the recipient exits. The observer retains up to 1,024 observations; history completeness and authorship are not reported.");
+        var gitObservation = owner.HandoverGitObservations;
+        var gitState = gitObservation is null ? "not reported" : !gitObservation.Enabled ? "disabled" : gitObservation.Unavailable ? "unavailable" :
+            gitObservation.Watching ? "watching" : "waiting for a confirmed file version";
+        content.Children.Add(new TextBlock { Name = "HandoverGitObservationStatus", Text = "Committed-byte observations · " +
+            (gitObservation?.ConfirmedCount.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "not reported") + " confirmed · " + gitState,
+            Foreground = Night.Secondary, FontSize = 12, TextWrapping = TextWrapping.Wrap });
+        if (gitObservation?.LastObservedCommit is { } observedCommit) Text("Last observed HEAD · " + observedCommit);
         var now = DateTimeOffset.UtcNow;
         var sourceReading = CurrentAllowance(owner.Harness);
         var targetReading = CurrentAllowance(HarnessId.ClaudeCode);
@@ -168,7 +177,7 @@ public sealed partial class MainWindow
             Text("Recorded observations · tool events " + (recorded.ToolObservations?.Count.ToString() ?? "not reported") +
                 " · root-hook notices " + (recorded.RootHookObservations?.Count.ToString() ?? "not reported"));
             Text("Confirmed file versions · " + (recorded.Files?.Versions.Count.ToString() ?? "not reported") +
-                (recorded.Files is { CaptureUnavailable: true } ? " · capture incomplete" : "") + ". Git commit coverage · not reported.");
+                (recorded.Files is { CaptureUnavailable: true } ? " · capture incomplete" : "") + ".");
         }
         var dirty = new CheckBox { Name = "HandoverAllowDirty", Content = "Explicitly allow these uncommitted changes for this action", IsChecked = _handoverDirty, IsEnabled = editable };
         dirty.IsCheckedChanged += (_, _) =>
@@ -205,6 +214,11 @@ public sealed partial class MainWindow
         var retry = new Button { Name = "RetryHandoverAcknowledgement", Content = "Retry original acknowledgement", IsEnabled = status.CanRetry && !_actionPending };
         retry.Click += (_, _) => HandoverAction(async ct => { await owner.RetryHandoverAcknowledgementAsync(ct).ConfigureAwait(false); return null; });
         retry.IsVisible = status.CanRetry; actions.Children.Add(retry);
+        var gitRetry = new Button { Name = "RetryGitObservations", Content = "Retry original Git observations",
+            IsVisible = gitObservation is { Enabled: true, Unavailable: true, Watching: false }, IsEnabled = !_actionPending };
+        gitRetry.Click += (_, _) => HandoverAction(async ct => { await owner.RetryHandoverGitObservationsAsync(ct).ConfigureAwait(false); return null; },
+            "Git observations not confirmed. The hand-over state is unchanged; no recipient was relaunched.");
+        actions.Children.Add(gitRetry);
         var preview = ActionButton("Refresh preview", () => HandoverAction(async ct =>
         { var observed = await owner.PreviewHandoverAsync(ct).ConfigureAwait(false); return () => _handoverPreview = observed; }));
         preview.Name = "RefreshHandoverPreview"; preview.IsEnabled = editable; actions.Children.Add(preview);

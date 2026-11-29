@@ -126,6 +126,7 @@ public sealed class ReplayDocument
         scene.Runs = ObservedRunProjection.Create(this, scene.Seq);
         scene.Worktrees = WorktreeProjection.Create(this, scene);
         scene.Handovers = ObservedHandovers.At(this, scene.Seq);
+        scene.ArtifactCommits = ArtifactCommitProjection.Create(this, scene);
         return scene;
     }
 
@@ -137,6 +138,7 @@ public sealed class ReplayDocument
         scene.Runs = ObservedRunProjection.Create(this, scene.Seq);
         scene.Worktrees = WorktreeProjection.Create(this, scene);
         scene.Handovers = ObservedHandovers.At(this, scene.Seq);
+        scene.ArtifactCommits = ArtifactCommitProjection.Create(this, scene);
         return scene;
     }
 }
@@ -166,6 +168,8 @@ public sealed class ReplayScene(string workspace)
     public Dictionary<string, SessionNode> Sessions { get; } = new(StringComparer.Ordinal);
     public List<DeliveryNode> Deliveries { get; } = [];
     public Dictionary<string, ArtifactNode> Artifacts { get; } = new(StringComparer.Ordinal);
+    public IReadOnlyDictionary<string, IReadOnlyList<ObservedArtifactCommit>> ArtifactCommits { get; internal set; } =
+        new ReadOnlyDictionary<string, IReadOnlyList<ObservedArtifactCommit>>(new Dictionary<string, IReadOnlyList<ObservedArtifactCommit>>());
     public Dictionary<string, CheckNode> Checks { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, WordsNode> Words { get; } = new(StringComparer.Ordinal);
     public ObservedRunProjection Runs { get; internal set; } = ObservedRunProjection.Empty;

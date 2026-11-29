@@ -373,6 +373,7 @@ public sealed partial class MainWindow : Window
             Detail("Commit: " + (artifact.Commit ?? "not reported"));
             Link("Produced by " + artifact.Session, artifact.Session);
             foreach (var result in scene.Checks.Values.Where(result => result.Artifact == id)) Link((result.Passed ? "✓ " : "× ") + result.Id, result.Id);
+            RenderArtifactCommits(id, scene.ArtifactCommits.GetValueOrDefault(id) ?? Array.Empty<ObservedArtifactCommit>());
         }
         else if (scene.Words.TryGetValue(id, out var words))
         { DetailTitle(words.Author == "you" ? "Your recorded words" : "Recorded words"); Detail("Author: " + words.Author); Detail(words.Text); Detail(words.Id, true); Detail(ReplayTime.Format(words.At)); }
@@ -518,6 +519,41 @@ public sealed partial class MainWindow : Window
     }
 
     private void Section(string text) => _details.Children.Add(new TextBlock { Text = text, FontSize = 11, Foreground = Night.Muted, TextWrapping = TextWrapping.Wrap });
+    private string? artifactCommitSelection;
+    private int artifactCommitPage;
+    private void RenderArtifactCommits(string artifact, IReadOnlyList<ObservedArtifactCommit> memberships)
+    {
+        const int pageSize = 3;
+        if (artifactCommitSelection != artifact) { artifactCommitSelection = artifact; artifactCommitPage = 0; }
+        var lastPage = Math.Max(0, (memberships.Count - 1) / pageSize);
+        artifactCommitPage = Math.Clamp(artifactCommitPage, 0, lastPage);
+        if (memberships.Count == 0) { Detail("Observed in commit: not reported"); return; }
+        var offset = artifactCommitPage * pageSize;
+        Detail("Observed commit memberships · " + memberships.Count + " · showing " + (offset + 1) + "–" +
+            Math.Min(offset + pageSize, memberships.Count), name: "ArtifactCommitPageStatus");
+        foreach (var membership in memberships.Skip(offset).Take(pageSize))
+        {
+            Detail("Observed in commit: " + membership.Commit, true);
+            Detail("Repository: " + membership.Repository, true); Detail("Blob: " + membership.Blob, true);
+            Detail("Bytes: " + membership.ByteLength + " · observed " + ReplayTime.Format(membership.ObservedAt, seconds: true));
+            Detail("Source event: " + membership.SourceId, true);
+        }
+        if (memberships.Count > pageSize)
+        {
+            var pages = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+            void AddPage(string name, string text, int page, bool enabled)
+            {
+                var button = ActionButton(text, () => { artifactCommitPage = page; Refresh(this, EventArgs.Empty); });
+                button.Name = name; button.IsEnabled = enabled; button.Classes.Add("quiet"); pages.Children.Add(button);
+            }
+            AddPage("FirstArtifactCommits", "First", 0, artifactCommitPage != 0);
+            AddPage("PreviousArtifactCommits", "Previous", artifactCommitPage - 1, artifactCommitPage != 0);
+            AddPage("NextArtifactCommits", "Next", artifactCommitPage + 1, artifactCommitPage < lastPage);
+            AddPage("LatestArtifactCommits", "Latest", lastPage, artifactCommitPage < lastPage);
+            _details.Children.Add(pages);
+        }
+        Detail("Exact committed bytes were observed. Commit author, commit time and task success are not reported.");
+    }
     private void DetailTitle(string text) => _details.Children.Add(new TextBlock { Text = text, FontSize = 15, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
     private void Detail(string text, bool literal = false, string? name = null) => _details.Children.Add(new TextBlock { Name = name, Text = text, Foreground = Night.Secondary, FontFamily = literal ? Night.Mono : Night.Inter, TextWrapping = TextWrapping.Wrap, LineHeight = 20 });
     private void Divider() => _details.Children.Add(new Border { Height = 1, Background = Night.Line, Margin = new Thickness(0,8) });

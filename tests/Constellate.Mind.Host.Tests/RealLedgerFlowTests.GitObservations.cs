@@ -184,6 +184,43 @@ public sealed partial class RealLedgerFlowTests
         Assert.Equal(1, f.Service.GitObservationStatus.ConfirmedCount); Assert.Single(f.Port.GitRequests);
         Assert.Equal(first.Receipt, Assert.Single(await GitEvents(f.Store)).Receipt);
     }
+    [Fact]
+    public async Task GitWatcherOwnerCancellationUnblocksFinalReceiptBeforeTheHostIsDisposed()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(45)); var ct = deadline.Token;
+        using var owner = new CancellationTokenSource();
+        await using var f = await GitWatchFixture.Open(observationCancellation: owner.Token);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var cancelled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        f.Port.BeforeRecord = async (e, token) =>
+        {
+            if (e.Kind != SceneKind.ArtifactCommitObserved) return;
+            using var registration = token.Register(() => cancelled.TrySetResult());
+            entered.TrySetResult(); await release.Task.WaitAsync(token);
+        };
+        Task<RecordedEvent>? finalReceipt = null;
+        try
+        {
+            await f.Service.ObserveFileAsync(f.Attempt, GitFile("version-1", "observed.txt", "v1\r\n"));
+            await GitCommitFile(f.Repository, "observed.txt", "v1\r\n");
+            await entered.Task.WaitAsync(ct);
+            finalReceipt = f.Service.ObserveEndedAsync(f.Attempt, DateTimeOffset.UtcNow);
+            Assert.False(finalReceipt.IsCompleted);
+            owner.Cancel();
+            await cancelled.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+            var ended = await finalReceipt.WaitAsync(ct);
+            Assert.Equal(ProjectionDisposition.Applied, ended.Metadata.Projection);
+            Assert.True(f.Service.Status.RecipientEnded); Assert.False(f.Service.Status.OwnerClosed);
+            Assert.Equal(0, f.Service.GitObservationStatus.ConfirmedCount);
+            Assert.Empty(await GitEvents(f.Store));
+        }
+        finally
+        {
+            release.TrySetResult(); await f.Service.DisposeAsync();
+            if (finalReceipt is not null) { try { await finalReceipt; } catch (OperationCanceledException) { } }
+        }
+    }
     private const string GitTask = "git-observer-task";
     private const string GitGoal = "Observe exact versions and later commit membership.";
     private const string GitRecipientToken = "controlled-git-recipient-token";
@@ -218,7 +255,7 @@ public sealed partial class RealLedgerFlowTests
             var client = new HttpClient { BaseAddress = host.Address };
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", GitRecipientToken); return client;
         }
-        public static async Task<GitWatchFixture> Open(bool enabled = true, bool files = true, int maxGitObservations = 1024)
+        public static async Task<GitWatchFixture> Open(bool enabled = true, bool files = true, int maxGitObservations = 1024, CancellationToken observationCancellation = default)
         {
             var root = RepositoryRoot(); var repository = await OwnedSourceRepositoryAsync(root, default);
             RelateProcess? process = null; RelateMindStore? store = null; MindHost? host = null;
@@ -239,7 +276,7 @@ public sealed partial class RealLedgerFlowTests
                     [new("controlled-git-donor-token", "git-donor", "donor", HarnessId.Copilot, canUseTools: true),
                      new(GitRecipientToken, "git-recipient", "recipient", HarnessId.ClaudeCode, canUseTools: true)])
                 { Handoff = new(repository.Workspace, GitTask, GitGoal, "git-recipient", ["donor"], _ => true)
-                    { AllowFileObservations = files, AllowGitObservations = enabled, MaxGitObservations = maxGitObservations } });
+                    { AllowFileObservations = files, AllowGitObservations = enabled, MaxGitObservations = maxGitObservations, GitObservationCancellation = observationCancellation } });
                 var service = host.Handoffs!; var attempt = await service.CaptureAsync("donor", "Controlled component Git observation.");
                 await service.AuthorizeAsync(attempt); await service.AdmitLaunchAsync(attempt); await service.ObserveStartedAsync(attempt, DateTimeOffset.UtcNow);
                 return new(repository, process, store, port, host, attempt);
@@ -262,11 +299,13 @@ public sealed partial class RealLedgerFlowTests
     private sealed class GitFaultStore(IMindStore inner) : IMindStore
     {
         public ConcurrentQueue<SceneEvent> GitRequests { get; } = new();
+        public Func<SceneEvent, CancellationToken, Task>? BeforeRecord { get; set; }
         public Func<SceneEvent, RecordedEvent, Task>? AfterRecord { get; set; }
         public Func<RecordedEvent, RecordedEvent>? Alter { get; set; }
         public async Task<RecordedEvent> RecordAsync(SceneEvent e, EventContext context, CancellationToken ct)
         {
             if (e.Kind == SceneKind.ArtifactCommitObserved) GitRequests.Enqueue(e);
+            if (BeforeRecord is not null) await BeforeRecord(e, ct);
             var saved = await inner.RecordAsync(e, context, ct); if (AfterRecord is not null) await AfterRecord(e, saved);
             return Alter is null ? saved : Alter(saved);
         }

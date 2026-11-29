@@ -34,6 +34,7 @@ public sealed partial class HandoffService
         lock (sync)
         {
             Publish(token);
+            configuration.GitObservationCancellation.ThrowIfCancellationRequested();
             if (!configuration.AllowGitObservations || !gitUnavailable || gitLoop is null || !gitLoop.IsCompleted) throw Forbidden();
             gitLoop = null;
             StartGitWatchingLocked();
@@ -44,7 +45,7 @@ public sealed partial class HandoffService
     // Called under sync only after a validated Applied FileWritten acknowledgement, or explicit settled retry.
     private void StartGitWatchingLocked()
     {
-        if (!configuration.AllowGitObservations || gitLoop is not null || !fileIntents.Values.Any(intent => intent.Receipt is not null)) return;
+        if (configuration.GitObservationCancellation.IsCancellationRequested || !configuration.AllowGitObservations || gitLoop is not null || !fileIntents.Values.Any(intent => intent.Receipt is not null)) return;
         var expectedRepository = current!.Git.Repository;
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var original = Task.Run(async () =>
@@ -62,7 +63,8 @@ public sealed partial class HandoffService
     {
         try
         {
-            var token = lifetime.Token;
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, configuration.GitObservationCancellation);
+            var token = cancellation.Token;
             GitIntent[] pending;
             lock (sync) { Publish(token); pending = gitIntents.Values.Where(intent => intent.Receipt is null).ToArray(); }
             // Reconcile the original immutable observation even when fresh repository discovery is unavailable.
@@ -123,7 +125,7 @@ public sealed partial class HandoffService
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
-            lock (sync) { if (!closed && !lifetime.IsCancellationRequested) gitUnavailable = true; }
+            lock (sync) { if (!closed && !lifetime.IsCancellationRequested && !configuration.GitObservationCancellation.IsCancellationRequested) gitUnavailable = true; }
             // No error text, repository path, Git stderr or automatic resend leaves this owned observer.
         }
     }
