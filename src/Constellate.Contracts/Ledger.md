@@ -433,3 +433,56 @@ words, approval, delivery, files, lifecycle or turn completion. A submitted prom
 and a Stop callback can lead to further work; neither records process exit or task success.
 Missing native prompt IDs, pairs and emission time remain unreported. See the coordinator's
 [bounded recording brief](../../docs/tracks/C-root-hook-observations.md).
+## Artifact commit membership
+
+`ArtifactCommitObserved` is an additive, append-only observation, with the closed payload:
+
+```json
+{
+  "artifactCommitProtocol": "artifact-commit-v1",
+  "Artifact": { "id": "existing-version-id", "path": "literal/path", "digest": "sha256:<64 lowercase hex>" },
+  "Git": { "repository": "repo:<64 lowercase hex>", "commit": "<full lowercase oid>", "blob": "<full lowercase oid>", "byteLength": 37 }
+}
+```
+
+The commit and blob IDs have the same length: 40 for SHA1 objects or 64 for SHA256 objects.
+The raw blob is at most 1,048,576 bytes, including zero. The path is literal, forward-slash,
+repository-relative UTF8 of at most 8192 bytes: no controls, colon, backslash, empty, dot,
+dot-dot or case-insensitive `.git` segment. Do not trim or normalize its spelling or bytes.
+No author, commit date, working filename, task success, approval or inferred provenance is allowed.
+Envelope `At` is the local Git proof observation time, not the author/committer date or file-write time.
+Envelope Session/Harness identify the original file producer, whose process may already have ended.
+
+Structural recognition grants no authority. Projection requires trusted normalized Observed,
+owner `constellate-git`, a reserved `host:` SourceId, both ArtifactCommits and HostIdentity
+capabilities, and the exact in-process `ArtifactCommitEventBinding`: artifact/path/digest,
+repository/commit/blob/byteLength, workspace/session/harness and exact observation time/offset.
+This binding is not serialized in an EventContext and never comes from an event/protocol body.
+All capabilities without the matching binding are insufficient. It grants no words, rule,
+approval, delivery, file authorship or lifecycle effects.
+
+The durable projection is:
+
+- `GitCommit {id, repository, oid}`, unique by id, where
+  `id = "gitcommit:" + Git.repository + ":" + Git.commit`. Canonical component formats make
+  this repository/commit identity unambiguous. `oid` is the observed commit ID.
+- `(Artifact)-[:OBSERVED_IN {path, digest, blob, byteLength, at, sourceId}]->(GitCommit)`.
+  These are exact membership facts; `at`/`sourceId` retain the first applied observation.
+
+Before any graph effect, require the existing Artifact with the same id/path/digest and its
+original Session PRODUCED relationship in the registered workspace/harness. Missing artifacts,
+contradictory identities/bytes, or cross-session/workspace/harness associations are rejected.
+An ended producer session does not bar this later read-only Git proof. The event does not claim
+that the session committed the file or caused the commit.
+
+Several commits may contain the same artifact version. Re-observing the identical membership
+does not duplicate graph effects or overwrite its first `at`/`sourceId`; conflicting membership
+facts are rejected. The event ledger still applies ordinary immutable SourceId rules: exact
+retry returns the original receipt, while changed request content under that SourceId conflicts.
+
+Never edit/replay an old FileWritten event, its optional Artifact.commit, PRODUCED, SUPERSEDES,
+or an existing receipt to attach this evidence. Artifact.commit remains its original optional
+write-time observation. Membership creates no new artifact version or producer relationship,
+and changes no rule, packet, words, approval or .mind export. This additive constraint retains
+schema v2; the authored story's domain graph remains unchanged. Store projection implementation
+and durable retry/reopen acceptance are separate from this contract package.

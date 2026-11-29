@@ -28,6 +28,8 @@ public static partial class SceneEventValidation
     {
         ValidateEnvelope(observed);
         var payload = observed.Payload;
+        if (observed.Kind == SceneKind.ArtifactCommitObserved || payload.TryGetProperty("artifactCommitProtocol", out _))
+            return ArtifactCommitObservation(observed);
         if (payload.TryGetProperty("handoverProtocol", out _)) return Handover(observed);
         if (payload.TryGetProperty("resetBalanceProtocol", out _)) return EnteredResetBalance(observed);
         if (payload.TryGetProperty("Hook", out var hook))

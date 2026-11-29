@@ -11,6 +11,9 @@ public sealed record EventContext(
     /// <summary>Trusted local checkout observation, never supplied by recorder/model JSON.</summary>
     public WorktreeEventBinding? Worktree { get; init; }
 
+    /// <summary>Trusted exact Git membership proof; never supplied by event or context JSON.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public ArtifactCommitEventBinding? ArtifactCommit { get; init; }
+
     public void ValidateScope(SceneEvent observed)
     {
         SceneEventValidation.Identifier(SourceOwner);
@@ -34,6 +37,8 @@ public sealed record EventContext(
         }
         if (Worktree is not null && !MatchesWorktree(observed))
             throw new MindStoreException(MindStoreError.Forbidden, "Event does not match its trusted checkout binding.");
+        if (ArtifactCommit is not null && !MatchesArtifactCommit(observed))
+            throw new MindStoreException(MindStoreError.Forbidden, "Event does not match its trusted artifact commit binding.");
     }
 
     /// <summary>Structural recognition grants no authority. Unsupported kinds remain raw-only.</summary>
@@ -41,6 +46,10 @@ public sealed record EventContext(
     {
         if (!SceneEventValidation.ValidatePayload(observed)) return false;
         if (observed.Harness == HarnessId.None && !Capabilities.HasFlag(EventCapabilities.HostIdentity)) return false;
+        if (observed.Kind == SceneKind.ArtifactCommitObserved)
+            return NormalizedHow == Observed.Observed && SourceOwner == "constellate-git" &&
+                observed.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal) &&
+                Capabilities.HasFlag(EventCapabilities.ArtifactCommits | EventCapabilities.HostIdentity) && MatchesArtifactCommit(observed);
         if (observed.Payload.TryGetProperty("handoverProtocol", out _))
             return NormalizedHow == Observed.Observed && SourceOwner == "constellate-handover" &&
                 observed.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal) &&
@@ -94,6 +103,16 @@ public sealed record EventContext(
         Matches(checkout, "id", Worktree.Id) && Matches(checkout, "repository", Worktree.Repository) &&
         Matches(checkout, "folder", Worktree.Folder) && Matches(checkout, "branch", Worktree.Branch);
 
+    private bool MatchesArtifactCommit(SceneEvent observed) => ArtifactCommit is not null && Session is not null &&
+        observed.Kind == SceneKind.ArtifactCommitObserved && observed.Workspace == Workspace && observed.Session == Session &&
+        observed.Harness == Harness && observed.At != default && observed.At.EqualsExact(ArtifactCommit.ObservedAt) &&
+        Is(observed, "artifactCommitProtocol", "artifact-commit-v1") &&
+        observed.Payload.TryGetProperty("Artifact", out var artifact) && artifact.ValueKind == System.Text.Json.JsonValueKind.Object &&
+        Matches(artifact, "id", ArtifactCommit.Artifact) && Matches(artifact, "path", ArtifactCommit.Path) && Matches(artifact, "digest", ArtifactCommit.Digest) &&
+        observed.Payload.TryGetProperty("Git", out var git) && git.ValueKind == System.Text.Json.JsonValueKind.Object &&
+        Matches(git, "repository", ArtifactCommit.Repository) && Matches(git, "commit", ArtifactCommit.Commit) && Matches(git, "blob", ArtifactCommit.Blob) &&
+        git.TryGetProperty("byteLength", out var length) && length.ValueKind == System.Text.Json.JsonValueKind.Number &&
+        length.TryGetInt64(out var bytes) && bytes == ArtifactCommit.ByteLength;
     private static bool Matches(System.Text.Json.JsonElement value, string name, string? expected) =>
         value.TryGetProperty(name, out var property) && (expected is null
             ? property.ValueKind == System.Text.Json.JsonValueKind.Null
@@ -124,7 +143,8 @@ public enum EventCapabilities
     Worktrees = 1 << 13,
     EnteredResetBalances = 1 << 14,
     Handovers = 1 << 15,
-    All = (1 << 16) - 1
+    ArtifactCommits = 1 << 16,
+    All = (1 << 17) - 1
 }
 
 /// <summary>Host-derived identities, never native hook JSON or model-selected authority.</summary>
@@ -132,3 +152,7 @@ public sealed record RunEventBinding(string RunId, string? MemberSession = null)
 
 /// <summary>Opaque machine-local identities and observed display labels; no absolute paths or authority on the wire.</summary>
 public sealed record WorktreeEventBinding(string Id, string Repository, string Folder, string? Branch, DateTimeOffset ObservedAt);
+
+/// <summary>Host-derived Git proof for one existing artifact version at one local observation time.</summary>
+public sealed record ArtifactCommitEventBinding(string Artifact, string Path, string Digest, string Repository,
+    string Commit, string Blob, long ByteLength, DateTimeOffset ObservedAt);
