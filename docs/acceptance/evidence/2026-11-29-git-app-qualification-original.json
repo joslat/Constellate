@@ -1,0 +1,51 @@
+{
+  "Passed": false,
+  "NativeRid": "win-x64",
+  "SourceRevision": "f1de0db83f8f638c76d7009a389b66488484ce39",
+  "SourceClean": true,
+  "PowerShell": "7.6.9",
+  "OS": "Microsoft Windows 10.0.19045",
+  "SolutionTestsRequested": true,
+  "SolutionTestsStarted": true,
+  "SolutionTestsCompleted": true,
+  "EvidenceDirectory": "D:\\cq\\q2\\c\\.relate\\native-qualification\\89d07dde0d064880877ab6bbf24b8734",
+  "ReleaseReady": false,
+  "NativeGuiAcceptance": false,
+  "NewPersonAcceptance": false,
+  "Sdk": "10.0.404",
+  "TestCounts": {
+    "Suites": 11,
+    "Executed": 3657,
+    "Passed": 3657,
+    "Failed": 0,
+    "NotExecuted": 0
+  },
+  "QualificationChecks": 13,
+  "HelperChecks": 113,
+  "ManifestSha256": "B2110BDDFC6778D3F3327E36AA2C67D01CED21FE02FB82C593221B6AA536BD18",
+  "PayloadFiles": 642,
+  "RelocatedKit": "D:\\cq\\q2\\t\\constellate-replay-kit-c3b2fcd3ca53447ea772209b57a6fd50\\kit",
+  "Replays": [
+    {
+      "Origin": "Authored design preview",
+      "Events": 21,
+      "Exit": 0,
+      "UiInitialized": false,
+      "PassingRows": 24,
+      "ExactWords": true,
+      "ExpectedStaleHolders": true,
+      "OriginalChildAbsent": true
+    },
+    {
+      "Origin": "Store recording",
+      "Events": 22,
+      "Exit": 0,
+      "UiInitialized": false,
+      "PassingRows": 24,
+      "ExactWords": true,
+      "ExpectedStaleHolders": true,
+      "OriginalChildAbsent": true
+    }
+  ],
+  "FailureStage": "artifact-failures"
+}

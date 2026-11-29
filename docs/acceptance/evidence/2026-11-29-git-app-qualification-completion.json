@@ -1,0 +1,69 @@
+{
+  "Method": "Additive compositional completion, not a single full-command pass",
+  "CoverageComplete": true,
+  "OriginalQualificationPassed": false,
+  "OriginalFailureStage": "artifact-failures",
+  "OriginalCause": "Disk capacity during kit copy",
+  "Source": "f1de0db83f8f638c76d7009a389b66488484ce39",
+  "SourceCleanBeforeAfter": true,
+  "NativeWindows": true,
+  "NonElevated": true,
+  "SolutionCountsReused": {
+    "Suites": 11,
+    "Executed": 3657,
+    "Passed": 3657,
+    "Failed": 0,
+    "NotExecuted": 0
+  },
+  "ManifestSha256": "B2110BDDFC6778D3F3327E36AA2C67D01CED21FE02FB82C593221B6AA536BD18",
+  "OriginalAndRelocatedPayloadsRehashed": [
+    {
+      "Kit": "D:\\cq\\q2\\c\\.relate\\native-qualification\\89d07dde0d064880877ab6bbf24b8734\\kit",
+      "Files": 642,
+      "ManifestSha256": "B2110BDDFC6778D3F3327E36AA2C67D01CED21FE02FB82C593221B6AA536BD18",
+      "AllPayloadHashesMatched": true
+    },
+    {
+      "Kit": "D:\\cq\\q2\\t\\constellate-replay-kit-c3b2fcd3ca53447ea772209b57a6fd50\\kit",
+      "Files": 642,
+      "ManifestSha256": "B2110BDDFC6778D3F3327E36AA2C67D01CED21FE02FB82C593221B6AA536BD18",
+      "AllPayloadHashesMatched": true
+    }
+  ],
+  "FailureChecks": {
+    "Passed": true,
+    "Checks": 21,
+    "Names": [
+      "Source identity preserves distinct case paths and ordinal order",
+      "Choose a new output directory",
+      "Existing destination sentinel unchanged",
+      "Choose a pinned RID",
+      "Unsupported RID creates no output",
+      "Native publish fixture apphost runs with retained companions",
+      "Publish failed with original exit 42;",
+      "Failed publish is never promoted",
+      "Incomplete staging retains its marker",
+      "One owned publish log directory retained",
+      "Original publish exit retained",
+      "Original publish stdout retained",
+      "Original publish stderr retained",
+      "Publish failed with original exit 42;",
+      "Supplemental diagnostic failure cannot replace primary log error",
+      "Original publish exit remains primary when log writes fail",
+      "Diagnostic failure cannot promote output",
+      "Kit manifest does not match",
+      "Kit payload path/order/size/hash differs.",
+      "Original manifest unchanged",
+      "Ambiguous relative file path."
+    ],
+    "EvidenceDirectory": "D:\\cq\\q2\\c\\.relate\\replay-kit-tests\\2837b10750be4353af521165efe3a556",
+    "NativePublishFailureFixtureExecuted": true
+  },
+  "FinalSourceGuards": "passed",
+  "OriginalReportUnchanged": true,
+  "HistoricalArchiveRestoredVerified": true,
+  "ReleaseReady": false,
+  "NativeGuiAcceptance": false,
+  "NewPersonAcceptance": false,
+  "Utc": "2026-11-29T21:27:41.4473623+00:00"
+}

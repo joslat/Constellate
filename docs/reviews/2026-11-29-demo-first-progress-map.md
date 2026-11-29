@@ -125,7 +125,7 @@ No current native screenshot was invented for this inventory. D9 remainsunscored
 H15 plus actual user review, full applicable spec disposition,85score/categoryfloor3 and at
 most two fix rounds. Do not claim that all mockup controls are implemented or render correctly.
 
-## Current full-suite checkpoint (qualification still running)
+## Full-suite checkpoint before the later disk-capacity failure
 
 On the original frozenf1de0db run, the clean full App suite reports574passed,0failed/skipped.
 This strengthens engineering evidence, not native GUI/human or final qualification acceptance.
@@ -167,3 +167,27 @@ The existing renderer passed both the local tracked files and exact staged Git b
 privately under D:/cq/q2/e/canonical-case-check/. No new test/framework was added; the actual
 13functional/sixvisual/14step requirements and planned/unexecuted status are unchanged.
 App code, currentf1de0db qualification source and its original process were untouched.
+
+## Qualification disk-capacity failure and bounded completion
+
+The original f1de0db command has ended with exit1 at artifact-failures, not remained running.
+All eleven solution suites passed3657/0/0, including App574, and13qualification/113helper
+checks, the642-file native kit and both relocated replays passed. Test-ReplayKitFailures.ps1:155
+Copy-Item failed with not enough space while copying the tampered kit; no product assertion failed.
+Original qualification.json remains failed and immutable, SHA256
+0901DFE90D44542C989C88254C96A36FFBC7889C9F82E83D35FD72907F58EB05.
+
+Source archive, all original logs/TRXs and317own product/test modules are preserved under
+D:/cq/q2/e. After owner closure,47checked generated bin/obj directories were reclaimed
+(7,768,817,845 logical bytes). The remaining Hooks obj directory with seven test symlinks is
+retained. The old passing q1 archive was temporarily buffered on C, returned to its exact D
+path, and SHA256/size verified before the temporary C copy was removed.
+
+Both independent reviewers accept an additive completion: fully rehash both original642-file
+kits, run the existing failure suite unchanged once on the same relocated kit/manifest, then
+run the original-equivalent final source guards. Original
+exec60125 ended0: all21failure checks and final source guards passed. Both final independent
+reviews accept complete Windows engineering coverage compositionally; original report remains
+failed and immutable. This is not a single full-command pass. Private evidence:
+D:/cq/q2/e/completion. [Actual commands/reports and accepted scope](2026-11-29-git-app-windows-verification.md).
+Native GUI/human, D9, other-platform and release gates remain open; no model or GUI launched.

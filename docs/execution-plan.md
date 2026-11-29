@@ -40,7 +40,7 @@ The currentc320898 binary also verifies the existing keyless recording through r
 and drains closed. Console verification only: no new source/check/harness/model or native UI
 execution. [Demo-first decision, visual tracker QA and replay command](reviews/2026-11-29-demo-first-progress-map.md).
 
-The active App checkout was retired after verified compact preservation and remote source backup;4.37GiB generated outputs were cleaned and D free is6.80GiB. The browser tracker remains open. 
+The active App checkout was retired after verified compact preservation and remote source backup;4.37GiB generated outputs were cleaned at that checkpoint. The browser tracker remains open.
 
 Next is the complete current native App/human use case. H15 remains6/8; D9 is unscored. Broader
 C9 scope follows that demo under the user's replan. Overall remains76/91 and the full goal ACTIVE.
@@ -48,6 +48,14 @@ No paid run or native App GUI is selected. Shared estimated spend4.69/5USD,0.31a
 charges remain unreported. Mainb08d77f remains the last fully qualified integration; these bounded
 increments are not a new full qualification. The requested browser tracker alone was inspected
 and left open on loopback. Original C checkout, references and failed qualifications are intact.
+Current clean f1de0db verification passed all3657tests (App574), native kit and both relocated
+replays, but the original full command exited1: disk capacity during the tampered-kit copy.
+The failed report is preserved. The unchanged21failure checks and final source guards then
+passed separately against the same fully rehashed kit. Both final reviews accept complete
+Windows engineering coverage compositionally; this is not a single full-command pass. Generated outputs were reclaimed and the temporarily buffered old
+q1 archive was returned to D with verified SHA. No current GUI/human acceptance is inferred.
+[Original failed report, successful completion, commands and reviews](reviews/2026-11-29-git-app-windows-verification.md).
+
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 
 Goal ACTIVE. Reviewed source f1bae72 is clean; integrated code 84e1940 is published.
