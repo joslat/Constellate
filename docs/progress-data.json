@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "0caf6b7c1c795ec8108399ce5145038d21e2474bc1ac497dc34f1c33330f847d",
-  "updatedAt": "2026-11-29T15:20:32.8203702+00:00",
+  "sourceFingerprint": "83e6729275ee2d8eaeac53edde0d37de665a1975c6db3a3a01e1743c8172c18c",
+  "updatedAt": "2026-11-29T15:35:00.3151317+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Native tool recording accepted · owned-file8/8 complete",
-  "summary": "Owned-file06/07/08 closed8/8. Next C9 tool-recording increment also passes actual native M25 and both reviews:5calls/5results/10reopenedRawOnly receipts. Affected checks120/84/25 pass. Overall76/91; broader C9 and release gates remain.",
+  "headline": "C9 root hooks · prior native increments accepted",
+  "summary": "Root-hook contract accepted by both reviewers and full Contracts399/399. Production Host/recorder baselines active before wiring. Previous owned-file8/8 and native tool recording remain accepted. Overall76/91; no new model run.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -144,8 +144,8 @@
   "next": [
     {
       "task": "C9",
-      "title": "Select the next bounded C9 requirement",
-      "reason": "Owned-file8/8 and native tool recording accepted. Use residual audit to select the smallest remaining production gap; no repeated full qualification or paid run selected."
+      "title": "Record root hook notifications",
+      "reason": "Reviewed contractb796800/399passed is ready. Establish actual Host/ordinary-run/helper RED, then implement bounded production wiring; no paid run selected."
     },
     {
       "task": "B7",
@@ -500,12 +500,12 @@
     {
       "id": "C",
       "name": "Recorder and Copilot",
-      "summary": "Owned-file8/8 and next native tool-recording increment accepted. Current tool checks120/84/25 and native5calls5results10reopenedreceipts pass both final reviews. Whole C9 remains open for turns/root/Git/arrival/harness/fidelity and later gates.",
+      "summary": "Owned-file8/8 and M25 native tool recording accepted. Next root-hook contract399/399 and both reviews accepted; Host/recorder RED active before producer wiring. Whole C9 remains open.",
       "wholeTrackComplete": false,
       "reviews": {
         "correctness": "FINAL_ACCEPT source/readiness and actual M25 evidence, no required findings; previous owned-file06/07/08 accepted. Broader C9 unaccepted.",
         "design": "FINAL_ACCEPT source/readiness and actual M25 evidence, no required findings; existing private journal/separate RawOnly Host callback, no new framework or authority.",
-        "report": "reviews/2026-11-29-c9-residual-maturity.md"
+        "report": "reviews/2026-11-29-c9-root-hook-recording.md"
       },
       "tasks": [
         {
@@ -6084,175 +6084,93 @@
   ],
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
-    "scope": "C9 · ordinary handover tool observations",
-    "title": "Native tool calls and results accepted",
-    "summary": "Owned-file06/07/08 closed8/8. Next C9 tool-recording increment also passes actual native M25 and both reviews:5calls/5results/10reopenedRawOnly receipts. Affected checks120/84/25 pass. Overall76/91; broader C9 and release gates remain.",
+    "scope": "C9 · root hook observations",
+    "title": "Record actual root prompt and Stop notifications",
+    "summary": "Root-hook contract accepted by both reviewers and full Contracts399/399. Production Host/recorder baselines active before wiring. Previous owned-file8/8 and native tool recording remain accepted. Overall76/91; no new model run.",
+    "countLabel": "Root-hook increment steps",
     "steps": [
       {
         "id": "scope",
-        "title": "Select the missing production behavior",
+        "title": "Select production gap and limits",
         "status": "done",
-        "detail": "Root+read-onlyaudit identify normalhandover rawtooljournalgap. Existingjournal/Hostseam reused; no newcontracts/framework/globalwatcher."
+        "detail": "Read-only audit confirms ordinary handover has tools/files but no root-turn hook recording. Reuse owned helper/journal/Host; preserve full C9 remaining scope."
       },
       {
-        "id": "regression",
-        "title": "Establish the small failing baseline",
+        "id": "contract",
+        "title": "Validate and review separate hook provenance",
         "status": "done",
-        "detail": "ActualHostRED12=10pass/2expectedfail; recorderRED20=8pass/12expectedfail, builds0W/E, no skips, inputs/outputs stable. Preflight/compile-onlyattempts preserved separately."
+        "detail": "Both contract reviews accepted b796800, no required findings;80focused and399complete Contracts pass,0failed/skip, originalclosed."
+      },
+      {
+        "id": "baseline",
+        "title": "Reproduce missing production wiring",
+        "status": "active",
+        "detail": "Host API scaffold intentionally refuses all; small10-case Host baseline running. C author preparing ordinary-run/helper RED before producer implementation."
       },
       {
         "id": "implement",
-        "title": "Wire trusted recording and raw-only Host admission",
-        "status": "done",
-        "detail": "Coretrustedrecorder+separateHostRawOnlyadmission implemented. Recorder20/20 plusheld-sink cancellation guard; Host16newcases plusoldhandover/files allpass."
+        "title": "Wire private hooks and trusted recording",
+        "status": "planned",
+        "detail": "Explicit default-off hook selection; bounded original native input, immutable candidates, Host-only raw receipts and original task joins."
       },
       {
         "id": "verify",
-        "title": "Verify affected real paths and protections",
-        "status": "done",
-        "detail": "120 recorder,84 Host and25 qualifier checks pass. Actual native M25 verifies5calls5returns/10reopenedRawOnly receipts,3versions/lineage/beforeend andpositivecleanup."
+        "title": "Verify actual helper, Host and Relate path",
+        "status": "planned",
+        "detail": "Controlled real processes for two prompt IDs/stops, reopen, scope/tamper/missing-pair/retry/cancellation protections. Installed-native acceptance remains unrun."
       },
       {
         "id": "review",
-        "title": "Complete independent correctness and design review",
-        "status": "done",
-        "detail": "Both independent source/readiness and final native-evidence reviews accept the bounded increment with no required findings."
+        "title": "Review final behavior and evidence",
+        "status": "planned",
+        "detail": "Independent correctness/design reviews together on final source and affected checks."
       },
       {
         "id": "publish",
-        "title": "Integrate, record and publish the bounded change",
-        "status": "done",
-        "detail": "Reviewed code backed up on development branch; source29d4b7c/integratione2a8cf1. Native acceptance and private evidence recorded; main stays last fully qualifiedb08d77f.3.39GiB cleaned."
+        "title": "Integrate and preserve the reviewed increment",
+        "status": "planned",
+        "detail": "Update current tracker, preserve actual failure/evidence/privacy, back up reviewed source, clean generated outputs."
       }
     ],
     "evidence": [
       {
         "label": "Previous owned-file package",
-        "value": "ACCEPTED · 8/8 · 3511 tests · 12 stages",
-        "detail": "Publishedmainb08d77f; acceptednative06/07/fullclean08, bothreviews, verifiedarchives and~7GiBcleanup. This completedpackage isnotreset."
+        "value": "ACCEPTED · 8/8 · 06/07/08 closed",
+        "detail": "3511 clean Windows tests, all12 stages and both reviews; mainb08d77f remains last full qualification."
       },
       {
-        "label": "Current Host tool admission",
-        "value": "GREEN · 84 affected Host checks",
-        "detail": "16newcases inclchild/privilegedreturn/invalidprojection/failedend guards plusalloldhandover/filecases. OwnerOnlyRawOnly/defaultoff, recipientstillwithoutPOSTauthority."
+        "label": "Previous native tool recording",
+        "value": "ACCEPTED · 5 calls /5 results /10 reopened receipts",
+        "detail": "M25 and both final reviews accepted, affected120/84/25 passed; published51b6c5f. Not reset."
       },
       {
-        "label": "Current recorder behavior",
-        "value": "ACCEPTED · 5 native calls /5 results /10 reopened receipts",
-        "detail": "Actual installed Windows CLI, private raw journal, RawOnly Host receipts and file protections verified. Both final reviews accepted; authored setup, upstream model/billing unreported."
+        "label": "Current hook contract",
+        "value": "ACCEPTED CONTRACT · 399 component checks",
+        "detail": "12new cases plus387old Contracts pass. Both reviews accept separate raw Hook grammar; production recording remains unimplemented."
       },
       {
-        "label": "Whole C9 and release",
-        "value": "Active · overall76/91 · remaining breadth explicit",
-        "detail": "Whole C9, turns/root attachment/Git/arrival/harness/fidelity/UI/human/platform/release remain open. Shared provider estimate4.99/5; actual bill unknown. No further paid run reserved."
+        "label": "Whole C9 / release",
+        "value": "Active · overall76/91",
+        "detail": "Full turns/text, attachment, Git, arrival, harness, fidelity, UI/human/platform/release remain open. Shared estimate4.99/5; actualbillunknown; no paid run selected."
       }
     ],
     "links": [
       {
-        "label": "Current residual C9 audit",
+        "label": "Current root-hook brief",
+        "href": "tracks/C-root-hook-observations.md"
+      },
+      {
+        "label": "Current root-hook checks/reviews",
+        "href": "reviews/2026-11-29-c9-root-hook-recording.md"
+      },
+      {
+        "label": "Accepted native tool recording / residual audit",
         "href": "reviews/2026-11-29-c9-residual-maturity.md"
       },
       {
-        "label": "Selected tool-recording brief",
-        "href": "tracks/C-handoff-tool-observations.md"
-      },
-      {
-        "label": "Accepted full Windows qualification08",
+        "label": "Accepted owned-file Windows qualification",
         "href": "reviews/2026-11-29-c9-owned-file-windows-qualification.md"
-      },
-      {
-        "label": "Production07 implementation and reviews",
-        "href": "reviews/2026-11-29-c9-native-production.md"
-      },
-      {
-        "label": "Production07 scope",
-        "href": "tracks/C-native-production-files.md"
-      },
-      {
-        "label": "Native06 acceptance",
-        "href": "reviews/2026-11-29-c9-native-schema-accepted.md"
-      },
-      {
-        "label": "Real idle regression and accepted bounded fix",
-        "href": "reviews/2026-11-29-relate-idle-liveness.md"
-      },
-      {
-        "label": "Proposed JSON task framing experiment",
-        "href": "tracks/C-task-id-json-framing.md"
-      },
-      {
-        "label": "Fresh capped native observation M15",
-        "href": "reviews/2026-11-29-c9-cost-capped-native-observation.md"
-      },
-      {
-        "label": "Current spending approval and verification",
-        "href": "reviews/2026-11-29-native-spend-approval.md"
-      },
-      {
-        "label": "Bounded spending guard and allowance rule",
-        "href": "tracks/C-native-validation-spend-guard.md"
-      },
-      {
-        "label": "Proposed bounded native observation",
-        "href": "tracks/C-private-field-native-observation.md"
-      },
-      {
-        "label": "Bounded mismatch diagnostic contract",
-        "href": "tracks/C-private-rejected-input-diagnostic.md"
-      },
-      {
-        "label": "Release issue and bounded repair",
-        "href": "reviews/2026-11-28-c9-release-handshake.md"
-      },
-      {
-        "label": "Accepted streaming diagnostic policy and limits",
-        "href": "reviews/2026-11-28-c9-streaming-schema-boundary.md"
-      },
-      {
-        "label": "Current resumed state and next gate",
-        "href": "reviews/2026-11-28-c9-resume.md"
-      },
-      {
-        "label": "Verified remote development checkpoint",
-        "href": "reviews/2026-11-26-c9-schema-diagnostic.md"
-      },
-      {
-        "label": "Active native schema diagnostic scope",
-        "href": "reviews/2026-11-28-c9-resume.md"
-      },
-      {
-        "label": "Accepted recorder component and confirmed causes",
-        "href": "reviews/2026-11-26-c9-file-versions-component.md"
-      },
-      {
-        "label": "Resumed package and current results",
-        "href": "reviews/2026-11-28-c9-resume.md"
-      },
-      {
-        "label": "Concrete file-version acceptance brief",
-        "href": "tracks/C-owned-file-versions.md"
-      },
-      {
-        "label": "Scope findings and dispositions",
-        "href": "reviews/2026-11-26-c9-file-version-scope.md"
-      },
-      {
-        "label": "Accepted Windows qualification",
-        "href": "reviews/2026-11-26-c9-latency-windows-qualification.md"
-      },
-      {
-        "label": "Recorder maturity and whole-track obligations",
-        "href": "reviews/2026-11-25-c9-maturity.md"
-      },
-      {
-        "label": "Native joint acceptance manual",
-        "href": "acceptance/index.html"
-      },
-      {
-        "label": "Requested native UI rereview and capture blocker",
-        "href": "reviews/2026-11-26-native-ui-rereview.md"
       }
-    ],
-    "countLabel": "Tool-recording increment steps"
+    ]
   }
 }

@@ -5,7 +5,7 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: owned-file and tool-recording increments accepted
+## Current state: root-hook recording selected; earlier increments accepted
 
 Owned-file06/07/08 are complete: package8/8, publishedmainb08d77f, clean Windows3511/all12 stages,
 both reviews and preserved archives. The board advanced to the next C9 increment; the old package
@@ -25,7 +25,7 @@ is retained with metadata-only reports. Exact native runtime133 files were archi
 38 inactive generated directories cleaned,3.39GiB recovered, D free7.31GiB. Original checkout/local
 changes/failed runs/reference repositories remain preserved. No GUI action or new paid run is active.
 
-Next: select the smallest remaining C9 requirement from the residual audit in dependency order.
+Next selected package: actual root-hook notifications in ordinary handovers. Focused contract baseline12 (8controls/4gaps) now passes80 including68existingCLI cases,0warnings/errors/failures/skips. Both independent contract reviews accepted b796800 with no required findings; complete Contracts399/399 passes. Host and recorder production RED are active before implementation. No paid run is selected. See [root-hook work and exit](reviews/2026-11-29-c9-root-hook-recording.md).
 Explicit turns/general root attachment, Git proof, genuine occurrence-to-store latency, broader
 harnesses and Unicode fidelity remain open alongside UI/human/current-other-platform/release gates.
 Shared provider estimate4.99/5, actual costs unknown; no further paid attempt reserved. Goal ACTIVE.
