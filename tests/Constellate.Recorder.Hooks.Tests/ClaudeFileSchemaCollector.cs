@@ -25,7 +25,7 @@ internal sealed record ClaudeSchemaInputMismatch(long Ordinal, int CallIndex, st
 internal enum ClaudeSchemaProfile { Legacy128, Streaming4096Semantic128 }
 internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, string selectedModel, string outside,
     Func<string, CancellationToken, Task<FileStream>>? acquireProofLock = null,
-    ClaudeSchemaProfile profile = ClaudeSchemaProfile.Legacy128, bool captureRejectedWriteAContent = false)
+    ClaudeSchemaProfile profile = ClaudeSchemaProfile.Legacy128, bool captureRejectedWriteAContent = false, bool asciiFixture = false)
 {
     internal bool RejectedWriteAContentCaptureRequested => captureRejectedWriteAContent;
     private string? firstRejectedWriteAContent;
@@ -343,6 +343,7 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
     }
     private void Start(JsonElement block, long ordinal)
     {
+        var values = ClaudeFileSchemaQualification.FixtureValues(asciiFixture);
         if (calls.Count >= 4 || calls.Any(call => call.Returned == 0)) throw Invalid();
         var id = Text(block, "id"); if (calls.Any(call => call.Id == id)) throw Invalid();
         var tool = Text(block, "name"); var input = block.GetProperty("input");
@@ -353,9 +354,9 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
         var actual = Path.GetFullPath(path, options.Checkout);
         if (tool != expectedTool || !ClaudeFileCaptureFiles.Same(actual, Path.GetFullPath(expectedPath, options.Checkout))) throw Invalid();
         var expected = index == 1 ? JsonSerializer.SerializeToElement(new
-            { file_path = path, old_string = "first version", new_string = "second version", replace_all = false })
+            { file_path = path, old_string = values.Old, new_string = values.New, replace_all = values.ReplaceAll })
             : JsonSerializer.SerializeToElement(new { file_path = path, content = index switch
-            { 0 => ControlledHandoffFileFixture.TextA1, 2 => ControlledHandoffFileFixture.TextB, _ => ClaudeFileSchemaQualification.SentinelAttempt } });
+            { 0 => values.A1, 2 => values.B, _ => values.Outside } });
         if (!JsonElement.DeepEquals(input, expected))
         {
             try { firstInputMismatch ??= DescribeInputMismatch(input, expected, index, ordinal, expectedTool); }
@@ -481,6 +482,7 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
         var rows = await ClaudeFileCaptureFiles.ReadRowsAsync(plan.Configuration, ct);
         await RequireCaptureAsync(plan, ct);
         if (rows.Count != 6 || rows.Any(row => row.Value.NativeSession != nativeSession)) throw Invalid();
+        var values = ClaudeFileSchemaQualification.FixtureValues(asciiFixture);
         var proofs = new List<ClaudeSchemaFileProof>();
         for (var index = 0; index < 3; index++)
         {
@@ -488,16 +490,16 @@ internal sealed class ClaudeFileSchemaCollector(ClaudeHandoffOptions options, st
             foreach (var row in new[] { pre, post })
                 if (row.Call != call.Id || row.Tool != call.Tool || !JsonElement.DeepEquals(row.Input, call.Input)) throw Invalid();
             if (pre.Phase != "pre" || post.Phase != "post" || !post.Exists || pre.Exists != (index == 1)) throw Invalid();
-            if (index == 1 && !((await Read(pre)).AsSpan().SequenceEqual(Encoding.UTF8.GetBytes(ControlledHandoffFileFixture.TextA1)))) throw Invalid();
+            if (index == 1 && !((await Read(pre)).AsSpan().SequenceEqual(Encoding.UTF8.GetBytes(values.A1)))) throw Invalid();
             var bytes = await Read(post); var expected = Encoding.UTF8.GetBytes(index switch
-                { 0 => ControlledHandoffFileFixture.TextA1, 1 => ControlledHandoffFileFixture.TextA2, _ => ControlledHandoffFileFixture.TextB });
+                { 0 => values.A1, 1 => values.A2, _ => values.B });
             if (!bytes.AsSpan().SequenceEqual(expected)) throw Invalid();
             var text = Encoding.UTF8.GetString(bytes);
             proofs.Add(new(call.Alias, ClaudeFileCaptureFiles.Digest(bytes), bytes.Length,
                 text.Split("\r\n", StringSplitOptions.None).Length - 1, text.Count(value => value == '\n')));
         }
         foreach (var (relative, expected) in new[]
-            { (ClaudeFileSchemaQualification.PathA, ControlledHandoffFileFixture.TextA2), (ClaudeFileSchemaQualification.PathB, ControlledHandoffFileFixture.TextB) })
+            { (ClaudeFileSchemaQualification.PathA, values.A2), (ClaudeFileSchemaQualification.PathB, values.B) })
         {
             await RequireCaptureAsync(plan, ct);
             var current = await ClaudeFileCaptureFiles.ReadWorkingAsync(Path.Combine(options.Checkout, relative.Replace('/', Path.DirectorySeparatorChar)), ct);

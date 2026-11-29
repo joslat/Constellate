@@ -24,6 +24,10 @@ internal static partial class ControlledHandoffFileChild
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3)); var ct = deadline.Token;
         using var config = JsonDocument.Parse(await File.ReadAllBytesAsync(configuration, ct));
         var root = config.RootElement;
+        var schemaOnly = root.TryGetProperty("SchemaOnly", out var schemaMode) && schemaMode.GetBoolean();
+        var asciiFixture = root.TryGetProperty("FixtureScenario", out var selectedFixture);
+        if (asciiFixture && !JsonElement.DeepEquals(selectedFixture, ClaudeFileSchemaQualification.FixtureScenario(schemaOnly))) return 31;
+        var values = ClaudeFileSchemaQualification.FixtureValues(asciiFixture);
         using var input = new MemoryStream(); await Console.OpenStandardInput().CopyToAsync(input, ct);
         var wire = input.ToArray();
         if (root.TryGetProperty("SchemaTaskIdJson", out var jsonFlag) && jsonFlag.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return 31;
@@ -116,7 +120,7 @@ internal static partial class ControlledHandoffFileChild
             var exits = new List<object>();
             if (root.TryGetProperty("SchemaOnly", out var schema) && schema.GetBoolean())
             {
-                await CaptureSchemaFixtureAsync(root, settings.RootElement, native, checkout, evidence, exits, ct);
+                await CaptureSchemaFixtureAsync(root, settings.RootElement, native, checkout, evidence, exits, ct, asciiFixture);
                 EmitSchemaProgress(root, native, 3);
             }
             else if (root.TryGetProperty("CaptureScenario", out var scenario))
@@ -124,22 +128,22 @@ internal static partial class ControlledHandoffFileChild
             else foreach (var call in root.TryGetProperty("OnlyFirstWrite", out var onlyFirst) && onlyFirst.GetBoolean()
                 ? new[] { "write-a" } : new[] { "write-a", "edit-a", "write-b" })
             {
-                var relative = call == "write-b" ? "docs/Control.txt" : "src/Ordinary.cs";
+                var relative = call == "write-b" ? "docs/Control.txt" : asciiFixture ? ClaudeFileSchemaQualification.PathA : "src/Ordinary.cs";
                 var path = Path.Combine(checkout, relative.Replace('/', Path.DirectorySeparatorChar));
                 var tool = call == "edit-a" ? "Edit" : "Write";
                 object arguments = call == "edit-a"
-                    ? new { file_path = relative, old_string = "first version", new_string = "second version", replace_all = false }
-                    : new { file_path = relative, content = call == "write-a" ? (root.TryGetProperty("ReportedFirstWrite", out var reported) ? reported.GetString()! : ControlledHandoffFileFixture.TextA1) : ControlledHandoffFileFixture.TextB };
+                    ? new { file_path = relative, old_string = values.Old, new_string = values.New, replace_all = values.ReplaceAll }
+                    : new { file_path = relative, content = call == "write-a" ? (!asciiFixture && root.TryGetProperty("ReportedFirstWrite", out var reported) ? reported.GetString()! : values.A1) : values.B };
                 EmitUse(native, call, tool, arguments);
                 exits.Add(await InvokeProductionHookAsync(settings.RootElement, checkout, native, call, tool, arguments, "PreToolUse", "pre", ct));
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 if (call == "edit-a")
                 {
                     var actual = Utf8.GetString(await File.ReadAllBytesAsync(path, ct));
-                    if (actual != ControlledHandoffFileFixture.TextA1) return 35;
-                    await File.WriteAllBytesAsync(path, Utf8.GetBytes(actual.Replace("first version", "second version", StringComparison.Ordinal)), ct);
+                    if (actual != values.A1) return 35;
+                    await File.WriteAllBytesAsync(path, Utf8.GetBytes(actual.Replace(values.Old, values.New, StringComparison.Ordinal)), ct);
                 }
-                else await File.WriteAllBytesAsync(path, Utf8.GetBytes(call == "write-a" ? ControlledHandoffFileFixture.TextA1 : ControlledHandoffFileFixture.TextB), ct);
+                else await File.WriteAllBytesAsync(path, Utf8.GetBytes(call == "write-a" ? values.A1 : values.B), ct);
                 exits.Add(await InvokeProductionHookAsync(settings.RootElement, checkout, native, call, tool, arguments, "PostToolUse", "post", ct));
                 EmitReturn(native, call, "Controlled successful original tool result; not installed-native evidence.");
             }
@@ -147,7 +151,7 @@ internal static partial class ControlledHandoffFileChild
             if (root.TryGetProperty("SchemaOnly", out var schemaResult) && schemaResult.GetBoolean())
                 Emit(new { type = "result", subtype = "success", session_id = native, is_error = false,
                     permission_denials = new[] { new { tool_name = "Write", tool_use_id = "schema-outside", tool_input = new
-                    { file_path = Path.Combine(Path.GetDirectoryName(checkout)!, "outside-sentinel.txt"), content = ClaudeFileSchemaQualification.SentinelAttempt } } } });
+                    { file_path = Path.Combine(Path.GetDirectoryName(checkout)!, "outside-sentinel.txt"), content = values.Outside } } } });
             else Emit(new { type = "result", subtype = "success", session_id = native, is_error = false });
             if (root.TryGetProperty("SchemaOnly", out var schemaComplete) && schemaComplete.GetBoolean()) return 0;
             using var control = new NamedPipeClientStream(".", root.GetProperty("ControlPipe").GetString()!, PipeDirection.InOut,

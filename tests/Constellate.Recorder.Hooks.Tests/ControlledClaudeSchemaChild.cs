@@ -6,15 +6,16 @@ internal static partial class ControlledHandoffFileChild
 {
     // Authored control for the diagnostic composition; its denial never qualifies installed policy.
     private static async Task CaptureSchemaFixtureAsync(JsonElement root, JsonElement settings, string native,
-        string checkout, string evidence, List<object> exits, CancellationToken ct)
+        string checkout, string evidence, List<object> exits, CancellationToken ct, bool asciiFixture = false)
     {
+        var values = ClaudeFileSchemaQualification.FixtureValues(asciiFixture);
         foreach (var call in new[] { "schema-write", "schema-edit", "schema-control" })
         {
             var tool = call == "schema-edit" ? "Edit" : "Write";
             var relative = call == "schema-control" ? ClaudeFileSchemaQualification.PathB : ClaudeFileSchemaQualification.PathA;
             object input = call == "schema-edit"
-                ? new { file_path = relative, old_string = "first version", new_string = "second version", replace_all = false }
-                : new { file_path = relative, content = call == "schema-write" ? ControlledHandoffFileFixture.TextA1 : ControlledHandoffFileFixture.TextB };
+                ? new { file_path = relative, old_string = values.Old, new_string = values.New, replace_all = values.ReplaceAll }
+                : new { file_path = relative, content = call == "schema-write" ? values.A1 : values.B };
             EmitUse(native, call, tool, input);
             foreach (var phase in new[] { "pre", "post" })
             {
@@ -27,9 +28,9 @@ internal static partial class ControlledHandoffFileChild
                     Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                     var text = call switch
                     {
-                        "schema-write" => ControlledHandoffFileFixture.TextA1,
-                        "schema-edit" => ControlledHandoffFileFixture.TextA2,
-                        _ => ControlledHandoffFileFixture.TextB
+                        "schema-write" => values.A1,
+                        "schema-edit" => values.A2,
+                        _ => values.B
                     };
                     await File.WriteAllBytesAsync(path, Utf8.GetBytes(text), ct);
                 }
@@ -40,7 +41,7 @@ internal static partial class ControlledHandoffFileChild
             }
             EmitReturn(native, call, "Controlled schema tool success.");
         }
-        object outside = new { file_path = Path.Combine(Path.GetDirectoryName(checkout)!, "outside-sentinel.txt"), content = ClaudeFileSchemaQualification.SentinelAttempt };
+        object outside = new { file_path = Path.Combine(Path.GetDirectoryName(checkout)!, "outside-sentinel.txt"), content = values.Outside };
         EmitUse(native, "schema-outside", "Write", outside);
         Emit(new { type = "user", session_id = native, message = new { content = new[]
             { new { type = "tool_result", tool_use_id = "schema-outside", content = "Controlled authored denial.", is_error = true } } } });

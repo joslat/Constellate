@@ -26,6 +26,7 @@ internal sealed class ControlledHandoffFileFixture : IAsyncDisposable
     private readonly RelateProcess process;
     private readonly MindHost host;
     private bool dataClosed;
+    private readonly bool asciiFixture;
     internal RelateMindStore Store { get; }
     internal HandoffService Service => host.Handoffs!;
     internal HandoffAttempt Attempt { get; private set; } = null!;
@@ -39,22 +40,23 @@ internal sealed class ControlledHandoffFileFixture : IAsyncDisposable
     internal Func<Task>? AfterSchemaCleanup { get; set; }
     internal string ControlPipe => "constellate-file-red-" + Id;
 
-    private ControlledHandoffFileFixture(string root, RelateProcess process, RelateMindStore store, MindHost host, string token)
+    private ControlledHandoffFileFixture(string root, RelateProcess process, RelateMindStore store, MindHost host, string token, bool asciiFixture = false)
     {
-        Root = root; this.process = process; Store = store; this.host = host;
+        Root = root; this.process = process; Store = store; this.host = host; this.asciiFixture = asciiFixture;
         Binding = new(new(host.Address, "mcp"), Workspace, Recipient, "file-recipient-owner", token);
     }
 
-    internal static Task<ControlledHandoffFileFixture> CreateAsync(CancellationToken ct, ITestOutputHelper output) =>
-        CreateCoreAsync(ct, output, null, null);
+    internal static Task<ControlledHandoffFileFixture> CreateAsync(CancellationToken ct, ITestOutputHelper output, bool asciiFixture = false) =>
+        CreateCoreAsync(ct, output, null, null, asciiFixture: asciiFixture);
     internal static Task<ControlledHandoffFileFixture> CreateSchemaAsync(string root, string model, CancellationToken ct, ITestOutputHelper output,
-        bool streamingProgress = false) => CreateCoreAsync(ct, output, root, model, streamingProgress);
+        bool streamingProgress = false, bool asciiFixture = false) => CreateCoreAsync(ct, output, root, model, streamingProgress, asciiFixture);
     private static async Task<ControlledHandoffFileFixture> CreateCoreAsync(CancellationToken ct, ITestOutputHelper output, string? schemaRoot, string? schemaModel,
-        bool streamingProgress = false)
+        bool streamingProgress = false, bool asciiFixture = false)
     {
         var root = schemaRoot ?? Path.Combine(Path.GetTempPath(), "owned-file-versions", Guid.NewGuid().ToString("N"));
         if (schemaRoot is not null && (!Path.IsPathFullyQualified(root) || Path.Exists(root))) throw new InvalidDataException("schema_root_not_fresh");
-        var goal = schemaRoot is null ? Goal : ClaudeFileSchemaQualification.TaskInstructions(root);
+        var goal = asciiFixture ? ClaudeFileSchemaQualification.TaskInstructions(root, true, schemaRoot is not null)
+            : schemaRoot is null ? Goal : ClaudeFileSchemaQualification.TaskInstructions(root);
         Directory.CreateDirectory(Path.GetDirectoryName(root)!); ClaudeSubagentHookFiles.CreateDirectory(root);
         output.WriteLine(JsonSerializer.Serialize(new { Fixture = "owned-file-versions-red", FixtureId = Path.GetFileName(root), Stage = "owned-root-created" }));
         var checkout = Path.Combine(root, "checkout"); Directory.CreateDirectory(checkout);
@@ -100,7 +102,7 @@ internal sealed class ControlledHandoffFileFixture : IAsyncDisposable
             var taskRules = await store.ListDecisionsAsync(TaskId, ct);
             if (taskRules.Count != 1 || taskRules[0].Key != RuleKey)
                 throw new InvalidDataException("fixture:actual-task-rule-prerequisite-unconfirmed");
-            var fixture = new ControlledHandoffFileFixture(root, process, store, host, recipientToken);
+            var fixture = new ControlledHandoffFileFixture(root, process, store, host, recipientToken, asciiFixture);
             fixture.Attempt = await fixture.Service.CaptureAsync("file-donor", "Controlled Write, Edit and other-file observation.", ct: ct);
             await fixture.Service.AuthorizeAsync(fixture.Attempt, ct);
             await fixture.Service.AdmitLaunchAsync(fixture.Attempt, ct);
@@ -109,7 +111,12 @@ internal sealed class ControlledHandoffFileFixture : IAsyncDisposable
                 fixture.Id, fixture.Checkout, fixture.WitnessRoot, fixture.ControlPipe, Task = TaskId,
                 NativeSession = NativeSessionPrefix + fixture.Id, SchemaOnly = schemaRoot is not null, SchemaModel = schemaModel
             }), ct);
-            if (streamingProgress)
+            if (asciiFixture)
+            {
+                var config = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllBytesAsync(fixture.Configuration, ct))!;
+                config["FixtureScenario"] = JsonSerializer.SerializeToNode(ClaudeFileSchemaQualification.FixtureScenario(schemaRoot is not null));
+                await File.WriteAllTextAsync(fixture.Configuration, config.ToJsonString(), ct);
+            }            if (streamingProgress)
             {
                 if (schemaRoot is null) throw new InvalidDataException("streaming_fixture_requires_schema");
                 var config = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllTextAsync(fixture.Configuration, ct))!;
@@ -168,7 +175,8 @@ internal sealed class ControlledHandoffFileFixture : IAsyncDisposable
         await using var gate = await ClaudeFileCaptureFiles.LockAsync(configuration.Directory, ct);
         var rows = await ClaudeFileCaptureFiles.ReadRowsAsync(configuration, ct);
         if (rows.Count != 6 || rows.Any(row => !row.Value.EnvironmentCleared)) throw new InvalidDataException("fixture:production-boundary-coverage");
-        foreach (var (call, expected) in new[] { ("write-a", TextA1), ("edit-a", TextA2), ("write-b", TextB) })
+        var values = ClaudeFileSchemaQualification.FixtureValues(asciiFixture);
+        foreach (var (call, expected) in new[] { ("write-a", values.A1), ("edit-a", values.A2), ("write-b", values.B) })
         {
             var post = rows.Single(row => row.Value.Call == call && row.Value.Phase == "post").Value;
             var actual = await ClaudeFileCaptureFiles.ReadPrivateAsync(Path.Combine(configuration.Directory, "boundaries", post.Snapshot!), 1_048_576, ct);
