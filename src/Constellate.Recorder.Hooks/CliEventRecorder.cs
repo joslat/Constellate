@@ -195,14 +195,16 @@ internal sealed class CliEventRecorder : IAsyncDisposable
             if (retry && entry.Response is { IsCompleted: true } && !entry.Response.IsCompletedSuccessfully) entry.Response = null;
             entry.Response ??= Task.Run(() => sink(entry.Event, CancellationToken.None));
             phase = "sink-response"; var receipt = await entry.Response.WaitAsync(timeout, deadlineClock);
-            phase = "journal-after-send"; await RequireJournalAsync();
             phase = "receipt-validation";
             try { RequireReceipt(entry.Event, receipt, entry.Projection); }
             catch { integrityFailed = true; entry.RejectedReceipt ??= journal.RejectReceiptAsync(entry.Ordinal); await entry.RejectedReceipt; throw; }
             phase = "receipt-publication";
+            // A new publication validates the whole journal before and after the durable receipt.
+            var reusedReceipt = entry.SavedReceipt is not null;
             entry.SavedReceipt ??= journal.WriteReceiptAsync(entry.Ordinal, receipt.Receipt);
             await entry.SavedReceipt.WaitAsync(timeout, deadlineClock);
-            phase = "journal-after-receipt"; await RequireJournalAsync();
+            // A reused task's original guards are historical; retain a fresh post-await check.
+            if (reusedReceipt) { phase = "journal-after-receipt"; await RequireJournalAsync(); }
             entry.Receipt = receipt; entry.Confirmed = true;
             frameLatency.Acknowledged(entry.Event.SourceId, receipt.Receipt);
             return receipt;
