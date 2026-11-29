@@ -5,47 +5,49 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current state: bounded idle-read fix accepted and integrated; native check next
+## Current state: M17 failure preserved and reviewed; bounded ASCII wiring work next
 
-The user expressly permits reasonable estimates within the shared5 USD allowance; exact billing
-is not a prerequisite. M15 is conservatively estimated at2 USD; actual charge is not reported.
-M16 never invoked inference and settles0 planning spend. Ledger10FC43EA confirms3 USD available.
-Root reserved2 USD for fresh M17 in ledger92237A4, giving aggregate estimate4 and1 USD uncommitted headroom. Actual M17 has not started.
+Budget consent is resolved. The user explicitly permits estimates for useful runs within shared
+US$5; no invoice is needed. M15 is conservatively estimated at$2, M16 positively never invoked
+inference ($0), and closed M17 is conservatively estimated at$2. Total planning$4; $1 available.
+Actual provider charges remain unknown. Settlement ledger7AFDB4B9 preserves owner-only ACLs and
+original reservation92237A4. M17 is closed and will not be retried.
 
-M16 is CLOSED and will not be retried. Grant was consumed, then request-ledger reread failed
-before Released=true, collector creation or native start. Original46138/qualifier62736 wait and
-both drains completed. One reviewed allowance ACL correction let I2 inspection pass. Exact M16
-driver cause and fixture cleanup remain unconfirmed; failure proof36E695D0 and both reviews stand.
+The bounded Store idle fix is accepted and published. Genuine production RED93122 failed its
+first late read after360007ms; unchanged lab GREEN75161 passed after360016ms with an identical
+nonempty page. Store325 and Hooks702 passed; both final reviews accepted. Sourcee5bbdee and
+integration9f0dcd6 have504 exact tested inputs. Published records8dd31e9 and scope6863941 are
+remote-verified. This fixes the reproduced idle-reuse regression; M16's exact cause stays unknown.
 
-A separate free comparison12022 found default pooled idle read failing while the same server
-stayed alive; liveness0, lifetime4min and fresh-default reads passed. Root then shipped a real
-production-owner/store regression with one explicitly authored fixture event. Baseline93122
-failed its FIRST late read after360007ms (ServiceUnavailable19ms); candidate75161 passed after
-360016ms with the identical complete page (37ms). Same lab, no intervening query/reopen/retry.
-Only Store DLL/PDB differ. Production disposal and outer original wait/reads completed; private
-Relate-owner wait/drains are not reported by its public API. No harness model was called.
+Fresh M17 original20660/qualifier59916 passed actual non-elevated NoProfile Windows Git/symlink/
+durable prerequisites and manifest inspection. One closed/hashed grant was published; Root did
+not observe grant/model-root files until original wait and both drains completed. The actual
+native response reported matching GLM-5.3. Earlier TaskMismatch did not recur, with no causal JSON
+framing claim. First Write ordinal81 had the right path but wrong decoded content. Retained81:
+72telemetry+9semantic attempts/8admitted. Whole stream/tail remain unvalidated/not reported.
+Zero admitted calls/hooks/domain events does not establish zero physical activity. Native child,
+pipes, bridge and cleanup are positive; fixture cleanup is unconfirmed. No gate advances.
 
-The fix adds only WithConnectionLivenessCheckTimeout(TimeSpan.Zero), retaining1s connection
-timeout. It adds a connection-validation round trip; no application query replay/retry, auth,
-permission, recovery, lease, composer or canonical-input protections change. The standalone6min
-lab stays outside ordinary solution/xUnit, preserving the normal5min hang observer.
+The frozen 14-key private analyzer after terminal found stable/agreed33UTF16 units/34UTF8 bytes,
+one LF/no CR/NUL, categoryother/plain/no-known relation. It does not establish a newline-only
+fault or upstream cause. No raw value/hash/transcript was exported. Root verified101native/
+504fullsource,133outputs,21copies,25receipts,five frozen records and grant. Proof69BBADAE and
+safeanalysisF19DD6C6; both final failure reviews accepted (F71E48B0). Source-only inspection found
+no internal trimming/normalization or second content decoding on the relevant path.
 
-Full Store325/325 and Hooks702/702 passed, no failures/skips. Root7F992A6B verified stable504
-source inputs,130/133 outputs, the exact GREEN StoreDLL in both suites, normal4-thread profiles
-and original process/read closure. Recorded-story test also passed. Both final independent
-correctness/design reviews accept with no required findings (421B2F5E). README publication only
-removed a stale authoring sentence; runtime source/project remained identical to the runs.
+The design reviewer recommends an explicit default-off tiny ASCII wiring fixture, not another
+unchanged model retry or diagnostic expansion. Keep original Unicode/CRLF failures open. The
+new scenario must preserve exact equality and every4call/6hook/3proof/denial/EOF/closure/authority
+invariant, then real production07 remains separate. Next: fresh isolated Track C tests-first
+package, affected/full checks and two final reviews before any useful paid decision within$1.
 
-Sourcee5bbdee is clean; integrated9f0dcd6 has all504 tested inputs and4 package files exactly
-physically equal. Five pending docs were backed up and preserved. Published checkpoint8dd31e9 is directly remote-verified. Next: verify fresh native definitions, then prepare one observation on this accepted source within the estimate allowance. M16
-stays closed. Native schema06, production07 and clean qualification08 remain actual gates.
+Originalmainba6d225, local changes and all failed qualifications/runs remain preserved. C9 stays
+5/8 and overall76/91. No new qualification.json, UI/screenshots, human, macOS or release acceptance.
+Build work is active at the user's direction; last saved controllerblocked is bookkeeping only.
 
-Originalmainba6d225, local changes, failed qualifications and prior runs remain preserved.
-C9 stays5/8 and overall76/91. No new qualification.json, human/UI, macOS or release acceptance.
-Build work is active by user direction; saved controller last reports blocked and has no resume
-API. That bookkeeping state does not stop authorized work here.
-
-[Confirmed observation, bounded change, verification and limits](reviews/2026-11-29-relate-idle-liveness.md).
+[Accepted Store fix](reviews/2026-11-29-relate-idle-liveness.md) ·
+[M17 failed evidence](reviews/2026-11-29-c9-m17.md) ·
+[Bounded ASCII scenario](tracks/C-native-ascii-wiring.md)
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 
 Goal ACTIVE. Reviewed source f1bae72 is clean; integrated code 84e1940 is published.

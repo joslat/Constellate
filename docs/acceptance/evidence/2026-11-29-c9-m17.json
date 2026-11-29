@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "scenario": "C9 M17 installed native JSON task transport",
+  "source": "e5bbdeeca9cbd604843f17352824ab9690ab5898",
+  "fixtureSetup": "authored",
+  "realNativeHarness": true,
+  "provider": "Bitdeer",
+  "reportedModel": "zai-org/GLM-5.3",
+  "reportedModelMatched": true,
+  "nativeWindows": true,
+  "nonElevated": true,
+  "noProfile": true,
+  "prerequisites": {
+    "gitInit": "passed",
+    "symlinkCreateReadDelete": "passed",
+    "durableCreateFlushRead": "passed"
+  },
+  "manifest": "CACAD7F8B154E5DBE249716C5E57A65F64979D51769F5BB348F7D11028A1D2F1",
+  "original": {
+    "session": 20660,
+    "qualifierPid": 59916,
+    "birthUtc": "2026-11-29T09:47:42.8380361Z",
+    "exit": 1,
+    "waitAndBothDrainsComplete": true
+  },
+  "outcome": "InvalidProtocol",
+  "firstRefusal": {
+    "ordinal": 81,
+    "tool": "Write",
+    "pathMatched": true,
+    "contentMatched": false,
+    "decodedUtf16Units": 33,
+    "utf8Bytes": 34,
+    "loneLf": 1,
+    "crLf": 0,
+    "loneCr": 0
+  },
+  "stream": {
+    "retainedFrames": 81,
+    "validatedTelemetry": 72,
+    "semanticAttempted": 9,
+    "semanticAdmitted": 8,
+    "wholeValidated": false,
+    "tail": "not reported"
+  },
+  "ledger": {
+    "admittedFileCalls": 0,
+    "admittedHooks": 0,
+    "domainFileWritten": 0,
+    "zeroPhysicalIoEstablished": false
+  },
+  "cleanup": {
+    "nativeChild": true,
+    "pipes": true,
+    "bridge": true,
+    "native": true,
+    "sentinelUnchanged": true,
+    "fixture": "unconfirmed"
+  },
+  "safePrivateAnalysis": {
+    "exportKeys": 14,
+    "readStable": true,
+    "measurementAgreement": true,
+    "knownCategory": "other",
+    "syntax": "plain-or-unknown",
+    "inspectionCurrentness": "unconfirmed",
+    "rawExported": false
+  },
+  "cost": {
+    "m15EstimateUsd": 2,
+    "m16InferenceEstimateUsd": 0,
+    "m17EstimateUsd": 2,
+    "aggregateEstimateUsd": 4,
+    "availableEstimateUsd": 1,
+    "actualProviderChargeUsd": null
+  },
+  "ui": {
+    "observed": false,
+    "screenshots": []
+  },
+  "cause": "unconfirmed upstream of decoded native input",
+  "gate06Accepted": false,
+  "qualificationRun": false,
+  "rootProof": "69BBADAE96597AEDB63E5DB103600049E24529EF42A988415B6A3E844A14C21A"
+}
