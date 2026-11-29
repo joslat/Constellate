@@ -53,7 +53,12 @@ public sealed partial class LiveWorkspaceSession
         handoverSecret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         handoverRegistration = new(handoverSecret, "handover:" + Guid.NewGuid().ToString("N"),
             "session:" + Guid.NewGuid().ToString("N"), HarnessId.ClaudeCode, EventCapabilities.None, canUseTools: true);
-        return new(storage.Checkout, TaskId, ConfiguredTaskGoal, handoverRegistration.Owner, sources, SourceQuiescent);
+        return new(storage.Checkout, TaskId, ConfiguredTaskGoal, handoverRegistration.Owner, sources, SourceQuiescent)
+        {
+            AllowFileObservations = handoverFileTools,
+            AllowToolObservations = true,
+            AllowRootHookObservations = true
+        };
     }
 
     private bool SourceQuiescent(string source)
@@ -177,7 +182,15 @@ public sealed partial class LiveWorkspaceSession
                     (at, cancellation) => service.ObserveStartedAsync(handoverAttempt, at, cancellation),
                     (at, cancellation) => service.ObserveEndedAsync(handoverAttempt, at, cancellation),
                     cancellation => ReplaySession.ReadCanonicalAsync(store!, cancellation), service.ReadIssuedPacketAsync)
-                    { AllowFileTools = handoverFileTools };
+                {
+                    AllowFileTools = handoverFileTools,
+                    PersistRawOutput = true,
+                    FileObservations = handoverFileTools ? new(typeof(ClaudeHandoffRun).Assembly.Location,
+                        (observed, cancellation) => service.ObserveFileAsync(handoverAttempt, observed, cancellation)) : null,
+                    ToolObservations = (observed, cancellation) => service.ObserveToolAsync(handoverAttempt, observed, cancellation),
+                    RootHookObservations = new(typeof(ClaudeHandoffRun).Assembly.Location,
+                        (observed, cancellation) => service.ObserveRootHookAsync(handoverAttempt, observed, cancellation))
+                };
                 handoverRecipient = await handoverFactory(new(options, service, handoverAttempt, host.Address, binding, storage.Checkout, handoverSecret!), token).ConfigureAwait(false);
             }
             PublishGuard(token);
@@ -213,7 +226,7 @@ public sealed partial class LiveWorkspaceSession
             lock (sync)
             {
                 PublishGuard(token);
-                return handoverStatus = new("Confirmed", "Recipient context and current rule receipts confirmed. Task success and file capture are not reported.",
+                return handoverStatus = new("Confirmed", "Recipient context and current rule receipts confirmed. Task success is not reported.",
                     Confirmed: true, Attempt: handoverAttempt, Recipient: result);
             }
         }

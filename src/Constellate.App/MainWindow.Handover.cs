@@ -125,7 +125,7 @@ public sealed partial class MainWindow
             : owner.Harness != HarnessId.Copilot ? "No supported different-harness destination for this source."
             : "Unavailable · configure the separate Claude coding executable.");
         Text("Codex · task destination unavailable");
-        Text(owner.HandoverOffersFileTools ? "Offered scope: mind reads and selected-repository Read / Write / Edit. File capture and task success are not reported."
+        Text(owner.HandoverOffersFileTools ? "Offered scope: mind reads and selected-repository Read / Write / Edit. Verified file versions will be recorded; task success is not inferred."
             : "Offered scope: hand-over context and current rule reads only. File tools are disabled.");
         var now = DateTimeOffset.UtcNow;
         var sourceReading = CurrentAllowance(owner.Harness);
@@ -162,6 +162,14 @@ public sealed partial class MainWindow
         else Text(_handoverPreview?.Unavailable ?? "Git state not reported.");
         Text("Earlier checkpoint artifacts came from private role fixtures and are not copied into this repository or commit.");
         Text("Transcript pointer · not reported. Local stdout capture is not a vendor transcript.");
+        Text("This hand-over records tool activity and prompt/stop notices. Private raw logs may contain prompt and reply text; they stay in the local run folder.");
+        if (status.Recipient is { } recorded)
+        {
+            Text("Recorded observations · tool events " + (recorded.ToolObservations?.Count.ToString() ?? "not reported") +
+                " · root-hook notices " + (recorded.RootHookObservations?.Count.ToString() ?? "not reported"));
+            Text("Confirmed file versions · " + (recorded.Files?.Versions.Count.ToString() ?? "not reported") +
+                (recorded.Files is { CaptureUnavailable: true } ? " · capture incomplete" : "") + ". Git commit coverage · not reported.");
+        }
         var dirty = new CheckBox { Name = "HandoverAllowDirty", Content = "Explicitly allow these uncommitted changes for this action", IsChecked = _handoverDirty, IsEnabled = editable };
         dirty.IsCheckedChanged += (_, _) =>
         {

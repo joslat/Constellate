@@ -18,7 +18,7 @@ using Xunit;
 
 namespace Constellate.App.Tests;
 
-public sealed class HandoverTests
+public sealed partial class HandoverTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
     private const string ExactNote = "  Controlled receipt only: read the context and scoped rules. é 🌟\r\nKeep these exact spaces.  ";
@@ -255,6 +255,7 @@ public sealed class HandoverTests
             Assert.Contains(labels, value => value.Contains("Selected repository", StringComparison.Ordinal));
             Assert.Contains(labels, value => value.Contains("private role fixtures", StringComparison.Ordinal));
             Assert.Contains(labels, value => value.Contains("Configured destination", StringComparison.Ordinal));
+            Assert.Contains(labels, value => value.Contains("Private raw logs may contain prompt and reply text", StringComparison.Ordinal));
             var initialStatus = Find<TextBlock>(window, "HandoverOperationStatus").Text;
             AssertFixedActions(window);
             SaveFrame(window, "d7-controlled-real-host-preview.png");
@@ -376,7 +377,8 @@ public sealed class HandoverTests
             Func<HandoffService, HandoffAttempt, CancellationToken, Task<RecordedEvent>>? authorize = null, Action<Action>? dispatch = null,
             Func<HandoffService, HandoffAttempt, string, IReadOnlyList<HandoffPacket>, CancellationToken, Task<RecordedEvent>>? confirm = null,
             Func<Task>? beforeReturn = null,
-            Func<HandoffService, string, string, bool, CancellationToken, Task<HandoffAttempt>>? capture = null)
+            Func<HandoffService, string, string, bool, CancellationToken, Task<HandoffAttempt>>? capture = null,
+            bool fileTools = false, Func<HandoverRecipientInputs, CancellationToken, Task>? observeBeforeEnd = null)
         {
             var fixture = new Fixture();
             try
@@ -387,12 +389,12 @@ public sealed class HandoverTests
                     await SelectedWorkspaceTests.WriteMindAsync(fixture.Repo, "Exact controlled source rule."); await SelectedWorkspaceTests.GitAsync(fixture.Repo, "add", ".mind");
                     await SelectedWorkspaceTests.GitAsync(fixture.Repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "-m", "Controlled handover source");
                 }
-                var options = fixture.paths.Options with { WorkspacePath = selected ? fixture.Repo : null, HandoverClaudeExecutablePath = fixture.paths.Options.DotnetPath };
+                var options = fixture.paths.Options with { WorkspacePath = selected ? fixture.Repo : null, HandoverClaudeExecutablePath = fixture.paths.Options.DotnetPath, HandoverFileTools = fileTools };
                 fixture.Owner = await LiveWorkspaceSession.OpenAsync(options, dispatch ?? (action => action()), input => fixture.Coding = new(input), TestContext.Current.CancellationToken,
                     handoverFactory: async (input, _) =>
                     {
                         fixture.Preparations++; if (prepare is not null) await prepare(input);
-                        return fixture.Recipient = new(input) { BeforeReturn = beforeReturn };
+                        return fixture.Recipient = new(input) { BeforeReturn = beforeReturn, ObserveBeforeEnd = observeBeforeEnd };
                     }, handoverAuthorizer: authorize, handoverConfirmer: confirm, handoverCapture: capture);
                 await fixture.Owner.PreviewHandoverAsync(Ct);
                 return fixture;
@@ -422,6 +424,7 @@ public sealed class HandoverTests
         internal int Executions { get; private set; }
         internal int Closes { get; private set; }
         internal Func<Task>? BeforeReturn { get; init; }
+        internal Func<HandoverRecipientInputs, CancellationToken, Task>? ObserveBeforeEnd { get; init; }
         public async Task<ClaudeHandoffResult> ExecuteAsync(CancellationToken ct)
         {
             Executions++;
@@ -443,6 +446,7 @@ public sealed class HandoverTests
                 Assert.Equal(JsonSerializer.Serialize(packet, SceneEventJson.Options), JsonSerializer.Serialize(issued, SceneEventJson.Options));
                 reads.Add(new(key, "CONTROLLED-native-call-" + key, packet));
             }
+            if (ObserveBeforeEnd is { } observe) await observe(input, ct);
             await input.Service.ObserveEndedAsync(input.Attempt, DateTimeOffset.UtcNow, ct);
             if (BeforeReturn is { } before) await before();
             return new(true, new(StandardCliOutcome.Completed, 0, true, true, 0, 0, null, false), new(true, true, 0, true, true), true, true,
