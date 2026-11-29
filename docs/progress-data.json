@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "7de49d071930df35249713208ba6fb615f444f62f948bf9f9500ecf616533e84",
-  "updatedAt": "2026-11-29T21:33:45.1199185+00:00",
+  "sourceFingerprint": "88d6f32cb391173e9cf46a2ae44f03df0b9286673e9f8c256d255e91d0863346",
+  "updatedAt": "2026-11-29T21:41:03.4776643+00:00",
   "timezone": "Europe/Madrid",
   "headline": "Demo first · progress & verification",
   "summary": "Core components and earlier real agent coordination are proven. Our priority is one current-build checkpoint story, with actual human approval and visible provenance. The wheel shows 76/91 milestones; it does not certify full product or native-demo acceptance.",
@@ -1686,6 +1686,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-11-29",
+      "title": "Reviewed source integrated on main; public no-model startup verified",
+      "detail": "Fast-forward establishedmain fromb08d77f with reviewed productc320898 and complete f1de0db Windows engineering coverage. Public --verify-live-startup: realHost/Relate ready+closed,0model/GUI/sessionstarts, originalwait/drains/ownedprocessabsenceverified. Both finalreadinessreviews accept; commandquotingP2closed. Separatecleanzerorule/store demo ready. No native/human acceptance."
+    },
     {
       "date": "2026-11-29",
       "title": "Current Windows engineering coverage accepted; native GUI stays open",
@@ -6181,6 +6186,10 @@
   "activeWork": {
     "links": [
       {
+        "label": "Demo entry readiness",
+        "href": "reviews/2026-11-29-demo-entry-readiness.md"
+      },
+      {
         "label": "Current Windows evidence",
         "href": "reviews/2026-11-29-git-app-windows-verification.md"
       },
@@ -6218,7 +6227,7 @@
       {
         "title": "Complete current native App / human workflow",
         "status": "blocked",
-        "detail": "H15 remains6/8. Need actual human composer sentence, matching native harness/ledger/file/check facts and genuine current App screenshots across the complete correction loop. Historical evidence and controlled callbacks do not close this gate.",
+        "detail": "H15six/eight. Public console startup now verified on qualified binary with real Host/Relate and0model/GUI execution; separate clean demo repo prepared. Need explicit current native-run selection/additional budget, actual human composer input and full real13functional/sixvisual evidence.",
         "id": "joint"
       },
       {
@@ -6247,7 +6256,7 @@
     ],
     "countLabel": "Demo path checkpoints",
     "scope": "Demo first",
-    "summary": "Git/App4/4 and current Windows engineering coverage accepted:3657/0/0 across11suites,13/113/21checks and both relocated replays. Original full command failed on disk capacity; unchanged failure-stage completion plus final guards passed, both reviews accepted. H15native/human and D9 remain open. Overall76/91."
+    "summary": "Reviewed source published on main; Git/App4/4 and current Windows engineering coverage accepted:3657/0/0,13/113/21checks and both replays. Public startup passes without model/GUI. H15native/human selection and D9 remain open;76/91 unchanged."
   },
   "overview": {
     "priority": {
@@ -6839,7 +6848,7 @@
         "id": "joint",
         "title": "Current native joint / human acceptance",
         "status": "blocked",
-        "detail": "H15 is 6/8 delivery checkpoints. Current native actions, physical composer input and genuine screenshots remain unaccepted. D9 is unscored.",
+        "detail": "H15six/eight. Public no-model/noUI startup passes, but complete current native/human workflow has0of14actual steps; source engineering prerequisite is satisfied compositionally. Native-run/budget selection and actual human input remain pending; D9unscored.",
         "evidence": [
           {
             "label": "Evidence",

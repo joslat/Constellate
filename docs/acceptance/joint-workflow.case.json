@@ -23,7 +23,7 @@
     "current_native_run_selected": false
   },
   "preconditions": [
-    "Reviewed current source must pass one clean native Windows full qualification before joint execution. Earlier bcb90cc3511/all12stages and all original failures remain preserved; later component passes alone are not a new full qualification.",
+    "Reviewed clean current source must have complete native Windows engineering coverage before joint execution: all solution suites, native helper/qualification checks, kit build, both relocated replays, complete failure suite and final source guards. Current f1de0db coverage is accepted compositionally by both final reviewers: original failed qualification plus successful unchanged same-source/same-kit completion. The original command remains failed on disk capacity; no test or native/human/release requirement is waived.",
     "Observe the actual returned owned native Constellate window. Historical26-Nov capture failure is retained separately; browser tracker success does not prove current native App capture or interaction.",
     "Reuse accepted bounded Claude/Bitdeer GLM-5.3 qualification and current source wiring. Confirm actual requested/reported model and tool receipts in this real case; no extra model smoke probe or Copilot-credit fallback.",
     "Use real product initialization, trusted private session launch and real Relate/Mind host; no direct fabricated ledger writes.",
@@ -661,18 +661,34 @@
     "anthropic_base_url": "https://api-inference.bitdeer.ai",
     "credential_environment_variable": "BITDEER_API_KEY",
     "credential_value_recorded": false,
-    "credential_name_present": null,
+    "credential_name_present": true,
     "product_route_wiring_verified": true,
     "official_setup_reference": "https://developers.bitdeer.ai/docs/guides/integrations/claude-code-cli",
     "copilot_credit_fallback_allowed": false,
     "verification_basis": "Historical accepted native requested/reported GLM-5.3 packets and bounded owned tools/files/root-hook cases; source/component forwarding is verified. This is not an independent upstream serving/billing attestation or a guarantee of future model availability.",
     "current_joint_app_execution_verified": false,
-    "credential_presence": "Not inspected for a new paid joint launch; no credential value is recorded.",
+    "credential_presence": "Configured BITDEER_API_KEY was privately available for the public console-only startup verification. No value was recorded and no new upstream model request was made.",
     "evidence": [
       "harness-readiness.json",
       "../reviews/2026-11-25-bitdeer-real-readiness.md",
       "../reviews/2026-11-29-c9-root-hook-recording.md#accepted-native-windows-m26-root-hook-package-88",
       "evidence/2026-11-29-c9-m26-root-hooks.json"
     ]
+  },
+  "engineering_prerequisite": {
+    "status": "accepted_compositional_windows_coverage",
+    "source_revision": "f1de0db83f8f638c76d7009a389b66488484ce39",
+    "product_revision": "c3208982ea90a3235c91068d7dc89a1bd474a4c4",
+    "solution_tests_passed": 3657,
+    "solution_tests_failed": 0,
+    "solution_tests_skipped": 0,
+    "qualification_checks": 13,
+    "helper_checks": 113,
+    "failure_checks": 21,
+    "original_full_command_passed": false,
+    "same_source_and_kit_completion_passed": true,
+    "both_final_reviews": "accepted",
+    "record": "../reviews/2026-11-29-git-app-windows-verification.md",
+    "native_gui_or_human_acceptance": false
   }
 }

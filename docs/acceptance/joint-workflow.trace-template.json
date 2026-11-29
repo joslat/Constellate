@@ -2,7 +2,7 @@
   "schema_version": 1,
   "is_template": true,
   "case_id": "joint-windows-01",
-  "case_sha256": "F59336439E01711804A3FDC3736F808981305AFF95DED76DCF504912B0E34A9C",
+  "case_sha256": "6D663BE80A80CA38DAE441716F98F2A42AF2EC6D6363B375FCFC3274DD7EC603",
   "run_id": null,
   "status": "not_started",
   "started_at_utc": null,
@@ -18,7 +18,6 @@
   "no_mocks_verified": false,
   "accepted": false,
   "prerequisites_pending": [
-    "One current clean native Windows qualification after accepted focused checks and both reviews",
     "Selection of a current native App/human workflow within the active execution boundary",
     "A defensible complete four-role estimate within remaining authorized spend; no extra paid smoke probes",
     "Actual returned native window observations and human composer input; historical capture failure is not a current result"

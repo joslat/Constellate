@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "scope": "Published public console-only startup; not native GUI/joint acceptance",
+  "sourceRevision": "f1de0db83f8f638c76d7009a389b66488484ce39",
+  "appHostSha256": "DCDB04238574FC6EB9EA2D03AD9A513BA3BBE238E30C4D52C7818DC9B2FF7CF1",
+  "verification": {
+    "Outcome": "verified",
+    "UiInitialized": false,
+    "ModelExecuted": false,
+    "CanonicalStarts": 0,
+    "OriginalWaitAndBothDrainsCompleted": true,
+    "OwnedProcessesAbsent": true,
+    "FutureDemoZeroSeededHeads": true,
+    "ProbeGitClean": true,
+    "DemoGitClean": true,
+    "Utc": "2026-11-29T21:37:28.4264302+00:00"
+  },
+  "report": {
+    "Outcome": "verified",
+    "Startup": {
+      "Ready": true,
+      "Message": "Ready to start Claude Code sessions.",
+      "Coding": null,
+      "Recording": null,
+      "Claude": {
+        "Prepared": true,
+        "CanonicalStarts": 0,
+        "RoleResults": 0,
+        "DisposalReturned": false,
+        "WasUncertain": false,
+        "NativeTurnIds": "not reported",
+        "NativeTailCompleteness": "not reported"
+      },
+      "Harness": "ClaudeCode"
+    },
+    "Closed": {
+      "Ready": false,
+      "DisposalReturned": true,
+      "Harness": "ClaudeCode",
+      "Coding": null,
+      "Recording": null,
+      "Claude": {
+        "Prepared": true,
+        "CanonicalStarts": 0,
+        "RoleResults": 0,
+        "DisposalReturned": true,
+        "WasUncertain": false,
+        "NativeTurnIds": "not reported",
+        "NativeTailCompleteness": "not reported"
+      }
+    },
+    "PartialStartupCleanup": "see Closed",
+    "UiInitialized": false,
+    "ModelExecuted": false,
+    "Notice": "Startup and recording readiness only. No model instruction or approval was sent."
+  },
+  "terminal": {
+    "OriginalPid": 56188,
+    "ExitCode": 0,
+    "OriginalHasExited": true,
+    "OriginalWaitCompleted": true,
+    "StdoutDrainCompleted": true,
+    "StderrDrainCompleted": true,
+    "Utc": "2026-11-29T21:37:27.7701830+00:00"
+  },
+  "credentialValueRecorded": false,
+  "newModelRequest": false,
+  "futureDemoWorkspace": "D:\\cq\\j1\\w"
+}

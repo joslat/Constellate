@@ -45,8 +45,9 @@ The active App checkout was retired after verified compact preservation and remo
 Next is the complete current native App/human use case. H15 remains6/8; D9 is unscored. Broader
 C9 scope follows that demo under the user's replan. Overall remains76/91 and the full goal ACTIVE.
 No paid run or native App GUI is selected. Shared estimated spend4.69/5USD,0.31available; actual
-charges remain unreported. Mainb08d77f remains the last fully qualified integration; these bounded
-increments are not a new full qualification. The requested browser tracker alone was inspected
+charges remain unreported. The current reviewed main integration carries productc320898 and
+complete f1de0db Windows engineering coverage compositionally; the original full command is
+still failed on disk capacity. This is not native GUI/human or release acceptance. The requested browser tracker alone was inspected
 and left open on loopback. Original C checkout, references and failed qualifications are intact.
 Current clean f1de0db verification passed all3657tests (App574), native kit and both relocated
 replays, but the original full command exited1: disk capacity during the tampered-kit copy.
@@ -55,6 +56,14 @@ passed separately against the same fully rehashed kit. Both final reviews accept
 Windows engineering coverage compositionally; this is not a single full-command pass. Generated outputs were reclaimed and the temporarily buffered old
 q1 archive was returned to D with verified SHA. No current GUI/human acceptance is inferred.
 [Original failed report, successful completion, commands and reviews](reviews/2026-11-29-git-app-windows-verification.md).
+
+Public console --verify-live-startup now verifies the qualified published binary on a fresh
+selected owned Git repository: real Host/Relate ready then closed,0canonical starts,
+ModelExecuted=false,UiInitialized=false,original wait/drains and owned-process absence confirmed.
+A separate clean zero-rule/store demo repository is prepared. Both reviewers accept fast-forward
+integration and aligning the joint case's engineering prerequisite with the accepted complete
+compositional coverage. Native-run/additional-budget selection and human input remain pending.
+[Commands, actual startup and remaining boundaries](reviews/2026-11-29-demo-entry-readiness.md).
 
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 

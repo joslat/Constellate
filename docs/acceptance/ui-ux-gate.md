@@ -121,5 +121,6 @@ recorded and reviewed under standing authority, with the old failed assessment r
 
 D9 remains unscored: no complete current capture set, actual usability review or assessed round.
 Bounded native Bitdeer/GLM qualification is accepted; the26-Nov capture failure is historical.
-The full current native App/human case, source qualification and concrete paid-run selection are
-still required. This policy does not launch a GUI/model or declare release acceptance.
+Current Windows source engineering coverage is accepted compositionally, with the original
+disk-capacity failure preserved. The full current native App/human case and concrete paid-run
+selection remain required. This policy does not launch a GUI/model or declare release acceptance.

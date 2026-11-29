@@ -22,7 +22,7 @@ FailureStage=artifact-failures. Test-ReplayKitFailures.ps1:155 Copy-Item failed 
 failed. Source-head/status stages were not reached in that original invocation.
 
 [Original qualification.json, Git LF export](../acceptance/evidence/2026-11-29-git-app-qualification-original.json),
-SHA2560901DFE90D44542C989C88254C96A36FFBC7889C9F82E83D35FD72907F58EB05.
+Raw report SHA256:0901DFE90D44542C989C88254C96A36FFBC7889C9F82E83D35FD72907F58EB05.
 Private original root:
 D:/cq/q2/c/.relate/native-qualification/89d07dde0d064880877ab6bbf24b8734.
 
