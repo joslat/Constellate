@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -29,6 +30,12 @@ public sealed class ClaudePresentationTests
             Assert.DoesNotContain(chip.GetLogicalDescendants().OfType<TextBlock>(), label => label.Text?.StartsWith("CP", StringComparison.Ordinal) == true);
             Assert.DoesNotContain(window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "RefreshAllowanceButton");
             Capture(window, "claude-ready-headless.png");
+            var review = Assert.Single(window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "ReviewHandover");
+            review.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); await window.ActionCompletion; Dispatcher.UIThread.RunJobs();
+            var source = Assert.Single(window.GetLogicalDescendants().OfType<ComboBox>(), box => box.Name == "HandoverSource");
+            Assert.Empty(source.Items); Assert.False(source.IsEnabled);
+            Assert.False(Assert.Single(window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "StartHandover").IsEnabled);
+            Assert.Equal(0, accountReads);
         }
         finally { window.Close(); Dispatcher.UIThread.RunJobs(); await window.ConnectionShutdown; }
     }
