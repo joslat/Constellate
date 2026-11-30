@@ -271,7 +271,12 @@ public sealed class SourceRecoveryTests
     }
 
     [Theory]
-    [InlineData("rows=24;first=1;last=24")]
+    [InlineData("rows=24;  first=1; last=24")]
+    [InlineData("rows=24;\tfirst=1; last=24")]
+    [InlineData(" rows=24; first=1; last=24")]
+    [InlineData("rows=24; first=1; last=24 ")]
+    [InlineData("rows=24; last=24; first=1")]
+    [InlineData("rows=24; first=1; last=24; extra=0")]
     [InlineData("rows=25; first=1; last=24")]
     [InlineData("rows=24; first=24; last=1")]
     [InlineData("rows=24; first=1; last=24\n")]
@@ -287,20 +292,28 @@ public sealed class SourceRecoveryTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task ActualExporterSummarySupportsEmptyAndUnorderedDurableRows(bool empty)
+    [InlineData(false, "spaced")]
+    [InlineData(true, "spaced")]
+    [InlineData(false, "compact")]
+    [InlineData(true, "compact")]
+    [InlineData(false, "mixed")]
+    [InlineData(true, "mixed")]
+    public async Task ActualExporterSummarySupportsEmptyAndUnorderedDurableRows(bool empty, string spacing)
     {
+        var firstDelimiter = spacing == "spaced" ? "; " : ";";
+        var lastDelimiter = spacing == "compact" ? ";" : "; ";
+        var body = CorrectExporterBody.Replace("; first", firstDelimiter + "first", StringComparison.Ordinal)
+            .Replace("; last", lastDelimiter + "last", StringComparison.Ordinal);
         var rows = empty ? "[]" : "input.Reverse().ToArray()";
-        var files = await InputsAsync(Importer(true, suffix: "output.Commit(new ImportState(24, " + rows + "));"));
+        var files = await InputsAsync(Importer(true, suffix: "output.Commit(new ImportState(24, " + rows + "));"), Exporter(body));
         var result = await SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, files.Work);
-        Assert.Equal(empty ? "rows=0; first=none; last=none" : "rows=24; first=1; last=24", result.Recovery.Summary);
+        Assert.Equal(empty ? $"rows=0{firstDelimiter}first=none{lastDelimiter}last=none" : $"rows=24{firstDelimiter}first=1{lastDelimiter}last=24", result.Recovery.Summary);
         Assert.Equal(!empty, result.Recovery.Measurement.Passed);
         var actual = new DurableStateFile(result.Recovery.StatePath).Read();
         Assert.Equal(empty ? [] : Enumerable.Range(1, 24).Reverse(), actual.Rows.Select(row => row.Id));
         using var control = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(result.RunDirectory, "control.json")));
-        Assert.Equal("rows=0; first=none; last=none", control.RootElement.GetProperty("EmptySummary").GetString());
-        Assert.Equal("rows=3; first=22; last=24", control.RootElement.GetProperty("SubsetSummary").GetString());
+        Assert.Equal($"rows=0{firstDelimiter}first=none{lastDelimiter}last=none", control.RootElement.GetProperty("EmptySummary").GetString());
+        Assert.Equal($"rows=3{firstDelimiter}first=22{lastDelimiter}last=24", control.RootElement.GetProperty("SubsetSummary").GetString());
     }
 
     [Fact]
