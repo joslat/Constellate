@@ -734,3 +734,18 @@ Added on 15 November. The first two are Monday's checks, and the Build plan tab 
 - AgentMemory's hook helper against a host that is not its own.
 - A Copilot chat in VS Code calling `read_decision` on Constellate's host.
 - `relate serve` started and stopped as a child process on Windows, with its password in the environment.
+
+
+## Presentation detail and motion:30November refinement
+
+The user's post-H15 direction adds two presentation levels: Essential by default and Full detail.
+Essential leads with the selected rule/message, human or agent basis, relevant result and next
+safe action. Full detail makes exact IDs, source/receipt metadata and audit context available.
+This choice never changes recording, retained facts, authority or the words themselves. Approval,
+read-only and permission/failure cautions stay visible at either level. Switching detail must
+preserve drafts, focus and selection and must not re-create active editors during polling.
+
+Selection and its provenance may ease briefly for legibility, with reduced motion available.
+This is selection feedback, not an activity observation. Waiting is still, idle work does not
+pulse, and replay/late events do not animate as new live arrivals. Keep the Night-chart shapes,
+hues and source semantics from the visual language; no new animation framework is required.

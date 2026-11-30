@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "milestone": "D9",
   "title": "Native UI / UX / specification acceptance",
-  "status": "not_assessed",
+  "status": "in_progress",
   "policyVersion": "2026-11-25-v1",
   "passScore": 85,
   "stretchScore": 92,
   "categoryFloor": 3,
   "ratingMax": 4,
   "maximumFixRounds": 2,
-  "fixRoundsCompleted": 0,
-  "assessmentSourceRevision": null,
+  "fixRoundsCompleted": 1,
+  "assessmentSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -24,8 +24,10 @@
     {
       "id": "real",
       "title": "H15 real workflow: all 13 functional and six minimum visual criteria, actual native evidence",
-      "status": "not_assessed",
-      "evidence": []
+      "status": "passed",
+      "evidence": [
+        "reviews/2026-11-30-native-joint-acceptance.md"
+      ]
     },
     {
       "id": "defects",
@@ -144,7 +146,33 @@
       "evidence": []
     }
   ],
-  "rounds": [],
+  "rounds": [
+    {
+      "id": "R0",
+      "status": "partial",
+      "sourceRevision": "a08e2844741a983ff13c7c85ddaf2a7e41befb20",
+      "evidence": [
+        "reviews/2026-11-30-native-joint-acceptance.md",
+        "reviews/2026-11-30-essential-ui-first-pass.md"
+      ],
+      "limits": [
+        "Full specification/minimum-size/DPI coverage missing",
+        "Actual five-task usability review missing",
+        "Two complete category ratings missing; aggregate score is unassessed"
+      ]
+    },
+    {
+      "id": "R1",
+      "status": "completed",
+      "scope": "User-directed Essential/Full presentation, compact controls, role/file labels and finite selection easing",
+      "record": "reviews/2026-11-30-essential-ui-first-pass.md",
+      "countsAgainstMaximumFixRounds": true,
+      "sourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
+      "engineeringReview": "Both independent FINAL_ACCEPT",
+      "nativeEvidence": "Six bounded native checks passed; no full D9 score or human usability acceptance",
+      "next": "Complete the specification/quality assessment and actual five-task usability review before choosing any second batch"
+    }
+  ],
   "criticalOpen": null,
   "sources": [
     "design/application.md",

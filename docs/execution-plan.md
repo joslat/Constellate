@@ -15,6 +15,20 @@ No build/qualification/model run started. Recheck peak needs plus margin before 
 run; roughly12GiB extra scratch plus margin is the current full-qualification planning estimate.
 Native/human acceptance and delivery gates remain unchanged.
 
+## Current work: D9 first UI batch verified
+
+Essential/Full detail, compact composer, meaningful role/file labels and finite180ms selection
+easing with Less motion are implemented on `62f6973`, independently accepted and integrated.
+46distinct affected cases pass compositionally; original failures are preserved. Normal Release
+passes0W/E and six bounded native checks on the real j11 history pass, with no model or human
+approval rerun. See [the increment](reviews/2026-11-30-essential-ui-first-pass.md).
+
+First of maximum2fixbatches complete. D9 remains unscored; finish current specification/category
+assessment and actual five-task user usability review before deciding any second batch. Keep
+85/100, floor3/4, actual approval semantics and all existing hard gates. H15 remains8/8 and the
+overall wheel77/91. Remaining density/scrolling and unmeasured native accessibility/size/motion
+quality are explicit. Disposable test outputs cleaned; current installation/evidence preserved.
+
 ## Current checkpoint: H15 accepted; D9 is next
 
 Real j11 on a08e284 passes14/14steps,13/13functional criteria and6/6minimum visual checks;
