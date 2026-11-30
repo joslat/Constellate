@@ -54,13 +54,14 @@ public sealed partial class MainWindow
         }
         _source.Text = _fullDetails ? _sourceFull : _sourceEssential;
         _control.Text = ReplayNarrative.For(scene).ControlSummary;
-        var passed = scene.Checks.Values.LastOrDefault(check => check.Passed);
+        var passed = WorkspaceStory.Read(_controller.Document, scene).Latest is { Passed: true } importerResult ? importerResult : null;
         _resultAction.IsVisible = _controller.View == ReplayView.Workspace && passed is not null;
         _resultAction.Content = passed is null ? "Result not reported" : ReplayLabels.Result(passed) +
             (HumanSentence(passed) is not null ? " · see result and your sentence" : " · inspect result · sentence path unavailable");
         ToolTip.SetTip(_resultAction, "TYPE: Evidence navigation\nNAME: Inspect passing result\nUSE: Show the measured check first, then its unique recorded human sentence if available. Recorded links do not prove model causality.");
         if (_enteredBalancesHost.Child is not null) _enteredBalancesHost.IsVisible = EnteredBalancesVisible;
         RefreshSelectionLead();
+        RefreshStory();
     }
 
     private WordsNode? HumanSentence(CheckNode check)

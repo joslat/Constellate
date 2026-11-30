@@ -19,7 +19,7 @@ public sealed class UsabilityRoundTwoTests
     public void ExplanationSeparatesLiteralRuleProposalHistoryAndLatestWithoutGrantingAuthority()
     {
         var controller = new ReplayController(ReplayTests.Story()); var document = controller.Document;
-        var window = App.CreateWindow(controller); window.Show(); Settle();
+        var window = App.CreateWindow(controller); window.Show(); ShowConnections(window); Settle();
         try
         {
             Assert.Contains("restart can skip", Find<TextBlock>(window, "RuleMeaning").Text, StringComparison.Ordinal);
@@ -56,7 +56,7 @@ public sealed class UsabilityRoundTwoTests
     public void ResultAndExactUniqueSentenceComeBeforeAuxiliaryControlsAndRemainAnExplicitReadOnlyPath()
     {
         var controller = new ReplayController(ReplayTests.Story()); controller.ShowMoment(StoryMoment.Passing);
-        var window = App.CreateWindow(controller); window.Show(); Settle();
+        var window = App.CreateWindow(controller); window.Show(); ShowConnections(window); Settle();
         try
         {
             var lead = Find<Border>(window, "SelectedEvidenceFirst"); Assert.True(lead.IsVisible);
@@ -100,7 +100,7 @@ public sealed class UsabilityRoundTwoTests
             ? item with { Metadata = item.Metadata with { Projection = ProjectionDisposition.RawOnly } } : item).ToList();
         else records.Add(Extra(records.Single(item => item.Event.Seq == 19).Event, "second-importer-packet", "chat-4"));
         var controller = new ReplayController(ReplayDocument.FromRecordedEvents(records)); controller.Seek(controller.Document.LastSequence); controller.Select("r2-17-before");
-        var window = App.CreateWindow(controller); window.Show(); Settle();
+        var window = App.CreateWindow(controller); window.Show(); ShowConnections(window); Settle();
         try
         {
             var lead = Find<Border>(window, "SelectedEvidenceFirst");
@@ -121,7 +121,7 @@ public sealed class UsabilityRoundTwoTests
         if (otherAuthor) controller.Scene.Words[words.Id] = words with { Author = "assistant" };
         else controller.Scene.Words.Remove(words.Id);
         Assert.NotEmpty(controller.Scene.Trace("r2-17-before"));
-        var window = App.CreateWindow(controller); window.Show(); Settle();
+        var window = App.CreateWindow(controller); window.Show(); ShowConnections(window); Settle();
         try
         {
             Assert.DoesNotContain("your sentence", Find<Button>(window, "InspectPassingResult").Content?.ToString(), StringComparison.OrdinalIgnoreCase);
@@ -138,7 +138,7 @@ public sealed class UsabilityRoundTwoTests
         var controller = new ReplayController(ReplayDocument.FromRecordedEvents(Records())); controller.ShowMoment(StoryMoment.Passing);
         var rule = controller.Scene.Rules["checkpoint-r2"];
         controller.Scene.Rules[rule.Id] = rule with { ImportedOrigins = [new SharedMindOrigin("controlled-source", new string('b', 40), new string('c', 64), "controlled-import", "approved")] };
-        var window = App.CreateWindow(controller); window.Show(); Settle();
+        var window = App.CreateWindow(controller); window.Show(); ShowConnections(window); Settle();
         try
         {
             var lead = Find<Border>(window, "SelectedEvidenceFirst");
@@ -156,7 +156,7 @@ public sealed class UsabilityRoundTwoTests
         var records = Records().Select(item => item.Event.Seq == 15 ? item with { Metadata = item.Metadata with { Export = ExportStatus.Pending } }
             : item.Event.Seq == 4 ? item with { Metadata = item.Metadata with { Projection = ProjectionDisposition.RawOnly, Late = true } } : item).ToArray();
         var controller = new ReplayController(ReplayDocument.FromRecordedEvents(records)); controller.ShowMoment(StoryMoment.Passing);
-        var window = App.CreateWindow(controller); window.Show(); Settle();
+        var window = App.CreateWindow(controller); window.Show(); ShowConnections(window); Settle();
         try
         {
             var source = Find<TextBlock>(window, "SourceContext");
@@ -182,7 +182,7 @@ public sealed class UsabilityRoundTwoTests
         if (kind == "missing") records = records.Select(item => item.Event.Seq == 8
             ? item with { Metadata = item.Metadata with { Projection = ProjectionDisposition.RawOnly } } : item).ToList();
         var controller = new ReplayController(ReplayDocument.FromRecordedEvents(records)); controller.Seek(controller.Document.LastSequence);
-        var window = App.CreateWindow(controller); window.Show(); Settle();
+        var window = App.CreateWindow(controller); window.Show(); ShowConnections(window); Settle();
         try
         {
             Click(window, "InspectComparison"); var lead = Find<Border>(window, "SelectedEvidenceFirst");
@@ -206,7 +206,7 @@ public sealed class UsabilityRoundTwoTests
     public void EssentialNamesApplyAcrossMemoryAndTimelineWithoutReplacingTheSearchDraft()
     {
         var controller = new ReplayController(ReplayTests.Story()); controller.ShowMoment(StoryMoment.Passing); controller.SetView(ReplayView.Memory);
-        var window = App.CreateWindow(controller); window.Show(); Settle();
+        var window = App.CreateWindow(controller); window.Show(); ShowConnections(window); Settle();
         try
         {
             var memory = Find<MemoryView>(window, "LedgerMemoryView"); var draft = Find<TextBox>(window, "AskMemoryInput"); draft.Text = "  keep question  ";
@@ -220,6 +220,11 @@ public sealed class UsabilityRoundTwoTests
             Capture(window, "r2-timeline-essential-controlled-preview.png");
         }
         finally { window.Close(); }
+    }
+
+    private static void ShowConnections(Window window)
+    {
+        Find<Button>(window, "ShowConnections").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle();
     }
 
     private static RecordedEvent Extra(SceneEvent original, string packet, string session)

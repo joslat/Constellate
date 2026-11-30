@@ -18,12 +18,16 @@ public sealed partial class MainWindow : Window
     private readonly MemoryView _memory;
     private readonly Grid _stage;
     private readonly StackPanel _footer;
+    private Grid? _frameBody;
+    private Border? _inspectorPanel;
+    private readonly Border _detailChoicesHost = new();
+    private Button? _dictation;
     private readonly Dictionary<ReplayView, Button> _views = [];
     private readonly StackPanel _details = new() { Spacing = 10 };
     private readonly StackPanel _detailsRoot = new() { Spacing = 12, Margin = new Thickness(20) };
     private readonly Border _recordedDetailsHost = new() { IsVisible = false };
     private readonly Border _allowanceHost = new() { IsVisible = false };
-    private readonly Border _enteredBalancesHost = new() { IsVisible = false };
+    private readonly Border _enteredBalancesHost = new() { Name = "EnteredBalancesHost", IsVisible = false };
     private RecordedReplayContext? _recordedDetailsContext;
     private bool _detailsPresenceOrder;
     private readonly TextBlock _heading = new() { FontSize = 20, FontWeight = FontWeight.SemiBold };
@@ -95,12 +99,15 @@ public sealed partial class MainWindow : Window
         WindowDecorationProperties.SetElementRole(_allowanceChip, WindowDecorationsElementRole.User);
         root.Children.Add(scopeSurface);
 
-        var body = new Grid { ColumnDefinitions = new ColumnDefinitions("48,*,360") };
+        var body = _frameBody = new Grid { ColumnDefinitions = new ColumnDefinitions("128,*,360") };
         Grid.SetRow(body, 1); root.Children.Add(body);
         var rail = new StackPanel { Spacing = 14, Margin = new Thickness(4,18) };
         foreach (var (view, icon, title) in new[] { (ReplayView.Presence, "▦", "Presence"), (ReplayView.Workspace, "⬡", "Workspace now"), (ReplayView.Timeline, "☰", "Timeline"), (ReplayView.Memory, "◇", "Memory") })
         {
             var button = RailButton(icon, title, true);
+            button.Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children =
+                { Label(icon, 22), Label(view == ReplayView.Workspace ? "Workspace" : title, 12) } };
+            button.Width = 116; button.Height = 44;
             button.Name = view + "ViewButton";
             button.Click += (_, _) => controller.SetView(view);
             _views[view] = button; rail.Children.Add(button);
@@ -113,14 +120,21 @@ public sealed partial class MainWindow : Window
         var header = new StackPanel { Margin = new Thickness(24,18,24,0), Spacing = 7 };
         header.Children.Add(_viewLabel);
         header.Children.Add(_heading); header.Children.Add(_ruleMeaning); header.Children.Add(_subtitle); header.Children.Add(_source); header.Children.Add(_historyState);
-        _resultAction.Click += (_, _) => { if (_controller.Scene.Checks.Values.LastOrDefault(check => check.Passed) is { } result) _controller.Select(result.Id, InspectorTab.Inspector); };
+        var viewTools = new WrapPanel { Orientation = Orientation.Horizontal };
+        _detailChoicesHost.Margin = new Thickness(0,0,8,0); _connections.Margin = new Thickness(0,0,8,0);
+        viewTools.Children.Add(_detailChoicesHost);
+        _connections.Click += (_, _) => { _showConnections = !_showConnections; Refresh(this, EventArgs.Empty); _canvas.InvalidateVisual(); };
+        ToolTip.SetTip(_connections, "TYPE: View control\nNAME: Recorded connections\nUSE: Show or hide the evidence graph without changing selection, history, filters or your draft.");
+        viewTools.Children.Add(_connections);
+        _resultAction.Click += (_, _) => { if (WorkspaceStory.Read(_controller.Document, _controller.Scene).Latest is { Passed: true } result) _controller.Select(result.Id, InspectorTab.Inspector); };
         header.Children.Add(_resultAction);
         var handover = _reviewHandover = ActionButton("Review hand-over", OpenHandover); handover.Name = "ReviewHandover";
-        handover.HorizontalAlignment = HorizontalAlignment.Left; header.Children.Add(handover);
+        handover.HorizontalAlignment = HorizontalAlignment.Left; viewTools.Children.Add(handover); header.Children.Add(viewTools);
         stage.Children.Add(header);
         var views = new Grid();
         _workspaceScroll = new ScrollViewer { Content = _canvas, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
-        views.Children.Add(_workspaceScroll); views.Children.Add(_timeline); views.Children.Add(_memory); views.Children.Add(_presence);
+        _storyView.Content = _storyContent;
+        views.Children.Add(_workspaceScroll); views.Children.Add(_timeline); views.Children.Add(_memory); views.Children.Add(_presence); views.Children.Add(_storyView);
         Grid.SetRow(views, 1); stage.Children.Add(views);
         var footer = _footer = new StackPanel { Margin = new Thickness(36,8,24,0), Spacing = 9 };
         var comparison = ActionButton("Explain exporter", () => { _showComparison = true; _controller.Select(null, InspectorTab.Inspector); });
@@ -153,13 +167,14 @@ public sealed partial class MainWindow : Window
         attentionContent.Children.Add(_attentionText);
         var inspect = ActionButton("Inspect pending input", () =>
         {
+            _storyInspecting = true;
             if (Pending() is { } proposal) controller.Select(proposal.Id, InspectorTab.Conversation);
             else if (PendingFile() is { } file) { controller.SetView(ReplayView.Memory); controller.SelectFileCandidate(file.Id, InspectorTab.Conversation); }
         });
         inspect.Classes.Add("quiet"); Grid.SetColumn(inspect, 1); attentionContent.Children.Add(inspect);
         _attention = Surface(attentionContent, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(_attention, 2); center.Children.Add(_attention);
 
-        var side = new Grid { RowDefinitions = new RowDefinitions("40,36,*,Auto") };
+        var side = new Grid { RowDefinitions = new RowDefinitions("40,*,Auto") };
         var tabs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(8,0) };
         foreach (var tab in Enum.GetValues<InspectorTab>())
         {
@@ -167,9 +182,9 @@ public sealed partial class MainWindow : Window
             button.Name = tab + "Tab"; button.Classes.Add("quiet"); _tabs[tab] = button; tabs.Children.Add(button);
         }
         side.Children.Add(Surface(tabs, Night.Panel, new Thickness(0,0,0,1)));
-        var choices = DetailChoices(); Grid.SetRow(choices, 1); side.Children.Add(choices);
+        _detailChoicesHost.Child = DetailChoices();
         var scroll = new ScrollViewer { Content = _detailsRoot, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
-        Grid.SetRow(scroll, 2); side.Children.Add(scroll);
+        Grid.SetRow(scroll, 1); side.Children.Add(scroll);
         var composer = new StackPanel { Margin = new Thickness(16,10), Spacing = 8 };
         composer.Children.Add(_composerTitle);
         _input = new TextBox { Name = "ComposerInput", IsEnabled = false, IsReadOnly = true,
@@ -178,12 +193,12 @@ public sealed partial class MainWindow : Window
         _input.TextChanged += (_, _) => RefreshComposer();
         var composerFoot = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 6 };
         composerFoot.Children.Add(_composerState);
-        var mic = new Button { Content = "◉", IsEnabled = false, Name = "DictationButton" }; Grid.SetColumn(mic, 1); composerFoot.Children.Add(mic);
+        var mic = _dictation = new Button { Content = "◉", IsEnabled = false, Name = "DictationButton" }; Grid.SetColumn(mic, 1); composerFoot.Children.Add(mic);
         _send = new Button { Content = "↑", IsEnabled = false, Name = "SendButton" }; Grid.SetColumn(_send, 2); composerFoot.Children.Add(_send);
         _send.Click += (_, _) => Send();
         composer.Children.Add(composerFoot);
-        var composerBorder = Surface(composer, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(composerBorder, 3); side.Children.Add(composerBorder);
-        var panel = Surface(side, Night.Panel, new Thickness(1,0,0,0)); Grid.SetColumn(panel, 2); body.Children.Add(panel);
+        var composerBorder = Surface(composer, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(composerBorder, 2); side.Children.Add(composerBorder);
+        var panel = _inspectorPanel = Surface(side, Night.Panel, new Thickness(1,0,0,0)); Grid.SetColumn(panel, 2); body.Children.Add(panel);
         Content = root;
         controller.Changed += Refresh;
         if (live is not null) Opened += (_, _) => live.Start();
@@ -315,8 +330,9 @@ public sealed partial class MainWindow : Window
         _updating = true; _scrubber.Maximum = _controller.Document.LastSequence; _scrubber.Value = scene.Seq; _updating = false;
         _attention.IsVisible = pending is not null || pendingFile is not null;
         _center.RowDefinitions[2].Height = new GridLength(_attention.IsVisible ? 40 : 0);
-        _attentionText.Text = pending is not null ? "◇  Waiting on you · " + (pending.Proposer is null ? "Proposer not reported" : ReplayLabels.Session(scene, pending.Proposer)) + " proposes a change to " + ReplayLabels.Rule(pending.Key)
-            : pendingFile is not null ? "○  Waiting on you · edited shared file · " + (pendingFile.Key ?? "rule not reported") : "";
+        _attentionText.Text = pending is not null ? (_controller.IsReplay || _workspace?.CheckpointHistoryOnly == true ? "◇  Recorded proposal · read-only · "
+            : _workspace?.ProposalReadyForComposer == true ? "◇  Waiting on your explicit answer · " : "◇  Proposal recorded · select to review · ") + ReplayLabels.Rule(pending.Key)
+            : pendingFile is not null ? (_controller.IsReplay || _workspace?.CheckpointHistoryOnly == true ? "○  Recorded file edit · read-only · " : "○  File edit · inspect source and permission checks · ") + (pendingFile.Key ?? "rule not reported") : "";
         _control.Text = narrative.ControlSummary;
         _canvas.IsVisible = _controller.View == ReplayView.Workspace;
         _workspaceScroll.IsVisible = _canvas.IsVisible;

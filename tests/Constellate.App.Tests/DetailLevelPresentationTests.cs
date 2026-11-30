@@ -20,7 +20,7 @@ public sealed class DetailLevelPresentationTests
     public void EssentialDefaultsAndFullRetainsCoreIdentitiesWithoutChangingWordsOrAuthority()
     {
         var controller = new ReplayController(ReplayTests.Story()); controller.ShowMoment(StoryMoment.Passing);
-        var document = controller.Document; var window = App.CreateWindow(controller); window.Show(); Settle();
+        var document = controller.Document; var window = App.CreateWindow(controller); window.Show(); ShowConnections(window); Settle();
         try
         {
             Assert.True(Find<ToggleButton>(window, "EssentialDetail").IsChecked);
@@ -76,7 +76,7 @@ public sealed class DetailLevelPresentationTests
     public void RoleAndFileLabelsKeepExactIdentityTooltipsAndOriginalHitGeometry()
     {
         var controller = new ReplayController(ReplayTests.Story()); controller.ShowMoment(StoryMoment.Passing);
-        var window = App.CreateWindow(controller); window.Height = 1200; window.Show(); Settle();
+        var window = App.CreateWindow(controller); window.Height = 1200; window.Show(); ShowConnections(window); Settle();
         try
         {
             var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
@@ -104,7 +104,7 @@ public sealed class DetailLevelPresentationTests
     public async Task SelectionMotionIsFiniteAndReducedMotionReplayAndNewSnapshotsStayStill()
     {
         var controller = new ReplayController(ReplayTests.Story()); controller.ShowMoment(StoryMoment.Passing);
-        var window = App.CreateWindow(controller); window.Show(); Settle();
+        var window = App.CreateWindow(controller); window.Show(); ShowConnections(window); Settle();
         var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
         try
         {
@@ -127,6 +127,11 @@ public sealed class DetailLevelPresentationTests
         }
         finally { window.Close(); Settle(); }
         Assert.Null(canvas.Transitions); Assert.Equal(1, canvas.SelectionEmphasis);
+    }
+
+    private static void ShowConnections(Window window)
+    {
+        Find<Button>(window, "ShowConnections").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle();
     }
 
     private static void AssertReadable(Window window, ToggleButton button)
