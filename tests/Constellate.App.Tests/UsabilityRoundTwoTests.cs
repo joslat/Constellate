@@ -206,13 +206,24 @@ public sealed class UsabilityRoundTwoTests
     public void EssentialNamesApplyAcrossMemoryAndTimelineWithoutReplacingTheSearchDraft()
     {
         var controller = new ReplayController(ReplayTests.Story()); controller.ShowMoment(StoryMoment.Passing); controller.SetView(ReplayView.Memory);
-        var window = App.CreateWindow(controller); window.Show(); ShowConnections(window); Settle();
+        var window = App.CreateWindow(controller); window.Width = 1100; window.Height = 791; window.Show(); ShowConnections(window); Settle();
         try
         {
             var memory = Find<MemoryView>(window, "LedgerMemoryView"); var draft = Find<TextBox>(window, "AskMemoryInput"); draft.Text = "  keep question  ";
             Assert.Contains(Text(memory), row => row.Text == "◇ Importer recovery rule");
+            var decision = memory.GetLogicalDescendants().OfType<Button>().Single(button => button.Tag as string == "import.checkpoint");
+            var words = Assert.Single(Text(decision), row => row.IsEffectivelyVisible && row.Text == controller.Scene.Rules["checkpoint-r2"].Text);
+            Assert.True(words.Bounds.Width >= decision.Bounds.Width - decision.Padding.Left - decision.Padding.Right - 4);
+            Assert.NotEmpty(words.TextLayout.TextLines); Assert.All(words.TextLayout.TextLines, line => Assert.False(line.HasCollapsed || line.HasOverflowed));
+            Assert.DoesNotContain(Text(memory), row => row.IsEffectivelyVisible && row.Text == "RULE AT SELECTED TIME");
+            Capture(window, "memory-fix-small-essential-headless.png");
             var before = memory.GetLogicalDescendants().OfType<Button>().ToArray(); Click(window, "FullDetail");
             Assert.Contains(Text(memory), row => row.Text == "◇ import.checkpoint");
+            Assert.Contains(Text(memory), row => row.IsEffectivelyVisible && row.Text == "RULE AT SELECTED TIME");
+            var tableScroll = decision.GetLogicalAncestors().OfType<ScrollViewer>().First();
+            Assert.True(tableScroll.Extent.Width > tableScroll.Viewport.Width);
+            var fullWords = Assert.Single(Text(decision), row => row.IsEffectivelyVisible && row.Text == controller.Scene.Rules["checkpoint-r2"].Text);
+            Assert.All(fullWords.TextLayout.TextLines, line => Assert.False(line.HasCollapsed || line.HasOverflowed));
             Assert.Equal(before, memory.GetLogicalDescendants().OfType<Button>().ToArray()); Assert.Same(draft, Find<TextBox>(window, "AskMemoryInput"));
             Assert.Equal("  keep question  ", draft.Text); Click(window, "EssentialDetail");
             Capture(window, "r2-memory-essential-controlled-preview.png"); controller.SetView(ReplayView.Timeline); Settle();
