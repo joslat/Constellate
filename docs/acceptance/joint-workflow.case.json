@@ -23,7 +23,7 @@
     "current_native_run_selected": true
   },
   "preconditions": [
-    "Use accepted clean f1de0db full Windows baseline plus the clean reviewed bounded iteration deltas: af1664e recorder115 affected passes and 5325112 window11 distinct affected passes compositionally, both final reviews for each. Do not repeat3657unchanged tests per edit; a new clean integrated/frozen qualification remains required before final integrated/release acceptance. Preserve original failures and exact source/binary bindings.",
+    "Use accepted clean f1de0db full Windows baseline plus clean reviewed bounded deltas: recorder 4cee062131affected passes and window5325112 eleven unique passes compositionally, both final reviews for each and current App build0warnings/errors. Do not repeat3657unchanged tests per edit; new clean integrated/frozen qualification remains required before final acceptance. Preserve originals and exact source/binary binding.",
     "Observe the actual returned owned native Constellate window. Historical26-Nov capture failure is retained separately; browser tracker success does not prove current native App capture or interaction.",
     "Reuse accepted bounded Claude/Bitdeer GLM-5.3 qualification and current source wiring. Confirm actual requested/reported model and tool receipts in this real case; no extra model smoke probe or Copilot-credit fallback.",
     "Use real product initialization, trusted private session launch and real Relate/Mind host; no direct fabricated ledger writes.",
@@ -714,6 +714,16 @@
         "native_caption_checks": "max/min/restore/normal drag/maximized drag/close passed; authored replay only",
         "record": "../reviews/2026-11-30-native-window-controls.md",
         "live_human_acceptance": false
+      },
+      "advisory_delta": {
+        "source_revision": "4cee0625c0bf70f22cc7c8d7c1d2c5c77d1234ac",
+        "affected_passed": 131,
+        "failed": 0,
+        "skipped": 0,
+        "both_final_reviews": "FINAL_ACCEPT",
+        "record": "../reviews/2026-11-30-real-demo-advisory-throughput.md",
+        "native_effectiveness": "pending useful real retry",
+        "current_source_full_qualification": false
       }
     }
   }

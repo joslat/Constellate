@@ -1,4 +1,11 @@
 # Real joint workflow acceptance
+Current checkpoint,30 November2026: actual native screenshots and window control checks now
+exist. The bounded caption repair5325112 and both independent reviews are accepted. H15 is6/8
+delivery checkpoints; the complete current live/human workflow is still unaccepted. Real retry03
+receivedR1 then failed beforeWrite/result, preserved privately; a bounded advisory-recording
+fix is active. D9 is unscored. Earlier counts and capture-runtime failures below are historical
+where superseded here. See the [current repair record](../reviews/2026-11-30-native-window-controls.md)
+and [real retry](../reviews/2026-11-30-real-demo-advisory-throughput.md).
 
 The user authorized native Windows computer control and actual app screenshots on25November2026.
 This is planned acceptance evidence, not a passed run. The first case joins a real selected

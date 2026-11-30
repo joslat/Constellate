@@ -5,6 +5,18 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
+## Latest checkpoint: advisory recording delta accepted
+
+30 November: real attempt03 receivedR1 then failed beforeWrite/result (249frames,233advisories).
+All original evidence and cleanup warning are retained. Bounded recorder 4cee062 passes131
+linked affected tests and both final reviews; App build0W/E. Exact raw advisories remain private
+without unnecessary ledger exchanges; semantic/final guards are unchanged. [Failure, policy,
+commands and acceptance limits](reviews/2026-11-30-real-demo-advisory-throughput.md).
+
+Next is one useful fresh real retry, estimated3USD (4.50including two0.75failed-attempt
+reservations; actual bill unknown). No repeated GUI/budget permission is needed. Human composer
+approval, full native workflow and final integrated/frozen qualification remain required.
+
 ## Current checkpoint: native window repair accepted; real demo resumes
 
 30 November: recorder af1664e has115 affected passes and both final reviews. Window 5325112

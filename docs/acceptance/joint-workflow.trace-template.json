@@ -2,7 +2,7 @@
   "schema_version": 1,
   "is_template": true,
   "case_id": "joint-windows-01",
-  "case_sha256": "94CA7FF168C671D91223DD6C95B5D9B938546CD4599962155041772C13D01480",
+  "case_sha256": "8A8B45CB3D1A0FDBBE992BE092B8884F6D962F7BE06EEA7A46097FE25660516D",
   "run_id": null,
   "status": "not_started",
   "started_at_utc": null,
