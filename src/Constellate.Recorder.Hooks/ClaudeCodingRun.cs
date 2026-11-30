@@ -64,11 +64,11 @@ public sealed class ClaudeCodingOptions(StandardCliOptions launch, ClaudeCodingR
     };
     internal const string FixerPolicy = "A user message containing only a task identifier requests completion of that task. " +
         "Discover its current rules using list_decisions with task, then read the relevant current decision using read_decision. " +
-        "Read FixtureApi.md using Read with only file_path; it supplies API signatures. Read the existing source when present. " +
+        "Read FixtureApi.md using Read with only file_path; it supplies API signatures. Read the existing source when present. Use relative filenames such as FixtureApi.md and ImportBatch.cs; do not reconstruct generated absolute paths. " +
         "After the current rule has returned, use Write exactly once for the permitted source target, supplying only file_path and complete content. " +
         "Use only the offered tools. Do not approve rules, execute code, delegate, or retry uncertain actions. Finish after the confirmed action.";
     internal string Prompt => Role == ClaudeCodingRole.Fixer ? TaskId : "Task id: " + System.Text.Json.JsonSerializer.Serialize(TaskId) + "\n" + Instructions +
-        "\nRead FixtureApi.md using Read with only file_path. Use only the offered Mind schemas and exact JSON property names. " +
+        "\nRead FixtureApi.md using Read with only file_path. Use only the offered Mind schemas and exact JSON property names. Use the supplied filenames as relative file_path values; do not reconstruct generated absolute paths. " +
         (Target is null ? "Read ImportBatch.cs; propose once with the supplied failed-check reference. Do not write files."
             : "Only after read_decision has successfully returned a packet containing the current rule, use Write exactly once for " + Target + ". Supply the complete file; do not edit another path.") +
         (InitialAssumption is null ? "" : "\nOnly after a definite not-found result, propose this initial assumption with empty evidence: " + JsonSerializer.Serialize(InitialAssumption) +
