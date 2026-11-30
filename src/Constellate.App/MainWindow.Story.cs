@@ -1,0 +1,176 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.LogicalTree;
+using Avalonia.Media;
+
+namespace Constellate.App;
+
+public sealed partial class MainWindow
+{
+    private readonly Grid _storyContent = new() { ColumnDefinitions = new ColumnDefinitions("*,*"), RowDefinitions = new RowDefinitions("Auto,Auto"),
+        ColumnSpacing = 14, RowSpacing = 14, Margin = new Thickness(24,12,24,20), MaxWidth = 960, HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly ScrollViewer _storyView = new() { Name = "WorkspaceStory", HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+    private readonly Button _connections = new() { Name = "ShowConnections", Content = "Show recorded connections", HorizontalAlignment = HorizontalAlignment.Left };
+    private bool _showConnections;
+    private bool _storyInspecting;
+    private ReplayScene? _storyScene;
+    private string? _storyState;
+    private ReplayView? _lastStoryView;
+
+    private void InspectStory(string id, bool words = false)
+    {
+        _storyInspecting = true;
+        if (words) _controller.SelectWords(id); else _controller.Select(id, InspectorTab.Inspector);
+    }
+
+    private void RefreshStory()
+    {
+        var workspace = _controller.View == ReplayView.Workspace;
+        if (workspace && _lastStoryView is { } previous && previous != ReplayView.Workspace && _controller.Selection is not null) _storyInspecting = true;
+        _lastStoryView = _controller.View;
+        var story = workspace && !_fullDetails && !_showConnections;
+        _storyView.IsVisible = story; _workspaceScroll.IsVisible = workspace && !story; _canvas.IsVisible = _workspaceScroll.IsVisible;
+        _connections.IsVisible = workspace && !_fullDetails;
+        _connections.Content = _showConnections ? "Hide recorded connections" : "Show recorded connections";
+        _footer.IsVisible = workspace && !story;
+        _stage.RowDefinitions[2].Height = _footer.IsVisible ? GridLength.Auto : new GridLength(0);
+        var inspect = !story || _storyInspecting || _showAllowance || _input?.IsEnabled == true;
+        _detailsRoot.IsVisible = inspect;
+        if (_frameBody is not null && _inspectorPanel is not null) { _frameBody.ColumnDefinitions[2].Width = new GridLength(inspect ? 360 : 0); _inspectorPanel.IsVisible = inspect; }
+        var readOnly = _workspace?.CheckpointHistoryOnly == true || _controller.IsReplay;
+        if (_input is not null) _input.IsVisible = !readOnly;
+        if (_send is not null) _send.IsVisible = !readOnly;
+        if (_dictation is not null) _dictation.IsVisible = !readOnly;
+        _ruleMeaning.IsVisible = !story && _controller.View != ReplayView.Presence && _controller.Scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
+        _resultAction.IsVisible &= !story;
+        _reviewHandover.IsVisible = _controller.View != ReplayView.Presence && !story;
+        if (!_fullDetails && (!workspace || story))
+        {
+            _subtitle.Text = workspace ? "What happened · what changed · what next" : _controller.View == ReplayView.Timeline
+                ? "Recorded work in time. Select an item to inspect its evidence." : _controller.View == ReplayView.Memory
+                ? "Shared instructions and their recorded history." : _subtitle.Text;
+        }
+        if (!story) return;
+        var state = string.Join("|", _workspace?.CheckpointHistoryOnly, _actionPending, _controller.CanCompose, _workspace?.NextWorkflowAction,
+            _workspace?.ProposalReadyForComposer, _controller.IsReplay, _controller.FeedAvailable, _controller.IsSending, _actionNotice,
+            _workspace?.BaselineStatus.State, _workspace?.BaselineProposalStatus.State, _workspace?.FixedSourceStatus.State,
+            string.Join(";", _controller.Scene.PendingProposals.Select(item => item.Id + ":" + item.State)),
+            string.Join(";", _controller.Scene.FileCandidates.Values.Select(item => item.Id + ":" + item.Candidate.State + ":" + item.IsCurrentNote)));
+        if (ReferenceEquals(_storyScene, _controller.Scene) && _storyState == state) return;
+        _storyScene = _controller.Scene; _storyState = state;
+        _storyContent.Children.Clear();
+        var scene = _controller.Scene; var model = WorkspaceStory.Read(_controller.Document, scene);
+        var cardIndex = 0;
+        StackPanel Card(string title)
+        {
+            var content = new StackPanel { Spacing = 9 };
+            content.Children.Add(new TextBlock { Text = title, FontSize = 17, FontWeight = FontWeight.SemiBold });
+            var border = new Border { Background = Night.Panel, BorderBrush = Night.Line, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(18), Child = content };
+            if (cardIndex < 2) Grid.SetColumn(border, cardIndex); else { Grid.SetRow(border, 1); Grid.SetColumnSpan(border, 2); }
+            cardIndex++; _storyContent.Children.Add(border);
+            return content;
+        }
+        void Text(StackPanel card, string text, bool strong = false) => card.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Foreground = strong ? Night.Text : Night.Secondary, FontWeight = strong ? FontWeight.SemiBold : FontWeight.Normal, FontSize = 14 });
+        void Link(StackPanel card, string text, string id)
+        {
+            var button = ActionButton(text, () => InspectStory(id)); button.HorizontalAlignment = HorizontalAlignment.Left;
+            ToolTip.SetTip(button, ReplayLabels.Tip(scene, id, false)); card.Children.Add(button);
+        }
+        var happened = Card("1  What happened");
+        if (model.EarlierFailure is { } failure) Text(happened, "Earlier recorded importer check: " + ReplayLabels.Result(failure) + ". Missing rows: " + Missing(failure) + ".");
+        if (model.Latest is { } result)
+        {
+            Text(happened, (model.CurrentInstructionChecked ? "Latest check linked to the current instruction: " : "Recorded check of ImportBatch.cs: ") + ReplayLabels.Result(result) + ".", true);
+            var recent = model.ObservedChecks.LastOrDefault();
+            if (recent is not null && recent.Id != result.Id) Text(happened, "A more recently recorded file check also exists: " + ReplayLabels.Result(recent) + ". Inspect separately; it is not evidence that the current instruction passed.");
+            Text(happened, "Missing rows: " + Missing(result) + ".");
+        }
+        else
+        {
+            foreach (var observed in model.ObservedChecks) { Text(happened, "Recorded check of ImportBatch.cs: " + ReplayLabels.Result(observed) + ". Missing rows: " + Missing(observed) + ".", true); Link(happened, "Inspect this recorded check", observed.Id); }
+            Text(happened, model.Notice);
+        }
+        var changed = Card("2  What changed");
+        if (model.Instruction is { } rule)
+        {
+            Text(changed, "Current shared instruction", true); Text(changed, rule.Text ?? "Instruction words are not reported.");
+            var actualWords = rule.Basis == "user-stated" && rule.WordsId is { } wordId && scene.Words.TryGetValue(wordId, out var human) && human.Author == "you" && human.Text == rule.Text;
+            Text(changed, actualWords ? "Your exact recorded sentence." : rule.Basis == "agent-inferred" ? "An assumption, not a recorded human correction." : "Recorded basis: " + (rule.Basis ?? "not reported") + ". A matching human interaction is not reported.");
+            if (rule.ImportedOrigins is { Count: > 0 }) Text(changed, "Imported history is also present; original imported states are source claims.");
+            if (model.EarlierInstruction is { } earlier) Link(changed, model.EarlierHolders.Count > 0
+                ? $"Earlier instruction: {model.EarlierHolders.Count} recorded session{(model.EarlierHolders.Count == 1 ? "" : "s")} received it" : "Inspect the earlier instruction", earlier.Id);
+        }
+        else Text(changed, "No current importer instruction is reported in this selected record.");
+        var next = Card("3  What next");
+        var saved = _workspace?.CheckpointHistoryOnly == true;
+        var pendingFiles = scene.FileCandidates.Values.Where(item => item.IsPending && item.IsCurrentNote).ToArray();
+        var proposals = scene.PendingProposals.Where(item => item.Key == "import.checkpoint").ToArray();
+        if (_controller.IsConnected && !_controller.FeedAvailable)
+        {
+            Text(next, "The ledger connection is unavailable. Actions remain disabled; your draft is kept.");
+            if (model.Instruction is { } retained) Link(next, "Inspect retained instruction", retained.Id);
+        }
+        else if (_actionPending || _controller.IsSending) Text(next, "The current action is still in progress. Wait for its recorded outcome.");
+        else if (_workspace is not null && (_workspace.BaselineStatus.State == BaselineGenerationState.Unconfirmed || _workspace.BaselineProposalStatus.State == BaselineProposalState.Unconfirmed || _workspace.FixedSourceStatus.State == FixedSourceGenerationState.Unconfirmed))
+        {
+            Text(next, "An attempt or its evidence is unconfirmed. Inspect the retained state; it will not be repeated automatically.");
+            next.Children.Add(ActionButton("Inspect the unconfirmed task", () => { _storyInspecting = true; RefreshStory(); }));
+        }
+        else if (_actionNotice is not null)
+        {
+            Text(next, _actionNotice);
+            next.Children.Add(ActionButton("Inspect the retained task state", () => { _storyInspecting = true; RefreshStory(); }));
+        }
+        else if ((saved || _controller.IsReplay) && (pendingFiles.Length > 0 || proposals.Length > 0))
+        {
+            Text(next, "A proposal or file edit is recorded. This saved/history view is read-only and cannot resume or approve it.");
+            if (pendingFiles.Length == 1) { var file = pendingFiles[0]; next.Children.Add(ActionButton("Inspect the recorded file edit", () => { _storyInspecting = true; _controller.SelectFileCandidate(file.Id, InspectorTab.Conversation); })); }
+            else if (proposals.Length == 1) Link(next, "Inspect the recorded proposal", proposals[0].Id);
+            else Text(next, "Several items need separate review in the recorded evidence.");
+        }
+        else if (saved || _controller.IsReplay)
+        {
+            Text(next, saved ? "Saved run · read-only. This app instance cannot resume it." : "Recorded history · read-only. Inspecting does not approve or start work.");
+            if (model.Latest is { } latest) Link(next, model.HumanSentence is not null ? "Inspect result → your exact sentence" : "Inspect the importer check", latest.Id);
+            else if (model.ObservedChecks.Count > 0) next.Children.Add(ActionButton("Inspect recorded checks", () => _controller.SetView(ReplayView.Timeline)));
+            else if (model.Instruction is { } instruction) Link(next, "Inspect the shared instruction", instruction.Id);
+        }
+        else if (pendingFiles.Length == 1)
+        {
+            var file = pendingFiles[0]; Text(next, "Review the current file edit. Its source and permission checks determine whether you may answer.");
+            next.Children.Add(ActionButton("Review the file edit", () => { _storyInspecting = true; _controller.SelectFileCandidate(file.Id, InspectorTab.Conversation); }));
+        }
+        else if (_workspace?.ProposalReadyForComposer == true && proposals.Length == 1 && proposals[0] is { } proposal)
+        {
+            Text(next, "Review the proposal, then answer in the composer. Only your explicit Send approves your exact sentence.");
+            var answer = ActionButton("Review and answer the proposal", () => { _storyInspecting = true; _controller.Select(proposal.Id, InspectorTab.Conversation); if (_input is { IsEnabled: true } input) input.Focus(); }); next.Children.Add(answer);
+        }
+        else if (pendingFiles.Length > 0 || proposals.Length > 0)
+        {
+            Text(next, "A pending item is recorded. Review its evidence; permission to approve is not established by this view.");
+            if (proposals.Length == 1) Link(next, "Inspect the proposal", proposals[0].Id);
+        }
+        else
+        {
+            var action = _workspace?.NextWorkflowAction;
+            var name = action switch { LiveWorkflowAction.Start => "StartTaskButton", LiveWorkflowAction.InspectBaseline => "ReviewBaselineButton", LiveWorkflowAction.InspectFixed => "ReviewFixedButton", LiveWorkflowAction.Propose => "ProposeRevisionButton", LiveWorkflowAction.Fix => "GenerateFixedSourceButton", _ => null };
+            var existing = name is null ? null : _details.GetLogicalDescendants().OfType<Button>().FirstOrDefault(button => button.Name == name && button.IsEnabled);
+            if (existing is not null)
+            {
+                Text(next, "Continue the current task through its existing review and permission checks.");
+                var button = ActionButton(existing.Content is TextBlock label ? label.Text ?? "Review the next task step" : existing.Content as string ?? "Review the next task step", () =>
+                {
+                    var current = _details.GetLogicalDescendants().OfType<Button>().FirstOrDefault(item => item.Name == name && item.IsEnabled);
+                    if (current is not null) { _storyInspecting = true; current.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); }
+                }); next.Children.Add(button);
+            }
+            else if (model.Latest is { } latest) { Text(next, "Inspect the recorded result. Further task readiness is not established by this check alone."); Link(next, "Inspect the importer check", latest.Id); }
+            else Text(next, "A next task action is not reported. Inspect the instruction or recorded connections; no approval or success is inferred.");
+        }
+        Text(next, model.Notice);
+    }
+
+    private static string Missing(CheckNode check) => check.Missing is null ? "not reported" : check.Missing.Count == 0 ? "none" : string.Join(", ", check.Missing);
+}

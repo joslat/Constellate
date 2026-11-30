@@ -27,7 +27,7 @@ public sealed class WindowTests
         controller.Seek(3);
         controller.Select("checkpoint-r1");
         var window = App.CreateWindow(controller);
-        window.Show();
+        window.Show(); ShowConnections(window);
         try
         {
             Settle();
@@ -65,7 +65,7 @@ public sealed class WindowTests
         var controller = new ReplayController(ReplayDocument.FromRecordedEvents(records));
         controller.ShowMoment(StoryMoment.Passing);
         var window = App.CreateWindow(controller);
-        window.Show();
+        window.Show(); ShowConnections(window);
         try
         {
             Settle();
@@ -95,7 +95,7 @@ public sealed class WindowTests
         Assert.Equal(2, controller.Scene.Deliveries.Count(delivery => delivery.Session == "chat-4"));
         Assert.Empty(controller.Scene.Trace("r2-17-before"));
         var window = App.CreateWindow(controller);
-        window.Show();
+        window.Show(); ShowConnections(window);
         try
         {
             Settle();
@@ -115,7 +115,7 @@ public sealed class WindowTests
         var controller = new ReplayController(ReplayTests.Story());
         controller.ShowMoment(StoryMoment.Passing);
         var window = App.CreateWindow(controller);
-        window.Show();
+        window.Show(); ShowConnections(window);
         try
         {
             var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
@@ -157,7 +157,7 @@ public sealed class WindowTests
         controller.Seek(4);
         controller.Select("checkpoint-r1", InspectorTab.Inspector);
         var window = App.CreateWindow(controller);
-        window.Show();
+        window.Show(); ShowConnections(window);
         try
         {
             Settle();
@@ -178,7 +178,7 @@ public sealed class WindowTests
         var controller = new ReplayController(document);
         controller.ShowMoment(StoryMoment.Passing);
         var window = App.CreateWindow(controller);
-        window.Show();
+        window.Show(); ShowConnections(window);
         try
         {
             Settle();
@@ -273,7 +273,7 @@ public sealed class WindowTests
     {
         var controller = new ReplayController(ReplayTests.Story());
         var window = App.CreateWindow(controller);
-        window.Show();
+        window.Show(); ShowConnections(window);
         try
         {
             Settle();
@@ -293,6 +293,11 @@ public sealed class WindowTests
             Assert.False(Find<TextBox>(window, "ComposerInput").IsEnabled);
         }
         finally { window.Close(); }
+    }
+
+    private static void ShowConnections(Window window)
+    {
+        Find<Button>(window, "ShowConnections").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle();
     }
 
     private static T Find<T>(Window window, string name) where T : Control => window.GetLogicalDescendants().OfType<T>().Single(control => control.Name == name);

@@ -5,6 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Constellate.Budget;
 using Constellate.Contracts;
 using Xunit;
@@ -102,7 +103,7 @@ public sealed class InteractiveRefreshTests
         var window = App.CreateLiveWindow(owner); window.Height = 1600; window.Show(); Settle();
         try
         {
-            Click(window, "ReviewHandover"); await window.ActionCompletion; Settle();
+            Click(window, "ShowConnections"); Click(window, "ReviewHandover"); await window.ActionCompletion; Settle();
             var note = Find<TextBox>(window, "HandoverNote"); note.Text = "  exact draft é\nkeep it  "; note.Focus(); note.CaretIndex = 4; Settle();
             var reasons = Assert.Single(window.GetLogicalDescendants().OfType<Expander>(), value => Equals(value.Header, "Why this suggestion")); reasons.IsExpanded = true;
             await owner.SaveResetBalanceAsync(new("weekly", 1, "not-reported", null), TestContext.Current.CancellationToken); Settle();
@@ -219,10 +220,10 @@ public sealed class InteractiveRefreshTests
         var window = App.CreateLiveWindow(owner); window.Height = 1600; window.Show(); Settle();
         try
         {
-            var section = Find<Expander>(window, "EnteredResetBalances");
-            Assert.False(section.IsEffectivelyVisible);
+            var section = Find<Expander>(window, "EnteredResetBalances"); var host = Find<Border>(window, "EnteredBalancesHost");
+            Assert.False(host.IsVisible); Assert.False(host.GetVisualAncestors().Contains(window) && host.IsEffectivelyVisible);
             window.TickAllowanceClock(DateTimeOffset.UtcNow); Settle();
-            Assert.False(section.IsEffectivelyVisible);
+            Assert.False(host.IsVisible); Assert.False(host.GetVisualAncestors().Contains(window) && host.IsEffectivelyVisible);
             Click(window, "FullDetail"); Assert.True(section.IsEffectivelyVisible); section.IsExpanded = true; Settle();
             var draft = Find<TextBox>(window, "EnteredResetCountInput"); draft.Text = "27"; draft.Focus(); draft.CaretIndex = 1;
             var picker = Find<ComboBox>(window, "EnteredResetKind");
@@ -230,7 +231,7 @@ public sealed class InteractiveRefreshTests
             Assert.Same(section, Find<Expander>(window, "EnteredResetBalances")); Assert.Same(draft, Find<TextBox>(window, "EnteredResetCountInput"));
             Assert.True(draft.IsKeyboardFocusWithin); Assert.Equal(1, draft.CaretIndex);
             Click(window, "EssentialDetail"); window.TickAllowanceClock(DateTimeOffset.UtcNow); Settle();
-            Assert.False(section.IsEffectivelyVisible); Assert.Equal("27", draft.Text);
+            Assert.False(host.IsVisible); Assert.False(host.GetVisualAncestors().Contains(window) && host.IsEffectivelyVisible); Assert.Equal("27", draft.Text);
             Click(window, "AllowanceChip"); Assert.True(section.IsEffectivelyVisible);
             Assert.Same(draft, Find<TextBox>(window, "EnteredResetCountInput")); Assert.Same(picker, Find<ComboBox>(window, "EnteredResetKind"));
             picker.IsDropDownOpen = true; Settle(); window.TickAllowanceClock(DateTimeOffset.UtcNow); Settle();

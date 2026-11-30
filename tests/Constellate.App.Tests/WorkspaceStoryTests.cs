@@ -1,0 +1,142 @@
+using Avalonia;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.Threading;
+using Constellate.Contracts;
+using Xunit;
+
+namespace Constellate.App.Tests;
+
+// Authored/headless engineering previews, not native or human acceptance.
+public sealed class WorkspaceStoryTests
+{
+    [Fact]
+    public void ApprovedEvidenceConnectsFailureInstructionAndCurrentCheckWithoutInventingModelUse()
+    {
+        var document = ReplayTests.Story(); var story = WorkspaceStory.Read(document, document.At(21));
+        Assert.Equal("r2-17-before", story.Latest?.Id); Assert.Equal("r1-17-before", story.EarlierFailure?.Id);
+        Assert.Equal("turn-10-47", story.HumanSentence?.Id); Assert.Equal("checkpoint-r1", story.EarlierInstruction?.Id);
+        Assert.Equal("chat-1", Assert.Single(story.EarlierHolders).Id);
+    }
+
+    [Fact]
+    public void UnreportedTaskUsesGenuineWorkspaceRuleLinksWithoutRequiringArtifactSupersession()
+    {
+        var document = ReplayDocument.FromAuthoredEvents(ReplayTests.Story().Events.Select(item =>
+        {
+            var payload = JsonNode.Parse(item.Payload.GetRawText())!.AsObject(); payload.Remove("Task"); payload.Remove("SUPERSEDES");
+            return item with { Payload = JsonSerializer.SerializeToElement(payload) };
+        }));
+        var scene = document.At(21); Assert.Null(scene.Task);
+        var story = WorkspaceStory.Read(document, scene);
+        Assert.Equal(24, story.Latest?.Rows); Assert.Equal(23, story.EarlierFailure?.Rows); Assert.NotNull(story.HumanSentence);
+        Assert.Contains("workspace/rule scope", story.Notice, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("wrong-task")]
+    [InlineData("ambiguous-packet")]
+    [InlineData("missing-packet")]
+    [InlineData("branch")]
+    public void MissingCompetingOrWrongTaskLinksCannotBecomeCurrentImporterSuccess(string mutation)
+    {
+        var document = ReplayTests.Story();
+        if (mutation == "branch")
+        {
+            var file = document.Events.Single(item => item.Seq == 20); var filePayload = JsonNode.Parse(file.Payload.GetRawText())!;
+            filePayload["Artifact"]!["id"] = "branch-file"; filePayload.AsObject().Remove("SUPERSEDES");
+            var check = document.Events.Single(item => item.Seq == 21); var checkPayload = JsonNode.Parse(check.Payload.GetRawText())!;
+            checkPayload["Check"]!["id"] = "branch-check"; checkPayload["Artifact"]!["id"] = "branch-file";
+            document = ReplayDocument.FromAuthoredEvents(document.Events.Concat([
+                file with { Seq = 22, SourceId = "story:branch-file", Payload = JsonSerializer.SerializeToElement(filePayload) },
+                check with { Seq = 23, SourceId = "story:branch-check", Payload = JsonSerializer.SerializeToElement(checkPayload) }]));
+        }
+        var scene = document.At(document.LastSequence);
+        if (mutation == "wrong-task") scene.Sessions["chat-4"] = scene.Sessions["chat-4"] with { Task = "other-task" };
+        else if (mutation == "missing-packet") scene.Deliveries.RemoveAll(item => item.Session == "chat-4");
+        else if (mutation == "ambiguous-packet") scene.Deliveries.Add(new("another-packet", "chat-4", "checkpoint-r2", "controlled duplicate", scene.At!.Value));
+        var story = WorkspaceStory.Read(document, scene);
+        Assert.NotEqual("r2-17-before", story.Latest?.Id); Assert.Null(story.HumanSentence);
+        if (mutation != "wrong-task") Assert.Contains(story.ObservedChecks, item => item.Id == "r2-17-before");
+    }
+
+    [Fact]
+    public void CurrentAssumptionAndUniqueImporterReceiptDoNotRequireAHumanTrace()
+    {
+        var document = ReplayTests.Story(); var before = document.At(11);
+        var assumption = WorkspaceStory.Read(document, before);
+        Assert.True(assumption.CurrentInstructionChecked); Assert.Equal("r1-17-before", assumption.Latest?.Id);
+        Assert.Null(assumption.HumanSentence); Assert.DoesNotContain("earlier instruction", assumption.Notice, StringComparison.Ordinal);
+        var scene = document.At(21);
+        scene.Rules["other-human-rule"] = new("other-human-rule", "other.key", "Other words", "user-stated", "approved", scene.At, WordsId: "other-human-words");
+        scene.Words["other-human-words"] = new("other-human-words", "Other words", "you", scene.At!.Value);
+        scene.Deliveries.Add(new("other-human-packet", "chat-4", "other-human-rule", "controlled", scene.At.Value));
+        Assert.Empty(scene.Trace("r2-17-before"));
+        var current = WorkspaceStory.Read(document, scene); Assert.True(current.CurrentInstructionChecked); Assert.Null(current.HumanSentence);
+    }
+
+    [AvaloniaFact]
+    public void StoryDefaultAndSmallPreviewKeepConnectionsSelectionHistoryDraftAndDetailChoice()
+    {
+        var controller = new ReplayController(ReplayTests.Story()); controller.ShowMoment(StoryMoment.Passing);
+        var window = App.CreateWindow(controller); window.Show(); Settle();
+        try
+        {
+            var story = Find<ScrollViewer>(window, "WorkspaceStory"); var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
+            Assert.True(story.IsVisible); Assert.False(canvas.IsVisible);
+            Assert.Contains(Text(story), row => row.Text == "1  What happened"); Assert.Contains(Text(story), row => row.Text == "2  What changed");
+            Assert.Contains(Text(story), row => row.Text == controller.Scene.Rules["checkpoint-r2"].Text);
+            Assert.Contains(Text(story), row => row.Text?.Contains("Earlier recorded importer check: Failed · 23 rows", StringComparison.Ordinal) == true);
+            var input = Find<TextBox>(window, "ComposerInput"); input.Text = "  exact unsent draft  ";
+            Assert.False(input.IsVisible); var selection = controller.Selection; var sequence = controller.Scene.Seq;
+            Capture(window, "story-default-authored-preview.png"); window.Width = 1100; window.Height = 760; Settle(); Capture(window, "story-small-authored-preview.png");
+            var next = story.GetLogicalDescendants().OfType<Border>().Single(card => Text(card).Any(row => row.Text == "3  What next"));
+            Assert.InRange(next.TranslatePoint(new Point(0, next.Bounds.Height), story)!.Value.Y, 0, story.Viewport.Height);
+            var connections = Find<Button>(window, "ShowConnections"); Assert.True(connections.Focus()); Click(window, "ShowConnections");
+            Assert.True(canvas.IsVisible); Assert.False(story.IsVisible); Assert.Equal(selection, controller.Selection); Assert.Equal(sequence, controller.Scene.Seq);
+            Click(window, "ShowConnections"); Click(window, "FullDetail"); Assert.True(canvas.IsVisible);
+            Click(window, "EssentialDetail"); Assert.True(story.IsVisible); Assert.Equal("  exact unsent draft  ", input.Text);
+            Assert.Equal(selection, controller.Selection); Assert.Equal(sequence, controller.Scene.Seq);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void LostFeedAndSendingChangeNextWithTheSameSceneWhilePendingHistoryOutranksOldPass()
+    {
+        var document = ReplayTests.Story(); var controller = new ReplayController(document); controller.Connect(null);
+        var window = App.CreateWindow(controller); window.Show(); Settle();
+        try
+        {
+            var sameScene = controller.Scene; controller.FeedUnavailable("Controlled connection loss"); Settle(); Assert.Same(sameScene, controller.Scene);
+            Assert.Contains(Text(Find<ScrollViewer>(window, "WorkspaceStory")), row => row.Text?.Contains("connection is unavailable", StringComparison.Ordinal) == true);
+            controller.Receive(document); controller.ComposerState(true, "Controlled pending action"); Settle();
+            Assert.Contains(Text(Find<ScrollViewer>(window, "WorkspaceStory")), row => row.Text?.Contains("still in progress", StringComparison.Ordinal) == true);
+        }
+        finally { window.Close(); }
+        var pending = new ReplayController(ReplayDocument.FromAuthoredEvents(document.Events.Take(14)));
+        var history = App.CreateWindow(pending); history.Show(); Settle();
+        try
+        {
+            Assert.Contains(Text(Find<ScrollViewer>(history, "WorkspaceStory")), row => row.Text?.Contains("saved/history view is read-only", StringComparison.Ordinal) == true);
+            Assert.False(Find<Button>(history, "SendButton").IsEnabled);
+        }
+        finally { history.Close(); }
+    }
+
+    private static TextBlock[] Text(Control control) => control.GetLogicalDescendants().OfType<TextBlock>().ToArray();
+    private static T Find<T>(Control control, string name) where T : Control => Assert.Single(control.GetLogicalDescendants().OfType<T>(), item => item.Name == name);
+    private static void Click(Window window, string name) { Find<Button>(window, name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle(); }
+    private static void Settle() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
+    private static void Capture(Window window, string name)
+    {
+        using var frame = window.CaptureRenderedFrame(); Assert.NotNull(frame);
+        var directory = Path.Combine(AppContext.BaseDirectory, "Rendered"); Directory.CreateDirectory(directory);
+        frame.Save(Path.Combine(directory, name), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+    }
+}

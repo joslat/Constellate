@@ -103,7 +103,8 @@ public sealed partial class MainWindow
         Section("CHECKPOINT TASK");
         if (_actionPending) Detail(_actionNotice ?? "Working…");
         else if (_actionNotice is not null) Detail(_actionNotice);
-        if (_controller.IsReplay) Detail("Latest task state shown below. History is read-only; return to Live to continue.");
+        if (_controller.IsReplay) Detail(_workspace.CheckpointHistoryOnly ? "Saved run · read-only; this run cannot resume here."
+            : "History is read-only. Return to the latest connected record before acting.");
         else if (!_controller.FeedAvailable) Detail("The ledger connection is unavailable. Actions are disabled.");
         if (_workspace.CheckpointHistoryOnly)
         {
