@@ -25,7 +25,8 @@ result→words and Timeline/Memory context retention. The open installation rema
 
 Physical computer control is paused at the user's request while they use the PC. No new
 clicks/keys/captures/restart/Release overwrite until explicit release. Memory source/test
-patch is ready; native recheck and original58016/exec48759closure/drains remain pending.
+patch is ready; native recheck remains pending. Original58016/exec48759ended0 and its
+wait/both drains are now complete; exact client1100x791/scale1, sentinel unchanged.
 No new model or human approval ran.3.36GiB of inactive test outputs reclaimed after evidence
 retention. [Current results, causes and continuation state](reviews/2026-11-30-d9-story-first.md).
 Earlier assessment paragraphs below retain their own source/cutoff and are not new acceptance.

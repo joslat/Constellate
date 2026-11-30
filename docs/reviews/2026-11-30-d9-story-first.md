@@ -98,9 +98,8 @@ Start, Send, model generation, new approval or store reseeding. Actual native sc
 |S04-native-memory-retained-result|Ctrl4 retains context but exposes a narrow Memory table readability defect.|
 
 Raw source-bound images/UIA and SHA256 index: `C:/cq-d9-story/e/captures/captures.jsonl`.
-Observed native bitmap1102x792; requested minimum1100x760. New numeric client/scale output
-is buffered by the original owner until it closes, so no exact1100x760 native pass is claimed.
-The earlier f70 measured1100x791 remains its own evidence, not a new measurement.
+Observed native bitmap1102x792; requested minimum1100x760. After the original owner ended, its numeric stderr measured Client1100x791/RenderScaling1.
+The requested1100x760 is still unestablished; no native760pass or clamp cause is claimed.
 
 ## Bounded Memory correction and computer-control hold
 
@@ -121,8 +120,10 @@ preview. These cases overlap the earlier frame set; they are not added into a fi
 The user is using the PC and explicitly requested waiting to control it. Physical input,
 new screen captures, native launches, restart and current-install replacement are on hold
 until the user releases control. The open app/installation remain d45; the Memory patch is
-source/test verified and not yet installed/native-checked. App58016's original owner remains
-recorded, not claimed closed/drained. Keep its TEMP and current installation protected.
+source/test verified and not yet installed/native-checked. The original58016owner subsequently ended0 at23:17:47UTC; the original exec48759wait
+and both drains are complete, with unchanged acceptance sentinel. No automated close or
+restart occurred after the user requested the hold. Keep the current installation protected;
+computer control remains held until explicit user release, even though the window is closed.
 
 No new user task outcome or subjective quality score is inferred. The earlier failed R1 and
 f70 partial assessments remain preserved. D9 is unaccepted; remaining native disclosure/history,
