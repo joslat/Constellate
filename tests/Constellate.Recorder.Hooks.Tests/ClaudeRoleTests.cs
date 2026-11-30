@@ -10,6 +10,8 @@ public sealed class ClaudeRoleTests(ITestOutputHelper diagnosticOutput)
 {
     [Theory]
     [InlineData("evidence-first")]
+    [InlineData("parallel-fixture-reads")]
+    [InlineData("overlap-nonread")]
     [InlineData("overlap-evidence-first-return-evidence")]
     [InlineData("overlap-evidence-first-return-rule")]
     [InlineData("overlap-rule-first-return-evidence")]
@@ -53,10 +55,17 @@ public sealed class ClaudeRoleTests(ITestOutputHelper diagnosticOutput)
             await Feed(new { type = "system", subtype = "init", session_id = "native:independent-reads",
                 tools = options.MindTools.Select(tool => "mcp__constellate__" + tool).Append("Read"),
                 plugins = Array.Empty<object>(), mcp_servers = new[] { new { name = "constellate", status = "connected" } } });
-            await Feed(ClaudeCaptureTests.Use("api", "Read", new { file_path = "FixtureApi.md" })); await Feed(ClaudeCaptureTests.Return("api", "Synthetic ABI"));
+            await Feed(ClaudeCaptureTests.Use("api", "Read", new { file_path = "FixtureApi.md" }));
+            if (sequence != "parallel-fixture-reads") await Feed(ClaudeCaptureTests.Return("api", "Synthetic ABI"));
             await Feed(ClaudeCaptureTests.Use("source", "Read", new { file_path = "ImportBatch.cs" })); await Feed(ClaudeCaptureTests.Return("source", "Controlled source"));
-            var success = sequence == "evidence-first" || sequence.StartsWith("overlap-", StringComparison.Ordinal);
-            if (sequence == "wrong-check") await Assert.ThrowsAsync<InvalidDataException>(() => EvidenceStart("check:foreign"));
+            if (sequence == "parallel-fixture-reads") await Feed(ClaudeCaptureTests.Return("api", "Synthetic ABI")); // Distinct reads return in reverse order.
+            var success = sequence is "evidence-first" or "parallel-fixture-reads" || sequence.StartsWith("overlap-", StringComparison.Ordinal) && sequence != "overlap-nonread";
+            if (sequence == "overlap-nonread")
+            {
+                await RuleStart();
+                await Assert.ThrowsAsync<InvalidDataException>(() => Feed(ClaudeCaptureTests.Use("other-rule", "mcp__constellate__read_decision", new { key = "import.checkpoint" })));
+            }
+            else if (sequence == "wrong-check") await Assert.ThrowsAsync<InvalidDataException>(() => EvidenceStart("check:foreign"));
             else if (sequence is "wrong-artifact" or "wrong-evidence")
             {
                 await EvidenceStart(evidence.Check.Id);
@@ -98,6 +107,9 @@ public sealed class ClaudeRoleTests(ITestOutputHelper diagnosticOutput)
             }
             Assert.Equal(!success, protocol.Failed); Assert.Equal(success, protocol.Complete); Assert.Null(protocol.Write);
             Assert.DoesNotContain(sink.Events, item => item.Metadata.Projection == ProjectionDisposition.Applied);
+            Assert.Equal(bytes, await File.ReadAllBytesAsync(input));
+            Assert.Equal(bytes, await File.ReadAllBytesAsync(Path.Combine(launch.WorkspaceDirectory, "ImportBatch.cs")));
+            Assert.Equal(ClaudeSourceCapture.Digest(bytes), source.Digest);
             Assert.Throws<InvalidDataException>(() => protocol.RequireCanonical([], sink.Events)); // Native frames alone grant no canonical candidate authority.
         }
         finally
