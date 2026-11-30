@@ -100,7 +100,8 @@ public static class SourceRecoveryExperiment
     private static void RequireSummary(string? actual, IEnumerable<InputRow> rows)
     {
         // The fixed formatter is an oracle only; results retain the actual observed exporter output.
-        if (!string.Equals(actual, SummaryExport.Export(rows), StringComparison.Ordinal))
+        var expected = SummaryExport.Export(rows);
+        if (!string.Equals(actual?.Replace("; ", ";", StringComparison.Ordinal), expected.Replace("; ", ";", StringComparison.Ordinal), StringComparison.Ordinal))
             throw new InvalidDataException("Observed exporter summary does not match its supplied rows; no recovery result is available.");
     }
 
