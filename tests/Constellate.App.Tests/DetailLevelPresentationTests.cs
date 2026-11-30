@@ -71,13 +71,16 @@ public sealed class DetailLevelPresentationTests
             var positions = canvas.VisibleNodeIds.Distinct().ToDictionary(id => id, id => canvas.PositionOf(id));
             Assert.Equal(controller.Scene.Sessions["chat-4"].Role, canvas.NodeLabel("chat-4"));
             Assert.Equal("ImportBatch.cs", canvas.NodeLabel("ImportBatch.cs@2"));
-            Assert.Contains("chat-4", canvas.NodeIdentity("chat-4"), StringComparison.Ordinal);
-            Assert.Contains(controller.Scene.Artifacts["ImportBatch.cs@2"].Digest, canvas.NodeIdentity("ImportBatch.cs@2"), StringComparison.Ordinal);
+            Assert.Contains("TYPE: Agent session", canvas.NodeIdentity("chat-4"), StringComparison.Ordinal);
+            Assert.DoesNotContain("chat-4", canvas.NodeIdentity("chat-4"), StringComparison.Ordinal);
+            Assert.DoesNotContain(controller.Scene.Artifacts["ImportBatch.cs@2"].Digest, canvas.NodeIdentity("ImportBatch.cs@2"), StringComparison.Ordinal);
             var position = canvas.PositionOf("chat-4")!.Value;
             window.MouseMove(canvas.TranslatePoint(position, window)!.Value); Settle();
             Assert.Equal(canvas.NodeIdentity("chat-4"), ToolTip.GetTip(canvas));
             Capture(window, "essential-controlled-preview.png"); Click(window, "FullDetail"); Settle();
             Assert.True(canvas.FullDetails);
+            Assert.Contains("chat-4", canvas.NodeIdentity("chat-4"), StringComparison.Ordinal);
+            Assert.Contains(controller.Scene.Artifacts["ImportBatch.cs@2"].Digest, canvas.NodeIdentity("ImportBatch.cs@2"), StringComparison.Ordinal);
             foreach (var (id, point) in positions) Assert.Equal(point, canvas.PositionOf(id));
             Assert.Equal("chat-4", canvas.NodeAt(position));
             Capture(window, "full-detail-controlled-preview.png");

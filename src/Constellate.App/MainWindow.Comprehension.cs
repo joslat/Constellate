@@ -1,0 +1,165 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+
+namespace Constellate.App;
+
+public sealed partial class MainWindow
+{
+    private readonly TextBlock _ruleMeaning = new() { Name = "RuleMeaning", FontSize = 12, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _historyState = new() { Name = "HistoryState", FontSize = 11, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
+    private readonly Button _resultAction = new() { Name = "InspectPassingResult", HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly Border _selectionLead = new() { Name = "SelectedEvidenceFirst", IsVisible = false, Padding = new Thickness(12), Background = Night.Raised,
+        BorderBrush = Night.Strong, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6) };
+    private (ReplayScene? Scene, string? Selection, ReplaySelectionKind Kind, bool Comparison) _leadKey;
+    private bool _showComparison;
+    private string _sourceFull = "";
+    private string _sourceEssential = "";
+
+    private void ReturnToLatest()
+    {
+        if (_controller.IsConnected) _controller.ReturnToLive();
+        else _controller.Seek(_controller.Document.LastSequence); // Latest loaded record, never live authority.
+    }
+
+    private void RefreshComprehension()
+    {
+        var scene = _controller.Scene;
+        var newer = _controller.Document.Events.Count(item => item.Seq > scene.Seq);
+        var latest = _controller.IsConnected && _controller.FollowingLive;
+        var savedRun = _workspace?.CheckpointHistoryOnly == true;
+        _historyState.Text = savedRun ? "Saved run · read-only · " + (latest || newer == 0 ? "viewing latest recorded moment" : "viewing an earlier recorded moment")
+            : latest ? "Latest observed ledger" : newer > 0 ? "History · earlier recorded moment · read-only" : "History · latest recorded moment · read-only";
+        if (savedRun) _mode.Text = _controller.FeedAvailable ? "Saved run · read-only" : "Saved run · connection unavailable";
+        _liveButton.IsVisible = true;
+        _liveButton.IsEnabled = _controller.IsConnected ? !latest : newer > 0;
+        _liveButton.Content = latest ? savedRun ? "Latest recorded" : "Latest" : newer > 0 ? _fullDetails ? "Return to latest · " + newer + " newer" : "Return to latest" : "Latest recorded";
+        ToolTip.SetTip(_liveButton, "TYPE: History navigation\nNAME: Return to latest\nUSE: Show the latest loaded observations. This does not start work or approve anything.\n" + newer + " newer recorded events.");
+        var importer = scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
+        _ruleMeaning.IsVisible = importer && _controller.View != ReplayView.Presence;
+        _ruleMeaning.Text = "Explanation: the importer writes rows and saves its position. If the position is saved before its row, a restart can skip that row. The exact rule is shown separately.";
+        if (!_fullDetails && _controller.View != ReplayView.Presence)
+        {
+            ToolTip.SetTip(_heading, "TYPE: Task view\nNAME: Importer recovery\nUSE: Understand the rule, result and next action. Full detail retains recorded identifiers.");
+            ToolTip.SetTip(_breadcrumb, "TYPE: View context\nNAME: Recorded workspace\nUSE: Shows this loaded record; does not switch workspace or create authority.");
+            _heading.Text = _controller.View == ReplayView.Memory ? "Shared rules and revision history"
+                : _controller.View == ReplayView.Timeline ? "Recorded work in time" : importer ? "Importer recovery" : "Recorded workspace";
+            _breadcrumb.Text = "Constellate  ›  " + (importer ? "Importer recovery" : "Recorded workspace");
+        }
+        else if (_controller.View != ReplayView.Presence)
+        {
+            _heading.Text = scene.Task ?? scene.WorkspaceName;
+            _breadcrumb.Text = "Constellate  ›  " + scene.WorkspaceName + (scene.Task is null ? "" : "  ›  " + scene.Task);
+        }
+        _source.Text = _fullDetails ? _sourceFull : _sourceEssential;
+        _control.Text = ReplayNarrative.For(scene).ControlSummary;
+        var passed = scene.Checks.Values.LastOrDefault(check => check.Passed);
+        _resultAction.IsVisible = _controller.View == ReplayView.Workspace && passed is not null;
+        _resultAction.Content = passed is null ? "Result not reported" : ReplayLabels.Result(passed) +
+            (HumanSentence(passed) is not null ? " · see result and your sentence" : " · inspect result · sentence path unavailable");
+        ToolTip.SetTip(_resultAction, "TYPE: Evidence navigation\nNAME: Inspect passing result\nUSE: Show the measured check first, then its unique recorded human sentence if available. Recorded links do not prove model causality.");
+        if (_controller.View != ReplayView.Presence && _enteredBalancesHost.Child is not null)
+            _enteredBalancesHost.IsVisible = _fullDetails || _showAllowance;
+        RefreshSelectionLead();
+    }
+
+    private WordsNode? HumanSentence(CheckNode check)
+    {
+        var scene = _controller.Scene; var path = scene.Trace(check.Id);
+        return path.Count > 0 && scene.Words.TryGetValue(path[^1], out var words) && words.Author == "you" ? words : null;
+    }
+
+    private string RuleTimeCaption(RuleNode rule)
+    {
+        var scene = _controller.Scene;
+        var pendingHere = scene.PendingProposals.Any(item => item.Id == rule.Id);
+        var earlier = _controller.Document.Events.Any(item => item.Seq > scene.Seq);
+        var selected = pendingHere ? "Proposal at the selected time · not approved"
+            : scene.Heads.GetValueOrDefault(rule.Key) == rule.Id ? "Rule at the selected time" : "Earlier revision at the selected time";
+        var latestScene = _controller.Document.LiveAtFence();
+        var latest = latestScene.Heads.GetValueOrDefault(rule.Key);
+        if (latest == rule.Id && pendingHere && !latestScene.PendingProposals.Any(item => item.Id == rule.Id))
+            return selected + (earlier ? ". Later in the loaded record, this revision becomes the current rule. Return to latest to inspect that change."
+                : ". The loaded latest state of this revision differs.");
+        return selected + (latest == rule.Id ? " · also latest in the loaded record."
+            : latest is null ? " · latest rule not reported." : earlier ? " · a different rule is latest in the loaded record. Return to latest to inspect it."
+                : pendingHere ? ". This proposal has not replaced the current rule." : ". A different revision is the current rule in this loaded moment.");
+    }
+
+    private void RefreshSelectionLead()
+    {
+        if (_controller.Selection is not null || _controller.View != ReplayView.Workspace) _showComparison = false;
+        var scene = _controller.Scene;
+        var ledgerItem = _controller.SelectionKind == ReplaySelectionKind.LedgerItem;
+        _selectionLead.IsVisible = _controller.View != ReplayView.Presence && (_showComparison ||
+            _controller.Selection is { } id && (ledgerItem && (scene.Checks.ContainsKey(id) || scene.Rules.ContainsKey(id)) ||
+                _controller.SelectionKind == ReplaySelectionKind.RecordedTurn && (_controller.SelectedRecordedTurn is not null || scene.Words.ContainsKey(id))));
+        if (!_selectionLead.IsVisible) return;
+        var key = (scene, _controller.Selection, _controller.SelectionKind, _showComparison);
+        if (key == _leadKey) return;
+        _leadKey = key;
+        var panel = new StackPanel { Spacing = 9 };
+        void Text(string text, bool strong = false) => panel.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap,
+            FontWeight = strong ? FontWeight.SemiBold : FontWeight.Normal, Foreground = Night.Text });
+        void Link(string text, string id)
+        {
+            var button = ActionButton(text, () => _controller.Select(id, InspectorTab.Inspector));
+            button.Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
+            button.HorizontalAlignment = HorizontalAlignment.Stretch; button.HorizontalContentAlignment = HorizontalAlignment.Left;
+            button.Tag = id; button.Classes.Add("quiet"); ToolTip.SetTip(button, ReplayLabels.Tip(_controller.Scene, id, _fullDetails)); panel.Children.Add(button);
+        }
+        if (!_showComparison && ledgerItem && scene.Checks.TryGetValue(_controller.Selection!, out var check))
+        {
+            Text("SELECTED RESULT · " + ReplayLabels.Result(check), true);
+            Text((check.FaultRow is null ? "Fault location: not reported." : "Stopped at row " + check.FaultRow + ", " + (check.Boundary ?? "boundary not reported") + " its write.") +
+                " Missing rows: " + (check.Missing is null ? "not reported" : check.Missing.Count == 0 ? "none" : string.Join(", ", check.Missing)) + ".");
+            var path = scene.Trace(check.Id);
+            if (HumanSentence(check) is { } words)
+            {
+                Text("YOUR EXACT RECORDED SENTENCE", true); Text(words.Text);
+                Text("One unique recorded path connects this result to your sentence. Associations and issuance do not prove model causality.");
+                var sentence = ActionButton("Inspect your exact sentence", () => _controller.SelectWords(words.Id));
+                sentence.Name = "InspectResultSentence"; panel.Children.Add(sentence);
+            }
+            else Text("A unique path to a human sentence is not reported. No sentence is inferred.");
+            if (path.Count > 4 && scene.Rules.GetValueOrDefault(path[4])?.ImportedOrigins is { Count: > 0 })
+                Text("Imported history is also present; original imported states are source claims.");
+            Link("File · " + ReplayLabels.Item(scene, check.Artifact), check.Artifact);
+            Text("Full detail shows the recorded audit path. Approval remains an explicit composer action.");
+        }
+        else if (!_showComparison && ledgerItem && scene.Rules.TryGetValue(_controller.Selection!, out var selectedRule))
+        {
+            Text(ReplayLabels.Rule(selectedRule.Key), true); Text(RuleTimeCaption(selectedRule));
+            Text(selectedRule.Text ?? "Proposal wording not reported");
+            Text(selectedRule.ImportedOrigins is { Count: > 0 } ? "Imported history · original state is a source claim."
+                : selectedRule.Basis == "user-stated" ? "Said by you · " + ReplayTime.Format(selectedRule.At)
+                : "Basis: " + (selectedRule.Basis ?? "not reported"));
+            Text("Only an explicit answer in the eligible live composer can approve. Viewing a proposal or history does not approve it.");
+        }
+        else if (!_showComparison)
+        {
+            var recorded = _controller.SelectedRecordedTurn;
+            var words = scene.Words.GetValueOrDefault(_controller.Selection!);
+            Text("EXACT RECORDED WORDS", true); Text(recorded?.Text ?? words?.Text ?? "Words not reported");
+            Text("Author: " + (recorded?.Author ?? words?.Author ?? "not reported") + ". Recorded words are read-only; a search result is not an approval.");
+        }
+        else
+        {
+            Text("WHY COMPARE THE EXPORTER?", true);
+            Text("The importer writes rows and a saved position. The exporter writes the summary. Its summary-format rule is separate; an importer-rule change does not itself edit that rule. This is a comparison, not proof of isolation or model use.");
+            Text(ReplayNarrative.For(scene).ControlSummary);
+            foreach (var group in scene.Deliveries.Where(item => scene.Rules.GetValueOrDefault(item.Revision)?.Key == "summary.format")
+                .GroupBy(item => (item.Session, item.Revision)))
+            {
+                var rule = scene.Rules[group.Key.Revision];
+                Text("SESSION GIVEN SUMMARY RULE · " + ReplayLabels.Session(scene, group.Key.Session), true);
+                Text(rule.Text ?? "Summary-rule words not reported"); Link("Inspect summary-format rule", rule.Id);
+                foreach (var packet in group.Select(item => item.Packet).Distinct(StringComparer.Ordinal)) Link("Inspect the recorded rule packet", packet);
+                foreach (var file in scene.Artifacts.Values.Where(item => item.Session == group.Key.Session)) Link("Associated file · " + ReplayLabels.Item(scene, file.Id), file.Id);
+                if (!scene.Artifacts.Values.Any(item => item.Session == group.Key.Session)) Text("Associated file not reported.");
+            }
+        }
+        _selectionLead.Child = panel;
+    }
+}

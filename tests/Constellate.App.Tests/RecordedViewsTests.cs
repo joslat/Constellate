@@ -265,6 +265,7 @@ public sealed class RecordedViewsTests
             controller.SetView(ReplayView.Memory);
             Click(window, Find<Button>(window, "MemoryDecision0"));
             var memory = Find<MemoryView>(window, "LedgerMemoryView");
+            Find<Avalonia.Controls.Primitives.ToggleButton>(window, "FullDetail").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle();
             Assert.Contains(Labels(memory), text => text == "checkpoint-r1");
             Find<CheckBox>(window, "ShowReplacedRevisions").IsChecked = false;
             Assert.DoesNotContain(Labels(memory), text => text == "checkpoint-r1");

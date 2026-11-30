@@ -32,7 +32,7 @@ public sealed partial class MainWindow : Window
     private readonly TextBlock _clock = new() { FontFamily = Night.Mono, VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _breadcrumb = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _attentionText = new() { VerticalAlignment = VerticalAlignment.Center };
-    private readonly TextBlock _source = new() { Foreground = Night.Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _source = new() { Name = "SourceContext", Foreground = Night.Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _control = new() { Foreground = Night.Secondary, FontSize = 12, TextWrapping = TextWrapping.Wrap };
     private readonly Grid _center;
     private readonly Border _attention;
@@ -110,7 +110,9 @@ public sealed partial class MainWindow : Window
         var stage = _stage = new Grid { RowDefinitions = new RowDefinitions("Auto,*,86") };
         var header = new StackPanel { Margin = new Thickness(24,18,24,0), Spacing = 7 };
         header.Children.Add(_viewLabel);
-        header.Children.Add(_heading); header.Children.Add(_subtitle); header.Children.Add(_source);
+        header.Children.Add(_heading); header.Children.Add(_ruleMeaning); header.Children.Add(_subtitle); header.Children.Add(_source); header.Children.Add(_historyState);
+        _resultAction.Click += (_, _) => { if (_controller.Scene.Checks.Values.LastOrDefault(check => check.Passed) is { } result) _controller.Select(result.Id, InspectorTab.Inspector); };
+        header.Children.Add(_resultAction);
         var handover = _reviewHandover = ActionButton("Review hand-over", OpenHandover); handover.Name = "ReviewHandover";
         handover.HorizontalAlignment = HorizontalAlignment.Left; header.Children.Add(handover);
         stage.Children.Add(header);
@@ -119,7 +121,11 @@ public sealed partial class MainWindow : Window
         views.Children.Add(_workspaceScroll); views.Children.Add(_timeline); views.Children.Add(_memory); views.Children.Add(_presence);
         Grid.SetRow(views, 1); stage.Children.Add(views);
         var footer = _footer = new StackPanel { Margin = new Thickness(36,8,24,0), Spacing = 9 };
-        footer.Children.Add(_control);
+        var comparison = ActionButton("Explain exporter", () => { _showComparison = true; _controller.Select(null, InspectorTab.Inspector); });
+        comparison.Name = "InspectComparison";
+        ToolTip.SetTip(comparison, "TYPE: Evidence navigation\nNAME: Comparison exporter\nUSE: Explain the separate summary rule and inspect observed rule packets and files. Does not start work.");
+        var comparisonRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8 };
+        comparisonRow.Children.Add(_control); Grid.SetColumn(comparison, 1); comparisonRow.Children.Add(comparison); footer.Children.Add(comparisonRow);
         footer.Children.Add(Label("Above: what a session was given. Below: what it made. Issuance is not proof of model use.", 11, Night.Muted));
         Grid.SetRow(footer, 2); stage.Children.Add(footer); center.Children.Add(stage); center.Children.Add(_handoverSheet);
 
@@ -130,11 +136,13 @@ public sealed partial class MainWindow : Window
         _scrubber.ValueChanged += (_, _) => { if (!_updating) controller.Seek((long)Math.Round(_scrubber.Value)); };
         Grid.SetColumn(_scrubber, 1); time.Children.Add(_scrubber);
         var moments = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
-        _liveButton = ActionButton("Live", controller.ReturnToLive);
+        _liveButton = ActionButton("Latest", ReturnToLatest);
         _liveButton.Name = "LiveButton"; moments.Children.Add(_liveButton);
         foreach (var moment in Enum.GetValues<StoryMoment>())
         {
             var button = ActionButton(moment.ToString(), () => controller.ShowMoment(moment));
+            button.Content = new TextBlock { Text = "History\n" + moment, TextAlignment = TextAlignment.Center, FontSize = 11 };
+            ToolTip.SetTip(button, "TYPE: History navigation\nNAME: " + moment + "\nUSE: Inspect a recorded past moment. The composer is read-only while viewing history.");
             button.Name = moment + "Moment"; moments.Children.Add(button);
         }
         Grid.SetColumn(moments, 2); time.Children.Add(moments);
@@ -190,6 +198,13 @@ public sealed partial class MainWindow : Window
                 WindowState = WindowState.Normal;
                 e.Handled = true;
                 return;
+            }
+            if (e.Key == Key.F12 && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) &&
+                Environment.GetEnvironmentVariable("CONSTELLATE_UI_DIAGNOSTICS") == "1")
+            {
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => Console.Error.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
+                { ClientWidth = ClientSize.Width, ClientHeight = ClientSize.Height, RenderScaling })), Avalonia.Threading.DispatcherPriority.Background);
+                e.Handled = true; return;
             }
             if (_input.IsKeyboardFocusWithin) return;
             if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
@@ -283,11 +298,22 @@ public sealed partial class MainWindow : Window
         if (_controller.ConnectionNotice is { } notice) _source.Text += " · " + notice;
         if (_controller.FeedError is { } error) _source.Text += "\n" + error;
         if (currentContext) _source.Text += "\nCurrent configured context · workspace " + _workspace!.Workspace + " · task " + task;
+        _sourceFull = _source.Text;
+        _sourceEssential = "Source: " + (scene.Bases.Count == 0 ? "not reported" : string.Join(", ", scene.Bases)) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() +
+            (_controller.Document.Records.Any(item => item.Event.Seq <= scene.Seq && item.Metadata.Export == ExportStatus.Conflict)
+                ? "\nAn export conflict is recorded; review Full detail."
+                : _controller.Document.Records.Any(item => item.Event.Seq <= scene.Seq && item.Metadata.Export == ExportStatus.Pending)
+                    ? "\nSome exports remain unconfirmed; review Full detail." : "") +
+            (_controller.Document.Records.Any(item => item.Event.Seq <= scene.Seq && item.Metadata.Projection == ProjectionDisposition.RawOnly)
+                ? "\nSome captured events do not establish rule facts." : "") +
+            (_controller.ConnectionNotice is { } connectionNotice ? " · " + connectionNotice : "") +
+            (_controller.FeedError is { } feedError ? "\n" + feedError : "") +
+            (currentContext ? "\nConfigured context is separate from historical observations." : "");
         _clock.Text = ReplayTime.Format(scene.At, seconds: true);
         _updating = true; _scrubber.Maximum = _controller.Document.LastSequence; _scrubber.Value = scene.Seq; _updating = false;
         _attention.IsVisible = pending is not null || pendingFile is not null;
         _center.RowDefinitions[2].Height = new GridLength(_attention.IsVisible ? 40 : 0);
-        _attentionText.Text = pending is not null ? "◇  Waiting on you · " + pending.Proposer + " proposes " + pending.Key
+        _attentionText.Text = pending is not null ? "◇  Waiting on you · " + (pending.Proposer is null ? "Proposer not reported" : ReplayLabels.Session(scene, pending.Proposer)) + " proposes a change to " + ReplayLabels.Rule(pending.Key)
             : pendingFile is not null ? "○  Waiting on you · edited shared file · " + (pendingFile.Key ?? "rule not reported") : "";
         _control.Text = narrative.ControlSummary;
         _canvas.IsVisible = _controller.View == ReplayView.Workspace;
@@ -301,7 +327,7 @@ public sealed partial class MainWindow : Window
         RefreshPresence(DateTimeOffset.UtcNow);
         _footer.IsVisible = _controller.View == ReplayView.Workspace;
         _stage.RowDefinitions[0].Height = GridLength.Auto;
-        _stage.RowDefinitions[2].Height = new GridLength(_controller.View == ReplayView.Workspace ? 86 : 0);
+        _stage.RowDefinitions[2].Height = _controller.View == ReplayView.Workspace ? GridLength.Auto : new GridLength(0);
         foreach (var (view, button) in _views)
         {
             button.Background = view == _controller.View ? Night.Raised : Brushes.Transparent;
@@ -320,6 +346,7 @@ public sealed partial class MainWindow : Window
         }
         RenderDetails();
         RefreshComposer();
+        RefreshComprehension();
         _canvas.PresentSelection();
         _canvas.InvalidateVisual();
     }
@@ -332,6 +359,7 @@ public sealed partial class MainWindow : Window
         {
             _detailsPresenceOrder = presence;
             _detailsRoot.Children.Clear(); // Explicit navigation only, never a background refresh.
+            _detailsRoot.Children.Add(_selectionLead);
             _detailsRoot.Children.Add(_recordedDetailsHost);
             if (presence) _detailsRoot.Children.Add(_details);
             _detailsRoot.Children.Add(_allowanceHost);
@@ -430,7 +458,7 @@ public sealed partial class MainWindow : Window
         }
         else { DetailTitle(id); Detail("This selection is not available at the current clock position."); }
         Divider(); Section("OBSERVATION"); Detail(_controller.Document.OriginLabel + " · " + string.Join(", ", scene.Bases));
-        Detail("Budget, model, effort and request telemetry: not reported.");
+        FullDetail("Budget, model, effort and request telemetry: not reported.");
     }
 
     private void RenderRule(RuleNode rule)
@@ -440,6 +468,7 @@ public sealed partial class MainWindow : Window
         Section("◇  DECISION · " + rule.Key);
         DetailTitle(rule.Text ?? "Proposal wording not reported");
         FullDetail(rule.Id);
+        Detail(RuleTimeCaption(rule), name: "RuleTimeCaption");
         Detail(rule.ImportedOrigins is { Count: > 0 } ? "Imported shared-mind history · original state is a source claim"
             : pending ? "Agent proposal · not the current rule" : rule.Basis == "user-stated" ? "Said by you · " + ReplayTime.Format(rule.At)
             : rule.Basis == "agent-inferred" ? "An assumption" : "Basis: " + (rule.Basis ?? "not reported"), name: "RuleBasisCaption");
@@ -472,7 +501,7 @@ public sealed partial class MainWindow : Window
             foreach (var delivery in scene.Deliveries.Where(delivery => delivery.Revision == head))
             { Link((scene.Sessions.GetValueOrDefault(delivery.Session)?.Role ?? "Role not reported") + " · " + delivery.Basis, delivery.Packet); FullDetail(delivery.Packet); }
         }
-        Section("CONTROL"); Detail(ReplayNarrative.For(scene).ControlSummary);
+        Section("COMPARISON EXPORTER"); Detail(ReplayNarrative.For(scene).ControlSummary);
     }
 
     private void RenderFileCandidate(FileCandidateNode file)
@@ -500,11 +529,13 @@ public sealed partial class MainWindow : Window
 
     private void RenderCheck(CheckNode check)
     {
+        var auditStart = _details.Children.Count;
         DetailTitle((check.Passed ? "✓ Passed" : "× Failed") + (check.Rows is null ? " · row count not reported" : $": {check.Rows} rows"));
         FullDetail(check.Id);
         Detail(check.FaultRow is null ? "Fault location: not reported" : $"Stopped at row {check.FaultRow}, {check.Boundary ?? "boundary not reported"} its write.");
         Detail(check.Missing is null ? "Missing rows: not reported" : "Missing rows: " + (check.Missing.Count == 0 ? "none" : string.Join(", ", check.Missing)));
-        Divider(); Section("RECORDED PATH TO YOUR WORDS");
+        var human = HumanSentence(check);
+        Divider(); Section(human is null ? "RECORDED ASSOCIATIONS · HUMAN SENTENCE NOT REPORTED" : "RECORDED PATH TO YOUR WORDS");
         var path = _controller.Scene.Trace(check.Id);
         if (path.Count == 0) { Detail("A unique path to human words is not reported for this check."); Link(TraceLabel(check.Artifact), check.Artifact); FullDetail(check.Artifact); }
         else foreach (var step in path)
@@ -513,11 +544,13 @@ public sealed partial class MainWindow : Window
             else Link("○  " + TraceLabel(step), step);
             FullDetail(step);
         }
-        if (path.Count > 0 && _controller.Scene.Words.TryGetValue(path[^1], out var words))
+        if (human is { } words)
             _details.Children.Add(new Border { Background = Night.Raised, BorderBrush = Night.Strong, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(12),
                 Child = new TextBlock { Text = words.Text, TextWrapping = TextWrapping.Wrap } });
         Detail("This path shows recorded associations and issuance, not model causality.");
-        Detail("AgentEval ordering check: not reported. Task-id-only startup: not reported.");
+        FullDetail("AgentEval ordering check: not reported. Task-id-only startup: not reported.");
+        // Only the redundant selected-check audit is on demand. Workflow actions and other selections stay untouched.
+        foreach (var control in _details.Children.Skip(auditStart)) { control.Classes.Add("full-detail"); control.IsVisible = _fullDetails; }
     }
 
     private void RenderSession(SessionNode session)
@@ -525,7 +558,7 @@ public sealed partial class MainWindow : Window
         DetailTitle(session.Role ?? "Role not reported"); FullDetail(session.Id);
         Detail(HarnessPresentation.Name(session.Harness));
         Detail("Started " + ReplayTime.Format(session.Started));
-        Detail("Ended: " + ReplayTime.Format(session.Ended));
+        FullDetail("Ended: " + ReplayTime.Format(session.Ended));
         Detail("Explicit task: " + (session.Task ?? "not reported"));
         foreach (var handover in _controller.Scene.Handovers.Values.Where(handover => handover.From == session.Id || handover.To == session.Id))
         {
@@ -621,7 +654,7 @@ public sealed partial class MainWindow : Window
         button.HorizontalAlignment = HorizontalAlignment.Stretch;
         button.HorizontalContentAlignment = HorizontalAlignment.Left;
         button.Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
-        ToolTip.SetTip(button, target);
+        button.Tag = target; ToolTip.SetTip(button, ReplayLabels.Tip(_controller.Scene, target, _fullDetails));
         button.Classes.Add("quiet"); _details.Children.Add(button);
     }
     private static TextBlock Label(string text, double size = 13, IBrush? brush = null) => new() { Text = text, FontSize = size, Foreground = brush ?? Night.Text, VerticalAlignment = VerticalAlignment.Center };

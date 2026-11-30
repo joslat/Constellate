@@ -14,6 +14,7 @@ public sealed class TimelineView : Grid
     private readonly TextBlock timing = new() { Foreground = Night.Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock runLegend = new() { Text = "Bracket: ROOT observation scope · solid: response stop latest · dashed: stop not reported · task outcomes not reported", Foreground = Night.Muted, FontSize = 10, TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private readonly TimelineCanvas canvas;
+    internal bool FullDetails { get => canvas.FullDetails; set { canvas.FullDetails = value; canvas.InvalidateVisual(); } }
     public bool ReplacedDeliveriesOnly { get; private set; }
     public TimelineProjection Projection => TimelineProjection.Create(controller.Document, controller.Scene, ReplacedDeliveriesOnly);
 
@@ -60,6 +61,8 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
 {
     private readonly List<(Rect Bounds, string Id, ReplaySelectionKind Kind)> targets = [];
     private const double Left = 155, Right = 20;
+    internal bool FullDetails { get; set; }
+    private string? hovered;
     public IReadOnlyList<string> VisibleNodeIds => targets.Select(item => item.Id).Distinct(StringComparer.Ordinal).ToArray();
     public Point? PositionOf(string id) => targets.Where(item => item.Id == id).Select(item => (Point?)item.Bounds.Center).FirstOrDefault();
 
@@ -109,18 +112,18 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
         {
             var key = ruleKeys[index];
             var y = ruleTop + index * 45;
-            Text(context, key, 4, y - 3, Night.Secondary, 10, Left - 10, true);
+            Text(context, FullDetails ? key : ReplayLabels.Rule(key), 4, y - 3, Night.Secondary, 10, Left - 10, true);
             foreach (var span in model.Rules.Where(item => item.Revision.Key == key))
             {
                 var rule = span.Revision;
-                if (rule.At is null) { Text(context, rule.Id + " · time not reported", Left, y, Night.Muted, 10); continue; }
+                if (rule.At is null) { Text(context, (FullDetails ? rule.Id : ReplayLabels.Rule(rule.Key)) + " · time not reported", Left, y, Night.Muted, 10); continue; }
                 var x = X(rule.At.Value);
                 var end = X(span.ReplacedAt ?? model.ObservedThrough ?? rule.At.Value);
                 var brush = rule.State == "superseded" ? Night.Muted : Night.Text;
                 var dash = rule.Basis == "agent-inferred" ? new DashStyle([4,3], 0) : null;
                 var rect = new Rect(x, y, Math.Max(8, end - x), 23);
                 context.DrawRectangle(null, new Pen(brush, 1.5, dash), rect, 5, 5);
-                if (rect.Width > 100) Text(context, rule.Id + " · " + MemoryProjection.Basis(rule), x + 7, y + 4, brush, 10, rect.Width - 12, true);
+                if (rect.Width > 100) Text(context, (FullDetails ? rule.Id : ReplayLabels.Rule(rule.Key)) + " · " + MemoryProjection.Basis(rule), x + 7, y + 4, brush, 10, rect.Width - 12, true);
                 targets.Add((new Rect(x, y - 3, Math.Max(15, rect.Width), 29), rule.Id, ReplaySelectionKind.LedgerItem));
             }
         }
@@ -131,8 +134,9 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
         {
             var lane = sessions[index];
             var y = laneY;
-            Text(context, lane.Label, 4, y - 4, Night.Text, 13, Left - 12);
-            Text(context, lane.Role ?? "role not reported", 4, y + 16, Night.Muted, 10, Left - 12);
+            Text(context, FullDetails ? lane.Label : lane.Role ?? "Role not reported", 4, y - 4, Night.Text, 13, Left - 12);
+            Text(context, FullDetails ? lane.Role ?? "role not reported" : lane.SessionId is { } known && controller.Scene.Sessions.TryGetValue(known, out var observed)
+                ? HarnessPresentation.Name(observed.Harness) : "Harness not reported", 4, y + 16, Night.Muted, 10, Left - 12);
             if (lane.SessionId is { } sourceSession) targets.Add((new Rect(0, y - 8, Left - 10, 47), sourceSession, ReplaySelectionKind.LedgerItem));
             if (lane.Started is { } started)
             {
@@ -168,12 +172,12 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
                     Text(context, mark.Label, Math.Min(x + 12, Bounds.Width - 105), y + 51, Night.Secondary, 10, 110);
                 }
                 else Diamond(context, new(x, markerY), brush);
-                if (controller.LedgerSelection == mark.Id) context.DrawEllipse(null, new Pen(Night.Text, 1), new(x, markerY), 11, 11);
+                if (controller.LedgerSelection == mark.Id || hovered == mark.Id) context.DrawEllipse(null, new Pen(Night.Text, 1), new(x, markerY), 11, 11);
                 if (mark.Kind is TimelineMarkKind.Artifact or TimelineMarkKind.Delivery)
                 {
                     var labelY = mark.Kind == TimelineMarkKind.Artifact ? y + 27 : y - 19;
                     var labelX = Math.Min(x, Bounds.Width - 160);
-                    Text(context, mark.Kind == TimelineMarkKind.Delivery ? mark.Id : mark.Label, labelX, labelY, Night.Muted, 9, 160, true);
+                    Text(context, FullDetails ? mark.Kind == TimelineMarkKind.Delivery ? mark.Id : mark.Label : ReplayLabels.Item(controller.Scene, mark.Id), labelX, labelY, Night.Muted, 9, 160, true);
                 }
                 Target(x, markerY, mark.Id);
             }
@@ -224,6 +228,15 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
     }
 
     private void Target(double x, double y, string id) => targets.Add((new Rect(x - 10, y - 10, 20, 20), id, ReplaySelectionKind.LedgerItem));
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        var id = targets.LastOrDefault(item => item.Bounds.Contains(e.GetPosition(this))).Id;
+        if (id == hovered) return;
+        hovered = id; ToolTip.SetTip(this, id is null ? null : ReplayLabels.Tip(controller.Scene, id, FullDetails)); InvalidateVisual();
+    }
+    protected override void OnPointerExited(PointerEventArgs e)
+    { base.OnPointerExited(e); hovered = null; ToolTip.SetTip(this, null); InvalidateVisual(); }
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);

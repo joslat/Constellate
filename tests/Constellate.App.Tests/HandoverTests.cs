@@ -245,7 +245,11 @@ public sealed partial class HandoverTests
         var window = new MainWindow(fixture.Owner); window.Show(); Settle();
         try
         {
-            Click(window, "ReviewHandover"); await window.ActionCompletion; Settle();
+            Find<Button>(window, "ReviewHandover").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Contains("Reviewing hand-over options", Find<TextBlock>(window, "HandoverOperationStatus").Text, StringComparison.Ordinal);
+            Assert.DoesNotContain("Hand-over in progress", Find<TextBlock>(window, "HandoverOperationStatus").Text, StringComparison.Ordinal);
+            Assert.Equal(0, fixture.Preparations);
+            await window.ActionCompletion; Settle();
             Assert.Equal(0, fixture.Preparations); Assert.True(Find<Button>(window, "StartHandover").IsEnabled);
             Assert.NotEmpty(Find<ComboBox>(window, "HandoverSource").Items); Assert.True(Find<ComboBox>(window, "HandoverSource").IsEnabled);
             Assert.False(Find<CheckBox>(window, "HandoverAllowDirty").IsChecked);
