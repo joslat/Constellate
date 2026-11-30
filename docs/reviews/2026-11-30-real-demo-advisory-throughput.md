@@ -95,3 +95,69 @@ The next useful full workflow estimate is3USD under the user's per-useful-run li
 Earlier failed-importer reservations are tracked separately (three at0.75USD); actual provider
 billing remains unreported. Do not reinterpret historical totals as a new cumulative stop or
 request repeated routine permission. Human composer approval is still user-only.
+
+## Relative filename guidance after a safe model-input refusal
+
+j5 confirms actual Importer success (native result12457ms,518retainedframes and capturedsource).
+The native client reported0.073635USD; this is not an independent provider invoice. Control
+then requested FixtureApi.md under a mistyped generated absolute GUID (one character missing).
+The exact path guard correctly refused it. Original App58216 exit1/wait/drains and its nested
+cleanup warning are retained in D:/cq/j5/a/diagnostic-summary.json. This is model task-data
+fidelity, not evidence that path protection should be relaxed.
+
+The two-sentence254d6e1 guidance-only change asks for supplied relative filenames instead of
+reconstructing generated absolute paths. Both independent reviewers accept with no findings.
+Fixer user input remains exactly TaskId; trusted policy adds no rule/approval words. No
+permission, protocol, write proof, path alias or guard change. Existing51/131/11 checks are
+reused; no prose-matching test or broad rerun. One normal App build precedes the next real
+attempt. Model compliance and full workflow remain unproven.
+
+## Real j6 baseline passed; overlapping read-only calls exposed
+
+Actual Importer and Control both completed. Native client results reported4.392s/0.036554USD
+and5.638s/0.047125USD respectively (not independent billing). Immutable source inspection
+verified Importer861bytes SHA762db64b2956dced4f3a42e775d6e308e1514dd0367a9a126e8a2b968bcf6781
+and Control431bytes SHA4b991d61c3d3c3661474baa96891ab2040beacb572133419c53bca9c20892998.
+The normal UI executed these exact sources:23rows, missing17, recording receipt/canonical
+result/displayed result allconfirmed. This is real behavior and retained evidence, not a mock.
+
+Proposer then started Read(FixtureApi.md) and Read(ImportBatch.cs) with distinct valid call IDs
+atframes148/149 before the first returned. Both relative paths and staged files are valid.
+ClaudeCodingProtocol.Start blanket-rejects any overlapping same-name call. The bounded next
+change exempts Read only; duplicate IDs,32call cap, all path/role checks, non-Read serialization,
+required completions, single Write and final quiescent proof remain. It needs focused coding
+coverage and both reviews, reusing unchanged source-path/recorder guards. No lock/channel or
+broader session concurrency framework is needed: frame consumption remains serial.
+
+Original App28820 exit1, waits/drains and nested-cleanup warning are retained. Exact run and
+actual native captures: D:/cq/j6/a/diagnostic-summary.json. Five of14live steps have observed
+outcomes; full case/human acceptance, H15last2 delivery checkpoints and D9 remain open.
+
+## Accepted bounded parallel file reads
+
+The one-condition correction exempts only built-in Read from the pending same-name prohibition.
+Frame consumption remains serial. Unique call IDs,32total calls, exact role/path/parameters,
+non-Read overlap refusals, required successful returns, one Write and final quiescent proof stay.
+Original RED1 fails on the second valid read. GREEN42 distinct cases pass compositionally
+(34roles plus8capture refusals), exit0 and empty stderr. Reverse results preserve each file's
+identity and immutable source bytes/digest; non-Read overlap still fails. One incorrect selector
+initially ran only the34roles; the separate corrected8guard run and originals are retained.
+Exact commands, pins and TRX: D:/cq/a1/e/c-parallel-fixture-reads/result.json. Prior131recorder
+and51source-path evidence is reused unchanged. Both independent reviews FINAL_ACCEPT, no
+required findings. Native effectiveness and full integrated/frozen qualification remain pending.
+
+## Real j7 reached actual human approval
+
+Source fad9721f112b5dc610405fc6b9f78c75ab9f9dbc normal App build passed0warnings/errors in23.53s.
+Actual Importer, Control and Proposer all returned native success. Parallel file Read calls were
+observed and accepted. Immutable source pins: Importer1119bytes, SHAeeb956bb3af495457f7e1ee7fc8cc4a81a09774490c1f6f28f0843c8b9199d4d,
+canonicalseq42; Control404bytes, SHA7e315f7276ccbab75b147575aa589e5e4c566718fcfede7cc12e79b31f481eec,
+canonicalseq72. Normal UI local execution returned23rows, missing17; receipt/canonical/display
+are confirmed. The real Proposer read the rule, failed evidence and staged source and proposed
+R2; ordinary UI now says agent proposal, not current rule. The original R1 remains current.
+
+The composer is enabled and empty. Root has not typed or Sent any approval. Current App40904
+and its original wait/drains remain open for the actual user's sentence. Six of14steps observed;
+human approval, fresh Fixer,24/24/provenance/views/reopen/final evidence acceptance still pending.
+Actual captures, source/result metadata and native client cost0.426742USD (not provider invoice):
+D:/cq/j7/a/checkpoint-human.json. No new model call is active at this handover.

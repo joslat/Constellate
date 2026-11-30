@@ -5,6 +5,27 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
+## Current checkpoint: real j7 awaits the human composer
+
+30 November: source fad9721 and its normal App build pass.42affected parallel-read cases and
+both reviews accept; earlier131/51/11 unchanged evidence is reused. Real j7 completed Importer,
+Control, exact-source inspection, actual23/24 missing17 with all receipts confirmed, and real
+Proposer with an evidence-backed R2. Native overlapping Read calls succeeded. Six of14steps
+are observed; full current acceptance is not closed. H15six/eight,76/91,D9unscored remain.
+
+The original app40904 is OPEN in D:/cq/j7/w and awaits actual human composer input. Do not close,
+restart, press Start again, or approve for the user. Required fixture sentence: The importer
+must save each row and its checkpoint together. After the user types and Sends, observe actual
+R2 user words/head, then continue the fresh task-only Fixer, inspect its immutable source, run
+real24/24, inspect provenance/views and close/reopen that same workspace. Private live handover:
+D:/cq/j7/a/checkpoint-human.json and D:/cq/as1/e/CURRENT.json. Original exec83295 retains App wait
+and both drains. No model request is active while waiting. Current three-role native clients
+reported0.426742USD combined; provider billing is not independently verified.
+
+All earlier failed runs/qualification reports remain. A new clean integrated/frozen qualification,
+other native platforms, actual usability review/D9 and final delivery gates remain required.
+[Combined repairs and native record](reviews/2026-11-30-real-demo-advisory-throughput.md).
+
 ## Current checkpoint: own-source verification Read accepted
 
 bcb00f2 corrects the exact owned-target Read mismatch observed after actual j4 source generation.

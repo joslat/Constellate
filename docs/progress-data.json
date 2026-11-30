@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "dce887afe5c499c8030696f0e13ffc165bc062b687eb70f7234c72a5685388ed",
-  "updatedAt": "2026-11-30T02:52:17.4155285+00:00",
+  "sourceFingerprint": "50988cb41350e4ea0d98fbb92e0482ca810b355424d37a76758f47e5b629d4e1",
+  "updatedAt": "2026-11-30T03:24:23.8086852+00:00",
   "timezone": "Europe/Madrid",
   "headline": "Demo first · progress & verification",
   "summary": "Core components and earlier real agent coordination are proven. Our priority is one current-build checkpoint story, with actual human approval and visible provenance. The wheel shows 76/91 milestones; it does not certify full product or native-demo acceptance.",
@@ -1630,7 +1630,7 @@
           "id": "H15",
           "title": "First real joint harness / shared-mind / native-app acceptance",
           "status": "active",
-          "detail": "6/8 delivery checkpoints. Recorder af1664e accepted:115 affected passes, both reviews. Window 5325112 accepted:11 unique focused passes, clean build, native max/min/restore/normal and maximized drag/close. Original failed paid attempt preserved; interrupted attempt02 closed before Start, no coding launch. Fresh real retry next; actual human approval and complete workflow remain open. D9 remains unscored.",
+          "detail": "6/8 delivery checkpoints. Real j7 reached6/14 observed steps: Importer+Control succeeded, inspected exact sources, real interruption gave23/24 missing17 with confirmed receipt/canonical/display, and real Proposer completed with an evidence-backed R2 proposal. Native parallel Read calls now succeed. Open app awaits actual user composer input; no model or approval action is running. Human must type/Send; fresh Fixer24/24/provenance/reopen follow. H15six/eight delivery,76/91 overall,D9unscored.",
           "phase": "release",
           "evidence": [
             "acceptance/index.html",
@@ -1671,6 +1671,16 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-11-30",
+      "title": "Real demo reached human approval:6/14 observed steps",
+      "detail": "Real j7 reached6/14 observed steps: Importer+Control succeeded, inspected exact sources, real interruption gave23/24 missing17 with confirmed receipt/canonical/display, and real Proposer completed with an evidence-backed R2 proposal. Native parallel Read calls now succeed. Open app awaits actual user composer input; no model or approval action is running. Human must type/Send; fresh Fixer24/24/provenance/reopen follow. H15six/eight delivery,76/91 overall,D9unscored."
+    },
+    {
+      "date": "2026-11-30",
+      "title": "Real baseline proven:23/24; Proposer read overlap being corrected",
+      "detail": "Real j6 reached5/14 observed steps: Importer+Control completed, immutable sources inspected, actual row17 interruption gave23/24 missing17 with receipt/canonical/display allconfirmed. Proposer then exposed a blanket same-tool overlap rejection for two valid Read calls. Bounded readonly-overlap correction active; write/approval/path guards retained. Human proposal/approval/fixer stillopen. H15six/eight delivery checkpoints;76/91 overall; D9unscored."
+    },
     {
       "date": "2026-11-30",
       "title": "Exact owned-source Read corrected; real workflow resumes",
@@ -6251,7 +6261,7 @@
       {
         "title": "Complete current native App / human workflow",
         "status": "active",
-        "detail": "Own-target Read bcb00f2 accepted:51affected passes, both reviews and Appbuild0W/E. Prior recording fix produced real source; exact post-Write read mismatch is corrected in both allowlists. Fresh real retry next; all original failures retained. Native fullworkflow/humanapproval open;76/91,H15six/eight,D9unscored.",
+        "detail": "Real j7 reached6/14 observed steps: Importer+Control succeeded, inspected exact sources, real interruption gave23/24 missing17 with confirmed receipt/canonical/display, and real Proposer completed with an evidence-backed R2 proposal. Native parallel Read calls now succeed. Open app awaits actual user composer input; no model or approval action is running. Human must type/Send; fresh Fixer24/24/provenance/reopen follow. H15six/eight delivery,76/91 overall,D9unscored.",
         "id": "joint"
       },
       {
@@ -6273,19 +6283,19 @@
         "label": "Keyless recorded replay"
       },
       {
-        "value": "OPEN ·H15 6/8",
-        "detail": "Native App/human workflow and D9 score remain unaccepted; whole C9 and release remain open.",
+        "value": "6/14 live steps · H15 6/8",
+        "detail": "Real three-session baseline/proposal confirmed. Actual human composer input is next; complete case remains unaccepted.",
         "label": "Current joint/human"
       }
     ],
     "countLabel": "Demo path checkpoints",
     "scope": "Demo first",
-    "summary": "Own-target Read bcb00f2 accepted:51affected passes, both reviews and Appbuild0W/E. Prior recording fix produced real source; exact post-Write read mismatch is corrected in both allowlists. Fresh real retry next; all original failures retained. Native fullworkflow/humanapproval open;76/91,H15six/eight,D9unscored."
+    "summary": "Real j7 reached6/14 observed steps: Importer+Control succeeded, inspected exact sources, real interruption gave23/24 missing17 with confirmed receipt/canonical/display, and real Proposer completed with an evidence-backed R2 proposal. Native parallel Read calls now succeed. Open app awaits actual user composer input; no model or approval action is running. Human must type/Send; fresh Fixer24/24/provenance/reopen follow. H15six/eight delivery,76/91 overall,D9unscored."
   },
   "overview": {
     "priority": {
       "title": "Demo first: show one correction changing real work",
-      "summary": "Wiring repairs and native window controls are accepted within their component scope. Resume one real Claude/Bitdeer correction loop; human approval and full current native demo remain unaccepted.",
+      "summary": "Real current native workflow is ready for the human approval step: source/control,23/24 failure and evidence-backed proposal are observed. The user enters the exact sentence; a fresh Fixer and24/24 provenance follow.",
       "cutLine": "Broader capture, general attachment, latency metrics, Unicode breadth and extra polish wait behind the first usable demo. Permission, recovery, newer-edit and truthful-evidence protections remain required.",
       "next": [
         {
@@ -6319,7 +6329,7 @@
         {
           "title": "One current live native-app use case",
           "status": "active",
-          "detail": "Recorder 4cee062 accepted:131affected passes, both reviews, Appbuild0W/E. Every raw advisory retained; unnecessary ledger exchanges omitted. Original failed realattempts preserved. Fresh actual retry is next; native effectiveness, full workflow and human approval remain open. H15six/eight,76/91,D9unscored.",
+          "detail": "Real j7 reached6/14 observed steps: Importer+Control succeeded, inspected exact sources, real interruption gave23/24 missing17 with confirmed receipt/canonical/display, and real Proposer completed with an evidence-backed R2 proposal. Native parallel Read calls now succeed. Open app awaits actual user composer input; no model or approval action is running. Human must type/Send; fresh Fixer24/24/provenance/reopen follow. H15six/eight delivery,76/91 overall,D9unscored.",
           "taskIds": [
             "H15"
           ],
@@ -6959,7 +6969,7 @@
         "id": "current",
         "title": "Current live native-App demo",
         "status": "active",
-        "detail": "Current component wiring is accepted. Complete the current native rehearsal with actual human input; replay or controlled callbacks cannot close H15.",
+        "detail": "6/14 observed real steps; open app awaits actual human composer input, then fresh Fixer24/24/provenance/reopen.",
         "evidence": [
           {
             "label": "Real use case",
@@ -6985,10 +6995,10 @@
         "id": "H15",
         "title": "Current live native-App demo",
         "status": "active",
-        "why": "Current live run progressed to actual Importer source, then refused its ordinary verification Read of that owned target.",
-        "nextAction": "Run one fresh real workflow on accepted bcb00f2. Inspect exact generated files, run real recovery, then wait for actual human composer approval.",
-        "owner": "Agent prepares and fixes wiring; you supply the actual composer sentence and usability actions.",
-        "proof": "Current native actions and screenshots, real matching harness/ledger receipts, your exact typed sentence, 24/24 passing provenance and confirmed closure; J01–J13 plus visual criteria.",
+        "why": "Six real case steps are observed. The actual human composer approval is intentionally pending; current app is open and ready.",
+        "nextAction": "In Constellate type: The importer must save each row and its checkpoint together. Click Send yourself; then agent continues the fresh task-only Fixer and real24/24 check.",
+        "owner": "You supply the actual product approval; agent handles remaining validation.",
+        "proof": "Actual committed user sentence, fresh R2 packet/fixed source,24/24 provenance and same-workspace reopen; full14steps and visual/evidence review remain.",
         "demoImpact": "Blocks claiming a complete current live native demo. Does not block the recorded demo.",
         "taskIds": [
           "H15",
