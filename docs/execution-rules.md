@@ -221,6 +221,12 @@ or the replay without keys. Do not start work excluded by a reached gate.
 
 ## 9. Preserve human decisions and evidence-based completion
 
+On 30 November the user asked for uninterrupted autonomous work from midnight to08:00
+Europe/Madrid. Continue eligible implementation, checks and review when a human step is pending;
+queue that step for daytime. Do not perform the product's actual human composer approval for them.
+Later explicit app-launch/click/screenshot authority supersedes the earlier no-computer-use preference;
+respect any live tool stop or physical Escape and continue unaffected repository work.
+
 Make sensible engineering/product build decisions, amend contracts and change/remove/replan
 tracks or tasks autonomously under the explicit [build-authority grant](build-authority.md).
 Record decisions and evidence; continue unaffected work when a technical limitation blocks one

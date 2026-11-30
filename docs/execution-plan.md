@@ -5,26 +5,24 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current checkpoint: real j7 awaits the human composer
+## Current checkpoint: repair native interaction, then resume the real demo
 
-30 November: source fad9721 and its normal App build pass.42affected parallel-read cases and
-both reviews accept; earlier131/51/11 unchanged evidence is reused. Real j7 completed Importer,
-Control, exact-source inspection, actual23/24 missing17 with all receipts confirmed, and real
-Proposer with an evidence-backed R2. Native overlapping Read calls succeeded. Six of14steps
-are observed; full current acceptance is not closed. H15six/eight,76/91,D9unscored remain.
+30 November: six of14 real j7 steps are observed; Importer/Control/Proposer and the actual23/24
+check completed. Human approval was not sent. The original app closed cleanly; exact same-workspace
+reopen preserved the ledger but lost in-memory workflow readiness. The composer is disabled;
+do not click Start again or invent recovered authority. Safe resume remains open.
 
-The original app40904 is OPEN in D:/cq/j7/w and awaits actual human composer input. Do not close,
-restart, press Start again, or approve for the user. Required fixture sentence: The importer
-must save each row and its checkpoint together. After the user types and Sends, observe actual
-R2 user words/head, then continue the fresh task-only Fixer, inspect its immutable source, run
-real24/24, inspect provenance/views and close/reopen that same workspace. Private live handover:
-D:/cq/j7/a/checkpoint-human.json and D:/cq/as1/e/CURRENT.json. Original exec83295 retains App wait
-and both drains. No model request is active while waiting. Current three-role native clients
-reported0.426742USD combined; provider billing is not independently verified.
+The active bounded Track D package fixes the confirmed one-second refresh/recreated-control
+chain behind flashing Expanders and self-closing dropdowns. Keep reset, allowance and handover
+controls stable while refreshing actual facts, expiry and authority guards. Regression tests,
+affected checks and two independent reviews precede integration; native verification is pending.
+[Current findings](reviews/2026-11-30-live-ui-refresh.md).
 
-All earlier failed runs/qualification reports remain. A new clean integrated/frozen qualification,
-other native platforms, actual usability review/D9 and final delivery gates remain required.
-[Combined repairs and native record](reviews/2026-11-30-real-demo-advisory-throughput.md).
+No model request is active. Useful runs remain authorized below5USD per run. Midnight–08:00
+Madrid is uninterrupted autonomous work time; continue eligible work instead of waiting at a
+human gate. Actual composer approval remains user-only. All original failed runs and qualification
+reports are preserved. H15six/eight,76/91 and D9unscored remain unchanged. Final integrated/frozen
+qualification, other native platforms, usability and release gates remain open.
 
 ## Current checkpoint: own-source verification Read accepted
 
