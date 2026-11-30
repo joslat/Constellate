@@ -247,6 +247,7 @@ public sealed partial class HandoverTests
         {
             Click(window, "ReviewHandover"); await window.ActionCompletion; Settle();
             Assert.Equal(0, fixture.Preparations); Assert.True(Find<Button>(window, "StartHandover").IsEnabled);
+            Assert.NotEmpty(Find<ComboBox>(window, "HandoverSource").Items); Assert.True(Find<ComboBox>(window, "HandoverSource").IsEnabled);
             Assert.False(Find<CheckBox>(window, "HandoverAllowDirty").IsChecked);
             Find<TextBox>(window, "HandoverNote").Text = ExactNote; Settle();
             Click(window, "ReviewHandover"); await window.ActionCompletion; Settle();

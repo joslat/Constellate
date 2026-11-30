@@ -118,7 +118,7 @@ public sealed partial class MainWindow
         if (_handoverSource is null && sources.Length != 0) _handoverSource = sources[0].Id;
         Text("FROM · " + HarnessPresentation.Name(owner.Harness));
         UpdateHandoverSources(ui, sources.Select(session => session.Id).ToArray(), sources.Select(session => (session.Role ?? "Session") + " · " + session.Id).ToArray());
-        ui.Source.IsEnabled = editable;
+        ui.Source.IsEnabled = editable && sources.Length > 0;
         content = ui.AccountFacts;
         Text("TO · Claude Code");
         Text(owner.HandoverConfigured ? "Configured destination · fresh session on Start."

@@ -218,6 +218,7 @@ public sealed partial class MainWindow : Window
 
     private void RefreshComposer()
     {
+        var historyBlocked = false;
         var retryAvailable = _live?.CanRetryFileAcknowledgement == true;
         var retryOnly = retryAvailable && !_controller.CanCompose;
         var enabled = !_windowClosed && !_actionPending && _live is not null && (_controller.CanCompose || retryAvailable) &&
@@ -234,13 +235,18 @@ public sealed partial class MainWindow : Window
             : "The draft differs from the unconfirmed sentence. Restore its exact text to retry the original acknowledgement.";
         if (_actionPending) _composerState.Text = _actionNotice;
         else if (_workspace is not null && _controller.CanCompose && !_workspace.ComposerReadyForSelection)
-            _composerState.Text = "The proposal has not completed its evidence checks. Your draft is kept.";
+        {
+            historyBlocked = _workspace.CheckpointHistoryOnly;
+            _composerState.Text = historyBlocked
+                ? "Checkpoint history is preserved. Continuation is unavailable in this app instance. Your draft is kept."
+                : "The proposal has not completed its evidence checks. Your draft is kept.";
+        }
         if (_controller.View == ReplayView.Presence)
         {
             _composerTitle.Text = "COMPOSER · PRESENCE · READ-ONLY";
             _composerState.Text = "Presence is read-only. Open the workspace to answer.";
         }
-        ToolTip.SetTip(_input, _controller.ComposerReason);
+        ToolTip.SetTip(_input, historyBlocked && _controller.View != ReplayView.Presence ? _composerState.Text : _controller.ComposerReason);
     }
 
     private void Refresh(object? sender, EventArgs args)
