@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "40a22f8c4fba8d5e696c9460d9ca3862f2fb935ee0e3e193dc927cc2be22e6e8",
-  "updatedAt": "2026-11-30T09:21:52.7369111+00:00",
+  "sourceFingerprint": "2f14ae0570cc7dac7a82bca95da8b7d660f4cc4e65a7487fea24ec71dd5111f0",
+  "updatedAt": "2026-11-30T09:55:58.8434033+00:00",
   "timezone": "Europe/Madrid",
   "headline": "Demo first · progress & verification",
   "summary": "Core components and earlier real agent coordination are proven. Our priority is one current-build checkpoint story, with actual human approval and visible provenance. The wheel shows 76/91 milestones; it does not certify full product or native-demo acceptance.",
@@ -152,7 +152,7 @@
   "next": [
     {
       "title": "Complete one current native App / human demo",
-      "reason": "Accepted interaction/history repair:137 distinct affected cases, both reviews and Release0W/E. Resume native validation, then one fresh correction story with actual composer approval and matching provenance. Preserve all completed and failed evidence.",
+      "reason": "Fresh j8 completed6/14 observed real steps and stable native control checks. Actual user composer input is next; preserve the running owner through Fixer/check, then complete provenance, navigation and reopen.",
       "task": "H15"
     },
     {
@@ -976,7 +976,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "planned",
-          "detail": "After H15: scored specification/UI/UX/design acceptance.85/100, every category3/4, all hard gates and actual user review; R0 plus at most two fix rounds. Current first-look native screenshots and header usability repair are H15 defect work; D9 score/round remain unassessed.",
+          "detail": "After H15: scored specification/UI/UX/design acceptance.85/100, every category3/4, all hard gates and actual user review; R0 plus at most two fix rounds. Current first-look native screenshots and header usability repair are H15 defect work; D9 score/round remain unassessed. Fresh j8 still-image critique records3P2/2P3 improvements: role/file-first graph labels,23/24 result, explicit composer target, compact metadata and date hint. Address under this existing gate after the functional loop; no score/acceptance yet.",
           "phase": "release",
           "evidence": [
             "acceptance/ui-ux-gate.md",
@@ -1630,7 +1630,7 @@
           "id": "H15",
           "title": "First real joint harness / shared-mind / native-app acceptance",
           "status": "active",
-          "detail": "6/8 delivery checkpoints. Interaction/history source a3524fb is accepted:137 distinct affected cases compositionally, both reviews and Release0warnings/errors. j7 retains six of14 observed real steps; no human approval was sent. The interrupted run is checkpoint history, not restored execution authority. Next: one fresh separate native acceptance run after the physical-Escape control stop. No native/model is active. H15 6/8, overall76/91 and D9unscored remain.",
+          "detail": "6/8 delivery checkpoints. Fresh j8 on reviewed a3524fb has6/14 observed real steps: Importer and independent Control succeeded on Claude/Bitdeer GLM-5.3; inspected files reproduced23/24 missing17; real evidence-backed proposal is pending. Native reset/expiry/allowance controls stayed open across live polls with draft preserved. App remains open for actual human composer input. No approval sent, Fixer/passing check/provenance/reopen unrun. H15 remains6/8, overall76/91,D9unscored.",
           "phase": "release",
           "evidence": [
             "acceptance/index.html",
@@ -1657,7 +1657,7 @@
           ],
           "requiresGate": "presence",
           "blocker": {
-            "reason": "The complete current-build native App/human workflow has not yet passed J01-J13. Earlier real CLI coordination is retained; the 26-Nov capture initialization failure is historical and has not been retested for current native App acceptance.",
+            "reason": "Fresh j8 reaches6/14 observed real steps; actual human approval, task-only Fixer,24/24, provenance, navigation, completed-history reopen and final review remain.",
             "unblocksWhen": "After the current wiring gate, complete one source-pinned native workflow with actual human composer input, matching harness/ledger facts and genuine screenshots. Preserve all historical failures and approval semantics.",
             "evidence": [
               "reviews/2026-11-25-native-header-windows-qualification.md",
@@ -1671,6 +1671,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-11-30",
+      "title": "Fresh real demo:6/14 steps; dropdown stability observed",
+      "detail": "Fresh j8 on reviewed a3524fb has6/14 observed real steps: Importer and independent Control succeeded on Claude/Bitdeer GLM-5.3; inspected files reproduced23/24 missing17; real evidence-backed proposal is pending. Native reset/expiry/allowance controls stayed open across live polls with draft preserved. App remains open for actual human composer input. No approval sent, Fixer/passing check/provenance/reopen unrun. H15 remains6/8, overall76/91,D9unscored. Native client reports0.178045USD across3successes; provider invoice unverified. No new build/fullqualification."
+    },
     {
       "date": "2026-11-30",
       "title": "Cleanup first:2.54GiB owned artifacts removed;2worktrees retired",
@@ -6226,6 +6231,10 @@
   "activeWork": {
     "links": [
       {
+        "label": "Fresh real native run",
+        "href": "reviews/2026-11-30-fresh-native-joint-run.md"
+      },
+      {
         "label": "Owned storage cleanup",
         "href": "reviews/2026-11-30-owned-storage-cleanup.md"
       },
@@ -6279,7 +6288,7 @@
       {
         "title": "Complete current native App / human workflow",
         "status": "active",
-        "detail": "Interaction/history source a3524fb is accepted:137 distinct affected cases compositionally, both reviews and Release0warnings/errors. j7 retains six of14 observed real steps; no human approval was sent. The interrupted run is checkpoint history, not restored execution authority. Next: one fresh separate native acceptance run after the physical-Escape control stop. No native/model is active. H15 6/8, overall76/91 and D9unscored remain.",
+        "detail": "Fresh j8 on reviewed a3524fb has6/14 observed real steps: Importer and independent Control succeeded on Claude/Bitdeer GLM-5.3; inspected files reproduced23/24 missing17; real evidence-backed proposal is pending. Native reset/expiry/allowance controls stayed open across live polls with draft preserved. App remains open for actual human composer input. No approval sent, Fixer/passing check/provenance/reopen unrun. H15 remains6/8, overall76/91,D9unscored.",
         "id": "joint"
       },
       {
@@ -6301,8 +6310,8 @@
         "label": "Keyless recorded replay"
       },
       {
-        "value": "6/14 live steps · H15 6/8",
-        "detail": "Six real j7 steps preserved; no human approval. Interrupted checkpoint history stays read-only for continuation; fresh native case still required.",
+        "value": "6/14 fresh live steps · H15 6/8",
+        "detail": "Fresh j8 actual failure/proposal reached; actual human Send pending. Earlier j7 retained separately, no restart in populated history.",
         "label": "Current joint/human"
       },
       {
@@ -6318,12 +6327,12 @@
     ],
     "countLabel": "Demo path checkpoints",
     "scope": "Demo first",
-    "summary": "Interaction/history source a3524fb is accepted:137 distinct affected cases compositionally, both reviews and Release0warnings/errors. j7 retains six of14 observed real steps; no human approval was sent. The interrupted run is checkpoint history, not restored execution authority. Next: one fresh separate native acceptance run after the physical-Escape control stop. No native/model is active. H15 6/8, overall76/91 and D9unscored remain."
+    "summary": "Fresh j8 on reviewed a3524fb has6/14 observed real steps: Importer and independent Control succeeded on Claude/Bitdeer GLM-5.3; inspected files reproduced23/24 missing17; real evidence-backed proposal is pending. Native reset/expiry/allowance controls stayed open across live polls with draft preserved. App remains open for actual human composer input. No approval sent, Fixer/passing check/provenance/reopen unrun. H15 remains6/8, overall76/91,D9unscored."
   },
   "overview": {
     "priority": {
       "title": "Demo first: show one correction changing real work",
-      "summary": "Interaction/history fixes are accepted. Next: one fresh native correction story with actual human approval, task-only Fixer and24/24 provenance. Preserve interrupted j7 as evidence; native control is currently stopped.",
+      "summary": "Fresh corrected native demo is live:6/14 observed steps, real23/24 missing17 and pending proposal. Actual human composer sentence comes next, followed by task-only Fixer,24/24 provenance and completed-history reopen.",
       "cutLine": "Broader capture, general attachment, latency metrics, Unicode breadth and extra polish wait behind the first usable demo. Permission, recovery, newer-edit and truthful-evidence protections remain required.",
       "next": [
         {
@@ -6357,7 +6366,7 @@
         {
           "title": "Run the corrected native demo",
           "status": "active",
-          "detail": "Interaction/history source a3524fb is accepted:137 distinct affected cases compositionally, both reviews and Release0warnings/errors. j7 retains six of14 observed real steps; no human approval was sent. The interrupted run is checkpoint history, not restored execution authority. Next: one fresh separate native acceptance run after the physical-Escape control stop. No native/model is active. H15 6/8, overall76/91 and D9unscored remain.",
+          "detail": "Fresh j8 on reviewed a3524fb has6/14 observed real steps: Importer and independent Control succeeded on Claude/Bitdeer GLM-5.3; inspected files reproduced23/24 missing17; real evidence-backed proposal is pending. Native reset/expiry/allowance controls stayed open across live polls with draft preserved. App remains open for actual human composer input. No approval sent, Fixer/passing check/provenance/reopen unrun. H15 remains6/8, overall76/91,D9unscored.",
           "taskIds": [
             "H15"
           ],
@@ -6914,7 +6923,7 @@
         "id": "joint",
         "title": "Current native joint / human acceptance",
         "status": "active",
-        "detail": "Interaction/history source a3524fb is accepted:137 distinct affected cases compositionally, both reviews and Release0warnings/errors. j7 retains six of14 observed real steps; no human approval was sent. The interrupted run is checkpoint history, not restored execution authority. Next: one fresh separate native acceptance run after the physical-Escape control stop. No native/model is active. H15 6/8, overall76/91 and D9unscored remain.",
+        "detail": "Fresh j8 on reviewed a3524fb has6/14 observed real steps: Importer and independent Control succeeded on Claude/Bitdeer GLM-5.3; inspected files reproduced23/24 missing17; real evidence-backed proposal is pending. Native reset/expiry/allowance controls stayed open across live polls with draft preserved. App remains open for actual human composer input. No approval sent, Fixer/passing check/provenance/reopen unrun. H15 remains6/8, overall76/91,D9unscored.",
         "evidence": [
           {
             "label": "Evidence",
@@ -7001,7 +7010,7 @@
         "id": "current",
         "title": "Current live native-App demo",
         "status": "active",
-        "detail": "Interaction/history source a3524fb is accepted:137 distinct affected cases compositionally, both reviews and Release0warnings/errors. j7 retains six of14 observed real steps; no human approval was sent. The interrupted run is checkpoint history, not restored execution authority. Next: one fresh separate native acceptance run after the physical-Escape control stop. No native/model is active. H15 6/8, overall76/91 and D9unscored remain.",
+        "detail": "Fresh j8 on reviewed a3524fb has6/14 observed real steps: Importer and independent Control succeeded on Claude/Bitdeer GLM-5.3; inspected files reproduced23/24 missing17; real evidence-backed proposal is pending. Native reset/expiry/allowance controls stayed open across live polls with draft preserved. App remains open for actual human composer input. No approval sent, Fixer/passing check/provenance/reopen unrun. H15 remains6/8, overall76/91,D9unscored.",
         "evidence": [
           {
             "label": "Real use case",
@@ -7027,8 +7036,8 @@
         "id": "H15",
         "title": "Current live native-App demo",
         "status": "active",
-        "why": "Six real j7 steps remain observed, no human approval sent. Source interaction/history fixes are accepted. The original owner is closed; verified execution state is not reconstructed from canonical history. Native control stopped after physical Escape.",
-        "nextAction": "Resume native control when available, verify the corrected controls, then run one fresh separate acceptance case. Preserve j7; do not Start in its populated store. User supplies actual composer approval when the fresh run is ready.",
+        "why": "Fresh j8 reached the actual human approval gate. App8696 stays open; proposal is pending and no human sentence has been submitted. Earlier j7 remains preserved history.",
+        "nextAction": "User types the exact fixture sentence and Sends once in the open composer. Agent then inspects the fresh Fixer source, runs the real24/24 check, traces provenance and reopens the completed workspace.",
         "owner": "Agent owns native validation and the fresh workflow; user supplies the actual product approval.",
         "proof": "Actual committed user sentence, fresh R2 packet/fixed source,24/24 provenance and same-workspace reopen; full14steps and visual/evidence review remain.",
         "demoImpact": "Blocks claiming a complete current live native demo. Does not block the recorded demo.",
@@ -7043,6 +7052,10 @@
           "git"
         ],
         "evidence": [
+          {
+            "label": "Fresh real native run",
+            "href": "reviews/2026-11-30-fresh-native-joint-run.md"
+          },
           {
             "label": "Current UI and recovery findings",
             "href": "reviews/2026-11-30-live-ui-refresh.md"

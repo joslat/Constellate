@@ -31,12 +31,18 @@ The visual tracker crash is fixed and browser-verified (8sectors,91milestones,no
 Only owned completed test build/TEMP outputs were retired after evidence/screens/module
 preservation, recovering3.6GB. Original user checkout, real stores and qualification failures stay.
 
-No native window/model is active. Native control stopped after physical Escape; post-fix native
-interaction is unrun. Next is native re-observation and one fresh separate acceptance run,
-estimated3USD under existing per-useful-run authority. Preserve interrupted j7 and do not Start
-again against its populated store. Six of14 original steps remain observed; actual human
-approval, fresh Fixer24/24, provenance and completed-history reopen still follow. H15six/eight,
-76/91,D9unscored remain. Final integrated/frozen qualification and other release gates are open.
+Fresh j8 now runs the reviewed a3524fb installation in a new selected Git workspace. Native
+non-elevated Git/symlink prerequisites passed. Importer and independent Control completed on
+actual Claude/Bitdeer GLM-5.3; exact inspected files reproduced23/24 missing17. Real Proposer
+completed and the composer is awaiting actual user input. Six of14steps are observed; the
+original App owner8696 remains open. Reset-kind/expiry/allowance dropdowns stayed open across
+live polls and preserved the unsaved draft. [Current observations](reviews/2026-11-30-fresh-native-joint-run.md).
+
+The user must type/Send the fixture sentence; Root cannot approve. Then inspect the task-only
+Fixer, run the real24/24/provenance, navigate and reopen the completed workspace. Preserve j7
+as interrupted history and never Start in its populated store. Native client reports0.178045USD
+across3successful sessions, not provider billing. No new build/fullqualification was run.
+H15six/eight,76/91,D9unscored remain. Final integrated/frozen and release gates stay open.
 
 Midnight–08:00Madrid is autonomous eligible work time. Queue actual human composer approval
 for daytime; do not approve for the user or leave unrelated eligible work idle.
