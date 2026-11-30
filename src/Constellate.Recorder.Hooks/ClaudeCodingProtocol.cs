@@ -44,17 +44,16 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
         {
             var frame = await recorder.RetainFrameAsync(bytes, ordinal, receivedAt);
             await ownerStarted; // Retention precedes derived identities, even when owner-start acknowledgement is pending.
-            await recorder.FrameEventAsync(frame, SceneKind.HarnessObserved, callback: callback);
-            var item = frame.Json; var type = Text(item, "type");
-            if (ended) throw Invalid();
-            if (item.TryGetProperty("uuid", out var uuid) && uuid.ValueKind != JsonValueKind.Null && !eventIds.Add(uuid.GetString()!)) throw Invalid();
-            if (item.TryGetProperty("parent_tool_use_id", out var parent) && parent.ValueKind != JsonValueKind.Null) throw Invalid();
-            if (item.TryGetProperty("session_id", out var native) && native.ValueKind != JsonValueKind.Null)
+            var item = frame.Json;
+            if (IsRetainedThinkingAdvisory(item))
             {
-                var current = native.GetString(); SceneEventValidation.Identifier(current);
-                if (session is not null && current != session) throw Invalid();
-                session = current;
+                await recorder.ValidateFrameMetadataAsync(frame);
+                RequireFrameIdentity(item);
+                return; // Exact private frame only: no canonical observation, receipt or authority.
             }
+            await recorder.FrameEventAsync(frame, SceneKind.HarnessObserved, callback: callback);
+            var type = Text(item, "type");
+            RequireFrameIdentity(item);
             if (type == "system")
             {
                 var subtype = Text(item, "subtype");
@@ -109,6 +108,36 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
             if (type != "rate_limit_event") throw Invalid();
         }
         catch { Failed = true; throw Invalid(); }
+    }
+
+    private bool IsRetainedThinkingAdvisory(JsonElement item)
+    {
+        // Closed Handoff advisory shape; optional/extended metadata retains the ordinary recording path.
+        string[] names = ["type", "subtype", "session_id", "uuid", "timestamp", "estimated_tokens", "estimated_tokens_delta"];
+        if (!initialized || ended || session is null || !item.TryGetProperty("type", out var type) || type.ValueKind != JsonValueKind.String || type.GetString() != "system" ||
+            !item.TryGetProperty("subtype", out var subtype) || subtype.ValueKind != JsonValueKind.String || subtype.GetString() != "thinking_tokens" ||
+            !item.TryGetProperty("session_id", out var current) || current.ValueKind != JsonValueKind.String || current.GetString() != session ||
+            !item.TryGetProperty("uuid", out var identity) || identity.ValueKind != JsonValueKind.String || eventIds.Contains(identity.GetString()!) ||
+            !item.TryGetProperty("estimated_tokens", out _) && !item.TryGetProperty("estimated_tokens_delta", out _) ||
+            item.EnumerateObject().Any(property => !names.Contains(property.Name, StringComparer.Ordinal))) return false;
+        foreach (var name in new[] { "estimated_tokens", "estimated_tokens_delta" })
+            if (item.TryGetProperty(name, out var value) && (value.ValueKind != JsonValueKind.Number ||
+                !value.TryGetDouble(out var number) || !double.IsFinite(number) || number < 0)) return false;
+        // UUID validity and the existing explicit-offset timestamp policy still run in the recorder validator.
+        return true;
+    }
+
+    private void RequireFrameIdentity(JsonElement item)
+    {
+        if (ended) throw Invalid();
+        if (item.TryGetProperty("uuid", out var uuid) && uuid.ValueKind != JsonValueKind.Null && !eventIds.Add(uuid.GetString()!)) throw Invalid();
+        if (item.TryGetProperty("parent_tool_use_id", out var parent) && parent.ValueKind != JsonValueKind.Null) throw Invalid();
+        if (item.TryGetProperty("session_id", out var native) && native.ValueKind != JsonValueKind.Null)
+        {
+            var current = native.GetString(); SceneEventValidation.Identifier(current);
+            if (session is not null && current != session) throw Invalid();
+            session = current;
+        }
     }
 
     private Call Start(string id, string name, JsonElement input, long ordinal)
