@@ -5,6 +5,16 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
+## Storage checkpoint: cleanup completed before further large runs
+
+30November: removed2.54GiB of owned inactive runtimes/verified duplicate kit/15bin trees and
+retired2clean merged worktrees throughGit. Current source, recordings, failure evidence and
+working Release installation remain verified and preserved. Snapshot C43.55/D16.93GiB free
+includes concurrent other-owner cleanup. [Measured results and retained paths](reviews/2026-11-30-owned-storage-cleanup.md).
+No build/qualification/model run started. Recheck peak needs plus margin before the next large
+run; roughly12GiB extra scratch plus margin is the current full-qualification planning estimate.
+Native/human acceptance and delivery gates remain unchanged.
+
 ## Current checkpoint: interaction repair accepted; native demo next
 
 30 November: source a3524fb fixes redundant feed refresh, recreated/detached dropdowns and

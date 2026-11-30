@@ -206,6 +206,17 @@ checkouts promptly after preservation. Keep the coordinator, user source, real s
 reference repositories and other users' processes protected. Do not prune Docker volumes or change
 pagefiles as a cleanup side effect. Capacity recovery does not resume a user-paused delivery goal.
 
+30 November refinement: prioritize cleanup before another large build or qualification. Before
+starting, compare actual free space on each affected drive with that run's estimated peak extra
+outputs, temporary copies and an operating margin. Do not start a run that does not fit. Keep
+only the current necessary working installation and required evidence; retire inactive,
+rebuildable outputs promptly after each completed run. Retire obsolete worktrees through Git
+only after checking tracked/untracked/ignored changes, references, ownership and activity.
+Preserve unique recordings, source changes, models still needed and all required failure evidence.
+Report measured free-space changes separately from logical file sizes and concurrent cleanup;
+hard-linked environments may reclaim far less than their apparent size. Other project owners'
+active installations, caches and outputs remain protected.
+
 ## 8. Respect the delivery gates
 
 | Date (2026, Europe/Zurich) | Gate |

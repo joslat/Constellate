@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "138e3486b84bdf6a8b8e3d452753ce4cdd95146595b3d01055b6ff7ad5582277",
-  "updatedAt": "2026-11-30T08:19:23.5443013+00:00",
+  "sourceFingerprint": "40a22f8c4fba8d5e696c9460d9ca3862f2fb935ee0e3e193dc927cc2be22e6e8",
+  "updatedAt": "2026-11-30T09:21:52.7369111+00:00",
   "timezone": "Europe/Madrid",
   "headline": "Demo first · progress \u0026 verification",
   "summary": "Core components and earlier real agent coordination are proven. Our priority is one current-build checkpoint story, with actual human approval and visible provenance. The wheel shows 76/91 milestones; it does not certify full product or native-demo acceptance.",
@@ -1790,6 +1790,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-11-30",
+      "title": "Cleanup first:2.54GiB owned artifacts removed;2worktrees retired",
+      "detail": "Own2.54GiB of inactive runtimes/duplicate kit/15bin trees removed;2clean merged worktrees retired. Other owners cleaned concurrently. Source, recordings, failure evidence and current installation preserved; peak-space preflight saved. Free snapshot C43.55/D16.93GiB includes concurrent cleanup. No new build/qualification/model run."
+    },
     {
       "date": "2026-11-30",
       "title": "Interaction repair accepted; tracker restored;3.6GB reclaimed",
@@ -6340,6 +6345,10 @@
   "activeWork": {
     "links": [
       {
+        "label": "Owned storage cleanup",
+        "href": "reviews/2026-11-30-owned-storage-cleanup.md"
+      },
+      {
         "label": "Current UI refresh and recovery findings",
         "href": "reviews/2026-11-30-live-ui-refresh.md"
       },
@@ -6419,6 +6428,11 @@
         "label": "Interaction repair",
         "value": "ACCEPTED ·137 distinct",
         "detail": "Original136/133/3 failed report preserved;16targeted passes correct all failures and add borrowed expiry. Both reviews; Release0W/E. Reclaimed3.6GB of owned outputs."
+      },
+      {
+        "label": "Disk capacity snapshot",
+        "value": "C 43.5GiB · D 16.9GiB free",
+        "detail": "Own2.54GiB of inactive runtimes/duplicate kit/15bin trees removed;2clean merged worktrees retired. Other owners cleaned concurrently. Source, recordings, failure evidence and current installation preserved; peak-space preflight saved."
       }
     ],
     "countLabel": "Demo path checkpoints",
