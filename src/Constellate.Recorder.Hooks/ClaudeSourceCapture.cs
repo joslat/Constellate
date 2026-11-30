@@ -30,7 +30,7 @@ internal static class ClaudeSourceCapture
 
     internal static string ResolveReadPath(StandardCliLaunch launch, ClaudeCodingOptions options, string requested)
     {
-        var allowed = options.FailedImporter is null ? new[] { ApiFile } : [ApiFile, "ImportBatch.cs"];
+        var allowed = new[] { ApiFile, options.Target, options.FailedImporter is null ? null : "ImportBatch.cs" }.OfType<string>().ToArray();
         return Resolve(launch.WorkspaceDirectory, requested, allowed);
     }
 

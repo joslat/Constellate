@@ -210,8 +210,8 @@ public sealed class StandardCliLaunch
                     "--strict-mcp-config", "--mcp-config", Configuration, "--tools", coding.Target is null ? "Read" : "Read,Write", "--allowedTools");
                 Add(coding.MindTools.Select(tool => "mcp__constellate__" + tool).ToArray());
                 Add("Read(./FixtureApi.md)");
-                if (coding.FailedImporter is not null) Add("Read(./ImportBatch.cs)");
-                if (coding.Target is not null) Add("Edit(./" + coding.Target + ")"); // Write(path) does not match Claude file permissions.
+                if (coding.FailedImporter is not null && coding.Target != "ImportBatch.cs") Add("Read(./ImportBatch.cs)");
+                if (coding.Target is not null) Add("Read(./" + coding.Target + ")", "Edit(./" + coding.Target + ")"); // Write(path) does not match Claude file permissions.
                 Add("--disallowedTools");
                 Add(new[] { "read_decision", "list_decisions", "read_evidence", "propose_revision" }.Except(coding.MindTools)
                     .Select(tool => "mcp__constellate__" + tool).ToArray());
