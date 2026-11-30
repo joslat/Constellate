@@ -19,6 +19,17 @@ public sealed partial class MainWindow
     private readonly StackPanel _allowanceDetails = new() { Name = "AllowanceDetails", Spacing = 10 };
     private HarnessId _allowanceSource = HarnessId.Copilot;
     private ComboBox? _allowanceSourcePicker;
+    private ComboBox? _allowanceSelector;
+    private bool _updatingAllowanceSelector;
+    private readonly StackPanel _allowanceFacts = new() { Spacing = 10 };
+    private readonly StackPanel _allowanceCredits = new() { Spacing = 10 };
+    private readonly Dictionary<string, Expander> _allowanceCreditExpanders = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _activeCreditKeys = new(StringComparer.Ordinal);
+    private Expander? _allowanceSourceDetails;
+    private TextBlock? _allowanceIdentity;
+    private Button? _allowanceRefresh;
+    private HarnessId? _allowanceRefreshSource;
+    private readonly Border _allowanceRefreshHost = new();
     private bool _showAllowance;
     private DispatcherTimer? _allowanceClock;
     private (AllowanceSnapshot? Snapshot, HarnessId Source, bool Current, bool Details, bool Busy, bool Feed,
@@ -26,7 +37,7 @@ public sealed partial class MainWindow
 
     private void StartAllowanceClock()
     {
-        if (_workspace is null || _windowClosed) return;
+        if (_live is null || _windowClosed) return;
         _allowanceClock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _allowanceClock.Tick += (_, _) => TickAllowanceClock(DateTimeOffset.UtcNow); _allowanceClock.Start();
     }
@@ -34,11 +45,15 @@ public sealed partial class MainWindow
     {
         RefreshAllowancePresentation(now);
         if (_controller.View == ReplayView.Presence) RefreshPresence(now);
+        else if (_enteredSection is not null) RenderEnteredResetBalances();
+        if (_handoverSheet.IsVisible) RenderHandover();
     }
     private void RenderAllowance(DateTimeOffset now)
     {
         RefreshAllowancePresentation(now);
-        if (_allowanceDetails.IsVisible) { _details.Children.Add(_allowanceDetails); Divider(); }
+        _allowanceHost.Child = _allowanceDetails.IsVisible ? _allowanceDetails : null;
+        _allowanceHost.IsVisible = _allowanceHost.Child is not null;
+        _allowanceSourcePicker = _allowanceHost.Child is null ? null : _allowanceSelector;
     }
 
     internal void RefreshAllowancePresentation(DateTimeOffset now)
@@ -58,7 +73,8 @@ public sealed partial class MainWindow
         if (_allowancePresentation == presentation) return;
         _allowancePresentation = presentation;
         _unreportedHarness.IsVisible = !current; _allowanceChip.IsVisible = current;
-        _allowanceDetails.IsVisible = current && _showAllowance; _allowanceDetails.Children.Clear(); _allowanceSourcePicker = null;
+        _allowanceDetails.IsVisible = current && _showAllowance;
+        if (!_allowanceDetails.IsVisible) { _allowanceHost.Child = null; _allowanceHost.IsVisible = false; _allowanceSourcePicker = null; }
         if (!current) { _allowanceChip.Content = null; return; }
         var source = _allowanceSource;
         var bitdeer = source == HarnessId.ClaudeCode && _workspace!.UsesClaudeBitdeerRoute;
@@ -73,28 +89,19 @@ public sealed partial class MainWindow
         _allowanceChip.Content = contents;
         ToolTip.SetTip(_allowanceChip, bitdeer ? "Claude Code with Bitdeer · allowance not reported." : HarnessPresentation.Name(source) + " account report; select for windows and explicit refresh.");
         if (!_allowanceDetails.IsVisible) return;
-        AllowanceText("ACCOUNT ALLOWANCE", title: true);
-        var picker = new ComboBox { Name = "AllowanceSourceSelector", ItemsSource = AllowanceSources.Select(HarnessPresentation.Name).ToArray(),
-            SelectedIndex = Array.IndexOf(AllowanceSources, source), HorizontalAlignment = HorizontalAlignment.Stretch, IsEnabled = !_actionPending && _controller.FeedAvailable };
-        _allowanceSourcePicker = picker;
-        picker.SelectionChanged += (_, _) =>
-        {
-            if (!ReferenceEquals(_allowanceSourcePicker, picker) || _windowClosed || _actionPending || _controller.IsReplay || !_controller.FeedAvailable || picker.SelectedIndex < 0) return;
-            _allowanceSource = AllowanceSources[picker.SelectedIndex];
-            _presenceHarness = _allowanceSource; Refresh(this, EventArgs.Empty);
-        };
-        _allowanceDetails.Children.Add(picker);
-        AllowanceText(bitdeer ? "Configured Bitdeer route · allowance not reported." : source == _workspace!.Harness ? "Account report · coding account match unverified." : "Account report only · no coding attachment added.");
-        WorkflowButton("RefreshAllowanceButton", "Refresh account allowance", () =>
-        {
-            if (_allowanceSource != source) return;
-            BeginLiveAction("Reading reported account allowance…", async ct =>
-            {
-                var original = _workspace!.RefreshAllowanceAsync(source, ct);
-                RefreshAllowancePresentation(DateTimeOffset.UtcNow);
-                await original.ConfigureAwait(false); return null;
-            }, allowPresence: true);
-        }, enabled: !snapshot.Pending, parent: _allowanceDetails, allowPresence: true);
+        EnsureAllowanceControls();
+        EnsureAllowanceRefresh(source);
+        _allowanceFacts.Children.Clear();
+        _activeCreditKeys.Clear();
+        foreach (var expander in _allowanceCreditExpanders.Values) expander.IsVisible = false;
+        _allowanceSourceDetails!.IsVisible = false;
+        _updatingAllowanceSelector = true;
+        try { if (_allowanceSelector!.SelectedIndex != Array.IndexOf(AllowanceSources, source)) _allowanceSelector.SelectedIndex = Array.IndexOf(AllowanceSources, source); }
+        finally { _updatingAllowanceSelector = false; }
+        _allowanceSelector!.IsEnabled = !_actionPending && _controller.FeedAvailable;
+        _allowanceSourcePicker = _allowanceHost.Child is null ? null : _allowanceSelector;
+        _allowanceIdentity!.Text = bitdeer ? "Configured Bitdeer route · allowance not reported." : source == _workspace!.Harness ? "Account report · coding account match unverified." : "Account report only · no coding attachment added.";
+        _allowanceRefresh!.IsEnabled = !snapshot.Pending && !_actionPending && _controller.FeedAvailable;
         AllowanceText(snapshot.Pending ? "Reading allowance. Previous values are not current." : snapshot.Cancelled ? "Read interrupted; current allowance not reported." :
             snapshot.Report?.ConfigurationNeeded is true ? "Configure this account reader's native executable before refreshing. No login was started." :
             reading is null ? "Allowance not read. Refresh to request a report." : !reading.Available ? "Allowance unavailable. No values substituted." :
@@ -111,6 +118,9 @@ public sealed partial class MainWindow
         if (source == HarnessId.Codex) RenderReportedResets(valid ? snapshot.Report?.Codex : null);
         else if (source == HarnessId.ClaudeCode) AllowanceText(bitdeer ? "Workspace-entered Claude reset balances are separate from Bitdeer allowance." : "Claude Code does not supply this balance. Workspace entries are shown below.");
         if (valid) RenderAllowanceExtras(snapshot.Report!, source);
+        if (valid && source == HarnessId.Codex)
+            foreach (var key in _allowanceCreditExpanders.Keys.Where(key => !_activeCreditKeys.Contains(key)).ToArray())
+            { _allowanceCredits.Children.Remove(_allowanceCreditExpanders[key]); _allowanceCreditExpanders.Remove(key); }
         if (reading is not null && !snapshot.Pending)
         {
             var details = new StackPanel { Spacing = 6 };
@@ -124,8 +134,50 @@ public sealed partial class MainWindow
                 AllowanceText("Overage allowed: " + YesNo(window.OverageAllowed) + " · usage allowed when exhausted: " + YesNo(window.UsageAllowedWhenExhausted) + ".", parent: details);
                 AllowanceText("Source reset date: " + (window.ResetsAt is { } raw ? Timestamp(raw) : "not reported") + " · source metadata only.", parent: details);
             }
-            _allowanceDetails.Children.Add(new Expander { Name = "AllowanceSourceDetails", Header = "Source details", Content = details, HorizontalAlignment = HorizontalAlignment.Stretch });
+            _allowanceSourceDetails!.Content = details;
+            _allowanceSourceDetails.IsVisible = true;
         }
+    }
+
+    private void EnsureAllowanceControls()
+    {
+        if (_allowanceSelector is not null) return;
+        _allowanceDetails.Children.Add(Label("ACCOUNT ALLOWANCE", 11));
+        var picker = _allowanceSelector = new ComboBox { Name = "AllowanceSourceSelector", ItemsSource = AllowanceSources.Select(HarnessPresentation.Name).ToArray(),
+            SelectedIndex = Array.IndexOf(AllowanceSources, _allowanceSource), HorizontalAlignment = HorizontalAlignment.Stretch };
+        picker.SelectionChanged += (_, _) =>
+        {
+            if (_updatingAllowanceSelector || !ReferenceEquals(_allowanceSourcePicker, picker) || _windowClosed || _actionPending ||
+                _controller.IsReplay || !_controller.FeedAvailable || picker.SelectedIndex < 0) return;
+            _allowanceSource = AllowanceSources[picker.SelectedIndex];
+            _presenceHarness = _allowanceSource; Refresh(this, EventArgs.Empty);
+        };
+        _allowanceDetails.Children.Add(picker);
+        _allowanceIdentity = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Night.Secondary, FontSize = 12 };
+        _allowanceDetails.Children.Add(_allowanceIdentity);
+        _allowanceDetails.Children.Add(_allowanceRefreshHost);
+        _allowanceDetails.Children.Add(_allowanceFacts); _allowanceDetails.Children.Add(_allowanceCredits);
+        _allowanceSourceDetails = new Expander { Name = "AllowanceSourceDetails", Header = "Source details", HorizontalAlignment = HorizontalAlignment.Stretch, IsVisible = false };
+        _allowanceDetails.Children.Add(_allowanceSourceDetails);
+    }
+
+    private void EnsureAllowanceRefresh(HarnessId source)
+    {
+        if (_allowanceRefresh is not null && _allowanceRefreshSource == source) return;
+        Button? button = null;
+        button = ActionButton("Refresh account allowance", () =>
+        {
+            if (!ReferenceEquals(_allowanceRefresh, button) || _allowanceSource != source || _windowClosed || _actionPending ||
+                _workspace is null || _controller.IsReplay || !_controller.FeedAvailable || _allowanceSourcePicker is null || _workspace.AllowanceFor(source).Pending) return;
+            BeginLiveAction("Reading reported account allowance…", async ct =>
+            {
+                var original = _workspace.RefreshAllowanceAsync(source, ct);
+                RefreshAllowancePresentation(DateTimeOffset.UtcNow);
+                await original.ConfigureAwait(false); return null;
+            }, allowPresence: true);
+        });
+        button.Name = "RefreshAllowanceButton"; button.HorizontalAlignment = HorizontalAlignment.Stretch;
+        _allowanceRefreshSource = source; _allowanceRefresh = button; _allowanceRefreshHost.Child = button;
     }
 
     private void RenderAllowanceWindow(BudgetWindow window, HarnessId source)
@@ -141,7 +193,7 @@ public sealed partial class MainWindow
         card.Children.Add(AllowanceMeter(used, used >= 80 ? GaugeState.Low : GaugeState.Plenty, "AllowanceWindowMeter", "AllowanceWindowFill", 272, source));
         AllowanceText(used is null ? "Percentage not reported." : Number(used) + "% used · " + Percentage(window.RemainingPercentage) + " left", parent: card);
         AllowanceText("Reported reset: " + (window.ResetsAt is { } reset ? Timestamp(reset) : "not reported"), parent: card);
-        _allowanceDetails.Children.Add(new Border { BorderBrush = Night.Line, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(0, 0, 0, 8), Child = card });
+        _allowanceFacts.Children.Add(new Border { BorderBrush = Night.Line, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(0, 0, 0, 8), Child = card });
     }
 
     private static Grid AllowanceMeter(double? used, GaugeState? state, string name, string fillName, double width, HarnessId source)
@@ -157,7 +209,7 @@ public sealed partial class MainWindow
 
     private static IBrush AccountColor(HarnessId source) => source switch
     { HarnessId.Copilot => Night.Copilot, HarnessId.ClaudeCode => new SolidColorBrush(Color.Parse("#d95926")), _ => new SolidColorBrush(Color.Parse("#199e70")) };
-    private void AllowanceText(string text, bool title = false, StackPanel? parent = null) => (parent ?? _allowanceDetails).Children.Add(new TextBlock
+    private void AllowanceText(string text, bool title = false, StackPanel? parent = null) => (parent ?? _allowanceFacts).Children.Add(new TextBlock
     { Text = text, FontSize = title ? 11 : 12, FontWeight = title ? FontWeight.SemiBold : FontWeight.Normal,
         Foreground = title ? Night.Text : Night.Secondary, TextWrapping = TextWrapping.Wrap, LineHeight = 19 });
     private static string Number(double? value) => value?.ToString("0.##", CultureInfo.InvariantCulture) ?? "not reported";

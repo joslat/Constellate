@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -58,27 +59,31 @@ public sealed partial class MainWindow
     private void RenderHandover()
     {
         if (_handoverEditor is { IsReadOnly: false } previous) _handoverNote = previous.Text ?? "";
-        _handoverEditor = null;
-        var generation = ++_handoverGeneration;
         _handoverSheet.IsVisible = _showHandover && !_windowClosed && _controller.View != ReplayView.Presence;
-        if (!_handoverSheet.IsVisible) return;
-        var content = new StackPanel { Spacing = 8 };
-        var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), RowSpacing = 12 };
-        var header = new StackPanel { Spacing = 6 };
-        var operationStatus = new TextBlock { Name = "HandoverOperationStatus", TextWrapping = TextWrapping.Wrap, Foreground = Night.Secondary, FontSize = 12 };
+        if (!_handoverSheet.IsVisible)
+        {
+            if (_handoverControls is not null) { ++_handoverGeneration; _handoverControls = null; _handoverEditor = null; _handoverSheet.Child = null; }
+            return;
+        }
+        var ownedLive = _workspace is not null && !_controller.IsReplay && _controller.FeedAvailable && !_windowClosed;
+        if (_handoverControls is null || _handoverControls.OwnedLive != ownedLive)
+        {
+            ++_handoverGeneration;
+            _handoverEditor = null;
+            _handoverControls = CreateHandoverControls(ownedLive, _handoverGeneration);
+            _handoverSheet.Child = _handoverControls.Layout;
+        }
+        var ui = _handoverControls;
+        var content = ui.SourceFacts;
+        content.Children.Clear(); ui.AccountFacts.Children.Clear(); ui.ContextFacts.Children.Clear();
+        var operationStatus = ui.Status;
         var task = _workspace is not null && !_controller.IsReplay ? _workspace.TaskId :
             _controller.Scene.Task ?? _controller.Scene.Handovers.Values.LastOrDefault()?.Details.GetProperty("task").GetString() ?? "task not reported";
-        header.Children.Add(new TextBlock { Text = "Hand over · " + task,
-            FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Night.Text });
-        header.Children.Add(operationStatus); layout.Children.Add(header);
-        var scroll = new ScrollViewer { Name = "HandoverBody", Content = content, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
-        Grid.SetRow(scroll, 1); layout.Children.Add(scroll);
-        var actions = new StackPanel { Name = "HandoverActions", Orientation = Orientation.Horizontal, Spacing = 8 };
-        Grid.SetRow(actions, 2); layout.Children.Add(actions); _handoverSheet.Child = layout;
+        ui.Heading.Text = "Hand over · " + task;
         void Text(string text, bool title = false) => content.Children.Add(new TextBlock { Text = text,
             FontSize = title ? 18 : 12, Foreground = title ? Night.Text : Night.Secondary, FontWeight = title ? FontWeight.SemiBold : FontWeight.Normal,
             TextWrapping = TextWrapping.Wrap, LineHeight = title ? 25 : 19 });
-        var ownedLive = _workspace is not null && !_controller.IsReplay && _controller.FeedAvailable && !_windowClosed;
+
         if (!ownedLive)
         {
             operationStatus.Text = "Read-only history · no hand-over request reported at this clock position.";
@@ -99,7 +104,7 @@ public sealed partial class MainWindow
                 var packets = _controller.Scene.Deliveries.Where(delivery => delivery.Session == observed.To).Select(delivery => delivery.Packet).Distinct(StringComparer.Ordinal).Count();
                 Text("Host rule packets issued · " + packets + ". Native confirmation · " + (observed.ConfirmedAt is { } at ? Timestamp(at) : "not reported"));
             }
-            CloseButton(); return;
+            return;
         }
         var owner = _workspace!;
         var status = owner.HandoverStatus;
@@ -112,14 +117,9 @@ public sealed partial class MainWindow
             session.Task == owner.TaskId && session.Harness == owner.Harness).ToArray();
         if (_handoverSource is null && sources.Length != 0) _handoverSource = sources[0].Id;
         Text("FROM · " + HarnessPresentation.Name(owner.Harness));
-        var select = new ComboBox { Name = "HandoverSource", ItemsSource = sources.Select(session => (session.Role ?? "Session") + " · " + session.Id).ToArray(),
-            SelectedIndex = Array.FindIndex(sources, session => session.Id == _handoverSource), IsEnabled = editable, HorizontalAlignment = HorizontalAlignment.Stretch };
-        select.SelectionChanged += (_, _) =>
-        {
-            if (generation == _handoverGeneration && _controller.View != ReplayView.Presence && !_windowClosed && editable &&
-                select.SelectedIndex >= 0 && select.SelectedIndex < sources.Length) _handoverSource = sources[select.SelectedIndex].Id;
-        };
-        content.Children.Add(select);
+        UpdateHandoverSources(ui, sources.Select(session => session.Id).ToArray(), sources.Select(session => (session.Role ?? "Session") + " · " + session.Id).ToArray());
+        ui.Source.IsEnabled = editable;
+        content = ui.AccountFacts;
         Text("TO · Claude Code");
         Text(owner.HandoverConfigured ? "Configured destination · fresh session on Start."
             : owner.Harness != HarnessId.Copilot ? "No supported different-harness destination for this source."
@@ -160,7 +160,8 @@ public sealed partial class MainWindow
             TextWrapping = TextWrapping.Wrap, Foreground = Night.Secondary, FontSize = 12 });
         foreach (var reason in recommendation.Reasons) reasons.Children.Add(new TextBlock { Text = reason.Message +
             (reason.ObservedAt is { } observed ? " · " + Timestamp(observed) : ""), TextWrapping = TextWrapping.Wrap, Foreground = Night.Secondary, FontSize = 12 });
-        content.Children.Add(new Expander { Header = "Why this suggestion", Content = reasons });
+        ui.Reasons.Content = reasons;
+        content = ui.ContextFacts;
         Text("GOES WITH IT", true);
         Text(owner.ConfiguredTaskGoal);
         Text("Rule scope preview · " + (_handoverPreview is null ? "not reported" : _handoverPreview.Rules.Count == 0 ? "no scoped keys reported" :
@@ -179,51 +180,15 @@ public sealed partial class MainWindow
             Text("Confirmed file versions · " + (recorded.Files?.Versions.Count.ToString() ?? "not reported") +
                 (recorded.Files is { CaptureUnavailable: true } ? " · capture incomplete" : "") + ".");
         }
-        var dirty = new CheckBox { Name = "HandoverAllowDirty", Content = "Explicitly allow these uncommitted changes for this action", IsChecked = _handoverDirty, IsEnabled = editable };
-        dirty.IsCheckedChanged += (_, _) =>
+        _updatingHandoverControls = true;
+        try
         {
-            if (generation == _handoverGeneration && _controller.View != ReplayView.Presence && !_windowClosed && editable)
-                _handoverDirty = dirty.IsChecked is true;
-        }; content.Children.Add(dirty);
-        Text("Your note · kept exactly as entered");
-        var note = new TextBox { Name = "HandoverNote", Text = _handoverNote, AcceptsReturn = true, MinHeight = 80, MaxLength = 4096,
-            TextWrapping = TextWrapping.Wrap, FontFamily = Night.Mono, IsReadOnly = !editable };
-        _handoverEditor = note;
-        note.PropertyChanged += (_, change) =>
-        {
-            if (change.Property == TextBox.TextProperty && generation == _handoverGeneration &&
-                ReferenceEquals(_handoverEditor, note) && editable) _handoverNote = note.Text ?? "";
-        };
-        content.Children.Add(note);
-        var start = new Button { Name = "StartHandover", Content = "Hand over to Claude Code", IsEnabled = editable && owner.HandoverConfigured &&
-            _handoverSource is not null && _handoverPreview?.Git is { } stamp && (!stamp.Dirty || _handoverDirty) };
-        start.Classes.Add("primary");
-        // Re-evaluate only eligibility, never capture or write, when explicit dirty consent changes.
-        dirty.IsCheckedChanged += (_, _) => start.IsEnabled = generation == _handoverGeneration &&
-            _controller.View != ReplayView.Presence && !_windowClosed && editable && owner.HandoverConfigured && _handoverSource is not null &&
-            _handoverPreview?.Git is { } stamp && (!stamp.Dirty || _handoverDirty);
-        start.Click += (_, _) =>
-        {
-            if (generation != _handoverGeneration || !ReferenceEquals(_handoverEditor, note)) return;
-            var source = select.SelectedIndex >= 0 ? sources[select.SelectedIndex].Id : null;
-            var exact = note.Text ?? ""; var allowDirty = dirty.IsChecked is true;
-            _handoverSource = source; _handoverNote = exact; _handoverDirty = allowDirty;
-            if (source is not null) HandoverAction(async ct => { await owner.StartHandoverAsync(source, exact, allowDirty, ct).ConfigureAwait(false); return null; });
-        };
-        actions.Children.Add(start);
-        var retry = new Button { Name = "RetryHandoverAcknowledgement", Content = "Retry original acknowledgement", IsEnabled = status.CanRetry && !_actionPending };
-        retry.Click += (_, _) => HandoverAction(async ct => { await owner.RetryHandoverAcknowledgementAsync(ct).ConfigureAwait(false); return null; });
-        retry.IsVisible = status.CanRetry; actions.Children.Add(retry);
-        var gitRetry = new Button { Name = "RetryGitObservations", Content = "Retry original Git observations",
-            IsVisible = gitObservation is { Enabled: true, Unavailable: true, Watching: false }, IsEnabled = !_actionPending };
-        gitRetry.Click += (_, _) => HandoverAction(async ct => { await owner.RetryHandoverGitObservationsAsync(ct).ConfigureAwait(false); return null; },
-            "Git observations not confirmed. The hand-over state is unchanged; no recipient was relaunched.");
-        actions.Children.Add(gitRetry);
-        var preview = ActionButton("Refresh preview", () => HandoverAction(async ct =>
-        { var observed = await owner.PreviewHandoverAsync(ct).ConfigureAwait(false); return () => _handoverPreview = observed; }));
-        preview.Name = "RefreshHandoverPreview"; preview.IsEnabled = editable; actions.Children.Add(preview);
-        CloseButton();
-
+            if (ui.Dirty.IsChecked != _handoverDirty) ui.Dirty.IsChecked = _handoverDirty;
+            if (ui.Note.Text != _handoverNote) ui.Note.Text = _handoverNote;
+        }
+        finally { _updatingHandoverControls = false; }
+        ui.Dirty.IsEnabled = editable; ui.Note.IsReadOnly = !editable;
+        UpdateHandoverActions(ui);
         BudgetReading? CurrentAllowance(HarnessId harness)
         { var snapshot = owner.AllowanceFor(harness); return snapshot.Pending || snapshot.Cancelled ? null : snapshot.Reading; }
         string[] KnownResetKeys(string kind)
@@ -240,7 +205,120 @@ public sealed partial class MainWindow
                 foreach (var window in reading.Windows) Text((window.DisplayLabel ?? window.Key) + " · " + Percentage(window.RemainingPercentage) + " remaining · reset " +
                     (window.ResetsAt is { } reset ? Timestamp(reset) + " (reported metadata)" : "not reported"));
         }
-        void CloseButton()
-        { var close = ActionButton("Close", () => { _showHandover = false; RenderHandover(); }); close.Name = "CloseHandover"; actions.Children.Add(close); }
+
+    }
+    private HandoverControls? _handoverControls;
+    private bool _updatingHandoverControls;
+
+    private sealed class HandoverControls(bool ownedLive)
+    {
+        internal bool OwnedLive { get; } = ownedLive;
+        internal Grid Layout { get; } = new() { RowDefinitions = new RowDefinitions("Auto,*,Auto"), RowSpacing = 12 };
+        internal TextBlock Heading { get; } = new() { FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Night.Text };
+        internal TextBlock Status { get; } = new() { Name = "HandoverOperationStatus", TextWrapping = TextWrapping.Wrap, Foreground = Night.Secondary, FontSize = 12 };
+        internal StackPanel SourceFacts { get; } = new() { Spacing = 8 };
+        internal StackPanel AccountFacts { get; } = new() { Spacing = 8 };
+        internal StackPanel ContextFacts { get; } = new() { Spacing = 8 };
+        internal ObservableCollection<string> SourceLabels { get; } = [];
+        internal string[] SourceIds { get; set; } = [];
+        internal ComboBox Source { get; } = new() { Name = "HandoverSource", HorizontalAlignment = HorizontalAlignment.Stretch };
+        internal Expander Reasons { get; } = new() { Header = "Why this suggestion" };
+        internal CheckBox Dirty { get; } = new() { Name = "HandoverAllowDirty", Content = "Explicitly allow these uncommitted changes for this action" };
+        internal TextBox Note { get; } = new() { Name = "HandoverNote", AcceptsReturn = true, MinHeight = 80, MaxLength = 4096, TextWrapping = TextWrapping.Wrap, FontFamily = Night.Mono };
+        internal Button Start { get; } = new() { Name = "StartHandover", Content = "Hand over to Claude Code" };
+        internal Button Retry { get; } = new() { Name = "RetryHandoverAcknowledgement", Content = "Retry original acknowledgement" };
+        internal Button GitRetry { get; } = new() { Name = "RetryGitObservations", Content = "Retry original Git observations" };
+        internal Button Preview { get; } = new() { Name = "RefreshHandoverPreview", Content = "Refresh preview" };
+    }
+
+    private bool HandoverEditable(HandoverControls ui) => ReferenceEquals(_handoverControls, ui) && ui.OwnedLive && !_windowClosed &&
+        _controller.View != ReplayView.Presence && !_controller.IsReplay && _controller.FeedAvailable && !_actionPending &&
+        _workspace is not null && _workspace.HandoverStatus is { Attempt: null, Stage: "Not started" };
+
+    private bool CanStartHandover(HandoverControls ui) => HandoverEditable(ui) && _workspace!.HandoverConfigured &&
+        ui.Source.SelectedIndex >= 0 && ui.Source.SelectedIndex < ui.SourceIds.Length &&
+        _workspace.HandoverSourceSessions.Contains(ui.SourceIds[ui.Source.SelectedIndex], StringComparer.Ordinal) &&
+        _handoverPreview?.Git is { } stamp && (!stamp.Dirty || _handoverDirty);
+
+    private HandoverControls CreateHandoverControls(bool ownedLive, int generation)
+    {
+        var ui = new HandoverControls(ownedLive);
+        var header = new StackPanel { Spacing = 6 }; header.Children.Add(ui.Heading); header.Children.Add(ui.Status); ui.Layout.Children.Add(header);
+        var body = new StackPanel { Spacing = 8 }; body.Children.Add(ui.SourceFacts);
+        if (ownedLive)
+        {
+            ui.Source.ItemsSource = ui.SourceLabels;
+            body.Children.Add(ui.Source); body.Children.Add(ui.AccountFacts); body.Children.Add(ui.Reasons); body.Children.Add(ui.ContextFacts);
+            body.Children.Add(ui.Dirty); body.Children.Add(new TextBlock { Text = "Your note · kept exactly as entered", Foreground = Night.Secondary, FontSize = 12 });
+            ui.Note.Text = _handoverNote; body.Children.Add(ui.Note); _handoverEditor = ui.Note;
+            ui.Source.SelectionChanged += (_, _) =>
+            {
+                if (_updatingHandoverControls || generation != _handoverGeneration || !HandoverEditable(ui) || ui.Source.SelectedIndex < 0 || ui.Source.SelectedIndex >= ui.SourceIds.Length) return;
+                _handoverSource = ui.SourceIds[ui.Source.SelectedIndex]; UpdateHandoverActions(ui);
+            };
+            ui.Dirty.IsCheckedChanged += (_, _) =>
+            {
+                if (_updatingHandoverControls || generation != _handoverGeneration || !HandoverEditable(ui)) return;
+                _handoverDirty = ui.Dirty.IsChecked is true; UpdateHandoverActions(ui);
+            };
+            ui.Note.PropertyChanged += (_, change) =>
+            {
+                if (change.Property == TextBox.TextProperty && !_updatingHandoverControls && generation == _handoverGeneration && HandoverEditable(ui)) _handoverNote = ui.Note.Text ?? "";
+            };
+            ui.Start.Classes.Add("primary");
+            ui.Start.Click += (_, _) =>
+            {
+                if (generation != _handoverGeneration || !CanStartHandover(ui)) return;
+                var source = ui.SourceIds[ui.Source.SelectedIndex]; var exact = ui.Note.Text ?? ""; var dirty = ui.Dirty.IsChecked is true;
+                _handoverSource = source; _handoverNote = exact; _handoverDirty = dirty;
+                HandoverAction(async ct => { await _workspace!.StartHandoverAsync(source, exact, dirty, ct).ConfigureAwait(false); return null; });
+            };
+            ui.Retry.Click += (_, _) =>
+            {
+                if (generation == _handoverGeneration && ReferenceEquals(_handoverControls, ui) && _workspace!.HandoverStatus.CanRetry)
+                    HandoverAction(async ct => { await _workspace.RetryHandoverAcknowledgementAsync(ct).ConfigureAwait(false); return null; });
+            };
+            ui.GitRetry.Click += (_, _) =>
+            {
+                if (generation == _handoverGeneration && ReferenceEquals(_handoverControls, ui) && _workspace is { } owner)
+                    HandoverAction(async ct => { await owner.RetryHandoverGitObservationsAsync(ct).ConfigureAwait(false); return null; }, "Git observations not confirmed. The hand-over state is unchanged; no recipient was relaunched.");
+            };
+            ui.Preview.Click += (_, _) =>
+            {
+                if (generation != _handoverGeneration || !HandoverEditable(ui)) return;
+                HandoverAction(async ct => { var observed = await _workspace!.PreviewHandoverAsync(ct).ConfigureAwait(false); return () => _handoverPreview = observed; });
+            };
+        }
+        var scroll = new ScrollViewer { Name = "HandoverBody", Content = body, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        Grid.SetRow(scroll, 1); ui.Layout.Children.Add(scroll);
+        var actions = new StackPanel { Name = "HandoverActions", Orientation = Orientation.Horizontal, Spacing = 8 };
+        if (ownedLive) foreach (var button in new[] { ui.Start, ui.Retry, ui.GitRetry, ui.Preview }) actions.Children.Add(button);
+        var close = ActionButton("Close", () => { if (ReferenceEquals(_handoverControls, ui)) { _showHandover = false; RenderHandover(); } }); close.Name = "CloseHandover"; actions.Children.Add(close);
+        Grid.SetRow(actions, 2); ui.Layout.Children.Add(actions);
+        return ui;
+    }
+
+    private void UpdateHandoverSources(HandoverControls ui, string[] ids, string[] labels)
+    {
+        _updatingHandoverControls = true;
+        try
+        {
+            ui.SourceIds = ids;
+            for (var i = 0; i < labels.Length; i++)
+                if (i >= ui.SourceLabels.Count) ui.SourceLabels.Add(labels[i]); else if (ui.SourceLabels[i] != labels[i]) ui.SourceLabels[i] = labels[i];
+            while (ui.SourceLabels.Count > labels.Length) ui.SourceLabels.RemoveAt(ui.SourceLabels.Count - 1);
+            var selected = Array.IndexOf(ids, _handoverSource);
+            if (ui.Source.SelectedIndex != selected) ui.Source.SelectedIndex = selected;
+        }
+        finally { _updatingHandoverControls = false; }
+    }
+
+    private void UpdateHandoverActions(HandoverControls ui)
+    {
+        if (_workspace is null) return;
+        ui.Start.IsEnabled = CanStartHandover(ui);
+        ui.Retry.IsVisible = _workspace.HandoverStatus.CanRetry; ui.Retry.IsEnabled = ui.Retry.IsVisible && !_actionPending;
+        ui.GitRetry.IsVisible = _workspace.HandoverGitObservations is { Enabled: true, Unavailable: true, Watching: false }; ui.GitRetry.IsEnabled = !_actionPending;
+        ui.Preview.IsEnabled = HandoverEditable(ui);
     }
 }

@@ -260,9 +260,13 @@ public sealed class LiveLedgerTests
             var publishedOnUi = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             live.Controller.Changed += (_, _) => publishedOnUi.TrySetResult(Dispatcher.UIThread.CheckAccess());
             await probe.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
+            // Unchanged reads are silent; a genuine tail still publishes on the UI dispatcher.
+            var expected = SampleRecords(); probe.Items = expected;
             releaseRead.SetResult();
             Assert.True(await publishedOnUi.Task.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken));
             Assert.True(live.Controller.FeedAvailable);
+            Assert.Equal(expected.Select(record => record.Receipt), live.Controller.Document.Records.Select(record => record.Receipt));
+            Assert.Equal(expected.Select(record => SceneEventJson.Serialize(record.Event)), live.Controller.Document.Records.Select(record => SceneEventJson.Serialize(record.Event)));
         }
         finally { window.Close(); await window.ConnectionShutdown; }
     }

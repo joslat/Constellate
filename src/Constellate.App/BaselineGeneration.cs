@@ -48,6 +48,8 @@ public sealed partial class LiveWorkspaceSession
         {
             if (baselineTask is not null) return baselineTask;
             ObjectDisposedException.ThrowIf(closed, this);
+            if (CheckpointHistoryOnly)
+                throw new InvalidOperationException("This app instance has checkpoint history, but no verified continuation of the earlier run.");
             RequireSourceWorkflowAdmission();
             start = new(TaskCreationOptions.RunContinuationsAsynchronously); baselineTask = start.Task;
         }

@@ -19,7 +19,7 @@ public sealed partial class MainWindow
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
         row.Children.Add(new TextBlock { Name = "ReportedResetCount", Text = inventory.AvailableCount.ToString(CultureInfo.InvariantCulture),
             FontSize = 15, Foreground = Night.Text, VerticalAlignment = VerticalAlignment.Center });
-        row.Children.Add(ResetHearts(inventory.AvailableCount, HarnessId.Codex, "ReportedReset", "EmptyResetStrike")); _allowanceDetails.Children.Add(row);
+        row.Children.Add(ResetHearts(inventory.AvailableCount, HarnessId.Codex, "ReportedReset", "EmptyResetStrike")); _allowanceFacts.Children.Add(row);
         AllowanceText("Count reported by Codex. Expiry and detail rows do not change this count.");
         if (!inventory.DetailsReported) AllowanceText("Reset details not reported.");
         else if (inventory.Credits is null) AllowanceText("Only the reset count was reported; detail rows unavailable.");
@@ -79,9 +79,14 @@ public sealed partial class MainWindow
                 AllowanceText("Individual limit: " + limit.Limit + " · used: " + limit.Used + " · remaining: " + limit.RemainingPercent.ToString(CultureInfo.InvariantCulture) +
                     "% · source reset: " + UnixDate(limit.ResetsAt), parent: metadata);
             if (bucket.RateLimitReachedType is { } reached) AllowanceText("Reported limit state: " + reached, parent: metadata);
-            _allowanceDetails.Children.Add(new Expander { Name = "AllowanceCreditDetails", Header = new TextBlock { Text = (bucket.DisplayLabel ?? key) + " · credits and source limits",
-                TextWrapping = TextWrapping.Wrap, MaxWidth = 240 }, Content = metadata,
-                HorizontalAlignment = HorizontalAlignment.Stretch });
+            _activeCreditKeys.Add(key);
+            if (!_allowanceCreditExpanders.TryGetValue(key, out var section))
+            {
+                section = new Expander { Name = "AllowanceCreditDetails", HorizontalAlignment = HorizontalAlignment.Stretch };
+                _allowanceCreditExpanders.Add(key, section); _allowanceCredits.Children.Add(section);
+            }
+            section.Header = new TextBlock { Text = (bucket.DisplayLabel ?? key) + " · credits and source limits", TextWrapping = TextWrapping.Wrap, MaxWidth = 240 };
+            section.Content = metadata; section.IsVisible = true;
         }
     }
 
