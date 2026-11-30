@@ -55,3 +55,8 @@ and provide a wrapping expiry-date format hint rather than a truncated placehold
 These findings belong to the existing D9 gate after the functional loop. No additional milestones
 or redesign rounds are created. D9 is unscored; stills do not establish dropdown behavior or human
 approval. The frozen running installation remains unchanged during this actual acceptance run.
+
+Independent correctness review of observed S00-S05 found no material evidence inconsistency:
+source/snapshot digests,23distinct rows missing17, control/empty/subset and the three native
+GLM-5.3successes agree. That review preserves the non-atomic-proposal observation and does not
+accept unrun steps, human approval, whole-case acceptance or provider billing.
