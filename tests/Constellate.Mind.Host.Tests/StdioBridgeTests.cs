@@ -436,6 +436,7 @@ public sealed class StdioBridgeTests
                 Path.Combine(fixture.Directory, CliBridgeProtocol.CompletionFile), ct), SceneEventJson.Options)!;
             Assert.Equal(identity, complete.Identity);
             Assert.True(complete.Disposed);
+            Assert.False(File.Exists(Path.Combine(fixture.Directory, BridgeFailureState.FileName)));
             Assert.Empty(System.IO.Directory.GetFiles(fixture.Directory, "*.pending"));
         }
         finally
@@ -443,6 +444,51 @@ public sealed class StdioBridgeTests
             if (!child.HasExited) child.Kill(entireProcessTree: true);
             await originalExit; await stderr;
             if (tail is not null) await tail;
+        }
+    }
+
+    [Theory]
+    [InlineData("connection-load")]
+    [InlineData("upstream-initialize")]
+    [InlineData("catalogue")]
+    public async Task OwnedProductionFailuresPublishOnlyClosedPrivateFactsAndDrainTheOriginalChild(string phase)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var ct = timeout.Token;
+        await using var fixture = phase == "catalogue"
+            ? await BridgeFixture.StartProtocolAsync(ct, ["read_decision", "approve_revision"], owned: true)
+            : await BridgeFixture.StartAsync(ct, owned: true);
+        if (phase == "connection-load") await fixture.WriteAsync("{\"synthetic-private-descriptor\":true}", ct);
+        var descriptor = await File.ReadAllBytesAsync(Path.Combine(fixture.Directory, "connection.json"), ct);
+        var child = fixture.StartChild(phase == "upstream-initialize" ? "synthetic-unauthorized-test-secret" : null);
+        var originalExit = child.WaitForExitAsync();
+        var stdout = child.StandardOutput.ReadToEndAsync();
+        var stderr = child.StandardError.ReadToEndAsync();
+        try
+        {
+            child.StandardInput.Close();
+            await Task.WhenAll(originalExit, stdout, stderr).WaitAsync(ct);
+            Assert.Equal(1, child.ExitCode);
+            Assert.Equal("", await stdout);
+            Assert.Equal("bridge_start_failed" + Environment.NewLine, await stderr);
+            using var diagnostic = JsonDocument.Parse(await File.ReadAllBytesAsync(
+                Path.Combine(fixture.Directory, BridgeFailureState.FileName), ct));
+            Assert.Equal(new[] { "Phase", "Category" }, diagnostic.RootElement.EnumerateObject().Select(item => item.Name));
+            Assert.Equal(phase, diagnostic.RootElement.GetProperty("Phase").GetString());
+            Assert.Contains(diagnostic.RootElement.GetProperty("Category").GetString(),
+                new[] { "cancelled", "timeout", "transport", "invalid-data", "io", "other" });
+            Assert.Equal(descriptor, await File.ReadAllBytesAsync(Path.Combine(fixture.Directory, "connection.json"), ct));
+            var complete = JsonSerializer.Deserialize<CliBridgeCompletion>(await File.ReadAllBytesAsync(
+                Path.Combine(fixture.Directory, CliBridgeProtocol.CompletionFile), ct), SceneEventJson.Options)!;
+            Assert.Equal(child.Id, complete.Identity.Pid);
+            Assert.False(complete.Disposed);
+            Assert.Empty(System.IO.Directory.GetFiles(fixture.Directory, "*.pending"));
+            Assert.Empty(fixture.Store.Calls);
+        }
+        finally
+        {
+            if (!child.HasExited) child.Kill(entireProcessTree: true);
+            await Task.WhenAll(originalExit, stdout, stderr);
         }
     }
 
@@ -468,27 +514,8 @@ public sealed class StdioBridgeTests
             WorkspaceInitializationTests.Repository? repository = null;
             try
             {
-                string directory;
-                if (owned)
-                {
-                    repository = await WorkspaceInitializationTests.Repository.CreateAsync();
-                    directory = Path.Combine(repository.Root, CliBridgeProtocol.RunPrefix + Guid.NewGuid().ToString("N"));
-                    if (OperatingSystem.IsWindows())
-                    {
-                        using var current = WindowsIdentity.GetCurrent();
-                        var security = new DirectorySecurity(); security.SetAccessRuleProtection(true, false);
-                        security.AddAccessRule(new FileSystemAccessRule(current.User!, FileSystemRights.FullControl,
-                            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
-                        new DirectoryInfo(directory).Create(security);
-                    }
-                    else System.IO.Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-                    await File.WriteAllTextAsync(Path.Combine(directory, ".gitignore"), "*\n", ct);
-                }
-                else
-                {
-                    directory = Path.Combine(Path.GetTempPath(), "constellate-bridge-" + Guid.NewGuid().ToString("N"));
-                    System.IO.Directory.CreateDirectory(directory);
-                }
+                var prepared = await PrepareDirectoryAsync(owned, ct);
+                var directory = prepared.Directory; repository = prepared.Repository;
                 var fixture = new BridgeFixture(host, host.Address, store, directory, token, repository);
                 await fixture.WriteAsync(fixture.Descriptor().ToJsonString(), ct);
                 return fixture;
@@ -501,7 +528,7 @@ public sealed class StdioBridgeTests
             }
         }
 
-        public static async Task<BridgeFixture> StartProtocolAsync(CancellationToken ct, IReadOnlyList<string>? toolNames = null)
+        public static async Task<BridgeFixture> StartProtocolAsync(CancellationToken ct, IReadOnlyList<string>? toolNames = null, bool owned = false)
         {
             // A fixed legacy peer proves protocol-envelope adaptation independently of ledger business behavior.
             var token = "synthetic-bridge-secret-" + Guid.NewGuid().ToString("N");
@@ -539,18 +566,59 @@ public sealed class StdioBridgeTests
                 await next(context);
             });
             app.MapMcp("/mcp");
+            WorkspaceInitializationTests.Repository? repository = null;
             try
             {
                 await app.StartAsync(ct);
                 var addresses = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
-                var directory = Path.Combine(Path.GetTempPath(), "constellate-bridge-" + Guid.NewGuid().ToString("N"));
-                System.IO.Directory.CreateDirectory(directory);
-                var fixture = new BridgeFixture(app, new Uri(addresses.Addresses.Single()), new BridgeStore(), directory, token)
+                var prepared = await PrepareDirectoryAsync(owned, ct);
+                var directory = prepared.Directory; repository = prepared.Repository;
+                var fixture = new BridgeFixture(app, new Uri(addresses.Addresses.Single()), new BridgeStore(), directory, token, repository)
                     { ProtocolRequests = requests };
                 await fixture.WriteAsync(fixture.Descriptor().ToJsonString(), ct);
                 return fixture;
             }
-            catch { await app.DisposeAsync(); throw; }
+            catch
+            {
+                await app.DisposeAsync();
+                if (repository is not null) await repository.DisposeAsync();
+                throw;
+            }
+        }
+
+        private static async Task<(string Directory, WorkspaceInitializationTests.Repository? Repository)> PrepareDirectoryAsync(bool owned, CancellationToken ct)
+        {
+            WorkspaceInitializationTests.Repository? repository = null;
+            try
+            {
+                string directory;
+                if (owned)
+                {
+                    repository = await WorkspaceInitializationTests.Repository.CreateAsync();
+                    directory = Path.Combine(repository.Root, CliBridgeProtocol.RunPrefix + Guid.NewGuid().ToString("N"));
+                    if (OperatingSystem.IsWindows())
+                    {
+                        using var current = WindowsIdentity.GetCurrent();
+                        var security = new DirectorySecurity(); security.SetAccessRuleProtection(true, false);
+                        security.AddAccessRule(new FileSystemAccessRule(current.User!, FileSystemRights.FullControl,
+                            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+                        new DirectoryInfo(directory).Create(security);
+                    }
+                    else System.IO.Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                    await File.WriteAllTextAsync(Path.Combine(directory, ".gitignore"), "*\n", ct);
+                }
+                else
+                {
+                    directory = Path.Combine(Path.GetTempPath(), "constellate-bridge-" + Guid.NewGuid().ToString("N"));
+                    System.IO.Directory.CreateDirectory(directory);
+                }
+                return (directory, repository);
+            }
+            catch
+            {
+                if (repository is not null) await repository.DisposeAsync();
+                throw;
+            }
         }
 
         public JsonObject Descriptor() => new()

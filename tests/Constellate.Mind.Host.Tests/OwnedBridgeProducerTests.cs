@@ -28,6 +28,7 @@ public sealed class OwnedBridgeProducerTests
             Assert.Empty(Directory.GetFiles(run.Directory, "*.pending"));
         }, CancellationToken.None);
         Assert.True(entered);
+        Assert.False(File.Exists(run.PathFor(BridgeFailureState.FileName)));
         var start = await ReadAsync<CliBridgeIdentity>(run.PathFor(CliBridgeProtocol.StartFile));
         var completion = await ReadAsync<CliBridgeCompletion>(run.PathFor(CliBridgeProtocol.CompletionFile));
         Assert.Equal(start, completion.Identity);
@@ -56,7 +57,7 @@ public sealed class OwnedBridgeProducerTests
     public async Task ServingFailureRetainsOriginalErrorAndNeverAcknowledgesDisposal()
     {
         await using var run = await Run.CreateAsync();
-        var original = new IOException("controlled-serve-fault");
+        var original = new IOException("synthetic-secret https://private.invalid/ controlled-serve-fault");
         var error = await Record.ExceptionAsync(() => OwnedStdioBridge.RunCoreAsync(run.Connection,
             (_, _) => Task.FromException(original), CancellationToken.None));
         Assert.Same(original, error);
@@ -64,6 +65,50 @@ public sealed class OwnedBridgeProducerTests
         var completion = await ReadAsync<CliBridgeCompletion>(run.PathFor(CliBridgeProtocol.CompletionFile));
         Assert.Equal(start, completion.Identity);
         Assert.False(completion.Disposed);
+        Assert.Equal("{\"Phase\":\"downstream-or-lifecycle\",\"Category\":\"io\"}",
+            await File.ReadAllTextAsync(run.PathFor(BridgeFailureState.FileName)));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task DiagnosticConflictPreservesPriorEvidenceAndTheOriginalError(bool directory)
+    {
+        await using var run = await Run.CreateAsync();
+        var path = run.PathFor(BridgeFailureState.FileName);
+        if (directory) System.IO.Directory.CreateDirectory(path);
+        else await File.WriteAllTextAsync(path, "prior diagnostic bytes");
+        var original = new IOException("synthetic-private-fault");
+        Assert.Same(original, await Record.ExceptionAsync(() => OwnedStdioBridge.RunCoreAsync(run.Connection,
+            (_, _) => Task.FromException(original), CancellationToken.None)));
+        if (directory) Assert.True(System.IO.Directory.Exists(path));
+        else Assert.Equal("prior diagnostic bytes", await File.ReadAllTextAsync(path));
+        Assert.False((await ReadAsync<CliBridgeCompletion>(run.PathFor(CliBridgeProtocol.CompletionFile))).Disposed);
+        Assert.Empty(System.IO.Directory.GetFiles(run.Directory, "*.pending"));
+    }
+
+    [Fact]
+    public async Task CleanupReplacementCannotBeMisreportedAsTheEarlierOperation()
+    {
+        await using var run = await Run.CreateAsync();
+        var failure = new BridgeFailureState();
+        var operation = new InvalidDataException("synthetic-private-operation");
+        var cleanup = new IOException("synthetic-private-cleanup");
+        Assert.Same(cleanup, await Record.ExceptionAsync(() => OwnedStdioBridge.RunCoreAsync(run.Connection,
+            (_, _) =>
+            {
+                using var resource = new FailingCleanup(cleanup);
+                failure.Observe(BridgeFailurePhase.Catalogue, operation);
+                throw operation;
+            }, CancellationToken.None, failure)));
+        Assert.Equal("{\"Phase\":\"downstream-or-lifecycle\",\"Category\":\"io\"}",
+            await File.ReadAllTextAsync(run.PathFor(BridgeFailureState.FileName)));
+        Assert.False((await ReadAsync<CliBridgeCompletion>(run.PathFor(CliBridgeProtocol.CompletionFile))).Disposed);
+    }
+
+    private sealed class FailingCleanup(Exception error) : IDisposable
+    {
+        public void Dispose() => throw error;
     }
 
     [Theory]
@@ -146,6 +191,7 @@ public sealed class OwnedBridgeProducerTests
         Assert.False(called);
         Assert.False(File.Exists(run.PathFor(CliBridgeProtocol.StartFile)));
         Assert.False(File.Exists(run.PathFor(CliBridgeProtocol.CompletionFile)));
+        Assert.False(File.Exists(run.PathFor(BridgeFailureState.FileName)));
     }
 
     [Fact]
