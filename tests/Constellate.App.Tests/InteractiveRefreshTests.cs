@@ -178,6 +178,35 @@ public sealed class InteractiveRefreshTests
         finally { window.Close(); Settle(); await window.ConnectionShutdown; }
     }
 
+    [AvaloniaFact]
+    public async Task DetailChoiceKeepsLiveDraftFocusPopupSelectionAndPermissionAcrossPolling()
+    {
+        await using var fixture = await Case.Open(); var owner = fixture.Owner;
+        var window = App.CreateLiveWindow(owner); window.Height = 1600; window.Show(); Settle();
+        try
+        {
+            var section = Find<Expander>(window, "EnteredResetBalances"); section.IsExpanded = true; Settle();
+            var draft = Find<TextBox>(window, "EnteredResetCountInput"); draft.Text = "27"; draft.Focus(); draft.CaretIndex = 1;
+            var input = Find<TextBox>(window, "ComposerInput"); input.Text = "  exact draft é\nkeep it  ";
+            var selection = owner.Controller.Selection; var sequence = owner.Controller.Document.LastSequence;
+            var canCompose = owner.Controller.CanCompose; var canSend = Find<Button>(window, "SendButton").IsEnabled;
+            Click(window, "FullDetail");
+            Assert.True(draft.IsKeyboardFocusWithin); Assert.Equal(1, draft.CaretIndex);
+            var picker = Find<ComboBox>(window, "EnteredResetKind"); picker.IsDropDownOpen = true; Settle();
+            Click(window, "EssentialDetail"); Click(window, "FullDetail");
+            Assert.Same(section, Find<Expander>(window, "EnteredResetBalances")); Assert.True(section.IsExpanded);
+            Assert.Same(picker, Find<ComboBox>(window, "EnteredResetKind")); Assert.True(picker.IsDropDownOpen);
+            Assert.True(await owner.Ledger.RefreshAsync(TestContext.Current.CancellationToken));
+            owner.Controller.SetTab(InspectorTab.Memory); Settle();
+            Assert.True(Find<Avalonia.Controls.Primitives.ToggleButton>(window, "FullDetail").IsChecked);
+            Assert.Equal("27", draft.Text); Assert.Same(input, Find<TextBox>(window, "ComposerInput"));
+            Assert.Equal("  exact draft é\nkeep it  ", input.Text);
+            Assert.Equal(selection, owner.Controller.Selection); Assert.Equal(sequence, owner.Controller.Document.LastSequence);
+            Assert.Equal(canCompose, owner.Controller.CanCompose); Assert.Equal(canSend, Find<Button>(window, "SendButton").IsEnabled);
+        }
+        finally { window.Close(); Settle(); await window.ConnectionShutdown; }
+    }
+
     private static T Find<T>(Window window, string name) where T : Control => Assert.Single(window.GetLogicalDescendants().OfType<T>(), control => control.Name == name);
     private static void Click(Window window, string name) { Find<Button>(window, name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle(); }
     private static void Settle() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }

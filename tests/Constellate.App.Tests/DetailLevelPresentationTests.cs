@@ -1,0 +1,157 @@
+using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.Media;
+using Avalonia.Threading;
+using Xunit;
+
+namespace Constellate.App.Tests;
+
+// Controlled headless engineering only: no native usability acceptance or model activity.
+public sealed class DetailLevelPresentationTests
+{
+    [AvaloniaFact]
+    public void EssentialDefaultsAndFullRetainsCoreIdentitiesWithoutChangingWordsOrAuthority()
+    {
+        var controller = new ReplayController(ReplayTests.Story()); controller.ShowMoment(StoryMoment.Passing);
+        var document = controller.Document; var window = App.CreateWindow(controller); window.Show(); Settle();
+        try
+        {
+            Assert.True(Find<ToggleButton>(window, "EssentialDetail").IsChecked);
+            AssertReadable(window, Find<ToggleButton>(window, "EssentialDetail"));
+            foreach (var id in new[] { "checkpoint-r2", "r2-17-before", "chat-4", "ImportBatch.cs@2", "ctx-import-02", "turn-10-47" })
+            {
+                if (id == "turn-10-47") controller.SelectWords(id); else controller.Select(id);
+                Settle(); Click(window, "EssentialDetail");
+                var technical = window.GetLogicalDescendants().OfType<Control>().Where(row => row.Classes.Contains("full-detail")).ToArray();
+                Assert.NotEmpty(technical); Assert.All(technical, row => Assert.False(row.IsVisible));
+                Assert.Contains(technical.OfType<TextBlock>(), row => row.Text?.Contains(id, StringComparison.Ordinal) == true);
+                var inspector = Assert.IsType<StackPanel>(technical[0].Parent);
+                Assert.DoesNotContain(inspector.GetLogicalDescendants().OfType<TextBlock>(), row => row.IsEffectivelyVisible && row.Text?.Contains(id, StringComparison.Ordinal) == true);
+                var input = Find<TextBox>(window, "ComposerInput"); var disabled = !input.IsEnabled;
+                var warnings = Labels(window).Where(row => row.IsEffectivelyVisible && row.Text?.Contains("not reported", StringComparison.Ordinal) == true).ToArray();
+                Click(window, "FullDetail");
+                Assert.All(technical, row => Assert.True(row.IsVisible));
+                Assert.Same(input, Find<TextBox>(window, "ComposerInput")); Assert.Equal(disabled, !input.IsEnabled);
+                Assert.False(Find<Button>(window, "SendButton").IsEnabled); Assert.False(controller.CanCompose);
+                Assert.All(warnings, warning => Assert.True(warning.IsEffectivelyVisible));
+                Assert.Equal(id, controller.Selection); Assert.Same(document, controller.Document);
+            }
+            controller.Select("checkpoint-r2"); Settle(); Click(window, "EssentialDetail");
+            Assert.Contains(Labels(window), row => row.IsEffectivelyVisible && row.Text == controller.Scene.Rules["checkpoint-r2"].Text);
+            Assert.True(Find<TextBlock>(window, "RuleBasisCaption").IsEffectivelyVisible);
+            controller.Select("r2-17-before"); Settle();
+            Assert.Contains(Labels(window), row => row.IsEffectivelyVisible && row.Text == controller.Scene.Words["turn-10-47"].Text);
+            Assert.Contains(Labels(window), row => row.IsEffectivelyVisible && row.Text == "This path shows recorded associations and issuance, not model causality.");
+            Capture(window, "essential-readable-controlled-preview.png");
+            Click(window, "FullDetail"); AssertReadable(window, Find<ToggleButton>(window, "FullDetail"));
+            Capture(window, "full-detail-readable-controlled-preview.png"); Click(window, "EssentialDetail");
+            controller.SetView(ReplayView.Timeline); controller.SetView(ReplayView.Workspace); Settle();
+            Assert.True(Find<ToggleButton>(window, "EssentialDetail").IsChecked);
+            Assert.Equal(6, Find<TextBox>(window, "ComposerInput").MaxLines);
+            Assert.Equal(21, document.Events.Count);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void RoleAndFileLabelsKeepExactIdentityTooltipsAndOriginalHitGeometry()
+    {
+        var controller = new ReplayController(ReplayTests.Story()); controller.ShowMoment(StoryMoment.Passing);
+        var window = App.CreateWindow(controller); window.Height = 1200; window.Show(); Settle();
+        try
+        {
+            var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
+            var positions = canvas.VisibleNodeIds.Distinct().ToDictionary(id => id, id => canvas.PositionOf(id));
+            Assert.Equal(controller.Scene.Sessions["chat-4"].Role, canvas.NodeLabel("chat-4"));
+            Assert.Equal("ImportBatch.cs", canvas.NodeLabel("ImportBatch.cs@2"));
+            Assert.Contains("chat-4", canvas.NodeIdentity("chat-4"), StringComparison.Ordinal);
+            Assert.Contains(controller.Scene.Artifacts["ImportBatch.cs@2"].Digest, canvas.NodeIdentity("ImportBatch.cs@2"), StringComparison.Ordinal);
+            var position = canvas.PositionOf("chat-4")!.Value;
+            window.MouseMove(canvas.TranslatePoint(position, window)!.Value); Settle();
+            Assert.Equal(canvas.NodeIdentity("chat-4"), ToolTip.GetTip(canvas));
+            Capture(window, "essential-controlled-preview.png"); Click(window, "FullDetail"); Settle();
+            Assert.True(canvas.FullDetails);
+            foreach (var (id, point) in positions) Assert.Equal(point, canvas.PositionOf(id));
+            Assert.Equal("chat-4", canvas.NodeAt(position));
+            Capture(window, "full-detail-controlled-preview.png");
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public async Task SelectionMotionIsFiniteAndReducedMotionReplayAndNewSnapshotsStayStill()
+    {
+        var controller = new ReplayController(ReplayTests.Story()); controller.ShowMoment(StoryMoment.Passing);
+        var window = App.CreateWindow(controller); window.Show(); Settle();
+        var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
+        try
+        {
+            Assert.Null(canvas.Transitions);
+            controller.Select("chat-4"); Settle();
+            var transition = Assert.IsType<DoubleTransition>(Assert.Single(canvas.Transitions!));
+            Assert.InRange(transition.Duration.TotalMilliseconds, 1, 300); Assert.IsType<CubicEaseOut>(transition.Easing);
+            Assert.InRange(canvas.SelectionEmphasis, 0.55, 1);
+            await Task.Delay(250, TestContext.Current.CancellationToken); Settle();
+            Assert.Equal(1, canvas.SelectionEmphasis, 5);
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
+            controller.Select("ImportBatch.cs@2"); Settle();
+            Assert.True(canvas.ReducedMotion); Assert.Null(canvas.Transitions); Assert.Equal(1, canvas.SelectionEmphasis);
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = false;
+            controller.Select("r2-17-before"); Settle(); Assert.NotNull(canvas.Transitions);
+            controller.Seek(controller.Scene.Seq); Settle(); Assert.Null(canvas.Transitions);
+            controller.ShowMoment(StoryMoment.Waiting); Settle(); Assert.Null(canvas.Transitions);
+            controller.Receive(ReplayTests.Story()); Settle(); Assert.Null(canvas.Transitions);
+            controller.Select("chat-1"); Settle(); Assert.NotNull(canvas.Transitions);
+        }
+        finally { window.Close(); Settle(); }
+        Assert.Null(canvas.Transitions); Assert.Equal(1, canvas.SelectionEmphasis);
+    }
+
+    private static void AssertReadable(Window window, ToggleButton button)
+    {
+        var label = Assert.IsType<TextBlock>(button.Content);
+        static double Luminance(IBrush? brush)
+        {
+            var color = Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color;
+            static double Channel(byte value) { var v = value / 255d; return v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4); }
+            return 0.2126 * Channel(color.R) + 0.7152 * Channel(color.G) + 0.0722 * Channel(color.B);
+        }
+        var foreground = Luminance(label.Foreground); var background = Luminance(button.Background);
+        Assert.True((Math.Max(foreground, background) + 0.05) / (Math.Min(foreground, background) + 0.05) >= 4.5,
+            "The selected detail choice must retain readable text contrast.");
+        using var frame = window.CaptureRenderedFrame(); Assert.NotNull(frame);
+        using var stream = new MemoryStream(); frame.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        using var bitmap = SkiaSharp.SKBitmap.Decode(stream.ToArray());
+        var origin = label.TranslatePoint(new Point(), window)!.Value;
+        var scale = frame.PixelSize.Width / window.ClientSize.Width;
+        var ink = Assert.IsAssignableFrom<ISolidColorBrush>(label.Foreground).Color;
+        var paper = Assert.IsAssignableFrom<ISolidColorBrush>(button.Background).Color;
+        var glyphs = 0;
+        for (var y = (int)Math.Ceiling(origin.Y * scale); y < (int)((origin.Y + label.Bounds.Height) * scale); y++)
+        for (var x = (int)Math.Ceiling(origin.X * scale); x < (int)((origin.X + label.Bounds.Width) * scale); x++)
+        {
+            var pixel = bitmap.GetPixel(x, y);
+            int Distance(Color color) => Math.Abs(pixel.Red - color.R) + Math.Abs(pixel.Green - color.G) + Math.Abs(pixel.Blue - color.B);
+            if (Distance(ink) < Distance(paper)) glyphs++;
+        }
+        Assert.True(glyphs > 5, "The selected label must actually render foreground glyphs, not just expose a readable control property.");
+    }
+
+    private static TextBlock[] Labels(Window window) => window.GetLogicalDescendants().OfType<TextBlock>().ToArray();
+    private static T Find<T>(Window window, string name) where T : Control => Assert.Single(window.GetLogicalDescendants().OfType<T>(), control => control.Name == name);
+    private static void Click(Window window, string name) { Find<ToggleButton>(window, name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle(); }
+    private static void Settle() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
+    private static void Capture(Window window, string name)
+    {
+        using var frame = window.CaptureRenderedFrame(); Assert.NotNull(frame);
+        var directory = Path.Combine(AppContext.BaseDirectory, "Rendered"); Directory.CreateDirectory(directory);
+        frame.Save(Path.Combine(directory, name), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+    }
+}

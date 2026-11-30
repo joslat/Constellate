@@ -19,8 +19,8 @@ public sealed partial class MainWindow : Window
     private readonly Grid _stage;
     private readonly StackPanel _footer;
     private readonly Dictionary<ReplayView, Button> _views = [];
-    private readonly StackPanel _details = new() { Spacing = 14 };
-    private readonly StackPanel _detailsRoot = new() { Spacing = 14, Margin = new Thickness(20) };
+    private readonly StackPanel _details = new() { Spacing = 10 };
+    private readonly StackPanel _detailsRoot = new() { Spacing = 12, Margin = new Thickness(20) };
     private readonly Border _recordedDetailsHost = new() { IsVisible = false };
     private readonly Border _allowanceHost = new() { IsVisible = false };
     private readonly Border _enteredBalancesHost = new() { IsVisible = false };
@@ -149,7 +149,7 @@ public sealed partial class MainWindow : Window
         inspect.Classes.Add("quiet"); Grid.SetColumn(inspect, 1); attentionContent.Children.Add(inspect);
         _attention = Surface(attentionContent, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(_attention, 2); center.Children.Add(_attention);
 
-        var side = new Grid { RowDefinitions = new RowDefinitions(live is null ? "40,*,176" : "40,*,222") };
+        var side = new Grid { RowDefinitions = new RowDefinitions("40,36,*,Auto") };
         var tabs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(8,0) };
         foreach (var tab in Enum.GetValues<InspectorTab>())
         {
@@ -157,12 +157,13 @@ public sealed partial class MainWindow : Window
             button.Name = tab + "Tab"; button.Classes.Add("quiet"); _tabs[tab] = button; tabs.Children.Add(button);
         }
         side.Children.Add(Surface(tabs, Night.Panel, new Thickness(0,0,0,1)));
+        var choices = DetailChoices(); Grid.SetRow(choices, 1); side.Children.Add(choices);
         var scroll = new ScrollViewer { Content = _detailsRoot, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
-        Grid.SetRow(scroll, 1); side.Children.Add(scroll);
+        Grid.SetRow(scroll, 2); side.Children.Add(scroll);
         var composer = new StackPanel { Margin = new Thickness(16,10), Spacing = 8 };
         composer.Children.Add(_composerTitle);
         _input = new TextBox { Name = "ComposerInput", IsEnabled = false, IsReadOnly = true,
-            PlaceholderText = "Your sentence becomes the rule, word for word", AcceptsReturn = true, MinHeight = 64, TextWrapping = TextWrapping.Wrap };
+            PlaceholderText = "Your sentence becomes the rule, word for word", AcceptsReturn = true, MinHeight = 64, TextWrapping = TextWrapping.Wrap, MaxLines = 6, MaxHeight = 140 };
         ToolTip.SetTip(_input, controller.ComposerReason); composer.Children.Add(_input);
         _input.TextChanged += (_, _) => RefreshComposer();
         var composerFoot = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 6 };
@@ -171,7 +172,7 @@ public sealed partial class MainWindow : Window
         _send = new Button { Content = "↑", IsEnabled = false, Name = "SendButton" }; Grid.SetColumn(_send, 2); composerFoot.Children.Add(_send);
         _send.Click += (_, _) => Send();
         composer.Children.Add(composerFoot);
-        var composerBorder = Surface(composer, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(composerBorder, 2); side.Children.Add(composerBorder);
+        var composerBorder = Surface(composer, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(composerBorder, 3); side.Children.Add(composerBorder);
         var panel = Surface(side, Night.Panel, new Thickness(1,0,0,0)); Grid.SetColumn(panel, 2); body.Children.Add(panel);
         Content = root;
         controller.Changed += Refresh;
@@ -319,6 +320,7 @@ public sealed partial class MainWindow : Window
         }
         RenderDetails();
         RefreshComposer();
+        _canvas.PresentSelection();
         _canvas.InvalidateVisual();
     }
 
@@ -376,7 +378,8 @@ public sealed partial class MainWindow : Window
                 foreach (var group in scene.Deliveries.GroupBy(item => (item.Session, item.Packet)).OrderBy(group => group.First().At))
                 {
                     var delivery = group.First();
-                    Link(ReplayTime.Format(delivery.At) + " · " + delivery.Session + " · " + delivery.Packet + " · " + delivery.Basis, delivery.Packet);
+                    Link(ReplayTime.Format(delivery.At) + " · " + TraceLabel(delivery.Session) + " · " + delivery.Basis, delivery.Packet);
+                    FullDetail("Session: " + delivery.Session + " · packet: " + delivery.Packet);
                 }
                 if (scene.Deliveries.Count == 0) Detail("Delivery not reported at this clock position.");
             }
@@ -407,19 +410,22 @@ public sealed partial class MainWindow : Window
         }
         else if (scene.Artifacts.TryGetValue(id, out var artifact))
         {
-            DetailTitle(artifact.Id); Detail(artifact.Path, true); Detail("Digest: " + artifact.Digest, true);
-            Detail("Commit: " + (artifact.Commit ?? "not reported"));
-            Link("Produced by " + artifact.Session, artifact.Session);
-            foreach (var result in scene.Checks.Values.Where(result => result.Artifact == id)) Link((result.Passed ? "✓ " : "× ") + result.Id, result.Id);
+            DetailTitle(Path.GetFileName(artifact.Path.Replace('\\', '/'))); Detail(artifact.Path, true); FullDetail(artifact.Id); FullDetail("Digest: " + artifact.Digest);
+            FullDetail("Commit: " + (artifact.Commit ?? "not reported"));
+            Link("Produced by " + TraceLabel(artifact.Session), artifact.Session); FullDetail("Session: " + artifact.Session);
+            foreach (var result in scene.Checks.Values.Where(result => result.Artifact == id))
+            { Link(TraceLabel(result.Id), result.Id); FullDetail(result.Id); }
             RenderArtifactCommits(id, scene.ArtifactCommits.GetValueOrDefault(id) ?? Array.Empty<ObservedArtifactCommit>());
         }
         else if (scene.Words.TryGetValue(id, out var words))
-        { DetailTitle(words.Author == "you" ? "Your recorded words" : "Recorded words"); Detail("Author: " + words.Author); Detail(words.Text); Detail(words.Id, true); Detail(ReplayTime.Format(words.At)); }
+        { DetailTitle(words.Author == "you" ? "Your recorded words" : "Recorded words"); Detail("Author: " + words.Author); Detail(words.Text); FullDetail(words.Id); Detail(ReplayTime.Format(words.At)); }
         else if (scene.Deliveries.FirstOrDefault(delivery => delivery.Packet == id) is { } delivery)
         {
-            DetailTitle(delivery.Packet); Detail(delivery.Basis + " · " + ReplayTime.Format(delivery.At, seconds: true));
-            Link("Given to " + delivery.Session, delivery.Session);
-            foreach (var revision in scene.Deliveries.Where(item => item.Packet == id).Select(item => item.Revision).Distinct(StringComparer.Ordinal)) Link(revision, revision);
+            DetailTitle("Recorded rule packet"); FullDetail(delivery.Packet); Detail(delivery.Basis + " · " + ReplayTime.Format(delivery.At, seconds: true));
+            Link("Given to " + (scene.Sessions.GetValueOrDefault(delivery.Session)?.Role ?? "role not reported"), delivery.Session);
+            FullDetail("Session: " + delivery.Session);
+            foreach (var revision in scene.Deliveries.Where(item => item.Packet == id).Select(item => item.Revision).Distinct(StringComparer.Ordinal))
+            { Link(TraceLabel(revision), revision); FullDetail("Revision: " + revision); }
             Detail("Host-side issuance is not transport acknowledgement or proof of model use.");
         }
         else { DetailTitle(id); Detail("This selection is not available at the current clock position."); }
@@ -433,37 +439,38 @@ public sealed partial class MainWindow : Window
         var pending = scene.PendingProposals.Any(candidate => candidate.Id == rule.Id);
         Section("◇  DECISION · " + rule.Key);
         DetailTitle(rule.Text ?? "Proposal wording not reported");
-        Detail(rule.Id, true);
+        FullDetail(rule.Id);
         Detail(rule.ImportedOrigins is { Count: > 0 } ? "Imported shared-mind history · original state is a source claim"
             : pending ? "Agent proposal · not the current rule" : rule.Basis == "user-stated" ? "Said by you · " + ReplayTime.Format(rule.At)
             : rule.Basis == "agent-inferred" ? "An assumption" : "Basis: " + (rule.Basis ?? "not reported"), name: "RuleBasisCaption");
         if (_controller.Tab == InspectorTab.Conversation && pending)
         {
-            Detail("Proposed by " + (rule.Proposer ?? "not reported") + ". The existing rule remains in place.");
+            Detail("Proposed by " + (rule.Proposer is { } proposer ? TraceLabel(proposer) : "not reported") + ". The existing rule remains in place.");
+            if (rule.Proposer is not null) FullDetail("Proposer: " + rule.Proposer);
             Detail(_controller.Document.Origin == ReplayOrigin.AuthoredFixture
                 ? "Proposal time and duration: not reported. The fixture stages this gate at the approval anchor."
                 : "Proposal time: " + ReplayTime.Format(rule.At) + ". Duration: not reported.");
-            if (rule.Evidence is not null) Link("Evidence · " + rule.Evidence, rule.Evidence);
+            if (rule.Evidence is not null) { Link("Evidence · " + TraceLabel(rule.Evidence), rule.Evidence); FullDetail(rule.Evidence); }
             Detail(_controller.IsReplay ? "Only your answer in the live composer can approve. Replay cannot change the rule."
                 : "Only your explicit Send approves. Your sentence becomes the rule exactly as typed.");
             return;
         }
         if (rule.WordsId is not null) WordsLink("Your exact recorded sentence", rule.WordsId);
-        if (rule.Proposer is not null) Link("Proposed by " + rule.Proposer, rule.Proposer);
-        if (rule.Evidence is not null) Link("Supported by " + rule.Evidence, rule.Evidence);
+        if (rule.Proposer is not null) { Link("Proposed by " + TraceLabel(rule.Proposer), rule.Proposer); FullDetail(rule.Proposer); }
+        if (rule.Evidence is not null) { Link("Supported by " + TraceLabel(rule.Evidence), rule.Evidence); FullDetail(rule.Evidence); }
         Divider();
         var stale = scene.StaleHolders(rule.Key);
         Section("WORKED FROM THE EARLIER RULE · " + stale.Count);
         foreach (var holder in stale)
         {
-            Link(holder.Id + " · " + (holder.Role ?? "role not reported"), holder.Id);
-            foreach (var file in scene.Artifacts.Values.Where(file => file.Session == holder.Id)) Link(file.Id, file.Id);
+            Link(holder.Role ?? "Role not reported", holder.Id); FullDetail(holder.Id);
+            foreach (var file in scene.Artifacts.Values.Where(file => file.Session == holder.Id)) { Link(file.Path, file.Id); FullDetail(file.Id); }
         }
         if (scene.Heads.TryGetValue(rule.Key, out var head))
         {
             Section("GIVEN THE CURRENT REVISION");
             foreach (var delivery in scene.Deliveries.Where(delivery => delivery.Revision == head))
-                Link(delivery.Session + " · " + delivery.Basis, delivery.Packet);
+            { Link((scene.Sessions.GetValueOrDefault(delivery.Session)?.Role ?? "Role not reported") + " · " + delivery.Basis, delivery.Packet); FullDetail(delivery.Packet); }
         }
         Section("CONTROL"); Detail(ReplayNarrative.For(scene).ControlSummary);
     }
@@ -494,15 +501,18 @@ public sealed partial class MainWindow : Window
     private void RenderCheck(CheckNode check)
     {
         DetailTitle((check.Passed ? "✓ Passed" : "× Failed") + (check.Rows is null ? " · row count not reported" : $": {check.Rows} rows"));
-        Detail(check.Id, true);
+        FullDetail(check.Id);
         Detail(check.FaultRow is null ? "Fault location: not reported" : $"Stopped at row {check.FaultRow}, {check.Boundary ?? "boundary not reported"} its write.");
         Detail(check.Missing is null ? "Missing rows: not reported" : "Missing rows: " + (check.Missing.Count == 0 ? "none" : string.Join(", ", check.Missing)));
         Divider(); Section("RECORDED PATH TO YOUR WORDS");
         var path = _controller.Scene.Trace(check.Id);
-        if (path.Count == 0) { Detail("A unique path to human words is not reported for this check."); Link("Artifact · " + check.Artifact, check.Artifact); }
+        if (path.Count == 0) { Detail("A unique path to human words is not reported for this check."); Link(TraceLabel(check.Artifact), check.Artifact); FullDetail(check.Artifact); }
         else foreach (var step in path)
+        {
             if (step == path[^1] && _controller.Scene.Words.ContainsKey(step)) WordsLink("○  " + TraceLabel(step), step);
             else Link("○  " + TraceLabel(step), step);
+            FullDetail(step);
+        }
         if (path.Count > 0 && _controller.Scene.Words.TryGetValue(path[^1], out var words))
             _details.Children.Add(new Border { Background = Night.Raised, BorderBrush = Night.Strong, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(12),
                 Child = new TextBlock { Text = words.Text, TextWrapping = TextWrapping.Wrap } });
@@ -512,8 +522,8 @@ public sealed partial class MainWindow : Window
 
     private void RenderSession(SessionNode session)
     {
-        DetailTitle(session.Id + " · " + (session.Role ?? "role not reported"));
-        Detail(session.Harness.ToString());
+        DetailTitle(session.Role ?? "Role not reported"); FullDetail(session.Id);
+        Detail(HarnessPresentation.Name(session.Harness));
         Detail("Started " + ReplayTime.Format(session.Started));
         Detail("Ended: " + ReplayTime.Format(session.Ended));
         Detail("Explicit task: " + (session.Task ?? "not reported"));
@@ -530,7 +540,7 @@ public sealed partial class MainWindow : Window
         if (_controller.Scene.Worktrees.Sessions.TryGetValue(session.Id, out var checkout))
         {
             Section("OBSERVED CHECKOUT SNAPSHOT"); Detail(checkout.Caption);
-            Detail("Physical checkout: " + checkout.Id, true); Detail("Repository: " + checkout.Repository, true);
+            FullDetail("Physical checkout: " + checkout.Id); FullDetail("Repository: " + checkout.Repository);
             Detail("Observed: " + ReplayTime.Format(checkout.ObservedAt));
             Detail("Folder and branch are this session's immutable observation, not current Git state.");
         }
@@ -538,9 +548,11 @@ public sealed partial class MainWindow : Window
         foreach (var group in _controller.Scene.Runs.Groups.Where(group => group.RootSession == session.Id))
             ObservedLink(group.Counts + " · derived ROOT grouping", group.Id);
         Section("GIVEN");
-        foreach (var delivery in _controller.Scene.Deliveries.Where(delivery => delivery.Session == session.Id)) Link(delivery.Packet + " · " + delivery.Basis, delivery.Packet);
+        foreach (var delivery in _controller.Scene.Deliveries.Where(delivery => delivery.Session == session.Id))
+        { Link("Rule packet · " + delivery.Basis, delivery.Packet); FullDetail(delivery.Packet); }
         Section("PRODUCED");
-        foreach (var artifact in _controller.Scene.Artifacts.Values.Where(artifact => artifact.Session == session.Id)) Link(artifact.Id, artifact.Id);
+        foreach (var artifact in _controller.Scene.Artifacts.Values.Where(artifact => artifact.Session == session.Id))
+        { Link(artifact.Path, artifact.Id); FullDetail(artifact.Id); }
         Detail("Transcript and running settings: not reported.");
     }
 
@@ -571,10 +583,10 @@ public sealed partial class MainWindow : Window
             Math.Min(offset + pageSize, memberships.Count), name: "ArtifactCommitPageStatus");
         foreach (var membership in memberships.Skip(offset).Take(pageSize))
         {
-            Detail("Observed in commit: " + membership.Commit, true);
-            Detail("Repository: " + membership.Repository, true); Detail("Blob: " + membership.Blob, true);
+            FullDetail("Observed in commit: " + membership.Commit);
+            FullDetail("Repository: " + membership.Repository); FullDetail("Blob: " + membership.Blob);
             Detail("Bytes: " + membership.ByteLength + " · observed " + ReplayTime.Format(membership.ObservedAt, seconds: true));
-            Detail("Source event: " + membership.SourceId, true);
+            FullDetail("Source event: " + membership.SourceId);
         }
         if (memberships.Count > pageSize)
         {
@@ -593,7 +605,12 @@ public sealed partial class MainWindow : Window
         Detail("Exact committed bytes were observed. Commit author, commit time and task success are not reported.");
     }
     private void DetailTitle(string text) => _details.Children.Add(new TextBlock { Text = text, FontSize = 15, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
-    private void Detail(string text, bool literal = false, string? name = null) => _details.Children.Add(new TextBlock { Name = name, Text = text, Foreground = Night.Secondary, FontFamily = literal ? Night.Mono : Night.Inter, TextWrapping = TextWrapping.Wrap, LineHeight = 20 });
+    private void Detail(string text, bool literal = false, string? name = null, bool fullOnly = false)
+    {
+        var row = new TextBlock { Name = name, Text = text, Foreground = Night.Secondary, FontFamily = literal ? Night.Mono : Night.Inter, TextWrapping = TextWrapping.Wrap, LineHeight = 20 };
+        if (fullOnly) { row.Classes.Add("full-detail"); row.IsVisible = _fullDetails; }
+        _details.Children.Add(row);
+    }
     private void Divider() => _details.Children.Add(new Border { Height = 1, Background = Night.Line, Margin = new Thickness(0,8) });
     private void Link(string text, string target)
         => DetailLink(text, target, () => _controller.Select(target, InspectorTab.Inspector));

@@ -42,7 +42,7 @@ public sealed partial class MainWindow
             DetailTitle("Recorded words");
             if (_controller.Selection is { } id && _controller.Scene.Words.TryGetValue(id, out var words))
             {
-                Detail(words.Text); Detail("Author: " + words.Author + " · captured " + words.At.ToString("O"));
+                Detail(words.Text); FullDetail(words.Id); Detail("Author: " + words.Author + " · captured " + words.At.ToString("O"));
                 Detail("Canonical source provenance: not reported. " + _controller.Document.OriginLabel);
             }
             else Detail("This source is not available at the current clock position.");
@@ -53,12 +53,12 @@ public sealed partial class MainWindow
         Detail("Author: " + source.Author + " · source basis: " + source.How);
         Detail("Captured: " + source.InteractionAt.ToString("O"));
         Detail("Workspace: " + source.Workspace);
-        Detail("Session: " + (source.Session ?? "not reported"));
-        Detail("Interaction: " + source.InteractionId, true);
-        Detail("Source: " + source.SourceId + " · event " + source.Sequence, true);
-        Detail((_controller.Document.RecordingContext is null ? "Receipt: " : "Replay receipt: ") + source.ReceiptId, true);
+        FullDetail("Session: " + (source.Session ?? "not reported"));
+        FullDetail("Interaction: " + source.InteractionId);
+        FullDetail("Source: " + source.SourceId + " · event " + source.Sequence);
+        FullDetail((_controller.Document.RecordingContext is null ? "Receipt: " : "Replay receipt: ") + source.ReceiptId);
         var original = _controller.Document.SourceRecording?.FirstOrDefault(record => record.Event.SourceId == source.SourceId);
-        if (original is not null) Detail("Original source receipt: " + original.Receipt.Id, true);
+        if (original is not null) FullDetail("Original source receipt: " + original.Receipt.Id);
         Detail("A search result is not an approval or a delivery.");
         foreach (var rule in _controller.Scene.Rules.Values.Where(rule => rule.WordsId == source.InteractionId))
             Link("Recorded rule · " + rule.Key, rule.Id);
