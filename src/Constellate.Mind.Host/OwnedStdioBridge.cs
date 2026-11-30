@@ -11,11 +11,14 @@ namespace Constellate.Mind.Host;
 /// <summary>Private lifetime handoff around the unchanged four-tool bridge. Metadata alone grants no ownership.</summary>
 internal static class OwnedStdioBridge
 {
-    internal static Task RunAsync(string connectionPath, CancellationToken ct = default) =>
-        RunCoreAsync(connectionPath, StdioBridge.RunAsync, ct);
+    internal static Task RunAsync(string connectionPath, CancellationToken ct = default)
+    {
+        var failure = new BridgeFailureState();
+        return RunCoreAsync(connectionPath, (path, token) => StdioBridge.RunCoreAsync(path, failure, token), ct, failure);
+    }
 
     // A narrow producer seam for metadata/failure tests; production always invokes the real bridge above.
-    internal static async Task RunCoreAsync(string connectionPath, Func<string, CancellationToken, Task> serve, CancellationToken ct)
+    internal static async Task RunCoreAsync(string connectionPath, Func<string, CancellationToken, Task> serve, CancellationToken ct, BridgeFailureState? failure = null)
     {
         var directory = RequireRun(connectionPath);
         // Persistent single-attempt marker also refuses reuse after a crash before signal publication.
@@ -29,6 +32,17 @@ internal static class OwnedStdioBridge
             ct.ThrowIfCancellationRequested();
             await serve(connectionPath, ct);
             disposed = true; // RunAsync returned only after its await-using disposers finished.
+        }
+        catch (Exception error)
+        {
+            try
+            {
+                // Private, ignored and best-effort. Never overwrite evidence or replace the original error.
+                if (!Path.Exists(Path.Combine(directory, BridgeFailureState.FileName)))
+                    await PublishAsync(directory, BridgeFailureState.FileName, (failure ?? new()).Describe(error));
+            }
+            catch { /* The diagnostic grants no authority and cannot acknowledge disposal. */ }
+            throw;
         }
         finally { await PublishAsync(directory, CliBridgeProtocol.CompletionFile, new CliBridgeCompletion(identity, disposed)); }
     }
@@ -93,3 +107,36 @@ internal static class OwnedStdioBridge
 
     private static InvalidDataException Invalid() => new("owned_bridge_unavailable");
 }
+
+// Only a caught operation's original exception proves its phase. A replacement error (including
+// one from any unchanged using/await-using disposer) is deliberately lifecycle-unclassified.
+internal enum BridgeFailurePhase { ConnectionLoad, UpstreamInitialize, Catalogue }
+
+internal sealed class BridgeFailureState
+{
+    internal const string FileName = "bridge-failure.json";
+    private Exception? observed;
+    private BridgeFailurePhase phase;
+
+    internal void Observe(BridgeFailurePhase value, Exception error) { phase = value; observed = error; }
+
+    internal BridgeFailureDiagnostic Describe(Exception error) => new(
+        ReferenceEquals(observed, error) ? phase switch
+        {
+            BridgeFailurePhase.ConnectionLoad => "connection-load",
+            BridgeFailurePhase.UpstreamInitialize => "upstream-initialize",
+            BridgeFailurePhase.Catalogue => "catalogue",
+            _ => "downstream-or-lifecycle"
+        } : "downstream-or-lifecycle",
+        error switch
+        {
+            OperationCanceledException => "cancelled",
+            TimeoutException => "timeout",
+            HttpRequestException => "transport",
+            InvalidDataException => "invalid-data",
+            IOException => "io",
+            _ => "other"
+        });
+}
+
+internal sealed record BridgeFailureDiagnostic(string Phase, string Category);

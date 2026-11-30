@@ -17,9 +17,14 @@ public static class StdioBridge
     /// fields and caller metadata do not prove that ownership. The host's fixed bearer registration
     /// supplies all authority; this bridge never creates, discovers or switches a session.
     /// </summary>
-    public static async Task RunAsync(string connectionPath, CancellationToken ct = default)
+    public static Task RunAsync(string connectionPath, CancellationToken ct = default) =>
+        RunCoreAsync(connectionPath, new BridgeFailureState(), ct);
+
+    internal static async Task RunCoreAsync(string connectionPath, BridgeFailureState failure, CancellationToken ct)
     {
-        var connection = await BridgeConnection.LoadAsync(connectionPath, ct);
+        BridgeConnection connection;
+        try { connection = await BridgeConnection.LoadAsync(connectionPath, ct); }
+        catch (Exception error) { failure.Observe(BridgeFailurePhase.ConnectionLoad, error); throw; }
         using var handler = new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false };
         using var http = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
         http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", connection.Token);
@@ -27,14 +32,22 @@ public static class StdioBridge
         { Endpoint = connection.Endpoint, TransportMode = HttpTransportMode.StreamableHttp }, http);
         using var startup = CancellationTokenSource.CreateLinkedTokenSource(ct);
         startup.CancelAfter(TimeSpan.FromSeconds(10));
-        await using var upstream = await McpClient.CreateAsync(transport, cancellationToken: startup.Token);
-        var names = (await upstream.ListToolsAsync(cancellationToken: startup.Token))
-            .Select(tool => tool.Name).Order(StringComparer.Ordinal).ToArray();
-        var tools = new[] { AgentTools.Definitions, AgentTools.HandoffDefinitions }
-            .SingleOrDefault(catalogue => names.SequenceEqual(catalogue.Select(tool => tool.Name).Order(StringComparer.Ordinal), StringComparer.Ordinal))
-            ?? throw new InvalidDataException("bridge_catalogue_unrecognized");
-        startup.Token.ThrowIfCancellationRequested();
-        startup.CancelAfter(Timeout.InfiniteTimeSpan);
+        McpClient initialized;
+        try { initialized = await McpClient.CreateAsync(transport, cancellationToken: startup.Token); }
+        catch (Exception error) { failure.Observe(BridgeFailurePhase.UpstreamInitialize, error); throw; }
+        await using var upstream = initialized;
+        Tool[] tools;
+        try
+        {
+            var names = (await upstream.ListToolsAsync(cancellationToken: startup.Token))
+                .Select(tool => tool.Name).Order(StringComparer.Ordinal).ToArray();
+            tools = new[] { AgentTools.Definitions, AgentTools.HandoffDefinitions }
+                .SingleOrDefault(catalogue => names.SequenceEqual(catalogue.Select(tool => tool.Name).Order(StringComparer.Ordinal), StringComparer.Ordinal))
+                ?? throw new InvalidDataException("bridge_catalogue_unrecognized");
+            startup.Token.ThrowIfCancellationRequested();
+            startup.CancelAfter(Timeout.InfiniteTimeSpan);
+        }
+        catch (Exception error) { failure.Observe(BridgeFailurePhase.Catalogue, error); throw; }
         var options = new McpServerOptions
         {
             // The SDK stamps serverInfo into result metadata. Preserve the tool origin as well as content.
