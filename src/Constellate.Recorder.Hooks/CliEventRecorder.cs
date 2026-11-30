@@ -92,8 +92,19 @@ internal sealed class CliEventRecorder : IAsyncDisposable
     internal Task<RecordedEvent> FrameEventAsync(CliRetainedFrame frame, SceneKind kind, int? blockIndex = null,
         string? toolCall = null, string? toolName = null, CliFrameReceiptLatency.Callback? callback = null) => Admit(() => FrameEventCoreAsync(frame, kind, blockIndex, toolCall, toolName, callback));
 
+    // Same metadata/identity guards as an emitted frame, without a derived observation or intent.
+    internal Task ValidateFrameMetadataAsync(CliRetainedFrame frame) => Admit(() =>
+    { _ = CreateFrameEvent(frame, SceneKind.HarnessObserved, null, null, null); return Task.FromResult(true); });
+
     private async Task<RecordedEvent> FrameEventCoreAsync(CliRetainedFrame frame, SceneKind kind, int? blockIndex,
         string? toolCall, string? toolName, CliFrameReceiptLatency.Callback? callback)
+    {
+        var observed = CreateFrameEvent(frame, kind, blockIndex, toolCall, toolName);
+        frameLatency.Derived(callback, observed);
+        return await RecordCoreAsync(observed, ProjectionDisposition.RawOnly);
+    }
+
+    private SceneEvent CreateFrameEvent(CliRetainedFrame frame, SceneKind kind, int? blockIndex, string? toolCall, string? toolName)
     {
         SceneEvent observed;
         try
@@ -135,8 +146,7 @@ internal sealed class CliEventRecorder : IAsyncDisposable
             }
         }
         catch { integrityFailed = Unavailable = true; throw Invalid(); }
-        frameLatency.Derived(callback, observed);
-        return await RecordCoreAsync(observed, ProjectionDisposition.RawOnly);
+        return observed;
     }
 
     internal Task<RecordedEvent> RecordAsync(SceneEvent observed, ProjectionDisposition projection) => Admit(() => RecordCoreAsync(observed, projection));
