@@ -29,9 +29,11 @@ public sealed partial class MainWindow
         var newer = _controller.Document.Events.Count(item => item.Seq > scene.Seq);
         var latest = _controller.IsConnected && _controller.FollowingLive;
         var savedRun = _workspace?.CheckpointHistoryOnly == true;
-        _historyState.Text = savedRun ? "Saved run · read-only · " + (latest || newer == 0 ? "viewing latest recorded moment" : "viewing an earlier recorded moment")
+        _historyState.Text = savedRun ? (ConnectedFileReview ? "Checkpoint history · current file review · " : "Checkpoint history · generation unavailable · ") +
+            (latest || newer == 0 ? "viewing latest recorded moment" : "viewing an earlier recorded moment · read-only")
             : latest ? "Latest observed ledger" : newer > 0 ? "History · earlier recorded moment · read-only" : "History · latest recorded moment · read-only";
-        if (savedRun) _mode.Text = _controller.FeedAvailable ? "Saved run · read-only" : "Saved run · connection unavailable";
+        if (savedRun) _mode.Text = !_controller.FeedAvailable ? "Checkpoint history · connection unavailable"
+            : ConnectedFileReview ? "Checkpoint history · file review" : "Checkpoint history · generation unavailable";
         _liveButton.IsVisible = true;
         _liveButton.IsEnabled = _controller.IsConnected ? !latest : newer > 0;
         _liveButton.Content = latest ? savedRun ? "Latest recorded" : "Latest" : newer > 0 ? _fullDetails ? "Return to latest · " + newer + " newer" : "Return to latest" : "Latest recorded";

@@ -168,7 +168,10 @@ public sealed class LiveWorkflowTests
             Assert.Equal(4, owner.Controller.Document.Records.Count(record => record.Event.Kind == SceneKind.SessionStarted));
             Assert.Equal(BaselineGenerationState.NotStarted, owner.BaselineStatus.State);
             Assert.Contains("Checkpoint Lab", window.Title, StringComparison.Ordinal);
+            Assert.Contains(Labels(window), label => label.Contains("Configured context is separate from historical observations", StringComparison.Ordinal));
+            Find<Avalonia.Controls.Primitives.ToggleButton>(window, "FullDetail").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle();
             Assert.Contains(Labels(window), label => label.StartsWith("Current configured context", StringComparison.Ordinal) || label.Contains("\nCurrent configured context", StringComparison.Ordinal));
+            Find<Avalonia.Controls.Primitives.ToggleButton>(window, "EssentialDetail").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle();
             Assert.Null(owner.Controller.Scene.Task); Assert.Null(owner.Controller.Scene.Goal);
             Assert.Equal(owner.Workspace, owner.Controller.Scene.WorkspaceName);
             Assert.Empty(owner.Controller.Scene.Deliveries); Assert.Empty(owner.Controller.Scene.Rules);

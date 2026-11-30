@@ -18,6 +18,9 @@ public sealed partial class MainWindow
     private ReplayScene? _storyScene;
     private string? _storyState;
     private ReplayView? _lastStoryView;
+    // Review context keeps drafts/feedback visible; it never grants permission to Send or retry.
+    private bool ConnectedFileReview => !_controller.IsReplay && _controller.View != ReplayView.Presence &&
+        _controller.SelectionKind == ReplaySelectionKind.FileCandidate;
 
     private void InspectStory(string id, bool words = false)
     {
@@ -36,10 +39,10 @@ public sealed partial class MainWindow
         _connections.Content = _showConnections ? "Hide recorded connections" : "Show recorded connections";
         _footer.IsVisible = workspace && !story;
         _stage.RowDefinitions[2].Height = _footer.IsVisible ? GridLength.Auto : new GridLength(0);
-        var inspect = !story || _storyInspecting || _showAllowance || _input?.IsEnabled == true;
+        var inspect = !story || _storyInspecting || _showAllowance || ConnectedFileReview || _input?.IsEnabled == true;
         _detailsRoot.IsVisible = inspect;
         if (_frameBody is not null && _inspectorPanel is not null) { _frameBody.ColumnDefinitions[2].Width = new GridLength(inspect ? 360 : 0); _inspectorPanel.IsVisible = inspect; }
-        var readOnly = _workspace?.CheckpointHistoryOnly == true || _controller.IsReplay;
+        var readOnly = _controller.IsReplay || (_workspace?.CheckpointHistoryOnly == true && !ConnectedFileReview);
         if (_input is not null) _input.IsVisible = !readOnly;
         if (_send is not null) _send.IsVisible = !readOnly;
         if (_dictation is not null) _dictation.IsVisible = !readOnly;
@@ -55,6 +58,7 @@ public sealed partial class MainWindow
         if (!story) return;
         var state = string.Join("|", _workspace?.CheckpointHistoryOnly, _actionPending, _controller.CanCompose, _workspace?.NextWorkflowAction,
             _workspace?.ProposalReadyForComposer, _controller.IsReplay, _controller.FeedAvailable, _controller.IsSending, _actionNotice,
+            ConnectedFileReview, _controller.SelectionKind, _controller.Selection, _live?.CanRetryFileAcknowledgement, _controller.ComposerReason,
             _workspace?.BaselineStatus.State, _workspace?.BaselineProposalStatus.State, _workspace?.FixedSourceStatus.State,
             string.Join(";", _controller.Scene.PendingProposals.Select(item => item.Id + ":" + item.State)),
             string.Join(";", _controller.Scene.FileCandidates.Values.Select(item => item.Id + ":" + item.Candidate.State + ":" + item.IsCurrentNote)));
@@ -123,24 +127,30 @@ public sealed partial class MainWindow
             Text(next, _actionNotice);
             next.Children.Add(ActionButton("Inspect the retained task state", () => { _storyInspecting = true; RefreshStory(); }));
         }
+        else if (ConnectedFileReview && _live?.CanRetryFileAcknowledgement == true)
+        {
+            Text(next, "The file approval acknowledgement is unconfirmed. Keep the original sentence; only explicit Retry repeats its retained acknowledgement.");
+            next.Children.Add(ActionButton("Review the retained acknowledgement", () => { _storyInspecting = true; RefreshStory(); }));
+        }
+        else if (!_controller.IsReplay && pendingFiles.Length == 1)
+        {
+            var file = pendingFiles[0]; Text(next, "Review the current file edit. Its source and permission checks determine whether you may answer.");
+            Text(next, _controller.FileCandidateReason(file));
+            next.Children.Add(ActionButton("Review the file edit", () => { _storyInspecting = true; _controller.SelectFileCandidate(file.Id, InspectorTab.Conversation); }));
+        }
         else if ((saved || _controller.IsReplay) && (pendingFiles.Length > 0 || proposals.Length > 0))
         {
-            Text(next, "A proposal or file edit is recorded. This saved/history view is read-only and cannot resume or approve it.");
+            Text(next, _controller.IsReplay ? "A proposal or file edit is recorded. This saved/history view is read-only." : "A checkpoint proposal is recorded. This run cannot resume or approve it here.");
             if (pendingFiles.Length == 1) { var file = pendingFiles[0]; next.Children.Add(ActionButton("Inspect the recorded file edit", () => { _storyInspecting = true; _controller.SelectFileCandidate(file.Id, InspectorTab.Conversation); })); }
             else if (proposals.Length == 1) Link(next, "Inspect the recorded proposal", proposals[0].Id);
             else Text(next, "Several items need separate review in the recorded evidence.");
         }
         else if (saved || _controller.IsReplay)
         {
-            Text(next, saved ? "Saved run · read-only. This app instance cannot resume it." : "Recorded history · read-only. Inspecting does not approve or start work.");
+            Text(next, saved ? "Saved checkpoint generation cannot resume here. Inspect its recorded result." : "Recorded history · read-only. Inspecting does not approve or start work.");
             if (model.Latest is { } latest) Link(next, model.HumanSentence is not null ? "Inspect result → your exact sentence" : "Inspect the importer check", latest.Id);
             else if (model.ObservedChecks.Count > 0) next.Children.Add(ActionButton("Inspect recorded checks", () => _controller.SetView(ReplayView.Timeline)));
             else if (model.Instruction is { } instruction) Link(next, "Inspect the shared instruction", instruction.Id);
-        }
-        else if (pendingFiles.Length == 1)
-        {
-            var file = pendingFiles[0]; Text(next, "Review the current file edit. Its source and permission checks determine whether you may answer.");
-            next.Children.Add(ActionButton("Review the file edit", () => { _storyInspecting = true; _controller.SelectFileCandidate(file.Id, InspectorTab.Conversation); }));
         }
         else if (_workspace?.ProposalReadyForComposer == true && proposals.Length == 1 && proposals[0] is { } proposal)
         {
