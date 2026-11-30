@@ -10,7 +10,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "d12359c3e194ccda9ef2d5bd3aa09f0808674801",
+  "assessmentSourceRevision": "b64dc94f02b7aa1e102188097c808c59c5ac2dca",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -72,9 +72,9 @@
         "visualB": null
       },
       "evidence": [
-        "reviews/2026-11-30-d9-story-first.md"
+        "reviews/2026-12-01-d9-file-review-context.md"
       ],
-      "ratingStage": "Current story-first/Memory candidate unscored; previous f70 ratings preserved in R2.priorNativeAssessment",
+      "ratingStage": "Current background fix not quality-scored; earlier failed/partial assessments preserved in round history",
       "reasoning": {
         "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
         "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
@@ -94,9 +94,9 @@
         "visualB": null
       },
       "evidence": [
-        "reviews/2026-11-30-d9-story-first.md"
+        "reviews/2026-12-01-d9-file-review-context.md"
       ],
-      "ratingStage": "Current story-first/Memory candidate unscored; previous f70 ratings preserved in R2.priorNativeAssessment",
+      "ratingStage": "Current background fix not quality-scored; earlier failed/partial assessments preserved in round history",
       "reasoning": {
         "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
         "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
@@ -116,9 +116,9 @@
         "visualB": null
       },
       "evidence": [
-        "reviews/2026-11-30-d9-story-first.md"
+        "reviews/2026-12-01-d9-file-review-context.md"
       ],
-      "ratingStage": "Current story-first/Memory candidate unscored; previous f70 ratings preserved in R2.priorNativeAssessment",
+      "ratingStage": "Current background fix not quality-scored; earlier failed/partial assessments preserved in round history",
       "reasoning": {
         "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
         "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
@@ -138,9 +138,9 @@
         "visualB": null
       },
       "evidence": [
-        "reviews/2026-11-30-d9-story-first.md"
+        "reviews/2026-12-01-d9-file-review-context.md"
       ],
-      "ratingStage": "Current story-first/Memory candidate unscored; previous f70 ratings preserved in R2.priorNativeAssessment",
+      "ratingStage": "Current background fix not quality-scored; earlier failed/partial assessments preserved in round history",
       "reasoning": {
         "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
         "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
@@ -160,9 +160,9 @@
         "visualB": null
       },
       "evidence": [
-        "reviews/2026-11-30-d9-story-first.md"
+        "reviews/2026-12-01-d9-file-review-context.md"
       ],
-      "ratingStage": "Current story-first/Memory candidate unscored; previous f70 ratings preserved in R2.priorNativeAssessment",
+      "ratingStage": "Current background fix not quality-scored; earlier failed/partial assessments preserved in round history",
       "reasoning": {
         "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
         "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
@@ -182,9 +182,9 @@
         "visualB": null
       },
       "evidence": [
-        "reviews/2026-11-30-d9-story-first.md"
+        "reviews/2026-12-01-d9-file-review-context.md"
       ],
-      "ratingStage": "Current story-first/Memory candidate unscored; previous f70 ratings preserved in R2.priorNativeAssessment",
+      "ratingStage": "Current background fix not quality-scored; earlier failed/partial assessments preserved in round history",
       "reasoning": {
         "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
         "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
@@ -309,13 +309,13 @@
       "status": "in_progress",
       "countsAgainstMaximumFixRounds": true,
       "scope": "Three user-observed comprehension issues: plain-language rule/history, evidence-bound comparison, result/words first with progressive detail and concise timestamps",
-      "record": "reviews/2026-11-30-d9-story-first.md",
+      "record": "reviews/2026-12-01-d9-file-review-context.md",
       "baselineSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
-      "sourceRevision": "d12359c3e194ccda9ef2d5bd3aa09f0808674801",
-      "engineeringReview": "Story:56distinct compositional passes and both FINAL_ACCEPT; Memory:6overlapping latest cases compositional and both FINAL_ACCEPT",
-      "nativeEvidence": "d45 actual saved-run three answers/result-to-words/navigation confirmed; native Memory defect source-fixed; current PC-control hold prevents install/recheck",
-      "next": "Await explicit PC availability; original d45 owner is closed0/wait+drains complete. Build current Memory source Release, native-check Memory/disclosure/history, then user/quality/specification acceptance.",
+      "sourceRevision": "b64dc94f02b7aa1e102188097c808c59c5ac2dca",
+      "engineeringReview": "Story56 + overlappingMemory6 and currentFileReview18 scopes accepted compositionally by both independent engineering reviews; no summed full-suite claim",
+      "nativeEvidence": "d45 four native states retained; current Memory/file-review changes controlled-tested only; isolated Release candidate not launched while PC hold active",
+      "next": "Await explicit PC availability, then use isolated ready candidate for remaining native/user/specification checks. No extra model/qualification merely for UI.",
       "scopeAmendments": [
         {
           "date": "2026-11-30",
@@ -421,7 +421,7 @@
     "record": "reviews/2026-11-25-ui-ux-gate.md",
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
-  "assessmentRecord": "reviews/2026-11-30-d9-story-first.md",
-  "assessmentStatus": "Current story-first/Memory candidate unscored. Prior failed R1 and f70 partial assessments preserved. Physical computer control held by user; native patch/human/specification review pending.",
-  "candidateSourceRevision": "d12359c3e194ccda9ef2d5bd3aa09f0808674801"
+  "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
+  "assessmentStatus": "Current background source fix unscored;18affected compositional passes,both engineering reviews,isolatedRelease ready. Physical PC control held; updated native/human/specification acceptance pending. Earlier assessments retained.",
+  "candidateSourceRevision": "b64dc94f02b7aa1e102188097c808c59c5ac2dca"
 }

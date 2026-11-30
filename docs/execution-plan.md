@@ -15,59 +15,35 @@ No build/qualification/model run started. Recheck peak needs plus margin before 
 run; roughly12GiB extra scratch plus margin is the current full-qualification planning estimate.
 Native/human acceptance and delivery gates remain unchanged.
 
-## Current work: D9 final usability round
+## Current work: D9 background fix accepted, computer control held
 
-Current source `d12359c` is committed/pushed: story-first whole-UI hierarchy (`d45de60`)
-and the native-observed narrow Memory correction.56core affected cases and6overlapping
-Memory followup cases pass compositionally; both independent reviews accept each scope.
-Core Release0W/E20.63s and4actual saved-run native states confirmed the new summary,
-result→words and Timeline/Memory context retention. The open installation remains d45.
+Current code `b64dc94` is committed/pushed and integrated. Fixed a genuine UI regression:
+saved checkpoint generation cannot resume, while current shared-file approval/retry has
+independent existing admission. The UI had hidden enabled controls. Its review context now
+keeps input, parent panel, draft and pending/ACK feedback visible through sending/feed loss
+or missing projection, with byte-identical actual enable/Send/retry guards. Old checkpoint
+proposals remain unavailable.18affected cases pass compositionally; both reviews accept.
+[Cause, commands, original failures and results](reviews/2026-12-01-d9-file-review-context.md).
 
-Physical computer control is paused at the user's request while they use the PC. No new
-clicks/keys/captures/restart/Release overwrite until explicit release. Memory source/test
-patch is ready; native recheck remains pending. Original58016/exec48759ended0 and its
-wait/both drains are now complete; exact client1100x791/scale1, sentinel unchanged.
-No new model or human approval ran.3.36GiB of inactive test outputs reclaimed after evidence
-retention. [Current results, causes and continuation state](reviews/2026-11-30-d9-story-first.md).
-Earlier assessment paragraphs below retain their own source/cutoff and are not new acceptance.
+An isolated Release build passes0W/E in16.24s. The ready candidate is retained separately
+at `C:/cq-d9-bg/ready`; current d45 installation hashes are unchanged. No PC input, capture,
+launch/restart or installation overwrite occurred.4.11GiB of inactive build outputs reclaimed
+after candidate/module/evidence retention. The user asked for background development while
+they use the PC; physical control stays held until explicit release. The goal is not paused.
 
-The user clarified that timestamps were only an example: simplify the whole UI around
-what happened, what changed and what to do next. The pending f70 retest is superseded
-without inferred outcomes. Both reviewers accepted a bounded hierarchy amendment within
-still-open R2: story first in Essential, visible navigation labels and connections/audit
-on demand; preserve observed facts, guarded human actions and saved-run read-only state.
-Implementation is active in the existing App worktree. [Scope and constraints](reviews/2026-11-30-d9-story-first.md).
-Prior failed assessments remain, no new score/third automatic cycle or milestone count.
+Earlier story/Memory code remains verified within its scope:56story/frame cases and6overlapping
+Memory followup cases compositionally; both reviews. Core d45 Release and four saved-run
+native views verified the new summary/result/words and selection retention. Original58016/
+exec48759ended0 with unchanged sentinel and actual client1100x791/scale1. The updated Memory
+and file-review source has not yet been native-checked. [Retained native evidence](reviews/2026-11-30-d9-story-first.md).
 
-Current candidate `f70d927` is committed/pushed on `codex/d-ux-round2` and integrated
-into the coordinator checkout.61distinct affected cases pass compositionally; both
-engineering reviews accept. Normal Release:0warnings/errors,21.68seconds. Corrected
-native saved-run checks pass for the bounded presentation issues; actual
-Client1100x791/scale1 does not establish1100x760. The app is open for the post-R2
-repeat-user check; no new model/approval run. Final quality ratings, remaining
-specification coverage and actual user outcomes are pending; original failed R1
-results stay unchanged.
+D9 remains unscored/unaccepted, H15 stays8/8 and total77/91. Preserve failed R1/f70 assessments.
+Next when PC control is released: use the ready candidate on saved j11 with new evidence output;
+inspect Memory/connections/history, then finish the actual user/specification/keyboard gate.
+No new paid model or full qualification is required for this UI boundary. Release/platform
+and frozen qualification gates remain open; no score, threshold, scope exclusion or date moved.
 
-Current supported R2 native ratings: clarity lower2/4, story3/4; no aggregate because
-four categories lack both ratings. Tiny small-window chart labels and a legacy
-saved-history continuation instruction remain P2 findings. Both reviewers accepted
-the checkpoint's accuracy; final user results/disposition stay pending at the two-round
-cap. Disposable R2 outputs removed after retention, actual C gain3.36GiB; current app
-and original evidence preserved. See the same assessment for exact measurements.
-
-Actual user review on62f6973did not pass: rule meaning, historical/proposed/latest context,
-comparison meaning and human provenance were hard to understand; view retention was tentative.
-Both independent reviewers rate task usability1/4; story lower2/4. Other evidence is incomplete,
-so no aggregate score exists. See [the assessment](reviews/2026-11-30-d9-assessment.md).
-
-R2is active on `codex/d-ux-round2`: exactly3comprehension issues, plain-language rule/history,
-evidence-bound comparison, and result/words first with details on demand. One timestamp per
-item and human-readable names support that hierarchy. Preserve exact words, actual observations,
-authority, stable editors and read-only protections. This is the last fix batch; score the
-candidate and repeat actual user tasks, with no silent third iteration. Existing85/100,
-floor3/4and all hard gates remain. Overall77/91and H15 8/8are unchanged.
-
-## Current work: D9 first UI batch verified
+## Previous increment: D9 first UI batch verified
 
 Essential/Full detail, compact composer, meaningful role/file labels and finite180ms selection
 easing with Less motion are implemented on `62f6973`, independently accepted and integrated.
