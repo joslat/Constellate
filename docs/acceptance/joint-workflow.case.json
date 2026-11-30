@@ -23,7 +23,7 @@
     "current_native_run_selected": true
   },
   "preconditions": [
-    "Use accepted clean f1de0db full Windows baseline plus clean reviewed bounded deltas: recorder 4cee062131affected passes and window5325112 eleven unique passes compositionally, both final reviews for each and current App build0warnings/errors. Do not repeat3657unchanged tests per edit; new clean integrated/frozen qualification remains required before final acceptance. Preserve originals and exact source/binary binding.",
+    "Use accepted f1de0db full Windows baseline plus reviewed bounded deltas: advisory4cee062 with131affected passes, owned-target Read bcb00f2 with51affected passes, window5325112 with11unique passes compositionally; both final reviews and current Appbuild0W/E. Reuse unchanged evidence, preserve original failures, and require new clean integrated/frozen qualification before final acceptance.",
     "Observe the actual returned owned native Constellate window. Historical26-Nov capture failure is retained separately; browser tracker success does not prove current native App capture or interaction.",
     "Reuse accepted bounded Claude/Bitdeer GLM-5.3 qualification and current source wiring. Confirm actual requested/reported model and tool receipts in this real case; no extra model smoke probe or Copilot-credit fallback.",
     "Use real product initialization, trusted private session launch and real Relate/Mind host; no direct fabricated ledger writes.",
@@ -78,7 +78,9 @@
       "legacy_remaining_planning_usd": 0.31,
       "authorization_basis": "Latest direct user instruction: already approved useful runs under $5, can open app and click wherever, continue real demo and keep lean.",
       "authorization_limit_usd_exclusive": 5,
-      "authorization_scope": "Each useful run; complete four-role demo estimated3USD, no automatic retries or unnecessary smoke probes"
+      "authorization_scope": "Each useful run; complete four-role demo estimated3USD, no automatic retries or unnecessary smoke probes",
+      "prior_failed_importer_reservations_usd": 2.25,
+      "current_useful_workflow_estimate_usd": 3
     }
   },
   "criteria": [
@@ -722,7 +724,16 @@
         "skipped": 0,
         "both_final_reviews": "FINAL_ACCEPT",
         "record": "../reviews/2026-11-30-real-demo-advisory-throughput.md",
-        "native_effectiveness": "pending useful real retry",
+        "native_effectiveness": "Observed j4:202retainedframes/183advisories/33ledgerpairs and actual950-byte source; fullworkflow failed later own-target Read mismatch.",
+        "current_source_full_qualification": false
+      },
+      "owned_target_read_delta": {
+        "source_revision": "bcb00f2de31fd67bdaf24b8d598f0102c6c55c0a",
+        "affected_passed": 51,
+        "both_final_reviews": "FINAL_ACCEPT",
+        "app_build": "0 warnings,0 errors",
+        "record": "../reviews/2026-11-30-real-demo-advisory-throughput.md#accepted-exact-owned-target-read-correction",
+        "native_effectiveness": "pending real retry",
         "current_source_full_qualification": false
       }
     }

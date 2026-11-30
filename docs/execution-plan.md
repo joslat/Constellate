@@ -5,6 +5,14 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
+## Current checkpoint: own-source verification Read accepted
+
+bcb00f2 corrects the exact owned-target Read mismatch observed after actual j4 source generation.
+51affected capture/role/fixer tests, both final reviews and Appbuild0W/E pass. Advisory131 and
+window11 evidence are reused unchanged. Next is one useful real workflow (estimate3USD under
+existing authority); actual human composer approval and final integrated/frozen gates remain.
+[Combined native evidence and bounded repairs](reviews/2026-11-30-real-demo-advisory-throughput.md).
+
 ## Latest checkpoint: advisory recording delta accepted
 
 30 November: real attempt03 receivedR1 then failed beforeWrite/result (249frames,233advisories).

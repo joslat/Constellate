@@ -58,3 +58,40 @@ Both correctness native_window_correctness_review and design native_ui_design_re
 FINAL_ACCEPT, no required findings. Normal App Release build succeeds0warnings/errors in43.76s.
 No model retry or full qualification is included in these checks. One useful fresh real run is
 next under existing authority; keep original failures and actual human-only composer approval.
+
+## Real post-fix attempt04: source produced, later owned-file read refused
+
+Actual j4 retained202frames, including183advisories, with33intent/receipt pairs. The model
+successfully wrote a950-byte ImportBatch.cs. A later ordinary Read of that same owned target
+atframe202 contained only file_path. Its HarnessObserved receipt exists but its ToolCalled
+does not: Start calls ResolveReadPath, whose Importer allowlist contains only FixtureApi.md
+when FailedImporter is null. This is the confirmed next refusal; no final native result or
+canonical source capture/control is claimed. The recording change did remove the observed
+per-advisory exchanges and allowed real source generation. Full workflow is still unaccepted.
+
+Original App8532 exited1 with original wait/bothdrains complete; nested cleanup warning remains.
+Private original stream/source/screenshots/trace: D:/cq/j4/a/diagnostic-summary.json. Next bounded
+correction permits only this role's exact owned source target as a read, alongside API/existing
+failed-importer reads, aligned in the trusted CLI allowlist. Arbitrary/cross-role/outside/reparse
+paths and all other protections remain denied. Focused checks and both reviews precede another
+useful model run; unchanged131recorder evidence is reused for the unrelated path-whitelist edit.
+
+## Accepted exact owned-target Read correction
+
+bcb00f2de31fd67bdaf24b8d598f0102c6c55c0a adds only the fixed role Target to the read allowlist and one matching literal
+CLI Read(Target) grant. Proposer/Fixer retain their existing single ImportBatch read grant.
+No bare Read, cross-role target, outside path, reparse, wider Read arguments or extra tool is
+allowed. Verification reads do not replace original Write proof or immutable/quiescent source
+and newer-edit checks. The production correction is three changed lines across two files.
+
+Original post-Write Importer/Control RED2 is retained. GREEN51/0/0 in source-capture/role/fixer
+scope, exit0, empty stderr; exact commands/pins/TRX in D:/cq/a1/e/c-own-source-verification-read/result.json.
+TRX SHA256:50F0AFFDCF9457ED51185EE036D2451CD979769460E740E4E8A5A5642C802FB4.
+Both independent correctness/design reviewers FINAL_ACCEPT with no required findings. Prior131
+recorder checks are reused unchanged. Current normal App build0warnings/errors in35.89seconds.
+Native effectiveness of this last correction is pending; all prior failures remain original.
+
+The next useful full workflow estimate is3USD under the user's per-useful-run limit5USD.
+Earlier failed-importer reservations are tracked separately (three at0.75USD); actual provider
+billing remains unreported. Do not reinterpret historical totals as a new cumulative stop or
+request repeated routine permission. Human composer approval is still user-only.
