@@ -1,16 +1,16 @@
 # D9: finite native UI, UX and design acceptance
 
-Policy25 November2026; status refreshed29 November. User asks for scored, specification-led review and bounded improvement
-rounds. Reuse existing D9; no extra milestone is needed. Overall count remains 76/91.
+Policy25 November2026; status refreshed30 November. User asks for scored, specification-led review and bounded improvement
+rounds. Reuse existing D9; no extra milestone is needed. Overall count is now77/91.
 D9 follows H15's real joint workflow and precedes feature-freeze acceptance. Planning this
 rubric does not start redesign while H15 wiring is active. The fixed dates remain unchanged.
 
 ## Three different measurements
 
-- Overall: 76 of 91 named delivery milestones are verified within their stated scopes.
-- H15: six of eight delivery checkpoints are done, covering preparation and controlled
-  engineering. They are not six successful real scenarios. The new joint case has zero of
-  14 actual steps verified, zero of 13 functional criteria verified and zero native captures.
+- Overall: 77 of 91 named delivery milestones are verified within their stated scopes.
+- H15:8/8 delivery checkpoints accepted. Current source a08e284/j11 passes14/14 actual
+  steps,13/13functional criteria and6/6minimum visual checks with actual human composer input,
+  four real roles and persisted provenance. See [accepted evidence](../reviews/2026-11-30-native-joint-acceptance.md).
 - D9: not assessed. Never show missing observations as a zero quality score or a passing score.
 
 The four small harness smoke briefs are additional scenarios: Claude read/artifact checks,
@@ -119,8 +119,9 @@ build-plan order, or record the remaining blocker. Do not lower85, fabricate evi
 the date or waive core safety/approval/provenance. Any threshold/scope amendment is separately
 recorded and reviewed under standing authority, with the old failed assessment retained.
 
-D9 remains unscored: no complete current capture set, actual usability review or assessed round.
-Bounded native Bitdeer/GLM qualification is accepted; the26-Nov capture failure is historical.
-Current Windows source engineering coverage is accepted compositionally, with the original
-disk-capacity failure preserved. The full current native App/human case and concrete paid-run
-selection remain required. This policy does not launch a GUI/model or declare release acceptance.
+D9 remains unscored: complete specification-screen coverage, actual five-task usability review
+and two independent numerical ratings are still required. H15 is now accepted on a08e284 with
+current real native/human evidence. Its retained five visual findings seed R0. The generic
+manual does not certify evidence; the source-pinned independent review and coordinator acceptance
+are recorded separately. Frozen Windows qualification, native macOS and remaining release
+requirements remain open. No threshold, weight, iteration cap or core protection changed.

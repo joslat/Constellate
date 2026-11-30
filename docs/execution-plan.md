@@ -15,17 +15,21 @@ No build/qualification/model run started. Recheck peak needs plus margin before 
 run; roughly12GiB extra scratch plus margin is the current full-qualification planning estimate.
 Native/human acceptance and delivery gates remain unchanged.
 
-## Current live checkpoint: j11 awaits actual human composer input
+## Current checkpoint: H15 accepted; D9 is next
 
-Source a08e284 adds fixed private bridge phase/category diagnostics without changing ownership,
-timeouts or cleanup proofs.20affected checks, both independent final reviews and the normal
-App Release (0warnings/errors) pass. Original j10 remains failed; its precise cause is unconfirmed.
-Fresh j11 is6/14observed: real Importer/Control succeeded, actual recovery measured23/24missing17,
-and a fresh real Proposer supplied evidence-backed revision2. Composer is enabled; user has been
-asked to type the fixture sentence and click Send. Human approval has not yet been observed.
-Keep original owner22672 (exec79609) open through the fresh Fixer/24rows/provenance and completed
-store reopen. Evidence C:/cq-j11/a; [diagnostic and live outcome](reviews/2026-11-30-bridge-startup-diagnostics.md).
-No full qualification or whole-case acceptance is claimed. H15six/eight,76/91,D9unscored.
+Real j11 on a08e284 passes14/14steps,13/13functional criteria and6/6minimum visual checks;
+both independent final reviews accept. Actual human R2, fresh task-only Fixer,23/24to24/24,
+unchanged control, visible provenance/navigation and same140-event persisted reopen are verified.
+H15closes8/8; overall77/91. [Confirmed causes, commands, evidence and limits](reviews/2026-11-30-native-joint-acceptance.md).
+Private evidence C:/cq-j11/a. Original22672 closed0/wait+drains. Reopened64764 is review-only;
+the user may close it normally. No new model or Start on that completed store.
+
+Next: D9 finite R0 specification/visual baseline and actual five-task user usability review,
+then at most two bounded fix batches. The85/100 and3/4-category floors are unchanged. Five
+P2/P3 visual findings are inputs, not a score. Memory search remains unavailable in this
+connection; unsent populated composer imagery was not captured. Full frozen qualification,
+native macOS and final recording/release remain separate open gates. Avoid a large repeat
+build until the UI baseline is settled; check peak disk need first and clean disposable outputs.
 
 ## Current checkpoint: interaction repair accepted; native demo next
 

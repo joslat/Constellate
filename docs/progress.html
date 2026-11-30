@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "d3cadea44f434ee3f3fd29c658f887a14350d3f7c8e1f7e44715463f13affa70",
-  "updatedAt": "2026-11-30T17:18:53.9015903+00:00",
+  "sourceFingerprint": "8a3fad92dcd77a047f42ac99fc4b82f0e35a5710bd240bccab10ce39d81202e2",
+  "updatedAt": "2026-11-30T17:49:28.1199980+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Demo first · progress \u0026 verification",
-  "summary": "Core components and earlier real agent coordination are proven. Our priority is one current-build checkpoint story, with actual human approval and visible provenance. The wheel shows 76/91 milestones; it does not certify full product or native-demo acceptance.",
+  "headline": "Real demo verified · progress \u0026 verification",
+  "summary": "One current real Windows demo is now accepted: actual composer approval, fresh agent correction,23/24 to24/24 and persisted provenance. The wheel shows77/91 delivery milestones. Full UI/usability acceptance and frozen release gates remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "blocked",
@@ -270,9 +270,9 @@
   ],
   "next": [
     {
-      "title": "Complete one current native App / human demo",
-      "reason": "Finish the two-file separator comparison refinement, then continue the approved real native workflow; optional availability clarification does not add an execution gate.",
-      "task": "H15"
+      "title": "Score the native UI/UX baseline",
+      "reason": "H15 is accepted. Start D9 R0 against the fixed85/100 rubric, gather actual usability feedback, then one bounded improvement batch.",
+      "task": "D9"
     },
     {
       "title": "Native macOS verification remains blocked",
@@ -1095,13 +1095,14 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "planned",
-          "detail": "After H15: scored specification/UI/UX/design acceptance.85/100, every category3/4, all hard gates and actual user review; R0 plus at most two fix rounds. Current first-look native screenshots and header usability repair are H15 defect work; D9 score/round remain unassessed. Fresh j8 still-image critique records3P2/2P3 improvements: role/file-first graph labels,23/24 result, explicit composer target, compact metadata and date hint. Address under this existing gate after the functional loop; no score/acceptance yet.",
+          "detail": "H15 is accepted on a08e284:14/14 actual steps. Next is finite R0 specification/UI/UX baseline, actual five-task user review and two independent ratings. Gate stays85/100, every category3/4, no critical/high defects; at most two fix rounds. Five retained j11 visual findings are inputs, not a D9 score.",
           "phase": "release",
           "evidence": [
             "acceptance/ui-ux-gate.md",
             "acceptance/ui-ux-gate.json",
             "reviews/2026-11-25-ui-ux-gate.md",
-            "reviews/2026-11-26-native-ui-rereview.md"
+            "reviews/2026-11-26-native-ui-rereview.md",
+            "reviews/2026-11-30-native-joint-acceptance.md"
           ],
           "dependsOn": [
             "H15",
@@ -1748,10 +1749,11 @@
         {
           "id": "H15",
           "title": "First real joint harness / shared-mind / native-app acceptance",
-          "status": "active",
-          "detail": "6/8 delivery checkpoints. UI source9b92adb is verified:7 distinct affected passes compositionally,both reviews,normalRelease0W/E and2actual native target states. Realj9 completed Importer/Control and source review, then stopped before interruption because strict summary comparison rejects omitted delimiter spaces despite correct24/0/3fields. Originalj9 evidence/exit0 preserved; no recovery measurement or approval. A two-file E amendment permits only optional single ASCII separator spaces;16focused compiled cases are running with both source reviews clear. No availability/credit permission gate; resume real workflow after this fix. H15 6/8,76/91,D9unscored.",
+          "status": "done",
+          "detail": "ACCEPTED j11 on a08e284:14/14 real native steps,13/13 functional criteria and6/6 visual minimum checks; both independent final reviews accept. Actual human composer words became R2, a fresh task-only Fixer received it, and actual recovery changed23/24missing17 to24/24none with unchanged control. Provenance/navigation and same140-event store reopen pass. H15 is8/8; overall77/91. D9 remains unscored, with five bounded visual findings and actual usability review pending. No new full qualification ran.",
           "phase": "release",
           "evidence": [
+            "reviews/2026-11-30-native-joint-acceptance.md",
             "acceptance/index.html",
             "acceptance/joint-workflow.case.json",
             "acceptance/joint-workflow.trace-template.json",
@@ -1774,22 +1776,17 @@
             "D6",
             "E6"
           ],
-          "requiresGate": "presence",
-          "blocker": {
-            "reason": "Fresh j8 reaches6/14 observed real steps; actual human approval, task-only Fixer,24/24, provenance, navigation, completed-history reopen and final review remain.",
-            "unblocksWhen": "After the current wiring gate, complete one source-pinned native workflow with actual human composer input, matching harness/ledger facts and genuine screenshots. Preserve all historical failures and approval semantics.",
-            "evidence": [
-              "reviews/2026-11-25-native-header-windows-qualification.md",
-              "reviews/2026-11-25-c9-rescheduling.md",
-              "execution-plan.md",
-              "reviews/2026-11-26-native-ui-rereview.md"
-            ]
-          }
+          "requiresGate": "presence"
         }
       ]
     }
   ],
   "activity": [
+    {
+      "date": "2026-11-30",
+      "title": "H15 accepted: real human correction closes the native loop",
+      "detail": "ACCEPTED j11 on a08e284:14/14 real native steps,13/13 functional criteria and6/6 visual minimum checks; both independent final reviews accept. Actual human composer words became R2, a fresh task-only Fixer received it, and actual recovery changed23/24missing17 to24/24none with unchanged control. Provenance/navigation and same140-event store reopen pass. H15 is8/8; overall77/91. D9 remains unscored, with five bounded visual findings and actual usability review pending. No new full qualification ran."
+    },
     {
       "date": "2026-11-30",
       "title": "Real23/24failure and proposal complete; human composer ready",
@@ -6380,6 +6377,10 @@
   "activeWork": {
     "links": [
       {
+        "label": "Accepted real native workflow",
+        "href": "reviews/2026-11-30-native-joint-acceptance.md"
+      },
+      {
         "label": "Summary delimiter acceptance",
         "href": "reviews/2026-11-30-summary-spacing-acceptance.md"
       },
@@ -6428,7 +6429,7 @@
         "href": "acceptance/ui-ux-gate.md"
       }
     ],
-    "title": "Prove one current workflow from failure to fix",
+    "title": "The real workflow is proven · usability and presentation next",
     "steps": [
       {
         "title": "Close current App wiring",
@@ -6444,8 +6445,8 @@
       },
       {
         "title": "Complete current native App / human workflow",
-        "status": "active",
-        "detail": "Fresh j11 has6/14 observed steps: three real Claude/Bitdeer GLM-5.3 roles succeeded; actual inspected-source recovery measured23/24missing17; a real evidence-backed proposal is selected and the composer is enabled. Waiting for the actual user sentence and Send. Keep original App owner open through the fresh Fixer and24/24check. No model or automation has approved. Client reports0.168877USD, invoice unverified. H15 remains6/8,76/91,D9unscored.",
+        "status": "done",
+        "detail": "ACCEPTED j11 on a08e284:14/14 real native steps,13/13 functional criteria and6/6 visual minimum checks; both independent final reviews accept. Actual human composer words became R2, a fresh task-only Fixer received it, and actual recovery changed23/24missing17 to24/24none with unchanged control. Provenance/navigation and same140-event store reopen pass. H15 is8/8; overall77/91. D9 remains unscored, with five bounded visual findings and actual usability review pending. No new full qualification ran.",
         "id": "joint"
       },
       {
@@ -6467,8 +6468,8 @@
         "label": "Keyless recorded replay"
       },
       {
-        "value": "j11:6/14 observed · human answer ready",
-        "detail": "Real Importer/Control/check/Proposer complete; actual23rowsmissing17. Composer enabled. User-only sentence+Send pending; original owner remains open.",
+        "value": "ACCEPTED ·14/14 real steps",
+        "detail": "Actual typed human sentence; four GLM roles;23missing17 to24none; exact sources/control/provenance and same-store reopen; both reviews.",
         "label": "Current joint/human"
       },
       {
@@ -6489,12 +6490,12 @@
     ],
     "countLabel": "Demo path checkpoints",
     "scope": "Demo first",
-    "summary": "Fresh j11 has6/14 observed steps: three real Claude/Bitdeer GLM-5.3 roles succeeded; actual inspected-source recovery measured23/24missing17; a real evidence-backed proposal is selected and the composer is enabled. Waiting for the actual user sentence and Send. Keep original App owner open through the fresh Fixer and24/24check. No model or automation has approved. Client reports0.168877USD, invoice unverified. H15 remains6/8,76/91,D9unscored."
+    "summary": "ACCEPTED j11 on a08e284:14/14 real native steps,13/13 functional criteria and6/6 visual minimum checks; both independent final reviews accept. Actual human composer words became R2, a fresh task-only Fixer received it, and actual recovery changed23/24missing17 to24/24none with unchanged control. Provenance/navigation and same140-event store reopen pass. H15 is8/8; overall77/91. D9 remains unscored, with five bounded visual findings and actual usability review pending. No new full qualification ran."
   },
   "overview": {
     "priority": {
-      "title": "Demo first: show one correction changing real work",
-      "summary": "Fresh j11 has6/14 observed steps: three real Claude/Bitdeer GLM-5.3 roles succeeded; actual inspected-source recovery measured23/24missing17; a real evidence-backed proposal is selected and the composer is enabled. Waiting for the actual user sentence and Send. Keep original App owner open through the fresh Fixer and24/24check. No model or automation has approved. Client reports0.168877USD, invoice unverified. H15 remains6/8,76/91,D9unscored.",
+      "title": "Turn the proven workflow into a clear demo",
+      "summary": "ACCEPTED j11 on a08e284:14/14 real native steps,13/13 functional criteria and6/6 visual minimum checks; both independent final reviews accept. Actual human composer words became R2, a fresh task-only Fixer received it, and actual recovery changed23/24missing17 to24/24none with unchanged control. Provenance/navigation and same140-event store reopen pass. H15 is8/8; overall77/91. D9 remains unscored, with five bounded visual findings and actual usability review pending. No new full qualification ran.",
       "cutLine": "Broader capture, general attachment, latency metrics, Unicode breadth and extra polish wait behind the first usable demo. Permission, recovery, newer-edit and truthful-evidence protections remain required.",
       "next": [
         {
@@ -6526,20 +6527,16 @@
           ]
         },
         {
-          "title": "Run the corrected native demo",
-          "status": "active",
-          "detail": "Fresh j11 has6/14 observed steps: three real Claude/Bitdeer GLM-5.3 roles succeeded; actual inspected-source recovery measured23/24missing17; a real evidence-backed proposal is selected and the composer is enabled. Waiting for the actual user sentence and Send. Keep original App owner open through the fresh Fixer and24/24check. No model or automation has approved. Client reports0.168877USD, invoice unverified. H15 remains6/8,76/91,D9unscored.",
+          "title": "Complete the real native demo",
+          "status": "done",
+          "detail": "ACCEPTED a08e284/j11:14/14steps,13/13functional,6/6visualminimum;actualhumanR2,freshFixer,23-to-24,provenance,reopen,bothreviews.",
           "taskIds": [
             "H15"
           ],
           "evidence": [
             {
-              "label": "Current findings and next steps",
-              "href": "reviews/2026-11-30-live-ui-refresh.md"
-            },
-            {
-              "label": "13 real criteria",
-              "href": "acceptance/joint-workflow.case.json"
+              "label": "Accepted real native workflow",
+              "href": "reviews/2026-11-30-native-joint-acceptance.md"
             }
           ]
         },
@@ -6573,7 +6570,7 @@
             "PROVENANCE",
             "COMPOSER"
           ],
-          "detail": "Core views and bounded live-control repair are implemented. Stable reset/allowance/handover controls, current authority/expiry guards and explicit checkpoint-history handling pass137 distinct affected cases, both reviews and Release0W/E. Post-fix native interaction and D9 usability score remain open.",
+          "detail": "Current native human workflow14/14 accepted; persisted Relate provenance verified. Full D9 UI/usability/design scoring remains open.",
           "evidence": [
             {
               "label": "Evidence",
@@ -6794,7 +6791,7 @@
       {
         "id": "claude",
         "name": "Claude Code",
-        "status": "active",
+        "status": "done",
         "route": "Selected demo route · CLI / hooks / MCP · Bitdeer / GLM BYOK",
         "cells": [
           {
@@ -6844,12 +6841,12 @@
           {
             "key": "joint",
             "label": "Current native App",
-            "status": "planned",
-            "detail": "Complete current App/human rehearsal still required.",
+            "status": "done",
+            "detail": "a08e284 actual Bitdeer/GLM native App/human case14/14 accepted; both reviews.",
             "evidence": [
               {
-                "label": "Evidence",
-                "href": "reviews/2026-11-26-native-ui-rereview.md"
+                "label": "Accepted native case",
+                "href": "reviews/2026-11-30-native-joint-acceptance.md"
               }
             ]
           }
@@ -7053,7 +7050,7 @@
         "id": "app",
         "title": "App wiring + headless presentation",
         "status": "done",
-        "detail": "Full clean baseline App574 retained; current interaction/history increment passes137 distinct affected cases compositionally and both reviews, Release0W/E. Original failed136-case report preserved. Actual earlier caption checks passed; post-fix native controls and full human acceptance remain open.",
+        "detail": "Accepted engineering baselines and focused UI/fixture/bridge deltas retained. Current a08e284 native human workflow also passes14steps; no new full-App suite total is claimed.",
         "evidence": [
           {
             "label": "G1–G6",
@@ -7084,12 +7081,12 @@
       {
         "id": "joint",
         "title": "Current native joint / human acceptance",
-        "status": "active",
-        "detail": "Reopened-history UI source9b92adb is integrated: empty hand-over picker disabled and history-only composer hint/tooltip corrected; all approval/retry/Presence guards unchanged. Seven distinct affected cases pass compositionally (6onD,1on identical C-relocated modules), both reviews FINAL_ACCEPT. Earlier setup/SourceCapture/Git failures preserved; causes unconfirmed. Candidate normal Release is restoring into an isolated cache after missing shared-cache files. No new paid run; actual human availability remains pending. H15 6/8,76/91,D9unscored.",
+        "status": "done",
+        "detail": "ACCEPTED j11 on a08e284:14/14 real native steps,13/13 functional criteria and6/6 visual minimum checks; both independent final reviews accept. Actual human composer words became R2, a fresh task-only Fixer received it, and actual recovery changed23/24missing17 to24/24none with unchanged control. Provenance/navigation and same140-event store reopen pass. H15 is8/8; overall77/91. D9 remains unscored, with five bounded visual findings and actual usability review pending. No new full qualification ran.",
         "evidence": [
           {
-            "label": "Evidence",
-            "href": "reviews/2026-11-26-native-ui-rereview.md"
+            "label": "Actual14-step acceptance",
+            "href": "reviews/2026-11-30-native-joint-acceptance.md"
           }
         ]
       },
@@ -7113,7 +7110,7 @@
         "id": "release",
         "title": "Current portable / frozen release",
         "status": "planned",
-        "detail": "Frozen-source release qualification, native macOS, native/human acceptance, frozen recording, fresh-person run and packages remain release gates.",
+        "detail": "Current native human case is accepted. D9, frozen-source clean qualification, native macOS, frozen recording, fresh-person run and packages remain release gates.",
         "evidence": [
           {
             "label": "Evidence",
@@ -7171,12 +7168,12 @@
       {
         "id": "current",
         "title": "Current live native-App demo",
-        "status": "active",
-        "detail": "Reopened-history UI source9b92adb is integrated: empty hand-over picker disabled and history-only composer hint/tooltip corrected; all approval/retry/Presence guards unchanged. Seven distinct affected cases pass compositionally (6onD,1on identical C-relocated modules), both reviews FINAL_ACCEPT. Earlier setup/SourceCapture/Git failures preserved; causes unconfirmed. Candidate normal Release is restoring into an isolated cache after missing shared-cache files. No new paid run; actual human availability remains pending. H15 6/8,76/91,D9unscored.",
+        "status": "done",
+        "detail": "ACCEPTED j11 on a08e284:14/14 real native steps,13/13 functional criteria and6/6 visual minimum checks; both independent final reviews accept. Actual human composer words became R2, a fresh task-only Fixer received it, and actual recovery changed23/24missing17 to24/24none with unchanged control. Provenance/navigation and same140-event store reopen pass. H15 is8/8; overall77/91. D9 remains unscored, with five bounded visual findings and actual usability review pending. No new full qualification ran.",
         "evidence": [
           {
-            "label": "Real use case",
-            "href": "acceptance/joint-workflow.case.json"
+            "label": "Accepted current real demo",
+            "href": "reviews/2026-11-30-native-joint-acceptance.md"
           }
         ]
       },
@@ -7194,44 +7191,6 @@
       }
     ],
     "blockers": [
-      {
-        "id": "H15",
-        "title": "Current live native-App demo",
-        "status": "active",
-        "why": "Current j11 is ready for actual human composer approval; this product action cannot be supplied by automation.",
-        "nextAction": "User types the required sentence and clicks Send in the open App; agent then runs fresh Fixer,24/24check,provenance/navigation/completed-store reopen.",
-        "owner": "Agent owns native validation and the fresh workflow; user supplies the actual product approval.",
-        "proof": "Actual committed user sentence, fresh R2 packet/fixed source,24/24 provenance and same-workspace reopen; full14steps and visual/evidence review remain.",
-        "demoImpact": "Blocks claiming a complete current live native demo. Does not block the recorded demo.",
-        "taskIds": [
-          "H15",
-          "C9"
-        ],
-        "architectureIds": [
-          "app",
-          "host",
-          "recorders",
-          "git"
-        ],
-        "evidence": [
-          {
-            "label": "Fresh real native run",
-            "href": "reviews/2026-11-30-fresh-native-joint-run.md"
-          },
-          {
-            "label": "Current UI and recovery findings",
-            "href": "reviews/2026-11-30-live-ui-refresh.md"
-          },
-          {
-            "label": "Real use-case criteria",
-            "href": "acceptance/joint-workflow.case.json"
-          },
-          {
-            "label": "Current wiring evidence",
-            "href": "reviews/2026-11-29-c9-git-commit-observation.md"
-          }
-        ]
-      },
       {
         "id": "C7",
         "title": "Copilot model / capture quota",
