@@ -5,6 +5,22 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
+## Current checkpoint: native window repair accepted; real demo resumes
+
+30 November: recorder af1664e has115 affected passes and both final reviews. Window 5325112
+has11 unique focused passes compositionally, clean App build and actual native max/min/restore,
+normal drag, maximized drag-to-restore and close checks; both final reviews accept. The fix
+removes the fullscreen entry that hid captions and adds Escape recovery. Authored replay was
+used only for window checks, not live acceptance. [Evidence and limits](reviews/2026-11-30-native-window-controls.md).
+
+Original failed paid attempt01 is preserved. Attempt02 closed cleanly before Start (no coding
+launch), after a Computer Use stop. The user now explicitly resumes native interaction; no
+routine GUI/budget reapproval is required. Next is a fresh real Claude/Bitdeer demo on the current
+reviewed binary. Actual composer approval remains user-only. H15six/eight, D9unscored and76/91
+remain unchanged. Full f1de0db coverage plus affected deltas supports this iteration; a new clean
+integrated/frozen qualification remains required for final acceptance. Earlier state below is
+historical where superseded here.
+
 ## Current priority: demo first, current wiring gate then one real use case
 
 On 29 November the user explicitly prioritized the first coordinated demo and dogfooding over
@@ -44,9 +60,10 @@ The active App checkout was retired after verified compact preservation and remo
 
 Next is the complete current native App/human use case. H15 remains6/8; D9 is unscored. Broader
 C9 scope follows that demo under the user's replan. Overall remains76/91. The full goal controller
-is now blocked awaiting the existing native-demo/new-budget decision; its delivery scope is unchanged.
-No paid run or native App GUI is selected. Shared estimated spend4.69/5USD,0.31available; actual
-charges remain unreported. The current reviewed main integration carries productc320898 and
+was blocked awaiting a decision, then explicitly resumed by the user's later native-demo instruction;
+its delivery scope is unchanged.
+Historical pre-resume budget snapshot:4.69/5USD estimated, actual charges unreported.
+The later explicit useful-run/GUI authority supersedes that old shared-total stop. The current reviewed main integration carries productc320898 and
 complete f1de0db Windows engineering coverage compositionally; the original full command is
 still failed on disk capacity. This is not native GUI/human or release acceptance. The requested browser tracker alone was inspected
 and left open on loopback. Original C checkout, references and failed qualifications are intact.
@@ -66,7 +83,7 @@ integration and aligning the joint case's engineering prerequisite with the acce
 compositional coverage. Native-run/additional-budget selection and human input remain pending.
 [Commands, actual startup and remaining boundaries](reviews/2026-11-29-demo-entry-readiness.md).
 
-Goal blocked audit29 November: the same nativeGUI/additional-budget authorization remained
+Earlier goal blocked audit29 November (superseded by the explicit resume below): the same nativeGUI/additional-budget authorization remained
 pending across three consecutive goal turns. Source integration, engineering coverage, public
 startup and both reviews are complete; no further dependent demo action is authorized. The
 existing async card asks for native clicks/screenshots and a new5USDplanningbudget (estimate3USD,
@@ -79,6 +96,29 @@ platform acceptance is inferred, and the cause is not independently established.
 returned401; the connected GitHub GET provided run/jobs, but rejects annotations. Credentials
 were not changed and no retry was requested.
 [Actual CI observation](acceptance/evidence/2026-11-29-main-ci-prestart.json).
+
+## Current real-demo resume and first observed failure
+
+The user's latest direct instruction authorizes opening/clicking the app and useful runs below5USD.
+The old saved NoGUI/shared-total interpretation is superseded, not a continuing blocker.
+[Standing authority update](build-authority.md#native-real-demo-resume-and-lean-authority29-november).
+
+One actual ordinary --live attempt ran on the qualified published App against fresh selected
+D:/cq/j1/w. Native Windows captures are real1442x901. Actual Claude/Bitdeer reported GLM-5.3,
+called list/read/propose/read and received the R1 importer assumption. No file Write or final
+native result arrived; the app reported generation/evidence unconfirmed. Control, recovery,
+human approval and Fixer never ran. Original app41168 closedexit1 via supported AltF4,
+original wait/drains completed; cleanup-warning evidence is preserved. Exact stop classification
+is unreported; the native2minute bound and observed timing support a timeout inference only.
+
+The recorder performs five full growing-prefix ACL/hash validations per admitted event.
+Actual intent-to-receipt publication spans increase from tens of milliseconds to over1second.
+All185frames and196intents/receipts remain private; no filtering, invented success or automatic
+retry. Root is implementing a bounded duplicate-validation reduction in isolated
+codex/c-joint-capture-throughput at D:/cq/j1/f, with affected tests and independent reviews.
+Native frames, integrity/permission/recovery guards, deadlines and original joins are retained.
+No repeated full qualification/smoke probes per edit. Private actualcase/captures/failuretrace:
+D:/cq/j1/a. Overall76/91,H15six/eight,D9unscored remain.
 
 ## Earlier checkpoint: private diagnostic37/664 accepted; M13 failed
 

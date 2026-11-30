@@ -1,21 +1,22 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "f00c1b1031c4e5f5f012c94bb3ce56701dec6709bf2e885f559e3b77008849bf",
-  "updatedAt": "2026-11-29T21:46:15.3125204+00:00",
+  "sourceFingerprint": "42ad82f552b72bbbf0cc822536f7ca5700ed8deac63342b86f4a51284ebafe4e",
+  "updatedAt": "2026-11-30T02:19:09.3335311+00:00",
   "timezone": "Europe/Madrid",
   "headline": "Demo first · progress & verification",
   "summary": "Core components and earlier real agent coordination are proven. Our priority is one current-build checkpoint story, with actual human approval and visible provenance. The wheel shows 76/91 milestones; it does not certify full product or native-demo acceptance.",
   "goal": {
-    "status": "blocked",
+    "status": "active",
     "controllerStatus": "blocked",
     "text": "Deliver tracks A-H autonomously; qualify standard-model CLIs, complete the first live story on Claude Code, preserve full reviews and delivery evidence.",
     "rules": "execution-rules.md",
-    "authority": "build-authority.md"
+    "authority": "build-authority.md",
+    "executionNote": "Latest user explicitly resumed actual work and supplied GUI/budget authority; saved controller status is stale and does not revoke that newer instruction."
   },
   "constraints": [
-    "The owner explicitly resumed on 28 November. Use fresh short D paths, the shared package cache and bounded evidence. Retired Cq runners are invalid. Real native/model runs require concrete release after focused gates. No GUI action is released by this C9 package.",
+    "Native Windows only; use short D paths/shared package cache and bounded evidence. Latest user explicitly authorizes app launch/clicks/screenshots and useful runs under5USD. Human composer approval remains user-only; no WSL/Docker restart.",
     "Finish each active delivery phase before starting its dependent phase. Keep one implementation package active with its reviews and integration.",
-    "The 26-Nov native capture initialization failure is historical. Current native App/human acceptance has not been run; this package authorized the requested browser tracker QA only. Human composer approval stays human-only.",
+    "Historical capture failures and original qualification failures are preserved. Current native caption checks pass; complete current live App/human acceptance remains open.",
     "WSL is available for shutdown to free memory. Our Linux jobs are finished; continue on native Windows and do not restart WSL.",
     "Verified increments do not mean a whole track is complete.",
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
@@ -1628,8 +1629,8 @@
         {
           "id": "H15",
           "title": "First real joint harness / shared-mind / native-app acceptance",
-          "status": "blocked",
-          "detail": "6/8 delivery checkpoints. Earlier real CLI coordination and engineering proofs are retained. Current native App actions, physical composer input and full joint J01–J13 acceptance remain open. W01 proved title readability only; the 26-Nov capture failure is historical, not a fresh runtime result. D9 remains unscored.",
+          "status": "active",
+          "detail": "6/8 delivery checkpoints. Recorder af1664e accepted:115 affected passes, both reviews. Window 5325112 accepted:11 unique focused passes, clean build, native max/min/restore/normal and maximized drag/close. Original failed paid attempt preserved; interrupted attempt02 closed before Start, no coding launch. Fresh real retry next; actual human approval and complete workflow remain open. D9 remains unscored.",
           "phase": "release",
           "evidence": [
             "acceptance/index.html",
@@ -1670,6 +1671,16 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-11-30",
+      "title": "Native window controls repaired and verified",
+      "detail": "Recorder af1664e accepted:115 affected passes, both reviews. Window 5325112 accepted:11 unique focused passes, clean build, native max/min/restore/normal and maximized drag/close. Original failed paid attempt preserved; interrupted attempt02 closed before Start, no coding launch. Fresh real retry next; actual human approval and complete workflow remain open."
+    },
+    {
+      "date": "2026-11-29",
+      "title": "Real native demo ran; recording bottleneck reproduced",
+      "detail": "User reaffirmed open/click and useful runsunder5; superseded old gate. App41168/nativeClaude49320 read/proposed/readR1, GLM5.3reported;185nativeframes/196acknowledgedintents, noWrite/result. NativeGUIshowsR1 then generationunconfirmed. Original appclosedexit1/waitanddrainsclosed; cleanupwarningpreserved. Confirmed five full-prefix scans/event, receipt spans26ms→>1s. Isolated recorder fix/tests active."
+    },
     {
       "date": "2026-11-29",
       "title": "Goal blocked awaiting existing native-demo decision",
@@ -6175,6 +6186,10 @@
   "activeWork": {
     "links": [
       {
+        "label": "Native window repair",
+        "href": "reviews/2026-11-30-native-window-controls.md"
+      },
+      {
         "label": "Demo entry readiness",
         "href": "reviews/2026-11-29-demo-entry-readiness.md"
       },
@@ -6215,8 +6230,8 @@
       },
       {
         "title": "Complete current native App / human workflow",
-        "status": "blocked",
-        "detail": "Ready runtime and separate clean zero-rule/store workspace. Await existing approval card: native demo clicks/screenshots plus NEW5USDplanningbudget, estimated3USD/noautomaticretry. Current goal forbids GUI and prior allowance has0.31USD left. Actual human composer input and all13functional/sixvisual criteria remain unverified.",
+        "status": "active",
+        "detail": "Recorder af1664e accepted:115 affected passes, both reviews. Window 5325112 accepted:11 unique focused passes, clean build, native max/min/restore/normal and maximized drag/close. Original failed paid attempt preserved; interrupted attempt02 closed before Start, no coding launch. Fresh real retry next; actual human approval and complete workflow remain open.",
         "id": "joint"
       },
       {
@@ -6245,12 +6260,12 @@
     ],
     "countLabel": "Demo path checkpoints",
     "scope": "Demo first",
-    "summary": "Engineering ready on mainf06a6ed:3657/0/0 and complete packaging coverage accepted, publicstartup0model/GUI verified. Goal blocked awaiting existing native-demo permission and new5USDplanningbudget decision (estimate3USD).76/91,H15six/eight,D9unscored remain."
+    "summary": "Recorder af1664e accepted:115 affected passes, both reviews. Window 5325112 accepted:11 unique focused passes, clean build, native max/min/restore/normal and maximized drag/close. Original failed paid attempt preserved; interrupted attempt02 closed before Start, no coding launch. Fresh real retry next; actual human approval and complete workflow remain open. Overall76/91; H15six/eight; D9unscored."
   },
   "overview": {
     "priority": {
       "title": "Demo first: show one correction changing real work",
-      "summary": "The core and earlier real CLI coordination are proven. The complete current native-app rehearsal is not accepted yet. Finish the current wiring fixes, show the recorded story, then run one current live use case with actual human approval.",
+      "summary": "Wiring repairs and native window controls are accepted within their component scope. Resume one real Claude/Bitdeer correction loop; human approval and full current native demo remain unaccepted.",
       "cutLine": "Broader capture, general attachment, latency metrics, Unicode breadth and extra polish wait behind the first usable demo. Permission, recovery, newer-edit and truthful-evidence protections remain required.",
       "next": [
         {
@@ -6283,8 +6298,8 @@
         },
         {
           "title": "One current live native-app use case",
-          "status": "blocked",
-          "detail": "Selected Claude BYOK route: failing importer, independent control, actual composer sentence, task-only fresh fixer and passing-check provenance.",
+          "status": "active",
+          "detail": "Recorder af1664e accepted:115 affected passes, both reviews. Window 5325112 accepted:11 unique focused passes, clean build, native max/min/restore/normal and maximized drag/close. Original failed paid attempt preserved; interrupted attempt02 closed before Start, no coding launch. Fresh real retry next; actual human approval and complete workflow remain open.",
           "taskIds": [
             "H15"
           ],
@@ -6836,8 +6851,8 @@
       {
         "id": "joint",
         "title": "Current native joint / human acceptance",
-        "status": "blocked",
-        "detail": "H15six/eight. Public no-model/noUI startup passes, but complete current native/human workflow has0of14actual steps; source engineering prerequisite is satisfied compositionally. Native-run/budget selection and actual human input remain pending; D9unscored.",
+        "status": "active",
+        "detail": "Real current native app opened and captured1442x901, actualClaude/BitdeerGLM5.3 readR1; firstgenerationfailedbeforefileWrite. No real recovery/human approval/fixer/pass/provenance acceptance yet. Focused recording-throughput correction active; no extra model smoke run.",
         "evidence": [
           {
             "label": "Evidence",
@@ -6923,7 +6938,7 @@
       {
         "id": "current",
         "title": "Current live native-App demo",
-        "status": "blocked",
+        "status": "active",
         "detail": "Current component wiring is accepted. Complete the current native rehearsal with actual human input; replay or controlled callbacks cannot close H15.",
         "evidence": [
           {
@@ -6949,9 +6964,9 @@
       {
         "id": "H15",
         "title": "Current live native-App demo",
-        "status": "blocked",
-        "why": "The full current native/human joint use case is not accepted: 6/8 delivery checkpoints. The previous capture-runtime failure is historical, not proof of the current runtime.",
-        "nextAction": "Finish the current wiring checks, verify the keyless recorded story, then rehearse one pinned live Claude use case with actual human composer input.",
+        "status": "active",
+        "why": "Complete current real App/human workflow remains unaccepted; focused recording/window repairs are now accepted.",
+        "nextAction": "Run one fresh real Claude/Bitdeer checkpoint story; stop at the actual human composer step for the user. Preserve original attempts.",
         "owner": "Agent prepares and fixes wiring; you supply the actual composer sentence and usability actions.",
         "proof": "Current native actions and screenshots, real matching harness/ledger receipts, your exact typed sentence, 24/24 passing provenance and confirmed closure; J01–J13 plus visual criteria.",
         "demoImpact": "Blocks claiming a complete current live native demo. Does not block the recorded demo.",

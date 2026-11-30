@@ -17,13 +17,13 @@
     "harness": "Claude Code with Bitdeer/GLM-5.3 BYOK. Bounded native CLI/owned-recording qualification is accepted; this complete current native App/human workflow has not run.",
     "no_mocks": true,
     "synthetic_or_replayed_events_allowed_as_acceptance": false,
-    "native_ui_authorized_by_user": "2026-11-25",
+    "native_ui_authorized_by_user": "2026-11-29 explicit instruction to continue real demo and open/click app",
     "wsl_or_docker_allowed": false,
     "whole_release_acceptance": false,
-    "current_native_run_selected": false
+    "current_native_run_selected": true
   },
   "preconditions": [
-    "Reviewed clean current source must have complete native Windows engineering coverage before joint execution: all solution suites, native helper/qualification checks, kit build, both relocated replays, complete failure suite and final source guards. Current f1de0db coverage is accepted compositionally by both final reviewers: original failed qualification plus successful unchanged same-source/same-kit completion. The original command remains failed on disk capacity; no test or native/human/release requirement is waived.",
+    "Use accepted clean f1de0db full Windows baseline plus the clean reviewed bounded iteration deltas: af1664e recorder115 affected passes and 5325112 window11 distinct affected passes compositionally, both final reviews for each. Do not repeat3657unchanged tests per edit; a new clean integrated/frozen qualification remains required before final integrated/release acceptance. Preserve original failures and exact source/binary bindings.",
     "Observe the actual returned owned native Constellate window. Historical26-Nov capture failure is retained separately; browser tracker success does not prove current native App capture or interaction.",
     "Reuse accepted bounded Claude/Bitdeer GLM-5.3 qualification and current source wiring. Confirm actual requested/reported model and tool receipts in this real case; no extra model smoke probe or Copilot-credit fallback.",
     "Use real product initialization, trusted private session launch and real Relate/Mind host; no direct fabricated ledger writes.",
@@ -50,13 +50,13 @@
       "UI cannot reach the required product action"
     ],
     "raw_evidence": "Keep original runs and private transcripts outside Git; publish only sanitized fixture evidence.",
-    "current_scope": "This document plans the real workflow; it does not launch a GUI or model. Current active goal permits repository work and native Windows qualification and explicitly excludes native GUI/computer use. Human composer input remains user-only.",
+    "current_scope": "The user explicitly resumed the real native demo on29November, reaffirmed permission to open/click the app and useful runs under5USD. This later instruction supplies the GUI exception to the older saved goal and supersedes Root's conservative shared-total budget interpretation. Human composer approval remains user-only.",
     "paid_run": {
-      "remaining_planning_usd": 0.31,
+      "remaining_planning_usd": 5,
       "shared_conservative_estimate_usd": 4.69,
-      "selected": false,
+      "selected": true,
       "actual_charges_independently_reported": false,
-      "requirement": "No paid joint run is selected. Proposed3USD estimate exceeds the0.31USD remaining in the prior planning allowance; selection must respect actual user authorization. Keep old estimates and unknown actual billing intact; do not invent a lower settlement.",
+      "requirement": "Proceed under the user's reaffirmed useful-run authority: estimate below5USD, preserve historical unknown billing, monitor reported usage, no provider-enforced hard cap claimed. Do not stop for repeated routine approval.",
       "joint_run_cost_bound_usd": null,
       "proposed_workflow_estimate_usd": 3.0,
       "estimate_basis": {
@@ -73,7 +73,12 @@
         "arithmetic_usd": 2.62144,
         "scope": "Planning assumption using the prior accepted native-run conservative rate basis; not measured usage or a guarantee. Four original roles, unchanged product deadlines, no automatic retry."
       },
-      "reserved_usd": 0.0
+      "reserved_usd": 3,
+      "legacy_shared_conservative_estimate_usd": 4.69,
+      "legacy_remaining_planning_usd": 0.31,
+      "authorization_basis": "Latest direct user instruction: already approved useful runs under $5, can open app and click wherever, continue real demo and keep lean.",
+      "authorization_limit_usd_exclusive": 5,
+      "authorization_scope": "Each useful run; complete four-role demo estimated3USD, no automatic retries or unnecessary smoke probes"
     }
   },
   "criteria": [
@@ -689,6 +694,27 @@
     "same_source_and_kit_completion_passed": true,
     "both_final_reviews": "accepted",
     "record": "../reviews/2026-11-29-git-app-windows-verification.md",
-    "native_gui_or_human_acceptance": false
+    "native_gui_or_human_acceptance": false,
+    "baseline_scope": "Full f1de0db Windows coverage only, not a full run of the current delta",
+    "iteration_delta": {
+      "source_revision": "af1664e2da62e8bb8b6da9bee28d9e12a943193e",
+      "affected_passed": 115,
+      "failed": 0,
+      "skipped": 0,
+      "both_final_reviews": "FINAL_ACCEPT",
+      "normal_app_build": "0 warnings,0 errors",
+      "current_source_full_qualification": false,
+      "later_clean_integrated_frozen_qualification": "still required",
+      "record": "../reviews/2026-11-29-real-demo-capture-throughput.md",
+      "window_control_delta": {
+        "source_revision": "5325112951b3b004cad880a92cb48a05d38fe526",
+        "affected_unique_passed": 11,
+        "compositional": true,
+        "both_final_reviews": "FINAL_ACCEPT",
+        "native_caption_checks": "max/min/restore/normal drag/maximized drag/close passed; authored replay only",
+        "record": "../reviews/2026-11-30-native-window-controls.md",
+        "live_human_acceptance": false
+      }
+    }
   }
 }

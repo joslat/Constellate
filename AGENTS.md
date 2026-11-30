@@ -47,6 +47,11 @@ Keep docs/progress-data.json and docs/progress.html current after each material 
 execution rule7. The user clarified that computer use was not requested; do not initiate UI
 automation or native UI launches without a later explicit request. Continue repository work/tests.
 
+On29 November the user explicitly resumed the real native demo, reaffirmed permission to
+open/click the app and useful model runs under US$5. This is the later GUI exception; see
+docs/build-authority.md. Do not resurrect the superseded NoGUI/shared-total budget blocker.
+Keep real evidence, affected checks, bounded reviews and human-only composer approval.
+
 ## The loop
 
 Everything else waits until this works on one harness, now Claude Code under the user's

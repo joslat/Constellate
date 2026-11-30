@@ -88,8 +88,9 @@ The user explicitly approved the pending attempt and useful subsequent attempts:
 > attempt approved and al the others - if not too expensive (<5USD) and it makes full sense.
 
 This supplies trusted approval for useful real-harness/model validation without repeated routine
-permission prompts. Root conservatively applies a shared total ceiling of US$5 to the remaining
-paid validation, including retries, until the user changes that limit. Reuse the configured
+permission prompts. Root initially conservatively applied a shared total ceiling of US$5 to
+remaining paid validation. That interpretation is superseded by the explicit resume below:
+the user reaffirmed useful runs under US$5 and native app interaction. Reuse the configured
 Bitdeer/GLM BYOK route; no account/credit fallback. Keep per-attempt source/evidence reviews,
 actual private-manifest inspection, independent model release, truthful outcomes and all security/
 human-composer requirements. Prior closed packets stay closed. Each paid action needs a useful
@@ -98,3 +99,17 @@ question and a bounded cost allocation; no unchanged retry solely to seek green 
 The goal controller is active after the user's explicit resume. Record measured provider cost
 when available, distinguish estimates/reservations, and retain a conservative reservation for
 unknown usage. Do not represent a CLI client estimate as a provider-enforced billing guarantee.
+## Native real-demo resume and lean authority,29 November
+
+The user explicitly instructed:
+
+> Why are we blocked again? I already approved useful runs under $5 and said you can open the app and click wherever you want. Please continue with the real demo and keep it lean.
+
+This later direct instruction authorizes the real native Windows demo, app launch/clicks and
+actual screenshots, superseding the older saved NoGUI restriction for this work. Useful runs
+must have an estimate below US$5; the prepared complete four-role estimate is US$3. Preserve
+historical estimated spend and unknown provider billing, but do not reuse Root's old shared-total
+interpretation to demand another routine approval. No provider-enforced hard billing cap is
+claimed. Capture actual outcomes, fix observed wiring issues, run affected checks and obtain
+bounded independent reviews; do not repeat unchanged qualification/smoke checks per small fix.
+Actual human composer approval remains the user's action. No model or agent approves a rule.
