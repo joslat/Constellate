@@ -225,6 +225,23 @@ public sealed class WindowTests
     [AvaloniaFact]
     public void RenderTheActualWindowAtEachCheckpointMoment()
     {
+        var previousDiagnostics = Environment.GetEnvironmentVariable("CONSTELLATE_UI_DIAGNOSTICS");
+        try
+        {
+            foreach (var mode in new string?[] { null, "1", "minimum" })
+            {
+                Environment.SetEnvironmentVariable("CONSTELLATE_UI_DIAGNOSTICS", mode);
+                var request = App.CreateWindow(new ReplayController(ReplayTests.Story()));
+                try
+                {
+                    Assert.Equal(mode == "minimum" ? request.MinWidth : 1440, request.Width);
+                    Assert.Equal(mode == "minimum" ? request.MinHeight : 900, request.Height);
+                    Assert.Equal(1100, request.MinWidth); Assert.Equal(760, request.MinHeight);
+                }
+                finally { request.Close(); }
+            }
+        }
+        finally { Environment.SetEnvironmentVariable("CONSTELLATE_UI_DIAGNOSTICS", previousDiagnostics); }
         var controller = new ReplayController(ReplayTests.Story());
         var window = App.CreateWindow(controller);
         window.Show();

@@ -33,6 +33,8 @@ public sealed partial class MainWindow
     private Button? _enteredClear;
     private Button? _enteredRetry;
 
+    private bool EnteredBalancesVisible => !_windowClosed && _controller.View != ReplayView.Presence && (_fullDetails || _showAllowance);
+
     private void RenderEnteredResetBalances()
     {
         if (_enteredSection is null)
@@ -45,7 +47,7 @@ public sealed partial class MainWindow
             _enteredSection.Collapsed += (_, _) => _showEnteredBalances = false;
         }
         _enteredBalancesHost.Child = _enteredSection;
-        _enteredBalancesHost.IsVisible = true;
+        _enteredBalancesHost.IsVisible = EnteredBalancesVisible;
         _enteredReports.Children.Clear();
         var body = _enteredReports;
         AllowanceText("Workspace entries · separate from vendor reports and coding-account match.", parent: body);

@@ -106,7 +106,10 @@ public sealed partial class MainWindow
         if (_controller.IsReplay) Detail("Latest task state shown below. History is read-only; return to Live to continue.");
         else if (!_controller.FeedAvailable) Detail("The ledger connection is unavailable. Actions are disabled.");
         if (_workspace.CheckpointHistoryOnly)
-            Detail("Checkpoint history is preserved. This app instance cannot continue the earlier checkpoint run. Use a new workspace to start a new demo.");
+        {
+            Detail("Saved run; generation unavailable; history preserved.");
+            FullDetail("Checkpoint history is preserved. This app instance cannot continue the earlier checkpoint run. Use a new workspace to start a new demo.");
+        }
         var next = _workspace.NextWorkflowAction;
         switch (next)
         {
