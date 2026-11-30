@@ -15,6 +15,36 @@ No build/qualification/model run started. Recheck peak needs plus margin before 
 run; roughly12GiB extra scratch plus margin is the current full-qualification planning estimate.
 Native/human acceptance and delivery gates remain unchanged.
 
+## Current work: D9 final usability round
+
+Current candidate `f70d927` is committed/pushed on `codex/d-ux-round2` and integrated
+into the coordinator checkout.61distinct affected cases pass compositionally; both
+engineering reviews accept. Normal Release:0warnings/errors,21.68seconds. Corrected
+native saved-run checks pass for the bounded presentation issues; actual
+Client1100x791/scale1 does not establish1100x760. The app is open for the post-R2
+repeat-user check; no new model/approval run. Final quality ratings, remaining
+specification coverage and actual user outcomes are pending; original failed R1
+results stay unchanged.
+
+Current supported R2 native ratings: clarity lower2/4, story3/4; no aggregate because
+four categories lack both ratings. Tiny small-window chart labels and a legacy
+saved-history continuation instruction remain P2 findings. Both reviewers accepted
+the checkpoint's accuracy; final user results/disposition stay pending at the two-round
+cap. Disposable R2 outputs removed after retention, actual C gain3.36GiB; current app
+and original evidence preserved. See the same assessment for exact measurements.
+
+Actual user review on62f6973did not pass: rule meaning, historical/proposed/latest context,
+comparison meaning and human provenance were hard to understand; view retention was tentative.
+Both independent reviewers rate task usability1/4; story lower2/4. Other evidence is incomplete,
+so no aggregate score exists. See [the assessment](reviews/2026-11-30-d9-assessment.md).
+
+R2is active on `codex/d-ux-round2`: exactly3comprehension issues, plain-language rule/history,
+evidence-bound comparison, and result/words first with details on demand. One timestamp per
+item and human-readable names support that hierarchy. Preserve exact words, actual observations,
+authority, stable editors and read-only protections. This is the last fix batch; score the
+candidate and repeat actual user tasks, with no silent third iteration. Existing85/100,
+floor3/4and all hard gates remain. Overall77/91and H15 8/8are unchanged.
+
 ## Current work: D9 first UI batch verified
 
 Essential/Full detail, compact composer, meaningful role/file labels and finite180ms selection

@@ -10,7 +10,7 @@ const clone=()=>JSON.parse(JSON.stringify(policy));
 let checks=0;const check=(name,run)=>{run();checks++;process.stdout.write('PASS '+name+'\n');};
 const rated=(a=4,b=a)=>{const g=clone();for(const c of g.categories){c.ratings={visualA:a,visualB:b};c.evidence=['capture:controlled'];}return g;};
 const complete=()=>{const g=rated();g.assessmentSourceRevision='a'.repeat(40);g.criticalOpen=0;for(const h of g.hardGates){h.status='verified';h.evidence=['evidence:controlled'];}return g;};
-check('unassessed is null, not zero or passing',()=>{const r=score(clone());assert.equal(r.valid,true);assert.equal(r.score,null);assert.equal(r.assessed,0);assert.equal(r.readyForReview,false);});
+check('unassessed is null, not zero or passing',()=>{const g=clone();for(const c of g.categories)c.ratings={visualA:null,visualB:null};const r=score(g);assert.equal(r.valid,true);assert.equal(r.score,null);assert.equal(r.assessed,0);assert.equal(r.readyForReview,false);});
 check('lower reviewer rating prevents average-based false pass',()=>{const r=score(rated(4,3));assert.equal(r.score,75);assert.equal(r.meetsThreshold,false);});
 check('exact 85 threshold with category floor',()=>{const g=rated(3);for(const c of g.categories.filter(c=>['spec','controls'].includes(c.id)))c.ratings={visualA:4,visualB:4};const r=score(g);assert.equal(r.score,85);assert.equal(r.meetsThreshold,true);assert.equal(r.readyForReview,false);});
 check('95 cannot compensate for category below floor',()=>{const g=rated();g.categories.find(c=>c.id==='access').ratings.visualA=2;const r=score(g);assert.equal(r.score,95);assert.equal(r.meetsThreshold,false);});

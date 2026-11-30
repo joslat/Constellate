@@ -749,3 +749,22 @@ Selection and its provenance may ease briefly for legibility, with reduced motio
 This is selection feedback, not an activity observation. Waiting is still, idle work does not
 pulse, and replay/late events do not animate as new live arrivals. Keep the Night-chart shapes,
 hues and source semantics from the visual language; no new animation framework is required.
+
+### Essential after the actual usability check
+
+The30November user attempt found the interface hard to understand, including rule meaning,
+proposal versus history, the comparison session and the path to human words. Essential should
+explain what happened, what changed, the measured result and the next safe action. The graph
+supports that story; reading IDs or knowing the fixture vocabulary is not a prerequisite.
+
+Use observed roles, file names and plain-language explanatory rule labels. Explanations stay
+separate from exact rule words and never invent a role, goal or historical fact. A comparison
+is explained by its recorded rule/packet/artifact evidence, without assuming absent context.
+Put selected evidence and exact human words ahead of auxiliary budget and history context.
+Keep technical IDs, hashes, repeated audit status and detailed timing on demand in Full detail.
+One useful timestamp per item is primary: for a session, when it started. Preserve the selected
+history clock, explicit history/latest state and essential source, approval and safety cautions.
+
+Controls and nodes should have concise human type/name/use help and existing hover/focus
+feedback. Core labels, meanings and next actions remain visible, accessible without hovering.
+Use existing Night-chart marks and controls; no additional presentation mode or framework.

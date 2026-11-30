@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "b87acba8b56383ec65e1045e6cebb0c2761ebde7ec79ec09a23227c9722729a1",
-  "updatedAt": "2026-11-30T18:26:28.7889705+00:00",
+  "sourceFingerprint": "77099f3a26155f24b67ef5eac487f1fb8c32b8e83170f72bd296dc318ef7b9a5",
+  "updatedAt": "2026-11-30T21:51:49.6057380+00:00",
   "timezone": "Europe/Madrid",
   "headline": "Real demo verified · progress \u0026 verification",
   "summary": "One current real Windows demo is now accepted: actual composer approval, fresh agent correction,23/24 to24/24 and persisted provenance. The wheel shows77/91 delivery milestones. Full UI/usability acceptance and frozen release gates remain open.",
@@ -130,7 +130,7 @@
     "text": "Deliver tracks A-H autonomously; qualify standard-model CLIs, complete the first live story on Claude Code, preserve full reviews and delivery evidence.",
     "rules": "execution-rules.md",
     "authority": "build-authority.md",
-    "executionNote": "The user has resumed current work and supplied GUI/budget authority. The saved goal controller was checked30November and still says blocked; it does not revoke current chat instructions, but the user must resume the existing goal for automatic continuation after this checkpoint."
+    "executionNote": "User explicitly resumed the existing delivery goal30November and requested lean D9 assessment/scoring; current work continues. The saved goal controller remains externally controlled; no replacement goal created."
   },
   "constraints": [
     "Native Windows only; use short D paths/shared package cache and bounded evidence. Latest user explicitly authorizes app launch/clicks/screenshots and useful runs under5USD. Human composer approval remains user-only; no WSL/Docker restart.",
@@ -270,8 +270,8 @@
   ],
   "next": [
     {
-      "title": "Score the native UI/UX baseline",
-      "reason": "First Essential UI batch verified. Finish specification/quality ratings and the actual five-task usability review; keep the existing85/100 threshold and at most one further fix batch.",
+      "title": "Complete the final D9 user retest and scoring",
+      "reason": "Corrected final R2 is source-reviewed and native-checked. Finish the actual five-task retest and independent supported ratings; keep85/100, floor3/4 and the two-batch cap.",
       "task": "D9"
     },
     {
@@ -1095,7 +1095,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "D9 first UI batch verified on62f6973: Essential/Full detail, compact composer, role/file labels and finite180ms selection easing with Less motion.46 distinct affected cases pass compositionally; both source reviews, normal Release0W/E and six bounded native checks pass. Actual H15 remains accepted; fullD9score/specification and five-task user review remain unassessed.1/2fixbatches used; overall77/91.",
+          "detail": "Final R2 f70d927 is committed/pushed;61 distinct affected cases pass compositionally, both engineering reviews and normal Release0W/E pass. Actual native fixes confirmed. Current supported clarity is2/4 and story3/4; other coverage/user results remain unassessed, so no aggregate or D9 pass. Tiny small-window chart labels and a legacy history continuation message remain P2 findings. Actual repeat-user check is open; no source/app changes during it. No third silent polish round;77/91 unchanged.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1103,7 +1103,8 @@
             "acceptance/ui-ux-gate.json",
             "reviews/2026-11-25-ui-ux-gate.md",
             "reviews/2026-11-26-native-ui-rereview.md",
-            "reviews/2026-11-30-native-joint-acceptance.md"
+            "reviews/2026-11-30-native-joint-acceptance.md",
+            "reviews/2026-11-30-d9-assessment.md"
           ],
           "dependsOn": [
             "H15",
@@ -1783,6 +1784,21 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-11-30",
+      "title": "R2 native check found and reproduced a real clock-visibility override",
+      "detail": "Final R2 verification:61distinctaffectedchecks pass compositionally; first7eRelease0W/E. Realnativecheck caught reset-panelclockoverride and duplicatedruletext beforehumanretest; boundedboundaryfixes nowgreen. CorrectedRelease/native/retestpending; R1humanbaseline1/4 stillfailed, noaggregate.1/2batchescomplete; no thirdbatch;77/91unchanged."
+    },
+    {
+      "date": "2026-11-30",
+      "title": "Actual usability baseline failed; final R2 targets understanding",
+      "detail": "Actual user review failed on62f6973: rule/history/control/provenance unclear. Task usability1/4 by both reviewers; story lower2/4; no aggregate until missing evidence is supplied. Final R2 active: plain-language rule/history, evidence-bound comparison, selected result/words first with details on demand.1/2batches complete; no third batch.77/91 unchanged."
+    },
+    {
+      "date": "2026-11-30",
+      "title": "D9 scoring and actual usability review resumed",
+      "detail": "D9 assessment resumed on62f6973. Two independent visual/specification reviews and actual five-task user usability review are in progress. Existing source/native evidence reused; only missing observations targeted. R2 not started and reserved for biggest usability issues.1/2batches used;77/91 unchanged."
+    },
     {
       "date": "2026-11-30",
       "title": "Essential UI first pass verified in the real native app",
@@ -6388,6 +6404,10 @@
   "activeWork": {
     "links": [
       {
+        "label": "D9 assessment and actual user findings",
+        "href": "reviews/2026-11-30-d9-assessment.md"
+      },
+      {
         "label": "Essential UI first pass",
         "href": "reviews/2026-11-30-essential-ui-first-pass.md"
       },
@@ -6444,7 +6464,7 @@
         "href": "acceptance/ui-ux-gate.md"
       }
     ],
-    "title": "Essential UI first pass verified",
+    "title": "Final D9 usability round: make the story understandable",
     "steps": [
       {
         "title": "Close current App wiring",
@@ -6472,9 +6492,9 @@
       },
       {
         "id": "usability",
-        "title": "Assess the UI against its intended use",
+        "title": "Fix the failed comprehension tasks and rescore",
         "status": "active",
-        "detail": "Finish the existing D9 specification matrix and two independent ratings; collect the actual five-task user usability review. No score invented;85/100, floor3/4 and maximum2batches remain."
+        "detail": "Final R2 f70d927 is committed/pushed;61 distinct affected cases pass compositionally, both engineering reviews and normal Release0W/E pass. Actual native fixes confirmed. Current supported clarity is2/4 and story3/4; other coverage/user results remain unassessed, so no aggregate or D9 pass. Tiny small-window chart labels and a legacy history continuation message remain P2 findings. Actual repeat-user check is open; no source/app changes during it. No third silent polish round;77/91 unchanged."
       }
     ],
     "evidence": [
@@ -6500,8 +6520,8 @@
       },
       {
         "label": "Disk capacity snapshot",
-        "value": "C 56.9GiB / D 38.5GiB free",
-        "detail": "This UI run removed3.604GB of inactive rebuildable test outputs; actual C free-space gain3.36GiB. Modules/logs/TRX/renders/native captures, accepted baseline and current Release retained."
+        "value": "C 63.06GiB / D 38.48GiB free",
+        "detail": "Latest R2 cleanup removed3.608GB of inactive isolated test outputs after retaining135 own modules, logs/TRX and unique captures. Measured C gain3.36GiB. Current Release, real store and original failed runs preserved."
       },
       {
         "label": "History-only controls",
@@ -6516,12 +6536,12 @@
     ],
     "countLabel": "Demo path checkpoints",
     "scope": "Demo first",
-    "summary": "D9 first UI batch verified on62f6973: Essential/Full detail, compact composer, role/file labels and finite180ms selection easing with Less motion.46 distinct affected cases pass compositionally; both source reviews, normal Release0W/E and six bounded native checks pass. Actual H15 remains accepted; fullD9score/specification and five-task user review remain unassessed.1/2fixbatches used; overall77/91."
+    "summary": "Final R2 f70d927 is committed/pushed;61 distinct affected cases pass compositionally, both engineering reviews and normal Release0W/E pass. Actual native fixes confirmed. Current supported clarity is2/4 and story3/4; other coverage/user results remain unassessed, so no aggregate or D9 pass. Tiny small-window chart labels and a legacy history continuation message remain P2 findings. Actual repeat-user check is open; no source/app changes during it. No third silent polish round;77/91 unchanged."
   },
   "overview": {
     "priority": {
-      "title": "Assess the clearer real workflow",
-      "summary": "D9 first UI batch verified on62f6973: Essential/Full detail, compact composer, role/file labels and finite180ms selection easing with Less motion.46 distinct affected cases pass compositionally; both source reviews, normal Release0W/E and six bounded native checks pass. Actual H15 remains accepted; fullD9score/specification and five-task user review remain unassessed.1/2fixbatches used; overall77/91.",
+      "title": "Make the default view understandable",
+      "summary": "Final R2 verification:61distinctaffectedchecks pass compositionally; first7eRelease0W/E. Realnativecheck caught reset-panelclockoverride and duplicatedruletext beforehumanretest; boundedboundaryfixes nowgreen. CorrectedRelease/native/retestpending; R1humanbaseline1/4 stillfailed, noaggregate.1/2batchescomplete; no thirdbatch;77/91unchanged.",
       "cutLine": "Broader capture, general attachment, latency metrics, Unicode breadth and extra polish wait behind the first usable demo. Permission, recovery, newer-edit and truthful-evidence protections remain required.",
       "next": [
         {
@@ -7295,7 +7315,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
+  "assessmentSourceRevision": "f70d92763fad161af2bca9e91e05747aba3a69e2",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -7324,7 +7344,10 @@
       "id": "human",
       "title": "Actual user usability review: all five tasks completed without coaching",
       "status": "not_assessed",
-      "evidence": []
+      "evidence": [
+        "reviews/2026-11-30-d9-assessment.md"
+      ],
+      "note": "Current repeat pending; the earlier failed user result remains preserved and is not upgraded"
     },
     {
       "id": "specification",
@@ -7353,7 +7376,14 @@
         "visualA": null,
         "visualB": null
       },
-      "evidence": []
+      "evidence": [
+        "reviews/2026-11-30-d9-assessment.md"
+      ],
+      "ratingStage": "Current R2 actual native subset; human retest pending; incomplete coverage is not a pass",
+      "reasoning": {
+        "visualA": "Core frame and one-harness grammar are observed. Exact minimum, current settings and genuine grouped-run/worktree/second-harness rows remain incomplete or need explicit reviewed applicability decisions.",
+        "visualB": "Applicable native coverage is incomplete: exact1100x760, grouped runs/worktrees/second-harness, Presence/budget/settings and some current Memory states are not closed by this set."
+      }
     },
     {
       "id": "tasks",
@@ -7368,7 +7398,14 @@
         "visualA": null,
         "visualB": null
       },
-      "evidence": []
+      "evidence": [
+        "reviews/2026-11-30-d9-assessment.md"
+      ],
+      "ratingStage": "Current R2 actual native subset; human retest pending; incomplete coverage is not a pass",
+      "reasoning": {
+        "visualA": "Current five-task actual human retest is pending. The failedR1 task rating1/4 is retained historically and is not projected onto changed source or upgraded from screenshots.",
+        "visualB": "Actual R2 five-task user results are pending. R1 remains a failed1of4 usability baseline; code/screenshots do not establish human success."
+      }
     },
     {
       "id": "clarity",
@@ -7380,10 +7417,17 @@
         "Native default and minimum-size captures retain critical content at recorded DPI."
       ],
       "ratings": {
-        "visualA": null,
-        "visualB": null
+        "visualA": 2,
+        "visualB": 3
       },
-      "evidence": []
+      "evidence": [
+        "reviews/2026-11-30-d9-assessment.md"
+      ],
+      "ratingStage": "Current R2 actual native subset; human retest pending; incomplete coverage is not a pass",
+      "reasoning": {
+        "visualA": "Important improvement: readable rule/result/human words first, concise history/status and honest comparison. Important remaining friction: Workspace auto-shrink at the measured1100x791 makes primary role/file/outcome labels very small while the Inspector stays readable; chart reading still depends on selecting/decoding tiny marks. Exact1100x760 is not assessed.",
+        "visualB": "Exact rule words, measured result and human sentence are readable in the first Inspector card. Role/file captions and meaningful actions improve hierarchy. Canvas text is small at the narrow captured size, with larger Inspector/hover evidence available; no polished4 claim."
+      }
     },
     {
       "id": "controls",
@@ -7396,9 +7440,16 @@
       ],
       "ratings": {
         "visualA": null,
-        "visualB": null
+        "visualB": 2
       },
-      "evidence": []
+      "evidence": [
+        "reviews/2026-11-30-d9-assessment.md"
+      ],
+      "ratingStage": "Current R2 actual native subset; human retest pending; incomplete coverage is not a pass",
+      "reasoning": {
+        "visualA": "Native Full/LessMotion focus boundary, detail changes, history/latest and Ctrl2/3/4 selection retention are observed/reported. One Tab boundary is not full core graph/composer/action keyboard coverage; current active submission states are not demonstrated.",
+        "visualB": "Physical detail/history actions and visible Tab focus are positive. The saved-run history instruction still promises return-to-Live continuation despite generation being unavailable; this is important next-action friction, not merely cosmetic."
+      }
     },
     {
       "id": "access",
@@ -7413,7 +7464,14 @@
         "visualA": null,
         "visualB": null
       },
-      "evidence": []
+      "evidence": [
+        "reviews/2026-11-30-d9-assessment.md"
+      ],
+      "ratingStage": "Current R2 actual native subset; human retest pending; incomplete coverage is not a pass",
+      "reasoning": {
+        "visualA": "Text/glyphs/shapes supplement hue; selected toggles and Inspector words are legible, with a visible white native focus outline. Core tasks keyboard traversal, exact minimum and current loading/failed-refresh/unconfirmed-action states remain incomplete. No screen-reader or physicalDPI claim.",
+        "visualB": "One Tab focus transfer and supplementary shape/glyph/text are observed. That does not establish keyboard completion of core tasks, complete focus order or exact minimum-size resilience."
+      }
     },
     {
       "id": "demo",
@@ -7425,10 +7483,17 @@
         "A short rehearsal uses genuine recorded evidence and honest source labels."
       ],
       "ratings": {
-        "visualA": null,
-        "visualB": null
+        "visualA": 3,
+        "visualB": 3
       },
-      "evidence": []
+      "evidence": [
+        "reviews/2026-11-30-d9-assessment.md"
+      ],
+      "ratingStage": "Current R2 actual native subset; human retest pending; incomplete coverage is not a pass",
+      "reasoning": {
+        "visualA": "Current native retained genuine story now explains the importer problem, pending-versus-approved history, comparison rule and direct passing-result-to-human-words path. Source/read-only/causality cautions remain. This is not a scored uncoached human result or polished4/4.",
+        "visualB": "The actual failed23-row versus passing24-row comparison, rule explanation and obvious sentence/result action communicate the real story. This is not a measured short rehearsal, user-comprehension pass or full-release claim."
+      }
     }
   ],
   "rounds": [
@@ -7455,7 +7520,107 @@
       "sourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
       "engineeringReview": "Both independent FINAL_ACCEPT",
       "nativeEvidence": "Six bounded native checks passed; no full D9 score or human usability acceptance",
-      "next": "Complete the specification/quality assessment and actual five-task usability review before choosing any second batch"
+      "next": "Complete the specification/quality assessment and actual five-task usability review before choosing any second batch",
+      "assessmentSnapshot": {
+        "sourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
+        "categories": [
+          {
+            "id": "spec",
+            "ratings": {
+              "visualA": null,
+              "visualB": null
+            },
+            "ratingStage": "Post-R1 actual-user baseline; remaining native/spec evidence incomplete",
+            "reasoning": {
+              "visualA": "Frame and visual grammar are observed, but S01-S14 coverage is incomplete. Missing genuine grouped-run/worktree/second-harness states need retained evidence or an explicit reviewed applicability decision.",
+              "visualB": "Current frame, role/file marks and provenance match the observed core story, but S01 minimum/DPI and several native view/scope rows remain incomplete."
+            }
+          },
+          {
+            "id": "tasks",
+            "ratings": {
+              "visualA": 1,
+              "visualB": 1
+            },
+            "ratingStage": "Post-R1 actual-user baseline; remaining native/spec evidence incomplete",
+            "reasoning": {
+              "visualA": "Actual user did not independently identify the rule/control/provenance; two not passed, two partial, context retention tentative.",
+              "visualB": "Actual five-task check shows major obstacles to independent use; human hard gate failed."
+            }
+          },
+          {
+            "id": "clarity",
+            "ratings": {
+              "visualA": null,
+              "visualB": 2
+            },
+            "ratingStage": "Post-R1 actual-user baseline; remaining native/spec evidence incomplete",
+            "reasoning": {
+              "visualA": "Default physical captures show much clearer role/file captions and legible words, but minimum logical size and DPI are unreported. Initial inspector density still puts the exact sentence below the fold.",
+              "visualB": "Role-first captions and readable detail toggles improve hierarchy. Important friction remains: selected exact words fall below the initial Inspector fold, tiny outcome counts weaken failure-versus-success comparison, and Essential still exposes technical GUID context. Minimum/DPI remains unassessed."
+            }
+          },
+          {
+            "id": "controls",
+            "ratings": {
+              "visualA": null,
+              "visualB": null
+            },
+            "ratingStage": "Post-R1 actual-user baseline; remaining native/spec evidence incomplete",
+            "reasoning": {
+              "visualA": "Mode buttons, disabled history composer, reduced-motion state and nested popup are observed; complete native keyboard order, visible focus, resize and submission states on current source are not established.",
+              "visualB": "Root's retained native record reports physical detail switches and a stable nested popup, and saved images show clear selected choices. Complete keyboard order/focus, resizing and actual user outcomes are not observed. Raised ClickEvent tests do not establish pointer-focus behavior."
+            }
+          },
+          {
+            "id": "access",
+            "ratings": {
+              "visualA": null,
+              "visualB": null
+            },
+            "ratingStage": "Post-R1 actual-user baseline; remaining native/spec evidence incomplete",
+            "reasoning": {
+              "visualA": "Text/glyphs supplement color and selected choices are readable. Native keyboard core-task coverage and resilience/loading/unavailable states remain incomplete; no screen-reader or minimum-size claim.",
+              "visualB": "Shape/glyph/text supplement hue and core text is readable at this captured size. Core keyboard tasks, visible traversal focus and the minimum-size/DPI matrix are missing; no accessibility pass can be inferred from controlled tests."
+            }
+          },
+          {
+            "id": "demo",
+            "ratings": {
+              "visualA": 2,
+              "visualB": 3
+            },
+            "ratingStage": "Post-R1 actual-user baseline; remaining native/spec evidence incomplete",
+            "reasoning": {
+              "visualA": "Actual user understanding is harder than retained story screenshots suggested. Rule, proposal/history and comparison meaning are not clear; use lower2/4.",
+              "visualB": "The real failed artifact, exact human correction, fresh Fixer and passing provenance form a clear inspectable story. Current view still requires scrolling and decoding small counts. A short timed rehearsal and final human understanding are not reported."
+            }
+          }
+        ],
+        "humanGate": {
+          "id": "human",
+          "title": "Actual user usability review: all five tasks completed without coaching",
+          "status": "failed",
+          "evidence": [
+            "reviews/2026-11-30-d9-assessment.md"
+          ]
+        },
+        "aggregateScore": null,
+        "record": "reviews/2026-11-30-d9-assessment.md"
+      }
+    },
+    {
+      "id": "R2",
+      "status": "in_progress",
+      "countsAgainstMaximumFixRounds": true,
+      "scope": "Three user-observed comprehension issues: plain-language rule/history, evidence-bound comparison, result/words first with progressive detail and concise timestamps",
+      "record": "reviews/2026-11-30-d9-assessment.md",
+      "baselineSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
+      "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
+      "sourceRevision": "f70d92763fad161af2bca9e91e05747aba3a69e2",
+      "engineeringReview": "Both independent FINAL_ACCEPT; 61 distinct latest affected cases pass compositionally, not a single 61-green run",
+      "nativeEvidence": "Current actual default and Client1100x791/scale1 captures retained; Essential timer boundary and duplicate-rule corrections verified. Exact1100x760, full core keyboard and specification gaps remain explicit.",
+      "next": "Actual repeat-user retest, independent final scoring and scope disposition; no third silent fix batch"
     }
   ],
   "criticalOpen": null,
@@ -7471,7 +7636,10 @@
     "design": "accepted; all three P2 findings closed",
     "record": "reviews/2026-11-25-ui-ux-gate.md",
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
-  }
+  },
+  "assessmentRecord": "reviews/2026-11-30-d9-assessment.md",
+  "assessmentStatus": "Current R2 native partial ratings; actual repeat-user results and specification/core-keyboard coverage pending. Failed R1 assessment preserved in R1.assessmentSnapshot and the review record.",
+  "candidateSourceRevision": "f70d92763fad161af2bca9e91e05747aba3a69e2"
 }</script>
 <script>
 (() => {

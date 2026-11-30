@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "b87acba8b56383ec65e1045e6cebb0c2761ebde7ec79ec09a23227c9722729a1",
-  "updatedAt": "2026-11-30T18:26:28.7889705+00:00",
+  "sourceFingerprint": "77099f3a26155f24b67ef5eac487f1fb8c32b8e83170f72bd296dc318ef7b9a5",
+  "updatedAt": "2026-11-30T21:51:49.6057380+00:00",
   "timezone": "Europe/Madrid",
   "headline": "Real demo verified · progress & verification",
   "summary": "One current real Windows demo is now accepted: actual composer approval, fresh agent correction,23/24 to24/24 and persisted provenance. The wheel shows77/91 delivery milestones. Full UI/usability acceptance and frozen release gates remain open.",
@@ -11,7 +11,7 @@
     "text": "Deliver tracks A-H autonomously; qualify standard-model CLIs, complete the first live story on Claude Code, preserve full reviews and delivery evidence.",
     "rules": "execution-rules.md",
     "authority": "build-authority.md",
-    "executionNote": "The user has resumed current work and supplied GUI/budget authority. The saved goal controller was checked30November and still says blocked; it does not revoke current chat instructions, but the user must resume the existing goal for automatic continuation after this checkpoint."
+    "executionNote": "User explicitly resumed the existing delivery goal30November and requested lean D9 assessment/scoring; current work continues. The saved goal controller remains externally controlled; no replacement goal created."
   },
   "constraints": [
     "Native Windows only; use short D paths/shared package cache and bounded evidence. Latest user explicitly authorizes app launch/clicks/screenshots and useful runs under5USD. Human composer approval remains user-only; no WSL/Docker restart.",
@@ -151,8 +151,8 @@
   ],
   "next": [
     {
-      "title": "Score the native UI/UX baseline",
-      "reason": "First Essential UI batch verified. Finish specification/quality ratings and the actual five-task usability review; keep the existing85/100 threshold and at most one further fix batch.",
+      "title": "Complete the final D9 user retest and scoring",
+      "reason": "Corrected final R2 is source-reviewed and native-checked. Finish the actual five-task retest and independent supported ratings; keep85/100, floor3/4 and the two-batch cap.",
       "task": "D9"
     },
     {
@@ -976,7 +976,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "D9 first UI batch verified on62f6973: Essential/Full detail, compact composer, role/file labels and finite180ms selection easing with Less motion.46 distinct affected cases pass compositionally; both source reviews, normal Release0W/E and six bounded native checks pass. Actual H15 remains accepted; fullD9score/specification and five-task user review remain unassessed.1/2fixbatches used; overall77/91.",
+          "detail": "Final R2 f70d927 is committed/pushed;61 distinct affected cases pass compositionally, both engineering reviews and normal Release0W/E pass. Actual native fixes confirmed. Current supported clarity is2/4 and story3/4; other coverage/user results remain unassessed, so no aggregate or D9 pass. Tiny small-window chart labels and a legacy history continuation message remain P2 findings. Actual repeat-user check is open; no source/app changes during it. No third silent polish round;77/91 unchanged.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -984,7 +984,8 @@
             "acceptance/ui-ux-gate.json",
             "reviews/2026-11-25-ui-ux-gate.md",
             "reviews/2026-11-26-native-ui-rereview.md",
-            "reviews/2026-11-30-native-joint-acceptance.md"
+            "reviews/2026-11-30-native-joint-acceptance.md",
+            "reviews/2026-11-30-d9-assessment.md"
           ],
           "dependsOn": [
             "H15",
@@ -1664,6 +1665,21 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-11-30",
+      "title": "R2 native check found and reproduced a real clock-visibility override",
+      "detail": "Final R2 verification:61distinctaffectedchecks pass compositionally; first7eRelease0W/E. Realnativecheck caught reset-panelclockoverride and duplicatedruletext beforehumanretest; boundedboundaryfixes nowgreen. CorrectedRelease/native/retestpending; R1humanbaseline1/4 stillfailed, noaggregate.1/2batchescomplete; no thirdbatch;77/91unchanged."
+    },
+    {
+      "date": "2026-11-30",
+      "title": "Actual usability baseline failed; final R2 targets understanding",
+      "detail": "Actual user review failed on62f6973: rule/history/control/provenance unclear. Task usability1/4 by both reviewers; story lower2/4; no aggregate until missing evidence is supplied. Final R2 active: plain-language rule/history, evidence-bound comparison, selected result/words first with details on demand.1/2batches complete; no third batch.77/91 unchanged."
+    },
+    {
+      "date": "2026-11-30",
+      "title": "D9 scoring and actual usability review resumed",
+      "detail": "D9 assessment resumed on62f6973. Two independent visual/specification reviews and actual five-task user usability review are in progress. Existing source/native evidence reused; only missing observations targeted. R2 not started and reserved for biggest usability issues.1/2batches used;77/91 unchanged."
+    },
     {
       "date": "2026-11-30",
       "title": "Essential UI first pass verified in the real native app",
@@ -6269,6 +6285,10 @@
   "activeWork": {
     "links": [
       {
+        "label": "D9 assessment and actual user findings",
+        "href": "reviews/2026-11-30-d9-assessment.md"
+      },
+      {
         "label": "Essential UI first pass",
         "href": "reviews/2026-11-30-essential-ui-first-pass.md"
       },
@@ -6325,7 +6345,7 @@
         "href": "acceptance/ui-ux-gate.md"
       }
     ],
-    "title": "Essential UI first pass verified",
+    "title": "Final D9 usability round: make the story understandable",
     "steps": [
       {
         "title": "Close current App wiring",
@@ -6353,9 +6373,9 @@
       },
       {
         "id": "usability",
-        "title": "Assess the UI against its intended use",
+        "title": "Fix the failed comprehension tasks and rescore",
         "status": "active",
-        "detail": "Finish the existing D9 specification matrix and two independent ratings; collect the actual five-task user usability review. No score invented;85/100, floor3/4 and maximum2batches remain."
+        "detail": "Final R2 f70d927 is committed/pushed;61 distinct affected cases pass compositionally, both engineering reviews and normal Release0W/E pass. Actual native fixes confirmed. Current supported clarity is2/4 and story3/4; other coverage/user results remain unassessed, so no aggregate or D9 pass. Tiny small-window chart labels and a legacy history continuation message remain P2 findings. Actual repeat-user check is open; no source/app changes during it. No third silent polish round;77/91 unchanged."
       }
     ],
     "evidence": [
@@ -6381,8 +6401,8 @@
       },
       {
         "label": "Disk capacity snapshot",
-        "value": "C 56.9GiB / D 38.5GiB free",
-        "detail": "This UI run removed3.604GB of inactive rebuildable test outputs; actual C free-space gain3.36GiB. Modules/logs/TRX/renders/native captures, accepted baseline and current Release retained."
+        "value": "C 63.06GiB / D 38.48GiB free",
+        "detail": "Latest R2 cleanup removed3.608GB of inactive isolated test outputs after retaining135 own modules, logs/TRX and unique captures. Measured C gain3.36GiB. Current Release, real store and original failed runs preserved."
       },
       {
         "label": "History-only controls",
@@ -6397,12 +6417,12 @@
     ],
     "countLabel": "Demo path checkpoints",
     "scope": "Demo first",
-    "summary": "D9 first UI batch verified on62f6973: Essential/Full detail, compact composer, role/file labels and finite180ms selection easing with Less motion.46 distinct affected cases pass compositionally; both source reviews, normal Release0W/E and six bounded native checks pass. Actual H15 remains accepted; fullD9score/specification and five-task user review remain unassessed.1/2fixbatches used; overall77/91."
+    "summary": "Final R2 f70d927 is committed/pushed;61 distinct affected cases pass compositionally, both engineering reviews and normal Release0W/E pass. Actual native fixes confirmed. Current supported clarity is2/4 and story3/4; other coverage/user results remain unassessed, so no aggregate or D9 pass. Tiny small-window chart labels and a legacy history continuation message remain P2 findings. Actual repeat-user check is open; no source/app changes during it. No third silent polish round;77/91 unchanged."
   },
   "overview": {
     "priority": {
-      "title": "Assess the clearer real workflow",
-      "summary": "D9 first UI batch verified on62f6973: Essential/Full detail, compact composer, role/file labels and finite180ms selection easing with Less motion.46 distinct affected cases pass compositionally; both source reviews, normal Release0W/E and six bounded native checks pass. Actual H15 remains accepted; fullD9score/specification and five-task user review remain unassessed.1/2fixbatches used; overall77/91.",
+      "title": "Make the default view understandable",
+      "summary": "Final R2 verification:61distinctaffectedchecks pass compositionally; first7eRelease0W/E. Realnativecheck caught reset-panelclockoverride and duplicatedruletext beforehumanretest; boundedboundaryfixes nowgreen. CorrectedRelease/native/retestpending; R1humanbaseline1/4 stillfailed, noaggregate.1/2batchescomplete; no thirdbatch;77/91unchanged.",
       "cutLine": "Broader capture, general attachment, latency metrics, Unicode breadth and extra polish wait behind the first usable demo. Permission, recovery, newer-edit and truthful-evidence protections remain required.",
       "next": [
         {
