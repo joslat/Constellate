@@ -7,6 +7,7 @@ using Avalonia.Controls.Chrome;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Input.Raw;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -18,6 +19,57 @@ namespace Constellate.App.Tests;
 // Controlled headless engineering checks. Native Win32 move/resize/caption acceptance is separate.
 public sealed class WindowChromeTests
 {
+    [AvaloniaTheory]
+    [InlineData(WindowState.Normal)]
+    [InlineData(WindowState.Maximized)]
+    public void StandardCaptionCannotEnterUnrecoverableFullscreen(WindowState state)
+    {
+        var window = App.CreateWindow(new ReplayController(ReplayTests.Story()));
+        window.Show();
+        try
+        {
+            window.WindowState = state;
+            var decorations = InstallRealManagedDecorations(window);
+            var overlay = Assert.IsAssignableFrom<Control>(decorations.Content!.Overlay);
+            var fullscreen = Assert.Single(overlay.GetVisualDescendants().OfType<Button>(),
+                control => control.Name == "PART_FullScreenButton");
+            Assert.False(fullscreen.IsEffectivelyVisible);
+            foreach (var name in new[] { "PART_MinimizeButton", "PART_MaximizeButton", "PART_CloseButton" })
+            {
+                var button = Assert.Single(overlay.GetVisualDescendants().OfType<Button>(),
+                    control => control.Name == name);
+                Assert.True(button.IsEffectivelyVisible);
+                Assert.True(button.IsEnabled);
+                AssertScopeFits(window);
+            }
+        }
+        finally { window.Close(); Settle(); }
+    }
+
+    [AvaloniaFact]
+    public void EscapeRestoresFullscreenWindowWithoutChangingTheStoryOrDraft()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            var input = Named<TextBox>(window, "ComposerInput");
+            input.Text = "Unsent draft remains unchanged";
+            var sequence = controller.Scene.Seq;
+            var events = controller.Document.Events.Count;
+            window.WindowState = WindowState.FullScreen;
+            Settle();
+            window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.None, null);
+            Settle();
+            Assert.Equal(WindowState.Normal, window.WindowState);
+            Assert.Equal(sequence, controller.Scene.Seq);
+            Assert.Equal(events, controller.Document.Events.Count);
+            Assert.Equal("Unsent draft remains unchanged", input.Text);
+        }
+        finally { window.Close(); Settle(); }
+    }
+
     [AvaloniaTheory]
     [InlineData(1100d, false)]
     [InlineData(1100d, true)]

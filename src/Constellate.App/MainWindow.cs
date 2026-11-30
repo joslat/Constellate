@@ -79,8 +79,8 @@ public sealed partial class MainWindow : Window
             if (_controller.View == ReplayView.Presence) _presenceHarness = _allowanceSource;
             _showAllowance = !_showAllowance; Refresh(this, EventArgs.Empty);
         };
-        // Pinned Fluent 12.1.6 can show four 45-DIP caption buttons, three 2-DIP gaps and frame clearance.
-        const double captionReservation = 4 * 45 + 3 * 2 + 4;
+        // Reserve the three standard 45-DIP caption buttons, two 2-DIP gaps and frame clearance.
+        const double captionReservation = 3 * 45 + 2 * 2 + 4;
         _mode.Margin = new Thickness(10,0,captionReservation,0); Grid.SetColumn(_mode, 3); scope.Children.Add(_mode);
         var scopeSurface = Surface(scope, Night.Panel, new Thickness(0,0,0,1));
         WindowDecorationProperties.SetElementRole(scopeSurface, WindowDecorationsElementRole.TitleBar);
@@ -178,6 +178,12 @@ public sealed partial class MainWindow : Window
         };
         KeyDown += (_, e) =>
         {
+            if (e.Key == Key.Escape && WindowState == WindowState.FullScreen)
+            {
+                WindowState = WindowState.Normal;
+                e.Handled = true;
+                return;
+            }
             if (_input.IsKeyboardFocusWithin) return;
             if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
             {
