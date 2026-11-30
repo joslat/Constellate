@@ -143,7 +143,7 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
     private Call Start(string id, string name, JsonElement input, long ordinal)
     {
         SceneEventValidation.Identifier(id);
-        if (calls.ContainsKey(id) || calls.Count >= 32 || calls.Values.Any(call => call.Name == name && !call.Returned)) throw Invalid();
+        if (calls.ContainsKey(id) || calls.Count >= 32 || name != "Read" && calls.Values.Any(call => call.Name == name && !call.Returned)) throw Invalid();
         CliJson.RejectDuplicates(input);
         var call = new Call(id, name, input.Clone(), ordinal);
         if (name == "EndConversation") { if (calls.Values.Any(value => value.Name == name)) throw Invalid(); }
