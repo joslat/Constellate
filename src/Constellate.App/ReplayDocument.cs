@@ -46,6 +46,15 @@ public sealed class ReplayDocument
         return new ReplayDocument(records.ToArray(), origin);
     }
 
+    internal bool HasSameConnectedSnapshot(ReplayDocument other)
+    {
+        if (Origin != ReplayOrigin.ConnectedLedger || other.Origin != Origin || Workspace != other.Workspace || Records.Count != other.Records.Count) return false;
+        for (var i = 0; i < Records.Count; i++)
+            if (Records[i].Receipt != other.Records[i].Receipt || Records[i].Metadata != other.Records[i].Metadata ||
+                SceneEventJson.Serialize(Records[i].Event) != SceneEventJson.Serialize(other.Records[i].Event)) return false;
+        return JsonSerializer.Serialize(sharedMind) == JsonSerializer.Serialize(other.sharedMind);
+    }
+
     internal static ReplayDocument Connected(string workspace, RecordedEvent[] records, SharedMindState? mind = null) =>
         new(records, ReplayOrigin.ConnectedLedger, workspace) { sharedMind = mind is null ? null : CopyMind(mind) };
 

@@ -164,6 +164,8 @@ public sealed class LiveWorkflowTests
         {
             Assert.True(await owner.RefreshAsync(TestContext.Current.CancellationToken)); Settle();
             Assert.Empty(coding.Generation.Executions);
+            Assert.False(owner.CheckpointHistoryOnly);
+            Assert.Equal(4, owner.Controller.Document.Records.Count(record => record.Event.Kind == SceneKind.SessionStarted));
             Assert.Equal(BaselineGenerationState.NotStarted, owner.BaselineStatus.State);
             Assert.Contains("Checkpoint Lab", window.Title, StringComparison.Ordinal);
             Assert.Contains(Labels(window), label => label.StartsWith("Current configured context", StringComparison.Ordinal) || label.Contains("\nCurrent configured context", StringComparison.Ordinal));

@@ -172,6 +172,7 @@ public sealed class ReplayController
 
     internal void Receive(ReplayDocument document)
     {
+        if (FeedAvailable && Document.HasSameConnectedSnapshot(document)) return;
         Document = document;
         Scene = FollowingLive ? document.LiveAtFence() : document.At(Scene.Seq);
         FeedAvailable = true;
@@ -181,6 +182,7 @@ public sealed class ReplayController
 
     internal void FeedUnavailable(string reason)
     {
+        if (!FeedAvailable && FeedError == reason) return;
         FeedAvailable = false;
         FeedError = reason;
         Changed?.Invoke(this, EventArgs.Empty);

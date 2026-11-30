@@ -19,7 +19,13 @@ public sealed partial class MainWindow : Window
     private readonly Grid _stage;
     private readonly StackPanel _footer;
     private readonly Dictionary<ReplayView, Button> _views = [];
-    private readonly StackPanel _details = new() { Spacing = 14, Margin = new Thickness(20) };
+    private readonly StackPanel _details = new() { Spacing = 14 };
+    private readonly StackPanel _detailsRoot = new() { Spacing = 14, Margin = new Thickness(20) };
+    private readonly Border _recordedDetailsHost = new() { IsVisible = false };
+    private readonly Border _allowanceHost = new() { IsVisible = false };
+    private readonly Border _enteredBalancesHost = new() { IsVisible = false };
+    private RecordedReplayContext? _recordedDetailsContext;
+    private bool _detailsPresenceOrder;
     private readonly TextBlock _heading = new() { FontSize = 20, FontWeight = FontWeight.SemiBold };
     private readonly TextBlock _viewLabel = new() { FontSize = 11, Foreground = Night.Muted };
     private readonly TextBlock _subtitle = new() { Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
@@ -151,7 +157,7 @@ public sealed partial class MainWindow : Window
             button.Name = tab + "Tab"; button.Classes.Add("quiet"); _tabs[tab] = button; tabs.Children.Add(button);
         }
         side.Children.Add(Surface(tabs, Night.Panel, new Thickness(0,0,0,1)));
-        var scroll = new ScrollViewer { Content = _details, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        var scroll = new ScrollViewer { Content = _detailsRoot, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         Grid.SetRow(scroll, 1); side.Children.Add(scroll);
         var composer = new StackPanel { Margin = new Thickness(16,10), Spacing = 8 };
         composer.Children.Add(_composerTitle);
@@ -313,21 +319,41 @@ public sealed partial class MainWindow : Window
     private void RenderDetails()
     {
         _details.Children.Clear();
-        if (_controller.Document.RecordingContext is { } recording)
+        var presence = _controller.View == ReplayView.Presence;
+        if (_detailsRoot.Children.Count == 0 || presence != _detailsPresenceOrder)
         {
-            var declared = new StackPanel { Spacing = 6 };
-            declared.Children.Add(Label("Declared recording context · not runtime attestation", 11, Night.Muted));
-            declared.Children.Add(new TextBlock { Text = recording.WorkspaceName + " · " + string.Join("; ", recording.Tasks.Select(task => task.Id + ": " + task.Goal)),
-                TextWrapping = TextWrapping.Wrap, Foreground = Night.Secondary });
-            declared.Children.Add(new TextBlock { Text = "Source " + recording.Source.Commit + "\nLaunch " + recording.Source.LaunchCommit + "\n" +
-                string.Join(" · ", recording.Source.Versions.Select(version => version.Key + ": " + version.Value)), TextWrapping = TextWrapping.Wrap, Foreground = Night.Muted, FontSize = 10 });
-            foreach (var limitation in recording.Source.Limitations) declared.Children.Add(new TextBlock { Text = limitation, TextWrapping = TextWrapping.Wrap, Foreground = Night.Muted, FontSize = 10 });
-            _details.Children.Add(new Expander { Name = "RecordedSourceContext", Header = "Recording source and limits", Content = declared });
+            _detailsPresenceOrder = presence;
+            _detailsRoot.Children.Clear(); // Explicit navigation only, never a background refresh.
+            _detailsRoot.Children.Add(_recordedDetailsHost);
+            if (presence) _detailsRoot.Children.Add(_details);
+            _detailsRoot.Children.Add(_allowanceHost);
+            _detailsRoot.Children.Add(_enteredBalancesHost);
+            if (!presence) _detailsRoot.Children.Add(_details);
+        }
+        if (presence && _presenceHarness is null) { _allowanceHost.Child = null; _allowanceHost.IsVisible = false; _allowanceSourcePicker = null; }
+        if (!ReferenceEquals(_recordedDetailsContext, _controller.Document.RecordingContext))
+        {
+            _recordedDetailsContext = _controller.Document.RecordingContext;
+            _recordedDetailsHost.Child = null;
+            _recordedDetailsHost.IsVisible = _recordedDetailsContext is not null;
+            if (_recordedDetailsContext is { } recording)
+            {
+                var declared = new StackPanel { Spacing = 6 };
+                declared.Children.Add(Label("Declared recording context · not runtime attestation", 11, Night.Muted));
+                declared.Children.Add(new TextBlock { Text = recording.WorkspaceName + " · " + string.Join("; ", recording.Tasks.Select(task => task.Id + ": " + task.Goal)),
+                    TextWrapping = TextWrapping.Wrap, Foreground = Night.Secondary });
+                declared.Children.Add(new TextBlock { Text = "Source " + recording.Source.Commit + "\nLaunch " + recording.Source.LaunchCommit + "\n" +
+                    string.Join(" · ", recording.Source.Versions.Select(version => version.Key + ": " + version.Value)), TextWrapping = TextWrapping.Wrap, Foreground = Night.Muted, FontSize = 10 });
+                foreach (var limitation in recording.Source.Limitations) declared.Children.Add(new TextBlock { Text = limitation, TextWrapping = TextWrapping.Wrap, Foreground = Night.Muted, FontSize = 10 });
+                _recordedDetailsHost.Child = new Expander { Name = "RecordedSourceContext", Header = "Recording source and limits", Content = declared };
+            }
         }
         RenderHandover();
         if (_controller.View == ReplayView.Presence)
         {
-            ++_enteredEditorGeneration; // Detached entry controls cannot replace the retained workspace draft.
+            SuspendEnteredResetEditor();
+            _enteredBalancesHost.Child = null;
+            _enteredBalancesHost.IsVisible = false;
             RenderPresenceDetails(DateTimeOffset.UtcNow); return;
         }
         RenderAllowance(DateTimeOffset.UtcNow);

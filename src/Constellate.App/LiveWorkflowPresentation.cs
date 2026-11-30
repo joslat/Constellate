@@ -8,6 +8,20 @@ public sealed partial class LiveWorkspaceSession
     internal string ConfiguredWorkspaceName => workspaceBootstrap.Name;
     internal string ConfiguredTaskGoal => workspaceBootstrap.Tasks.Single(task => task.Id == TaskId).Goal;
 
+    // Persisted rule heads do not restore the previous owner's verified workflow tasks or source callbacks.
+    internal bool CheckpointHistoryOnly
+    {
+        get
+        {
+            lock (sync)
+            {
+                var heads = ledger?.Controller.Document.LiveAtFence().Heads;
+                return baselineTask is null && heads is not null &&
+                    (heads.ContainsKey("import.checkpoint") || heads.ContainsKey("summary.format"));
+            }
+        }
+    }
+
     // Presentation hints only. The fixed methods still reconcile fresh canonical evidence before doing work.
     internal LiveWorkflowAction NextWorkflowAction
     {
@@ -27,7 +41,7 @@ public sealed partial class LiveWorkspaceSession
                 if (baselineCheckTask is not null) return baselineCheckTask.IsCompleted && CanProposeBaseline ? LiveWorkflowAction.Propose : LiveWorkflowAction.None;
                 if (baselineTask is not null) return baselineTask.IsCompleted && baselineStatus.State == BaselineGenerationState.AwaitingSourceInspection
                     ? LiveWorkflowAction.InspectBaseline : LiveWorkflowAction.None;
-                return LiveWorkflowAction.Start;
+                return CheckpointHistoryOnly ? LiveWorkflowAction.None : LiveWorkflowAction.Start;
             }
         }
     }
