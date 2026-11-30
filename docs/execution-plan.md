@@ -17,6 +17,27 @@ Native/human acceptance and delivery gates remain unchanged.
 
 ## Current work: D9 final usability round
 
+Current source `d12359c` is committed/pushed: story-first whole-UI hierarchy (`d45de60`)
+and the native-observed narrow Memory correction.56core affected cases and6overlapping
+Memory followup cases pass compositionally; both independent reviews accept each scope.
+Core Release0W/E20.63s and4actual saved-run native states confirmed the new summary,
+result→words and Timeline/Memory context retention. The open installation remains d45.
+
+Physical computer control is paused at the user's request while they use the PC. No new
+clicks/keys/captures/restart/Release overwrite until explicit release. Memory source/test
+patch is ready; native recheck and original58016/exec48759closure/drains remain pending.
+No new model or human approval ran.3.36GiB of inactive test outputs reclaimed after evidence
+retention. [Current results, causes and continuation state](reviews/2026-11-30-d9-story-first.md).
+Earlier assessment paragraphs below retain their own source/cutoff and are not new acceptance.
+
+The user clarified that timestamps were only an example: simplify the whole UI around
+what happened, what changed and what to do next. The pending f70 retest is superseded
+without inferred outcomes. Both reviewers accepted a bounded hierarchy amendment within
+still-open R2: story first in Essential, visible navigation labels and connections/audit
+on demand; preserve observed facts, guarded human actions and saved-run read-only state.
+Implementation is active in the existing App worktree. [Scope and constraints](reviews/2026-11-30-d9-story-first.md).
+Prior failed assessments remain, no new score/third automatic cycle or milestone count.
+
 Current candidate `f70d927` is committed/pushed on `codex/d-ux-round2` and integrated
 into the coordinator checkout.61distinct affected cases pass compositionally; both
 engineering reviews accept. Normal Release:0warnings/errors,21.68seconds. Corrected

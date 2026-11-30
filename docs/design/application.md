@@ -768,3 +768,16 @@ history clock, explicit history/latest state and essential source, approval and 
 Controls and nodes should have concise human type/name/use help and existing hover/focus
 feedback. Core labels, meanings and next actions remain visible, accessible without hovering.
 Use existing Night-chart marks and controls; no additional presentation mode or framework.
+
+### Essential: understand the work first
+
+The user's30November clarification makes the default reading order explicit: what happened,
+what changed and what needs attention next. Essential Workspace leads with those three
+answers in plain language, drawn from the selected task's actual observations. The exact
+instruction and its basis remain readable. A saved run offers inspection, never resumption.
+The relationship graph and audit are available through an obvious Show connections action
+and Full detail; their selection, history clock and provenance semantics stay shared.
+Navigation has visible text labels, and other views explain their purpose and selected scope.
+Surface one relevant next action rather than a list of technical status lines. Keep actual
+errors, pending human authority and source/history limitations when relevant; place repeated
+optional telemetry and audit data on demand. Missing/ambiguous facts stay not reported.

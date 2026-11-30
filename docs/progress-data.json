@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "77099f3a26155f24b67ef5eac487f1fb8c32b8e83170f72bd296dc318ef7b9a5",
-  "updatedAt": "2026-11-30T21:51:49.6057380+00:00",
+  "sourceFingerprint": "efe1abd927d75b531ae0afe626c9279bcd95ba5af329b901c1f92bb43734a566",
+  "updatedAt": "2026-11-30T23:29:29.5103799+00:00",
   "timezone": "Europe/Madrid",
   "headline": "Real demo verified · progress & verification",
   "summary": "One current real Windows demo is now accepted: actual composer approval, fresh agent correction,23/24 to24/24 and persisted provenance. The wheel shows77/91 delivery milestones. Full UI/usability acceptance and frozen release gates remain open.",
@@ -151,8 +151,8 @@
   ],
   "next": [
     {
-      "title": "Complete the final D9 user retest and scoring",
-      "reason": "Corrected final R2 is source-reviewed and native-checked. Finish the actual five-task retest and independent supported ratings; keep85/100, floor3/4 and the two-batch cap.",
+      "title": "Finish native checks when PC control is available",
+      "reason": "Source/tests/reviews are backed up. Preserve current app; await explicit user release before restart, then inspect Memory/disclosure/history and complete the actual usability/specification gate.",
       "task": "D9"
     },
     {
@@ -976,7 +976,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "Final R2 f70d927 is committed/pushed;61 distinct affected cases pass compositionally, both engineering reviews and normal Release0W/E pass. Actual native fixes confirmed. Current supported clarity is2/4 and story3/4; other coverage/user results remain unassessed, so no aggregate or D9 pass. Tiny small-window chart labels and a legacy history continuation message remain P2 findings. Actual repeat-user check is open; no source/app changes during it. No third silent polish round;77/91 unchanged.",
+          "detail": "Story-first UI committed/pushed d45de60: three readable answers, one next action, labelled navigation and connections/audit on demand.56affected cases compositional,both reviews,Release0W/E;4actual native saved-run states confirmed. Native narrowMemory defect corrected/tested/reviewed d12359c (6overlapping cases), not yet installed. User is using PC: control/restart/capture hold until explicit release; current app58016 remains d45. No new quality score/model/user approval;77/91 unchanged.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -985,7 +985,8 @@
             "reviews/2026-11-25-ui-ux-gate.md",
             "reviews/2026-11-26-native-ui-rereview.md",
             "reviews/2026-11-30-native-joint-acceptance.md",
-            "reviews/2026-11-30-d9-assessment.md"
+            "reviews/2026-11-30-d9-assessment.md",
+            "reviews/2026-11-30-d9-story-first.md"
           ],
           "dependsOn": [
             "H15",
@@ -6285,6 +6286,10 @@
   "activeWork": {
     "links": [
       {
+        "label": "Simpler UI, native findings and computer-control hold",
+        "href": "reviews/2026-11-30-d9-story-first.md"
+      },
+      {
         "label": "D9 assessment and actual user findings",
         "href": "reviews/2026-11-30-d9-assessment.md"
       },
@@ -6345,7 +6350,7 @@
         "href": "acceptance/ui-ux-gate.md"
       }
     ],
-    "title": "Final D9 usability round: make the story understandable",
+    "title": "Simpler UI implemented; native followup waits for PC availability",
     "steps": [
       {
         "title": "Close current App wiring",
@@ -6373,9 +6378,9 @@
       },
       {
         "id": "usability",
-        "title": "Fix the failed comprehension tasks and rescore",
+        "title": "Verify the simpler whole-UI flow",
         "status": "active",
-        "detail": "Final R2 f70d927 is committed/pushed;61 distinct affected cases pass compositionally, both engineering reviews and normal Release0W/E pass. Actual native fixes confirmed. Current supported clarity is2/4 and story3/4; other coverage/user results remain unassessed, so no aggregate or D9 pass. Tiny small-window chart labels and a legacy history continuation message remain P2 findings. Actual repeat-user check is open; no source/app changes during it. No third silent polish round;77/91 unchanged."
+        "detail": "Story-first UI committed/pushed d45de60: three readable answers, one next action, labelled navigation and connections/audit on demand.56affected cases compositional,both reviews,Release0W/E;4actual native saved-run states confirmed. Native narrowMemory defect corrected/tested/reviewed d12359c (6overlapping cases), not yet installed. User is using PC: control/restart/capture hold until explicit release; current app58016 remains d45. No new quality score/model/user approval;77/91 unchanged."
       }
     ],
     "evidence": [
@@ -6401,8 +6406,8 @@
       },
       {
         "label": "Disk capacity snapshot",
-        "value": "C 63.06GiB / D 38.48GiB free",
-        "detail": "Latest R2 cleanup removed3.608GB of inactive isolated test outputs after retaining135 own modules, logs/TRX and unique captures. Measured C gain3.36GiB. Current Release, real store and original failed runs preserved."
+        "value": "C 64.21GiB / D 38.48GiB free",
+        "detail": "Latest story/Memory test outputs retired after module/render/report retention. Measured C gain3.36GiB; running installation, active TEMP and original failures preserved."
       },
       {
         "label": "History-only controls",
@@ -6417,7 +6422,7 @@
     ],
     "countLabel": "Demo path checkpoints",
     "scope": "Demo first",
-    "summary": "Final R2 f70d927 is committed/pushed;61 distinct affected cases pass compositionally, both engineering reviews and normal Release0W/E pass. Actual native fixes confirmed. Current supported clarity is2/4 and story3/4; other coverage/user results remain unassessed, so no aggregate or D9 pass. Tiny small-window chart labels and a legacy history continuation message remain P2 findings. Actual repeat-user check is open; no source/app changes during it. No third silent polish round;77/91 unchanged."
+    "summary": "Story-first UI committed/pushed d45de60: three readable answers, one next action, labelled navigation and connections/audit on demand.56affected cases compositional,both reviews,Release0W/E;4actual native saved-run states confirmed. Native narrowMemory defect corrected/tested/reviewed d12359c (6overlapping cases), not yet installed. User is using PC: control/restart/capture hold until explicit release; current app58016 remains d45. No new quality score/model/user approval;77/91 unchanged."
   },
   "overview": {
     "priority": {

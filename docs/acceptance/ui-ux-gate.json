@@ -10,7 +10,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "f70d92763fad161af2bca9e91e05747aba3a69e2",
+  "assessmentSourceRevision": "d12359c3e194ccda9ef2d5bd3aa09f0808674801",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -72,12 +72,12 @@
         "visualB": null
       },
       "evidence": [
-        "reviews/2026-11-30-d9-assessment.md"
+        "reviews/2026-11-30-d9-story-first.md"
       ],
-      "ratingStage": "Current R2 actual native subset; human retest pending; incomplete coverage is not a pass",
+      "ratingStage": "Current story-first/Memory candidate unscored; previous f70 ratings preserved in R2.priorNativeAssessment",
       "reasoning": {
-        "visualA": "Core frame and one-harness grammar are observed. Exact minimum, current settings and genuine grouped-run/worktree/second-harness rows remain incomplete or need explicit reviewed applicability decisions.",
-        "visualB": "Applicable native coverage is incomplete: exact1100x760, grouped runs/worktrees/second-harness, Presence/budget/settings and some current Memory states are not closed by this set."
+        "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
+        "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
       }
     },
     {
@@ -94,12 +94,12 @@
         "visualB": null
       },
       "evidence": [
-        "reviews/2026-11-30-d9-assessment.md"
+        "reviews/2026-11-30-d9-story-first.md"
       ],
-      "ratingStage": "Current R2 actual native subset; human retest pending; incomplete coverage is not a pass",
+      "ratingStage": "Current story-first/Memory candidate unscored; previous f70 ratings preserved in R2.priorNativeAssessment",
       "reasoning": {
-        "visualA": "Current five-task actual human retest is pending. The failedR1 task rating1/4 is retained historically and is not projected onto changed source or upgraded from screenshots.",
-        "visualB": "Actual R2 five-task user results are pending. R1 remains a failed1of4 usability baseline; code/screenshots do not establish human success."
+        "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
+        "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
       }
     },
     {
@@ -112,16 +112,16 @@
         "Native default and minimum-size captures retain critical content at recorded DPI."
       ],
       "ratings": {
-        "visualA": 2,
-        "visualB": 3
+        "visualA": null,
+        "visualB": null
       },
       "evidence": [
-        "reviews/2026-11-30-d9-assessment.md"
+        "reviews/2026-11-30-d9-story-first.md"
       ],
-      "ratingStage": "Current R2 actual native subset; human retest pending; incomplete coverage is not a pass",
+      "ratingStage": "Current story-first/Memory candidate unscored; previous f70 ratings preserved in R2.priorNativeAssessment",
       "reasoning": {
-        "visualA": "Important improvement: readable rule/result/human words first, concise history/status and honest comparison. Important remaining friction: Workspace auto-shrink at the measured1100x791 makes primary role/file/outcome labels very small while the Inspector stays readable; chart reading still depends on selecting/decoding tiny marks. Exact1100x760 is not assessed.",
-        "visualB": "Exact rule words, measured result and human sentence are readable in the first Inspector card. Role/file captions and meaningful actions improve hierarchy. Canvas text is small at the narrow captured size, with larger Inspector/hover evidence available; no polished4 claim."
+        "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
+        "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
       }
     },
     {
@@ -135,15 +135,15 @@
       ],
       "ratings": {
         "visualA": null,
-        "visualB": 2
+        "visualB": null
       },
       "evidence": [
-        "reviews/2026-11-30-d9-assessment.md"
+        "reviews/2026-11-30-d9-story-first.md"
       ],
-      "ratingStage": "Current R2 actual native subset; human retest pending; incomplete coverage is not a pass",
+      "ratingStage": "Current story-first/Memory candidate unscored; previous f70 ratings preserved in R2.priorNativeAssessment",
       "reasoning": {
-        "visualA": "Native Full/LessMotion focus boundary, detail changes, history/latest and Ctrl2/3/4 selection retention are observed/reported. One Tab boundary is not full core graph/composer/action keyboard coverage; current active submission states are not demonstrated.",
-        "visualB": "Physical detail/history actions and visible Tab focus are positive. The saved-run history instruction still promises return-to-Live continuation despite generation being unavailable; this is important next-action friction, not merely cosmetic."
+        "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
+        "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
       }
     },
     {
@@ -160,12 +160,12 @@
         "visualB": null
       },
       "evidence": [
-        "reviews/2026-11-30-d9-assessment.md"
+        "reviews/2026-11-30-d9-story-first.md"
       ],
-      "ratingStage": "Current R2 actual native subset; human retest pending; incomplete coverage is not a pass",
+      "ratingStage": "Current story-first/Memory candidate unscored; previous f70 ratings preserved in R2.priorNativeAssessment",
       "reasoning": {
-        "visualA": "Text/glyphs/shapes supplement hue; selected toggles and Inspector words are legible, with a visible white native focus outline. Core tasks keyboard traversal, exact minimum and current loading/failed-refresh/unconfirmed-action states remain incomplete. No screen-reader or physicalDPI claim.",
-        "visualB": "One Tab focus transfer and supplementary shape/glyph/text are observed. That does not establish keyboard completion of core tasks, complete focus order or exact minimum-size resilience."
+        "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
+        "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
       }
     },
     {
@@ -178,16 +178,16 @@
         "A short rehearsal uses genuine recorded evidence and honest source labels."
       ],
       "ratings": {
-        "visualA": 3,
-        "visualB": 3
+        "visualA": null,
+        "visualB": null
       },
       "evidence": [
-        "reviews/2026-11-30-d9-assessment.md"
+        "reviews/2026-11-30-d9-story-first.md"
       ],
-      "ratingStage": "Current R2 actual native subset; human retest pending; incomplete coverage is not a pass",
+      "ratingStage": "Current story-first/Memory candidate unscored; previous f70 ratings preserved in R2.priorNativeAssessment",
       "reasoning": {
-        "visualA": "Current native retained genuine story now explains the importer problem, pending-versus-approved history, comparison rule and direct passing-result-to-human-words path. Source/read-only/causality cautions remain. This is not a scored uncoached human result or polished4/4.",
-        "visualB": "The actual failed23-row versus passing24-row comparison, rule explanation and obvious sentence/result action communicate the real story. This is not a measured short rehearsal, user-comprehension pass or full-release claim."
+        "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
+        "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
       }
     }
   ],
@@ -309,13 +309,102 @@
       "status": "in_progress",
       "countsAgainstMaximumFixRounds": true,
       "scope": "Three user-observed comprehension issues: plain-language rule/history, evidence-bound comparison, result/words first with progressive detail and concise timestamps",
-      "record": "reviews/2026-11-30-d9-assessment.md",
+      "record": "reviews/2026-11-30-d9-story-first.md",
       "baselineSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
-      "sourceRevision": "f70d92763fad161af2bca9e91e05747aba3a69e2",
-      "engineeringReview": "Both independent FINAL_ACCEPT; 61 distinct latest affected cases pass compositionally, not a single 61-green run",
-      "nativeEvidence": "Current actual default and Client1100x791/scale1 captures retained; Essential timer boundary and duplicate-rule corrections verified. Exact1100x760, full core keyboard and specification gaps remain explicit.",
-      "next": "Actual repeat-user retest, independent final scoring and scope disposition; no third silent fix batch"
+      "sourceRevision": "d12359c3e194ccda9ef2d5bd3aa09f0808674801",
+      "engineeringReview": "Story:56distinct compositional passes and both FINAL_ACCEPT; Memory:6overlapping latest cases compositional and both FINAL_ACCEPT",
+      "nativeEvidence": "d45 actual saved-run three answers/result-to-words/navigation confirmed; native Memory defect source-fixed; current PC-control hold prevents install/recheck",
+      "next": "Await explicit PC availability; original owner closure/drain, normal Release and native Memory/disclosure/history checks, then user/quality/specification acceptance",
+      "scopeAmendments": [
+        {
+          "date": "2026-11-30",
+          "trigger": "Explicit user clarification: timestamp was an example; simplify the whole UI around happened/changed/next",
+          "record": "reviews/2026-11-30-d9-story-first.md",
+          "review": "Both independent reviewers accepted scope and observed-only/authority/selection constraints",
+          "status": "implementation_in_progress",
+          "priorSourcePreserved": "f70d92763fad161af2bca9e91e05747aba3a69e2"
+        }
+      ],
+      "priorNativeAssessment": {
+        "sourceRevision": "f70d92763fad161af2bca9e91e05747aba3a69e2",
+        "categories": [
+          {
+            "id": "spec",
+            "ratings": {
+              "visualA": null,
+              "visualB": null
+            },
+            "ratingStage": "Preserved f70 native baseline before user-directed story-first amendment; not a score for new code",
+            "reasoning": {
+              "visualA": "Core frame and one-harness grammar are observed. Exact minimum, current settings and genuine grouped-run/worktree/second-harness rows remain incomplete or need explicit reviewed applicability decisions.",
+              "visualB": "Applicable native coverage is incomplete: exact1100x760, grouped runs/worktrees/second-harness, Presence/budget/settings and some current Memory states are not closed by this set."
+            }
+          },
+          {
+            "id": "tasks",
+            "ratings": {
+              "visualA": null,
+              "visualB": null
+            },
+            "ratingStage": "Preserved f70 native baseline before user-directed story-first amendment; not a score for new code",
+            "reasoning": {
+              "visualA": "Current five-task actual human retest is pending. The failedR1 task rating1/4 is retained historically and is not projected onto changed source or upgraded from screenshots.",
+              "visualB": "Actual R2 five-task user results are pending. R1 remains a failed1of4 usability baseline; code/screenshots do not establish human success."
+            }
+          },
+          {
+            "id": "clarity",
+            "ratings": {
+              "visualA": 2,
+              "visualB": 3
+            },
+            "ratingStage": "Preserved f70 native baseline before user-directed story-first amendment; not a score for new code",
+            "reasoning": {
+              "visualA": "Important improvement: readable rule/result/human words first, concise history/status and honest comparison. Important remaining friction: Workspace auto-shrink at the measured1100x791 makes primary role/file/outcome labels very small while the Inspector stays readable; chart reading still depends on selecting/decoding tiny marks. Exact1100x760 is not assessed.",
+              "visualB": "Exact rule words, measured result and human sentence are readable in the first Inspector card. Role/file captions and meaningful actions improve hierarchy. Canvas text is small at the narrow captured size, with larger Inspector/hover evidence available; no polished4 claim."
+            }
+          },
+          {
+            "id": "controls",
+            "ratings": {
+              "visualA": null,
+              "visualB": 2
+            },
+            "ratingStage": "Preserved f70 native baseline before user-directed story-first amendment; not a score for new code",
+            "reasoning": {
+              "visualA": "Native Full/LessMotion focus boundary, detail changes, history/latest and Ctrl2/3/4 selection retention are observed/reported. One Tab boundary is not full core graph/composer/action keyboard coverage; current active submission states are not demonstrated.",
+              "visualB": "Physical detail/history actions and visible Tab focus are positive. The saved-run history instruction still promises return-to-Live continuation despite generation being unavailable; this is important next-action friction, not merely cosmetic."
+            }
+          },
+          {
+            "id": "access",
+            "ratings": {
+              "visualA": null,
+              "visualB": null
+            },
+            "ratingStage": "Preserved f70 native baseline before user-directed story-first amendment; not a score for new code",
+            "reasoning": {
+              "visualA": "Text/glyphs/shapes supplement hue; selected toggles and Inspector words are legible, with a visible white native focus outline. Core tasks keyboard traversal, exact minimum and current loading/failed-refresh/unconfirmed-action states remain incomplete. No screen-reader or physicalDPI claim.",
+              "visualB": "One Tab focus transfer and supplementary shape/glyph/text are observed. That does not establish keyboard completion of core tasks, complete focus order or exact minimum-size resilience."
+            }
+          },
+          {
+            "id": "demo",
+            "ratings": {
+              "visualA": 3,
+              "visualB": 3
+            },
+            "ratingStage": "Preserved f70 native baseline before user-directed story-first amendment; not a score for new code",
+            "reasoning": {
+              "visualA": "Current native retained genuine story now explains the importer problem, pending-versus-approved history, comparison rule and direct passing-result-to-human-words path. Source/read-only/causality cautions remain. This is not a scored uncoached human result or polished4/4.",
+              "visualB": "The actual failed23-row versus passing24-row comparison, rule explanation and obvious sentence/result action communicate the real story. This is not a measured short rehearsal, user-comprehension pass or full-release claim."
+            }
+          }
+        ],
+        "record": "reviews/2026-11-30-d9-assessment.md",
+        "aggregateScore": null
+      }
     }
   ],
   "criticalOpen": null,
@@ -332,7 +421,7 @@
     "record": "reviews/2026-11-25-ui-ux-gate.md",
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
-  "assessmentRecord": "reviews/2026-11-30-d9-assessment.md",
-  "assessmentStatus": "Current R2 native partial ratings; actual repeat-user results and specification/core-keyboard coverage pending. Failed R1 assessment preserved in R1.assessmentSnapshot and the review record.",
-  "candidateSourceRevision": "f70d92763fad161af2bca9e91e05747aba3a69e2"
+  "assessmentRecord": "reviews/2026-11-30-d9-story-first.md",
+  "assessmentStatus": "Current story-first/Memory candidate unscored. Prior failed R1 and f70 partial assessments preserved. Physical computer control held by user; native patch/human/specification review pending.",
+  "candidateSourceRevision": "d12359c3e194ccda9ef2d5bd3aa09f0808674801"
 }
