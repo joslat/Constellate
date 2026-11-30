@@ -138,6 +138,7 @@ public sealed class WindowTests
         try
         {
             Settle();
+            Find<Avalonia.Controls.Primitives.ToggleButton>(window, "FullDetail").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle();
             var labels = Labels(window);
             Assert.DoesNotContain(labels, text => text.Contains("authored", StringComparison.OrdinalIgnoreCase));
             Assert.DoesNotContain("design preview", window.Title, StringComparison.OrdinalIgnoreCase);
@@ -162,10 +163,10 @@ public sealed class WindowTests
             Settle();
             var labels = Labels(window);
             Assert.DoesNotContain(labels, text => text.Contains("Chat 2 received", StringComparison.Ordinal));
-            Assert.DoesNotContain(labels, text => text.Contains("chat-2 was given", StringComparison.Ordinal));
-            Assert.Contains(labels, text => text.Contains("no summary.format delivery at this clock position", StringComparison.Ordinal));
+            Assert.DoesNotContain(labels, text => text.Contains("received a separate rule about summary formatting", StringComparison.Ordinal));
+            Assert.Contains(labels, text => text.Contains("summary-format rule delivery is not reported at this selected time", StringComparison.Ordinal));
             controller.Seek(8);
-            Assert.Contains(Labels(window), text => text.Contains("chat-2 was given", StringComparison.Ordinal));
+            Assert.Contains(Labels(window), text => text.Contains("received a separate rule about summary formatting", StringComparison.Ordinal));
         }
         finally { window.Close(); }
     }

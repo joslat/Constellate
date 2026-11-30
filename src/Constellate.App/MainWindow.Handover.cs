@@ -15,6 +15,7 @@ public sealed partial class MainWindow
         BorderBrush = Night.Strong, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
         Margin = new Thickness(24,8), Padding = new Thickness(24), MaxWidth = 820, HorizontalAlignment = HorizontalAlignment.Center };
     private bool _showHandover;
+    private bool _handoverPreviewing;
     private HandoverPreview? _handoverPreview;
     private string _handoverNote = "";
     private string? _handoverSource;
@@ -31,15 +32,15 @@ public sealed partial class MainWindow
         {
             var preview = await _workspace.PreviewHandoverAsync(ct).ConfigureAwait(false);
             return () => _handoverPreview = preview;
-        });
+        }, previewOnly: true);
     }
 
     // The exact original workflow is ActionCompletion; no discarded executor or dispatcher wait on close.
-    private void HandoverAction(Func<CancellationToken, Task<Action?>> action, string? failureNotice = null)
+    private void HandoverAction(Func<CancellationToken, Task<Action?>> action, string? failureNotice = null, bool previewOnly = false)
     {
         if (_windowClosed || _actionPending || _workspace is null || _controller.IsReplay || !_controller.FeedAvailable || _controller.View == ReplayView.Presence) return;
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        _actionPending = true;
+        _actionPending = true; _handoverPreviewing = previewOnly;
         ActionCompletion = Task.Run(async () =>
         {
             await gate.Task.ConfigureAwait(false);
@@ -50,7 +51,7 @@ public sealed partial class MainWindow
             if (!_windowClosed) Dispatcher.UIThread.Post(() =>
             {
                 if (_windowClosed) return;
-                update?.Invoke(); _actionNotice = notice; _actionPending = false; Refresh(this, EventArgs.Empty);
+                update?.Invoke(); _actionNotice = notice; _actionPending = false; _handoverPreviewing = false; Refresh(this, EventArgs.Empty);
             });
         });
         RenderHandover(); gate.SetResult();
@@ -110,7 +111,8 @@ public sealed partial class MainWindow
         var status = owner.HandoverStatus;
         operationStatus.Text = status.Confirmed ? "Rule receipts confirmed · " + status.Recipient!.Observation!.RequiredKeys.Count + " keys · " +
             (status.Recipient.EndRecorded ? "recipient end observed" : "recipient end not reported") + ". Task success not reported." :
-            _actionPending ? "Hand-over in progress · the original action is retained." : status.Message;
+            _actionPending ? _handoverPreviewing ? "Reviewing hand-over options · nothing starts without explicit Start."
+                : "Waiting for the current action to finish." : status.Message;
         var immutable = status.Attempt is not null || status.Stage != "Not started";
         var editable = !immutable && !_actionPending;
         var sources = _controller.Scene.Sessions.Values.Where(session => owner.HandoverSourceSessions.Contains(session.Id, StringComparer.Ordinal) &&
@@ -286,7 +288,7 @@ public sealed partial class MainWindow
             ui.Preview.Click += (_, _) =>
             {
                 if (generation != _handoverGeneration || !HandoverEditable(ui)) return;
-                HandoverAction(async ct => { var observed = await _workspace!.PreviewHandoverAsync(ct).ConfigureAwait(false); return () => _handoverPreview = observed; });
+                HandoverAction(async ct => { var observed = await _workspace!.PreviewHandoverAsync(ct).ConfigureAwait(false); return () => _handoverPreview = observed; }, previewOnly: true);
             };
         }
         var scroll = new ScrollViewer { Name = "HandoverBody", Content = body, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };

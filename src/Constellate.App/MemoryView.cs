@@ -12,6 +12,13 @@ public sealed partial class MemoryView : Grid
     private readonly StackPanel content = new() { Spacing = 14 };
     private readonly TextBlock count = new() { Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
     private bool showReplaced = true;
+    private bool fullDetails;
+    private readonly List<(TextBlock Row, string Essential, string Full)> labels = [];
+    internal bool FullDetails { get => fullDetails; set { fullDetails = value; foreach (var label in labels) label.Row.Text = value ? label.Full : label.Essential; } }
+    private TextBlock Caption(string essential, string full, double size, IBrush brush, bool mono = false)
+    {
+        var row = Text(fullDetails ? full : essential, size, brush, mono); labels.Add((row, essential, full)); return row;
+    }
 
     public MemoryView(ReplayController controller)
     {
@@ -33,13 +40,13 @@ public sealed partial class MemoryView : Grid
     public void Refresh()
     {
         RefreshSearch();
-        content.Children.Clear();
+        content.Children.Clear(); this.labels.Clear();
         var scene = controller.Scene;
         var decisions = MemoryProjection.Decisions(scene);
         count.Text = $"{decisions.Count} ledger decisions · {scene.Rules.Count} recorded revisions · {scene.Checks.Count} checks" +
             (scene.FileCandidates.Count == 0 ? "" : $" · {scene.FileCandidates.Count} current file edits");
         var headings = DecisionColumns();
-        var labels = new[] { "KEY", "THE RULE AT THIS MOMENT", "BASIS", "GIVEN TO", "CHECK", "SINCE" };
+        var labels = new[] { "RULE", "RULE AT SELECTED TIME", "BASIS", "GIVEN TO", "CHECK", "SINCE" };
         for (var column = 0; column < labels.Length; column++)
         {
             var heading = Text(labels[column], 9, Night.Muted);
@@ -53,7 +60,8 @@ public sealed partial class MemoryView : Grid
         {
             var stack = new StackPanel { Spacing = 6 };
             var row = DecisionColumns();
-            var keyLabel = Text("◇ " + decision.Key, 11, Night.Text, true);
+            var keyLabel = Caption("◇ " + ReplayLabels.Rule(decision.Key), "◇ " + decision.Key, 11, Night.Text);
+            ToolTip.SetTip(keyLabel, "TYPE: Rule name\nNAME: " + ReplayLabels.Rule(decision.Key) + "\nUSE: Select this row to read the exact rule and revision history.");
             keyLabel.MaxHeight = 44; keyLabel.TextTrimming = TextTrimming.CharacterEllipsis;
             row.Children.Add(keyLabel);
             var words = Text(decision.Head?.Text ?? "Head wording not reported", 13, Night.Text);
@@ -81,7 +89,7 @@ public sealed partial class MemoryView : Grid
         if (selected is null) content.Children.Add(Text("Select a decision or an unambiguous recorded path to inspect revision history.", 12, Night.Muted));
         else
         {
-            content.Children.Add(Text(selected.Key.ToUpperInvariant() + " · REVISION HISTORY", 11, Night.Muted));
+            content.Children.Add(Caption(ReplayLabels.Rule(selected.Key) + " · REVISION HISTORY", selected.Key.ToUpperInvariant() + " · REVISION HISTORY", 11, Night.Muted));
             var revisions = selected.Revisions.Where(rule => showReplaced || rule.State != "superseded").ToArray();
             var cards = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = 12, RowSpacing = 12,
                 RowDefinitions = new RowDefinitions(string.Join(',', Enumerable.Repeat("Auto", Math.Max(1, (revisions.Length + 1) / 2)))) };
@@ -102,7 +110,7 @@ public sealed partial class MemoryView : Grid
                 var stack = new StackPanel { Spacing = 6 };
                 stack.Children.Add(Text("Edited shared file · " + (file.Key ?? "rule not reported"), 13, Night.Text));
                 stack.Children.Add(Text(file.Candidate.ProposedText, 12, Night.Text));
-                stack.Children.Add(Text("Source " + file.SourceId + " · note " + file.Candidate.NoteIdentity + " · generation " + file.Candidate.NoteGeneration, 11, Night.Secondary, true));
+                stack.Children.Add(Caption("Source details available in Full detail", "Source " + file.SourceId + " · note " + file.Candidate.NoteIdentity + " · generation " + file.Candidate.NoteGeneration, 11, Night.Secondary));
                 stack.Children.Add(Text("State: " + file.Candidate.State + " · " + controller.FileCandidateReason(file), 11, Night.Secondary));
                 var selectedFile = controller.SelectionKind == ReplaySelectionKind.FileCandidate && controller.Selection == file.Id;
                 var button = new Button { Name = "MemoryFileCandidate" + index++, Tag = file.Id, Content = stack,
@@ -120,34 +128,39 @@ public sealed partial class MemoryView : Grid
     {
         var rule = links.Revision;
         var stack = new StackPanel { Spacing = 8 };
-        stack.Children.Add(Link(rule.Id, rule.Id));
         var pending = scene.PendingProposals.Any(item => item.Id == rule.Id);
         var status = pending ? "waits on you"
             : scene.Heads.GetValueOrDefault(rule.Key) == rule.Id ? "the current head" : rule.State;
-        stack.Children.Add(Text(MemoryProjection.Basis(rule) + " · " + status + " · " + ReplayTime.Format(rule.At), 11, Night.Secondary));
+        stack.Children.Add(Link(ReplayLabels.Rule(rule.Key) + " · " + (pending ? "Proposal" : "Revision"), rule.Id, rule.Id));
+        stack.Children.Add(Caption(MemoryProjection.Basis(rule) + " · " + (status == "the current head" ? "rule at selected time" : status),
+            MemoryProjection.Basis(rule) + " · " + status + " · " + ReplayTime.Format(rule.At), 11, Night.Secondary));
         stack.Children.Add(Text(rule.Text ?? "Proposal wording not reported", 12, Night.Text));
-        foreach (var older in scene.Predecessors(rule.Id)) stack.Children.Add(Link("Replaces " + older, older));
+        foreach (var older in scene.Predecessors(rule.Id)) stack.Children.Add(Link("Earlier revision", older, "Replaces " + older));
         stack.Children.Add(new Border { Height = 1, Background = Night.Line, Margin = new Thickness(0,4) });
         stack.Children.Add(Text("RECEIVED BY", 10, Night.Muted));
         foreach (var delivery in links.Deliveries)
-            stack.Children.Add(Link(delivery.Session + " · " + delivery.Basis + " · " + ReplayTime.Format(delivery.At), delivery.Packet));
+            stack.Children.Add(Link("Given to " + ReplayLabels.Session(scene, delivery.Session) + " · " + delivery.Basis, delivery.Packet,
+                delivery.Session + " · " + delivery.Basis + " · " + ReplayTime.Format(delivery.At)));
         if (links.Deliveries.Count == 0) stack.Children.Add(Text("Delivery not reported", 11, Night.Muted));
         stack.Children.Add(Text("ASSOCIATED FILES AND CHECKS", 10, Night.Muted));
         foreach (var file in links.Artifacts)
         {
-            stack.Children.Add(Link("○ " + file.Id, file.Id));
+            stack.Children.Add(Link("File · " + ReplayLabels.Item(scene, file.Id), file.Id, "○ " + file.Id));
             foreach (var check in links.Checks.Where(item => item.Artifact == file.Id))
-                stack.Children.Add(Link((check.Passed ? "✓ " : "× ") + check.Id + (check.Rows is null ? " · rows not reported" : $" · {check.Rows} rows"), check.Id));
+                stack.Children.Add(Link(ReplayLabels.Result(check), check.Id, (check.Passed ? "✓ " : "× ") + check.Id + (check.Rows is null ? " · rows not reported" : $" · {check.Rows} rows")));
         }
         if (links.Artifacts.Count == 0) stack.Children.Add(Text("File association not reported", 11, Night.Muted));
         return new Border { Child = stack, Background = Night.Panel, BorderBrush = pending ? Night.Amber : controller.LedgerSelection == rule.Id ? Night.Text : Night.Strong,
             BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7), Padding = new Thickness(14) };
     }
 
-    private Button Link(string label, string id)
+    private Button Link(string label, string id, string? full = null)
     {
-        var button = new Button { Content = Text(label, 11, Night.Text), Padding = new Thickness(0,1), MinHeight = 0,
+        var audit = full ?? label;
+        if (!audit.Contains(id, StringComparison.Ordinal)) audit += " · " + id;
+        var button = new Button { Content = Caption(label, audit, 11, Night.Text), Padding = new Thickness(0,1), MinHeight = 0,
             HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
+        ToolTip.SetTip(button, "TYPE: Evidence link\nNAME: " + label + "\nUSE: Select to inspect this recorded item. This is read-only navigation.");
         button.Classes.Add("quiet"); button.Click += (_, _) => controller.Select(id, InspectorTab.Inspector); return button;
     }
     private static Grid DecisionColumns() => new() { ColumnDefinitions = new ColumnDefinitions("160,*,96,68,82,50"), ColumnSpacing = 10 };

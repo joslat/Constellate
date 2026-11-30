@@ -22,6 +22,7 @@ public sealed class InteractiveRefreshTests
         var window = App.CreateLiveWindow(owner); window.Height = 1600; window.Show(); Settle();
         try
         {
+            Click(window, "AllowanceChip");
             var section = Find<Expander>(window, "EnteredResetBalances"); section.IsExpanded = true; Settle();
             var picker = Find<ComboBox>(window, "EnteredResetKind"); picker.IsDropDownOpen = true; Settle();
             Assert.True(picker.IsDropDownOpen);
@@ -43,6 +44,7 @@ public sealed class InteractiveRefreshTests
         var window = App.CreateLiveWindow(owner); window.Height = 1600; window.Show(); Settle();
         try
         {
+            Click(window, "AllowanceChip");
             var section = Find<Expander>(window, "EnteredResetBalances"); section.IsExpanded = true; Settle();
             var draft = Find<TextBox>(window, "EnteredResetCountInput"); draft.Text = "27"; draft.Focus(); draft.CaretIndex = 1; Settle();
             await owner.SaveResetBalanceAsync(new("weekly", 9, "not-reported", null), TestContext.Current.CancellationToken); Settle();
@@ -84,10 +86,11 @@ public sealed class InteractiveRefreshTests
             window.RefreshAllowancePresentation(DateTimeOffset.UtcNow); Settle();
             Assert.Same(picker, Find<ComboBox>(window, "AllowanceSourceSelector")); Assert.True(picker.IsDropDownOpen);
             Assert.Same(section, Find<Expander>(window, "AllowanceSourceDetails")); Assert.True(section.IsExpanded);
-            window.TickAllowanceClock(DateTimeOffset.UtcNow.AddMinutes(6)); Settle();
+            window.TickAllowanceClock(DateTimeOffset.UtcNow.AddMinutes(6));
+            Assert.Contains(window.GetLogicalDescendants().OfType<TextBlock>(), text => text.Text?.Contains("older than five minutes", StringComparison.Ordinal) is true);
+            Settle(); // The real clock may now legitimately replace the injected future-time presentation.
             Assert.Same(picker, Find<ComboBox>(window, "AllowanceSourceSelector")); Assert.True(picker.IsDropDownOpen);
             Assert.Same(section, Find<Expander>(window, "AllowanceSourceDetails")); Assert.True(section.IsExpanded);
-            Assert.Contains(window.GetLogicalDescendants().OfType<TextBlock>(), text => text.Text?.Contains("older than five minutes", StringComparison.Ordinal) is true);
         }
         finally { window.Close(); Settle(); await window.ConnectionShutdown; }
     }
@@ -164,6 +167,7 @@ public sealed class InteractiveRefreshTests
         var window = App.CreateConnectedWindow(owner.Ledger); window.Height = 1600; window.Show(); Settle();
         try
         {
+            Click(window, "FullDetail");
             var section = Find<Expander>(window, "EnteredResetBalances"); section.IsExpanded = true; Settle();
             bool Aged() => window.GetLogicalDescendants().OfType<TextBlock>().Any(text => text.Text?.Contains("past date; saved count is unchanged", StringComparison.Ordinal) is true);
             Assert.False(Aged());
@@ -185,6 +189,7 @@ public sealed class InteractiveRefreshTests
         var window = App.CreateLiveWindow(owner); window.Height = 1600; window.Show(); Settle();
         try
         {
+            Click(window, "AllowanceChip");
             var section = Find<Expander>(window, "EnteredResetBalances"); section.IsExpanded = true; Settle();
             var draft = Find<TextBox>(window, "EnteredResetCountInput"); draft.Text = "27"; draft.Focus(); draft.CaretIndex = 1;
             var input = Find<TextBox>(window, "ComposerInput"); input.Text = "  exact draft é\nkeep it  ";
