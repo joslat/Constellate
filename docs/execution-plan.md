@@ -15,6 +15,18 @@ No build/qualification/model run started. Recheck peak needs plus margin before 
 run; roughly12GiB extra scratch plus margin is the current full-qualification planning estimate.
 Native/human acceptance and delivery gates remain unchanged.
 
+## Current live checkpoint: j11 awaits actual human composer input
+
+Source a08e284 adds fixed private bridge phase/category diagnostics without changing ownership,
+timeouts or cleanup proofs.20affected checks, both independent final reviews and the normal
+App Release (0warnings/errors) pass. Original j10 remains failed; its precise cause is unconfirmed.
+Fresh j11 is6/14observed: real Importer/Control succeeded, actual recovery measured23/24missing17,
+and a fresh real Proposer supplied evidence-backed revision2. Composer is enabled; user has been
+asked to type the fixture sentence and click Send. Human approval has not yet been observed.
+Keep original owner22672 (exec79609) open through the fresh Fixer/24rows/provenance and completed
+store reopen. Evidence C:/cq-j11/a; [diagnostic and live outcome](reviews/2026-11-30-bridge-startup-diagnostics.md).
+No full qualification or whole-case acceptance is claimed. H15six/eight,76/91,D9unscored.
+
 ## Current checkpoint: interaction repair accepted; native demo next
 
 30 November: source a3524fb fixes redundant feed refresh, recreated/detached dropdowns and
