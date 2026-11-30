@@ -59,8 +59,7 @@ public sealed partial class MainWindow
         _resultAction.Content = passed is null ? "Result not reported" : ReplayLabels.Result(passed) +
             (HumanSentence(passed) is not null ? " · see result and your sentence" : " · inspect result · sentence path unavailable");
         ToolTip.SetTip(_resultAction, "TYPE: Evidence navigation\nNAME: Inspect passing result\nUSE: Show the measured check first, then its unique recorded human sentence if available. Recorded links do not prove model causality.");
-        if (_controller.View != ReplayView.Presence && _enteredBalancesHost.Child is not null)
-            _enteredBalancesHost.IsVisible = _fullDetails || _showAllowance;
+        if (_enteredBalancesHost.Child is not null) _enteredBalancesHost.IsVisible = EnteredBalancesVisible;
         RefreshSelectionLead();
     }
 
@@ -87,6 +86,10 @@ public sealed partial class MainWindow
                 : pendingHere ? ". This proposal has not replaced the current rule." : ". A different revision is the current rule in this loaded moment.");
     }
 
+    private RuleNode? SelectedRuleForLead => _controller.View != ReplayView.Presence &&
+        _controller.SelectionKind == ReplaySelectionKind.LedgerItem && _controller.Selection is { } id
+            ? _controller.Scene.Rules.GetValueOrDefault(id) : null;
+
     private void RefreshSelectionLead()
     {
         if (_controller.Selection is not null || _controller.View != ReplayView.Workspace) _showComparison = false;
@@ -109,7 +112,7 @@ public sealed partial class MainWindow
             button.HorizontalAlignment = HorizontalAlignment.Stretch; button.HorizontalContentAlignment = HorizontalAlignment.Left;
             button.Tag = id; button.Classes.Add("quiet"); ToolTip.SetTip(button, ReplayLabels.Tip(_controller.Scene, id, _fullDetails)); panel.Children.Add(button);
         }
-        if (!_showComparison && ledgerItem && scene.Checks.TryGetValue(_controller.Selection!, out var check))
+        if (!_showComparison && SelectedRuleForLead is null && ledgerItem && scene.Checks.TryGetValue(_controller.Selection!, out var check))
         {
             Text("SELECTED RESULT · " + ReplayLabels.Result(check), true);
             Text((check.FaultRow is null ? "Fault location: not reported." : "Stopped at row " + check.FaultRow + ", " + (check.Boundary ?? "boundary not reported") + " its write.") +
@@ -128,7 +131,7 @@ public sealed partial class MainWindow
             Link("File · " + ReplayLabels.Item(scene, check.Artifact), check.Artifact);
             Text("Full detail shows the recorded audit path. Approval remains an explicit composer action.");
         }
-        else if (!_showComparison && ledgerItem && scene.Rules.TryGetValue(_controller.Selection!, out var selectedRule))
+        else if (!_showComparison && SelectedRuleForLead is { } selectedRule)
         {
             Text(ReplayLabels.Rule(selectedRule.Key), true); Text(RuleTimeCaption(selectedRule));
             Text(selectedRule.Text ?? "Proposal wording not reported");

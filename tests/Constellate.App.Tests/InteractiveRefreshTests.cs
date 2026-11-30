@@ -212,6 +212,37 @@ public sealed class InteractiveRefreshTests
         finally { window.Close(); Settle(); await window.ConnectionShutdown; }
     }
 
+    [AvaloniaFact]
+    public async Task ClockRenderKeepsEssentialResetControlsHiddenUntilFullOrExplicitOpenWithoutLosingDrafts()
+    {
+        await using var fixture = await Case.Open(); var owner = fixture.Owner;
+        var window = App.CreateLiveWindow(owner); window.Height = 1600; window.Show(); Settle();
+        try
+        {
+            var section = Find<Expander>(window, "EnteredResetBalances");
+            Assert.False(section.IsEffectivelyVisible);
+            window.TickAllowanceClock(DateTimeOffset.UtcNow); Settle();
+            Assert.False(section.IsEffectivelyVisible);
+            Click(window, "FullDetail"); Assert.True(section.IsEffectivelyVisible); section.IsExpanded = true; Settle();
+            var draft = Find<TextBox>(window, "EnteredResetCountInput"); draft.Text = "27"; draft.Focus(); draft.CaretIndex = 1;
+            var picker = Find<ComboBox>(window, "EnteredResetKind");
+            window.TickAllowanceClock(DateTimeOffset.UtcNow); Settle();
+            Assert.Same(section, Find<Expander>(window, "EnteredResetBalances")); Assert.Same(draft, Find<TextBox>(window, "EnteredResetCountInput"));
+            Assert.True(draft.IsKeyboardFocusWithin); Assert.Equal(1, draft.CaretIndex);
+            Click(window, "EssentialDetail"); window.TickAllowanceClock(DateTimeOffset.UtcNow); Settle();
+            Assert.False(section.IsEffectivelyVisible); Assert.Equal("27", draft.Text);
+            Click(window, "AllowanceChip"); Assert.True(section.IsEffectivelyVisible);
+            Assert.Same(draft, Find<TextBox>(window, "EnteredResetCountInput")); Assert.Same(picker, Find<ComboBox>(window, "EnteredResetKind"));
+            picker.IsDropDownOpen = true; Settle(); window.TickAllowanceClock(DateTimeOffset.UtcNow); Settle();
+            Assert.True(picker.IsDropDownOpen); Assert.True(section.IsExpanded); Assert.Equal("27", draft.Text);
+            Click(window, "FullDetail"); owner.Controller.SetView(ReplayView.Presence); Settle();
+            window.TickAllowanceClock(DateTimeOffset.UtcNow); Settle();
+            Assert.Null(section.Parent);
+            Assert.DoesNotContain(window.GetLogicalDescendants().OfType<Expander>(), control => ReferenceEquals(control, section));
+        }
+        finally { window.Close(); Settle(); await window.ConnectionShutdown; }
+    }
+
     private static T Find<T>(Window window, string name) where T : Control => Assert.Single(window.GetLogicalDescendants().OfType<T>(), control => control.Name == name);
     private static void Click(Window window, string name) { Find<Button>(window, name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle(); }
     private static void Settle() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }

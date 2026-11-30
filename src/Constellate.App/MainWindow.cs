@@ -67,6 +67,8 @@ public sealed partial class MainWindow : Window
         Height = 900;
         MinWidth = 1100;
         MinHeight = 760;
+        if (Environment.GetEnvironmentVariable("CONSTELLATE_UI_DIAGNOSTICS") == "minimum")
+        { Width = MinWidth; Height = MinHeight; }
         Classes.Add("integrated-scope");
         WindowDecorations = WindowDecorations.Full;
         ExtendClientAreaToDecorationsHint = true;
@@ -200,7 +202,7 @@ public sealed partial class MainWindow : Window
                 return;
             }
             if (e.Key == Key.F12 && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) &&
-                Environment.GetEnvironmentVariable("CONSTELLATE_UI_DIAGNOSTICS") == "1")
+                Environment.GetEnvironmentVariable("CONSTELLATE_UI_DIAGNOSTICS") is "1" or "minimum")
             {
                 Avalonia.Threading.Dispatcher.UIThread.Post(() => Console.Error.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
                 { ClientWidth = ClientSize.Width, ClientHeight = ClientSize.Height, RenderScaling })), Avalonia.Threading.DispatcherPriority.Background);
@@ -465,6 +467,7 @@ public sealed partial class MainWindow : Window
     {
         var scene = _controller.Scene;
         var pending = scene.PendingProposals.Any(candidate => candidate.Id == rule.Id);
+        var headingStart = _details.Children.Count;
         Section("◇  DECISION · " + rule.Key);
         DetailTitle(rule.Text ?? "Proposal wording not reported");
         FullDetail(rule.Id);
@@ -472,6 +475,9 @@ public sealed partial class MainWindow : Window
         Detail(rule.ImportedOrigins is { Count: > 0 } ? "Imported shared-mind history · original state is a source claim"
             : pending ? "Agent proposal · not the current rule" : rule.Basis == "user-stated" ? "Said by you · " + ReplayTime.Format(rule.At)
             : rule.Basis == "agent-inferred" ? "An assumption" : "Basis: " + (rule.Basis ?? "not reported"), name: "RuleBasisCaption");
+        // Current selection determines the matching lead; never consult the previous rendered lead.
+        if (SelectedRuleForLead?.Id == rule.Id)
+            foreach (var control in _details.Children.Skip(headingStart)) { control.Classes.Add("full-detail"); control.IsVisible = _fullDetails; }
         if (_controller.Tab == InspectorTab.Conversation && pending)
         {
             Detail("Proposed by " + (rule.Proposer is { } proposer ? TraceLabel(proposer) : "not reported") + ". The existing rule remains in place.");
