@@ -60,3 +60,17 @@ Independent correctness review of observed S00-S05 found no material evidence in
 source/snapshot digests,23distinct rows missing17, control/empty/subset and the three native
 GLM-5.3successes agree. That review preserves the non-atomic-proposal observation and does not
 accept unrun steps, human approval, whole-case acceptance or provider billing.
+
+## Subsequent close and read-only reopen
+
+Original owner8696 exited0 at11:49UTC with original wait and both drains completed. On the
+next continue request, exact selected-workspace reopen39944 displayed the same100-event ledger,
+pending proposal and original R1 heads, three sessions and failed check. No actual human approval
+was sent. Native Timeline/Memory rendered; hand-over explanation and source popup stayed open
+across58seconds of polling. No model, recipient Start, rule approval or direct store write ran.
+The source popup was empty but enabled because the fresh owner has no eligible source sessions;
+its disabled-composer hint also incorrectly implied the earlier proposal had not completed checks.
+These two presentation issues are selected for a bounded correction. Historical continuation
+remains unavailable; no execution authority is reconstructed from history. Reopen owner closed0
+normally, original wait and both drains confirmed. Evidence: D:/cq/j8/a/reopen-01, actual shots and
+native-captures.jsonl. This is not the completed approved-workspace J11 criterion.

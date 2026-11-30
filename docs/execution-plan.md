@@ -31,18 +31,29 @@ The visual tracker crash is fixed and browser-verified (8sectors,91milestones,no
 Only owned completed test build/TEMP outputs were retired after evidence/screens/module
 preservation, recovering3.6GB. Original user checkout, real stores and qualification failures stay.
 
-Fresh j8 now runs the reviewed a3524fb installation in a new selected Git workspace. Native
-non-elevated Git/symlink prerequisites passed. Importer and independent Control completed on
-actual Claude/Bitdeer GLM-5.3; exact inspected files reproduced23/24 missing17. Real Proposer
-completed and the composer is awaiting actual user input. Six of14steps are observed; the
-original App owner8696 remains open. Reset-kind/expiry/allowance dropdowns stayed open across
-live polls and preserved the unsaved draft. [Current observations](reviews/2026-11-30-fresh-native-joint-run.md).
+Fresh j8 reached six of fourteen observed steps, then original owner8696 exited0 at11:49UTC
+before human approval. Exact-workspace reopen39944 preserved the100-event ledger, pending
+proposal, two heads, three sessions and23/24missing17. Native Timeline/Memory and hand-over
+explanation were inspected; no new model work or reseeding. Reopen owner closed0 through the
+normal close control, original wait and both drains confirmed. Completed-store J11 remains unrun.
 
-The user must type/Send the fixture sentence; Root cannot approve. Then inspect the task-only
-Fixer, run the real24/24/provenance, navigate and reopen the completed workspace. Preserve j7
-as interrupted history and never Start in its populated store. Native client reports0.178045USD
-across3successful sessions, not provider billing. No new build/fullqualification was run.
-H15six/eight,76/91,D9unscored remain. Final integrated/frozen and release gates stay open.
+Two bounded presentation corrections are source-reviewed and integrated71324ee from9b92adb:
+empty hand-over source picker disabled, historical composer unavailability explained truthfully.
+Seven distinct affected cases pass compositionally (6D+1identicalCrelocatedcase); both reviews
+FINAL_ACCEPT. All original setup/SourceCapture/Git failures stay recorded, causes unconfirmed.
+[Bounded evidence and limits](reviews/2026-11-30-reopened-ui-controls.md).
+
+Normal restore/Release now passes0W/E on the complete isolatedCcache; two actual native states
+and both final artifact reviews pass. The approved realj9 then reached4/14steps and hit the
+strict delimiter-spacing comparison before fault/resume. Both realGLMsucceeded; correct24/0/3
+controlfields are retained. No recovery measurement or human approval occurred; owner closed0.
+The narrow two-file E refinement c092dc7 passed16affected cases, both final reviews and the normal
+integrated App Release (0warnings/errors). Fresh j10 then failed real MCP attachment before a rule
+packet/source/model result; bridge preflight passed, but the precise lifecycle failure is unconfirmed.
+User closed owner22196; exit1, original wait and both drains are retained. Diagnose the bridge without
+a new model task. [Cause and limits](reviews/2026-11-30-summary-spacing-acceptance.md). No new
+availability/credit gate applies. Actual human composer input remains required when reached.
+H15six/eight,76/91,D9unscored; full qualification stays behind the real workflow gate.
 
 Midnight–08:00Madrid is autonomous eligible work time. Queue actual human composer approval
 for daytime; do not approve for the user or leave unrelated eligible work idle.
