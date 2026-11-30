@@ -96,6 +96,23 @@ public sealed partial class SelectedWorkspaceTests(ITestOutputHelper output)
             var send = window.GetLogicalDescendants().OfType<Button>().Single(button => button.Name == "SendButton");
             input.Text = exactWords; Dispatcher.UIThread.RunJobs();
             Assert.Equal(exactWords, input.Text); Assert.True(send.IsEnabled);
+            Assert.True(owner.CheckpointHistoryOnly); Assert.True(input.IsEnabled);
+            Assert.True(input.IsVisible); Assert.True(send.IsVisible);
+            controller.SetView(ReplayView.Workspace); Dispatcher.UIThread.RunJobs();
+            var review = window.GetLogicalDescendants().OfType<Button>().Single(button => button.Content as string == "Review the file edit");
+            review.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Dispatcher.UIThread.RunJobs();
+            Assert.True(input.IsVisible); Assert.True(send.IsVisible); Assert.True(send.IsEnabled);
+            Assert.Same(input, window.GetLogicalDescendants().OfType<TextBox>().Single(box => box.Name == "ComposerInput"));
+            var source = window.GetLogicalDescendants().OfType<TextBlock>().Single(block => block.Name == "SourceContext");
+            Assert.DoesNotContain("fresh coding run", source.Text, StringComparison.Ordinal);
+            window.GetLogicalDescendants().OfType<Button>().Single(button => button.Name == "FullDetail").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Dispatcher.UIThread.RunJobs();
+            Assert.Contains("fresh coding run", source.Text, StringComparison.Ordinal);
+            window.GetLogicalDescendants().OfType<Button>().Single(button => button.Name == "EssentialDetail").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Dispatcher.UIThread.RunJobs();
+            controller.FeedUnavailable("Controlled unavailable feed"); Dispatcher.UIThread.RunJobs();
+            Assert.True(input.IsEffectivelyVisible); Assert.True(send.IsEffectivelyVisible); Assert.False(send.IsEnabled); Assert.Equal(exactWords, input.Text);
+            controller.Receive(controller.Document); Dispatcher.UIThread.RunJobs(); Assert.True(send.IsEnabled);
+            controller.Seek(0); Dispatcher.UIThread.RunJobs(); Assert.False(send.IsEnabled); Assert.False(input.IsVisible); Assert.Equal(exactWords, input.Text);
+            controller.ReturnToLive(); Dispatcher.UIThread.RunJobs(); Assert.True(input.IsVisible); Assert.True(send.IsEnabled);
             Assert.Equal(prefix.Select(record => record.Receipt), controller.Document.Records.Select(record => record.Receipt));
             Assert.Empty(controller.Scene.Words); // Typing/selecting alone has no approval or capture effect.
             Stage("explicit-send");

@@ -195,6 +195,11 @@ public sealed class FileCandidatePresentationTests
             Assert.Single(probe.Approvals);
             Assert.Equal(exactWords, input.Text);
             Assert.True(send.IsEnabled); // Regression: the retained explicit ACK retry must remain reachable.
+            Assert.True(input.IsVisible); Assert.True(send.IsVisible);
+            live.Controller.FeedUnavailable("Controlled retry feed loss"); Dispatcher.UIThread.RunJobs();
+            Assert.False(send.IsEnabled); Assert.True(input.IsEffectivelyVisible); Assert.Equal(exactWords, input.Text);
+            live.Controller.Receive(live.Controller.Document); Dispatcher.UIThread.RunJobs();
+            Assert.True(send.IsEnabled); Assert.True(send.IsVisible); Assert.Single(probe.Approvals);
 
             live.Controller.SetView(ReplayView.Presence);
             Assert.False(live.CanRetryFileAcknowledgement); Assert.False(send.IsEnabled);

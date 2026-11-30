@@ -274,6 +274,14 @@ public sealed partial class MainWindow : Window
                 ? "Checkpoint history is preserved. Continuation is unavailable in this app instance. Your draft is kept."
                 : "The proposal has not completed its evidence checks. Your draft is kept.";
         }
+        if (_workspace?.CheckpointHistoryOnly == true && _controller.SelectionKind != ReplaySelectionKind.FileCandidate)
+        {
+            _composerTitle.Text = "CHECKPOINT HISTORY · REVIEW ONLY";
+            if (!_actionPending && !_controller.IsSending && _controller.FeedAvailable)
+                _composerState.Text = "Checkpoint generation cannot resume here. Inspect recorded evidence. Your draft is kept.";
+        }
+        else if (_controller.SelectionKind == ReplaySelectionKind.FileCandidate && !enabled && !retryOnly)
+            _composerTitle.Text = "FILE EDIT · REVIEW ONLY";
         if (_controller.View == ReplayView.Presence)
         {
             _composerTitle.Text = "COMPOSER · PRESENCE · READ-ONLY";
@@ -316,6 +324,9 @@ public sealed partial class MainWindow : Window
         if (_controller.FeedError is { } error) _source.Text += "\n" + error;
         if (currentContext) _source.Text += "\nCurrent configured context · workspace " + _workspace!.Workspace + " · task " + task;
         _sourceFull = _source.Text;
+        var savedCheckpoint = _workspace?.CheckpointHistoryOnly == true;
+        var essentialNotice = savedCheckpoint && _controller.ConnectionNotice is "Selected local repository · fresh coding run" or "Live private workspace"
+            ? null : _controller.ConnectionNotice;
         _sourceEssential = "Source: " + (scene.Bases.Count == 0 ? "not reported" : string.Join(", ", scene.Bases)) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() +
             (_controller.Document.Records.Any(item => item.Event.Seq <= scene.Seq && item.Metadata.Export == ExportStatus.Conflict)
                 ? "\nAn export conflict is recorded; review Full detail."
@@ -323,16 +334,16 @@ public sealed partial class MainWindow : Window
                     ? "\nSome exports remain unconfirmed; review Full detail." : "") +
             (_controller.Document.Records.Any(item => item.Event.Seq <= scene.Seq && item.Metadata.Projection == ProjectionDisposition.RawOnly)
                 ? "\nSome captured events do not establish rule facts." : "") +
-            (_controller.ConnectionNotice is { } connectionNotice ? " · " + connectionNotice : "") +
+            (essentialNotice is { } connectionNotice ? " · " + connectionNotice : "") +
             (_controller.FeedError is { } feedError ? "\n" + feedError : "") +
-            (currentContext ? "\nConfigured context is separate from historical observations." : "");
+            (currentContext && !savedCheckpoint ? "\nConfigured context is separate from historical observations." : "");
         _clock.Text = ReplayTime.Format(scene.At, seconds: true);
         _updating = true; _scrubber.Maximum = _controller.Document.LastSequence; _scrubber.Value = scene.Seq; _updating = false;
         _attention.IsVisible = pending is not null || pendingFile is not null;
         _center.RowDefinitions[2].Height = new GridLength(_attention.IsVisible ? 40 : 0);
         _attentionText.Text = pending is not null ? (_controller.IsReplay || _workspace?.CheckpointHistoryOnly == true ? "◇  Recorded proposal · read-only · "
             : _workspace?.ProposalReadyForComposer == true ? "◇  Waiting on your explicit answer · " : "◇  Proposal recorded · select to review · ") + ReplayLabels.Rule(pending.Key)
-            : pendingFile is not null ? (_controller.IsReplay || _workspace?.CheckpointHistoryOnly == true ? "○  Recorded file edit · read-only · " : "○  File edit · inspect source and permission checks · ") + (pendingFile.Key ?? "rule not reported") : "";
+            : pendingFile is not null ? (_controller.IsReplay ? "○  Recorded file edit · read-only · " : "○  File edit · inspect source and permission checks · ") + (pendingFile.Key ?? "rule not reported") : "";
         _control.Text = narrative.ControlSummary;
         _canvas.IsVisible = _controller.View == ReplayView.Workspace;
         _workspaceScroll.IsVisible = _canvas.IsVisible;
