@@ -14,7 +14,21 @@ public sealed partial class MemoryView : Grid
     private bool showReplaced = true;
     private bool fullDetails;
     private readonly List<(TextBlock Row, string Essential, string Full)> labels = [];
-    internal bool FullDetails { get => fullDetails; set { fullDetails = value; foreach (var label in labels) label.Row.Text = value ? label.Full : label.Essential; } }
+    private readonly List<(Control Control, bool Full)> layouts = [];
+    private readonly ScrollViewer scroll = new() { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+    internal bool FullDetails
+    {
+        get => fullDetails;
+        set
+        {
+            fullDetails = value;
+            foreach (var label in labels) label.Row.Text = value ? label.Full : label.Essential;
+            foreach (var layout in layouts) layout.Control.IsVisible = value == layout.Full;
+            scroll.HorizontalScrollBarVisibility = value ? Avalonia.Controls.Primitives.ScrollBarVisibility.Auto : Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
+        }
+    }
+    private void DetailLayout(Control control, bool full)
+    { control.IsVisible = fullDetails == full; layouts.Add((control, full)); }
     private TextBlock Caption(string essential, string full, double size, IBrush brush, bool mono = false)
     {
         var row = Text(fullDetails ? full : essential, size, brush, mono); labels.Add((row, essential, full)); return row;
@@ -31,7 +45,7 @@ public sealed partial class MemoryView : Grid
         var replaced = new CheckBox { Name = "ShowReplacedRevisions", Content = "Show replaced", IsChecked = true, FontSize = 12 };
         replaced.IsCheckedChanged += (_, _) => { showReplaced = replaced.IsChecked == true; Refresh(); };
         Grid.SetColumn(replaced, 1); filters.Children.Add(replaced); Children.Add(filters);
-        var scroll = new ScrollViewer { Content = content, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        scroll.Content = content;
         Grid.SetRow(scroll, 1); Children.Add(scroll);
         var ask = CreateSearch();
         Grid.SetRow(ask, 2); Children.Add(ask);
@@ -40,7 +54,7 @@ public sealed partial class MemoryView : Grid
     public void Refresh()
     {
         RefreshSearch();
-        content.Children.Clear(); this.labels.Clear();
+        content.Children.Clear(); this.labels.Clear(); layouts.Clear();
         var scene = controller.Scene;
         var decisions = MemoryProjection.Decisions(scene);
         count.Text = $"{decisions.Count} ledger decisions · {scene.Rules.Count} recorded revisions · {scene.Checks.Count} checks" +
@@ -53,7 +67,7 @@ public sealed partial class MemoryView : Grid
             Grid.SetColumn(heading, column); headings.Children.Add(heading);
         }
         headings.Margin = new Thickness(12,0);
-        content.Children.Add(headings);
+        DetailLayout(headings, true); content.Children.Add(headings);
         var selectedKey = controller.SelectedFileCandidate?.Key ?? MemoryProjection.SelectedKey(scene, controller.LedgerSelection);
         var decisionIndex = 0;
         foreach (var decision in decisions)
@@ -65,7 +79,6 @@ public sealed partial class MemoryView : Grid
             keyLabel.MaxHeight = 44; keyLabel.TextTrimming = TextTrimming.CharacterEllipsis;
             row.Children.Add(keyLabel);
             var words = Text(decision.Head?.Text ?? "Head wording not reported", 13, Night.Text);
-            words.MaxHeight = 44; words.ClipToBounds = true; words.TextTrimming = TextTrimming.CharacterEllipsis;
             Grid.SetColumn(words, 1); row.Children.Add(words);
             var check = decision.Checks.Count == 0 ? "check not reported" : string.Join(", ", decision.Checks.Select(item => item.Passed ? "passed" : "failed").Distinct());
             var values = new[] { MemoryProjection.Basis(decision.Head), decision.Recipients + " sessions", check,
@@ -75,7 +88,13 @@ public sealed partial class MemoryView : Grid
                 var value = Text(values[column], 11, Night.Secondary);
                 Grid.SetColumn(value, column + 2); row.Children.Add(value);
             }
-            stack.Children.Add(row);
+            var essential = new StackPanel { Spacing = 6 };
+            essential.Children.Add(Text("◇ " + ReplayLabels.Rule(decision.Key), 13, Night.Text));
+            essential.Children.Add(Text(values[0], 11, Night.Secondary));
+            essential.Children.Add(Text(decision.Head?.Text ?? "Head wording not reported", 13, Night.Text));
+            essential.Children.Add(Text(values[1] + " · " + values[2] + " · since " + values[3], 11, Night.Secondary));
+            DetailLayout(essential, false); DetailLayout(row, true);
+            stack.Children.Add(essential); stack.Children.Add(row);
             if (decision.Pending.Count > 0) stack.Children.Add(Text(decision.Pending.Count + " proposed revision waits on you", 11, Night.Amber));
             var button = new Button { Name = "MemoryDecision" + decisionIndex++, Tag = decision.Key, Content = stack,
                 HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
@@ -163,7 +182,8 @@ public sealed partial class MemoryView : Grid
         ToolTip.SetTip(button, "TYPE: Evidence link\nNAME: " + label + "\nUSE: Select to inspect this recorded item. This is read-only navigation.");
         button.Classes.Add("quiet"); button.Click += (_, _) => controller.Select(id, InspectorTab.Inspector); return button;
     }
-    private static Grid DecisionColumns() => new() { ColumnDefinitions = new ColumnDefinitions("160,*,96,68,82,50"), ColumnSpacing = 10 };
+    private static Grid DecisionColumns() => new() { Width = 820, HorizontalAlignment = HorizontalAlignment.Left,
+        ColumnDefinitions = new ColumnDefinitions("160,*,96,68,82,50"), ColumnSpacing = 10 };
     private static TextBlock Text(string value, double size, IBrush brush, bool mono = false) => new()
     { Text = value, FontSize = size, Foreground = brush, FontFamily = mono ? Night.Mono : Night.Inter,
         TextWrapping = TextWrapping.Wrap, LineHeight = size + 6 };
