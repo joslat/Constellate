@@ -11,6 +11,15 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
 {
     private readonly List<(Rect Bounds, string Id, ReplaySelectionKind Kind)> _targets = [];
     private readonly List<string> _ruleCaptions = [];
+    private bool _fullCanvasDetails;
+    private string? _hoveredNode;
+    internal bool FullDetails { get => _fullCanvasDetails; set { _fullCanvasDetails = value; InvalidateVisual(); } }
+    internal string NodeLabel(string id) => controller.Scene.Sessions.TryGetValue(id, out var session) ? session.Role ?? "Role not reported"
+        : controller.Scene.Artifacts.TryGetValue(id, out var artifact) ? Path.GetFileName(artifact.Path.Replace('\\', '/')) : "Observation not reported";
+    internal string NodeIdentity(string id) => controller.Scene.Sessions.TryGetValue(id, out var session)
+        ? NodeLabel(id) + " · " + HarnessPresentation.Name(session.Harness) + "\nSession: " + id
+        : controller.Scene.Artifacts.TryGetValue(id, out var artifact) ? artifact.Path + "\nArtifact: " + id + "\nDigest: " + artifact.Digest
+        : id;
     private readonly List<Rect> _trayBounds = [];
     private double SceneWidth => controller.Scene.Worktrees.Bands.Count == 0
         ? Math.Max(1000, 280 + (controller.Scene.Sessions.Values.Count(session => !controller.Scene.Runs.Members.ContainsKey(session.Id)) - 1) * 220) : 1000;
@@ -71,10 +80,10 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
             var ruleX = delivery.Revision == previous?.Id ? 160 : 570;
             var highlight = selectedPath.Contains(delivery.Packet);
             var isStale = stale.Contains(delivery.Session);
-            var brush = highlight ? Night.Text : isStale ? Night.Amber : Night.Strong;
+            var brush = highlight ? SelectionBrush : isStale ? Night.Amber : Night.Strong;
             Line(context, new Point(ruleX, ruleY + 14), new Point(x, sessionY - 24), brush, highlight ? 2 : 1, isStale);
             var captionY = scene.Worktrees.Bands.Count == 0 ? 195 : (ruleY + sessionY) / 2;
-            Text(context, delivery.Packet, (ruleX + x) / 2 + 8, captionY + (delivery.Revision == current?.Id ? -16 : 0), 10, highlight ? Night.Text : Night.Muted, true, width: 170, singleLine: true);
+            Text(context, FullDetails ? delivery.Packet : "Rule issued", (ruleX + x) / 2 + 8, captionY + (delivery.Revision == current?.Id ? -16 : 0), 10, highlight ? SelectionBrush : Night.Muted, true, width: 170, singleLine: true);
             Target(new Rect((ruleX + x) / 2, captionY - 15, 145, 26), delivery.Packet);
         }
 
@@ -121,14 +130,16 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
             var size = live ? 24 : 13;
             var highlighted = selectedPath.Contains(session.Id);
             var identity = HarnessPresentation.Brush(session.Harness, scene);
-            var brush = highlighted ? Night.Text : identity;
+            var brush = highlighted ? SelectionBrush : identity;
             if (live) context.DrawEllipse(null, new Pen(PendingFor(session.Id) ? Night.Amber : identity, 2), new Point(x, sessionY), 40, 40);
             Shape(context, Hexagon(x, sessionY, size), null, brush, live ? 2.5 : 1.5);
             if (scene.Runs.Groups.Any(group => group.RootSession == session.Id && group.Members.Count > 0))
                 Shape(context, Hexagon(x, sessionY, size + 6), null, identity, 1);
             Text(context, HarnessPresentation.Monogram(session.Harness), x - (live ? 9 : 7), sessionY - (live ? 8 : 6), live ? 12 : 9, Night.Text, weight: FontWeight.SemiBold);
             if (stale.Contains(session.Id)) Badge(context, "worked from R1", x + 22, sessionY - 36, Night.Amber);
-            var roleText = FormatText(session.Role ?? "role not reported", 12, Night.Secondary, width: 170);
+            var roleText = FormatText(NodeLabel(session.Id), 12, Night.Secondary, width: 170);
+            var identityText = FormatText(HarnessPresentation.Name(session.Harness) + (FullDetails ? " · " + session.Id : ""), 10, Night.Text, width: 170, singleLine: true);
+            var identityOffset = 29 + roleText.Height + 2;
             var clockText = FormatText(ReplayTime.Short(session.Started) + (session.Ended is null ? " · end not reported" : " to " + ReplayTime.Short(session.Ended.Value)), 10, Night.Muted, mono: true);
             var snapshotText = scene.Worktrees.Bands.Count == 0 ? null : FormatText(
                 scene.Worktrees.Sessions.GetValueOrDefault(session.Id)?.Caption ?? "Worktree not reported", 9, Night.Secondary, width: 195, singleLine: true);
@@ -144,8 +155,8 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
             var clockY = sessionY + clockOffset + labelOffset;
             var clockBottom = clockY + clockText.Height; clockBottoms[session.Id] = clockBottom;
             Target(new Rect(x - 44, sessionY - 44, 88, 144), session.Id);
-            Text(context, session.Id.Replace('-', ' '), x - 75, sessionY + 29 + labelOffset, 14, Night.Text, width: 170, weight: FontWeight.SemiBold, singleLine: true);
-            context.DrawText(roleText, new(x - 75, sessionY + 51 + labelOffset));
+            context.DrawText(roleText, new(x - 75, sessionY + 29 + labelOffset));
+            context.DrawText(identityText, new(x - 75, sessionY + identityOffset + labelOffset));
             context.DrawText(clockText, new(x - 62, clockY));
             if (clockOffset > 72) Target(new Rect(x - 75, sessionY + 51 + labelOffset, 195, clockBottom - sessionY - 51 - labelOffset), session.Id);
             var artifactTargetTop = 411 + trailOffset;
@@ -160,11 +171,11 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
 
             foreach (var artifact in scene.Artifacts.Values.Where(file => file.Session == session.Id))
             {
-                var pathBrush = selectedPath.Contains(artifact.Id) ? Night.Text : stale.Contains(session.Id) ? Night.Amber : Night.Secondary;
+                var pathBrush = selectedPath.Contains(artifact.Id) ? SelectionBrush : stale.Contains(session.Id) ? Night.Amber : Night.Secondary;
                 var trailStart = Math.Min(419 + trailOffset, Math.Max(sessionY + (scene.Worktrees.Bands.Count > 0 ? 140 : 96 + labelOffset), clockBottom + 4));
                 Line(context, new Point(x, trailStart), new Point(x, 419 + trailOffset), pathBrush, highlighted ? 2 : 1);
                 context.DrawEllipse(Night.Ground, new Pen(pathBrush, 1.5), new Point(x, 427 + trailOffset), 8, 8);
-                Text(context, artifact.Id, x + 17, 419 + trailOffset, 10, Night.Secondary, true, width: 180, singleLine: true);
+                Text(context, NodeLabel(artifact.Id), x + 17, 419 + trailOffset, 10, Night.Secondary, true, width: 180, singleLine: true);
                 Target(new Rect(x - 12, artifactTargetTop, 210, 443 + trailOffset - artifactTargetTop), artifact.Id);
                 foreach (var check in scene.Checks.Values.Where(check => check.Artifact == artifact.Id))
                 {
@@ -172,7 +183,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
                     var state = check.Passed ? Night.Green : Night.Red;
                     context.DrawRectangle(null, new Pen(state, 2), new Rect(x - 8, 489 + trailOffset, 16, 16), 2, 2);
                     Text(context, check.Passed ? "✓" : "×", x - 6, 486 + trailOffset, 15, Night.Text);
-                    if (selectedPath.Contains(check.Id)) context.DrawRectangle(null, new Pen(Night.Text, 1), new Rect(x - 14, 483 + trailOffset, 28, 28), 5, 5);
+                    if (selectedPath.Contains(check.Id)) context.DrawRectangle(null, new Pen(SelectionBrush, 1), new Rect(x - 14, 483 + trailOffset, 28, 28), 5, 5);
                     Text(context, check.FaultRow is null ? "Fault location not reported" : "Stopped at row " + check.FaultRow, x + 18, 483 + trailOffset, 11, Night.Secondary);
                     Text(context, (check.Rows?.ToString(CultureInfo.InvariantCulture) ?? "not reported") + " rows · " + ReplayTime.Short(check.At), x + 18, 503 + trailOffset, 10, Night.Muted, true);
                     Target(new Rect(x - 16, 481 + trailOffset, 216, 48), check.Id);
@@ -199,7 +210,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         var solid = rule.Basis == "user-stated";
         Shape(context, Diamond(x, y, 14), null, brush, highlight ? 2.5 : 1.5, !solid);
         if (solid) context.DrawEllipse(brush, null, new Point(x, y), 3, 3);
-        if (controller.LedgerSelection == rule.Id) Shape(context, Diamond(x, y, 21), null, Night.Text, 1.5);
+        if (controller.LedgerSelection == rule.Id) Shape(context, Diamond(x, y, 21), null, SelectionBrush, 1.5);
         Target(new Rect(x - 26, y - 28, 360, 68), rule.Id);
     }
     private void RunTray(DrawingContext context, ObservedGroupNode group, Point root, IReadOnlyList<ObservedGroupNode> siblings, double clockBottom)
@@ -259,6 +270,17 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         var local = new Point(point.X * SceneWidth / Bounds.Width, point.Y * SceneHeight / Bounds.Height);
         return _targets.LastOrDefault(target => target.Bounds.Contains(local)).Id;
     }
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        var id = NodeAt(e.GetPosition(this));
+        if (id == _hoveredNode) return;
+        _hoveredNode = id; ToolTip.SetTip(this, id is null ? null : NodeIdentity(id));
+    }
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e); _hoveredNode = null; ToolTip.SetTip(this, null);
+    }
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
@@ -270,6 +292,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
             if (target.Kind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember) controller.SelectObserved(id, target.Kind == ReplaySelectionKind.ObservedMember);
             else if (target.Kind == ReplaySelectionKind.RecordedTurn) controller.SelectWords(id);
             else controller.Select(id, InspectorTab.Inspector);
+            PresentSelection();
             e.Handled = true;
         }
     }

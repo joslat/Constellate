@@ -43,7 +43,7 @@ public sealed class SessionLabelPresentationTests
             HashSet<int> Rows(Color color, Color other)
             {
                 var rows = new HashSet<int>();
-                var top = canvas.TranslatePoint(new Point(canvas.Bounds.Width * 60 / 1000, canvas.Bounds.Height * 327 / 550), window)!.Value;
+                var top = canvas.TranslatePoint(new Point(canvas.Bounds.Width * 60 / 1000, canvas.Bounds.Height * 309 / 550), window)!.Value;
                 var bottom = canvas.TranslatePoint(new Point(canvas.Bounds.Width * 250 / 1000, canvas.Bounds.Height * 418 / 550), window)!.Value;
                 var scale = frame.PixelSize.Width / window.ClientSize.Width;
                 for (var y = (int)(top.Y * scale); y < (int)(bottom.Y * scale); y++)

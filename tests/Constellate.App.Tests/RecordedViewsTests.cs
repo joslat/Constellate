@@ -66,7 +66,13 @@ public sealed class RecordedViewsTests
             Assert.NotNull(point);
             ClickAt(window, canvas.TranslatePoint(point.Value, window)!.Value);
             Assert.Equal(session, controller.Selection);
-            Assert.Contains(Labels(window), label => label.StartsWith(session + " · ", StringComparison.Ordinal));
+            Assert.Contains(Labels(window), label => label == controller.Scene.Sessions[session].Role);
+            var identity = Assert.Single(window.GetLogicalDescendants().OfType<TextBlock>(), label => label.Text == session);
+            Assert.False(identity.IsVisible);
+            Find<Avalonia.Controls.Primitives.ToggleButton>(window, "FullDetail").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Settle(); Assert.True(identity.IsEffectivelyVisible);
+            Assert.Equal(session, controller.Selection); Assert.False(controller.CanCompose);
+            Assert.DoesNotContain(Labels(window), label => label.Contains("Your recorded words", StringComparison.Ordinal));
         }
         finally { window.Close(); }
     }
