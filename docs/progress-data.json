@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "23e26f6afa7eb0e193395cf0991af5171228d177f7cf3bc95dab0fbfd89156f2",
-  "updatedAt": "2026-11-30T07:42:17.8602939+00:00",
+  "sourceFingerprint": "138e3486b84bdf6a8b8e3d452753ce4cdd95146595b3d01055b6ff7ad5582277",
+  "updatedAt": "2026-11-30T08:19:23.5443013+00:00",
   "timezone": "Europe/Madrid",
   "headline": "Demo first · progress & verification",
   "summary": "Core components and earlier real agent coordination are proven. Our priority is one current-build checkpoint story, with actual human approval and visible provenance. The wheel shows 76/91 milestones; it does not certify full product or native-demo acceptance.",
@@ -152,7 +152,7 @@
   "next": [
     {
       "title": "Complete one current native App / human demo",
-      "reason": "Repair dropdown/control lifetime and safe workflow recovery, then complete the actual human approval, task-only Fixer, real 24/24 check and provenance. Preserve all completed and failed evidence.",
+      "reason": "Accepted interaction/history repair:137 distinct affected cases, both reviews and Release0W/E. Resume native validation, then one fresh correction story with actual composer approval and matching provenance. Preserve all completed and failed evidence.",
       "task": "H15"
     },
     {
@@ -1630,7 +1630,7 @@
           "id": "H15",
           "title": "First real joint harness / shared-mind / native-app acceptance",
           "status": "active",
-          "detail": "6/8 delivery checkpoints. Six of 14 real steps remain observed: Importer, Control, immutable source inspection, actual 23/24 failure and evidence-backed Proposer completed. The user has not approved. After a clean app close, reopening preserved the ledger but lost in-memory workflow readiness, leaving the composer disabled. Repairing the one-second control rebuild that closes dropdowns; safe workflow recovery follows. No model run is active. H15 6/8, overall 76/91; D9 remains unscored.",
+          "detail": "6/8 delivery checkpoints. Interaction/history source a3524fb is accepted:137 distinct affected cases compositionally, both reviews and Release0warnings/errors. j7 retains six of14 observed real steps; no human approval was sent. The interrupted run is checkpoint history, not restored execution authority. Next: one fresh separate native acceptance run after the physical-Escape control stop. No native/model is active. H15 6/8, overall76/91 and D9unscored remain.",
           "phase": "release",
           "evidence": [
             "acceptance/index.html",
@@ -1673,8 +1673,8 @@
   "activity": [
     {
       "date": "2026-11-30",
-      "title": "Interaction root cause confirmed; reopened workflow recovery open",
-      "detail": "Six of 14 real steps remain observed: Importer, Control, immutable source inspection, actual 23/24 failure and evidence-backed Proposer completed. The user has not approved. After a clean app close, reopening preserved the ledger but lost in-memory workflow readiness, leaving the composer disabled. Repairing the one-second control rebuild that closes dropdowns; safe workflow recovery follows. No model run is active. H15 6/8, overall 76/91; D9 remains unscored."
+      "title": "Interaction repair accepted; tracker restored;3.6GB reclaimed",
+      "detail": "Interaction/history source a3524fb is accepted:137 distinct affected cases compositionally, both reviews and Release0warnings/errors. j7 retains six of14 observed real steps; no human approval was sent. The interrupted run is checkpoint history, not restored execution authority. Next: one fresh separate native acceptance run after the physical-Escape control stop. No native/model is active. H15 6/8, overall76/91 and D9unscored remain. Original4RED/4GREEN and136-case failure retained; targeted16/16pass, no fullsuite/model/native repeat. Retired only owned completed test build/TEMP after evidence preservation."
     },
     {
       "date": "2026-11-30",
@@ -6270,7 +6270,7 @@
       {
         "title": "Complete current native App / human workflow",
         "status": "active",
-        "detail": "Six of 14 real steps remain observed: Importer, Control, immutable source inspection, actual 23/24 failure and evidence-backed Proposer completed. The user has not approved. After a clean app close, reopening preserved the ledger but lost in-memory workflow readiness, leaving the composer disabled. Repairing the one-second control rebuild that closes dropdowns; safe workflow recovery follows. No model run is active. H15 6/8, overall 76/91; D9 remains unscored.",
+        "detail": "Interaction/history source a3524fb is accepted:137 distinct affected cases compositionally, both reviews and Release0warnings/errors. j7 retains six of14 observed real steps; no human approval was sent. The interrupted run is checkpoint history, not restored execution authority. Next: one fresh separate native acceptance run after the physical-Escape control stop. No native/model is active. H15 6/8, overall76/91 and D9unscored remain.",
         "id": "joint"
       },
       {
@@ -6293,18 +6293,23 @@
       },
       {
         "value": "6/14 live steps · H15 6/8",
-        "detail": "Six real steps retained; human approval not sent. Reopened app exposes lost workflow readiness. Interactive refresh repair is active; full case remains unaccepted.",
+        "detail": "Six real j7 steps preserved; no human approval. Interrupted checkpoint history stays read-only for continuation; fresh native case still required.",
         "label": "Current joint/human"
+      },
+      {
+        "label": "Interaction repair",
+        "value": "ACCEPTED ·137 distinct",
+        "detail": "Original136/133/3 failed report preserved;16targeted passes correct all failures and add borrowed expiry. Both reviews; Release0W/E. Reclaimed3.6GB of owned outputs."
       }
     ],
     "countLabel": "Demo path checkpoints",
     "scope": "Demo first",
-    "summary": "Six of 14 real steps remain observed: Importer, Control, immutable source inspection, actual 23/24 failure and evidence-backed Proposer completed. The user has not approved. After a clean app close, reopening preserved the ledger but lost in-memory workflow readiness, leaving the composer disabled. Repairing the one-second control rebuild that closes dropdowns; safe workflow recovery follows. No model run is active. H15 6/8, overall 76/91; D9 remains unscored."
+    "summary": "Interaction/history source a3524fb is accepted:137 distinct affected cases compositionally, both reviews and Release0warnings/errors. j7 retains six of14 observed real steps; no human approval was sent. The interrupted run is checkpoint history, not restored execution authority. Next: one fresh separate native acceptance run after the physical-Escape control stop. No native/model is active. H15 6/8, overall76/91 and D9unscored remain."
   },
   "overview": {
     "priority": {
       "title": "Demo first: show one correction changing real work",
-      "summary": "Repair the unstable dropdowns, restore safe workflow readiness after reopen, then finish the preserved real correction story. Six real steps are observed; human approval and the fresh Fixer still follow.",
+      "summary": "Interaction/history fixes are accepted. Next: one fresh native correction story with actual human approval, task-only Fixer and24/24 provenance. Preserve interrupted j7 as evidence; native control is currently stopped.",
       "cutLine": "Broader capture, general attachment, latency metrics, Unicode breadth and extra polish wait behind the first usable demo. Permission, recovery, newer-edit and truthful-evidence protections remain required.",
       "next": [
         {
@@ -6336,9 +6341,9 @@
           ]
         },
         {
-          "title": "Repair interaction and resume the real demo",
+          "title": "Run the corrected native demo",
           "status": "active",
-          "detail": "Six of 14 real steps remain observed: Importer, Control, immutable source inspection, actual 23/24 failure and evidence-backed Proposer completed. The user has not approved. After a clean app close, reopening preserved the ledger but lost in-memory workflow readiness, leaving the composer disabled. Repairing the one-second control rebuild that closes dropdowns; safe workflow recovery follows. No model run is active. H15 6/8, overall 76/91; D9 remains unscored.",
+          "detail": "Interaction/history source a3524fb is accepted:137 distinct affected cases compositionally, both reviews and Release0warnings/errors. j7 retains six of14 observed real steps; no human approval was sent. The interrupted run is checkpoint history, not restored execution authority. Next: one fresh separate native acceptance run after the physical-Escape control stop. No native/model is active. H15 6/8, overall76/91 and D9unscored remain.",
           "taskIds": [
             "H15"
           ],
@@ -6383,7 +6388,7 @@
             "PROVENANCE",
             "COMPOSER"
           ],
-          "detail": "Core views are implemented; current native acceptance is open. Confirmed repeated refresh destroys live reset, allowance and handover controls. Bounded interaction repair is active. Reopening also loses workflow readiness; recovery remains open. D9 is unscored.",
+          "detail": "Core views and bounded live-control repair are implemented. Stable reset/allowance/handover controls, current authority/expiry guards and explicit checkpoint-history handling pass137 distinct affected cases, both reviews and Release0W/E. Post-fix native interaction and D9 usability score remain open.",
           "evidence": [
             {
               "label": "Evidence",
@@ -6863,7 +6868,7 @@
         "id": "app",
         "title": "App wiring + headless presentation",
         "status": "done",
-        "detail": "Full clean f1de0db App574 passed. Later bounded recorder/window/read fixes have affected tests and both reviews. Native caption max/min/restore/drag/close passed separately. Current dropdown lifetime repair is active; post-fix native interaction and full human acceptance remain open.",
+        "detail": "Full clean baseline App574 retained; current interaction/history increment passes137 distinct affected cases compositionally and both reviews, Release0W/E. Original failed136-case report preserved. Actual earlier caption checks passed; post-fix native controls and full human acceptance remain open.",
         "evidence": [
           {
             "label": "G1–G6",
@@ -6895,7 +6900,7 @@
         "id": "joint",
         "title": "Current native joint / human acceptance",
         "status": "active",
-        "detail": "Six of 14 real steps remain observed: Importer, Control, immutable source inspection, actual 23/24 failure and evidence-backed Proposer completed. The user has not approved. After a clean app close, reopening preserved the ledger but lost in-memory workflow readiness, leaving the composer disabled. Repairing the one-second control rebuild that closes dropdowns; safe workflow recovery follows. No model run is active. H15 6/8, overall 76/91; D9 remains unscored.",
+        "detail": "Interaction/history source a3524fb is accepted:137 distinct affected cases compositionally, both reviews and Release0warnings/errors. j7 retains six of14 observed real steps; no human approval was sent. The interrupted run is checkpoint history, not restored execution authority. Next: one fresh separate native acceptance run after the physical-Escape control stop. No native/model is active. H15 6/8, overall76/91 and D9unscored remain.",
         "evidence": [
           {
             "label": "Evidence",
@@ -6982,7 +6987,7 @@
         "id": "current",
         "title": "Current live native-App demo",
         "status": "active",
-        "detail": "Six of 14 real steps remain observed: Importer, Control, immutable source inspection, actual 23/24 failure and evidence-backed Proposer completed. The user has not approved. After a clean app close, reopening preserved the ledger but lost in-memory workflow readiness, leaving the composer disabled. Repairing the one-second control rebuild that closes dropdowns; safe workflow recovery follows. No model run is active. H15 6/8, overall 76/91; D9 remains unscored.",
+        "detail": "Interaction/history source a3524fb is accepted:137 distinct affected cases compositionally, both reviews and Release0warnings/errors. j7 retains six of14 observed real steps; no human approval was sent. The interrupted run is checkpoint history, not restored execution authority. Next: one fresh separate native acceptance run after the physical-Escape control stop. No native/model is active. H15 6/8, overall76/91 and D9unscored remain.",
         "evidence": [
           {
             "label": "Real use case",
@@ -7008,9 +7013,9 @@
         "id": "H15",
         "title": "Current live native-App demo",
         "status": "active",
-        "why": "Six real case steps are observed. The user has not approved. Reopening preserved evidence but lost in-memory workflow readiness; the composer is disabled. Dropdown interaction repair is active.",
-        "nextAction": "Agent completes the bounded interaction repair and resolves safe workflow recovery without restarting the completed agents or bypassing evidence guards. Actual human composer approval follows only after readiness is re-established.",
-        "owner": "Agent owns interaction/recovery repair and verification; user supplies actual product approval when the composer is safely ready.",
+        "why": "Six real j7 steps remain observed, no human approval sent. Source interaction/history fixes are accepted. The original owner is closed; verified execution state is not reconstructed from canonical history. Native control stopped after physical Escape.",
+        "nextAction": "Resume native control when available, verify the corrected controls, then run one fresh separate acceptance case. Preserve j7; do not Start in its populated store. User supplies actual composer approval when the fresh run is ready.",
+        "owner": "Agent owns native validation and the fresh workflow; user supplies the actual product approval.",
         "proof": "Actual committed user sentence, fresh R2 packet/fixed source,24/24 provenance and same-workspace reopen; full14steps and visual/evidence review remain.",
         "demoImpact": "Blocks claiming a complete current live native demo. Does not block the recorded demo.",
         "taskIds": [

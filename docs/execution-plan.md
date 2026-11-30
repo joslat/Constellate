@@ -5,24 +5,31 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Current checkpoint: repair native interaction, then resume the real demo
+## Current checkpoint: interaction repair accepted; native demo next
 
-30 November: six of14 real j7 steps are observed; Importer/Control/Proposer and the actual23/24
-check completed. Human approval was not sent. The original app closed cleanly; exact same-workspace
-reopen preserved the ledger but lost in-memory workflow readiness. The composer is disabled;
-do not click Start again or invent recovered authority. Safe resume remains open.
+30 November: source a3524fb fixes redundant feed refresh, recreated/detached dropdowns and
+Expanders, and expiry-selection redraw. Stable controls preserve focus/drafts while actual facts,
+expiry and permission guards remain current. The interrupted checkpoint is explicit history;
+no continuation authority is reconstructed. Fresh zero-head startup stays eligible.
 
-The active bounded Track D package fixes the confirmed one-second refresh/recreated-control
-chain behind flashing Expanders and self-closing dropdowns. Keep reset, allowance and handover
-controls stable while refreshing actual facts, expiry and authority guards. Regression tests,
-affected checks and two independent reviews precede integration; native verification is pending.
-[Current findings](reviews/2026-11-30-live-ui-refresh.md).
+137 distinct affected cases pass compositionally, both independent reviews FINAL_ACCEPT and
+normal Release build passes0warnings/errors. Original4RED, failed136/133/3 and initial targeted
+compile failure remain preserved; targeted16/16 fixes all observed failures and adds borrowed
+clock coverage. No full574/solution repeat. [Commands, causes and limits](reviews/2026-11-30-live-ui-refresh.md).
 
-No model request is active. Useful runs remain authorized below5USD per run. Midnight–08:00
-Madrid is uninterrupted autonomous work time; continue eligible work instead of waiting at a
-human gate. Actual composer approval remains user-only. All original failed runs and qualification
-reports are preserved. H15six/eight,76/91 and D9unscored remain unchanged. Final integrated/frozen
-qualification, other native platforms, usability and release gates remain open.
+The visual tracker crash is fixed and browser-verified (8sectors,91milestones,no pageerrors).
+Only owned completed test build/TEMP outputs were retired after evidence/screens/module
+preservation, recovering3.6GB. Original user checkout, real stores and qualification failures stay.
+
+No native window/model is active. Native control stopped after physical Escape; post-fix native
+interaction is unrun. Next is native re-observation and one fresh separate acceptance run,
+estimated3USD under existing per-useful-run authority. Preserve interrupted j7 and do not Start
+again against its populated store. Six of14 original steps remain observed; actual human
+approval, fresh Fixer24/24, provenance and completed-history reopen still follow. H15six/eight,
+76/91,D9unscored remain. Final integrated/frozen qualification and other release gates are open.
+
+Midnight–08:00Madrid is autonomous eligible work time. Queue actual human composer approval
+for daytime; do not approve for the user or leave unrelated eligible work idle.
 
 ## Current checkpoint: own-source verification Read accepted
 
