@@ -32,8 +32,11 @@
     {
       "id": "defects",
       "title": "Zero open critical/high defects, misleading observations or broken core tasks",
-      "status": "not_assessed",
-      "evidence": []
+      "status": "failed",
+      "evidence": [
+        "reviews/2026-12-01-d9-file-review-context.md"
+      ],
+      "note": "Required native keyboard navigation defect: focus lost after rebuilt result; Tab does not recover. Root cause under investigation."
     },
     {
       "id": "human",
@@ -314,8 +317,8 @@
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
       "sourceRevision": "b64dc94f02b7aa1e102188097c808c59c5ac2dca",
       "engineeringReview": "Story56 + overlappingMemory6 and currentFileReview18 scopes accepted compositionally by both independent engineering reviews; no summed full-suite claim",
-      "nativeEvidence": "d45 four native states retained; current Memory/file-review changes controlled-tested only; isolated Release candidate not launched while PC hold active",
-      "next": "Await explicit PC availability, then use isolated ready candidate for remaining native/user/specification checks. No extra model/qualification merely for UI.",
+      "nativeEvidence": "22 actual b64 native states on genuine saved j11; Memory fix confirmed. Visible keyboard traversal and Enter work until dynamic refresh loses focus; required defect open. Both original owners closed0/wait/drains/sentinel unchanged.",
+      "next": "Fix required keyboard recovery within current R2, affected checks/reviews/native verification; then finish specification assessment and daytime actual user repeat. No new model run needed.",
       "scopeAmendments": [
         {
           "date": "2026-11-30",
@@ -407,7 +410,7 @@
       }
     }
   ],
-  "criticalOpen": null,
+  "criticalOpen": 1,
   "sources": [
     "design/application.md",
     "design/screens.md",
@@ -422,6 +425,6 @@
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
-  "assessmentStatus": "Current background source fix unscored;18affected compositional passes,both engineering reviews,isolatedRelease ready. Physical PC control held; updated native/human/specification acceptance pending. Earlier assessments retained.",
+  "assessmentStatus": "Current b64 native review confirms Memory/readability and genuine saved story; required keyboard focus loss reproduced after result navigation. Actual human and applicable specification coverage pending. Unscored; original assessments retained.",
   "candidateSourceRevision": "b64dc94f02b7aa1e102188097c808c59c5ac2dca"
 }

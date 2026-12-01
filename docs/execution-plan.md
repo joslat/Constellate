@@ -15,33 +15,33 @@ No build/qualification/model run started. Recheck peak needs plus margin before 
 run; roughly12GiB extra scratch plus margin is the current full-qualification planning estimate.
 Native/human acceptance and delivery gates remain unchanged.
 
-## Current work: D9 background fix accepted, computer control held
+## Current work: D9 native review, keyboard recovery fix
 
-Current code `b64dc94` is committed/pushed and integrated. Fixed a genuine UI regression:
-saved checkpoint generation cannot resume, while current shared-file approval/retry has
-independent existing admission. The UI had hidden enabled controls. Its review context now
-keeps input, parent panel, draft and pending/ACK feedback visible through sending/feed loss
-or missing projection, with byte-identical actual enable/Send/retry guards. Old checkpoint
-proposals remain unavailable.18affected cases pass compositionally; both reviews accept.
-[Cause, commands, original failures and results](reviews/2026-12-01-d9-file-review-context.md).
+User explicitly released the PC for overnight control. Current b64dc94 candidate reopened
+actual saved j11 for22 retained native states, without generation/model/approval. Memory's
+clipped rule words are fixed; current summary, result-to-exact-words, history, linked views,
+Presence/account unknowns and unavailable handover were inspected. Both original App owners
+closed0 with original wait/drains and unchanged sentinel. Native requested-minimum client is
+1100x791/scale1, not an asserted exact1100x760. Default bitmap1442x901; logical metrics unreported.
 
-An isolated Release build passes0W/E in16.24s. The ready candidate is retained separately
-at `C:/cq-d9-bg/ready`; current d45 installation hashes are unchanged. No PC input, capture,
-launch/restart or installation overwrite occurred.4.11GiB of inactive build outputs reclaimed
-after candidate/module/evidence retention. The user asked for background development while
-they use the PC; physical control stays held until explicit release. The goal is not paused.
+A required keyboard defect remains: Tab reaches the result action with visible focus and
+Return opens it, then dynamic refresh loses focus and Tab does not recover. Investigate and
+fix this bounded current-R2 regression, run affected focus/navigation checks and independent
+reviews, then native-check only changed behavior. No cosmetic third batch or paid model run.
+[Native findings, source, commands and evidence](reviews/2026-12-01-d9-file-review-context.md).
 
-Earlier story/Memory code remains verified within its scope:56story/frame cases and6overlapping
-Memory followup cases compositionally; both reviews. Core d45 Release and four saved-run
-native views verified the new summary/result/words and selection retention. Original58016/
-exec48759ended0 with unchanged sentinel and actual client1100x791/scale1. The updated Memory
-and file-review source has not yet been native-checked. [Retained native evidence](reviews/2026-11-30-d9-story-first.md).
+Background file-review fix b64dc94 remains engineering-reviewed:18affected cases pass
+compositionally and actual enable/Send/retry guards are unchanged. Earlier story56/Memory6
+scopes remain separately retained. IsolatedRelease0W/E16.24s, old d45 installation untouched;
+4.11GiB disposable outputs reclaimed. Current free-space snapshot C64.27/D38.48GiB.
 
-D9 remains unscored/unaccepted, H15 stays8/8 and total77/91. Preserve failed R1/f70 assessments.
-Next when PC control is released: use the ready candidate on saved j11 with new evidence output;
-inspect Memory/connections/history, then finish the actual user/specification/keyboard gate.
-No new paid model or full qualification is required for this UI boundary. Release/platform
-and frozen qualification gates remain open; no score, threshold, scope exclusion or date moved.
+D9 remains unaccepted/unscored, H15 stays8/8 and total77/91. Actual human usability repeat is
+queued for daytime; preserve failed R1/f70 assessments and disclose prior familiarity.
+Finish current keyboard/specification coverage and two independent assessments. Genuine
+older child/worktree/controlled-donor handover observations exist and can support read-only
+native coverage with honest source labels; they do not prove two current live harnesses.
+Native Mac, frozen clean qualification and release gates remain open. No score, threshold,
+iteration cap or fixed date changed.
 
 ## Previous increment: D9 first UI batch verified
 

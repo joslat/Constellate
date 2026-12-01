@@ -1,8 +1,11 @@
-# D9: saved checkpoint history and current file review
+# D9: current file review and native Round 2 checks
 
 1 December 2026, Europe/Madrid. The user asked to continue development while they use the
 PC. Physical control remains held: no mouse, keys, new captures, app launches/restarts or
 current-install replacement. Continue the current D9 requirement in source/headless tests.
+
+The computer-control hold described above was later explicitly released by the user. The
+background-stage evidence below is preserved; see the native checkpoint at the end for current status.
 
 ## Confirmed regression and boundary
 
@@ -96,3 +99,50 @@ Afterward C64.44GiB/D38.48GiB free.
 Concurrent system activity can affect these snapshots. Original qualifications, unique
 recordings, the saved store and the working installation remain preserved. Private record:
 `C:/cq-d9-bg/e/cleanup.json`.
+
+
+## Native checkpoint after explicit control release
+
+1 December,03:12–03:22UTC. The user explicitly released the PC for overnight control.
+The same separately retained b64 candidate reopened actual saved j11 twice, without Start,
+Send, reseeding, generation or model calls. This is native inspection of genuine retained
+observations, not a new execution of the H15 agents or human approval.
+
+18 narrow-window states are preserved at `C:/cq-d9-bg/e/captures`; four default-window
+states at `C:/cq-d9-bg/e/default-captures`. Each capture index binds source, timestamp,
+actual bitmap and SHA256. The requested1100x760 launch produced actual client1100x791,
+RenderScaling1 and bitmap1102x792; exact1100x760 is not claimed. Default bitmap1442x901;
+default logical dimensions were not reported because the later keyboard diagnostic did not
+reach the window after focus was lost.
+
+Confirmed: the default three-answer summary, full current rule words in narrow Memory,
+Full audit horizontal scrolling, passing result/exact sentence, pending versus approved
+history, return-to-latest, linked Timeline/Memory selection and honest exporter comparison.
+Presence shows one loaded workspace/four ended Claude sessions, account allowance not
+reported, and separate entered-reset disclosure. Handover correctly refuses an unavailable
+different-harness destination. The selected Fixer says worktree/transcript/running settings
+not reported; current route configuration is not substituted for observed session settings.
+These checks do not establish all keyboard tasks, human comprehension or full specification
+coverage. Actual minimum-size, grouped/worktree/second-harness positive coverage still needs
+an explicit evidence-backed disposition.
+
+### Required keyboard finding, not a cosmetic round
+
+Default native N20–N23: mouse focused the stable Essential control; physical Tab progressed
+through Full, Less motion, recorded connections, earlier instruction and the result action.
+The result action showed visible focus (N21). Return opened the actual passing result and
+exact human words (N22), but the refreshed content lost focus. A subsequent Tab did not
+recover (N23); UIA reports window0 and no focus outline. The same loss occurred after
+return-to-latest disabled its focused button. Ctrl+Shift+F12 after result navigation also
+produced no diagnostic. Root cause is under focused source investigation; do not infer a
+keyboard pass from the successful initial traversal. This required navigation defect remains
+open within the current R2 boundary; no third cosmetic improvement batch is authorized here.
+
+Both original owners closed normally:49064/exec12705 and34444/exec80650, exit0, original
+wait and both stdout/stderr drains complete. Both sentinel hashes remain
+347A02FCA36814E44AE45A3D690791AFED5D1E025726593B049A6B2A990ADB27.
+Their environment/terminal receipts are in `e/native-ready-review` and
+`e/native-default-review`. The working D-side installation remains unchanged. Snapshot
+C64.27GiB/D38.48GiB free; no further large build or qualification began. Available RAM was
+6.72GiB, so no browser was closed. Actual user retest is queued for daytime, with no overnight
+request for intervention. D9 remains unaccepted/unscored; H15 stays8/8 and total77/91.
