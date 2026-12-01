@@ -1,20 +1,20 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "2ac0ac20b5e2ba30bb31cbefc265c5b7c8f39895de716bf4a48555e80dc982d2",
-  "updatedAt": "2026-12-01T03:52:29.1325456+00:00",
+  "sourceFingerprint": "8f552255889bf5baeb9495129e29f867306dbe68124542c137a99d466eac3687",
+  "updatedAt": "2026-12-01T09:08:46.2944805+00:00",
   "timezone": "Europe/Madrid",
-  "headline": "Real demo verified · progress & verification",
-  "summary": "One current real Windows demo is now accepted: actual composer approval, fresh agent correction,23/24 to24/24 and persisted provenance. The wheel shows77/91 delivery milestones. Full UI/usability acceptance and frozen release gates remain open.",
+  "headline": "Development paused · canonical checkout ready",
+  "summary": "Development is paused. D:/git/Constellate is the single working checkout with reviewed source, saved real demo and private retained evidence. Old root scratch folders and obsolete Git registrations are retired. H15 stays 8/8; D9 remains unaccepted/unscored; overall 77/91.",
   "goal": {
-    "status": "active",
-    "controllerStatus": "active",
+    "status": "paused",
+    "controllerStatus": "paused",
     "text": "Deliver tracks A-H autonomously; qualify standard-model CLIs, complete the first live story on Claude Code, preserve full reviews and delivery evidence.",
     "rules": "execution-rules.md",
     "authority": "build-authority.md",
-    "executionNote": "User explicitly resumed the existing delivery goal30November and requested lean D9 assessment/scoring; current work continues. The saved goal controller remains externally controlled; no replacement goal created."
+    "executionNote": "User paused development on this PC until returning. Only explicitly requested repository/storage consolidation and handover continue; no new development, build, qualification, UI test or model run."
   },
   "constraints": [
-    "Native Windows only; use short D paths/shared package cache and bounded evidence. Latest user explicitly authorizes app launch/clicks/screenshots and useful runs under5USD. Human composer approval remains user-only; no WSL/Docker restart.",
+    "Development paused by the user: no builds, qualification, UI launch or model runs. Only explicitly requested migration/cleanup completed. On the new PC install tools/sign in separately; resume development when requested.",
     "Finish each active delivery phase before starting its dependent phase. Keep one implementation package active with its reviews and integration.",
     "Historical capture failures and original qualification failures are preserved. Current native caption checks pass; complete current live App/human acceptance remains open.",
     "WSL is available for shutdown to free memory. Our Linux jobs are finished; continue on native Windows and do not restart WSL.",
@@ -151,8 +151,8 @@
   ],
   "next": [
     {
-      "title": "Finish D9 assessment on the frozen UI",
-      "reason": "Reviewed keyboard repair4eaae42 passes6affected cases; both reviews and native Enter/Tab/Latest/shortcut checks pass. Default1440x900scale1; genuine historical child and worktree views now captured with source limits.4.63GiB actualCspace reclaimed this increment. UI source frozen for remaining assessment; human repeat queued for daytime, full specification/scoring still open.77/91 unchanged.",
+      "title": "Finish consolidation and handover",
+      "reason": "Canonical D:/git/Constellate now has the latest reviewed e7 tree. Preserve stashes/evidence, retire redundant worktrees and outputs, and finish docs/TAKEOVER.md. This housekeeping does not accept D9 or resume the development goal.",
       "task": "D9"
     },
     {
@@ -1669,6 +1669,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-01",
+      "title": "Canonical checkout consolidated; development paused",
+      "detail": "Development is paused. D:/git/Constellate is the single working checkout with reviewed source, saved real demo and private retained evidence. Old root scratch folders and obsolete Git registrations are retired. H15 stays 8/8; D9 remains unaccepted/unscored; overall 77/91. See docs/TAKEOVER.md and the consolidation review. No new development/build/model/qualification."
+    },
     {
       "date": "2026-12-01",
       "title": "Keyboard repair verified natively; genuine grouped/worktree views inspected",
@@ -6157,6 +6162,10 @@
   ],
   "links": [
     {
+      "label": "New-PC takeover and retained state",
+      "href": "TAKEOVER.md"
+    },
+    {
       "title": "Execution tracker",
       "href": "execution-plan.md"
     },
@@ -6299,6 +6308,10 @@
   "activeWork": {
     "links": [
       {
+        "label": "New-PC takeover and retained state",
+        "href": "TAKEOVER.md"
+      },
+      {
         "label": "Native findings, keyboard repair and evidence",
         "href": "reviews/2026-12-01-d9-file-review-context.md"
       },
@@ -6367,7 +6380,7 @@
         "href": "acceptance/ui-ux-gate.md"
       }
     ],
-    "title": "UI fixes verified; finish acceptance",
+    "title": "Canonical checkout ready for the next Windows PC",
     "steps": [
       {
         "title": "Close current App wiring",
@@ -6396,8 +6409,14 @@
       {
         "id": "usability",
         "title": "Assess the frozen UI and repeat five user tasks",
-        "status": "active",
-        "detail": "Reviewed keyboard repair4eaae42 passes6affected cases; both reviews and native Enter/Tab/Latest/shortcut checks pass. Default1440x900scale1; genuine historical child and worktree views now captured with source limits.4.63GiB actualCspace reclaimed this increment. UI source frozen for remaining assessment; human repeat queued for daytime, full specification/scoring still open.77/91 unchanged."
+        "status": "planned",
+        "detail": "Paused: frozen reviewed 4eaae42 source. Independent specification/category assessment and actual five-task user repeat remain; D9 has not passed and no third cosmetic round is authorized."
+      },
+      {
+        "id": "consolidation",
+        "title": "Consolidate source, evidence and recovery state",
+        "status": "done",
+        "detail": "Canonical main; private data under .relate. Retired 21 linked registrations and 10 copied checkouts from working source, archived obsolete local refs and 20 stashes. Original failures preserved; root C/D scratch folders gone. No development run."
       }
     ],
     "evidence": [
@@ -6440,16 +6459,21 @@
         "label": "Keyboard continuity",
         "value": "VERIFIED:6cases + native recheck",
         "detail": "4eaae42; both reviews; actual result/Inspector/Latest focus handoffs, Tab and Ctrl3. GenuineRED preserved; no model or human approval rerun."
+      },
+      {
+        "label": "Canonical handover",
+        "value": "READY · development paused",
+        "detail": "C 73.44 / D 65.91 GiB free; location map and full recovery records inside .relate/consolidation-20261201. Historical D payloads retained; no claim of complete deduplication."
       }
     ],
     "countLabel": "Demo path checkpoints",
-    "scope": "Demo first",
-    "summary": "Reviewed keyboard repair4eaae42 passes6affected cases; both reviews and native Enter/Tab/Latest/shortcut checks pass. Default1440x900scale1; genuine historical child and worktree views now captured with source limits.4.63GiB actualCspace reclaimed this increment. UI source frozen for remaining assessment; human repeat queued for daytime, full specification/scoring still open.77/91 unchanged."
+    "scope": "Paused · handover",
+    "summary": "Development is paused. D:/git/Constellate is the single working checkout with reviewed source, saved real demo and private retained evidence. Old root scratch folders and obsolete Git registrations are retired. H15 stays 8/8; D9 remains unaccepted/unscored; overall 77/91."
   },
   "overview": {
     "priority": {
-      "title": "Make the default view understandable",
-      "summary": "Reviewed keyboard repair4eaae42 passes6affected cases; both reviews and native Enter/Tab/Latest/shortcut checks pass. Default1440x900scale1; genuine historical child and worktree views now captured with source limits.4.63GiB actualCspace reclaimed this increment. UI source frozen for remaining assessment; human repeat queued for daytime, full specification/scoring still open.77/91 unchanged.",
+      "title": "One canonical checkout; development paused",
+      "summary": "Development is paused. D:/git/Constellate is the single working checkout with reviewed source, saved real demo and private retained evidence. Old root scratch folders and obsolete Git registrations are retired. H15 stays 8/8; D9 remains unaccepted/unscored; overall 77/91.",
       "cutLine": "Broader capture, general attachment, latency metrics, Unicode breadth and extra polish wait behind the first usable demo. Permission, recovery, newer-edit and truthful-evidence protections remain required.",
       "next": [
         {
@@ -6496,8 +6520,8 @@
         },
         {
           "title": "Finish UI specification and usability acceptance",
-          "status": "active",
-          "detail": "Reviewed keyboard repair4eaae42 passes6affected cases; both reviews and native Enter/Tab/Latest/shortcut checks pass. Default1440x900scale1; genuine historical child and worktree views now captured with source limits.4.63GiB actualCspace reclaimed this increment. UI source frozen for remaining assessment; human repeat queued for daytime, full specification/scoring still open.77/91 unchanged.",
+          "status": "planned",
+          "detail": "Paused at frozen R2 source. Resume only when requested: remaining specification/category assessment and actual five-task human review; 85/100 and all hard gates unchanged.",
           "taskIds": [
             "D9",
             "H7",

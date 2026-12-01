@@ -1,9 +1,26 @@
 # Constellate execution tracker
 
+**1December: development is paused by the user.** Only requested consolidation/cleanup
+and takeover documentation continue. Canonical checkout is `D:/git/Constellate`; see
+[TAKEOVER.md](TAKEOVER.md). Preserve source/evidence and do not start development runs.
+
+
 Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 [the build plan](design/build-plan.md). This tracker records evidence and current work; it does
 not approve contracts or change product scope.
 
+
+## Travel consolidation completed; development remains paused
+
+Use `D:/git/Constellate`, local `main`. Current reviewed source was fast-forwarded to e7b6a9d;
+current App code includes 4eaae42. All required project/private state is retained under that
+folder. Retired 21 old linked registrations, 10 dead copied checkouts from the working source
+tree, 65 obsolete local branches in each active/legacy repository and the 20 duplicate active
+stash entries after full preservation. Root C/D scratch folders are gone; private historical
+copies and original failures remain inside ignored `.relate`. New-PC tools/sign-ins and actual
+migrated reopen remain separate. [Takeover](TAKEOVER.md) ·
+[Checks, retention limits and measured space](reviews/2026-12-01-travel-consolidation.md).
+No build, test, qualification, UI launch or model run occurred during this housekeeping.
 
 ## Storage checkpoint: cleanup completed before further large runs
 
@@ -15,7 +32,7 @@ No build/qualification/model run started. Recheck peak needs plus margin before 
 run; roughly12GiB extra scratch plus margin is the current full-qualification planning estimate.
 Native/human acceptance and delivery gates remain unchanged.
 
-## Current work: D9 source frozen; finish evidence and human assessment
+## Paused delivery state: D9 source frozen; evidence and human assessment remain
 
 Current App source4eaae42 (coordinator code c3f5176) fixes the native keyboard focus loss.
 The root cause was replaced/disabled invoking controls with no handoff. Recovery is scoped
@@ -38,9 +55,10 @@ D9 remains unaccepted/unscored; H15 stays8/8 and total77/91. Current R2 source i
 remaining specification dispositions, independent quality assessment and daytime actual
 five-task repeat using the vocabulary legend. Preserve original failed R1/f70 assessments
 and disclose prior familiarity. No third cosmetic batch; no paid run or full qualification
-is needed merely for UI scoring. A small reuse of the accepted C21 renderer is under bounded
-preparation for native controlled-donor/actual-recipient presentation; it must not fabricate
-an unknown original launchSHA or claim two current real harnesses. Native Mac, frozen clean
+is needed merely for UI scoring. The bounded read-only C21 renderer inspection closed unconfirmed
+(original exit1, native_read_only_ui_unconfirmed, exact-note=false). Its source reviews and
+three projection fences passed, but no S09 native acceptance or new handover is claimed.
+Preserve the failure; no retry during the pause. Native Mac, frozen clean
 qualification and release requirements remain separate open gates. Thresholds, weights,
 iteration cap, core protections and fixed dates are unchanged.
 
