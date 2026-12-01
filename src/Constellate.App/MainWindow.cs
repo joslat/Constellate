@@ -292,6 +292,7 @@ public sealed partial class MainWindow : Window
 
     private void Refresh(object? sender, EventArgs args)
     {
+        var navigationFocus = NavigationActionFocus();
         var scene = _controller.Scene;
         var pending = Pending();
         var pendingFile = PendingFile();
@@ -378,6 +379,7 @@ public sealed partial class MainWindow : Window
         RefreshComprehension();
         _canvas.PresentSelection();
         _canvas.InvalidateVisual();
+        RestoreNavigationFocus(navigationFocus);
     }
 
     private void RenderDetails()
