@@ -146,3 +146,58 @@ Their environment/terminal receipts are in `e/native-ready-review` and
 C64.27GiB/D38.48GiB free; no further large build or qualification began. Available RAM was
 6.72GiB, so no browser was closed. Actual user retest is queued for daytime, with no overnight
 request for intervention. D9 remains unaccepted/unscored; H15 stays8/8 and total77/91.
+
+
+## Keyboard repair and current native recheck
+
+Confirmed cause: Story and selected-evidence rendering replace the invoking focused button;
+return-to-latest can disable its own focused button. No focus handoff existed. The detached
+focus also prevented later Window key routing. Genuine headless Tab/Return tests reproduce
+all three boundaries on unchanged b64 (0/3). An initial analyzer-only compile failure is
+retained separately and is not production RED evidence.
+
+Source `4eaae421ef82f747e82da9a701cf26e9aa38db00` adds a35-line local focus recovery and two
+checkpoints in the existing Refresh. Only an owned Story/selected-evidence/Latest action
+that becomes unusable is eligible. A valid new editor/popup focus wins. Closed/hidden windows
+are skipped. Existing selected-evidence, clock and detail controls supply the handoff; no
+new key routing, authority, mode or abstraction.6distinct affected cases pass compositionally
+(GREEN5 plus exact handover1). Both independent engineering reviews FINAL_ACCEPT. Source
+and original commands/results/TRX/drains are bound in
+[the compact native record](../acceptance/evidence/2026-12-01-d9-native.json).
+
+The normal isolated Release initially failed while the SDK downloaded its checksum file:
+HTTP618jwt:expired. Original65116 exit1/wait/drains and logs remain. Reused the complete
+1.0.109 cache already verified against the prior candidate's runtime files; no SDK guard or
+runtime copy was skipped. The same normal build then passed0warnings/errors in5.70s,
+original23596 exit0/wait/drains. Current ready payload is `C:/cq-d9-focus/ready`.
+
+Actual current native saved-j11 F01-F08 confirm all three repaired boundaries: result Enter
+hands focus to its exact-sentence action; Tab continues to the file; the selected sentence
+hands focus to Essential; Ctrl3 routes; disabling Latest hands focus to the clock, then Tab
+continues. Default measured client1440x900/RenderScaling1. An attempted corner drag did not
+resize the window; do not claim a pointer-resize pass from it. Original19360/exec44448 closed0,
+both drains complete, same sentinel unchanged. Earlier nominal-minimum1100x760 produced
+actual client1100x791/scale1 and remains explicitly different from exact1100x760.
+
+G01-G04 and W01-W06 add current native rendering of genuine historical recordings. Child:
+one actual parent/child derived group, no invented workflow phase/task/delivery/outcome;
+Timeline retains member selection. Worktrees: two actual native roots and physical checkouts,
+controlled rule words/composer explicitly disclosed, own immutable checkout snapshot and
+linked Timeline/earlier prefix. The source/bootstrap declarations are visibly separate from
+observations. The declared child review task is not associated with a native session. Both
+preflight commands returned0 with6/13events and UiInitializedfalse; current actual viewers
+also closed0 with original waits/drains and unchanged input hashes. These are native visual
+checks of retained data, not new harness/model runs or actual human approval.
+
+Retired inactive `C:/cq-d9-focus/b` after preserving6 test modules and one265MB verified SDK
+cache: actual C free gain3,881,254,912bytes (3.61GiB). Retired obsolete b64 ready payload after
+preserving40 source modules/4,896,491bytes and all failure/native evidence: actual gain
+1,085,341,696bytes (1.01GiB). Each snapshot brackets its deletion after retention; concurrent
+system activity remains possible. New ready payload and old working D installation remain.
+Snapshot C63.79GiB/D38.48GiB free. No paid model or full qualification ran.
+
+Current UI source is frozen for remaining assessment. Keep the two-round cap: no third
+cosmetic batch. [The vocabulary legend](../acceptance/ui-ux-legend.md) defines the same five
+tasks without pointing at their answers; the actual human repeat is queued for daytime.
+S01 exact-minimum difference and remaining S09/other applicable scope dispositions still
+need independent assessment. D9 is unaccepted/unscored; H15 stays8/8 and total77/91.

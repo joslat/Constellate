@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "404f6c333eefa7fd257afa5b40991e489fffd4407fdd876efc703a1f8c43def2",
-  "updatedAt": "2026-12-01T03:25:03.5267048+00:00",
+  "sourceFingerprint": "2ac0ac20b5e2ba30bb31cbefc265c5b7c8f39895de716bf4a48555e80dc982d2",
+  "updatedAt": "2026-12-01T03:52:29.1325456+00:00",
   "timezone": "Europe/Madrid",
   "headline": "Real demo verified · progress & verification",
   "summary": "One current real Windows demo is now accepted: actual composer approval, fresh agent correction,23/24 to24/24 and persisted provenance. The wheel shows77/91 delivery milestones. Full UI/usability acceptance and frozen release gates remain open.",
@@ -151,8 +151,8 @@
   ],
   "next": [
     {
-      "title": "Fix keyboard recovery, finish D9 acceptance",
-      "reason": "22 native b64 states on the genuine saved demo confirm the simpler summary, full Memory rule text, history and provenance. Found required keyboard focus loss after opening a result; bounded R2 fix in progress. Both App owners closed0 with wait/drains and unchanged sentinel. No model or approval rerun. Human repeat queued for daytime; D9 unscored,77/91 unchanged.",
+      "title": "Finish D9 assessment on the frozen UI",
+      "reason": "Reviewed keyboard repair4eaae42 passes6affected cases; both reviews and native Enter/Tab/Latest/shortcut checks pass. Default1440x900scale1; genuine historical child and worktree views now captured with source limits.4.63GiB actualCspace reclaimed this increment. UI source frozen for remaining assessment; human repeat queued for daytime, full specification/scoring still open.77/91 unchanged.",
       "task": "D9"
     },
     {
@@ -976,7 +976,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "22 native b64 states on the genuine saved demo confirm the simpler summary, full Memory rule text, history and provenance. Found required keyboard focus loss after opening a result; bounded R2 fix in progress. Both App owners closed0 with wait/drains and unchanged sentinel. No model or approval rerun. Human repeat queued for daytime; D9 unscored,77/91 unchanged.",
+          "detail": "Reviewed keyboard repair4eaae42 passes6affected cases; both reviews and native Enter/Tab/Latest/shortcut checks pass. Default1440x900scale1; genuine historical child and worktree views now captured with source limits.4.63GiB actualCspace reclaimed this increment. UI source frozen for remaining assessment; human repeat queued for daytime, full specification/scoring still open.77/91 unchanged.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -987,7 +987,9 @@
             "reviews/2026-11-30-native-joint-acceptance.md",
             "reviews/2026-11-30-d9-assessment.md",
             "reviews/2026-11-30-d9-story-first.md",
-            "reviews/2026-12-01-d9-file-review-context.md"
+            "reviews/2026-12-01-d9-file-review-context.md",
+            "acceptance/evidence/2026-12-01-d9-native.json",
+            "acceptance/ui-ux-legend.md"
           ],
           "dependsOn": [
             "H15",
@@ -1667,6 +1669,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-01",
+      "title": "Keyboard repair verified natively; genuine grouped/worktree views inspected",
+      "detail": "Reviewed keyboard repair4eaae42 passes6affected cases; both reviews and native Enter/Tab/Latest/shortcut checks pass. Default1440x900scale1; genuine historical child and worktree views now captured with source limits.4.63GiB actualCspace reclaimed this increment. UI source frozen for remaining assessment; human repeat queued for daytime, full specification/scoring still open.77/91 unchanged."
+    },
     {
       "date": "2026-12-01",
       "title": "Native Memory fix confirmed; required keyboard regression found",
@@ -6292,7 +6299,7 @@
   "activeWork": {
     "links": [
       {
-        "label": "Current native findings and keyboard reproduction",
+        "label": "Native findings, keyboard repair and evidence",
         "href": "reviews/2026-12-01-d9-file-review-context.md"
       },
       {
@@ -6360,7 +6367,7 @@
         "href": "acceptance/ui-ux-gate.md"
       }
     ],
-    "title": "Native UI review: fix keyboard recovery",
+    "title": "UI fixes verified; finish acceptance",
     "steps": [
       {
         "title": "Close current App wiring",
@@ -6388,9 +6395,9 @@
       },
       {
         "id": "usability",
-        "title": "Fix required focus loss and finish usability review",
+        "title": "Assess the frozen UI and repeat five user tasks",
         "status": "active",
-        "detail": "22 native b64 states on the genuine saved demo confirm the simpler summary, full Memory rule text, history and provenance. Found required keyboard focus loss after opening a result; bounded R2 fix in progress. Both App owners closed0 with wait/drains and unchanged sentinel. No model or approval rerun. Human repeat queued for daytime; D9 unscored,77/91 unchanged."
+        "detail": "Reviewed keyboard repair4eaae42 passes6affected cases; both reviews and native Enter/Tab/Latest/shortcut checks pass. Default1440x900scale1; genuine historical child and worktree views now captured with source limits.4.63GiB actualCspace reclaimed this increment. UI source frozen for remaining assessment; human repeat queued for daytime, full specification/scoring still open.77/91 unchanged."
       }
     ],
     "evidence": [
@@ -6416,8 +6423,8 @@
       },
       {
         "label": "Disk capacity snapshot",
-        "value": "C64.27GiB / D38.48GiB free",
-        "detail": "Measured after the two bounded native reviews. Earlier4.11GiB background cleanup retained ready payload, source/test/failure evidence; no new model or qualification."
+        "value": "C63.79GiB / D38.48GiB free",
+        "detail": "Measured3.61GiB from inactive current build outputs and1.01GiB obsolete payload, after preservation. Original failures, modules, source recordings, new candidate and previous working installation retained."
       },
       {
         "label": "History-only controls",
@@ -6428,16 +6435,21 @@
         "label": "Essential UI first pass",
         "value": "VERIFIED:46cases +6native checks",
         "detail": "62f6973; both reviews; Release0W/E. Presentation only, no model/approval rerun. Full D9 remains unscored."
+      },
+      {
+        "label": "Keyboard continuity",
+        "value": "VERIFIED:6cases + native recheck",
+        "detail": "4eaae42; both reviews; actual result/Inspector/Latest focus handoffs, Tab and Ctrl3. GenuineRED preserved; no model or human approval rerun."
       }
     ],
     "countLabel": "Demo path checkpoints",
     "scope": "Demo first",
-    "summary": "22 native b64 states on the genuine saved demo confirm the simpler summary, full Memory rule text, history and provenance. Found required keyboard focus loss after opening a result; bounded R2 fix in progress. Both App owners closed0 with wait/drains and unchanged sentinel. No model or approval rerun. Human repeat queued for daytime; D9 unscored,77/91 unchanged."
+    "summary": "Reviewed keyboard repair4eaae42 passes6affected cases; both reviews and native Enter/Tab/Latest/shortcut checks pass. Default1440x900scale1; genuine historical child and worktree views now captured with source limits.4.63GiB actualCspace reclaimed this increment. UI source frozen for remaining assessment; human repeat queued for daytime, full specification/scoring still open.77/91 unchanged."
   },
   "overview": {
     "priority": {
       "title": "Make the default view understandable",
-      "summary": "22 native b64 states on the genuine saved demo confirm the simpler summary, full Memory rule text, history and provenance. Found required keyboard focus loss after opening a result; bounded R2 fix in progress. Both App owners closed0 with wait/drains and unchanged sentinel. No model or approval rerun. Human repeat queued for daytime; D9 unscored,77/91 unchanged.",
+      "summary": "Reviewed keyboard repair4eaae42 passes6affected cases; both reviews and native Enter/Tab/Latest/shortcut checks pass. Default1440x900scale1; genuine historical child and worktree views now captured with source limits.4.63GiB actualCspace reclaimed this increment. UI source frozen for remaining assessment; human repeat queued for daytime, full specification/scoring still open.77/91 unchanged.",
       "cutLine": "Broader capture, general attachment, latency metrics, Unicode breadth and extra polish wait behind the first usable demo. Permission, recovery, newer-edit and truthful-evidence protections remain required.",
       "next": [
         {
@@ -6485,7 +6497,7 @@
         {
           "title": "Finish UI specification and usability acceptance",
           "status": "active",
-          "detail": "22 native b64 states on the genuine saved demo confirm the simpler summary, full Memory rule text, history and provenance. Found required keyboard focus loss after opening a result; bounded R2 fix in progress. Both App owners closed0 with wait/drains and unchanged sentinel. No model or approval rerun. Human repeat queued for daytime; D9 unscored,77/91 unchanged.",
+          "detail": "Reviewed keyboard repair4eaae42 passes6affected cases; both reviews and native Enter/Tab/Latest/shortcut checks pass. Default1440x900scale1; genuine historical child and worktree views now captured with source limits.4.63GiB actualCspace reclaimed this increment. UI source frozen for remaining assessment; human repeat queued for daytime, full specification/scoring still open.77/91 unchanged.",
           "taskIds": [
             "D9",
             "H7",
@@ -7134,14 +7146,14 @@
     ],
     "blockers": [
       {
-        "id": "D9-focus",
-        "title": "Keyboard focus lost after opening evidence",
+        "id": "D9-acceptance",
+        "title": "D9 human and specification acceptance",
         "status": "blocked",
-        "why": "Native Tab reaches the passing-result button, but opening it refreshes dynamic content, loses focus and prevents subsequent Tab navigation. Cause under investigation.",
-        "nextAction": "Reproduce in affected navigation tests, fix focus continuity without stealing composer/popup focus, obtain both reviews and native-check the changed boundary.",
-        "owner": "App implementation and coordinator; no user intervention needed.",
-        "proof": "Native keyboard can open a result and continue navigation with visible focus, without altering the recorded evidence or approval guards.",
-        "demoImpact": "Blocks D9 keyboard acceptance; real H15 workflow remains accepted.",
+        "why": "The repaired UI has no complete independent quality assessment or actual five-task user repeat on this source. Exact-minimum/native scope differences remain explicit.",
+        "nextAction": "Finish the bounded retained-recording views and independent specification/quality assessment, then run the saved-workspace five-task review in daytime. Preserve the two-round cap and85/100 gate.",
+        "owner": "Agent for evidence/reviews; actual user for the usability repeat. No overnight intervention requested.",
+        "proof": "Both category ratings, reviewed applicable matrix and all5actualuser tasks, without a substitute human answer or borrowed platform evidence.",
+        "demoImpact": "H15 real workflow stays accepted8/8; D9 and frozen release are still open.",
         "taskIds": [
           "D9"
         ],
@@ -7150,8 +7162,12 @@
         ],
         "evidence": [
           {
-            "label": "Native reproduction and evidence",
+            "label": "Current native evidence and remaining limits",
             "href": "reviews/2026-12-01-d9-file-review-context.md"
+          },
+          {
+            "label": "Vocabulary legend for review",
+            "href": "acceptance/ui-ux-legend.md"
           }
         ]
       },

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "productSource": "4eaae421ef82f747e82da9a701cf26e9aa38db00",
+  "coordinatorCodeCommit": "c3f5176",
+  "purpose": "Current D9 native review and bounded keyboard repair; not release qualification or a new harness/human run",
+  "engineering": {
+    "sourceFreeze": "C:\\cq-d9-focus\\e\\source-frozen.json",
+    "sourceFreezeSha256": "05B870C12E2EA5D47E7A63AACE10725F5E9E816D5C2BF279D6E59859A70F09B3",
+    "verification": "C:\\cq-d9-focus\\e\\verification.json",
+    "verificationSha256": "9205FA3C8B7769A7A233EE26DDD5F72F78A88976825C41A4259D458FD83B16E3",
+    "distinctLatestPasses": 6,
+    "genuineRedFailed": 3,
+    "initialCompileFailureSeparate": true,
+    "reviews": [
+      {
+        "role": "correctness",
+        "path": "C:\\cq-d9-focus\\e\\correctness-review.json",
+        "sha256": "DD96EF5F139EF40F4EC2A9EE00777B356DC042D65518C230E6EC3D7898755238",
+        "verdict": "FINAL_ACCEPT"
+      },
+      {
+        "role": "design",
+        "path": "C:\\cq-d9-focus\\e\\design-review.json",
+        "sha256": "A5C413278B2CB6C67E26BB73B018F523319B15C5349394F560EA1A19962C21F1",
+        "verdict": "FINAL_ACCEPT"
+      }
+    ]
+  },
+  "native": {
+    "currentCaptureIndex": "C:\\cq-d9-focus\\e\\captures\\captures.jsonl",
+    "currentCaptureIndexSha256": "941EA07BFE98F2BDC7FC0980712A225035B2DDDBA621E69A99984126A3F7AD73",
+    "currentStates": 18,
+    "earlierB64CaptureIndices": [
+      "C:/cq-d9-bg/e/captures/captures.jsonl",
+      "C:/cq-d9-bg/e/default-captures/captures.jsonl"
+    ],
+    "earlierB64States": 22,
+    "defaultLogicalClient": {
+      "width": 1440,
+      "height": 900,
+      "renderScaling": 1
+    },
+    "earlierRequestedMinimum": {
+      "nominalWidth": 1100,
+      "nominalHeight": 760,
+      "observedClientWidth": 1100,
+      "observedClientHeight": 791,
+      "renderScaling": 1,
+      "exact1100x760Claimed": false
+    },
+    "keyboardRecheck": "F02/F03: result Enter recovers to exact-sentence action, Tab continues to file. F04: selected-sentence action recovers to Essential. F05: Ctrl3 routes. F06/F07: disabling Latest recovers to clock and Tab continues. F08 resize attempt did not change dimensions; no successful pointer-resize claim.",
+    "observedChild": "G01-G04: genuine historical one-child derived group, start/stop and explicit unknown phase/task/outcome; not an owned phased workflow proof.",
+    "observedWorktrees": "W01-W06: genuine historical two native roots/checkouts, controlled rule/composer, immutable own snapshots, linked Timeline and earlier prefix; no new model/human execution.",
+    "owners": [
+      {
+        "evidence": "C:\\cq-d9-focus\\e\\native-default-focus\\terminal.json",
+        "sha256": "F9B4BA71F12A18E6B88027F58E38FBFD425830EEA2F2DFC634F77D17FE564F40",
+        "OriginalPid": 19360,
+        "ExitCode": 0,
+        "OriginalHasExited": true,
+        "OriginalWaitCompleted": true,
+        "StdoutDrainCompleted": true,
+        "StderrDrainCompleted": true,
+        "SentinelAfterSha256": "347A02FCA36814E44AE45A3D690791AFED5D1E025726593B049A6B2A990ADB27",
+        "Utc": "2026-12-01T03:39:11.3553139+00:00"
+      },
+      {
+        "evidence": "C:\\cq-d9-focus\\e\\native-recorded-subagent\\terminal.json",
+        "sha256": "E5A7E30D0C7DCE74A4B35E7C46910ABC5233D1C25C9A803B3F4A1407329571B0",
+        "OriginalPid": 52940,
+        "ExitCode": 0,
+        "OriginalWaitCompleted": true,
+        "StdoutDrainCompleted": true,
+        "StderrDrainCompleted": true,
+        "InputsUnchanged": true,
+        "Utc": "2026-12-01T03:40:42.4449167+00:00"
+      },
+      {
+        "evidence": "C:\\cq-d9-focus\\e\\native-recorded-worktrees\\terminal.json",
+        "sha256": "A3D6CAB12033C5FBB05739C3C1CDDEE87D40C41297AD47FE1C8E664D10589231",
+        "OriginalPid": 30180,
+        "ExitCode": 0,
+        "OriginalWaitCompleted": true,
+        "StdoutDrainCompleted": true,
+        "StderrDrainCompleted": true,
+        "InputsUnchanged": true,
+        "Utc": "2026-12-01T03:42:57.2303139+00:00"
+      }
+    ]
+  },
+  "build": {
+    "originalResult": "C:\\cq-d9-focus\\e\\app-release-result.json",
+    "originalExit": 1,
+    "originalFailure": "SDK Copilot checksum download HTTP618 jwt:expired",
+    "cachedResult": "C:\\cq-d9-focus\\e\\app-release-cached-result.json",
+    "cachedExit": 0,
+    "warnings": 0,
+    "errors": 0,
+    "elapsedSeconds": 5.7,
+    "cacheReuse": "C:\\cq-d9-focus\\e\\runtime-cache-reuse.json",
+    "sdkGuardsSkipped": false,
+    "currentReadyBinding": "C:\\cq-d9-focus\\e\\app-release-ready-binding.json"
+  },
+  "cleanup": {
+    "build": "C:\\cq-d9-focus\\e\\build-cleanup.json",
+    "obsoleteCandidate": "C:/cq-d9-bg/e/obsolete-ready-cleanup.json",
+    "actualCFreeGainBytesThisIncrement": 4966596608,
+    "retained": "Current working installation and new ready candidate, canonical recordings, original failures, source modules/TRX/native captures and one verified reusable SDK cache"
+  },
+  "acceptance": {
+    "H15": "accepted8/8 at its source",
+    "D9": "unaccepted; human repeat, specification dispositions and independent quality assessment pending",
+    "milestones": "77/91",
+    "newPaidModelCalls": 0,
+    "newHumanApproval": false,
+    "fullQualificationRun": false,
+    "noThresholdOrFixedDateChanged": true
+  }
+}

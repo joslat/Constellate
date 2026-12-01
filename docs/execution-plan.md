@@ -15,33 +15,34 @@ No build/qualification/model run started. Recheck peak needs plus margin before 
 run; roughly12GiB extra scratch plus margin is the current full-qualification planning estimate.
 Native/human acceptance and delivery gates remain unchanged.
 
-## Current work: D9 native review, keyboard recovery fix
+## Current work: D9 source frozen; finish evidence and human assessment
 
-User explicitly released the PC for overnight control. Current b64dc94 candidate reopened
-actual saved j11 for22 retained native states, without generation/model/approval. Memory's
-clipped rule words are fixed; current summary, result-to-exact-words, history, linked views,
-Presence/account unknowns and unavailable handover were inspected. Both original App owners
-closed0 with original wait/drains and unchanged sentinel. Native requested-minimum client is
-1100x791/scale1, not an asserted exact1100x760. Default bitmap1442x901; logical metrics unreported.
+Current App source4eaae42 (coordinator code c3f5176) fixes the native keyboard focus loss.
+The root cause was replaced/disabled invoking controls with no handoff. Recovery is scoped
+to those navigation actions and yields to existing editor/popup focus. Genuine RED0/3,
+GREEN5 plus exact handover1, both independent engineering reviews, normal cachedRelease0W/E
+and actual Enter/Tab/Latest/Ctrl3 native checks pass. The original SDK checksum-download
+failure HTTP618 is preserved; reuse of the verified1.0.109cache skipped no SDK guards.
 
-A required keyboard defect remains: Tab reaches the result action with visible focus and
-Return opens it, then dynamic refresh loses focus and Tab does not recover. Investigate and
-fix this bounded current-R2 regression, run affected focus/navigation checks and independent
-reviews, then native-check only changed behavior. No cosmetic third batch or paid model run.
-[Native findings, source, commands and evidence](reviews/2026-12-01-d9-file-review-context.md).
+Current native default is1440x900/scale1. Earlier nominal-minimum1100x760 rendered
+actual1100x791/scale1; exact minimum is not claimed. Current genuine historical child and
+two-root/worktree views are captured with controlled/unknown/source limits, not new model
+or human execution. Both actual recorded viewers and saved-j11 owner closed0 with original
+wait/drains; original inputs/sentinel unchanged. [Evidence, causes and limits](reviews/2026-12-01-d9-file-review-context.md).
 
-Background file-review fix b64dc94 remains engineering-reviewed:18affected cases pass
-compositionally and actual enable/Send/retry guards are unchanged. Earlier story56/Memory6
-scopes remain separately retained. IsolatedRelease0W/E16.24s, old d45 installation untouched;
-4.11GiB disposable outputs reclaimed. Current free-space snapshot C64.27/D38.48GiB.
+Inactive build outputs and obsolete b64payload retired after preserving modules/cache and
+all native/failure evidence:3.61+1.01GiB measuredCfree gains this increment. Current ready
+candidate and previous D-side working installation remain. Snapshot C63.79/D38.48GiB free.
 
-D9 remains unaccepted/unscored, H15 stays8/8 and total77/91. Actual human usability repeat is
-queued for daytime; preserve failed R1/f70 assessments and disclose prior familiarity.
-Finish current keyboard/specification coverage and two independent assessments. Genuine
-older child/worktree/controlled-donor handover observations exist and can support read-only
-native coverage with honest source labels; they do not prove two current live harnesses.
-Native Mac, frozen clean qualification and release gates remain open. No score, threshold,
-iteration cap or fixed date changed.
+D9 remains unaccepted/unscored; H15 stays8/8 and total77/91. Current R2 source is frozen for
+remaining specification dispositions, independent quality assessment and daytime actual
+five-task repeat using the vocabulary legend. Preserve original failed R1/f70 assessments
+and disclose prior familiarity. No third cosmetic batch; no paid run or full qualification
+is needed merely for UI scoring. A small reuse of the accepted C21 renderer is under bounded
+preparation for native controlled-donor/actual-recipient presentation; it must not fabricate
+an unknown original launchSHA or claim two current real harnesses. Native Mac, frozen clean
+qualification and release requirements remain separate open gates. Thresholds, weights,
+iteration cap, core protections and fixed dates are unchanged.
 
 ## Previous increment: D9 first UI batch verified
 

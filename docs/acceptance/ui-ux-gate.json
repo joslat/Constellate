@@ -10,7 +10,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "b64dc94f02b7aa1e102188097c808c59c5ac2dca",
+  "assessmentSourceRevision": "4eaae421ef82f747e82da9a701cf26e9aa38db00",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -32,11 +32,12 @@
     {
       "id": "defects",
       "title": "Zero open critical/high defects, misleading observations or broken core tasks",
-      "status": "failed",
+      "status": "not_assessed",
       "evidence": [
-        "reviews/2026-12-01-d9-file-review-context.md"
+        "reviews/2026-12-01-d9-file-review-context.md",
+        "acceptance/evidence/2026-12-01-d9-native.json"
       ],
-      "note": "Required native keyboard navigation defect: focus lost after rebuilt result; Tab does not recover. Root cause under investigation."
+      "note": "Observed high keyboard finding fixed and native-verified. Whole-candidate defect/quality assessment remains pending; not silently converted to a complete gate pass."
     },
     {
       "id": "human",
@@ -75,12 +76,13 @@
         "visualB": null
       },
       "evidence": [
-        "reviews/2026-12-01-d9-file-review-context.md"
+        "reviews/2026-12-01-d9-file-review-context.md",
+        "acceptance/evidence/2026-12-01-d9-native.json"
       ],
-      "ratingStage": "Current background fix not quality-scored; earlier failed/partial assessments preserved in round history",
+      "ratingStage": "Current4e native evidence available; independent final quality ratings pending",
       "reasoning": {
-        "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
-        "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
+        "visualA": "No final numerical rating inferred from engineering/native checks; review current evidence and remaining human/specification limits.",
+        "visualB": "Original failed/partial ratings remain historical. Current candidate awaits independent final category assessment."
       }
     },
     {
@@ -97,12 +99,13 @@
         "visualB": null
       },
       "evidence": [
-        "reviews/2026-12-01-d9-file-review-context.md"
+        "reviews/2026-12-01-d9-file-review-context.md",
+        "acceptance/evidence/2026-12-01-d9-native.json"
       ],
-      "ratingStage": "Current background fix not quality-scored; earlier failed/partial assessments preserved in round history",
+      "ratingStage": "Current4e native evidence available; independent final quality ratings pending",
       "reasoning": {
-        "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
-        "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
+        "visualA": "No final numerical rating inferred from engineering/native checks; review current evidence and remaining human/specification limits.",
+        "visualB": "Original failed/partial ratings remain historical. Current candidate awaits independent final category assessment."
       }
     },
     {
@@ -119,12 +122,13 @@
         "visualB": null
       },
       "evidence": [
-        "reviews/2026-12-01-d9-file-review-context.md"
+        "reviews/2026-12-01-d9-file-review-context.md",
+        "acceptance/evidence/2026-12-01-d9-native.json"
       ],
-      "ratingStage": "Current background fix not quality-scored; earlier failed/partial assessments preserved in round history",
+      "ratingStage": "Current4e native evidence available; independent final quality ratings pending",
       "reasoning": {
-        "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
-        "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
+        "visualA": "No final numerical rating inferred from engineering/native checks; review current evidence and remaining human/specification limits.",
+        "visualB": "Original failed/partial ratings remain historical. Current candidate awaits independent final category assessment."
       }
     },
     {
@@ -141,12 +145,13 @@
         "visualB": null
       },
       "evidence": [
-        "reviews/2026-12-01-d9-file-review-context.md"
+        "reviews/2026-12-01-d9-file-review-context.md",
+        "acceptance/evidence/2026-12-01-d9-native.json"
       ],
-      "ratingStage": "Current background fix not quality-scored; earlier failed/partial assessments preserved in round history",
+      "ratingStage": "Current4e native evidence available; independent final quality ratings pending",
       "reasoning": {
-        "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
-        "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
+        "visualA": "No final numerical rating inferred from engineering/native checks; review current evidence and remaining human/specification limits.",
+        "visualB": "Original failed/partial ratings remain historical. Current candidate awaits independent final category assessment."
       }
     },
     {
@@ -163,12 +168,13 @@
         "visualB": null
       },
       "evidence": [
-        "reviews/2026-12-01-d9-file-review-context.md"
+        "reviews/2026-12-01-d9-file-review-context.md",
+        "acceptance/evidence/2026-12-01-d9-native.json"
       ],
-      "ratingStage": "Current background fix not quality-scored; earlier failed/partial assessments preserved in round history",
+      "ratingStage": "Current4e native evidence available; independent final quality ratings pending",
       "reasoning": {
-        "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
-        "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
+        "visualA": "No final numerical rating inferred from engineering/native checks; review current evidence and remaining human/specification limits.",
+        "visualB": "Original failed/partial ratings remain historical. Current candidate awaits independent final category assessment."
       }
     },
     {
@@ -185,12 +191,13 @@
         "visualB": null
       },
       "evidence": [
-        "reviews/2026-12-01-d9-file-review-context.md"
+        "reviews/2026-12-01-d9-file-review-context.md",
+        "acceptance/evidence/2026-12-01-d9-native.json"
       ],
-      "ratingStage": "Current background fix not quality-scored; earlier failed/partial assessments preserved in round history",
+      "ratingStage": "Current4e native evidence available; independent final quality ratings pending",
       "reasoning": {
-        "visualA": "Engineering review is accepted; no final quality rating for this candidate was requested or inferred. Native Memory, user and applicable coverage remain pending.",
-        "visualB": "Engineering acceptance is separate from subjective D9 acceptance. Original assessments remain preserved; current candidate has no complete native/user quality review."
+        "visualA": "No final numerical rating inferred from engineering/native checks; review current evidence and remaining human/specification limits.",
+        "visualB": "Original failed/partial ratings remain historical. Current candidate awaits independent final category assessment."
       }
     }
   ],
@@ -315,10 +322,10 @@
       "record": "reviews/2026-12-01-d9-file-review-context.md",
       "baselineSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
-      "sourceRevision": "b64dc94f02b7aa1e102188097c808c59c5ac2dca",
-      "engineeringReview": "Story56 + overlappingMemory6 and currentFileReview18 scopes accepted compositionally by both independent engineering reviews; no summed full-suite claim",
-      "nativeEvidence": "22 actual b64 native states on genuine saved j11; Memory fix confirmed. Visible keyboard traversal and Enter work until dynamic refresh loses focus; required defect open. Both original owners closed0/wait/drains/sentinel unchanged.",
-      "next": "Fix required keyboard recovery within current R2, affected checks/reviews/native verification; then finish specification assessment and daytime actual user repeat. No new model run needed.",
+      "sourceRevision": "4eaae421ef82f747e82da9a701cf26e9aa38db00",
+      "engineeringReview": "Story56/Memory6 and file-review18 scopes remain separate; current keyboard6 latest passes and both independent FINAL_ACCEPT. No summed full-suite claim.",
+      "nativeEvidence": "22earlierb64states plus18current4estates. Current native keyboard recovery passes all3affected boundaries, default1440x900scale1; genuine child/worktree observations visibly limited. Exact nominal-minimum difference and remaining scope/human assessment open.",
+      "next": "Source frozen; finish bounded recorded-handover visual coverage, explicit specification dispositions, independent quality ratings and daytime actual human repeat. No third cosmetic batch.",
       "scopeAmendments": [
         {
           "date": "2026-11-30",
@@ -410,7 +417,7 @@
       }
     }
   ],
-  "criticalOpen": 1,
+  "criticalOpen": null,
   "sources": [
     "design/application.md",
     "design/screens.md",
@@ -425,6 +432,6 @@
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
-  "assessmentStatus": "Current b64 native review confirms Memory/readability and genuine saved story; required keyboard focus loss reproduced after result navigation. Actual human and applicable specification coverage pending. Unscored; original assessments retained.",
-  "candidateSourceRevision": "b64dc94f02b7aa1e102188097c808c59c5ac2dca"
+  "assessmentStatus": "Current4e keyboard repair engineering/native-verified; historical child/worktree coverage added with limits. Source frozen for final R2 assessment, actual human repeat and explicit remaining specification dispositions. No aggregate until both complete category ratings; prior failures preserved.",
+  "candidateSourceRevision": "4eaae421ef82f747e82da9a701cf26e9aa38db00"
 }
