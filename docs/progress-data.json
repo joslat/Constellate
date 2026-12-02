@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "db1d88616f7d4bd799b6bc24d9a067417dfc4c0f35194f4578943151b12cf743",
-  "updatedAt": "2026-12-02T19:28:24.4652294+00:00",
+  "sourceFingerprint": "c44aa6252b3d08df82fce015935f49371884a42db8b2c48ef0c0179dd038dd66",
+  "updatedAt": "2026-12-02T19:35:59.7741592+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The Release build and keyless replay pass. The saved j11 history opens in a read-only viewer. Reviewed D9 readability and recording-attribution fixes are on local main. H15 stays 8/8 and overall progress remains 77/91.",
@@ -839,7 +839,7 @@
           "id": "C21",
           "title": "Task-id-only Claude hand-over recipient",
           "status": "done",
-          "detail": "Accepted after both final audits: Recorder 167 / Host 140, clean build/authored replay and native recipient exit 0, with exact context, two own rules, one continuation and owned closure. The donor/input was controlled. The later read-only inspection exited 1 before the exact note could be checked, so D9 S09 native inspection remains open.",
+          "detail": "Accepted after both final audits: Recorder 167 / Host 140, clean build/authored replay and native recipient exit 0, with exact context, two own rules, one continuation and owned closure. The donor/input was controlled. Current S09 native read-only inspection shows the exact note at three historical prefixes. The earlier failure is retained. Live destination and human Start are unverified.",
           "phase": "collaboration",
           "evidence": [
             "tracks/C-task-only-handover.md",
@@ -982,7 +982,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "Current 3cbc228 replay projects all 140 genuine j11 events read-only. Focused App verification passes 39/39. At 96 DPI the default client is 1440×900 and the probe-only 1100×760 view is readable. With unchanged settings the standard minimum is 1100×791. Standard minimum sizing, the human repeat and final score remain open.",
+          "detail": "Current 3cbc228 native captures cover 140-event j11, C21 exact historical note at three prefixes, a derived child, and linked worktree roots. The controlled-source caveats remain visible. Focused App verification passes 39/39. Standard minimum is 1100×791, and current live authority, human repeat and final score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1676,6 +1676,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Verified current historical hand-over and native replay variants",
+      "detail": "Two reviews confirm the exact C21 note, read-only authority and 0/0/2 recorded packet progression at three prefixes. Current native captures show the observed child and both physical checkout bands. Replay runs close cleanly with all owned Relate children exited and package hashes unchanged. Live authority and human acceptance remain unverified."
+    },
     {
       "date": "2026-12-02",
       "title": "Measured revised D9 layout on native Windows",

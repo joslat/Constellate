@@ -38,7 +38,9 @@ and truthful observations.
   recorded note was inspected: original owner 28152 / exec 31710 exited 1,
   `native_read_only_ui_unconfirmed`, exact-note=false. Three projection fences passed;
   Start was disabled, read-only=true, original inputs/modules unchanged, no new model.
-  This leaves S09 native acceptance and a new handover unverified. Preserve the original failure.
+  Preserve the original failure. A later native read-only probe on `3cbc228` confirmed the
+  exact historical note at request, context and confirmation. S09's current live destination
+  and human Start evidence remain open. See the [D9 evidence](reviews/2026-12-02-d9-takeover-evidence.md#historical-c21-hand-over-on-the-current-app).
 - Frozen clean qualification, native macOS, final recording, fresh-person acceptance and
   release/submission remain open. The latest full `f1de0db` command failed disk capacity at
   `artifact-failures`, despite 3,657 tests passing / 0 failed / 0 skipped. Additive completion

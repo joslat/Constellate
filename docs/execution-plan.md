@@ -10,7 +10,11 @@ focused run rose from 36/39 to 39/39 after correcting the off-viewport Timeline 
 and scoping the Inspector warning assertion. Windows measured the current replay at 1440×900
 DIP by default. An isolated probe measured its 1100×760 layout and confirmed readable content.
 The normal minimum measured 1100×791, both at startup and after setting the dimensions.
-H15 remains accepted at 8/8. D9 standard minimum sizing, the human repeat and score remain open.
+The current App shows the exact historical C21 note at three clock positions. Current grouped-run
+and worktree native replays display the observed child, both physical checkout bands, and the
+linked Timeline selection.
+H15 remains accepted at 8/8. D9 live hand-over authority, standard minimum sizing, the human
+repeat and score remain open.
 Windows qualification preflight found that the current session cannot create its required
 symbolic links.
 See [the takeover guide](TAKEOVER.md), [the assessment](reviews/2026-12-02-windows-takeover.md),

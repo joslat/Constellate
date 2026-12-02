@@ -57,15 +57,15 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S02 | N08 and historical H15 S05 show the assumption, proposal, human gate and exact-Send promise. Current replay confirms a pending state; a populated active composer is unobserved on R2. |
 | S03 | N07 and F06 show the old rule and stale holders. H15 separately records the unchanged exporter. The evidence supports the observed deliveries and comparison. |
 | S04 | F02/F04 and current M02 show the 24-row result and exact words. H15 S10-full shows the entire path; current Essential moves that detail behind the Inspector. |
-| S05 | F05 and G03 show the timeline, retained selection and observed child grouping. The child's phase and outcome are unreported; phased-run evidence remains open. |
+| S05 | F05/G03 and the current native group/member renders show the timeline, linked Inspector, and one observed child grouped under its root. The retained recording reports neither a named workflow phase nor task outcome. |
 | S06 | N03/N04 and H15 S11-lineage show basis, revisions and readable words. Search is visibly unavailable in the captured connection. Pin and retract require an applicability decision. |
 | S07 | N14 shows one known workspace, supported harness rows, age and unknowns. The global home registry was already deferred. |
 | S08 | N15/N16 distinguish unreported Bitdeer allowance from entered reset values. The same-account numerical gauge, age and time window are unobserved. |
-| S09 | N16 shows the honest unavailable explanation. The previous positive C21 inspection exited 1 with the exact note unobserved. Its projected evidence alone leaves the native handover inspection open. |
+| S09 | N16 shows the unavailable destination explanation. Current C21 read-only Windows captures show the exact historical note at request, context and native receipt confirmation. A current live eligible destination and the actual human Start action remain unverified. |
 | S10 | N18 shows unknown settings. Observed model, context, effort and mode or an approved applicability decision are still required for the full row. |
 | S11 | F02/F04/F06 show current history, visible keyboard transfer and disabled composer. H15 S05/S06 preserve the active human approval. Current active draft/delivery and human outcomes remain unobserved. |
 | S12 | F01/F02 and N02 show the typography, glyphs and visible focus. N02 clips the earlier-instruction caption. Minimum size and contrast coverage remain open. |
-| S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees. Worktree rule inputs are controlled. Full filter/clock co-ordination and owned workflow phase coverage remain open. |
+| S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees. The current App keeps the selected root when switching to Timeline and shows both checkout bands across two Workspace positions. The second capture shows the immutable checkout in its Inspector. Full clock/filter co-ordination, packet-label overlap and owned workflow phase coverage remain open. |
 | S14 | G02/N15/F01 show explicit unknowns and no generation claim. W01 and W06 can attribute controlled words to “you.” Use W02 with its expanded source disclosure for worktree evidence, and route the attribution finding for review. Native failed-refresh and last-known behavior remain open. |
 
 | Category | Reviewer A | Reviewer B | Disposition |
@@ -165,3 +165,48 @@ usual 760 DIP minimum, both minimum-size startup and setting the dimensions afte
 window opened measured 31 DIP taller. Those two renders were byte-identical. The override was
 isolated to the probe. Normal minimum sizing, pointer resizing, positive live composer behavior,
 other DPI/view variants, overall D9 score and the actual user repeat remain open.
+
+## Historical C21 hand-over on the current App
+
+The private `native-c21-3cbc228` probe opened the product's Review hand-over action in a
+disconnected native window. Both reviewers observed the exact retained note and read-only
+sheet. The banner identifies the controlled Copilot donor, task and note, and the actual
+historical Claude receipts. The program checked the displayed text against the retained
+request payload, verified no enabled Start or composer authority, and checked the source and
+App hashes before and after the run. All captures measured 1440×900 at scale 1.
+
+| Recorded prefix | What the native sheet showed | Render SHA256 |
+| --- | --- | --- |
+| Sequence 4, request | Recorded request and note. Recipient start, context and confirmation not yet reported. Zero packets. | `c43ee5b79fe73f3b8b4cac49bf542b0801e2b1c224bb02a00a3647bb89722e35` |
+| Sequence 6, context | Recipient started. Context issued for two scoped keys, with zero packets and no confirmation. | `35de0b39d0af298058a2c64be260c4f01396f0ed47008b67a55b2a39e1994783` |
+| Sequence 10, confirmed | Two historical packets, native receipt confirmation and recipient end. Task success remains unreported. | `90be0e142fdc1796877494c0635ad160dca2f53fb5ed2c21eecab996dee8467b` |
+
+The new probe closed normally with exit 0 and three checked captures. The original unconfirmed
+run remains intact at result SHA256 `6c8d1881ddf4b89186d5d586e9f4dddd805918187af44c3499fe310ca6763a70`.
+This verifies S09's positive historical display at the three clock positions. The current
+live eligible-destination and human Start states still require evidence or an independently
+reviewed applicability decision. No desktop input, actual approval, new hand-over or model
+execution occurred.
+
+## Grouped-run and worktree recordings on the current App
+
+`native-variants-3cbc228` loaded the original retained packages through the normal replay
+admission path and the pinned Windows Relate executable. All three launches used new scratch
+stores and inactive native windows. Each run closed with exit 0, original Relate
+child confirmed exited, and both manifest and event SHA256 pins unchanged. The App module matched
+`3cbc228`. The following captures are 1440×900 client renders at scale 1.
+
+| Slice | Evidence | Render SHA256 |
+| --- | --- | --- |
+| Group, 6 applied events | The bracket and Inspector identify the derived root group with one observed member. A workflow name, phase and purpose are unreported. | `6402ee8332d0d7fc5993bee7163da04e06ac11a634e91d9b0f0b82f140049cc9` |
+| Member, same prefix | The observed member is selected in the Timeline, with the same root scope. The Inspector tree reports neither a child task outcome nor inherited Mind delivery. | `4ab2e8d37c494812616784f1132c00cfdaf964e7b809c29319f5a4cdbfa34a62` |
+| Worktrees, 13 applied events | The app projects two physical worktree bands. This client capture shows the first band, controlled-rule source disclosure and recorded approval attribution. | `877fa6abc9369fa4348a3a69de980a59612f787dfb7ededc03ea8f01d1d10f29` |
+| Worktrees, linked Timeline | Both root lanes appear and the Inspector retains the selected checkout observation. Overlapping packet labels remain visible where time positions are close. | `cc9b9a17fc56f33095b559c4f5d127d9415173ed3fa30cd2a008d995518a92cd` |
+| Worktrees, second checkout | Scrolling the Workspace shows the second worktree band and the selected root's immutable checkout snapshot. The declared context identifies the controlled rules and actual sessions. | `f3f41fe47b2111d691edf326287712063d93f8f33da2b373365dd56c3d9c39f7` |
+
+The observed child and the two physical roots are historical. Rule and composer content in
+the two-root case are controlled fixtures, and the client labels the approval as recorded.
+Related limitation text below the Inspector fold was checked in the native control tree.
+These are programmatically navigated recording views. They contribute to S05 and S13 without
+establishing interactive clock/filter behavior, newly executed workflows, task outcomes, or an
+aggregate D9 score. No model calls occurred.
