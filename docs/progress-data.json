@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "2c7f25b448e73a252bb1dac218fbd6ddd0d1c6b662ea3e2eddeae81427d9fae4",
-  "updatedAt": "2026-12-02T20:32:01.0686206+00:00",
+  "sourceFingerprint": "7b0bcf45bfe6303895724c4ce5d479265b3d8fc6cfb897d9e45f5903e706c7d1",
+  "updatedAt": "2026-12-02T20:45:58.6228819+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. Release, keyless replay and fresh-workspace startup and reopen pass. Saved j11 history opens read-only. D9 fixes cover narrow readability, attribution, unsent drafts during ledger loss and forward Claude settings. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. Release, keyless replay and fresh-workspace startup and reopen pass. Saved j11 history opens read-only. The app reaches the 1100×760 Windows client minimum at 100% and 175% scale. H15 stays 8/8 and overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -982,7 +982,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "c4a59d6 shows forward Claude settings read-only. 190 scoped checks and a reviewed native preview passed. Current Windows startup and reopen passed with zero model turns. The earlier app repair preserves drafts across a controlled native outage and reconnect. Actual owned settings, exact minimum, live hand-over, unconfirmed actions, human repeat and final score remain open.",
+          "detail": "2063751 reaches the 1100×760 Windows minimum at two scales, including the Inspector-open view. Forward Claude settings, startup and reopen, and draft recovery passed within their recorded scopes. Diagonal drag, actual owned settings, live hand-over, native unconfirmed actions, human repeat and final score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1676,6 +1676,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Fixed the Windows minimum client size",
+      "detail": "2063751 preserves the normal default and caption while reaching 1100×760 at 96 and 168 DPI. Two independent reviews and 21 scoped checks passed after the loopback rerun. An actual caption drag and top-edge resize worked. Diagonal corner drag remains unverified. The read-only viewer now uses this App build."
+    },
     {
       "date": "2026-12-02",
       "title": "Verified Windows reopen and lost check-receipt handling",
@@ -6498,7 +6503,7 @@
         "id": "usability",
         "title": "Assess the frozen UI and repeat five user tasks",
         "status": "active",
-        "detail": "The current Claude settings display passed 190 scoped checks and a labelled Windows preview. The prior native draft recovery still holds. The read-only viewer and five task prompts are ready. D9 remains unscored."
+        "detail": "The current App reaches 1100×760 at 100% and 175% Windows scale and displays the narrow Inspector. The updated read-only viewer and five task prompts are ready. D9 remains unscored."
       },
       {
         "id": "consolidation",

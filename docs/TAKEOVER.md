@@ -3,7 +3,8 @@
 Updated 2 December 2026. **Use `C:\git\Constellate`, branch `main`.** At takeover the checkout
 was clean at `828451b` and matched its local `origin/main` reference. The reviewed App includes
 keyboard repair `4eaae42`, narrow-width and attribution fixes at `3cbc228`, the
-ledger-loss draft visibility repair at `e84c4d1`, and read-only Claude settings at `c4a59d6`.
+ledger-loss draft visibility repair at `e84c4d1`, read-only Claude settings at `c4a59d6`,
+and the Windows minimum-size repair at `2063751`.
 `I:\git\Constellate` is a read-only reference for missing evidence.
 
 ## User instruction
@@ -40,10 +41,10 @@ and truthful observations.
   A controlled native preview and 190 scoped checks passed. Actual owned native settings
   on the new source remain open. See the [settings evidence](reviews/2026-12-02-d9-takeover-evidence.md#settings-scope).
   Acceptance requires 85/100, each category at least 3/4 and all hard gates. Two fix rounds
-  maximum; no third silent cosmetic loop. Nominal 1100x760 rendered actual 1100x791;
-  the [native sizing diagnosis](reviews/2026-12-02-d9-takeover-evidence.md#native-minimum-tracking-diagnosis)
-  traced this to Avalonia's caption calculation. A private 96-DPI prototype reached
-  1100x760. Native caption, pointer and DPI transition checks remain open.
+  maximum. The normal Windows client now reaches 1100×760 at both 96 and 168 DPI.
+  The native Inspector-open render, title drag, caption Maximize/Restore and top-edge
+  resize passed. A successful diagonal corner drag remains unobserved.
+  See the [Windows sizing verification](reviews/2026-12-02-d9-takeover-evidence.md#product-windows-minimum-and-mixed-dpi-verification).
 - `C21HistoricalView` is a private read-only renderer for historical controlled-Copilot-donor /
   actual-Claude-recipient evidence. Source/build reviews pass. The window closed before its
   recorded note was inspected: original owner 28152 / exec 31710 exited 1,

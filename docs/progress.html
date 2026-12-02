@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "2c7f25b448e73a252bb1dac218fbd6ddd0d1c6b662ea3e2eddeae81427d9fae4",
-  "updatedAt": "2026-12-02T20:32:01.0686206+00:00",
+  "sourceFingerprint": "7b0bcf45bfe6303895724c4ce5d479265b3d8fc6cfb897d9e45f5903e706c7d1",
+  "updatedAt": "2026-12-02T20:45:58.6228819+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. Release, keyless replay and fresh-workspace startup and reopen pass. Saved j11 history opens read-only. D9 fixes cover narrow readability, attribution, unsent drafts during ledger loss and forward Claude settings. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. Release, keyless replay and fresh-workspace startup and reopen pass. Saved j11 history opens read-only. The app reaches the 1100×760 Windows client minimum at 100% and 175% scale. H15 stays 8/8 and overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1101,7 +1101,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "c4a59d6 shows forward Claude settings read-only. 190 scoped checks and a reviewed native preview passed. Current Windows startup and reopen passed with zero model turns. The earlier app repair preserves drafts across a controlled native outage and reconnect. Actual owned settings, exact minimum, live hand-over, unconfirmed actions, human repeat and final score remain open.",
+          "detail": "2063751 reaches the 1100×760 Windows minimum at two scales, including the Inspector-open view. Forward Claude settings, startup and reopen, and draft recovery passed within their recorded scopes. Diagonal drag, actual owned settings, live hand-over, native unconfirmed actions, human repeat and final score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1795,6 +1795,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Fixed the Windows minimum client size",
+      "detail": "2063751 preserves the normal default and caption while reaching 1100×760 at 96 and 168 DPI. Two independent reviews and 21 scoped checks passed after the loopback rerun. An actual caption drag and top-edge resize worked. Diagonal corner drag remains unverified. The read-only viewer now uses this App build."
+    },
     {
       "date": "2026-12-02",
       "title": "Verified Windows reopen and lost check-receipt handling",
@@ -6617,7 +6622,7 @@
         "id": "usability",
         "title": "Assess the frozen UI and repeat five user tasks",
         "status": "active",
-        "detail": "The current Claude settings display passed 190 scoped checks and a labelled Windows preview. The prior native draft recovery still holds. The read-only viewer and five task prompts are ready. D9 remains unscored."
+        "detail": "The current App reaches 1100×760 at 100% and 175% Windows scale and displays the narrow Inspector. The updated read-only viewer and five task prompts are ready. D9 remains unscored."
       },
       {
         "id": "consolidation",
@@ -7491,7 +7496,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "c4a59d6b0a9af8a7a828e26c31631aac75675d01",
+  "assessmentSourceRevision": "206375106eeca03996df231e3b1987f5ac324f0e",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -7535,7 +7540,7 @@
       "title": "All applicable specification matrix rows inspected; differences or exclusions explicitly reviewed",
       "status": "not_assessed",
       "evidence": ["reviews/2026-12-02-d9-takeover-evidence.md"],
-      "note": "Independent evidence covers historical C21, grouped child/worktrees, controlled native ledger loss and recovery, and a labelled native Claude settings preview. Headless tests verify unconfirmed check-receipt handling. Actual owned native settings, human composer behavior, standard minimum, live hand-over and native unconfirmed-action evidence remain open."
+      "note": "Independent evidence covers the standard Windows minimum at 96 and 168 DPI, historical C21, grouped child/worktrees, native ledger loss and recovery, and a labelled native Claude settings preview. Headless tests verify unconfirmed check-receipt handling. Diagonal corner drag, actual owned native settings, human composer behavior, live hand-over and native unconfirmed-action evidence remain open."
     },
     {
       "id": "audit",
@@ -7805,11 +7810,19 @@
       "record": "reviews/2026-12-01-d9-file-review-context.md",
       "baselineSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
-      "sourceRevision": "3cbc228a704cf62397d560b45c5dc144efad93e6",
+      "sourceRevision": "206375106eeca03996df231e3b1987f5ac324f0e",
       "engineeringReview": "Story56/Memory6 and file-review18 scopes remain separate; current keyboard6 latest passes and both independent FINAL_ACCEPT. No summed full-suite claim.",
-      "nativeEvidence": "22earlierb64states plus18current4estates. Current native keyboard recovery passes all3affected boundaries, default1440x900scale1; genuine child/worktree observations visibly limited. Exact nominal-minimum difference and remaining scope/human assessment open.",
+      "nativeEvidence": "The keyboard repair retains all three affected native boundaries. The latest Windows client reaches 1100x760 at 96 and 168 DPI and retains 1440x900 default, maximize and restore behavior, and the narrow Inspector. The diagonal pointer test and human assessment remain open.",
       "next": "The takeover fixes passed their new regressions and independent engineering reviews. Complete native verification, disposition the reproduced baseline failures, and run the actual human repeat. D9 category ratings remain open.",
       "scopeAmendments": [
+        {
+          "date": "2026-12-02",
+          "trigger": "Reproduced standard Windows minimum discrepancy in S01",
+          "record": "reviews/2026-12-02-d9-takeover-evidence.md",
+          "review": "Both independent reviewers accepted the two-file Windows frame correction, with scoped native default, minimum, maximize, restore and mixed-DPI evidence. The current Inspector-open image verifies the narrow selected state.",
+          "status": "implementation_verified",
+          "priorSourcePreserved": "c4a59d6b0a9af8a7a828e26c31631aac75675d01"
+        },
         {
           "date": "2026-12-02",
           "trigger": "User resumed UI/UX development after the Windows takeover and independent evidence review",
@@ -7923,8 +7936,8 @@
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
-  "assessmentStatus": "The current R2 App includes narrow readability, truthful recording attribution, visible drafts on ledger loss and forward Claude settings. The settings increment passed 190 scoped checks and a labelled native preview. The five-task human repeat and remaining specification dispositions are open. No aggregate until both reviewers report all category ratings.",
-  "candidateSourceRevision": "c4a59d6b0a9af8a7a828e26c31631aac75675d01"
+  "assessmentStatus": "The current R2 App reaches the standard Windows minimum on two displays. Prior D9 changes cover narrow readability, truthful recording attribution, visible drafts on ledger loss and forward Claude settings. The five-task human repeat and remaining specification dispositions are open. No aggregate until both reviewers report all category ratings.",
+  "candidateSourceRevision": "206375106eeca03996df231e3b1987f5ac324f0e"
 }</script>
 <script>
 (() => {

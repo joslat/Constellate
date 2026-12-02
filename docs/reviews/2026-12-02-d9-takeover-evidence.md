@@ -39,7 +39,7 @@ read-only setup. Current live composer and connected file-review behavior requir
 own applicable evidence.
 
 ```powershell
-& ./.relate/takeover-20261202/viewer-settings/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
+& ./.relate/takeover-20261202/viewer-minimum/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
 ```
 
 ## Independent specification dispositions
@@ -53,7 +53,7 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 
 | Row | Evidence and disposition |
 | --- | --- |
-| S01 | F01/F02 and G01/W01 show the default frame and expanded views. Current native tracking explains the 1100×791 standard minimum. Both private exact-size probes verify 1100×760 client content. Standard sizing and physical pointer resize remain open. |
+| S01 | `2063751` reaches the standard 1100×760 Windows client minimum, with the Inspector open and selection retained. Native track limits passed at 96 and 168 DPI, including a display round trip, maximize and restore. The ordinary app passed title drag, caption controls and top-edge resizing. Diagonal corner drag remains unverified. |
 | S02 | N08 and historical H15 S05 show the assumption, proposal, human gate and exact-Send promise. The current native outage and reconnect probes show a populated draft during an eligible, borrowed connection. Human editing and submission in the current owned workspace remain unobserved. |
 | S03 | N07 and F06 show the old rule and stale holders. H15 separately records the unchanged exporter. The evidence supports the observed deliveries and comparison. |
 | S04 | F02/F04 and current M02 show the 24-row result and exact words. H15 S10-full shows the entire path; current Essential moves that detail behind the Inspector. |
@@ -64,7 +64,7 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S09 | N16 shows the unavailable destination explanation. Current C21 read-only Windows captures show the exact historical note at request, context and native receipt confirmation. A current live eligible destination and the actual human Start action remain unverified. |
 | S10 | `c4a59d6` displays Model, Context, Effort and Mode in a read-only block. Controlled recorder verification and a labelled native preview passed. Retained j11 frames substantiate model, startup mode and capacity. Their older canonical receipts lack those values. Actual owned native capture on the new source and broader harness coverage remain open. |
 | S11 | F02/F04/F06 show history and keyboard transfer. H15 S05/S06 preserve actual human approval. The controlled native composer kept a draft read-only through an outage and restored editing after the feed recovered. Current human editing and submission remain unobserved. |
-| S12 | F01/F02 and N02 show the typography, glyphs and visible focus. The clipped earlier-instruction caption in N02 was fixed and verified in the narrow native viewport. Minimum size, narrow Full-detail contrast and full keyboard reach remain open. |
+| S12 | F01/F02 and N02 show the typography, glyphs and visible focus. The clipped earlier-instruction caption in N02 was fixed. The current native 1100×760 Essential render has a 360-DIP Inspector and the visible earlier-instruction action fits. Narrow Full-detail contrast and full keyboard reach remain open. |
 | S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees. The current App keeps the selected root when switching to Timeline and shows both checkout bands across two Workspace positions. The second capture shows the immutable checkout in its Inspector. The replaced-deliveries filter works within the Timeline. A shared harness filter, packet-label overlap and owned workflow phase coverage remain open. |
 | S14 | G02/N15/F01 show unknowns. The native ledger-loss probes show retained passing evidence, disabled Send, a visible draft and automatic recovery. Packaged worktree views use recorded attribution. Current headless checks verify the lost check-receipt UI and single submission. A native capture and a lost human approval acknowledgement remain open. |
 
@@ -339,6 +339,61 @@ passed its console verification of the original 140 observations. The old canoni
 contain these setting fields. Actual owned native verification with new receipts, additional
 harnesses, and a separately reviewed historical import or equivalent disposition remain open.
 No picker, settings mutation or new model call took place.
+
+## Product Windows minimum and mixed-DPI verification
+
+`2063751` corrects the Windows tracking limits for the restored, fully framed MainWindow
+when the client extends into the title bar. It lets Avalonia and Windows process the native
+message first, then uses the current scale and restored frame to set the client minimum.
+It leaves the non-extended, maximized and minimized cases to the original handler. Both
+independent reviewers accepted the two-file change. The maximized/minimized guard resolves
+the issue found in the initial correctness review.
+See [Avalonia 12.1.6's window procedure](https://github.com/AvaloniaUI/Avalonia/blob/12.1.6/src/Windows/Avalonia.Win32/WindowImpl.AppWndProc.cs)
+and [Microsoft's tracking message reference](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-getminmaxinfo).
+
+The paired probe uses the actual product `MainWindow` and the same read-only j11 export.
+Its Windows messages target only its owned window. The baseline exited 1 at the geometry
+assertion. The candidate scenario, exact minimum startup, and Inspector-open probe each
+exited 0 and confirmed their windows closed. Width and height are client dimensions.
+
+| Case | Observed result |
+| --- | --- |
+| Default, 96 DPI | Both builds 1440×900 DIP and pixels. The default image hashes match. |
+| Restored window, undersized Win32 request | Baseline 1100×791 DIP. Candidate 1100×760 DIP with 1116×768 outer and tracking size. |
+| Maximized and restored | Both use the same 5120×1392 maximized client. The candidate restores to 1100×760. |
+| Actual display move from 96 to 168 DPI and back | 1100×760 DIP on both displays. The second display measures 1925×1330 client pixels and 1949×1342 physical tracking size. The original dimensions return on the first display. |
+| Standard minimum startup with the Inspector open | 1100×760 DIP at 96 DPI, 360-DIP Inspector open, passing result selected, exact earlier-instruction action visible and within its card. Render SHA256 `7321E7D5C6B27C229264F49F9B5297B5A424BA0BB9DC09EED575BB721D66253D`. |
+| Plain frame | Both builds 1100×760 client with 1116×799 outer and tracking size at 96 DPI. |
+
+The first geometry probe's `InspectorVisible` field checked a child rather than the rendered
+pane. Its default and minimum-startup images show the Essential story with the Inspector
+closed. The separate Inspector probe checks the visible sidebar width and retains the
+original default and startup reports. The Inspector-open candidate image matches the
+previous private exact-size layout reference byte for byte.
+
+The normal App executable was also opened in the packaged read-only replay. Desktop pointer
+input moved its title bar by 250×70 pixels. The caption Maximize and Restore controls worked.
+Dragging the visible top edge reduced the captured window height from 901 to 761 pixels.
+Two bottom-right corner drags and one left-edge attempt did not resize it. Native hit-test
+messages returned caption and corner targets, and the geometry probe separately confirmed
+both minimum axes. A successful diagonal pointer drag remains unobserved. The app exited 0
+via normal close. This interaction was an engineering check and carries no user-task score.
+
+```powershell
+dotnet build tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore -m:1 -p:UseArtifactsOutput=true -p:ArtifactsPath=$artifacts
+& $appTests -class 'Constellate.App.Tests.WindowChromeTests' -class 'Constellate.App.Tests.WindowTests'
+& $appTests -method 'Constellate.App.Tests.WindowChromeTests.AllowanceChipReceivesClientInputAndTogglesWithoutChangingLedgerOrCoding'
+```
+
+The Release build passed with 0 warnings and errors after restoring the retained Copilot
+runtime cache. The first build's download failure is preserved. Nineteen focused cases
+passed in the initial 21-case run. The two allowance cases stopped at Relate startup and both
+passed on the loopback-permitted rerun. This proves 21 distinct scoped passes. No model call,
+human approval, whole platform suite, or fresh-person review occurred. Private evidence is
+under `.relate/d9-minimum`. The candidate App module SHA256 is
+`8B7857779A9E61A76B3E94E3A59F5A2A7A08A9937594384D4A149640163E1CB4`.
+The updated viewer console check verified all 140 observations on the same private export
+with this exact module, read-only and disconnected.
 
 ## Keep the unsent composer draft visible during ledger loss
 

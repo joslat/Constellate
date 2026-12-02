@@ -4,15 +4,14 @@
 first and authorized computer use and useful runs or evaluations up to US$5 each. The keyless
 recording replays through native Windows Relate. The saved j11 graph is readable, but live startup
 against its relocated copy fails reconciliation. The genuine history can be inspected using the
-local read-only Replay viewer, now rebuilt against `c4a59d6` with the export hash unchanged.
+local read-only Replay viewer, now using `2063751` with the export hash unchanged.
 The clipped earlier-instruction action and ambiguous packaged attribution are fixed. The
 focused run rose from 36/39 to 39/39 after correcting the off-viewport Timeline click setup
 and scoping the Inspector warning assertion. Windows measured the current replay at 1440×900
-DIP by default. An isolated probe measured its 1100×760 layout and confirmed readable content.
-The normal minimum measured 1100×791, both at startup and after setting the dimensions.
-Native tracking measurements explain the 31-pixel difference in the extended caption. A
-private prototype reached 1100×760 at 96 DPI and kept the default size. App integration depends
-on verification of caption operations and monitor DPI transitions.
+DIP by default. The earlier normal minimum measured 1100×791 because of Windows caption
+tracking. `2063751` reaches the 1100×760 standard client at both 96 and 168 DPI. The
+Inspector-open render passed at 96 DPI. The normal App's native title drag, caption Maximize
+and Restore, and top-edge resize passed. Diagonal corner drag remains unverified.
 The current App shows the exact historical C21 note at three clock positions. Current grouped-run
 and worktree native replays display the observed child, both physical checkout bands, and the
 linked Timeline selection. Controlled native Relate disconnects retained the passing result
@@ -31,7 +30,7 @@ verified ownership and cleanup with zero model turns and the same workspace iden
 Two current checks confirm the lost-receipt state preserves the measured check, leaves its
 receipt unconfirmed and prevents a second submission.
 H15 remains accepted at 8/8. D9 live hand-over authority, selected-session settings,
-unconfirmed actions, standard minimum sizing, the human repeat and score remain open.
+native unconfirmed actions, diagonal corner drag, the human repeat and score remain open.
 Windows qualification preflight found that the current session cannot create its required
 symbolic links.
 See [the takeover guide](TAKEOVER.md), [the assessment](reviews/2026-12-02-windows-takeover.md),
@@ -65,7 +64,7 @@ No build/qualification/model run started. Recheck peak needs plus margin before 
 run; roughly12GiB extra scratch plus margin is the current full-qualification planning estimate.
 Native/human acceptance and delivery gates remain unchanged.
 
-## Paused delivery state: D9 source frozen; evidence and human assessment remain
+## 1 December paused delivery state
 
 Current App source4eaae42 (coordinator code c3f5176) fixes the native keyboard focus loss.
 The root cause was replaced/disabled invoking controls with no handoff. Recovery is scoped
