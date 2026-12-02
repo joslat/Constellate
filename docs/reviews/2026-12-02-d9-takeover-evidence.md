@@ -62,7 +62,7 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S07 | N14 shows one known workspace, supported harness rows, age and unknowns. The global home registry was already deferred. |
 | S08 | N15/N16 distinguish unreported Bitdeer allowance from entered reset values. The same-account numerical gauge, age and time window are unobserved. |
 | S09 | N16 shows the unavailable destination explanation. Current C21 read-only Windows captures show the exact historical note at request, context and native receipt confirmation. A current live eligible destination and the actual human Start action remain unverified. |
-| S10 | N18 and current source show a generic unknown. The required readable Model, Context, Effort and Mode rows are absent. Native j11 canonical frame receipts lack those values. Picker and unsupported setting mutations remain outside the current assessment. |
+| S10 | N18 and current source show a generic unknown. The required Model, Context, Effort and Mode rows are absent. Retained, hash-matched j11 frames substantiate the first, second and fourth fields at specific times. The canonical receipt metadata alone lacks their values. S10 remains open. |
 | S11 | F02/F04/F06 show history and keyboard transfer. H15 S05/S06 preserve actual human approval. The controlled native composer kept a draft read-only through an outage and restored editing after the feed recovered. Current human editing and submission remain unobserved. |
 | S12 | F01/F02 and N02 show the typography, glyphs and visible focus. N02 clips the earlier-instruction caption. Minimum size and contrast coverage remain open. |
 | S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees. The current App keeps the selected root when switching to Timeline and shows both checkout bands across two Workspace positions. The second capture shows the immutable checkout in its Inspector. Full clock/filter co-ordination, packet-label overlap and owned workflow phase coverage remain open. |
@@ -274,11 +274,38 @@ recording pins unchanged. No desktop input or paid run occurred.
 
 S10 requires the read-only Model, Context, Effort and Mode display from the application design.
 The current Inspector renders one generic unknown message. The j11 canonical CLI frame receipts
-retain receipt identity, frame digest, type and selected timing fields. They lack the four
-settings values. The native model claims documented in earlier harness evidence do not populate
-the Inspector. A scope decision or a separately reviewed implementation still has to address
-the required read-only display. The model picker and unsupported setting mutation are outside
-the currently assessed workflow. No capability or value was inferred from the configured route.
+retain receipt identity, frame digest, type and timing fields. An offline check of the retained
+Windows files joined 118 raw-only canonical receipts to 76 distinct private frames by workspace,
+session, run, ordinal, digest and byte count. Native session identity was consistent for each
+role. Both reviewers confirmed the evidence scope. The correctness reviewer independently
+matched all 118 events to the immutable outbox intents and receipts, including receipt sequence,
+event source identity and recorded time. The other retained frames were outside the settings audit.
+
+| j11 role | First reported model and startup mode | Reported context-window capacity |
+| --- | --- | --- |
+| Importer | Sequence 2 | Sequence 35 |
+| Control | Sequence 39 | Sequence 70 |
+| Proposer | Sequence 75 | Sequence 104 |
+| Fixer | Sequence 109 | Sequence 137 |
+
+All four roles report `zai-org/GLM-5.3` in their CLI startup records, 47 bound assistant frames
+and the four per-model result records. Each startup record reports Claude permission mode
+`default` at that moment. Each result reports a window of 1,000,000 tokens. These are historical
+Claude client reports. Current permission, context use, effort, and provider serving limits
+remain unreported in this evidence. Each value becomes available at its own recorded sequence.
+
+The report SHA256 is `f38187953e075d619c8818f680227c5827ed9497aa13cdedd0c10b320f2428bd`.
+The pinned 140-event export is unchanged. The private audit reports counts and selected setting
+values. Original frame bodies and private run metadata stay local.
+
+A product implementation should add a bounded descriptive observation after native frame
+and session identity are checked. Keep existing CLI event identities, immutable outbox intents
+and raw-only authority. Give the settings observation its own source identity and no power
+to change rules or approvals. Read the fields at the selected session's ledger position, with explicit
+unknowns before their first report. A historical import requires its own reviewed receipt
+binding. This extraction remains read-only evidence.
+Keep the required read-only display open until it is implemented and verified. The model picker
+and unsupported mutations remain outside the currently assessed workflow.
 
 ## Keep the unsent composer draft visible during ledger loss
 

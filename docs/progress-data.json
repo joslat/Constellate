@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "17fd20fa2a4eed79fd499ee257cbe4f116ebc07339f42565546bf765c7b3c847",
-  "updatedAt": "2026-12-02T20:02:33.0020701+00:00",
+  "sourceFingerprint": "73403a6b42da578b4798ca3117dd8bc83b760667b6f9acb293d23f72441d6236",
+  "updatedAt": "2026-12-02T20:07:11.2530356+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The Release build and keyless replay pass. The saved j11 history opens in a read-only viewer. Reviewed D9 fixes cover narrow readability, recorded attribution and unsent drafts during ledger loss. H15 stays 8/8 and overall progress remains 77/91.",
@@ -982,7 +982,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "e84c4d1 preserves a visible unsent draft during a native Relate outage and restores editing after automatic reconnect. Both reviewers accepted the controlled evidence. 67 affected checks pass. The exact minimum prototype is private. Required settings, live hand-over, unconfirmed actions, human repeat and final score remain open.",
+          "detail": "e84c4d1 preserves a visible draft through a controlled native Relate outage and reconnect. 67 affected checks pass. The saved j11 frames substantiate model, startup mode and window capacity, and the settings display is still missing. Exact minimum, live hand-over, unconfirmed actions, human repeat and final score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1676,6 +1676,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Matched retained settings evidence to all four j11 roles",
+      "detail": "A read-only audit matched 118 raw CLI receipts to 76 unique private frames. Claude reported model and startup mode for all four roles, and a one-million-token window in each result. Effort and context use remain unreported. The current Inspector lacks the selected-session display."
+    },
     {
       "date": "2026-12-02",
       "title": "Verified automatic reconnection with an unsent draft",

@@ -21,6 +21,10 @@ Send disabled, and the same native window resumed editing after the isolated led
 Both reviewers accepted the before/after captures. A Windows Release build
 and 67 targeted checks passed. The [participant legend](acceptance/ui-ux-legend.md) links to
 the refreshed viewer and all five tasks.
+The retained j11 frames report model, startup permission mode and context-window capacity at
+known sequence positions. A read-only audit matched 118 canonical CLI receipts to 76 unique
+frames. The Inspector still needs a source-bound settings display and must keep effort and
+unobserved values explicit.
 H15 remains accepted at 8/8. D9 live hand-over authority, selected-session settings,
 unconfirmed actions, standard minimum sizing, the human repeat and score remain open.
 Windows qualification preflight found that the current session cannot create its required

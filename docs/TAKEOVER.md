@@ -32,6 +32,8 @@ and truthful observations.
 - Remaining D9 work: specification dispositions, independent category ratings and the actual
   [five-task human repeat](acceptance/ui-ux-legend.md). Preserve the failed R1 baseline and
   disclose prior familiarity. The required selected-session settings display remains missing.
+  A read-only audit of j11 recovered receipt-bound Claude model, startup mode and context
+  capacity. Effort remains unreported. See the [settings evidence](reviews/2026-12-02-d9-takeover-evidence.md#settings-scope).
   Acceptance requires 85/100, each category at least 3/4 and all hard gates. Two fix rounds
   maximum; no third silent cosmetic loop. Nominal 1100x760 rendered actual 1100x791;
   the [native sizing diagnosis](reviews/2026-12-02-d9-takeover-evidence.md#native-minimum-tracking-diagnosis)
