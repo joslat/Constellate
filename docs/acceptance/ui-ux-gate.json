@@ -54,7 +54,7 @@
       "title": "All applicable specification matrix rows inspected; differences or exclusions explicitly reviewed",
       "status": "not_assessed",
       "evidence": ["reviews/2026-12-02-d9-takeover-evidence.md"],
-      "note": "Independent evidence covers historical C21, the child and worktree bands, and controlled ledger loss with exact draft retention and disabled Send. The 1100×760 window correction remains a private 96-DPI prototype. Native reconnect, human composer behavior, standard minimum, current live hand-over, selected-session settings and unconfirmed actions remain open."
+      "note": "Independent evidence covers historical C21, grouped child/worktrees, and controlled native ledger loss and automatic reconnect with the exact unsent draft. The 1100×760 correction remains a private 96-DPI prototype. Actual human composer behavior, standard minimum, current live hand-over, selected-session settings and unconfirmed actions remain open."
     },
     {
       "id": "audit",
@@ -442,6 +442,6 @@
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
-  "assessmentStatus": "The current R2 App fixes narrow readability, recorded attribution and composer draft visibility on ledger loss. Both native draft captures and 67 distinct affected tests were reviewed. The actual human repeat and specification dispositions remain open. No aggregate until both reviewers report all category ratings.",
+  "assessmentStatus": "The current R2 App fixes narrow readability, recorded attribution and composer draft visibility on ledger loss. Both reviewers accepted controlled native draft loss and reconnect. 67 distinct affected tests passed. The actual human repeat and remaining specification dispositions are open. No aggregate until both reviewers report all category ratings.",
   "candidateSourceRevision": "4eaae421ef82f747e82da9a701cf26e9aa38db00"
 }

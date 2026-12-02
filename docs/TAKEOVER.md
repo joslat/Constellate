@@ -47,8 +47,9 @@ and truthful observations.
   and human Start evidence remain open. See the [D9 evidence](reviews/2026-12-02-d9-takeover-evidence.md#historical-c21-hand-over-on-the-current-app).
 - Controlled native Relate disconnects verified retained results, disabled Send and the
   [visible preserved draft](reviews/2026-12-02-d9-takeover-evidence.md#keep-the-unsent-composer-draft-visible-during-ledger-loss)
-  on the repaired App. Both reviews passed. Native reconnect and an active unconfirmed action
-  remain open.
+  on the repaired App. The same Windows window automatically restored editing after the
+  isolated ledger returned. Both reviews passed. Owned host recovery and an active
+  unconfirmed action remain open.
 - Frozen clean qualification, native macOS, final recording, fresh-person acceptance and
   release/submission remain open. The latest full `f1de0db` command failed disk capacity at
   `artifact-failures`, despite 3,657 tests passing / 0 failed / 0 skipped. Additive completion

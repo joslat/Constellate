@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "a7fa555bf2ca73d644ced966455cf99f2c2e5eaaad6b05a9d1763e0152558005",
-  "updatedAt": "2026-12-02T19:59:07.1726940+00:00",
+  "sourceFingerprint": "17fd20fa2a4eed79fd499ee257cbe4f116ebc07339f42565546bf765c7b3c847",
+  "updatedAt": "2026-12-02T20:02:33.0020701+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The Release build and keyless replay pass. The saved j11 history opens in a read-only viewer. Reviewed D9 fixes cover narrow readability, recorded attribution and unsent drafts during ledger loss. H15 stays 8/8 and overall progress remains 77/91.",
@@ -1101,7 +1101,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "e84c4d1 keeps an unsent draft visible and read-only during a verified native Relate disconnect. Both reviewers accepted 67 distinct affected passes and the paired native evidence. The 1100×760 prototype is private. Required settings, live hand-over, unconfirmed actions, human repeat and final score remain open.",
+          "detail": "e84c4d1 preserves a visible unsent draft during a native Relate outage and restores editing after automatic reconnect. Both reviewers accepted the controlled evidence. 67 affected checks pass. The exact minimum prototype is private. Required settings, live hand-over, unconfirmed actions, human repeat and final score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1795,6 +1795,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Verified automatic reconnection with an unsent draft",
+      "detail": "The same Windows window restored editability through normal polling when the isolated Relate endpoint returned. The exact draft, proposal, clock and 15 canonical records stayed intact. Both reviewers checked three native captures. Both owned processes exited, and the scratch ledger contains zero composer-word records."
+    },
     {
       "date": "2026-12-02",
       "title": "Kept an unsent draft visible when the ledger disconnects",
@@ -6597,7 +6602,7 @@
         "id": "usability",
         "title": "Assess the frozen UI and repeat five user tasks",
         "status": "active",
-        "detail": "67 distinct App checks pass. Native disconnect preserves the selected result and keeps the exact draft visible without enabling Send. The exact minimum prototype is private. The updated viewer and five task prompts are ready. D9 remains unscored."
+        "detail": "67 distinct App checks pass. Controlled native disconnect disables Send and preserves the exact draft. The same window restores editing after reconnect. The updated viewer and five task prompts are ready. D9 remains unscored."
       },
       {
         "id": "consolidation",
@@ -7510,7 +7515,7 @@
       "title": "All applicable specification matrix rows inspected; differences or exclusions explicitly reviewed",
       "status": "not_assessed",
       "evidence": ["reviews/2026-12-02-d9-takeover-evidence.md"],
-      "note": "Independent evidence covers historical C21, the child and worktree bands, and controlled ledger loss with exact draft retention and disabled Send. The 1100×760 window correction remains a private 96-DPI prototype. Native reconnect, human composer behavior, standard minimum, current live hand-over, selected-session settings and unconfirmed actions remain open."
+      "note": "Independent evidence covers historical C21, grouped child/worktrees, and controlled native ledger loss and automatic reconnect with the exact unsent draft. The 1100×760 correction remains a private 96-DPI prototype. Actual human composer behavior, standard minimum, current live hand-over, selected-session settings and unconfirmed actions remain open."
     },
     {
       "id": "audit",
@@ -7898,7 +7903,7 @@
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
-  "assessmentStatus": "The current R2 App fixes narrow readability, recorded attribution and composer draft visibility on ledger loss. Both native draft captures and 67 distinct affected tests were reviewed. The actual human repeat and specification dispositions remain open. No aggregate until both reviewers report all category ratings.",
+  "assessmentStatus": "The current R2 App fixes narrow readability, recorded attribution and composer draft visibility on ledger loss. Both reviewers accepted controlled native draft loss and reconnect. 67 distinct affected tests passed. The actual human repeat and remaining specification dispositions are open. No aggregate until both reviewers report all category ratings.",
   "candidateSourceRevision": "4eaae421ef82f747e82da9a701cf26e9aa38db00"
 }</script>
 <script>

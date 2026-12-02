@@ -17,7 +17,8 @@ The current App shows the exact historical C21 note at three clock positions. Cu
 and worktree native replays display the observed child, both physical checkout bands, and the
 linked Timeline selection. Controlled native Relate disconnects retained the passing result
 and exposed a hidden draft. The repaired App keeps the exact draft visible read-only with
-Send disabled. Both reviewers accepted the before/after captures. A Windows Release build
+Send disabled, and the same native window resumed editing after the isolated ledger returned.
+Both reviewers accepted the before/after captures. A Windows Release build
 and 67 targeted checks passed. The [participant legend](acceptance/ui-ux-legend.md) links to
 the refreshed viewer and all five tasks.
 H15 remains accepted at 8/8. D9 live hand-over authority, selected-session settings,

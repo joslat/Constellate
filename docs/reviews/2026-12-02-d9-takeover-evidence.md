@@ -63,10 +63,10 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S08 | N15/N16 distinguish unreported Bitdeer allowance from entered reset values. The same-account numerical gauge, age and time window are unobserved. |
 | S09 | N16 shows the unavailable destination explanation. Current C21 read-only Windows captures show the exact historical note at request, context and native receipt confirmation. A current live eligible destination and the actual human Start action remain unverified. |
 | S10 | N18 and current source show a generic unknown. The required readable Model, Context, Effort and Mode rows are absent. Native j11 canonical frame receipts lack those values. Picker and unsupported setting mutations remain outside the current assessment. |
-| S11 | F02/F04/F06 show history and keyboard transfer. H15 S05/S06 preserve actual human approval. Current controlled native evidence shows an eligible unsent draft staying visible and becoming read-only on connection loss. Actual current human editing and submission remain unobserved. |
+| S11 | F02/F04/F06 show history and keyboard transfer. H15 S05/S06 preserve actual human approval. The controlled native composer kept a draft read-only through an outage and restored editing after the feed recovered. Current human editing and submission remain unobserved. |
 | S12 | F01/F02 and N02 show the typography, glyphs and visible focus. N02 clips the earlier-instruction caption. Minimum size and contrast coverage remain open. |
 | S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees. The current App keeps the selected root when switching to Timeline and shows both checkout bands across two Workspace positions. The second capture shows the immutable checkout in its Inspector. Full clock/filter co-ordination, packet-label overlap and owned workflow phase coverage remain open. |
-| S14 | G02/N15/F01 show unknowns. Current native probes show ledger loss, retained passing evidence, disabled Send and a visible preserved draft. Packaged worktree views use recorded attribution. An active unconfirmed action remains unverified. |
+| S14 | G02/N15/F01 show unknowns. Current native probes show ledger loss, retained passing evidence, disabled Send and a visible draft. The same window automatically recovers when the isolated ledger returns. Packaged worktree views use recorded attribution. An active unconfirmed action remains unverified. |
 
 | Category | Reviewer A | Reviewer B | Disposition |
 | --- | --- | --- | --- |
@@ -303,8 +303,8 @@ the code and verified the 1440×900 native before/after renders at scale 1.
 The baseline probe exited 1 at the visibility assertion. The fixed probe exited 0 and the
 owned Relate process exited. The pending selection, scene and document stayed the same.
 Read-only queries after shutdown found 15 records at fence 101 and zero composer-word records
-in each scratch store. Both accepted package hashes remained pinned. Native reconnection,
-an unconfirmed Send or retry, and the actual user repeat remain pending.
+in each scratch store. Both accepted package hashes remained pinned. This first paired
+run ends after the outage. The later reconnect case below extends it without invoking Send.
 
 The new headless regression failed on the original App at draft visibility and passed on
 the repair. It also verifies that an empty automatically opened pane can close, the exact
@@ -324,3 +324,27 @@ module matches the repaired native probe at SHA256
 `af28cf0e75af39c33c626b24c849fcac0527e53fefe906985459ebfcfebf370c`.
 The actual five-task result and whole release qualification remain pending. No model call or
 new human approval occurred.
+
+### Automatic recovery in the same Windows window
+
+The private `native-draft-reconnect` probe stopped the first owned Relate process and waited
+for an actual failed refresh. A distinct process then served the same scratch database at
+the same local endpoint. The app window, ledger session and driver stayed open. The standard
+periodic reader restored the feed and editability. The probe made no explicit refresh after
+the second process started.
+
+At 1440×900 and scale 1, the ready and restored frames matched byte for byte at SHA256
+`804e0b7f7c82b73727a8c029f0c7ab4a8ee35162c73cd8e85f6e7f9cfb194203`.
+The outage matched the fixed held frame at
+`e029ade55947d515aea08c1aba0a860c83662f75c36d5144c6cfc05d7e68451e`.
+The draft, pending selection, Conversation tab and historical event clock stayed the same.
+The outage explicitly shows the failure and disables Send. Send eligibility returns only
+after the same pending proposal is verified again.
+
+The 15 canonical records at fence 101 had the same before/after SHA256
+`ccd1eef8302828e5430e1d84275e610ea02dc2691713c75194469747e07942ed`.
+An offline read-only query after shutdown also found 15 records and zero composer-word
+records. Both reviewers verified the scope, source and image pins. The probe exited 0,
+the window closed, both child processes exited, and stderr stayed empty. The native
+borrowed-ledger case exercises recovery from a local process outage. The owned operational
+host, an unconfirmed acknowledgement and actual human interaction remain outside this case.
