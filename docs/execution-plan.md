@@ -7,9 +7,12 @@ against its relocated copy fails reconciliation. The genuine history can be insp
 local read-only Replay viewer, now rebuilt against `3cbc228` with the export hash unchanged.
 The clipped earlier-instruction action and ambiguous packaged attribution are fixed. The
 focused run rose from 36/39 to 39/39 after correcting the off-viewport Timeline click setup
-and scoping the Inspector warning assertion. H15 remains accepted at 8/8. D9 native minimum-size
-verification, the human repeat and score remain open. Windows qualification preflight found
-that the current session cannot create its required symbolic links.
+and scoping the Inspector warning assertion. Windows measured the current replay at 1440×900
+DIP by default. An isolated probe measured its 1100×760 layout and confirmed readable content.
+The normal minimum measured 1100×791, both at startup and after setting the dimensions.
+H15 remains accepted at 8/8. D9 standard minimum sizing, the human repeat and score remain open.
+Windows qualification preflight found that the current session cannot create its required
+symbolic links.
 See [the takeover guide](TAKEOVER.md), [the assessment](reviews/2026-12-02-windows-takeover.md),
 and [the D9 evidence](reviews/2026-12-02-d9-takeover-evidence.md).
 

@@ -138,3 +138,30 @@ same five suites then passed 39 of 39, zero failed, skipped or not run. Original
 outputs remain in `.relate/d9b`. The native minimum-size verification and the five-task human
 repeat remain pending. No model call, Windows setting change, full-suite run or native release
 qualification took place in this continuation.
+
+## Native Windows client layout on 3cbc228
+
+The private `native-layout-3cbc228` probe rendered the current App with the genuine 140-event
+j11 history. Each run opened an inactive Win32 window, selected the passing result through the
+controller, read actual client geometry and DPI from Windows, rendered the client to a PNG, and
+closed normally. No desktop input, live connection, composer authority, or paid model was used.
+The source export retained the same SHA256 recorded above.
+
+| Native setup | Measured client | Render SHA256 |
+| --- | --- | --- |
+| Standard default request | 1440×900 DIP and pixels, 96 DPI, scale 1 | `9dadc155e9f08cf70be1a280ab123d52f94bf137fac9a8b2123407ddb6bd9012` |
+| Standard minimum request | 1100×791 DIP and pixels, 96 DPI, scale 1 | `6475e841fda5d7c6ee64f04191e44da4599a1215d0a3e64b4ecc9c505c950650` |
+| Set width and height to 1100×760 after opening the regular default window | 1100×791 DIP and pixels, 96 DPI, scale 1 | `6475e841fda5d7c6ee64f04191e44da4599a1215d0a3e64b4ecc9c505c950650` |
+| Probe-only adjusted height request of 729 DIP | 1100×760 DIP and pixels, 96 DPI, scale 1 | `7321e7d5c6b27c229264f49f9b5297b5a424ba0bb9dc09eed575bb721d66253d` |
+
+Both independent reviewers verified that the complete recipient count and earlier-instruction
+action were visible with the Inspector open in the two narrow renders. The earlier 23-row
+failure and missing row 17, the 24-row passing result and the exact recorded sentence were
+readable there and in the default-size review. The PNGs and Win32 measurements remain under
+ignored `.relate/takeover-20261202/native-layout-3cbc228`.
+
+The exact client establishes the revised replay layout at the intended size. With the product's
+usual 760 DIP minimum, both minimum-size startup and setting the dimensions after the default
+window opened measured 31 DIP taller. Those two renders were byte-identical. The override was
+isolated to the probe. Normal minimum sizing, pointer resizing, positive live composer behavior,
+other DPI/view variants, overall D9 score and the actual user repeat remain open.

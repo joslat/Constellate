@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "4faf392fae25c7073c15dd5800103f628a72dc8a22cc984a5de2e4147ca39bea",
-  "updatedAt": "2026-12-02T19:22:19.3927333+00:00",
+  "sourceFingerprint": "db1d88616f7d4bd799b6bc24d9a067417dfc4c0f35194f4578943151b12cf743",
+  "updatedAt": "2026-12-02T19:28:24.4652294+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The Release build and keyless replay pass. The saved j11 history opens in a read-only viewer. Reviewed D9 readability and recording-attribution fixes are on local main. H15 stays 8/8 and overall progress remains 77/91.",
@@ -271,7 +271,7 @@
   "next": [
     {
       "title": "Verify the revised UI and run the human repeat",
-      "reason": "The current read-only viewer passes its 140-event check and the focused App tests pass 39/39. Recheck the revised UI natively at the intended minimum size, then record the actual five-task user repeat and remaining D9 evidence.",
+      "reason": "The current viewer passes its 140-event check, focused tests pass 39/39 and a native probe confirms readable replay content at 1100×760. The normal minimum still opens at 1100×791. Finish the standard-size disposition, actual five-task user repeat and final D9 evidence.",
       "task": "D9"
     },
     {
@@ -1101,7 +1101,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The current C: viewer projects all 140 genuine j11 events read-only with its input hash unchanged. Local 3cbc228 keeps the earlier-instruction action readable and shows recorded attribution. The focused run now passes 39/39 after correcting two test fixtures. Native minimum-size, human repeat and final score remain open.",
+          "detail": "Current 3cbc228 replay projects all 140 genuine j11 events read-only. Focused App verification passes 39/39. At 96 DPI the default client is 1440×900 and the probe-only 1100×760 view is readable. With unchanged settings the standard minimum is 1100×791. Standard minimum sizing, the human repeat and final score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1795,6 +1795,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Measured revised D9 layout on native Windows",
+      "detail": "Verified genuine read-only j11 content at 1440×900 default and 1100×760 in an isolated sizing probe, at 96 DPI. Two reviewers verified the earlier-instruction action and Inspector at the narrow sizes. Standard startup and programmatic resize with the original minimum both measured 1100×791. D9 remains open."
+    },
     {
       "date": "2026-12-02",
       "title": "D9 checks and Windows qualification preflight",
@@ -6572,7 +6577,7 @@
         "id": "usability",
         "title": "Assess the frozen UI and repeat five user tasks",
         "status": "active",
-        "detail": "The current reviewed viewer is ready for native verification and the five-task repeat. 39/39 focused App tests pass after correcting the baseline fixtures. D9 remains unscored."
+        "detail": "39/39 focused App tests pass. The native default and exact diagnostic viewport render show readable replay content. The product's standard minimum measured 1100×791. The current viewer is ready for the actual five-task repeat. D9 remains unscored."
       },
       {
         "id": "consolidation",
