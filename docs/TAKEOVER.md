@@ -43,8 +43,9 @@ and truthful observations.
   selected evidence, clock and composer authority. Six controlled native captures passed and
   all six genuine j11 captures match the prior images. The six baseline failures were traced
   to the test setup and caption assertions. Both affected classes now pass all 20 cases.
-  Another 42 targeted checks pass after aligning the broader suite's test fixtures with
-  the visible controls and view settings.
+  The full 623-case Windows App run recorded 611 passes and 12 failures. All 12 passed
+  in targeted reruns after aligning the test fixtures with the visible controls and view
+  settings. The App module matches the native and keyless evidence.
   See the [filter evidence](reviews/2026-12-02-d9-takeover-evidence.md#shared-harness-filter-across-the-four-views).
 - Remaining D9 work: specification dispositions, independent category ratings and the actual
   [five-task human repeat](acceptance/ui-ux-legend.md). Preserve the failed R1 baseline and

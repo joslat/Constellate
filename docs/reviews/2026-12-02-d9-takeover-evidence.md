@@ -699,3 +699,28 @@ App output are retained under `.relate/d9-legacy-tests`.
 & $appTests -class 'Constellate.App.Tests.SessionLabelPresentationTests' -class 'Constellate.App.Tests.ObservedRunPresentationTests' -class 'Constellate.App.Tests.ArtifactCommitProjectionTests' -xml $presentationEvidence
 & $appTests -method 'Constellate.App.Tests.SelectedWorkspaceTests.ImportedDagRetainsBothStaleBranchesAndAnActualApprovalOverlay' -method 'Constellate.App.Tests.SelectedWorkspaceTests.HeadlessOnlyImportedCheckpointRendersSourceClaimInsteadOfAssumption' -xml $importedEvidence
 ```
+
+### Windows full App run and exact-case reruns
+
+The staged whole App command on Windows ran 623 cases in 706.8 seconds and exited 1.
+It recorded 611 passed, 12 failed, zero errors, zero skipped, and zero unrun.
+The six chrome failures and five presentation failures are recorded above. The remaining
+hand-over fixture used the hidden Essential graph after closing the sheet. Commit
+`2843a3a` opens the visible Recorded Connections view and verifies that the review and
+graph are visible. The exact note, explicit Start, receipt fences, pointer paths and
+replay rejection assertions still pass. Both independent reviewers accepted the adjustment.
+
+The five targeted runs total 63 distinct passes. The reconciliation matched each of the
+12 original failure names, including theory parameters, to a passing targeted result.
+The same production module SHA256 was present in the original and targeted runs. The
+verification is recorded across the original full run and targeted reruns. D9 human,
+native platform and frozen release acceptance remain open. The Windows build and tests
+used the local pinned Relate binary where required and incurred no model cost.
+
+```powershell
+& $stagedAppTests -xml $wholeAppEvidence
+& $appTests -method 'Constellate.App.Tests.HandoverTests.HeadlessSheetUsesExplicitStartAndHistoryRemainsReadOnlyWithAppliedSequenceFences' -xml $handoverEvidence
+```
+
+The original whole-App XML/status, targeted XML, exact App and Relate digests and the
+case-name reconciliation are retained under `.relate/d9-legacy-tests`.

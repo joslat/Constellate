@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "530d58d9365559410f00c60235f28d1b1730101cab29c721c040948bb72aa933",
-  "updatedAt": "2026-12-02T21:53:19.8181744+00:00",
+  "sourceFingerprint": "a4a4602b085e69aa3cf4b4983f57fc9170738f1cdae2415b325e77c9fb5a1fb8",
+  "updatedAt": "2026-12-02T21:57:00.3216334+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The App shares one harness filter across all four views. Both keyless Windows replay routes passed and the saved j11 history opens read-only. H15 stays 8/8 and overall progress remains 77/91.",
@@ -1676,6 +1676,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Reconciled the full Windows App test run and targeted reruns",
+      "detail": "The 623-case App command recorded 611 passes and 12 failures. All 12 passed by exact case name in the 63 distinct targeted tests after fixture repairs, including the visible hand-over review and trail at 2843a3a. The App module matches the native and keyless evidence."
+    },
     {
       "date": "2026-12-02",
       "title": "Verified the wider App fixture repairs and checked hosted macOS",

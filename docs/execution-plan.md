@@ -39,7 +39,9 @@ provenance and 24 rows. Six baseline failures reproduced on the previous App and
 resolved in test-only commit `4a1829f`. Both affected classes passed all 20 checks.
 Test-only commit `ad51211` updates the chrome, imported evidence, observed-run, session
 label and commit paging fixtures exposed by the broader Windows run. The targeted reruns
-pass all 42 checks on the same App binary.
+pass all 42 checks on the same App binary. The controlled hand-over fixture passed after
+`2843a3a` opened the visible review and graph. The full Windows App run ended with
+611 passed and 12 failed. Each failed case passed in the subsequent targeted reruns.
 H15 remains accepted at 8/8. D9 live hand-over authority, owned selected-session settings,
 lost human approval acknowledgement, diagonal corner drag, the user repeat and score remain open.
 Windows qualification preflight found that the current session cannot create its required
