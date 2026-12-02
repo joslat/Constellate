@@ -25,7 +25,11 @@ The retained j11 frames report model, startup permission mode and context-window
 known sequence positions. `c4a59d6` now records forward Claude settings in the existing raw
 frame receipt and displays them in the selected-session Inspector. 190 scoped checks and a
 labelled Windows preview passed. Original j11 receipts stay intact. Actual owned native
-settings verification remains open.
+settings verification remains open. The current Release build passed first open and reopen
+on the same fresh Windows workspace against the real host and pinned Relate. Both opens
+verified ownership and cleanup with zero model turns and the same workspace identity.
+Two current checks confirm the lost-receipt state preserves the measured check, leaves its
+receipt unconfirmed and prevents a second submission.
 H15 remains accepted at 8/8. D9 live hand-over authority, selected-session settings,
 unconfirmed actions, standard minimum sizing, the human repeat and score remain open.
 Windows qualification preflight found that the current session cannot create its required

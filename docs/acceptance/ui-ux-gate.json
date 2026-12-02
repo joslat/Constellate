@@ -54,7 +54,7 @@
       "title": "All applicable specification matrix rows inspected; differences or exclusions explicitly reviewed",
       "status": "not_assessed",
       "evidence": ["reviews/2026-12-02-d9-takeover-evidence.md"],
-      "note": "Independent evidence covers historical C21, grouped child/worktrees, controlled native ledger loss and recovery, and a labelled native Claude settings preview. Current settings capture passed a controlled recorder workflow. Actual owned native settings, human composer behavior, standard minimum, live hand-over and unconfirmed actions remain open."
+      "note": "Independent evidence covers historical C21, grouped child/worktrees, controlled native ledger loss and recovery, and a labelled native Claude settings preview. Headless tests verify unconfirmed check-receipt handling. Actual owned native settings, human composer behavior, standard minimum, live hand-over and native unconfirmed-action evidence remain open."
     },
     {
       "id": "audit",
@@ -81,7 +81,7 @@
         "reviews/2026-12-01-d9-file-review-context.md",
         "acceptance/evidence/2026-12-01-d9-native.json"
       ],
-      "ratingStage": "Current4e native evidence available; independent final quality ratings pending",
+      "ratingStage": "Current R2 evidence available; independent final quality ratings pending",
       "reasoning": {
         "visualA": "No final numerical rating inferred from engineering/native checks; review current evidence and remaining human/specification limits.",
         "visualB": "Original failed/partial ratings remain historical. Current candidate awaits independent final category assessment."
@@ -104,7 +104,7 @@
         "reviews/2026-12-01-d9-file-review-context.md",
         "acceptance/evidence/2026-12-01-d9-native.json"
       ],
-      "ratingStage": "Current4e native evidence available; independent final quality ratings pending",
+      "ratingStage": "Current R2 evidence available; independent final quality ratings pending",
       "reasoning": {
         "visualA": "No final numerical rating inferred from engineering/native checks; review current evidence and remaining human/specification limits.",
         "visualB": "Original failed/partial ratings remain historical. Current candidate awaits independent final category assessment."
@@ -127,7 +127,7 @@
         "reviews/2026-12-01-d9-file-review-context.md",
         "acceptance/evidence/2026-12-01-d9-native.json"
       ],
-      "ratingStage": "Current4e native evidence available; independent final quality ratings pending",
+      "ratingStage": "Current R2 evidence available; independent final quality ratings pending",
       "reasoning": {
         "visualA": "No final numerical rating inferred from engineering/native checks; review current evidence and remaining human/specification limits.",
         "visualB": "Original failed/partial ratings remain historical. Current candidate awaits independent final category assessment."
@@ -150,7 +150,7 @@
         "reviews/2026-12-01-d9-file-review-context.md",
         "acceptance/evidence/2026-12-01-d9-native.json"
       ],
-      "ratingStage": "Current4e native evidence available; independent final quality ratings pending",
+      "ratingStage": "Current R2 evidence available; independent final quality ratings pending",
       "reasoning": {
         "visualA": "No final numerical rating inferred from engineering/native checks; review current evidence and remaining human/specification limits.",
         "visualB": "Original failed/partial ratings remain historical. Current candidate awaits independent final category assessment."
@@ -173,7 +173,7 @@
         "reviews/2026-12-01-d9-file-review-context.md",
         "acceptance/evidence/2026-12-01-d9-native.json"
       ],
-      "ratingStage": "Current4e native evidence available; independent final quality ratings pending",
+      "ratingStage": "Current R2 evidence available; independent final quality ratings pending",
       "reasoning": {
         "visualA": "No final numerical rating inferred from engineering/native checks; review current evidence and remaining human/specification limits.",
         "visualB": "Original failed/partial ratings remain historical. Current candidate awaits independent final category assessment."
@@ -196,7 +196,7 @@
         "reviews/2026-12-01-d9-file-review-context.md",
         "acceptance/evidence/2026-12-01-d9-native.json"
       ],
-      "ratingStage": "Current4e native evidence available; independent final quality ratings pending",
+      "ratingStage": "Current R2 evidence available; independent final quality ratings pending",
       "reasoning": {
         "visualA": "No final numerical rating inferred from engineering/native checks; review current evidence and remaining human/specification limits.",
         "visualB": "Original failed/partial ratings remain historical. Current candidate awaits independent final category assessment."
@@ -443,5 +443,5 @@
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
   "assessmentStatus": "The current R2 App includes narrow readability, truthful recording attribution, visible drafts on ledger loss and forward Claude settings. The settings increment passed 190 scoped checks and a labelled native preview. The five-task human repeat and remaining specification dispositions are open. No aggregate until both reviewers report all category ratings.",
-  "candidateSourceRevision": "4eaae421ef82f747e82da9a701cf26e9aa38db00"
+  "candidateSourceRevision": "c4a59d6b0a9af8a7a828e26c31631aac75675d01"
 }

@@ -7,6 +7,29 @@ consolidation inventory are on C:. Eight sampled files matched the I: copy by SH
 the app executable and assembly, the saved sentinel, and the consolidation records. The
 disposable j11 workspace copy matched all 69 source file hashes before startup. I: was read only.
 
+## Current-source Windows startup and reopen
+
+The Windows Release App at `c4a59d6` passed headless startup with native Claude Code 2.1.334
+(binary SHA256 `2D475C75332DFEB351A5B3596AFDEF2D9C9A221364B8C975C52BF350A3F62886`), the
+real local Mind host and pinned Relate. A fresh owned `--live-root` passed first. In a separate
+empty Git checkout, first open and same-workspace reopen both exited 0 with `Outcome=verified`.
+Each reported `Ready=true`, `Prepared=true`, `CanonicalStarts=0`, `RoleResults=0`, successful
+disposal and no uncertainty. The workspace identity matched across both opens, the store was
+present, and Git showed zero visible changes. No model, UI or approval ran.
+
+```powershell
+& $dotnet $app --verify-live-startup --dotnet $dotnet --relate-binary $relate `
+  --live-root $privateRunRoot --workspace $ownedEmptyCheckout --harness claude-code `
+  --claude-executable $nativeClaude --claude-bitdeer-model zai-org/GLM-5.3
+```
+
+The first restricted attempt exited 1 with `Outcome=unavailable` and did not expose a stage.
+The accepted runs used local loopback access. Private `.relate/s10` retains `startup-l01.json`,
+`startup-l02.json` and the first/reopen reports and `startup-l03-summary.json`. The summary
+SHA256 is `29F50A7831E6758D9FD70E8BEF0AFAB0E713384A0CDA8322C8B2D2A9E28E252C`.
+This verifies fresh C: setup and repeat launch. The relocated j11 Live reconciliation and the
+forward settings receipt from an actual owned model session remain open.
+
 ## Results on this Windows PC
 
 | Check | Command or method | Result |

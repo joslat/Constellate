@@ -54,7 +54,7 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | Row | Evidence and disposition |
 | --- | --- |
 | S01 | F01/F02 and G01/W01 show the default frame and expanded views. Current native tracking explains the 1100×791 standard minimum. Both private exact-size probes verify 1100×760 client content. Standard sizing and physical pointer resize remain open. |
-| S02 | N08 and historical H15 S05 show the assumption, proposal, human gate and exact-Send promise. Current replay confirms a pending state; a populated active composer is unobserved on R2. |
+| S02 | N08 and historical H15 S05 show the assumption, proposal, human gate and exact-Send promise. The current native outage and reconnect probes show a populated draft during an eligible, borrowed connection. Human editing and submission in the current owned workspace remain unobserved. |
 | S03 | N07 and F06 show the old rule and stale holders. H15 separately records the unchanged exporter. The evidence supports the observed deliveries and comparison. |
 | S04 | F02/F04 and current M02 show the 24-row result and exact words. H15 S10-full shows the entire path; current Essential moves that detail behind the Inspector. |
 | S05 | F05/G03 and the current native group/member renders show the timeline, linked Inspector, and one observed child grouped under its root. The retained recording reports neither a named workflow phase nor task outcome. |
@@ -64,9 +64,9 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S09 | N16 shows the unavailable destination explanation. Current C21 read-only Windows captures show the exact historical note at request, context and native receipt confirmation. A current live eligible destination and the actual human Start action remain unverified. |
 | S10 | `c4a59d6` displays Model, Context, Effort and Mode in a read-only block. Controlled recorder verification and a labelled native preview passed. Retained j11 frames substantiate model, startup mode and capacity. Their older canonical receipts lack those values. Actual owned native capture on the new source and broader harness coverage remain open. |
 | S11 | F02/F04/F06 show history and keyboard transfer. H15 S05/S06 preserve actual human approval. The controlled native composer kept a draft read-only through an outage and restored editing after the feed recovered. Current human editing and submission remain unobserved. |
-| S12 | F01/F02 and N02 show the typography, glyphs and visible focus. N02 clips the earlier-instruction caption. Minimum size and contrast coverage remain open. |
-| S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees. The current App keeps the selected root when switching to Timeline and shows both checkout bands across two Workspace positions. The second capture shows the immutable checkout in its Inspector. Full clock/filter co-ordination, packet-label overlap and owned workflow phase coverage remain open. |
-| S14 | G02/N15/F01 show unknowns. Current native probes show ledger loss, retained passing evidence, disabled Send and a visible draft. The same window automatically recovers when the isolated ledger returns. Packaged worktree views use recorded attribution. An active unconfirmed action remains unverified. |
+| S12 | F01/F02 and N02 show the typography, glyphs and visible focus. The clipped earlier-instruction caption in N02 was fixed and verified in the narrow native viewport. Minimum size, narrow Full-detail contrast and full keyboard reach remain open. |
+| S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees. The current App keeps the selected root when switching to Timeline and shows both checkout bands across two Workspace positions. The second capture shows the immutable checkout in its Inspector. The replaced-deliveries filter works within the Timeline. A shared harness filter, packet-label overlap and owned workflow phase coverage remain open. |
+| S14 | G02/N15/F01 show unknowns. The native ledger-loss probes show retained passing evidence, disabled Send, a visible draft and automatic recovery. Packaged worktree views use recorded attribution. Current headless checks verify the lost check-receipt UI and single submission. A native capture and a lost human approval acknowledgement remain open. |
 
 | Category | Reviewer A | Reviewer B | Disposition |
 | --- | --- | --- | --- |
@@ -408,3 +408,22 @@ records. Both reviewers verified the scope, source and image pins. The probe exi
 the window closed, both child processes exited, and stderr stayed empty. The native
 borrowed-ledger case exercises recovery from a local process outage. The owned operational
 host, an unconfirmed acknowledgement and actual human interaction remain outside this case.
+
+### Lost check receipt on the current App
+
+Two existing affected tests passed on the Windows Release `c4a59d6` runner. Both use an
+isolated real Relate and Mind host and deliberately lose the response after one check
+commit. The App retains the measurement and the unconfirmed receipt state. A later readback
+finds the original committed check, while the UI continues to report the returned receipt as
+unreported. The check-run and advance controls are unavailable, the original operation is
+retained, and the post count stays one.
+
+```powershell
+& $appTests -method 'Constellate.App.Tests.BaselineRecoveryTests.LostActualHostReceiptPreservesMeasurementAndNeverReposts'
+& $appTests -method 'Constellate.App.Tests.LiveWorkflowTests.UnconfirmedRecordedCheckRetainsActualMeasurementWithoutARepostOrAdoptedReceipt'
+```
+
+Each exited 0 with 1 passed, 0 failures and 0 skips. The reports and XML are in `.relate/s10`.
+The first uses a controlled measurement. The second drives the Avalonia headless workflow.
+Neither tests receipt loss after human approval or exposes native interaction evidence. No
+model or actual composer approval was run.

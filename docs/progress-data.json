@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "5281a3b9f45940e3646e86f6a48013ccb7d52abc91f49347ffae9cc346996a5b",
-  "updatedAt": "2026-12-02T20:24:23.9072805+00:00",
+  "sourceFingerprint": "2c7f25b448e73a252bb1dac218fbd6ddd0d1c6b662ea3e2eddeae81427d9fae4",
+  "updatedAt": "2026-12-02T20:32:01.0686206+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The Release build and keyless replay pass. Saved j11 history opens read-only. D9 fixes cover narrow readability, attribution, unsent drafts during ledger loss and forward Claude settings. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. Release, keyless replay and fresh-workspace startup and reopen pass. Saved j11 history opens read-only. D9 fixes cover narrow readability, attribution, unsent drafts during ledger loss and forward Claude settings. H15 stays 8/8 and overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -982,7 +982,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "c4a59d6 shows forward Claude settings read-only. 190 scoped checks and a reviewed native preview passed. The earlier app repair preserves drafts across a controlled native outage and reconnect. Actual owned settings, exact minimum, live hand-over, unconfirmed actions, human repeat and final score remain open.",
+          "detail": "c4a59d6 shows forward Claude settings read-only. 190 scoped checks and a reviewed native preview passed. Current Windows startup and reopen passed with zero model turns. The earlier app repair preserves drafts across a controlled native outage and reconnect. Actual owned settings, exact minimum, live hand-over, unconfirmed actions, human repeat and final score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1676,6 +1676,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Verified Windows reopen and lost check-receipt handling",
+      "detail": "Current Windows Release opened and reopened the same fresh Git workspace with native Claude configured, zero model turns and confirmed close. Two scoped lost-receipt tests passed. The UI retains an unconfirmed receipt and offers no repost. The D9 candidate source is aligned with the current App."
+    },
     {
       "date": "2026-12-02",
       "title": "Added read-only settings to the selected Claude session",
@@ -6505,7 +6510,7 @@
         "id": "takeover",
         "title": "Takeover on the current Windows PC",
         "status": "done",
-        "detail": "C:/git/Constellate is active. Release and keyless replay passed. The read-only viewer exposes all 140 genuine observations and the acceptance legend gives the launch command and tasks. Live reconciliation of the relocated workspace remains open."
+        "detail": "C:/git/Constellate is active. Release, keyless replay and fresh-workspace startup and reopen passed. The read-only viewer exposes all 140 genuine observations and the acceptance legend gives the launch command and tasks. Live reconciliation of the relocated j11 workspace remains open."
       }
     ],
     "evidence": [
@@ -6548,6 +6553,11 @@
         "label": "Keyboard continuity",
         "value": "VERIFIED:6cases + native recheck",
         "detail": "4eaae42; both reviews; actual result/Inspector/Latest focus handoffs, Tab and Ctrl3. GenuineRED preserved; no model or human approval rerun."
+      },
+      {
+        "label": "Windows workspace startup and reopen",
+        "value": "VERIFIED · 2/2",
+        "detail": "Current Release c4a59d6 with installed Claude Code 2.1.334, local host and pinned Relate. Both opens preserved identity and closed cleanly with zero model turns."
       },
       {
         "label": "Canonical handover",

@@ -25,6 +25,10 @@ and truthful observations.
   GLM-5.3 roles. The user's actual sentence was: "The importer must save each row and its
   checkpoint together." Recovery changed 23 rows with row 17 missing to 24 rows with none
   missing; the control was unchanged. Provenance and the persisted 140-event reopen passed.
+- Current-source Windows startup and same-workspace reopen both passed with native Claude Code
+  2.1.334, the real local host and pinned Relate. The new private workspace retained its identity
+  across both opens, and both closed with zero model turns. Relocated j11 is still a separate
+  recovery case. See the [startup evidence](reviews/2026-12-02-windows-takeover.md#current-source-windows-startup-and-reopen).
 - **D9 UI/UX remains unaccepted and unscored.** Story-first Essential view, Memory readability,
   file-review context and keyboard continuity are implemented and independently reviewed.
   The latest keyboard repair has genuine RED 0/3 and six distinct affected passes, plus native
@@ -51,8 +55,9 @@ and truthful observations.
 - Controlled native Relate disconnects verified retained results, disabled Send and the
   [visible preserved draft](reviews/2026-12-02-d9-takeover-evidence.md#keep-the-unsent-composer-draft-visible-during-ledger-loss)
   on the repaired App. The same Windows window automatically restored editing after the
-  isolated ledger returned. Both reviews passed. Owned host recovery and an active
-  unconfirmed action remain open.
+  isolated ledger returned. Both reviews passed. Two current checks verify that a lost
+  check receipt leaves the result unconfirmed and the App offers no resubmission. Native
+  coverage of that case and loss of a human approval acknowledgement remain open.
 - Frozen clean qualification, native macOS, final recording, fresh-person acceptance and
   release/submission remain open. The latest full `f1de0db` command failed disk capacity at
   `artifact-failures`, despite 3,657 tests passing / 0 failed / 0 skipped. Additive completion
