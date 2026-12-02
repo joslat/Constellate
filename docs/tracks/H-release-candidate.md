@@ -1,5 +1,14 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December Windows snapshot rehearsal
+
+The closed 22-event public replay store round-tripped through a `.rl` with
+the kit's pinned Relate 1.0.1 binary. The direct bundle and restored store
+retained the same event records and replay receipts, checks, stale holders,
+corrected revision recipient and exact approval provenance as the source.
+The final H4 snapshot depends on freeze and the fresh H10 recording. See
+the [snapshot evidence](../reviews/2026-12-03-windows-snapshot-rehearsal.md).
+
 ## 3 December relocated Windows kit
 
 The clean `bbdfb8c` Windows x64 kit verified all 645 payload files after

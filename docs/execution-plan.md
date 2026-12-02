@@ -1,5 +1,11 @@
 # Constellate execution tracker
 
+**3 December Windows snapshot rehearsal.** The relocated kit's pinned Relate
+cloned the closed 22-event public replay store to `.rl` and restored it to
+a fresh directory. All seven readbacks matched in the source copy, the
+bundle and the restored directory. H4 still depends on freeze and H10.
+See the [round-trip evidence](reviews/2026-12-03-windows-snapshot-rehearsal.md).
+
 **3 December Windows kit.** Clean `bbdfb8c` builds a self-contained x64 kit
 with 645 payload files. Both routes pass from a relocated copy with exact
 provenance and verified Relate process closure. The kit now includes the

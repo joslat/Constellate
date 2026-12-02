@@ -96,6 +96,11 @@ and truthful observations.
   replay routes after being copied outside the repository. All 645 files stayed
   stable. The kit preserves the Relate and embedded-font notices and indexes
   QuestPDF's Lato OFL. See the [kit verification](reviews/2026-12-03-windows-kit-notices.md).
+- The Windows kit's closed public replay store round-tripped through a
+  `.rl` bundle. Seven read-only result sets matched before cloning, in the
+  bundle and after restore. The private rehearsal preserves replay receipts
+  and exact provenance. The final snapshot follows the fresh frozen recording.
+  See the [snapshot evidence](reviews/2026-12-03-windows-snapshot-rehearsal.md).
 - Frozen clean qualification, native macOS, final recording, fresh-person acceptance and
   release/submission remain open. The latest hosted macOS attempt ended before setup
   with an account payment or spending-limit annotation. The full `f1de0db` command failed

@@ -11,6 +11,7 @@ Other useful entry points:
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
 - [Windows replay kit verification](reviews/2026-12-03-windows-kit-notices.md) — relocation, notices and release gates.
+- [Windows snapshot rehearsal](reviews/2026-12-03-windows-snapshot-rehearsal.md) — clone, direct read and restore of the public replay store.
 - [Consolidation report](reviews/2026-12-01-travel-consolidation.md) — what was preserved,
   retired and verified.
 

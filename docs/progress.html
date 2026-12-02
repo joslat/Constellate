@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "fa112be0dce535516fb9e13c895e93c5445406cf4795028c9ef3561f9a659c6f",
-  "updatedAt": "2026-12-02T23:44:58.0125105+00:00",
+  "sourceFingerprint": "39be081de5b88ce4dc510b527fd70a4c7e777f45d7f2192eb800be92dbe31aeb",
+  "updatedAt": "2026-12-02T23:50:12.1335228+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. A self-contained Windows x64 kit verified both keyless replays after relocation and preserves the pinned Relate and embedded-font notices. The read-only j11 viewer is ready for the human walkthrough. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The relocated Windows x64 kit passed both keyless replays and a private snapshot round trip. The read-only j11 viewer is ready for the human walkthrough. H15 stays 8/8 and overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1587,9 +1587,11 @@
           "id": "H4",
           "title": "Inspectable snapshot with relate clone",
           "status": "planned",
-          "detail": "Package and verify the release snapshot.",
+          "detail": "Windows A9 rehearsal matched seven read-only result sets across the closed 22-event public replay, its .rl bundle and the restored directory. The final release snapshot remains gated on freeze and H10.",
           "phase": "release",
-          "evidence": [],
+          "evidence": [
+            "reviews/2026-12-03-windows-snapshot-rehearsal.md"
+          ],
           "dependsOn": [
             "A9",
             "H10"
@@ -1797,6 +1799,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified Windows snapshot clone and restore",
+      "detail": "The pinned Relate 1.0.1 cloned the 22-event public replay store to .rl and back. Seven read-only result sets matched, including both checks, replay receipts, stale holders and exact approval provenance. The rehearsal stays private and the final snapshot still depends on the fresh frozen recording."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified relocated Windows replay kit and notices",
