@@ -10,6 +10,7 @@ Other useful entry points:
 - [Visual progress tracker](progress.html) — milestones, phases and remaining gates.
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
+- [Windows replay kit verification](reviews/2026-12-03-windows-kit-notices.md) — relocation, notices and release gates.
 - [Consolidation report](reviews/2026-12-01-travel-consolidation.md) — what was preserved,
   retired and verified.
 

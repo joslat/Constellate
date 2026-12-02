@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**3 December Windows kit.** Clean `bbdfb8c` builds a self-contained x64 kit
+with 645 payload files. Both routes pass from a relocated copy with exact
+provenance and verified Relate process closure. The kit now includes the
+pinned Relate, Inter and JetBrains Mono notices and indexes the Lato notice
+already shipped by QuestPDF. The kit is internal qualification evidence.
+See the [relocation and rights evidence](reviews/2026-12-03-windows-kit-notices.md).
+
 **3 December.** `6ef73ff` closes the reproduced regular-composer lost-reply error. An
 immediate or later verified read of the exact approved interaction can acknowledge the
 previous Send without a second write. Later confirmation preserves edited drafts and

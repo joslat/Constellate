@@ -1,5 +1,15 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December relocated Windows kit
+
+The clean `bbdfb8c` Windows x64 kit verified all 645 payload files after
+relocation outside the checkout. Both self-contained routes passed with the
+correct origins, 24 rows and exact approval provenance. The Relate root
+license and embedded-font notices are inventoried, along with the previously
+shipped Lato notice. The six Copilot notice checks also passed.
+See the [kit and notice evidence](../reviews/2026-12-03-windows-kit-notices.md).
+Full platform qualification and H5 redistribution review remain open.
+
 ## 3 December Windows App verification
 
 The staged App suite completed in one command with 630 passed, zero failed, zero skipped

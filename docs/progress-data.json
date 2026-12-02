@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "4ad3b603c35222b663b1dbd00bddc286d45fb886c3b582c6ef4866dccdebb3f4",
-  "updatedAt": "2026-12-02T23:27:39.4276817+00:00",
+  "sourceFingerprint": "fa112be0dce535516fb9e13c895e93c5445406cf4795028c9ef3561f9a659c6f",
+  "updatedAt": "2026-12-02T23:44:58.0125105+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The App now confirms a saved approval from its exact ledger receipt after a lost reply and keeps later draft text. Both keyless Windows replay routes passed. The updated read-only j11 viewer is ready for the human walkthrough. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. A self-contained Windows x64 kit verified both keyless replays after relocation and preserves the pinned Relate and embedded-font notices. The read-only j11 viewer is ready for the human walkthrough. H15 stays 8/8 and overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1481,9 +1481,11 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Pinned native binaries, checksums and all required notices. H11 reusable tooling is a prerequisite; final artifacts remain freeze-gated.",
+          "detail": "Clean bbdfb8c passed the relocated Windows x64 kit with 645 files, both keyless replays and exact notice bindings. Full per-target notices, platform qualification and the final freeze-gated packages remain open.",
           "phase": "release",
-          "evidence": [],
+          "evidence": [
+            "reviews/2026-12-03-windows-kit-notices.md"
+          ],
           "dependsOn": [
             "A1",
             "D2",
@@ -1676,6 +1678,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified relocated Windows replay kit and notices",
+      "detail": "Clean bbdfb8c published 645 files and passed both self-contained replay routes from outside Git. The manifest and payload stayed stable. The kit preserves the Relate, Inter and JetBrains Mono notices, indexes the existing Lato notice and passed all six Copilot notice checks. Final release readiness remains open."
+    },
     {
       "date": "2026-12-03",
       "title": "Passed the complete Windows App suite",

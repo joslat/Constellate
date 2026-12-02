@@ -92,6 +92,10 @@ and truthful observations.
   its final wording. The final App passed the 32 affected cases and native comparison.
   Full qualification still requires symbolic-link capability and the existing open platform
   and human gates. See the [release preflight](tracks/H-release-candidate.md#3-december-windows-app-verification).
+- The internal Windows x64 kit from clean `bbdfb8c` passed both self-contained
+  replay routes after being copied outside the repository. All 645 files stayed
+  stable. The kit preserves the Relate and embedded-font notices and indexes
+  QuestPDF's Lato OFL. See the [kit verification](reviews/2026-12-03-windows-kit-notices.md).
 - Frozen clean qualification, native macOS, final recording, fresh-person acceptance and
   release/submission remain open. The latest hosted macOS attempt ended before setup
   with an account payment or spending-limit annotation. The full `f1de0db` command failed
