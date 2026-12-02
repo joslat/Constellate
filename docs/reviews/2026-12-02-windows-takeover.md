@@ -1,0 +1,37 @@
+# Windows takeover assessment · 2 December 2026
+
+Development resumed in `C:/git/Constellate`. The checkout was clean on `main` at `828451b` and
+matched the local `origin/main` reference. Git has one working tree and no external object
+alternate. The copied app, package/runtime caches, genuine j11 workspace and evidence, and
+consolidation inventory are on C:. Eight sampled files matched the I: copy by SHA256, including
+the app executable and assembly, the saved sentinel, and the consolidation records. The
+disposable j11 workspace copy matched all 69 source file hashes before startup. I: was read only.
+
+## Results on this Windows PC
+
+| Check | Command or method | Result |
+| --- | --- | --- |
+| Toolchain and disk | `dotnet --version`, `dotnet --list-runtimes`, `Get-PSDrive C,I`, pinned Relate `Get-FileHash` | .NET SDK 10.0.403, matching .NET 10 runtimes, about 233 GiB free on C:, and the Windows Relate 1.0.1 executable matches its pinned checksum. Git, PowerShell 7, Node, Claude and Codex entry points are present. |
+| Offline App restore | `dotnet restore src/Constellate.App/Constellate.App.csproj --artifacts-path <scratch>/b --source <cache> -p:NuGetAudit=false -m:1 /nodeReuse:false -v minimal` | Exit 0, 11 projects restored from the transferred package cache. |
+| Release App build | `dotnet build src/Constellate.App/Constellate.App.csproj -c Release --no-restore --artifacts-path <scratch>/b -m:1 /nodeReuse:false -v minimal` | Exit 0, 0 warnings and 0 errors after placing the retained Copilot SDK runtime in the recorder project's expected intermediate cache. The first attempt tried to fetch the checksum and failed DNS with `MSB3923`. The normal SDK build targets ran on the cached retry. |
+| Keyless recorded replay | `dotnet <retained-app> --verify-replay --recording demo/recordings/first-live-claude/manifest.json --relate-binary <pinned-relate> --moment Passing --replay-root <scratch>/replay-native` | Exit 0 with local loopback access. Relate replayed 22 observations with two rule heads, two stale holders and one passing provenance path to the exact approval. The recorded passing result is 24 rows with none missing. The sandboxed attempt timed out. A separate probe found Relate listening while the sandboxed client could not connect. |
+| Relocated j11 Live startup | `dotnet <retained-app> --verify-live-startup --dotnet <dotnet> --relate-binary <pinned-relate> --workspace <scratch>/relocated-j11 --live-root <scratch>/live-native` | Exit 1 with local loopback access. The verify command reported `unavailable` with no startup or close status. The original workspace was left untouched. |
+| Copied j11 graph | `relate query <fixed read query> --database <scratch>/relocated-j11/.relate/store --read-only --format json` | Exit 0. 140 events, sequence fence 140, a failed check of 23 rows missing row 17, a passing check of 24 with none missing, and one exact recorded approval. One shared-mind source still declares the original `.mind` path. There are zero unresolved exports. This establishes evidence retention independent of Live startup. |
+
+Here `<scratch>` is the ignored `.relate/takeover-20261202` under the C: checkout, `<cache>` is
+`.relate/n`, `<retained-app>` is `.relate/app/Constellate.App.dll`, and `<pinned-relate>` is
+`tools/relate/bin/relate-windows-amd64.exe`. Private commands, output and the copied workspace
+stay under `.relate`. No provider sign-in or billing was exercised.
+
+## Delivery status
+
+H15 remains historically accepted at 8/8 and the tracker remains at 77/91. D9 still needs
+specification dispositions, two independent category ratings, and the actual five-task human
+repeat. Its two-round cap, score threshold and hard gates remain in force. Prior native evidence
+and the earlier qualification failures retain their original scope.
+
+Prioritize a safe, read-only way to inspect the genuine transferred history before the five-task
+repeat. Preserve approvals, exact text, source identities and recovery guards. The feature freeze
+is 4 December and submission is 10 December. Final Windows qualification, native macOS,
+the frozen recording, fresh-person acceptance and release artifacts remain open. No native UI,
+component suite, frozen qualification, actual human repeat or paid model was run in this assessment.

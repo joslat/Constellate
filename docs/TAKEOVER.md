@@ -1,14 +1,16 @@
 # Constellate takeover
 
-Updated 1 December 2026. **Use `D:\git\Constellate`, branch `main`.**
-The reviewed delivery tree was adopted by fast-forward to `e7b6a9d`; current App code
-includes keyboard repair `4eaae42`. Consolidation introduces no product changes.
+Updated 2 December 2026. **Use `C:\git\Constellate`, branch `main`.** At takeover the checkout
+was clean at `828451b` and matched its local `origin/main` reference. The reviewed App includes
+keyboard repair `4eaae42` and the local narrow-width and attribution fixes at `3cbc228`.
+`I:\git\Constellate` is a read-only reference for missing evidence.
 
 ## User instruction
 
-**Development is paused on this PC until the user returns.** Only the separately requested
-storage cleanup, consolidation and handover are authorized now. Do not start a build,
-qualification, UI test, model run or replacement goal. Resume development when the user asks.
+The user resumed development on 2 December and asked for the takeover assessment first.
+Computer use and useful real runs or evaluations up to US$5 each are authorized. Actual
+composer approval and the D9 human usability repeat require the user. Start with the
+[Windows takeover assessment](reviews/2026-12-02-windows-takeover.md).
 
 Read `AGENTS.md`, `docs/execution-rules.md`, `docs/build-authority.md` and
 `docs/execution-plan.md`. Keep the lean process: the smallest useful fix, affected checks
@@ -36,7 +38,7 @@ and truthful observations.
   recorded note was inspected: original owner 28152 / exec 31710 exited 1,
   `native_read_only_ui_unconfirmed`, exact-note=false. Three projection fences passed;
   Start was disabled, read-only=true, original inputs/modules unchanged, no new model.
-  This is **not** a passed S09 native view or a new handover. Preserve the failure; no retry now.
+  This leaves S09 native acceptance and a new handover unverified. Preserve the original failure.
 - Frozen clean qualification, native macOS, final recording, fresh-person acceptance and
   release/submission remain open. The latest full `f1de0db` command failed disk capacity at
   `artifact-failures`, despite 3,657 tests passing / 0 failed / 0 skipped. Additive completion
@@ -49,7 +51,7 @@ Detailed records: `docs/reviews/2026-12-01-d9-file-review-context.md`,
 
 ## One repository, private retained state
 
-Keep the entire canonical folder on D:. Source, plans and the visual tracker are in Git.
+Keep the entire canonical folder on C:. Source, plans and the visual tracker are in Git.
 Private stores, recordings, historical evidence, caches and preservation archives are inside
 its ignored `.relate` directory. **GitHub alone does not contain that private state.** Never
 commit `.relate`, a transcript, credential, token or `references.local.md`.
@@ -87,12 +89,11 @@ deduplicated. Only the canonical checkout is for development. See
 
 ## New Windows PC
 
-Keep drive letter D and the canonical repository path where possible. This repository has
-its own Git objects; it must not depend on the old C checkout or an external Git alternate.
+The current repository has its own Git objects. Historical reports and the location map retain
+the paths observed on the previous PC.
 
-1. Open `D:\git\Constellate` as the project. Read this guide and the consolidation status/map;
-   verify `git status`, `git branch --show-current` and `git log -1`. Do not accidentally
-   continue from the legacy C checkout used by the original chat.
+1. Open `C:\git\Constellate` as the project. Use the consolidation status/map to identify
+   retained items and resolve their relative paths under the current checkout.
 2. Install/verify Git, PowerShell 7, .NET 10 per `global.json`, and 7-Zip if archive extraction
    is needed. Sign in to the desktop app/GitHub and configure Bitdeer separately. Windows
    credentials, browser sign-ins and installed development tools do not travel with source.
@@ -100,13 +101,11 @@ its own Git objects; it must not depend on the old C checkout or an external Git
    `.relate/t`, `.relate/h` and `.relate/n` paths. Check the next run's peak space needs plus
    margin; the previous full-qualification planning estimate was about 12 GiB extra scratch.
    Verify disposable Git initialization and symlink creation/deletion before a large run.
-4. After the user resumes: inspect the saved genuine workspace without Start/Send, finish
-   the missing bounded D9 evidence and actual five-task review. Use
-   `docs/acceptance/ui-ux-legend.md` first; disclose prior familiarity. Prior acceptance is
-   not acceptance on the new PC. Stored observations retain old absolute paths and session
-   connections; assess reopening/path relocation without rewriting history or bypassing
-   root identity, approval or recovery protections. No migrated-app launch was tested during
-   this paused consolidation.
+4. The copied j11 store is readable. Normal startup from the relocated path fails in store
+   reconciliation. The [D9 evidence record](reviews/2026-12-02-d9-takeover-evidence.md) gives the
+   local viewer command for reviewing all 140 genuine events read-only. Use the legend before
+   the actual five-task repeat and disclose prior familiarity. Keep the original root identity,
+   approval and recovery protections.
 
 Conversation transfer is separate from Git. The app supports handing a chat to a connected
 host with a matching saved repository project. If this exact chat is unavailable, give the

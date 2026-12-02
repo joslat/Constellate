@@ -10,7 +10,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "4eaae421ef82f747e82da9a701cf26e9aa38db00",
+  "assessmentSourceRevision": "3cbc228a704cf62397d560b45c5dc144efad93e6",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -52,7 +52,8 @@
       "id": "specification",
       "title": "All applicable specification matrix rows inspected; differences or exclusions explicitly reviewed",
       "status": "not_assessed",
-      "evidence": []
+      "evidence": ["reviews/2026-12-02-d9-takeover-evidence.md"],
+      "note": "Independent S01-S14 dispositions recorded. Minimum size, native hand-over, active settings/composer and failure states still lack complete evidence."
     },
     {
       "id": "audit",
@@ -322,11 +323,19 @@
       "record": "reviews/2026-12-01-d9-file-review-context.md",
       "baselineSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
-      "sourceRevision": "4eaae421ef82f747e82da9a701cf26e9aa38db00",
+      "sourceRevision": "3cbc228a704cf62397d560b45c5dc144efad93e6",
       "engineeringReview": "Story56/Memory6 and file-review18 scopes remain separate; current keyboard6 latest passes and both independent FINAL_ACCEPT. No summed full-suite claim.",
       "nativeEvidence": "22earlierb64states plus18current4estates. Current native keyboard recovery passes all3affected boundaries, default1440x900scale1; genuine child/worktree observations visibly limited. Exact nominal-minimum difference and remaining scope/human assessment open.",
-      "next": "Source frozen; finish bounded recorded-handover visual coverage, explicit specification dispositions, independent quality ratings and daytime actual human repeat. No third cosmetic batch.",
+      "next": "The takeover fixes passed their new regressions and independent engineering reviews. Complete native verification, disposition the reproduced baseline failures, and run the actual human repeat. D9 category ratings remain open.",
       "scopeAmendments": [
+        {
+          "date": "2026-12-02",
+          "trigger": "User resumed UI/UX development after the Windows takeover and independent evidence review",
+          "record": "reviews/2026-12-02-d9-takeover-evidence.md",
+          "review": "Two independent reviews accepted the narrow-window and packaged-attribution changes. The focused run passed both new regressions and reproduced all three failures on the unchanged baseline.",
+          "status": "implementation_verified",
+          "priorSourcePreserved": "4eaae421ef82f747e82da9a701cf26e9aa38db00"
+        },
         {
           "date": "2026-11-30",
           "trigger": "Explicit user clarification: timestamp was an example; simplify the whole UI around happened/changed/next",

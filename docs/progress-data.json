@@ -1,22 +1,22 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "8f552255889bf5baeb9495129e29f867306dbe68124542c137a99d466eac3687",
-  "updatedAt": "2026-12-01T11:01:08.4309177+00:00",
-  "timezone": "Europe/Madrid",
-  "headline": "Development paused · canonical checkout ready",
-  "summary": "Development is paused. D:/git/Constellate is the single working checkout with reviewed source, saved real demo and private retained evidence. Old root scratch folders and obsolete Git registrations are retired. H15 stays 8/8; D9 remains unaccepted/unscored; overall 77/91.",
+  "sourceFingerprint": "351ea39e1eb66aca0a96d404f1c486213f1172fbadd915a25ef5ce63834fde53",
+  "updatedAt": "2026-12-02T19:14:37.6535401+00:00",
+  "timezone": "Europe/Zurich",
+  "headline": "Windows takeover · D9 evidence and release readiness",
+  "summary": "The Windows handover and C: takeover are complete. The Release build and keyless replay pass. The saved j11 history opens in a read-only viewer. Reviewed D9 readability and recording-attribution fixes are on local main. H15 stays 8/8 and overall progress remains 77/91.",
   "goal": {
-    "status": "paused",
-    "controllerStatus": "paused",
-    "text": "Deliver tracks A-H autonomously; qualify standard-model CLIs, complete the first live story on Claude Code, preserve full reviews and delivery evidence.",
+    "status": "active",
+    "controllerStatus": "active",
+    "text": "Drive the Windows takeover to the strongest evidence-backed 4 December freeze and 10 December submission readiness, preserving human-only approval and current evidence.",
     "rules": "execution-rules.md",
     "authority": "build-authority.md",
-    "executionNote": "User paused development on this PC until returning. Only explicitly requested repository/storage consolidation and handover continue; no new development, build, qualification, UI test or model run."
+    "executionNote": "User directed autonomous work on C:/git/Constellate. Use I: as read-only evidence reference. Useful real runs and evaluations have a US$5 limit per attempt."
   },
   "constraints": [
-    "Development paused by the user: no builds, qualification, UI launch or model runs. Only explicitly requested migration/cleanup completed. On the new PC install tools/sign in separately; resume development when requested.",
+    "Keep the preserved saved workspace and original evidence intact. Diagnose relocation from a disposable copy. The D9 repeat and any actual composer approval require the human.",
     "Finish each active delivery phase before starting its dependent phase. Keep one implementation package active with its reviews and integration.",
-    "Historical capture failures and original qualification failures are preserved. Current native caption checks pass; complete current live App/human acceptance remains open.",
+    "Historical capture and qualification failures remain part of the record. H15 is accepted; D9 human and specification acceptance remain open.",
     "WSL is available for shutdown to free memory. Our Linux jobs are finished; continue on native Windows and do not restart WSL.",
     "Verified increments do not mean a whole track is complete.",
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
@@ -151,8 +151,8 @@
   ],
   "next": [
     {
-      "title": "Finish consolidation and handover",
-      "reason": "Canonical D:/git/Constellate now has the latest reviewed e7 tree. Preserve stashes/evidence, retire redundant worktrees and outputs, and finish docs/TAKEOVER.md. This housekeeping does not accept D9 or resume the development goal.",
+      "title": "Verify the revised UI and run the human repeat",
+      "reason": "The reviewed fixes passed their new regressions. Recheck the revised UI natively at the intended minimum size, triage the three reproduced baseline failures, then record the actual five-task user repeat and remaining D9 evidence.",
       "task": "D9"
     },
     {
@@ -834,14 +834,15 @@
           "id": "C21",
           "title": "Task-id-only Claude hand-over recipient",
           "status": "done",
-          "detail": "Accepted after both final audits: Recorder 167 / Host 140, clean build/authored replay and first native attempt exit 0. Exact context, two own rules, one continuation/link, unchanged checkout and positive CLI/bridge/Relate closure; 31 runtime / 16 source pins stable. Controlled donor/input; task success and generic file editing remain unreported. F6/D7 and phase exit follow.",
+          "detail": "Accepted after both final audits: Recorder 167 / Host 140, clean build/authored replay and native recipient exit 0, with exact context, two own rules, one continuation and owned closure. The donor/input was controlled. The later read-only inspection exited 1 before the exact note could be checked, so D9 S09 native inspection remains open.",
           "phase": "collaboration",
           "evidence": [
             "tracks/C-task-only-handover.md",
             "reviews/2026-11-18-task-only-handover.md",
             "tracks/B-user-started-handover.md",
             "contract-decisions-handover.md",
-            "reviews/2026-11-18-handover.md"
+            "reviews/2026-11-18-handover.md",
+            "reviews/2026-12-02-d9-takeover-evidence.md"
           ],
           "dependsOn": [
             "B9"
@@ -976,7 +977,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "Reviewed keyboard repair4eaae42 passes6affected cases; both reviews and native Enter/Tab/Latest/shortcut checks pass. Default1440x900scale1; genuine historical child and worktree views now captured with source limits.4.63GiB actualCspace reclaimed this increment. UI source frozen for remaining assessment; human repeat queued for daytime, full specification/scoring still open.77/91 unchanged.",
+          "detail": "The C: viewer projects all 140 genuine j11 events read-only. The independently reviewed 3cbc228 narrow-width and packaged-attribution repairs are on local main. Both new regressions pass; 36 of 39 focused tests pass with all three failures reproduced on 828451b. The native minimum-size check, human repeat and final score are open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -989,7 +990,8 @@
             "reviews/2026-11-30-d9-story-first.md",
             "reviews/2026-12-01-d9-file-review-context.md",
             "acceptance/evidence/2026-12-01-d9-native.json",
-            "acceptance/ui-ux-legend.md"
+            "acceptance/ui-ux-legend.md",
+            "reviews/2026-12-02-d9-takeover-evidence.md"
           ],
           "dependsOn": [
             "H15",
@@ -1669,6 +1671,16 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Reviewed D9 usability fixes integrated",
+      "detail": "3cbc228 keeps the earlier-instruction action readable and makes packaged attribution independent of viewer identity. Both new regressions and both independent reviews pass. Broader focused results are 36/39, with all three failures reproduced on the unchanged takeover baseline."
+    },
+    {
+      "date": "2026-12-02",
+      "title": "Windows takeover resumed on C:",
+      "detail": "Release build and keyless replay passed on C:. The saved j11 graph and exact approval were verified and the private read-only viewer opened natively. The original 69 workspace files still hash-match I:. Normal relocated Live startup remains unavailable. No paid model was used."
+    },
     {
       "date": "2026-12-01",
       "title": "Added the docs first-read entry point",
@@ -6317,6 +6329,14 @@
   "activeWork": {
     "links": [
       {
+        "label": "Current Windows takeover assessment",
+        "href": "reviews/2026-12-02-windows-takeover.md"
+      },
+      {
+        "label": "Current D9 evidence and five-task repeat",
+        "href": "reviews/2026-12-02-d9-takeover-evidence.md"
+      },
+      {
         "label": "Read this first — new-PC handover",
         "href": "ReadThisFirst.md"
       },
@@ -6393,7 +6413,7 @@
         "href": "acceptance/ui-ux-gate.md"
       }
     ],
-    "title": "Canonical checkout ready for the next Windows PC",
+    "title": "Windows takeover and D9 acceptance",
     "steps": [
       {
         "title": "Close current App wiring",
@@ -6422,14 +6442,20 @@
       {
         "id": "usability",
         "title": "Assess the frozen UI and repeat five user tasks",
-        "status": "planned",
-        "detail": "Paused: frozen reviewed 4eaae42 source. Independent specification/category assessment and actual five-task user repeat remain; D9 has not passed and no third cosmetic round is authorized."
+        "status": "active",
+        "detail": "The safe review path is available. 3cbc228 integrates two independently reviewed repairs. Finish native verification, disposition the three baseline failures and run the actual five-task repeat."
       },
       {
         "id": "consolidation",
-        "title": "Consolidate source, evidence and recovery state",
+        "title": "Handover from the previous Windows PC",
         "status": "done",
-        "detail": "Canonical main; private data under .relate. Retired 21 linked registrations and 10 copied checkouts from working source, archived obsolete local refs and 20 stashes. Original failures preserved; root C/D scratch folders gone. No development run."
+        "detail": "The handover preserved reviewed source, private run and recovery evidence, and the path map in .relate. The 1 December consolidation report records retired worktrees and original failures."
+      },
+      {
+        "id": "takeover",
+        "title": "Takeover on the current Windows PC",
+        "status": "done",
+        "detail": "C:/git/Constellate is active. C: and I: samples matched; all 69 original j11 workspace files remain intact. Release and keyless replay passed. The genuine copied history is accessible in the read-only viewer; relocated Live reconciliation remains open."
       }
     ],
     "evidence": [
@@ -6475,18 +6501,18 @@
       },
       {
         "label": "Canonical handover",
-        "value": "READY · development paused",
-        "detail": "C 73.44 / D 65.91 GiB free; location map and full recovery records inside .relate/consolidation-20261201. Historical D payloads retained; no claim of complete deduplication."
+        "value": "VERIFIED · C: takeover",
+        "detail": "Reviewed source and retained evidence are present on C:. Eight sampled files and the original 69 j11 workspace files match I: by SHA256. Keyless replay and the j11 read-only viewer passed within their recorded scopes."
       }
     ],
     "countLabel": "Demo path checkpoints",
-    "scope": "Paused · handover",
-    "summary": "Development is paused. D:/git/Constellate is the single working checkout with reviewed source, saved real demo and private retained evidence. Old root scratch folders and obsolete Git registrations are retired. H15 stays 8/8; D9 remains unaccepted/unscored; overall 77/91."
+    "scope": "Active · D9 verification",
+    "summary": "H15 remains accepted at 8/8. The new-PC keyless replay passed. D9 specification, scoring and the human repeat remain open. Overall 77/91."
   },
   "overview": {
     "priority": {
-      "title": "One canonical checkout; development paused",
-      "summary": "Development is paused. D:/git/Constellate is the single working checkout with reviewed source, saved real demo and private retained evidence. Old root scratch folders and obsolete Git registrations are retired. H15 stays 8/8; D9 remains unaccepted/unscored; overall 77/91.",
+      "title": "Windows takeover on C:",
+      "summary": "The C: checkout has the retained demo and reviewed UI fixes. Windows keyless replay and read-only review of the genuine saved history are available. D9 native and human acceptance remain active.",
       "cutLine": "Broader capture, general attachment, latency metrics, Unicode breadth and extra polish wait behind the first usable demo. Permission, recovery, newer-edit and truthful-evidence protections remain required.",
       "next": [
         {
@@ -6533,8 +6559,8 @@
         },
         {
           "title": "Finish UI specification and usability acceptance",
-          "status": "planned",
-          "detail": "Paused at frozen R2 source. Resume only when requested: remaining specification/category assessment and actual five-task human review; 85/100 and all hard gates unchanged.",
+          "status": "active",
+          "detail": "The frozen R2 source still needs specification and category evidence and an actual five-task human repeat. The required score is 85/100 with all hard gates met.",
           "taskIds": [
             "D9",
             "H7",

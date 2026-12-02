@@ -1,6 +1,6 @@
 # Read this first
 
-**Project: `D:\git\Constellate` · branch: `main`.**
+**Project: `C:\git\Constellate` · branch: `main`.**
 
 Start with [TAKEOVER.md](TAKEOVER.md): the complete handover, current development state,
 retained evidence, pending work and instructions for the new Windows PC.
@@ -12,14 +12,15 @@ Other useful entry points:
 - [Consolidation report](reviews/2026-12-01-travel-consolidation.md) — what was preserved,
   retired and verified.
 
-**Development remains paused on this PC until the user returns.** Resume when requested.
-The real demo is accepted; UI/UX acceptance and final release gates remain open.
+**Development resumed on 2 December 2026 with the Windows takeover assessment.** The real
+demo is accepted. D9 UI/UX acceptance and the final release gates remain open.
+See the [Windows takeover assessment](reviews/2026-12-02-windows-takeover.md) for current evidence.
 
 Keep the entire project folder, including its hidden `.relate` directory. GitHub contains
 source and documentation; private saved workspaces, recordings, failure evidence, caches
 and recovery snapshots are excluded from Git. Their inventory and old-to-new path map are
 in `.relate/consolidation-20261201/STATE.json` and `location-map.json`.
 
-The former `D:\cq` contents are retained under `.relate/history/d-cq`; use the canonical
-checkout for development. On the new PC, install the development tools and sign in again.
-The chat and credentials are separate from the repository. See the takeover guide for details.
+Use C: for development and `I:\git\Constellate` as a read-only reference when evidence is missing.
+The former `D:\cq` contents are retained under `.relate/history/d-cq`. The chat and credentials
+are separate from the repository. See the takeover guide for details.

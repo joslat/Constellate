@@ -1,8 +1,15 @@
 # Constellate execution tracker
 
-**1December: development is paused by the user.** Only requested consolidation/cleanup
-and takeover documentation continue. Canonical checkout is `D:/git/Constellate`; see
-[TAKEOVER.md](TAKEOVER.md). Preserve source/evidence and do not start development runs.
+**2 December: development resumed on `C:/git/Constellate`.** The user requested the assessment
+first and authorized computer use and useful runs or evaluations up to US$5 each. The keyless
+recording replays through native Windows Relate. The saved j11 graph is readable, but live startup
+against its relocated copy fails reconciliation. The genuine history can be inspected using the
+local read-only Replay viewer. Local `3cbc228` fixes the clipped earlier-instruction action
+and ambiguous packaged attribution. Both reviews and both new regressions pass. The wider
+focused run is 36/39 with all three failures reproduced on the unchanged baseline. H15 remains
+accepted at 8/8. D9 native minimum-size verification, human repeat and score remain open.
+See [the takeover guide](TAKEOVER.md), [the assessment](reviews/2026-12-02-windows-takeover.md),
+and [the D9 evidence](reviews/2026-12-02-d9-takeover-evidence.md).
 
 
 Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
@@ -10,9 +17,9 @@ Started 16 November 2026. Follow [execution-rules.md](execution-rules.md) and
 not approve contracts or change product scope.
 
 
-## Travel consolidation completed; development remains paused
+## 1 December travel consolidation before the Windows takeover
 
-Use `D:/git/Constellate`, local `main`. Current reviewed source was fast-forwarded to e7b6a9d;
+The previous PC used `D:/git/Constellate`, local `main`. The reviewed source was fast-forwarded to e7b6a9d;
 current App code includes 4eaae42. All required project/private state is retained under that
 folder. Retired 21 old linked registrations, 10 dead copied checkouts from the working source
 tree, 65 obsolete local branches in each active/legacy repository and the 20 duplicate active
