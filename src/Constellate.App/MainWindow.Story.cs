@@ -40,6 +40,8 @@ public sealed partial class MainWindow
         _footer.IsVisible = workspace && !story;
         _stage.RowDefinitions[2].Height = _footer.IsVisible ? GridLength.Auto : new GridLength(0);
         var readOnly = _controller.IsReplay || (_workspace?.CheckpointHistoryOnly == true && !ConnectedFileReview);
+        var unconfirmedCheck = _workspace?.BaselineCheckStatus.State == BaselineCheckState.Unconfirmed ||
+            _workspace?.FixedCheckStatus.Recovery.State == BaselineCheckState.Unconfirmed;
         var retainedDraft = !readOnly && !_controller.FeedAvailable && !string.IsNullOrEmpty(_input?.Text);
         var inspect = !story || _storyInspecting || _showAllowance || ConnectedFileReview || _input?.IsEnabled == true || retainedDraft;
         _detailsRoot.IsVisible = inspect;
@@ -59,7 +61,7 @@ public sealed partial class MainWindow
         if (!story) return;
         var state = string.Join("|", _workspace?.CheckpointHistoryOnly, _actionPending, _controller.CanCompose, _workspace?.NextWorkflowAction,
             _workspace?.ProposalReadyForComposer, _controller.IsReplay, _controller.FeedAvailable, _controller.IsSending, _actionNotice,
-            ConnectedFileReview, _controller.SelectionKind, _controller.Selection, _live?.CanRetryFileAcknowledgement, _controller.ComposerReason,
+            ConnectedFileReview, unconfirmedCheck, _controller.SelectionKind, _controller.Selection, _live?.CanRetryFileAcknowledgement, _controller.ComposerReason,
             _workspace?.BaselineStatus.State, _workspace?.BaselineProposalStatus.State, _workspace?.FixedSourceStatus.State,
             string.Join(";", _controller.Scene.PendingProposals.Select(item => item.Id + ":" + item.State)),
             string.Join(";", _controller.Scene.FileCandidates.Values.Select(item => item.Id + ":" + item.Candidate.State + ":" + item.IsCurrentNote)));
@@ -169,6 +171,18 @@ public sealed partial class MainWindow
         {
             Text(next, "A pending item is recorded. Review its evidence; permission to approve is not established by this view.");
             if (proposals.Length == 1) Link(next, "Inspect the proposal", proposals[0].Id);
+        }
+        else if (unconfirmedCheck)
+        {
+            Text(next, "The check outcome is unconfirmed. Review its details and receipt status.");
+            var details = ActionButton("Review check details", () =>
+            {
+                _storyInspecting = true;
+                _showCheckFacts = true;
+                _controller.SetTab(InspectorTab.Inspector);
+            });
+            details.Name = "ReviewUnconfirmedCheckButton";
+            next.Children.Add(details);
         }
         else
         {

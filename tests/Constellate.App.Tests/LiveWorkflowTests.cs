@@ -340,7 +340,8 @@ public sealed class LiveWorkflowTests
             Assert.Empty(Buttons(window, "RunBaselineCheckButton")); Assert.Empty(Buttons(window, "ProposeRevisionButton"));
             run.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); await window.ActionCompletion; Settle();
             Assert.Null(owner.BaselineRecovery); Assert.Empty(owner.Controller.Scene.Checks);
-            OpenCheckFacts(window);
+            await ClickAction(window, "ReviewUnconfirmedCheckButton", startsTask: false);
+            Assert.Contains("Measurement: not reported.", Labels(window));
             Assert.Contains(Labels(window), label => label.Contains("not fully confirmed", StringComparison.Ordinal));
         }
         finally { window.Close(); await window.ConnectionShutdown; }
@@ -381,7 +382,10 @@ public sealed class LiveWorkflowTests
             Assert.Contains("not fully confirmed", Assert.IsType<TextBlock>(Find<Button>(window, "TaskCheckFactsButton").Content).Text, StringComparison.Ordinal);
             Assert.True(await owner.RefreshAsync(TestContext.Current.CancellationToken)); Settle();
             Assert.Single(owner.Controller.Scene.Checks); // A tail packet cannot repair the lost returned receipt.
-            OpenCheckFacts(window);
+            Assert.Contains("The check outcome is unconfirmed. Review its details and receipt status.", Labels(window));
+            await ClickAction(window, "ReviewUnconfirmedCheckButton", startsTask: false);
+            Assert.Equal(InspectorTab.Inspector, owner.Controller.Tab);
+            Assert.True(Find<StackPanel>(window, "TaskCheckFactsDetails").IsEffectivelyVisible);
             Assert.Contains(Labels(window), label => label.StartsWith("Failed: 23 rows.", StringComparison.Ordinal));
             Assert.Contains(Labels(window), label => label.StartsWith("Recording receipt: not reported.", StringComparison.Ordinal));
             Assert.Empty(Buttons(window, "RunBaselineCheckButton")); Assert.Empty(Buttons(window, "ProposeRevisionButton"));
