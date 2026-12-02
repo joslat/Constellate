@@ -22,7 +22,7 @@ public sealed class ObservedRunPresentationTests
         var window = App.CreateWindow(controller); window.Show();
         try
         {
-            Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            ShowConnections(window);
             var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
             Assert.Equal(2, controller.Scene.Sessions.Count);
             Assert.Empty(controller.Scene.Deliveries); Assert.Empty(controller.Scene.Words);
@@ -148,7 +148,8 @@ public sealed class ObservedRunPresentationTests
         var window = App.CreateWindow(controller); window.Show();
         try
         {
-            Settle(); var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
+            ShowConnections(window);
+            var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
             Assert.Equal(count > 40 ? 0 : count, canvas.VisibleNodeIds.Count(id => id.StartsWith("member-", StringComparison.Ordinal)));
             controller.SelectObserved("group-a"); Settle();
             if (count == 0) Assert.Contains("Observer scope · no child starts", Labels(window));
@@ -169,7 +170,8 @@ public sealed class ObservedRunPresentationTests
         var window = App.CreateWindow(controller); window.Show();
         try
         {
-            Settle(); var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
+            ShowConnections(window);
+            var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
             var root = canvas.PositionOf("root"); var unrelated = canvas.PositionOf("unrelated");
             controller.Seek(6); Settle(); Assert.Equal(root, canvas.PositionOf("root")); Assert.Equal(unrelated, canvas.PositionOf("unrelated"));
             Click(window, canvas.TranslatePoint(canvas.PositionOf("child-b")!.Value, window)!.Value);
@@ -227,7 +229,8 @@ public sealed class ObservedRunPresentationTests
         var window = App.CreateWindow(controller); window.Show();
         try
         {
-            Settle(); var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
+            ShowConnections(window);
+            var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
             var root = canvas.PositionOf("chat-1"); var unrelated = canvas.PositionOf("chat-2");
             var before = new[] { 140d, 360d, 800d }.Select(x => TrailDigest(window, canvas, x)).ToArray();
             var scope = story.Events.Single(item => item.Kind == SceneKind.SessionStarted && item.Session == "chat-1");
@@ -250,7 +253,8 @@ public sealed class ObservedRunPresentationTests
             var extra = reviewer with { Seq = 24, SourceId = "composite-dense-artifact", Kind = SceneKind.FileWritten, At = story.Events[^1].At.AddMinutes(3),
                 Payload = JsonSerializer.SerializeToElement(new { Artifact = new { id = "composite-reviewer-file", path = "review.txt", digest = "controlled-composite-version" } }) };
             records.Add(new(extra, new("receipt-24", extra.Workspace, extra.SourceId, 24), new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false)));
-            var withoutGroup = records.Select(record => record.Event.Seq is 22 or 23 ? record with { Metadata = record.Metadata with { Projection = ProjectionDisposition.RawOnly } } : record);
+            // Omit the group records so the raw-only warning cannot change the viewport between renders.
+            var withoutGroup = records.Where(record => record.Event.Seq is not (22 or 23));
             controller.Receive(ReplayDocument.FromRecordedEvents(withoutGroup)); controller.Seek(24); controller.Select(null); Settle();
             var denseBefore = new[] { 140d, 360d, 580d, 800d }.Select(x => TrailDigest(window, canvas, x)).ToArray();
             controller.Receive(ReplayDocument.FromRecordedEvents(records)); controller.Seek(24); Settle();
@@ -284,6 +288,13 @@ public sealed class ObservedRunPresentationTests
     }
 
     private static void Settle() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
+    private static void ShowConnections(Window window)
+    {
+        var toggle = window.GetLogicalDescendants().OfType<Button>().Single(button => button.Name == "ShowConnections");
+        toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Settle();
+    }
+
     private static void Click(Window window, Point point) { window.MouseMove(point); window.MouseDown(point, MouseButton.Left); window.MouseUp(point, MouseButton.Left); Settle(); }
     private static void Capture(Window window, string name)
     {

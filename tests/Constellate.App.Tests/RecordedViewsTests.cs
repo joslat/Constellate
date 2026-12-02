@@ -216,6 +216,54 @@ public sealed class RecordedViewsTests
     }
 
     [AvaloniaFact]
+    public void OverlappingTimelineMarkersUseTheNearestMarkForHoverAndSelection()
+    {
+        const string packet = "ctx-import-01";
+        const string file = "ImportBatch.cs@1";
+        var events = ReplayTests.Story().Events;
+        var deliveryTime = events.Single(item => item.Session == "chat-1" && item.Kind == SceneKind.ToolReturned).At;
+        var document = ReplayDocument.FromAuthoredEvents(events.Select(item => item.Session == "chat-1" && item.Kind == SceneKind.FileWritten
+            ? item with { At = deliveryTime.AddSeconds(25) } : item));
+        var controller = new ReplayController(document);
+        controller.ShowMoment(StoryMoment.Passing);
+        controller.SetView(ReplayView.Timeline);
+        var scene = controller.Scene;
+        var window = App.CreateWindow(controller);
+        window.Width = 1100;
+        window.Height = 760;
+        window.Show();
+        try
+        {
+            Settle();
+            var canvas = Find<TimelineCanvas>(window, "TimelineCanvas");
+            var packetPoint = Assert.IsType<Point>(canvas.PositionOf(packet));
+            var filePoint = Assert.IsType<Point>(canvas.PositionOf(file));
+            Assert.Equal(packetPoint.Y, filePoint.Y);
+            Assert.InRange(filePoint.X - packetPoint.X, 1, 9);
+            var scroll = canvas.GetLogicalAncestors().OfType<ScrollViewer>().First();
+            scroll.Offset = new Vector(0, Math.Max(0, packetPoint.Y - scroll.Viewport.Height / 2));
+            Settle();
+
+            Inspect(packet, packetPoint);
+            Inspect(file, filePoint);
+            Assert.Same(scene, controller.Scene);
+            Assert.False(controller.CanCompose);
+
+            void Inspect(string id, Point point)
+            {
+                Assert.InRange(canvas.TranslatePoint(point, scroll)!.Value.Y, 0, scroll.Viewport.Height - 1);
+                var location = canvas.TranslatePoint(point, window)!.Value;
+                window.MouseMove(location);
+                Settle();
+                Assert.Equal(ReplayLabels.Tip(scene, id, false), ToolTip.GetTip(canvas));
+                ClickAt(window, location);
+                Assert.Equal(id, controller.Selection);
+            }
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public void MemoryAndTimelineFollowScrubbingAndRenderActualViews()
     {
         var controller = new ReplayController(ReplayTests.Story());

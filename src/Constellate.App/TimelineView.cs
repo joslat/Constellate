@@ -59,7 +59,8 @@ public sealed class TimelineView : Grid
 
 public sealed class TimelineCanvas(ReplayController controller, Func<TimelineProjection> projection) : Control
 {
-    private readonly List<(Rect Bounds, string Id, ReplaySelectionKind Kind)> targets = [];
+    private readonly record struct HitTarget(Rect Bounds, string Id, ReplaySelectionKind Kind, bool IsMarker = false);
+    private readonly List<HitTarget> targets = [];
     private const double Left = 155, Right = 20;
     internal bool FullDetails { get; set; }
     private string? hovered;
@@ -105,7 +106,7 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
                 }
                 else context.DrawEllipse(Night.Secondary, null, new(x, y), 5, 5);
                 Text(context, mark.Label, Math.Max(Left, x - 345), y - 27, Night.Secondary, 11, 345);
-                targets.Add((new Rect(x - 10, y - 10, 20, 20), mark.Id, ReplaySelectionKind.RecordedTurn));
+                Target(x, y, mark.Id, ReplaySelectionKind.RecordedTurn);
             }
         }
         for (var index = 0; index < ruleKeys.Length; index++)
@@ -124,7 +125,7 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
                 var rect = new Rect(x, y, Math.Max(8, end - x), 23);
                 context.DrawRectangle(null, new Pen(brush, 1.5, dash), rect, 5, 5);
                 if (rect.Width > 100) Text(context, (FullDetails ? rule.Id : ReplayLabels.Rule(rule.Key)) + " · " + MemoryProjection.Basis(rule, controller.Document.RecordingContext is not null), x + 7, y + 4, brush, 10, rect.Width - 12, true);
-                targets.Add((new Rect(x, y - 3, Math.Max(15, rect.Width), 29), rule.Id, ReplaySelectionKind.LedgerItem));
+                targets.Add(new(new Rect(x, y - 3, Math.Max(15, rect.Width), 29), rule.Id, ReplaySelectionKind.LedgerItem));
             }
         }
         context.DrawLine(new Pen(Night.Line, 1), new(0, sessionTop - 21), new(Bounds.Width, sessionTop - 21));
@@ -137,7 +138,7 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
             Text(context, FullDetails ? lane.Label : lane.Role ?? "Role not reported", 4, y - 4, Night.Text, 13, Left - 12);
             Text(context, FullDetails ? lane.Role ?? "role not reported" : lane.SessionId is { } known && controller.Scene.Sessions.TryGetValue(known, out var observed)
                 ? HarnessPresentation.Name(observed.Harness) : "Harness not reported", 4, y + 16, Night.Muted, 10, Left - 12);
-            if (lane.SessionId is { } sourceSession) targets.Add((new Rect(0, y - 8, Left - 10, 47), sourceSession, ReplaySelectionKind.LedgerItem));
+            if (lane.SessionId is { } sourceSession) targets.Add(new(new Rect(0, y - 8, Left - 10, 47), sourceSession, ReplaySelectionKind.LedgerItem));
             if (lane.Started is { } started)
             {
                 var identity = lane.SessionId is { } id && controller.Scene.Sessions.TryGetValue(id, out var session)
@@ -156,7 +157,7 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
                 if (mark.At is null)
                 {
                     Text(context, "◇ " + mark.Label, Left, y + 48, Night.Amber, 10, axisWidth);
-                    targets.Add((new Rect(Left, y + 43, Math.Min(axisWidth, 300), 22), mark.Id, ReplaySelectionKind.LedgerItem));
+                    targets.Add(new(new Rect(Left, y + 43, Math.Min(axisWidth, 300), 22), mark.Id, ReplaySelectionKind.LedgerItem));
                     continue;
                 }
                 var x = X(mark.At.Value);
@@ -204,7 +205,7 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
         context.DrawLine(new Pen(identity, 1), new(x, y), new(Math.Max(x + 8, end), y));
         if (group.Closed is not null) context.DrawLine(new Pen(identity, 1), new(end, y - 10), new(end, y));
         Text(context, "ROOT observation group · " + (group.Closed is null ? "open" : "closed") + " · " + group.Members.Count + " observed", Left, y + 8, Night.Secondary, 10, Bounds.Width - Left - Right);
-        targets.Add((new Rect(Left, y - 10, Bounds.Width - Left - Right, 36), group.Id, ReplaySelectionKind.ObservedRun));
+        targets.Add(new(new Rect(Left, y - 10, Bounds.Width - Left - Right, 36), group.Id, ReplaySelectionKind.ObservedRun));
         Text(context, "Phase not reported · latest response observations", Left, y + 25, Night.Muted, 9, Bounds.Width - Left - Right);
         if (group.Folded || group.Members.Count == 0)
         {
@@ -221,17 +222,39 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
             else context.DrawEllipse(null, new Pen(identity, 1), new(start, row), 3, 3); // Late stop time is a separate fact, not a negative response duration.
             context.DrawEllipse(member.LatestIsStart ? Night.Ground : identity, new Pen(identity, 1), new(stop, row), 3, 3);
             Text(context, member.Role ?? "type not reported", 12, row - 5, Night.Secondary, 9, Left - 24);
-            targets.Add((new Rect(10, row - 7, Bounds.Width - Right - 10, 16), member.Id, ReplaySelectionKind.ObservedMember));
+            targets.Add(new(new Rect(10, row - 7, Bounds.Width - Right - 10, 16), member.Id, ReplaySelectionKind.ObservedMember));
             if (controller.SelectionKind == ReplaySelectionKind.ObservedMember && controller.Selection == member.Id)
                 context.DrawRectangle(null, new Pen(Night.Text, 1), new Rect(Left - 5, row - 6, Bounds.Width - Left - Right + 5, 13), 2, 2);
         }
     }
 
-    private void Target(double x, double y, string id) => targets.Add((new Rect(x - 10, y - 10, 20, 20), id, ReplaySelectionKind.LedgerItem));
+    private void Target(double x, double y, string id, ReplaySelectionKind kind = ReplaySelectionKind.LedgerItem) =>
+        targets.Add(new(new Rect(x - 10, y - 10, 20, 20), id, kind, IsMarker: true));
+
+    private HitTarget? TargetAt(Point point)
+    {
+        HitTarget? nearest = null;
+        var bestDistance = double.PositiveInfinity;
+        for (var index = targets.Count - 1; index >= 0; index--)
+        {
+            var target = targets[index];
+            if (!target.Bounds.Contains(point)) continue;
+            // Spans and rows use paint order. Distinct point marks can share the same hit area.
+            if (!target.IsMarker) return nearest ?? target;
+
+            var offset = target.Bounds.Center - point;
+            var distance = offset.X * offset.X + offset.Y * offset.Y;
+            if (distance >= bestDistance) continue;
+            nearest = target;
+            bestDistance = distance;
+        }
+        return nearest;
+    }
+
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        var id = targets.LastOrDefault(item => item.Bounds.Contains(e.GetPosition(this))).Id;
+        var id = TargetAt(e.GetPosition(this))?.Id;
         if (id == hovered) return;
         hovered = id; ToolTip.SetTip(this, id is null ? null : ReplayLabels.Tip(controller.Scene, id, FullDetails, controller.Document.RecordingContext is not null)); InvalidateVisual();
     }
@@ -240,10 +263,9 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        var point = e.GetPosition(this);
-        var target = targets.LastOrDefault(item => item.Bounds.Contains(point));
-        if (target.Id is { } id)
+        if (TargetAt(e.GetPosition(this)) is { } target)
         {
+            var id = target.Id;
             if (target.Kind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember) controller.SelectObserved(id, target.Kind == ReplaySelectionKind.ObservedMember);
             else if (target.Kind == ReplaySelectionKind.RecordedTurn) controller.SelectWords(id);
             else controller.Select(id, InspectorTab.Inspector);
