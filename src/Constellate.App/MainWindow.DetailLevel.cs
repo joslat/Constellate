@@ -26,7 +26,11 @@ public sealed partial class MainWindow
         ToolTip.SetTip(choices, "Presentation only. Every event is retained; warnings, exact words and approval controls stay visible.");
         _essentialDetail.Click += (_, _) => SetDetailLevel(false);
         _fullDetail.Click += (_, _) => SetDetailLevel(true);
-        reduced.IsCheckedChanged += (_, _) => _canvas.ReducedMotion = reduced.IsChecked == true;
+        reduced.IsCheckedChanged += (_, _) =>
+        {
+            _canvas.ReducedMotion = reduced.IsChecked == true;
+            _timeline.ReducedMotion = _canvas.ReducedMotion;
+        };
         choices.Children.Add(reduced);
         SetDetailLevel(false);
         return choices;

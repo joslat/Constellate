@@ -19,6 +19,7 @@ public sealed class ReplayController
     private MemoryTurn? recordedTurn;
     private long navigationVersion;
     internal long NavigationVersion => Interlocked.Read(ref navigationVersion);
+    internal bool IsReplayStepping { get; private set; }
     public MemoryTurn? SelectedRecordedTurn => SelectionKind == ReplaySelectionKind.RecordedTurn && recordedTurn is not null
         ? MemorySearchPresentation.Resolve(Document, Scene.Seq, recordedTurn) : null;
     public InspectorTab Tab { get; private set; }
@@ -86,7 +87,9 @@ public sealed class ReplayController
         if (direction is not (-1 or 1)) throw new ArgumentOutOfRangeException(nameof(direction));
         var target = direction > 0 ? Document.Events.FirstOrDefault(item => item.Seq > Scene.Seq)?.Seq ?? Document.LastSequence
             : Document.Events.LastOrDefault(item => item.Seq < Scene.Seq)?.Seq ?? 0;
-        Seek(target);
+        IsReplayStepping = true;
+        try { Seek(target); }
+        finally { IsReplayStepping = false; }
     }
 
     public void Select(string? id, InspectorTab? tab = null)

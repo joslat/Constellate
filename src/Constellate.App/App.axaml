@@ -28,6 +28,18 @@
       <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
       <Setter Property="Background" Value="{DynamicResource GroundBrush}" />
     </Style>
+    <Style Selector=":is(Control)">
+      <Setter Property="FocusAdorner">
+        <Template>
+          <Border BorderThickness="1" BorderBrush="{DynamicResource GroundBrush}"
+                  CornerRadius="6" IsHitTestVisible="False">
+            <Border BorderThickness="2" BorderBrush="{DynamicResource TextBrush}" CornerRadius="5">
+              <Border BorderThickness="1" BorderBrush="{DynamicResource GroundBrush}" CornerRadius="3" />
+            </Border>
+          </Border>
+        </Template>
+      </Setter>
+    </Style>
     <Style Selector="Button">
       <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />

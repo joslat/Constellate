@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Animation;
-using Avalonia.Animation.Easings;
 using Avalonia.Media;
 
 namespace Constellate.App;
@@ -33,8 +32,7 @@ public sealed partial class WorkspaceCanvas
         if (!changed || ReducedMotion) return;
         StopSelectionMotion();
         SetValue(SelectionEmphasisProperty, 0.55);
-        Transitions = new Transitions { new DoubleTransition { Property = SelectionEmphasisProperty,
-            Duration = TimeSpan.FromMilliseconds(180), Easing = new CubicEaseOut() } };
+        Transitions = new Transitions { InteractionVisuals.EaseIn(SelectionEmphasisProperty) };
         SetValue(SelectionEmphasisProperty, 1);
     }
 

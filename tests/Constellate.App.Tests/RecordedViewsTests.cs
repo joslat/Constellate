@@ -264,6 +264,194 @@ public sealed class RecordedViewsTests
     }
 
     [AvaloniaFact]
+    public void CoincidentDeliveriesHaveSeparateSelectableCaptions()
+    {
+        const string earlier = "ctx-review-01";
+        const string later = "ctx-review-02";
+        var events = ReplayTests.Story().Events;
+        var deliveryTime = events.Single(item => item.Session == "chat-3" && item.Kind == SceneKind.ToolReturned).At;
+        var document = ReplayDocument.FromAuthoredEvents(events.Select(item => item.Seq == 16
+            ? item with { At = deliveryTime } : item));
+        var controller = new ReplayController(document);
+        controller.ShowMoment(StoryMoment.Passing);
+        controller.SetView(ReplayView.Timeline);
+        var scene = controller.Scene;
+        var window = App.CreateWindow(controller); window.Width = 1100; window.Height = 760; window.Show();
+        try
+        {
+            Click(window, Find<Button>(window, "FullDetail"));
+            var canvas = Find<TimelineCanvas>(window, "TimelineCanvas");
+            var marker = Assert.IsType<Point>(canvas.PositionOf(earlier));
+            Assert.Equal(marker, canvas.PositionOf(later));
+            var scroll = canvas.GetLogicalAncestors().OfType<ScrollViewer>().First();
+            scroll.Offset = new Vector(0, Math.Max(0, marker.Y - scroll.Viewport.Height / 2));
+            Settle();
+
+            var first = Assert.IsType<Rect>(canvas.CaptionBounds(earlier));
+            var second = Assert.IsType<Rect>(canvas.CaptionBounds(later));
+            Assert.False(first.Intersects(second));
+            Inspect(earlier, first.Center);
+            Inspect(later, second.Center);
+            Assert.Equal(first, canvas.CaptionBounds(earlier));
+            Assert.Equal(second, canvas.CaptionBounds(later));
+            Assert.Same(scene, controller.Scene);
+            Assert.False(controller.CanCompose);
+
+            void Inspect(string id, Point point)
+            {
+                Assert.True(new Rect(scroll.Viewport).Contains(canvas.TranslatePoint(point, scroll)!.Value));
+                ClickAt(window, canvas.TranslatePoint(point, window)!.Value);
+                Assert.Equal(id, controller.Selection);
+            }
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void TimelineKeyboardFocusAndSelectionAreSeparate()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        controller.SetView(ReplayView.Timeline);
+        var scene = controller.Scene;
+        var result = controller.Selection;
+        var window = App.CreateWindow(controller); window.Show();
+        try
+        {
+            Settle();
+            var canvas = Find<TimelineCanvas>(window, "TimelineCanvas");
+            var nativeFocus = Find<Button>(window, "TimelineDeliveriesButton").FocusAdorner;
+            Assert.NotNull(nativeFocus);
+            Assert.Same(nativeFocus, Find<CheckBox>(window, "ReplacedDeliveriesFilter").FocusAdorner);
+            Assert.Same(nativeFocus, Find<Button>(window, "FullDetail").FocusAdorner);
+            Assert.Same(nativeFocus, Find<Slider>(window, "ReplayScrubber").FocusAdorner);
+            Assert.True(canvas.Focus(NavigationMethod.Tab));
+            Assert.Equal(result, controller.Selection);
+
+            Press(Key.Enter);
+            Assert.Equal(ReplaySelectionKind.RecordedTurn, controller.SelectionKind);
+            var first = controller.Selection;
+            Press(Key.Down);
+            Assert.Equal(first, controller.Selection);
+            Press(Key.Enter);
+            Assert.NotEqual(first, controller.Selection);
+            Assert.Equal(InspectorTab.Inspector, controller.Tab);
+            Assert.Same(scene, controller.Scene);
+            Assert.False(controller.CanCompose);
+
+            Press(Key.Up);
+            var scroll = canvas.GetLogicalAncestors().OfType<ScrollViewer>().First();
+            scroll.Offset = new Vector(0, scroll.Extent.Height);
+            controller.Seek(12);
+            Settle();
+            Press(Key.Enter);
+            Assert.Equal("checkpoint-r1", controller.Selection);
+            var point = Assert.IsType<Point>(canvas.PositionOf("checkpoint-r1"));
+            Assert.True(new Rect(scroll.Viewport).Contains(canvas.TranslatePoint(point, scroll)!.Value));
+            controller.Seek(0);
+            Settle();
+            Assert.False(canvas.Focusable);
+            Assert.True(Find<Button>(window, "TimelineDeliveriesButton").IsFocused);
+
+            void Press(Key key) { window.KeyPress(key, RawInputModifiers.None, PhysicalKey.None, null); Settle(); }
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void TimelineWithoutADrawableLaneLeavesFocusOnNativeControls()
+    {
+        var delivery = ReplayTests.Story().Events.Single(item => item.Seq == 13);
+        var controller = new ReplayController(ReplayDocument.FromAuthoredEvents([delivery]));
+        controller.Seek(delivery.Seq);
+        controller.SetView(ReplayView.Timeline);
+        var window = App.CreateWindow(controller); window.Show();
+        try
+        {
+            Settle();
+            var timeline = Find<TimelineView>(window, "TimelineView");
+            Assert.Contains(timeline.Projection.Marks, mark => mark.Id == "ctx-review-01");
+            var canvas = Find<TimelineCanvas>(window, "TimelineCanvas");
+            Assert.Empty(canvas.VisibleNodeIds);
+            Assert.False(canvas.Focusable);
+            Assert.True(Find<Button>(window, "TimelineDeliveriesButton").Focus(NavigationMethod.Tab));
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public async Task TimelineClockStepsEaseMarksAndRemoveTheirHitTargetsImmediately()
+    {
+        const string id = "ctx-review-01";
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.Seek(12); controller.SetView(ReplayView.Timeline);
+        var window = App.CreateWindow(controller); window.Show();
+        try
+        {
+            Settle();
+            var canvas = Find<TimelineCanvas>(window, "TimelineCanvas");
+            Assert.Null(canvas.Transitions);
+            controller.Step(1); Settle();
+            Assert.Equal(13, controller.Scene.Seq);
+            Assert.NotNull(canvas.Transitions);
+            Assert.Contains(id, canvas.VisibleNodeIds);
+            var arrival = canvas.PositionOf(id);
+            await Task.Delay(250, TestContext.Current.CancellationToken); Settle();
+            Assert.Equal(1, canvas.ObservationEmphasis, 5);
+            Assert.Equal(arrival, canvas.PositionOf(id));
+
+            controller.Step(-1);
+            Assert.Null(canvas.PositionOf(id));
+            Settle();
+            Assert.NotNull(canvas.Transitions);
+            Assert.DoesNotContain(id, canvas.VisibleNodeIds);
+            Assert.Null(canvas.CaptionBounds(id));
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
+            Assert.Null(canvas.Transitions);
+            Assert.Equal(1, canvas.ObservationEmphasis);
+            controller.Step(1); Settle();
+            Assert.Null(canvas.Transitions);
+            Assert.Equal(arrival, canvas.PositionOf(id));
+
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = false;
+            controller.Seek(12); Settle();
+            controller.Seek(13); Settle();
+            Assert.Null(canvas.Transitions);
+            Assert.Equal(arrival, canvas.PositionOf(id));
+            Assert.False(controller.CanCompose);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void TimelineLiveArrivalsEaseAndLateReceiptsCut()
+    {
+        var events = ReplayTests.Story().Events;
+        var input = events.Select(item => new RecordedEvent(item,
+            new EventReceipt("receipt-" + item.Seq, item.Workspace, item.SourceId, item.Seq),
+            new EventMetadata(ProjectionDisposition.Applied, ExportStatus.NotApplicable, item.Seq == 16))).ToArray();
+        ReplayDocument At(int count) => ReplayDocument.FromRecordedEvents(input.Take(count), ReplayOrigin.ConnectedLedger);
+        var controller = new ReplayController(At(12));
+        controller.Connect("controlled");
+        controller.SetView(ReplayView.Timeline);
+        var window = App.CreateWindow(controller); window.Show();
+        try
+        {
+            Settle();
+            var canvas = Find<TimelineCanvas>(window, "TimelineCanvas");
+            controller.Receive(At(13)); Settle();
+            Assert.NotNull(canvas.Transitions);
+            Assert.Contains("ctx-review-01", canvas.VisibleNodeIds);
+            controller.Receive(At(16)); Settle();
+            Assert.Null(canvas.Transitions);
+            Assert.Contains("ctx-review-02", canvas.VisibleNodeIds);
+            Assert.True(controller.FollowingLive);
+            Assert.False(controller.CanCompose);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public void MemoryAndTimelineFollowScrubbingAndRenderActualViews()
     {
         var controller = new ReplayController(ReplayTests.Story());

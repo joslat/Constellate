@@ -143,6 +143,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
             Shape(context, Hexagon(x, sessionY, size), null, brush, live ? 2.5 : 1.5);
             if (scene.Runs.Groups.Any(group => group.RootSession == session.Id && group.Members.Count > 0))
                 Shape(context, Hexagon(x, sessionY, size + 6), null, identity, 1);
+            MarkOutline(context, session.Id, x, sessionY, live ? 31 : 20);
             Text(context, HarnessPresentation.Monogram(session.Harness), x - (live ? 9 : 7), sessionY - (live ? 8 : 6), live ? 12 : 9, Night.Text, weight: FontWeight.SemiBold);
             if (stale.Contains(session.Id)) Badge(context, "worked from R1", x + 22, sessionY - 36, Night.Amber);
             var roleText = FormatText(NodeLabel(session.Id), 12, Night.Secondary, width: 170);
@@ -184,6 +185,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
                 var trailStart = Math.Min(419 + trailOffset, Math.Max(sessionY + (scene.Worktrees.Bands.Count > 0 ? 140 : 96 + labelOffset), clockBottom + 4));
                 Line(context, new Point(x, trailStart), new Point(x, 419 + trailOffset), pathBrush, highlighted ? 2 : 1);
                 context.DrawEllipse(Night.Ground, new Pen(pathBrush, 1.5), new Point(x, 427 + trailOffset), 8, 8);
+                MarkOutline(context, artifact.Id, x, 427 + trailOffset, 12);
                 Text(context, NodeLabel(artifact.Id), x + 17, 419 + trailOffset, 10, Night.Secondary, true, width: 180, singleLine: true);
                 Target(new Rect(x - 12, artifactTargetTop, 210, 443 + trailOffset - artifactTargetTop), artifact.Id);
                 foreach (var check in scene.Checks.Values.Where(check => check.Artifact == artifact.Id))
@@ -192,7 +194,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
                     var state = check.Passed ? Night.Green : Night.Red;
                     context.DrawRectangle(null, new Pen(state, 2), new Rect(x - 8, 489 + trailOffset, 16, 16), 2, 2);
                     Text(context, check.Passed ? "✓" : "×", x - 6, 486 + trailOffset, 15, Night.Text);
-                    if (selectedPath.Contains(check.Id) || _hoveredNode == check.Id) context.DrawRectangle(null, new Pen(SelectionBrush, 1), new Rect(x - 14, 483 + trailOffset, 28, 28), 5, 5);
+                    MarkOutline(context, check.Id, x, 497 + trailOffset, 14);
                     var result = ReplayLabels.Result(check); _checkCaptions.Add(result);
                     Text(context, result, x + 18, 483 + trailOffset, 12, state, weight: FontWeight.SemiBold);
                     Text(context, (check.FaultRow is null ? "Fault location not reported" : "Stopped at row " + check.FaultRow) +
@@ -221,8 +223,15 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         var solid = rule.Basis == "user-stated";
         Shape(context, Diamond(x, y, 14), null, brush, highlight ? 2.5 : 1.5, !solid);
         if (solid) context.DrawEllipse(brush, null, new Point(x, y), 3, 3);
-        if (controller.LedgerSelection == rule.Id || _hoveredNode == rule.Id) Shape(context, Diamond(x, y, 21), null, SelectionBrush, 1.5);
+        MarkOutline(context, rule.Id, x, y, 21);
         Target(new Rect(x - 26, y - 28, 360, 68), rule.Id);
+    }
+
+    private void MarkOutline(DrawingContext context, string id, double x, double y, double radius)
+    {
+        var selected = controller.LedgerSelection == id;
+        if (selected || _hoveredNode == id)
+            InteractionVisuals.Outline(context, new Rect(x - radius, y - radius, radius * 2, radius * 2), selected);
     }
     private void RunTray(DrawingContext context, ObservedGroupNode group, Point root, IReadOnlyList<ObservedGroupNode> siblings, double clockBottom)
     {

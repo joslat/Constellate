@@ -3,7 +3,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.Threading;
 
 namespace Constellate.App;
 
@@ -15,7 +17,8 @@ public sealed class TimelineView : Grid
     private readonly TextBlock runLegend = new() { Text = "Bracket: ROOT observation scope · solid: response stop latest · dashed: stop not reported · task outcomes not reported", Foreground = Night.Muted, FontSize = 10, TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private readonly TimelineCanvas canvas;
     private readonly Button deliveries = new() { Name = "TimelineDeliveriesButton", Content = "All deliveries", FontSize = 11 };
-    internal bool FullDetails { get => canvas.FullDetails; set { canvas.FullDetails = value; canvas.InvalidateVisual(); } }
+    internal bool FullDetails { get => canvas.FullDetails; set => canvas.FullDetails = value; }
+    internal bool ReducedMotion { get => canvas.ReducedMotion; set => canvas.ReducedMotion = value; }
     public bool ReplacedDeliveriesOnly { get; private set; }
     public TimelineProjection Projection => TimelineProjection.Create(controller.Document, controller.Scene, ReplacedDeliveriesOnly, controller.HarnessFilter);
 
@@ -31,7 +34,10 @@ public sealed class TimelineView : Grid
         Grid.SetColumn(filter, 1); controls.Children.Add(filter); Children.Add(controls);
         deliveries.Click += (_, _) => controller.Select(null, InspectorTab.Inspector);
         Grid.SetColumn(deliveries, 2); controls.Children.Add(deliveries);
-        canvas = new TimelineCanvas(controller, () => Projection) { Name = "TimelineCanvas", MinHeight = 470 };
+        canvas = new TimelineCanvas(controller, () => Projection)
+        { Name = "TimelineCanvas", MinHeight = 470, Focusable = true, FocusAdorner = null };
+        Avalonia.Automation.AutomationProperties.SetName(canvas, "Timeline observations");
+        Avalonia.Automation.AutomationProperties.SetHelpText(canvas, "Use Up and Down to choose an observation. Enter opens it in the Inspector.");
         var scroll = new ScrollViewer { Content = canvas, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         Grid.SetRow(scroll, 1); Children.Add(scroll);
         var footer = new StackPanel { Spacing = 6, Margin = new Thickness(0,8,0,0) };
@@ -44,6 +50,12 @@ public sealed class TimelineView : Grid
     public void Refresh()
     {
         var model = Projection;
+        canvas.PresentObservations(model, IsVisible, ReplacedDeliveriesOnly);
+        var hasTargets = model.From is not null && (model.Rules.Any(rule => rule.Revision.At is not null) ||
+            model.Lanes.Any(lane => lane.SessionId is not null || model.Marks.Any(mark =>
+                mark.Lane == lane.Id && (lane.Kind != TimelineLaneKind.Words || mark.At is not null))));
+        if (!hasTargets && canvas.IsFocused && deliveries.IsEffectivelyVisible) deliveries.Focus(NavigationMethod.Tab);
+        canvas.Focusable = hasTargets;
         var sessions = controller.Scene.Sessions.Values.Count(session => controller.HarnessFilter is null || session.Harness == controller.HarnessFilter);
         var scope = controller.HarnessFilter is { } filter ? " · " + HarnessPresentation.Name(filter) : "";
         summary.Text = $"{sessions} sessions · {model.Marks.Count(mark => mark.Kind == TimelineMarkKind.Delivery)} recorded packets{scope} · UTC";
@@ -60,22 +72,39 @@ public sealed class TimelineView : Grid
     internal static double RunHeight(ObservedGroupNode group) => 65 + (group.Folded ? 24 : Math.Max(1, group.Members.Count) * 18);
 }
 
-public sealed class TimelineCanvas(ReplayController controller, Func<TimelineProjection> projection) : Control
+public sealed partial class TimelineCanvas(ReplayController controller, Func<TimelineProjection> projection) : Control
 {
     private readonly record struct HitTarget(Rect Bounds, string Id, ReplaySelectionKind Kind, bool IsMarker = false);
     private readonly List<HitTarget> targets = [];
+    private readonly List<HitTarget> captions = [];
     private const double Left = 155, Right = 20;
-    internal bool FullDetails { get; set; }
+    private bool fullDetails;
+    internal bool FullDetails
+    {
+        get => fullDetails;
+        set
+        {
+            if (fullDetails == value) return;
+            fullDetails = value;
+            captions.Clear();
+            ClearHover();
+        }
+    }
     private string? hovered;
+    private (string Id, ReplaySelectionKind Kind)? keyboardTarget;
     public IReadOnlyList<string> VisibleNodeIds => targets.Select(item => item.Id).Distinct(StringComparer.Ordinal).ToArray();
     public Point? PositionOf(string id) => targets.Where(item => item.Id == id).Select(item => (Point?)item.Bounds.Center).FirstOrDefault();
+    internal Rect? CaptionBounds(string id) => captions.Where(item => item.Id == id).Select(item => (Rect?)item.Bounds).FirstOrDefault();
 
     public override void Render(DrawingContext context)
     {
         base.Render(context);
         context.FillRectangle(Night.Ground, new Rect(Bounds.Size));
         targets.Clear();
+        captions.Clear();
+        BeginObservationPaint();
         var model = projection();
+        var opacity = ObservationEmphasis;
         if (model.From is null || model.Through is null || Bounds.Width <= Left + Right)
         { Text(context, "No applied observations at this clock position.", 10, 30, Night.Muted); return; }
         var axisWidth = Bounds.Width - Left - Right;
@@ -155,11 +184,16 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
                 if (lane.Ended is null) Text(context, "end not reported", 4, y + 34, Night.Muted, 9, Left - 12);
             }
             var laneMarks = model.Marks.Where(item => item.Lane == lane.Id).ToArray();
+            var groups = model.Runs.Groups.Where(group => group.RootSession == lane.SessionId).ToArray();
+            var lowerRowAvailable = groups.Length == 0 && laneMarks.All(mark => mark.At is not null);
+            DrawDepartures(context, lane.Id, opacity);
             foreach (var mark in laneMarks)
             {
                 if (mark.At is null)
                 {
-                    Text(context, "◇ " + mark.Label, Left, y + 48, Night.Amber, 10, axisWidth);
+                    var unknownText = FormatText("◇ " + mark.Label, Night.Amber, 10, Math.Min(axisWidth, 300), false);
+                    unknownText.MaxLineCount = 1;
+                    context.DrawText(unknownText, new(Left, y + 48));
                     targets.Add(new(new Rect(Left, y + 43, Math.Min(axisWidth, 300), 22), mark.Id, ReplaySelectionKind.LedgerItem));
                     continue;
                 }
@@ -168,25 +202,21 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
                 var replaced = mark.Kind == TimelineMarkKind.Delivery && mark.Revisions.Any(id => controller.Scene.Rules.GetValueOrDefault(id)?.State == "superseded");
                 var brush = mark.Kind == TimelineMarkKind.Proposal || replaced ? Night.Amber
                     : mark.Passed is { } passed ? passed ? Night.Green : Night.Red : Night.Text;
-                if (mark.Kind == TimelineMarkKind.Artifact) context.DrawEllipse(Night.Ground, new Pen(Night.Secondary, 1.5), new(x, markerY), 6, 6);
-                else if (mark.Kind == TimelineMarkKind.Check)
-                {
-                    context.DrawRectangle(Night.Ground, new Pen(brush, 1.5), new Rect(x - 6, markerY - 6, 12, 12), 2, 2);
-                    Text(context, mark.Passed == true ? "✓" : "×", x - 4, markerY - 7, brush, 10, 12);
-                    Text(context, mark.Label, Math.Min(x + 12, Bounds.Width - 105), y + 51, Night.Secondary, 10, 110);
-                }
-                else Diamond(context, new(x, markerY), brush);
-                if (controller.LedgerSelection == mark.Id || hovered == mark.Id) context.DrawEllipse(null, new Pen(Night.Text, 1), new(x, markerY), 11, 11);
-                if (mark.Kind is TimelineMarkKind.Artifact or TimelineMarkKind.Delivery)
-                {
-                    var labelY = mark.Kind == TimelineMarkKind.Artifact ? y + 27 : y - 19;
-                    var labelX = Math.Min(x, Bounds.Width - 160);
-                    Text(context, FullDetails ? mark.Kind == TimelineMarkKind.Delivery ? mark.Id : mark.Label : ReplayLabels.Item(controller.Scene, mark.Id, controller.Document.RecordingContext is not null), labelX, labelY, Night.Muted, 9, 160, true);
-                }
+                var glyph = new ObservationGlyph(mark, new(x, markerY), brush);
+                paintedObservations[ObservationKey(mark)] = glyph;
+                using (context.PushOpacity(AppearanceOf(mark, opacity))) DrawObservation(context, glyph);
+                if (controller.LedgerSelection == mark.Id || hovered == mark.Id)
+                    InteractionVisuals.Outline(context, new Rect(x - 10, markerY - 10, 20, 20), controller.LedgerSelection == mark.Id);
                 Target(x, markerY, mark.Id);
             }
+            foreach (var mark in laneMarks.Where(item => item.At is not null).OrderBy(item => item.Kind == TimelineMarkKind.Check ? 0 : 1)
+                .ThenBy(item => item.At).ThenBy(item => item.Id, StringComparer.Ordinal))
+            {
+                if (mark.Kind == TimelineMarkKind.Delivery || (lowerRowAvailable && mark.Kind is TimelineMarkKind.Artifact or TimelineMarkKind.Check))
+                    Caption(context, mark, X(mark.At!.Value), y);
+            }
             laneY += 80;
-            foreach (var group in model.Runs.Groups.Where(group => group.RootSession == lane.SessionId))
+            foreach (var group in groups)
             {
                 RunBracket(context, group, laneY - 15, X, model.ObservedThrough);
                 laneY += TimelineView.RunHeight(group);
@@ -197,6 +227,16 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
             var x = X(clock);
             context.DrawLine(new Pen(Night.Strong, 1.5), new(x, 30), new(x, Bounds.Height - 8));
             if (clock != model.ObservedThrough) Text(context, "late observation", Math.Min(x + 4, Bounds.Width - 105), 31, Night.Muted, 10, 105);
+        }
+        if (IsFocused && FocusTarget() is { } focused)
+        {
+            var armed = (focused.Id, focused.Kind);
+            if (keyboardTarget != armed)
+            {
+                keyboardTarget = armed;
+                Dispatcher.UIThread.Post(ShowFocusTarget, DispatcherPriority.Loaded);
+            }
+            InteractionVisuals.Outline(context, focused.Bounds.Inflate(2), selected: true);
         }
     }
 
@@ -251,7 +291,10 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
             nearest = target;
             bestDistance = distance;
         }
-        return nearest;
+        if (nearest is not null) return nearest;
+        foreach (var caption in captions)
+            if (caption.Bounds.Contains(point)) return caption;
+        return null;
     }
 
     protected override void OnPointerMoved(PointerEventArgs e)
@@ -262,18 +305,74 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
         hovered = id; ToolTip.SetTip(this, id is null ? null : ReplayLabels.Tip(controller.Scene, id, FullDetails, controller.Document.RecordingContext is not null)); InvalidateVisual();
     }
     protected override void OnPointerExited(PointerEventArgs e)
-    { base.OnPointerExited(e); hovered = null; ToolTip.SetTip(this, null); InvalidateVisual(); }
+    { base.OnPointerExited(e); ClearHover(); }
+
+    private void ClearHover()
+    {
+        hovered = null;
+        ToolTip.SetTip(this, null);
+        InvalidateVisual();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsFocusedProperty && IsFocused) ShowFocusTarget();
+    }
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
         if (TargetAt(e.GetPosition(this)) is { } target)
         {
-            var id = target.Id;
-            if (target.Kind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember) controller.SelectObserved(id, target.Kind == ReplaySelectionKind.ObservedMember);
-            else if (target.Kind == ReplaySelectionKind.RecordedTurn) controller.SelectWords(id);
-            else controller.Select(id, InspectorTab.Inspector);
+            keyboardTarget = (target.Id, target.Kind);
+            Inspect(target);
             e.Handled = true;
         }
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || e.KeyModifiers != KeyModifiers.None || FocusTarget() is not { } focused) return;
+        if (e.Key is Key.Enter or Key.Space)
+        {
+            var scroll = this.FindLogicalAncestorOfType<ScrollViewer>();
+            if (scroll is null || (this.TranslatePoint(focused.Bounds.Center, scroll) is { } point && new Rect(scroll.Viewport).Contains(point)))
+                Inspect(focused);
+            else this.BringIntoView(focused.Bounds);
+        }
+        else if (e.Key is Key.Up or Key.Down)
+        {
+            var items = targets.DistinctBy(item => (item.Id, item.Kind)).ToArray();
+            var index = Array.FindIndex(items, item => item == focused);
+            focused = items[Math.Clamp(index + (e.Key == Key.Up ? -1 : 1), 0, items.Length - 1)];
+            keyboardTarget = (focused.Id, focused.Kind);
+            this.BringIntoView(focused.Bounds);
+            InvalidateVisual();
+        }
+        else return;
+        e.Handled = true;
+    }
+
+    private HitTarget? FocusTarget()
+    {
+        if (targets.Count == 0) return null;
+        foreach (var target in targets)
+            if ((target.Id, target.Kind) == keyboardTarget) return target;
+        return targets[0];
+    }
+
+    private void ShowFocusTarget()
+    {
+        if (IsFocused && FocusTarget() is { } target) this.BringIntoView(target.Bounds);
+    }
+
+    private void Inspect(HitTarget target)
+    {
+        var id = target.Id;
+        if (target.Kind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember) controller.SelectObserved(id, target.Kind == ReplaySelectionKind.ObservedMember);
+        else if (target.Kind == ReplaySelectionKind.RecordedTurn) controller.SelectWords(id);
+        else controller.Select(id, InspectorTab.Inspector);
     }
     private static void Diamond(DrawingContext context, Point p, IBrush brush)
     {
@@ -282,11 +381,59 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
         { path.BeginFigure(new(p.X, p.Y - 6), true); path.LineTo(new(p.X + 6, p.Y)); path.LineTo(new(p.X, p.Y + 6)); path.LineTo(new(p.X - 6, p.Y)); path.EndFigure(true); }
         context.DrawGeometry(Night.Ground, new Pen(brush, 1.5), geometry);
     }
-    private static void Text(DrawingContext context, string value, double x, double y, IBrush brush, double size = 12, double width = 900, bool mono = false)
+
+    private void Caption(DrawingContext context, TimelineMark mark, double x, double laneY)
     {
-        var text = new FormattedText(value, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+        var delivery = mark.Kind == TimelineMarkKind.Delivery;
+        var check = mark.Kind == TimelineMarkKind.Check;
+        var left = Left;
+        var right = Bounds.Width - 4;
+        if (right - left < 24) return;
+
+        var label = check ? mark.Label : FullDetails ? delivery ? mark.Id : mark.Label
+            : ReplayLabels.Item(controller.Scene, mark.Id, controller.Document.RecordingContext is not null);
+        var selected = controller.LedgerSelection == mark.Id;
+        var text = FormatText(label, selected ? Night.Text : check ? Night.Secondary : Night.Muted,
+            check ? 10 : 9, Math.Min(check ? 110 : 160, right - left - 4), mono: !check);
+        text.MaxLineCount = 1;
+        var width = Math.Min(right - left, Math.Ceiling(text.Width) + 4);
+        var y = laneY + (delivery ? -19 : 45);
+        const double gap = 4;
+        foreach (var start in new[] { x + gap, x - width - gap })
+        {
+            var bounded = Math.Clamp(start, left, right - width);
+            var bounds = new Rect(bounded, y, width, Math.Ceiling(text.Height) + 2);
+            if (x < bounds.Left - 16 || x > bounds.Right + 16 ||
+                targets.Any(other => other.Bounds.Intersects(bounds)) ||
+                captions.Any(other => other.Bounds.Inflate(2).Intersects(bounds))) continue;
+
+            if (selected || hovered == mark.Id) InteractionVisuals.Outline(context, bounds, selected);
+            using (context.PushOpacity(AppearanceOf(mark, ObservationEmphasis)))
+                context.DrawText(text, bounds.Position + new Vector(2, 0));
+            captions.Add(new(bounds, mark.Id, ReplaySelectionKind.LedgerItem));
+            return;
+        }
+    }
+
+    private readonly record struct ObservationGlyph(TimelineMark Mark, Point Position, IBrush Brush);
+
+    private static void DrawObservation(DrawingContext context, ObservationGlyph glyph)
+    {
+        var (mark, point, brush) = glyph;
+        if (mark.Kind == TimelineMarkKind.Artifact) context.DrawEllipse(Night.Ground, new Pen(Night.Secondary, 1.5), point, 6, 6);
+        else if (mark.Kind == TimelineMarkKind.Check)
+        {
+            context.DrawRectangle(Night.Ground, new Pen(brush, 1.5), new Rect(point.X - 6, point.Y - 6, 12, 12), 2, 2);
+            Text(context, mark.Passed == true ? "✓" : "×", point.X - 4, point.Y - 7, brush, 10, 12);
+        }
+        else Diamond(context, point, brush);
+    }
+
+    private static void Text(DrawingContext context, string value, double x, double y, IBrush brush, double size = 12, double width = 900, bool mono = false)
+        => context.DrawText(FormatText(value, brush, size, width, mono), new(x, y));
+
+    private static FormattedText FormatText(string value, IBrush brush, double size, double width, bool mono) =>
+        new(value, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
             new Typeface(mono ? Night.Mono : Night.Inter), size, brush)
         { MaxTextWidth = Math.Max(1, width), MaxTextHeight = size + 5, Trimming = TextTrimming.CharacterEllipsis };
-        context.DrawText(text, new(x, y));
-    }
 }
