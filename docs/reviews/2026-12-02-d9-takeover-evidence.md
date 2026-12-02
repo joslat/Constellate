@@ -649,3 +649,28 @@ $classes = @('HarnessFilterTests', 'RecordedViewsTests', 'UsabilityRoundTwoTests
 $classArguments = @($classes | ForEach-Object { '-class'; "Constellate.App.Tests.$_" })
 & $appTests @classArguments -xml $affectedEvidence
 ```
+
+### Worktree and provenance test repairs
+
+Test-only commit `4a1829f` addresses the six paired baseline failures. The five worktree
+rendering tests now open the visible Recorded Connections control before checking actual
+canvas positions and pointer targets. The raw worktree comparison pairs the raw observation
+with an unrelated raw settings event at the same fence and time. This keeps the legitimate
+source warning and canvas bounds equal. The test confirms that the changed document loaded,
+all anchors exist, no bands appear, and the canvas pixels and anchor positions match exactly.
+The provenance tests check the exact result caption with and without a verified human
+sentence. The literal words and separate import warning assertions are retained.
+
+The original 14-pass, six-failure baseline remains under `.relate/d9-harness-scope`.
+Opening the canvas first exposed a comparison between different canvas sizes when the source
+warning appeared. A staging attempt then hit validation on a copied revision timestamp. Both
+outputs are retained under `.relate/d9-legacy-tests`. After the fixture correction, both
+independent reviewers accepted the diff. The Release test build passed with zero warnings and
+errors. The final two-class run exited 0 with 20 passed, zero failed and zero skipped. It used
+the same production App SHA256 as the prior native and keyless evidence. No native user
+session or model ran for these repairs.
+
+```powershell
+dotnet build tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore -m:1 -p:BuildProjectReferences=false -p:UseArtifactsOutput=true -p:ArtifactsPath=$artifacts
+& $appTests -class 'Constellate.App.Tests.WorktreePresentationTests' -class 'Constellate.App.Tests.UsabilityRoundTwoTests' -xml $repairedEvidence
+```

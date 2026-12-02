@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "f1804cff7029e998d68962762f30c7fc14906af2a3b1e79bf1f5d2b71ef9a049",
-  "updatedAt": "2026-12-02T21:38:45.3603045+00:00",
+  "sourceFingerprint": "f6d0ae54193d75c3aca81eec43a80f18c4e2804a8c5757ee6a6d774c4357de12",
+  "updatedAt": "2026-12-02T21:44:36.4009256+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The App shares one harness filter across all four views. Both keyless Windows replay routes passed and the saved j11 history opens read-only. H15 stays 8/8 and overall progress remains 77/91.",
@@ -1676,6 +1676,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Repaired stale worktree and provenance tests",
+      "detail": "The six paired baseline failures were resolved in test-only commit 4a1829f. The worktree tests use the visible Recorded Connections control and keep their pointer, pixel and anchor assertions. Both affected classes passed all 20 checks on the App binary used for the native and keyless evidence."
+    },
     {
       "date": "2026-12-02",
       "title": "Verified the shared harness filter across the four views",

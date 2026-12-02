@@ -41,8 +41,9 @@ and truthful observations.
   widths. See the [narrow history evidence](reviews/2026-12-02-d9-takeover-evidence.md#narrow-history-navigation-and-timeline-marker-selection).
 - The shared scope-bar filter follows Workspace, Timeline, Memory and Presence while retaining
   selected evidence, clock and composer authority. Six controlled native captures passed and
-  all six genuine j11 captures match the prior images. Six broader test failures reproduce
-  exactly on the previous App. See the [filter evidence](reviews/2026-12-02-d9-takeover-evidence.md#shared-harness-filter-across-the-four-views).
+  all six genuine j11 captures match the prior images. The six baseline failures were traced
+  to the test setup and caption assertions. Both affected classes now pass all 20 cases.
+  See the [filter evidence](reviews/2026-12-02-d9-takeover-evidence.md#shared-harness-filter-across-the-four-views).
 - Remaining D9 work: specification dispositions, independent category ratings and the actual
   [five-task human repeat](acceptance/ui-ux-legend.md). Preserve the failed R1 baseline and
   disclose prior familiarity. The Inspector now displays forward Claude observations.
@@ -129,12 +130,14 @@ the paths observed on the previous PC.
 2. Install/verify Git, PowerShell 7, .NET 10 per `global.json`, and 7-Zip if archive extraction
    is needed. Sign in to the desktop app/GitHub and configure Bitdeer separately. Windows
    credentials, browser sign-ins and installed development tools do not travel with source.
-3. Set process-local TEMP/TMP and the package cache in each new shell, using the canonical
-   `.relate/t`, `.relate/h` and `.relate/n` paths. Use a separate clean worktree under
-   `.worktrees` for full qualification, because its relocated kit and runtime must be outside
-   that source checkout. Check peak space plus margin. The previous estimate was about 12 GiB
-   of extra scratch. Git initialization passed on C:. File and directory link creation require
-   a different Windows session or host capability. See the [qualification preflight](reviews/2026-12-02-windows-takeover.md#windows-qualification-preflight).
+3. Use the existing private package cache when building. For App tests that launch a local
+   workspace, leave process TEMP and TMP at the Windows private temp directory outside Git.
+   The fixtures reject a Git-local temp root for account state. Use a separate clean worktree
+   under `.worktrees` for full qualification, whose relocated kit and runtime must sit
+   outside that source checkout. Check peak space plus margin. The previous estimate was
+   about 12 GiB of extra scratch. Git initialization passed on C:. File and directory link
+   creation require a different Windows session or host capability. See the
+   [qualification preflight](reviews/2026-12-02-windows-takeover.md#windows-qualification-preflight).
 4. The copied j11 store is readable. Normal startup from the relocated path fails in store
    reconciliation. The [D9 evidence record](reviews/2026-12-02-d9-takeover-evidence.md) gives the
    local viewer command for reviewing all 140 genuine events read-only. Use the legend before

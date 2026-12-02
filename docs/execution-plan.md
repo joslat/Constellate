@@ -35,7 +35,8 @@ after a lost check receipt. The measured 23 rows are retained and the post count
 The shared scope-bar harness filter passed across four native views with controlled input.
 The selected evidence, clock and existing permissions are preserved. The genuine j11 view
 captures matched their prior hashes. Both keyless console routes pass on this App with exact
-provenance and 24 rows. Six broader test failures reproduce on the previous App.
+provenance and 24 rows. Six baseline failures reproduced on the previous App and were
+resolved in test-only commit `4a1829f`. Both affected classes passed all 20 checks.
 H15 remains accepted at 8/8. D9 live hand-over authority, owned selected-session settings,
 lost human approval acknowledgement, diagonal corner drag, the user repeat and score remain open.
 Windows qualification preflight found that the current session cannot create its required
