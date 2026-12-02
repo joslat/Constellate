@@ -1,10 +1,23 @@
 # Constellate execution tracker
 
+**3 December.** `6ef73ff` closes the reproduced regular-composer lost-reply error. An
+immediate or later verified read of the exact approved interaction can acknowledge the
+previous Send without a second write. Later confirmation preserves edited drafts and
+states publication separately. The paired Windows capture and 32 focused tests passed.
+The corrected Windows App suite passed all 630 cases on the pre-wording version of the
+same approval repair. The pinned final binary was checked with the focused suite and native pair.
+The updated read-only viewer verifies the same 140-event j11 export, and both local keyless
+routes returned 24 passing rows with exact provenance. Independent review also bound S05
+phase and outcome fields to what the approved observed-run protocol can report and
+distinguished S06 read-only browsing from the open live Pin/Retract design. The actual
+D9 user repeat, rating and freeze decisions retain their gates.
+See the [approval and specification evidence](reviews/2026-12-02-d9-takeover-evidence.md#rule-approval-readback-after-a-lost-reply).
+
 **2 December: development resumed on `C:/git/Constellate`.** The user requested the assessment
 first and authorized computer use and useful runs or evaluations up to US$5 each. The keyless
 recording replays through native Windows Relate. The saved j11 graph is readable, but live startup
 against its relocated copy fails reconciliation. The genuine history can be inspected using the
-local read-only Replay viewer, now using `21863c2` with the export hash intact.
+local read-only Replay viewer. The current viewer uses `6ef73ff` with the original export hash.
 The clipped earlier-instruction action and ambiguous packaged attribution are fixed. The
 focused run rose from 36/39 to 39/39 after correcting the off-viewport Timeline click setup
 and scoping the Inspector warning assertion. Windows measured the current replay at 1440×900

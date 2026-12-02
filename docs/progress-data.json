@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "3383c08d9cc021d6f134bb9aa7536909101ae977aadbf49b32d0bdfed889d7fe",
-  "updatedAt": "2026-12-02T22:57:32.9306496+00:00",
+  "sourceFingerprint": "4ad3b603c35222b663b1dbd00bddc286d45fb886c3b582c6ef4866dccdebb3f4",
+  "updatedAt": "2026-12-02T23:27:39.4276817+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The App shares one harness filter across four views and adds consistent keyboard focus plus quiet Timeline motion. Both keyless Windows replay routes passed. The updated read-only j11 viewer is ready for the human walkthrough. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The App now confirms a saved approval from its exact ledger receipt after a lost reply and keeps later draft text. Both keyless Windows replay routes passed. The updated read-only j11 viewer is ready for the human walkthrough. H15 stays 8/8 and overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -982,7 +982,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "21863c2 adds a common native focus outline, visible Timeline keyboard inspection, separate controlled coincident packet captions and quiet Timeline motion with Less motion. 44 affected Windows tests and ten native captures passed. Desktop number-row shortcuts, owned settings, live hand-over, lost human approval acknowledgement, the human repeat and final ratings remain open.",
+          "detail": "6ef73ff confirms regular rule approval from its exact verified receipt after a lost reply. The paired native comparison kept edited text, showed publication separately and recorded one approval. 32 affected tests passed. Earlier focus and Timeline verification remains available. Desktop number-row shortcuts, owned settings, live hand-over, the human repeat and final ratings remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1676,6 +1676,16 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Passed the complete Windows App suite",
+      "detail": "The corrected Windows App run finished with 630 passed, zero failed and stable pinned inputs. It used the approval-readback repair before the final copy. The final binary passed all 32 affected tests and the native comparison. Full release qualification, the D9 human repeat and macOS remain open."
+    },
+    {
+      "date": "2026-12-03",
+      "title": "Verified composer acknowledgement after a lost reply",
+      "detail": "6ef73ff recognizes the exact saved approval at the first or a later verified read. Both Windows probes closed after three frames each at 1100×760, with one capture and one approval per controlled attempt. 32 focused tests and both keyless Relate routes passed. The updated read-only viewer verified the 140-event j11 export."
+    },
     {
       "date": "2026-12-02",
       "title": "Verified common focus and quiet Timeline motion",

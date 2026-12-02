@@ -57,8 +57,8 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S02 | N08 and historical H15 S05 show the assumption, proposal, human gate and exact-Send promise. The current native outage and reconnect probes show a populated draft during an eligible, borrowed connection. Human editing and submission in the current owned workspace remain unobserved. |
 | S03 | N07 and F06 show the old rule and stale holders. H15 separately records the unchanged exporter. The evidence supports the observed deliveries and comparison. |
 | S04 | F02/F04 and current M02 show the 24-row result and exact words. H15 S10-full shows the entire path. The current 1100×760 replay retains the six linked identities and renders the exact sentence in each view. |
-| S05 | F05/G03 and the current native group/member renders show the timeline, linked Inspector, and one observed child grouped under its root. The narrow j11 Timeline selects neighboring delivery and file marks independently. On `21863c2`, the controlled coincident captions open their own evidence and Timeline has an in-view keyboard route. Named workflow phases and task outcomes still need observations. |
-| S06 | N03/N04 and H15 S11-lineage show basis, revisions and readable words. The current narrow Memory shows the approved wording and retains the passing-result Inspector and clock. Search is visibly unavailable. Pin and retract require an applicability decision. |
+| S05 | F05/G03 and the native group/member renders show Timeline, the linked Inspector and one child grouped under its recorded root. This is the approved C10/C16/D12 observation scope. Named phases and child task outcomes are unreported by that protocol. Positive named-workflow evidence remains open. On `21863c2`, controlled coincident captions open their own evidence and Timeline has an in-view keyboard route. |
+| S06 | N03/N04 and H15 S11-lineage show basis, revisions and readable words. The narrow read-only Memory shows the approved wording and retains the passing-result Inspector and clock. Search is visibly unavailable. Pin and Retract are inapplicable to the read-only scenario. The original live design still specifies both acts. Live implementation and Pin's working-store versus session-delivery semantics remain open. |
 | S07 | N14 shows one known workspace, supported harness rows, age and unknowns. The global home registry was already deferred. |
 | S08 | N15/N16 distinguish unreported Bitdeer allowance from entered reset values. The same-account numerical gauge, age and time window are unobserved. |
 | S09 | N16 shows the unavailable destination explanation. Current C21 read-only Windows captures show the exact historical note at request, context and native receipt confirmation. A current live eligible destination and the actual human Start action remain unverified. |
@@ -66,7 +66,7 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S11 | F02/F04/F06 show history and keyboard transfer. H15 S05/S06 preserve actual human approval. The controlled native composer kept a draft read-only through an outage and restored editing after the feed recovered. Current human editing and submission remain unobserved. |
 | S12 | F01/F02 and N02 show the typography, glyphs and visible focus. The clipped earlier-instruction caption in N02 was fixed. The native 1100×760 Essential render has a 360-DIP Inspector and the visible earlier-instruction action fits. Desktop Tab moved Inspector focus and Enter opened the exact recorded sentence at the minimum. Narrow Full-detail contrast, the number-row shortcuts and full keyboard reach remain open. |
 | S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees with immutable checkout identity. The narrow j11 sequence keeps the selection and clock across Workspace, Timeline and Memory. Timeline's local filter reduces deliveries from four to two. Neighboring marks use their nearest centers. The shared harness filter passed across all four native views with controlled mixed input. `21863c2` resolves the reproduced caption collision in the controlled native comparison. Owned workflow phase coverage remains open. |
-| S14 | G02/N15/F01 show unknowns. The native ledger-loss probes show retained passing evidence, disabled Send, a visible draft and automatic recovery. The current native Essential view shows a controlled check's unconfirmed outcome and opens its measured facts without a second post. A lost human approval acknowledgement remains open. |
+| S14 | G02/N15/F01 show unknowns. Native ledger-loss probes show retained passing evidence, disabled Send, a visible draft and automatic recovery. The native Essential view shows a controlled check's unconfirmed outcome and opens its measured facts without a second post. On `6ef73ff`, the native comparison confirms a previous Send from its original approval receipt after an initially unavailable read and retains later draft text. This is controlled fault evidence. |
 
 | Category | Reviewer A | Reviewer B | Disposition |
 | --- | --- | --- | --- |
@@ -825,4 +825,91 @@ dotnet build tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release
 & $savedHistoryViewer verify $j11Export
 dotnet $app --verify-replay --events $authoredFixture --relate-binary $relate --moment Passing --replay-root $authoredRoot
 dotnet $app --verify-replay --recording $recordedManifest --relate-binary $relate --moment Passing --replay-root $recordedRoot
+```
+
+## Rule approval readback after a lost reply
+
+On 3 December, a controlled composer test committed one ordinary rule approval in local
+Relate and dropped the return. The previous App still reported uncertainty after a verified
+ledger read contained the exact approval. Its Send control was correctly disabled. A
+second experiment let the first read fail and showed the uncertainty persisting after a
+later successful read. Both failures were reproduced before the final fix.
+
+`6ef73ff` matches only an applied, observed approval with the same candidate, composer
+interaction ID, author, exact text and capture time. An immediate readback clears only
+the unchanged sent text through the normal action completion. A later readback confirms
+the previous Send in its original live selection and keeps the current draft. The
+acknowledgement describes publication as observed. A missing receipt remains unconfirmed.
+The comparison produced one capture and one approval per attempt with no retry or model.
+Both independent reviews covered the receipt match, authority, delayed result and copy.
+
+The final Release App and test builds reported zero warnings and errors. All 32 cases
+in LiveLedgerTests and FileCandidatePresentationTests passed. Both keyless routes ran
+the same binary, exited 0 and returned 24 rows with exact provenance. The updated viewer
+verified all 140 transferred j11 events as disconnected replay with composition disabled.
+
+The native probe used the product window and a disposable local store. On both sides it
+captured the ready composer, the unavailable first read and the verified later read at
+1100×760 and 96 DPI. Both windows and Relate processes closed normally. The baseline kept
+the stale unconfirmed message after the read. The candidate confirmed the prior Send,
+qualified the pending shared-file export and kept the changed draft visible. This probe
+used controlled input. The actual human repeat, final ratings and frozen human recording
+remain open.
+
+| Evidence in ignored `.relate/d9-approval-ack` | Result |
+| --- | --- |
+| `red.xml`, `delayed-red.xml`, `reviewed.xml` | Original and intermediate failures, then all 32 affected cases passing. |
+| `native-before.log`, `native-after.log` | Three native frames per build, one committed approval and matching capture on each side, with cleanup. |
+| `before/verified-ledger-read.png` | `96E05CC446987B47C20C71ADC2FB19E795F79FB491B075712CB6F66A6140FB69` |
+| `after/verified-ledger-read.png` | `EB27A078BDA83C079DB684BA67598C47491A275D64123A4EBB1C2ECD9282CE97` |
+| `keyless-authored.json`, `keyless-recorded.json`, `viewer-verify.log` | 21 authored events, 22 recorded events and 140 genuine migrated events respectively. |
+
+App SHA256 `5302C9C1BFBD1E2937FC64497E0C9CCCAC31C3B8D0CE7C3E2B07AD5DC3B2A045`.
+
+Independent specification review cites the
+[approved observed-run protocol](../contract-decisions-subagents.md) for S05's unreported
+phase and outcome boundaries. It also verified the earlier one-child group and member
+captures at event 6 and the genuine narrow Memory capture at event 140. Those artifacts
+retain their original App hashes. In S06 the read-only evidence covers browsing. The
+[graph design](../design/graph-visual-language.md) and
+[application design](../design/application.md) describe different Pin effects. An
+explicit reviewed product decision is needed for the live action. Retraction remains
+an explicit act that retains the original record.
+
+```powershell
+& $appTests -class Constellate.App.Tests.LiveLedgerTests -class Constellate.App.Tests.FileCandidatePresentationTests -xml $evidence
+& $beforeApprovalProbe before $relate $beforeOutput
+& $afterApprovalProbe after $relate $afterOutput
+& $savedHistoryViewer verify $j11Export
+```
+
+### Windows App suite retry
+
+The original staged run used temporary workspaces inside Git. It completed 628 cases,
+with 455 passed and all 173 failures reporting `controlled_fixture_private_root_inside_git`.
+That result is retained under `.relate/app-rc-20261203`. The corrected run used a
+dedicated directory under the Windows temporary root and separate staged binaries.
+It exited 0 with 630 passed, zero failed, zero errors, zero skipped and zero unrun in
+768.241 seconds. The App, test assembly, test launcher and Relate digests matched
+before and after. The corrected output is under `.relate/app-rc-20261203-retry`.
+
+The complete run pins App SHA256
+`4285D0388B5DC5FA0952D2B8EA1F3C42A3EB93693B7863280EAED8521D515950` and
+`result.xml` SHA256
+`E9DD4EDD14A447BBEA6EBE65DABA938BF50126DB46EFECA11EB02B7F704C2D62`.
+The final `6ef73ff` difference is the acknowledgement wording and distinguishing the
+previous Send in delayed status. The earlier and final patches under
+`.relate/d9-approval-ack` establish that comparison. The 32 focused tests and paired
+native proof used the final binary. This supplies App-component evidence alongside
+the pending clean replay-kit qualification and platform gates.
+
+The separate desktop replay used the final App at the genuine j11 fence 140. The requested
+Ctrl+3 again arrived as Ctrl+V. The on-screen keyboard did not produce a usable target.
+The product therefore received no number-row verification from this attempt.
+The read-only window retained the passing selection and exited 0. The private
+`.relate/d9-approval-ack/keyboard/desktop.jsonl` has SHA256
+`5218944A10B688816EB1E9B5310750E17DEF218727038134AA5E3F02D7F41ACC`.
+
+```powershell
+& $stagedAppTests -xml $appSuiteEvidence
 ```

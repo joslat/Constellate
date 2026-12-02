@@ -1,12 +1,13 @@
 # Constellate takeover
 
-Updated 2 December 2026. **Use `C:\git\Constellate`, branch `main`.** At takeover the checkout
+Updated 3 December 2026. **Use `C:\git\Constellate`, branch `main`.** At takeover the checkout
 was clean at `828451b` and matched its local `origin/main` reference. The reviewed App includes
 keyboard repair `4eaae42`, narrow-width and attribution fixes at `3cbc228`, the
 ledger-loss draft visibility repair at `e84c4d1`, read-only Claude settings at `c4a59d6`,
 the Windows minimum-size repair at `2063751`, the Timeline selection repair at `938d07b`,
-unconfirmed check details in Essential at `d1e560d`, the shared harness filter at `9754608`
-and the common focus, Timeline captions and motion at `21863c2`.
+unconfirmed check details in Essential at `d1e560d`, the shared harness filter at `9754608`,
+the common focus, Timeline captions and motion at `21863c2`, and the lost-reply approval
+readback at `6ef73ff`.
 `I:\git\Constellate` is a read-only reference for missing evidence.
 
 ## User instruction
@@ -81,11 +82,16 @@ and truthful observations.
   [visible preserved draft](reviews/2026-12-02-d9-takeover-evidence.md#keep-the-unsent-composer-draft-visible-during-ledger-loss)
   on the repaired App. The same Windows window automatically restored editing after the
   isolated ledger returned. The current native check fixture confirms the Essential notice,
-  direct details link and one retained submission when the returned receipt is lost. Loss of
-  a human approval acknowledgement remains open.
+  direct details link and one retained submission when the returned receipt is lost. After a
+  lost regular approval reply, the composer reconciles the original verified ledger receipt.
+  A later read confirms the previous Send and preserves edited text. In a controlled Windows
+  comparison both windows closed, with one approval and one capture each. The human
+  usability repeat remains open. See [approval readback evidence](reviews/2026-12-02-d9-takeover-evidence.md#rule-approval-readback-after-a-lost-reply).
 - Both current keyless Windows console routes passed with 24 rows and exact provenance.
+  The corrected Windows App suite passed all 630 cases on the acknowledgement repair before
+  its final wording. The final App passed the 32 affected cases and native comparison.
   Full qualification still requires symbolic-link capability and the existing open platform
-  and human gates. See the [release preflight](tracks/H-release-candidate.md#2-december-windows-preflight).
+  and human gates. See the [release preflight](tracks/H-release-candidate.md#3-december-windows-app-verification).
 - Frozen clean qualification, native macOS, final recording, fresh-person acceptance and
   release/submission remain open. The latest hosted macOS attempt ended before setup
   with an account payment or spending-limit annotation. The full `f1de0db` command failed

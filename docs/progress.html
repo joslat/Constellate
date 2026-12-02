@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "3383c08d9cc021d6f134bb9aa7536909101ae977aadbf49b32d0bdfed889d7fe",
-  "updatedAt": "2026-12-02T22:57:32.9306496+00:00",
+  "sourceFingerprint": "4ad3b603c35222b663b1dbd00bddc286d45fb886c3b582c6ef4866dccdebb3f4",
+  "updatedAt": "2026-12-02T23:27:39.4276817+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The App shares one harness filter across four views and adds consistent keyboard focus plus quiet Timeline motion. Both keyless Windows replay routes passed. The updated read-only j11 viewer is ready for the human walkthrough. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The App now confirms a saved approval from its exact ledger receipt after a lost reply and keeps later draft text. Both keyless Windows replay routes passed. The updated read-only j11 viewer is ready for the human walkthrough. H15 stays 8/8 and overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1101,7 +1101,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "21863c2 adds a common native focus outline, visible Timeline keyboard inspection, separate controlled coincident packet captions and quiet Timeline motion with Less motion. 44 affected Windows tests and ten native captures passed. Desktop number-row shortcuts, owned settings, live hand-over, lost human approval acknowledgement, the human repeat and final ratings remain open.",
+          "detail": "6ef73ff confirms regular rule approval from its exact verified receipt after a lost reply. The paired native comparison kept edited text, showed publication separately and recorded one approval. 32 affected tests passed. Earlier focus and Timeline verification remains available. Desktop number-row shortcuts, owned settings, live hand-over, the human repeat and final ratings remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1795,6 +1795,16 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Passed the complete Windows App suite",
+      "detail": "The corrected Windows App run finished with 630 passed, zero failed and stable pinned inputs. It used the approval-readback repair before the final copy. The final binary passed all 32 affected tests and the native comparison. Full release qualification, the D9 human repeat and macOS remain open."
+    },
+    {
+      "date": "2026-12-03",
+      "title": "Verified composer acknowledgement after a lost reply",
+      "detail": "6ef73ff recognizes the exact saved approval at the first or a later verified read. Both Windows probes closed after three frames each at 1100×760, with one capture and one approval per controlled attempt. 32 focused tests and both keyless Relate routes passed. The updated read-only viewer verified the 140-event j11 export."
+    },
     {
       "date": "2026-12-02",
       "title": "Verified common focus and quiet Timeline motion",
@@ -7536,7 +7546,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "21863c20659e3f5733d7a091c122b28fb12c8ac5",
+  "assessmentSourceRevision": "6ef73ff3538965b93cc0580ed9c03e2b41399c89",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -7850,11 +7860,19 @@
       "record": "reviews/2026-12-01-d9-file-review-context.md",
       "baselineSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
-      "sourceRevision": "21863c20659e3f5733d7a091c122b28fb12c8ac5",
-      "engineeringReview": "The shared filter and connected draft were accepted on the previous App. The broader 623-case run recorded 611 passes and 12 failures, each passed by exact name in later fixture reruns. The current focus, motion and caption change passed 44 focused cases and incorporated both independent source reviews.",
-      "nativeEvidence": "Earlier controlled Windows input verifies the shared filter in four views and the genuine desktop diagonal resize at 1100x760. On the current App, seven controlled images show the focus outlines, separate coincident captions, event transitions and Less motion. Three genuine j11 captures show focus at 1100x760. Desktop number-row shortcuts and human assessment remain open.",
+      "sourceRevision": "6ef73ff3538965b93cc0580ed9c03e2b41399c89",
+      "engineeringReview": "The focus, motion and caption change passed 44 focused cases and incorporated both independent source reviews. The corrected App run passed all 630 cases on the acknowledgement repair before the final wording. The final build passed 32 affected cases. Independent review checked matching receipt identity, human-only authority, preserved drafts and export wording.",
+      "nativeEvidence": "Earlier Windows captures cover the shared filter, genuine diagonal resize and Timeline focus and motion at 1100x760. The latest six controlled native frames compare lost-reply behavior across the previous and current App. The current App confirms the prior Send once its verified receipt is readable, keeps edited text and distinguishes pending export. Desktop number-row shortcuts and the human assessment remain open.",
       "next": "Use the current saved-history viewer for the actual human repeat. Complete remaining specification dispositions, independent quality ratings and release gates.",
       "scopeAmendments": [
+        {
+          "date": "2026-12-03",
+          "trigger": "S14 reproduced a misleading unconfirmed composer status after a regular rule approval had committed and its reply was lost.",
+          "record": "reviews/2026-12-02-d9-takeover-evidence.md",
+          "review": "Both independent reviews checked the exact receipt boundary and draft protection. Real local Relate regression tests and the paired native comparison confirm the previous Send without a second approval. Human usability and scoring remain open.",
+          "status": "implementation_verified",
+          "priorSourcePreserved": "21863c20659e3f5733d7a091c122b28fb12c8ac5"
+        },
         {
           "date": "2026-12-02",
           "trigger": "User requested common control focus and quiet appearance and disappearance during replay and realtime. Closely timed Timeline captions overlapped in the narrow native preview.",
@@ -8008,8 +8026,8 @@
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
-  "assessmentStatus": "The current R2 App adds a common native focus outline, keyboard inspection on Timeline, separate captions for coincident controlled packets, and quiet Timeline appearance with Less motion. Focused Windows checks, controlled and genuine native frames, and both keyless replay routes passed. The five-task human repeat, remaining specification dispositions and category ratings are open.",
-  "candidateSourceRevision": "21863c20659e3f5733d7a091c122b28fb12c8ac5"
+  "assessmentStatus": "The current R2 App confirms an exact previous Send when the ledger receipt becomes readable after a lost reply. The paired native comparison retained edited text and one approval. Earlier evidence verifies common focus and Timeline appearance with Less motion. The five-task human repeat, remaining specification dispositions and category ratings are open.",
+  "candidateSourceRevision": "6ef73ff3538965b93cc0580ed9c03e2b41399c89"
 }</script>
 <script>
 (() => {

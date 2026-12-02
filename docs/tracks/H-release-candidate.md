@@ -1,5 +1,21 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December Windows App verification
+
+The staged App suite completed in one command with 630 passed, zero failed, zero skipped
+and stable App, test and Relate inputs. The suite used the repaired composer before the
+final acknowledgement wording. The production difference to `6ef73ff` is the wording
+and its immediate versus delayed choice. The final build passed 32 affected cases, a
+paired Windows native comparison and both keyless replay routes. In the original component
+attempt, 173 tests failed during fixture setup because the temporary workspaces were inside
+Git. The corrected run used a dedicated directory under the Windows temporary root.
+Both original reports are retained. See the
+[verification record](../reviews/2026-12-02-d9-takeover-evidence.md#windows-app-suite-retry).
+
+This is Windows App component evidence. Full Windows qualification still needs the
+confinement checks, including file and directory symbolic links. Native macOS, the
+D9 human repeat and the fresh frozen recording each retain their own gate.
+
 ## 2 December Windows preflight
 
 Both keyless console routes passed on Windows candidate `9754608` with the pinned
