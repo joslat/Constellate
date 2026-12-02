@@ -1,5 +1,32 @@
 # Scope/freeze review and release-candidate qualification
 
+## 2 December Windows preflight
+
+Both keyless console routes passed on Windows candidate `d1e560d` with the pinned
+local Relate binary and fresh stores under C:. The authored route replayed 21 events and
+identified one stale holder. The recorded route replayed 22 observations, retained its 22
+original source receipts, and identified two stale holders. Both returned two rule heads,
+24 passing rows with no missing rows, and the exact recorded provenance. Both isolated
+Relate processes exited. The original witness readback and the candidate comparison are
+retained under `.relate/freeze-preflight-20261202`.
+
+```powershell
+& $dotnet $app --verify-replay --events $authored --relate-binary $relate --replay-root $authoredRun
+& $dotnet $app --verify-replay --recording $manifest --relate-binary $relate --replay-root $recordedRun
+```
+
+Both commands exited 0, initialized no UI, and matched all 11 compared witness fields on
+the final candidate. The two isolated run roots were new and separate.
+
+This result covers the integrated App replay entry points. The current Windows account
+still lacks the symbolic-link capability needed for full qualification. Native macOS is
+also open. D9 needs the actual human walkthrough and final assessment. H10 then needs the
+new frozen-build recording with an actual composer action. H4, H5, H6, H7 and the final
+submission retain their existing dependencies and the 4 December and 10 December dates.
+See the [takeover preflight](../reviews/2026-12-02-windows-takeover.md#windows-qualification-preflight).
+
+## Prior qualification status
+
 Current status: reviewed/pushed App4 candidate80d9d3b completes Windows qualification:
 2839/0/0 across eleven suites, separate71-case preflight, both keyless replays and unchanged
 470source/1891launch pins. Native Linux App4 also passes2839/0/0 across eleven suites, separate71,
@@ -76,7 +103,7 @@ silently turn planned verification into a completed gate.
   and its rationale; it cannot mark them verified. Preserve the accepted Claude-first replan and
   bounded Codex minimum without inventing full attachment.
 - F7 is optional and first in the cut order; do not spend the held reset. D11-HOME is a Should.
-  D9 native/manual UI remains unrun under the user's no-computer-use boundary.
+  The earlier D9 inventory predated the user's authorization for native Windows UI verification.
 - Full portable B7/native Windows/Linux/macOS evidence and explicit historical-incident
   dispositions remain required. Neither cross-publish nor older CI is current native acceptance.
 - H10's fresh frozen-build recording, A9/H4 inspectable snapshot, H5 packages/notices/checksums,

@@ -4,7 +4,7 @@
 first and authorized computer use and useful runs or evaluations up to US$5 each. The keyless
 recording replays through native Windows Relate. The saved j11 graph is readable, but live startup
 against its relocated copy fails reconciliation. The genuine history can be inspected using the
-local read-only Replay viewer, now using `938d07b` with the export hash unchanged.
+local read-only Replay viewer, now using `d1e560d` with the export hash unchanged.
 The clipped earlier-instruction action and ambiguous packaged attribution are fixed. The
 focused run rose from 36/39 to 39/39 after correcting the off-viewport Timeline click setup
 and scoping the Inspector warning assertion. Windows measured the current replay at 1440×900
@@ -30,10 +30,11 @@ labelled Windows preview passed. Original j11 receipts stay intact. Actual owned
 settings verification remains open. The current Release build passed first open and reopen
 on the same fresh Windows workspace against the real host and pinned Relate. Both opens
 verified ownership and cleanup with zero model turns and the same workspace identity.
-Two current checks confirm the lost-receipt state preserves the measured check, leaves its
-receipt unconfirmed and prevents a second submission.
+The current Windows native case verifies the Essential notice and Inspector details after
+a lost check receipt. The measured 23 rows are retained and the post count stays one. Both
+public keyless console routes pass on the same App with exact provenance and 24 rows.
 H15 remains accepted at 8/8. D9 live hand-over authority, selected-session settings,
-native unconfirmed actions, diagonal corner drag, the human repeat and score remain open.
+lost human approval acknowledgement, diagonal corner drag, the user repeat and score remain open.
 Windows qualification preflight found that the current session cannot create its required
 symbolic links.
 See [the takeover guide](TAKEOVER.md), [the assessment](reviews/2026-12-02-windows-takeover.md),

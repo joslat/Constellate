@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "8a9dfad242205199cda7ea5b515c32c21f542111987149659cd9bcb2a5432bec",
-  "updatedAt": "2026-12-02T21:02:14.4603059+00:00",
+  "sourceFingerprint": "ebd1d697b21784191e2e45cddff3ded9debbaa8defb5cfae621a84b2a3bf6bc0",
+  "updatedAt": "2026-12-02T21:16:04.5758018+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. Release, keyless replay and fresh-workspace startup and reopen pass. Saved j11 history opens read-only. The app reaches the 1100×760 Windows client minimum at 100% and 175% scale. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. Both keyless Windows replay routes passed on the current App. Saved j11 history opens read-only. The Essential view now surfaces a check with an unconfirmed receipt. H15 stays 8/8 and overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1101,7 +1101,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "938d07b fixes adjacent Timeline marker selection and keeps the result and clock through Workspace, Timeline and Memory at 1100×760. The shared harness filter, diagonal drag, owned settings, live hand-over, native unconfirmed actions, human repeat and final score remain open.",
+          "detail": "d1e560d exposes the unconfirmed baseline check and opens its receipt details in the native App. Earlier increments verified adjacent Timeline markers and selection and clock continuity at 1100×760. Shared harness filtering, diagonal drag, owned settings, live hand-over, lost human approval acknowledgement, the human repeat and the final score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1795,6 +1795,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Verified native check receipt details and current keyless replay",
+      "detail": "d1e560d passed five focused tests and two independent reviews. The native fixture retained one post and its 23-row result, opened unconfirmed receipt details, and recorded zero composer words. Authored and recorded keyless console routes passed on the same App with 21 and 22 events, exact provenance and 24 rows."
+    },
     {
       "date": "2026-12-02",
       "title": "Fixed selection of adjacent Timeline markers",
@@ -6627,7 +6632,7 @@
         "id": "usability",
         "title": "Assess the frozen UI and repeat five user tasks",
         "status": "active",
-        "detail": "The current App keeps the selected result and clock across the three views at 1100×760 and selects nearby Timeline marks independently. The updated viewer and five prompts are ready. D9 remains unscored."
+        "detail": "The current App exposes unconfirmed check receipts, preserves the selected result and clock across three views at 1100×760, and selects nearby Timeline marks independently. The current read-only viewer and five prompts are ready. D9 remains unscored."
       },
       {
         "id": "consolidation",
@@ -6639,7 +6644,7 @@
         "id": "takeover",
         "title": "Takeover on the current Windows PC",
         "status": "done",
-        "detail": "C:/git/Constellate is active. Release, keyless replay and fresh-workspace startup and reopen passed. The read-only viewer exposes all 140 genuine observations and the acceptance legend gives the launch command and tasks. Live reconciliation of the relocated j11 workspace remains open."
+        "detail": "C:/git/Constellate is active. The Release build and both current keyless replay routes passed. Fresh-workspace startup and reopen previously passed. The read-only viewer exposes all 140 genuine observations and the acceptance legend gives the launch command and tasks. Live reconciliation of the relocated j11 workspace remains open."
       }
     ],
     "evidence": [
@@ -6696,7 +6701,7 @@
     ],
     "countLabel": "Demo path checkpoints",
     "scope": "Active · D9 verification",
-    "summary": "H15 remains accepted at 8/8. The new-PC keyless replay passed. D9 specification, scoring and the human repeat remain open. Overall 77/91."
+    "summary": "H15 remains accepted at 8/8. Both current Windows keyless console routes passed. D9 specification, scoring and the human repeat remain open. Overall 77/91."
   },
   "overview": {
     "priority": {
@@ -7501,7 +7506,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "938d07b0625ee2c821507b285d83afc71306aa57",
+  "assessmentSourceRevision": "d1e560dfa9affcf1b195e1ecfe580432e5276218",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -7545,7 +7550,7 @@
       "title": "All applicable specification matrix rows inspected; differences or exclusions explicitly reviewed",
       "status": "not_assessed",
       "evidence": ["reviews/2026-12-02-d9-takeover-evidence.md"],
-      "note": "Independent evidence covers Windows minimum geometry, narrow selection and clock continuity, adjacent Timeline marker selection, historical C21, grouped child/worktrees, ledger loss and recovery, and a labelled Claude settings preview. Shared harness filtering, diagonal corner drag, actual owned native settings, human composer behavior, live hand-over and native unconfirmed-action evidence remain open."
+      "note": "Independent evidence covers Windows minimum geometry, narrow selection and clock continuity, adjacent Timeline marker selection, historical C21, grouped child/worktrees, ledger loss and recovery, the native unconfirmed baseline check, and a labelled Claude settings preview. Shared harness filtering, diagonal corner drag, actual owned native settings, human composer behavior including a lost approval acknowledgement, and live hand-over remain open."
     },
     {
       "id": "audit",
@@ -7815,11 +7820,19 @@
       "record": "reviews/2026-12-01-d9-file-review-context.md",
       "baselineSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
-      "sourceRevision": "938d07b0625ee2c821507b285d83afc71306aa57",
-      "engineeringReview": "Story56/Memory6 and file-review18 scopes remain separate; current keyboard6 latest passes and both independent FINAL_ACCEPT. No summed full-suite claim.",
-      "nativeEvidence": "The keyboard repair retains all three affected native boundaries. The latest Windows client reaches 1100x760 at 96 and 168 DPI and retains 1440x900 default, maximize and restore behavior, and the narrow Inspector. The diagonal pointer test and human assessment remain open.",
+      "sourceRevision": "d1e560dfa9affcf1b195e1ecfe580432e5276218",
+      "engineeringReview": "The five scoped check-receipt tests pass on the current source and both independent reviews accept the increment. Earlier affected test results retain their individual scopes.",
+      "nativeEvidence": "The current Windows fixture shows the Essential notice and opens Inspector details for the retained 23-row check with one post and an unconfirmed receipt. Earlier native checks cover the keyboard repair, standard minimum, and narrow navigation. The diagonal pointer test and human assessment remain open.",
       "next": "The takeover fixes passed their new regressions and independent engineering reviews. Complete native verification, disposition the reproduced baseline failures, and run the actual human repeat. D9 category ratings remain open.",
       "scopeAmendments": [
+        {
+          "date": "2026-12-02",
+          "trigger": "The native controlled baseline retained a check with an unconfirmed receipt while Essential omitted its receipt status",
+          "record": "reviews/2026-12-02-d9-takeover-evidence.md",
+          "review": "Both independent reviewers accepted the paired native check and five focused tests. One post, the measured result, and disabled composer authority were observed. Lost human approval acknowledgement remains open.",
+          "status": "implementation_verified",
+          "priorSourcePreserved": "938d07b0625ee2c821507b285d83afc71306aa57"
+        },
         {
           "date": "2026-12-02",
           "trigger": "A visible Timeline delivery selected its neighboring file in the genuine narrow j11 replay",
@@ -7949,8 +7962,8 @@
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
-  "assessmentStatus": "The current R2 App reaches the standard Windows minimum, carries selection and clock across three views, and selects nearby Timeline delivery and file marks independently. The five-task human repeat and remaining specification dispositions are open. No aggregate until both reviewers report all category ratings.",
-  "candidateSourceRevision": "938d07b0625ee2c821507b285d83afc71306aa57"
+  "assessmentStatus": "The current R2 App surfaces unconfirmed check status and links to its receipt details in the Windows native fixture. Earlier UI increments cover the Windows minimum, three-view selection and clock continuity, and adjacent Timeline markers. The five-task human repeat, remaining specification dispositions and category ratings are open.",
+  "candidateSourceRevision": "d1e560dfa9affcf1b195e1ecfe580432e5276218"
 }</script>
 <script>
 (() => {

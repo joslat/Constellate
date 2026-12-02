@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "8a9dfad242205199cda7ea5b515c32c21f542111987149659cd9bcb2a5432bec",
-  "updatedAt": "2026-12-02T21:02:14.4603059+00:00",
+  "sourceFingerprint": "ebd1d697b21784191e2e45cddff3ded9debbaa8defb5cfae621a84b2a3bf6bc0",
+  "updatedAt": "2026-12-02T21:16:04.5758018+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. Release, keyless replay and fresh-workspace startup and reopen pass. Saved j11 history opens read-only. The app reaches the 1100×760 Windows client minimum at 100% and 175% scale. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. Both keyless Windows replay routes passed on the current App. Saved j11 history opens read-only. The Essential view now surfaces a check with an unconfirmed receipt. H15 stays 8/8 and overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -982,7 +982,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "938d07b fixes adjacent Timeline marker selection and keeps the result and clock through Workspace, Timeline and Memory at 1100×760. The shared harness filter, diagonal drag, owned settings, live hand-over, native unconfirmed actions, human repeat and final score remain open.",
+          "detail": "d1e560d exposes the unconfirmed baseline check and opens its receipt details in the native App. Earlier increments verified adjacent Timeline markers and selection and clock continuity at 1100×760. Shared harness filtering, diagonal drag, owned settings, live hand-over, lost human approval acknowledgement, the human repeat and the final score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1676,6 +1676,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Verified native check receipt details and current keyless replay",
+      "detail": "d1e560d passed five focused tests and two independent reviews. The native fixture retained one post and its 23-row result, opened unconfirmed receipt details, and recorded zero composer words. Authored and recorded keyless console routes passed on the same App with 21 and 22 events, exact provenance and 24 rows."
+    },
     {
       "date": "2026-12-02",
       "title": "Fixed selection of adjacent Timeline markers",
@@ -6508,7 +6513,7 @@
         "id": "usability",
         "title": "Assess the frozen UI and repeat five user tasks",
         "status": "active",
-        "detail": "The current App keeps the selected result and clock across the three views at 1100×760 and selects nearby Timeline marks independently. The updated viewer and five prompts are ready. D9 remains unscored."
+        "detail": "The current App exposes unconfirmed check receipts, preserves the selected result and clock across three views at 1100×760, and selects nearby Timeline marks independently. The current read-only viewer and five prompts are ready. D9 remains unscored."
       },
       {
         "id": "consolidation",
@@ -6520,7 +6525,7 @@
         "id": "takeover",
         "title": "Takeover on the current Windows PC",
         "status": "done",
-        "detail": "C:/git/Constellate is active. Release, keyless replay and fresh-workspace startup and reopen passed. The read-only viewer exposes all 140 genuine observations and the acceptance legend gives the launch command and tasks. Live reconciliation of the relocated j11 workspace remains open."
+        "detail": "C:/git/Constellate is active. The Release build and both current keyless replay routes passed. Fresh-workspace startup and reopen previously passed. The read-only viewer exposes all 140 genuine observations and the acceptance legend gives the launch command and tasks. Live reconciliation of the relocated j11 workspace remains open."
       }
     ],
     "evidence": [
@@ -6577,7 +6582,7 @@
     ],
     "countLabel": "Demo path checkpoints",
     "scope": "Active · D9 verification",
-    "summary": "H15 remains accepted at 8/8. The new-PC keyless replay passed. D9 specification, scoring and the human repeat remain open. Overall 77/91."
+    "summary": "H15 remains accepted at 8/8. Both current Windows keyless console routes passed. D9 specification, scoring and the human repeat remain open. Overall 77/91."
   },
   "overview": {
     "priority": {

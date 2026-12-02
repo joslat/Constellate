@@ -4,7 +4,8 @@ Updated 2 December 2026. **Use `C:\git\Constellate`, branch `main`.** At takeove
 was clean at `828451b` and matched its local `origin/main` reference. The reviewed App includes
 keyboard repair `4eaae42`, narrow-width and attribution fixes at `3cbc228`, the
 ledger-loss draft visibility repair at `e84c4d1`, read-only Claude settings at `c4a59d6`,
-the Windows minimum-size repair at `2063751`, and the Timeline selection repair at `938d07b`.
+the Windows minimum-size repair at `2063751`, the Timeline selection repair at `938d07b`,
+and unconfirmed check details in Essential at `d1e560d`.
 `I:\git\Constellate` is a read-only reference for missing evidence.
 
 ## User instruction
@@ -60,9 +61,12 @@ and truthful observations.
 - Controlled native Relate disconnects verified retained results, disabled Send and the
   [visible preserved draft](reviews/2026-12-02-d9-takeover-evidence.md#keep-the-unsent-composer-draft-visible-during-ledger-loss)
   on the repaired App. The same Windows window automatically restored editing after the
-  isolated ledger returned. Both reviews passed. Two current checks verify that a lost
-  check receipt leaves the result unconfirmed and the App offers no resubmission. Native
-  coverage of that case and loss of a human approval acknowledgement remain open.
+  isolated ledger returned. The current native check fixture confirms the Essential notice,
+  direct details link and one retained submission when the returned receipt is lost. Loss of
+  a human approval acknowledgement remains open.
+- Both current keyless Windows console routes passed with 24 rows and exact provenance.
+  Full qualification still requires symbolic-link capability and the existing open platform
+  and human gates. See the [release preflight](tracks/H-release-candidate.md#2-december-windows-preflight).
 - Frozen clean qualification, native macOS, final recording, fresh-person acceptance and
   release/submission remain open. The latest full `f1de0db` command failed disk capacity at
   `artifact-failures`, despite 3,657 tests passing / 0 failed / 0 skipped. Additive completion

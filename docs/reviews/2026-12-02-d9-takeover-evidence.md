@@ -39,7 +39,7 @@ read-only setup. Current live composer and connected file-review behavior requir
 own applicable evidence.
 
 ```powershell
-& ./.relate/takeover-20261202/viewer-timeline/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
+& ./.relate/takeover-20261202/viewer-checks/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
 ```
 
 ## Independent specification dispositions
@@ -66,7 +66,7 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S11 | F02/F04/F06 show history and keyboard transfer. H15 S05/S06 preserve actual human approval. The controlled native composer kept a draft read-only through an outage and restored editing after the feed recovered. Current human editing and submission remain unobserved. |
 | S12 | F01/F02 and N02 show the typography, glyphs and visible focus. The clipped earlier-instruction caption in N02 was fixed. The current native 1100×760 Essential render has a 360-DIP Inspector and the visible earlier-instruction action fits. Narrow Full-detail contrast and full keyboard reach remain open. |
 | S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees with immutable checkout identity. The narrow j11 sequence keeps the selection and clock across Workspace, Timeline and Memory. Timeline's local filter reduces deliveries from four to two. Neighboring marks now use their nearest centers. A shared harness filter, packet-label overlap and owned workflow phase coverage remain open. |
-| S14 | G02/N15/F01 show unknowns. The native ledger-loss probes show retained passing evidence, disabled Send, a visible draft and automatic recovery. Packaged worktree views use recorded attribution. Current headless checks verify the lost check-receipt UI and single submission. A native capture and a lost human approval acknowledgement remain open. |
+| S14 | G02/N15/F01 show unknowns. The native ledger-loss probes show retained passing evidence, disabled Send, a visible draft and automatic recovery. The current native Essential view shows a controlled check's unconfirmed outcome and opens its measured facts without a second post. A lost human approval acknowledgement remains open. |
 
 | Category | Reviewer A | Reviewer B | Disposition |
 | --- | --- | --- | --- |
@@ -534,3 +534,43 @@ Each exited 0 with 1 passed, 0 failures and 0 skips. The reports and XML are in 
 The first uses a controlled measurement. The second drives the Avalonia headless workflow.
 Neither tests receipt loss after human approval or exposes native interaction evidence. No
 model or actual composer approval was run.
+
+### Native Essential check details
+
+Windows App candidate `d1e560d` ran the existing reviewed importer and control fixture.
+Its real local Mind host committed the 23-row recovery check once, with row 17 missing.
+The controlled transport withheld the returned receipt. The baseline native Inspector
+showed the missing receipt and retained result, while the Essential next-action card only
+offered the recorded importer result. The App now shows the unconfirmed status on that
+card and **Review check details** opens the existing Inspector disclosure.
+
+In the 1100×760 native candidate, the notice and action are visible at scale 1. The routed
+action opens the detail that reports the measured 23 rows, missing row 17 and the unreported
+receipt. The actual local ledger returned the same committed check. One post and zero composer
+words were observed, and both the window connection and owned Relate process closed cleanly.
+The details link is presentation only. Pending proposal and file-review actions keep their
+existing priority. The copy also applies if inspection stops before producing a measurement.
+
+The new regression reproduced the absence of the Essential notice on the original App.
+Five scoped checks passed after the change. They cover the new action, no measurement after
+a changed inspection, replay and borrowed authority, pending proposal evidence, and the corrected
+check's lost-receipt behavior. Both reviews used the final source and native evidence. No model,
+actual composer approval, physical pointer input or corrected-check native desktop session ran.
+
+```powershell
+& $appTests -method 'Constellate.App.Tests.LiveWorkflowTests.UnconfirmedRecordedCheckRetainsActualMeasurementWithoutARepostOrAdoptedReceipt'
+& $nativeProbe $newOutput $dotnet $relate --require-essential
+```
+
+The baseline probe's first launch failed to initialize its dispatcher on the original thread.
+Its next launch captured the baseline views, then stalled in the probe's teardown. The exact
+owned diagnostic and child were stopped after the capture. The corrected harness drains off the
+desktop dispatcher and the candidate exited 0. Original evidence and errors remain in
+`.relate/d9-unconfirmed`. Final App module SHA256
+`5F810CB2E44EA47741EEEFAB76759902CF8548129D03C25C6E1BA35AA7C41722` matches the
+native probe, both keyless console routes and the refreshed 140-event read-only viewer.
+
+| Native candidate state | Render SHA256 |
+| --- | --- |
+| Essential with unconfirmed check and details action | `A632B75938349B7E5B64B7619C749BB83B952B45040F511A248CB786F6442B14` |
+| Inspector after the Essential action | `B772D7553A3C5C12766C1D42E86B4BDCDE759CB299014A1857C5A6098F52E58D` |
