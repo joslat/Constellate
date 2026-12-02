@@ -98,9 +98,11 @@ the paths observed on the previous PC.
    is needed. Sign in to the desktop app/GitHub and configure Bitdeer separately. Windows
    credentials, browser sign-ins and installed development tools do not travel with source.
 3. Set process-local TEMP/TMP and the package cache in each new shell, using the canonical
-   `.relate/t`, `.relate/h` and `.relate/n` paths. Check the next run's peak space needs plus
-   margin; the previous full-qualification planning estimate was about 12 GiB extra scratch.
-   Verify disposable Git initialization and symlink creation/deletion before a large run.
+   `.relate/t`, `.relate/h` and `.relate/n` paths. Use a separate clean worktree under
+   `.worktrees` for full qualification, because its relocated kit and runtime must be outside
+   that source checkout. Check peak space plus margin. The previous estimate was about 12 GiB
+   of extra scratch. Git initialization passed on C:. File and directory link creation require
+   a different Windows session or host capability. See the [qualification preflight](reviews/2026-12-02-windows-takeover.md#windows-qualification-preflight).
 4. The copied j11 store is readable. Normal startup from the relocated path fails in store
    reconciliation. The [D9 evidence record](reviews/2026-12-02-d9-takeover-evidence.md) gives the
    local viewer command for reviewing all 140 genuine events read-only. Use the legend before

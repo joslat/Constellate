@@ -4,10 +4,12 @@
 first and authorized computer use and useful runs or evaluations up to US$5 each. The keyless
 recording replays through native Windows Relate. The saved j11 graph is readable, but live startup
 against its relocated copy fails reconciliation. The genuine history can be inspected using the
-local read-only Replay viewer. Local `3cbc228` fixes the clipped earlier-instruction action
-and ambiguous packaged attribution. Both reviews and both new regressions pass. The wider
-focused run is 36/39 with all three failures reproduced on the unchanged baseline. H15 remains
-accepted at 8/8. D9 native minimum-size verification, human repeat and score remain open.
+local read-only Replay viewer, now rebuilt against `3cbc228` with the export hash unchanged.
+The clipped earlier-instruction action and ambiguous packaged attribution are fixed. The
+focused run rose from 36/39 to 39/39 after correcting the off-viewport Timeline click setup
+and scoping the Inspector warning assertion. H15 remains accepted at 8/8. D9 native minimum-size
+verification, the human repeat and score remain open. Windows qualification preflight found
+that the current session cannot create its required symbolic links.
 See [the takeover guide](TAKEOVER.md), [the assessment](reviews/2026-12-02-windows-takeover.md),
 and [the D9 evidence](reviews/2026-12-02-d9-takeover-evidence.md).
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "351ea39e1eb66aca0a96d404f1c486213f1172fbadd915a25ef5ce63834fde53",
-  "updatedAt": "2026-12-02T19:14:37.6535401+00:00",
+  "sourceFingerprint": "4faf392fae25c7073c15dd5800103f628a72dc8a22cc984a5de2e4147ca39bea",
+  "updatedAt": "2026-12-02T19:22:19.3927333+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The Release build and keyless replay pass. The saved j11 history opens in a read-only viewer. Reviewed D9 readability and recording-attribution fixes are on local main. H15 stays 8/8 and overall progress remains 77/91.",
@@ -152,8 +152,13 @@
   "next": [
     {
       "title": "Verify the revised UI and run the human repeat",
-      "reason": "The reviewed fixes passed their new regressions. Recheck the revised UI natively at the intended minimum size, triage the three reproduced baseline failures, then record the actual five-task user repeat and remaining D9 evidence.",
+      "reason": "The current read-only viewer passes its 140-event check and the focused App tests pass 39/39. Recheck the revised UI natively at the intended minimum size, then record the actual five-task user repeat and remaining D9 evidence.",
       "task": "D9"
+    },
+    {
+      "title": "Establish Windows qualification host capability",
+      "reason": "Git init, SDK and the pinned binary passed preflight. The current account cannot create the file or directory symbolic links required by the confinement tests, including outside the Codex sandbox.",
+      "task": "H5"
     },
     {
       "title": "Native macOS verification remains blocked",
@@ -977,7 +982,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The C: viewer projects all 140 genuine j11 events read-only. The independently reviewed 3cbc228 narrow-width and packaged-attribution repairs are on local main. Both new regressions pass; 36 of 39 focused tests pass with all three failures reproduced on 828451b. The native minimum-size check, human repeat and final score are open.",
+          "detail": "The current C: viewer projects all 140 genuine j11 events read-only with its input hash unchanged. Local 3cbc228 keeps the earlier-instruction action readable and shows recorded attribution. The focused run now passes 39/39 after correcting two test fixtures. Native minimum-size, human repeat and final score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1673,8 +1678,13 @@
   "activity": [
     {
       "date": "2026-12-02",
+      "title": "D9 checks and Windows qualification preflight",
+      "detail": "The five affected App suites pass 39/39 after correcting the off-viewport click and unrelated warning assertion. The refreshed viewer proves the same 140 read-only events. The Windows account cannot create the links required for qualification; Git and the pinned binary passed preflight."
+    },
+    {
+      "date": "2026-12-02",
       "title": "Reviewed D9 usability fixes integrated",
-      "detail": "3cbc228 keeps the earlier-instruction action readable and makes packaged attribution independent of viewer identity. Both new regressions and both independent reviews pass. Broader focused results are 36/39, with all three failures reproduced on the unchanged takeover baseline."
+      "detail": "3cbc228 keeps the earlier-instruction action readable and makes packaged attribution independent of viewer identity. Both new regressions and both independent reviews pass. Broader focused results are 36/39 with all three failures reproduced on the unchanged baseline. Current Windows keyless replay passes with 22 observations, the 24-row result and exact approval provenance."
     },
     {
       "date": "2026-12-02",
@@ -6443,7 +6453,7 @@
         "id": "usability",
         "title": "Assess the frozen UI and repeat five user tasks",
         "status": "active",
-        "detail": "The safe review path is available. 3cbc228 integrates two independently reviewed repairs. Finish native verification, disposition the three baseline failures and run the actual five-task repeat."
+        "detail": "The current reviewed viewer is ready for native verification and the five-task repeat. 39/39 focused App tests pass after correcting the baseline fixtures. D9 remains unscored."
       },
       {
         "id": "consolidation",

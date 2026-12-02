@@ -35,3 +35,20 @@ repeat. Preserve approvals, exact text, source identities and recovery guards. T
 is 4 December and submission is 10 December. Final Windows qualification, native macOS,
 the frozen recording, fresh-person acceptance and release artifacts remain open. No native UI,
 component suite, frozen qualification, actual human repeat or paid model was run in this assessment.
+
+## Windows qualification preflight
+
+The current account can initialize a disposable Git checkout on C:. The checkout verified the
+pinned Windows Relate executable and .NET SDK 10.0.403. PowerShell reported 7.6.9 and C: had
+212.8 GiB free. The file and directory symbolic-link round trips used by qualification both
+failed with `A required privilege is not held by the client`, including the repeat outside the
+Codex sandbox. The Developer Mode registry value was absent and the current token did not report
+`SeCreateSymbolicLinkPrivilege`. The original probe outputs are in ignored
+`.relate/preflight-20261202`. A qualified Windows host or session must pass both link probes
+before the full confinement suite runs. No Windows setting was changed.
+
+The qualification tool keeps relocated kit and runtime data outside the source checkout.
+For this machine, use a clean linked worktree under `C:/git/Constellate/.worktrees` and a
+separate TEMP/TMP directory under `C:/git/Constellate/.relate`. This keeps the work on C:
+and lets the tool verify that its relocated kit has no dependency on the qualification checkout.
+The qualification run remains subject to the release gates and was not started in this preflight.

@@ -39,7 +39,7 @@ help and elapsed time, alongside prior R1 familiarity and the read-only setup. C
 composer and connected file-review behavior require their own applicable evidence.
 
 ```powershell
-& ./.relate/takeover-20261202/viewer/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
+& ./.relate/takeover-20261202/viewer-3cbc228/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
 ```
 
 ## Independent specification dispositions
@@ -107,3 +107,34 @@ original user's recorded attribution. No approval, provenance, or ledger behavio
   SHA256 `c0a468b77e9ece436857ba022b01052efee95cedb3c54bdbc6a6c490580aa87c`. Native minimum-size
   acceptance, the human repeat, final category ratings and the full suite were not run on
   `3cbc228`. These remain open along with the release gates.
+- The integrated `3cbc228` Release App passed `--verify-replay --recording
+  demo/recordings/first-live-claude/manifest.json --moment Passing` against pinned Windows Relate
+  with a fresh scratch root. Exit 0 confirmed 22 observations, two heads, two stale holders,
+  one passing provenance path to the exact approval, and a recorded 24 rows with none missing.
+  Console only, with local loopback. No model call or recorded source execution occurred.
+
+## Current viewer and headless checks
+
+The separate `viewer-3cbc228` build uses the current reviewed App assembly, SHA256
+`380960968261246003d104159eb8f9c9365bd05006955399f2c96f66dfc99c5d`. Its `verify` command exited 0
+against the unchanged saved export. It reported one pending proposal at sequence 95, four
+sessions, two heads, and two checks at the final sequence 140, and no connection or compose
+capability. The first viewer remains available as historical native evidence. The updated
+viewer has not yet been exercised natively or by the user.
+
+The Timeline tests were clicking at y=498.5 DIP with a scroll viewport ending at 494 DIP.
+They now scroll the lane into view, assert its point is within the viewport, and exercise the
+same real pointer click and session-selection assertions. The Inspector test was collecting
+every logical TextBlock on the window, including an unrelated mode-specific combined Memory
+row containing `check not reported`. Its warning assertions now inspect the selected Inspector
+panel, while retaining the existing row identity, revision, composer and navigation checks.
+Independent correctness and design review accepted both fixture corrections. The App code
+stayed at `3cbc228`.
+
+`dotnet build tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore
+--no-dependencies --artifacts-path .relate/d9b -m:1 /nodeReuse:false -v minimal` passed with
+0 warnings and 0 errors using the existing reviewed dependency build. The direct xUnit run of the
+same five suites then passed 39 of 39, zero failed, skipped or not run. Original 36/39 and diagnosis
+outputs remain in `.relate/d9b`. The native minimum-size verification and the five-task human
+repeat remain pending. No model call, Windows setting change, full-suite run or native release
+qualification took place in this continuation.
