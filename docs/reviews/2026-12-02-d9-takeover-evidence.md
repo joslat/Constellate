@@ -64,7 +64,7 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S09 | N16 shows the unavailable destination explanation. Current C21 read-only Windows captures show the exact historical note at request, context and native receipt confirmation. A current live eligible destination and the actual human Start action remain unverified. |
 | S10 | `c4a59d6` displays Model, Context, Effort and Mode in a read-only block. Controlled recorder verification and a labelled native preview passed. Retained j11 frames substantiate model, startup mode and capacity. Their older canonical receipts lack those values. Actual owned native capture on the new source and broader harness coverage remain open. |
 | S11 | F02/F04/F06 show history and keyboard transfer. H15 S05/S06 preserve actual human approval. The controlled native composer kept a draft read-only through an outage and restored editing after the feed recovered. Current human editing and submission remain unobserved. |
-| S12 | F01/F02 and N02 show the typography, glyphs and visible focus. The clipped earlier-instruction caption in N02 was fixed. The native 1100×760 Essential render has a 360-DIP Inspector and the visible earlier-instruction action fits. Desktop Tab moved Inspector focus and Enter opened the exact recorded sentence at the minimum. Narrow Full-detail contrast, the number-row shortcuts and full keyboard reach remain open. |
+| S12 | F01/F02 and N02 show the typography, glyphs and visible focus. The clipped earlier-instruction caption in N02 was fixed. The native 1100×760 Essential render has a 360-DIP Inspector and the visible earlier-instruction action fits. Desktop Tab moved Inspector focus and Enter opened the exact recorded sentence at the minimum. The [settled Full-detail Timeline contrast sample](#settled-full-detail-contrast) passed. Other surfaces and states, the number-row shortcuts and full keyboard reach remain open. |
 | S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees with immutable checkout identity. The narrow j11 sequence keeps the selection and clock across Workspace, Timeline and Memory. Timeline's local filter reduces deliveries from four to two. Neighboring marks use their nearest centers. The shared harness filter passed across all four native views with controlled mixed input. `21863c2` resolves the reproduced caption collision in the controlled native comparison. Owned workflow phase coverage remains open. |
 | S14 | G02/N15/F01 show unknowns. Native ledger-loss probes show retained passing evidence, disabled Send, a visible draft and automatic recovery. The native Essential view shows a controlled check's unconfirmed outcome and opens its measured facts without a second post. On `6ef73ff`, the native comparison confirms a previous Send from its original approval receipt after an initially unavailable read and retains later draft text. This is controlled fault evidence. |
 
@@ -913,3 +913,42 @@ The read-only window retained the passing selection and exited 0. The private
 ```powershell
 & $stagedAppTests -xml $appSuiteEvidence
 ```
+
+## Settled Full detail contrast
+
+On 3 December the three retained j11 Windows captures at 1100×760 and sequence 140
+were re-read with `python .relate/d9-contrast-20261203/Measure-FullDetail.py`.
+The script matched each PNG hash to `native-j11-verified.log`. The retained
+App was the reviewed focus and motion build. The only App source file changed
+between `21863c2` and `6ef73ff` was `LiveLedgerSession.cs`. The focus palette,
+styles and Timeline renderer are identical across those source revisions.
+
+Across the **Full detail** toggle, **Only replaced deliveries** checkbox and
+focused Timeline rule, a straight edge of each outline contains two solid
+pixels of `#f0efec` between `#0f1626` pixels. The ratio is 15.70:1 at all three
+sampled edges. All six sampled text roles use declared foregrounds and solid
+background colors from those rendered surfaces. The ratios compare the
+declared colors without using anti-aliased glyph edge pixels.
+
+| Sample | Ratio |
+|---|---:|
+| Timeline axis labels and a muted packet caption on the ground | 6.33:1 |
+| Timeline row count and rule key labels on the ground | 10.08:1 |
+| Selected **Full detail** label on paper | 15.70:1 |
+| Unselected **Essential** label and selected-result Inspector copy on the raised surface | 13.05:1 |
+| Read-only composer status on the panel | 5.88:1 |
+| Timeline clock stroke and a failed check's red outline against the ground | 4.59:1 and 4.79:1 |
+
+These sampled pairs exceed the 4.5:1 reference for normal text and 3:1
+for essential non-text cues. See [W3C text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+and [W3C non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
+The first measurement stopped at a point on the Essential button border.
+The corrected run used an interior point and exited 0. Independent
+correctness and specification reviews reproduced the ratios and hash checks.
+The final private proof is `.relate/d9-contrast-20261203/run3.json`.
+
+This checks the sampled, settled, disconnected Full-detail Timeline and
+Inspector. Fonts at other scales, other views and controls, motion in
+progress, native number-row shortcuts, complete keyboard navigation and the
+human D9 walkthrough and rating retain their own evidence requirements.
+The existing images and App were unchanged. No model ran.

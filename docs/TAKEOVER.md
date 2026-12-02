@@ -49,6 +49,10 @@ and truthful observations.
   for the remaining human walkthrough. The Release build, 44 focused checks and 10
   Windows captures passed. The two keyless Relate runs each returned 24 rows with exact
   provenance. See the [focus and motion evidence](reviews/2026-12-02-d9-takeover-evidence.md#shared-focus-and-timeline-motion).
+- At 1100×760 in the genuine j11 Full-detail Timeline, the keyboard ring
+  measured 15.70:1 on the detail toggle, filter checkbox and Timeline rule.
+  The sampled text and key graphical cues also passed contrast checks.
+  See the [settled contrast evidence](reviews/2026-12-02-d9-takeover-evidence.md#settled-full-detail-contrast).
 - The shared scope-bar filter follows Workspace, Timeline, Memory and Presence while retaining
   selected evidence, clock and composer authority. Six controlled native captures passed and
   all six genuine j11 captures match the prior images. The six baseline failures were traced
