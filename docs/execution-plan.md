@@ -37,10 +37,14 @@ The selected evidence, clock and existing permissions are preserved. The genuine
 captures matched their prior hashes. Both keyless console routes pass on this App with exact
 provenance and 24 rows. Six baseline failures reproduced on the previous App and were
 resolved in test-only commit `4a1829f`. Both affected classes passed all 20 checks.
+Test-only commit `ad51211` updates the chrome, imported evidence, observed-run, session
+label and commit paging fixtures exposed by the broader Windows run. The targeted reruns
+pass all 42 checks on the same App binary.
 H15 remains accepted at 8/8. D9 live hand-over authority, owned selected-session settings,
 lost human approval acknowledgement, diagonal corner drag, the user repeat and score remain open.
 Windows qualification preflight found that the current session cannot create its required
-symbolic links.
+symbolic links. The latest [hosted macOS job](https://github.com/joslat/Constellate/actions/runs/46313521736/job/141505073223)
+did not reach a runner. GitHub reported an account payment or spending-limit condition.
 See [the takeover guide](TAKEOVER.md), [the assessment](reviews/2026-12-02-windows-takeover.md),
 and [the D9 evidence](reviews/2026-12-02-d9-takeover-evidence.md).
 

@@ -674,3 +674,28 @@ session or model ran for these repairs.
 dotnet build tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore -m:1 -p:BuildProjectReferences=false -p:UseArtifactsOutput=true -p:ArtifactsPath=$artifacts
 & $appTests -class 'Constellate.App.Tests.WorktreePresentationTests' -class 'Constellate.App.Tests.UsabilityRoundTwoTests' -xml $repairedEvidence
 ```
+
+### Broader Windows App fixture repairs
+
+The whole App run on the staged test assembly exposed additional checks that had assumed
+the previous UI setup. Test-only commit `ad51211` verifies the harness area by its scope-bar
+column and keeps the caption, fit, input role and allowance assertions. The standalone
+imported graph fixture shows Full detail before checking exact predecessor identities.
+The imported source-claim and long-role worktree tests open visible Recorded Connections.
+The observed-run test compares the dense file and check trails with Less motion selected,
+the pointer outside the graph and the canvas bounds equal. Its exact pixel, pointer and
+dense fallback checks remain. The 1,024-membership test opens Full detail and checks the
+visible producing-session and check links by their actual navigation targets and order.
+
+Both independent reviewers accepted the test changes. The affected Windows run passed
+11 chrome, 29 presentation and two controlled imported-workspace tests. Both Relate-backed
+fixtures used disposable local workspaces. The build had zero warnings and errors. The
+production module hash matches the native and keyless App evidence at `9754608`. No native
+user action or model call ran in this test increment. Scoped results and the original whole
+App output are retained under `.relate/d9-legacy-tests`.
+
+```powershell
+& $appTests -class 'Constellate.App.Tests.WindowChromeTests' -xml $chromeEvidence
+& $appTests -class 'Constellate.App.Tests.SessionLabelPresentationTests' -class 'Constellate.App.Tests.ObservedRunPresentationTests' -class 'Constellate.App.Tests.ArtifactCommitProjectionTests' -xml $presentationEvidence
+& $appTests -method 'Constellate.App.Tests.SelectedWorkspaceTests.ImportedDagRetainsBothStaleBranchesAndAnActualApprovalOverlay' -method 'Constellate.App.Tests.SelectedWorkspaceTests.HeadlessOnlyImportedCheckpointRendersSourceClaimInsteadOfAssumption' -xml $importedEvidence
+```

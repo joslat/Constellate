@@ -43,6 +43,8 @@ and truthful observations.
   selected evidence, clock and composer authority. Six controlled native captures passed and
   all six genuine j11 captures match the prior images. The six baseline failures were traced
   to the test setup and caption assertions. Both affected classes now pass all 20 cases.
+  Another 42 targeted checks pass after aligning the broader suite's test fixtures with
+  the visible controls and view settings.
   See the [filter evidence](reviews/2026-12-02-d9-takeover-evidence.md#shared-harness-filter-across-the-four-views).
 - Remaining D9 work: specification dispositions, independent category ratings and the actual
   [five-task human repeat](acceptance/ui-ux-legend.md). Preserve the failed R1 baseline and
@@ -73,8 +75,9 @@ and truthful observations.
   Full qualification still requires symbolic-link capability and the existing open platform
   and human gates. See the [release preflight](tracks/H-release-candidate.md#2-december-windows-preflight).
 - Frozen clean qualification, native macOS, final recording, fresh-person acceptance and
-  release/submission remain open. The latest full `f1de0db` command failed disk capacity at
-  `artifact-failures`, despite 3,657 tests passing / 0 failed / 0 skipped. Additive completion
+  release/submission remain open. The latest hosted macOS attempt ended before setup
+  with an account payment or spending-limit annotation. The full `f1de0db` command failed
+  disk capacity at `artifact-failures`, despite 3,657 tests passing / 0 failed / 0 skipped. Additive completion
   was accepted compositionally, not as one green full command. Preserve both original earlier
   failed qualification runs as well.
 
