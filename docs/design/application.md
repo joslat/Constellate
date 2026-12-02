@@ -750,6 +750,19 @@ This is selection feedback, not an activity observation. Waiting is still, idle 
 pulse, and replay/late events do not animate as new live arrivals. Keep the Night-chart shapes,
 hues and source semantics from the visual language; no new animation framework is required.
 
+Native keyboard focus uses the same paper-white rounded outline across controls. Timeline
+uses the outline on its focused observation. Up and Down move focus; Enter opens that
+observation in the Inspector. Selected and hovered marks remain legible in the Night palette.
+When two marks sit at the same recorded time, visible captions can open their own observations.
+If a caption runs out of room, its mark remains at its recorded time and the Inspector
+and delivery list retain the evidence.
+
+A deliberate one-event step or an on-time live arrival can ease a Timeline mark into view
+with the 180 ms opacity transition. Rewinding removes its interaction immediately and can
+fade the old glyph while its time and lane still align. Scrubbing, source and scope changes,
+late live receipts and reconnect catch-up cut directly to the new frame. **Less motion**
+cuts directly for all Timeline changes and disables Workspace selection easing.
+
 ### Essential after the actual usability check
 
 The30November user attempt found the interface hard to understand, including rule meaning,

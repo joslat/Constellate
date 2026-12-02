@@ -4,7 +4,7 @@
 first and authorized computer use and useful runs or evaluations up to US$5 each. The keyless
 recording replays through native Windows Relate. The saved j11 graph is readable, but live startup
 against its relocated copy fails reconciliation. The genuine history can be inspected using the
-local read-only Replay viewer, now using `9754608` with the export hash unchanged.
+local read-only Replay viewer, now using `21863c2` with the export hash intact.
 The clipped earlier-instruction action and ambiguous packaged attribution are fixed. The
 focused run rose from 36/39 to 39/39 after correcting the off-viewport Timeline click setup
 and scoping the Inspector warning assertion. Windows measured the current replay at 1440×900
@@ -47,6 +47,15 @@ H15 remains accepted at 8/8. D9 live hand-over authority, owned selected-session
 lost human approval acknowledgement, full keyboard reach, the user repeat and score remain open.
 Desktop Tab and Enter verified two Inspector keyboard actions. The desktop shortcut attempt
 did not deliver a number-row key to the App.
+On `21863c2`, Timeline captions fit around nearby recorded marks and select coincident
+packets individually in the controlled case. Timeline keyboard focus follows a visible
+target through rewind and moves to Deliveries at an empty fence. The native controls share
+an inset focus outline. A one-event replay step and an on-time live feed can use the quiet
+opacity transition. **Less motion**, scrubbing, scope changes and late live batches cut
+directly. Windows Release built cleanly, 44 affected cases passed, and both native windows
+closed after ten measured captures. Keyless authored and recorded replay each returned 24
+rows with exact provenance. Prepare the actual D9 repeat and remaining independent ratings
+with the [updated saved-history viewer](acceptance/ui-ux-legend.md).
 Windows qualification preflight found that the current session cannot create its required
 symbolic links. The latest [hosted macOS job](https://github.com/joslat/Constellate/actions/runs/46313521736/job/141505073223)
 did not reach a runner. GitHub reported an account payment or spending-limit condition.

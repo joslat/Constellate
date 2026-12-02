@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "93633738baa697f60ca316b5c7e37698ee9a3608438d0a3bd7292a67bcb1f727",
-  "updatedAt": "2026-12-02T22:38:55.0329013+00:00",
+  "sourceFingerprint": "3383c08d9cc021d6f134bb9aa7536909101ae977aadbf49b32d0bdfed889d7fe",
+  "updatedAt": "2026-12-02T22:57:32.9306496+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The App shares one harness filter across all four views. Both keyless Windows replay routes passed and the saved j11 history opens read-only. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The App shares one harness filter across four views and adds consistent keyboard focus plus quiet Timeline motion. Both keyless Windows replay routes passed. The updated read-only j11 viewer is ready for the human walkthrough. H15 stays 8/8 and overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1101,7 +1101,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "9754608 verifies the shared harness filter in all four Windows views with controlled mixed input. A native desktop diagonal drag reaches 1100×760 at 96 DPI with the genuine result visible. Focused Tab and Enter pass. Packet-label overlap, full keyboard reach, owned settings, live hand-over, lost human approval acknowledgement, the human repeat and final score remain open.",
+          "detail": "21863c2 adds a common native focus outline, visible Timeline keyboard inspection, separate controlled coincident packet captions and quiet Timeline motion with Less motion. 44 affected Windows tests and ten native captures passed. Desktop number-row shortcuts, owned settings, live hand-over, lost human approval acknowledgement, the human repeat and final ratings remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1795,6 +1795,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Verified common focus and quiet Timeline motion",
+      "detail": "21863c2 passed 44 focused checks and ten Windows captures split between controlled input and genuine j11 at 1100×760. Visible captions independently inspected two coincident packets. The current read-only j11 viewer verified 140 events. Both local keyless Relate replays returned 24 rows with exact provenance. D9 remains unscored and no external model ran."
+    },
     {
       "date": "2026-12-02",
       "title": "Verified diagonal Windows resizing and focused keyboard navigation",
@@ -7531,7 +7536,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "9754608da49b118a7285d2dbe79b9ea666f444aa",
+  "assessmentSourceRevision": "21863c20659e3f5733d7a091c122b28fb12c8ac5",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -7845,11 +7850,19 @@
       "record": "reviews/2026-12-01-d9-file-review-context.md",
       "baselineSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
-      "sourceRevision": "9754608da49b118a7285d2dbe79b9ea666f444aa",
-      "engineeringReview": "Both independent reviews accepted the shared filter source and evidence. The connected draft test passed. The 623-case Windows App run recorded 611 passes and 12 failures. Every failed case passed in a targeted rerun after test-only fixture repairs on the same App binary.",
-      "nativeEvidence": "Controlled Windows input verifies the scope bar and shared filter across four views at 1100x760. Six genuine j11 view captures match the prior images. A separate desktop diagonal resize reached 1100x760 at 96 DPI with the 24-row result selected. Native Tab and Enter verified bounded Inspector focus and activation. Number-row shortcuts and human assessment remain open.",
-      "next": "The takeover fixes passed their new regressions and independent engineering reviews. Complete native verification, disposition the reproduced baseline failures, and run the actual human repeat. D9 category ratings remain open.",
+      "sourceRevision": "21863c20659e3f5733d7a091c122b28fb12c8ac5",
+      "engineeringReview": "The shared filter and connected draft were accepted on the previous App. The broader 623-case run recorded 611 passes and 12 failures, each passed by exact name in later fixture reruns. The current focus, motion and caption change passed 44 focused cases and incorporated both independent source reviews.",
+      "nativeEvidence": "Earlier controlled Windows input verifies the shared filter in four views and the genuine desktop diagonal resize at 1100x760. On the current App, seven controlled images show the focus outlines, separate coincident captions, event transitions and Less motion. Three genuine j11 captures show focus at 1100x760. Desktop number-row shortcuts and human assessment remain open.",
+      "next": "Use the current saved-history viewer for the actual human repeat. Complete remaining specification dispositions, independent quality ratings and release gates.",
       "scopeAmendments": [
+        {
+          "date": "2026-12-02",
+          "trigger": "User requested common control focus and quiet appearance and disappearance during replay and realtime. Closely timed Timeline captions overlapped in the narrow native preview.",
+          "record": "reviews/2026-12-02-d9-takeover-evidence.md",
+          "review": "Two independent source reviews, 44 focused Windows checks, native controlled and genuine j11 captures, and both keyless replay routes. The live motion check used a controlled feed. Human usability and scoring remain open.",
+          "status": "implementation_verified",
+          "priorSourcePreserved": "9754608da49b118a7285d2dbe79b9ea666f444aa"
+        },
         {
           "date": "2026-12-02",
           "trigger": "The four native views needed the fixed scope-bar harness filter specified in S13",
@@ -7995,8 +8008,8 @@
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
-  "assessmentStatus": "The current R2 App shares one harness filter across four views and keeps the selected evidence, clock and composer authority. Both reviewers accepted the controlled native evidence and matching genuine j11 captures. The five-task human repeat, remaining specification dispositions and category ratings are open.",
-  "candidateSourceRevision": "9754608da49b118a7285d2dbe79b9ea666f444aa"
+  "assessmentStatus": "The current R2 App adds a common native focus outline, keyboard inspection on Timeline, separate captions for coincident controlled packets, and quiet Timeline appearance with Less motion. Focused Windows checks, controlled and genuine native frames, and both keyless replay routes passed. The five-task human repeat, remaining specification dispositions and category ratings are open.",
+  "candidateSourceRevision": "21863c20659e3f5733d7a091c122b28fb12c8ac5"
 }</script>
 <script>
 (() => {

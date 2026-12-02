@@ -57,7 +57,7 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S02 | N08 and historical H15 S05 show the assumption, proposal, human gate and exact-Send promise. The current native outage and reconnect probes show a populated draft during an eligible, borrowed connection. Human editing and submission in the current owned workspace remain unobserved. |
 | S03 | N07 and F06 show the old rule and stale holders. H15 separately records the unchanged exporter. The evidence supports the observed deliveries and comparison. |
 | S04 | F02/F04 and current M02 show the 24-row result and exact words. H15 S10-full shows the entire path. The current 1100×760 replay retains the six linked identities and renders the exact sentence in each view. |
-| S05 | F05/G03 and the current native group/member renders show the timeline, linked Inspector, and one observed child grouped under its root. The current narrow j11 Timeline selects neighboring delivery and file marks independently. Named workflow phases and task outcomes still need observations. |
+| S05 | F05/G03 and the current native group/member renders show the timeline, linked Inspector, and one observed child grouped under its root. The narrow j11 Timeline selects neighboring delivery and file marks independently. On `21863c2`, the controlled coincident captions open their own evidence and Timeline has an in-view keyboard route. Named workflow phases and task outcomes still need observations. |
 | S06 | N03/N04 and H15 S11-lineage show basis, revisions and readable words. The current narrow Memory shows the approved wording and retains the passing-result Inspector and clock. Search is visibly unavailable. Pin and retract require an applicability decision. |
 | S07 | N14 shows one known workspace, supported harness rows, age and unknowns. The global home registry was already deferred. |
 | S08 | N15/N16 distinguish unreported Bitdeer allowance from entered reset values. The same-account numerical gauge, age and time window are unobserved. |
@@ -65,7 +65,7 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S10 | `c4a59d6` displays Model, Context, Effort and Mode in a read-only block. Controlled recorder verification and a labelled native preview passed. Retained j11 frames substantiate model, startup mode and capacity. Their older canonical receipts lack those values. Actual owned native capture on the new source and broader harness coverage remain open. |
 | S11 | F02/F04/F06 show history and keyboard transfer. H15 S05/S06 preserve actual human approval. The controlled native composer kept a draft read-only through an outage and restored editing after the feed recovered. Current human editing and submission remain unobserved. |
 | S12 | F01/F02 and N02 show the typography, glyphs and visible focus. The clipped earlier-instruction caption in N02 was fixed. The native 1100×760 Essential render has a 360-DIP Inspector and the visible earlier-instruction action fits. Desktop Tab moved Inspector focus and Enter opened the exact recorded sentence at the minimum. Narrow Full-detail contrast, the number-row shortcuts and full keyboard reach remain open. |
-| S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees with immutable checkout identity. The narrow j11 sequence keeps the selection and clock across Workspace, Timeline and Memory. Timeline's local filter reduces deliveries from four to two. Neighboring marks use their nearest centers. The shared harness filter passed across all four native views with controlled mixed input. Owned workflow phase coverage and packet-label overlap remain open. |
+| S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees with immutable checkout identity. The narrow j11 sequence keeps the selection and clock across Workspace, Timeline and Memory. Timeline's local filter reduces deliveries from four to two. Neighboring marks use their nearest centers. The shared harness filter passed across all four native views with controlled mixed input. `21863c2` resolves the reproduced caption collision in the controlled native comparison. Owned workflow phase coverage remains open. |
 | S14 | G02/N15/F01 show unknowns. The native ledger-loss probes show retained passing evidence, disabled Send, a visible draft and automatic recovery. The current native Essential view shows a controlled check's unconfirmed outcome and opens its measured facts without a second post. A lost human approval acknowledgement remains open. |
 
 | Category | Reviewer A | Reviewer B | Disposition |
@@ -766,4 +766,63 @@ or human walkthrough ran in these probes.
 & $resizeProbe $j11Export
 $env:CONSTELLATE_UI_DIAGNOSTICS = 'minimum'
 & $keyboardProbe $j11Export $keyboardLog
+```
+
+## Shared focus and Timeline motion
+
+The user's 2 December direction added a consistent focus treatment and quiet appearance
+and departure during time navigation and live updates to the existing R2 work. `21863c2`
+matches the reviewed worktree source in App, tests, fixture and demo. Standard controls
+use a visible, inset paper-white keyboard outline. Workspace session, rule, file and check
+marks share the Night outline treatment for selection and hover. Timeline supports keyboard
+focus, Up and Down, and Enter or Space to inspect. Focus moves into sight after a rewind and
+hands off to Deliveries at an empty fence. A retained packet without a drawable lane does
+not create a dead Tab stop.
+
+Caption placement preserves time and nearby hits. It fits text around measured caption
+bounds and reserves fixed help and hit regions. Two exactly coincident controlled packet
+marks retained their position and each visible caption inspected its own packet. Caption
+omission under tight geometry keeps the mark and delivery inspection route. The existing
+nearest-marker selection still applies at the glyph itself.
+
+Timeline observations get a 180 ms opacity transition when deliberately stepping replay
+or receiving an on-time live batch. A departing glyph can fade on a stable axis and lane
+while its hit target is removed immediately. Scrubbing, scope changes, reconnect catch-up,
+late live receipts and **Less motion** cut directly. The live behavior was checked using
+controlled feed updates without a fresh harness or model turn.
+
+Both independent reviewers checked the source and findings. The final fixes inset the
+adorner, reserve existing hit regions and bring fallback focus into view before activation.
+The first focused regression reproduced the original collision as a click that retained
+the previous check instead of opening the packet. The final Windows Release App and test
+builds reported zero warnings and errors. The affected run reported 44 passed, 0 failed
+and 0 skipped across Recorded Views, Detail Level, Observed Run, Harness Filter and
+Keyboard Continuity. The native probe produced seven controlled authored and three
+genuine j11 frames at 1100×760 and 96 DPI. Both windows closed and both runs exited 0.
+The native probe exercised the product window with routed input.
+
+| Evidence in ignored `.relate/d9-timeline-captions` | Result |
+| --- | --- |
+| `red-2.log` and `affected-delivery.log` | Prior caption selection 0/1 and final focused suite 44/44. |
+| `native-controlled-delivery.log` | Coincident packets, native focus, forward and reverse effects, settled state, and Less motion. |
+| `native-j11-delivery.log` | Rounded focus on Full detail, checkbox and chart at fence 140 with the passing result selected. |
+| `review-viewer-delivery.log` | 140 events, one pending proposal at 95, four sessions, two heads and two checks at 140, disconnected replay with composition disabled. |
+| `keyless` | 21 authored and 22 recorded observations. Both corrected commands exit 0 with 24 rows, no missing rows, exact provenance and no UI. The initial authored attempt used unsupported `--fixture` and failed argument parsing before replay. |
+
+App SHA256 `C14024D86D4A5262E722A04DA4A753925C28F29F1EEE66B106E5C518E31A272B`.
+Genuine j11 export SHA256 `9B89DE1C518851F90C712F21FC65A89A9C066490CBF5FD4E199F73D712099820`.
+The [five-task participant legend](../acceptance/ui-ux-legend.md) launches the verified
+viewer copy. Remaining evidence includes the actual human repeat, full D9 scoring, clean
+frozen qualification, native macOS and the final recording. This work used zero external
+model calls. No full solution or release qualification ran in this comparison.
+
+```powershell
+dotnet build src/Constellate.App/Constellate.App.csproj -c Release --no-restore -m:1 -p:BuildProjectReferences=false -p:UseArtifactsOutput=true "-p:ArtifactsPath=$artifacts"
+dotnet build tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore -m:1 -p:BuildProjectReferences=false -p:UseArtifactsOutput=true "-p:ArtifactsPath=$artifacts"
+& $appTests -class Constellate.App.Tests.RecordedViewsTests -class Constellate.App.Tests.DetailLevelPresentationTests -class Constellate.App.Tests.ObservedRunPresentationTests -class Constellate.App.Tests.HarnessFilterTests -class Constellate.App.Tests.KeyboardContinuityTests
+& $timelineProbe controlled $authoredFixture $controlledOutput
+& $timelineProbe j11 $j11Export $j11Output
+& $savedHistoryViewer verify $j11Export
+dotnet $app --verify-replay --events $authoredFixture --relate-binary $relate --moment Passing --replay-root $authoredRoot
+dotnet $app --verify-replay --recording $recordedManifest --relate-binary $relate --moment Passing --replay-root $recordedRoot
 ```

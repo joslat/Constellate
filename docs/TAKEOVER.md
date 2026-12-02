@@ -5,7 +5,8 @@ was clean at `828451b` and matched its local `origin/main` reference. The review
 keyboard repair `4eaae42`, narrow-width and attribution fixes at `3cbc228`, the
 ledger-loss draft visibility repair at `e84c4d1`, read-only Claude settings at `c4a59d6`,
 the Windows minimum-size repair at `2063751`, the Timeline selection repair at `938d07b`,
-unconfirmed check details in Essential at `d1e560d`, and the shared harness filter at `9754608`.
+unconfirmed check details in Essential at `d1e560d`, the shared harness filter at `9754608`
+and the common focus, Timeline captions and motion at `21863c2`.
 `I:\git\Constellate` is a read-only reference for missing evidence.
 
 ## User instruction
@@ -37,8 +38,16 @@ and truthful observations.
   result/Inspector/Latest focus handoffs, Tab and Ctrl3 checks at actual 1440x900 / scale 1.
 - The current 1100×760 replay carries the passing result, Inspector and clock through Workspace,
   Timeline and Memory. Timeline now selects neighboring delivery and file marks independently.
-  Six native captures and 33 focused checks passed. Packet labels still overlap at narrow
-  widths. See the [narrow history evidence](reviews/2026-12-02-d9-takeover-evidence.md#narrow-history-navigation-and-timeline-marker-selection).
+  Six native captures and 33 focused checks passed. See the
+  [narrow history evidence](reviews/2026-12-02-d9-takeover-evidence.md#narrow-history-navigation-and-timeline-marker-selection).
+- Timeline now fits nearby packet captions around the recorded marks and preserves independent
+  caption selection for two coincident packets. Keyboard focus is visible on native controls
+  and Timeline targets. One-event replay steps and on-time live Timeline arrivals use a short
+  opacity transition. **Less motion** cuts directly. The
+  [current read-only viewer](acceptance/ui-ux-legend.md) opens the same genuine j11 history
+  for the remaining human walkthrough. The Release build, 44 focused checks and 10
+  Windows captures passed. The two keyless Relate runs each returned 24 rows with exact
+  provenance. See the [focus and motion evidence](reviews/2026-12-02-d9-takeover-evidence.md#shared-focus-and-timeline-motion).
 - The shared scope-bar filter follows Workspace, Timeline, Memory and Presence while retaining
   selected evidence, clock and composer authority. Six controlled native captures passed and
   all six genuine j11 captures match the prior images. The six baseline failures were traced

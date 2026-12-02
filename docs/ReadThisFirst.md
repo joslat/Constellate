@@ -16,6 +16,8 @@ Other useful entry points:
 **Development resumed on 2 December 2026 with the Windows takeover assessment.** The real
 demo is accepted. D9 UI/UX acceptance and the final release gates remain open.
 See the [Windows takeover assessment](reviews/2026-12-02-windows-takeover.md) for current evidence.
+The saved-history walkthrough opens the current candidate with visible keyboard focus and
+Timeline motion. The [participant legend](acceptance/ui-ux-legend.md) has the launch command.
 
 Keep the entire project folder, including its hidden `.relate` directory. GitHub contains
 source and documentation; private saved workspaces, recordings, failure evidence, caches
