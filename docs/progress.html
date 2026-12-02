@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "a4a4602b085e69aa3cf4b4983f57fc9170738f1cdae2415b325e77c9fb5a1fb8",
-  "updatedAt": "2026-12-02T21:57:00.3216334+00:00",
+  "sourceFingerprint": "93633738baa697f60ca316b5c7e37698ee9a3608438d0a3bd7292a67bcb1f727",
+  "updatedAt": "2026-12-02T22:38:55.0329013+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The App shares one harness filter across all four views. Both keyless Windows replay routes passed and the saved j11 history opens read-only. H15 stays 8/8 and overall progress remains 77/91.",
@@ -1101,7 +1101,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "9754608 verifies the shared harness filter in all four Windows views with controlled mixed input. It preserves the selected evidence, clock and composer authority. The genuine j11 view images match their prior hashes. Packet-label overlap, diagonal drag, owned settings, live hand-over, lost human approval acknowledgement, the human repeat and final score remain open.",
+          "detail": "9754608 verifies the shared harness filter in all four Windows views with controlled mixed input. A native desktop diagonal drag reaches 1100×760 at 96 DPI with the genuine result visible. Focused Tab and Enter pass. Packet-label overlap, full keyboard reach, owned settings, live hand-over, lost human approval acknowledgement, the human repeat and final score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1795,6 +1795,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Verified diagonal Windows resizing and focused keyboard navigation",
+      "detail": "A desktop top-left drag resized the current App from 1440×900 to 1100×760 at 96 DPI, retaining the genuine Event 140 result and exact words. Tab moved Inspector focus and Enter opened the words. The tool did not deliver a number-row key for Ctrl+3. All three isolated replay windows closed cleanly."
+    },
     {
       "date": "2026-12-02",
       "title": "Reconciled the full Windows App test run and targeted reruns",
@@ -7570,7 +7575,7 @@
       "title": "All applicable specification matrix rows inspected; differences or exclusions explicitly reviewed",
       "status": "not_assessed",
       "evidence": ["reviews/2026-12-02-d9-takeover-evidence.md"],
-      "note": "Independent evidence covers Windows minimum geometry, narrow selection and clock continuity, adjacent Timeline marker selection, historical C21, grouped child/worktrees, ledger recovery, the unconfirmed baseline check, a labelled Claude settings preview, and shared harness filtering with controlled mixed inputs. Owned workflow phase coverage, packet-label overlap, diagonal corner drag, actual owned native settings, human composer behavior including a lost approval acknowledgement, and live hand-over remain open."
+      "note": "Independent evidence covers Windows minimum geometry including one desktop top-left diagonal drag at 96 DPI, narrow selection and clock continuity, two focused desktop keyboard actions, adjacent Timeline markers, historical C21, grouped child/worktrees, ledger recovery, the unconfirmed baseline check, a labelled Claude settings preview, and shared harness filtering with controlled mixed inputs. Owned workflow phase coverage, packet-label overlap, full keyboard reach, actual owned native settings, human composer behavior including a lost approval acknowledgement, and live hand-over remain open."
     },
     {
       "id": "audit",
@@ -7842,7 +7847,7 @@
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
       "sourceRevision": "9754608da49b118a7285d2dbe79b9ea666f444aa",
       "engineeringReview": "Both independent reviews accepted the shared filter source and evidence. The connected draft test passed. The 623-case Windows App run recorded 611 passes and 12 failures. Every failed case passed in a targeted rerun after test-only fixture repairs on the same App binary.",
-      "nativeEvidence": "Controlled Windows input verifies the scope bar and shared filter across four views at 1100x760. The selected 24-row result and exact words stay visible while scoped work shows the 23-row result. Six genuine j11 view captures match the prior images. The diagonal pointer test and human assessment remain open.",
+      "nativeEvidence": "Controlled Windows input verifies the scope bar and shared filter across four views at 1100x760. Six genuine j11 view captures match the prior images. A separate desktop diagonal resize reached 1100x760 at 96 DPI with the 24-row result selected. Native Tab and Enter verified bounded Inspector focus and activation. Number-row shortcuts and human assessment remain open.",
       "next": "The takeover fixes passed their new regressions and independent engineering reviews. Complete native verification, disposition the reproduced baseline failures, and run the actual human repeat. D9 category ratings remain open.",
       "scopeAmendments": [
         {

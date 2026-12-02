@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "a4a4602b085e69aa3cf4b4983f57fc9170738f1cdae2415b325e77c9fb5a1fb8",
-  "updatedAt": "2026-12-02T21:57:00.3216334+00:00",
+  "sourceFingerprint": "93633738baa697f60ca316b5c7e37698ee9a3608438d0a3bd7292a67bcb1f727",
+  "updatedAt": "2026-12-02T22:38:55.0329013+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The App shares one harness filter across all four views. Both keyless Windows replay routes passed and the saved j11 history opens read-only. H15 stays 8/8 and overall progress remains 77/91.",
@@ -982,7 +982,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "9754608 verifies the shared harness filter in all four Windows views with controlled mixed input. It preserves the selected evidence, clock and composer authority. The genuine j11 view images match their prior hashes. Packet-label overlap, diagonal drag, owned settings, live hand-over, lost human approval acknowledgement, the human repeat and final score remain open.",
+          "detail": "9754608 verifies the shared harness filter in all four Windows views with controlled mixed input. A native desktop diagonal drag reaches 1100×760 at 96 DPI with the genuine result visible. Focused Tab and Enter pass. Packet-label overlap, full keyboard reach, owned settings, live hand-over, lost human approval acknowledgement, the human repeat and final score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1676,6 +1676,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Verified diagonal Windows resizing and focused keyboard navigation",
+      "detail": "A desktop top-left drag resized the current App from 1440×900 to 1100×760 at 96 DPI, retaining the genuine Event 140 result and exact words. Tab moved Inspector focus and Enter opened the words. The tool did not deliver a number-row key for Ctrl+3. All three isolated replay windows closed cleanly."
+    },
     {
       "date": "2026-12-02",
       "title": "Reconciled the full Windows App test run and targeted reruns",

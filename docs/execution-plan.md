@@ -11,7 +11,8 @@ and scoping the Inspector warning assertion. Windows measured the current replay
 DIP by default. The earlier normal minimum measured 1100×791 because of Windows caption
 tracking. `2063751` reaches the 1100×760 standard client at both 96 and 168 DPI. The
 Inspector-open render passed at 96 DPI. The normal App's native title drag, caption Maximize
-and Restore, and top-edge resize passed. Diagonal corner drag remains unverified. `938d07b`
+and Restore, and top-edge resize passed. The current App `9754608` also reached the exact
+1100×760 minimum via a desktop top-left diagonal drag at 96 DPI. `938d07b`
 fixes neighboring Timeline marker selection and hover. At 1100×760 the passing result,
 Inspector and clock carry across Workspace, Timeline and Memory. Six native captures and
 33 focused checks passed. The delivery filter remains local to Timeline.
@@ -43,7 +44,9 @@ pass all 42 checks on the same App binary. The controlled hand-over fixture pass
 `2843a3a` opened the visible review and graph. The full Windows App run ended with
 611 passed and 12 failed. Each failed case passed in the subsequent targeted reruns.
 H15 remains accepted at 8/8. D9 live hand-over authority, owned selected-session settings,
-lost human approval acknowledgement, diagonal corner drag, the user repeat and score remain open.
+lost human approval acknowledgement, full keyboard reach, the user repeat and score remain open.
+Desktop Tab and Enter verified two Inspector keyboard actions. The desktop shortcut attempt
+did not deliver a number-row key to the App.
 Windows qualification preflight found that the current session cannot create its required
 symbolic links. The latest [hosted macOS job](https://github.com/joslat/Constellate/actions/runs/46313521736/job/141505073223)
 did not reach a runner. GitHub reported an account payment or spending-limit condition.

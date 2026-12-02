@@ -56,8 +56,10 @@ and truthful observations.
   Acceptance requires 85/100, each category at least 3/4 and all hard gates. Two fix rounds
   maximum. The normal Windows client now reaches 1100×760 at both 96 and 168 DPI.
   The native Inspector-open render, title drag, caption Maximize/Restore and top-edge
-  resize passed. A successful diagonal corner drag remains unobserved.
-  See the [Windows sizing verification](reviews/2026-12-02-d9-takeover-evidence.md#product-windows-minimum-and-mixed-dpi-verification).
+  resize passed. The current native desktop replay also passed a top-left diagonal drag to
+  1100×760 at 96 DPI with the Inspector open. Desktop Tab and Enter verified the focused
+  evidence route. The number-row shortcuts still need a matching key event in native input.
+  See the [desktop resize and keyboard evidence](reviews/2026-12-02-d9-takeover-evidence.md#desktop-diagonal-resize-and-focused-keyboard-input).
 - `C21HistoricalView` is a private read-only renderer for historical controlled-Copilot-donor /
   actual-Claude-recipient evidence. Source/build reviews pass. The window closed before its
   recorded note was inspected: original owner 28152 / exec 31710 exited 1,

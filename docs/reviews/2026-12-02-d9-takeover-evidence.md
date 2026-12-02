@@ -53,7 +53,7 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 
 | Row | Evidence and disposition |
 | --- | --- |
-| S01 | `2063751` reaches the standard 1100×760 Windows client minimum, with the Inspector open and selection retained. Native track limits passed at 96 and 168 DPI, including a display round trip, maximize and restore. The ordinary app passed title drag, caption controls and top-edge resizing. Diagonal corner drag remains unverified. |
+| S01 | `2063751` reaches the standard 1100×760 Windows client minimum, with the Inspector open and selection retained. Native track limits passed at 96 and 168 DPI, including a display round trip, maximize and restore. Desktop input on `9754608` dragged the top-left corner diagonally to the exact client minimum at 96 DPI. The prior caption, top-edge and unsuccessful bottom-right observations are retained. |
 | S02 | N08 and historical H15 S05 show the assumption, proposal, human gate and exact-Send promise. The current native outage and reconnect probes show a populated draft during an eligible, borrowed connection. Human editing and submission in the current owned workspace remain unobserved. |
 | S03 | N07 and F06 show the old rule and stale holders. H15 separately records the unchanged exporter. The evidence supports the observed deliveries and comparison. |
 | S04 | F02/F04 and current M02 show the 24-row result and exact words. H15 S10-full shows the entire path. The current 1100×760 replay retains the six linked identities and renders the exact sentence in each view. |
@@ -64,7 +64,7 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S09 | N16 shows the unavailable destination explanation. Current C21 read-only Windows captures show the exact historical note at request, context and native receipt confirmation. A current live eligible destination and the actual human Start action remain unverified. |
 | S10 | `c4a59d6` displays Model, Context, Effort and Mode in a read-only block. Controlled recorder verification and a labelled native preview passed. Retained j11 frames substantiate model, startup mode and capacity. Their older canonical receipts lack those values. Actual owned native capture on the new source and broader harness coverage remain open. |
 | S11 | F02/F04/F06 show history and keyboard transfer. H15 S05/S06 preserve actual human approval. The controlled native composer kept a draft read-only through an outage and restored editing after the feed recovered. Current human editing and submission remain unobserved. |
-| S12 | F01/F02 and N02 show the typography, glyphs and visible focus. The clipped earlier-instruction caption in N02 was fixed. The current native 1100×760 Essential render has a 360-DIP Inspector and the visible earlier-instruction action fits. Narrow Full-detail contrast and full keyboard reach remain open. |
+| S12 | F01/F02 and N02 show the typography, glyphs and visible focus. The clipped earlier-instruction caption in N02 was fixed. The native 1100×760 Essential render has a 360-DIP Inspector and the visible earlier-instruction action fits. Desktop Tab moved Inspector focus and Enter opened the exact recorded sentence at the minimum. Narrow Full-detail contrast, the number-row shortcuts and full keyboard reach remain open. |
 | S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees with immutable checkout identity. The narrow j11 sequence keeps the selection and clock across Workspace, Timeline and Memory. Timeline's local filter reduces deliveries from four to two. Neighboring marks use their nearest centers. The shared harness filter passed across all four native views with controlled mixed input. Owned workflow phase coverage and packet-label overlap remain open. |
 | S14 | G02/N15/F01 show unknowns. The native ledger-loss probes show retained passing evidence, disabled Send, a visible draft and automatic recovery. The current native Essential view shows a controlled check's unconfirmed outcome and opens its measured facts without a second post. A lost human approval acknowledgement remains open. |
 
@@ -376,7 +376,7 @@ input moved its title bar by 250×70 pixels. The caption Maximize and Restore co
 Dragging the visible top edge reduced the captured window height from 901 to 761 pixels.
 Two bottom-right corner drags and one left-edge attempt did not resize it. Native hit-test
 messages returned caption and corner targets, and the geometry probe separately confirmed
-both minimum axes. A successful diagonal pointer drag remains unobserved. The app exited 0
+both minimum axes. This earlier run did not observe a successful diagonal movement. The app exited 0
 via normal close. This interaction was an engineering check and carries no user-task score.
 
 ```powershell
@@ -724,3 +724,46 @@ used the local pinned Relate binary where required and incurred no model cost.
 
 The original whole-App XML/status, targeted XML, exact App and Relate digests and the
 case-name reconciliation are retained under `.relate/d9-legacy-tests`.
+
+### Desktop diagonal resize and focused keyboard input
+
+The current App `9754608` ran in an isolated native Windows replay window with the unchanged
+genuine 140-event j11 export. One desktop pointer drag took the top-left corner inward in both
+axes. The App's client measurement changed from 1440×900 to exactly 1100×760 DIP while
+restored at scale 1, equivalent to 96 DPI. The top-left position moved from (1832, 242) to
+(2172, 382) physical pixels and the opposite edges stayed fixed. The desktop capture frames
+were 1442×901 and 1102×761, respectively. The passing check was selected before the drag.
+The resized window stayed at event 140 with the selected 24-row result and exact human
+sentence visible. Desktop rail clicks through Timeline, Memory and Workspace kept that
+selection and clock. Both independent reviewers accepted the bounded resize evidence.
+The earlier bottom-right attempts remain in the record. This run covers top-left input
+at scale 1. The previous mixed-DPI tracking measurements stand on their own.
+
+The separate native keyboard probes used the same App and history at the minimum size.
+Tab moved visible focus from the exact-sentence link to the file link. Enter on the focused
+sentence link opened the exact recorded words on the same read-only clock fence. The desktop
+tool's requested Ctrl+3 arrived at the focused App as Ctrl+V. The keypad probe delivered
+NumPad3 with Ctrl and stayed on Workspace. The App
+currently binds the number-row keys. The prior routed checks cover that code path. Desktop
+number-row shortcuts and the full keyboard usability task remain open.
+
+All three owned windows closed normally and exited 0. The logs report replay, disconnected
+state and disabled composition. The App SHA256 is
+`356D1709C1CCCD1E4A304450E78E0B3F260C243BE32FEF904F079656B5FC73C5` and the
+unaltered j11 SHA256 is
+`9B89DE1C518851F90C712F21FC65A89A9C066490CBF5FD4E199F73D712099820`.
+The private observers record client geometry and focused key metadata. The desktop captures
+show the particular inputs and visible state. No live workspace, model turn, human approval
+or human walkthrough ran in these probes.
+
+| Private log under `.relate/d9-diagonal` | SHA256 |
+| --- | --- |
+| `interactive-1.jsonl` | `86E711CEC9F4B52E8D4B83F3A83948B102A700A75228F30D7384B5090D0998FF` |
+| `keys/observed.jsonl` | `55D673658EBBF27D067C73643738E8CE748530B86756C1C838A812185AEA490E` |
+| `keys/enum-events.jsonl` | `3E17C56F3C496D2E1A85F3DF1706F4E5390D2B9D77FB6EC9964B6B8B594F4892` |
+
+```powershell
+& $resizeProbe $j11Export
+$env:CONSTELLATE_UI_DIAGNOSTICS = 'minimum'
+& $keyboardProbe $j11Export $keyboardLog
+```

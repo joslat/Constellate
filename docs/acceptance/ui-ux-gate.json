@@ -54,7 +54,7 @@
       "title": "All applicable specification matrix rows inspected; differences or exclusions explicitly reviewed",
       "status": "not_assessed",
       "evidence": ["reviews/2026-12-02-d9-takeover-evidence.md"],
-      "note": "Independent evidence covers Windows minimum geometry, narrow selection and clock continuity, adjacent Timeline marker selection, historical C21, grouped child/worktrees, ledger recovery, the unconfirmed baseline check, a labelled Claude settings preview, and shared harness filtering with controlled mixed inputs. Owned workflow phase coverage, packet-label overlap, diagonal corner drag, actual owned native settings, human composer behavior including a lost approval acknowledgement, and live hand-over remain open."
+      "note": "Independent evidence covers Windows minimum geometry including one desktop top-left diagonal drag at 96 DPI, narrow selection and clock continuity, two focused desktop keyboard actions, adjacent Timeline markers, historical C21, grouped child/worktrees, ledger recovery, the unconfirmed baseline check, a labelled Claude settings preview, and shared harness filtering with controlled mixed inputs. Owned workflow phase coverage, packet-label overlap, full keyboard reach, actual owned native settings, human composer behavior including a lost approval acknowledgement, and live hand-over remain open."
     },
     {
       "id": "audit",
@@ -326,7 +326,7 @@
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
       "sourceRevision": "9754608da49b118a7285d2dbe79b9ea666f444aa",
       "engineeringReview": "Both independent reviews accepted the shared filter source and evidence. The connected draft test passed. The 623-case Windows App run recorded 611 passes and 12 failures. Every failed case passed in a targeted rerun after test-only fixture repairs on the same App binary.",
-      "nativeEvidence": "Controlled Windows input verifies the scope bar and shared filter across four views at 1100x760. The selected 24-row result and exact words stay visible while scoped work shows the 23-row result. Six genuine j11 view captures match the prior images. The diagonal pointer test and human assessment remain open.",
+      "nativeEvidence": "Controlled Windows input verifies the scope bar and shared filter across four views at 1100x760. Six genuine j11 view captures match the prior images. A separate desktop diagonal resize reached 1100x760 at 96 DPI with the 24-row result selected. Native Tab and Enter verified bounded Inspector focus and activation. Number-row shortcuts and human assessment remain open.",
       "next": "The takeover fixes passed their new regressions and independent engineering reviews. Complete native verification, disposition the reproduced baseline failures, and run the actual human repeat. D9 category ratings remain open.",
       "scopeAmendments": [
         {
