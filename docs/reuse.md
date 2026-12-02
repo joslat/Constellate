@@ -199,3 +199,19 @@ the license in its manifest inventory. The tagged source has no `NOTICE` or
 `THIRDPARTY-NOTICES.md` at its root. The binary dependency notices introduced by later
 [Relate releases](https://github.com/relatedb/relate/releases) do not establish notices
 for this earlier pin. That review stays open.
+
+## 3 December embedded font notices
+
+The builder exposes the existing JetBrains Mono 2.304 OFL notice as a kit file.
+The earlier Windows qualification build contained the tracked regular font and its
+existing OFL text byte-for-byte in the App assembly.
+
+The bundled `Avalonia.Fonts.Inter` 12.1.6 assembly includes an Inter 3.019 regular
+face matching the [exact Avalonia source](https://github.com/AvaloniaUI/Avalonia/blob/cf8e564674700348947e93ab19105f27afe859a9/src/Avalonia.Fonts.Inter/Assets/Inter-Regular.ttf),
+Git blob `8d4eebf20665d5ae746c622a2bd42274b54d2bf1`. Its embedded font metadata
+reports OFL 1.1. The builder pins that Avalonia assembly and preserves the
+[Inter v3.19 license](https://github.com/rsms/inter/blob/v3.19/LICENSE.txt), Git blob
+`ff80f8c615684e796c37ab5ff82a9b31d7390d6e`, SHA256
+`4D7D9C95E7D7F2F0EBF76D5E0B344826B74E903A34028EE18AB54BB639E45906`.
+The notice inventory records both typefaces separately from the Avalonia package declaration.
+It also lists the Lato OFL file already present in the published QuestPDF assets.

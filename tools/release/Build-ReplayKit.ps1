@@ -11,9 +11,25 @@ $releaseFile = Join-Path $checkout 'tools/relate/releases.json'
 $releases = Get-Content -LiteralPath $releaseFile -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
 if ($releases.version -cne '1.0.1') { throw 'This qualification builder requires the reviewed Relate1.0.1 pin.' }
 if (-not $releases.platforms.ContainsKey($RuntimeIdentifier) -or $RuntimeIdentifier -cne $nativeRid) { throw 'Choose a pinned RID matching the native OS/architecture. Cross-publish/emulation is not qualified by this tool.' }
-$relateLicense = Get-ReplayKitFile $checkout 'tools/release/notices/relate-1.0.1/LICENSE'
-$relateLicenseHash = 'AC87D12E27D69F09130A7B4178E48E995AB131E4B476AA188E58FFAC7ED7FAB3'
-if ((Get-FileHash -LiteralPath $relateLicense).Hash -cne $relateLicenseHash) { throw 'The tagged Relate 1.0.1 license did not match its pin.' }
+$noticePins = [ordered]@{
+    'Relate 1.0.1' = @{
+        Source='tools/release/notices/relate-1.0.1/LICENSE'; Path='notices/Relate/1.0.1/LICENSE'
+        Sha256='AC87D12E27D69F09130A7B4178E48E995AB131E4B476AA188E58FFAC7ED7FAB3'
+    }
+    'Inter 3.019' = @{
+        Source='tools/release/notices/inter-3.019/LICENSE.txt'; Path='notices/Inter/3.019/LICENSE.txt'
+        Sha256='4D7D9C95E7D7F2F0EBF76D5E0B344826B74E903A34028EE18AB54BB639E45906'
+    }
+    'JetBrains Mono 2.304' = @{
+        Source='src/Constellate.App/Assets/Fonts/OFL.txt'; Path='notices/JetBrains.Mono/2.304/OFL.txt'
+        Sha256='60D55F23C6CE05A81099A762CB67CA2C9B6EA251C7912720998B4C89EBFD4FAA'
+    }
+}
+foreach ($name in $noticePins.Keys) {
+    $pin = $noticePins[$name]
+    $pin.Source = Get-ReplayKitFile $checkout $pin.Source
+    if ((Get-FileHash -LiteralPath $pin.Source).Hash -cne $pin.Sha256) { throw "The $name license did not match its pin." }
+}
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $checkout ('.relate/replay-kits/' + [Guid]::NewGuid().ToString('N')) }
 $target = Assert-ReplayKitRealPath ([IO.Path]::GetFullPath($OutputDirectory))
 $ownedRoot = Join-Path $checkout '.relate'
@@ -48,6 +64,15 @@ function Source-Identity {
     $paths = @(Ordinal-Paths (((Git-Text @('diff','--name-only','-z','HEAD')) + (Git-Text @('ls-files','-z','--others','--exclude-standard'))).Split([char]0, [StringSplitOptions]::RemoveEmptyEntries)))
     $facts = @($paths | ForEach-Object { $file=Get-ReplayKitFile $checkout $_; [pscustomobject]@{Path=$_; Sha256=(Get-FileHash -LiteralPath $file).Hash} })
     return [ordered]@{Revision=$head; StatusSha256=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($status))); DirtyPaths=$facts}
+}
+function Copy-PinnedNotice([string]$Stage, [hashtable]$Pin) {
+    $file = Assert-ReplayKitRealPath (Join-Path $Stage $Pin.Path)
+    if (-not (Test-ReplayKitInside $file $Stage)) { throw 'The notice destination is outside kit staging.' }
+    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file))
+    [void](Assert-ReplayKitRealPath $file)
+    [IO.File]::Copy($Pin.Source, $file, $false)
+    if ((Get-FileHash -LiteralPath $file).Hash -cne $Pin.Sha256) { throw "The copied license at $($Pin.Path) differs from its pin." }
+    return [pscustomobject]@{Path=$Pin.Path; Bytes=[IO.FileInfo]::new($file).Length; Sha256=$Pin.Sha256}
 }
 $sourceIdentity = Source-Identity
 $revision = $sourceIdentity.Revision
@@ -132,21 +157,39 @@ try {
     [void][IO.Directory]::CreateDirectory($notices)
     Copy-Item -LiteralPath (Join-Path $checkout 'LICENSE') -Destination (Join-Path $notices 'Constellate.LICENSE')
     Copy-Item -LiteralPath (Join-Path $checkout 'docs/reuse.md') -Destination (Join-Path $notices 'REUSE.md')
-    $relateNoticePath = 'notices/Relate/1.0.1/LICENSE'
-    $relateNoticeFile = Join-Path $stage $relateNoticePath
-    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($relateNoticeFile))
-    [void](Assert-ReplayKitRealPath $relateNoticeFile)
-    [IO.File]::Copy($relateLicense, $relateNoticeFile, $false)
-    if ((Get-FileHash -LiteralPath $relateNoticeFile).Hash -cne $relateLicenseHash) { throw 'Copied Relate license differs from the tagged source.' }
     $relateNotice = [pscustomobject]@{
         Id='Relate'; Version=$releases.version; LicenseDeclaration='Apache-2.0'
         LicenseSource='https://github.com/relatedb/relate/blob/v1.0.1/LICENSE'
         BinaryPath='relate/'+$release.asset; BinarySha256=$release.sha256.ToUpperInvariant()
-        PreservedNoticeFiles=@([pscustomobject]@{Path=$relateNoticePath; Bytes=[IO.FileInfo]::new($relateNoticeFile).Length; Sha256=$relateLicenseHash})
+        PreservedNoticeFiles=@(Copy-PinnedNotice $stage $noticePins['Relate 1.0.1'])
         NoticeReview='Root license preserved. Per-target third-party notices remain unresolved.'
     }
     $dependencyFile = Get-ReplayKitFile $stage 'app/Constellate.App.deps.json'
     $deps = Get-Content -LiteralPath $dependencyFile -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+    $interAssembly = 'app/Avalonia.Fonts.Inter.dll'
+    $interAssemblyHash = 'A78D1D0E81539DAE7A8BC73ADB6935A84AB3C351EC654A7ECE63261B9C05AC5F'
+    if (-not $deps.libraries.ContainsKey('Avalonia.Fonts.Inter/12.1.6') -or
+        (Get-FileHash -LiteralPath (Get-ReplayKitFile $stage $interAssembly)).Hash -cne $interAssemblyHash) {
+        throw 'The published Inter assembly does not match the reviewed font notice.'
+    }
+    $jetBrainsFont = 'src/Constellate.App/Assets/Fonts/JetBrainsMono-Regular.ttf'
+    $jetBrainsHash = 'A0BF60EF0F83C5ED4D7A75D45838548B1F6873372DFAC88F71804491898D138F'
+    if ((Get-FileHash -LiteralPath (Get-ReplayKitFile $checkout $jetBrainsFont)).Hash -cne $jetBrainsHash) {
+        throw 'The source JetBrains Mono font does not match the reviewed font notice.'
+    }
+    $fontNotices = @(
+        [pscustomobject]@{
+            Id='Inter'; Version='3.019'; IntroducedBy='Avalonia.Fonts.Inter/12.1.6'; LicenseDeclaration='OFL-1.1'
+            LicenseSource='https://github.com/rsms/inter/blob/v3.19/LICENSE.txt'
+            EmbeddedIn=$interAssembly; AssemblySha256=$interAssemblyHash
+            PreservedNoticeFiles=@(Copy-PinnedNotice $stage $noticePins['Inter 3.019'])
+        }
+        [pscustomobject]@{
+            Id='JetBrains.Mono'; Version='2.304'; LicenseDeclaration='OFL-1.1'
+            DeclaredResourceAssembly='app/Constellate.App.dll'; SourceAsset=$jetBrainsFont; SourceAssetSha256=$jetBrainsHash
+            PreservedNoticeFiles=@(Copy-PinnedNotice $stage $noticePins['JetBrains Mono 2.304'])
+        }
+    )
     $assetsPath = Join-Path $checkout 'src/Constellate.App/obj/project.assets.json'
     $assets = Get-Content -LiteralPath $assetsPath -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
     $dependencyInventory = @()
@@ -191,7 +234,19 @@ try {
         $dependencyInventory += [pscustomobject]@{Id=$id; Version=$version; Kind=$library.type; PackageLicenseType=$licenseType; PackageLicense=$licenseValue; PreservedNoticeFiles=$copied; NoticeReview='Unresolved: package metadata is not a complete native/bundled-component redistribution review.'}
     }
     $cliNotices = @(Copy-ReplayKitCliNotice $checkout $stage $deps $assets $RuntimeIdentifier)
-    $noticeInventory = [ordered]@{ReleaseReady=$false; SourceLicense='notices/Constellate.LICENSE applies to Constellate source only.'; Dependencies=$dependencyInventory; BundledComponents=@($relateNotice) + $cliNotices; PublishedNoticeFiles=@(Get-ReplayKitInventory $app | Where-Object Path -match '(?i)licen[cs]e|notice|copying|copyright'); Unresolved=@('Relate per-target third-party notices and other bundled native dependencies require review before redistribution.','Copilot CLI terms are separate from the SDK package MIT metadata; see REUSE.md.','QuestPDF/native components and bundled fonts require their actual applicable notices.','Qualification output is not a frozen release package or legal redistribution approval.')}
+    $noticeInventory = [ordered]@{
+        ReleaseReady=$false
+        SourceLicense='notices/Constellate.LICENSE applies to Constellate source only.'
+        Dependencies=$dependencyInventory
+        BundledComponents=@($relateNotice) + $fontNotices + $cliNotices
+        PublishedNoticeFiles=@(Get-ReplayKitInventory $app | Where-Object Path -match '(?i)licen[cs]e|notice|copying|copyright|(?:^|/)OFL(?:\.(?:txt|md))?$')
+        Unresolved=@(
+            'Relate per-target third-party notices and other bundled native dependencies require review before redistribution.'
+            'Copilot CLI terms are separate from the SDK package MIT metadata. See REUSE.md.'
+            'QuestPDF native components and their bundled assets require separate review.'
+            'Frozen release qualification and redistribution review are pending.'
+        )
+    }
     [IO.File]::WriteAllText((Join-Path $stage 'dependency-notices.json'), ($noticeInventory|ConvertTo-Json -Depth 12), $utf8)
     $suffix = if ($RuntimeIdentifier.StartsWith('win-')) { '.exe' } else { '' }
     $run = @"
