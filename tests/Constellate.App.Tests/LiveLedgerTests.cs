@@ -82,6 +82,68 @@ public sealed class LiveLedgerTests
     }
 
     [AvaloniaFact]
+    public async Task UnsentDraftKeepsAutomaticallyOpenedComposerVisibleWhileFeedIsUnavailable()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var manifest = Path.Combine(AppContext.BaseDirectory, "Story", "recordings", "first-live-claude", "manifest.json");
+        var package = await RecordedReplayPackage.LoadAsync(manifest, ct);
+        var records = package.Records.TakeWhile(record => record.Event.Kind is not (SceneKind.TurnEnded or SceneKind.InputAnswered)).ToArray();
+        await using var probe = new ReadProbe(records);
+        await using var live = await LiveLedgerSession.ConnectAsync(probe, new ComposerService(probe, package.Workspace),
+            package.Workspace, action => Dispatcher.UIThread.Post(action), ct: ct);
+        var controller = live.Controller;
+        var proposal = Assert.Single(controller.Scene.PendingProposals);
+        controller.Select(proposal.Id, InspectorTab.Conversation);
+        var window = App.CreateConnectedWindow(live);
+        window.Show();
+        Settle();
+        try
+        {
+            var input = Find<TextBox>(window, "ComposerInput");
+            var send = Find<Button>(window, "SendButton");
+            var status = Find<TextBlock>(window, "ComposerState");
+            Assert.True(input.IsEffectivelyVisible);
+            Assert.True(input.IsEnabled);
+            Assert.False(send.IsEnabled);
+
+            probe.Items = [];
+            Assert.False(await live.RefreshAsync(ct));
+            Settle();
+            Assert.False(input.IsEffectivelyVisible);
+
+            probe.Items = records;
+            Assert.True(await live.RefreshAsync(ct));
+            Settle();
+            var scene = controller.Scene;
+            const string draft = "  Preserve each row with its checkpoint.\nKeep these exact words.  ";
+            input.Text = draft;
+            Settle();
+            Assert.True(send.IsEnabled);
+
+            probe.Items = [];
+            Assert.False(await live.RefreshAsync(ct));
+            Settle();
+            Assert.Same(scene, controller.Scene);
+            Assert.Equal(proposal.Id, controller.Selection);
+            Assert.True(input.IsEffectivelyVisible);
+            Assert.True(input.IsReadOnly);
+            Assert.False(input.IsEnabled);
+            Assert.False(send.IsEnabled);
+            Assert.Equal(draft, input.Text);
+            Assert.Equal("Ledger connection unavailable. Your draft is kept.", status.Text);
+
+            probe.Items = records;
+            Assert.True(await live.RefreshAsync(ct));
+            Settle();
+            Assert.True(input.IsEnabled);
+            Assert.True(send.IsEnabled);
+            Assert.Equal(draft, input.Text);
+            Assert.Equal(0, probe.Writes);
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+    }
+
+    [AvaloniaFact]
     public async Task CompetingApprovalKeepsDraftAndShowsOnlyCanonicalWinner()
     {
         await using var fixture = await ConnectedFixture.OpenAsync();

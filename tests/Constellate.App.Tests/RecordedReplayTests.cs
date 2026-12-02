@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Constellate.Contracts;
@@ -202,9 +203,16 @@ public sealed class RecordedReplayTests
             Capture(window, "impact");
             controller.ShowMoment(StoryMoment.Passing); var passed = Assert.Single(controller.Scene.Checks.Values, c => c.Passed);
             controller.Select(passed.Id); Settle(); Assert.Equal(6, controller.Scene.Trace(passed.Id).Count); Capture(window, "passing");
-            Assert.Contains(window.GetLogicalDescendants().OfType<TextBlock>(), t => t.Text?.Contains("Declared recording context:", StringComparison.Ordinal) is true);
-            Find<Expander>(window, "RecordedSourceContext").IsExpanded = true; Settle();
-            Assert.Contains(window.GetLogicalDescendants().OfType<TextBlock>(), t => t.Text?.Contains("approved the exact proposed correction by reference", StringComparison.Ordinal) is true);
+            var source = Find<TextBlock>(window, "SourceContext");
+            Assert.True(source.IsEffectivelyVisible);
+            Assert.Contains("The package declares its source and limits.", source.Text, StringComparison.Ordinal);
+            Find<Button>(window, "FullDetail").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Contains("Declared recording context:", source.Text, StringComparison.Ordinal);
+            var limits = Find<Expander>(window, "RecordedSourceContext");
+            Assert.True(limits.IsEffectivelyVisible);
+            limits.IsExpanded = true; Settle();
+            Assert.Contains(limits.GetLogicalDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible &&
+                t.Text?.Contains("approved the exact proposed correction by reference", StringComparison.Ordinal) is true);
             controller.Seek(101); Assert.Empty(controller.Scene.Words); Assert.False(controller.CanCompose);
             Assert.Equal(22, controller.Document.Records.Count); Assert.Equal(2, controller.Document.At(132).Checks.Count);
         }

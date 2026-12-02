@@ -39,10 +39,11 @@ public sealed partial class MainWindow
         _connections.Content = _showConnections ? "Hide recorded connections" : "Show recorded connections";
         _footer.IsVisible = workspace && !story;
         _stage.RowDefinitions[2].Height = _footer.IsVisible ? GridLength.Auto : new GridLength(0);
-        var inspect = !story || _storyInspecting || _showAllowance || ConnectedFileReview || _input?.IsEnabled == true;
+        var readOnly = _controller.IsReplay || (_workspace?.CheckpointHistoryOnly == true && !ConnectedFileReview);
+        var retainedDraft = !readOnly && !_controller.FeedAvailable && !string.IsNullOrEmpty(_input?.Text);
+        var inspect = !story || _storyInspecting || _showAllowance || ConnectedFileReview || _input?.IsEnabled == true || retainedDraft;
         _detailsRoot.IsVisible = inspect;
         if (_frameBody is not null && _inspectorPanel is not null) { _frameBody.ColumnDefinitions[2].Width = new GridLength(inspect ? 360 : 0); _inspectorPanel.IsVisible = inspect; }
-        var readOnly = _controller.IsReplay || (_workspace?.CheckpointHistoryOnly == true && !ConnectedFileReview);
         if (_input is not null) _input.IsVisible = !readOnly;
         if (_send is not null) _send.IsVisible = !readOnly;
         if (_dictation is not null) _dictation.IsVisible = !readOnly;
