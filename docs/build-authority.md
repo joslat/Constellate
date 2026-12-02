@@ -119,6 +119,6 @@ Actual human composer approval remains the user's action. No model or agent appr
 The user directed work on `C:/git/Constellate`, with `I:/git/Constellate` available as a
 read-only reference. The user approved computer use and useful real runs or evaluations up
 to US$5 per attempt, asked for autonomous development, and then explicitly asked to continue
-UI/UX improvement. The current App work is limited to the observed narrow-window readability
-and recorded-attribution defects in the open D9 round. Keep the original captures, human-only
+UI/UX improvement. The open D9 round covers the observed narrow-window readability,
+recorded-attribution and ledger-loss draft visibility defects. Keep the original captures, human-only
 composer approval, actual five-task repeat, acceptance rubric and fixed dates.

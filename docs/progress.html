@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "68d110e90dfb526409e80336a0656b67b295d44a5ed4015de1ed52a80da8082e",
-  "updatedAt": "2026-12-02T19:46:30.2025483+00:00",
+  "sourceFingerprint": "a7fa555bf2ca73d644ced966455cf99f2c2e5eaaad6b05a9d1763e0152558005",
+  "updatedAt": "2026-12-02T19:59:07.1726940+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The Release build and keyless replay pass. The saved j11 history opens in a read-only viewer. Reviewed D9 readability and recording-attribution fixes are on local main. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The Release build and keyless replay pass. The saved j11 history opens in a read-only viewer. Reviewed D9 fixes cover narrow readability, recorded attribution and unsent drafts during ledger loss. H15 stays 8/8 and overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1101,7 +1101,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "Current 3cbc228 captures cover 140-event j11, historical C21, linked child and worktree views, and a controlled Relate disconnect. Focused App verification passes 39/39. Standard minimum is 1100×791 from Windows caption tracking; the exact-size prototype is private. Required settings, live hand-over, unconfirmed actions, human repeat and final score remain open.",
+          "detail": "e84c4d1 keeps an unsent draft visible and read-only during a verified native Relate disconnect. Both reviewers accepted 67 distinct affected passes and the paired native evidence. The 1100×760 prototype is private. Required settings, live hand-over, unconfirmed actions, human repeat and final score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1795,6 +1795,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Kept an unsent draft visible when the ledger disconnects",
+      "detail": "Reviewed e84c4d1 preserves the exact draft in the open pane and disables Send. The original failed visibility checks and paired native renders are retained. Windows Release build has zero warnings and errors, 67 distinct affected checks pass, and the refreshed read-only viewer verifies all 140 observations. The scratch store has zero composer-word records."
+    },
     {
       "date": "2026-12-02",
       "title": "Diagnosed the Windows minimum window height",
@@ -6592,7 +6597,7 @@
         "id": "usability",
         "title": "Assess the frozen UI and repeat five user tasks",
         "status": "active",
-        "detail": "39/39 focused App tests pass. Native disconnect preserves the selected result. Standard 1100×791 minimum is a caption tracking difference; a private 96-DPI prototype reaches 1100×760. The read-only viewer and five task prompts are ready. D9 remains unscored."
+        "detail": "67 distinct App checks pass. Native disconnect preserves the selected result and keeps the exact draft visible without enabling Send. The exact minimum prototype is private. The updated viewer and five task prompts are ready. D9 remains unscored."
       },
       {
         "id": "consolidation",
@@ -7461,7 +7466,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "3cbc228a704cf62397d560b45c5dc144efad93e6",
+  "assessmentSourceRevision": "e84c4d110577dd6a66281f0db31c968ef8864429",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -7505,7 +7510,7 @@
       "title": "All applicable specification matrix rows inspected; differences or exclusions explicitly reviewed",
       "status": "not_assessed",
       "evidence": ["reviews/2026-12-02-d9-takeover-evidence.md"],
-      "note": "Independent evidence covers historical C21, the child and worktree bands, and controlled ledger loss. The 1100×791 standard minimum is traced to Windows caption tracking; the 1100×760 correction is a private 96-DPI prototype. Standard minimum, live hand-over authority, selected-session settings, active composer and unconfirmed-action behavior remain open."
+      "note": "Independent evidence covers historical C21, the child and worktree bands, and controlled ledger loss with exact draft retention and disabled Send. The 1100×760 window correction remains a private 96-DPI prototype. Native reconnect, human composer behavior, standard minimum, current live hand-over, selected-session settings and unconfirmed actions remain open."
     },
     {
       "id": "audit",
@@ -7893,7 +7898,7 @@
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
-  "assessmentStatus": "Current4e keyboard repair engineering/native-verified; historical child/worktree coverage added with limits. Source frozen for final R2 assessment, actual human repeat and explicit remaining specification dispositions. No aggregate until both complete category ratings; prior failures preserved.",
+  "assessmentStatus": "The current R2 App fixes narrow readability, recorded attribution and composer draft visibility on ledger loss. Both native draft captures and 67 distinct affected tests were reviewed. The actual human repeat and specification dispositions remain open. No aggregate until both reviewers report all category ratings.",
   "candidateSourceRevision": "4eaae421ef82f747e82da9a701cf26e9aa38db00"
 }</script>
 <script>

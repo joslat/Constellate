@@ -2,7 +2,8 @@
 
 Updated 2 December 2026. **Use `C:\git\Constellate`, branch `main`.** At takeover the checkout
 was clean at `828451b` and matched its local `origin/main` reference. The reviewed App includes
-keyboard repair `4eaae42` and the local narrow-width and attribution fixes at `3cbc228`.
+keyboard repair `4eaae42`, narrow-width and attribution fixes at `3cbc228`, and the
+ledger-loss draft visibility repair at `e84c4d1`.
 `I:\git\Constellate` is a read-only reference for missing evidence.
 
 ## User instruction
@@ -44,10 +45,10 @@ and truthful observations.
   Preserve the original failure. A later native read-only probe on `3cbc228` confirmed the
   exact historical note at request, context and confirmation. S09's current live destination
   and human Start evidence remain open. See the [D9 evidence](reviews/2026-12-02-d9-takeover-evidence.md#historical-c21-hand-over-on-the-current-app).
-- A controlled native Relate disconnect kept the passing result and clearly marked the ledger
-  unavailable and the observations retained. Both reviewers accepted this S14 evidence within
-  its scope. An active unconfirmed action remains open. See the
-  [connection-loss record](reviews/2026-12-02-d9-takeover-evidence.md#loss-of-a-connected-ledger-on-the-current-app).
+- Controlled native Relate disconnects verified retained results, disabled Send and the
+  [visible preserved draft](reviews/2026-12-02-d9-takeover-evidence.md#keep-the-unsent-composer-draft-visible-during-ledger-loss)
+  on the repaired App. Both reviews passed. Native reconnect and an active unconfirmed action
+  remain open.
 - Frozen clean qualification, native macOS, final recording, fresh-person acceptance and
   release/submission remain open. The latest full `f1de0db` command failed disk capacity at
   `artifact-failures`, despite 3,657 tests passing / 0 failed / 0 skipped. Additive completion

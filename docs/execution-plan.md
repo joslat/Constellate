@@ -4,7 +4,7 @@
 first and authorized computer use and useful runs or evaluations up to US$5 each. The keyless
 recording replays through native Windows Relate. The saved j11 graph is readable, but live startup
 against its relocated copy fails reconciliation. The genuine history can be inspected using the
-local read-only Replay viewer, now rebuilt against `3cbc228` with the export hash unchanged.
+local read-only Replay viewer, now rebuilt against `e84c4d1` with the export hash unchanged.
 The clipped earlier-instruction action and ambiguous packaged attribution are fixed. The
 focused run rose from 36/39 to 39/39 after correcting the off-viewport Timeline click setup
 and scoping the Inspector warning assertion. Windows measured the current replay at 1440×900
@@ -15,10 +15,11 @@ private prototype reached 1100×760 at 96 DPI and kept the default size. App int
 on verification of caption operations and monitor DPI transitions.
 The current App shows the exact historical C21 note at three clock positions. Current grouped-run
 and worktree native replays display the observed child, both physical checkout bands, and the
-linked Timeline selection. A controlled native Relate disconnect retained the passing result
-and marked the connection unavailable. Both reviewers independently verified the native
-before/after evidence. The [participant legend](acceptance/ui-ux-legend.md) now includes the
-viewer command and all five tasks.
+linked Timeline selection. Controlled native Relate disconnects retained the passing result
+and exposed a hidden draft. The repaired App keeps the exact draft visible read-only with
+Send disabled. Both reviewers accepted the before/after captures. A Windows Release build
+and 67 targeted checks passed. The [participant legend](acceptance/ui-ux-legend.md) links to
+the refreshed viewer and all five tasks.
 H15 remains accepted at 8/8. D9 live hand-over authority, selected-session settings,
 unconfirmed actions, standard minimum sizing, the human repeat and score remain open.
 Windows qualification preflight found that the current session cannot create its required

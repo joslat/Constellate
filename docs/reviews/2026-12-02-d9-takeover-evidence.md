@@ -39,7 +39,7 @@ read-only setup. Current live composer and connected file-review behavior requir
 own applicable evidence.
 
 ```powershell
-& ./.relate/takeover-20261202/viewer-3cbc228/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
+& ./.relate/takeover-20261202/viewer-draft-fix/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
 ```
 
 ## Independent specification dispositions
@@ -63,10 +63,10 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S08 | N15/N16 distinguish unreported Bitdeer allowance from entered reset values. The same-account numerical gauge, age and time window are unobserved. |
 | S09 | N16 shows the unavailable destination explanation. Current C21 read-only Windows captures show the exact historical note at request, context and native receipt confirmation. A current live eligible destination and the actual human Start action remain unverified. |
 | S10 | N18 and current source show a generic unknown. The required readable Model, Context, Effort and Mode rows are absent. Native j11 canonical frame receipts lack those values. Picker and unsupported setting mutations remain outside the current assessment. |
-| S11 | F02/F04/F06 show current history, visible keyboard transfer and disabled composer. H15 S05/S06 preserve the active human approval. Current active draft/delivery and human outcomes remain unobserved. |
+| S11 | F02/F04/F06 show history and keyboard transfer. H15 S05/S06 preserve actual human approval. Current controlled native evidence shows an eligible unsent draft staying visible and becoming read-only on connection loss. Actual current human editing and submission remain unobserved. |
 | S12 | F01/F02 and N02 show the typography, glyphs and visible focus. N02 clips the earlier-instruction caption. Minimum size and contrast coverage remain open. |
 | S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees. The current App keeps the selected root when switching to Timeline and shows both checkout bands across two Workspace positions. The second capture shows the immutable checkout in its Inspector. Full clock/filter co-ordination, packet-label overlap and owned workflow phase coverage remain open. |
-| S14 | G02/N15/F01 show explicit unknowns and no generation claim. The current native fault probe shows ledger loss, retained passing evidence and disabled Send. Current packaged worktree views use recorded attribution. An active unconfirmed action remains unverified on this source. |
+| S14 | G02/N15/F01 show unknowns. Current native probes show ledger loss, retained passing evidence, disabled Send and a visible preserved draft. Packaged worktree views use recorded attribution. An active unconfirmed action remains unverified. |
 
 | Category | Reviewer A | Reviewer B | Disposition |
 | --- | --- | --- | --- |
@@ -279,3 +279,48 @@ settings values. The native model claims documented in earlier harness evidence 
 the Inspector. A scope decision or a separately reviewed implementation still has to address
 the required read-only display. The model picker and unsupported setting mutation are outside
 the currently assessed workflow. No capability or value was inferred from the configured route.
+
+## Keep the unsent composer draft visible during ledger loss
+
+The earlier disconnected passing-result case had no active draft. The new controlled case uses
+the accepted recording through sequence 101, before any human answer. A borrowed connection to
+an isolated replay store opens the pending proposal in Conversation, matching the App's
+automatic selection when a proposal is ready. Only the probe populated the text field.
+The native window was inactive, hit testing was disabled, and no Send was invoked.
+
+After only the probe's Relate process exited, the original App retained the draft text but
+collapsed its automatically opened pane. The fix in `e84c4d1` keeps the pane open while a
+connected view has a retained draft and the ledger is unavailable. The draft is read-only,
+Send is disabled, and history keeps its existing read-only behavior. Both reviewers accepted
+the code and verified the 1440×900 native before/after renders at scale 1.
+
+| Native client | Draft and Send | Render SHA256 |
+| --- | --- | --- |
+| Connected on both App builds | Same unsent draft visible and editable, Send enabled in the controlled UI. | `804e0b7f7c82b73727a8c029f0c7ab4a8ee35162c73cd8e85f6e7f9cfb194203` |
+| Outage on original App | Draft text retained, pane hidden, and Send disabled. | `55b8ed7e8ef6e9c2aa1efaf9bb42755a48689f920ff128a46576e39ce4ea4075` |
+| Outage on repaired App | Same draft visible and read-only, Send disabled, outage and retained evidence explained. | `e029ade55947d515aea08c1aba0a860c83662f75c36d5144c6cfc05d7e68451e` |
+
+The baseline probe exited 1 at the visibility assertion. The fixed probe exited 0 and the
+owned Relate process exited. The pending selection, scene and document stayed the same.
+Read-only queries after shutdown found 15 records at fence 101 and zero composer-word records
+in each scratch store. Both accepted package hashes remained pinned. Native reconnection,
+an unconfirmed Send or retry, and the actual user repeat remain pending.
+
+The new headless regression failed on the original App at draft visibility and passed on
+the repair. It also verifies that an empty automatically opened pane can close, the exact
+multiline draft is preserved, editing returns on controlled recovery, and zero writes are made.
+The Windows Release build of the App and App tests completed with 0 warnings and 0 errors.
+The five affected headless
+suites passed 39/39. An initial broad filter included the store-backed recording suite in a
+Git-contained temporary directory and failed fixture setup. On the correct Git-external
+temporary directory the suite found a stale source-header assertion, reproduced on the original
+App. The corrected test verifies Essential and Full detail, plus the visible source limitation
+in the expanded disclosure. The full recording suite passed 27/27. The three passing runs cover
+67 distinct cases. Original failures and XML results remain under ignored `.relate/d9b` and
+`.relate/d9draft`.
+
+The updated private viewer passed its `verify` command on the same 140-event export. Its App
+module matches the repaired native probe at SHA256
+`af28cf0e75af39c33c626b24c849fcac0527e53fefe906985459ebfcfebf370c`.
+The actual five-task result and whole release qualification remain pending. No model call or
+new human approval occurred.
