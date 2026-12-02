@@ -25,6 +25,7 @@ public sealed class LiveLedgerSession : IAsyncDisposable
     private Task? shutdown;
     private Attempt? attempt;
     private Attempt? fileAcknowledgement;
+    private Attempt? pendingRuleAcknowledgement;
     public ReplayController Controller { get; }
     internal IReadOnlyList<RecordedEvent> CanonicalSnapshot => Array.AsReadOnly(Volatile.Read(ref previous).ToArray());
 
@@ -126,7 +127,16 @@ public sealed class LiveLedgerSession : IAsyncDisposable
             var document = ReplayDocument.Connected(workspace, records, snapshot.Mind);
             lifecycleVersion = snapshot.Mind?.LifecycleVersion;
             Volatile.Write(ref previous, records);
-            Publish(() => Controller.Receive(document));
+            var pending = Volatile.Read(ref pendingRuleAcknowledgement);
+            var saved = pending is null ? null : RecordedRuleApproval(pending, records);
+            Publish(() =>
+            {
+                Controller.Receive(document);
+                if (pending is not null && saved is { } export && Controller.FollowingLive && !Controller.IsSending &&
+                    Controller.View != ReplayView.Presence && Controller.SelectionKind == pending.Target.Kind && Controller.Selection == pending.Target.Id &&
+                    ReferenceEquals(Interlocked.CompareExchange(ref pendingRuleAcknowledgement, null, pending), pending))
+                    Controller.ComposerState(false, RuleSavedMessage(export, previousSend: true));
+            });
             return true;
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { throw; }
@@ -163,6 +173,7 @@ public sealed class LiveLedgerSession : IAsyncDisposable
                 Volatile.Write(ref fileAcknowledgement, null);
             }
             var saving = attempt!;
+            Volatile.Write(ref pendingRuleAcknowledgement, null);
             Publish(() => Controller.ComposerState(true, null));
             try
             {
@@ -183,18 +194,72 @@ public sealed class LiveLedgerSession : IAsyncDisposable
             }
             catch (Exception error)
             {
-                if (error is MindStoreException { Error: MindStoreError.Conflict }) Volatile.Write(ref fileAcknowledgement, null);
+                var conflict = error is MindStoreException { Error: MindStoreError.Conflict };
+                if (conflict) Volatile.Write(ref fileAcknowledgement, null);
                 else RetainFileAcknowledgement(saving);
-                var message = error is MindStoreException { Error: MindStoreError.Conflict }
-                    ? "The rule changed before approval. Review the current rule; your draft is kept."
-                    : "Approval was not confirmed. Your draft is kept; retry uses the same interaction.";
-                try { await RefreshAsync(cancellation.Token).ConfigureAwait(false); }
+                var refreshed = false;
+                try
+                {
+                    refreshed = await RefreshAsync(cancellation.Token).ConfigureAwait(false);
+                    if (refreshed && RecordedRuleApproval(saving, Volatile.Read(ref previous)) is { } export)
+                    {
+                        attempt = null;
+                        var saved = RuleSavedMessage(export);
+                        Publish(() => Controller.ComposerState(false, saved));
+                        return new(true, saved);
+                    }
+                }
                 catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
-                Publish(() => Controller.ComposerState(false, message));
+                var file = saving.Target.Kind == ReplaySelectionKind.FileCandidate;
+                var message = conflict && (refreshed || file)
+                    ? "The rule changed before approval. Review the current rule; your draft is kept."
+                    : file ? "Approval was not confirmed. Your draft is kept; retry uses the same interaction."
+                    : "Approval was not confirmed. Your draft is kept. Check the ledger before retrying.";
+                Publish(() =>
+                {
+                    if (!file && (!conflict || !refreshed) && ReferenceEquals(Volatile.Read(ref attempt), saving))
+                        Volatile.Write(ref pendingRuleAcknowledgement, saving);
+                    Controller.ComposerState(false, message);
+                });
                 return new(false, message);
             }
         }
         finally { sends.Release(); }
+    }
+
+    private static ExportStatus? RecordedRuleApproval(Attempt saving, RecordedEvent[] records)
+    {
+        if (saving.Target.Kind != ReplaySelectionKind.LedgerItem) return null;
+        // Inspect the verified ledger records: a captured sentence can exist before approval commits.
+        for (var index = records.Length - 1; index >= 0; index--)
+        {
+            var record = records[index];
+            if (record.Metadata.Projection != ProjectionDisposition.Applied ||
+                record.Event is not { Kind: SceneKind.InputAnswered, How: Observed.Observed, Session: not null } observed) continue;
+            var payload = observed.Payload;
+            if (!payload.TryGetProperty("Decision", out _) || !payload.TryGetProperty("Candidate", out var candidate) ||
+                candidate.GetProperty("id").GetString() != saving.Target.Id) continue;
+            var interaction = payload.GetProperty("Interaction");
+            if (interaction.GetProperty("id").GetString() == saving.Interaction &&
+                interaction.GetProperty("author").GetString() == "you" &&
+                interaction.GetProperty("text").GetString() == saving.Words &&
+                interaction.GetProperty("at").GetDateTimeOffset() == saving.CapturedAt)
+                return record.Metadata.Export;
+        }
+        return null;
+    }
+
+    private static string RuleSavedMessage(ExportStatus export, bool previousSend = false)
+    {
+        var message = previousSend
+            ? "Your previous Send was confirmed in the ledger. Your current draft was kept."
+            : "Your exact sentence was saved in the ledger.";
+        return export switch
+        {
+            ExportStatus.Pending => message + " The shared file export was pending when checked.",
+            ExportStatus.Conflict => message + " The shared file export reported a conflict.",
+            _ => message
+        };
     }
 
     private void RetainFileAcknowledgement(Attempt saving)

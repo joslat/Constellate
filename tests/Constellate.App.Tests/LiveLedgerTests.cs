@@ -233,6 +233,64 @@ public sealed class LiveLedgerTests
         Assert.Equal(words, Assert.Single(await fixture.Store.ListDecisionsAsync(null, TestContext.Current.CancellationToken)).Head.Text);
     }
 
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CommittedRuleApprovalWithLostReplyRecognizesTheExactLedgerReceipt(bool loseFirstReadback)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var fixture = await ConnectedFixture.OpenAsync();
+        var boundary = new ComposerFault(fixture.Store, loseReplyAfterApproval: true, loseFirstReadback);
+        await using var live = await LiveLedgerSession.ConnectAsync(loseFirstReadback ? boundary : fixture.Store, new ComposerService(boundary, ConnectedFixture.Workspace),
+            ConnectedFixture.Workspace, action => Dispatcher.UIThread.Post(action), ct: ct);
+        live.Start(TimeSpan.FromHours(1)); // Exercise the exact failed and succeeding reads under test control.
+        live.Controller.SetView(ReplayView.Timeline);
+        live.Controller.Select(fixture.Pending.Id, InspectorTab.Conversation);
+        var window = App.CreateConnectedWindow(live); window.Show(); Settle();
+        try
+        {
+            const string words = "  Keep the accepted text\r\n雪 🛰️  ";
+            const string editedDraft = "Text edited while checking the recorded outcome.";
+            var input = Find<TextBox>(window, "ComposerInput");
+            var send = Find<Button>(window, "SendButton");
+            input.Text = words; Settle();
+            Assert.True(input.IsEffectivelyVisible && send.IsEffectivelyVisible && send.IsEnabled);
+            send.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await window.ActionCompletion.WaitAsync(ct);
+            Settle();
+            if (loseFirstReadback)
+            {
+                Assert.StartsWith("Approval was not confirmed", live.Controller.ComposerStatus, StringComparison.Ordinal);
+                Assert.False(live.Controller.FeedAvailable);
+                Assert.Equal(words, input.Text);
+                input.Text = editedDraft;
+                live.Controller.Seek(live.Controller.Scene.Seq);
+                Assert.True(await live.RefreshAsync(ct));
+                Settle();
+                Assert.StartsWith("Approval was not confirmed", live.Controller.ComposerStatus, StringComparison.Ordinal);
+                live.Controller.ReturnToLive();
+                Assert.True(await live.RefreshAsync(ct));
+                Settle();
+            }
+
+            var approved = Assert.Single(live.CanonicalSnapshot, record => record.Event.Kind == SceneKind.InputAnswered &&
+                record.Event.Payload.TryGetProperty("Candidate", out var candidate) && candidate.GetProperty("id").GetString() == fixture.Pending.Id);
+            var capture = Assert.Single(boundary.Captures);
+            Assert.Equal(capture.Payload.GetProperty("Interaction").GetProperty("id").GetString(),
+                approved.Event.Payload.GetProperty("Interaction").GetProperty("id").GetString());
+            Assert.Equal(words, Assert.Single(await fixture.Store.ListDecisionsAsync(null, ct)).Head.Text);
+            Assert.Equal(1, boundary.ApprovalCalls);
+            var expected = loseFirstReadback
+                ? "Your previous Send was confirmed in the ledger. Your current draft was kept."
+                : "Your exact sentence was saved in the ledger.";
+            Assert.StartsWith(expected, live.Controller.ComposerStatus, StringComparison.Ordinal);
+            Assert.Equal(loseFirstReadback ? editedDraft : "", input.Text);
+            Assert.False(send.IsEnabled);
+            Assert.False(live.Controller.CanCompose);
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+    }
+
     [Fact]
     public async Task PagedCanonicalReadsKeepEveryReceiptInSequenceAndHonorPreCancellation()
     {
@@ -459,17 +517,25 @@ public sealed class LiveLedgerTests
         public Task<MindLoadResult> ReconcileMindAsync(MindSnapshot snapshot, MindSourceContext source, CancellationToken ct) => throw new NotSupportedException();
     }
 
-    // Injects one delivery failure between real durable capture and real approval; contains no ledger state.
-    private sealed class ComposerFault(IMindStore store) : IMindStore
+    // Drops either the first approval request or the reply from the real store.
+    private sealed class ComposerFault(IMindStore store, bool loseReplyAfterApproval = false, bool loseFirstReadback = false) : IMindStore
     {
         public List<SceneEvent> Captures { get; } = [];
-        private bool fail = true;
+        public int ApprovalCalls { get; private set; }
+        private int loseRead;
         public Task<RecordedEvent> RecordAsync(SceneEvent observed, EventContext context, CancellationToken ct)
         { Captures.Add(observed); return store.RecordAsync(observed, context, ct); }
-        public Task<Revision> ApproveRevisionAsync(string revisionId, InteractionRef yourWords, CancellationToken ct)
+        public async Task<Revision> ApproveRevisionAsync(string revisionId, InteractionRef yourWords, CancellationToken ct)
         {
-            if (fail) { fail = false; throw new MindStoreException(MindStoreError.StoreUnavailable, "provider-secret"); }
-            return store.ApproveRevisionAsync(revisionId, yourWords, ct);
+            var drops = ++ApprovalCalls == 1;
+            if (drops && !loseReplyAfterApproval) throw new MindStoreException(MindStoreError.StoreUnavailable, "provider-secret");
+            var result = await store.ApproveRevisionAsync(revisionId, yourWords, ct);
+            if (drops)
+            {
+                if (loseFirstReadback) Interlocked.Exchange(ref loseRead, 1);
+                throw new MindStoreException(MindStoreError.StoreUnavailable, "provider-secret");
+            }
+            return result;
         }
         public Task<Packet> ReadDecisionAsync(SessionRef session, string key, CancellationToken ct) => throw new NotSupportedException();
         public Task<Revision> ProposeRevisionAsync(SessionRef by, string key, string text, EvidenceRef[] evidence, CancellationToken ct) => throw new NotSupportedException();
@@ -478,7 +544,12 @@ public sealed class LiveLedgerTests
         public Task<IReadOnlyList<DecisionSummary>> ListDecisionsAsync(string? taskId, CancellationToken ct) => throw new NotSupportedException();
         public Task<Evidence> ReadEvidenceAsync(string checkId, CancellationToken ct) => throw new NotSupportedException();
         public Task<IReadOnlyList<RevisionRecipient>> FindRecipientsAsync(string revisionId, CancellationToken ct) => throw new NotSupportedException();
-        public Task<EventPage> ReadEventsAsync(long afterSeq, int pageSize, CancellationToken ct) => throw new NotSupportedException();
+        public Task<EventPage> ReadEventsAsync(long afterSeq, int pageSize, CancellationToken ct)
+        {
+            if (Interlocked.Exchange(ref loseRead, 0) != 0)
+                throw new MindStoreException(MindStoreError.StoreUnavailable, "provider-secret");
+            return store.ReadEventsAsync(afterSeq, pageSize, ct);
+        }
     }
 
     private sealed class ConnectedFixture(RelateProcess process, RelateMindStore store, MindHost host, Revision initial, Revision pending) : IAsyncDisposable
