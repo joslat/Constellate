@@ -10,7 +10,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "d1e560dfa9affcf1b195e1ecfe580432e5276218",
+  "assessmentSourceRevision": "9754608da49b118a7285d2dbe79b9ea666f444aa",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -54,7 +54,7 @@
       "title": "All applicable specification matrix rows inspected; differences or exclusions explicitly reviewed",
       "status": "not_assessed",
       "evidence": ["reviews/2026-12-02-d9-takeover-evidence.md"],
-      "note": "Independent evidence covers Windows minimum geometry, narrow selection and clock continuity, adjacent Timeline marker selection, historical C21, grouped child/worktrees, ledger loss and recovery, the native unconfirmed baseline check, and a labelled Claude settings preview. Shared harness filtering, diagonal corner drag, actual owned native settings, human composer behavior including a lost approval acknowledgement, and live hand-over remain open."
+      "note": "Independent evidence covers Windows minimum geometry, narrow selection and clock continuity, adjacent Timeline marker selection, historical C21, grouped child/worktrees, ledger recovery, the unconfirmed baseline check, a labelled Claude settings preview, and shared harness filtering with controlled mixed inputs. Owned workflow phase coverage, packet-label overlap, diagonal corner drag, actual owned native settings, human composer behavior including a lost approval acknowledgement, and live hand-over remain open."
     },
     {
       "id": "audit",
@@ -324,11 +324,19 @@
       "record": "reviews/2026-12-01-d9-file-review-context.md",
       "baselineSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
-      "sourceRevision": "d1e560dfa9affcf1b195e1ecfe580432e5276218",
-      "engineeringReview": "The five scoped check-receipt tests pass on the current source and both independent reviews accept the increment. Earlier affected test results retain their individual scopes.",
-      "nativeEvidence": "The current Windows fixture shows the Essential notice and opens Inspector details for the retained 23-row check with one post and an unconfirmed receipt. Earlier native checks cover the keyboard repair, standard minimum, and narrow navigation. The diagonal pointer test and human assessment remain open.",
+      "sourceRevision": "9754608da49b118a7285d2dbe79b9ea666f444aa",
+      "engineeringReview": "Both independent reviews accepted the shared filter source and evidence. The affected run passed 74 of 80 and the connected draft test passed separately. All six broader failures matched the previous App by name, exception type and message.",
+      "nativeEvidence": "Controlled Windows input verifies the scope bar and shared filter across four views at 1100x760. The selected 24-row result and exact words stay visible while scoped work shows the 23-row result. Six genuine j11 view captures match the prior images. The diagonal pointer test and human assessment remain open.",
       "next": "The takeover fixes passed their new regressions and independent engineering reviews. Complete native verification, disposition the reproduced baseline failures, and run the actual human repeat. D9 category ratings remain open.",
       "scopeAmendments": [
+        {
+          "date": "2026-12-02",
+          "trigger": "The four native views needed the fixed scope-bar harness filter specified in S13",
+          "record": "reviews/2026-12-02-d9-takeover-evidence.md",
+          "review": "Both independent reviewers accepted controlled native filtering, six unchanged genuine j11 renders, selection and clock retention, and protected draft and history behavior. Mixed live execution and human usability remain open.",
+          "status": "implementation_verified",
+          "priorSourcePreserved": "d1e560dfa9affcf1b195e1ecfe580432e5276218"
+        },
         {
           "date": "2026-12-02",
           "trigger": "The native controlled baseline retained a check with an unconfirmed receipt while Essential omitted its receipt status",
@@ -466,6 +474,6 @@
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
-  "assessmentStatus": "The current R2 App surfaces unconfirmed check status and links to its receipt details in the Windows native fixture. Earlier UI increments cover the Windows minimum, three-view selection and clock continuity, and adjacent Timeline markers. The five-task human repeat, remaining specification dispositions and category ratings are open.",
-  "candidateSourceRevision": "d1e560dfa9affcf1b195e1ecfe580432e5276218"
+  "assessmentStatus": "The current R2 App shares one harness filter across four views and keeps the selected evidence, clock and composer authority. Both reviewers accepted the controlled native evidence and matching genuine j11 captures. The five-task human repeat, remaining specification dispositions and category ratings are open.",
+  "candidateSourceRevision": "9754608da49b118a7285d2dbe79b9ea666f444aa"
 }

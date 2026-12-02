@@ -39,7 +39,7 @@ read-only setup. Current live composer and connected file-review behavior requir
 own applicable evidence.
 
 ```powershell
-& ./.relate/takeover-20261202/viewer-checks/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
+& ./.relate/takeover-20261202/viewer-harness/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
 ```
 
 ## Independent specification dispositions
@@ -65,7 +65,7 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S10 | `c4a59d6` displays Model, Context, Effort and Mode in a read-only block. Controlled recorder verification and a labelled native preview passed. Retained j11 frames substantiate model, startup mode and capacity. Their older canonical receipts lack those values. Actual owned native capture on the new source and broader harness coverage remain open. |
 | S11 | F02/F04/F06 show history and keyboard transfer. H15 S05/S06 preserve actual human approval. The controlled native composer kept a draft read-only through an outage and restored editing after the feed recovered. Current human editing and submission remain unobserved. |
 | S12 | F01/F02 and N02 show the typography, glyphs and visible focus. The clipped earlier-instruction caption in N02 was fixed. The current native 1100×760 Essential render has a 360-DIP Inspector and the visible earlier-instruction action fits. Narrow Full-detail contrast and full keyboard reach remain open. |
-| S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees with immutable checkout identity. The narrow j11 sequence keeps the selection and clock across Workspace, Timeline and Memory. Timeline's local filter reduces deliveries from four to two. Neighboring marks now use their nearest centers. A shared harness filter, packet-label overlap and owned workflow phase coverage remain open. |
+| S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees with immutable checkout identity. The narrow j11 sequence keeps the selection and clock across Workspace, Timeline and Memory. Timeline's local filter reduces deliveries from four to two. Neighboring marks use their nearest centers. The shared harness filter passed across all four native views with controlled mixed input. Owned workflow phase coverage and packet-label overlap remain open. |
 | S14 | G02/N15/F01 show unknowns. The native ledger-loss probes show retained passing evidence, disabled Send, a visible draft and automatic recovery. The current native Essential view shows a controlled check's unconfirmed outcome and opens its measured facts without a second post. A lost human approval acknowledgement remains open. |
 
 | Category | Reviewer A | Reviewer B | Disposition |
@@ -574,3 +574,78 @@ native probe, both keyless console routes and the refreshed 140-event read-only 
 | --- | --- |
 | Essential with unconfirmed check and details action | `A632B75938349B7E5B64B7619C749BB83B952B45040F511A248CB786F6442B14` |
 | Inspector after the Essential action | `B772D7553A3C5C12766C1D42E86B4BDCDE759CB299014A1857C5A6098F52E58D` |
+
+### Shared harness filter across the four views
+
+The fixed scope bar shows a single filter after the window observes more than one harness.
+The filter starts at All. Choosing a harness narrows session activity and choosing the
+same chip again restores All. Once discovered, the controls stay reachable while the
+clock moves into earlier history. The Inspector retains the full selected evidence,
+including exact human words, and labels evidence outside the active filter. Changing the
+scope or switching views preserves the selected target and existing composer permissions.
+
+Workspace narrows the Essential check cards, session actors, files and check trails without
+changing the canonical result or checkout identities. Timeline narrows session lanes and
+deliveries, including its delivery browser, and keeps the time axis and independently
+controlled replaced-delivery filter. Memory keeps all shared rules and scopes recipient
+and check associations. Session-attributed recorded turns share the same filter across
+Timeline and Memory. Human and unattributed words remain readable. Presence keeps account
+controls and emphasizes the chosen harness while narrowing the workspace session counts.
+
+The original two regression cases failed at the missing controls. Four new checks pass
+on the integrated source, including keyboard reset after scrubbing, shared words, and an
+eligible live draft. The controlled connected test delivered a new observed session after
+the filter changed. The exact draft and approval target stayed in place. Seeking history
+disabled Send, returning to live restored the same target, and the test observed zero
+writes. The focused tests used headless keyboard, actual control events and a read-only
+ledger probe.
+
+The paired native Windows comparison used the checked-in authored story with the exporter
+and Fixer labelled Claude Code for the diagnostic. At 1100×760 and 96 DPI, the previous App
+had no shared scope control. The candidate assigned the chip a native client hit, rendered
+both harness scopes, and confirmed the complete route through all four views. Copilot
+showed its 23-row check while the Inspector kept the selected 24-row result, the six-link
+path and the exact sentence. The native window closed normally. A separate rerun on
+unchanged, genuine 140-event j11 history matched all six prior view images byte for byte.
+Both keyless console routes on the same App matched the earlier 11-field witnesses.
+
+No model, actual composer approval, paid account read, physical mouse input, mixed live
+harness execution or human usability repeat ran. Packet-label overlap at minimum width
+and live workflow phase coverage remain open. Private native reports and baseline failures
+are retained under `.relate/d9-harness-scope`. The original fixture SHA256 is
+`ABD1E15ECA324F3DC92FB5C3149B0294B28B9548C0E15BE3DE952B53239F2220`. The App
+SHA256 for the final native and keyless routes is
+`356D1709C1CCCD1E4A304450E78E0B3F260C243BE32FEF904F079656B5FC73C5`.
+
+| Windows render | SHA256 |
+| --- | --- |
+| Baseline Workspace without shared filter | `42043C68E8C9D18F937527EE1D67FC9FBE9DB0CE8D0DA4551A468325437CAA3D` |
+| All harnesses in Workspace | `20C5D7B6920DE613A1FAA81657F44894F960E453D61349DE312621938A9923C9` |
+| Copilot Workspace with retained Inspector | `734483BD638B7D71A66917876D6B010A21E2F0A051EF9795C033A847A9374823` |
+| Copilot Timeline | `899B74D4DDD815D1E3684B5CDBF4CF4459E08F8C7B0A4359EE3D7BE6C15254BE` |
+| Copilot Memory | `3003691AFD0ED2DC267F0B36A046139ECFF5879362B879BDCC67DB6877891396` |
+| Copilot Presence | `D091A52B344056544E5A540791297FF4DAC41F5E93307828C9EAE784BC208752` |
+| Claude Code Connections | `D20A2AF38FE8DC1324BB7CFCBDB3B13EEFFF1BF34FCB415E1B59BD5902CD60E5` |
+
+The App change is integrated as `9754608`. Both independent reviewers accepted its source
+and bounded native evidence. The affected eight-class run returned 74 passed and 6 failed.
+The separately selected live draft test passed. The exact previous App reproduced all six
+broader failures with the same names, exception types and messages. Five worktree tests open
+the default Essential view and then expect rendered canvas positions. One older caption
+assertion still expects “your sentence”. Both originals stay in the record. The initial run
+also exposed a new Inspector-order regression and 14 test setups that pointed private
+account scratch into Git. The product restores the result to first position and passes
+that assertion. The final run used the standard private test temp and cleared all 14 setup
+errors. The application build passed with zero warnings and errors.
+
+```powershell
+dotnet build tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore -m:1 -p:UseArtifactsOutput=true -p:ArtifactsPath=$artifacts
+& $appTests -class 'Constellate.App.Tests.HarnessFilterTests'
+& $appTests -method 'Constellate.App.Tests.LiveLedgerTests.HarnessFilterLeavesTheLiveDraftAndTargetIntactAcrossARefreshAndHistory'
+& $nativeFilterProbe candidate $authoredStory $nativeOutput
+$classes = @('HarnessFilterTests', 'RecordedViewsTests', 'UsabilityRoundTwoTests',
+    'DetailLevelPresentationTests', 'KeyboardContinuityTests', 'WorktreePresentationTests',
+    'PresenceTests', 'MemorySearchTests')
+$classArguments = @($classes | ForEach-Object { '-class'; "Constellate.App.Tests.$_" })
+& $appTests @classArguments -xml $affectedEvidence
+```

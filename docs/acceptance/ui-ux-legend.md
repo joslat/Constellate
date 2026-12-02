@@ -20,7 +20,7 @@ Open the saved history from the Constellate folder in PowerShell.
 
 ```powershell
 Set-Location C:\git\Constellate
-& ./.relate/takeover-20261202/viewer-checks/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
+& ./.relate/takeover-20261202/viewer-harness/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
 ```
 
 Try these five tasks without hints. The viewer is read-only.

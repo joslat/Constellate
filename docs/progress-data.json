@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "ebd1d697b21784191e2e45cddff3ded9debbaa8defb5cfae621a84b2a3bf6bc0",
-  "updatedAt": "2026-12-02T21:16:04.5758018+00:00",
+  "sourceFingerprint": "f1804cff7029e998d68962762f30c7fc14906af2a3b1e79bf1f5d2b71ef9a049",
+  "updatedAt": "2026-12-02T21:38:45.3603045+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. Both keyless Windows replay routes passed on the current App. Saved j11 history opens read-only. The Essential view now surfaces a check with an unconfirmed receipt. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The App shares one harness filter across all four views. Both keyless Windows replay routes passed and the saved j11 history opens read-only. H15 stays 8/8 and overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -982,7 +982,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "d1e560d exposes the unconfirmed baseline check and opens its receipt details in the native App. Earlier increments verified adjacent Timeline markers and selection and clock continuity at 1100×760. Shared harness filtering, diagonal drag, owned settings, live hand-over, lost human approval acknowledgement, the human repeat and the final score remain open.",
+          "detail": "9754608 verifies the shared harness filter in all four Windows views with controlled mixed input. It preserves the selected evidence, clock and composer authority. The genuine j11 view images match their prior hashes. Packet-label overlap, diagonal drag, owned settings, live hand-over, lost human approval acknowledgement, the human repeat and final score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1676,6 +1676,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Verified the shared harness filter across the four views",
+      "detail": "9754608 passed both independent reviews and six controlled Windows captures. All six genuine j11 images and both keyless replay routes match the prior evidence. 74 affected tests and the separate draft test passed. Six failures reproduce exactly on the previous App."
+    },
     {
       "date": "2026-12-02",
       "title": "Verified native check receipt details and current keyless replay",
@@ -6513,7 +6518,7 @@
         "id": "usability",
         "title": "Assess the frozen UI and repeat five user tasks",
         "status": "active",
-        "detail": "The current App exposes unconfirmed check receipts, preserves the selected result and clock across three views at 1100×760, and selects nearby Timeline marks independently. The current read-only viewer and five prompts are ready. D9 remains unscored."
+        "detail": "The current App shares the harness filter across four views and preserves the selected result and clock at 1100×760. The read-only viewer still exposes the genuine 140-event history with five prompts ready. D9 remains unscored."
       },
       {
         "id": "consolidation",

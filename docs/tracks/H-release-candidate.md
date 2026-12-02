@@ -2,13 +2,14 @@
 
 ## 2 December Windows preflight
 
-Both keyless console routes passed on Windows candidate `d1e560d` with the pinned
+Both keyless console routes passed on Windows candidate `9754608` with the pinned
 local Relate binary and fresh stores under C:. The authored route replayed 21 events and
 identified one stale holder. The recorded route replayed 22 observations, retained its 22
 original source receipts, and identified two stale holders. Both returned two rule heads,
 24 passing rows with no missing rows, and the exact recorded provenance. Both isolated
 Relate processes exited. The original witness readback and the candidate comparison are
-retained under `.relate/freeze-preflight-20261202`.
+retained under `.relate/freeze-preflight-20261202`. The current App replay receipts and
+11-field comparison with `d1e560d` are under `.relate/d9-harness-scope/keyless`.
 
 ```powershell
 & $dotnet $app --verify-replay --events $authored --relate-binary $relate --replay-root $authoredRun
