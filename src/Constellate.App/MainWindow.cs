@@ -233,6 +233,7 @@ public sealed partial class MainWindow : Window
             if (e.Key == Key.Right) controller.Step(1);
         };
         Refresh(this, EventArgs.Empty);
+        WindowsClientMinimum.Attach(this);
     }
 
     private RuleNode? Pending() => _controller.Scene.PendingProposals.LastOrDefault();
