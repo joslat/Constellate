@@ -32,11 +32,11 @@ scale were unmeasured. Physical interaction stopped when the user resumed using 
 Normal viewer close and the rest of the navigation script were unobserved. All 69 original j11
 workspace files still matched their I: copies by SHA256 after the probe.
 
-For a daytime review, from the repository root launch the local read-only viewer with the
-following command. Give the participant the [legend](../acceptance/ui-ux-legend.md) and the
-five tasks from the [D9 rubric](../acceptance/ui-ux-gate.md). Record their own outcomes, friction,
-help and elapsed time, alongside prior R1 familiarity and the read-only setup. Current live
-composer and connected file-review behavior require their own applicable evidence.
+From the repository root, launch the local read-only viewer with the following command. Give
+the participant only the [legend and five tasks](../acceptance/ui-ux-legend.md). Record their
+own outcomes, friction, help and elapsed time, alongside prior R1 familiarity and the
+read-only setup. Current live composer and connected file-review behavior require their
+own applicable evidence.
 
 ```powershell
 & ./.relate/takeover-20261202/viewer-3cbc228/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
@@ -62,11 +62,11 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S07 | N14 shows one known workspace, supported harness rows, age and unknowns. The global home registry was already deferred. |
 | S08 | N15/N16 distinguish unreported Bitdeer allowance from entered reset values. The same-account numerical gauge, age and time window are unobserved. |
 | S09 | N16 shows the unavailable destination explanation. Current C21 read-only Windows captures show the exact historical note at request, context and native receipt confirmation. A current live eligible destination and the actual human Start action remain unverified. |
-| S10 | N18 shows unknown settings. Observed model, context, effort and mode or an approved applicability decision are still required for the full row. |
+| S10 | N18 and current source show a generic unknown. The required readable Model, Context, Effort and Mode rows are absent. Native j11 canonical frame receipts lack those values. Picker and unsupported setting mutations remain outside the current assessment. |
 | S11 | F02/F04/F06 show current history, visible keyboard transfer and disabled composer. H15 S05/S06 preserve the active human approval. Current active draft/delivery and human outcomes remain unobserved. |
 | S12 | F01/F02 and N02 show the typography, glyphs and visible focus. N02 clips the earlier-instruction caption. Minimum size and contrast coverage remain open. |
 | S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees. The current App keeps the selected root when switching to Timeline and shows both checkout bands across two Workspace positions. The second capture shows the immutable checkout in its Inspector. Full clock/filter co-ordination, packet-label overlap and owned workflow phase coverage remain open. |
-| S14 | G02/N15/F01 show explicit unknowns and no generation claim. W01 and W06 can attribute controlled words to “you.” Use W02 with its expanded source disclosure for worktree evidence, and route the attribution finding for review. Native failed-refresh and last-known behavior remain open. |
+| S14 | G02/N15/F01 show explicit unknowns and no generation claim. The current native fault probe shows ledger loss, retained passing evidence and disabled Send. Current packaged worktree views use recorded attribution. An active unconfirmed action remains unverified on this source. |
 
 | Category | Reviewer A | Reviewer B | Disposition |
 | --- | --- | --- | --- |
@@ -210,3 +210,36 @@ Related limitation text below the Inspector fold was checked in the native contr
 These are programmatically navigated recording views. They contribute to S05 and S13 without
 establishing interactive clock/filter behavior, newly executed workflows, task outcomes, or an
 aggregate D9 score. No model calls occurred.
+
+## Loss of a connected ledger on the current App
+
+The private `native-refresh-3cbc228` probe loaded the accepted, sanitized 22-observation
+recording into a new Relate scratch store. The product's borrowed ledger window followed the
+latest local observation and selected the passing check. A successful refresh established the
+before state. The probe stopped only its owned Relate process, waited for its exit, and called
+the same product refresh again. It observed the real local connection failure. The preserved
+scene and document objects, selected check, event clock and sequence 132 were unchanged. No
+Send was invoked and no user's workspace store or source files were opened.
+
+| 1440×900 native client at scale 1 | Visible status | Render SHA256 |
+| --- | --- | --- |
+| Before stopping Relate | Live connection to the explicitly labelled controlled store. The earlier failure, passing result and exact shared instruction are visible. | `fac6134f1eccf004c8b041212658c3409a251c96d64d2ea64544bcec1536a58d` |
+| After failed refresh | Connection unavailable. The source says it is showing the last verified observations. What next offers inspection of the retained instruction and explains that actions are disabled. | `812f4eda338e3c73313246f48ebb9f2385b18d235928ae89ca345ede64e66969` |
+
+Both reviewers checked both images against their hashes. The same event clock is the historical
+observation time, not refresh time. The passing check is selected in both states, although the
+Inspector panel is closed. Send was disabled during loss, but this state had no actionable
+proposal or draft before loss. An active draft, an unconfirmed action, subsequent reconnection
+and human usability remain unverified. The original sandbox startup timed out before the local
+store was available. The loopback-permitted run closed normally, exited 0 and left the original
+recording pins unchanged. No desktop input or paid run occurred.
+
+## Settings scope
+
+S10 requires the read-only Model, Context, Effort and Mode display from the application design.
+The current Inspector renders one generic unknown message. The j11 canonical CLI frame receipts
+retain receipt identity, frame digest, type and selected timing fields. They lack the four
+settings values. The native model claims documented in earlier harness evidence do not populate
+the Inspector. A scope decision or a separately reviewed implementation still has to address
+the required read-only display. The model picker and unsupported setting mutation are outside
+the currently assessed workflow. No capability or value was inferred from the configured route.

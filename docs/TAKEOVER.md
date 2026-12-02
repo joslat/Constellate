@@ -29,7 +29,8 @@ and truthful observations.
   The latest keyboard repair has genuine RED 0/3 and six distinct affected passes, plus native
   result/Inspector/Latest focus handoffs, Tab and Ctrl3 checks at actual 1440x900 / scale 1.
 - Remaining D9 work: specification dispositions, independent category ratings and the actual
-  five-task human repeat. Preserve the failed R1 baseline and disclose prior familiarity.
+  [five-task human repeat](acceptance/ui-ux-legend.md). Preserve the failed R1 baseline and
+  disclose prior familiarity. The required selected-session settings display remains missing.
   Acceptance requires 85/100, each category at least 3/4 and all hard gates. Two fix rounds
   maximum; no third silent cosmetic loop. Nominal 1100x760 rendered actual 1100x791;
   exact minimum-size acceptance is not claimed.
@@ -41,6 +42,10 @@ and truthful observations.
   Preserve the original failure. A later native read-only probe on `3cbc228` confirmed the
   exact historical note at request, context and confirmation. S09's current live destination
   and human Start evidence remain open. See the [D9 evidence](reviews/2026-12-02-d9-takeover-evidence.md#historical-c21-hand-over-on-the-current-app).
+- A controlled native Relate disconnect kept the passing result and clearly marked the ledger
+  unavailable and the observations retained. Both reviewers accepted this S14 evidence within
+  its scope. An active unconfirmed action remains open. See the
+  [connection-loss record](reviews/2026-12-02-d9-takeover-evidence.md#loss-of-a-connected-ledger-on-the-current-app).
 - Frozen clean qualification, native macOS, final recording, fresh-person acceptance and
   release/submission remain open. The latest full `f1de0db` command failed disk capacity at
   `artifact-failures`, despite 3,657 tests passing / 0 failed / 0 skipped. Additive completion

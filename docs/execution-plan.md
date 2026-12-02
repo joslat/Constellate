@@ -12,9 +12,12 @@ DIP by default. An isolated probe measured its 1100×760 layout and confirmed re
 The normal minimum measured 1100×791, both at startup and after setting the dimensions.
 The current App shows the exact historical C21 note at three clock positions. Current grouped-run
 and worktree native replays display the observed child, both physical checkout bands, and the
-linked Timeline selection.
-H15 remains accepted at 8/8. D9 live hand-over authority, standard minimum sizing, the human
-repeat and score remain open.
+linked Timeline selection. A controlled native Relate disconnect retained the passing result
+and marked the connection unavailable. Both reviewers independently verified the native
+before/after evidence. The [participant legend](acceptance/ui-ux-legend.md) now includes the
+viewer command and all five tasks.
+H15 remains accepted at 8/8. D9 live hand-over authority, selected-session settings,
+unconfirmed actions, standard minimum sizing, the human repeat and score remain open.
 Windows qualification preflight found that the current session cannot create its required
 symbolic links.
 See [the takeover guide](TAKEOVER.md), [the assessment](reviews/2026-12-02-windows-takeover.md),

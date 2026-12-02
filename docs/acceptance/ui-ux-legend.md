@@ -9,14 +9,28 @@ Constellate records its sessions, instructions, file versions and results.
 
 - **Instruction / rule:** shared guidance a session can request. A revision is one version of its words.
 - **Assumption:** agent-proposed guidance. A proposal is not an explicit human approval.
-- **Said by you:** the record attributes those words to your composer answer. Opening history or an item never approves it.
+- **Said by you / Recorded approval:** the ledger attributes the instruction to a human
+  composer answer. Opening an item in history never approves it.
 - **Session:** one coding chat or run. A recorded delivery says the tool returned an instruction; it does not prove that the model used it.
 - **File / check:** an observed file version and a measured result linked to it. A result does not prove model causality.
 - **History:** the selected earlier moment. It is read-only. Saved checkpoint history does not resume the old generation tasks.
 - **Not reported:** the app has no observation for that fact. It is not zero or permission.
 
-This explains the vocabulary, not where the five answers are. After reading, try the same
-five tasks without hints. Do not start a new run or send an approval. Report what you found,
-what was confusing, any help needed and elapsed time if measured (otherwise time unknown).
-This is a repeat check on a changed UI; prior familiarity must be recorded. A fresh-person
-release check remains separate.
+Open the saved history from the Constellate folder in PowerShell.
+
+```powershell
+Set-Location C:\git\Constellate
+& ./.relate/takeover-20261202/viewer-3cbc228/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
+```
+
+Try these five tasks without hints. The viewer is read-only.
+
+1. Find the current importer rule.
+2. Distinguish the pending proposal from the approved rule.
+3. Identify the unaffected control and the stale work.
+4. Follow the passing result to the human sentence.
+5. Switch Workspace → Timeline → Memory → Workspace and check whether your context stays with you.
+
+For each task, report what you found, any friction or help needed, and elapsed time if measured.
+If you have used this version or seen this story before, mention that too. The fresh-person
+release check is separate.

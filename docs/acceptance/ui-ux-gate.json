@@ -44,16 +44,17 @@
       "title": "Actual user usability review: all five tasks completed without coaching",
       "status": "not_assessed",
       "evidence": [
-        "reviews/2026-11-30-d9-assessment.md"
+        "reviews/2026-11-30-d9-assessment.md",
+        "acceptance/ui-ux-legend.md"
       ],
-      "note": "Current repeat pending; the earlier failed user result remains preserved and is not upgraded"
+      "note": "The participant has the updated read-only launch command and five-task legend. Current outcomes are pending; the earlier failed user result remains preserved."
     },
     {
       "id": "specification",
       "title": "All applicable specification matrix rows inspected; differences or exclusions explicitly reviewed",
       "status": "not_assessed",
       "evidence": ["reviews/2026-12-02-d9-takeover-evidence.md"],
-      "note": "Independent S01-S14 dispositions recorded. Historical C21 native note, observed child grouping and both historical worktree bands now have current client captures. Standard minimum sizing, live hand-over authority, active settings/composer and failure states still lack complete evidence."
+      "note": "Independent current captures cover the historical C21 note, observed child, both worktree bands and retention after a real controlled ledger disconnect. Standard minimum sizing, live hand-over authority, the required read-only settings display, the active composer and unconfirmed-action behavior remain open."
     },
     {
       "id": "audit",
