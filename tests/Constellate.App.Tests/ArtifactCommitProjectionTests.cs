@@ -83,17 +83,22 @@ public sealed class ArtifactCommitProjectionTests
         controller.Seek(records[^1].Event.Seq); controller.Select("artifact", InspectorTab.Inspector);
         var window = new MainWindow(controller); window.Show(); Tick();
         void Tick() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
-        string[] Texts() => window.GetLogicalDescendants().OfType<TextBlock>().Select(text => text.Text ?? "").ToArray();
+        string[] Texts() => window.GetLogicalDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).Select(text => text.Text ?? "").ToArray();
         Button Page(string name) => window.GetLogicalDescendants().OfType<Button>().Single(button => button.Name == name);
         try
         {
+            Page("FullDetail").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Tick();
             var status = window.GetLogicalDescendants().OfType<TextBlock>().Single(text => text.Name == "ArtifactCommitPageStatus");
             var details = Assert.IsAssignableFrom<Panel>(status.Parent);
             Assert.True(details.GetLogicalDescendants().OfType<Control>().Count() < 100);
             var labels = Texts(); Assert.Equal(3, labels.Count(text => text.StartsWith("Observed in commit: ", StringComparison.Ordinal)));
-            var firstCommit = Array.FindIndex(labels, text => text.StartsWith("Observed in commit: ", StringComparison.Ordinal));
-            Assert.InRange(Array.IndexOf(labels, "Produced by producer"), 0, firstCommit - 1);
-            Assert.InRange(Array.IndexOf(labels, "✓ artifact-check"), 0, firstCommit - 1);
+            var firstCommit = details.Children.OfType<TextBlock>().First(text => text.IsEffectivelyVisible && text.Text?.StartsWith("Observed in commit: ", StringComparison.Ordinal) == true);
+            var firstCommitIndex = details.Children.IndexOf(firstCommit);
+            foreach (var target in new[] { "producer", "artifact-check" })
+            {
+                var link = Assert.Single(details.Children.OfType<Button>(), button => button.IsEffectivelyVisible && Equals(button.Tag, target));
+                Assert.InRange(details.Children.IndexOf(link), 0, firstCommitIndex - 1);
+            }
             Assert.Contains(labels, text => text.Contains("1024 · showing 1–3", StringComparison.Ordinal));
             Assert.False(Page("PreviousArtifactCommits").IsEnabled);
             Page("NextArtifactCommits").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Tick();

@@ -283,7 +283,7 @@ public sealed partial class SelectedWorkspaceTests(ITestOutputHelper output)
         Assert.Throws<NotSupportedException>(() => readOnly[0] = "changed");
         Assert.Equal(new[] { "dag-r0", "dag-r1", "dag-r2" }, TimelineProjection.Create(live.Controller.Document, live.Controller.Scene).Rules.Select(span => span.Revision.Id).Order());
         live.Controller.Select("dag-r2");
-        var memory = new MemoryView(live.Controller); memory.Refresh();
+        var memory = new MemoryView(live.Controller) { FullDetails = true }; memory.Refresh();
         var canvas = new WorkspaceCanvas(live.Controller);
         var window = new Window { Width = 1000, Height = 700, Content = canvas }; window.Show();
         try
@@ -567,8 +567,12 @@ public sealed partial class SelectedWorkspaceTests(ITestOutputHelper output)
         var window = App.CreateLiveWindow(owner); window.Show();
         try
         {
+            var connections = window.GetLogicalDescendants().OfType<Button>().Single(button => button.Name == "ShowConnections");
+            Assert.True(connections.IsEffectivelyVisible);
+            connections.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Dispatcher.UIThread.RunJobs(); using var frame = window.CaptureRenderedFrame(); Assert.NotNull(frame);
             var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
+            Assert.True(canvas.IsEffectivelyVisible);
             Assert.Equal("Imported history · source claim", Assert.Single(canvas.VisibleRuleCaptions));
             Assert.DoesNotContain(canvas.VisibleRuleCaptions, caption => caption.Contains("assumption", StringComparison.Ordinal));
             Assert.Empty(owner.Controller.Scene.Words);

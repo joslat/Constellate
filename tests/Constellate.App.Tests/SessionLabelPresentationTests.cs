@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Constellate.Contracts;
@@ -80,7 +81,11 @@ public sealed class SessionLabelPresentationTests
         var window = App.CreateWindow(controller); window.Height = 1600; window.Show();
         try
         {
+            var connections = window.GetLogicalDescendants().OfType<Button>().Single(button => button.Name == "ShowConnections");
+            Assert.True(connections.IsEffectivelyVisible);
+            connections.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Settle(); var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
+            Assert.True(canvas.IsEffectivelyVisible);
             var anchor = canvas.PositionOf("chat-4"); var height = canvas.ContentHeight; var before = LabelDigest(window, canvas);
             foreach (var (kind, payload) in new[] {
                 (SceneKind.RunStarted, JsonSerializer.SerializeToElement(new { runProtocol = "observed-subagents-v1", Run = new { id = "long-role-group", origin = "derived-session-group" } })),

@@ -230,6 +230,8 @@ public sealed class ObservedRunPresentationTests
         try
         {
             ShowConnections(window);
+            window.GetLogicalDescendants().OfType<CheckBox>().Single(button => button.Name == "ReducedMotion").IsChecked = true;
+            Settle();
             var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
             var root = canvas.PositionOf("chat-1"); var unrelated = canvas.PositionOf("chat-2");
             var before = new[] { 140d, 360d, 800d }.Select(x => TrailDigest(window, canvas, x)).ToArray();
@@ -249,6 +251,7 @@ public sealed class ObservedRunPresentationTests
             Click(window, OriginalCenter(497)); Assert.Equal("r1-17-before", controller.Selection); Assert.Equal(ReplaySelectionKind.LedgerItem, controller.SelectionKind);
             Assert.Contains("23 rows", Labels(window).First(text => text.StartsWith("× Failed", StringComparison.Ordinal)), StringComparison.Ordinal);
             Assert.Contains("composite-child", canvas.VisibleNodeIds);
+            window.MouseMove(new Point(80, 35));
             var reviewer = story.Events.Single(item => item.Kind == SceneKind.SessionStarted && item.Session == "chat-3");
             var extra = reviewer with { Seq = 24, SourceId = "composite-dense-artifact", Kind = SceneKind.FileWritten, At = story.Events[^1].At.AddMinutes(3),
                 Payload = JsonSerializer.SerializeToElement(new { Artifact = new { id = "composite-reviewer-file", path = "review.txt", digest = "controlled-composite-version" } }) };
@@ -256,8 +259,10 @@ public sealed class ObservedRunPresentationTests
             // Omit the group records so the raw-only warning cannot change the viewport between renders.
             var withoutGroup = records.Where(record => record.Event.Seq is not (22 or 23));
             controller.Receive(ReplayDocument.FromRecordedEvents(withoutGroup)); controller.Seek(24); controller.Select(null); Settle();
+            var denseBounds = canvas.Bounds;
             var denseBefore = new[] { 140d, 360d, 580d, 800d }.Select(x => TrailDigest(window, canvas, x)).ToArray();
             controller.Receive(ReplayDocument.FromRecordedEvents(records)); controller.Seek(24); Settle();
+            Assert.Equal(denseBounds, canvas.Bounds);
             Assert.Equal(denseBefore, new[] { 140d, 360d, 580d, 800d }.Select(x => TrailDigest(window, canvas, x)).ToArray());
             Assert.DoesNotContain("composite-child", canvas.VisibleNodeIds); // No free panel rectangle: preserve every core trail.
             controller.Select("chat-1", InspectorTab.Inspector); Settle();

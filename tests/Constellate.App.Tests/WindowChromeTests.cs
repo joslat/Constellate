@@ -183,7 +183,7 @@ public sealed class WindowChromeTests
         var surface = ScopeSurface(window);
         var scope = Assert.IsType<Grid>(surface.Child);
         var breadcrumb = Assert.Single(scope.Children.OfType<TextBlock>(), control => Grid.GetColumn(control) == 1);
-        var harness = Assert.Single(scope.Children.OfType<Grid>(), control => Grid.GetColumn(control) == 2);
+        var harness = Assert.Single(scope.Children, control => Grid.GetColumn(control) == 2);
         var mode = Assert.Single(scope.Children.OfType<TextBlock>(), control => Grid.GetColumn(control) == 3);
         var breadcrumbLeft = breadcrumb.TranslatePoint(default, surface)!.Value.X;
         var harnessLeft = harness.TranslatePoint(default, surface)!.Value.X;
