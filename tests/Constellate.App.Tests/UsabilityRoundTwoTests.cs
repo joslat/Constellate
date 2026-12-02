@@ -124,7 +124,7 @@ public sealed class UsabilityRoundTwoTests
         var window = App.CreateWindow(controller); window.Show(); ShowConnections(window); Settle();
         try
         {
-            Assert.DoesNotContain("your sentence", Find<Button>(window, "InspectPassingResult").Content?.ToString(), StringComparison.OrdinalIgnoreCase);
+            Assert.Equal("Passed · 24 rows · inspect result · sentence path unavailable", Find<Button>(window, "InspectPassingResult").Content);
             Assert.Contains(Text(Find<Border>(window, "SelectedEvidenceFirst")), row => row.Text?.Contains("human sentence is not reported", StringComparison.Ordinal) == true);
             Assert.DoesNotContain(window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "InspectResultSentence");
             Assert.Equal("you", controller.Document.At(controller.Scene.Seq).Words[words.Id].Author);
@@ -145,7 +145,7 @@ public sealed class UsabilityRoundTwoTests
             Assert.Contains(Text(lead), row => row.Text == controller.Scene.Words["turn-10-47"].Text);
             Assert.Contains(Text(lead), row => row.Text == "Imported history is also present; original imported states are source claims.");
             Assert.True(Find<Button>(window, "InspectResultSentence").IsVisible);
-            Assert.Contains("your sentence", Find<Button>(window, "InspectPassingResult").Content?.ToString(), StringComparison.Ordinal);
+            Assert.Equal("Passed · 24 rows · see result and your exact recorded sentence", Find<Button>(window, "InspectPassingResult").Content);
         }
         finally { window.Close(); }
     }

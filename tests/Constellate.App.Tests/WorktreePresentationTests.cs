@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.Input;
@@ -20,7 +21,7 @@ public sealed class WorktreePresentationTests
         var window = App.CreateWindow(controller); window.Height = 1900; window.Show();
         try
         {
-            Settle(); var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
+            var canvas = OpenRecordedConnections(window);
             Assert.NotEqual(canvas.PositionOf("chat-1")!.Value.Y, canvas.PositionOf("chat-4")!.Value.Y);
             Assert.Equal(new[] { "checkpoint-lab · branch: main", "checkpoint-fix · branch: fix/recovery",
                 "Worktree not reported · folder and branch not reported" }, canvas.VisibleBandCaptions);
@@ -88,7 +89,7 @@ public sealed class WorktreePresentationTests
         var window = App.CreateWindow(controller); window.Height = 1600; window.Show();
         try
         {
-            Settle(); var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
+            var canvas = OpenRecordedConnections(window);
             Assert.Equal(2, canvas.VisibleBandCaptions.Count);
             Assert.Equal(canvas.PositionOf("a")!.Value.Y, canvas.PositionOf("b")!.Value.Y);
             Click(window, canvas, canvas.PositionOf("a")!.Value); Assert.Contains("feature · branch: feature/old", Labels(window));
@@ -117,16 +118,32 @@ public sealed class WorktreePresentationTests
     [AvaloniaFact]
     public void NoAppliedWorktreeObservationKeepsOriginalCanvasPixelsAndAnchors()
     {
-        var story = ReplayTests.Story(); var controller = new ReplayController(ReplayDocument.FromRecordedEvents(story.Events.Select(Applied))); controller.Seek(21); controller.Select(null);
+        var story = ReplayTests.Story();
+        var records = story.Events.Select(Applied).ToArray();
+        var observation = Checkout(22, "chat-4", "raw-only", "raw-only", "raw-only", story.Events[^1].At.AddSeconds(1));
+        var raw = observation.Metadata with { Projection = ProjectionDisposition.RawOnly };
+        // Keep the window's raw-source warning and replay clock the same in both frames.
+        var unrelated = Applied(observation.Event with
+        {
+            SourceId = "raw-settings-control",
+            Kind = SceneKind.SettingsChanged,
+            Payload = JsonSerializer.SerializeToElement(new { Harness = new { id = "copilot", name = "GitHub Copilot" } })
+        }) with { Metadata = raw };
+        var controller = new ReplayController(ReplayDocument.FromRecordedEvents(records.Append(unrelated)));
+        controller.Seek(22); controller.Select(null);
         var window = App.CreateWindow(controller); window.Show();
         try
         {
-            Settle(); var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
-            var before = CanvasDigest(window, canvas); var anchors = story.At(21).Sessions.Keys.Select(canvas.PositionOf).ToArray();
-            var records = story.Events.Select(Applied).ToList();
-            var observation = Checkout(22, "chat-4", "raw-only", "raw-only", "raw-only");
-            records.Add(observation with { Metadata = observation.Metadata with { Projection = ProjectionDisposition.RawOnly } });
-            controller.Receive(ReplayDocument.FromRecordedEvents(records)); controller.Seek(22); Settle();
+            var canvas = OpenRecordedConnections(window);
+            var bounds = canvas.Bounds;
+            var before = CanvasDigest(window, canvas); var anchors = controller.Scene.Sessions.Keys.Select(canvas.PositionOf).ToArray();
+            Assert.All(anchors, anchor => Assert.NotNull(anchor));
+            var withWorktree = ReplayDocument.FromRecordedEvents(records.Append(observation with { Metadata = raw }));
+            controller.Receive(withWorktree);
+            Settle();
+            Assert.Same(withWorktree, controller.Document);
+            Assert.Equal(22, controller.Scene.Seq);
+            Assert.Equal(bounds, canvas.Bounds);
             Assert.Empty(canvas.VisibleBandCaptions); Assert.Equal(before, CanvasDigest(window, canvas));
             Assert.Equal(anchors, story.At(21).Sessions.Keys.Select(canvas.PositionOf).ToArray());
             Assert.Equal(550, canvas.ContentHeight);
@@ -148,7 +165,7 @@ public sealed class WorktreePresentationTests
         var window = App.CreateWindow(controller); window.Height = 1600; window.Show();
         try
         {
-            Settle(); var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
+            var canvas = OpenRecordedConnections(window);
             Assert.Equal(2, controller.Scene.Worktrees.Sessions.Count); Assert.DoesNotContain("child", controller.Scene.Worktrees.Sessions.Keys);
             Assert.Equal(2, controller.Scene.Sessions.Count); Assert.Empty(controller.Scene.Deliveries);
             var child = canvas.PositionOf("child")!.Value; Assert.True(child.Y > canvas.PositionOf("a")!.Value.Y && child.Y < canvas.PositionOf("b")!.Value.Y);
@@ -173,7 +190,7 @@ public sealed class WorktreePresentationTests
         var window = App.CreateWindow(controller); window.Height = 1600; window.Show();
         try
         {
-            Settle(); var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
+            var canvas = OpenRecordedConnections(window);
             Assert.Single(canvas.VisibleBandCaptions);
             Assert.Equal(canvas.PositionOf("root-0")!.Value.X, canvas.PositionOf("root-4")!.Value.X);
             Assert.True(canvas.PositionOf("root-4")!.Value.Y > canvas.PositionOf("root-0")!.Value.Y);
@@ -208,6 +225,19 @@ public sealed class WorktreePresentationTests
         new("receipt-" + item.Seq, item.Workspace, item.SourceId, item.Seq), new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false));
 
     private static void Settle() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
+
+    private static WorkspaceCanvas OpenRecordedConnections(Window window)
+    {
+        Settle();
+        var connections = Assert.Single(window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "ShowConnections");
+        Assert.True(connections.IsEffectivelyVisible && connections.IsEnabled);
+        connections.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Settle();
+        var canvas = Assert.Single(window.GetLogicalDescendants().OfType<WorkspaceCanvas>());
+        Assert.True(canvas.IsEffectivelyVisible);
+        return canvas;
+    }
+
     private static RecordedEvent Root(long seq, string session) => Applied(new(seq, "root-source-" + seq, DateTimeOffset.UnixEpoch.AddMinutes(seq),
         "checkpoint-lab", session, HarnessId.Copilot, SceneKind.SessionStarted, Observed.Observed, JsonSerializer.SerializeToElement(new { role = "controlled root" })));
     private static RecordedEvent Run(long seq, SceneKind kind, object payload) => Applied(Root(seq, "a").Event with { Kind = kind, Payload = JsonSerializer.SerializeToElement(payload) });
