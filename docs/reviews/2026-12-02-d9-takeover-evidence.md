@@ -53,7 +53,7 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 
 | Row | Evidence and disposition |
 | --- | --- |
-| S01 | F01/F02 and G01/W01 show the default frame and expanded views. Earlier N captures were 1100×791. F08 did not change the bounds. Exact 1100×760 and pointer resize remain open. |
+| S01 | F01/F02 and G01/W01 show the default frame and expanded views. Current native tracking explains the 1100×791 standard minimum. Both private exact-size probes verify 1100×760 client content. Standard sizing and physical pointer resize remain open. |
 | S02 | N08 and historical H15 S05 show the assumption, proposal, human gate and exact-Send promise. Current replay confirms a pending state; a populated active composer is unobserved on R2. |
 | S03 | N07 and F06 show the old rule and stale holders. H15 separately records the unchanged exporter. The evidence supports the observed deliveries and comparison. |
 | S04 | F02/F04 and current M02 show the 24-row result and exact words. H15 S10-full shows the entire path; current Essential moves that detail behind the Inspector. |
@@ -165,6 +165,42 @@ usual 760 DIP minimum, both minimum-size startup and setting the dimensions afte
 window opened measured 31 DIP taller. Those two renders were byte-identical. The override was
 isolated to the probe. Normal minimum sizing, pointer resizing, positive live composer behavior,
 other DPI/view variants, overall D9 score and the actual user repeat remain open.
+
+### Native minimum tracking diagnosis
+
+The `native-track-minimum-3cbc228` probe measured Win32 outer, client and minimum tracking
+dimensions for the standard decorated window and a probe-only unextended-frame control. Both
+reviewers found the same physical explanation. The standard frame computes a 39-pixel vertical
+allowance. Constellate extends its client into the top part of that frame, so the measured
+nonclient height is 8 pixels. The 31-pixel difference remains in Avalonia's minimum tracking
+calculation. The large Windows work area and taskbar visibility did not constrain the result.
+See the pinned [Avalonia 12.1.6 message handling](https://github.com/AvaloniaUI/Avalonia/blob/12.1.6/src/Windows/Avalonia.Win32/WindowImpl.AppWndProc.cs#L739-L780).
+
+| Native variant at 96 DPI | Client | Outer and minimum track |
+| --- | --- | --- |
+| Standard minimum startup with taskbar entry | 1100×791 | 1116×799 |
+| Standard post-open size request with taskbar entry | 1100×791 | 1116×799 |
+| Standard minimum startup with taskbar entry hidden | 1100×791 | 1116×799 |
+| Probe-only unextended frame | 1100×760 | 1116×799 |
+
+The three standard captures match the earlier minimum render hash `6475e841…0650`. The
+unextended client matches the earlier exact-size content render hash `7321e7d5…253d`. The
+unextended frame was a diagnostic control. The integrated scope and caption are part of S01.
+
+The private `native-track-candidate-3cbc228` prototype forwarded the native message first
+and used a DPI-derived correction for the extended framed window's minimum tracking size.
+It preserved the original App and history hashes. Minimum startup, an Avalonia size request and
+a Win32 size request below both limits each produced a 1100×760 client with a 1116×768 outer
+minimum. Default 1440×900 and the unextended control's 1116×799 track were preserved. The
+default and exact-size renders were byte-identical to the earlier native default and
+diagnostic client renders. Every run exited 0 using an inactive read-only window.
+
+Both reviewers accepted the prototype evidence at 96 DPI. It reads the requested extension
+hint and assumes the restored frame geometry. Integration would need guards for the actual
+applied extension and window state, callback removal on early failure, and a safe fallback if
+native APIs are unavailable. Native drag and caption behavior, maximize/restore and monitor DPI
+transitions remain unverified. S01 stays partial and the 1100×760 design target remains in force.
+No system setting or App code changed. No desktop input, new human result or paid model was used.
 
 ## Historical C21 hand-over on the current App
 

@@ -33,7 +33,9 @@ and truthful observations.
   disclose prior familiarity. The required selected-session settings display remains missing.
   Acceptance requires 85/100, each category at least 3/4 and all hard gates. Two fix rounds
   maximum; no third silent cosmetic loop. Nominal 1100x760 rendered actual 1100x791;
-  exact minimum-size acceptance is not claimed.
+  the [native sizing diagnosis](reviews/2026-12-02-d9-takeover-evidence.md#native-minimum-tracking-diagnosis)
+  traced this to Avalonia's caption calculation. A private 96-DPI prototype reached
+  1100x760. Native caption, pointer and DPI transition checks remain open.
 - `C21HistoricalView` is a private read-only renderer for historical controlled-Copilot-donor /
   actual-Claude-recipient evidence. Source/build reviews pass. The window closed before its
   recorded note was inspected: original owner 28152 / exec 31710 exited 1,

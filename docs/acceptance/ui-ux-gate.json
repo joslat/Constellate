@@ -54,7 +54,7 @@
       "title": "All applicable specification matrix rows inspected; differences or exclusions explicitly reviewed",
       "status": "not_assessed",
       "evidence": ["reviews/2026-12-02-d9-takeover-evidence.md"],
-      "note": "Independent current captures cover the historical C21 note, observed child, both worktree bands and retention after a real controlled ledger disconnect. Standard minimum sizing, live hand-over authority, the required read-only settings display, the active composer and unconfirmed-action behavior remain open."
+      "note": "Independent evidence covers historical C21, the child and worktree bands, and controlled ledger loss. The 1100×791 standard minimum is traced to Windows caption tracking; the 1100×760 correction is a private 96-DPI prototype. Standard minimum, live hand-over authority, selected-session settings, active composer and unconfirmed-action behavior remain open."
     },
     {
       "id": "audit",

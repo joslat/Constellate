@@ -10,6 +10,9 @@ focused run rose from 36/39 to 39/39 after correcting the off-viewport Timeline 
 and scoping the Inspector warning assertion. Windows measured the current replay at 1440×900
 DIP by default. An isolated probe measured its 1100×760 layout and confirmed readable content.
 The normal minimum measured 1100×791, both at startup and after setting the dimensions.
+Native tracking measurements explain the 31-pixel difference in the extended caption. A
+private prototype reached 1100×760 at 96 DPI and kept the default size. App integration depends
+on verification of caption operations and monitor DPI transitions.
 The current App shows the exact historical C21 note at three clock positions. Current grouped-run
 and worktree native replays display the observed child, both physical checkout bands, and the
 linked Timeline selection. A controlled native Relate disconnect retained the passing result
