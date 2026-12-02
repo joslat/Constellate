@@ -20,7 +20,10 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
     private static string SessionLane(string id) => "session:" + id;
     private static string WordsLane(string author) => "words:" + author;
 
-    public static TimelineProjection Create(ReplayDocument document, ReplayScene scene, bool replacedDeliveriesOnly = false)
+    public static TimelineProjection Create(ReplayDocument document, ReplayScene scene, bool replacedDeliveriesOnly = false) =>
+        Create(document, scene, replacedDeliveriesOnly, null);
+
+    internal static TimelineProjection Create(ReplayDocument document, ReplayScene scene, bool replacedDeliveriesOnly, HarnessId? filter)
     {
         var prefix = document.ProjectedEvents.Where(item => item.Seq <= scene.Seq).ToArray();
         var marks = new List<TimelineMark>();
@@ -95,7 +98,25 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
         var note = document.Origin == ReplayOrigin.AuthoredFixture
             ? "File marks use authored staging anchors; actual write times and proposal duration are not reported."
             : "Marks use recorded observation times. Missing ends stay open; recording gaps are not filled.";
-        return new(lanes, marks, rules, from, through, clock, observedThrough, note) { Runs = scene.Runs };
+        var runs = scene.Runs;
+        if (filter is { } harness)
+        {
+            var scopedLanes = scene.Sessions.Values.Where(session => session.Harness == harness)
+                .Select(session => SessionLane(session.Id)).ToHashSet(StringComparer.Ordinal);
+            lanes.RemoveAll(lane => lane.Kind == TimelineLaneKind.Session && !scopedLanes.Contains(lane.Id));
+            marks.RemoveAll(mark => mark.Lane.StartsWith("session:", StringComparison.Ordinal) && !scopedLanes.Contains(mark.Lane));
+            var hiddenWords = MemorySearchPresentation.Sources(document, scene.Seq).DistinctBy(source => source.InteractionId)
+                .Where(source => MemorySearchPresentation.SessionHarness(scene, source) is { } owner && owner != harness &&
+                    scene.Words.TryGetValue(source.InteractionId, out var words) && words.Author == source.Author &&
+                    words.Text == source.Text && words.At.EqualsExact(source.InteractionAt))
+                .Select(source => source.InteractionId).ToHashSet(StringComparer.Ordinal);
+            marks.RemoveAll(mark => mark.Kind == TimelineMarkKind.Words && hiddenWords.Contains(mark.Id));
+            var shownWordsLanes = marks.Where(mark => mark.Kind == TimelineMarkKind.Words).Select(mark => mark.Lane).ToHashSet(StringComparer.Ordinal);
+            lanes.RemoveAll(lane => lane.Kind == TimelineLaneKind.Words && lane.Author != "you" && !shownWordsLanes.Contains(lane.Id));
+            var groups = runs.Groups.Where(group => group.Harness == harness).ToArray();
+            runs = new(groups, groups.SelectMany(group => group.Members).ToDictionary(member => member.Id, StringComparer.Ordinal));
+        }
+        return new(lanes, marks, rules, from, through, clock, observedThrough, note) { Runs = runs };
     }
 
     private static IEnumerable<string> ArtifactIds(SceneEvent item)

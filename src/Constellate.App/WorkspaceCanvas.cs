@@ -28,7 +28,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
     public Point? PositionOf(string id) => _targets.Where(target => target.Id == id).Select(target =>
         (Point?)new Point(target.Bounds.Center.X * Bounds.Width / SceneWidth, target.Bounds.Center.Y * Bounds.Height / SceneHeight)).FirstOrDefault();
     public string? PathGuidance => controller.LedgerSelection is not null && controller.Scene.Trace(controller.LedgerSelection).Count > 0
-        ? null : ReplayNarrative.For(controller.Scene, controller.Document.RecordingContext is not null).PassingPathGuidance;
+        ? null : ReplayNarrative.For(controller.Scene, controller.Document.RecordingContext is not null, controller.HarnessFilter).PassingPathGuidance;
 
     public override void Render(DrawingContext context)
     {
@@ -57,6 +57,11 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
 
         var sessions = scene.Sessions.Values.Where(session => !scene.Runs.Members.ContainsKey(session.Id)).OrderBy(session => session.Started).ToArray();
         var positions = SessionPositions(context, sessions);
+        if (controller.HarnessFilter is { } filter)
+        {
+            foreach (var session in sessions.Where(session => session.Harness != filter)) positions.Remove(session.Id);
+            if (positions.Count == 0) Text(context, "No sessions are shown for this harness at the selected time.", 72, 174, 13, Night.Secondary);
+        }
         var clockBottoms = new Dictionary<string, double>(StringComparer.Ordinal);
         foreach (var handover in scene.Handovers.Values.Where(handover => handover.ConfirmedAt is not null))
         {
@@ -126,7 +131,8 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
 
         foreach (var session in sessions)
         {
-            var position = positions[session.Id]; var x = position.X; var sessionY = position.Y;
+            if (!positions.TryGetValue(session.Id, out var position)) continue;
+            var x = position.X; var sessionY = position.Y;
             var trailOffset = sessionY - 280;
             var live = session.Ended is null;
             var size = live ? 24 : 13;

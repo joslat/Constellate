@@ -34,7 +34,7 @@ public sealed partial class MainWindow : Window
     private readonly TextBlock _viewLabel = new() { FontSize = 11, Foreground = Night.Muted };
     private readonly TextBlock _subtitle = new() { Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _clock = new() { FontFamily = Night.Mono, VerticalAlignment = VerticalAlignment.Center };
-    private readonly TextBlock _breadcrumb = new() { VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _breadcrumb = new() { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock _attentionText = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _source = new() { Name = "SourceContext", Foreground = Night.Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _control = new() { Foreground = Night.Secondary, FontSize = 12, TextWrapping = TextWrapping.Wrap };
@@ -83,7 +83,8 @@ public sealed partial class MainWindow : Window
         var scope = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), Margin = new Thickness(12,0), ColumnSpacing = 20 };
         scope.Children.Add(Label("◇", 22));
         Grid.SetColumn(_breadcrumb, 1); scope.Children.Add(_breadcrumb);
-        var harness = new Grid(); harness.Children.Add(_unreportedHarness); harness.Children.Add(_allowanceChip);
+        var harness = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Spacing = 8 };
+        harness.Children.Add(HarnessChoices()); harness.Children.Add(_unreportedHarness); harness.Children.Add(_allowanceChip);
         Grid.SetColumn(harness, 2); scope.Children.Add(harness);
         _allowanceChip.Click += (_, _) =>
         {
@@ -126,7 +127,7 @@ public sealed partial class MainWindow : Window
         _connections.Click += (_, _) => { _showConnections = !_showConnections; Refresh(this, EventArgs.Empty); _canvas.InvalidateVisual(); };
         ToolTip.SetTip(_connections, "TYPE: View control\nNAME: Recorded connections\nUSE: Show or hide the evidence graph without changing selection, history, filters or your draft.");
         viewTools.Children.Add(_connections);
-        _resultAction.Click += (_, _) => { if (WorkspaceStory.Read(_controller.Document, _controller.Scene).Latest is { Passed: true } result) _controller.Select(result.Id, InspectorTab.Inspector); };
+        _resultAction.Click += (_, _) => { if (WorkspaceStory.Read(_controller.Document, _controller.Scene, _controller.HarnessFilter).Latest is { Passed: true } result) _controller.Select(result.Id, InspectorTab.Inspector); };
         header.Children.Add(_resultAction);
         var handover = _reviewHandover = ActionButton("Review hand-over", OpenHandover); handover.Name = "ReviewHandover";
         handover.HorizontalAlignment = HorizontalAlignment.Left; viewTools.Children.Add(handover); header.Children.Add(viewTools);
@@ -297,7 +298,7 @@ public sealed partial class MainWindow : Window
         var scene = _controller.Scene;
         var pending = Pending();
         var pendingFile = PendingFile();
-        var narrative = ReplayNarrative.For(scene, PackagedRecording);
+        var narrative = ReplayNarrative.For(scene, PackagedRecording, _controller.HarnessFilter);
         var currentContext = _workspace is not null && !_controller.IsReplay;
         var recording = _controller.Document.RecordingContext;
         var workspaceName = currentContext ? _workspace!.ConfiguredWorkspaceName : recording is not null ? recording.WorkspaceName : scene.WorkspaceName;
@@ -356,6 +357,7 @@ public sealed partial class MainWindow : Window
         _memory.IsVisible = _controller.View == ReplayView.Memory;
         _presence.IsVisible = _controller.View == ReplayView.Presence;
         _reviewHandover.IsVisible = _controller.View != ReplayView.Presence;
+        RefreshHarnessChoices();
         RefreshPresence(DateTimeOffset.UtcNow);
         _footer.IsVisible = _controller.View == ReplayView.Workspace;
         _stage.RowDefinitions[0].Height = GridLength.Auto;
@@ -393,6 +395,7 @@ public sealed partial class MainWindow : Window
             _detailsPresenceOrder = presence;
             _detailsRoot.Children.Clear(); // Explicit navigation only, never a background refresh.
             _detailsRoot.Children.Add(_selectionLead);
+            _detailsRoot.Children.Add(_harnessSelectionNote);
             _detailsRoot.Children.Add(_recordedDetailsHost);
             if (presence) _detailsRoot.Children.Add(_details);
             _detailsRoot.Children.Add(_allowanceHost);
@@ -434,15 +437,18 @@ public sealed partial class MainWindow : Window
         {
             if (_controller.View == ReplayView.Timeline)
             {
-                Section("RECORDED DELIVERIES");
+                var filter = _controller.HarnessFilter;
+                Section(filter is { } harness ? "RECORDED DELIVERIES · " + HarnessPresentation.Name(harness) : "RECORDED DELIVERIES");
                 Detail("Each packet records host-side issuance, not acknowledgement or model use.");
-                foreach (var group in scene.Deliveries.GroupBy(item => (item.Session, item.Packet)).OrderBy(group => group.First().At))
+                var deliveries = scene.Deliveries.Where(item => HarnessPresentation.IncludesSession(scene, filter, item.Session)).ToArray();
+                foreach (var group in deliveries.GroupBy(item => (item.Session, item.Packet)).OrderBy(group => group.First().At))
                 {
                     var delivery = group.First();
                     Link(ReplayTime.Format(delivery.At) + " · " + TraceLabel(delivery.Session) + " · " + delivery.Basis, delivery.Packet);
                     FullDetail("Session: " + delivery.Session + " · packet: " + delivery.Packet);
                 }
-                if (scene.Deliveries.Count == 0) Detail("Delivery not reported at this clock position.");
+                if (deliveries.Length == 0)
+                    Detail(filter is null ? "Delivery not reported at this clock position." : "No deliveries shown for this harness at the selected time.");
             }
             else Detail("Select a rule, session, file or check.");
             return;
@@ -538,7 +544,8 @@ public sealed partial class MainWindow : Window
             foreach (var delivery in scene.Deliveries.Where(delivery => delivery.Revision == head))
             { Link((scene.Sessions.GetValueOrDefault(delivery.Session)?.Role ?? "Role not reported") + " · " + delivery.Basis, delivery.Packet); FullDetail(delivery.Packet); }
         }
-        Section("COMPARISON EXPORTER"); Detail(ReplayNarrative.For(scene).ControlSummary);
+        Section(_controller.HarnessFilter is null ? "COMPARISON EXPORTER" : "COMPARISON EXPORTER · WHOLE WORKSPACE");
+        Detail(ReplayNarrative.For(scene).ControlSummary);
     }
 
     private void RenderFileCandidate(FileCandidateNode file)

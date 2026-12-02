@@ -61,14 +61,14 @@ public sealed partial class MainWindow
         if (!story) return;
         var state = string.Join("|", _workspace?.CheckpointHistoryOnly, _actionPending, _controller.CanCompose, _workspace?.NextWorkflowAction,
             _workspace?.ProposalReadyForComposer, _controller.IsReplay, _controller.FeedAvailable, _controller.IsSending, _actionNotice,
-            ConnectedFileReview, unconfirmedCheck, _controller.SelectionKind, _controller.Selection, _live?.CanRetryFileAcknowledgement, _controller.ComposerReason,
+            ConnectedFileReview, unconfirmedCheck, _controller.HarnessFilter, _controller.SelectionKind, _controller.Selection, _live?.CanRetryFileAcknowledgement, _controller.ComposerReason,
             _workspace?.BaselineStatus.State, _workspace?.BaselineProposalStatus.State, _workspace?.FixedSourceStatus.State,
             string.Join(";", _controller.Scene.PendingProposals.Select(item => item.Id + ":" + item.State)),
             string.Join(";", _controller.Scene.FileCandidates.Values.Select(item => item.Id + ":" + item.Candidate.State + ":" + item.IsCurrentNote)));
         if (ReferenceEquals(_storyScene, _controller.Scene) && _storyState == state) return;
         _storyScene = _controller.Scene; _storyState = state;
         _storyContent.Children.Clear();
-        var scene = _controller.Scene; var model = WorkspaceStory.Read(_controller.Document, scene);
+        var scene = _controller.Scene; var model = WorkspaceStory.Read(_controller.Document, scene, _controller.HarnessFilter);
         var cardIndex = 0;
         StackPanel Card(string title)
         {
@@ -116,6 +116,7 @@ public sealed partial class MainWindow
         }
         else Text(changed, "No current importer instruction is reported in this selected record.");
         var next = Card("3  What next");
+        if (_controller.HarnessFilter is not null) Text(next, "The filter changes which activity is shown. Existing task and approval permissions still apply.");
         var saved = _workspace?.CheckpointHistoryOnly == true;
         var pendingFiles = scene.FileCandidates.Values.Where(item => item.IsPending && item.IsCurrentNote).ToArray();
         var proposals = scene.PendingProposals.Where(item => item.Key == "import.checkpoint").ToArray();
@@ -201,7 +202,7 @@ public sealed partial class MainWindow
             else if (model.Latest is { } latest) { Text(next, "Inspect the recorded result. Further task readiness is not established by this check alone."); Link(next, "Inspect the importer check", latest.Id); }
             else Text(next, "A next task action is not reported. Inspect the instruction or recorded connections; no approval or success is inferred.");
         }
-        Text(next, model.Notice);
+        if (_controller.HarnessFilter is null || model.Latest is not null) Text(next, model.Notice);
     }
 
     private static string Missing(CheckNode check) => check.Missing is null ? "not reported" : check.Missing.Count == 0 ? "none" : string.Join(", ", check.Missing);

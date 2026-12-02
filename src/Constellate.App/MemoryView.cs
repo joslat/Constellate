@@ -56,8 +56,11 @@ public sealed partial class MemoryView : Grid
         RefreshSearch();
         content.Children.Clear(); this.labels.Clear(); layouts.Clear();
         var scene = controller.Scene;
-        var decisions = MemoryProjection.Decisions(scene);
-        count.Text = $"{decisions.Count} ledger decisions · {scene.Rules.Count} recorded revisions · {scene.Checks.Count} checks" +
+        var filter = controller.HarnessFilter;
+        var decisions = MemoryProjection.Decisions(scene, filter);
+        var checks = scene.Checks.Values.Count(check => HarnessPresentation.IncludesCheck(scene, filter, check));
+        count.Text = $"{decisions.Count} ledger decisions · {scene.Rules.Count} recorded revisions · {checks} {(checks == 1 ? "check" : "checks")}" +
+            (filter is { } harness ? " for " + HarnessPresentation.Name(harness) : "") +
             (scene.FileCandidates.Count == 0 ? "" : $" · {scene.FileCandidates.Count} current file edits");
         var headings = DecisionColumns();
         var labels = new[] { "RULE", "RULE AT SELECTED TIME", "BASIS", "GIVEN TO", "CHECK", "SINCE" };
@@ -80,7 +83,8 @@ public sealed partial class MemoryView : Grid
             row.Children.Add(keyLabel);
             var words = Text(decision.Head?.Text ?? "Head wording not reported", 13, Night.Text);
             Grid.SetColumn(words, 1); row.Children.Add(words);
-            var check = decision.Checks.Count == 0 ? "check not reported" : string.Join(", ", decision.Checks.Select(item => item.Passed ? "passed" : "failed").Distinct());
+            var check = decision.Checks.Count == 0 ? filter is null ? "check not reported" : "no checks shown"
+                : string.Join(", ", decision.Checks.Select(item => item.Passed ? "passed" : "failed").Distinct());
             var values = new[] { MemoryProjection.Basis(decision.Head, controller.Document.RecordingContext is not null), decision.Recipients + " sessions", check,
                 decision.Head?.At is { } at ? ReplayTime.Short(at) : "not reported" };
             for (var column = 0; column < values.Length; column++)
@@ -119,7 +123,7 @@ public sealed partial class MemoryView : Grid
                 RowDefinitions = new RowDefinitions(string.Join(',', Enumerable.Repeat("Auto", Math.Max(1, (revisions.Length + 1) / 2)))) };
             for (var index = 0; index < revisions.Length; index++)
             {
-                var card = RevisionCard(scene, MemoryProjection.Associations(scene, revisions[index]));
+                var card = RevisionCard(scene, MemoryProjection.Associations(scene, revisions[index], filter));
                 Grid.SetColumn(card, index % 2); Grid.SetRow(card, index / 2); cards.Children.Add(card);
             }
             content.Children.Add(cards);
@@ -166,7 +170,8 @@ public sealed partial class MemoryView : Grid
         foreach (var delivery in links.Deliveries)
             stack.Children.Add(Link("Given to " + ReplayLabels.Session(scene, delivery.Session) + " · " + delivery.Basis, delivery.Packet,
                 delivery.Session + " · " + delivery.Basis + " · " + ReplayTime.Format(delivery.At)));
-        if (links.Deliveries.Count == 0) stack.Children.Add(Text("Delivery not reported", 11, Night.Muted));
+        if (links.Deliveries.Count == 0)
+            stack.Children.Add(Text(controller.HarnessFilter is null ? "Delivery not reported" : "No deliveries shown for this harness", 11, Night.Muted));
         stack.Children.Add(Text("ASSOCIATED FILES AND CHECKS", 10, Night.Muted));
         foreach (var file in links.Artifacts)
         {
@@ -174,7 +179,8 @@ public sealed partial class MemoryView : Grid
             foreach (var check in links.Checks.Where(item => item.Artifact == file.Id))
                 stack.Children.Add(Link(ReplayLabels.Result(check), check.Id, (check.Passed ? "✓ " : "× ") + check.Id + (check.Rows is null ? " · rows not reported" : $" · {check.Rows} rows")));
         }
-        if (links.Artifacts.Count == 0) stack.Children.Add(Text("File association not reported", 11, Night.Muted));
+        if (links.Artifacts.Count == 0)
+            stack.Children.Add(Text(controller.HarnessFilter is null ? "File association not reported" : "No associated files shown for this harness", 11, Night.Muted));
         return new Border { Child = stack, Background = Night.Panel, BorderBrush = pending ? Night.Amber : controller.LedgerSelection == rule.Id ? Night.Text : Night.Strong,
             BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7), Padding = new Thickness(14) };
     }

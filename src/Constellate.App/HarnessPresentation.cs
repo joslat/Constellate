@@ -10,6 +10,12 @@ internal static class HarnessPresentation
     internal static string Name(HarnessId harness) => harness switch
     { HarnessId.Copilot => "GitHub Copilot", HarnessId.ClaudeCode => "Claude Code", HarnessId.Codex => "Codex", _ => "Harness not reported" };
 
+    internal static bool IncludesSession(ReplayScene scene, HarnessId? filter, string? id) =>
+        filter is null || id is not null && scene.Sessions.GetValueOrDefault(id)?.Harness == filter;
+
+    internal static bool IncludesCheck(ReplayScene scene, HarnessId? filter, CheckNode check) =>
+        IncludesSession(scene, filter, scene.Artifacts.GetValueOrDefault(check.Artifact)?.Session);
+
     // Identity hue follows first observed appearance; monograms carry the harness identity independently.
     internal static IBrush Brush(HarnessId harness, ReplayScene scene)
     {

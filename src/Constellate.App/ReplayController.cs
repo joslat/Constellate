@@ -1,3 +1,4 @@
+using Constellate.Contracts;
 using Constellate.Memory;
 
 namespace Constellate.App;
@@ -6,7 +7,7 @@ public enum StoryMoment { Waiting, Impact, Passing }
 public enum InspectorTab { Inspector, Conversation, Memory }
 public enum ReplayView { Workspace, Timeline, Memory, Presence }
 
-/// <summary>Selection and clock belong to the frame, and survive tab changes and clock scrubbing.</summary>
+/// <summary>Selection, clock and harness filter belong to the frame.</summary>
 public sealed class ReplayController
 {
     public ReplayDocument Document { get; private set; }
@@ -22,6 +23,7 @@ public sealed class ReplayController
         ? MemorySearchPresentation.Resolve(Document, Scene.Seq, recordedTurn) : null;
     public InspectorTab Tab { get; private set; }
     public ReplayView View { get; private set; }
+    internal HarnessId? HarnessFilter { get; private set; }
     public bool IsConnected { get; private set; }
     public bool FollowingLive { get; private set; }
     public bool FeedAvailable { get; private set; }
@@ -126,6 +128,14 @@ public sealed class ReplayController
     }
 
     public void SetTab(InspectorTab tab) { Tab = tab; Navigated(); }
+
+    internal void SetHarnessFilter(HarnessId? filter)
+    {
+        if (HarnessFilter == filter) return;
+        HarnessFilter = filter;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     public void SetView(ReplayView view)
     {
         if (!Enum.IsDefined(view)) throw new ArgumentOutOfRangeException(nameof(view));

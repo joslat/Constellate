@@ -5,9 +5,11 @@ namespace Constellate.App;
 /// <summary>Shared display facts come only from the applied prefix, not from a story's expected outcome.</summary>
 public sealed record ReplayNarrative(string Summary, string ControlSummary, string? PassingPathGuidance)
 {
-    public static ReplayNarrative For(ReplayScene scene, bool packagedRecording = false)
+    public static ReplayNarrative For(ReplayScene scene, bool packagedRecording = false) => For(scene, packagedRecording, null);
+
+    internal static ReplayNarrative For(ReplayScene scene, bool packagedRecording, HarnessId? filter)
     {
-        var passed = scene.Checks.Values.LastOrDefault(check => check.Passed);
+        var passed = scene.Checks.Values.LastOrDefault(check => check.Passed && HarnessPresentation.IncludesCheck(scene, filter, check));
         var path = passed is null ? [] : scene.Trace(passed.Id);
         var words = packagedRecording ? "the recorded words" : "your words";
         var guidance = passed is null ? null : path.Count > 0
@@ -27,15 +29,17 @@ public sealed record ReplayNarrative(string Summary, string ControlSummary, stri
         }
         else if (scene.Rules.Values.Any(rule => rule.WordsId is not null))
         {
-            var stale = scene.StaleHolders("import.checkpoint").Count;
+            var stale = scene.StaleHolders("import.checkpoint").Count(session => filter is null || session.Harness == filter);
             summary = (packagedRecording ? "Recorded words changed the rule" : "Your words changed the rule") +
                 $" · {stale} session{(stale == 1 ? "" : "s")} received an earlier revision";
         }
         else summary = scene.Goal ?? "Task goal not reported";
 
-        var controls = scene.Deliveries.Where(delivery => scene.Rules.GetValueOrDefault(delivery.Revision)?.Key == "summary.format").ToArray();
+        var controls = scene.Deliveries.Where(delivery => scene.Rules.GetValueOrDefault(delivery.Revision)?.Key == "summary.format" &&
+            HarnessPresentation.IncludesSession(scene, filter, delivery.Session)).ToArray();
         var sessions = controls.Select(delivery => delivery.Session).Distinct(StringComparer.Ordinal).ToArray();
-        var controlSummary = controls.Length == 0 ? "Comparison exporter · summary-format rule delivery is not reported at this selected time."
+        var controlSummary = controls.Length == 0 ? filter is null ? "Comparison exporter · summary-format rule delivery is not reported at this selected time."
+                : "Comparison exporter · no summary-format deliveries shown for this harness."
             : sessions.Length != 1 || controls.Select(item => item.Revision).Distinct(StringComparer.Ordinal).Count() != 1
                 ? "Comparison exporter · several summary-format deliveries are recorded. Inspect them separately; isolation and outcomes are not inferred."
             : scene.Deliveries.Any(delivery => delivery.Session == sessions[0] && scene.Rules.GetValueOrDefault(delivery.Revision)?.Key == "import.checkpoint")

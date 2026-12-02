@@ -58,8 +58,8 @@ public sealed partial class MainWindow
             _breadcrumb.Text = "Constellate  ›  " + scene.WorkspaceName + (scene.Task is null ? "" : "  ›  " + scene.Task);
         }
         _source.Text = _fullDetails ? _sourceFull : _sourceEssential;
-        _control.Text = ReplayNarrative.For(scene).ControlSummary;
-        var passed = WorkspaceStory.Read(_controller.Document, scene).Latest is { Passed: true } importerResult ? importerResult : null;
+        _control.Text = ReplayNarrative.For(scene, PackagedRecording, _controller.HarnessFilter).ControlSummary;
+        var passed = WorkspaceStory.Read(_controller.Document, scene, _controller.HarnessFilter).Latest is { Passed: true } importerResult ? importerResult : null;
         _resultAction.IsVisible = _controller.View == ReplayView.Workspace && passed is not null;
         _resultAction.Content = passed is null ? "Result not reported" : ReplayLabels.Result(passed) +
             (HumanSentence(passed) is not null ? " · see result and " + RecordedSentenceCaption.ToLowerInvariant() : " · inspect result · sentence path unavailable");
@@ -155,7 +155,7 @@ public sealed partial class MainWindow
         }
         else
         {
-            Text("WHY COMPARE THE EXPORTER?", true);
+            Text("WHY COMPARE THE EXPORTER? · WHOLE WORKSPACE", true);
             Text("The importer writes rows and a saved position. The exporter writes the summary. Its summary-format rule is separate; an importer-rule change does not itself edit that rule. This is a comparison, not proof of isolation or model use.");
             Text(ReplayNarrative.For(scene).ControlSummary);
             foreach (var group in scene.Deliveries.Where(item => scene.Rules.GetValueOrDefault(item.Revision)?.Key == "summary.format")

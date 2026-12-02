@@ -84,11 +84,15 @@ public sealed partial class MemoryView
                 (status.ObservedAt is { } at ? " · observed " + at.ToString("HH:mm:ss zzz") : "");
         if (snapshot.State != MemorySearchState.Completed || snapshot.Matches is null) return;
         askedQuestion.Text = "Asked: " + snapshot.Question; askedQuestion.IsVisible = true;
+        var hidden = 0;
         foreach (var hit in snapshot.Matches)
         {
             var source = MemorySearchPresentation.Resolve(controller.Document, controller.Scene.Seq, hit.Source);
             if (source is null)
             { searchResults.Children.Add(Text("Recorded source is waiting for the loaded ledger.", 11, Night.Muted)); continue; }
+            if (controller.HarnessFilter is { } filter &&
+                MemorySearchPresentation.SessionHarness(controller.Scene, source) is { } sourceHarness && sourceHarness != filter)
+            { hidden++; continue; }
             var body = new StackPanel { Spacing = 5 };
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
             var inspect = new Button { Content = "Show source", Name = "ShowMemorySource" };
@@ -104,5 +108,7 @@ public sealed partial class MemoryView
             searchResults.Children.Add(new Border { Child = body, Background = Night.Panel, BorderBrush = Night.Strong,
                 BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(12) });
         }
+        if (hidden > 0)
+            searchStatus.Text += $" · {hidden} hidden by the harness filter";
     }
 }

@@ -39,17 +39,22 @@ internal sealed record PresenceProjection(PresenceWorkspace Workspace, IReadOnly
         Harnesses.SequenceEqual(other.Harnesses) && EnteredResets.SequenceEqual(other.EnteredResets);
 
     internal static PresenceProjection Create(ReplayDocument document, ReplayScene scene,
-        IReadOnlyDictionary<HarnessId, AllowanceSnapshot>? currentAccounts, PresenceOwnerFacts? owner, DateTimeOffset now)
+        IReadOnlyDictionary<HarnessId, AllowanceSnapshot>? currentAccounts, PresenceOwnerFacts? owner, DateTimeOffset now) =>
+        Create(document, scene, currentAccounts, owner, now, null);
+
+    internal static PresenceProjection Create(ReplayDocument document, ReplayScene scene,
+        IReadOnlyDictionary<HarnessId, AllowanceSnapshot>? currentAccounts, PresenceOwnerFacts? owner, DateTimeOffset now, HarnessId? filter)
     {
         if (scene.Workspace != document.Workspace || owner is not null && owner.Workspace != scene.Workspace)
             throw new ArgumentException("Presence requires the loaded workspace's own facts.");
         var sessions = scene.Sessions.Values.ToArray();
         var observedTasks = sessions.Select(s => s.Task).Distinct(StringComparer.Ordinal).ToArray();
+        var shown = filter is null ? sessions : sessions.Where(s => s.Harness == filter).ToArray();
         var workspace = new PresenceWorkspace(scene.Workspace, owner?.Name ?? scene.WorkspaceName,
             scene.Task ?? (observedTasks.Length == 1 ? observedTasks[0] : null),
             owner?.Checkout, owner?.SelectedRepository,
-            Array.AsReadOnly(sessions.Select(s => s.Harness).Distinct().Order().ToArray()), sessions.Length,
-            sessions.Count(s => s.Ended is not null), scene.PendingProposals.Count(),
+            Array.AsReadOnly(shown.Select(s => s.Harness).Distinct().Order().ToArray()), shown.Length,
+            shown.Count(s => s.Ended is not null), scene.PendingProposals.Count(),
             scene.FileCandidates.Values.Count(f => f.IsPending && f.IsCurrentNote),
             document.ProjectedEvents.LastOrDefault(e => e.Seq <= scene.Seq)?.At);
         var cards = SupportedReaders.Select(harness =>

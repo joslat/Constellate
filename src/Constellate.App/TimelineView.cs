@@ -14,9 +14,10 @@ public sealed class TimelineView : Grid
     private readonly TextBlock timing = new() { Foreground = Night.Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock runLegend = new() { Text = "Bracket: ROOT observation scope · solid: response stop latest · dashed: stop not reported · task outcomes not reported", Foreground = Night.Muted, FontSize = 10, TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private readonly TimelineCanvas canvas;
+    private readonly Button deliveries = new() { Name = "TimelineDeliveriesButton", Content = "All deliveries", FontSize = 11 };
     internal bool FullDetails { get => canvas.FullDetails; set { canvas.FullDetails = value; canvas.InvalidateVisual(); } }
     public bool ReplacedDeliveriesOnly { get; private set; }
-    public TimelineProjection Projection => TimelineProjection.Create(controller.Document, controller.Scene, ReplacedDeliveriesOnly);
+    public TimelineProjection Projection => TimelineProjection.Create(controller.Document, controller.Scene, ReplacedDeliveriesOnly, controller.HarnessFilter);
 
     public TimelineView(ReplayController controller)
     {
@@ -28,7 +29,6 @@ public sealed class TimelineView : Grid
         var filter = new CheckBox { Name = "ReplacedDeliveriesFilter", Content = "Only replaced deliveries", FontSize = 12 };
         filter.IsCheckedChanged += (_, _) => { ReplacedDeliveriesOnly = filter.IsChecked == true; Refresh(); };
         Grid.SetColumn(filter, 1); controls.Children.Add(filter); Children.Add(controls);
-        var deliveries = new Button { Name = "TimelineDeliveriesButton", Content = "All deliveries", FontSize = 11 };
         deliveries.Click += (_, _) => controller.Select(null, InspectorTab.Inspector);
         Grid.SetColumn(deliveries, 2); controls.Children.Add(deliveries);
         canvas = new TimelineCanvas(controller, () => Projection) { Name = "TimelineCanvas", MinHeight = 470 };
@@ -44,7 +44,10 @@ public sealed class TimelineView : Grid
     public void Refresh()
     {
         var model = Projection;
-        summary.Text = $"{controller.Scene.Sessions.Count} sessions · {model.Marks.Count(mark => mark.Kind == TimelineMarkKind.Delivery)} recorded packets · UTC";
+        var sessions = controller.Scene.Sessions.Values.Count(session => controller.HarnessFilter is null || session.Harness == controller.HarnessFilter);
+        var scope = controller.HarnessFilter is { } filter ? " · " + HarnessPresentation.Name(filter) : "";
+        summary.Text = $"{sessions} sessions · {model.Marks.Count(mark => mark.Kind == TimelineMarkKind.Delivery)} recorded packets{scope} · UTC";
+        deliveries.Content = controller.HarnessFilter is null ? "All deliveries" : "Harness deliveries";
         timing.Text = model.TimingNote;
         runLegend.IsVisible = model.Runs.Groups.Count > 0;
         canvas.Height = Math.Max(470, 170 + model.Rules.Select(rule => rule.Revision.Key).Distinct().Count() * 45

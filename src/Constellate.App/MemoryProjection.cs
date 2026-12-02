@@ -1,3 +1,5 @@
+using Constellate.Contracts;
+
 namespace Constellate.App;
 
 public sealed record MemoryDecision(string Key, RuleNode? Head, IReadOnlyList<RuleNode> Revisions,
@@ -8,12 +10,14 @@ public sealed record RevisionAssociations(RuleNode Revision, IReadOnlyList<Deliv
 /// <summary>Ledger associations only. Nothing here claims model use, search results or a shared-mind file path.</summary>
 public static class MemoryProjection
 {
-    public static IReadOnlyList<MemoryDecision> Decisions(ReplayScene scene) => scene.Rules.Values
+    public static IReadOnlyList<MemoryDecision> Decisions(ReplayScene scene) => Decisions(scene, null);
+
+    internal static IReadOnlyList<MemoryDecision> Decisions(ReplayScene scene, HarnessId? filter) => scene.Rules.Values
         .GroupBy(rule => rule.Key, StringComparer.Ordinal).OrderBy(group => group.Key, StringComparer.Ordinal)
         .Select(group =>
         {
             var head = scene.Heads.TryGetValue(group.Key, out var id) ? scene.Rules.GetValueOrDefault(id) : null;
-            var links = head is null ? null : Associations(scene, head);
+            var links = head is null ? null : Associations(scene, head, filter);
             return new MemoryDecision(group.Key, head, group.OrderBy(rule => rule.At ?? DateTimeOffset.MaxValue)
                     .ThenBy(rule => rule.Id, StringComparer.Ordinal).ToArray(),
                 scene.PendingProposals.Where(rule => rule.Key == group.Key).ToArray(),
@@ -21,9 +25,12 @@ public static class MemoryProjection
                 links?.Checks ?? []);
         }).ToArray();
 
-    public static RevisionAssociations Associations(ReplayScene scene, RuleNode revision)
+    public static RevisionAssociations Associations(ReplayScene scene, RuleNode revision) => Associations(scene, revision, null);
+
+    internal static RevisionAssociations Associations(ReplayScene scene, RuleNode revision, HarnessId? filter)
     {
-        var deliveries = scene.Deliveries.Where(item => item.Revision == revision.Id).ToArray();
+        var deliveries = scene.Deliveries.Where(item => item.Revision == revision.Id &&
+            HarnessPresentation.IncludesSession(scene, filter, item.Session)).ToArray();
         var recipients = deliveries.Select(item => item.Session).ToHashSet(StringComparer.Ordinal);
         var files = scene.Artifacts.Values.Where(item => recipients.Contains(item.Session)).ToArray();
         var ids = files.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);

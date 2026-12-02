@@ -72,7 +72,7 @@ public sealed partial class MainWindow
         var presentation = (snapshot, _allowanceSource, current, _showAllowance, _actionPending, _controller.FeedAvailable, future, expired, gauge?.UsableResetAt);
         if (_allowancePresentation == presentation) return;
         _allowancePresentation = presentation;
-        _unreportedHarness.IsVisible = !current; _allowanceChip.IsVisible = current;
+        _unreportedHarness.IsVisible = !current && !_harnessChoices.IsVisible; _allowanceChip.IsVisible = current;
         _allowanceDetails.IsVisible = current && _showAllowance;
         if (!_allowanceDetails.IsVisible) { _allowanceHost.Child = null; _allowanceHost.IsVisible = false; _allowanceSourcePicker = null; }
         if (!current) { _allowanceChip.Content = null; return; }

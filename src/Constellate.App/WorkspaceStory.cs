@@ -7,7 +7,9 @@ namespace Constellate.App;
 internal sealed record WorkspaceStory(RuleNode? Instruction, RuleNode? EarlierInstruction, CheckNode? Latest,
     CheckNode? EarlierFailure, WordsNode? HumanSentence, IReadOnlyList<SessionNode> EarlierHolders, IReadOnlyList<CheckNode> ObservedChecks, bool CurrentInstructionChecked, string Notice)
 {
-    internal static WorkspaceStory Read(ReplayDocument document, ReplayScene scene)
+    internal static WorkspaceStory Read(ReplayDocument document, ReplayScene scene) => Read(document, scene, null);
+
+    internal static WorkspaceStory Read(ReplayDocument document, ReplayScene scene, HarnessId? filter)
     {
         var instruction = scene.Heads.GetValueOrDefault("import.checkpoint") is { } head ? scene.Rules.GetValueOrDefault(head) : null;
         var predecessors = instruction is null ? [] : scene.Predecessors(instruction.Id).ToArray();
@@ -58,6 +60,16 @@ internal sealed record WorkspaceStory(RuleNode? Instruction, RuleNode? EarlierIn
             : !linkedToHead ? "This file check used an earlier instruction. A check of the current instruction is not reported."
             : "Checks measure the linked file; rule receipts do not prove model use or causality.";
         if (!taskKnown) notice += " Task association is not fully reported; this view uses workspace/rule scope, not current configuration.";
-        return new(instruction, earlier, latest, before, words, holders, related, linkedToHead, notice);
+        if (filter is null) return new(instruction, earlier, latest, before, words, holders, related, linkedToHead, notice);
+
+        // Keep the workspace-wide decision about chain uniqueness. Hiding a competing
+        // branch is not evidence that the remaining branch is canonical.
+        var shown = related.Where(check => HarnessPresentation.IncludesCheck(scene, filter, check)).ToArray();
+        if (latest is not null && !shown.Contains(latest)) { latest = null; before = null; words = null; linkedToHead = false; }
+        if (before is not null && !shown.Contains(before)) before = null;
+        if (latest is null) notice = shown.Length == 0 ? "No importer checks are shown for this harness at the selected time."
+            : "Shown checks are recorded file results. Review All harnesses for the workspace-wide result and evidence.";
+        return new(instruction, earlier, latest, before, words, holders.Where(item => item.Harness == filter).ToArray(), shown,
+            linkedToHead, notice);
     }
 }

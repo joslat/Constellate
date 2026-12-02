@@ -1,22 +1,27 @@
+using Constellate.Contracts;
 using Constellate.Memory;
 
 namespace Constellate.App;
 
 public static class MemorySearchPresentation
 {
-    public static MemoryTurn? Find(ReplayDocument document, long through, string interactionId)
+    public static MemoryTurn? Find(ReplayDocument document, long through, string interactionId) =>
+        Sources(document, through).FirstOrDefault(source => source.InteractionId == interactionId);
+
+    internal static HarnessId? SessionHarness(ReplayScene scene, MemoryTurn? source) =>
+        source is { Session: not null, Author: not "you", Harness: not HarnessId.None }
+        && HarnessPresentation.IncludesSession(scene, source.Harness, source.Session) ? source.Harness : null;
+
+    internal static IEnumerable<MemoryTurn> Sources(ReplayDocument document, long through)
     {
-        try
+        foreach (var record in document.Records)
         {
-            foreach (var record in document.Records)
-            {
-                if (record.Event.Seq > through) break;
-                if (MemoryTurn.FromCanonical(record, document.Workspace) is { } source && source.InteractionId == interactionId)
-                    return source;
-            }
+            if (record.Event.Seq > through) yield break;
+            MemoryTurn? source;
+            try { source = MemoryTurn.FromCanonical(record, document.Workspace); }
+            catch (Exception error) when (error is MemoryIndexException or MindStoreException) { yield break; }
+            if (source is not null) yield return source;
         }
-        catch (Exception error) when (error is MemoryIndexException or Constellate.Contracts.MindStoreException) { }
-        return null;
     }
     /// <summary>Only the loaded canonical FIRST source at/before this clock may supply a displayed quote.</summary>
     public static MemoryTurn? Resolve(ReplayDocument document, long through, MemoryTurn quote)

@@ -333,6 +333,58 @@ public sealed class LiveLedgerTests
         finally { window.Close(); await window.ConnectionShutdown; }
     }
 
+    [AvaloniaFact]
+    public async Task HarnessFilterLeavesTheLiveDraftAndTargetIntactAcrossARefreshAndHistory()
+    {
+        var story = ReplayTests.Story();
+        var records = story.Events.Take(14).Select(item => Record(item.Session == "chat-2" ? item with { Harness = HarnessId.ClaudeCode } : item)).ToArray();
+        await using var probe = new ReadProbe(records);
+        await using var live = await LiveLedgerSession.ConnectAsync(probe, new ComposerService(probe, story.Workspace),
+            story.Workspace, action => Dispatcher.UIThread.Post(action), ct: TestContext.Current.CancellationToken);
+        var controller = live.Controller;
+        var waiting = Assert.Single(controller.Scene.PendingProposals);
+        controller.Select(waiting.Id, InspectorTab.Conversation);
+        var target = controller.ComposerTarget;
+        var window = App.CreateConnectedWindow(live);
+        window.Show(); Settle();
+        try
+        {
+            var draft = Find<TextBox>(window, "ComposerInput");
+            draft.Text = "Controlled draft   with exact spaces.";
+            var send = Find<Button>(window, "SendButton");
+            var claude = Find<Button>(window, "HarnessFilterClaudeCode");
+            Assert.True(claude.IsEffectivelyVisible);
+            claude.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Settle();
+            Assert.Equal(HarnessId.ClaudeCode, controller.HarnessFilter);
+            Assert.True(controller.FollowingLive && controller.CanCompose && send.IsEnabled);
+            Assert.Equal(target, controller.ComposerTarget);
+
+            var tail = story.Events[6] with { Seq = 15, SourceId = "scope-late-observed-start", Session = "fresh-codex", Harness = HarnessId.Codex };
+            probe.Items = [.. records, Record(tail)];
+            Assert.True(await live.RefreshAsync(TestContext.Current.CancellationToken));
+            await UntilAsync(() => controller.Scene.Seq == 15);
+            Assert.Equal(HarnessId.ClaudeCode, controller.HarnessFilter);
+            Assert.Equal(target, controller.ComposerTarget);
+            Assert.True(controller.FollowingLive && controller.CanCompose && send.IsEnabled);
+            Assert.Equal("Controlled draft   with exact spaces.", draft.Text);
+
+            controller.Seek(14);
+            Settle();
+            Assert.False(controller.CanCompose || send.IsEnabled);
+            Assert.Equal(waiting.Id, controller.Selection);
+            Assert.Equal("Controlled draft   with exact spaces.", draft.Text);
+            controller.ReturnToLive();
+            Settle();
+            Assert.True(controller.CanCompose && send.IsEnabled);
+            Assert.Equal(target, controller.ComposerTarget);
+            Assert.Equal(0, probe.Writes);
+        }
+        finally { window.Close(); await window.ConnectionShutdown; }
+        static RecordedEvent Record(SceneEvent item) => new(item,
+            new("receipt-" + item.Seq, item.Workspace, item.SourceId, item.Seq), new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false));
+    }
+
     private static Task<LiveLedgerSession> ConnectProbe(ReadProbe probe) => LiveLedgerSession.ConnectAsync(probe,
         new ComposerService(probe, "checkpoint-lab"), "checkpoint-lab", action => action(), ct: TestContext.Current.CancellationToken);
     private static RecordedEvent[] SampleRecords() => ReplayTests.Story().Events.Take(3).Select(item => new RecordedEvent(item,

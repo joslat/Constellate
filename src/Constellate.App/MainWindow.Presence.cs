@@ -13,22 +13,23 @@ public sealed partial class MainWindow
     private readonly ScrollViewer _presence = new() { Name = "PresenceView", IsVisible = false,
         HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
     private HarnessId? _presenceHarness;
-    private (PresenceProjection Projection, HarnessId? Selection)? _presencePresentation;
+    private (PresenceProjection Projection, HarnessId? Selection, HarnessId? Filter)? _presencePresentation;
     private PresenceProjection PresenceAt(DateTimeOffset now)
     {
         var ownedCurrent = !_windowClosed && _workspace is not null && !_controller.IsReplay;
         return PresenceProjection.Create(_controller.Document, _controller.Scene,
             ownedCurrent ? PresenceProjection.SupportedReaders.ToDictionary(source => source, source => _workspace!.AllowanceFor(source)) : null,
-            ownedCurrent ? _workspace!.PresenceFacts : null, now);
+            ownedCurrent ? _workspace!.PresenceFacts : null, now, _controller.HarnessFilter);
     }
 
     private void RefreshPresence(DateTimeOffset now)
     {
         if (_windowClosed || _controller.View != ReplayView.Presence) return;
         var model = PresenceAt(now);
-        if (_presencePresentation is { } prior && prior.Selection == _presenceHarness && prior.Projection.HasSamePresentation(model)) return;
+        var filter = _controller.HarnessFilter;
+        if (_presencePresentation is { } prior && prior.Selection == _presenceHarness && prior.Filter == filter && prior.Projection.HasSamePresentation(model)) return;
         // A silent clock tick must not replace the focused card or interrupt a pointer activation.
-        _presencePresentation = (model, _presenceHarness);
+        _presencePresentation = (model, _presenceHarness, filter);
         _presenceContent.Children.Clear();
         _presenceContent.Children.Add(PresenceText("HARNESSES · SUPPORTED READERS", 11, Night.Muted));
         var cards = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*"), ColumnSpacing = 12 };
@@ -43,11 +44,12 @@ public sealed partial class MainWindow
         var identity = new StackPanel { Spacing = 4 };
         identity.Children.Add(PresenceText(workspace.Name, 14, Night.Text));
         identity.Children.Add(PresenceText(workspace.Task ?? "Task not reported", 11, Night.Muted)); row.Children.Add(identity);
-        var harnesses = workspace.Harnesses.Count == 0 ? "Harness not reported" :
+        var harnesses = workspace.Harnesses.Count == 0 ? filter is null ? "Harness not reported" : "No sessions shown for " + HarnessPresentation.Name(filter.Value) :
             string.Join(" · ", workspace.Harnesses.Select(HarnessPresentation.Name));
         AddColumn(PresenceText(harnesses, 11, Night.Secondary), 1);
         AddColumn(PresenceText(SessionFacts(workspace.Sessions, workspace.Ended), 11, Night.Secondary), 2);
-        AddColumn(PresenceText(workspace.PendingProposals + " proposals · " + workspace.PendingFiles + " file edits to review\nUsed here today: not reported", 11, Night.Secondary), 3);
+        AddColumn(PresenceText((filter is null ? "" : "Workspace review · ") + workspace.PendingProposals + " proposals · " + workspace.PendingFiles +
+            " file edits to review\nUsed here today: not reported", 11, Night.Secondary), 3);
         var open = ActionButton("Open workspace", () =>
         {
             if (!_windowClosed && _controller.View == ReplayView.Presence && _controller.Document.Workspace == workspace.Id)
@@ -115,6 +117,7 @@ public sealed partial class MainWindow
         }
         body.Children.Add(PresenceText("Open allowance details", 10, Night.Secondary));
         var button = new Button { Name = "PresenceHarness" + source.Harness, Content = body,
+            Opacity = _controller.HarnessFilter is { } filter && source.Harness != filter ? 0.82 : 1,
             HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Top, Padding = new Thickness(14), Background = Night.Panel,
             BorderBrush = _presenceHarness == source.Harness ? Night.Text : Night.Strong, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6) };
