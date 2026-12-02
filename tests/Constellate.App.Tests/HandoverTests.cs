@@ -245,6 +245,8 @@ public sealed partial class HandoverTests
         var window = new MainWindow(fixture.Owner); window.Show(); Settle();
         try
         {
+            Click(window, "ShowConnections");
+            Assert.True(Find<Button>(window, "ReviewHandover").IsEffectivelyVisible);
             Find<Button>(window, "ReviewHandover").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.Contains("Reviewing hand-over options", Find<TextBlock>(window, "HandoverOperationStatus").Text, StringComparison.Ordinal);
             Assert.DoesNotContain("Hand-over in progress", Find<TextBlock>(window, "HandoverOperationStatus").Text, StringComparison.Ordinal);
@@ -293,6 +295,7 @@ public sealed partial class HandoverTests
             Assert.Empty(ReplayDocument.FromAuthoredLines(document.Events.Select(SceneEventJson.Serialize)).At(document.LastSequence).Handovers);
             Click(window, "CloseHandover");
             var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
+            Assert.True(canvas.IsEffectivelyVisible);
             var recipientPoint = canvas.PositionOf(start.Event.Session!); var markPoint = canvas.PositionOf(fixture.Owner.HandoverStatus.Attempt.Id);
             Assert.NotNull(recipientPoint); Assert.NotNull(markPoint); Assert.NotEqual(recipientPoint, markPoint);
             Assert.InRange(recipientPoint.Value.X, 40, canvas.Bounds.Width - 40);
