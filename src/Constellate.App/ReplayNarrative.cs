@@ -5,13 +5,14 @@ namespace Constellate.App;
 /// <summary>Shared display facts come only from the applied prefix, not from a story's expected outcome.</summary>
 public sealed record ReplayNarrative(string Summary, string ControlSummary, string? PassingPathGuidance)
 {
-    public static ReplayNarrative For(ReplayScene scene)
+    public static ReplayNarrative For(ReplayScene scene, bool packagedRecording = false)
     {
         var passed = scene.Checks.Values.LastOrDefault(check => check.Passed);
         var path = passed is null ? [] : scene.Trace(passed.Id);
+        var words = packagedRecording ? "the recorded words" : "your words";
         var guidance = passed is null ? null : path.Count > 0
-            ? "Select the passing check to light the recorded path back to your words."
-            : "A unique recorded path to your words is unavailable for this check.";
+            ? "Select the passing check to light the recorded path back to " + words + "."
+            : "A unique recorded path to " + words + " is unavailable for this check.";
         string summary;
         if (scene.PendingProposals.Any()) summary = scene.Goal ?? "Task goal not reported";
         else if (passed is not null)
@@ -24,9 +25,13 @@ public sealed record ReplayNarrative(string Summary, string ControlSummary, stri
                     : "A session was given the approved rule · the recovery check passes"
                 : "The recovery check passes · a unique recorded path is unavailable";
         }
-        else summary = scene.Rules.Values.Any(rule => rule.WordsId is not null)
-            ? $"Your words changed the rule · {scene.StaleHolders("import.checkpoint").Count} session worked from its earlier revision"
-            : scene.Goal ?? "Task goal not reported";
+        else if (scene.Rules.Values.Any(rule => rule.WordsId is not null))
+        {
+            var stale = scene.StaleHolders("import.checkpoint").Count;
+            summary = (packagedRecording ? "Recorded words changed the rule" : "Your words changed the rule") +
+                $" · {stale} session{(stale == 1 ? "" : "s")} received an earlier revision";
+        }
+        else summary = scene.Goal ?? "Task goal not reported";
 
         var controls = scene.Deliveries.Where(delivery => scene.Rules.GetValueOrDefault(delivery.Revision)?.Key == "summary.format").ToArray();
         var sessions = controls.Select(delivery => delivery.Session).Distinct(StringComparer.Ordinal).ToArray();
@@ -53,20 +58,24 @@ internal static class ReplayLabels
     internal static string Rule(string key) => key switch
     { "import.checkpoint" => "Importer recovery rule", "summary.format" => "Summary export format", _ => key };
     internal static string Session(ReplayScene scene, string id) => scene.Sessions.GetValueOrDefault(id)?.Role ?? "Role not reported";
+    internal static string WordsAuthor(string author, bool packagedRecording) => author == "you"
+        ? packagedRecording ? "Recorded author" : "You"
+        : author;
     internal static string Result(CheckNode check) => (check.Passed ? "Passed" : "Failed") +
         (check.Rows is { } rows ? " · " + rows + " rows" : " · row count not reported");
-    internal static string Item(ReplayScene scene, string id) => scene.Rules.TryGetValue(id, out var rule) ? Rule(rule.Key)
+    internal static string Item(ReplayScene scene, string id, bool packagedRecording = false) => scene.Rules.TryGetValue(id, out var rule) ? Rule(rule.Key)
         : scene.Sessions.ContainsKey(id) ? Session(scene, id)
         : scene.Artifacts.TryGetValue(id, out var file) ? Path.GetFileName(file.Path.Replace('\\', '/'))
         : scene.Checks.TryGetValue(id, out var check) ? Result(check)
-        : scene.Words.TryGetValue(id, out var words) ? words.Author == "you" ? "Your exact recorded sentence" : "Recorded words · " + words.Author
+        : scene.Words.TryGetValue(id, out var words) ? packagedRecording ? "Exact recorded sentence"
+            : words.Author == "you" ? "Your exact recorded sentence" : "Recorded words · " + words.Author
         : scene.Deliveries.Any(delivery => delivery.Packet == id) ? "Recorded rule packet" : "Observation not reported";
-    internal static string Tip(ReplayScene scene, string id, bool full)
+    internal static string Tip(ReplayScene scene, string id, bool full, bool packagedRecording = false)
     {
         var type = scene.Rules.ContainsKey(id) ? "Rule" : scene.Sessions.ContainsKey(id) ? "Agent session"
             : scene.Artifacts.ContainsKey(id) ? "Observed file" : scene.Checks.ContainsKey(id) ? "Check result"
             : scene.Words.ContainsKey(id) ? "Recorded sentence" : "Recorded observation";
-        return "TYPE: " + type + "\nNAME: " + Item(scene, id) + "\nUSE: Select to inspect its evidence. Selection does not approve or start work." +
+        return "TYPE: " + type + "\nNAME: " + Item(scene, id, packagedRecording) + "\nUSE: Select to inspect its evidence. Selection does not approve or start work." +
             (full ? "\nIdentity: " + id + (scene.Artifacts.TryGetValue(id, out var file) ? "\nPath: " + file.Path + "\nDigest: " + file.Digest : "") : "");
     }
 }

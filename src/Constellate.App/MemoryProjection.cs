@@ -42,8 +42,9 @@ public static class MemoryProjection
         return keys.Length == 1 ? keys[0] : null;
     }
 
-    public static string Basis(RuleNode? revision) => revision?.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim" : revision?.Basis switch
+    public static string Basis(RuleNode? revision, bool packagedRecording = false) => revision?.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim" : revision?.Basis switch
     {
-        "user-stated" => "Said by you", "agent-inferred" => "An assumption", "tool-observed" => "Observed", _ => "not reported"
+        "user-stated" => packagedRecording ? "Recorded approval" : "Said by you",
+        "agent-inferred" => "An assumption", "tool-observed" => "Observed", _ => "not reported"
     };
 }

@@ -107,6 +107,77 @@ public sealed class WorkspaceStoryTests
     }
 
     [AvaloniaFact]
+    public void NarrowStoryKeepsEarlierInstructionActionReadableWithInspectorOpen()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        var window = App.CreateWindow(controller);
+        window.Width = 1100;
+        window.Height = 760;
+        window.Show();
+        Settle();
+        try
+        {
+            var story = Find<ScrollViewer>(window, "WorkspaceStory");
+            var result = Assert.Single(story.GetLogicalDescendants().OfType<Button>(), button => Equals(button.Content, "Inspect result → your exact sentence"));
+            result.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Settle();
+            Assert.True(Find<Border>(window, "SelectedEvidenceFirst").IsEffectivelyVisible);
+            var link = Assert.Single(story.GetLogicalDescendants().OfType<Button>(), button => Equals(button.Content, "Inspect earlier instruction"));
+            Assert.True(link.IsEffectivelyVisible);
+            Assert.Contains(Text(story), row => row.Text == "1 recorded session received the earlier instruction.");
+            var card = Assert.IsType<StackPanel>(link.Parent);
+            Assert.InRange(link.Bounds.Right, 1, card.Bounds.Width);
+            Capture(window, "story-narrow-inspector-authored-preview.png");
+            link.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Settle();
+            Assert.Equal("checkpoint-r1", controller.Selection);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public async Task DeclaredPackagePreservesExactWordsWithoutAttributingThemToTheViewer()
+    {
+        var manifest = Path.Combine(AppContext.BaseDirectory, "Story", "recordings", "first-live-claude", "manifest.json");
+        var package = await RecordedReplayPackage.LoadAsync(manifest, TestContext.Current.CancellationToken);
+        var controller = new ReplayController(ReplayDocument.FromPackage(package.Records.ToArray(), package.Context, package.Records));
+        controller.ShowMoment(StoryMoment.Passing);
+        var passing = Assert.Single(controller.Scene.Checks.Values, check => check.Passed);
+        var words = controller.Scene.Words[controller.Scene.Trace(passing.Id)[^1]];
+        var window = App.CreateWindow(controller);
+        window.Show();
+        Settle();
+        try
+        {
+            var story = Find<ScrollViewer>(window, "WorkspaceStory");
+            Assert.Contains(Text(story), row => row.Text == words.Text);
+            Assert.DoesNotContain(Text(story), row => row.Text == "Your exact recorded sentence.");
+            var inspect = Assert.Single(story.GetLogicalDescendants().OfType<Button>(), button => Equals(button.Content, "Inspect result → recorded sentence"));
+            inspect.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Settle();
+            var lead = Find<Border>(window, "SelectedEvidenceFirst");
+            Assert.Contains(Text(lead), row => row.Text == "EXACT RECORDED SENTENCE");
+            Assert.Contains(Text(lead), row => row.Text == words.Text);
+            Click(window, "ShowConnections");
+            Assert.Contains(words.Id, Find<WorkspaceCanvas>(window, "WorkspaceCanvas").VisibleNodeIds);
+            Assert.Equal("Recorded author", ReplayLabels.WordsAuthor(words.Author, packagedRecording: true));
+            controller.SetView(ReplayView.Timeline);
+            Settle();
+            Assert.Contains(TimelineProjection.Create(controller.Document, controller.Scene).Lanes, lane => lane.Label == "Recorded author");
+            controller.ShowMoment(StoryMoment.Waiting);
+            controller.SetView(ReplayView.Memory);
+            controller.Select(Assert.Single(controller.Scene.PendingProposals).Id);
+            Settle();
+            var memory = Find<MemoryView>(window, "LedgerMemoryView");
+            Assert.Contains(Text(memory), row => row.Text == "1 pending proposal at the selected time");
+            Assert.DoesNotContain(Text(memory), row => row.Text?.Contains("waits on you", StringComparison.Ordinal) is true);
+            Assert.False(controller.CanCompose);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public void LostFeedAndSendingChangeNextWithTheSameSceneWhilePendingHistoryOutranksOldPass()
     {
         var document = ReplayTests.Story(); var controller = new ReplayController(document); controller.Connect(null);

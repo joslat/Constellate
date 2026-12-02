@@ -42,7 +42,7 @@ public sealed partial class MainWindow
             DetailTitle("Recorded words");
             if (_controller.Selection is { } id && _controller.Scene.Words.TryGetValue(id, out var words))
             {
-                Detail(words.Text); FullDetail(words.Id); Detail("Author: " + words.Author + " · captured " + words.At.ToString("O"));
+                Detail(words.Text); FullDetail(words.Id); Detail(RecordedAuthorPrefix + words.Author + " · captured " + words.At.ToString("O"));
                 Detail("Canonical source provenance: not reported. " + _controller.Document.OriginLabel);
             }
             else Detail("This source is not available at the current clock position.");
@@ -50,7 +50,7 @@ public sealed partial class MainWindow
         }
         DetailTitle("Recorded source turn");
         Detail(source.Text);
-        Detail("Author: " + source.Author + " · source basis: " + source.How);
+        Detail(RecordedAuthorPrefix + source.Author + " · source basis: " + source.How);
         Detail("Captured: " + source.InteractionAt.ToString("O"));
         Detail("Workspace: " + source.Workspace);
         FullDetail("Session: " + (source.Session ?? "not reported"));

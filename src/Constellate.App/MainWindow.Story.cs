@@ -101,10 +101,15 @@ public sealed partial class MainWindow
         {
             Text(changed, "Current shared instruction", true); Text(changed, rule.Text ?? "Instruction words are not reported.");
             var actualWords = rule.Basis == "user-stated" && rule.WordsId is { } wordId && scene.Words.TryGetValue(wordId, out var human) && human.Author == "you" && human.Text == rule.Text;
-            Text(changed, actualWords ? "Your exact recorded sentence." : rule.Basis == "agent-inferred" ? "An assumption, not a recorded human correction." : "Recorded basis: " + (rule.Basis ?? "not reported") + ". A matching human interaction is not reported.");
+            Text(changed, actualWords ? RecordedSentenceCaption + "." : rule.Basis == "agent-inferred" ? "An assumption, not a recorded human correction." : "Recorded basis: " + (rule.Basis ?? "not reported") + ". A matching human interaction is not reported.");
             if (rule.ImportedOrigins is { Count: > 0 }) Text(changed, "Imported history is also present; original imported states are source claims.");
-            if (model.EarlierInstruction is { } earlier) Link(changed, model.EarlierHolders.Count > 0
-                ? $"Earlier instruction: {model.EarlierHolders.Count} recorded session{(model.EarlierHolders.Count == 1 ? "" : "s")} received it" : "Inspect the earlier instruction", earlier.Id);
+            if (model.EarlierInstruction is { } earlier)
+            {
+                var holderCount = model.EarlierHolders.Count;
+                if (holderCount > 0)
+                    Text(changed, $"{holderCount} recorded session{(holderCount == 1 ? "" : "s")} received the earlier instruction.");
+                Link(changed, "Inspect earlier instruction", earlier.Id);
+            }
         }
         else Text(changed, "No current importer instruction is reported in this selected record.");
         var next = Card("3  What next");
@@ -148,7 +153,9 @@ public sealed partial class MainWindow
         else if (saved || _controller.IsReplay)
         {
             Text(next, saved ? "Saved checkpoint generation cannot resume here. Inspect its recorded result." : "Recorded history · read-only. Inspecting does not approve or start work.");
-            if (model.Latest is { } latest) Link(next, model.HumanSentence is not null ? "Inspect result → your exact sentence" : "Inspect the importer check", latest.Id);
+            if (model.Latest is { } latest) Link(next, model.HumanSentence is not null
+                ? PackagedRecording ? "Inspect result → recorded sentence" : "Inspect result → your exact sentence"
+                : "Inspect the importer check", latest.Id);
             else if (model.ObservedChecks.Count > 0) next.Children.Add(ActionButton("Inspect recorded checks", () => _controller.SetView(ReplayView.Timeline)));
             else if (model.Instruction is { } instruction) Link(next, "Inspect the shared instruction", instruction.Id);
         }

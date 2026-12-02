@@ -296,7 +296,7 @@ public sealed partial class MainWindow : Window
         var scene = _controller.Scene;
         var pending = Pending();
         var pendingFile = PendingFile();
-        var narrative = ReplayNarrative.For(scene);
+        var narrative = ReplayNarrative.For(scene, PackagedRecording);
         var currentContext = _workspace is not null && !_controller.IsReplay;
         var recording = _controller.Document.RecordingContext;
         var workspaceName = currentContext ? _workspace!.ConfiguredWorkspaceName : recording is not null ? recording.WorkspaceName : scene.WorkspaceName;
@@ -329,6 +329,7 @@ public sealed partial class MainWindow : Window
         var essentialNotice = savedCheckpoint && _controller.ConnectionNotice is "Selected local repository · fresh coding run" or "Live private workspace"
             ? null : _controller.ConnectionNotice;
         _sourceEssential = "Source: " + (scene.Bases.Count == 0 ? "not reported" : string.Join(", ", scene.Bases)) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() +
+            (recording is not null ? "\nThe package declares its source and limits." : "") +
             (_controller.Document.Records.Any(item => item.Event.Seq <= scene.Seq && item.Metadata.Export == ExportStatus.Conflict)
                 ? "\nAn export conflict is recorded; review Full detail."
                 : _controller.Document.Records.Any(item => item.Event.Seq <= scene.Seq && item.Metadata.Export == ExportStatus.Pending)
@@ -477,7 +478,7 @@ public sealed partial class MainWindow : Window
             RenderArtifactCommits(id, scene.ArtifactCommits.GetValueOrDefault(id) ?? Array.Empty<ObservedArtifactCommit>());
         }
         else if (scene.Words.TryGetValue(id, out var words))
-        { DetailTitle(words.Author == "you" ? "Your recorded words" : "Recorded words"); Detail("Author: " + words.Author); Detail(words.Text); FullDetail(words.Id); Detail(ReplayTime.Format(words.At)); }
+        { DetailTitle(words.Author == "you" && !PackagedRecording ? "Your recorded words" : "Recorded words"); Detail(RecordedAuthorPrefix + words.Author); Detail(words.Text); FullDetail(words.Id); Detail(ReplayTime.Format(words.At)); }
         else if (scene.Deliveries.FirstOrDefault(delivery => delivery.Packet == id) is { } delivery)
         {
             DetailTitle("Recorded rule packet"); FullDetail(delivery.Packet); Detail(delivery.Basis + " · " + ReplayTime.Format(delivery.At, seconds: true));
@@ -502,7 +503,7 @@ public sealed partial class MainWindow : Window
         FullDetail(rule.Id);
         Detail(RuleTimeCaption(rule), name: "RuleTimeCaption");
         Detail(rule.ImportedOrigins is { Count: > 0 } ? "Imported shared-mind history · original state is a source claim"
-            : pending ? "Agent proposal · not the current rule" : rule.Basis == "user-stated" ? "Said by you · " + ReplayTime.Format(rule.At)
+            : pending ? "Agent proposal · not the current rule" : rule.Basis == "user-stated" ? MemoryProjection.Basis(rule, PackagedRecording) + " · " + ReplayTime.Format(rule.At)
             : rule.Basis == "agent-inferred" ? "An assumption" : "Basis: " + (rule.Basis ?? "not reported"), name: "RuleBasisCaption");
         // Current selection determines the matching lead; never consult the previous rendered lead.
         if (SelectedRuleForLead?.Id == rule.Id)
@@ -519,7 +520,7 @@ public sealed partial class MainWindow : Window
                 : "Only your explicit Send approves. Your sentence becomes the rule exactly as typed.");
             return;
         }
-        if (rule.WordsId is not null) WordsLink("Your exact recorded sentence", rule.WordsId);
+        if (rule.WordsId is not null) WordsLink(RecordedSentenceCaption, rule.WordsId);
         if (rule.Proposer is not null) { Link("Proposed by " + TraceLabel(rule.Proposer), rule.Proposer); FullDetail(rule.Proposer); }
         if (rule.Evidence is not null) { Link("Supported by " + TraceLabel(rule.Evidence), rule.Evidence); FullDetail(rule.Evidence); }
         Divider();
@@ -570,7 +571,8 @@ public sealed partial class MainWindow : Window
         Detail(check.FaultRow is null ? "Fault location: not reported" : $"Stopped at row {check.FaultRow}, {check.Boundary ?? "boundary not reported"} its write.");
         Detail(check.Missing is null ? "Missing rows: not reported" : "Missing rows: " + (check.Missing.Count == 0 ? "none" : string.Join(", ", check.Missing)));
         var human = HumanSentence(check);
-        Divider(); Section(human is null ? "RECORDED ASSOCIATIONS · HUMAN SENTENCE NOT REPORTED" : "RECORDED PATH TO YOUR WORDS");
+        Divider(); Section(human is null ? "RECORDED ASSOCIATIONS · HUMAN SENTENCE NOT REPORTED"
+            : PackagedRecording ? "RECORDED PATH TO THE SENTENCE" : "RECORDED PATH TO YOUR WORDS");
         var path = _controller.Scene.Trace(check.Id);
         if (path.Count == 0) { Detail("A unique path to human words is not reported for this check."); Link(TraceLabel(check.Artifact), check.Artifact); FullDetail(check.Artifact); }
         else foreach (var step in path)
@@ -631,7 +633,7 @@ public sealed partial class MainWindow : Window
         if (scene.Artifacts.TryGetValue(id, out var artifact)) return "File · " + artifact.Path;
         if (scene.Sessions.TryGetValue(id, out var session)) return "Session · " + (session.Role ?? "role not reported");
         if (scene.Rules.TryGetValue(id, out var rule)) return "Rule · " + rule.Key;
-        if (scene.Words.TryGetValue(id, out var words)) return words.Author == "you" ? "Your recorded words" : "Words · " + words.Author;
+        if (scene.Words.TryGetValue(id, out var words)) return words.Author == "you" ? RecordedSentenceCaption : "Words · " + words.Author;
         if (scene.Deliveries.Any(delivery => delivery.Packet == id)) return "Packet · recorded issuance";
         return id;
     }
@@ -689,7 +691,7 @@ public sealed partial class MainWindow : Window
         button.HorizontalAlignment = HorizontalAlignment.Stretch;
         button.HorizontalContentAlignment = HorizontalAlignment.Left;
         button.Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
-        button.Tag = target; ToolTip.SetTip(button, ReplayLabels.Tip(_controller.Scene, target, _fullDetails));
+        button.Tag = target; ToolTip.SetTip(button, ReplayLabels.Tip(_controller.Scene, target, _fullDetails, PackagedRecording));
         button.Classes.Add("quiet"); _details.Children.Add(button);
     }
     private static TextBlock Label(string text, double size = 13, IBrush? brush = null) => new() { Text = text, FontSize = size, Foreground = brush ?? Night.Text, VerticalAlignment = VerticalAlignment.Center };

@@ -47,7 +47,7 @@ public sealed partial class MainWindow
         foreach (var control in _details.GetLogicalDescendants().OfType<Control>().Where(control => control.Classes.Contains("full-detail")))
             control.IsVisible = full;
         foreach (var button in _details.GetLogicalDescendants().Concat(_selectionLead.GetLogicalDescendants()).OfType<Button>())
-            if (button.Tag is string id) ToolTip.SetTip(button, ReplayLabels.Tip(_controller.Scene, id, full));
+            if (button.Tag is string id) ToolTip.SetTip(button, ReplayLabels.Tip(_controller.Scene, id, full, PackagedRecording));
         _canvas.FullDetails = full;
         _timeline.FullDetails = full; _memory.FullDetails = full;
         RefreshComprehension();

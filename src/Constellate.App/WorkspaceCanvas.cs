@@ -18,7 +18,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
     internal bool FullDetails { get => _fullCanvasDetails; set { _fullCanvasDetails = value; if (_hoveredNode is { } id) ToolTip.SetTip(this, NodeIdentity(id)); InvalidateVisual(); } }
     internal string NodeLabel(string id) => controller.Scene.Sessions.TryGetValue(id, out var session) ? session.Role ?? "Role not reported"
         : controller.Scene.Artifacts.TryGetValue(id, out var artifact) ? Path.GetFileName(artifact.Path.Replace('\\', '/')) : "Observation not reported";
-    internal string NodeIdentity(string id) => ReplayLabels.Tip(controller.Scene, id, FullDetails);
+    internal string NodeIdentity(string id) => ReplayLabels.Tip(controller.Scene, id, FullDetails, controller.Document.RecordingContext is not null);
     private readonly List<Rect> _trayBounds = [];
     private double SceneWidth => controller.Scene.Worktrees.Bands.Count == 0
         ? Math.Max(1000, 280 + (controller.Scene.Sessions.Values.Count(session => !controller.Scene.Runs.Members.ContainsKey(session.Id)) - 1) * 220) : 1000;
@@ -28,7 +28,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
     public Point? PositionOf(string id) => _targets.Where(target => target.Id == id).Select(target =>
         (Point?)new Point(target.Bounds.Center.X * Bounds.Width / SceneWidth, target.Bounds.Center.Y * Bounds.Height / SceneHeight)).FirstOrDefault();
     public string? PathGuidance => controller.LedgerSelection is not null && controller.Scene.Trace(controller.LedgerSelection).Count > 0
-        ? null : ReplayNarrative.For(controller.Scene).PassingPathGuidance;
+        ? null : ReplayNarrative.For(controller.Scene, controller.Document.RecordingContext is not null).PassingPathGuidance;
 
     public override void Render(DrawingContext context)
     {
@@ -98,7 +98,10 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         if (current is not null && current.Id != previous?.Id)
         {
             Rule(context, current, 570, ruleY, false, selectedPath.Contains(current.Id));
-            var caption = current.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim" : current.State == "proposed" ? "R2  proposed · waits on you" : "R2  said by you, " + (current.At is { } at ? ReplayTime.Short(at) : "time not reported");
+            var packagedRecording = controller.Document.RecordingContext is not null;
+            var caption = current.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim"
+                : current.State == "proposed" ? packagedRecording ? "R2  recorded proposal" : "R2  proposed · waits on you"
+                : "R2  " + MemoryProjection.Basis(current, packagedRecording).ToLowerInvariant() + ", " + (current.At is { } at ? ReplayTime.Short(at) : "time not reported");
             _ruleCaptions.Add(caption); Text(context, caption, 594, ruleY - 17, 13, Night.Text);
             Text(context, current.Text ?? "Proposal wording not reported", 594, ruleY + 5, 11, Night.Secondary, width: 330);
             if (current.State == "proposed" && current.Proposer is not null && positions.TryGetValue(current.Proposer, out var proposerX))
@@ -116,7 +119,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
                 Line(context, new Point(570, ruleY - 18), new Point(570, 43), Night.Text, 2);
                 context.DrawEllipse(Night.Ground, new Pen(Night.Text, 2), new Point(570, 35), 8, 8);
                 context.DrawEllipse(Night.Text, null, new Point(570, 35), 2, 2);
-                Text(context, "You, " + ReplayTime.Short(words.At), 588, 25, 13, Night.Text);
+                Text(context, ReplayLabels.WordsAuthor(words.Author, packagedRecording) + ", " + ReplayTime.Short(words.At), 588, 25, 13, Night.Text);
                 Target(new Rect(552, 15, 190, 35), words.Id, ReplaySelectionKind.RecordedTurn);
             }
         }

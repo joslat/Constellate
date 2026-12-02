@@ -81,7 +81,7 @@ public sealed partial class MemoryView : Grid
             var words = Text(decision.Head?.Text ?? "Head wording not reported", 13, Night.Text);
             Grid.SetColumn(words, 1); row.Children.Add(words);
             var check = decision.Checks.Count == 0 ? "check not reported" : string.Join(", ", decision.Checks.Select(item => item.Passed ? "passed" : "failed").Distinct());
-            var values = new[] { MemoryProjection.Basis(decision.Head), decision.Recipients + " sessions", check,
+            var values = new[] { MemoryProjection.Basis(decision.Head, controller.Document.RecordingContext is not null), decision.Recipients + " sessions", check,
                 decision.Head?.At is { } at ? ReplayTime.Short(at) : "not reported" };
             for (var column = 0; column < values.Length; column++)
             {
@@ -95,7 +95,12 @@ public sealed partial class MemoryView : Grid
             essential.Children.Add(Text(values[1] + " · " + values[2] + " · since " + values[3], 11, Night.Secondary));
             DetailLayout(essential, false); DetailLayout(row, true);
             stack.Children.Add(essential); stack.Children.Add(row);
-            if (decision.Pending.Count > 0) stack.Children.Add(Text(decision.Pending.Count + " proposed revision waits on you", 11, Night.Amber));
+            if (decision.Pending.Count > 0)
+            {
+                var count = decision.Pending.Count;
+                var label = $"{count} pending proposal{(count == 1 ? "" : "s")}";
+                stack.Children.Add(Text(controller.IsReplay ? label + " at the selected time" : label + " awaiting review", 11, Night.Amber));
+            }
             var button = new Button { Name = "MemoryDecision" + decisionIndex++, Tag = decision.Key, Content = stack,
                 HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 Padding = new Thickness(12), Background = selectedKey == decision.Key ? Night.Raised : Night.Panel,
@@ -148,11 +153,12 @@ public sealed partial class MemoryView : Grid
         var rule = links.Revision;
         var stack = new StackPanel { Spacing = 8 };
         var pending = scene.PendingProposals.Any(item => item.Id == rule.Id);
-        var status = pending ? "waits on you"
+        var status = pending ? controller.IsReplay ? "pending at the selected time" : "awaiting review"
             : scene.Heads.GetValueOrDefault(rule.Key) == rule.Id ? "the current head" : rule.State;
         stack.Children.Add(Link(ReplayLabels.Rule(rule.Key) + " · " + (pending ? "Proposal" : "Revision"), rule.Id, rule.Id));
-        stack.Children.Add(Caption(MemoryProjection.Basis(rule) + " · " + (status == "the current head" ? "rule at selected time" : status),
-            MemoryProjection.Basis(rule) + " · " + status + " · " + ReplayTime.Format(rule.At), 11, Night.Secondary));
+        var basis = MemoryProjection.Basis(rule, controller.Document.RecordingContext is not null);
+        stack.Children.Add(Caption(basis + " · " + (status == "the current head" ? "rule at selected time" : status),
+            basis + " · " + status + " · " + ReplayTime.Format(rule.At), 11, Night.Secondary));
         stack.Children.Add(Text(rule.Text ?? "Proposal wording not reported", 12, Night.Text));
         foreach (var older in scene.Predecessors(rule.Id)) stack.Children.Add(Link("Earlier revision", older, "Replaces " + older));
         stack.Children.Add(new Border { Height = 1, Background = Night.Line, Margin = new Thickness(0,4) });

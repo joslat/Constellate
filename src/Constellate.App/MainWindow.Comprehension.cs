@@ -16,6 +16,9 @@ public sealed partial class MainWindow
     private bool _showComparison;
     private string _sourceFull = "";
     private string _sourceEssential = "";
+    private bool PackagedRecording => _controller.Document.RecordingContext is not null;
+    private string RecordedSentenceCaption => PackagedRecording ? "Exact recorded sentence" : "Your exact recorded sentence";
+    private string RecordedAuthorPrefix => PackagedRecording ? "Source author label: " : "Author: ";
 
     private void ReturnToLatest()
     {
@@ -59,7 +62,7 @@ public sealed partial class MainWindow
         var passed = WorkspaceStory.Read(_controller.Document, scene).Latest is { Passed: true } importerResult ? importerResult : null;
         _resultAction.IsVisible = _controller.View == ReplayView.Workspace && passed is not null;
         _resultAction.Content = passed is null ? "Result not reported" : ReplayLabels.Result(passed) +
-            (HumanSentence(passed) is not null ? " · see result and your sentence" : " · inspect result · sentence path unavailable");
+            (HumanSentence(passed) is not null ? " · see result and " + RecordedSentenceCaption.ToLowerInvariant() : " · inspect result · sentence path unavailable");
         ToolTip.SetTip(_resultAction, "TYPE: Evidence navigation\nNAME: Inspect passing result\nUSE: Show the measured check first, then its unique recorded human sentence if available. Recorded links do not prove model causality.");
         if (_enteredBalancesHost.Child is not null) _enteredBalancesHost.IsVisible = EnteredBalancesVisible;
         RefreshSelectionLead();
@@ -123,9 +126,9 @@ public sealed partial class MainWindow
             var path = scene.Trace(check.Id);
             if (HumanSentence(check) is { } words)
             {
-                Text("YOUR EXACT RECORDED SENTENCE", true); Text(words.Text);
-                Text("One unique recorded path connects this result to your sentence. Associations and issuance do not prove model causality.");
-                var sentence = ActionButton("Inspect your exact sentence", () => _controller.SelectWords(words.Id));
+                Text(RecordedSentenceCaption.ToUpperInvariant(), true); Text(words.Text);
+                Text("One unique recorded path connects this result to the sentence. Associations and issuance do not prove model causality.");
+                var sentence = ActionButton(PackagedRecording ? "Inspect recorded sentence" : "Inspect your exact sentence", () => _controller.SelectWords(words.Id));
                 sentence.Name = "InspectResultSentence"; panel.Children.Add(sentence);
             }
             else Text("A unique path to a human sentence is not reported. No sentence is inferred.");
@@ -139,7 +142,7 @@ public sealed partial class MainWindow
             Text(ReplayLabels.Rule(selectedRule.Key), true); Text(RuleTimeCaption(selectedRule));
             Text(selectedRule.Text ?? "Proposal wording not reported");
             Text(selectedRule.ImportedOrigins is { Count: > 0 } ? "Imported history · original state is a source claim."
-                : selectedRule.Basis == "user-stated" ? "Said by you · " + ReplayTime.Format(selectedRule.At)
+                : selectedRule.Basis == "user-stated" ? MemoryProjection.Basis(selectedRule, PackagedRecording) + " · " + ReplayTime.Format(selectedRule.At)
                 : "Basis: " + (selectedRule.Basis ?? "not reported"));
             Text("Only an explicit answer in the eligible live composer can approve. Viewing a proposal or history does not approve it.");
         }
@@ -148,7 +151,7 @@ public sealed partial class MainWindow
             var recorded = _controller.SelectedRecordedTurn;
             var words = scene.Words.GetValueOrDefault(_controller.Selection!);
             Text("EXACT RECORDED WORDS", true); Text(recorded?.Text ?? words?.Text ?? "Words not reported");
-            Text("Author: " + (recorded?.Author ?? words?.Author ?? "not reported") + ". Recorded words are read-only; a search result is not an approval.");
+            Text(RecordedAuthorPrefix + (recorded?.Author ?? words?.Author ?? "not reported") + ". Recorded words are read-only; a search result is not an approval.");
         }
         else
         {

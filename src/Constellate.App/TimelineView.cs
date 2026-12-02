@@ -123,7 +123,7 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
                 var dash = rule.Basis == "agent-inferred" ? new DashStyle([4,3], 0) : null;
                 var rect = new Rect(x, y, Math.Max(8, end - x), 23);
                 context.DrawRectangle(null, new Pen(brush, 1.5, dash), rect, 5, 5);
-                if (rect.Width > 100) Text(context, (FullDetails ? rule.Id : ReplayLabels.Rule(rule.Key)) + " · " + MemoryProjection.Basis(rule), x + 7, y + 4, brush, 10, rect.Width - 12, true);
+                if (rect.Width > 100) Text(context, (FullDetails ? rule.Id : ReplayLabels.Rule(rule.Key)) + " · " + MemoryProjection.Basis(rule, controller.Document.RecordingContext is not null), x + 7, y + 4, brush, 10, rect.Width - 12, true);
                 targets.Add((new Rect(x, y - 3, Math.Max(15, rect.Width), 29), rule.Id, ReplaySelectionKind.LedgerItem));
             }
         }
@@ -177,7 +177,7 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
                 {
                     var labelY = mark.Kind == TimelineMarkKind.Artifact ? y + 27 : y - 19;
                     var labelX = Math.Min(x, Bounds.Width - 160);
-                    Text(context, FullDetails ? mark.Kind == TimelineMarkKind.Delivery ? mark.Id : mark.Label : ReplayLabels.Item(controller.Scene, mark.Id), labelX, labelY, Night.Muted, 9, 160, true);
+                    Text(context, FullDetails ? mark.Kind == TimelineMarkKind.Delivery ? mark.Id : mark.Label : ReplayLabels.Item(controller.Scene, mark.Id, controller.Document.RecordingContext is not null), labelX, labelY, Night.Muted, 9, 160, true);
                 }
                 Target(x, markerY, mark.Id);
             }
@@ -233,7 +233,7 @@ public sealed class TimelineCanvas(ReplayController controller, Func<TimelinePro
         base.OnPointerMoved(e);
         var id = targets.LastOrDefault(item => item.Bounds.Contains(e.GetPosition(this))).Id;
         if (id == hovered) return;
-        hovered = id; ToolTip.SetTip(this, id is null ? null : ReplayLabels.Tip(controller.Scene, id, FullDetails)); InvalidateVisual();
+        hovered = id; ToolTip.SetTip(this, id is null ? null : ReplayLabels.Tip(controller.Scene, id, FullDetails, controller.Document.RecordingContext is not null)); InvalidateVisual();
     }
     protected override void OnPointerExited(PointerEventArgs e)
     { base.OnPointerExited(e); hovered = null; ToolTip.SetTip(this, null); InvalidateVisual(); }
