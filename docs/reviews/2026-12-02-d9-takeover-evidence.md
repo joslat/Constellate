@@ -39,7 +39,7 @@ read-only setup. Current live composer and connected file-review behavior requir
 own applicable evidence.
 
 ```powershell
-& ./.relate/takeover-20261202/viewer-draft-fix/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
+& ./.relate/takeover-20261202/viewer-settings/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
 ```
 
 ## Independent specification dispositions
@@ -62,7 +62,7 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S07 | N14 shows one known workspace, supported harness rows, age and unknowns. The global home registry was already deferred. |
 | S08 | N15/N16 distinguish unreported Bitdeer allowance from entered reset values. The same-account numerical gauge, age and time window are unobserved. |
 | S09 | N16 shows the unavailable destination explanation. Current C21 read-only Windows captures show the exact historical note at request, context and native receipt confirmation. A current live eligible destination and the actual human Start action remain unverified. |
-| S10 | N18 and current source show a generic unknown. The required Model, Context, Effort and Mode rows are absent. Retained, hash-matched j11 frames substantiate the first, second and fourth fields at specific times. The canonical receipt metadata alone lacks their values. S10 remains open. |
+| S10 | `c4a59d6` displays Model, Context, Effort and Mode in a read-only block. Controlled recorder verification and a labelled native preview passed. Retained j11 frames substantiate model, startup mode and capacity. Their older canonical receipts lack those values. Actual owned native capture on the new source and broader harness coverage remain open. |
 | S11 | F02/F04/F06 show history and keyboard transfer. H15 S05/S06 preserve actual human approval. The controlled native composer kept a draft read-only through an outage and restored editing after the feed recovered. Current human editing and submission remain unobserved. |
 | S12 | F01/F02 and N02 show the typography, glyphs and visible focus. N02 clips the earlier-instruction caption. Minimum size and contrast coverage remain open. |
 | S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees. The current App keeps the selected root when switching to Timeline and shows both checkout bands across two Workspace positions. The second capture shows the immutable checkout in its Inspector. Full clock/filter co-ordination, packet-label overlap and owned workflow phase coverage remain open. |
@@ -273,7 +273,7 @@ recording pins unchanged. No desktop input or paid run occurred.
 ## Settings scope
 
 S10 requires the read-only Model, Context, Effort and Mode display from the application design.
-The current Inspector renders one generic unknown message. The j11 canonical CLI frame receipts
+Before `c4a59d6` the Inspector rendered one generic unknown message. The j11 canonical CLI frame receipts
 retain receipt identity, frame digest, type and timing fields. An offline check of the retained
 Windows files joined 118 raw-only canonical receipts to 76 distinct private frames by workspace,
 session, run, ordinal, digest and byte count. Native session identity was consistent for each
@@ -298,14 +298,47 @@ The report SHA256 is `f38187953e075d619c8818f680227c5827ed9497aa13cdedd0c10b320f
 The pinned 140-event export is unchanged. The private audit reports counts and selected setting
 values. Original frame bodies and private run metadata stay local.
 
-A product implementation should add a bounded descriptive observation after native frame
-and session identity are checked. Keep existing CLI event identities, immutable outbox intents
-and raw-only authority. Give the settings observation its own source identity and no power
-to change rules or approvals. Read the fields at the selected session's ledger position, with explicit
-unknowns before their first report. A historical import requires its own reviewed receipt
-binding. This extraction remains read-only evidence.
-Keep the required read-only display open until it is implemented and verified. The model picker
-and unsupported mutations remain outside the currently assessed workflow.
+### Forward capture and display
+
+`c4a59d6` adds optional settings to the one raw frame receipt already written for an admitted
+Claude startup or result. The recorder retains rejected frames with their original raw metadata.
+It preserves the existing identity formula and emits one mandatory receipt per frame. Older
+outbox recovery reuses stored intent bytes. The new fields are descriptive, with no rule,
+composer or settings authority.
+
+The Inspector shows Model, Context, Effort and Mode for the selected session at the displayed
+ledger position. A result must match the observed startup's run, native session and model with
+a later frame ordinal. A new observed startup clears older settings. Reported or unbound startup
+records cannot replace verified values. Unknown fields stay explicit. Context capacity is
+labelled as the window reported in the CLI result, and context use remains unreported.
+
+Windows Release builds for the three affected test projects passed with zero warnings and
+errors. Direct xUnit ran 40 affected App checks and 27 existing recording checks. The .NET test
+host ran 78 contract cases, 41 recorder cases, and four immutable outbox recovery cases.
+Together they passed 190 distinct cases. The positive recorder case used an owned synthetic
+CLI with the real Mind host and pinned local Relate. It verified the original frame digest, a
+single raw receipt per frame, successful owned closure, and selection of the matching model's
+window. A rejected init retained one raw receipt without settings. Earlier NuGet source and
+test-host failures remain in `.relate/d9settings`. The required cached package matched the
+installed copy by SHA256, and the loopback-permitted run completed the affected tests.
+
+Both reviewers inspected the final source and evidence. The controlled, explicitly labelled
+native authored preview rendered the actual App at 1440×900 and scale 1, with display values
+from the sanitized Fixer audit. It used local preview records to verify clock-dependent display.
+No original event or receipt was altered. The App module SHA256 is
+`049a17b1a3fb69e6297d4bd25d1b758eb674888a6baf74fc06be51db0e9f68fc`.
+
+| Preview fence | Visible settings | Render SHA256 |
+| --- | --- | --- |
+| 108, before startup | Four explicit unknowns. | `8841cafe13447725bdcbf69c6119cc2e55354105073ce8d726e74adbeb18e97d` |
+| 109, startup | Model and permission mode reported at startup. Context and Effort unreported. | `ed04ea60120609fcca48f9e473d702c48ab0bce6be1699d45683822fb59f249c` |
+| 137, CLI result | Context window added. Context use and Effort unreported. | `650555ccfd05ba9cc63a4eaa5f762511bb80ab1add53566fad2d80f1c8834d76` |
+
+The special preview is separate from the migrated j11 review. The updated read-only viewer
+passed its console verification of the original 140 observations. The old canonical receipts do not
+contain these setting fields. Actual owned native verification with new receipts, additional
+harnesses, and a separately reviewed historical import or equivalent disposition remain open.
+No picker, settings mutation or new model call took place.
 
 ## Keep the unsent composer draft visible during ledger loss
 

@@ -4,7 +4,7 @@
 first and authorized computer use and useful runs or evaluations up to US$5 each. The keyless
 recording replays through native Windows Relate. The saved j11 graph is readable, but live startup
 against its relocated copy fails reconciliation. The genuine history can be inspected using the
-local read-only Replay viewer, now rebuilt against `e84c4d1` with the export hash unchanged.
+local read-only Replay viewer, now rebuilt against `c4a59d6` with the export hash unchanged.
 The clipped earlier-instruction action and ambiguous packaged attribution are fixed. The
 focused run rose from 36/39 to 39/39 after correcting the off-viewport Timeline click setup
 and scoping the Inspector warning assertion. Windows measured the current replay at 1440×900
@@ -22,9 +22,10 @@ Both reviewers accepted the before/after captures. A Windows Release build
 and 67 targeted checks passed. The [participant legend](acceptance/ui-ux-legend.md) links to
 the refreshed viewer and all five tasks.
 The retained j11 frames report model, startup permission mode and context-window capacity at
-known sequence positions. A read-only audit matched 118 canonical CLI receipts to 76 unique
-frames. The Inspector still needs a source-bound settings display and must keep effort and
-unobserved values explicit.
+known sequence positions. `c4a59d6` now records forward Claude settings in the existing raw
+frame receipt and displays them in the selected-session Inspector. 190 scoped checks and a
+labelled Windows preview passed. Original j11 receipts stay intact. Actual owned native
+settings verification remains open.
 H15 remains accepted at 8/8. D9 live hand-over authority, selected-session settings,
 unconfirmed actions, standard minimum sizing, the human repeat and score remain open.
 Windows qualification preflight found that the current session cannot create its required

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "73403a6b42da578b4798ca3117dd8bc83b760667b6f9acb293d23f72441d6236",
-  "updatedAt": "2026-12-02T20:07:11.2530356+00:00",
+  "sourceFingerprint": "5281a3b9f45940e3646e86f6a48013ccb7d52abc91f49347ffae9cc346996a5b",
+  "updatedAt": "2026-12-02T20:24:23.9072805+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The Release build and keyless replay pass. The saved j11 history opens in a read-only viewer. Reviewed D9 fixes cover narrow readability, recorded attribution and unsent drafts during ledger loss. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The Release build and keyless replay pass. Saved j11 history opens read-only. D9 fixes cover narrow readability, attribution, unsent drafts during ledger loss and forward Claude settings. H15 stays 8/8 and overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -982,7 +982,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "e84c4d1 preserves a visible draft through a controlled native Relate outage and reconnect. 67 affected checks pass. The saved j11 frames substantiate model, startup mode and window capacity, and the settings display is still missing. Exact minimum, live hand-over, unconfirmed actions, human repeat and final score remain open.",
+          "detail": "c4a59d6 shows forward Claude settings read-only. 190 scoped checks and a reviewed native preview passed. The earlier app repair preserves drafts across a controlled native outage and reconnect. Actual owned settings, exact minimum, live hand-over, unconfirmed actions, human repeat and final score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1676,6 +1676,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Added read-only settings to the selected Claude session",
+      "detail": "c4a59d6 records startup settings and the matching result window in the existing raw receipt. The Inspector respects the selected clock and clears older values on a genuine restart. Both reviewers accepted 190 scoped checks and three labelled Windows preview frames. Original j11 receipts remain intact."
+    },
     {
       "date": "2026-12-02",
       "title": "Matched retained settings evidence to all four j11 roles",
@@ -6488,7 +6493,7 @@
         "id": "usability",
         "title": "Assess the frozen UI and repeat five user tasks",
         "status": "active",
-        "detail": "67 distinct App checks pass. Controlled native disconnect disables Send and preserves the exact draft. The same window restores editing after reconnect. The updated viewer and five task prompts are ready. D9 remains unscored."
+        "detail": "The current Claude settings display passed 190 scoped checks and a labelled Windows preview. The prior native draft recovery still holds. The read-only viewer and five task prompts are ready. D9 remains unscored."
       },
       {
         "id": "consolidation",

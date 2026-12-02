@@ -2,8 +2,8 @@
 
 Updated 2 December 2026. **Use `C:\git\Constellate`, branch `main`.** At takeover the checkout
 was clean at `828451b` and matched its local `origin/main` reference. The reviewed App includes
-keyboard repair `4eaae42`, narrow-width and attribution fixes at `3cbc228`, and the
-ledger-loss draft visibility repair at `e84c4d1`.
+keyboard repair `4eaae42`, narrow-width and attribution fixes at `3cbc228`, the
+ledger-loss draft visibility repair at `e84c4d1`, and read-only Claude settings at `c4a59d6`.
 `I:\git\Constellate` is a read-only reference for missing evidence.
 
 ## User instruction
@@ -31,9 +31,10 @@ and truthful observations.
   result/Inspector/Latest focus handoffs, Tab and Ctrl3 checks at actual 1440x900 / scale 1.
 - Remaining D9 work: specification dispositions, independent category ratings and the actual
   [five-task human repeat](acceptance/ui-ux-legend.md). Preserve the failed R1 baseline and
-  disclose prior familiarity. The required selected-session settings display remains missing.
-  A read-only audit of j11 recovered receipt-bound Claude model, startup mode and context
-  capacity. Effort remains unreported. See the [settings evidence](reviews/2026-12-02-d9-takeover-evidence.md#settings-scope).
+  disclose prior familiarity. The Inspector now displays forward Claude observations.
+  The saved j11 viewer preserves its older raw receipts, so its settings stay unreported.
+  A controlled native preview and 190 scoped checks passed. Actual owned native settings
+  on the new source remain open. See the [settings evidence](reviews/2026-12-02-d9-takeover-evidence.md#settings-scope).
   Acceptance requires 85/100, each category at least 3/4 and all hard gates. Two fix rounds
   maximum; no third silent cosmetic loop. Nominal 1100x760 rendered actual 1100x791;
   the [native sizing diagnosis](reviews/2026-12-02-d9-takeover-evidence.md#native-minimum-tracking-diagnosis)

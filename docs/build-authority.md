@@ -120,5 +120,6 @@ The user directed work on `C:/git/Constellate`, with `I:/git/Constellate` availa
 read-only reference. The user approved computer use and useful real runs or evaluations up
 to US$5 per attempt, asked for autonomous development, and then explicitly asked to continue
 UI/UX improvement. The open D9 round covers the observed narrow-window readability,
-recorded-attribution and ledger-loss draft visibility defects. Keep the original captures, human-only
+recorded attribution, ledger-loss draft visibility and the required read-only Claude settings
+display. Keep the original captures, human-only
 composer approval, actual five-task repeat, acceptance rubric and fixed dates.
