@@ -73,7 +73,7 @@ internal static class SyntheticCliProgram
             if (mode == "invalid") { Console.WriteLine("{invalid"); await Task.Delay(Timeout.InfiniteTimeSpan); return 0; }
             if (mode == "fail") { Console.Error.WriteLine("synthetic-private-error"); return 3; }
             if (mode == "proposer-evidence-first") return await ProposerAsync(prompt, args);
-            if (mode is "coding" or "coding-initial" or "coding-control-initial") return await CodingAsync(prompt, args, mode);
+            if (mode is "coding" or "coding-settings" or "coding-initial" or "coding-control-initial") return await CodingAsync(prompt, args, mode);
             if (mode != "read") return 2;
             var claude = args[2] == "claude";
             var promptKey = "qualification.rule";
@@ -199,8 +199,16 @@ internal static class SyntheticCliProgram
         });
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(25));
         await using var client = await McpClient.CreateAsync(transport, cancellationToken: timeout.Token);
-        Emit(new { type = "system", subtype = "init", session_id = "synthetic-coding-native", tools = control ? new[] { "Read", "Write", "mcp__constellate__read_decision", "mcp__constellate__propose_revision" } : new[] { "Read", "Write", "mcp__constellate__list_decisions", "mcp__constellate__read_decision", "mcp__constellate__propose_revision" },
-            plugins = Array.Empty<string>(), mcp_servers = new[] { new { name = "constellate", status = "connected" } } });
+        var startup = JsonSerializer.SerializeToNode(new { type = "system", subtype = "init", session_id = "synthetic-coding-native",
+            tools = control ? new[] { "Read", "Write", "mcp__constellate__read_decision", "mcp__constellate__propose_revision" }
+                : new[] { "Read", "Write", "mcp__constellate__list_decisions", "mcp__constellate__read_decision", "mcp__constellate__propose_revision" },
+            plugins = Array.Empty<string>(), mcp_servers = new[] { new { name = "constellate", status = "connected" } } })!;
+        if (mode == "coding-settings")
+        {
+            startup["model"] = "fixture/reported-model";
+            startup["permissionMode"] = "default";
+        }
+        Emit(startup);
         void Start(string id, string name, object input) => Emit(new { type = "assistant", session_id = "synthetic-coding-native", message = new { content = new[] { new { type = "tool_use", id, name, input } } } });
         void Returned(string id, object content, bool error = false) => Emit(new { type = "user", session_id = "synthetic-coding-native", message = new { content = new[] { new { type = "tool_result", tool_use_id = id, content, is_error = error } } } });
         Start("api", "Read", new { file_path = Path.GetFullPath("FixtureApi.md") });
@@ -217,7 +225,7 @@ internal static class SyntheticCliProgram
             var absent = await client.CallToolAsync("read_decision", new Dictionary<string, object?> { ["key"] = key }, cancellationToken: timeout.Token);
             Returned("absent", absent.Content, absent.IsError == true);
         }
-        if (mode != "coding")
+        if (mode is "coding-initial" or "coding-control-initial")
         {
             const string prefix = "Only after a definite not-found result, propose this initial assumption with empty evidence: ";
             var assumption = JsonSerializer.Deserialize<string>(prompt.Split('\n').Single(line => line.StartsWith(prefix, StringComparison.Ordinal))[prefix.Length..])!;
@@ -232,7 +240,14 @@ internal static class SyntheticCliProgram
         Start("write", "Write", new { file_path = Path.GetFullPath(target), content = source });
         await File.WriteAllBytesAsync(target, Encoding.UTF8.GetBytes(source));
         Returned("write", "Synthetic native Write completed.");
-        Emit(new { type = "result", subtype = "success", session_id = "synthetic-coding-native", is_error = false });
+        var result = JsonSerializer.SerializeToNode(new { type = "result", subtype = "success", session_id = "synthetic-coding-native", is_error = false })!;
+        if (mode == "coding-settings")
+            result["modelUsage"] = JsonSerializer.SerializeToNode(new Dictionary<string, object>
+            {
+                ["fixture/unrelated-model"] = new { contextWindow = 9000 },
+                ["fixture/reported-model"] = new { contextWindow = 1_000_000 }
+            });
+        Emit(result);
         return rule.IsError == true ? 8 : 0;
     }
 }

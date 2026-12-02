@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 
 namespace Constellate.Contracts;
@@ -14,7 +17,7 @@ public static partial class SceneEventValidation
         Object(observed.Payload, ["Cli"]);
         Object(cli, ["protocol", "run", "ordinal", "receivedAt", "frameDigest", "frameBytes", "type"],
             ["subtype", "nativeSessionId", "nativeEventId", "reportedAt", "messageId", "parentToolUseId",
-                "toolCallId", "toolName", "blockIndex"]);
+                "toolCallId", "toolName", "blockIndex", "settings"]);
         OneOf(cli, "protocol", "claude-code-stream-json-v1");
         Identifier(cli, "run"); Identifier(cli, "type");
         Integer(cli.GetProperty("ordinal"), 1);
@@ -34,5 +37,47 @@ public static partial class SceneEventValidation
             _ = Timestamp(cli, "reportedAt");
         if (cli.TryGetProperty("blockIndex", out var block) && block.ValueKind != JsonValueKind.Null)
             Integer(block, 0, int.MaxValue);
+        if (cli.TryGetProperty("settings", out var settings)) CliSettingsObservation(observed, cli, settings);
+    }
+
+    private static void CliSettingsObservation(SceneEvent observed, JsonElement cli, JsonElement settings)
+    {
+        if (observed.Kind != SceneKind.HarnessObserved || observed.How != Observed.Observed ||
+            !cli.TryGetProperty("nativeSessionId", out var session) || session.ValueKind != JsonValueKind.String ||
+            HasAny(cli, "parentToolUseId", "toolCallId", "toolName", "blockIndex") ||
+            observed.SourceId != CliFrameSourceId(cli.GetProperty("run").GetString()!, cli.GetProperty("ordinal").GetInt64(), observed.Kind))
+            Invalid("CLI settings require a scoped native observation without tool fields.");
+
+        if (IsString(cli, "type", "system") && IsString(cli, "subtype", "init"))
+        {
+            Object(settings, [], ["model", "permissionMode", "effort"]);
+            if (!HasAny(settings, "model", "permissionMode", "effort")) Invalid("A setting observation requires a reported value.");
+            foreach (var field in new[] { "model", "permissionMode", "effort" })
+                if (settings.TryGetProperty(field, out var label) && ReadCliSettingLabel(label) is null)
+                    Invalid("An observed settings label is invalid.");
+            return;
+        }
+
+        if (!IsString(cli, "type", "result") || !IsString(cli, "subtype", "success"))
+            Invalid("CLI settings require startup or successful result evidence.");
+        Object(settings, ["model", "contextWindow"]);
+        if (ReadCliSettingLabel(settings.GetProperty("model")) is null) Invalid("The reported context window requires its model.");
+        Integer(settings.GetProperty("contextWindow"), 1);
+    }
+
+    /// <summary>Identity of a retained CLI frame observation, independent of optional report fields.</summary>
+    public static string CliFrameSourceId(string run, long ordinal, SceneKind kind, int? blockIndex = null)
+    {
+        var key = run + "\0" + ordinal.ToString(CultureInfo.InvariantCulture) + "\0" + kind + "\0" +
+            blockIndex?.ToString(CultureInfo.InvariantCulture);
+        return "cli:frame:" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
+    }
+
+    /// <summary>Only bounded, printable native identifiers may leave the private settings frame.</summary>
+    public static string? ReadCliSettingLabel(JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.String || value.GetString() is not { Length: > 0 and <= ContractLimits.MaxIdentifierLength } text)
+            return null;
+        return text.All(ch => char.IsAsciiLetterOrDigit(ch) || ch is '-' or '_' or '.' or '/' or ':') ? text : null;
     }
 }

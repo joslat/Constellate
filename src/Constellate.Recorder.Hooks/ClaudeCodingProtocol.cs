@@ -12,6 +12,7 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
     private readonly List<Packet> packets = [];
     private readonly List<(Revision Revision, string Text, string[] Evidence)> proposals = [];
     private string? session;
+    private string? reportedModel;
     private bool initialized;
     private bool ended;
     private bool apiRead;
@@ -51,23 +52,30 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
                 RequireFrameIdentity(item);
                 return; // Exact private frame only: no canonical observation, receipt or authority.
             }
+            var type = SettingLabel(item, "type");
+            if (type == "result" || (type == "system" && SettingLabel(item, "subtype") == "init"))
+            {
+                IReadOnlyDictionary<string, object>? settings = null;
+                try
+                {
+                    RequireFrameIdentity(item);
+                    settings = type == "system" ? AcceptStartup(item) : AcceptResult(item);
+                }
+                finally
+                {
+                    // One original raw receipt even when native validation rejects the frame.
+                    // Only a verified frame can carry settings, and there is no second write for them.
+                    await recorder.FrameEventAsync(frame, SceneKind.HarnessObserved, callback: callback, settings: settings);
+                }
+                return;
+            }
             await recorder.FrameEventAsync(frame, SceneKind.HarnessObserved, callback: callback);
-            var type = Text(item, "type");
+            type = Text(item, "type");
             RequireFrameIdentity(item);
             if (type == "system")
             {
                 var subtype = Text(item, "subtype");
                 if (subtype is "api_retry" or "hook_started" or "hook_progress" or "hook_response") throw Invalid();
-                if (subtype == "init")
-                {
-                    if (initialized || session is null) throw Invalid();
-                    initialized = true;
-                    if (item.TryGetProperty("plugins", out var plugins)) CliMindReadProtocol.CheckBundledPluginMetadata(plugins);
-                    var allowed = options.MindTools.Select(tool => "mcp__constellate__" + tool).Concat(options.Target is null ? ["Read", "EndConversation"] : new[] { "Read", "Write", "EndConversation" }).ToHashSet(StringComparer.Ordinal);
-                    if (!item.TryGetProperty("tools", out var tools) || tools.ValueKind != JsonValueKind.Array || tools.EnumerateArray().Any(tool => !allowed.Contains(tool.GetString()!))) throw Invalid();
-                    if (!item.TryGetProperty("mcp_servers", out var servers) || servers.ValueKind != JsonValueKind.Array || servers.GetArrayLength() != 1 ||
-                        Text(servers[0], "name") != "constellate" || Text(servers[0], "status") != "connected") throw Invalid();
-                }
                 return;
             }
             if (!initialized) throw Invalid();
@@ -96,19 +104,53 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
                 }
                 return;
             }
-            if (type == "result")
-            {
-                ended = true;
-                if (Text(item, "subtype") != "success" || item.TryGetProperty("is_error", out var error) && error.GetBoolean() ||
-                    item.TryGetProperty("permission_denials", out var denied) && (denied.ValueKind != JsonValueKind.Array || denied.GetArrayLength() != 0)) throw Invalid();
-                ResultSuccessful = true;
-                if (!Complete) throw Invalid();
-                return;
-            }
             if (type != "rate_limit_event") throw Invalid();
         }
         catch { Failed = true; throw Invalid(); }
     }
+
+    private IReadOnlyDictionary<string, object>? AcceptStartup(JsonElement item)
+    {
+        if (initialized || session is null) throw Invalid();
+        initialized = true;
+        if (item.TryGetProperty("plugins", out var plugins)) CliMindReadProtocol.CheckBundledPluginMetadata(plugins);
+        var allowed = options.MindTools.Select(tool => "mcp__constellate__" + tool)
+            .Concat(options.Target is null ? ["Read", "EndConversation"] : new[] { "Read", "Write", "EndConversation" })
+            .ToHashSet(StringComparer.Ordinal);
+        if (!item.TryGetProperty("tools", out var tools) || tools.ValueKind != JsonValueKind.Array ||
+            tools.EnumerateArray().Any(tool => !allowed.Contains(tool.GetString()!))) throw Invalid();
+        if (!item.TryGetProperty("mcp_servers", out var servers) || servers.ValueKind != JsonValueKind.Array || servers.GetArrayLength() != 1 ||
+            Text(servers[0], "name") != "constellate" || Text(servers[0], "status") != "connected") throw Invalid();
+        if (!item.TryGetProperty("session_id", out var nativeSession) || nativeSession.ValueKind != JsonValueKind.String) return null;
+        var settings = new Dictionary<string, object>();
+        reportedModel = SettingLabel(item, "model");
+        if (reportedModel is not null) settings["model"] = reportedModel;
+        if (SettingLabel(item, "permissionMode") is { } mode) settings["permissionMode"] = mode;
+        if (item.TryGetProperty("effort", out var reportedEffort) && SettingLabel(reportedEffort, "level") is { } effort)
+            settings["effort"] = effort;
+        return settings.Count > 0 ? settings : null;
+    }
+
+    private IReadOnlyDictionary<string, object>? AcceptResult(JsonElement item)
+    {
+        if (!initialized) throw Invalid();
+        ended = true;
+        if (Text(item, "subtype") != "success" || item.TryGetProperty("is_error", out var error) && error.GetBoolean() ||
+            item.TryGetProperty("permission_denials", out var denied) && (denied.ValueKind != JsonValueKind.Array || denied.GetArrayLength() != 0)) throw Invalid();
+        ResultSuccessful = true;
+        if (!Complete) throw Invalid();
+        if (reportedModel is not { } model ||
+            !item.TryGetProperty("session_id", out var nativeSession) || nativeSession.ValueKind != JsonValueKind.String ||
+            !item.TryGetProperty("modelUsage", out var models) || models.ValueKind != JsonValueKind.Object ||
+            !models.TryGetProperty(model, out var usage) || usage.ValueKind != JsonValueKind.Object ||
+            !usage.TryGetProperty("contextWindow", out var window) || window.ValueKind != JsonValueKind.Number ||
+            !window.TryGetInt64(out var tokens) || tokens <= 0) return null;
+        return new Dictionary<string, object> { ["model"] = model, ["contextWindow"] = tokens };
+    }
+
+    private static string? SettingLabel(JsonElement item, string name) =>
+        item.ValueKind == JsonValueKind.Object && item.TryGetProperty(name, out var value)
+            ? SceneEventValidation.ReadCliSettingLabel(value) : null;
 
     private bool IsRetainedThinkingAdvisory(JsonElement item)
     {

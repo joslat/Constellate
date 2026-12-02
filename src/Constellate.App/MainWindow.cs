@@ -490,7 +490,7 @@ public sealed partial class MainWindow : Window
         }
         else { DetailTitle(id); Detail("This selection is not available at the current clock position."); }
         Divider(); Section("OBSERVATION"); Detail(_controller.Document.OriginLabel + " · " + string.Join(", ", scene.Bases));
-        FullDetail("Budget, model, effort and request telemetry: not reported.");
+        FullDetail("Budget and request telemetry: not reported.");
     }
 
     private void RenderRule(RuleNode rule)
@@ -623,7 +623,8 @@ public sealed partial class MainWindow : Window
         Section("PRODUCED");
         foreach (var artifact in _controller.Scene.Artifacts.Values.Where(artifact => artifact.Session == session.Id))
         { Link(artifact.Path, artifact.Id); FullDetail(artifact.Id); }
-        Detail("Transcript and running settings: not reported.");
+        RenderSessionSettings(session);
+        Detail("Transcript: not reported.");
     }
 
     private string TraceLabel(string id)

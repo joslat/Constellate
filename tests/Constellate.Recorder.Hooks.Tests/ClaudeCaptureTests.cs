@@ -231,13 +231,36 @@ public sealed class ClaudeCaptureTests(ITestOutputHelper diagnosticOutput)
         Assert.True(protocol.Failed); Assert.False(protocol.Complete); Assert.Null(protocol.Write);
     }
     [Fact]
+    public async Task RejectedStartupKeepsItsOriginalRawFrameWithoutSettings()
+    {
+        var sink = new RecordingSink();
+        var options = CodingOptions(sink);
+        var launch = await StandardCliLaunch.PrepareCodingAsync(options, default);
+        await using var recorder = new CliEventRecorder(launch.Directory, Path.GetFileName(launch.Directory),
+            options.Launch.Binding, sink.Record, options.EventTimeout);
+        var protocol = new ClaudeCodingProtocol(launch, options, recorder, Task.CompletedTask);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            type = "system", subtype = "init", session_id = "native-rejected",
+            model = "fixture/model", permissionMode = "default", tools = new[] { "Bash" }
+        });
+        await Assert.ThrowsAsync<InvalidDataException>(() => protocol.AcceptAsync(bytes, 1, DateTimeOffset.UtcNow));
+        Assert.True(protocol.Failed);
+        var record = Assert.Single(sink.Events);
+        var raw = record.Event.Payload.GetProperty("Cli");
+        Assert.False(raw.TryGetProperty("settings", out _));
+        Assert.Equal(ClaudeSourceCapture.Digest(bytes), raw.GetProperty("frameDigest").GetString());
+        Assert.Equal(ProjectionDisposition.RawOnly, record.Metadata.Projection);
+    }
+
+    [Fact]
     public async Task RealHostSyntheticWriterRecordsRawFramesOneExactArtifactAndPhysicalClosure()
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(80)); var ct = timeout.Token;
         await using var fixture = await StandardCliRunTests.RealFixture.StartAsync(StandardCliHarness.ClaudeCode, ct, decisionKey: "import.checkpoint", coding: true);
         var before = (await fixture.Store.ReadEventsAsync(0, 1000, ct)).Items;
         var diagnostics = new CodingCaptureDiagnostics("capture.synthetic-writer");
-        var options = new ClaudeCodingOptions(LaunchOptions("coding", fixture.Binding, productionBridge: true), ClaudeCodingRole.Importer, "qualification", "Produce the one synthetic source file for this fixture.",
+        var options = new ClaudeCodingOptions(LaunchOptions("coding-settings", fixture.Binding, productionBridge: true), ClaudeCodingRole.Importer, "qualification", "Produce the one synthetic source file for this fixture.",
             Encoding.UTF8.GetBytes("Synthetic ABI only; no implementation or rule words."), diagnostics.Wrap(fixture.RecordCodingAsync),
             async token => (await fixture.Store.ReadEventsAsync(0, 1000, token)).Items) { ExpectedRevision = fixture.Rule, ObserveJournalValidation = diagnostics.ObserveJournalValidation, ObserveBoundedCleanup = diagnostics.ObserveBoundedCleanup };
         var run = new ClaudeCodingRun(options);
@@ -265,6 +288,31 @@ public sealed class ClaudeCaptureTests(ITestOutputHelper diagnosticOutput)
             Assert.Equal(result.Facts.CliExitObservedAt, ended.Event.At); Assert.True(ended.Event.Seq > file.Event.Seq); Assert.True(ended.Event.At <= file.Event.At);
             Assert.Single(added, item => item.Event.Kind == SceneKind.ToolReturned && item.Event.Payload.TryGetProperty("tool", out _));
             Assert.All(added.Where(item => item.Event.Payload.TryGetProperty("Cli", out _)), item => Assert.Equal(ProjectionDisposition.RawOnly, item.Metadata.Projection));
+            var settings = added.Where(item => item.Event.Payload.TryGetProperty("Cli", out var cli) && cli.TryGetProperty("settings", out _)).ToArray();
+            Assert.Collection(settings, startup =>
+            {
+                var reported = startup.Event.Payload.GetProperty("Cli").GetProperty("settings");
+                Assert.Equal("fixture/reported-model", reported.GetProperty("model").GetString());
+                Assert.Equal("default", reported.GetProperty("permissionMode").GetString());
+                Assert.False(reported.TryGetProperty("effort", out _));
+            }, completion =>
+            {
+                var reported = completion.Event.Payload.GetProperty("Cli").GetProperty("settings");
+                Assert.Equal("fixture/reported-model", reported.GetProperty("model").GetString());
+                Assert.Equal(1_000_000L, reported.GetProperty("contextWindow").GetInt64());
+            });
+            foreach (var item in settings)
+            {
+                var evidence = item.Event.Payload.GetProperty("Cli");
+                var ordinal = evidence.GetProperty("ordinal").GetInt64();
+                Assert.Same(item, Assert.Single(added, row => row.Event.Kind == SceneKind.HarnessObserved &&
+                    row.Event.Payload.TryGetProperty("Cli", out var raw) && raw.GetProperty("ordinal").GetInt64() == ordinal));
+                Assert.Equal(SceneEventValidation.CliFrameSourceId(evidence.GetProperty("run").GetString()!, ordinal, SceneKind.HarnessObserved),
+                    item.Event.SourceId);
+                var frame = await File.ReadAllBytesAsync(Path.Combine(run.PrivateDirectory!, "cli-recording",
+                    ordinal.ToString("D20", System.Globalization.CultureInfo.InvariantCulture) + ".frame"), ct);
+                Assert.Equal(ClaudeSourceCapture.Digest(frame), evidence.GetProperty("frameDigest").GetString());
+            }
         }
         finally { await run.DisposeAsync(); }
         Assert.Throws<ObjectDisposedException>(() => { _ = run.ExecuteAsync(); });

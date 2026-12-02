@@ -79,6 +79,36 @@ public sealed class CliObservationContractTests
     [InlineData(SceneKind.SettingsChanged)]
     public void CliCannotSelectPrivilegedOrLifecyclePayloads(SceneKind kind) => Invalid(Event(kind));
 
+    [Theory]
+    [InlineData("system", "init", """{"model":"fixture/model","permissionMode":"default","effort":"medium"}""")]
+    [InlineData("result", "success", """{"model":"fixture/model","contextWindow":1000000}""")]
+    public void ScopedReportedSettingsRemainRawOnly(string type, string subtype, string settings)
+    {
+        var item = Settings(type, subtype, settings);
+        Assert.False(SceneEventValidation.ValidatePayload(item));
+        Assert.False(Context(item, EventCapabilities.All).CanProject(item));
+        var copy = SceneEventJson.Deserialize(SceneEventJson.Serialize(item));
+        Assert.Equal(SceneEventJson.CanonicalContent(item, item.How), SceneEventJson.CanonicalContent(copy, copy.How));
+        Invalid(item with { Kind = SceneKind.ToolReturned });
+        Invalid(item with { How = Observed.Inferred });
+        Invalid(item with { SourceId = "unbound-settings" });
+        var payload = Node(item);
+        payload["Cli"]!.AsObject().Remove("nativeSessionId");
+        Invalid(item with { Payload = Element(payload) });
+    }
+
+    [Theory]
+    [InlineData("system", "init", """{}""")]
+    [InlineData("system", "init", """{"model":"injected label"}""")]
+    [InlineData("system", "init", """{"contextWindow":1000}""")]
+    [InlineData("assistant", "init", """{"model":"fixture-model"}""")]
+    [InlineData("result", "error", """{"model":"fixture-model","contextWindow":1000}""")]
+    [InlineData("result", "success", """{"model":"fixture-model","contextWindow":0}""")]
+    [InlineData("result", "success", """{"model":"fixture-model","contextWindow":10.5}""")]
+    [InlineData("result", "success", """{"contextWindow":1000}""")]
+    public void UnsupportedOrMalformedSettingsCannotBeRenderedFromCliFacts(string type, string subtype, string settings) =>
+        Invalid(Settings(type, subtype, settings));
+
     public static TheoryData<string> RequiredFields => new() { "protocol", "run", "ordinal", "receivedAt", "frameDigest", "frameBytes", "type" };
     [Theory]
     [MemberData(nameof(RequiredFields))]
@@ -185,6 +215,17 @@ public sealed class CliObservationContractTests
                 receivedAt = Received, frameDigest = "sha256:" + Convert.ToHexStringLower(SHA256.HashData(bytes)), frameBytes = bytes.Length, type = "system" } }));
     }
     private static JsonObject Node(SceneEvent item) => JsonNode.Parse(item.Payload.GetRawText())!.AsObject();
+    private static SceneEvent Settings(string type, string subtype, string settings)
+    {
+        var item = Event();
+        var payload = Node(item);
+        var cli = payload["Cli"]!;
+        cli["type"] = type;
+        cli["subtype"] = subtype;
+        cli["nativeSessionId"] = "fixture-native";
+        cli["settings"] = JsonNode.Parse(settings);
+        return item with { SourceId = SceneEventValidation.CliFrameSourceId("owned-run", 1, item.Kind), Payload = Element(payload) };
+    }
     private static JsonElement Element(JsonObject payload) => JsonSerializer.SerializeToElement(payload);
     private static EventContext Context(SceneEvent item, EventCapabilities caps) =>
         new(item.Workspace, item.Session, item.Harness, "recorder", Observed.Observed, caps);

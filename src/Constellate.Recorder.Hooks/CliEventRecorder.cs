@@ -90,21 +90,24 @@ internal sealed class CliEventRecorder : IAsyncDisposable
     }
 
     internal Task<RecordedEvent> FrameEventAsync(CliRetainedFrame frame, SceneKind kind, int? blockIndex = null,
-        string? toolCall = null, string? toolName = null, CliFrameReceiptLatency.Callback? callback = null) => Admit(() => FrameEventCoreAsync(frame, kind, blockIndex, toolCall, toolName, callback));
+        string? toolCall = null, string? toolName = null, CliFrameReceiptLatency.Callback? callback = null,
+        IReadOnlyDictionary<string, object>? settings = null) =>
+        Admit(() => FrameEventCoreAsync(frame, kind, blockIndex, toolCall, toolName, callback, settings));
 
     // Same metadata/identity guards as an emitted frame, without a derived observation or intent.
     internal Task ValidateFrameMetadataAsync(CliRetainedFrame frame) => Admit(() =>
     { _ = CreateFrameEvent(frame, SceneKind.HarnessObserved, null, null, null); return Task.FromResult(true); });
 
     private async Task<RecordedEvent> FrameEventCoreAsync(CliRetainedFrame frame, SceneKind kind, int? blockIndex,
-        string? toolCall, string? toolName, CliFrameReceiptLatency.Callback? callback)
+        string? toolCall, string? toolName, CliFrameReceiptLatency.Callback? callback, IReadOnlyDictionary<string, object>? settings)
     {
-        var observed = CreateFrameEvent(frame, kind, blockIndex, toolCall, toolName);
+        var observed = CreateFrameEvent(frame, kind, blockIndex, toolCall, toolName, settings);
         frameLatency.Derived(callback, observed);
         return await RecordCoreAsync(observed, ProjectionDisposition.RawOnly);
     }
 
-    private SceneEvent CreateFrameEvent(CliRetainedFrame frame, SceneKind kind, int? blockIndex, string? toolCall, string? toolName)
+    private SceneEvent CreateFrameEvent(CliRetainedFrame frame, SceneKind kind, int? blockIndex, string? toolCall, string? toolName,
+        IReadOnlyDictionary<string, object>? settings = null)
     {
         SceneEvent observed;
         try
@@ -131,11 +134,13 @@ internal sealed class CliEventRecorder : IAsyncDisposable
                 if (!literal.EndsWith('Z') && !(literal.Length >= 6 && literal[^6] is '+' or '-' && literal[^3] == ':')) throw Invalid();
                 cli["reportedAt"] = timestamp.Clone(); // Keep the reported literal's precision and explicit offset.
             }
-            if (json.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.Object) Optional("messageId", message, "id");
+            if (json.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.Object)
+                Optional("messageId", message, "id");
             if (blockIndex is not null) cli["blockIndex"] = blockIndex;
             if (toolCall is not null) cli["toolCallId"] = toolCall;
             if (toolName is not null) cli["toolName"] = toolName;
-            var source = "cli:frame:" + Hash(run + "\0" + frame.Ordinal + "\0" + kind + "\0" + blockIndex);
+            if (settings is not null) cli["settings"] = settings;
+            var source = SceneEventValidation.CliFrameSourceId(run, frame.Ordinal, kind, blockIndex);
             observed = new(0, source, frame.ReceivedAt, binding.Workspace, binding.Session, HarnessId.ClaudeCode,
                 kind, Observed.Observed, JsonSerializer.SerializeToElement(new { Cli = cli }));
             SceneEventValidation.ValidatePayload(observed);
