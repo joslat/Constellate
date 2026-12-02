@@ -186,3 +186,16 @@ actual versioned SDK build-cache metadata and expected license. It records the C
 from SDK package declarations. This repairs root notice omission; nested notices, service
 terms, eligibility and redistribution conditions remain unresolved. No whole-payload rights
 or release approval is inferred. Original qualified kits are retained unchanged.
+
+## 3 December Relate 1.0.1 root notice
+
+The qualification builder preserves the [tagged Relate Apache-2.0 license](https://github.com/relatedb/relate/blob/v1.0.1/LICENSE)
+with its original Relate Authors attribution. Source Git blob
+`6250afdda4cf757d3de0abb0d56e1530e8cce489`, 11,348 bytes, SHA256
+`AC87D12E27D69F09130A7B4178E48E995AB131E4B476AA188E58FFAC7ED7FAB3`.
+The copy under `tools/release/notices/relate-1.0.1/LICENSE` is byte-identical.
+The kit records the notice beside the platform-specific executable identity and includes
+the license in its manifest inventory. The tagged source has no `NOTICE` or
+`THIRDPARTY-NOTICES.md` at its root. The binary dependency notices introduced by later
+[Relate releases](https://github.com/relatedb/relate/releases) do not establish notices
+for this earlier pin. That review stays open.

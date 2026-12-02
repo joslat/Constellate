@@ -11,6 +11,9 @@ $releaseFile = Join-Path $checkout 'tools/relate/releases.json'
 $releases = Get-Content -LiteralPath $releaseFile -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
 if ($releases.version -cne '1.0.1') { throw 'This qualification builder requires the reviewed Relate1.0.1 pin.' }
 if (-not $releases.platforms.ContainsKey($RuntimeIdentifier) -or $RuntimeIdentifier -cne $nativeRid) { throw 'Choose a pinned RID matching the native OS/architecture. Cross-publish/emulation is not qualified by this tool.' }
+$relateLicense = Get-ReplayKitFile $checkout 'tools/release/notices/relate-1.0.1/LICENSE'
+$relateLicenseHash = 'AC87D12E27D69F09130A7B4178E48E995AB131E4B476AA188E58FFAC7ED7FAB3'
+if ((Get-FileHash -LiteralPath $relateLicense).Hash -cne $relateLicenseHash) { throw 'The tagged Relate 1.0.1 license did not match its pin.' }
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $checkout ('.relate/replay-kits/' + [Guid]::NewGuid().ToString('N')) }
 $target = Assert-ReplayKitRealPath ([IO.Path]::GetFullPath($OutputDirectory))
 $ownedRoot = Join-Path $checkout '.relate'
@@ -129,6 +132,19 @@ try {
     [void][IO.Directory]::CreateDirectory($notices)
     Copy-Item -LiteralPath (Join-Path $checkout 'LICENSE') -Destination (Join-Path $notices 'Constellate.LICENSE')
     Copy-Item -LiteralPath (Join-Path $checkout 'docs/reuse.md') -Destination (Join-Path $notices 'REUSE.md')
+    $relateNoticePath = 'notices/Relate/1.0.1/LICENSE'
+    $relateNoticeFile = Join-Path $stage $relateNoticePath
+    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($relateNoticeFile))
+    [void](Assert-ReplayKitRealPath $relateNoticeFile)
+    [IO.File]::Copy($relateLicense, $relateNoticeFile, $false)
+    if ((Get-FileHash -LiteralPath $relateNoticeFile).Hash -cne $relateLicenseHash) { throw 'Copied Relate license differs from the tagged source.' }
+    $relateNotice = [pscustomobject]@{
+        Id='Relate'; Version=$releases.version; LicenseDeclaration='Apache-2.0'
+        LicenseSource='https://github.com/relatedb/relate/blob/v1.0.1/LICENSE'
+        BinaryPath='relate/'+$release.asset; BinarySha256=$release.sha256.ToUpperInvariant()
+        PreservedNoticeFiles=@([pscustomobject]@{Path=$relateNoticePath; Bytes=[IO.FileInfo]::new($relateNoticeFile).Length; Sha256=$relateLicenseHash})
+        NoticeReview='Root license preserved. Per-target third-party notices remain unresolved.'
+    }
     $dependencyFile = Get-ReplayKitFile $stage 'app/Constellate.App.deps.json'
     $deps = Get-Content -LiteralPath $dependencyFile -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
     $assetsPath = Join-Path $checkout 'src/Constellate.App/obj/project.assets.json'
@@ -175,7 +191,7 @@ try {
         $dependencyInventory += [pscustomobject]@{Id=$id; Version=$version; Kind=$library.type; PackageLicenseType=$licenseType; PackageLicense=$licenseValue; PreservedNoticeFiles=$copied; NoticeReview='Unresolved: package metadata is not a complete native/bundled-component redistribution review.'}
     }
     $cliNotices = @(Copy-ReplayKitCliNotice $checkout $stage $deps $assets $RuntimeIdentifier)
-    $noticeInventory = [ordered]@{ReleaseReady=$false; SourceLicense='notices/Constellate.LICENSE applies to Constellate source only.'; Dependencies=$dependencyInventory; BundledComponents=$cliNotices; PublishedNoticeFiles=@(Get-ReplayKitInventory $app | Where-Object Path -match '(?i)licen[cs]e|notice|copying|copyright'); Unresolved=@('Relate native binary and each bundled native/subcomponent notice must be cleared before redistribution.','Copilot CLI terms are separate from the SDK package MIT metadata; see REUSE.md.','QuestPDF/native components and bundled fonts require their actual applicable notices.','Qualification output is not a frozen release package or legal redistribution approval.')}
+    $noticeInventory = [ordered]@{ReleaseReady=$false; SourceLicense='notices/Constellate.LICENSE applies to Constellate source only.'; Dependencies=$dependencyInventory; BundledComponents=@($relateNotice) + $cliNotices; PublishedNoticeFiles=@(Get-ReplayKitInventory $app | Where-Object Path -match '(?i)licen[cs]e|notice|copying|copyright'); Unresolved=@('Relate per-target third-party notices and other bundled native dependencies require review before redistribution.','Copilot CLI terms are separate from the SDK package MIT metadata; see REUSE.md.','QuestPDF/native components and bundled fonts require their actual applicable notices.','Qualification output is not a frozen release package or legal redistribution approval.')}
     [IO.File]::WriteAllText((Join-Path $stage 'dependency-notices.json'), ($noticeInventory|ConvertTo-Json -Depth 12), $utf8)
     $suffix = if ($RuntimeIdentifier.StartsWith('win-')) { '.exe' } else { '' }
     $run = @"
