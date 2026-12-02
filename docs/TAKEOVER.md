@@ -4,7 +4,7 @@ Updated 2 December 2026. **Use `C:\git\Constellate`, branch `main`.** At takeove
 was clean at `828451b` and matched its local `origin/main` reference. The reviewed App includes
 keyboard repair `4eaae42`, narrow-width and attribution fixes at `3cbc228`, the
 ledger-loss draft visibility repair at `e84c4d1`, read-only Claude settings at `c4a59d6`,
-and the Windows minimum-size repair at `2063751`.
+the Windows minimum-size repair at `2063751`, and the Timeline selection repair at `938d07b`.
 `I:\git\Constellate` is a read-only reference for missing evidence.
 
 ## User instruction
@@ -26,7 +26,7 @@ and truthful observations.
   GLM-5.3 roles. The user's actual sentence was: "The importer must save each row and its
   checkpoint together." Recovery changed 23 rows with row 17 missing to 24 rows with none
   missing; the control was unchanged. Provenance and the persisted 140-event reopen passed.
-- Current-source Windows startup and same-workspace reopen both passed with native Claude Code
+- Windows startup and same-workspace reopen passed on `c4a59d6` with native Claude Code
   2.1.334, the real local host and pinned Relate. The new private workspace retained its identity
   across both opens, and both closed with zero model turns. Relocated j11 is still a separate
   recovery case. See the [startup evidence](reviews/2026-12-02-windows-takeover.md#current-source-windows-startup-and-reopen).
@@ -34,6 +34,10 @@ and truthful observations.
   file-review context and keyboard continuity are implemented and independently reviewed.
   The latest keyboard repair has genuine RED 0/3 and six distinct affected passes, plus native
   result/Inspector/Latest focus handoffs, Tab and Ctrl3 checks at actual 1440x900 / scale 1.
+- The current 1100×760 replay carries the passing result, Inspector and clock through Workspace,
+  Timeline and Memory. Timeline now selects neighboring delivery and file marks independently.
+  Six native captures and 33 focused checks passed. The shared harness filter and label crowding
+  remain open. See the [narrow history evidence](reviews/2026-12-02-d9-takeover-evidence.md#narrow-history-navigation-and-timeline-marker-selection).
 - Remaining D9 work: specification dispositions, independent category ratings and the actual
   [five-task human repeat](acceptance/ui-ux-legend.md). Preserve the failed R1 baseline and
   disclose prior familiarity. The Inspector now displays forward Claude observations.

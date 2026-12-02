@@ -10,7 +10,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "206375106eeca03996df231e3b1987f5ac324f0e",
+  "assessmentSourceRevision": "938d07b0625ee2c821507b285d83afc71306aa57",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -54,7 +54,7 @@
       "title": "All applicable specification matrix rows inspected; differences or exclusions explicitly reviewed",
       "status": "not_assessed",
       "evidence": ["reviews/2026-12-02-d9-takeover-evidence.md"],
-      "note": "Independent evidence covers the standard Windows minimum at 96 and 168 DPI, historical C21, grouped child/worktrees, native ledger loss and recovery, and a labelled native Claude settings preview. Headless tests verify unconfirmed check-receipt handling. Diagonal corner drag, actual owned native settings, human composer behavior, live hand-over and native unconfirmed-action evidence remain open."
+      "note": "Independent evidence covers Windows minimum geometry, narrow selection and clock continuity, adjacent Timeline marker selection, historical C21, grouped child/worktrees, ledger loss and recovery, and a labelled Claude settings preview. Shared harness filtering, diagonal corner drag, actual owned native settings, human composer behavior, live hand-over and native unconfirmed-action evidence remain open."
     },
     {
       "id": "audit",
@@ -324,11 +324,19 @@
       "record": "reviews/2026-12-01-d9-file-review-context.md",
       "baselineSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
-      "sourceRevision": "206375106eeca03996df231e3b1987f5ac324f0e",
+      "sourceRevision": "938d07b0625ee2c821507b285d83afc71306aa57",
       "engineeringReview": "Story56/Memory6 and file-review18 scopes remain separate; current keyboard6 latest passes and both independent FINAL_ACCEPT. No summed full-suite claim.",
       "nativeEvidence": "The keyboard repair retains all three affected native boundaries. The latest Windows client reaches 1100x760 at 96 and 168 DPI and retains 1440x900 default, maximize and restore behavior, and the narrow Inspector. The diagonal pointer test and human assessment remain open.",
       "next": "The takeover fixes passed their new regressions and independent engineering reviews. Complete native verification, disposition the reproduced baseline failures, and run the actual human repeat. D9 category ratings remain open.",
       "scopeAmendments": [
+        {
+          "date": "2026-12-02",
+          "trigger": "A visible Timeline delivery selected its neighboring file in the genuine narrow j11 replay",
+          "record": "reviews/2026-12-02-d9-takeover-evidence.md",
+          "review": "Both independent reviewers accepted nearest-marker routing, 33 scoped passes and the paired native outcomes. Six narrow history and navigation renders match the prior source.",
+          "status": "implementation_verified",
+          "priorSourcePreserved": "206375106eeca03996df231e3b1987f5ac324f0e"
+        },
         {
           "date": "2026-12-02",
           "trigger": "Reproduced standard Windows minimum discrepancy in S01",
@@ -450,6 +458,6 @@
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
-  "assessmentStatus": "The current R2 App reaches the standard Windows minimum on two displays. Prior D9 changes cover narrow readability, truthful recording attribution, visible drafts on ledger loss and forward Claude settings. The five-task human repeat and remaining specification dispositions are open. No aggregate until both reviewers report all category ratings.",
-  "candidateSourceRevision": "206375106eeca03996df231e3b1987f5ac324f0e"
+  "assessmentStatus": "The current R2 App reaches the standard Windows minimum, carries selection and clock across three views, and selects nearby Timeline delivery and file marks independently. The five-task human repeat and remaining specification dispositions are open. No aggregate until both reviewers report all category ratings.",
+  "candidateSourceRevision": "938d07b0625ee2c821507b285d83afc71306aa57"
 }

@@ -4,14 +4,17 @@
 first and authorized computer use and useful runs or evaluations up to US$5 each. The keyless
 recording replays through native Windows Relate. The saved j11 graph is readable, but live startup
 against its relocated copy fails reconciliation. The genuine history can be inspected using the
-local read-only Replay viewer, now using `2063751` with the export hash unchanged.
+local read-only Replay viewer, now using `938d07b` with the export hash unchanged.
 The clipped earlier-instruction action and ambiguous packaged attribution are fixed. The
 focused run rose from 36/39 to 39/39 after correcting the off-viewport Timeline click setup
 and scoping the Inspector warning assertion. Windows measured the current replay at 1440×900
 DIP by default. The earlier normal minimum measured 1100×791 because of Windows caption
 tracking. `2063751` reaches the 1100×760 standard client at both 96 and 168 DPI. The
 Inspector-open render passed at 96 DPI. The normal App's native title drag, caption Maximize
-and Restore, and top-edge resize passed. Diagonal corner drag remains unverified.
+and Restore, and top-edge resize passed. Diagonal corner drag remains unverified. `938d07b`
+fixes neighboring Timeline marker selection and hover. At 1100×760 the passing result,
+Inspector and clock carry across Workspace, Timeline and Memory. Six native captures and
+33 focused checks passed. The delivery filter remains local to Timeline.
 The current App shows the exact historical C21 note at three clock positions. Current grouped-run
 and worktree native replays display the observed child, both physical checkout bands, and the
 linked Timeline selection. Controlled native Relate disconnects retained the passing result

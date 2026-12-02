@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "7b0bcf45bfe6303895724c4ce5d479265b3d8fc6cfb897d9e45f5903e706c7d1",
-  "updatedAt": "2026-12-02T20:45:58.6228819+00:00",
+  "sourceFingerprint": "8a9dfad242205199cda7ea5b515c32c21f542111987149659cd9bcb2a5432bec",
+  "updatedAt": "2026-12-02T21:02:14.4603059+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. Release, keyless replay and fresh-workspace startup and reopen pass. Saved j11 history opens read-only. The app reaches the 1100×760 Windows client minimum at 100% and 175% scale. H15 stays 8/8 and overall progress remains 77/91.",
@@ -152,7 +152,7 @@
   "next": [
     {
       "title": "Verify the revised UI and run the human repeat",
-      "reason": "The current viewer passes its 140-event check, focused tests pass 39/39 and a native probe confirms readable replay content at 1100×760. The normal minimum still opens at 1100×791. Finish the standard-size disposition, actual five-task user repeat and final D9 evidence.",
+      "reason": "The read-only viewer verifies 140 events. At the corrected 1100×760 minimum the App carries selection and clock across all three views and selects adjacent Timeline marks independently. The five-task human repeat, remaining specification evidence and final ratings are open.",
       "task": "D9"
     },
     {
@@ -982,7 +982,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "2063751 reaches the 1100×760 Windows minimum at two scales, including the Inspector-open view. Forward Claude settings, startup and reopen, and draft recovery passed within their recorded scopes. Diagonal drag, actual owned settings, live hand-over, native unconfirmed actions, human repeat and final score remain open.",
+          "detail": "938d07b fixes adjacent Timeline marker selection and keeps the result and clock through Workspace, Timeline and Memory at 1100×760. The shared harness filter, diagonal drag, owned settings, live hand-over, native unconfirmed actions, human repeat and final score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1676,6 +1676,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-02",
+      "title": "Fixed selection of adjacent Timeline markers",
+      "detail": "The genuine narrow j11 replay showed a delivery selecting a nearby file. 938d07b resolves hover and click by nearest center. The paired native check, six narrow captures and 33 scoped App checks passed. The current read-only viewer verifies all 140 events."
+    },
     {
       "date": "2026-12-02",
       "title": "Fixed the Windows minimum client size",
@@ -6503,7 +6508,7 @@
         "id": "usability",
         "title": "Assess the frozen UI and repeat five user tasks",
         "status": "active",
-        "detail": "The current App reaches 1100×760 at 100% and 175% Windows scale and displays the narrow Inspector. The updated read-only viewer and five task prompts are ready. D9 remains unscored."
+        "detail": "The current App keeps the selected result and clock across the three views at 1100×760 and selects nearby Timeline marks independently. The updated viewer and five prompts are ready. D9 remains unscored."
       },
       {
         "id": "consolidation",

@@ -39,7 +39,7 @@ read-only setup. Current live composer and connected file-review behavior requir
 own applicable evidence.
 
 ```powershell
-& ./.relate/takeover-20261202/viewer-minimum/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
+& ./.relate/takeover-20261202/viewer-timeline/bin/Release/net10.0/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
 ```
 
 ## Independent specification dispositions
@@ -56,16 +56,16 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S01 | `2063751` reaches the standard 1100×760 Windows client minimum, with the Inspector open and selection retained. Native track limits passed at 96 and 168 DPI, including a display round trip, maximize and restore. The ordinary app passed title drag, caption controls and top-edge resizing. Diagonal corner drag remains unverified. |
 | S02 | N08 and historical H15 S05 show the assumption, proposal, human gate and exact-Send promise. The current native outage and reconnect probes show a populated draft during an eligible, borrowed connection. Human editing and submission in the current owned workspace remain unobserved. |
 | S03 | N07 and F06 show the old rule and stale holders. H15 separately records the unchanged exporter. The evidence supports the observed deliveries and comparison. |
-| S04 | F02/F04 and current M02 show the 24-row result and exact words. H15 S10-full shows the entire path; current Essential moves that detail behind the Inspector. |
-| S05 | F05/G03 and the current native group/member renders show the timeline, linked Inspector, and one observed child grouped under its root. The retained recording reports neither a named workflow phase nor task outcome. |
-| S06 | N03/N04 and H15 S11-lineage show basis, revisions and readable words. Search is visibly unavailable in the captured connection. Pin and retract require an applicability decision. |
+| S04 | F02/F04 and current M02 show the 24-row result and exact words. H15 S10-full shows the entire path. The current 1100×760 replay retains the six linked identities and renders the exact sentence in each view. |
+| S05 | F05/G03 and the current native group/member renders show the timeline, linked Inspector, and one observed child grouped under its root. The current narrow j11 Timeline selects neighboring delivery and file marks independently. Named workflow phases and task outcomes still need observations. |
+| S06 | N03/N04 and H15 S11-lineage show basis, revisions and readable words. The current narrow Memory shows the approved wording and retains the passing-result Inspector and clock. Search is visibly unavailable. Pin and retract require an applicability decision. |
 | S07 | N14 shows one known workspace, supported harness rows, age and unknowns. The global home registry was already deferred. |
 | S08 | N15/N16 distinguish unreported Bitdeer allowance from entered reset values. The same-account numerical gauge, age and time window are unobserved. |
 | S09 | N16 shows the unavailable destination explanation. Current C21 read-only Windows captures show the exact historical note at request, context and native receipt confirmation. A current live eligible destination and the actual human Start action remain unverified. |
 | S10 | `c4a59d6` displays Model, Context, Effort and Mode in a read-only block. Controlled recorder verification and a labelled native preview passed. Retained j11 frames substantiate model, startup mode and capacity. Their older canonical receipts lack those values. Actual owned native capture on the new source and broader harness coverage remain open. |
 | S11 | F02/F04/F06 show history and keyboard transfer. H15 S05/S06 preserve actual human approval. The controlled native composer kept a draft read-only through an outage and restored editing after the feed recovered. Current human editing and submission remain unobserved. |
 | S12 | F01/F02 and N02 show the typography, glyphs and visible focus. The clipped earlier-instruction caption in N02 was fixed. The current native 1100×760 Essential render has a 360-DIP Inspector and the visible earlier-instruction action fits. Narrow Full-detail contrast and full keyboard reach remain open. |
-| S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees. The current App keeps the selected root when switching to Timeline and shows both checkout bands across two Workspace positions. The second capture shows the immutable checkout in its Inspector. The replaced-deliveries filter works within the Timeline. A shared harness filter, packet-label overlap and owned workflow phase coverage remain open. |
+| S13 | F05/G03 and W02/W05 show linked selection, an observed child, and two physical worktrees with immutable checkout identity. The narrow j11 sequence keeps the selection and clock across Workspace, Timeline and Memory. Timeline's local filter reduces deliveries from four to two. Neighboring marks now use their nearest centers. A shared harness filter, packet-label overlap and owned workflow phase coverage remain open. |
 | S14 | G02/N15/F01 show unknowns. The native ledger-loss probes show retained passing evidence, disabled Send, a visible draft and automatic recovery. Packaged worktree views use recorded attribution. Current headless checks verify the lost check-receipt UI and single submission. A native capture and a lost human approval acknowledgement remain open. |
 
 | Category | Reviewer A | Reviewer B | Disposition |
@@ -394,6 +394,58 @@ under `.relate/d9-minimum`. The candidate App module SHA256 is
 `8B7857779A9E61A76B3E94E3A59F5A2A7A08A9937594384D4A149640163E1CB4`.
 The updated viewer console check verified all 140 observations on the same private export
 with this exact module, read-only and disconnected.
+
+## Narrow history navigation and Timeline marker selection
+
+`938d07b` resolves overlapping Timeline hit areas using the distance to each marker's drawn
+center. Hover and selection use the same lookup. Exact ties and the precedence of session
+rows, revision spans, and group rows retain paint order.
+
+The 1100×760 replay reproduced a delivery and file 2.836 DIP apart on the same lane. In
+`2063751`, passing a routed pointer event at the delivery center selected the file. The
+fixed App selected each mark separately at the same locations and held sequence 140.
+The new headless regression also reproduced the wrong file tooltip and verifies the corrected
+tooltip and selection for both marks. The original native exit 1 and test failure are retained.
+
+A separate inactive native replay drove the product history actions and routed view shortcuts.
+Both independent reviewers checked the original six render hashes. The final App produced
+all six hashes again with the same untouched 140-event private export. Both fixed probes
+exited 0, confirmed window closure and retained disconnected, read-only state.
+
+| View | Fence | Observation |
+| --- | --- | --- |
+| History Waiting | 95 | One pending proposal and a separate assumption. Approval unavailable. |
+| History Impact | 107 | Two stale importer recipients. One separate summary recipient and the same summary rule at both fences. |
+| Passing in Workspace | 140 | 24 rows with none missing. Six linked identities from the check to the original human sentence, which is visible in the Inspector. |
+| Timeline, Full detail | 140 | The same selected check, Inspector and exact sentence. The view-local filter changes four deliveries to two with the same clock and checks. |
+| Memory, Full detail | 140 | The same selected check and sentence. The ledger displays the current importer rule and three recorded revisions. Some table fields require scrolling. |
+| Workspace return | 140 | Selection, Inspector tab, scrubber and exact sentence still match. |
+
+The retained narrow captures use in-process routed input. They leave the human five-task
+assessment open. The Timeline filter applies only to replaced deliveries in that view.
+The design's shared harness filter, label crowding and true coincident point centers remain
+separate limitations.
+
+Release and 33 focused App checks passed, with zero failures, skips or build warnings. The
+original broad run and the exact old App both reproduced four stale chart tests. Those tests
+now open the Workspace connections view before measuring geometry. In the dense pixel
+comparison, the control omits only the two group observations. Their earlier raw-only status
+added a source warning and shifted the canvas. Both arms now show the same core observations
+without the warning, and the original per-trail pixel and pointer assertions pass. Both
+independent reviews accepted the source and affected test changes. No model or actual composer
+approval ran.
+
+```powershell
+dotnet build tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore -m:1 -p:UseArtifactsOutput=true -p:ArtifactsPath=$artifacts
+& $appTests -class 'Constellate.App.Tests.RecordedViewsTests' -class 'Constellate.App.Tests.DetailLevelPresentationTests' -class 'Constellate.App.Tests.ObservedRunPresentationTests'
+& $nativeProbe minimum-markers $privateJ11Export $newOutput
+& $nativeProbe minimum-navigation $privateJ11Export $newOutput
+```
+
+Private evidence is under `.relate/d9-minimum`. The fixed markers and six captures are indexed
+by `fixed-minimum-markers.jsonl` and `fixed-minimum-navigation.jsonl`. The current App module
+SHA256 is `4E0DEB4C4589F3B562F8E3E7B2B8B4EE54FB1EF62422C174D513820A99374DB6`.
+The refreshed private viewer's console verification passed on the same original 140 events.
 
 ## Keep the unsent composer draft visible during ledger loss
 
