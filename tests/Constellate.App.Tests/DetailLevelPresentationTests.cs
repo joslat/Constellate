@@ -35,7 +35,8 @@ public sealed class DetailLevelPresentationTests
                 var inspector = Assert.IsType<StackPanel>(technical[0].Parent);
                 Assert.DoesNotContain(inspector.GetLogicalDescendants().OfType<TextBlock>(), row => row.IsEffectivelyVisible && row.Text?.Contains(id, StringComparison.Ordinal) == true);
                 var input = Find<TextBox>(window, "ComposerInput"); var disabled = !input.IsEnabled;
-                var warnings = Labels(window).Where(row => row.IsEffectivelyVisible && row.Text?.Contains("not reported", StringComparison.Ordinal) == true).ToArray();
+                var warnings = inspector.GetLogicalDescendants().OfType<TextBlock>()
+                    .Where(row => row.IsEffectivelyVisible && row.Text?.Contains("not reported", StringComparison.Ordinal) == true).ToArray();
                 Click(window, "FullDetail");
                 Assert.All(technical, row => Assert.True(row.IsVisible));
                 Assert.Same(input, Find<TextBox>(window, "ComposerInput")); Assert.Equal(disabled, !input.IsEnabled);

@@ -64,6 +64,10 @@ public sealed class RecordedViewsTests
             Assert.Contains("r2-17-before", canvas.VisibleNodeIds);
             var point = canvas.PositionOf(session);
             Assert.NotNull(point);
+            var scroll = canvas.GetLogicalAncestors().OfType<ScrollViewer>().First();
+            scroll.Offset = new Vector(0, Math.Max(0, point.Value.Y - scroll.Viewport.Height / 2));
+            Settle();
+            Assert.InRange(canvas.TranslatePoint(point.Value, scroll)!.Value.Y, 0, scroll.Viewport.Height - 1);
             ClickAt(window, canvas.TranslatePoint(point.Value, window)!.Value);
             Assert.Equal(session, controller.Selection);
             Assert.Contains(Labels(window), label => label == controller.Scene.Sessions[session].Role);
