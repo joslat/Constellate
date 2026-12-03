@@ -24,6 +24,13 @@ qualified `48220c1` build. Both redacted scans matched the three reviewed
 alerts. The release still needs its frozen source and chosen destination.
 [Standalone source history evidence](reviews/2026-12-03-public-source-preflight.md#rehearsed-a-standalone-public-source-history)
 
+**3 December native Linux qualification.** The first run passed 3,468
+of 3,812 tests. Its receipts separate missing Fontconfig, unsupported
+guarded Git flags and Unix hand-over file permissions. The owner-only
+creation fix and Fontconfig passed all seven focused Linux App tests.
+Full qualification now checks the two runner prerequisites up front.
+[Linux qualification evidence](reviews/2026-12-03-linux-qualification-prerequisites.md)
+
 **3 December priorities.** D16 is the desktop frame with icon-only rail controls,
 followed by D17, the native Memory Navigator. D18–D24 cover the seven user
 workflow steps. Deliver one owned Claude Code task from a user brief through

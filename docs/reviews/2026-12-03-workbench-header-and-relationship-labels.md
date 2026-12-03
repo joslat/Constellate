@@ -150,9 +150,10 @@ The raw result, log and input checks are in
 `.relate/freeze-polished-20261203/complete-app-suite`.
 
 The pinned Linux qualification started from the same clean source after the
-Windows process exited. It verified SDK 10.0.403 and a native Linux volume
-before starting the solution qualification. The participant repeat, frozen
-live run, Linux result and final release gates remain open.
+Windows process exited. Its first solution run exposed missing runner
+capabilities and a Unix hand-over file-mode failure. The corrected focused
+tests passed. The participant repeat, frozen live run and portable
+qualification remain open. [Linux evidence](2026-12-03-linux-qualification-prerequisites.md)
 
 The [visual status](../visual-status.html) now shows the actual Navigator
 capture. The [official walkthrough](../walkthrough.html#local-kit) uses this

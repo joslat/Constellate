@@ -1,5 +1,14 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December native Linux preflight and correction
+
+The initial exact run passed 3,468 of 3,812 cases. The corrected
+owner-only Unix launch files and Fontconfig passed all seven focused
+Linux App cases, including the three originally failed hand-over cases.
+The full repeat uses Git with guarded object-read support, verified
+Fontconfig and the new preflight.
+[Native Linux receipts](../reviews/2026-12-03-linux-qualification-prerequisites.md)
+
 ## 3 December packaged Windows docking candidate
 
 The clean `c5f97da` Windows x64 kit passed both keyless replays, 23 notice
