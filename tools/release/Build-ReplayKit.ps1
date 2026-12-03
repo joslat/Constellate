@@ -1,6 +1,6 @@
 #Requires -Version 7.4
 [CmdletBinding()]
-param([string]$RuntimeIdentifier, [string]$OutputDirectory, [switch]$AllowDirtySource)
+param([string]$RuntimeIdentifier, [string]$OutputDirectory, [switch]$AllowDirtySource, [switch]$ReplayOnly)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ReplayKit.Common.ps1')
 [Environment]::CurrentDirectory = (Get-Location).ProviderPath
@@ -11,6 +11,7 @@ $releaseFile = Join-Path $checkout 'tools/relate/releases.json'
 $releases = Get-Content -LiteralPath $releaseFile -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
 if ($releases.version -cne '1.0.1') { throw 'This qualification builder requires the reviewed Relate1.0.1 pin.' }
 if (-not $releases.platforms.ContainsKey($RuntimeIdentifier) -or $RuntimeIdentifier -cne $nativeRid) { throw 'Choose a pinned RID matching the native OS/architecture. Cross-publish/emulation is not qualified by this tool.' }
+if ($ReplayOnly -and $RuntimeIdentifier -cnotin @('win-x64','linux-x64')) { throw 'Replay-only kits currently support Windows x64 and Linux x64.' }
 $noticePins = [ordered]@{
     'Relate 1.0.1' = @{
         Source='tools/release/notices/relate-1.0.1/LICENSE'; Path='notices/Relate/1.0.1/LICENSE'
@@ -139,6 +140,7 @@ $app = Join-Path $stage 'app'
 $utf8 = [Text.UTF8Encoding]::new($false)
 try {
     $publishArguments = @('publish','src/Constellate.App/Constellate.App.csproj','-c','Release','-r',$RuntimeIdentifier,'--self-contained','true','--nologo','-m:1','-nr:false','-p:UseSharedCompilation=false','-p:PublishSingleFile=false','-p:PublishTrimmed=false','-p:PublishAot=false','--output',$app)
+    if ($ReplayOnly) { $publishArguments += @('-p:CopilotSkipCliDownload=true','-p:CopilotCliBinaryPath=') }
     $published = Invoke-ReplayKitProcess $dotnet $publishArguments $checkout ([TimeSpan]::FromMinutes(20)) -ResolveTrustedTool
     $publishFailure = $null
     if ($published.Exit -ne 0) {
@@ -160,6 +162,7 @@ try {
     if ($publishFailure) { throw $publishFailure }
     $appHost = 'app/Constellate.App' + $(if ($RuntimeIdentifier.StartsWith('win-')) { '.exe' } else { '' })
     [void](Get-ReplayKitFile $stage $appHost)
+    $appInventory = @(Get-ReplayKitInventory $app)
 
     $relateDirectory = Join-Path $stage 'relate'
     [void][IO.Directory]::CreateDirectory($relateDirectory)
@@ -219,6 +222,7 @@ try {
     }
     $dependencyFile = Get-ReplayKitFile $stage 'app/Constellate.App.deps.json'
     $deps = Get-Content -LiteralPath $dependencyFile -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+    if ($ReplayOnly) { Assert-ReplayKitReplayOnlyPayload $appInventory $deps $RuntimeIdentifier }
     $interAssembly = 'app/Avalonia.Fonts.Inter.dll'
     $interAssemblyHash = 'A78D1D0E81539DAE7A8BC73ADB6935A84AB3C351EC654A7ECE63261B9C05AC5F'
     if (-not $deps.libraries.ContainsKey('Avalonia.Fonts.Inter/12.1.6') -or
@@ -286,7 +290,7 @@ try {
         }
         $dependencyInventory += [pscustomobject]@{Id=$id; Version=$version; Kind=$library.type; PackageLicenseType=$licenseType; PackageLicense=$licenseValue; PreservedNoticeFiles=$copied; NoticeReview='Unresolved: package metadata is not a complete native/bundled-component redistribution review.'}
     }
-    $cliNotices = @(Copy-ReplayKitCliNotice $checkout $stage $deps $assets $RuntimeIdentifier)
+    $cliNotices = @(if (-not $ReplayOnly) { Copy-ReplayKitCliNotice $checkout $stage $deps $assets $RuntimeIdentifier })
     $searchNotices = @(if ($RuntimeIdentifier -cin @('win-x64','linux-x64') -and $cliNotices.Count -eq 1) {
         Copy-CopilotSearchNotices $stage $cliNotices[0].Version $RuntimeIdentifier
     })
@@ -295,13 +299,20 @@ try {
         SourceLicense='notices/Constellate.LICENSE applies to Constellate source only.'
         Dependencies=$dependencyInventory
         BundledComponents=@($relateNotice) + $fontNotices + $cliNotices + $searchNotices
-        PublishedNoticeFiles=@(Get-ReplayKitInventory $app | Where-Object Path -match '(?i)licen[cs]e|notice|copying|copyright|(?:^|/)OFL(?:\.(?:txt|md))?$')
+        PublishedNoticeFiles=@($appInventory | Where-Object Path -match '(?i)licen[cs]e|notice|copying|copyright|(?:^|/)OFL(?:\.(?:txt|md))?$')
         Unresolved=@(
             'Relate per-binary dependency confirmation and other bundled native dependencies require review before redistribution.'
-            'Copilot CLI terms are separate from the SDK package MIT metadata. See REUSE.md.'
+            if ($ReplayOnly) { 'Managed Copilot SDK notices and redistribution review remain in scope.' }
+            else { 'Copilot CLI terms are separate from the SDK package MIT metadata. See REUSE.md.' }
             'QuestPDF native components and their bundled assets require separate review.'
             'Frozen release qualification and redistribution review are pending.'
         )
+    }
+    $profileNote = ''
+    if ($ReplayOnly) {
+        $noticeInventory.Profile = 'replay-only'
+        $noticeInventory.DownloadedCopilotCli = 'omitted'
+        $profileNote = "Replay-only profile. The managed Copilot SDK is included. The downloaded Copilot CLI is omitted.$([Environment]::NewLine)"
     }
     [IO.File]::WriteAllText((Join-Path $stage 'dependency-notices.json'), ($noticeInventory|ConvertTo-Json -Depth 12), $utf8)
     $suffix = if ($RuntimeIdentifier.StartsWith('win-')) { '.exe' } else { '' }
@@ -313,7 +324,7 @@ try {
 
 This is internal qualification output, not a final frozen release or redistribution approval.
 The .NET runtime is included. Native OS libraries, notices, macOS, GUI and clean-person evidence remain separate requirements.
-$($nativePrerequisites)The optional repository builder/verifier scripts require PowerShell 7.4 or newer.
+$($profileNote)$($nativePrerequisites)The optional repository builder/verifier scripts require PowerShell 7.4 or newer.
 Run the native app from this directory; no SDK, harness, account or API key is used by verification.
 Choose a new runtime directory outside this kit and outside any source checkout.
 
@@ -346,6 +357,7 @@ See dependency-notices.json and notices/: unresolved inventories block redistrib
     $after = @(Source-Inputs)
     if (($inputs|ConvertTo-Json -Depth 5 -Compress) -cne ($after|ConvertTo-Json -Depth 5 -Compress)) { throw 'Source/build inputs changed during publish.' }
     $manifest = [ordered]@{SchemaVersion=1; Purpose='H11 qualification'; ReleaseReady=$false; RuntimeIdentifier=$RuntimeIdentifier; CreatedUtc=[DateTimeOffset]::UtcNow.ToString('O'); Source=[ordered]@{Revision=$revision; Clean=($dirtyFacts.Count -eq 0); StatusSha256=$sourceIdentity.StatusSha256; DirtyPaths=$dirtyFacts; BuildInputs=$inputs}; Build=[ordered]@{Sdk=$sdk.Output.Trim(); SelfContained=$true; FolderBased=$true; PublishExit=$published.Exit; OS=[Runtime.InteropServices.RuntimeInformation]::OSDescription}; AppHost=$appHost; Relate=[ordered]@{Version=$releases.version; Path='relate/'+$release.asset; Sha256=$release.sha256.ToUpperInvariant()}; PublicInputs=$publicInputs; Files=@(Get-ReplayKitInventory $stage @('.incomplete'))}
+    if ($ReplayOnly) { $manifest.Build.Profile = 'replay-only' }
     [IO.File]::WriteAllText((Join-Path $stage 'kit.manifest.json'), ($manifest|ConvertTo-Json -Depth 14), $utf8)
     $finalIdentity = Source-Identity
     if (($sourceIdentity|ConvertTo-Json -Depth 6 -Compress) -cne ($finalIdentity|ConvertTo-Json -Depth 6 -Compress)) { throw 'Source HEAD/status/dirty-file identity changed; incomplete staging is not promoted.' }

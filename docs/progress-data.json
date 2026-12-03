@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "02d07aa9a4f2db0017a8b61705eb6834c6f2a569b9633a98ec421e6165928801",
-  "updatedAt": "2026-12-03T23:11:06.8390423+00:00",
+  "sourceFingerprint": "2bfeb3494c6deb3aaece1ec0d7be3b4c1f988556670e9867279b7075ea56c57a",
+  "updatedAt": "2026-12-03T23:21:44.9157845+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The C: takeover and restart recovery are complete. The earlier full checkpoint run used four real Claude Code sessions, human rule approval and Relate. One later native live session went from brief through archive and reopened with all 14 receipts. Workspace creation and the bounded Overseer rule check passed separately. The corrected c434a89 build passed all 682 packaged Windows App tests, all 3,876 Linux tests and the Linux kit qualification. The verified Windows viewer is pinned for D9. The continuous seven-step walkthrough, human usability review, frozen live run, Windows confinement and native macOS remain open.",
@@ -1657,7 +1657,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The full c434a89 engineering kits passed both keyless routes, 23 notice and 21 artifact checks on Windows and Linux. Separate self-contained replay publishes omit the downloaded Copilot CLI and pass both routes and the direct Relate proof. The default notice guard correctly requires the CLI for its full-kit scope. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The full c434a89 engineering kits passed both keyless routes, 23 notice and 21 artifact checks on Windows and Linux. An optional internal replay-only profile keeps the managed Copilot SDK and omits the downloaded CLI. Both native relocated kits passed both routes and the Relate notice check. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-windows-kit-notices.md",
@@ -1768,7 +1768,7 @@
           "id": "H11",
           "title": "Reusable self-contained replay-kit tooling",
           "status": "done",
-          "detail": "Bounded available-host technical exit accepted and publishedff09145 (qualifiedcode7df09c7). Windows/Linux original commands each2887/0/all12stages, source/replay/archive proofs and both final audits accepted. Actual macOS/B7/frozen packages/notices/manual/human/new-person/release stay open.",
+          "detail": "Original Windows/Linux tooling qualification passed on 7df09c7. The opt-in replay-only builder and verifier passed native relocated replays on Windows and Linux x64 with explicit profile declarations. The legacy Windows full-kit replay and CLI notices passed. Release readiness remains false.",
           "phase": "release",
           "evidence": [
             "tracks/H-replay-kit-tooling.md",
@@ -1782,7 +1782,8 @@
             "reviews/2026-11-24-windows-access-repair.md",
             "reviews/2026-11-25-windows-native-paths.md",
             "reviews/2026-11-25-rendered-preview-fixture.md",
-            "reviews/2026-11-25-linux-native-followup.md"
+            "reviews/2026-11-25-linux-native-followup.md",
+            "reviews/2026-12-04-replay-without-copilot-cli.md"
           ],
           "dependsOn": [
             "A1",
@@ -1879,6 +1880,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Added the internal replay-only build profile",
+      "detail": "Both native builders and relocated keyless routes passed. The verifier checks manifest and notice declarations and the pinned SDK in the published App. The legacy Windows full kit passed both routes and 18 CLI notice checks. No live acceptance gate moved."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified a smaller self-contained replay publish",

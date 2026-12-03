@@ -29,6 +29,24 @@ try {
     Check (@(Get-ReplayKitInventory $root @('z.txt')).Count -eq 2) 'Only exact excluded paths may be omitted.'
     Check (@(Get-ReplayKitNoticeFiles $root).Count -eq 1) 'Nested license files must be discovered.'
 
+    $sdkKey = 'GitHub.Copilot.SDK/1.0.31'
+    $sdkTarget = '.NETCoreApp,Version=v10.0/win-x64'
+    $sdkDeps = @{
+        runtimeTarget=@{name=$sdkTarget}
+        libraries=@{$sdkKey=@{type='package'}}
+        targets=@{$sdkTarget=@{$sdkKey=@{runtime=@{'lib/net10.0/GitHub.Copilot.SDK.dll'=@{}}}}}
+    }
+    $managedSdk = @{Path='GitHub.Copilot.SDK.dll'; Sha256='AD9D1BF6628CC2B27CC041C9262CE6E7C209D319010979F4687A42C5AB4DEA07'}
+    $replayFiles = @($managedSdk, @{Path='Constellate.App.exe'})
+    Assert-ReplayKitReplayOnlyPayload $replayFiles $sdkDeps 'win-x64'
+    Check $true 'Replay-only must accept the pinned managed SDK with no downloaded CLI.'
+    Refuses { Assert-ReplayKitReplayOnlyPayload @(@{Path='Constellate.App.exe'}) $sdkDeps 'win-x64' } 'Replay-only must retain the managed SDK.'
+    Refuses { Assert-ReplayKitReplayOnlyPayload @(@{Path=$managedSdk.Path; Sha256=('0'*64)}) $sdkDeps 'win-x64' } 'Replay-only must reject a changed SDK assembly.'
+    Refuses { Assert-ReplayKitReplayOnlyPayload $replayFiles $sdkDeps 'linux-x64' } 'Replay-only must bind the SDK to the requested native RID.'
+    foreach ($path in @('RUNTIMES/win-x64/native/package.json','helpers/CoPilot.exe','support/runtime.node','support/tgrep.exe','nested/copilot-cli/package.json')) {
+        Refuses { Assert-ReplayKitReplayOnlyPayload ($replayFiles + @{Path=$path}) $sdkDeps 'win-x64' } "Replay-only must refuse the present CLI path: $path"
+    }
+
     # Conventional third-party notices are actual notice candidates, including in nested packages.
     $thirdPartyRoot=Join-Path $root 'third-party-notices'
     $noticeBytes=@{

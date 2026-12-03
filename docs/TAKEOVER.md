@@ -31,9 +31,10 @@ on Windows, and Linux read the same snapshot. The operator guide now
 includes this step for the fresh H10 run.
 [Recording curation evidence](reviews/2026-12-04-recording-curation-rehearsal.md)
 
-An isolated self-contained replay publish passed on Windows and Linux
-with the managed Copilot SDK retained and the downloaded CLI omitted.
-It is a smaller judge packaging option that still needs notice review.
+The optional internal `-ReplayOnly` profile now builds a smaller Windows
+or Linux x64 kit with the managed Copilot SDK and without the downloaded
+CLI. Both native relocated kits passed the keyless routes. Final notice
+review and judge packaging remain open.
 [Replay-only publish evidence](reviews/2026-12-04-replay-without-copilot-cli.md)
 
 The revised 1:50 video rehearsal ends with a read-only Relate query on the

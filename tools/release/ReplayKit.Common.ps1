@@ -101,6 +101,31 @@ function Get-ReplayKitInventory([string]$Root, [string[]]$Exclude = @()) {
     }
 }
 
+function Assert-ReplayKitReplayOnlyPayload([object[]]$AppInventory, [hashtable]$Dependencies, [string]$RuntimeIdentifier) {
+    if ($RuntimeIdentifier -cnotin @('win-x64','linux-x64')) { throw 'Replay-only kits currently support Windows x64 and Linux x64.' }
+    $sdkKey = 'GitHub.Copilot.SDK/1.0.31'
+    $target = '.NETCoreApp,Version=v10.0/' + $RuntimeIdentifier
+    if ($Dependencies.runtimeTarget.name -cne $target -or -not $Dependencies.targets[$target]) {
+        throw 'Replay-only publish must use the requested active RID.'
+    }
+    $runtime = $Dependencies.targets[$target][$sdkKey].runtime
+    $sdk = @($AppInventory | Where-Object Path -ceq 'GitHub.Copilot.SDK.dll')
+    if ($Dependencies.libraries[$sdkKey].type -cne 'package' -or -not $runtime -or
+        -not $runtime.ContainsKey('lib/net10.0/GitHub.Copilot.SDK.dll') -or $sdk.Count -ne 1 -or
+        $sdk[0].Sha256 -cne 'AD9D1BF6628CC2B27CC041C9262CE6E7C209D319010979F4687A42C5AB4DEA07') {
+        throw 'Replay-only publish must retain the pinned managed Copilot SDK for its active RID.'
+    }
+    $native = 'runtimes/' + $RuntimeIdentifier + '/native/'
+    foreach ($entry in $AppInventory) {
+        $path = $entry.Path
+        if ($path.StartsWith($native, [StringComparison]::OrdinalIgnoreCase) -or
+            $path -match '(?:^|/)copilot-cli/' -or
+            [IO.Path]::GetFileName($path) -match '^(?:copilot(?:-runtime)?(?:\.exe)?|copilot_runtime\.dll|libcopilot_runtime\.(?:so|dylib)|copilotcomputeruse\.exe|runtime\.node|(?:rg|tgrep)(?:\.exe)?)$') {
+            throw "Replay-only publish contains a downloaded Copilot CLI path: $path"
+        }
+    }
+}
+
 function Get-ReplayKitNoticeFiles([string]$Root) {
     foreach ($entry in @(Get-ReplayKitInventory $Root)) {
         $name = [IO.Path]::GetFileName($entry.Path)

@@ -71,3 +71,39 @@ witness in `windows-pinned/verification.json` and the Linux witness in
 `linux-offline-replay.stdout` and `linux-offline-container.json`.
 Independent reviews checked the source bindings, payload comparisons,
 runtime results and release scope.
+
+## Internal build profile
+
+`pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -ReplayOnly`
+now emits the matching manifest and notice declarations. The builder uses
+the SDK publish property and clears a supplied CLI binary path. Its
+inventory checks the active RID, the pinned managed SDK hash, and the
+known downloaded CLI paths in the App. The verifier still accepts legacy
+kits, which have no profile declaration. A caller must supply the trusted
+manifest hash to verify the exact kit it received.
+
+Both native internal builds exited 0. The Windows rehearsal used
+`ed93731` with the four changed release scripts and an existing full CLI
+cache path deliberately provided. The Linux rehearsal used `c434a89`
+with the same tool changes. These builds recorded dirty tooling inputs.
+
+| Check | Windows x64 | Linux x64 |
+| --- | --- | --- |
+| Kit files | 556 | 546 |
+| Both relocated keyless routes | Exit 0, 21 authored and 22 recorded events with the expected witnesses | Same result |
+| Relate notice verification | 5 passed | 5 passed |
+| Replay-kit helpers | Existing symlink fixture stopped on Win32 1314 | 124 passed |
+
+The Windows recorded `.rl` clone returned the exact accepted proof row.
+The verifier refused a repinned copy with an inert CLI alias in the App
+and a copy with mismatched profile declarations. Review identified that
+PowerShell could accept an array where a single profile string was
+required. The corrected Windows verifier refused that array and both
+keyless routes still passed. The legacy full Windows kit passed both
+replays and all 18 full-kit CLI notice checks. Its CLI notice verifier
+refused the replay-only kit at the absent CLI license.
+Private receipts are under `.relate/h11-replay-only-20261204`.
+
+Neither profile is release-ready. This work exercised headless replay
+and did not start Claude, Copilot, a model, or the GUI. Native macOS,
+Windows confinement, final notice review, and H5/H6 remain open.

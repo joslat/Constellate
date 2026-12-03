@@ -54,3 +54,20 @@ grant filesystem privileges, connect a remote runner, change network policy or s
 
 Current Linux evidence is recorded under `docs/reviews/`. Native Windows/macOS, human/native interaction,
 notice completeness, formal freeze and final release acceptance remain separate requirements.
+
+## Smaller internal replay kit
+
+Build this profile on native Windows x64 or Linux x64. `-ReplayOnly` skips
+the downloaded Copilot CLI at publish time and retains the pinned managed
+Copilot SDK. The builder reports the output directory and manifest SHA-256.
+Supply those values to the verifier.
+
+```powershell
+pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -ReplayOnly
+pwsh -NoProfile -File tools/release/Test-ReplayKit.ps1 -KitDirectory $kit -ManifestSha256 $hash
+```
+
+The profile is recorded in the manifest and notice inventory. Use
+`Test-ReplayKitRelateNotice.ps1` for the bundled Relate notices. The default
+qualification command above builds the full kit and requires its downloaded
+CLI notices. Both profiles report `ReleaseReady: false`.

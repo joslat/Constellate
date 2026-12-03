@@ -33,6 +33,23 @@ function Assert-Payload {
     if ((Get-FileHash -LiteralPath $manifestPath).Hash -cne $ManifestSha256.ToUpperInvariant()) { throw 'Kit manifest changed.' }
 }
 Assert-Payload
+$notice = Get-Content -LiteralPath (Get-ReplayKitFile $kit 'dependency-notices.json') -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+if ($manifest.Build.ContainsKey('Profile') -or $notice.ContainsKey('Profile') -or $notice.ContainsKey('DownloadedCopilotCli')) {
+    if ($manifest.Build.Profile -isnot [string] -or $manifest.Build.Profile -cne 'replay-only' -or
+        $notice.Profile -isnot [string] -or $notice.Profile -cne 'replay-only' -or
+        $notice.DownloadedCopilotCli -isnot [string] -or $notice.DownloadedCopilotCli -cne 'omitted' -or
+        $notice.ReleaseReady -isnot [bool] -or $notice.ReleaseReady -or
+        @($notice.BundledComponents | Where-Object { $_.Id -ieq 'GitHub.Copilot.CLI' -or $_.IntroducedBy -like 'GitHub.Copilot.CLI/*' }).Count) {
+        throw 'Replay-only notice inventory differs from its build profile.'
+    }
+    $deps = Get-Content -LiteralPath (Get-ReplayKitFile $kit 'app/Constellate.App.deps.json') -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+    $appInventory = @(foreach ($entry in $manifest.Files) {
+        if ($entry.Path.StartsWith('app/', [StringComparison]::OrdinalIgnoreCase)) {
+            @{Path=$entry.Path.Substring(4); Sha256=$entry.Sha256}
+        }
+    })
+    Assert-ReplayKitReplayOnlyPayload $appInventory $deps $rid
+}
 $pinned = Get-Content -LiteralPath (Get-ReplayKitFile $kit 'relate/releases.json') -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
 if ($pinned.version -cne '1.0.1' -or -not $pinned.platforms.ContainsKey($rid)) { throw 'Unsupported pinned Relate release.' }
 $release = $pinned.platforms[$rid]

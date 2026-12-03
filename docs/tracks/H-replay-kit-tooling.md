@@ -60,13 +60,15 @@ Run appropriate affected checks and both final correctness/design reviews. Prese
 Windows Store298/1 and all earlier failures; packaged replay success cannot repair them or
 synthesize a new whole-solution result. No macOS or formal freeze/release acceptance is inferred.
 
-## 4 December replay-only publish rehearsal
+## 4 December replay-only profile
 
 The existing SDK property `CopilotSkipCliDownload=true` produced
 smaller self-contained Windows x64 and Linux x64 App payloads with the
 managed SDK still present. Both relocated headless replay routes and the
-direct Relate proof passed. The existing full-kit notice guard requires
-the downloaded CLI’s metadata, so a release package in this scope still
-needs an explicit notice inventory and package review. The full kit and
-its live evidence retain their existing scope.
+direct Relate proof passed. `Build-ReplayKit.ps1 -ReplayOnly` now supports
+that profile on native Windows x64 and Linux x64. The builder stamps the
+profile and inventories the bundled notices. The replay verifier requires
+those declarations to agree and checks the pinned managed SDK and payload
+paths. The default full profile keeps its CLI notice gate. Final packaging
+and redistribution review remain open.
 [Replay-only publish evidence](../reviews/2026-12-04-replay-without-copilot-cli.md)
