@@ -93,13 +93,20 @@ and truthful observations.
   Number-row shortcuts remain open.
   See the [desktop resize](reviews/2026-12-02-d9-takeover-evidence.md#desktop-diagonal-resize-and-focused-keyboard-input)
   and [startup focus verification](reviews/2026-12-03-d9-startup-focus.md).
-- Current `9078505` leaves room for the shared checkbox focus ring and
+- Current `3f0c1a5` keeps the expressly opened exact sentence, author
+  and source turn visible when the recorded graph closes. The default
+  and 1100×760 Windows captures passed, along with all 24 affected
+  cases. The participant viewer and morning kit use that App. Both
+  keyless routes, notices, the direct Relate proof and bounded startup
+  and reopen passed. Both reviewers carried forward the rubric ratings
+  of 3/4 for visual readability and 3/4 for story clarity. The overall
+  D9 score remains unassessed.
+  [Current Windows evidence](reviews/2026-12-03-retained-sentence-inspector.md)
+- The preceding `9078505` leaves room for the shared checkbox focus ring and
   distinguishes the rule in effect from a selected pending proposal.
-  All 85 affected Windows cases passed. The participant viewer and
-  morning kit use this App. Both keyless routes, the direct Relate proof
-  and bounded headless startup and reopen passed. Both independent
-  reviewers rated visual readability 3/4. The overall D9 score remains
-  unassessed. [Current Windows evidence](reviews/2026-12-03-checkbox-focus-and-receipts.md)
+  All 85 affected Windows cases passed. Both keyless routes, the direct
+  Relate proof and bounded headless startup and reopen passed.
+  [Focus and receipt evidence](reviews/2026-12-03-checkbox-focus-and-receipts.md)
 - `C21HistoricalView` is a private read-only renderer for historical controlled-Copilot-donor /
   actual-Claude-recipient evidence. Source/build reviews pass. The window closed before its
   recorded note was inspected: original owner 28152 / exec 31710 exited 1,
@@ -118,10 +125,10 @@ and truthful observations.
   comparison both windows closed, with one approval and one capture each. The human
   usability repeat remains open. See [approval readback evidence](reviews/2026-12-02-d9-takeover-evidence.md#rule-approval-readback-after-a-lost-reply).
 - Both current keyless Windows console routes passed with 24 rows and exact provenance.
-  The full App suite at `0923b59` passed 639 of 640 cases. The same binaries
-  passed the one controlled reopen case on targeted retry. Its original
-  Recording-stage failure remains in the report. The older `7b6032f`
-  evidence likewise retains its 636 passes and separate two-case retry.
+  The published App at `9078505` passed all 644 Windows cases in one
+  invocation. The newer one-action change at `3f0c1a5` has 24 affected
+  passes and separate native evidence. The earlier `0923b59` suite's
+  controlled reopen failure and exact retry remain in the report.
   Full qualification still requires symbolic-link capability and the existing open platform
   and human gates. [Windows App suite](reviews/2026-12-03-windows-app-source-suite.md)
 - The internal Windows x64 kit from clean `bbdfb8c` passed both self-contained
@@ -232,6 +239,13 @@ The handover is here under **docs**, not in a separate strategy directory. Fixed
 4 December feature freeze and 10 December 2026 submission; no gate or date moved.
 
 The local source backup lives in `.relate/takeover-backup-20261203`.
+`morning-main.bundle` records the reviewed sentence retention,
+demo handover and tracker. The isolated restore record is
+`verification-morning.json`.
+`focus-main.bundle` includes the reviewed checkbox and Inspector repairs,
+the morning runbook and the progress snapshot from their integration.
+`verification-focus.json` records the identical restored commit and tree
+and a clean Git integrity check.
 `readability-main.bundle` carries the committed main history after the
 compact-label repair. `verification-readability.json` pins its revision
 and bundle hash and records an isolated restore check. `main.bundle`

@@ -1,4 +1,4 @@
-# Independent Windows visual readability review
+# Independent Windows readability and story review
 
 3 December 2026, source `0923b59a922b2d9aebeabb9127b91d2e0a0c5572`.
 Both reviewers rated **Visual hierarchy and readability 3/4** using the
@@ -44,3 +44,39 @@ captured at the default size with the 24-row result, words and graph
 visible together. In Full Detail some secondary identifiers remain small
 or abbreviated, and the lower lanes require scrolling at minimum size.
 Both independent category ratings are 3/4. [Candidate evidence](2026-12-03-checkbox-focus-and-receipts.md)
+
+## Story clarity and demo impact
+
+Both reviewers used the same rubric and rated `9078505` independently.
+Reviewer A rated the story **3/4** and Reviewer B rated it **4/4**.
+The rubric records the lower **3/4**.
+
+| Frozen criterion | Evidence both reviewers accepted |
+|---|---|
+| Understand the recovery, correction and fresh-session result | The accepted live j11 recording establishes 23 of 24 rows with row 17 missing, the human correction and a fresh Fixer receiving the revised rule before the 24-row check. The exact candidate's Waiting and Impact replay shows the proposal, the earlier-rule recipients and the separate Control. |
+| Trace the passing check to the exact human sentence | The latest App's settled default-size view shows the passing path through the Fixer's file and received revision. The Inspector opens the recorded source turn at the same clock. The separately curated Relate snapshot returns its own complete, matching one-row proof. |
+| Short rehearsal with honest source labels | The 1:50 captioned edit labels recorded playback and snapshot output, with placeholders for the live proposal, approval and Fixer receipt. The separate 32-second native clip records the actual read-only replay interaction. |
+
+Reviewer A reserved 4/4 because the rehearsal has three live placeholders
+and the native final query shot still needs recording. Reviewer B
+considered the source-labelled rehearsal complete for this rubric
+criterion. Both distinguish the rehearsal from the fresh frozen H10
+recording, final H4 snapshot and the actual five-task user walkthrough.
+
+The exact 9078505 Windows captures are in
+`.relate/d9-check-focus-20261203/candidate-default-review`. The Impact
+selection at 17:27:06 shows 23 rows and missing row 17. Passing restores
+the selected 24-row check at 17:29:14. The exact-source-turn view displays
+the sentence and author at the same time. The viewer exited 0 with the
+App and genuine history pins unchanged.
+[Accepted live workflow](2026-11-30-native-joint-acceptance.md) ·
+[Video rehearsal](../tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
+
+## Final source comparison
+
+Both reviewers carried their ratings forward to `3f0c1a5`. The native
+comparison confirms that closing the graph keeps the explicitly opened
+source turn and exact words visible in the Inspector. The compact
+round trip before opening the sentence stays compact. The remaining
+Full Detail readability limits and rehearsal placeholders are the same.
+[Exact App and replay evidence](2026-12-03-retained-sentence-inspector.md)

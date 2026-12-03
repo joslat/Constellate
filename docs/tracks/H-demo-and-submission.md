@@ -84,13 +84,13 @@ actual package and storage locations and all video claims against recorded evide
 
 ## 3 December morning rehearsal
 
-Use the relocated Windows kit from `9078505` for this rehearsal.
+Use the relocated Windows kit from `3f0c1a5` for this rehearsal.
 Both keyless routes passed. With the privately staged Claude Code
 2.1.334, bounded first open and reopen on this exact kit preserved one
 Git workspace identity and closed with zero CLI starts or role
 results. The earlier ordinary route also passed on `1ee04d6`. The
 staged 2.1.334 matches the successful owned settings run. See the
-[current Windows evidence](../reviews/2026-12-03-checkbox-focus-and-receipts.md),
+[current Windows evidence](../reviews/2026-12-03-retained-sentence-inspector.md),
 [original startup evidence](../reviews/2026-12-03-claude-client-limits.md) and
 [owned settings run](../reviews/2026-12-03-claude-owned-settings.md).
 
@@ -113,7 +113,7 @@ Provider usage and billing remain unreported.
 
 ```powershell
 Set-Location C:\git\Constellate
-$kit = (Get-Content .relate/d9-check-focus-20261203/relocated-path.txt -Raw).Trim()
+$kit = (Get-Content .relate/d9-retained-sentence-20261203/relocated-path.txt -Raw).Trim()
 $app = Join-Path $kit 'app/Constellate.App.exe'
 $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
 $relate = Join-Path $kit 'relate/relate-windows-amd64.exe'
@@ -211,6 +211,34 @@ the published snapshot. Before publishing, repeat them with the final H4
 snapshot from H10 on the intended judge platform. Require one complete
 row. The authored preview and a rehearsal missing Fixer's tool receipt
 both exited 0 with zero rows.
+
+#### If judges ask what Relate does
+
+Start with the two questions the same graph answers. From the earlier
+revision, follow packet receipts to find the sessions that received it
+without a recorded receipt for its replacement. From the passing check,
+follow the artifact, the session that produced it, its tool receipt and
+the approved revision to the human's exact words. Control has its own
+path to `summary.format`. The receipt shows what the tool returned,
+and the check measures the linked artifact.
+[Packaged Cypher](../../demo/checkpoint-proof.cypher)
+
+```mermaid
+flowchart LR
+    Check["Passing check"] -->|CHECKED_AGAINST| File["ImportBatch.cs"]
+    Session["Fixer"] -->|PRODUCED| File
+    Session -->|RECEIVED| Packet["Packet"]
+    Packet -->|INCLUDES| Revision["Approved revision"]
+    Revision -->|DERIVED_FROM| Words["Human interaction"]
+    Revision -->|SUPERSEDES| Earlier["Earlier revision"]
+```
+
+The mind host writes the ledger with parameterized Cypher over Bolt
+through the Neo4j .NET driver. The App reads it for the evidence views.
+The judge can then open the recorded graph
+directly with the Relate CLI and execute the evidence traversal in
+read-only mode. Hold the terminal shot on the resulting proof row.
+[Relate integration design](../design/using-relate.md)
 
 Capture stable native frames at each beat. Pause on the 23 and 24 counts and
 the approval text long enough to read them at video size. Keep the optional

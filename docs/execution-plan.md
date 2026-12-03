@@ -1,5 +1,20 @@
 # Constellate execution tracker
 
+**3 December exact sentence continuity.** On `3f0c1a5`, closing the
+recorded graph keeps an explicitly opened sentence and its source turn
+visible at the same clock. The compact initial graph round trip remains
+available. Both measured Windows sizes and all 24 affected cases
+passed. The two independent category reviews carry forward, with the
+lower readability and story ratings each 3/4. The human repeat and
+overall D9 score remain open.
+[Current native review](reviews/2026-12-03-retained-sentence-inspector.md)
+
+**3 December full Windows App suite at `9078505`.** The published App
+passed all 644 cases in one invocation with its manifest-verified
+native runtime and pinned local Relate. The new `3f0c1a5` action has
+separate affected checks. No frozen or cross-platform acceptance follows.
+[Full Windows App run](reviews/2026-12-03-windows-app-source-suite.md#checkbox-and-receipts-published-binary)
+
 **3 December shared focus and receipt labels.** `9078505` clears the
 checkbox label with the shared focus ring and separates current-rule
 receipts from the selected pending proposal. The four paired checks and

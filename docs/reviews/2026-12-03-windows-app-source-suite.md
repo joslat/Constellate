@@ -1,5 +1,27 @@
 # Windows App suites on 3 December
 
+## Checkbox and receipts published binary
+
+The exact published App at
+`9078505b3b7677218cc045ea9cbfefef4e0ee912` ran the full native Windows
+suite with the manifest-verified Copilot runtime and the pinned local
+Relate binary. The staged `Constellate.App.Tests.exe -xml result.xml`
+exited 0 in one invocation. All **644** cases passed, with zero errors,
+failures, skips or cases left to run. The App, test DLL, runner, Relate
+and 103 native runtime file pins stayed stable. All tests were keyless.
+
+| Receipt | SHA-256 |
+|---|---|
+| Published App | `D3A8FE7BCC79629C423D7180FF1B8F7D31EA264493236BD4DAB00D1FC1F5E94F` |
+| Release test DLL | `4FD2A9398B0475E32993A7C8E28ABCDE79B74516E8F24D0183A1BE0181B12E22` |
+| Result XML | `DE6A18F3B6A20B7732749DF1FB0774859098AB4A07E8E982B652155BE3AEC48F` |
+
+The raw invocation, input pins, log, XML and verification are in
+`.relate/d9-current-published-suite-20261203`. The subsequent single
+Inspector action and its test were checked separately on `3f0c1a5`.
+The full suite does not cover that newer production binary.
+[Latest Inspector evidence](2026-12-03-retained-sentence-inspector.md)
+
 ## Compact-label published binary
 
 `0923b59a922b2d9aebeabb9127b91d2e0a0c5572` ran the complete Windows App
