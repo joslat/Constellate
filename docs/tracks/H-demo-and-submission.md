@@ -205,6 +205,9 @@ $query = 'MATCH (passing:Check {passed:true})-[:CHECKED_AGAINST]->(file:Artifact
 For the video close-up, the retained one-row result also reads clearly
 when piped through `ConvertFrom-Json` and
 `Format-List rowsBefore,missingBefore,rowsAfter,missingAfter,session,file,approvedInstruction`.
+The relocated kit's Relate binary repeated the read-only query with exit 0
+and the snapshot SHA256 stayed unchanged. The receipt is `relate-closeup.jsonl`
+beside the reference frames.
 
 Capture stable native frames at each beat. Pause on the 23 and 24 counts and
 the approval text long enough to read them at video size. Keep the optional

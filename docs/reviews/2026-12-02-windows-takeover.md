@@ -75,3 +75,25 @@ For this machine, use a clean linked worktree under `C:/git/Constellate/.worktre
 separate TEMP/TMP directory under `C:/git/Constellate/.relate`. This keeps the work on C:
 and lets the tool verify that its relocated kit has no dependency on the qualification checkout.
 The qualification run remains subject to the release gates and was not started in this preflight.
+
+## 3 December copied j11 source binding
+
+A read-only follow-up used the relocated Windows kit's pinned Relate
+1.0.1. The current source derives the physical source key from the
+normalized Git common directory, Git directory and branch. The key
+derived from the copied checkout had zero matches in the store, and
+the copied `.mind` directory had zero matching source records. The
+original workspace identity still addressed one pinned source, two
+canonical decisions, 140 canonical events at fence 140 and zero
+unresolved exports.
+
+Six parameterized `relate query --read-only --jsonl --no-agent-mode`
+commands against the copied store returned exit 0. The local aggregate
+is `.relate/takeover-20261202/relocation-binding-summary.json`. The
+historical checkout and its original store stayed closed. The earlier
+Live failure was reported at Store/Reconcile. The follow-up establishes
+the source-binding difference and leaves the exact failing reconcile
+condition unclassified. Use the current
+[read-only history walkthrough](../acceptance/ui-ux-legend.md) for j11
+and the [fresh workspace](../tracks/H-demo-and-submission.md#3-december-morning-rehearsal)
+for the live rehearsal.

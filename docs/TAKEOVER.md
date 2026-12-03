@@ -189,7 +189,9 @@ the paths observed on the previous PC.
    creation require a different Windows session or host capability. See the
    [qualification preflight](reviews/2026-12-02-windows-takeover.md#windows-qualification-preflight).
 4. The copied j11 store is readable. Normal startup from the relocated path fails in store
-   reconciliation. The [D9 evidence record](reviews/2026-12-02-d9-takeover-evidence.md) gives the
+   reconciliation. The copy's Git paths derive a different source key from its one pinned
+   record. The six [read-only binding checks](reviews/2026-12-02-windows-takeover.md#3-december-copied-j11-source-binding)
+   also confirmed 140 events and zero unresolved exports. The [D9 evidence record](reviews/2026-12-02-d9-takeover-evidence.md) gives the
    local viewer command for reviewing all 140 genuine events read-only. Use the legend before
    the actual five-task repeat and disclose prior familiarity. Keep the original root identity,
    approval and recovery protections.
