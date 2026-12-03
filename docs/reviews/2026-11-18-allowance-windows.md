@@ -103,3 +103,57 @@ No additional account run is needed. D15 is accepted for this bounded Windows/he
 Not run: current full solution tests, native/manual desktop UI/CUA, macOS/Linux, a new model prompt,
 reset spending or hand-over. Backend freshness, coding-account match and vendor-internal activity
 remain unverified. D15 does not complete the budgets/hand-over phase; F9 and B9/F6/D7 follow.
+
+## 3 December native Bitdeer allowance and entered count
+
+The exact `c5f97da` Windows App opened a fresh isolated Git workspace,
+the real local Mind host and Relate, and the production Claude owner
+with the configured Bitdeer route. The process ran on an isolated Win32
+desktop. The probe opened the regular allowance controls and applied one
+controlled workspace-only entry of two five-hour resets. It used a
+placeholder provider credential. Model starts, account refreshes,
+composer actions and reset spending stayed at zero.
+
+| Native view | Observed scope |
+|---|---|
+| 1440×900, event 0 | The Claude Bitdeer account showed allowance and usable reset as unreported. The workspace entered count was absent. |
+| 1440×900, event 1 | The local count appeared under the entered basis, while the Bitdeer allowance still showed unreported. The account percentage meter had no fill. |
+| 1440×900, rewind to event 0 | The later count was absent and the entered-balance editor was unavailable. |
+| 1100×760, same workspace reopened at event 1 | The stored count and entered basis returned. The account percentage remained unavailable. |
+
+The default-size capture shows the entered timestamp and unknown expiry.
+At minimum size the count and section attribution are visible, with the
+timestamp and expiry below the fold.
+
+Both native runs closed normally with the same workspace identity and
+their Relate processes stopped. A read-only query on a clone of the
+closed workspace returned exactly one applied `SettingsChanged` entry
+owned by `constellate-reset-balances`. It carried the five-hour count of
+two with basis `user-entered`, no coding session, and export status
+`not-applicable`. All 614 copied App payload files and both the source
+store and its snapshot held their hashes. The original j11 export
+remained unchanged.
+
+```powershell
+$probe = '.relate/d9-docking-20261203/native-allowance'
+dotnet build "$probe/probe/Constellate.NativeAllowanceReview.csproj" -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false
+python "$probe/run_allowance.py"
+```
+
+The probe DLL SHA-256 is
+`5CAD4868F5E02E9BA8A4D70D01AB4A8F7169C345C8D97A454150B905FE73C84B`.
+The closed snapshot SHA-256 is
+`D5FD306EAE9BC92B204190880909AEFCFF3D99F6810A65ADBE8CBD84DDB52FFA`.
+The two native trace hashes are
+`C237BE5FFBE8FF00E83DBC9FC93B23DF08644CCD04AA3A5F9024E99210423372`
+and `852BE50FCFBEC0DBE8BE5B6D6D68885913F578524E48BE31C4D4904A14D111BD`.
+The initial private probe timed out before creating its live store. Its
+original receipt remains. The passing harness prepares the owned workspace
+before initializing its App lifetime, using a complete packaged App copy.
+Receipts are under `.relate/d9-docking-20261203/native-allowance`.
+
+S08 now has current native evidence that the Bitdeer account's unavailable
+values are presented separately from a local entered count. Both
+independent reviewers accepted this controlled Windows scope. A same-account
+numerical allowance, its freshness and reset timing, and actual human
+usability retain their own evidence requirements.

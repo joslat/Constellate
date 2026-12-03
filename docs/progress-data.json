@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "d3fa3d67d1fb142f0322f5cc288c97dd13f2fcfba62c62d52ed0c2b36d9a476a",
-  "updatedAt": "2026-12-03T13:31:27.5529015+00:00",
+  "sourceFingerprint": "52781faf17cda2a65b94e9803f2c5eccdebf4d2540712ca56a39c7ee7d7a44e0",
+  "updatedAt": "2026-12-03T13:38:01.8562269+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The relocated c5f97da docking kit passed 29 packaged App cases, both keyless replays, 23 notice checks and no-model startup and reopen. Its updated read-only viewer verified all 140 j11 events. Source 012c28d passed 82 affected App cases. D9 human and frozen live gates remain open. Overall 77/91.",
@@ -997,6 +997,7 @@
             "reviews/2026-12-01-d9-file-review-context.md",
             "reviews/2026-12-03-d9-specification-disposition.md",
             "reviews/2026-12-03-view-docking-and-walkthrough.md",
+            "reviews/2026-11-18-allowance-windows.md#3-december-native-bitdeer-allowance-and-entered-count",
             "acceptance/evidence/2026-12-01-d9-native.json",
             "acceptance/ui-ux-legend.md",
             "reviews/2026-12-02-d9-takeover-evidence.md",
@@ -1704,6 +1705,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified native Bitdeer allowance and workspace reset separation",
+      "detail": "In an isolated owned Windows workspace, c5f97da kept Bitdeer allowance unreported while a controlled local count saved, disappeared on rewind and returned on reopen. One applied settings entry was present in the read-only Relate clone. Both reviewers accepted scoped S08 evidence; live same-account figures and human acceptance remain open."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified native settings rewind and the VS Code catalogue",

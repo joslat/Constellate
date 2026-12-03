@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**3 December native allowance boundary.** The exact `c5f97da` App kept
+Bitdeer allowance unreported in an owned live workspace while a controlled
+local reset count saved, disappeared on rewind and returned on reopen.
+The read-only clone contained one applied settings entry. Zero model
+starts or allowance refreshes occurred. Same-account figures remain open.
+[Native allowance evidence](reviews/2026-11-18-allowance-windows.md#3-december-native-bitdeer-allowance-and-entered-count)
+
 **3 December settings and AHP on the current package.** The exact
 `c5f97da` App replayed actual Claude settings at four history moments
 in both native Windows sizes, including a byte-identical rewind. The
