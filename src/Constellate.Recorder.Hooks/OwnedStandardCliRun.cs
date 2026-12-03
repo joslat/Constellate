@@ -36,15 +36,18 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
     private readonly CliFrameConsumer? codingConsumer;
     private readonly Action<CliBoundedCleanupObservation>? observeBoundedCleanup;
     private readonly bool persistRawOutput;
+    private readonly Func<StreamWriter, CancellationToken, Task>? interactiveInput;
     public OwnedStandardCliRun(StandardCliLaunch launch) : this(launch, null) { }
     internal OwnedStandardCliRun(StandardCliLaunch launch, CliFrameConsumer? consumer,
-        Action<CliBoundedCleanupObservation>? observeBoundedCleanup = null, bool persistRawOutput = true)
+        Action<CliBoundedCleanupObservation>? observeBoundedCleanup = null, bool persistRawOutput = true,
+        Func<StreamWriter, CancellationToken, Task>? interactiveInput = null)
     {
         // Schema qualification supplies its own sanitizing consumer. This controls only our raw sinks,
         // not anything that consumer or the native client independently persists.
         if (!persistRawOutput) ArgumentNullException.ThrowIfNull(consumer);
         this.launch = launch; codingConsumer = consumer; this.observeBoundedCleanup = observeBoundedCleanup;
         this.persistRawOutput = persistRawOutput;
+        this.interactiveInput = interactiveInput;
     }
     private readonly object sync = new();
     private readonly CancellationTokenSource lifetime = new();
@@ -57,6 +60,7 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
     private Task? originalExit;
     private Task<bool>? originalStdout;
     private Task<bool>? originalStderr;
+    private Task? originalInput;
     private int captureFailure;
     private bool stopUncertain;
     private long stdoutBytes;
@@ -101,6 +105,7 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
         var outcome = StandardCliOutcome.StartUnavailable;
         CliBoundedCleanupObservation? cleanupObservation = null;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct, lifetime.Token); deadline.CancelAfter(launch.Options.Timeout);
+        using var inputStop = interactiveInput is null ? null : CancellationTokenSource.CreateLinkedTokenSource(deadline.Token);
         try
         {
             deadline.Token.ThrowIfCancellationRequested();
@@ -113,7 +118,22 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
             var token = deadline.Token;
             observedStart = Task.Run(() => recordObservedStart(token), CancellationToken.None);
             await observedStart.WaitAsync(token);
-            await child.StandardInput.WriteAsync(launch.Stdin.AsMemory(), deadline.Token); child.StandardInput.Close();
+            if (interactiveInput is null)
+            {
+                await child.StandardInput.WriteAsync(launch.Stdin.AsMemory(), deadline.Token);
+                child.StandardInput.Close();
+            }
+            else
+            {
+                var input = child.StandardInput;
+                originalInput = Task.Run(async () =>
+                {
+                    try { await interactiveInput(input, inputStop!.Token); }
+                    finally { input.Close(); }
+                }, CancellationToken.None);
+                if (await Task.WhenAny(originalInput, originalExit).WaitAsync(token) == originalInput)
+                    await originalInput;
+            }
             await originalExit.WaitAsync(deadline.Token);
             await Task.WhenAll(originalStdout, originalStderr).WaitAsync(deadline.Token);
             deadline.Token.ThrowIfCancellationRequested();
@@ -123,6 +143,15 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
         catch { outcome = StandardCliOutcome.StartUnavailable; }
         finally
         {
+            try { inputStop?.Cancel(); }
+            catch (Exception error) when (error is not OutOfMemoryException) { stopUncertain = true; }
+            if (originalInput is not null && originalExit is { IsCompleted: false } &&
+                deadline.IsCancellationRequested && Volatile.Read(ref captureFailure) == 0)
+            {
+                // Let EOF reach this child and its bridge before applying the existing forced-stop fallback.
+                try { await originalExit.WaitAsync(TimeSpan.FromSeconds(2)); }
+                catch (TimeoutException) { }
+            }
             Stop();
             var waitStage = "none"; var disposition = "completed"; string? exceptionCategory = null;
             try
@@ -131,6 +160,12 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
                 if (originalStdout is not null && originalStderr is not null)
                 { waitStage = "pipes"; await Task.WhenAll(originalStdout, originalStderr).WaitAsync(TimeSpan.FromSeconds(10)); }
                 if (observedStart is { IsCompleted: false }) { waitStage = "start"; await observedStart.WaitAsync(TimeSpan.FromSeconds(1)); }
+                if (originalInput is not null)
+                {
+                    waitStage = "input";
+                    try { await originalInput.WaitAsync(TimeSpan.FromSeconds(10)); }
+                    catch (OperationCanceledException) when (inputStop!.IsCancellationRequested) { }
+                }
             }
             catch (Exception error)
             {
@@ -307,7 +342,7 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
             Stop();
             if (execution is not null) await execution;
             // A bounded result is an observation, not settlement. Keep the exact originals until they finish.
-            var originals = new Task?[] { observedStart, originalExit, originalStdout, originalStderr }.OfType<Task>().ToArray();
+            var originals = new Task?[] { observedStart, originalExit, originalStdout, originalStderr, originalInput }.OfType<Task>().ToArray();
             try { await Task.WhenAll(originals); } catch { /* Original failures are already unqualified; still join every original. */ }
             if (child is not null && (!child.HasExited || originalStdout?.IsCompletedSuccessfully != true || !originalStdout.Result ||
                 originalStderr?.IsCompletedSuccessfully != true || !originalStderr.Result)) throw new InvalidDataException();

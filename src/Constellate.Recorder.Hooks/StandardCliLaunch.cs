@@ -212,6 +212,7 @@ public sealed class StandardCliLaunch
                     "mcp__constellate__read_evidence", "--permission-mode", "manual", "--permission-prompts", "none", "--disable-slash-commands",
                     "--no-chrome", "--no-session-persistence");
                 if (options.BitdeerRoute?.ClientLimitsEnabled == true) Add("--max-budget-usd", "0.25", "--max-turns", "8");
+                if (brief.Interaction is not null) Add("--input-format", "stream-json", "--replay-user-messages");
                 Add("--append-system-prompt", brief.Policy);
             }
             else if (recipient is not null)

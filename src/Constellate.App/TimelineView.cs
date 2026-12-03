@@ -65,6 +65,7 @@ public sealed class TimelineView : Grid
         legend.Text = "▭ task request   " +
             (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.TaskFinished) ? "▣ task finished   " : "") +
             (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.SessionEndRequest) ? "◈ end requested   " : "") +
+            (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.SessionCommand) ? "◆ session command   " : "") +
             (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.TaskArchived) ? "A task archived   " : "") +
             (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.TaskRestored) ? "R task restored   " : "") +
             "◇ delivery   ○ file observation   □ check   ◎ user words   ● other captured words   ◇ proposal";
@@ -82,7 +83,11 @@ public sealed class TimelineView : Grid
 
 public sealed partial class TimelineCanvas(ReplayController controller, Func<TimelineProjection> projection) : Control
 {
-    private readonly record struct HitTarget(Rect Bounds, string Id, ReplaySelectionKind Kind, bool IsMarker = false);
+    private readonly record struct HitTarget(Rect Bounds, string Id, ReplaySelectionKind Kind, bool IsMarker = false,
+        string? Observation = null, string? Description = null)
+    {
+        internal (string Id, ReplaySelectionKind Kind) Identity => (Observation ?? Id, Kind);
+    }
     private readonly List<HitTarget> targets = [];
     private readonly List<HitTarget> captions = [];
     private const double Left = 155, Right = 20;
@@ -223,16 +228,20 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                     continue;
                 }
                 var x = X(mark.At.Value);
-                var markerY = y + (mark.Kind == TimelineMarkKind.Check ? 34 : 10);
+                var markerY = y + (mark.Kind == TimelineMarkKind.Check || mark.IsCommandFact ? 34 : 10);
                 var replaced = mark.Kind == TimelineMarkKind.Delivery && mark.Revisions.Any(id => controller.Scene.Rules.GetValueOrDefault(id)?.State == "superseded");
-                var brush = mark.Kind == TimelineMarkKind.Proposal || replaced ? Night.Amber
+                var brush = mark.Kind is TimelineMarkKind.Proposal or TimelineMarkKind.SessionCommand || replaced ? Night.Amber
                     : mark.Passed is { } passed ? passed ? Night.Green : Night.Red : Night.Text;
                 var glyph = new ObservationGlyph(mark, new(x, markerY), brush);
                 paintedObservations[ObservationKey(mark)] = glyph;
                 using (context.PushOpacity(AppearanceOf(mark, opacity))) DrawObservation(context, glyph);
-                if (controller.LedgerSelection == mark.Id || hovered == mark.Id)
+                if (mark.Kind == TimelineMarkKind.SessionCommand ? hovered == mark.ObservationSource
+                    : controller.LedgerSelection == mark.Id || hovered == mark.Id)
                     InteractionVisuals.Outline(context, new Rect(x - 10, markerY - 10, 20, 20), controller.LedgerSelection == mark.Id);
-                Target(x, markerY, mark.Id);
+                if (mark.Kind == TimelineMarkKind.SessionCommand)
+                    targets.Add(new(new Rect(x - 10, markerY - 10, 20, 20), mark.Id, ReplaySelectionKind.LedgerItem,
+                        IsMarker: true, Observation: mark.ObservationSource, Description: mark.Label));
+                else Target(x, markerY, mark.Id);
             }
             foreach (var mark in laneMarks.Where(item => item.At is not null).OrderBy(item => item.Kind == TimelineMarkKind.Check ? 0 : 1)
                 .ThenBy(item => item.At).ThenBy(item => item.Id, StringComparer.Ordinal))
@@ -255,7 +264,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         }
         if (IsFocused && FocusTarget() is { } focused)
         {
-            var armed = (focused.Id, focused.Kind);
+            var armed = focused.Identity;
             if (keyboardTarget != armed)
             {
                 keyboardTarget = armed;
@@ -325,9 +334,13 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        var id = TargetAt(e.GetPosition(this))?.Id;
+        var target = TargetAt(e.GetPosition(this));
+        var id = target?.Identity.Id;
         if (id == hovered) return;
-        hovered = id; ToolTip.SetTip(this, id is null ? null : ReplayLabels.Tip(controller.Scene, id, FullDetails, controller.Document.RecordingContext is not null)); InvalidateVisual();
+        hovered = id;
+        ToolTip.SetTip(this, target is { } found ? found.Description ??
+            ReplayLabels.Tip(controller.Scene, found.Id, FullDetails, controller.Document.RecordingContext is not null) : null);
+        InvalidateVisual();
     }
     protected override void OnPointerExited(PointerEventArgs e)
     { base.OnPointerExited(e); ClearHover(); }
@@ -349,7 +362,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         base.OnPointerPressed(e);
         if (TargetAt(e.GetPosition(this)) is { } target)
         {
-            keyboardTarget = (target.Id, target.Kind);
+            keyboardTarget = target.Identity;
             Inspect(target);
             e.Handled = true;
         }
@@ -368,10 +381,11 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         }
         else if (e.Key is Key.Up or Key.Down)
         {
-            var items = targets.DistinctBy(item => (item.Id, item.Kind)).ToArray();
-            var index = Array.FindIndex(items, item => item == focused);
+            var items = targets.DistinctBy(item => item.Identity).ToArray();
+            var index = Array.FindIndex(items, item => item.Identity == focused.Identity);
             focused = items[Math.Clamp(index + (e.Key == Key.Up ? -1 : 1), 0, items.Length - 1)];
-            keyboardTarget = (focused.Id, focused.Kind);
+            keyboardTarget = focused.Identity;
+            DescribeKeyboardTarget(focused);
             this.BringIntoView(focused.Bounds);
             InvalidateVisual();
         }
@@ -383,14 +397,23 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     {
         if (targets.Count == 0) return null;
         foreach (var target in targets)
-            if ((target.Id, target.Kind) == keyboardTarget) return target;
+            if (target.Identity == keyboardTarget) return target;
         return targets[0];
     }
 
     private void ShowFocusTarget()
     {
-        if (IsFocused && FocusTarget() is { } target) this.BringIntoView(target.Bounds);
+        if (IsFocused && FocusTarget() is { } target)
+        {
+            DescribeKeyboardTarget(target);
+            this.BringIntoView(target.Bounds);
+        }
     }
+
+    private void DescribeKeyboardTarget(HitTarget target) =>
+        Avalonia.Automation.AutomationProperties.SetHelpText(this, target.Description is { } label
+            ? label + ". Enter opens its session in the Inspector."
+            : "Use Up and Down to choose an observation. Enter opens it in the Inspector.");
 
     private void Inspect(HitTarget target)
     {

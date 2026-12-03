@@ -58,7 +58,12 @@ public sealed partial class MainWindow : Window
     public Task ConnectionShutdown { get; private set; } = Task.CompletedTask;
 
     internal MainWindow(LiveWorkspaceSession workspace) : this(workspace.Controller, workspace.Ledger)
-    { _workspace = workspace; _allowanceSource = workspace.Harness; Refresh(this, EventArgs.Empty); }
+    {
+        _workspace = workspace;
+        _allowanceSource = workspace.Harness;
+        workspace.OwnedBriefActivityChanged += OnOwnedBriefActivityChanged;
+        Refresh(this, EventArgs.Empty);
+    }
 
     public MainWindow(ReplayController controller, LiveLedgerSession? live = null)
     {
@@ -660,6 +665,7 @@ public sealed partial class MainWindow : Window
             Section("TASK BRIEF");
             Detail(brief, name: "OwnedSessionBrief");
             Detail(session.Ended is { } ended ? "Process exited " + ReplayTime.Format(ended) : "Process exit not reported");
+            RenderOwnedSessionCommands(session);
             RenderOwnedSessionEnd(session);
             RenderTaskCompletion(task);
             if (_controller.View != ReplayView.Memory) OpenTaskMemoryAction(task);

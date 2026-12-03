@@ -2,7 +2,7 @@ using Constellate.Contracts;
 
 namespace Constellate.App;
 
-public enum TimelineMarkKind { Words, Delivery, Artifact, Check, Proposal, Task, TaskFinished, SessionEndRequest, TaskArchived, TaskRestored }
+public enum TimelineMarkKind { Words, Delivery, Artifact, Check, Proposal, Task, TaskFinished, SessionEndRequest, TaskArchived, TaskRestored, SessionCommand }
 public enum TimelineLaneKind { Words, Session, Unattributed }
 public sealed record TimelineLane(string Id, string Label, string? Role, DateTimeOffset? Started, DateTimeOffset? Ended,
     TimelineLaneKind Kind, string? SessionId = null, string? Author = null);
@@ -10,6 +10,7 @@ public sealed record TimelineMark(string Id, string Lane, TimelineMarkKind Kind,
     string Label, IReadOnlyList<string> Revisions, bool? Passed = null)
 {
     internal string? ObservationSource { get; init; }
+    internal bool IsCommandFact { get; init; }
 }
 public sealed record RevisionSpan(RuleNode Revision, DateTimeOffset? ReplacedAt);
 
@@ -50,6 +51,15 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
         foreach (var (session, requested) in scene.SessionEndRequests)
             if (filter is null || scene.Sessions.GetValueOrDefault(session)?.Harness == filter)
                 marks.Add(new(session, WordsLane("you"), TimelineMarkKind.SessionEndRequest, requested, "Session end requested", []));
+        foreach (var command in scene.SessionCommands.Values)
+            if (filter is null || scene.Sessions.GetValueOrDefault(command.Session)?.Harness == filter)
+                marks.Add(new(command.Session, SessionLane(command.Session), TimelineMarkKind.SessionCommand, command.At,
+                    SessionCommandPresentation.Request(command), []) { ObservationSource = command.Source });
+        foreach (var fact in scene.SessionCommandFacts)
+            if (scene.SessionCommands.TryGetValue(fact.Id, out var observedCommand) &&
+                (filter is null || scene.Sessions.GetValueOrDefault(observedCommand.Session)?.Harness == filter))
+                marks.Add(new(observedCommand.Session, SessionLane(observedCommand.Session), TimelineMarkKind.SessionCommand, fact.At,
+                    SessionCommandPresentation.Fact(fact.Fact), []) { ObservationSource = fact.Source, IsCommandFact = true });
         foreach (var group in scene.Deliveries.GroupBy(item => (item.Session, item.Packet)))
         {
             var revisions = group.Select(item => item.Revision).Distinct(StringComparer.Ordinal).ToArray();

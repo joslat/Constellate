@@ -172,6 +172,10 @@ public sealed record CheckNode(string Id, string Artifact, bool Passed, long? Ro
 }
 public sealed record WordsNode(string Id, string Text, string Author, DateTimeOffset At);
 
+internal sealed record SessionCommandRequest(Guid Id, string Session, string Action, string? Text, Guid? Target,
+    string Source, DateTimeOffset At);
+internal sealed record SessionCommandFact(Guid Id, string Fact, string Source, DateTimeOffset At);
+
 public sealed class ReplayScene(string workspace)
 {
     public string Workspace { get; } = workspace;
@@ -183,6 +187,8 @@ public sealed class ReplayScene(string workspace)
     internal Dictionary<string, TaskArchiveState> TaskArchives { get; } = new(StringComparer.Ordinal);
     internal bool IsArchivedTask(string? task) => task is not null && TaskArchives.GetValueOrDefault(task)?.Archived == true;
     internal Dictionary<string, DateTimeOffset> SessionEndRequests { get; } = new(StringComparer.Ordinal);
+    internal Dictionary<Guid, SessionCommandRequest> SessionCommands { get; } = [];
+    internal List<SessionCommandFact> SessionCommandFacts { get; } = [];
     public long Seq { get; private set; }
     public DateTimeOffset? At { get; private set; }
     public IReadOnlyList<Observed> Bases => _bases.Order().ToArray();
@@ -343,6 +349,18 @@ public sealed class ReplayScene(string workspace)
                 break;
             case SceneKind.SessionEndRequested:
                 SessionEndRequests.Add(Required(p.GetProperty("Session"), "id"), item.At);
+                break;
+            case SceneKind.SessionCommandRequested:
+                var request = p.GetProperty("Command");
+                var commandId = request.GetProperty("id").GetGuid();
+                SessionCommands.Add(commandId, new(commandId, Required(p.GetProperty("Session"), "id"), Required(request, "action"),
+                    request.TryGetProperty("text", out var commandText) ? commandText.GetString() : null,
+                    request.TryGetProperty("target", out var target) && target.ValueKind != JsonValueKind.Null ? target.GetGuid() : null,
+                    item.SourceId, item.At));
+                break;
+            case SceneKind.SessionCommandObserved:
+                var command = p.GetProperty("Command");
+                SessionCommandFacts.Add(new(command.GetProperty("id").GetGuid(), Required(command, "fact"), item.SourceId, item.At));
                 break;
             case SceneKind.TaskArchiveChanged:
                 TaskArchives[Required(p.GetProperty("Task"), "id")] = new(p.GetProperty("archived").GetBoolean(), item.SourceId, item.At);

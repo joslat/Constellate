@@ -1,0 +1,228 @@
+using System.Text;
+using System.Text.Json;
+using Constellate.Contracts;
+using Constellate.Mind.Host;
+using Xunit;
+
+namespace Constellate.Recorder.Hooks.Tests;
+
+public sealed class ClaudeBriefInteractionTests
+{
+    private const string Initial = "  Initial brief: résumé 🌟\r\nKeep spacing.  ";
+    private const string FollowUp = "  Follow up: second résumé 🌟\r\nKeep spacing.  ";
+    private const string Recovery = "One more turn on the same process.";
+    private const string NativeSession = "controlled-native";
+
+    [Fact]
+    public async Task UnknownResultStaysUnconfirmedAndOwnedStopClosesTheOriginalInput()
+    {
+        var root = Directory.CreateTempSubdirectory("constellate-interaction-end-");
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(25));
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token);
+        Task<ClaudeBriefResult>? original = null;
+        try
+        {
+            var dotnet = StandardCliRunTests.Dotnet();
+            var interaction = new ClaudeBriefSession();
+            var options = new StandardCliOptions(StandardCliHarness.ClaudeCode, dotnet, dotnet,
+                typeof(MindHost).Assembly.Location, Path.Combine(root.FullName, "owned-runs"), "task:controlled", StandardCliProtocolTests.Binding())
+            {
+                ExecutablePrefix = [typeof(SyntheticCliProgram).Assembly.Location, "--synthetic-brief-interactive", root.FullName, "end"]
+            };
+            var unknownResult = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            original = ClaudeBriefRun.ExecuteAsync(new(options, root.CreateSubdirectory("checkout").FullName, Initial, ClaudeBriefModel.Sonnet)
+            { Interaction = interaction }, (item, _) =>
+            {
+                var projected = SceneEventValidation.ValidatePayload(item);
+                if (item.Payload.TryGetProperty("Cli", out var cli) && cli.GetProperty("type").GetString() == "result")
+                    unknownResult.TrySetResult();
+                return Task.FromResult(new RecordedEvent(item with { Seq = 1 }, new("receipt", item.Workspace, item.SourceId, 1),
+                    new(projected ? ProjectionDisposition.Applied : ProjectionDisposition.RawOnly, ExportStatus.NotApplicable, false)));
+            }, stop.Token);
+            await unknownResult.Task.WaitAsync(deadline.Token);
+            Assert.False(interaction.Activity.CanFollowUp);
+            await stop.CancelAsync();
+            var result = await original.WaitAsync(deadline.Token);
+            Assert.Equal(StandardCliOutcome.Cancelled, result.ProcessOutcome);
+            Assert.Equal(0, result.ExitCode);
+            Assert.Null(result.ResultSucceeded);
+            Assert.True(File.Exists(Path.Combine(root.FullName, "eof-observed")));
+        }
+        finally
+        {
+            await stop.CancelAsync();
+            if (original is not null) await original;
+            root.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OwnedInteractionRetainsLateControlOrProvesTheInterruptWasSkipped(bool skip)
+    {
+        var root = Directory.CreateTempSubdirectory("constellate-interaction-");
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(35));
+        var ct = deadline.Token;
+        try
+        {
+            var checkout = root.CreateSubdirectory("checkout").FullName;
+            var binding = StandardCliProtocolTests.Binding();
+            var dotnet = StandardCliRunTests.Dotnet();
+            var interaction = new ClaudeBriefSession();
+            var options = new StandardCliOptions(StandardCliHarness.ClaudeCode, dotnet, dotnet,
+                typeof(MindHost).Assembly.Location, Path.Combine(root.FullName, "owned-runs"), "task:controlled", binding)
+            {
+                ExecutablePrefix = [typeof(SyntheticCliProgram).Assembly.Location, "--synthetic-brief-interactive", root.FullName, skip ? "skip" : "late"]
+            };
+            var resultAtSink = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var releaseResult = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            if (!skip) releaseResult.SetResult();
+            var events = new List<SceneEvent>();
+            Task<ClaudeBriefResult>? run = null;
+            var followUp = Request(Guid.NewGuid(), FollowUp);
+            var target = followUp.Event.Payload.GetProperty("Command").GetProperty("id").GetGuid();
+            var interrupt = Request(Guid.NewGuid(), target: target);
+            try
+            {
+                run = ClaudeBriefRun.ExecuteAsync(new(options, checkout, Initial, ClaudeBriefModel.Sonnet) { Interaction = interaction },
+                    RecordAsync, ct);
+                await UntilAsync(() => interaction.Activity.CanFollowUp, ct);
+                await interaction.DispatchAsync(followUp).WaitAsync(ct);
+                await Assert.ThrowsAsync<InvalidOperationException>(() => interaction.DispatchAsync(followUp));
+                await UntilAsync(() => interaction.Activity is { CanInterrupt: true, ActiveFollowUp: { } active } && active == target, ct);
+                Task dispatched;
+                if (skip)
+                {
+                    await File.WriteAllTextAsync(Path.Combine(root.FullName, "finish-turn"), "", ct);
+                    await resultAtSink.Task.WaitAsync(ct);
+                    // The reader observed the result but its receipt is still in flight.
+                    dispatched = interaction.DispatchAsync(interrupt);
+                    Assert.False(dispatched.IsCompleted);
+                    Assert.False(interaction.Activity.CanFollowUp);
+                    releaseResult.SetResult();
+                }
+                else
+                {
+                    dispatched = interaction.DispatchAsync(interrupt);
+                    await resultAtSink.Task.WaitAsync(ct);
+                    Assert.False(interaction.Activity.CanFollowUp);
+                    await Assert.ThrowsAsync<InvalidOperationException>(() => interaction.DispatchAsync(Request(Guid.NewGuid(), Recovery)));
+                    await File.WriteAllTextAsync(Path.Combine(root.FullName, "send-reply"), "", ct);
+                }
+                await dispatched.WaitAsync(ct);
+                await UntilAsync(() => interaction.Activity.CanFollowUp, ct);
+                await interaction.DispatchAsync(Request(Guid.NewGuid(), Recovery)).WaitAsync(ct);
+                var closed = await run.WaitAsync(ct);
+                Assert.Equal(StandardCliOutcome.Completed, closed.ProcessOutcome);
+                Assert.Equal(0, closed.ExitCode);
+                Assert.True(closed.ResultSucceeded);
+                Assert.False(interaction.Activity.CanFollowUp);
+                Assert.Equal(new[] { SessionCommandEvent.InputEcho, skip ? SessionCommandEvent.TurnSucceeded : SessionCommandEvent.TurnFailed,
+                        skip ? SessionCommandEvent.DispatchSkipped : SessionCommandEvent.ControlAccepted, SessionCommandEvent.InputEcho, SessionCommandEvent.TurnSucceeded },
+                    events.Where(item => item.Kind == SceneKind.SessionCommandObserved)
+                        .Select(item => item.Payload.GetProperty("Command").GetProperty("fact").GetString()));
+                Assert.Empty(root.EnumerateFiles("stdout.jsonl", SearchOption.AllDirectories));
+            }
+            finally
+            {
+                await deadline.CancelAsync();
+                if (run is not null) await run;
+            }
+
+            RecordedEvent Request(Guid id, string? text = null, Guid? target = null)
+            {
+                var payload = text is null
+                    ? JsonSerializer.SerializeToElement(new { id, action = SessionCommandEvent.Interrupt, target })
+                    : JsonSerializer.SerializeToElement(new { id, action = SessionCommandEvent.FollowUp, text });
+                var source = SessionCommandEvent.RequestSource(id);
+                return new(new(1, source, DateTimeOffset.UtcNow, binding.Workspace, null, HarnessId.None,
+                        SceneKind.SessionCommandRequested, Observed.Observed, JsonSerializer.SerializeToElement(new
+                        { Task = new { id = "task:controlled" }, Session = new { id = binding.Session }, Command = payload })),
+                    new("request-receipt", binding.Workspace, source, 1), new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false));
+            }
+
+            async Task<RecordedEvent> RecordAsync(SceneEvent item, CancellationToken token)
+            {
+                var projected = SceneEventValidation.ValidatePayload(item);
+                if (item.Kind == SceneKind.SessionCommandObserved && item.Payload.GetProperty("Command") is var command &&
+                    command.GetProperty("id").GetGuid() == target &&
+                    command.GetProperty("fact").GetString() is SessionCommandEvent.TurnSucceeded or SessionCommandEvent.TurnFailed)
+                {
+                    resultAtSink.TrySetResult();
+                    await releaseResult.Task.WaitAsync(token);
+                }
+                int seq;
+                lock (events) { events.Add(item); seq = events.Count; }
+                return new(item with { Seq = seq }, new("receipt-" + seq, item.Workspace, item.SourceId, seq),
+                    new(projected ? ProjectionDisposition.Applied : ProjectionDisposition.RawOnly, ExportStatus.NotApplicable, false));
+            }
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
+    internal static async Task<int> RunChildAsync(string root, string mode, string[] args)
+    {
+        Console.InputEncoding = new UTF8Encoding(false);
+        if (!args.Contains("--input-format") || !args.Contains("--replay-user-messages")) return 42;
+        var initialization = await ReadAsync();
+        if (initialization.GetProperty("request").GetProperty("subtype").GetString() != "initialize") return 43;
+        Reply(initialization);
+        var initial = await ReadAsync();
+        if (!Matches(initial, Initial, "")) return 44;
+        Start(initial);
+        if (mode == "end")
+        {
+            Emit(new { type = "result", subtype = "unrecognized", session_id = NativeSession });
+            if (await Console.In.ReadLineAsync() is not null) return 48;
+            await File.WriteAllTextAsync(Path.Combine(root, "eof-observed"), "");
+            return 0;
+        }
+        Result(true);
+        var follow = await ReadAsync();
+        if (!Matches(follow, FollowUp, NativeSession)) return 45;
+        Start(follow, repeat: mode != "skip");
+        if (mode == "skip")
+        {
+            await UntilAsync(() => File.Exists(Path.Combine(root, "finish-turn")), CancellationToken.None);
+            Result(true);
+        }
+        else
+        {
+            var interrupt = await ReadAsync();
+            if (interrupt.GetProperty("request").GetProperty("subtype").GetString() != "interrupt") return 46;
+            Result(false);
+            await UntilAsync(() => File.Exists(Path.Combine(root, "send-reply")), CancellationToken.None);
+            Reply(interrupt);
+        }
+        var final = await ReadAsync();
+        if (!Matches(final, Recovery, NativeSession)) return 47;
+        Start(final, repeat: false);
+        Result(true);
+        return 0;
+
+        static async Task<JsonElement> ReadAsync()
+        {
+            using var document = JsonDocument.Parse(await Console.In.ReadLineAsync() ?? throw new EndOfStreamException());
+            return document.RootElement.Clone();
+        }
+        static bool Matches(JsonElement value, string expected, string session) =>
+            value.GetProperty("type").GetString() == "user" && value.GetProperty("session_id").GetString() == session &&
+            value.GetProperty("message").GetProperty("content")[0].GetProperty("text").GetString() == expected;
+        static void Reply(JsonElement value) => Emit(new
+        { type = "control_response", response = new { request_id = value.GetProperty("request_id"), subtype = "success" } });
+        static void Start(JsonElement value, bool repeat = true)
+        {
+            if (repeat) Emit(new { type = "system", subtype = "init", session_id = NativeSession });
+            Emit(new { type = "user", isReplay = true, session_id = NativeSession, uuid = value.GetProperty("uuid"), message = value.GetProperty("message") });
+        }
+        static void Result(bool success) => Emit(new
+        { type = "result", subtype = success ? "success" : "error_during_execution", session_id = NativeSession, is_error = !success });
+        static void Emit(object value) => Console.WriteLine(JsonSerializer.Serialize(value));
+    }
+
+    private static async Task UntilAsync(Func<bool> predicate, CancellationToken ct)
+    {
+        while (!predicate()) await Task.Delay(10, ct);
+    }
+}

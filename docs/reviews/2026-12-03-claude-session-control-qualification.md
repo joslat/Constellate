@@ -2,7 +2,7 @@
 
 3 December 2026. D20 transport qualification using Claude Code 2.1.334 and Bitdeer GLM-5.3 on this PC.
 
-The pinned CLI accepted a follow-up on the original native session. A second probe interrupted an active turn and then received a successful response from the same process and session. The app still launches an owned brief with a single write to stdin, followed by EOF. D20 remains active.
+The pinned CLI accepted a follow-up on the original native session. A second probe interrupted an active turn and then received a successful response from the same process and session. The final Windows desktop verification exercised the same sequence through Constellate.
 
 ## Observed behavior
 
@@ -61,4 +61,25 @@ dotnet test tests/Constellate.Mind.Host.Tests -c Release --no-restore -m:1 --fil
 
 Both commands exited 0. The Contracts report SHA-256 is `C98D96D9A65D37012B84A7A9463881B9668CDCB57AF5C3F390464722DDE53E54` and the Host report SHA-256 is `2A34072C29428CB81EBD981A366D5DBA45FE178C7D05F0185BC7EFFB60FDDD8C`.
 
-The same Release App passed both keyless checkpoint replays with 21 authored or 22 recorded events. Each showed 24 passing rows and one path to the recorded approval. Both owned Relate processes exited. No new model call ran. D20 still needs the original-process state machine, desktop controls, Timeline rendering and a native end-to-end run. The frozen checkpoint recording and human walkthrough remain separate.
+The same Release App passed both keyless checkpoint replays with 21 authored or 22 recorded events. Each showed 24 passing rows and one path to the recorded approval. Both owned Relate processes exited. This persistence verification needed no model call.
+
+## Verified Windows desktop flow
+
+In a fresh disposable Git workspace, the Windows App started an owned Claude Code 2.1.334 process with Bitdeer GLM‑5.3. The isolated 1440×900 desktop probe clicked **Interrupt turn** during the initial brief, observed the correlated reply, and used **Follow up…** on the same session. The exact follow-up echoed and Claude reported a successful turn. The focused follow-up button survived an ordinary refresh. **End Session** recorded its request and the original process exited 0 after stdin closed. The credential-free reopen restored the same 12 ordered receipts and displayed the command history with the process exit. Both desktop owners settled. No composer answer was sent.
+
+The first native attempt also passed the command path and reopen, with a forced process exit and client-reported US$0.014140. The corrected attempt exercised EOF-first shutdown and reported US$0.005555 in its final client result. Each had a US$0.25 client threshold. Provider billing remains unreported.
+
+On the final source, **28 Recorder and 59 App tests passed**. The controlled child verifies late control, the race where the owner skips an interrupt before writing, a follow-up without a repeated init frame, an unrecognized result, and EOF-first stop. The App test verifies per-marker keyboard labels, same-clock inspection and historical command visibility. Review corrections cover exact result recognition, original-pipe shutdown, confirmed native binding, and stable scoped focus. Both keyless checkpoint replays again passed with 21 or 22 events and the 24-row result.
+
+The native App SHA-256 was `0EE8456AE1FB6F3332D4E85CB62E088219DA988DCC2AFD2A9191EFB502E9A5ED`. The ordered receipt digest across the final live run and reopen was `26AA9C3FE5898E88E77F2412D2EC4CD14B7EE446780E51E615AEF71EF95CBFFE`. The private reports are `.relate/d20-interactive-20261203/d20-recorder-v3.trx` and `.relate/d20-interactive-20261203/d20-app-v3.trx`, with SHA-256 `C50B1DE28271FA0F56B3CF87891B0E57CC13208131184C250A2ACD7C05082A63` and `AD87A861417443F317E60AFD6D6202F7908577ABA7DD43E805D3F1492B7E2709`. The native pair is under `.relate/d20-interactive-20261203/d20-native-y3jyirun`.
+
+```powershell
+dotnet test tests/Constellate.Recorder.Hooks.Tests -c Release --no-restore -m:1 --filter 'FullyQualifiedName~ClaudeBrief|FullyQualifiedName~StandardCliShutdown|FullyQualifiedName~StandardCliRun' --logger 'trx;LogFileName=d20-recorder-v3.trx' --results-directory .relate/d20-interactive-20261203
+dotnet test tests/Constellate.App.Tests -c Release --no-restore -m:1 -p:CopilotSkipCliDownload=true --filter 'FullyQualifiedName~OwnedSessionCommand|FullyQualifiedName~MemoryGraphTests|FullyQualifiedName~ReplayTests|FullyQualifiedName~SurfaceMotion|FullyQualifiedName~Keyboard' --logger 'trx;LogFileName=d20-app-v3.trx' --results-directory .relate/d20-interactive-20261203
+dotnet build .relate/d20-interactive-20261203/native-probe/Probe.csproj -c Release --no-restore -m:1 -p:CopilotSkipCliDownload=true --nologo
+python .relate/d20-interactive-20261203/native-probe/run.py
+```
+
+This closes D20 for the owned Windows Claude Code route. Other harnesses, the D9 human walkthrough and the frozen checkpoint recording retain their own acceptance.
+
+[Native Timeline and Inspector](../images/walkthrough/owned-session-commands.png)

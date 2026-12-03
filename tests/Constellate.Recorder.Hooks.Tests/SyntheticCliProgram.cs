@@ -15,6 +15,8 @@ internal static class SyntheticCliProgram
 
     public static async Task<int> Main(string[] args)
     {
+        if (args.Length >= 3 && args[0] == "--synthetic-brief-interactive")
+            return await ClaudeBriefInteractionTests.RunChildAsync(args[1], args[2], args[3..]);
         if (args.Length >= 3 && args[0] == "--c15-file-version-fixture") return await ControlledHandoffFileChild.RunAsync(args[1..]);
         if (args.Length == 2 && args[0] == "--c9-outbox-helper") return await CliOutboxRecoveryProcessTests.RunHelperAsync(args[1]);
         if (args.Length > 0 && args[0] == "--inspect-bitdeer-route")

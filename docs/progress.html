@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "a3c2fa5fbc5a7507c82627067b046493f6ec23542ec6b46845cddbf6c94576df",
-  "updatedAt": "2026-12-03T19:26:11.7484923+00:00",
+  "sourceFingerprint": "50262a2c25416e1215436cb0d7e8bfeadf03c3b209930b6839cdfa1486de9039",
+  "updatedAt": "2026-12-03T19:43:09.9648611+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The C: takeover is complete. The restart recovery reconstructed three uncommitted files and passed all 677 Windows App tests. The polished kit and all 140 saved events passed Windows verification again. Clean 1b7c4e7 passed all 3,813 Linux tests and the same-source Windows kit passed keyless replay, bounded reopen and native workbench checks. The owned Windows Claude route passed Finish, End, Archive and Restore. Live Claude probes verified follow-up, interrupt and recovery in one native session. The D20 app route, D9, frozen live run, Windows confinement and native macOS remain open.",
+  "summary": "The C: takeover is complete. The restart recovery reconstructed three uncommitted files and passed all 677 Windows App tests on that source. The polished kit and all 140 saved events passed Windows verification again. Clean 1b7c4e7 passed all 3,813 Linux tests and the same-source Windows kit passed keyless replay, bounded reopen and native workbench checks. The owned Windows Claude route now covers starting, following up, interrupting, finishing, ending, archiving and restoring. D20 kept all 12 receipts through native reopen. D21 supervision, D9, the frozen live run, Windows confinement and native macOS remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -270,9 +270,9 @@
   ],
   "next": [
     {
-      "title": "Drive and interrupt an owned session",
-      "reason": "Claude transport and Relate command receipts passed scoped verification. Wire the live process owner and desktop controls, then verify the full route before enabling opt-in Overseer replies.",
-      "task": "D20"
+      "title": "Let the Overseer help under an explicit policy",
+      "reason": "D20 verified the owned Windows command route and observable receipts. Start with scoped stall guidance and an explicit opt-in policy for a reversible reply.",
+      "task": "D21"
     },
     {
       "title": "Verify the revised UI and run the human repeat",
@@ -1303,12 +1303,12 @@
         {
           "id": "D20",
           "title": "Drive and interrupt an owned session",
-          "status": "active",
-          "detail": "The Windows Claude CLI verified follow-up and recovery. The mind host and Relate preserve requests, replies, skips and target outcomes through reopen and replay. All 44 affected Host and 448 Contracts cases passed. The native process owner and desktop still need wiring.",
+          "status": "done",
+          "detail": "Native Windows sent an interrupt and follow-up on the same owned Claude Code process. Exact text, three command facts and all 12 receipts survived reopen. End used EOF and exited 0. Both independent reviews and 28 Recorder and 59 App cases passed.",
           "phase": "workspace-lifecycle",
           "evidence": [
             "tracks/D-workbench-and-lifecycle.md",
-            "reviews/2026-12-03-claude-session-control-qualification.md"
+            "reviews/2026-12-03-claude-session-control-qualification.md#verified-windows-desktop-flow"
           ],
           "dependsOn": [
             "D19"

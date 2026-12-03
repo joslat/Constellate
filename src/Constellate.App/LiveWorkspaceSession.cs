@@ -364,6 +364,9 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             try { await latestBrief.ConfigureAwait(false); }
             catch (OperationCanceledException) { }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        if (originalSessionCommand is not null)
+            try { await originalSessionCommand.ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException) { /* The original command may have unconfirmed evidence. */ }
         if (briefEnd is not null)
             try { await briefEnd.ConfigureAwait(false); }
             catch (Exception error) when (error is not OutOfMemoryException) { /* Request failures are shown by the original action. */ }

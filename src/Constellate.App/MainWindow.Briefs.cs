@@ -17,6 +17,7 @@ public sealed partial class MainWindow
     private string? _briefDraft;
     private string? _briefStatus;
     private (string TaskId, long Navigation)? _awaitedBriefSession;
+    private Task _briefAction = Task.CompletedTask;
 
     private async void OpenBriefForm()
     {
@@ -65,23 +66,39 @@ public sealed partial class MainWindow
         _controller.SetView(ReplayView.Timeline);
         _views[ReplayView.Timeline].Focus(NavigationMethod.Tab);
         _awaitedBriefSession = (request.Task.TaskId, _controller.NavigationVersion);
-        BeginLiveAction("Starting Claude Code…", async ct =>
+        _briefAction = PresentBriefAsync(workspace, request);
+        Refresh(this, EventArgs.Empty);
+    }
+
+    private async Task PresentBriefAsync(LiveWorkspaceSession workspace, OwnedBriefRequest request)
+    {
+        ClaudeBriefResult? facts = null;
+        try { facts = (await workspace.StartBriefAsync(request, _windowLifetime.Token).ConfigureAwait(false)).Facts; }
+        catch (Exception error) when (error is not OutOfMemoryException) { /* The retained history carries the observed start and exit. */ }
+        if (!Volatile.Read(ref _windowClosed)) Dispatcher.UIThread.Post(() =>
         {
-            OwnedBriefOutcome outcome;
-            try { outcome = await workspace.StartBriefAsync(request, ct).ConfigureAwait(false); }
-            catch (Exception error) when (error is not (OutOfMemoryException or OperationCanceledException))
-            { return () => _briefStatus = "The start was unconfirmed. The original request may be recorded. Starting another session creates a new task."; }
-            return () =>
+            if (_windowClosed) return;
+            _briefStatus = facts switch
             {
-                var facts = outcome.Facts;
-                _briefStatus = !facts.CleanupConfirmed ? "Claude Code cleanup is unconfirmed." : !facts.StartRecorded
-                    ? "Brief saved. The start reply was unconfirmed. Check Timeline. Starting another session creates a new task."
-                    : facts.EndRecorded ? "Claude Code process exited" + (facts.ExitCode is { } exit ? " with code " + exit : "") + "."
-                    : "Claude Code started. Process exit is not recorded.";
-                if (facts.FileCaptureUnconfirmed) _briefStatus += " File evidence is incomplete.";
-                if (facts.ToolDenialsReported is > 0) _briefStatus += " Claude Code reported denied tool requests.";
-                if (facts.StartRecorded) _briefDraft = null;
+                null => "Session start or exit is unconfirmed. Check Timeline for recorded evidence.",
+                { CleanupConfirmed: false } => "Claude Code cleanup is unconfirmed.",
+                { StartRecorded: false } => "Brief saved. Session start is unconfirmed.",
+                { EndRecorded: true, ExitCode: { } exit } => $"Claude Code process exited with code {exit}.",
+                { EndRecorded: true } => "Claude Code process exited.",
+                _ => "Claude Code started. Process exit is unconfirmed."
             };
+            if (facts?.FileCaptureUnconfirmed == true) _briefStatus += " File evidence is incomplete.";
+            if (facts?.ToolDenialsReported is > 0) _briefStatus += " Claude Code reported denied tool requests.";
+            if (facts?.StartRecorded == true) _briefDraft = null;
+            Refresh(this, EventArgs.Empty);
+        });
+    }
+
+    private void OnOwnedBriefActivityChanged()
+    {
+        if (!Volatile.Read(ref _windowClosed)) Dispatcher.UIThread.Post(() =>
+        {
+            if (!_windowClosed) Refresh(this, EventArgs.Empty);
         });
     }
 
@@ -91,7 +108,7 @@ public sealed partial class MainWindow
             _controller.View is ReplayView.Workspace or ReplayView.Timeline;
         _startBrief.IsEnabled = !_actionPending && _workspace?.CanStartBrief == true;
         _briefWorkbenchStatus.IsVisible = _startBrief.IsVisible && !_controller.IsReplay && _briefStatus is not null;
-        _briefWorkbenchStatus.Text = _briefStatus;
+        _briefWorkbenchStatus.Text = _workspace?.OwnedBriefLiveStatus ?? _briefStatus;
         if (_awaitedBriefSession is not { } awaited) return;
         if (awaited.Navigation != _controller.NavigationVersion || !_controller.FollowingLive ||
             _controller.HarnessFilter is { } harness && harness != HarnessId.ClaudeCode)
@@ -102,7 +119,7 @@ public sealed partial class MainWindow
         Dispatcher.UIThread.Post(() =>
         {
             if (_windowClosed || awaited.Navigation != _controller.NavigationVersion || !_controller.FollowingLive) return;
-            if (_actionPending) _briefStatus = "Claude Code started. Follow its session in Timeline.";
+            if (!_briefAction.IsCompleted) _briefStatus = "Claude Code started. Follow its session in Timeline.";
             RevealInspector();
             _controller.Select(session.Id, InspectorTab.Inspector);
         });

@@ -17,8 +17,25 @@ public sealed partial class LiveWorkspaceSession
     private string? activeBriefTask;
     private string? activeBriefSession;
     private CancellationTokenSource? briefStop;
+    private ClaudeBriefSession? activeBriefInteraction;
+    internal event Action? OwnedBriefActivityChanged;
 
     internal bool SupportsBriefs => briefExecutable is not null;
+    internal string? OwnedBriefLiveStatus
+    {
+        get
+        {
+            lock (sync)
+            {
+                if (latestBrief?.IsCompleted != false || activeBriefSession is null ||
+                    ledger?.Controller.Scene.Sessions.ContainsKey(activeBriefSession) != true) return null;
+                var activity = activeBriefInteraction!.Activity;
+                return activity.CanFollowUp ? "Claude Code is ready for a follow-up."
+                    : activity.CanInterrupt ? "Claude Code is working on the current turn."
+                    : "Claude Code session is open.";
+            }
+        }
+    }
     internal bool CanStartBrief
     {
         get
@@ -48,15 +65,18 @@ public sealed partial class LiveWorkspaceSession
             briefStop = stop;
             activeBriefTask = request.Task.TaskId;
             activeBriefSession = null;
+            var interaction = new ClaudeBriefSession();
+            activeBriefInteraction = interaction;
+            pendingSessionCommand = null;
             pendingEnd = null;
             endDispatched = false;
-            var started = Task.Run(() => RunBriefAsync(request, stop.Token, ct), CancellationToken.None);
+            var started = Task.Run(() => RunBriefAsync(request, interaction, stop.Token, ct), CancellationToken.None);
             briefAttempts.Add(request.Task.TaskId, started);
             return latestBrief = started;
         }
     }
 
-    private async Task<OwnedBriefOutcome> RunBriefAsync(OwnedBriefRequest request, CancellationToken stop, CancellationToken ct)
+    private async Task<OwnedBriefOutcome> RunBriefAsync(OwnedBriefRequest request, ClaudeBriefSession interaction, CancellationToken stop, CancellationToken ct)
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, stop, baselineLifetime.Token);
         var token = cancellation.Token;
@@ -67,11 +87,17 @@ public sealed partial class LiveWorkspaceSession
         lock (sync) activeBriefSession = scope.SessionId;
         var binding = new StandardCliBinding(new Uri(host.Address, "mcp"), Workspace, scope.SessionId, scope.GrantId, scope.Token);
         var launch = new StandardCliOptions(StandardCliHarness.ClaudeCode, briefExecutable!, dotnetPath, typeof(MindHost).Assembly.Location,
-            Path.Combine(RunDirectory, "owned-briefs"), request.Task.TaskId, binding) { BitdeerRoute = briefRoute };
+            Path.Combine(RunDirectory, "owned-briefs"), request.Task.TaskId, binding)
+        { BitdeerRoute = briefRoute, Timeout = TimeSpan.FromMinutes(3) };
         var options = new ClaudeBriefOptions(launch, storage.Checkout, request.Task.Brief, request.Model)
-        { FileCaptureAssembly = typeof(ClaudeBriefRun).Assembly.Location };
-        var facts = await ClaudeBriefRun.ExecuteAsync(options, scope.RecordAsync, token).ConfigureAwait(false);
+        { FileCaptureAssembly = typeof(ClaudeBriefRun).Assembly.Location, Interaction = interaction };
+        interaction.ActivityChanged += OnOwnedBriefActivityChanged;
+        ClaudeBriefResult facts;
+        try { facts = await ClaudeBriefRun.ExecuteAsync(options, scope.RecordAsync, token).ConfigureAwait(false); }
+        finally { interaction.ActivityChanged -= OnOwnedBriefActivityChanged; }
         if (!facts.CleanupConfirmed) lock (sync) briefCleanupUnconfirmed = true;
         return new(request.Task.TaskId, scope.SessionId, facts);
     }
+
+    private void OnOwnedBriefActivityChanged() => OwnedBriefActivityChanged?.Invoke();
 }

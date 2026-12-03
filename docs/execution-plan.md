@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**3 December live session commands.** D20 passed **Interrupt turn** and
+**Follow up…** on the same owned Windows Claude Code process. End Session
+closed stdin, the child exited 0, and a keyless native reopen retained all
+12 receipts. The corrected source passed 28 Recorder cases, 59 App cases,
+and both keyless checkpoint replays. D21 can proceed to opt-in Overseer
+policy. [Native verification](reviews/2026-12-03-claude-session-control-qualification.md#verified-windows-desktop-flow)
+
 **3 December session command persistence.** The mind host and Relate
 preserve independent user requests, turn results and interrupt replies.
 A confirmed skip leaves an audit trail if the target settles before a

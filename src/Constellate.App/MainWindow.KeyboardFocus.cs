@@ -18,6 +18,8 @@ public sealed partial class MainWindow
     {
         if (FocusManager?.GetFocusedElement() is not Button button || TopLevel.GetTopLevel(button) != this) return default;
         if (ReferenceEquals(button, _liveButton)) return (button, _scrubber);
+        if (button.Name is "FollowUpOwnedSession" or "InterruptOwnedSession" or "ConfirmOwnedCommand")
+            return (button, _tabs[InspectorTab.Inspector]);
         foreach (var parent in button.GetLogicalAncestors())
         {
             if (ReferenceEquals(parent, _selectionLead)) return (button, _tabs[InspectorTab.Inspector]);
@@ -38,8 +40,11 @@ public sealed partial class MainWindow
         {
             if (_windowClosed || !IsVisible || UsableKeyboardFocus(previous) ||
                 UsableKeyboardFocus(FocusManager?.GetFocusedElement() as Control)) return;
-            var action = _selectionLead.IsEffectivelyVisible
-                ? _selectionLead.GetLogicalDescendants().OfType<Button>().FirstOrDefault(UsableKeyboardFocus) : null;
+            var action = previous.Name is "FollowUpOwnedSession" or "InterruptOwnedSession" or "ConfirmOwnedCommand"
+                ? _details.GetLogicalDescendants().OfType<Button>().FirstOrDefault(button =>
+                    button.Name == previous.Name && Equals(previous.Tag, button.Tag) && UsableKeyboardFocus(button))
+                : _selectionLead.IsEffectivelyVisible
+                    ? _selectionLead.GetLogicalDescendants().OfType<Button>().FirstOrDefault(UsableKeyboardFocus) : null;
             if (action?.Focus(NavigationMethod.Tab) == true) return;
             if (fallback is not null && UsableKeyboardFocus(fallback) && fallback.Focus(NavigationMethod.Tab)) return;
             _essentialDetail.Focus(NavigationMethod.Tab);

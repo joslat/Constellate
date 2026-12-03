@@ -14,7 +14,10 @@ public sealed partial class LiveWorkspaceSession
     {
         lock (sync)
         {
-            if (!CanStartBrief || fileDigestCheck?.IsCompleted == false || pendingFileDigest is { } pending && pending.Version != artifact) return false;
+            var idleOwned = !closed && pendingEnd is null && activeBriefInteraction?.Activity.CanFollowUp == true &&
+                ledger?.Controller is { FollowingLive: true, FeedAvailable: true };
+            if ((!CanStartBrief && !idleOwned) || fileDigestCheck?.IsCompleted == false ||
+                pendingFileDigest is { } pending && pending.Version != artifact) return false;
             var scene = Controller.Scene;
             return scene.Artifacts.GetValueOrDefault(artifact.Id) == artifact && SceneEventValidation.IsFullSha256Digest(artifact.Digest) &&
                 scene.Sessions.GetValueOrDefault(artifact.Session)?.Task is { } task && scene.TaskBriefs.ContainsKey(task) &&

@@ -15,6 +15,8 @@ public sealed class ClaudeBriefOptions(StandardCliOptions launch, string checkou
     internal ClaudeBriefModel Model { get; } = model;
     [System.Text.Json.Serialization.JsonIgnore]
     public string? FileCaptureAssembly { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public ClaudeBriefSession? Interaction { get; init; }
     internal string Policy => "Work only in the selected checkout, using the offered tools. Before changing files, list workspace rules for task " +
         JsonSerializer.Serialize(Launch.Key) + " and read any applicable rules. Keep protected configuration and ledger files untouched. " +
         "Finish with a concise report. Only the human can approve a rule.";
@@ -59,10 +61,14 @@ public static class ClaudeBriefRun
     {
         var launch = await StandardCliLaunch.PrepareBriefAsync(options, ct).ConfigureAwait(false);
         var binding = options.Launch.Binding;
+        var interaction = options.Interaction;
+        interaction?.Attach(binding, sink);
         var run = Path.GetFileName(launch.Directory);
         using var runDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
         runDeadline.CancelAfter(options.Launch.Timeout);
         var runToken = runDeadline.Token;
+        using var observationDeadline = interaction is null ? null : new CancellationTokenSource(options.Launch.Timeout + TimeSpan.FromSeconds(8));
+        var observationToken = observationDeadline?.Token ?? runToken;
         await using var files = launch.FileCapture is { } plan ? new ClaudeFileCapture(binding, plan, sink, runToken, proofToken: runToken) : null;
         var fileCalls = new HashSet<string>(StringComparer.Ordinal);
         var startRecorded = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -71,12 +77,14 @@ public static class ClaudeBriefRun
         string? nativeSession = null;
         string? model = null;
         bool? succeeded = null;
+        var oneShotResultObserved = false;
         decimal? cost = null;
         int? toolDenials = null;
         bool? writeOffered = null;
         bool? mindConnected = null;
         var consumer = new CliFrameConsumer(AcceptAsync, () => false, () => succeeded.HasValue);
-        var owner = new OwnedStandardCliRun(launch, consumer, persistRawOutput: false);
+        var owner = new OwnedStandardCliRun(launch, consumer, persistRawOutput: false, interactiveInput: interaction is null
+            ? null : (writer, token) => interaction.WriteAsync(writer, options.Brief, token));
         var ownerClosed = false;
         StandardCliResult process;
         try
@@ -95,6 +103,7 @@ public static class ClaudeBriefRun
         finally
         {
             startRecorded.TrySetResult(false);
+            interaction?.Close();
             try { await owner.DisposeAsync().ConfigureAwait(false); settled.TrySetResult(); ownerClosed = true; }
             catch { settled.TrySetException(new IOException("The Claude task owner did not confirm closure.")); }
         }
@@ -132,6 +141,13 @@ public static class ClaudeBriefRun
             if (item.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid Claude task frame.");
             var type = Label(item, "type");
             var subtype = Label(item, "subtype");
+            if (interaction is not null && type == "control_response")
+            {
+                await interaction.ObserveControlAsync(item, bytes, ordinal, received, observationToken).ConfigureAwait(false);
+                return;
+            }
+            if (interaction is not null && type == "user")
+                await interaction.ObserveEchoAsync(item, bytes, ordinal, received, observationToken).ConfigureAwait(false);
             if (files is not null && type is "assistant" or "user")
             {
                 await ObserveFileToolsAsync(files, item, type, ordinal, received).ConfigureAwait(false);
@@ -149,7 +165,8 @@ public static class ClaudeBriefRun
             };
             if (type == "system")
             {
-                if (nativeSession is not null) throw new InvalidDataException("Repeated Claude task initialization.");
+                if (nativeSession is not null && (interaction is null || nativeSession != session))
+                    throw new InvalidDataException("Unexpected Claude task initialization.");
                 var reportedModel = Label(item, "model");
                 if (reportedModel is not null) cli["settings"] = new { model = reportedModel };
                 if (item.TryGetProperty("tools", out var tools) && tools.ValueKind == JsonValueKind.Array)
@@ -159,16 +176,21 @@ public static class ClaudeBriefRun
                         Label(server, "name") == "constellate" && Label(server, "status") == "connected");
                 await RecordFrameAsync(cli, ordinal, received).ConfigureAwait(false);
                 nativeSession = session;
-                model = reportedModel;
+                model = reportedModel ?? model;
+                interaction?.ObserveInitialization(session);
             }
             else
             {
-                if (nativeSession != session || succeeded.HasValue) throw new InvalidDataException("Unbound Claude task result.");
-                await RecordFrameAsync(cli, ordinal, received).ConfigureAwait(false);
+                if (nativeSession != session || interaction is null && oneShotResultObserved) throw new InvalidDataException("Unbound Claude task result.");
+                if (interaction is null) oneShotResultObserved = true;
+                var result = NativeResult(item, subtype);
+                var retainNative = interaction?.BeginResult(session) ?? true;
+                if (retainNative || result is null) await RecordFrameAsync(cli, ordinal, received).ConfigureAwait(false);
                 var hasDenials = item.TryGetProperty("permission_denials", out var denied);
                 if (hasDenials && denied.ValueKind == JsonValueKind.Array) toolDenials = denied.GetArrayLength();
-                succeeded = subtype == "success" && item.TryGetProperty("is_error", out var error) && error.ValueKind == JsonValueKind.False &&
-                    (!hasDenials || toolDenials == 0);
+                succeeded = result.HasValue ? result.Value && (!hasDenials || toolDenials == 0) : null;
+                if (interaction is not null)
+                    await interaction.CompleteResultAsync(session, result, bytes, ordinal, received, observationToken).ConfigureAwait(false);
                 if (item.TryGetProperty("total_cost_usd", out var total) && total.ValueKind == JsonValueKind.Number &&
                     total.TryGetDecimal(out var amount) && amount >= 0) cost = amount;
             }
@@ -176,7 +198,8 @@ public static class ClaudeBriefRun
 
         async Task ObserveFileToolsAsync(ClaudeFileCapture capture, JsonElement item, string type, long ordinal, DateTimeOffset received)
         {
-            if (nativeSession is not { } session || Label(item, "session_id") != session || succeeded.HasValue ||
+            if (nativeSession is not { } session || Label(item, "session_id") != session ||
+                (interaction is null ? oneShotResultObserved : !interaction.HasActiveTurn) ||
                 item.TryGetProperty("parent_tool_use_id", out var parent) && parent.ValueKind != JsonValueKind.Null) return;
             CliJson.RejectDuplicates(item);
             if (!item.TryGetProperty("message", out var message) || message.ValueKind != JsonValueKind.Object ||
@@ -200,7 +223,19 @@ public static class ClaudeBriefRun
 
         Task<RecordedEvent> RecordFrameAsync(Dictionary<string, object?> cli, long ordinal, DateTimeOffset received) => sink(new(0,
             SceneEventValidation.CliFrameSourceId(run, ordinal, SceneKind.HarnessObserved), received, binding.Workspace, binding.Session,
-            HarnessId.ClaudeCode, SceneKind.HarnessObserved, Observed.Observed, JsonSerializer.SerializeToElement(new { Cli = cli })), runToken);
+            HarnessId.ClaudeCode, SceneKind.HarnessObserved, Observed.Observed, JsonSerializer.SerializeToElement(new { Cli = cli })), observationToken);
+    }
+
+    private static bool? NativeResult(JsonElement result, string? subtype)
+    {
+        if (!result.TryGetProperty("is_error", out var error)) return null;
+        return (subtype, error.ValueKind) switch
+        {
+            ("success", JsonValueKind.False) => true,
+            ("error_during_execution" or "error_max_turns" or "error_max_budget_usd" or "error_max_structured_output_retries",
+                JsonValueKind.True) => false,
+            _ => null
+        };
     }
 
     private static string? Label(JsonElement item, string name) => item.TryGetProperty(name, out var value)
