@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "57b548b11fa69a889c92a7cacaa29e9ecef478deba5791828779f4b6c9a57ff1",
-  "updatedAt": "2026-12-03T04:20:28.9630553+00:00",
+  "sourceFingerprint": "150636f47dee4c374ab9bc84f2ee2396a98e2d379efa6322b0db03352e1b85fa",
+  "updatedAt": "2026-12-03T04:32:59.3351381+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The 658-file Windows replay kit passed both keyless routes after relocation and preserves the pinned QuestPDF dependency notices. The read-only j11 viewer is ready for the human walkthrough. H15 stays 8/8 and overall progress remains 77/91.",
@@ -983,7 +983,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The genuine j11 Windows keyboard route preserved the passing check and event 140 across Timeline, Memory and Workspace after initial pointer focus. Down and Enter opened the earlier rule in Timeline. Verified approval readback, shared focus and owned Claude settings remain recorded. Initial keyboard entry, number-row input, broader settings, live hand-over, the human repeat and ratings remain open.",
+          "detail": "7b6032f repaired first-Tab entry. The genuine j11 viewer showed focus on the initially selected Workspace button before any pointer input, then opened Timeline at the same clock. All 46 affected checks and two independent reviews passed. Number-row input, broader settings, live hand-over, human repeat and ratings remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -999,7 +999,8 @@
             "acceptance/ui-ux-legend.md",
             "reviews/2026-12-02-d9-takeover-evidence.md",
             "reviews/2026-12-03-claude-owned-settings.md",
-            "reviews/2026-12-03-d9-keyboard-route.md"
+            "reviews/2026-12-03-d9-keyboard-route.md",
+            "reviews/2026-12-03-d9-startup-focus.md"
           ],
           "dependsOn": [
             "H15",
@@ -1563,12 +1564,13 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "Clean Windows kit 1ee04d6 passed both relocated keyless replays and three startup probes with pinned Claude Code 2.1.334. The morning command uses verified optional per-child client limits. Obtain and curate the fresh frozen-build recording after D9 and freeze with actual human approval.",
+          "detail": "Clean Windows kit 7b6032f passed both relocated keyless replays and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The morning command uses that exact kit. Obtain and curate the fresh frozen-build recording after D9 and freeze with actual human approval.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-readiness.md",
             "tracks/H-demo-and-submission.md",
-            "reviews/2026-12-03-claude-client-limits.md"
+            "reviews/2026-12-03-claude-client-limits.md",
+            "reviews/2026-12-03-d9-startup-focus.md"
           ],
           "dependsOn": [
             "H3",
@@ -1690,6 +1692,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Repaired and verified the first Tab on Windows",
+      "detail": "The old j11 window received Tab with no focused control and gave no visible focus. Clean 7b6032f put focus on Workspace on the first Tab and opened Timeline using normal keyboard navigation at the same clock. 46 affected tests, both keyless routes and bounded no-model startup and reopen passed. The morning launch uses the new kit."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified the Windows keyboard route in genuine saved history",

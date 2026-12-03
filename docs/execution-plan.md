@@ -1,5 +1,14 @@
 # Constellate execution tracker
 
+**3 December startup focus.** `7b6032f` gives the selected view visible
+focus on the first Tab when the window has no focused child. The exact
+published App passed 46 affected checks. In the genuine j11 viewer the
+first Tab activated the Workspace focus outline, and normal navigation
+then opened Timeline at the same clock. Both relocated keyless routes
+and bounded no-model Live startup and reopen passed. The morning launch
+and participant viewer now use this build.
+[Startup focus evidence](reviews/2026-12-03-d9-startup-focus.md)
+
 **3 December native keyboard route.** At 1100×760 DIP in the genuine
 j11 recording, native desktop Tab and Enter switched Timeline, Memory
 and Workspace with the passing check and event 140 intact. Down and

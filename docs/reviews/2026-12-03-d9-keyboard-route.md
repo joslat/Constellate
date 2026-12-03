@@ -2,8 +2,9 @@
 
 The private `Constellate.KeyboardProbe.exe` opened the genuine
 140-event j11 recording read-only at 1100×760 DIP and 96 DPI. It used
-the App from `6ef73ff`. Compared with that commit, current App source
-differs only in startup argument and headless startup report files.
+the App from `6ef73ff`. Compared with that commit, the assessment source
+at `138ffb5` differed only in startup argument and headless startup
+report files.
 The observer began on Workspace with the passing result selected.
 This is desktop engineering evidence for S05, S12 and S13.
 
@@ -30,6 +31,8 @@ acceptance task ran. Initial keyboard entry and desktop number-row
 shortcuts remain unverified. The earlier mismatched Ctrl+3 event and
 the pending human review retain their original dispositions.
 [Prior keyboard evidence](2026-12-02-d9-takeover-evidence.md#desktop-diagonal-resize-and-focused-keyboard-input)
+The later [startup focus repair](2026-12-03-d9-startup-focus.md) addresses
+keyboard entry when the window first has no focused control.
 
 Both independent reviewers reproduced the source binding and checked
 the six captures against the native log. They accepted the bounded

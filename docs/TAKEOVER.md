@@ -87,9 +87,10 @@ and truthful observations.
   1100×760 at 96 DPI with the Inspector open. After an initial pointer focus,
   Tab and Enter moved between Workspace, Timeline and Memory with the passing
   check and clock intact. Down and Enter reached an earlier rule from the
-  Timeline chart. Initial keyboard entry and number-row shortcuts remain open.
+  Timeline chart. The current candidate also gives the selected view visible
+  focus on the first Tab in a fresh native window. Number-row shortcuts remain open.
   See the [desktop resize](reviews/2026-12-02-d9-takeover-evidence.md#desktop-diagonal-resize-and-focused-keyboard-input)
-  and [keyboard route](reviews/2026-12-03-d9-keyboard-route.md).
+  and [startup focus verification](reviews/2026-12-03-d9-startup-focus.md).
 - `C21HistoricalView` is a private read-only renderer for historical controlled-Copilot-donor /
   actual-Claude-recipient evidence. Source/build reviews pass. The window closed before its
   recorded note was inspected: original owner 28152 / exec 31710 exited 1,

@@ -10,7 +10,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "6ef73ff3538965b93cc0580ed9c03e2b41399c89",
+  "assessmentSourceRevision": "7b6032f71c9739fe74e936e60bc6b77243ff9580",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -56,9 +56,10 @@
       "evidence": [
         "reviews/2026-12-02-d9-takeover-evidence.md",
         "reviews/2026-12-03-claude-owned-settings.md",
-        "reviews/2026-12-03-d9-keyboard-route.md"
+        "reviews/2026-12-03-d9-keyboard-route.md",
+        "reviews/2026-12-03-d9-startup-focus.md"
       ],
-      "note": "Independent Windows evidence covers minimum geometry, saved-history rail navigation and chart-marker inspection after initial pointer focus, narrow selection and clock continuity, controlled coincident Timeline labels, historical C21, grouped child/worktrees, ledger recovery, an unconfirmed check, controlled approval acknowledgement recovery, owned Claude settings and controlled shared harness filtering. Initial keyboard entry, number-row shortcuts, broader keyboard and settings coverage, live Memory actions, live hand-over, and current human composer use remain open."
+      "note": "Independent Windows evidence covers minimum geometry, first Tab without pointer focus, saved-history rail navigation and chart-marker inspection, narrow selection and clock continuity, controlled coincident Timeline labels, historical C21, grouped child/worktrees, ledger recovery, an unconfirmed check, controlled approval acknowledgement recovery, owned Claude settings and controlled shared harness filtering. Number-row shortcuts, broader keyboard and settings coverage, live Memory actions, live hand-over, and current human composer use remain open."
     },
     {
       "id": "audit",
@@ -328,11 +329,19 @@
       "record": "reviews/2026-12-01-d9-file-review-context.md",
       "baselineSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
-      "sourceRevision": "6ef73ff3538965b93cc0580ed9c03e2b41399c89",
-      "engineeringReview": "The focus, motion and caption change passed 44 focused cases and incorporated both independent source reviews. The corrected App run passed all 630 cases on the acknowledgement repair before the final wording. The final build passed 32 affected cases. Independent review checked matching receipt identity, human-only authority, preserved drafts and export wording.",
-      "nativeEvidence": "Windows captures cover the shared filter, genuine diagonal resize and Timeline focus and motion at 1100x760. The settled Full detail sample measured the same 15.70:1 focus outline on three controls. A real owned Windows Claude Importer produced two verified settings receipts, and native Inspector replay captures showed the reported fields at their recorded events. Controlled frames confirm the previous Send from its verified receipt while preserving edited text. Desktop number-row shortcuts and the human assessment remain open.",
+      "sourceRevision": "7b6032f71c9739fe74e936e60bc6b77243ff9580",
+      "engineeringReview": "The keyboard-entry repair passed 46 focused App cases and both independent reviews. Prior reviewed scope includes common focus and motion, 630 Windows App passes on the acknowledgement repair before final wording, and 32 affected passes after its final wording. Those earlier reports retain their exact revisions.",
+      "nativeEvidence": "The latest genuine j11 Windows viewer reaches the selected Workspace rail on the first Tab at 1100x760, then normal focus traversal opens Timeline. Earlier Windows captures verify diagonal resize, shared filter, focus and controlled approval recovery. An owned Claude Importer recorded forward settings. Desktop number-row shortcuts and the human assessment remain open.",
       "next": "Use the current saved-history viewer for the actual human repeat. Complete remaining specification dispositions, independent quality ratings and release gates.",
       "scopeAmendments": [
+        {
+          "date": "2026-12-03",
+          "trigger": "At startup the Windows App received Tab without a focused control and displayed no keyboard focus until the operator clicked inside the window.",
+          "record": "reviews/2026-12-03-d9-startup-focus.md",
+          "review": "Both independent reviews verified the narrow focus hand-off, failing and passing regressions, exact published viewer, and native first-Tab and normal navigation behavior. The human walkthrough and scoring remain open.",
+          "status": "implementation_verified",
+          "priorSourcePreserved": "138ffb5fac145ff97eee5555421a13cdf6a636a4"
+        },
         {
           "date": "2026-12-03",
           "trigger": "S14 reproduced a misleading unconfirmed composer status after a regular rule approval had committed and its reply was lost.",
@@ -494,6 +503,6 @@
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
-  "assessmentStatus": "The current R2 App confirms an exact previous Send when the ledger receipt becomes readable after a lost reply. The paired native comparison retained edited text and one approval. Earlier evidence verifies common focus and Timeline appearance with Less motion. The five-task human repeat, remaining specification dispositions and category ratings are open.",
+  "assessmentStatus": "The current R2 App gives the selected view visible focus on the first Tab when the Windows replay starts without a focused control. Subsequent traversal opens Timeline at the same recorded time. Earlier comparisons verify approval readback, common focus and Timeline motion. The human repeat, remaining specification dispositions and category ratings are open.",
   "candidateSourceRevision": "6ef73ff3538965b93cc0580ed9c03e2b41399c89"
 }
