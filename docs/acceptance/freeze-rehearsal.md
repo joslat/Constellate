@@ -15,8 +15,7 @@ The private receipt is `.relate/freeze-polished-20261203/history/operator-prefli
 with SHA-256 `EDAB2328FA94207BDBA0AEE507B400D06CC039F23ABF1D4566D68ED9D0289693`.
 
 The 3 December Windows restart check verified the same 140-event export
-and all 669 kit manifest entries. The participant launch still uses
-the original pinned viewer and export. [Restart verification](../reviews/2026-12-03-task-archive-and-restart-recovery.md#restart-recovery)
+and all 669 kit manifest entries on the original package. [Restart verification](../reviews/2026-12-03-task-archive-and-restart-recovery.md#restart-recovery)
 
 The later `678e94e` Windows candidate separately passed both relocated
 keyless replays and the direct Relate proof. A live owned Claude session
@@ -29,19 +28,26 @@ the scoped Overseer lookup. Its relocated Windows kit passed both keyless
 replays, bounded startup and reopen, the package notices and the direct
 Relate proof. Its companion viewer used the exact packaged product
 assemblies to load the 140 original j11 events and verify the selected
-Timeline positions headlessly. The participant instructions below still
-use the pinned `48220c1` viewer. Pin any alternate before its walkthrough.
-Select the fresh-recording source at the freeze gate.
+Timeline positions headlessly. Select the fresh-recording source at the
+freeze gate.
 [Current candidate preflight](../reviews/2026-12-03-current-freeze-preflight.md)
+
+The participant guide uses the pinned `c434a89` viewer with the original
+j11 export. It passed isolated native history checks at 1440×900 and
+1100×760 and both headless keyboard routes. The matching kit passed both
+replays, no-model startup and reopen, and the direct Relate proof. The
+conditional live launch uses different package hashes on this source.
+[Participant viewer and live launch pins](../reviews/2026-12-03-corrected-freeze-candidate.md#prepared-participant-launch)
 
 ## 1. Observe the five-task walkthrough
 
 Give the participant the [launch command and task list](ui-ux-legend.md).
 Use that page before showing the demo sequence or its answers. Record what
 they find, where they need help, and their familiarity with the story. After
-the participant has reported all five tasks, verify the Timeline number-row
-shortcut on a physical keyboard. The saved viewer opens disconnected and
-keeps its copy read-only.
+the participant has reported all five tasks, use physical top-row **Ctrl+3**
+from a view without composer focus. Record whether Timeline opens with the
+same selection and clock. The saved viewer opens disconnected and keeps
+its copy read-only.
 
 Keep the notes with the private acceptance evidence. Record the review date,
 window size, display scale, prior exposure to the story, and who timed the

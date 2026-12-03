@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December corrected candidate.** Clean `c434a89` passed all 3,876 Linux
+tests and relocated kit qualification, plus all 682 packaged Windows App
+tests. Its Windows viewer passed the original j11 replay at both native
+sizes and two headless keyboard paths. The participant guide pins that
+copy. The frozen source, fresh live approval, actual usability scoring and
+remaining platform gates stay open.
+[Corrected candidate](reviews/2026-12-03-corrected-freeze-candidate.md)
+
 **3 December current freeze preflight.** Clean `d97c32e` passed the Windows
 replay, package, bounded reopen and direct Relate proof checks. The alternate
 viewer loaded all 140 original j11 events headlessly. The original Linux

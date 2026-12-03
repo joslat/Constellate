@@ -1,5 +1,16 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December corrected candidate
+
+Clean `c434a89` passed Linux x64 engineering qualification with all 3,876
+tests across 11 suites, both relocated keyless replays, 13 qualification
+checks, 115 helper checks and 21 artifact refusals. The matching Windows
+kit passed all 682 App tests, both replays, direct Relate proof and the
+original j11 readback at both sizes. The participant viewer is pinned to
+this package. The Windows confinement prerequisite still lacks a
+link-creation privilege.
+[Candidate and participant evidence](../reviews/2026-12-03-corrected-freeze-candidate.md)
+
 ## 3 December current source preflight
 
 Clean `d97c32e` produced a 669-file Windows x64 kit with bounded keyless

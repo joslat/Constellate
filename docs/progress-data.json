@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "26bcaf176175dd5de8f0268e1ffee3c000ceb2a2f4f464209529ee7569935b98",
-  "updatedAt": "2026-12-03T21:40:52.2976629+00:00",
+  "sourceFingerprint": "c87c617fe2faff5e49917b72609e9fd4ec35c829ec755d650473b78258d60349",
+  "updatedAt": "2026-12-03T22:03:22.9112703+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The C: takeover and restart recovery are complete. The earlier full checkpoint run used four real Claude Code sessions, human rule approval and Relate. One later native live session went from brief through archive and reopened with all 14 receipts. Workspace creation and the bounded Overseer rule check passed separately. The d97c32e Windows kit passed both keyless routes, no-model reopen, notices and the direct Relate proof. The continuous seven-step walkthrough, D9, the frozen live run, Windows confinement and native macOS remain open.",
+  "summary": "The C: takeover and restart recovery are complete. The earlier full checkpoint run used four real Claude Code sessions, human rule approval and Relate. One later native live session went from brief through archive and reopened with all 14 receipts. Workspace creation and the bounded Overseer rule check passed separately. The corrected c434a89 build passed all 682 packaged Windows App tests, all 3,876 Linux tests and the Linux kit qualification. The verified Windows viewer is pinned for D9. The continuous seven-step walkthrough, human usability review, frozen live run, Windows confinement and native macOS remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -405,11 +405,12 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "blocked",
-          "detail": "Clean 1b7c4e7 passed all 3,813 native Linux cases and relocated kit qualification. The later d97c32e Linux run passed 3,873 of 3,876 cases. Three test corrections passed all 12 focused cases on Windows and Linux. Full corrected qualification, Windows symbolic-link confinement and native macOS remain open.",
+          "detail": "Clean c434a89 passed 3,876 Linux cases across 11 native suites, both relocated keyless replays and all qualification, helper and artifact checks. Windows file and directory symlink probes still report the missing privilege. Full Windows confinement, native macOS and hosted incident disposition remain open.",
           "phase": "release",
           "evidence": [
             "tracks/B-stable-reopen-acceptance.md",
             "tracks/H-release-candidate.md",
+            "reviews/2026-12-03-corrected-freeze-candidate.md",
             "reviews/2026-12-03-current-freeze-preflight.md",
             "reviews/2026-12-03-linux-qualification-prerequisites.md",
             "reviews/2026-11-19-release-candidate.md",
@@ -990,7 +991,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The pinned 48220c1 Windows participant viewer verified all 140 genuine j11 events at both sizes. The exact d97c32e Windows product assemblies also loaded the original recording in a headless viewer check. Give to session passed native preview and Cancel with real Claude. Retract verified Git and Relate with controlled GitHub responses. Human Send, actual shared pull request activation, the five-task repeat, physical number-row input and remaining live specification evidence are open.",
+          "detail": "The pinned c434a89 participant viewer verified the original 140-event j11 history with ten checks at each native size and two headless keyboard paths. Give to session passed native preview and Cancel with real Claude. Retract verified Git and Relate with controlled GitHub responses. Human Send, actual shared pull request activation, the five-task repeat, physical number-row input and remaining live specification evidence are open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -998,6 +999,7 @@
             "reviews/2026-12-03-shared-retraction-foundation.md",
             "reviews/2026-12-03-shared-retraction-actions.md",
             "reviews/2026-12-03-shared-retraction-activation.md",
+            "reviews/2026-12-03-corrected-freeze-candidate.md",
             "reviews/2026-12-03-current-freeze-preflight.md",
             "acceptance/ui-ux-gate.md",
             "acceptance/ui-ux-gate.json",
@@ -1651,7 +1653,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The d97c32e engineering kit passed both keyless routes, 23 notice checks, all 21 artifact refusal fixtures and the direct snapshot query on Windows. Windows symbolic-link confinement, native macOS, complete binary maps, redistribution and final frozen packages remain open.",
+          "detail": "The c434a89 engineering kits passed both keyless routes, 23 notice and 21 artifact checks on Windows and Linux. Windows verified the direct Relate snapshot query. Windows symbolic-link confinement, native macOS, complete binary maps, redistribution and final frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-windows-kit-notices.md",
@@ -1661,6 +1663,7 @@
             "reviews/2026-12-03-relate-source-notices.md",
             "reviews/2026-12-03-judge-snapshot-proof.md",
             "reviews/2026-12-03-windows-kit-artifact-refusals.md",
+            "reviews/2026-12-03-corrected-freeze-candidate.md",
             "reviews/2026-12-03-current-freeze-preflight.md",
             "reviews/2026-12-03-view-docking-and-walkthrough.md"
           ],
@@ -1733,11 +1736,12 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "The actual prior four-role j11 checkpoint run retained 140 events and the exact human approval. The d97c32e Windows rehearsal passed both keyless replays, bounded reopen and the direct Relate proof. The fresh recording still requires the selected frozen build and actual human approval after D9 and freeze.",
+          "detail": "The actual prior four-role j11 checkpoint run retained 140 events and the exact human approval. The c434a89 Windows rehearsal passed both keyless replays, bounded reopen and the direct Relate proof, with exact live inputs prepared for possible freeze selection. The fresh recording requires the selected frozen build and actual human approval after D9 and freeze.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-readiness.md",
             "tracks/H-demo-and-submission.md",
+            "reviews/2026-12-03-corrected-freeze-candidate.md",
             "reviews/2026-12-03-current-freeze-preflight.md",
             "reviews/2026-12-03-claude-client-limits.md",
             "reviews/2026-12-03-d9-startup-focus.md",
@@ -1864,6 +1868,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Prepared the corrected candidate for the human walkthrough",
+      "detail": "Clean c434a89 passed all 682 packaged Windows App tests and all 3,876 Linux tests. Both platforms passed both relocated keyless routes, 23 notices and 21 artifact checks. Windows also passed direct Relate proof, ten history checks at each native size and two headless keyboard routes. The corrected viewer is pinned for the five human tasks."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified the current Windows kit and clarified the live walkthrough",

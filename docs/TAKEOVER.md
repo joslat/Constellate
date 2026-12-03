@@ -1,5 +1,13 @@
 # Constellate takeover
 
+The corrected `c434a89` Windows kit supplies the pinned viewer for the
+five-task review. It passed both Windows sizes, headless keyboard paths,
+both keyless replays, no-model startup and reopen, and the direct Relate
+proof. All 682 packaged Windows App tests and all 3,876 native Linux tests
+passed on that source. The candidate report records the participant
+binding and conditional pins for the live run after freeze.
+[Corrected candidate evidence and launch pins](reviews/2026-12-03-corrected-freeze-candidate.md)
+
 Updated 3 December 2026. **Use `C:\git\Constellate`, branch `main`.** At takeover the checkout
 was clean at `828451b` and matched its local `origin/main` reference. The reviewed App includes
 keyboard repair `4eaae42`, narrow-width and attribution fixes at `3cbc228`, the
@@ -64,8 +72,9 @@ both README replays from a byte-verified source archive.
 [Header, arrows and rehearsal evidence](reviews/2026-12-03-workbench-header-and-relationship-labels.md)
 The polished `48220c1` kit passed both keyless routes, no-model reopen, 23
 notice checks, 21 artifact refusals and the direct Relate proof. Its viewer
-verified genuine j11 read-only at both Windows sizes. The participant launcher
-now uses this copy. All 672 polished App cases passed unfiltered on Windows.
+verified genuine j11 read-only at both Windows sizes. That copy supplied
+the previous participant launcher. All 672 polished App cases passed
+unfiltered on Windows.
 The first Linux solution run found missing runner capabilities and a Unix
 hand-over file-mode failure. The corrected focused Linux tests passed. The
 next repeat exposed six fixture failures and a bridge child stuck as an
@@ -368,7 +377,7 @@ and truthful observations.
 - The `3f0c1a5` native baseline keeps the expressly opened exact sentence, author
   and source turn visible when the recorded graph closes. The default
   and 1100×760 Windows captures passed, along with all 24 affected
-  cases. The participant viewer and morning kit use that App. Both
+  cases. The earlier participant viewer and morning kit used that App. Both
   keyless routes, notices, the direct Relate proof and bounded startup
   and reopen passed. The current rubric rates visual readability,
   story clarity and controls at 3/4. The overall D9 score remains

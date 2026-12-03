@@ -27,8 +27,9 @@ Other useful entry points:
 - [Real joint workflow acceptance](acceptance/README.md) — the accepted Windows run, the case template and the remaining human checks.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
 - [Windows freeze rehearsal](acceptance/freeze-rehearsal.md) — operator guide for the five tasks, the frozen live run and release evidence.
-- [Current freeze candidate](reviews/2026-12-03-current-freeze-preflight.md) — package, replay, saved history and direct Relate proof on `d97c32e`.
-- [Pinned Windows participant kit](reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1) — keyless replay, startup, genuine saved history and direct Relate proof.
+- [Corrected freeze candidate](reviews/2026-12-03-corrected-freeze-candidate.md) — package, replay, genuine history and direct Relate proof on `c434a89`.
+- [Previous freeze preflight](reviews/2026-12-03-current-freeze-preflight.md) — earlier package and the test corrections.
+- [Earlier polished Windows kit](reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1) — keyless replay, startup, genuine saved history and direct Relate proof.
 - [Native saved-history verification](reviews/2026-12-03-d9-interaction-rating.md#native-j11-at-both-windows-sizes) — exact sentence, view motion and focus at both Windows client sizes.
 - [Exact Windows App suite](reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1) — all 672 passed on the polished package.
 - [Native Linux qualification](reviews/2026-12-03-linux-qualification-prerequisites.md) — the first result, verified corrections and the pinned repeat.
