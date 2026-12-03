@@ -27,3 +27,5 @@ dotnet test tests/Constellate.Contracts.Tests
 ```
 
 Private native stage receipts and test reports are under `.relate/d23-finish-and-end-20261203`. This slice covers one owned Claude Code workflow on Windows. Other harnesses, the human walkthrough, freeze, and platform gates remain separate.
+
+The unfiltered Windows App regression run on the same source reported a file lock while cleaning up the `unknown-call` checkpoint fixture. The full suite and a targeted repeat were still running at this update. Use the affected tests and native checks above for D23 acceptance. The full App result remains open.
