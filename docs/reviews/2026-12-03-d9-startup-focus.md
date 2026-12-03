@@ -52,6 +52,39 @@ are retained under `.relate/d9-keyboard-route-20261203`.
 | `startup-repair/fixed-timeline-enter.jpg` | `A0E84D28AE95CE188E52BA0004738892CA6A0E95830D47A2EFF28D5DBF7690A5` |
 | `startup-repair/affected.xml` | `F9D5AB5E22FB54D194D83AD05DA5EEA608183FCB9626B4DCB35BD29D5ABB4D3B` |
 
-Native reverse entry, desktop number-row shortcuts, the D9 human
-repeat and actual Live recording remain open. No model, composer
-approval, release or redistribution action ran in this increment.
+## Native reverse entry and Timeline steps
+
+A fresh launch of the same published viewer opened the same digest-pinned
+140-event recording. With only the top-level window focused, the first
+Shift+Tab put the white focus outline on the selected Workspace button.
+The second Shift+Tab moved it to Presence while Workspace remained
+selected. Space opened Presence at 17:29:14 UTC. Tab and Enter returned
+to Workspace and then opened Timeline at the same clock.
+
+With Timeline focused, Left settled at 17:28:22 UTC and showed an earlier
+read-only moment. Right restored the latest moment at 17:29:14 UTC. Those
+timestamps map to events 139 and 140 in the pinned export. The Timeline
+outline and the approved-rule conversation remained visible. The captures
+before Left and after Right have the same SHA-256. This verifies reverse
+entry and settled time navigation. The frames measure the 1442×901
+captured window and give no additional motion-duration or DPI evidence.
+
+Both independent reviewers verified the observations, the pinned App and
+recording, and the normal window close. The viewer confirmed disconnected
+read-only replay and exited 0. The App and recording hashes stayed the
+same. Retained evidence is in `.relate/d9-reverse-entry-20261203`.
+
+| Evidence file | SHA-256 |
+|---|---|
+| `native-observations.jsonl` | `D2CB7628F778EE648A94CF0CAB6F0FA9A1281CDAA3ABD2F0A172FFC6D3914CFE` |
+| `02-first-shift-tab.jpg` | `FF0F36D1C4132415DDEDECABAE2B81FCDEC2D9886F6E0264814F2BF5C17AC4A3` |
+| `03-second-shift-tab.jpg` | `9C176D38E972557DC8BA7B095E549E4B65BE6EAC69C9ACDE2B3E35457BB6E839` |
+| `04-activate-presence.jpg` | `3CAF0F7ED46DE76055A20DA4C23A93738F064235C97EF30809C580E377CFB988` |
+| `10-open-timeline.jpg` and `13-step-right.jpg` | `389F016B1D6F62A9DF4CA7B085CA0A7546F6E676793C5913E4E450E4447A4970` |
+| `12-rewind-settled.jpg` | `AFF4B3C2351FC573FA06A626725697EE958724369410BA8285F234E136745982` |
+| `closed.json` | `65966A0ECEC05F02C1DA91D8D0BFF02DD03BD4A52CEAA2EF0FCF1E75AEFD10B0` |
+
+The requested Ctrl+4 produced no view change. The desktop attempt did
+not trace the physical key and modifier delivery, so native number-row
+shortcuts remain unverified. The D9 human repeat and actual Live recording
+remain open. No model, composer approval or release action ran.

@@ -87,8 +87,10 @@ and truthful observations.
   1100×760 at 96 DPI with the Inspector open. After an initial pointer focus,
   Tab and Enter moved between Workspace, Timeline and Memory with the passing
   check and clock intact. Down and Enter reached an earlier rule from the
-  Timeline chart. The current candidate also gives the selected view visible
-  focus on the first Tab in a fresh native window. Number-row shortcuts remain open.
+  Timeline chart. The current candidate gives the selected view visible focus on
+  the first Tab or Shift+Tab in a fresh native window. A second Shift+Tab reached
+  Presence. Left and Right moved between the last two events in Timeline.
+  Number-row shortcuts remain open.
   See the [desktop resize](reviews/2026-12-02-d9-takeover-evidence.md#desktop-diagonal-resize-and-focused-keyboard-input)
   and [startup focus verification](reviews/2026-12-03-d9-startup-focus.md).
 - `C21HistoricalView` is a private read-only renderer for historical controlled-Copilot-donor /
@@ -219,3 +221,8 @@ app database or the old authentication profile.
 
 The handover is here under **docs**, not in a separate strategy directory. Fixed dates remain
 4 December feature freeze and 10 December 2026 submission; no gate or date moved.
+
+The local source backup lives in `.relate/takeover-backup-20261203`.
+Its `main.bundle` carries the committed main history. `verification.json`
+pins the exact revision and bundle hash and records an isolated restore check.
+Ignored stores and native evidence still need their original local directories.

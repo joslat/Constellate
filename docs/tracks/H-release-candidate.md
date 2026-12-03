@@ -119,6 +119,9 @@ still lacks the symbolic-link capability needed for full qualification. Native m
 also open. D9 needs the actual human walkthrough and final assessment. H10 then needs the
 new frozen-build recording with an actual composer action. H4, H5, H6, H7 and the final
 submission retain their existing dependencies and the 4 December and 10 December dates.
+The 3 December host check found the Hyper-V service running, but the current
+account could not enumerate its VMs. The Windows Sandbox executable was absent.
+The host check changed no Windows settings and supplied no second native runner.
 See the [takeover preflight](../reviews/2026-12-02-windows-takeover.md#windows-qualification-preflight).
 
 The 2 December read-only GitHub check found the most recent hosted matrix from

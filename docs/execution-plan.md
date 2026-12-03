@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December native reverse keyboard entry.** The current saved j11
+viewer started with window-only focus. Shift+Tab focused Workspace and
+the next Shift+Tab reached Presence. Timeline stayed focused during an
+earlier step to event 139 and a return to 140. The viewer exited 0 with
+stable App and recording hashes. Desktop number-row delivery and the
+human walkthrough remain open.
+[Reverse keyboard evidence](reviews/2026-12-03-d9-startup-focus.md#native-reverse-entry-and-timeline-steps)
+
 **3 December current Windows App suite.** The current App source has
 passing evidence for 638 distinct cases. The main execution kept its
 636 passes and two native-runtime setup failures. The two exact cases

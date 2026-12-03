@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "33da73a3d5a0a9681dab28bd0ea31d418c5801ee70890b35343ca2a83f61c39d",
-  "updatedAt": "2026-12-03T04:59:51.8167550+00:00",
+  "sourceFingerprint": "fc12c7ca26974399a57d486765ced615ac2e6551425ac5fabec9db2b8ad21ec6",
+  "updatedAt": "2026-12-03T05:05:31.5698757+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The read-only j11 viewer is ready for the human walkthrough, including visible first-Tab focus. The relocated 669-file kit passed both keyless replays and its direct Relate proof from the recorded snapshot. H15 stays 8/8 and overall progress remains 77/91.",
@@ -1102,7 +1102,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "7b6032f repaired first-Tab entry. The genuine j11 viewer focused Workspace before pointer input, then opened Timeline at the same clock. All 46 affected checks passed. App component evidence covers 638 cases across the full Windows execution and a two-case retry with the verified native runtime. Number-row input, broader settings, live hand-over, human repeat and ratings remain open.",
+          "detail": "7b6032f repaired cold keyboard entry. Native Tab and Shift+Tab each focused Workspace on fresh launches. The next Shift+Tab reached Presence, and native arrows took Timeline from event 140 to 139 and back. All 46 affected checks passed. App component evidence covers 638 cases across the full Windows execution and a two-case retry. Number-row input, broader settings, live hand-over, human repeat and ratings remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1815,6 +1815,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified native reverse entry and Timeline steps",
+      "detail": "In the exact published j11 viewer, first Shift+Tab focused Workspace and the second reached Presence. Space opened Presence at the same clock. Left and Right in Timeline settled at events 139 and 140. The viewer exited 0 with unchanged private input and App hashes. Both reviewers accepted the bounded evidence. Ctrl+4 produced no view change and remains unverified."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified 638 current Windows App cases across two runs",
