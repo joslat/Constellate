@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**3 December QuestPDF notices.** Clean `a1e859f` built a 658-file Windows
+kit with all thirteen files from QuestPDF's dependency-notice directory.
+The original archive, manifest and relocated kit agreed. Both relocated
+replays and six Copilot notice checks passed. Full confinement remains
+open because the Windows shell could not create the required symbolic
+link. See the [QuestPDF evidence](reviews/2026-12-03-questpdf-package-notices.md).
+
 **3 December owned Claude settings.** C9 `b3f2212` accepts the new
 built-in Claude Code 2.1.334 init identity under the existing provenance
 and tool checks. One fresh native Importer exited 0 with Model and Mode

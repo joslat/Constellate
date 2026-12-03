@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "1168a020680f334625bd716b7e35aa91a8bd9a4e98310b53f04e53ed45aafc3a",
-  "updatedAt": "2026-12-03T00:17:09.6583544+00:00",
+  "sourceFingerprint": "c3236492cd1865dfce77abc6e425532f3e2083351d4e7e393beb48ac2985574e",
+  "updatedAt": "2026-12-03T03:27:57.0536307+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The relocated Windows x64 kit passed both keyless replays and a private snapshot round trip. The read-only j11 viewer is ready for the human walkthrough. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The 658-file Windows replay kit passed both keyless routes after relocation and preserves the pinned QuestPDF dependency notices. The read-only j11 viewer is ready for the human walkthrough. H15 stays 8/8 and overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1604,10 +1604,11 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean bbdfb8c passed the relocated Windows x64 kit with 645 files, both keyless replays and exact notice bindings. Full per-target notices, platform qualification and the final freeze-gated packages remain open.",
+          "detail": "Clean a1e859f passed the relocated Windows x64 kit with 658 files, both keyless replays and exact QuestPDF archive bindings. Full per-target redistribution and platform qualification, and the final freeze-gated packages, remain open.",
           "phase": "release",
           "evidence": [
-            "reviews/2026-12-03-windows-kit-notices.md"
+            "reviews/2026-12-03-windows-kit-notices.md",
+            "reviews/2026-12-03-questpdf-package-notices.md"
           ],
           "dependsOn": [
             "A1",
@@ -1801,6 +1802,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified QuestPDF notices in the relocated Windows kit",
+      "detail": "Clean a1e859f preserves all 13 QuestPDF dependency-notice files. The archive, manifest and relocated bytes matched, including the package guide, six native members and Lato notice. Both keyless replays and six Copilot notice checks passed. Full Windows confinement still needs symbolic-link privilege."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified forward Windows Claude settings",

@@ -107,6 +107,9 @@ and truthful observations.
   replay routes after being copied outside the repository. All 645 files stayed
   stable. The kit preserves the Relate and embedded-font notices and indexes
   QuestPDF's Lato OFL. See the [kit verification](reviews/2026-12-03-windows-kit-notices.md).
+  The later 658-file Windows kit also preserves the pinned QuestPDF package's
+  complete dependency-notice folder. Both relocated replays and the direct
+  archive comparison passed. See the [QuestPDF evidence](reviews/2026-12-03-questpdf-package-notices.md).
 - The Windows kit's closed public replay store round-tripped through a
   `.rl` bundle. Seven read-only result sets matched before cloning, in the
   bundle and after restore. The private rehearsal preserves replay receipts

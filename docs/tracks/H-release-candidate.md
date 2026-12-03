@@ -1,5 +1,14 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December verified QuestPDF dependency notices
+
+The clean `a1e859f` Windows x64 kit passed both keyless routes from its
+relocated 658-file payload. All thirteen files in the pinned QuestPDF
+dependency-notice folder match the original NuGet archive. The same audit
+covered the package guide, all six Windows native members and the Lato
+OFL. The Windows symbolic-link privilege and full redistribution and
+platform reviews remain open. See the [archive and replay audit](../reviews/2026-12-03-questpdf-package-notices.md).
+
 ## 3 December Windows snapshot rehearsal
 
 The closed 22-event public replay store round-tripped through a `.rl` with
