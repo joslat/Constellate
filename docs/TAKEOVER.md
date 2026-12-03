@@ -25,8 +25,9 @@ prerequisites for judges.
 [Host requirement evidence](reviews/2026-12-03-relate-binary-host-requirements.md)
 
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
-recorded `.rl` and the tested keyless replay command. The final footage
-still depends on the frozen live run and the final snapshot.
+recorded `.rl` and the tested keyless replay command. The native-replay
+thumbnail and timed narration draft are ready for review. The final
+footage still depends on the frozen live run and the final snapshot.
 [Rehearsal and capture plan](tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
 
 Updated 3 December 2026. **Use `C:\git\Constellate`, branch `main`.** At takeover the checkout

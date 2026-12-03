@@ -285,7 +285,21 @@ The local `proof-cut/verification.json` binds the new shots to the command,
 raw output and video hashes. The final edit still needs three live inserts
 and a native terminal shot on the final H4 snapshot.
 
-The separate `native-region-rehearsal.mp4` in the same directory is a
+The draft thumbnail and narrated cut are in
+`.relate/demo-video-rehearsal-20261203/submission-draft`. The 1280×720
+thumbnail uses a crop of the actual Windows passing-result frame and
+labels it **Recorded replay**. The **23/24 → 24/24** caption stays
+readable at 320×180.
+
+`constellate-narrated-rehearsal.mp4` keeps the exact 3,300 encoded video
+frames and adds a local Windows voice for timing. All ten spoken cues fit
+their shots, with at least two seconds left in each window. The 1:50 cut
+decoded in full. The editable cue sheet, separate WAV and SRT transcript
+sit beside the video. The draft leaves the three live footage markers
+visible. Record the final narration against the captured frozen run and
+the final direct Relate query.
+
+The parent rehearsal folder also contains `native-region-rehearsal.mp4`, a
 32-second Windows screen recording of the keyless replay. It shows the
 passing path, a rewind to the earlier recipients, the 23-row failed
 result and the return to the exact sentence. The replay and capture

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "ae5a0405098ed07f0fca3ecb3c78e564c133ab8df07264046e33832e22a1fa6c",
-  "updatedAt": "2026-12-03T22:50:05.4040037+00:00",
+  "sourceFingerprint": "7735b04e8745703c93e2ed8a14d699dd500485869dcda8ca7bddd47b4e329b1e",
+  "updatedAt": "2026-12-03T22:56:30.6927189+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The C: takeover and restart recovery are complete. The earlier full checkpoint run used four real Claude Code sessions, human rule approval and Relate. One later native live session went from brief through archive and reopened with all 14 receipts. Workspace creation and the bounded Overseer rule check passed separately. The corrected c434a89 build passed all 682 packaged Windows App tests, all 3,876 Linux tests and the Linux kit qualification. The verified Windows viewer is pinned for D9. The continuous seven-step walkthrough, human usability review, frozen live run, Windows confinement and native macOS remain open.",
@@ -1698,7 +1698,7 @@
           "id": "H7",
           "title": "Video, thumbnail and submission text",
           "status": "planned",
-          "detail": "The 1:50 rehearsal ends with the actual read-only Relate command, the result from the c434a89 recorded snapshot and the verified keyless replay command. All 3,300 frames decoded. A separate native Windows clip covers rewind and restored provenance. The final video still needs three frozen-run inserts and a terminal shot on the final H4 snapshot.",
+          "detail": "The 1:50 rehearsal shows the direct recorded Relate proof and keyless launch. A native-replay thumbnail, ten timed narration cues and transcript are ready for review. Full decode passed with all 3,300 video frames unchanged. The final edit still needs the frozen-run inserts and terminal shot on the final H4 snapshot.",
           "phase": "release",
           "evidence": [
             "tracks/H-demo-and-submission.md#the-graph-in-the-video",
@@ -1876,6 +1876,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Prepared the demo thumbnail and timed narration",
+      "detail": "Cropped the passing path from the actual Windows recorded replay. The ten local voice cues fit the 1:50 storyboard and the video stream matched the silent cut exactly. The draft retains the fresh live footage markers."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified private recovery and a standalone source clone",
