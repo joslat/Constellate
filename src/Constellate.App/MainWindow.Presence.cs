@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Constellate.Budget;
@@ -30,6 +31,7 @@ public sealed partial class MainWindow
         if (_presencePresentation is { } prior && prior.Selection == _presenceHarness && prior.Filter == filter && prior.Projection.HasSamePresentation(model)) return;
         // A silent clock tick must not replace the focused card or interrupt a pointer activation.
         _presencePresentation = (model, _presenceHarness, filter);
+        var focusedName = _presence.IsKeyboardFocusWithin ? (FocusManager?.GetFocusedElement() as Button)?.Name : null;
         _presenceContent.Children.Clear();
         _presenceContent.Children.Add(PresenceText("HARNESSES · SUPPORTED READERS", 11, Night.Muted));
         var cards = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*"), ColumnSpacing = 12 };
@@ -61,6 +63,12 @@ public sealed partial class MainWindow
         _presenceContent.Children.Add(PresenceText("Last projected event: " + (workspace.LastProjectedAt is { } last ? Timestamp(last) : "not reported") +
             " · " + model.Source + " · through event " + model.ThroughSequence, 10, Night.Muted));
         _presenceContent.Children.Add(PresenceText("One loaded workspace. Other workspaces are not loaded here. Account allowance belongs to its harness; workspace usage and current activity are not reported.", 11, Night.Muted));
+        if (focusedName is not null && !UsableKeyboardFocus(FocusManager?.GetFocusedElement() as Control))
+        {
+            var replacement = focusedName == open.Name ? open : cards.Children.OfType<Button>().FirstOrDefault(card => card.Name == focusedName);
+            replacement?.Focus(NavigationMethod.Tab);
+        }
+
         void AddColumn(Control control, int column) { Grid.SetColumn(control, column); row.Children.Add(control); }
     }
 

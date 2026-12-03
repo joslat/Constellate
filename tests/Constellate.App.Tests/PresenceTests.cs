@@ -139,6 +139,17 @@ public sealed class PresenceTests
             Assert.True(card.IsFocused);
             Assert.Equal(selected, controller.Selection); Assert.Equal(sequence, controller.Scene.Seq);
             Assert.Equal(ReplayView.Presence, controller.View);
+
+            window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            window.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            Settle();
+            Assert.Equal("Codex", PresenceHeading(window));
+            Assert.True(Find<Button>(window, "PresenceHarnessCodex").IsFocused);
+            window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+            window.KeyRelease(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+            Settle();
+            Assert.True(Find<Button>(window, "OpenPresenceWorkspace").IsFocused);
+            Assert.Equal(selected, controller.Selection); Assert.Equal(sequence, controller.Scene.Seq);
         }
         finally { window.Close(); }
     }
