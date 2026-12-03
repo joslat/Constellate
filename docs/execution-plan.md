@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December Windows search notices.** Clean `cb0d5ce` retained nine
+exact upstream notices in a 667-file Windows x64 kit. Both relocated
+keyless Relate routes and 18 notice checks passed. Changed notice and
+executable copies were refused. This narrows the H5 notice gap for the
+identified components. The complete embedded inventory, redistribution
+review, frozen packs and the other platforms remain open.
+[Windows packaging evidence](reviews/2026-12-03-copilot-search-notices.md)
+
 **3 December morning rehearsal.** Clean Windows kit `1ee04d6` passed
 both relocated keyless replays. Three headless opens on one workspace
 with pinned Claude Code 2.1.334 verified both the new optional per-child

@@ -1,5 +1,17 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December Windows Copilot search notices
+
+Clean `cb0d5ce` published a 667-file Windows x64 kit. It preserves nine
+exact upstream notice files for tgrep, ripgrep and the PCRE2 version
+reported by the bundled ripgrep. Both relocated replays and 18 notice
+checks passed. The current verifier rejected copied files with changed
+notice or executable bytes. The audit traced the tgrep executable to
+the upstream build contents and retained the differing ripgrep builds
+as separate evidence. The complete embedded inventory, redistribution
+review and H5 remain open. See the
+[source and verification record](../reviews/2026-12-03-copilot-search-notices.md).
+
 ## 3 December Copilot package audit
 
 All 103 native runtime paths in the verified Windows kit, plus the root

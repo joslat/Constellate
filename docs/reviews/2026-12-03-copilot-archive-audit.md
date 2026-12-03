@@ -25,6 +25,10 @@ a separately named ripgrep notice. The corresponding upstream notices,
 The pinned CLI license applies separately from Constellate's source
 license. [Pinned CLI license](../../tools/release/notices/copilot-cli-1.0.109/LICENSE.md)
 
+The later [Windows search-notice review](2026-12-03-copilot-search-notices.md)
+documents the identified versions, nine added notices and the remaining
+binary provenance and redistribution gaps.
+
 The audit exited `0` when run with
 `python -B .relate/rc-kit-copilot-20261203/Audit-CopilotArchive.py`.
 `acquisition.json`, `archive-audit.json` and `ripgrep-version.log`
