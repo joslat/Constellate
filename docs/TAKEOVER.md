@@ -21,12 +21,12 @@ the D9 human usability repeat require the user. Start with the
 The [morning rehearsal and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal)
 points to the pinned Windows launch with optional Claude client limits,
 the separate human walkthrough and the tested read-only Relate query for the
-video. The current `9dca6e8` rehearsal kit passed both keyless replays,
+video. The current `353042d` rehearsal kit passed both keyless replays,
 bounded first open and reopen with zero model calls, and the direct Relate
-proof. All 34 selected App cases passed on its exact packaged product
-assemblies. Its D9 viewer verified the genuine digest-pinned j11 recording.
+proof. All 67 selected startup and motion cases passed with its packaged
+product assemblies. Its D9 viewer verified the genuine digest-pinned j11 recording.
 Candidate-native verification and the human walkthrough remain open.
-[Packaged motion evidence](reviews/2026-12-03-d9-interaction-rating.md#packaged-windows-motion-candidate)
+[Packaged startup evidence](reviews/2026-12-03-d9-interaction-rating.md#packaged-windows-startup-candidate)
 Both headless keyboard routes on `2356ece` kept the exact sentence and
 Inspector focus. The `3f0c1a5` native baseline is retained. The full App
 suite on `2356ece` passed 643 of 646
@@ -44,7 +44,7 @@ The main views, Inspector, pending-input banner and passing-result shortcut
 now fade in and out. The keyboard transfer and reduced-motion behavior
 passed the focused Windows headless checks.
 [Motion evidence](reviews/2026-12-03-d9-interaction-rating.md#view-panel-and-control-transitions)
-Current source gives interactive startup a visible opening window with
+The current App gives interactive startup a visible opening window with
 keyboard Cancel. The native authored replay reached the dashboard and
 closed. The final controlled launch checks cover cancellation, failure
 and cleanup of the original owner.

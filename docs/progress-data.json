@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "8b38fc7852cbb44fb05446bfc803e668b86e24eade25b55dd186e8d70b709ba0",
-  "updatedAt": "2026-12-03T11:32:00.1203990+00:00",
+  "sourceFingerprint": "414a59e651a5ece24ebab95a553a7d340b60642412f860529ff435ac0784edfb",
+  "updatedAt": "2026-12-03T11:35:18.5371077+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The 9dca6e8 kit passed 34 affected App checks, both keyless replays, startup and reopen, and the direct Relate proof. Its viewer verified the 140-event j11 history. Native motion, the D9 human walkthrough and platform gates are open. Overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The 353042d kit adds visible interactive startup and passed 67 affected App cases, both keyless replays, startup and reopen, and the direct Relate proof. Its viewer verified the 140-event j11 history. Native motion, the D9 human walkthrough and platform gates are open. Overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -152,7 +152,7 @@
   "next": [
     {
       "title": "Verify the revised UI and run the human repeat",
-      "reason": "The 9dca6e8 read-only viewer verifies 140 events. The packaged App passed 34 motion, keyboard and presentation checks. Candidate-native confirmation, the five-task human repeat, remaining specification evidence and final ratings are open.",
+      "reason": "The current 353042d read-only viewer verifies 140 events. The initial native authored replay handed off from the opening window to the dashboard. Native motion and live confirmation, the five-task human repeat, remaining specification evidence and final ratings are open.",
       "task": "D9"
     },
     {
@@ -1572,7 +1572,7 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "Clean Windows rehearsal kit 9dca6e8 passed both relocated keyless replays, 23 notice checks, the direct Relate proof and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The owned command uses that exact kit. Obtain the fresh frozen-build recording after D9 and freeze with actual human approval.",
+          "detail": "Clean Windows rehearsal kit 353042d passed both relocated keyless replays, 23 notice checks, the direct Relate proof and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The owned command uses that exact kit. Obtain the fresh frozen-build recording after D9 and freeze with actual human approval.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-readiness.md",
@@ -1704,7 +1704,7 @@
     {
       "date": "2026-12-03",
       "title": "Added visible interactive startup and keyboard cancellation",
-      "detail": "Opening workspace and Loading recording appear during original preparation. A native authored replay handed off to the ready dashboard and closed. All 33 final controlled cases passed, including Cancel by Space, late preparation, unopened and abnormal desktop exits, and cleanup-failure priority. No model ran."
+      "detail": "Opening workspace and Loading recording appear during original preparation. A native authored replay handed off to the ready dashboard and closed. On exact 353042d product assemblies, 67 affected cases passed alongside keyless replay, notices, startup and direct graph proof. Its viewer verified original j11. No model ran."
     },
     {
       "date": "2026-12-03",

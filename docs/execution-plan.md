@@ -5,7 +5,10 @@ shows the actual workspace or recording preparation and offers keyboard
 Cancel. The prepared dashboard takes over only after validation. The
 initial Windows authored replay handed off and closed cleanly, and the
 final 33 controlled cases passed after the keyboard and close refinements.
-[Startup evidence](reviews/2026-12-03-d9-interaction-rating.md#interactive-startup-window)
+The current `353042d` kit passed all 67 selected App cases with the exact
+packaged product assemblies, both relocated replays, notices, two bounded
+startup passes and the direct Relate query. Its viewer verified genuine j11.
+[Startup evidence](reviews/2026-12-03-d9-interaction-rating.md#packaged-windows-startup-candidate)
 
 **3 December frame and action motion.** The ready view, main views,
 Inspector, pending-input banner and passing-result shortcut use the

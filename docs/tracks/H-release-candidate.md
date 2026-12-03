@@ -1,5 +1,16 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December packaged Windows startup candidate
+
+Clean `353042d` produced the current 669-file rehearsal kit. All 67
+selected App cases passed against its packaged product assemblies. Both
+relocated keyless replays, 23 notice checks, bounded startup and reopen,
+and the direct Relate proof passed. Its read-only companion verified the
+original 140-event j11 recording. The initial native authored replay
+handoff covers the opening path at the scope of that source build.
+Current live native verification and human acceptance remain open.
+[Packaged startup evidence](../reviews/2026-12-03-d9-interaction-rating.md#packaged-windows-startup-candidate)
+
 ## 3 December packaged Windows motion candidate
 
 Clean `9dca6e8` produced a 669-file Windows kit. All 34 affected App

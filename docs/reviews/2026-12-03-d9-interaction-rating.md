@@ -97,6 +97,21 @@ Private receipts are in `.relate/d9-interactive-startup-20261203`.
 The new live dashboard still needs candidate-native verification and
 the independent human walkthrough. No model ran.
 
+### Packaged Windows startup candidate
+
+Clean `353042d` produced the current 669-file Windows rehearsal kit.
+The manifest SHA-256 is `0EF09B2F99076270ADF23A24403CEBDA058F07664DB6255FBB80447578B09227`.
+The App SHA-256 is `36590CF1D3D225190E6EED288CE2AA4E481B97B479491B2DB4ACD82AE836B706`.
+Both relocated keyless replays, five Relate notice checks, 18 Copilot notice
+checks, and the direct read-only checkpoint query passed. Bounded first
+open and reopen kept one workspace identity and recorded zero model calls.
+The exact packaged product assemblies passed all 67 selected startup,
+keyboard, motion and presentation cases with stable pins. That XML has
+SHA-256 `A02AA7CDC9ABBBFE19618CCE02534F9180ABC77DAE2BCA7D56BB6897B73A1DEB`.
+The companion viewer uses the ten exact packaged product assemblies and
+verified the original j11 export at event 140. It is the prepared input for
+the human walkthrough. [Participant launch](../acceptance/ui-ux-legend.md)
+
 ## Accessibility and resilience evidence
 
 Both reviewers found usable evidence for the sampled focus, contrast

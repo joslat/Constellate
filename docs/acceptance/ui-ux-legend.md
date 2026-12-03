@@ -16,12 +16,12 @@ Constellate records its sessions, instructions, file versions and results.
 - **History:** the selected earlier moment. It is read-only. Saved checkpoint history does not resume the old generation tasks.
 - **Not reported:** the app has no observation for that fact. It is not zero or permission.
 
-Open the saved history with the verified Windows motion candidate `9dca6e8`
+Open the saved history with the verified Windows rehearsal candidate `353042d`
 from the Constellate folder in PowerShell.
 
 ```powershell
 Set-Location C:\git\Constellate
-& ./.relate/d9-surface-motion-20261203/04-saved-history-viewer/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
+& ./.relate/d9-interactive-startup-20261203/04-saved-history-viewer/Constellate.SavedHistoryReview.exe show (Resolve-Path ./.relate/takeover-20261202/j11-canonical-private.json).Path
 ```
 
 Try these five tasks without hints. The viewer is read-only.
