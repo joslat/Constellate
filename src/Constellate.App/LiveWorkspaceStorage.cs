@@ -13,19 +13,20 @@ internal sealed class LiveWorkspaceStorage(FileStream lease, string workspace, s
     internal string DataDirectory { get; } = dataDirectory;
     internal string PrivateDirectory { get; } = privateDirectory;
 
-    internal static async Task<LiveWorkspaceStorage> OpenAsync(string run, string? selected, CancellationToken ct)
+    internal static async Task<LiveWorkspaceStorage> OpenAsync(string run, string? selected, WorkspaceSelection? selection, CancellationToken ct)
     {
         var checkout = selected;
+        var create = selection?.Create == true;
         if (checkout is null)
         {
             checkout = Path.Combine(run, "workspace");
             Directory.CreateDirectory(checkout);
             await InitializeFreshGitAsync(checkout, run, ct).ConfigureAwait(false);
         }
+        else if (create) await CreateSelectedGitAsync(checkout, run, ct).ConfigureAwait(false);
         var location = await GitWorkspaceDiscovery.DiscoverAsync(checkout, ct).ConfigureAwait(false);
-        if (selected is null && (!Directory.Exists(Path.Combine(checkout, ".git")) ||
-            !string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(checkout)), location.Checkout,
-                OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)))
+        selection?.RequireMatches(location);
+        if ((selected is null || create) && (!Directory.Exists(Path.Combine(checkout, ".git")) || !WorkspaceSelection.SameCheckout(checkout, location.Checkout)))
             throw new IOException("Fresh initialization did not bind the owned checkout.");
         var infrastructure = Path.Combine(location.Home, ".relate");
         CreatePrivateDirectory(infrastructure);
@@ -75,6 +76,37 @@ internal sealed class LiveWorkspaceStorage(FileStream lease, string workspace, s
             return new(lease, identity, location.Checkout, data, privateDirectory);
         }
         catch { lease.Dispose(); throw; }
+    }
+
+    private static async Task CreateSelectedGitAsync(string checkout, string run, CancellationToken ct)
+    {
+        var parent = WorkspaceSelection.RequireNewCheckout(checkout);
+        var staging = Path.Combine(parent, ".constellate-new-" + Guid.NewGuid().ToString("N"));
+        ct.ThrowIfCancellationRequested();
+        WorkspaceDirectory.CreateStage(staging);
+        var published = false;
+        try
+        {
+            LiveWorkspaceOptions.RequireRealDirectory(staging);
+            await InitializeFreshGitAsync(staging, run, ct).ConfigureAwait(false);
+            var initialized = await GitWorkspaceDiscovery.DiscoverAsync(staging, ct).ConfigureAwait(false);
+            if (!WorkspaceSelection.SameCheckout(staging, initialized.Checkout) || !Directory.Exists(Path.Combine(staging, ".git")))
+                throw new IOException("New workspace initialization did not produce its own checkout.");
+            WorkspaceSelection.RequireNewCheckout(checkout);
+            LiveWorkspaceOptions.RequireRealDirectory(staging);
+            ct.ThrowIfCancellationRequested();
+            // The completed checkout is published on the same volume without replacing a caller's folder.
+            WorkspaceDirectory.Publish(staging, checkout);
+            published = true;
+        }
+        finally
+        {
+            if (!published && Directory.Exists(staging))
+            {
+                LiveWorkspaceOptions.RequireRealDirectory(staging);
+                Directory.Delete(staging, recursive: true);
+            }
+        }
     }
 
     private static void CreatePrivateDirectory(string path)

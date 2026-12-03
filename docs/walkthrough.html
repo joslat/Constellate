@@ -93,6 +93,18 @@ $launch = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,
       <li>Close the window and repeat <code>&amp; $dotnet $app @launch</code> in the same shell. Check that the rule, files, check and timeline remain available in the reopened workspace. A fresh independent demo needs its own empty Git workspace.</li>
     </ol>
     <p class="callout">The composer step above records a repository rule. Personal preferences across projects and facts about a harness need the planned home memory. The verified coding request here is the built-in checkpoint task.</p>
+    <details id="workspace-picker">
+      <summary>Create or open a workspace in the development build</summary>
+      <p>With the current source build, omit <code>--workspace</code> and its folder from the live launch arguments. Use the same Claude and Relate setup above. The app opens <strong>Choose a workspace</strong> before it starts the workspace owner.</p>
+      <ol class="steps">
+        <li>To create a workspace, enter its name, choose <strong>Create workspace…</strong> and select a local parent folder. Constellate creates the Git checkout under that name.</li>
+        <li>To open a workspace, choose <strong>Open Git repository…</strong> and select its root folder. The same checkout reuses its original workspace identity and Relate history.</li>
+      </ol>
+      <figure style="max-width: 500px">
+        <a href="images/walkthrough/workspace-picker.png"><img src="images/walkthrough/workspace-picker.png" width="500" height="340" alt="Windows startup chooser with Open Git repository, a new workspace name field, Create workspace, and Cancel"></a>
+        <figcaption>Native Windows workspace chooser. <a href="reviews/2026-12-03-workspace-entry.md">Verification and scope</a></figcaption>
+      </figure>
+    </details>
   </section>
 
   <section class="section" id="views">

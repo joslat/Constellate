@@ -3,6 +3,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Xunit;
 
@@ -10,6 +11,80 @@ namespace Constellate.App.Tests;
 
 public sealed class DesktopOpeningTests
 {
+    [AvaloniaFact]
+    public async Task WorkspaceChooserWaitsForAValidSelectionAndRetainsKeyboardRetry()
+    {
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        var ct = TestContext.Current.CancellationToken;
+        using var opening = new DesktopOpening(live: true, ct, chooseWorkspace: true);
+        var pathsFromPicker = new Queue<string?>([null, paths.Root, paths.Root]);
+        var shell = opening.CreateWindow(_ => { }, (_, _) => Task.FromResult(pathsFromPicker.Dequeue()));
+        try
+        {
+            shell.Show();
+            await opening.WaitForOpenAsync();
+            var selection = opening.WaitForWorkspaceAsync();
+            var open = Named<Button>(shell, "OpenWorkspace");
+            var create = Named<Button>(shell, "CreateWorkspace");
+            var name = Named<TextBox>(shell, "NewWorkspaceName");
+            var feedback = Named<TextBlock>(shell, "WorkspaceChoiceStatus");
+            var refused = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            feedback.PropertyChanged += (_, args) =>
+            {
+                if (args.Property == TextBlock.TextProperty && !string.IsNullOrEmpty(feedback.Text)) refused.TrySetResult();
+            };
+            Assert.Equal("Choose a workspace", Status(shell));
+            Assert.True(open.IsFocused);
+            Assert.False(create.IsEnabled);
+            open.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Dismissing the folder picker keeps the chooser open.
+            Assert.False(selection.IsCompleted);
+            Assert.True(open.IsFocused);
+            open.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await refused.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
+            Assert.False(selection.IsCompleted);
+            Assert.True(open.IsFocused);
+            Assert.Equal("Choose the root folder of a local Git repository.", feedback.Text);
+
+            name.Text = ".."; Dispatcher.UIThread.RunJobs();
+            Assert.False(create.IsEnabled);
+            name.Text = "Example workspace"; Dispatcher.UIThread.RunJobs();
+            Assert.True(name.Focus(NavigationMethod.Tab));
+            shell.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            shell.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            var chosen = await selection.WaitAsync(ct);
+            Assert.True(chosen.Create);
+            Assert.Equal(Path.Combine(paths.Root, "Example workspace"), chosen.Checkout);
+            Assert.False(Path.Exists(chosen.Checkout)); // The worker owns creation after explicit selection.
+            Assert.False(create.IsEffectivelyVisible);
+            Assert.True(Named<Button>(shell, "OpeningAction").IsFocused);
+        }
+        finally { shell.Close(); opening.FinishDesktop(0, TextWriter.Null); }
+    }
+
+    [AvaloniaFact]
+    public async Task ClosingTheChooserCancelsWaitingForItsFolderSelection()
+    {
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        var ct = TestContext.Current.CancellationToken;
+        using var opening = new DesktopOpening(live: true, ct, chooseWorkspace: true);
+        var delayedFolder = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var shell = opening.CreateWindow(_ => { }, (_, _) => delayedFolder.Task);
+        try
+        {
+            shell.Show();
+            await opening.WaitForOpenAsync();
+            var selection = opening.WaitForWorkspaceAsync();
+            Named<Button>(shell, "OpenWorkspace").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            shell.Close();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => selection);
+            delayedFolder.SetResult(paths.Root);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(selection.IsCanceled);
+            Assert.False(Directory.Exists(Path.Combine(paths.Root, ".relate")));
+        }
+        finally { shell.Close(); opening.FinishDesktop(0, TextWriter.Null); }
+    }
+
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
@@ -117,4 +192,7 @@ public sealed class DesktopOpeningTests
 
     private static string? Status(Window shell) => shell.GetLogicalDescendants().OfType<TextBlock>()
         .Single(block => block.Name == "OpeningStatus").Text;
+
+    private static T Named<T>(Window shell, string name) where T : Control =>
+        shell.GetLogicalDescendants().OfType<T>().Single(control => control.Name == name);
 }

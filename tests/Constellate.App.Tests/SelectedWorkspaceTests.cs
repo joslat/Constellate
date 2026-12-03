@@ -701,6 +701,77 @@ public sealed partial class SelectedWorkspaceTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public async Task WorkspacePickerCreatesADurableRepositoryAndReopensItWithTheSameIdentity()
+    {
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        var ct = TestContext.Current.CancellationToken;
+        var choice = WorkspaceSelection.New(paths.Root, "Roadmap workspace");
+        var options = paths.Options with { WorkspacePath = choice.Checkout, DesktopSelection = choice };
+        Assert.False(Path.Exists(choice.Checkout));
+        string identity;
+        string store;
+        await using (var created = await LiveWorkspaceSession.OpenAsync(options, action => action(),
+            inputs => new LiveWorkspaceTests.ControlledCoding(inputs), ct))
+        {
+            Assert.True(created.Status.Ready);
+            Assert.Equal("Roadmap workspace", created.ConfiguredWorkspaceName);
+            Assert.Equal(4, created.Controller.Scene.Sessions.Count); // Controlled owner records its four fixture starts.
+            identity = created.Workspace;
+            store = created.DataDirectory;
+            Assert.True(Directory.Exists(Path.Combine(choice.Checkout, ".git")));
+            Assert.Equal(Path.Combine(choice.Checkout, ".relate", "store"), store);
+        }
+        Assert.Empty(Directory.EnumerateDirectories(paths.Root, ".constellate-new-*"));
+        Assert.Throws<IOException>(() => WorkspaceSelection.New(paths.Root, "Roadmap workspace"));
+        await Assert.ThrowsAsync<IOException>(() => LiveWorkspaceSession.OpenAsync(options, action => action(),
+            inputs => new LiveWorkspaceTests.ControlledCoding(inputs), ct));
+
+        var existing = await WorkspaceSelection.OpenAsync(choice.Checkout, ct);
+        Assert.False(existing.Create);
+        await using var reopened = await LiveWorkspaceSession.OpenAsync(options with { WorkspacePath = existing.Checkout, DesktopSelection = existing },
+            action => action(), inputs => new LiveWorkspaceTests.ControlledCoding(inputs), ct);
+        Assert.True(reopened.Status.Ready);
+        Assert.Equal(identity, reopened.Workspace);
+        Assert.Equal(store, reopened.DataDirectory);
+        Assert.Equal(8, reopened.Controller.Scene.Sessions.Count);
+    }
+
+    [Fact]
+    public async Task PickerRechecksItsExactGitRootBeforeCreatingWorkspaceState()
+    {
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        var parent = Path.Combine(paths.Root, "enclosing");
+        var checkout = Path.Combine(parent, "chosen");
+        await InitializeAsync(parent);
+        await InitializeAsync(checkout);
+        var ct = TestContext.Current.CancellationToken;
+        var choice = await WorkspaceSelection.OpenAsync(checkout, ct);
+        // A checkout disappears after validation. Git can still discover an enclosing repository.
+        Directory.Move(Path.Combine(checkout, ".git"), Path.Combine(paths.Root, "held-git-directory"));
+        var options = paths.Options with { WorkspacePath = choice.Checkout, DesktopSelection = choice };
+        var error = await Assert.ThrowsAsync<LiveWorkspaceStartupException>(() => LiveWorkspaceSession.OpenAsync(options, action => action(),
+            inputs => new LiveWorkspaceTests.ControlledCoding(inputs), ct));
+        Assert.Equal(LiveWorkspaceStage.Store, error.Stage);
+        Assert.False(Path.Exists(Path.Combine(parent, ".relate")));
+        Assert.False(Path.Exists(Path.Combine(checkout, ".relate")));
+    }
+
+    [Fact]
+    public void NewWorkspacePublicationNeverAdoptsOrReplacesAnOccupiedDirectory()
+    {
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        var staging = Path.Combine(paths.Root, "stage");
+        var destination = Path.Combine(paths.Root, "chosen");
+        WorkspaceDirectory.CreateStage(staging);
+        File.WriteAllText(Path.Combine(staging, "owned"), "fixture");
+        Assert.Throws<IOException>(() => WorkspaceDirectory.CreateStage(staging));
+        Directory.CreateDirectory(destination);
+        Assert.Throws<IOException>(() => WorkspaceDirectory.Publish(staging, destination));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(destination));
+        Assert.Equal("fixture", File.ReadAllText(Path.Combine(staging, "owned")));
+    }
+
+    [Fact]
     public async Task SelectedRepositoryReopensOriginalIdentityHeadAndReceiptsWithFreshOwnedSessions()
     {
         using var paths = new LiveWorkspaceTests.Paths();

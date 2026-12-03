@@ -19,6 +19,8 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
     public string? HandoverClaudeExecutablePath { get; init; }
     public bool HandoverFileTools { get; init; }
     public Uri? MemoryOllamaEndpoint { get; init; }
+    [JsonIgnore]
+    internal WorkspaceSelection? DesktopSelection { get; init; }
 
     internal (string Binary, string Root, string Dotnet, string HostDll) Validate()
     {
@@ -47,10 +49,13 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
         RealFile(binary);
         var root = Path.GetFullPath(RunRoot ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Constellate", "live"));
         RequireRealDirectory(root, allowMissing: true);
+        if (DesktopSelection is { } selection && (WorkspacePath is null || !WorkspaceSelection.SameCheckout(selection.Checkout, WorkspacePath)))
+            throw new ArgumentException("The workspace path must match the desktop selection.");
         if (WorkspacePath is not null)
         {
             if (!Path.IsPathFullyQualified(WorkspacePath)) throw new ArgumentException("A selected workspace requires an absolute path.");
-            RequireRealDirectory(WorkspacePath);
+            if (DesktopSelection?.Create == true) WorkspaceSelection.RequireNewCheckout(WorkspacePath);
+            else RequireRealDirectory(WorkspacePath);
         }
         return (binary, root, dotnet, host);
     }

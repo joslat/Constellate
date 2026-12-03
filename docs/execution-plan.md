@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December workspace entry.** The development App can create a named Git
+workspace or open an existing checkout at live startup. Native Windows
+checks verified cancellation before owner startup and create/reopen with
+the same workspace identity, Git configuration and zero Claude starts.
+All 38 affected App cases and both keyless replays passed. The checkpoint
+candidate remains available for the existing acceptance process.
+[Workspace entry evidence](reviews/2026-12-03-workspace-entry.md)
+
 **3 December product priority update.** The seven-step workspace and session
 lifecycle and memory exploration are the next product priorities. Start with
 an owned Claude workflow that can open a workspace and take a user-entered

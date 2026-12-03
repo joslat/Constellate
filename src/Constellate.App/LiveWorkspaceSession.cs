@@ -113,7 +113,8 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
                 ? [new(harness, "GitHub Copilot"), new(HarnessId.ClaudeCode, "Claude Code")]
                 : [new(harness, harness == HarnessId.ClaudeCode ? "Claude Code" : "GitHub Copilot")]);
         handoverExecutable = options.HandoverClaudeExecutablePath; handoverFileTools = options.HandoverFileTools;
-        PresenceFacts = new(storage.Workspace, workspaceBootstrap.Name, storage.Checkout, options.WorkspacePath is not null,
+        var displayName = options.WorkspacePath is null ? workspaceBootstrap.Name : Path.GetFileName(storage.Checkout);
+        PresenceFacts = new(storage.Workspace, displayName, storage.Checkout, options.WorkspacePath is not null,
             options.Harness, !UsesClaudeBitdeerRoute && (options.ClaudeAllowanceExecutablePath is not null || options.ClaudeExecutablePath is not null),
             options.CodexAllowanceExecutablePath is not null, options.HandoverClaudeExecutablePath is not null);
         RunDirectory = run; DataDirectory = storage.DataDirectory; Workspace = storage.Workspace; sourceVersions = new(run); this.dotnetPath = dotnetPath;
@@ -150,7 +151,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         else Directory.CreateDirectory(run, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         LiveWorkspaceOptions.RequireRealDirectory(run);
         LiveWorkspaceStorage storage;
-        try { storage = await LiveWorkspaceStorage.OpenAsync(run, options.WorkspacePath, ct).ConfigureAwait(false); }
+        try { storage = await LiveWorkspaceStorage.OpenAsync(run, options.WorkspacePath, options.DesktopSelection, ct).ConfigureAwait(false); }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
             Exception reported = error is OperationCanceledException && ct.IsCancellationRequested ? error :

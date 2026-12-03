@@ -8,7 +8,7 @@ using Avalonia.Threading;
 namespace Constellate.App;
 
 /// <summary>One interactive handoff. The worker keeps the workspace owner until the desktop has closed.</summary>
-internal sealed class DesktopOpening(bool live, CancellationToken ct) : IDisposable
+internal sealed partial class DesktopOpening(bool live, CancellationToken ct, bool chooseWorkspace = false) : IDisposable
 {
     private readonly CancellationTokenSource cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct);
     private readonly TaskCompletionSource opened = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -28,21 +28,22 @@ internal sealed class DesktopOpening(bool live, CancellationToken ct) : IDisposa
 
     internal void CompletePreparation() => prepared.TrySetResult(null);
 
-    internal Window CreateWindow(Action<Window> adopt)
+    internal Window CreateWindow(Action<Window> adopt, Func<Window, string, Task<string?>>? pickFolder = null)
     {
         var status = new TextBlock { Name = "OpeningStatus", FontSize = 24, FontWeight = FontWeight.SemiBold,
-            Text = live ? "Opening workspace…" : "Loading recording…" };
+            Text = chooseWorkspace ? "Choose a workspace" : live ? "Opening workspace…" : "Loading recording…",
+            TextWrapping = TextWrapping.Wrap };
         var action = new Button { Name = "OpeningAction", Content = "Cancel", HorizontalAlignment = HorizontalAlignment.Left };
+        var body = new StackPanel { Margin = new Thickness(35), Spacing = 16, VerticalAlignment = VerticalAlignment.Center };
+        body.Children.Add(status);
         var shell = new Window
         {
-            Title = "Constellate", Width = 500, Height = 220, CanResize = false,
+            Title = "Constellate", Width = 500, Height = chooseWorkspace ? 340 : 220, CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterScreen,
-            Content = new StackPanel
-            {
-                Margin = new Thickness(35), Spacing = 16, VerticalAlignment = VerticalAlignment.Center,
-                Children = { status, action }
-            }
+            Content = body
         };
+        var initialFocus = chooseWorkspace ? AddWorkspacePicker(body, shell, status, action, pickFolder ?? PickLocalFolderAsync) : action;
+        body.Children.Add(action);
         var retired = false;
         var failed = false;
         Window active = shell;
@@ -60,7 +61,7 @@ internal sealed class DesktopOpening(bool live, CancellationToken ct) : IDisposa
         };
         shell.Opened += async (_, _) =>
         {
-            action.Focus(NavigationMethod.Tab);
+            initialFocus.Focus(NavigationMethod.Tab);
             closeOnCancel = Cancellation.Register(() => Dispatcher.UIThread.Post(() =>
             {
                 if (active.IsVisible) active.Close();

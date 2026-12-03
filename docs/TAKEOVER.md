@@ -35,6 +35,10 @@ packets by Task and Session. Both native Windows sizes verified the clock,
 exact revision words and return to Workspace. Personal memory still needs
 its home store. The existing checkpoint package remains the demo baseline.
 [Memory scope verification](reviews/2026-12-03-memory-scope-navigator.md)
+The development build now opens a New/Open chooser when launched with
+`--live` and no explicit `--workspace`. The native Windows check preserved
+the same checkout and Relate identity through reopen with zero Claude starts.
+[Workspace entry evidence](reviews/2026-12-03-workspace-entry.md)
 Source `012c28d` gives the shared fade a six-logical-pixel docking motion
 in the original 120 ms. Its 82 affected App cases passed. The current
 `c5f97da` relocated package also passed 29 exact App cases, both keyless

@@ -43,17 +43,23 @@ public static class Program
     private static int StartDesktop(AppLaunchOptions launch, string[] args, TextWriter errors, CancellationToken ct)
     {
         if (ct.IsCancellationRequested) return 130;
-        using var opening = new DesktopOpening(launch.Mode == AppLaunchMode.Live, ct);
+        var chooseWorkspace = launch.Live is { WorkspacePath: null };
+        using var opening = new DesktopOpening(launch.Mode == AppLaunchMode.Live, ct, chooseWorkspace);
         var operation = Task.Run(async () =>
         {
             try
             {
                 await opening.WaitForOpenAsync().ConfigureAwait(false);
-                return launch.Live is { } live
-                    ? await RunLiveDesktopAsync(live, errors, LiveWorkspaceSession.CreateCodingOwner,
-                        (owner, _) => opening.PresentAsync(() => App.CreateLiveWindow(owner)),
-                        action => Dispatcher.UIThread.Post(action), opening.Cancellation).ConfigureAwait(false)
-                    : await RunReplayDesktopAsync(launch.Replay!, opening, errors).ConfigureAwait(false);
+                if (launch.Live is not { } live)
+                    return await RunReplayDesktopAsync(launch.Replay!, opening, errors).ConfigureAwait(false);
+                if (chooseWorkspace)
+                {
+                    var selection = await opening.WaitForWorkspaceAsync().ConfigureAwait(false);
+                    live = live with { WorkspacePath = selection.Checkout, DesktopSelection = selection };
+                }
+                return await RunLiveDesktopAsync(live, errors, LiveWorkspaceSession.CreateCodingOwner,
+                    (owner, _) => opening.PresentAsync(() => App.CreateLiveWindow(owner)),
+                    action => Dispatcher.UIThread.Post(action), opening.Cancellation).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (opening.Cancellation.IsCancellationRequested) { return 130; }
             finally { opening.CompletePreparation(); }

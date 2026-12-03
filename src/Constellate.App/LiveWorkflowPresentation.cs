@@ -5,7 +5,7 @@ internal enum LiveWorkflowAction { None, Start, InspectBaseline, Propose, Fix, I
 public sealed partial class LiveWorkspaceSession
 {
     // The exact startup input that A successfully initialized, not additional event/model evidence.
-    internal string ConfiguredWorkspaceName => workspaceBootstrap.Name;
+    internal string ConfiguredWorkspaceName => PresenceFacts.Name;
     internal string ConfiguredTaskGoal => workspaceBootstrap.Tasks.Single(task => task.Id == TaskId).Goal;
 
     // Persisted rule heads do not restore the previous owner's verified workflow tasks or source callbacks.
