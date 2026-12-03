@@ -18,7 +18,7 @@ public static partial class SceneEventValidation
             IdObject(payload.GetProperty("Session"));
             var command = payload.GetProperty("Command");
             Object(command, ["id", "action"], ["text", "target", "revision"]);
-            var id = CommandId(command, "id");
+            var id = CanonicalActionId(command, "id");
             OneOf(command, "action", SessionCommandEvent.FollowUp, SessionCommandEvent.Interrupt);
             if (IsString(command, "action", SessionCommandEvent.FollowUp))
             {
@@ -29,7 +29,7 @@ public static partial class SceneEventValidation
             else
             {
                 Object(command, ["id", "action", "target"]);
-                if (command.GetProperty("target").ValueKind != JsonValueKind.Null && CommandId(command, "target") == id)
+                if (command.GetProperty("target").ValueKind != JsonValueKind.Null && CanonicalActionId(command, "target") == id)
                     Invalid("An interrupt cannot target itself.");
             }
             if (observed.SourceId != SessionCommandEvent.RequestSource(id))
@@ -42,7 +42,7 @@ public static partial class SceneEventValidation
         Object(payload, ["Command"], ["Native"]);
         var identity = payload.GetProperty("Command");
         Object(identity, ["id", "fact"]);
-        var commandId = CommandId(identity, "id");
+        var commandId = CanonicalActionId(identity, "id");
         OneOf(identity, "fact", SessionCommandEvent.InputEcho, SessionCommandEvent.ControlAccepted,
             SessionCommandEvent.ControlRejected, SessionCommandEvent.DispatchSkipped, SessionCommandEvent.TurnSucceeded, SessionCommandEvent.TurnFailed);
         var fact = identity.GetProperty("fact").GetString()!;
@@ -64,12 +64,12 @@ public static partial class SceneEventValidation
         return true;
     }
 
-    private static Guid CommandId(JsonElement value, string name)
+    private static Guid CanonicalActionId(JsonElement value, string name)
     {
         Text(value, name, 36);
         var text = value.GetProperty(name).GetString();
         if (!Guid.TryParseExact(text, "D", out var id) || id == Guid.Empty || text != id.ToString("D"))
-            Invalid("Command ids must be nonempty canonical UUIDs.");
+            Invalid("Action ids must be nonempty canonical UUIDs.");
         return id;
     }
 }

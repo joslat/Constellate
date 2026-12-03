@@ -12,7 +12,8 @@ public static class RecordingReplay
 {
     private const string SourceOwner = "constellate-recording-replay";
     private const EventCapabilities TrustedReplay = EventCapabilities.All &
-        ~(EventCapabilities.ComposerWords | EventCapabilities.RuleRetention | EventCapabilities.TaskCreation | EventCapabilities.TaskLifecycle);
+        ~(EventCapabilities.ComposerWords | EventCapabilities.RuleRetention | EventCapabilities.TaskCreation | EventCapabilities.TaskLifecycle |
+            EventCapabilities.RuleRetraction);
 
     public static Task<IReadOnlyList<RecordedEvent>> LoadAuthoredAsync(IMindStore store, string workspace,
         IReadOnlyList<SceneEvent> events, CancellationToken ct = default)
@@ -63,7 +64,7 @@ public static class RecordingReplay
             var recognized = SceneEventValidation.ValidatePayload(observed);
             if (observed.Workspace != workspace || observed.Seq <= previous || !sources.Add(observed.SourceId))
                 throw Invalid("Recording workspace, positive sequence order or source identity is invalid.");
-            if (item.Expected == ProjectionDisposition.Applied && !recognized)
+            if (item.Expected == ProjectionDisposition.Applied && (!recognized || observed.Kind == SceneKind.RuleRetractionChanged))
                 throw Invalid("The current schema cannot restore an asserted applied projection.");
             if (observed.Session is { } session)
             {

@@ -1,5 +1,11 @@
 # Constellate execution tracker
 
+**3 December D9 retraction foundation.** A portable `.mind` note
+carries the exact target and reason through trusted import and guarded
+publication. It remains a source claim. The live proposal, approval,
+review acceptance and issuance checks remain open.
+[Verification](reviews/2026-12-03-shared-retraction-foundation.md)
+
 **3 December D9 live Memory action.** Give to session can send the exact
 selected revision to the ready owned Claude session after human
 confirmation. Relate records the new packet with Claude's exact input

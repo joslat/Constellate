@@ -364,3 +364,42 @@ This supplement changes no C7 quota/F8 reference blocker, fixed date, cut order,
 requirement or later addition gate. Native/manual UI remains unrun under the user's no-computer-use
 instruction. No contract implementation, store mutation, SDK/model/UI or reference-project action
 was performed to write this draft.
+
+## S06. Retraction review and delivery
+
+3 December 2026. The workspace owner can propose retraction of an exact
+revision in the approved or superseded shared history. The proposal keeps
+the human's reason exactly as typed. A separate human approval authorizes
+the guarded exporter to add the review note to `.mind`. It never changes
+the original rule words, graph head, prior deliveries or retention pin.
+Rules remain available while a proposal or review is pending.
+
+The closed portable `Retraction` note records its proposal UUID, reason,
+approval timestamp and one `RETRACTS` reference to the exact `Revision`.
+It has no live actor or acceptance field. A pinned Git baseline can
+report the committed note as a source claim. That claim cannot supply
+missing local human authority or prove pull request approval. Working
+file creation and arbitrary commits cannot activate retraction. Unbound
+structural changes are rejected by existing reconciliation. The guarded
+exporter retains approved published notes with their source checkpoint.
+
+Activation binds the exact note and target to the verified commit and
+`.mind` tree of an accepted review. The writer must verify the committed
+bytes through the trusted repository binding and have authority for
+the applicable review. Git object identifiers are evidence of committed
+content. Actual pull request acceptance remains a separate requirement.
+A local confirmation could report that person's acceptance of a specific
+commit. It could not report a verified pull request result.
+
+After activation, listings, a keyed read, unkeyed recall and new Give
+admission exclude the exact retracted revision. A retracted head is
+unavailable for new delivery and does not fall back. A separately
+approved successor can be issued normally. The writer checks recall and
+Give at admission as well as in read-side filters. Preserve application
+of earlier receipts, known in-flight deliveries, exact retries, and all
+historical views. A missing note cannot restore a rule.
+
+The wire validation and import/export codec can be verified before the
+owned workflow and acceptance adapter. During that foundation increment,
+the working ledger stores no applied retraction actions and changes no
+delivery policy.

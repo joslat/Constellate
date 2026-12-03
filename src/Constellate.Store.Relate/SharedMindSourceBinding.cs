@@ -184,7 +184,7 @@ public sealed class SharedMindSourceBinding
                     RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
                 foreach (var key in start.Environment.Keys.Where(key => key.StartsWith("RELATE_", StringComparison.OrdinalIgnoreCase)).ToArray()) start.Environment.Remove(key);
                 start.Environment["DO_NOT_TRACK"] = "1";
-                foreach (var arg in new[] { "query", "--database", stage, "--snapshot-format", "markdown", "--markdown-body-properties", "Revision=text;Interaction=text",
+                foreach (var arg in new[] { "query", "--database", stage, "--snapshot-format", "markdown", "--markdown-body-properties", "Revision=text;Interaction=text;Retraction=reason",
                     "--jsonl", "--no-agent-mode", "--max-rows", "0" }) start.ArgumentList.Add(arg);
                 if (readOnly) start.ArgumentList.Add("--read-only");
                 return start;
@@ -201,7 +201,7 @@ public sealed class SharedMindSourceBinding
             }
             var protectedCopy = await ReadFilesAsync(stage, new MaterializationBudget(), ct);
             const string query = """
-                MATCH (n) RETURN labels(n) AS labels,keys(n) AS fields,n.name AS name,n.id AS id,n.key AS key,n.scope AS scope,n.text AS text,n.basis AS basis,n.state AS state,toString(n.at) AS at,n.author AS author;
+                MATCH (n) RETURN labels(n) AS labels,keys(n) AS fields,n.name AS name,n.id AS id,n.key AS key,n.scope AS scope,n.text AS text,n.basis AS basis,n.state AS state,toString(n.at) AS at,n.author AS author,n.reason AS reason;
                 MATCH (a)-[r]->(b) RETURN labels(a) AS fromLabels,coalesce(a.key,a.id) AS source,type(r) AS type,labels(b) AS toLabels,coalesce(b.key,b.id) AS target;
                 """;
             var result = await GitWorkspaceDiscovery.ProcessAsync(Start(readOnly: true), query, SharedMindLimits.MaxMaterializedBytes, TimeSpan.FromSeconds(20), ct);
@@ -223,6 +223,7 @@ public sealed class SharedMindSourceBinding
     private static MindGraph ReadRows(byte[] bytes, Dictionary<string, byte[]> files)
     {
         var decisions = new Dictionary<string, (string Scope, string? Head)>(StringComparer.Ordinal);
+        var retractions = new Dictionary<string, (Guid Id, string Reason, DateTimeOffset At, string? Revision)>(StringComparer.Ordinal);
         var revisions = new List<MindRevisionClaim>(); var interactions = new List<MindInteractionClaim>();
         var supersedes = new List<MindSupersedes>(); var derives = new List<MindDerivation>(); var notes = new List<MindNoteClaim>();
         var rows = GitWorkspaceDiscovery.Text(bytes).Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => JsonDocument.Parse(line)).ToArray();
@@ -239,12 +240,19 @@ public sealed class SharedMindSourceBinding
             static string Label(JsonElement row, string field)
             {
                 var labels = row.GetProperty(field).EnumerateArray().Select(item => item.GetString()).ToArray();
-                return labels.Length == 1 && labels[0] is "Decision" or "Revision" or "Interaction" ? labels[0]! : throw GitWorkspaceDiscovery.Conflict();
+                return labels.Length == 1 && labels[0] is "Decision" or "Revision" or "Interaction" or "Retraction"
+                    ? labels[0]! : throw GitWorkspaceDiscovery.Conflict();
             }
             foreach (var document in rows.Where(row => row.RootElement.TryGetProperty("labels", out _)))
             {
                 var row = document.RootElement; var label = Label(row, "labels");
-                var allowed = label switch { "Decision" => new[] { "name", "key", "scope" }, "Revision" => ["name", "id", "text", "basis", "state", "at"], _ => ["name", "id", "author", "text", "at"] };
+                var allowed = label switch
+                {
+                    "Decision" => new[] { "name", "key", "scope" },
+                    "Revision" => ["name", "id", "text", "basis", "state", "at"],
+                    "Retraction" => ["name", "id", "reason", "at"],
+                    _ => ["name", "id", "author", "text", "at"]
+                };
                 if (row.GetProperty("fields").EnumerateArray().Any(field => !allowed.Contains(field.GetString(), StringComparer.Ordinal))) throw GitWorkspaceDiscovery.Conflict();
                 var identity = Value(row, label == "Decision" ? "key" : "id"); var name = Value(row, "name");
                 var path = label + "/" + name + ".md";
@@ -252,6 +260,12 @@ public sealed class SharedMindSourceBinding
                 notes.Add(new(label, identity, path, Hash(content)));
                 if (label == "Decision") { if (!decisions.TryAdd(identity, (Value(row, "scope"), null))) throw GitWorkspaceDiscovery.Conflict(); }
                 else if (label == "Revision") revisions.Add(new(identity, Value(row, "text"), Value(row, "basis"), Value(row, "state"), ParseTimestamp(Value(row, "at"))));
+                else if (label == "Retraction")
+                {
+                    if (!Guid.TryParseExact(identity, "D", out var id) || id == Guid.Empty || identity != id.ToString("D") ||
+                        !retractions.TryAdd(identity, (id, Value(row, "reason"), ParseTimestamp(Value(row, "at")), null)))
+                        throw GitWorkspaceDiscovery.Conflict();
+                }
                 else interactions.Add(new(identity, Value(row, "author"), Value(row, "text"), ParseTimestamp(Value(row, "at"))));
             }
             foreach (var document in rows.Where(row => row.RootElement.TryGetProperty("fromLabels", out _)))
@@ -265,11 +279,20 @@ public sealed class SharedMindSourceBinding
                 }
                 else if (from == "Revision" && to == "Revision" && type == "SUPERSEDES") supersedes.Add(new(source, target));
                 else if (from == "Revision" && to == "Interaction" && type == "DERIVED_FROM") derives.Add(new(source, target));
+                else if (from == "Retraction" && to == "Revision" && type == "RETRACTS")
+                {
+                    if (!retractions.TryGetValue(source, out var claim) || claim.Revision is not null) throw GitWorkspaceDiscovery.Conflict();
+                    retractions[source] = (claim.Id, claim.Reason, claim.At, target);
+                }
                 else throw GitWorkspaceDiscovery.Conflict();
             }
             if (notes.Count != files.Count(file => file.Key != ".gitignore")) throw GitWorkspaceDiscovery.Conflict();
             return new(decisions.Select(pair => new MindDecisionClaim(pair.Key, pair.Value.Scope, pair.Value.Head ?? throw GitWorkspaceDiscovery.Conflict())).ToArray(),
-                revisions, interactions, supersedes, derives, notes);
+                revisions, interactions, supersedes, derives, notes)
+            {
+                Retractions = retractions.Count == 0 ? null : retractions.Values.Select(claim =>
+                    new MindRetractionClaim(claim.Id, claim.Revision ?? throw GitWorkspaceDiscovery.Conflict(), claim.Reason, claim.At)).ToArray()
+            };
         }
         finally { foreach (var row in rows) row.Dispose(); }
     }

@@ -7,6 +7,32 @@ namespace Constellate.Mind.Host.Tests;
 public sealed class RecordingReplayTests
 {
     [Fact]
+    public async Task RetractionFoundationPreservesRawHistoryAndRejectsAnAssertedAppliedStageBeforeAppend()
+    {
+        var id = Guid.Parse("6b24a68f-84c7-4be5-9fa5-8eb0e584ea02");
+        var activation = Event(1, SceneKind.RuleRetractionChanged, new
+        {
+            Retraction = new { id }, action = RuleRetractionEvent.Activate,
+            Review = new { commit = new string('a', 40), tree = new string('b', 40), noteDigest = "sha256:" + new string('c', 64) }
+        }) with
+        {
+            SourceId = RuleRetractionEvent.Source(id, RuleRetractionEvent.Activate),
+            Session = null, Harness = HarnessId.None, How = Observed.Observed
+        };
+
+        var rejected = new ReplayPort();
+        await Assert.ThrowsAsync<MindStoreException>(() => RecordingReplay.LoadRecordedAsync(rejected, "workspace",
+            [Record(activation, ProjectionDisposition.Applied)]));
+        Assert.Empty(rejected.Calls);
+        var authored = new ReplayPort();
+        Assert.Equal(ProjectionDisposition.RawOnly,
+            Assert.Single(await RecordingReplay.LoadAuthoredAsync(authored, "workspace", [activation])).Metadata.Projection);
+        var recorded = new ReplayPort();
+        Assert.Equal(ProjectionDisposition.RawOnly,
+            Assert.Single(await RecordingReplay.LoadRecordedAsync(recorded, "workspace", [Record(activation, ProjectionDisposition.RawOnly)])).Metadata.Projection);
+    }
+
+    [Fact]
     public async Task TaskCreationReplayDoesNotUpgradeAnAuthoredOrRawReceipt()
     {
         var task = Event(1, SceneKind.TaskCreated, new { Task = new { id = "task-user", goal = "Private controlled brief" } }) with

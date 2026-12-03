@@ -13,6 +13,56 @@ namespace Constellate.Store.Relate.Tests;
 public sealed class MindPublisherTests(ITestOutputHelper output)
 {
     [Fact]
+    public async Task CommittedRetractionClaimRoundTripsThroughPublicationWithoutWithholdingTheRule()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));
+        var ct = deadline.Token;
+        await using var fixture = await TestStore.StartAsync(bootstrap: true);
+        await using var repo = await SharedMindSourceTests.SourceRepository.CreateAsync();
+        const string original = "Keep the measured result.";
+        const string reason = "  Only the new workflow applies. 🔎\r\nPreserve older receipts.  ";
+        var draft = Guid.Parse("6b24a68f-84c7-4be5-9fa5-8eb0e584ea02");
+        await repo.WriteMindAsync(original);
+        await repo.WriteRetractionAsync(draft, reason);
+        await repo.CommitAsync();
+        var source = await repo.BindAsync(fixture.BinaryPath);
+        var snapshot = await source.CaptureAsync(ct);
+        var claim = Assert.Single(snapshot.Baseline.Retractions!);
+        Assert.Equal(new MindRetractionClaim(draft, "r1", reason,
+            new DateTimeOffset(2026, 11, 16, 12, 0, 0, TimeSpan.FromHours(2))), claim);
+        Assert.Equal(claim, Assert.Single(snapshot.Observed.Retractions!));
+        await using var store = await RelateMindStore.OpenAsync(fixture.Driver, new("checkpoint-lab", MindDirectory: source.MindDirectory,
+            RelateBinaryPath: fixture.BinaryPath, SharedMind: source), ct);
+        var malformed = snapshot with { Baseline = snapshot.Baseline with { Retractions = [claim with { Revision = null! }] } };
+        var invalid = await Assert.ThrowsAsync<MindStoreException>(() =>
+            store.ReconcileMindAsync(malformed, new(source.Identity, 0), ct));
+        Assert.Equal(MindStoreError.InvalidInput, invalid.Error);
+        await store.ReconcileMindAsync(snapshot, new(source.Identity, 0), ct);
+        var imported = Assert.Single((await store.ReadSharedMindStateAsync(ct)).ImportedClaims);
+        Assert.Equal(claim, Assert.Single(imported.Claims.Retractions!));
+        await StartAsync(store);
+        var session = new SessionRef("checkpoint-lab", "publisher-session");
+        Assert.Equal(original, Assert.Single((await store.ReadDecisionAsync(session, "rule", ct)).Includes).Text);
+        Assert.DoesNotContain((await store.ReadEventsAsync(0, 100, ct)).Items, item => item.Event.Kind == SceneKind.RuleRetractionChanged);
+
+        var evidence = await ControlledEvidenceAsync(store, repo.Checkout);
+        var proposal = await store.ProposeRevisionAsync(session, "rule", "A later rule.", [new(evidence)], ct);
+        await ApproveAsync(store, proposal.Id, "controlled-later-approval", "A later rule, with exact approved words.");
+        Assert.Equal(ExportStatus.Succeeded, (await store.ReadEventsAsync(0, 100, ct)).Items.Last().Metadata.Export);
+        var published = await source.CaptureAsync(ct);
+        Assert.Equal(claim, Assert.Single(published.Observed.Retractions!));
+        Assert.Equal(original, published.Observed.Revisions.Single(item => item.Id == claim.Revision).Text);
+        var version = Assert.Single((await store.ReadSharedMindStateAsync(ct)).Sources).Version;
+        Assert.Empty((await store.ReconcileMindAsync(published, new(source.Identity, version), ct)).CandidateIds);
+
+        await repo.WriteRetractionAsync(Guid.NewGuid(), "A dirty unrelated note.");
+        var edited = await source.CaptureAsync(ct);
+        var error = await Assert.ThrowsAsync<MindStoreException>(() =>
+            store.ReconcileMindAsync(edited, new(source.Identity, version), ct));
+        Assert.Equal(MindStoreError.Conflict, error.Error);
+    }
+
+    [Fact]
     public async Task AValidatedNestedNotePublishesWithoutEscapingItsExistingAncestorPolicy()
     {
         await using var fixture = await TestStore.StartAsync(bootstrap: true);

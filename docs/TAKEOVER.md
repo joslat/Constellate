@@ -246,6 +246,11 @@ and truthful observations.
 
 ## Delivery state
 
+- **Retract contract and portable note verified.** The shared-mind codec
+  retains the exact revision and reason through guarded publication.
+  Committed notes remain source claims. Human proposal and approval,
+  applicable review acceptance and the delivery policy remain open.
+  [Retraction foundation](reviews/2026-12-03-shared-retraction-foundation.md)
 - **Give to session is implemented for owned Claude Code.** The live
   Memory Inspector previews the exact revision and recipient. Relate
   keeps the request and matching acknowledgement, and the new packet

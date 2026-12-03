@@ -326,7 +326,11 @@ public sealed partial class RelateMindStore
             json.GetProperty("revisions").EnumerateArray().Select(r => new MindRevisionClaim(Text(r, "id"), Text(r, "text"), Text(r, "basis"), Text(r, "state"), SharedMindSourceBinding.ParseTimestamp(Text(r, "at")))).ToArray(),
             json.GetProperty("interactions").EnumerateArray().Select(r => new MindInteractionClaim(Text(r, "id"), Text(r, "author"), Text(r, "text"), SharedMindSourceBinding.ParseTimestamp(Text(r, "at")))).ToArray(),
             json.GetProperty("supersedes").EnumerateArray().Select(r => new MindSupersedes(Text(r, "newer"), Text(r, "older"))).ToArray(),
-            json.GetProperty("derives").EnumerateArray().Select(r => new MindDerivation(Text(r, "revision"), Text(r, "interaction"))).ToArray(), []));
+            json.GetProperty("derives").EnumerateArray().Select(r => new MindDerivation(Text(r, "revision"), Text(r, "interaction"))).ToArray(), [])
+        {
+            Retractions = json.GetProperty("retractions").EnumerateArray().Select(r => new MindRetractionClaim(
+                Guid.ParseExact(Text(r, "id"), "D"), Text(r, "revision"), Text(r, "reason"), SharedMindSourceBinding.ParseTimestamp(Text(r, "at")))).ToArray()
+        });
     }
 
     private async Task<object> ExportSnapshotAsync(IAsyncQueryRunner tx, MindGraph known)
@@ -339,8 +343,9 @@ public sealed partial class RelateMindStore
         var interactions = await Rows(tx, "MATCH (:Revision)-[:DERIVED_FROM]->(i:Interaction) RETURN DISTINCT i.id AS id,i.author AS author,i.text AS text,toString(i.at) AS at ORDER BY id LIMIT $max", nodes);
         var supersedes = await Rows(tx, "MATCH (r:Revision)-[:SUPERSEDES]->(old:Revision) RETURN r.id AS newer,old.id AS older LIMIT $max", edges);
         var derives = await Rows(tx, "MATCH (r:Revision)-[:DERIVED_FROM]->(i:Interaction) RETURN r.id AS revision,i.id AS interaction LIMIT $max", edges);
-        if (revisions.Count + decisions.Count + interactions.Count > SharedMindLimits.MaxNodes ||
-            decisions.Count + supersedes.Count + derives.Count > SharedMindLimits.MaxEdges) throw Conflict();
+        var retractions = known.Retractions ?? [];
+        if (revisions.Count + decisions.Count + interactions.Count + retractions.Count > SharedMindLimits.MaxNodes ||
+            decisions.Count + supersedes.Count + derives.Count + retractions.Count > SharedMindLimits.MaxEdges) throw Conflict();
         var owners = new Dictionary<string, string>(StringComparer.Ordinal);
         var ancestry = supersedes.ToLookup(row => row["newer"].As<string>(), row => row["older"].As<string>(), StringComparer.Ordinal);
         foreach (var decision in decisions)
@@ -375,7 +380,16 @@ public sealed partial class RelateMindStore
             if (identity is not null) value["name"] = ProjectionName(label!, row[identity].As<string>());
             return (object)value;
         }).ToArray();
-        return new { revisions = Values(revisions, "Revision", "id"), decisions = Values(decisions, "Decision", "key"), interactions = Values(interactions, "Interaction", "id"), supersedes = Values(supersedes), derives = Values(derives) };
+        return new
+        {
+            revisions = Values(revisions, "Revision", "id"), decisions = Values(decisions, "Decision", "key"),
+            interactions = Values(interactions, "Interaction", "id"), supersedes = Values(supersedes), derives = Values(derives),
+            retractions = retractions.Select(claim =>
+            {
+                var id = claim.Id.ToString("D");
+                return new { name = ProjectionName("Retraction", id), id, revision = claim.Revision, reason = claim.Reason, at = claim.ApprovedAt.ToString("O") };
+            }).ToArray()
+        };
     }
 
     private async Task<bool> WriteMarkdownAsync(string stage, object data, string parameterFile, CancellationToken ct)
@@ -391,7 +405,7 @@ public sealed partial class RelateMindStore
                 UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true
             };
-            foreach (var arg in new[] { "query", "--database", stage, "--snapshot-format", "markdown", "--markdown-body-properties", "Revision=text;Interaction=text", "--fetch-params", "data=" + parameterFile, "--jsonl", "--no-agent-mode" }) start.ArgumentList.Add(arg);
+            foreach (var arg in new[] { "query", "--database", stage, "--snapshot-format", "markdown", "--markdown-body-properties", "Revision=text;Interaction=text;Retraction=reason", "--fetch-params", "data=" + parameterFile, "--jsonl", "--no-agent-mode" }) start.ArgumentList.Add(arg);
             foreach (var key in start.Environment.Keys.Where(k => k.StartsWith("RELATE_", StringComparison.OrdinalIgnoreCase)).ToArray()) start.Environment.Remove(key);
             start.Environment["DO_NOT_TRACK"] = "1";
             // Fixed executable text; exact user words and identifiers travel only as fetched parameters.
@@ -402,6 +416,7 @@ public sealed partial class RelateMindStore
                     UNWIND $data.decisions AS row MATCH (d:Decision {key:row.key}), (r:Revision {id:row.head}) CREATE (d)-[:HEAD]->(r);
                     UNWIND $data.supersedes AS row MATCH (r:Revision {id:row.newer}), (old:Revision {id:row.older}) CREATE (r)-[:SUPERSEDES]->(old);
                     UNWIND $data.derives AS row MATCH (r:Revision {id:row.revision}), (i:Interaction {id:row.interaction}) CREATE (r)-[:DERIVED_FROM]->(i);
+                    UNWIND $data.retractions AS row MATCH (r:Revision {id:row.revision}) CREATE (:Retraction {name:row.name,id:row.id,reason:row.reason,at:datetime(row.at)})-[:RETRACTS]->(r);
                     """, 8192, TimeSpan.FromSeconds(20), ct);
             return result.Exit == 0;
         }

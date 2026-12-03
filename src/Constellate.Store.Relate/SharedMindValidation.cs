@@ -34,6 +34,7 @@ internal static class SharedMindValidation
         var decisions = Unique(graph.Decisions, item => item.Key);
         var revisions = Unique(graph.Revisions, item => item.Id);
         var interactions = Unique(graph.Interactions, item => item.Id);
+        var retractions = Unique(graph.Retractions ?? [], item => item.Id.ToString("D"));
         foreach (var decision in decisions.Values)
         {
             SceneEventValidation.Identifier(decision.Key); SceneEventValidation.Identifier(decision.Head);
@@ -48,6 +49,13 @@ internal static class SharedMindValidation
         {
             SceneEventValidation.Identifier(interaction.Id); Text(interaction.Text);
             if (interaction.Author != "you" || interaction.At == default) throw Invalid();
+        }
+        foreach (var retraction in retractions.Values)
+        {
+            SceneEventValidation.Identifier(retraction.Revision);
+            if (retraction.Id == Guid.Empty || retraction.ApprovedAt == default ||
+                !revisions.ContainsKey(retraction.Revision)) throw Invalid();
+            Text(retraction.Reason);
         }
         var edges = new HashSet<(string, string)>();
         var older = new Dictionary<string, List<string>>(StringComparer.Ordinal);
@@ -86,7 +94,14 @@ internal static class SharedMindValidation
         foreach (var note in graph.Notes)
         {
             if (note is null || !notes.Add((note.Label, note.Identity)) || !paths.Add(note.RelativePath)) throw Invalid();
-            var exists = note.Label switch { "Decision" => decisions.ContainsKey(note.Identity), "Revision" => revisions.ContainsKey(note.Identity), "Interaction" => interactions.ContainsKey(note.Identity), _ => false };
+            var exists = note.Label switch
+            {
+                "Decision" => decisions.ContainsKey(note.Identity),
+                "Revision" => revisions.ContainsKey(note.Identity),
+                "Interaction" => interactions.ContainsKey(note.Identity),
+                "Retraction" => retractions.ContainsKey(note.Identity),
+                _ => false
+            };
             if (!exists) throw Invalid();
             Digest(note.ContentDigest);
             SharedMindSourceBinding.RequireNotePath(note.RelativePath);
@@ -102,7 +117,11 @@ internal static class SharedMindValidation
         graph.Interactions.OrderBy(item => item.Id, StringComparer.Ordinal).ToArray(),
         graph.Supersedes.OrderBy(item => item.Newer, StringComparer.Ordinal).ThenBy(item => item.Older, StringComparer.Ordinal).ToArray(),
         graph.Derivations.OrderBy(item => item.Revision, StringComparer.Ordinal).ThenBy(item => item.Interaction, StringComparer.Ordinal).ToArray(),
-        graph.Notes.OrderBy(item => item.Label, StringComparer.Ordinal).ThenBy(item => item.Identity, StringComparer.Ordinal).ToArray());
+        graph.Notes.OrderBy(item => item.Label, StringComparer.Ordinal).ThenBy(item => item.Identity, StringComparer.Ordinal).ToArray())
+        {
+            Retractions = graph.Retractions is { Count: > 0 }
+                ? graph.Retractions.OrderBy(item => item.Id).ToArray() : null
+        };
 
     private static Dictionary<string, T> Unique<T>(IEnumerable<T> values, Func<T, string> key) where T : class
     {
@@ -117,7 +136,7 @@ internal static class SharedMindValidation
     internal static void Digest(string digest) { if (digest is null || digest.Length != 64 || !digest.All(char.IsAsciiHexDigit)) throw Invalid(); }
     private static bool Oid(string value) => value.Length is 40 or 64 && value.All(char.IsAsciiHexDigit);
     private static void Text(string text) { if (string.IsNullOrWhiteSpace(text) || text.Length > ContractLimits.MaxRevisionTextLength) throw Invalid(); }
-    private static int Nodes(MindGraph graph) => graph.Decisions.Count + graph.Revisions.Count + graph.Interactions.Count;
-    private static int Edges(MindGraph graph) => graph.Decisions.Count + graph.Supersedes.Count + graph.Derivations.Count;
+    private static int Nodes(MindGraph graph) => graph.Decisions.Count + graph.Revisions.Count + graph.Interactions.Count + (graph.Retractions?.Count ?? 0);
+    private static int Edges(MindGraph graph) => graph.Decisions.Count + graph.Supersedes.Count + graph.Derivations.Count + (graph.Retractions?.Count ?? 0);
     private static MindStoreException Invalid() => new(MindStoreError.InvalidInput, "Shared-mind snapshot is invalid or exceeds its bounds.");
 }

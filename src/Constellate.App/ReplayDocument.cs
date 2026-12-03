@@ -74,7 +74,8 @@ public sealed class ReplayDocument
                 Interactions = Array.AsReadOnly(imported.Claims.Interactions.ToArray()),
                 Supersedes = Array.AsReadOnly(imported.Claims.Supersedes.ToArray()),
                 Derivations = Array.AsReadOnly(imported.Claims.Derivations.ToArray()),
-                Notes = Array.AsReadOnly(imported.Claims.Notes.ToArray())
+                Notes = Array.AsReadOnly(imported.Claims.Notes.ToArray()),
+                Retractions = imported.Claims.Retractions is { } claims ? Array.AsReadOnly(claims.ToArray()) : null
             }
         }).ToArray())
     };
@@ -112,6 +113,7 @@ public sealed class ReplayDocument
 
     private bool IsProjected(SceneEvent item)
     {
+        if (item.Kind == SceneKind.RuleRetractionChanged) return false; // This build has no applied retraction projection.
         if (Origin == ReplayOrigin.AuthoredFixture && item.Kind is SceneKind.SessionCommandRequested or SceneKind.SessionCommandObserved)
             return false;
         return _projectedSources?.Contains(item.SourceId) ??

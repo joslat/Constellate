@@ -59,6 +59,10 @@ public sealed record EventContext(
         if (observed.Kind == SceneKind.RuleRetentionChanged)
             return NormalizedHow == Observed.Observed && SourceOwner == RuleRetentionEvent.Owner &&
                 Capabilities.HasFlag(EventCapabilities.RuleRetention | EventCapabilities.HostIdentity);
+        if (observed.Kind == SceneKind.RuleRetractionChanged)
+            return NormalizedHow == Observed.Observed && SourceOwner == RuleRetractionEvent.Owner &&
+                Workspace == observed.Workspace && Session == observed.Session && Harness == observed.Harness &&
+                Capabilities.HasFlag(EventCapabilities.RuleRetraction | EventCapabilities.HostIdentity);
         if (observed.Kind == SceneKind.ArtifactCommitObserved)
             return NormalizedHow == Observed.Observed && SourceOwner == "constellate-git" &&
                 observed.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal) &&
@@ -160,7 +164,8 @@ public enum EventCapabilities
     RuleRetention = 1 << 17,
     TaskCreation = 1 << 18,
     TaskLifecycle = 1 << 19,
-    All = (1 << 20) - 1
+    RuleRetraction = 1 << 20,
+    All = (1 << 21) - 1
 }
 
 /// <summary>Host-derived identities, never native hook JSON or model-selected authority.</summary>

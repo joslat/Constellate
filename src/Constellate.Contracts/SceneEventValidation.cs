@@ -20,7 +20,8 @@ public static partial class SceneEventValidation
         SceneEventJson.RejectDuplicateProperties(observed.Payload);
         if (observed.Harness == HarnessId.None && (observed.Session is not null ||
             observed.Kind is not (SceneKind.TurnEnded or SceneKind.InputAnswered or SceneKind.RuleRetentionChanged or SceneKind.TaskCreated or
-                SceneKind.TaskFinished or SceneKind.SessionEndRequested or SceneKind.TaskArchiveChanged or SceneKind.SessionCommandRequested)))
+                SceneKind.TaskFinished or SceneKind.SessionEndRequested or SceneKind.TaskArchiveChanged or SceneKind.SessionCommandRequested or
+                SceneKind.RuleRetractionChanged)))
             Invalid("No-harness observations are limited to sessionless human actions.");
     }
 
@@ -45,6 +46,8 @@ public static partial class SceneEventValidation
             return TaskLifecycle(observed);
         if (observed.Kind is SceneKind.SessionCommandRequested or SceneKind.SessionCommandObserved)
             return SessionCommand(observed);
+        if (observed.Kind == SceneKind.RuleRetractionChanged)
+            return RuleRetraction(observed);
         if (observed.Kind == SceneKind.RuleRetentionChanged || payload.TryGetProperty("ruleRetentionProtocol", out _))
         {
             if (observed.Kind != SceneKind.RuleRetentionChanged || observed.Session is not null || observed.Harness != HarnessId.None ||

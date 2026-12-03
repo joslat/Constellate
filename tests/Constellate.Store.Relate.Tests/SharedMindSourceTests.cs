@@ -202,6 +202,17 @@ public sealed class SharedMindSourceTests
                 "---\ntype: Revision\nname: revision\nid: r1\nbasis: tool-observed\nstate: approved\nat:\n  __type: datetime\n  value: 2026-11-16T12:00:00+02:00\ntext: " + YamlFixtureString(text) + "\n---\n", new UTF8Encoding(false));
         }
 
+        internal async Task WriteRetractionAsync(Guid id, string reason, string revisionFile = "revision")
+        {
+            var folder = Path.Combine(Checkout, ".mind", "Retraction");
+            Directory.CreateDirectory(folder);
+            var filename = id.ToString("D");
+            await File.WriteAllTextAsync(Path.Combine(folder, filename + ".md"),
+                "---\ntype: Retraction\nname: " + filename + "\nid: " + filename +
+                "\nat:\n  __type: datetime\n  value: 2026-11-16T12:00:00+02:00\nreason: " + YamlFixtureString(reason) +
+                "\nRETRACTS:\n  - \"[[Revision/" + revisionFile + "]]\"\n---\n", new UTF8Encoding(false));
+        }
+
         private static string YamlFixtureString(string text)
         {
             // Fixture emission only: YAML uses scalar \U escapes, not JSON's UTF-16 surrogate escapes.

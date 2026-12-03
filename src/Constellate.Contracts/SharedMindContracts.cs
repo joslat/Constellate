@@ -35,13 +35,19 @@ public sealed record MindGraph(
     IReadOnlyList<MindInteractionClaim> Interactions,
     IReadOnlyList<MindSupersedes> Supersedes,
     IReadOnlyList<MindDerivation> Derivations,
-    IReadOnlyList<MindNoteClaim> Notes);
+    IReadOnlyList<MindNoteClaim> Notes)
+{
+    /// <summary>Committed note claims carry proposal content and no live approval or activation authority.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<MindRetractionClaim>? Retractions { get; init; }
+}
 
 public sealed record MindDecisionClaim(string Key, string Scope, string Head);
 public sealed record MindRevisionClaim(string Id, string Text, string Basis, string State, DateTimeOffset At);
 public sealed record MindInteractionClaim(string Id, string Author, string Text, DateTimeOffset At);
 public sealed record MindSupersedes(string Newer, string Older);
 public sealed record MindDerivation(string Revision, string Interaction);
+public sealed record MindRetractionClaim(Guid Id, string Revision, string Reason, DateTimeOffset ApprovedAt);
 
 /// <summary>The label/identity selects an allowed graph record; the filename remains a source projection.</summary>
 public sealed record MindNoteClaim(string Label, string Identity, string RelativePath, string ContentDigest);

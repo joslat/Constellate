@@ -499,6 +499,28 @@ changes. An applied recorded event may restore this effect in an isolated replay
 input includes the target revision. Authored and raw-only inputs grant no retention
 authority. A full workspace clone preserves imported rule history and its local pins.
 
+## Shared rule retraction
+
+`RuleRetractionChanged` is a structurally recognized sessionless
+`Harness.None` event from the in-process `constellate-rule-retractions`
+owner with `RuleRetraction` and `HostIdentity`. The closed payload always
+includes `Retraction: { id }` and `action`. The lowercase UUID and action
+identify the reservation `host:rule-retraction:<id>:<action>`.
+
+| Action | Additional payload | Intended effect |
+| --- | --- | --- |
+| `propose` | `Revision: { id }` and exact human `reason` | Keep a reviewable request for the exact shared revision |
+| `approve` | None | Human approves this immutable proposal for guarded publication |
+| `activate` | `Review: { commit, tree, noteDigest }` | Admit the independently bound review of those exact bytes before changing future issuance |
+
+The review fields are full lowercase Git object identities and the
+SHA-256 of the committed note. Payload evidence cannot grant review
+authority. Imported notes preserve claims and cannot activate the
+workspace by themselves. Authored or raw-only event input has no
+retraction authority. This foundation defines the shape and portable
+claims while live action projection and verified review remain open.
+[Shared-mind contract](../../docs/contract-decisions-mind-restore.md#s06-retraction-review-and-delivery)
+
 ## Entered Claude reset balances (RB1)
 
 `SettingsChanged` may select the closed `resetBalanceProtocol: "claude-user-reset-v1"`

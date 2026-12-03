@@ -96,6 +96,6 @@ public sealed class EventContextTests
 
     [Fact]
     public void UnknownCapabilityBitsAreRejected() =>
-        Assert.Throws<MindStoreException>(() => Context((EventCapabilities)(1 << 20))
+        Assert.Throws<MindStoreException>(() => Context((EventCapabilities)((int)EventCapabilities.All + 1))
             .ValidateScope(Event(SceneKind.SessionStarted, new { })));
 }

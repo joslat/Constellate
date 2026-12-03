@@ -202,9 +202,11 @@ an outstanding S06 acceptance step.
 review, and a retraction state that governs future issuance while keeping
 the original revision and receipts available in history. A successful
 local export establishes that the Markdown was written. The current shared
-validation uses approved and superseded revisions. Any implementation
-must enforce the new delivery rule at issuance, including explicit
-revision requests and unkeyed recall.
+codec now preserves a typed retraction claim against the exact approved
+or superseded revision. The claim does not activate a retraction. The
+owned human workflow, applicable review acceptance and checks at new
+keyed, recall and Give admissions remain open.
+[Retraction foundation](2026-12-03-shared-retraction-foundation.md)
 [Shared validation](../../src/Constellate.Store.Relate/SharedMindValidation.cs) ·
 [Recall path](../../src/Constellate.Mind.Host/HelperAdapter.cs)
 
