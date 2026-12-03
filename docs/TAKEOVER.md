@@ -11,7 +11,10 @@ binding and conditional pins for the live run after freeze.
 The Windows freeze guide contains the conditional live launch for that
 same candidate. The documented inputs passed the missing-key guard and
 no-model startup and reopen. Both judge replay commands also passed from
-a fresh Windows source extraction.
+a fresh Windows source extraction. Windows and Linux read the same exact
+proof from the Windows-created `.rl` snapshot. The additional Windows
+component runs passed 3,175 of 3,194 tests. The remaining fixtures depend
+on Windows symlink privilege.
 [Operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md)
 
 Updated 3 December 2026. **Use `C:\git\Constellate`, branch `main`.** At takeover the checkout

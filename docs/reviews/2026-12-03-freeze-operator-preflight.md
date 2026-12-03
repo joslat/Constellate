@@ -57,6 +57,30 @@ The required live H10 evidence is a new cohort with actual human composer
 approval on the frozen build after D9. The test used a placeholder only
 for startup verification and made no model call.
 
+## Additional Windows component checks
+
+The clean `fea23c1` checkout has the same production and test inputs as
+`c434a89`. A separate Windows build ran all ten suites outside the
+already-qualified packaged App suite. Nine suites passed. The component
+run executed 3,194 tests, with 3,175 passed, 19 failed and zero skipped.
+The original wrapper's `Total` field summed passing rows. The corrected
+rollup and all ten original TRX files record both counts.
+
+Recorder.Hooks passed 886 of 905 cases. Seventeen failures directly
+reported a missing Windows privilege from `CreateSymbolicLink`. Another
+fixture retained the same `0x80070522` in its startup record after it
+wrote the link target. A swapped-directory fixture retained the moved
+pending file and left the replacement link absent after its callback.
+The callback and catch path point to the same fixture prerequisite for
+that last case. Full Windows link confinement remains open.
+
+The other nine suites include 359 Store, 480 Mind Host and 585 AHP
+cases. Their raw results distinguish local AHP code coverage from the
+broader external attachment work. The Budget harness used all five files
+from the current fixture build. Four test display names differ from Linux
+in their formatting of positive and negative infinity. These component
+results and the separate 682 packaged App tests retain their own scope.
+
 ## Submission inputs
 
 The official rules still call for a public GitHub repository tagged
@@ -68,10 +92,15 @@ PST. GitHub reported the working repository private and listed zero
 topics. Public repository selection and submission are open.
 [Official rules](https://relate.devpost.com/rules) · [Organizer checklist](https://relate.devpost.com/)
 
+The latest hosted matrix is still the 29 November run. Its macOS, Windows
+and Linux jobs each failed before executing a step. The current credential
+could not read account usage. Native macOS capacity remains unverified.
+[Hosted run](https://github.com/joslat/Constellate/actions/runs/46313521736)
+
 The official Relate image used as the store identifier matches its
 documented source digest. The executable uses the original Constellate
 mark. [Reuse record](../reuse.md)
 
 Private receipts are under `.relate/freeze-operator-fea23c1-20261203`.
 Independent reviewers checked the README claims, source replay, live launch
-pins and startup observations.
+pins, startup observations and Windows component dispositions.

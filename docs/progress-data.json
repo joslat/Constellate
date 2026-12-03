@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "eaa68b4cd8db2da16840eafc50726829708deacaed96b47fec2e06d2fde7fc9a",
-  "updatedAt": "2026-12-03T22:16:36.5032983+00:00",
+  "sourceFingerprint": "b4b99aa375716494c45c35c50d0e40f84e7c16ef75269177506ce4fc022dde0f",
+  "updatedAt": "2026-12-03T22:30:16.3740452+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The C: takeover and restart recovery are complete. The earlier full checkpoint run used four real Claude Code sessions, human rule approval and Relate. One later native live session went from brief through archive and reopened with all 14 receipts. Workspace creation and the bounded Overseer rule check passed separately. The corrected c434a89 build passed all 682 packaged Windows App tests, all 3,876 Linux tests and the Linux kit qualification. The verified Windows viewer is pinned for D9. The continuous seven-step walkthrough, human usability review, frozen live run, Windows confinement and native macOS remain open.",
@@ -405,11 +405,12 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "blocked",
-          "detail": "Clean c434a89 passed 3,876 Linux cases across 11 native suites, both relocated keyless replays and all qualification, helper and artifact checks. Windows file and directory symlink probes still report the missing privilege. Full Windows confinement, native macOS and hosted incident disposition remain open.",
+          "detail": "Clean c434a89 passed 3,876 Linux cases and relocated kit verification. Windows passed 682 packaged App cases, then 3,175 of 3,194 additional component cases across ten projects. Recorder's 19 link-fixture failures remain recorded. Full Windows confinement, native macOS and hosted incident disposition remain open.",
           "phase": "release",
           "evidence": [
             "tracks/B-stable-reopen-acceptance.md",
             "tracks/H-release-candidate.md",
+            "reviews/2026-12-03-freeze-operator-preflight.md",
             "reviews/2026-12-03-corrected-freeze-candidate.md",
             "reviews/2026-12-03-current-freeze-preflight.md",
             "reviews/2026-12-03-linux-qualification-prerequisites.md",
@@ -657,9 +658,10 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "active",
-          "detail": "Owned-file06/07/08, native tools/root hooks, App recording and all four Git stages retain their acceptance. b3f2212 recognizes the exact additional Claude 2.1.334 bundled identity under existing safeguards. All 149 affected cases have passing evidence across the serial and isolated runs. One repaired native Importer closed with two verified settings receipts. Whole C9 remains open.",
+          "detail": "Owned-file06/07/08, native tools/root hooks, App recording and all four Git stages retain their acceptance. b3f2212 verifies the additional bundled Claude 2.1.334 identity and repaired Importer startup. Recorder.Hooks passed 886 of 905 fresh Windows cases, with 19 link-fixture failures. The same suite passed all 905 on native Linux. Whole C9 remains open.",
           "phase": "live",
           "evidence": [
+            "reviews/2026-12-03-freeze-operator-preflight.md",
             "reviews/2026-11-25-c9-rescheduling.md",
             "tracks/C-recorder.md",
             "reviews/2026-11-25-c9-maturity.md",
@@ -1868,6 +1870,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Ran the remaining Windows component suites",
+      "detail": "Ten suites executed 3,194 cases. Nine passed in full. Recorder.Hooks passed 886 of 905 with 19 link-creation fixture failures. The corrected rollup preserves 3,175 passing cases and the original failure. The latest hosted matrix still shows zero executed steps."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified the judge replay and freeze launch commands",
