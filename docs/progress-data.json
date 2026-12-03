@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "8a1268bda4f31758de2901a11f63bea26331d08a8d1eabc639a32fa57f90b7e5",
-  "updatedAt": "2026-12-03T19:57:04.7161260+00:00",
+  "sourceFingerprint": "d43aa2ac98678802628c7efc3cec0e64cea2e4b5718bc4a9868977ec1cfb86b1",
+  "updatedAt": "2026-12-03T20:02:55.5677696+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The C: takeover is complete. The restart recovery reconstructed three uncommitted files. The polished kit and all 140 saved events passed Windows verification again. Clean 1b7c4e7 passed all 3,813 Linux tests and the same-source Windows kit passed keyless replay, bounded reopen and native workbench checks. The owned Windows Claude route covers starting, following up, interrupting, finishing, ending, archiving and restoring. D20 kept all 12 receipts through native reopen and passed all 678 Windows App cases. D21 guidance passed 42 focused cases and native replay. Its opt-in reply, D9, the frozen live run, Windows confinement and native macOS remain open.",
@@ -1855,6 +1855,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Ran one real Claude session through archive and reopen",
+      "detail": "Clean 678e94e used real Claude Code, Bitdeer GLM-5.3 and Relate. One workspace retained all 14 receipts through start, interrupt, follow-up, Timeline, end, finish, archive and credential-free reopen. The 669-file kit passed both keyless replays, 23 notice checks, 21 artifact checks and the exact direct Relate proof. The aggregate Windows command still needs symlink privilege."
+    },
     {
       "date": "2026-12-03",
       "title": "Recovered the working tree and verified task archive",

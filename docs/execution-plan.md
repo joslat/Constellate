@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December live lifecycle and keyless candidate.** One real owned
+Claude Code session passed from brief through task archive on `678e94e`.
+It reopened keyless with the exact 14 receipts. The clean Windows kit
+passed both replays, 23 notice checks, 21 artifact checks and the direct
+Relate proof. The aggregate Windows qualification reproduced the local
+symlink privilege blocker. D9, freeze and platform acceptance stay open.
+[Live and keyless verification](reviews/2026-12-03-live-session-through-archive.md)
+
 **3 December Overseer guidance.** D21 now derives suggestions from the
 selected session and clock. The native Windows replay verified the advice
 against Relate's stale-holder query, opened the earlier packet at the

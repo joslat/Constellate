@@ -18,6 +18,12 @@ The 3 December Windows restart check verified the same 140-event export
 and all 669 kit manifest entries. The participant launch still uses
 the original pinned viewer and export. [Restart verification](../reviews/2026-12-03-task-archive-and-restart-recovery.md#restart-recovery)
 
+The later `678e94e` Windows candidate separately passed both relocated
+keyless replays and the direct Relate proof. A live owned Claude session
+also went from brief to task archive on that source. The participant
+and frozen-recording instructions below keep their existing source pins.
+[Live and keyless verification](../reviews/2026-12-03-live-session-through-archive.md)
+
 ## 1. Observe the five-task walkthrough
 
 Give the participant the [launch command and task list](ui-ux-legend.md).

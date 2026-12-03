@@ -19,6 +19,7 @@ Other useful entry points:
 - [Archive and restart recovery](reviews/2026-12-03-task-archive-and-restart-recovery.md) — task archive and restore verification, Git integrity and recovered work.
 - [Full Windows App suite after restart](reviews/2026-12-03-windows-app-source-suite.md#full-source-suite-after-restart-recovery) — all 677 tests passed on the recovered source.
 - [Claude session controls](reviews/2026-12-03-claude-session-control-qualification.md#verified-windows-desktop-flow) — native follow-up, interrupt, EOF shutdown and reopened command evidence.
+- [One real Claude session through task archive](reviews/2026-12-03-live-session-through-archive.md) — start, drive, finish, archive and reopen in one Windows workspace.
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Real joint workflow acceptance](acceptance/README.md) — the accepted Windows run, the case template and the remaining human checks.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.

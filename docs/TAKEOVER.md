@@ -246,6 +246,13 @@ and truthful observations.
 
 ## Delivery state
 
+- **One live session through archive and reopen.** Clean `678e94e` combined an owned
+  Claude Code start, interrupt, follow-up, Timeline review, clean process exit, task
+  completion and Archive in one native workspace. All 14 receipts and the linked
+  session reopened without a model call. The same source produced a 669-file keyless
+  kit with an exact direct Relate proof. This account still lacks the symlink
+  privilege needed for full Windows qualification.
+  [Live and keyless evidence](reviews/2026-12-03-live-session-through-archive.md)
 - **Claude startup receipt recovery.** `36f673f` preserves the original frame and
   leaves its timing unconfirmed when a callback fails. Both reproduced cases and all
   120 affected checks passed on the fix. CheckpointLab, Contracts and Mind Host passed.
