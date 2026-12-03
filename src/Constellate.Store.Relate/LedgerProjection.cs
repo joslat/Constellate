@@ -24,6 +24,10 @@ public sealed partial class RelateMindStore
                 if (p.TryGetProperty("resetBalanceProtocol", out _)) await RequireWorkspace(tx);
                 else await BootstrapAsync(tx, e);
                 break;
+            case SceneKind.TaskCreated:
+                await RequireWorkspace(tx);
+                await CreateTaskAsync(tx, p.GetProperty("Task"));
+                break;
             case SceneKind.SessionStarted:
                 await RequireWorkspace(tx);
                 await Absent(tx, "MATCH (s:Session {id:$id}) RETURN s", e.Session!);
@@ -132,11 +136,7 @@ public sealed partial class RelateMindStore
             await Run(tx, "CREATE (:Workspace {id:$id,name:$name})", new { id = Text(w, "id"), name = Text(w, "name") });
         }
         await RequireWorkspace(tx);
-        if (p.TryGetProperty("Task", out var t))
-        {
-            await Absent(tx, "MATCH (t:Task {id:$id}) RETURN t", Text(t, "id"));
-            await Run(tx, "MATCH (w:Workspace {id:$workspace}) CREATE (t:Task {id:$id,goal:$goal}) CREATE (w)-[:HAS_TASK]->(t)", new { workspace = options.Workspace, id = Text(t, "id"), goal = Text(t, "goal") });
-        }
+        if (p.TryGetProperty("Task", out var task)) await CreateTaskAsync(tx, task);
         if (p.TryGetProperty("Harness", out var h))
         {
             if (Text(h, "id") != HarnessKey(e.Harness)) throw Error(MindStoreError.InvalidInput, "Bootstrap harness does not match registered harness.");
@@ -152,6 +152,14 @@ public sealed partial class RelateMindStore
             await Run(tx, "MATCH (w:Workspace {id:$workspace}) CREATE (d:Decision {key:$key,scope:$scope}), (r:Revision {id:$id,text:$text,basis:$basis,state:$state,at:datetime($at)}) CREATE (w)-[:HAS_DECISION]->(d), (d)-[:HEAD]->(r)",
                 new { workspace = options.Workspace, key, scope = OptionalText(d, "scope") ?? "workspace", id = Text(r, "id"), text = Text(r, "text"), basis = Text(r, "basis"), state = OptionalText(r, "state") ?? "proposed", at = Text(r, "at") });
         }
+    }
+
+    private async Task CreateTaskAsync(IAsyncQueryRunner tx, JsonElement task)
+    {
+        var id = Text(task, "id");
+        await Absent(tx, "MATCH (t:Task {id:$id}) RETURN t", id);
+        await Run(tx, "MATCH (w:Workspace {id:$workspace}) CREATE (t:Task {id:$id,goal:$goal}) CREATE (w)-[:HAS_TASK]->(t)",
+            new { workspace = options.Workspace, id, goal = Text(task, "goal") });
     }
 
     private async Task DeliverAsync(IAsyncQueryRunner tx, SceneEvent e)

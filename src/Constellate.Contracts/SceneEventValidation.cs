@@ -19,7 +19,7 @@ public static partial class SceneEventValidation
         if (observed.Payload.ValueKind != JsonValueKind.Object) Invalid("Payload must be an object.");
         SceneEventJson.RejectDuplicateProperties(observed.Payload);
         if (observed.Harness == HarnessId.None && (observed.Session is not null ||
-            observed.Kind is not (SceneKind.TurnEnded or SceneKind.InputAnswered or SceneKind.RuleRetentionChanged)))
+            observed.Kind is not (SceneKind.TurnEnded or SceneKind.InputAnswered or SceneKind.RuleRetentionChanged or SceneKind.TaskCreated)))
             Invalid("No-harness observations are limited to sessionless human actions.");
     }
 
@@ -28,6 +28,18 @@ public static partial class SceneEventValidation
     {
         ValidateEnvelope(observed);
         var payload = observed.Payload;
+        if (observed.Kind == SceneKind.TaskCreated)
+        {
+            if (observed.Session is not null || observed.Harness != HarnessId.None || observed.At == default ||
+                observed.How != Observed.Observed || !observed.SourceId.StartsWith(TaskCreationEvent.SourcePrefix, StringComparison.Ordinal))
+                Invalid("Task creation requires an observed sessionless host action.");
+            Object(payload, ["Task"]);
+            var task = payload.GetProperty("Task");
+            Object(task, ["id", "goal"]);
+            Identifier(task, "id");
+            Text(task, "goal", ContractLimits.MaxTaskBriefLength);
+            return true;
+        }
         if (observed.Kind == SceneKind.RuleRetentionChanged || payload.TryGetProperty("ruleRetentionProtocol", out _))
         {
             if (observed.Kind != SceneKind.RuleRetentionChanged || observed.Session is not null || observed.Harness != HarnessId.None ||

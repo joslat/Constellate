@@ -26,6 +26,7 @@ public sealed class MindHost : IAsyncDisposable
     public ComposerService Composer { get; }
     public EnteredResetBalanceService ResetBalances { get; }
     public RuleRetentionService RuleRetention { get; }
+    public WorkspaceTaskService WorkspaceTasks { get; }
     public HandoffService? Handoffs { get; }
     public HostInteractionMemory? Memory { get; }
     private readonly EvidenceReadObservations evidenceReads;
@@ -35,10 +36,11 @@ public sealed class MindHost : IAsyncDisposable
     public EvidenceReadSnapshot EvidenceReads => evidenceReads.Snapshot();
 
     private MindHost(WebApplication application, Uri address, ComposerService composer, EnteredResetBalanceService resetBalances,
-        RuleRetentionService ruleRetention, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents,
+        RuleRetentionService ruleRetention, WorkspaceTaskService workspaceTasks, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents,
         WorktreeObservations worktrees, HandoffService? handoffs, HostInteractionMemory? memory)
     {
         _application = application; Address = address; Composer = composer; ResetBalances = resetBalances; RuleRetention = ruleRetention;
+        WorkspaceTasks = workspaceTasks;
         this.evidenceReads = evidenceReads; this.subagents = subagents; this.worktrees = worktrees; Handoffs = handoffs; Memory = memory;
     }
 
@@ -173,7 +175,7 @@ public sealed class MindHost : IAsyncDisposable
             memory = options.Memory is null ? null : new HostInteractionMemory(store, options.Workspace, options.Memory);
             ct.ThrowIfCancellationRequested();
             return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace, options.ComposerHarness),
-                new EnteredResetBalanceService(store, options.Workspace), new RuleRetentionService(store, options.Workspace),
+                new EnteredResetBalanceService(store, options.Workspace), new RuleRetentionService(store, options.Workspace), new WorkspaceTaskService(store, options.Workspace),
                 evidenceReads, subagents, worktrees, handoffs, memory);
         }
         catch

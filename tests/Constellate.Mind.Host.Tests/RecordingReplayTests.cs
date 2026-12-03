@@ -7,6 +7,22 @@ namespace Constellate.Mind.Host.Tests;
 public sealed class RecordingReplayTests
 {
     [Fact]
+    public async Task TaskCreationReplayDoesNotUpgradeAnAuthoredOrRawReceipt()
+    {
+        var task = Event(1, SceneKind.TaskCreated, new { Task = new { id = "task-user", goal = "Private controlled brief" } }) with
+        { SourceId = TaskCreationEvent.SourcePrefix + "one", Session = null, Harness = HarnessId.None, How = Observed.Observed };
+        var authored = new ReplayPort();
+        var fromAuthored = Assert.Single(await RecordingReplay.LoadAuthoredAsync(authored, "workspace", [task]));
+        Assert.Equal(ProjectionDisposition.RawOnly, fromAuthored.Metadata.Projection);
+        Assert.False(Assert.Single(authored.Calls).Context.Capabilities.HasFlag(EventCapabilities.TaskCreation));
+
+        var recorded = new ReplayPort();
+        var fromRaw = Assert.Single(await RecordingReplay.LoadRecordedAsync(recorded, "workspace", [Record(task, ProjectionDisposition.RawOnly)]));
+        Assert.Equal(ProjectionDisposition.RawOnly, fromRaw.Metadata.Projection);
+        Assert.False(Assert.Single(recorded.Calls).Context.Capabilities.HasFlag(EventCapabilities.TaskCreation));
+    }
+
+    [Fact]
     public async Task AppliedHandoverHistoryRestoresOnlyItsRecordedRoleWhileRawAndAuthoredStayRaw()
     {
         var request = Event(1, SceneKind.HandoffRequested, new

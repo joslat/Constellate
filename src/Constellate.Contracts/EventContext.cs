@@ -46,6 +46,9 @@ public sealed record EventContext(
     {
         if (!SceneEventValidation.ValidatePayload(observed)) return false;
         if (observed.Harness == HarnessId.None && !Capabilities.HasFlag(EventCapabilities.HostIdentity)) return false;
+        if (observed.Kind == SceneKind.TaskCreated)
+            return NormalizedHow == Observed.Observed && SourceOwner == TaskCreationEvent.Owner &&
+                Capabilities.HasFlag(EventCapabilities.TaskCreation | EventCapabilities.HostIdentity);
         if (observed.Kind == SceneKind.RuleRetentionChanged)
             return NormalizedHow == Observed.Observed && SourceOwner == RuleRetentionEvent.Owner &&
                 Capabilities.HasFlag(EventCapabilities.RuleRetention | EventCapabilities.HostIdentity);
@@ -148,7 +151,8 @@ public enum EventCapabilities
     Handovers = 1 << 15,
     ArtifactCommits = 1 << 16,
     RuleRetention = 1 << 17,
-    All = (1 << 18) - 1
+    TaskCreation = 1 << 18,
+    All = (1 << 19) - 1
 }
 
 /// <summary>Host-derived identities, never native hook JSON or model-selected authority.</summary>

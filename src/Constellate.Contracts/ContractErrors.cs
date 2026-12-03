@@ -5,6 +5,7 @@ public static class ContractLimits
     public const int FormatVersion = 1;
     public const int MaxIdentifierLength = 256;
     public const int MaxRevisionTextLength = 8_000;
+    public const int MaxTaskBriefLength = 8_000;
     public const int MaxEvidenceReferences = 64;
     public const int MaxPacketRevisions = 64;
     public const int MaxIngressBytes = 65_536;

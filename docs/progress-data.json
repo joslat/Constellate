@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "f8d4ace80d6be18aa8dcbbde627b593bd0f5deac06eabe3f48dbaa5e579bf10e",
-  "updatedAt": "2026-12-03T17:18:33.7361867+00:00",
+  "sourceFingerprint": "69328c5a60718b86d6222b4c8057627cd7ceb10d6c23aaf56ef55dccc6c5527f",
+  "updatedAt": "2026-12-03T17:24:27.5484720+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. Clean 1b7c4e7 passed all 3,813 Linux tests and both relocated replays. Its Windows kit passed the keyless routes, bounded reopen and native workbench at both sizes. The genuine saved history is ready for the D9 participant. Windows confinement, native macOS, D9 and the frozen live run remain open. Claude Code live workspace switching passed on Windows. Starting an owned session from a user brief is the next lifecycle task.",
@@ -152,7 +152,7 @@
   "next": [
     {
       "title": "Start an owned session from a brief",
-      "reason": "Launch a user-entered coding task on the supported Claude route. Carry the recorded session through Timeline, finish and archive.",
+      "reason": "The mind host now persists the exact brief and Relate task link. Connect the desktop brief entry to the owned Claude launch and verify its session and reported model.",
       "task": "D19"
     },
     {
@@ -1170,9 +1170,10 @@
           "id": "D19",
           "title": "Start an owned session from a brief",
           "status": "active",
-          "detail": "Own one Claude Code run from an arbitrary user brief with a verified harness and model route. Record the link to the task.",
+          "detail": "Task creation, exact brief and a controlled session link passed against real Relate live, reopened and in replay. The desktop brief entry, owned Claude launch and reported model remain open.",
           "phase": "workspace-lifecycle",
           "evidence": [
+            "reviews/2026-12-03-owned-brief-task-receipt.md",
             "tracks/D-workbench-and-lifecycle.md"
           ],
           "dependsOn": [
@@ -1847,6 +1848,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified durable user task receipts in Relate",
+      "detail": "D19 backend preserves the exact brief, rejects untrusted creation and retains the task and controlled session link after reopen. Windows passed 428 Contracts, 53 affected Host and 14 affected Store cases plus both keyless replays. Claude launch and desktop acceptance remain open."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified in-app workspace switching on Windows",

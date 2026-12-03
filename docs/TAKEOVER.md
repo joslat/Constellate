@@ -82,6 +82,10 @@ Claude Code live window. Each open workspace keeps its own owner, view and
 unsent draft. Windows verification at both sizes covered focus restoration,
 distinct stores, minimized-window restore and zero Claude starts. D19 is
 next for the general lifecycle. [Workspace entry and switching evidence](reviews/2026-12-03-workspace-entry.md#in-app-workspace-switching)
+D19 now preserves the exact user brief and task identity in Relate. The
+real host test verified the graph link to a controlled session across reopen
+and replay. Next is desktop brief entry and an owned Claude Code launch.
+[Owned task receipt evidence](reviews/2026-12-03-owned-brief-task-receipt.md)
 Source `012c28d` gives the shared fade a six-logical-pixel docking motion
 in the original 120 ms. Its 82 affected App cases passed. The current
 `c5f97da` relocated package also passed 29 exact App cases, both keyless

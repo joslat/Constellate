@@ -132,12 +132,12 @@ Other unresolved edits keep publication blocked and retain their disk bytes. See
 ## Event format and persistence
 
 `HarnessId.None` is an explicit unreported harness, appended after the existing enum values.
-It is valid only for recognized session-null human composer words and file-candidate approval
-payloads. Those approvals require Candidate and forbid PROPOSED_BY/SUPPORTED_BY assertions;
+It is valid for recognized sessionless human composer words, file-candidate approval,
+rule retention and workspace task creation. File-candidate approvals require Candidate and forbid PROPOSED_BY/SUPPORTED_BY assertions;
 the actual operational candidate/head/fresh-result checks remain the store's responsibility.
 None never describes bootstrap, sessions, tools, files, checks, Native or unrecognized raw events.
 It creates no Harness or Session node and grants no capability. Trusted HostIdentity is required
-in addition to the ordinary Words/Approval projection capabilities. Public source registration
+in addition to the capability for the specific action. Public source registration
 rejects None. Presentation replay can retain its applied/raw-only history without ComposerWords;
 this does not reconstruct missing lifecycle/source context or original composer authority.
 
@@ -231,6 +231,7 @@ Check and Artifact properties remain nullable where observations are absent.
 | Kind / variant | Required payload | Optional payload | Effects and source |
 |---|---|---|---|
 | SettingsChanged bootstrap | at least one recognized bootstrap object; Decision and Revision must appear together | Workspace, Task, Harness bootstrap objects; paired Decision and Revision | trusted replay only: hydrate workspace/task/harness/decision and initial HEAD |
+| TaskCreated | Task {id,goal} with the exact submitted brief | none | owned mind host and explicit applied recorded replay: Task and HAS_TASK |
 | SessionStarted | empty object | role: nonblank string or null; Task id reference; closed Native reference | trusted recorder/replay: Session at envelope At, RUN_ON, explicit WORKS_ON; absent/null role remains not reported |
 | SessionEnded | empty object | origin = owned-delete-ack | trusted recorder/replay: ended = envelope At; supplied origin identifies the observed deletion acknowledgement |
 | ToolReturned decision delivery | tool = read_decision, key, Packet id reference, Revision id reference, basis = tool returned | none | authorized delivery source/replay: Packet, INCLUDES, RECEIVED |
@@ -338,6 +339,24 @@ only explicit runProtocol=observed-subagents-v1 payloads with trusted root/group
 Historical unrecognized Run payloads and raw-only receipts stay raw-only. The derived group is
 not a reported workflow or immediate-spawner relation; response stops do not establish success.
 Unknown kinds are invalid.
+
+## User-created workspace tasks
+
+`TaskCreated` records an explicit user request in the selected workspace.
+The closed payload is `Task: { id, goal }`. `goal` preserves the submitted
+brief, with a limit of 8,000 UTF-16 code units. The envelope is observed and
+sessionless with `Harness.None` and a `host:task-created:` source. Only the
+`constellate-workspace-tasks` owner with both `TaskCreation` and `HostIdentity`
+may project it. The effect creates one `Task` and the workspace's `HAS_TASK`
+edge. Retrying the same receipt preserves the original effect. `SessionStarted`
+links the session with `WORKS_ON` after the process has actually started.
+A task creation receipt confirms the request. Session start, model evidence,
+rule approval and task outcome each require their own observations.
+The working ledger keeps the brief as private workspace data. The event does
+not export it to `.mind/` or publish it in the demo recording. An isolated
+recorded replay can recreate the task only from an explicitly applied receipt
+and an existing workspace. Authored fixtures and raw-only receipts carry no
+task-creation authority. Replaying any of these events starts no process.
 
 ## Working-store rule retention
 
