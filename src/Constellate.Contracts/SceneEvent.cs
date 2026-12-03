@@ -34,7 +34,9 @@ public enum SceneKind
     TaskCreated,
     TaskFinished,
     SessionEndRequested,
-    TaskArchiveChanged
+    TaskArchiveChanged,
+    SessionCommandRequested,
+    SessionCommandObserved
 }
 
 [JsonConverter(typeof(StrictStringEnumConverter<HarnessId>))]

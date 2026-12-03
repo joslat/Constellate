@@ -52,6 +52,10 @@ public sealed record EventContext(
         if (observed.Kind is SceneKind.TaskFinished or SceneKind.SessionEndRequested or SceneKind.TaskArchiveChanged)
             return NormalizedHow == Observed.Observed && SourceOwner == TaskCreationEvent.Owner &&
                 Capabilities.HasFlag(EventCapabilities.TaskLifecycle | EventCapabilities.HostIdentity);
+        if (observed.Kind is SceneKind.SessionCommandRequested or SceneKind.SessionCommandObserved)
+            return NormalizedHow == Observed.Observed && SourceOwner == SessionCommandEvent.Owner &&
+                Workspace == observed.Workspace && Session == observed.Session && Harness == observed.Harness &&
+                Capabilities.HasFlag(EventCapabilities.TaskLifecycle | EventCapabilities.HostIdentity);
         if (observed.Kind == SceneKind.RuleRetentionChanged)
             return NormalizedHow == Observed.Observed && SourceOwner == RuleRetentionEvent.Owner &&
                 Capabilities.HasFlag(EventCapabilities.RuleRetention | EventCapabilities.HostIdentity);

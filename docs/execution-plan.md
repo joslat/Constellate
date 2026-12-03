@@ -1,5 +1,11 @@
 # Constellate execution tracker
 
+**3 December session command contract.** D20 can represent a recorded user
+request, the native acknowledgement and the bound turn result separately.
+Both independent reviews accepted the contract and all 447 Windows Contracts
+tests passed. Relate and desktop wiring are still open.
+[Reviewed contract](reviews/2026-12-03-claude-session-control-qualification.md#reviewed-command-contract)
+
 **3 December post-restart verification.** The polished Windows kit matched
 all 669 manifest entries and the pinned viewer verified the original 140
 events. The recovered source passed all 677 Windows App tests.

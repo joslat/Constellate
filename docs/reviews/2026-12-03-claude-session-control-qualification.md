@@ -35,3 +35,15 @@ python .relate/d20-control-probe-20261203/Probe-ClaudeInterruptRecovery.py
 The private probe directories are single-use. The executable SHA-256 was `2D475C75332DFEB351A5B3596AFDEF2D9C9A221364B8C975C52BF350A3F62886`. Follow-up exited 0 and its sanitized result SHA-256 is `1B3BD893DF380C160AAA0093655B1F074D921D41EDC938B8EA0730B71A8576FF`. Interrupt followed by EOF exited 1 and its result SHA-256 is `8F941F8C5DB62AD030D6B12DEDCDBEE97CF1DB490F55CFE23A06FA97B6AB21EF`. Interrupt and recovery exited 0 and its result SHA-256 is `BD3A8ABFF7801FB3C74F64F8C887867281276B33FDEE1E058FE640C68829EA8F`.
 
 Constellate's follow-up UI, mind-host receipts, replay, duplicate suppression and close races were outside this qualification. No Overseer action or human approval ran.
+
+## Reviewed command contract
+
+The additive ledger grammar separates the exact private user request from the native echo, control reply and turn result. The follow-up owns its terminal result. An interrupt points to the original turn and never duplicates its result. The owner rechecks the active turn before dispatch and waits for the original interrupt reply before admitting a new prompt. These rules resolve the independent correctness review's finding about a delayed interrupt reaching the next turn. The independent design review accepted the bounded process and replay authority.
+
+The Windows Contracts suite passed 447 of 447, exit 0. The TRX SHA-256 is `318C0769E9F0BF347EE4D9404A13969B8E98E55119FB9E04FAB2B91076F97FA5`. The tests cover exact words, canonical command IDs, the reserved source, scoped owner authority and conflicting stage identities. The command contract test used no external model.
+
+```powershell
+dotnet test tests/Constellate.Contracts.Tests -c Release --no-restore -m:1 --logger 'trx;LogFileName=d20-contracts.trx' --results-directory .relate/d20-session-command-20261203
+```
+
+[Ledger contract](../../src/Constellate.Contracts/Ledger.md#owned-session-commands)

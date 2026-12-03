@@ -133,7 +133,9 @@ Other unresolved edits keep publication blocked and retain their disk bytes. See
 
 `HarnessId.None` is an explicit unreported harness, appended after the existing enum values.
 It is valid for recognized sessionless human composer words, file-candidate approval,
-rule retention, workspace task creation, completion, archive and restore, and explicit session end requests. File-candidate approvals require Candidate and forbid PROPOSED_BY/SUPPORTED_BY assertions;
+rule retention, workspace task creation, completion, archive and restore, explicit
+session end requests, and owned session command requests. File-candidate approvals
+require Candidate and forbid PROPOSED_BY/SUPPORTED_BY assertions;
 the actual operational candidate/head/fresh-result checks remain the store's responsibility.
 None never describes bootstrap, sessions, tools, files, checks, Native or unrecognized raw events.
 It creates no Harness or Session node and grants no capability. Trusted HostIdentity is required
@@ -235,6 +237,8 @@ Check and Artifact properties remain nullable where observations are absent.
 | TaskFinished | Task id reference, outcome, Evidence [{kind,id}] | none | owned mind host or explicit applied recorded replay: task outcome and links to its recorded evidence |
 | SessionEndRequested | Task id reference, Session id reference, reason = user-request | none | owned mind host or explicit applied recorded replay: end request time on the owned session |
 | TaskArchiveChanged | Task id reference, archived boolean, previous archive action source or null | none | owned mind host or explicit applied recorded replay: retain the task and apply its new archive state |
+| SessionCommandRequested | Task and Session id references, Command with id, action and text or target | none | owned mind host or explicit applied recorded replay: record the user's follow-up or interrupt request |
+| SessionCommandObserved | Command with id and fact, Native with session, ordinal and digest | none | owned Claude process observer or explicit applied recorded replay: retain the correlated input, control reply or turn result |
 | SessionStarted | empty object | role: nonblank string or null; Task id reference; closed Native reference | trusted recorder/replay: Session at envelope At, RUN_ON, explicit WORKS_ON; absent/null role remains not reported |
 | SessionEnded | empty object | origin = owned-delete-ack | trusted recorder/replay: ended = envelope At; supplied origin identifies the observed deletion acknowledgement |
 | ToolReturned decision delivery | tool = read_decision, key, Packet id reference, Revision id reference, basis = tool returned | none | authorized delivery source/replay: Packet, INCLUDES, RECEIVED |
@@ -399,6 +403,68 @@ repeated state. Archiving requires recorded exits for all linked sessions.
 Each action retains the original task, outcome, evidence and session history.
 The Workspace browser uses the archive state at the selected ledger clock.
 The existing task lifecycle authority also applies to this action.
+
+### Owned session commands
+
+`SessionCommandRequested` is an observed sessionless `Harness.None` action
+with `Task: { id }`, `Session: { id }` and a closed `Command` object. The
+command id is a canonical lowercase nonempty UUID, retained from the user
+action through receipt confirmation and dispatch. A `follow-up` command
+preserves the exact submitted `text`, bounded to 8,000 UTF-16 code units.
+An `interrupt` command carries `target`, the UUID of the active follow-up
+or null while the initial brief is still active. Idle processes cannot accept
+a new interrupt request. A late native reply can still be recorded for an
+action already dispatched during activity. The source is `host:session-command:<id>`.
+The session must be the original owned Claude Code session for the task.
+The host can retry reading or committing the same request receipt. The
+app waits for confirmation before writing to the original process and
+admits one write attempt per command. It cannot dispatch from history or
+reattach to an earlier process using a receipt.
+
+Claude's native interrupt carries the request UUID without its target.
+The process owner checks that the same turn is active when it starts writing
+the interrupt. If the turn has settled by then, the request remains in the
+ledger without a signal. While an interrupt write or reply is unsettled,
+the owner cannot admit the next prompt. A missing reply keeps new turns
+unavailable on that process. The explicit End Session path stays available.
+
+`SessionCommandObserved` is a separately observed Claude Code event scoped
+to that exact Constellate session. Its closed `Command: { id, fact }` refers
+to the original request. The closed `Native: { session, ordinal, digest }`
+retains the bound native session, its positive frame ordinal and the full
+lowercase SHA-256 frame digest. The source is
+`host:session-command-observed:<id>:<stage>`. Facts occupy three stages.
+
+| Stage | Facts | Required evidence |
+| --- | --- | --- |
+| `echo` | `input-echo` | The owned CLI reports a replayed user input with the follow-up's UUID and exact text. |
+| `control` | `control-accepted`, `control-rejected` | A control response with the original interrupt request UUID. |
+| `result` | `turn-succeeded`, `turn-failed` | The one result for the follow-up's bound turn. It must match the input echo's native session and follow its original frame ordinal. |
+
+The store associates observations with the same workspace, task, session
+and original request. Echo and result belong to follow-ups. Control belongs
+to interrupts. It admits one fact per stage and one command fact per native
+frame ordinal in the original process, and applies receipts idempotently.
+A rejected control response concludes the interrupt request. An accepted
+response confirms receipt of the control command.
+
+The targeted follow-up owns its result, including when the result arrives
+before the interrupt response. The interrupt can link to that result in
+history without recording a second result. The initial brief retains its
+existing native result metadata as a separate observation. An interrupt
+targeting the initial brief can show that recorded result when available.
+The target result describes how the turn finished and supplies no evidence
+that the interrupt caused it. Missing acknowledgements or results stay
+unconfirmed. A request receipt supplies no evidence that stdin was written.
+None of these facts records process exit, rule approval or a new rule delivery.
+
+Only the in-process `constellate-session-commands` owner with
+`TaskLifecycle` and `HostIdentity` can apply these payloads. The host binds
+observations through its original process scope. User text stays in the
+private working ledger. Raw output, replies and credentials are excluded
+from these payloads. Explicitly applied recorded replay can restore the
+same history without interacting with a process. Authored and raw-only
+fixtures have no command authority.
 
 ## Working-store rule retention
 

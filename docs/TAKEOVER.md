@@ -115,6 +115,8 @@ D20 transport probes on the pinned Claude route verified follow-up,
 interrupt during a turn, and a successful new turn in the same session
 after interrupt. App controls and Relate command receipts remain open.
 [Transport qualification](reviews/2026-12-03-claude-session-control-qualification.md)
+Both reviewers accepted the additive command contract and all 447 Windows
+Contracts tests passed. [Contract review](reviews/2026-12-03-claude-session-control-qualification.md#reviewed-command-contract)
 
 Source `012c28d` gives the shared fade a six-logical-pixel docking motion
 in the original 120 ms. Its 82 affected App cases passed. The current
