@@ -12,8 +12,8 @@ public sealed record ClaudeHandoffFilesSnapshot(DateTimeOffset SnapshotAt, IRead
     public string Completeness => "entered supported Write/Edit calls only; not complete filesystem history";
 }
 
-/// <summary>Original native identity + immutable independent boundaries + canonical Mind reads, never file notifications alone.</summary>
-internal sealed class ClaudeHandoffFileCapture : IAsyncDisposable
+/// <summary>Matches an original native call with independently retained file boundaries before issuing a receipt.</summary>
+internal sealed class ClaudeFileCapture : IAsyncDisposable
 {
     private sealed class Call(string session, string id, string tool, JsonElement input, long started)
     {
@@ -29,12 +29,13 @@ internal sealed class ClaudeHandoffFileCapture : IAsyncDisposable
     }
     private sealed record Proof(Call Call, ClaudeFileBoundary Pre, ClaudeFileBoundary Post,
         IReadOnlyList<ClaudeFileBoundaryRow> Rows);
-    private readonly ClaudeHandoffOptions options;
+    private readonly StandardCliBinding binding;
     private readonly ClaudeFileCapturePlan plan;
-    private readonly Func<ClaudeHandoffObservation?> reads;
-    private readonly Func<CancellationToken, Task<IReadOnlyList<RecordedEvent>>> canonical;
-    private readonly Func<string, CancellationToken, Task<Packet>> issued;
-    private readonly IReadOnlyList<RecordedEvent> before;
+    private readonly ClaudeEventSink observe;
+    private readonly Func<CancellationToken, Task>? requireContext;
+    private readonly Func<string, CancellationToken, Task<FileStream>>? acquirePublicationLock;
+    private readonly Func<string, CancellationToken, Task<byte[]>>? readSemanticsSnapshot;
+    private readonly CancellationToken proofToken;
     private readonly CancellationToken runToken;
     private readonly CliEventRecorder recorder;
     private readonly Dictionary<string, Call> calls = new(StringComparer.Ordinal);
@@ -48,14 +49,16 @@ internal sealed class ClaudeHandoffFileCapture : IAsyncDisposable
     private string? lastFailure;
     private bool disposed;
 
-    internal ClaudeHandoffFileCapture(ClaudeHandoffOptions options, ClaudeFileCapturePlan plan,
-        Func<ClaudeHandoffObservation?> reads, IReadOnlyList<RecordedEvent> before,
-        Func<CancellationToken, Task<IReadOnlyList<RecordedEvent>>> canonical,
-        Func<string, CancellationToken, Task<Packet>> issued, CancellationToken runToken)
+    internal ClaudeFileCapture(StandardCliBinding binding, ClaudeFileCapturePlan plan, ClaudeEventSink observe,
+        CancellationToken runToken, Func<CancellationToken, Task>? requireContext = null,
+        Func<string, CancellationToken, Task<FileStream>>? acquirePublicationLock = null,
+        Func<string, CancellationToken, Task<byte[]>>? readSemanticsSnapshot = null, CancellationToken proofToken = default)
     {
-        this.options = options; this.plan = plan; this.reads = reads; this.before = before;
-        this.canonical = canonical; this.issued = issued; this.runToken = runToken;
-        recorder = new(plan.Root, plan.Configuration.Run, options.Binding, SendAsync, TimeSpan.FromSeconds(10));
+        this.binding = binding; this.plan = plan; this.observe = observe; this.runToken = runToken;
+        this.requireContext = requireContext; this.acquirePublicationLock = acquirePublicationLock;
+        this.readSemanticsSnapshot = readSemanticsSnapshot;
+        this.proofToken = proofToken;
+        recorder = new(plan.Root, plan.Configuration.Run, binding, SendAsync, TimeSpan.FromSeconds(10));
     }
     internal void Start(string session, string id, string tool, JsonElement input, long ordinal)
     {
@@ -101,9 +104,7 @@ internal sealed class ClaudeHandoffFileCapture : IAsyncDisposable
             var proof = new Proof(call, pre, post, rows);
             await RequireProofAsync(proof, runToken);
             phase = "canonical-correlation";
-            var observedReads = reads() ?? throw ClaudeFileCaptureFiles.Invalid();
-            var after = await canonical(runToken);
-            await ClaudeHandoffCorrelation.RequireAsync(options, observedReads, before, after, issued, runToken);
+            if (requireContext is not null) await requireContext(runToken);
             await RequireProofAsync(proof, runToken);
             runToken.ThrowIfCancellationRequested();
             var identity = CliEventRecorder.Hash(plan.Configuration.Run + "\0" + session + "\0" + id);
@@ -119,8 +120,8 @@ internal sealed class ClaudeHandoffFileCapture : IAsyncDisposable
             var value = new { id = artifact, path = post.Path, digest = post.Digest };
             var payload = predecessor is null ? JsonSerializer.SerializeToElement(new { Artifact = value }) :
                 JsonSerializer.SerializeToElement(new { Artifact = value, SUPERSEDES = predecessor });
-            var observation = new SceneEvent(0, "cli:file:" + identity, receivedAt, options.Binding.Workspace,
-                options.Binding.Session, HarnessId.ClaudeCode, SceneKind.FileWritten, Observed.Observed, payload);
+            var observation = new SceneEvent(0, "cli:file:" + identity, receivedAt, binding.Workspace,
+                binding.Session, HarnessId.ClaudeCode, SceneKind.FileWritten, Observed.Observed, payload);
             lock (sync) { call.Intent = observation; proofs.Add(observation.SourceId, proof); }
             phase = "event-journal";
             var saved = await recorder.RecordAsync(observation, ProjectionDisposition.Applied);
@@ -134,7 +135,7 @@ internal sealed class ClaudeHandoffFileCapture : IAsyncDisposable
     {
         await plan.RequireAsync(ct);
         if (Path.Exists(Path.Combine(plan.Configuration.Directory, "capture.failed"))) throw ClaudeFileCaptureFiles.Invalid();
-        await using var gate = preHostPublication && options.FileObservations!.AcquirePublicationLock is { } acquire
+        await using var gate = preHostPublication && acquirePublicationLock is { } acquire
             ? await acquire(plan.Configuration.Directory, ct)
             : await ClaudeFileCaptureFiles.LockAsync(plan.Configuration.Directory, ct);
         // Waiting for the real capture lock does not preserve the earlier proof.
@@ -154,7 +155,7 @@ internal sealed class ClaudeHandoffFileCapture : IAsyncDisposable
     }
     private async Task<byte[]> SnapshotAsync(ClaudeFileBoundary row, CancellationToken ct)
     {
-        var bytes = options.FileObservations!.ReadSemanticsSnapshot is { } read
+        var bytes = readSemanticsSnapshot is { } read
             ? await read(SnapshotPath(row), ct)
             : await ClaudeFileCaptureFiles.ReadPrivateAsync(SnapshotPath(row), ClaudeFileCaptureFiles.MaxVersionBytes, ct);
         // Bind the exact bytes used for semantics, even if the on-disk snapshot is restored later.
@@ -198,9 +199,10 @@ internal sealed class ClaudeHandoffFileCapture : IAsyncDisposable
         var original = Task.Run(async () =>
         {
             await start.Task;
-            await RequireProofAsync(proof, CancellationToken.None, preHostPublication: true);
-            var saved = await options.FileObservations!.ObserveFile(observation, CancellationToken.None);
-            await RequireProofAsync(proof, CancellationToken.None);
+            await RequireProofAsync(proof, proofToken, preHostPublication: true);
+            proofToken.ThrowIfCancellationRequested();
+            var saved = await observe(observation, CancellationToken.None);
+            await RequireProofAsync(proof, proofToken);
             return saved;
         });
         lock (sync) sinks.Add(original);

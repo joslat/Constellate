@@ -28,7 +28,7 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
     private Task? disposal;
     private bool closed;
     private bool cleanupUncertain;
-    private ClaudeHandoffFileCapture? files;
+    private ClaudeFileCapture? files;
     private CliEventRecorder? toolRecorder;
     private ClaudeRootHookCapture? rootHooks;
     public string PrivateDirectory => launch.Directory;
@@ -98,8 +98,14 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
             if (launch.FileCapture is { } filePlan)
             {
                 await filePlan.RequireAsync(token).ConfigureAwait(false);
-                var capture = new ClaudeHandoffFileCapture(options, filePlan, () => protocol.ReadsObservation, before,
-                    ReadCanonicalAsync, (packet, readToken) => RunOwned(() => options.ReadIssuedPacket(packet, readToken)), token);
+                var selected = options.FileObservations ?? throw Invalid();
+                var capture = new ClaudeFileCapture(options.Binding, filePlan, selected.ObserveFile, token, async observationToken =>
+                {
+                    var observedReads = protocol.ReadsObservation ?? throw Invalid();
+                    var after = await ReadCanonicalAsync(observationToken);
+                    await ClaudeHandoffCorrelation.RequireAsync(options, observedReads, before, after,
+                        (packet, readToken) => RunOwned(() => options.ReadIssuedPacket(packet, readToken)), observationToken);
+                }, selected.AcquirePublicationLock, selected.ReadSemanticsSnapshot);
                 lock (sync) files = capture;
                 protocol.AttachFileCapture(capture);
             }

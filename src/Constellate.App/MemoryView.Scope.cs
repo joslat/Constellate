@@ -22,6 +22,14 @@ public sealed partial class MemoryView
     private string? selectedSession;
     private bool updatingScopeTarget;
     internal bool IsWorkspaceScope => memoryScope == MemoryScope.Workspace;
+    internal event Action? TaskTimelineOpened;
+
+    internal void ChooseRecordedTask(string id)
+    {
+        selectedTask = id;
+        scopeChoice.SelectedIndex = (int)MemoryScope.Task;
+        syncGraphSelection = true;
+    }
 
     private Control CreateMemoryScopeBar()
     {
@@ -59,6 +67,15 @@ public sealed partial class MemoryView
         }
 
         var (group, hasTargets) = ResolveScope(scene, harness);
+        if (memoryScope == MemoryScope.Task && scopeTarget.SelectedItem is ScopeTarget task && scene.TaskBriefs.TryGetValue(task.Id, out var brief))
+        {
+            content.Children.Add(Text("Task brief", 15, Night.Text));
+            content.Children.Add(new SelectableTextBlock { Name = "ScopedTaskBrief", Text = brief,
+                Foreground = Night.Text, TextWrapping = Avalonia.Media.TextWrapping.Wrap });
+            var timeline = new Button { Name = "TaskMemoryOpenTimeline", Content = "Show in Timeline" };
+            timeline.Click += (_, _) => OpenTaskTimeline(task.Id);
+            content.Children.Add(timeline);
+        }
         if (group.Length == 0)
         {
             var kind = memoryScope == MemoryScope.Task ? "task" : "session";
@@ -122,7 +139,7 @@ public sealed partial class MemoryView
         var selectedId = taskScope ? selectedTask : selectedSession;
         if (selectedId is null)
         {
-            selectedId = taskScope ? scene.Task : controller.LedgerSelection;
+            selectedId = taskScope ? TaskOfSelection(scene) ?? scene.Task : controller.LedgerSelection;
             if (!targets.Any(target => target.Id == selectedId)) selectedId = targets.Length == 1 ? targets[0].Id : null;
             if (taskScope) selectedTask = selectedId;
             else selectedSession = selectedId;
@@ -133,9 +150,21 @@ public sealed partial class MemoryView
     }
 
     private ScopeTarget[] TaskTargets(ReplayScene scene, IReadOnlyList<SessionNode> sessions) =>
-        sessions.Select(session => session.Task).Append(scene.Task).OfType<string>().Distinct(StringComparer.Ordinal)
-            .Select(id => new ScopeTarget(id, controller.Document.RecordingContext?.Tasks.FirstOrDefault(task => task.Id == id)?.Goal ??
-                (id == scene.Task ? scene.Goal : null) ?? id)).ToArray();
+        sessions.Select(session => session.Task).Append(scene.Task).OfType<string>().Concat(scene.TaskBriefs.Keys).Distinct(StringComparer.Ordinal)
+            .Select(id => new ScopeTarget(id, scene.TaskBriefs.TryGetValue(id, out var brief) ? ReplayLabels.TaskBrief(brief) :
+                controller.Document.RecordingContext?.Tasks.FirstOrDefault(task => task.Id == id)?.Goal ?? (id == scene.Task ? scene.Goal : null) ?? id)).ToArray();
+
+    private string? TaskOfSelection(ReplayScene scene) => controller.LedgerSelection is { } selected
+        ? scene.TaskBriefs.ContainsKey(selected) ? selected : scene.Sessions.GetValueOrDefault(selected)?.Task
+        : null;
+
+    private void OpenTaskTimeline(string id)
+    {
+        if (!controller.Scene.TaskBriefs.ContainsKey(id)) return;
+        controller.Select(id, InspectorTab.Inspector);
+        controller.SetView(ReplayView.Timeline);
+        TaskTimelineOpened?.Invoke();
+    }
 
     private static ScopeTarget[] SessionTargets(ReplayScene scene, IReadOnlyList<SessionNode> sessions) => sessions.Select(session => new ScopeTarget(session.Id,
         ReplayLabels.Session(scene, session.Id) + " · " + HarnessPresentation.Name(session.Harness) + " · " + ReplayTime.Format(session.Started, seconds: true))).ToArray();

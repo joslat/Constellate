@@ -41,6 +41,7 @@ internal sealed class MemoryGraph
             if (update.Payload.TryGetProperty("Task", out var task) && JsonText(task, "id") is { } id && JsonText(task, "goal") is { } goal)
                 declaredTasks[id] = goal;
         if (scene.Task is { } last && scene.Goal is { } lastGoal) declaredTasks[last] = lastGoal;
+        foreach (var (task, brief) in scene.TaskBriefs) declaredTasks[task] = brief;
         var manifestTasks = new HashSet<string>(StringComparer.Ordinal);
         if (document.RecordingContext is { } recording)
         {
@@ -74,8 +75,11 @@ internal sealed class MemoryGraph
         foreach (var task in tasks)
         {
             var goal = declaredTasks.GetValueOrDefault(task);
-            Node(MemoryGraphKind.Task, task, goal ?? task, null, ("Goal", goal),
-                ("Goal source", manifestTasks.Contains(task) ? "Recording manifest · workspace bootstrap" : null));
+            if (scene.TaskBriefs.TryGetValue(task, out var brief))
+                Node(MemoryGraphKind.Task, task, ReplayLabels.TaskBrief(brief), brief, ("Goal source", "Recorded task request"));
+            else
+                Node(MemoryGraphKind.Task, task, goal ?? task, null, ("Goal", goal),
+                    ("Goal source", manifestTasks.Contains(task) ? "Recording manifest · workspace bootstrap" : null));
             if (goal is not null) Edge("HAS_TASK", MemoryGraphKind.Workspace, scene.Workspace, MemoryGraphKind.Task, task);
         }
         foreach (var session in sessions.Values)
@@ -120,10 +124,14 @@ internal sealed class MemoryGraph
         }
         foreach (var check in scene.Checks.Values.Where(check => files.ContainsKey(check.Artifact)))
         {
-            Node(MemoryGraphKind.Check, check.Id, ReplayLabels.Result(check), null, ("Result", check.Passed ? "Passed" : "Failed"),
-                ("Recovered rows", check.Rows?.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-                ("Missing rows", check.Missing is { } rows ? rows.Count == 0 ? "None" : string.Join(", ", rows) : null),
-                ("Recorded", Time(check.At)));
+            if (check.IsFileDigest)
+                Node(MemoryGraphKind.Check, check.Id, ReplayLabels.Result(check), null,
+                    ("Observed digest", check.ObservedDigest), ("Recorded version digest", files[check.Artifact].Digest), ("Measured", Time(check.At)));
+            else
+                Node(MemoryGraphKind.Check, check.Id, ReplayLabels.Result(check), null, ("Result", check.Passed ? "Passed" : "Failed"),
+                    ("Recovered rows", check.Rows?.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                    ("Missing rows", check.Missing is { } rows ? rows.Count == 0 ? "None" : string.Join(", ", rows) : null),
+                    ("Recorded", Time(check.At)));
             Edge("CHECKED_AGAINST", MemoryGraphKind.Check, check.Id, MemoryGraphKind.Artifact, check.Artifact);
         }
         foreach (var rule in rules)

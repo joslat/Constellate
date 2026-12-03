@@ -60,7 +60,7 @@ internal static class ClaudeFileCaptureFiles
         if (stream.ReadByte() != -1) throw Invalid();
         return bytes;
     }
-    internal static async Task<byte[]> ReadWorkingAsync(string path, CancellationToken ct)
+    internal static async Task<byte[]> ReadWorkingAsync(string path, CancellationToken ct, bool requireUtf8 = true)
     {
         StandardCliLaunch.RealPath(path);
         var before = new FileInfo(path);
@@ -70,7 +70,7 @@ internal static class ClaudeFileCaptureFiles
         var bytes = new byte[checked((int)file.Length)];
         await file.ReadExactlyAsync(bytes, ct);
         if (file.ReadByte() != -1) throw Invalid();
-        _ = Utf8.GetString(bytes);
+        if (requireUtf8) _ = Utf8.GetString(bytes);
         StandardCliLaunch.RealPath(path);
         var after = new FileInfo(path);
         if (!after.Exists || before.Length != after.Length || before.LastWriteTimeUtc != after.LastWriteTimeUtc ||

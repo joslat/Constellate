@@ -56,8 +56,8 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
     private bool ended;
     private bool successful;
     private ClaudeHandoffObservation? context;
-    private ClaudeHandoffFileCapture? fileCapture;
-    internal void AttachFileCapture(ClaudeHandoffFileCapture value)
+    private ClaudeFileCapture? fileCapture;
+    internal void AttachFileCapture(ClaudeFileCapture value)
     { if (options.FileObservations is null || fileCapture is not null) throw Invalid(); fileCapture = value; }
     internal ClaudeHandoffObservation? ReadsObservation => context is not null && context.RequiredKeys.All(key => reads.Any(read => read.Key == key))
         ? context with { Reads = Array.AsReadOnly(reads.ToArray()) } : null;

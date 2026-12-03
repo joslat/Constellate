@@ -26,7 +26,14 @@ public sealed record RevisionRecipient(string Session, string Packet, string Rev
 /// <summary>Absent supplemental observations remain null, rather than fabricated zero/false values.</summary>
 public sealed record Check(
     string Id, bool? Passed = null, int? FaultRow = null, string? Boundary = null,
-    long? RowCount = null, IReadOnlyList<int>? Missing = null, DateTimeOffset? At = null);
+    long? RowCount = null, IReadOnlyList<int>? Missing = null, DateTimeOffset? At = null)
+{
+    public const string FileDigestKind = "file-digest";
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Kind { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ObservedDigest { get; init; }
+}
 
 public sealed record Artifact(string Id, string? Path = null, string? Digest = null, string? Commit = null);
 public sealed record Evidence(Check Check, Artifact Artifact);

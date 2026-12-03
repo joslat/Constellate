@@ -75,6 +75,20 @@ public sealed class CheckRecorder(HttpClient client)
         string workspace, HarnessId harness, CancellationToken ct = default) =>
         SubmitVerifiedAsync(measurement.Artifact, registeredArtifact, CreateBehaviorCheckEvent(measurement, workspace, harness), ct);
 
+    public Task<RecordedEvent> SubmitFileDigestAsync(string id, Artifact version, string observedDigest, DateTimeOffset at,
+        string workspace, HarnessId harness, CancellationToken ct)
+    {
+        if (!SceneEventValidation.IsFullSha256Digest(version.Digest)) throw new InvalidDataException("The file version has no verified digest.");
+        var payload = JsonSerializer.SerializeToElement(new
+        {
+            Check = new { id, passed = version.Digest == observedDigest, at, kind = Check.FileDigestKind, observedDigest },
+            Artifact = new { id = version.Id }
+        });
+        var check = new SceneEvent(0, $"check:{id}", at, workspace, null, harness, SceneKind.CheckRecorded, Observed.Observed, payload);
+        SceneEventValidation.ValidatePayload(check);
+        return SendCheckAsync(check, ct);
+    }
+
     private async Task<RecordedEvent> SubmitVerifiedAsync(SourceArtifact artifact, Artifact registeredArtifact,
         SceneEvent check, CancellationToken ct)
     {
@@ -85,6 +99,11 @@ public sealed class CheckRecorder(HttpClient client)
             var digest = "sha256:" + Convert.ToHexStringLower(await SHA256.HashDataAsync(source, ct));
             if (digest != artifact.Digest) throw new InvalidDataException("Measured source changed before check submission.");
         }
+        return await SendCheckAsync(check, ct);
+    }
+
+    private async Task<RecordedEvent> SendCheckAsync(SceneEvent check, CancellationToken ct)
+    {
         using var checkResponse = await client.PostAsJsonAsync("checks", check.Payload, SceneEventJson.Options, ct);
         return await ReadReceiptAsync(checkResponse, check, ct);
     }

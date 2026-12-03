@@ -48,7 +48,7 @@ ordinary live bootstrap remain unchanged.
 | Session | id | role, started, ended |
 | Packet | id | none |
 | Artifact | id | path, digest; optional observed commit for live versions |
-| Check | id | passed, faultRow, boundary, rowCount, missing, at |
+| Check | id | passed, faultRow, boundary, rowCount, missing, at, kind, observedDigest |
 | Interaction | id | author, text, at |
 
 Schema v1 constrains these identities. Decision.key is unique in its served store, not globally
@@ -242,6 +242,15 @@ Check and Artifact properties remain nullable where observations are absent.
 | InputAnswered approval | Decision key reference, full user-stated approved Revision, Interaction | Candidate id reference; SUPERSEDES old Revision id, PROPOSED_BY Session id, SUPPORTED_BY Check id or bounded Check-id array | internal composer/replay: exact words and approved HEAD transition atomically |
 | InputAnswered composer delivery | Packet id reference, Revision id reference, basis = sent by you | none | internal composer/replay: separate packet delivery, no second approval |
 | TurnEnded words-only | Interaction | none | trusted composer/recorder: record words, never HEAD/approval/delivery |
+
+An owned workspace can explicitly record a file digest check against one
+recorded `Artifact` version. Its closed `Check` object contains `id`, `passed`,
+`at`, `kind: "file-digest"` and `observedDigest`. The authorized check runner
+measures a real file, and the transaction verifies that `passed` agrees with
+comparing the measured lowercase `sha256:` digest to the artifact digest.
+An unavailable read has no measured result. A digest match establishes byte
+identity at the check time. Recovery counts and behavioral checks have their
+own evidence. Existing checks keep their original shape.
 
 ### Native observations
 

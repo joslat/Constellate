@@ -16,26 +16,39 @@ internal sealed class ClaudeFileCapturePlan
     { Root = root; this.dotnet = dotnet; Configuration = configuration; }
 
     internal static Task<ClaudeFileCapturePlan> PrepareAsync(StandardCliLaunch launch, ClaudeHandoffOptions options, CancellationToken ct) =>
-        PrepareCoreAsync(launch, options, options.FileObservations?.HooksAssembly ?? throw ClaudeFileCaptureFiles.Invalid(), ct);
+        PrepareHandoffAsync(launch, options, options.FileObservations?.HooksAssembly ?? throw ClaudeFileCaptureFiles.Invalid(), ct);
+
+    internal static Task<ClaudeFileCapturePlan> PrepareAsync(StandardCliLaunch launch, ClaudeBriefOptions options, CancellationToken ct) =>
+        PrepareCoreAsync(launch, options.Checkout, options.FileCaptureAssembly ?? throw ClaudeFileCaptureFiles.Invalid(), ct);
 
     // Diagnostic preparation stages the exact helper without constructing a FileWritten callback/producer.
     internal static Task<ClaudeFileCapturePlan> PrepareDiagnosticAsync(StandardCliLaunch launch, ClaudeHandoffOptions options,
         string hooksAssembly, CancellationToken ct)
     {
         if (options.FileObservations is not null) throw ClaudeFileCaptureFiles.Invalid();
-        return PrepareCoreAsync(launch, options, hooksAssembly, ct);
+        return PrepareHandoffAsync(launch, options, hooksAssembly, ct);
     }
-    private static async Task<ClaudeFileCapturePlan> PrepareCoreAsync(StandardCliLaunch launch, ClaudeHandoffOptions options,
+
+    private static Task<ClaudeFileCapturePlan> PrepareHandoffAsync(StandardCliLaunch launch, ClaudeHandoffOptions options,
         string hooksAssembly, CancellationToken ct)
     {
         if (!options.AllowFileTools) throw ClaudeFileCaptureFiles.Invalid();
-        foreach (var path in new[] { options.Launch.PrivateParent, hooksAssembly, options.Launch.Dotnet })
+        ClaudeFileCaptureFiles.Separate(options.Checkout, hooksAssembly);
+        return PrepareCoreAsync(launch, options.Checkout, hooksAssembly, ct);
+    }
+
+    private static async Task<ClaudeFileCapturePlan> PrepareCoreAsync(StandardCliLaunch launch, string checkout,
+        string hooksAssembly, CancellationToken ct)
+    {
+        if (!Path.IsPathFullyQualified(hooksAssembly) || hooksAssembly.Any(char.IsControl)) throw ClaudeFileCaptureFiles.Invalid();
+        StandardCliLaunch.RealPath(hooksAssembly);
+        foreach (var path in new[] { launch.Options.PrivateParent, launch.Options.Dotnet })
         {
             if (!Path.IsPathFullyQualified(path) || path.Any(char.IsControl)) throw ClaudeFileCaptureFiles.Invalid();
-            StandardCliLaunch.RealPath(path); ClaudeFileCaptureFiles.Separate(options.Checkout, path);
+            StandardCliLaunch.RealPath(path); ClaudeFileCaptureFiles.Separate(checkout, path);
         }
-        StandardCliLaunch.RealPath(Path.Combine(options.Checkout, ".git"));
-        if (!Path.Exists(Path.Combine(options.Checkout, ".git"))) throw ClaudeFileCaptureFiles.Invalid();
+        StandardCliLaunch.RealPath(Path.Combine(checkout, ".git"));
+        if (!Path.Exists(Path.Combine(checkout, ".git"))) throw ClaudeFileCaptureFiles.Invalid();
         var directory = Path.Combine(launch.Directory, "file-capture");
         ClaudeSubagentHookFiles.CreateDirectory(directory);
         var helper = Path.Combine(directory, "helper"); ClaudeSubagentHookFiles.CreateDirectory(helper);
@@ -55,8 +68,8 @@ internal sealed class ClaudeFileCapturePlan
             await ClaudeSubagentHookFiles.WriteNewAsync(target, bytes, ct);
             digests.Add(name, ClaudeFileCaptureFiles.Digest(bytes));
         }
-        var config = new ClaudeFileHookConfiguration(1, Path.GetFileName(launch.Directory), options.Checkout, directory, helper, digests);
-        var plan = new ClaudeFileCapturePlan(launch.Directory, options.Launch.Dotnet, config);
+        var config = new ClaudeFileHookConfiguration(1, Path.GetFileName(launch.Directory), checkout, directory, helper, digests);
+        var plan = new ClaudeFileCapturePlan(launch.Directory, launch.Options.Dotnet, config);
         await ClaudeSubagentHookFiles.WriteNewAsync(plan.ConfigurationPath, JsonSerializer.SerializeToUtf8Bytes(config, ClaudeFileCaptureFiles.Json), ct);
         return plan;
     }

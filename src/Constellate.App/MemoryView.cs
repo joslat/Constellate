@@ -158,7 +158,7 @@ public sealed partial class MemoryView : Grid
             var words = Text(decision.Head?.Text ?? "Head wording not reported", 13, Night.Text);
             Grid.SetColumn(words, 1); row.Children.Add(words);
             var check = decision.Checks.Count == 0 ? filter is null ? "check not reported" : "no checks shown"
-                : string.Join(", ", decision.Checks.Select(item => item.Passed ? "passed" : "failed").Distinct());
+                : string.Join(", ", decision.Checks.Select(item => item.IsFileDigest ? ReplayLabels.Result(item) : item.Passed ? "passed" : "failed").Distinct());
             var values = new[] { MemoryProjection.Basis(decision.Head, controller.Document.RecordingContext is not null), decision.Recipients + " sessions", check,
                 decision.Head?.At is { } at ? ReplayTime.Short(at) : "not reported" };
             for (var column = 0; column < values.Length; column++)
@@ -255,7 +255,8 @@ public sealed partial class MemoryView : Grid
         {
             stack.Children.Add(Link("File · " + ReplayLabels.Item(scene, file.Id), file.Id, "○ " + file.Id));
             foreach (var check in links.Checks.Where(item => item.Artifact == file.Id))
-                stack.Children.Add(Link(ReplayLabels.Result(check), check.Id, (check.Passed ? "✓ " : "× ") + check.Id + (check.Rows is null ? " · rows not reported" : $" · {check.Rows} rows")));
+                stack.Children.Add(Link(ReplayLabels.Result(check), check.Id, (check.Passed ? "✓ " : "× ") + check.Id +
+                    (check.IsFileDigest ? " · " + ReplayLabels.Result(check) : check.Rows is null ? " · rows not reported" : $" · {check.Rows} rows")));
         }
         if (links.Artifacts.Count == 0)
             stack.Children.Add(Text(controller.HarnessFilter is null ? "File association not reported" : "No associated files shown for this harness", 11, Night.Muted));

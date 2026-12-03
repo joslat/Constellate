@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Security.Cryptography;
 using Constellate.Contracts;
 using Constellate.Mind.Host;
 using Xunit;
@@ -8,6 +9,21 @@ namespace Constellate.Recorder.Hooks.Tests;
 
 public sealed class ClaudeBriefRunTests
 {
+    [Fact]
+    public async Task TheFileDigestMeasurementIncludesNonUtf8BytesWithoutAcceptingParentPaths()
+    {
+        var root = Directory.CreateTempSubdirectory("constellate-digest-");
+        try
+        {
+            byte[] actual = [0xff, 0x00, 0xfe, 0x82];
+            await File.WriteAllBytesAsync(Path.Combine(root.FullName, "changed.txt"), actual);
+            var digest = await ClaudeBriefRun.MeasureFileDigestAsync(root.FullName, "changed.txt", default);
+            Assert.Equal("sha256:" + Convert.ToHexStringLower(SHA256.HashData(actual)), digest);
+            await Assert.ThrowsAsync<InvalidDataException>(() => ClaudeBriefRun.MeasureFileDigestAsync(root.FullName, "../elsewhere", default));
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
     [Fact]
     public async Task ExactBriefReachesTheOriginalChildWithoutPublishingEndWhenItsBridgeIsUnconfirmed()
     {

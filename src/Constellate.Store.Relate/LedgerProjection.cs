@@ -86,7 +86,19 @@ public sealed partial class RelateMindStore
                 await RequireWorkspace(tx);
                 var check = p.GetProperty("Check");
                 var target = Text(p.GetProperty("Artifact"), "id");
-                await Require(tx, "MATCH (a:Artifact {id:$id}) RETURN a", target);
+                var kind = OptionalText(check, "kind");
+                var observedDigest = OptionalText(check, "observedDigest");
+                if (kind == Check.FileDigestKind)
+                {
+                    var artifactRows = await Rows(tx, "MATCH (a:Artifact {id:$id}) RETURN a.digest AS digest", new { id = target });
+                    if (artifactRows.Count == 0) throw Error(MindStoreError.NotFound, "Artifact version does not exist.");
+                    var expectedDigest = artifactRows.Single()["digest"].As<string?>();
+                    if (!SceneEventValidation.IsFullSha256Digest(expectedDigest))
+                        throw Error(MindStoreError.InvalidInput, "A file digest check requires an exact recorded artifact digest.");
+                    if (check.GetProperty("passed").GetBoolean() != (expectedDigest == observedDigest))
+                        throw Error(MindStoreError.Conflict, "File check result does not match the recorded and measured digests.");
+                }
+                else await Require(tx, "MATCH (a:Artifact {id:$id}) RETURN a", target);
                 var existingCheck = await Rows(tx, "MATCH (c:Check {id:$id}) OPTIONAL MATCH (c)-[:CHECKED_AGAINST]->(a:Artifact) RETURN c,a.id AS artifact", new { id = Text(check, "id") });
                 if (existingCheck.Count > 0)
                 {
@@ -94,10 +106,10 @@ public sealed partial class RelateMindStore
                         throw Error(MindStoreError.Conflict, "Check identity already contains different measured evidence.");
                     return false; // A distinct source observation gets its own raw receipt, without duplicate graph effects.
                 }
-                await Run(tx, "MATCH (a:Artifact {id:$artifact}) CREATE (c:Check {id:$id,passed:$passed,at:datetime($at)}) SET c.faultRow=$faultRow,c.boundary=$boundary,c.rowCount=$rowCount,c.missing=$missing CREATE (c)-[:CHECKED_AGAINST]->(a)",
+                await Run(tx, "MATCH (a:Artifact {id:$artifact}) CREATE (c:Check {id:$id,passed:$passed,at:datetime($at)}) SET c.faultRow=$faultRow,c.boundary=$boundary,c.rowCount=$rowCount,c.missing=$missing,c.kind=$kind,c.observedDigest=$observedDigest CREATE (c)-[:CHECKED_AGAINST]->(a)",
                     new { artifact = target, id = Text(check, "id"), passed = check.GetProperty("passed").GetBoolean(), common.at,
                         faultRow = check.TryGetProperty("faultRow", out var fault) ? (long?)fault.GetInt32() : null,
-                        boundary = OptionalText(check, "boundary"), rowCount = check.TryGetProperty("rowCount", out var count) ? (long?)count.GetInt64() : null,
+                        boundary = OptionalText(check, "boundary"), rowCount = check.TryGetProperty("rowCount", out var count) ? (long?)count.GetInt64() : null, kind, observedDigest,
                         missing = check.TryGetProperty("missing", out var missing) ? missing.EnumerateArray().Select(item => item.GetInt64()).ToArray() : null });
                 break;
             case SceneKind.InputNeeded:

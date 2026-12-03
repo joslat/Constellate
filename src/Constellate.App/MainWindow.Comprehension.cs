@@ -114,7 +114,7 @@ public sealed partial class MainWindow
         var scene = _controller.Scene;
         var ledgerItem = _controller.SelectionKind == ReplaySelectionKind.LedgerItem;
         _selectionLead.IsVisible = _controller.View != ReplayView.Presence && (_showComparison ||
-            _controller.Selection is { } id && (ledgerItem && (scene.Checks.ContainsKey(id) || scene.Rules.ContainsKey(id)) ||
+            _controller.Selection is { } id && (ledgerItem && (scene.Checks.GetValueOrDefault(id) is { IsFileDigest: false } || scene.Rules.ContainsKey(id)) ||
                 _controller.SelectionKind == ReplaySelectionKind.RecordedTurn && (_controller.SelectedRecordedTurn is not null || scene.Words.ContainsKey(id))));
         if (!_selectionLead.IsVisible) return;
         var key = (scene, _controller.Selection, _controller.SelectionKind, _showComparison);

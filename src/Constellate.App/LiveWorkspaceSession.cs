@@ -364,6 +364,9 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             try { await latestBrief.ConfigureAwait(false); }
             catch (OperationCanceledException) { }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        if (fileDigestCheck is not null)
+            try { await fileDigestCheck.ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException) { /* The original measurement or its receipt failed. */ }
         await Close(handoverRecipient).ConfigureAwait(false);
         // C drains files/native observations and retains its original ACK tasks while all receipts remain usable.
         await Close(codingOwner).ConfigureAwait(false);

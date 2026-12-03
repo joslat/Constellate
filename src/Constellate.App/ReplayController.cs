@@ -157,10 +157,15 @@ public sealed class ReplayController
                 Document.At(item.Seq).PendingProposals.Any(rule => rule.Id == candidate.GetProperty("id").GetString())),
             StoryMoment.Impact => projected.LastOrDefault(item => item.Kind == Constellate.Contracts.SceneKind.InputAnswered &&
                 (item.Payload.TryGetProperty("Decision", out _) || item.Payload.TryGetProperty("Packet", out _))),
-            _ => projected.LastOrDefault(item => item.Kind == Constellate.Contracts.SceneKind.CheckRecorded && item.Payload.GetProperty("Check").GetProperty("passed").GetBoolean())
+            _ => projected.LastOrDefault(item =>
+            {
+                if (item.Kind != SceneKind.CheckRecorded) return false;
+                var check = item.Payload.GetProperty("Check");
+                return !check.TryGetProperty("kind", out _) && check.GetProperty("passed").GetBoolean();
+            })
         };
         Scene = Document.At(target?.Seq ?? 0);
-        Selection = moment == StoryMoment.Passing ? Scene.Checks.Values.LastOrDefault(check => check.Passed)?.Id
+        Selection = moment == StoryMoment.Passing ? Scene.Checks.Values.LastOrDefault(check => !check.IsFileDigest && check.Passed)?.Id
             : Scene.Rules.Values.LastOrDefault(rule => rule.Key == "import.checkpoint")?.Id;
         SelectionKind = ReplaySelectionKind.LedgerItem;
         Tab = moment == StoryMoment.Waiting ? InspectorTab.Conversation : InspectorTab.Inspector;

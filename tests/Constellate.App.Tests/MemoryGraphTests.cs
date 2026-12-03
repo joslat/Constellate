@@ -8,12 +8,97 @@ using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Constellate.Contracts;
+using System.Text.Json;
 using Xunit;
 
 namespace Constellate.App.Tests;
 
 public sealed class MemoryGraphTests
 {
+    [AvaloniaFact]
+    public void OwnedTaskKeepsItsClockAndEvidenceAcrossTimelineAndMemory()
+    {
+        const string task = "task:controlled";
+        const string brief = "  Write the résumé.\r\nKeep the exact lines.  ";
+        const string session = "session:controlled";
+        var start = DateTimeOffset.UnixEpoch.AddDays(1);
+        var digest = "sha256:" + new string('a', 64);
+        var document = ReplayDocument.FromRecordedEvents([
+            Row(1, SceneKind.SettingsChanged, null, new { Decision = new { key = "test-rule" },
+                Revision = new { id = "test-revision", text = "Use consistent line endings.", basis = "agent-inferred", at = start.AddSeconds(1) } }),
+            Row(2, SceneKind.TaskCreated, null, new { Task = new { id = task, goal = brief } }, HarnessId.None),
+            Row(3, SceneKind.SessionStarted, session, new { role = "Coding", Task = new { id = task } }),
+            Row(4, SceneKind.ToolReturned, session, new { tool = "read_decision", key = "test-rule", Packet = new { id = "test-packet" },
+                Revision = new { id = "test-revision" }, basis = "tool returned" }),
+            Row(5, SceneKind.FileWritten, session, new { Artifact = new { id = "test-file", path = "proof.txt", digest } }),
+            Row(6, SceneKind.CheckRecorded, null, new { Check = new { id = "test-check", passed = true, at = start.AddSeconds(6),
+                kind = Check.FileDigestKind, observedDigest = digest },
+                Artifact = new { id = "test-file" } })
+        ]);
+        var taskKey = new MemoryGraphKey(MemoryGraphKind.Task, task);
+        Assert.Empty(MemoryGraph.At(document.At(1), document, MemoryScope.Task, task, null).Nodes);
+        var requested = MemoryGraph.At(document.At(2), document, MemoryScope.Workspace, null, null);
+        Assert.Equal(brief, requested.Nodes[taskKey].Words);
+        Assert.Contains(requested.Edges, edge => edge.Type == "HAS_TASK" && edge.To == taskKey);
+        Assert.DoesNotContain(requested.Edges, edge => edge.Type == "WORKS_ON");
+
+        var scene = document.At(6);
+        var graph = MemoryGraph.At(scene, document, MemoryScope.Task, task, HarnessId.ClaudeCode);
+        Assert.Contains(graph.Edges, edge => edge.Type == "WORKS_ON" && edge.From.Id == session && edge.To == taskKey);
+        Assert.Contains(graph.Edges, edge => edge.Type == "RECEIVED" && edge.To.Id == "test-packet");
+        Assert.Contains(graph.Edges, edge => edge.Type == "PRODUCED" && edge.To.Id == "test-file");
+        Assert.Contains(graph.Edges, edge => edge.Type == "CHECKED_AGAINST" && edge.From.Id == "test-check" && edge.To.Id == "test-file");
+        Assert.Equal(taskKey, Assert.Single(MemoryGraph.At(scene, document, MemoryScope.Task, task, HarnessId.Codex).Nodes.Keys));
+        Assert.DoesNotContain("recovery check passes", ReplayNarrative.For(scene).Summary, StringComparison.OrdinalIgnoreCase);
+        var projection = TimelineProjection.Create(document, scene);
+        var marker = Assert.Single(projection.Marks, mark => mark.Kind == TimelineMarkKind.Task);
+        Assert.Equal((task, start.AddSeconds(2)), (marker.Id, marker.At!.Value));
+        Assert.Equal(5, projection.AxisTickSeconds);
+        Assert.Equal("File digest matches", Assert.Single(projection.Marks, mark => mark.Kind == TimelineMarkKind.Check).Label);
+
+        var controller = new ReplayController(document);
+        controller.SetView(ReplayView.Timeline);
+        controller.Seek(6);
+        controller.Select(session, InspectorTab.Inspector);
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            Settle();
+            Click(Find<Button>(window, "OpenTaskInMemory"));
+            Assert.Equal(ReplayView.Memory, controller.View);
+            Assert.Equal(task, controller.Selection);
+            Assert.Equal(6, controller.Scene.Seq);
+            Assert.True(Find<Button>(window, "MemoryViewButton").IsFocused);
+            var memory = Find<MemoryView>(window, "LedgerMemoryView");
+            Click(Find<Button>(memory, "MemoryLayoutMixed"));
+            Settle();
+            Assert.Contains(memory.GetLogicalDescendants().OfType<SelectableTextBlock>(), row => row.Text == brief && row.IsEffectivelyVisible);
+            var timeline = Assert.Single(memory.GetLogicalDescendants().OfType<Button>(), row => row.Name == "TaskMemoryOpenTimeline" && row.IsEffectivelyVisible);
+            Assert.True(timeline.Focus(NavigationMethod.Tab));
+            window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            Assert.Equal(ReplayView.Timeline, controller.View);
+            Assert.Equal(task, controller.Selection);
+            Assert.Equal(6, controller.Scene.Seq);
+            Assert.True(Find<Button>(window, "TimelineViewButton").IsFocused);
+            Assert.Equal(brief, Find<TextBlock>(window, "RecordedTaskBrief").Text);
+            controller.Seek(1);
+            Assert.DoesNotContain(window.GetLogicalDescendants(), node => node is TextBlock { Name: "RecordedTaskBrief" });
+            controller.ShowMoment(StoryMoment.Passing);
+            Assert.Null(controller.Selection);
+        }
+        finally { window.Close(); }
+
+        RecordedEvent Row(long sequence, SceneKind kind, string? caller, object payload, HarnessId harness = HarnessId.ClaudeCode)
+        {
+            var sourceId = (kind == SceneKind.TaskCreated ? TaskCreationEvent.SourcePrefix : "controlled:") + sequence;
+            var item = new SceneEvent(sequence, sourceId, start.AddSeconds(sequence), "workspace", caller, harness,
+                kind, Observed.Observed, JsonSerializer.SerializeToElement(payload));
+            return new(item, new("receipt:" + sequence, item.Workspace, sourceId, sequence),
+                new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false));
+        }
+    }
+
     [Fact]
     public async Task PublicSnapshotMatchesRelateGraphCountsAndDoesNotRevealFutureTasks()
     {

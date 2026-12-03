@@ -203,8 +203,16 @@ public static partial class SceneEventValidation
             case SceneKind.CheckRecorded:
                 Object(payload, ["Check", "Artifact"]);
                 var check = payload.GetProperty("Check");
-                Object(check, ["id", "passed", "at"], ["faultRow", "boundary", "rowCount", "missing"]);
+                Object(check, ["id", "passed", "at"], ["faultRow", "boundary", "rowCount", "missing", "kind", "observedDigest"]);
                 Identifier(check, "id"); Boolean(check, "passed"); PrimaryTimestamp(check, "at", observed.At);
+                if (HasAny(check, "kind", "observedDigest"))
+                {
+                    Object(check, ["id", "passed", "at", "kind", "observedDigest"]);
+                    OneOf(check, "kind", Constellate.Contracts.Check.FileDigestKind);
+                    Text(check, "observedDigest", 71);
+                    if (observed.At == default || !IsFullSha256Digest(check.GetProperty("observedDigest").GetString()))
+                        Invalid("A file check requires its observation time and a full lowercase SHA-256 digest.");
+                }
                 OptionalInteger(check, "faultRow", minimum: 1, maximum: int.MaxValue);
                 OptionalInteger(check, "rowCount", minimum: 0);
                 if (check.TryGetProperty("boundary", out _)) OneOf(check, "boundary", "before", "after");
@@ -374,6 +382,9 @@ public static partial class SceneEventValidation
         if (string.IsNullOrWhiteSpace(value) || value.Length > ContractLimits.MaxIdentifierLength)
             Invalid("An identifier is blank or too long.");
     }
+
+    public static bool IsFullSha256Digest(string? digest) => digest is { Length: 71 } &&
+        digest.StartsWith("sha256:", StringComparison.Ordinal) && !digest.AsSpan(7).ContainsAnyExcept("0123456789abcdef");
 
     private static void OptionalIdentifier(JsonElement value, string name)
     {

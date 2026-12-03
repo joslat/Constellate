@@ -162,7 +162,11 @@ public sealed record SessionNode(string Id, string? Role, HarnessId Harness, Dat
 public sealed record DeliveryNode(string Packet, string Session, string Revision, string Basis, DateTimeOffset At);
 public sealed record ArtifactNode(string Id, string Path, string Digest, string Session, string? Commit);
 public sealed record CheckNode(string Id, string Artifact, bool Passed, long? Rows, IReadOnlyList<int>? Missing,
-    int? FaultRow, string? Boundary, DateTimeOffset At);
+    int? FaultRow, string? Boundary, DateTimeOffset At)
+{
+    internal string? ObservedDigest { get; init; }
+    internal bool IsFileDigest => ObservedDigest is not null;
+}
 public sealed record WordsNode(string Id, string Text, string Author, DateTimeOffset At);
 
 public sealed class ReplayScene(string workspace)
@@ -367,7 +371,8 @@ public sealed class ReplayScene(string workspace)
                 var checkNode = new CheckNode(Required(check, "id"), Required(p.GetProperty("Artifact"), "id"), check.GetProperty("passed").GetBoolean(),
                     check.TryGetProperty("rowCount", out var rows) ? rows.GetInt64() : null,
                     check.TryGetProperty("missing", out var missing) ? missing.EnumerateArray().Select(row => row.GetInt32()).ToArray() : null,
-                    check.TryGetProperty("faultRow", out var fault) ? fault.GetInt32() : null, Optional(check, "boundary"), check.GetProperty("at").GetDateTimeOffset());
+                    check.TryGetProperty("faultRow", out var fault) ? fault.GetInt32() : null, Optional(check, "boundary"), check.GetProperty("at").GetDateTimeOffset())
+                { ObservedDigest = Optional(check, "observedDigest") };
                 Checks[checkNode.Id] = checkNode;
                 break;
             case SceneKind.InputNeeded when p.TryGetProperty("Revision", out var candidate):

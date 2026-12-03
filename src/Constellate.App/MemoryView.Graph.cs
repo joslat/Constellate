@@ -364,6 +364,12 @@ public sealed partial class MemoryView
         body.Children.Add(Text(GraphNodeType(node.Key.Kind), 11, Night.Copilot));
         if (node.Words is { } words) body.Children.Add(new SelectableTextBlock { Name = "MemoryGraphExactWords", Text = words,
             Foreground = Night.Text, TextWrapping = TextWrapping.Wrap, FontSize = 13 });
+        if (node.Key.Kind == MemoryGraphKind.Task && controller.Scene.TaskBriefs.ContainsKey(node.Key.Id))
+        {
+            var timeline = new Button { Name = "TaskMemoryOpenTimeline", Content = "Show in Timeline" };
+            timeline.Click += (_, _) => OpenTaskTimeline(node.Key.Id);
+            body.Children.Add(timeline);
+        }
         foreach (var fact in node.Facts.Where(fact => fact.Value is not null))
             body.Children.Add(Text(fact.Label + " · " + fact.Value, 11, Night.Secondary));
         AddGraphLinks(body, "Relationships", memoryGraph.Edges.Where(edge => edge.From == node.Key || edge.To == node.Key)

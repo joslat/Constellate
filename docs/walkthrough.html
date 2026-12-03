@@ -112,11 +112,17 @@ $launch = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,
         <li>Open a Claude Code live workspace on the development build. In <strong>Workspace</strong> or <strong>Timeline</strong>, choose <strong>Start session…</strong>.</li>
         <li>Confirm the checkout and model route. Type a brief, such as “Create <code>hello.txt</code> containing <code>Hello, Constellate.</code>” in a disposable workspace. Choose <strong>Start Claude Code</strong>.</li>
         <li>Follow the coding lane in Timeline. Select the session to see the exact brief, start, reported model and process exit. Rewind to see the task receipt before the session appears.</li>
+        <li>Select the task receipt and choose <strong>Explore task in Memory</strong>. The clock stays where you left it. Choose <strong>Show in Timeline</strong> to return to the receipt.</li>
+        <li>When Timeline shows a recorded file version, select it and choose <strong>Verify checkout file against this version</strong> in Inspector. The resulting check shows whether the current bytes match the recorded version.</li>
       </ol>
-      <p>The verified Windows route used Bitdeer GLM‑5.3. The development build also offers Sonnet and Haiku for a configured Claude account. Inspect working files in the checkout. General file provenance is still being added to Timeline. <a href="reviews/2026-12-03-owned-brief-task-receipt.md#owned-claude-code-launch-on-windows">Run evidence</a></p>
+      <p>The verified Windows session launch used Bitdeer GLM‑5.3. The development build also offers Sonnet and Haiku for a configured Claude account. See the latest evidence for which Timeline and file steps have been exercised. <a href="reviews/2026-12-03-owned-brief-task-receipt.md#owned-claude-code-launch-on-windows">Session launch</a> · <a href="reviews/2026-12-03-owned-task-evidence.md">Timeline and Memory verification</a></p>
       <figure>
         <a href="images/walkthrough/owned-session-timeline.png"><img src="images/walkthrough/owned-session-timeline.png" width="2520" height="1456" alt="Windows Timeline after reopening a Claude Code session. Inspector shows the task brief, process exit and model reported at startup."></a>
         <figcaption>The same workspace reopened from Relate without starting a new Claude session.</figcaption>
+      </figure>
+      <figure>
+        <a href="images/walkthrough/owned-task-file-check.png"><img src="images/walkthrough/owned-task-file-check.png" width="1440" height="900" alt="Windows Timeline shows a task receipt, delivered rule, observed file and a matching digest in Inspector."></a>
+        <figcaption>A real owned Claude session read a Relate rule, produced a file and left a version the app could verify.</figcaption>
       </figure>
     </details>
   </section>

@@ -72,6 +72,7 @@ public sealed partial class MainWindow : Window
         _memory.AskRequested += question => BeginMemoryAction(question, retry: false);
         _memory.RetryRequested += () => BeginMemoryAction(null, retry: true);
         _memory.RetentionRequested += BeginRuleRetention;
+        _memory.TaskTimelineOpened += () => _views[ReplayView.Timeline].Focus(NavigationMethod.Tab);
         Width = 1440;
         Height = 900;
         MinWidth = 1100;
@@ -344,7 +345,7 @@ public sealed partial class MainWindow : Window
             : _controller.View == ReplayView.Memory ? "Recorded rules, sessions, file versions and evidence at the selected time"
             : _controller.View == ReplayView.Presence ? "3 supported harness readers · 1 loaded workspace · current activity not reported"
             : narrative.Summary;
-        if (currentContext && _controller.View == ReplayView.Workspace && scene.Goal is null && scene.Words.Count == 0 && !scene.Checks.Values.Any(check => check.Passed))
+        if (currentContext && _controller.View == ReplayView.Workspace && scene.Goal is null && scene.Words.Count == 0 && !scene.Checks.Values.Any(check => !check.IsFileDigest && check.Passed))
             _subtitle.Text = _workspace!.ConfiguredTaskGoal + " · current configured task";
         _source.Text = "Source: " + (scene.Bases.Count == 0 ? "not reported" : string.Join(", ", scene.Bases)) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + " · timing shown in UTC";
         if (recording is not null) _source.Text += "\nDeclared recording context: " + recording.WorkspaceName +
@@ -383,6 +384,7 @@ public sealed partial class MainWindow : Window
         _canvas.Height = scene.Worktrees.Bands.Count > 0 ? _canvas.ContentHeight : double.NaN;
         _reviewHandover.IsVisible = _controller.View != ReplayView.Presence;
         RefreshOwnedBrief(scene);
+        RefreshFileCheck(scene);
         RefreshHarnessChoices();
         RefreshPresence(DateTimeOffset.UtcNow);
         _footer.IsVisible = _controller.View == ReplayView.Workspace;
@@ -492,6 +494,7 @@ public sealed partial class MainWindow : Window
             else { DetailTitle(id); Detail("This file edit is not available at the current clock position."); }
         }
         else if (scene.Rules.TryGetValue(id, out var rule)) RenderRule(rule);
+        else if (scene.TaskBriefs.TryGetValue(id, out var brief)) RenderTaskRequest(id, brief);
         else if (scene.Checks.TryGetValue(id, out var check)) RenderCheck(check);
         else if (scene.Sessions.TryGetValue(id, out var session)) RenderSession(session);
         else if (scene.Handovers.TryGetValue(id, out var handover))
@@ -508,6 +511,9 @@ public sealed partial class MainWindow : Window
             DetailTitle(Path.GetFileName(artifact.Path.Replace('\\', '/'))); Detail(artifact.Path, true); FullDetail(artifact.Id); FullDetail("Digest: " + artifact.Digest);
             FullDetail("Commit: " + (artifact.Commit ?? "not reported"));
             Link("Produced by " + TraceLabel(artifact.Session), artifact.Session); FullDetail("Session: " + artifact.Session);
+            if (_workspace is { } owner && owner.CanVerifyFile(artifact))
+                WorkflowButton("VerifyRecordedFile", owner.IsFileCheckRetry(artifact) ? "Retry recording file check" : "Verify checkout file against this version",
+                    () => VerifyRecordedFile(artifact));
             foreach (var result in scene.Checks.Values.Where(result => result.Artifact == id))
             { Link(TraceLabel(result.Id), result.Id); FullDetail(result.Id); }
             RenderArtifactCommits(id, scene.ArtifactCommits.GetValueOrDefault(id) ?? Array.Empty<ObservedArtifactCommit>());
@@ -601,6 +607,16 @@ public sealed partial class MainWindow : Window
 
     private void RenderCheck(CheckNode check)
     {
+        if (check.IsFileDigest)
+        {
+            DetailTitle(ReplayLabels.Result(check));
+            Detail("Measured " + ReplayTime.Format(check.At, seconds: true));
+            Detail("Observed digest · " + check.ObservedDigest, true);
+            if (_controller.Scene.Artifacts.GetValueOrDefault(check.Artifact) is { } version)
+                Detail("Recorded version digest · " + version.Digest, true);
+            Link("File version · " + TraceLabel(check.Artifact), check.Artifact);
+            return;
+        }
         var auditStart = _details.Children.Count;
         DetailTitle((check.Passed ? "✓ Passed" : "× Failed") + (check.Rows is null ? " · row count not reported" : $": {check.Rows} rows"));
         FullDetail(check.Id);
@@ -638,6 +654,7 @@ public sealed partial class MainWindow : Window
             Section("TASK BRIEF");
             Detail(brief, name: "OwnedSessionBrief");
             Detail(session.Ended is { } ended ? "Process exited " + ReplayTime.Format(ended) : "Process exit not reported");
+            if (_controller.View != ReplayView.Memory) OpenTaskMemoryAction(task);
         }
         else Detail("Explicit task: " + (session.Task ?? "not reported"));
         foreach (var handover in _controller.Scene.Handovers.Values.Where(handover => handover.From == session.Id || handover.To == session.Id))
@@ -673,7 +690,8 @@ public sealed partial class MainWindow : Window
     private string TraceLabel(string id)
     {
         var scene = _controller.Scene;
-        if (scene.Checks.TryGetValue(id, out var check)) return "Check · " + (check.Passed ? "passed" : "failed") + (check.Rows is null ? "" : " · " + check.Rows + " rows");
+        if (scene.Checks.TryGetValue(id, out var check)) return check.IsFileDigest ? ReplayLabels.Result(check)
+            : "Check · " + (check.Passed ? "passed" : "failed") + (check.Rows is null ? "" : " · " + check.Rows + " rows");
         if (scene.Artifacts.TryGetValue(id, out var artifact)) return "File · " + artifact.Path;
         if (scene.Sessions.TryGetValue(id, out var session)) return "Session · " + (session.Role ?? "role not reported");
         if (scene.Rules.TryGetValue(id, out var rule)) return "Rule · " + rule.Key;

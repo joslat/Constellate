@@ -44,7 +44,8 @@ public sealed partial class RelateMindStore
         var a = rows[0]["a"].As<INode>();
         return new(new(checkId, Value<bool?>(c, "passed"), Value<int?>(c, "faultRow"), Value<string?>(c, "boundary"),
             Value<long?>(c, "rowCount"), c.Properties.TryGetValue("missing", out var missing) ? missing.As<List<int>>() : null,
-            c.Properties.TryGetValue("at", out var at) ? Date(at) : null),
+            c.Properties.TryGetValue("at", out var at) ? Date(at) : null)
+            { Kind = Value<string?>(c, "kind"), ObservedDigest = Value<string?>(c, "observedDigest") },
             new(a["id"].As<string>(), Value<string?>(a, "path"), Value<string?>(a, "digest"), Value<string?>(a, "commit")));
     }
 

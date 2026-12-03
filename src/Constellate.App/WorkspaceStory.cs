@@ -16,7 +16,7 @@ internal sealed record WorkspaceStory(RuleNode? Instruction, RuleNode? EarlierIn
         var earlier = predecessors.Length == 1 ? scene.Rules.GetValueOrDefault(predecessors[0]) : null;
         bool FitsTask(string sessionId) => scene.Sessions.TryGetValue(sessionId, out var session) &&
             (scene.Task is null || session.Task is null || session.Task == scene.Task);
-        bool Importer(CheckNode check) => scene.Artifacts.TryGetValue(check.Artifact, out var file) &&
+        bool Importer(CheckNode check) => !check.IsFileDigest && scene.Artifacts.TryGetValue(check.Artifact, out var file) &&
             Path.GetFileName(file.Path.Replace('\\', '/')) == "ImportBatch.cs" && FitsTask(file.Session);
         var holders = scene.StaleHolders("import.checkpoint").Where(item => FitsTask(item.Id)).ToArray();
         static string? CheckId(SceneEvent item) => item.Payload.ValueKind == JsonValueKind.Object && item.Payload.TryGetProperty("Check", out var check) &&

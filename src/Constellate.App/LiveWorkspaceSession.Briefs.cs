@@ -56,7 +56,9 @@ public sealed partial class LiveWorkspaceSession
         var binding = new StandardCliBinding(new Uri(host.Address, "mcp"), Workspace, scope.SessionId, scope.GrantId, scope.Token);
         var launch = new StandardCliOptions(StandardCliHarness.ClaudeCode, briefExecutable!, dotnetPath, typeof(MindHost).Assembly.Location,
             Path.Combine(RunDirectory, "owned-briefs"), request.Task.TaskId, binding) { BitdeerRoute = briefRoute };
-        var facts = await ClaudeBriefRun.ExecuteAsync(new(launch, storage.Checkout, request.Task.Brief, request.Model), scope.RecordAsync, token).ConfigureAwait(false);
+        var options = new ClaudeBriefOptions(launch, storage.Checkout, request.Task.Brief, request.Model)
+        { FileCaptureAssembly = typeof(ClaudeBriefRun).Assembly.Location };
+        var facts = await ClaudeBriefRun.ExecuteAsync(options, scope.RecordAsync, token).ConfigureAwait(false);
         if (!facts.CleanupConfirmed) lock (sync) briefCleanupUnconfirmed = true;
         return new(request.Task.TaskId, scope.SessionId, facts);
     }

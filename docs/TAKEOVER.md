@@ -80,13 +80,19 @@ the same checkout and Relate identity through reopen with zero Claude starts.
 **Presence → Workspaces…** or **Ctrl+Shift+O** now opens the chooser in a
 Claude Code live window. Each open workspace keeps its own owner, view and
 unsent draft. Windows verification at both sizes covered focus restoration,
-distinct stores, minimized-window restore and zero Claude starts. D19 is
-next for the general lifecycle. [Workspace entry and switching evidence](reviews/2026-12-03-workspace-entry.md#in-app-workspace-switching)
+distinct stores, minimized-window restore and zero Claude starts.
+[Workspace entry and switching evidence](reviews/2026-12-03-workspace-entry.md#in-app-workspace-switching)
 D19 now starts an owned Claude Code session from a brief in Workspace or
 Timeline. One native Windows Bitdeer GLM‑5.3 run created the requested file,
 exited 0 and retained its exact brief, session, model and end receipts through
-reopen. Client estimate US$0.018161. D22 extends Timeline's rule, file and check
-evidence. [Owned session evidence](reviews/2026-12-03-owned-brief-task-receipt.md#owned-claude-code-launch-on-windows)
+reopen. Client estimate US$0.018161.
+[Owned session evidence](reviews/2026-12-03-owned-brief-task-receipt.md#owned-claude-code-launch-on-windows)
+D22 connects the Timeline task receipt to Memory on the same clock. The
+corrected Windows run recorded a Relate rule delivery, a Claude-written file
+version and a matching checkout digest. A separate credential-free process
+reopened all eight events. The native close probe timed out after capturing
+both views. The clean close sequence is the next check.
+[D22 evidence](reviews/2026-12-03-owned-task-evidence.md)
 Source `012c28d` gives the shared fade a six-logical-pixel docking motion
 in the original 120 ms. Its 82 affected App cases passed. The current
 `c5f97da` relocated package also passed 29 exact App cases, both keyless

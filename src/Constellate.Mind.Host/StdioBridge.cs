@@ -41,7 +41,7 @@ public static class StdioBridge
         {
             var names = (await upstream.ListToolsAsync(cancellationToken: startup.Token))
                 .Select(tool => tool.Name).Order(StringComparer.Ordinal).ToArray();
-            tools = new[] { AgentTools.Definitions, AgentTools.HandoffDefinitions }
+            tools = new[] { AgentTools.Definitions, AgentTools.HandoffDefinitions, AgentTools.WorkspaceTaskDefinitions }
                 .SingleOrDefault(catalogue => names.SequenceEqual(catalogue.Select(tool => tool.Name).Order(StringComparer.Ordinal), StringComparer.Ordinal))
                 ?? throw new InvalidDataException("bridge_catalogue_unrecognized");
             startup.Token.ThrowIfCancellationRequested();

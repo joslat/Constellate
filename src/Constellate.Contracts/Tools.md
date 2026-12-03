@@ -169,6 +169,11 @@ missing}, Artifact {id}. Authenticated test-runner context supplies workspace, h
 and required capability. Artifact is an exact existing version, not a filename lookup.
 Normalize it to CheckRecorded using a stable private host: identity derived from scoped Check id.
 
+For a file digest measurement, `Check` contains `id`, `passed`, `at`,
+`kind: "file-digest"` and `observedDigest`. The observed and target digests
+must be full lowercase `sha256:` values. The store validates the comparison
+with the target version before recording the result.
+
 HTTP 200 returns RecordedEvent after commit. Identical scoped Check-id/content retries return the
 original event/receipt without allocating another sequence; changed Check properties or Artifact
 target conflict. Resolve an earlier receipt before assigning another capture timestamp.

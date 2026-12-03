@@ -78,6 +78,8 @@ public sealed partial class MainWindow
                     ? "Brief saved. The start reply was unconfirmed. Check Timeline. Starting another session creates a new task."
                     : facts.EndRecorded ? "Claude Code process exited" + (facts.ExitCode is { } exit ? " with code " + exit : "") + "."
                     : "Claude Code started. Process exit is not recorded.";
+                if (facts.FileCaptureUnconfirmed) _briefStatus += " File evidence is incomplete.";
+                if (facts.ToolDenialsReported is > 0) _briefStatus += " Claude Code reported denied tool requests.";
                 if (facts.StartRecorded) _briefDraft = null;
             };
         });
@@ -109,11 +111,43 @@ public sealed partial class MainWindow
     {
         var scene = _controller.Scene;
         if (_controller.View == ReplayView.Timeline && (_controller.Selection is null || !scene.Sessions.ContainsKey(_controller.Selection)) &&
+            (_controller.LedgerSelection is not { } selected || !scene.TaskBriefs.ContainsKey(selected)) &&
             scene.TaskBriefs.LastOrDefault() is { Key: { } task, Value: { } brief } && !scene.Sessions.Values.Any(session => session.Task == task))
         {
             Section("TASK BRIEF");
             Detail(brief, name: "UnstartedTaskBrief");
             Detail("Brief saved. Session start not reported.");
+            OpenTaskMemoryAction(task);
         }
+    }
+
+    private void RenderTaskRequest(string task, string brief)
+    {
+        DetailTitle("Task request");
+        FullDetail(task);
+        var created = _controller.Document.ProjectedEvents.TakeWhile(item => item.Seq <= _controller.Scene.Seq)
+            .FirstOrDefault(item => item.Kind == SceneKind.TaskCreated && item.Payload.GetProperty("Task").GetProperty("id").GetString() == task);
+        if (created is not null) Detail("Recorded " + ReplayTime.Format(created.At, seconds: true));
+        Detail(brief, name: "RecordedTaskBrief");
+        var sessions = _controller.Scene.Sessions.Values.Where(session => session.Task == task &&
+            (_controller.HarnessFilter is null || session.Harness == _controller.HarnessFilter)).ToArray();
+        if (sessions.Length == 0) Detail("No session shown for this task at the selected time and harness filter.");
+        foreach (var session in sessions)
+            Link(HarnessPresentation.Name(session.Harness) + " · " + ReplayTime.Format(session.Started, seconds: true), session.Id);
+        if (_controller.View != ReplayView.Memory) OpenTaskMemoryAction(task);
+    }
+
+    private void OpenTaskMemoryAction(string task)
+    {
+        var open = ActionButton("Explore task in Memory", () =>
+        {
+            if (!_controller.Scene.TaskBriefs.ContainsKey(task)) return;
+            _memory.ChooseRecordedTask(task);
+            _controller.Select(task, InspectorTab.Inspector);
+            _controller.SetView(ReplayView.Memory);
+            _views[ReplayView.Memory].Focus(NavigationMethod.Tab);
+        });
+        open.Name = "OpenTaskInMemory";
+        _details.Children.Add(open);
     }
 }

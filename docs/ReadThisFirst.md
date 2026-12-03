@@ -14,6 +14,7 @@ Other useful entry points:
 - [Memory Navigator graph preview](memory-navigator.html) — explore the recorded Relate graph in Graph, List or Mixed view.
 - [Shared memory header and relationship labels](reviews/2026-12-03-workbench-header-and-relationship-labels.md#converging-header-and-selected-relationship-labels) — current native Windows capture and interaction checks.
 - [Windows walkthrough](walkthrough.html) — launch from source, run the first live task and explore the evidence views.
+- [Owned task evidence](reviews/2026-12-03-owned-task-evidence.md) — shared Timeline and Memory clock, file verification and the latest live result.
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Real joint workflow acceptance](acceptance/README.md) — the accepted Windows run, the case template and the remaining human checks.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.

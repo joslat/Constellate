@@ -37,6 +37,21 @@ public sealed class StdioBridgeTests
     }
 
     [Fact]
+    public async Task OwnedTaskBridgeAdvertisesOnlyItsReadTools()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var ct = timeout.Token;
+        string[] expected = ["list_decisions", "read_decision"];
+        await using var fixture = await BridgeFixture.StartProtocolAsync(ct, expected, owned: true);
+        await using var bridge = await fixture.ConnectAsync(ct);
+        Assert.Equal(expected, (await bridge.ListToolsAsync(cancellationToken: ct)).Select(tool => tool.Name).Order(StringComparer.Ordinal));
+
+        Error(await bridge.CallToolAsync("propose_revision", cancellationToken: ct), "not_found");
+        Error(await bridge.CallToolAsync("approve_revision", cancellationToken: ct), "not_found");
+        Assert.Empty(fixture.ProtocolRequests);
+    }
+
+    [Fact]
     public async Task GeneratedPortableArgumentsUseOnlyTheTrustedPrivateEnvironmentHandoff()
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));

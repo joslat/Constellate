@@ -13,7 +13,7 @@ public static class ReplayVerification
             await using var replay = await ReplaySession.OpenAsync(options, ct);
             var records = await ReplaySession.ReadCanonicalAsync(replay.Store, ct);
             var scene = replay.Document.At(records[^1].Event.Seq);
-            var check = scene.Checks.Values.LastOrDefault(item => item.Passed);
+            var check = scene.Checks.Values.LastOrDefault(item => item.Passed && !item.IsFileDigest);
             var heads = await replay.Store.ListDecisionsAsync(null, ct);
             var stale = await replay.Store.FindStaleAsync("import.checkpoint", ct);
             var evidence = check is null ? null : await replay.Store.ReadEvidenceAsync(check.Id, ct);

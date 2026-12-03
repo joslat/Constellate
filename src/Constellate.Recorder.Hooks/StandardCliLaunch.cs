@@ -151,9 +151,14 @@ public sealed class StandardCliLaunch
             launch.FileCapture = diagnosticHooksAssembly is null
                 ? await ClaudeFileCapturePlan.PrepareAsync(launch, recipient, ct)
                 : await ClaudeFileCapturePlan.PrepareDiagnosticAsync(launch, recipient, diagnosticHooksAssembly, ct);
+        }
+        else if (brief?.FileCaptureAssembly is not null)
+            launch.FileCapture = await ClaudeFileCapturePlan.PrepareAsync(launch, brief, ct);
+        if (launch.FileCapture is { } fileCapture)
+        {
             var node = System.Text.Json.Nodes.JsonNode.Parse(settings)!.AsObject();
             node["disableAllHooks"] = false;
-            node["hooks"] = launch.FileCapture.Hooks();
+            node["hooks"] = fileCapture.Hooks();
             if (diagnosticHooksAssembly is not null)
             {
                 node["alwaysThinkingEnabled"] = false;

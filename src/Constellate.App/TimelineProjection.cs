@@ -2,7 +2,7 @@ using Constellate.Contracts;
 
 namespace Constellate.App;
 
-public enum TimelineMarkKind { Words, Delivery, Artifact, Check, Proposal }
+public enum TimelineMarkKind { Words, Delivery, Artifact, Check, Proposal, Task }
 public enum TimelineLaneKind { Words, Session, Unattributed }
 public sealed record TimelineLane(string Id, string Label, string? Role, DateTimeOffset? Started, DateTimeOffset? Ended,
     TimelineLaneKind Kind, string? SessionId = null, string? Author = null);
@@ -16,6 +16,7 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
     string TimingNote)
 {
     public ObservedRunProjection Runs { get; init; } = ObservedRunProjection.Empty;
+    internal int AxisTickSeconds { get; init; } = 600;
     private const string UnattributedLane = "missing:session";
     private static string SessionLane(string id) => "session:" + id;
     private static string WordsLane(string author) => "words:" + author;
@@ -29,6 +30,11 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
         var marks = new List<TimelineMark>();
         foreach (var words in scene.Words.Values)
             marks.Add(new(words.Id, WordsLane(words.Author), TimelineMarkKind.Words, words.At, words.Text, []));
+        foreach (var created in prefix.Where(item => item.Kind == SceneKind.TaskCreated))
+        {
+            var task = created.Payload.GetProperty("Task").GetProperty("id").GetString()!;
+            marks.Add(new(task, WordsLane("you"), TimelineMarkKind.Task, created.At, ReplayLabels.Item(scene, task), []));
+        }
         foreach (var group in scene.Deliveries.GroupBy(item => (item.Session, item.Packet)))
         {
             var revisions = group.Select(item => item.Revision).Distinct(StringComparer.Ordinal).ToArray();
@@ -46,7 +52,7 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
         {
             var lane = scene.Artifacts.GetValueOrDefault(check.Artifact)?.Session is { } session ? SessionLane(session) : UnattributedLane;
             marks.Add(new(check.Id, lane, TimelineMarkKind.Check, check.At,
-                check.Rows is null ? "row count not reported" : $"{check.Rows} rows", [], check.Passed));
+                check.IsFileDigest ? ReplayLabels.Result(check) : check.Rows is null ? "row count not reported" : $"{check.Rows} rows", [], check.Passed));
         }
         foreach (var observed in prefix.Where(item => item.Kind == SceneKind.InputNeeded && item.Payload.TryGetProperty("Revision", out _)))
         {
@@ -85,15 +91,18 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
         var times = prefix.Select(item => item.At).Concat(marks.Where(item => item.At is not null).Select(item => item.At!.Value))
             .Concat(scene.At is { } observation ? [observation] : Array.Empty<DateTimeOffset>()).ToArray();
         DateTimeOffset? from = null, through = null, clock = null, observedThrough = null;
+        var axisTickSeconds = 600;
         if (times.Length > 0)
         {
             clock = scene.At?.ToUniversalTime();
             observedThrough = times.Max().ToUniversalTime();
             var earliest = times.Min().UtcDateTime;
-            from = new DateTimeOffset(earliest.Date.AddMinutes(Math.Floor(earliest.TimeOfDay.TotalMinutes / 10) * 10), TimeSpan.Zero);
-            var latest = times.Max().UtcDateTime;
-            through = new DateTimeOffset(latest.Date.AddMinutes(Math.Ceiling(latest.TimeOfDay.TotalMinutes / 10) * 10), TimeSpan.Zero);
-            if (through <= from) through = from.Value.AddMinutes(10);
+            var latest = observedThrough.Value.UtcDateTime;
+            var span = (latest - earliest).TotalSeconds;
+            if (scene.TaskBriefs.Count > 0 && span <= 120) axisTickSeconds = span <= 30 ? 5 : 20;
+            from = new DateTimeOffset(earliest.Date.AddSeconds(Math.Floor(earliest.TimeOfDay.TotalSeconds / axisTickSeconds) * axisTickSeconds), TimeSpan.Zero);
+            through = new DateTimeOffset(latest.Date.AddSeconds(Math.Ceiling(latest.TimeOfDay.TotalSeconds / axisTickSeconds) * axisTickSeconds), TimeSpan.Zero);
+            if (through <= from) through = from.Value.AddSeconds(axisTickSeconds);
         }
         var note = document.Origin == ReplayOrigin.AuthoredFixture
             ? "File marks use authored staging anchors; actual write times and proposal duration are not reported."
@@ -116,7 +125,7 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
             var groups = runs.Groups.Where(group => group.Harness == harness).ToArray();
             runs = new(groups, groups.SelectMany(group => group.Members).ToDictionary(member => member.Id, StringComparer.Ordinal));
         }
-        return new(lanes, marks, rules, from, through, clock, observedThrough, note) { Runs = runs };
+        return new(lanes, marks, rules, from, through, clock, observedThrough, note) { Runs = runs, AxisTickSeconds = axisTickSeconds };
     }
 
     private static IEnumerable<string> ArtifactIds(SceneEvent item)

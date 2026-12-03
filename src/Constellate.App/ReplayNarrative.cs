@@ -9,7 +9,7 @@ public sealed record ReplayNarrative(string Summary, string ControlSummary, stri
 
     internal static ReplayNarrative For(ReplayScene scene, bool packagedRecording, HarnessId? filter)
     {
-        var passed = scene.Checks.Values.LastOrDefault(check => check.Passed && HarnessPresentation.IncludesCheck(scene, filter, check));
+        var passed = scene.Checks.Values.LastOrDefault(check => !check.IsFileDigest && check.Passed && HarnessPresentation.IncludesCheck(scene, filter, check));
         var path = passed is null ? [] : scene.Trace(passed.Id);
         var words = packagedRecording ? "the recorded words" : "your words";
         var guidance = passed is null ? null : path.Count > 0
@@ -62,12 +62,21 @@ internal static class ReplayLabels
     internal static string Rule(string key) => key switch
     { "import.checkpoint" => "Importer recovery rule", "summary.format" => "Summary export format", _ => key };
     internal static string Session(ReplayScene scene, string id) => scene.Sessions.GetValueOrDefault(id)?.Role ?? "Role not reported";
+    internal static string TaskBrief(string brief)
+    {
+        var line = brief.AsSpan().TrimStart();
+        var newline = line.IndexOfAny('\r', '\n');
+        if (newline >= 0) line = line[..newline].TrimEnd();
+        if (line.Length <= 72) return line.ToString();
+        return line[..(char.IsHighSurrogate(line[71]) ? 71 : 72)].ToString() + "…";
+    }
     internal static string WordsAuthor(string author, bool packagedRecording) => author == "you"
         ? packagedRecording ? "Recorded author" : "You"
         : author;
-    internal static string Result(CheckNode check) => (check.Passed ? "Passed" : "Failed") +
+    internal static string Result(CheckNode check) => check.IsFileDigest ? (check.Passed ? "File digest matches" : "File digest differs") : (check.Passed ? "Passed" : "Failed") +
         (check.Rows is { } rows ? " · " + rows + " rows" : " · row count not reported");
     internal static string Item(ReplayScene scene, string id, bool packagedRecording = false) => scene.Rules.TryGetValue(id, out var rule) ? Rule(rule.Key)
+        : scene.TaskBriefs.TryGetValue(id, out var brief) ? TaskBrief(brief)
         : scene.Sessions.ContainsKey(id) ? Session(scene, id)
         : scene.Artifacts.TryGetValue(id, out var file) ? Path.GetFileName(file.Path.Replace('\\', '/'))
         : scene.Checks.TryGetValue(id, out var check) ? Result(check)
@@ -77,6 +86,7 @@ internal static class ReplayLabels
     internal static string Tip(ReplayScene scene, string id, bool full, bool packagedRecording = false)
     {
         var type = scene.Rules.ContainsKey(id) ? "Rule" : scene.Sessions.ContainsKey(id) ? "Agent session"
+            : scene.TaskBriefs.ContainsKey(id) ? "Task request"
             : scene.Artifacts.ContainsKey(id) ? "Observed file" : scene.Checks.ContainsKey(id) ? "Check result"
             : scene.Words.ContainsKey(id) ? "Recorded sentence" : "Recorded observation";
         return "TYPE: " + type + "\nNAME: " + Item(scene, id, packagedRecording) + "\nUSE: Select to inspect its evidence. Selection does not approve or start work." +
