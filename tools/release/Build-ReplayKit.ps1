@@ -79,25 +79,27 @@ function Copy-PinnedNotice([string]$Stage, [hashtable]$Pin) {
     if ((Get-FileHash -LiteralPath $file).Hash -cne $Pin.Sha256) { throw "The copied license at $($Pin.Path) differs from its pin." }
     return [pscustomobject]@{Path=$Pin.Path; Bytes=[IO.FileInfo]::new($file).Length; Sha256=$Pin.Sha256}
 }
-function Copy-WindowsSearchNotices([string]$Stage, [string]$CliVersion) {
-    $root = 'tools/release/notices/copilot-cli-1.0.109/win-x64/'
-    $pinFile = Get-ReplayKitFile $checkout ($root + 'search-notices.json')
+function Copy-CopilotSearchNotices([string]$Stage, [string]$CliVersion, [string]$Rid) {
+    $root = 'tools/release/notices/copilot-cli-1.0.109/'
+    $pinFile = Get-ReplayKitFile $checkout ($root + $Rid + '/search-notices.json')
     $profile = Get-Content -LiteralPath $pinFile -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
-    if ($profile.SchemaVersion -ne 1 -or $profile.RuntimeIdentifier -cne 'win-x64' -or $profile.CliVersion -cne $CliVersion -or
-        ($profile.Components.Id -join ',') -cne 'tgrep,ripgrep,PCRE2') { throw 'Unsupported Windows Copilot search notice profile.' }
+    if ($profile.SchemaVersion -ne 1 -or $profile.RuntimeIdentifier -cne $Rid -or $profile.CliVersion -cne $CliVersion -or
+        ($profile.Components.Id -join ',') -cne 'tgrep,ripgrep,PCRE2') { throw "Unsupported Copilot search notice profile for $Rid." }
 
     foreach ($component in $profile.Components) {
-        $relative = 'app/runtimes/win-x64/native/' + $component.Executable
+        $relative = 'app/runtimes/' + $Rid + '/native/' + $component.Executable
         $executable = Get-ReplayKitFile $Stage $relative
         if ([IO.FileInfo]::new($executable).Length -ne $component.ExecutableBytes -or
             (Get-FileHash -LiteralPath $executable).Hash -cne $component.ExecutableSha256) {
-            throw "Published executable differs from the reviewed Windows search notice pin for $($component.Id)."
+            throw "Published executable differs from the reviewed $Rid search notice pin for $($component.Id)."
         }
         $noticePrefix = $component.Id + '/' + $component.Version + '/'
+        $noticeRid = $component['NoticeSourceRid'] ?? $Rid
+        if ($noticeRid -cnotin @('win-x64','linux-x64')) { throw 'Unsupported search notice source RID.' }
         $preserved = @(foreach ($notice in $component.NoticeFiles) {
-            $file = Get-ReplayKitFile $checkout ($root + $noticePrefix + $notice.Path)
+            $file = Get-ReplayKitFile $checkout ($root + $noticeRid + '/' + $noticePrefix + $notice.Path)
             if ([IO.FileInfo]::new($file).Length -ne $notice.Bytes -or $notice.Bytes -le 0 -or $notice.Sha256 -cnotmatch '^[0-9A-F]{64}$') {
-                throw "Unsupported Windows search notice pin for $($component.Id)."
+                throw "Unsupported $Rid search notice pin for $($component.Id)."
             }
             Copy-PinnedNotice $Stage @{Source=$file; Path=('notices/' + $noticePrefix + $notice.Path); Sha256=$notice.Sha256}
         })
@@ -285,8 +287,8 @@ try {
         $dependencyInventory += [pscustomobject]@{Id=$id; Version=$version; Kind=$library.type; PackageLicenseType=$licenseType; PackageLicense=$licenseValue; PreservedNoticeFiles=$copied; NoticeReview='Unresolved: package metadata is not a complete native/bundled-component redistribution review.'}
     }
     $cliNotices = @(Copy-ReplayKitCliNotice $checkout $stage $deps $assets $RuntimeIdentifier)
-    $searchNotices = @(if ($RuntimeIdentifier -ceq 'win-x64' -and $cliNotices.Count -eq 1) {
-        Copy-WindowsSearchNotices $stage $cliNotices[0].Version
+    $searchNotices = @(if ($RuntimeIdentifier -cin @('win-x64','linux-x64') -and $cliNotices.Count -eq 1) {
+        Copy-CopilotSearchNotices $stage $cliNotices[0].Version $RuntimeIdentifier
     })
     $noticeInventory = [ordered]@{
         ReleaseReady=$false

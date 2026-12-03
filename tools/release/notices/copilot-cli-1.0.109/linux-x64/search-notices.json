@@ -1,0 +1,87 @@
+{
+  "SchemaVersion": 1,
+  "RuntimeIdentifier": "linux-x64",
+  "CliVersion": "1.0.109",
+  "Components": [
+    {
+      "Id": "tgrep",
+      "Version": "1.2.7",
+      "Executable": "tgrep/bin/linux-x64/tgrep",
+      "ExecutableBytes": 17562576,
+      "ExecutableSha256": "101ED61E1759894565E437497A9195E19E23968FFE0CA9967BDC2BDC7722508F",
+      "Upstream": "https://github.com/microsoft/tgrep/tree/70c3b0a7cd2c3becae0d613fc08df6b74a483731",
+      "Evidence": "The bundled Linux x64 executable matches the official Microsoft tgrep 1.2.7 musl release byte for byte.",
+      "NoticeFiles": [
+        {
+          "Path": "LICENSE",
+          "Bytes": 1160,
+          "Sha256": "5BAA259FFD1A975780869D7D2925212224C92206CEFB96FB2BF0B146650E5029"
+        },
+        {
+          "Path": "vendor/ignore/COPYING",
+          "Bytes": 126,
+          "Sha256": "01C266BCED4A434DA0051174D6BEE16A4C82CF634E2679B6155D40D75012390F"
+        },
+        {
+          "Path": "vendor/ignore/LICENSE-MIT",
+          "Bytes": 1081,
+          "Sha256": "0F96A83840E146E43C0EC96A22EC1F392E0680E6C1226E6F3BA87E0740AF850F"
+        },
+        {
+          "Path": "vendor/ignore/UNLICENSE",
+          "Bytes": 1211,
+          "Sha256": "7E12E5DF4BAE12CB21581BA157CED20E1986A0508DD10D0E8A4AB9A4CF94E85C"
+        }
+      ],
+      "NoticeSourceRid": "win-x64"
+    },
+    {
+      "Id": "ripgrep",
+      "Version": "15.0.0",
+      "Executable": "ripgrep/bin/linux-x64/rg",
+      "ExecutableBytes": 5728032,
+      "ExecutableSha256": "193906679498DE4D939345B937FA24E0E69A03C244BD70C859F5E41232713F21",
+      "Upstream": "https://github.com/BurntSushi/ripgrep/tree/15.0.0",
+      "Evidence": "The bundled binary reports ripgrep 15.0.0. It differs from the executables in the upstream and Microsoft Linux x64 releases.",
+      "NoticeFiles": [
+        {
+          "Path": "COPYING",
+          "Bytes": 126,
+          "Sha256": "01C266BCED4A434DA0051174D6BEE16A4C82CF634E2679B6155D40D75012390F"
+        },
+        {
+          "Path": "LICENSE-MIT",
+          "Bytes": 1081,
+          "Sha256": "0F96A83840E146E43C0EC96A22EC1F392E0680E6C1226E6F3BA87E0740AF850F"
+        },
+        {
+          "Path": "UNLICENSE",
+          "Bytes": 1211,
+          "Sha256": "7E12E5DF4BAE12CB21581BA157CED20E1986A0508DD10D0E8A4AB9A4CF94E85C"
+        }
+      ]
+    },
+    {
+      "Id": "PCRE2",
+      "Version": "10.45",
+      "Executable": "ripgrep/bin/linux-x64/rg",
+      "ExecutableBytes": 5728032,
+      "ExecutableSha256": "193906679498DE4D939345B937FA24E0E69A03C244BD70C859F5E41232713F21",
+      "Upstream": "https://github.com/PCRE2Project/pcre2/releases/tag/pcre2-10.45",
+      "Evidence": "The bundled ripgrep reports PCRE2 10.45 and JIT availability. The exact downstream build origin remains unverified.",
+      "NoticeFiles": [
+        {
+          "Path": "COPYING",
+          "Bytes": 97,
+          "Sha256": "99272C55F3DCFA07A8A7E15A5C1A33096E4727DE74241D65FA049FCCFDD59507"
+        },
+        {
+          "Path": "LICENCE.md",
+          "Bytes": 3867,
+          "Sha256": "9CF7AC6976099A1D856826D3EF1B093BD6B84489DC6100628AC79E740CF9885A"
+        }
+      ],
+      "NoticeSourceRid": "win-x64"
+    }
+  ]
+}

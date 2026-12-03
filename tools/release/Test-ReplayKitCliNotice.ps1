@@ -6,6 +6,9 @@ $ErrorActionPreference='Stop'
 $kit=Assert-ReplayKitRealPath ([IO.Path]::GetFullPath($KitDirectory))
 $manifest=Get-Content -LiteralPath (Get-ReplayKitFile $kit 'kit.manifest.json') -Raw -Encoding UTF8|ConvertFrom-Json -AsHashtable
 $deps=Get-Content -LiteralPath (Get-ReplayKitFile $kit 'app/Constellate.App.deps.json') -Raw -Encoding UTF8|ConvertFrom-Json -AsHashtable
+$rid=[string]$manifest.RuntimeIdentifier
+$targetName=[string]$deps.runtimeTarget.name
+if (!$rid -or !$targetName.EndsWith('/'+$rid,[StringComparison]::Ordinal)) {throw 'Manifest RID differs from the published application target.'}
 if (-not $deps.libraries.ContainsKey('GitHub.Copilot.SDK/1.0.31')) {throw 'This regression requires the qualified SDK 1.0.31 payload.'}
 $notice='notices/GitHub.Copilot.CLI/1.0.109/LICENSE.md'
 $path=Get-ReplayKitFile $kit $notice
@@ -18,7 +21,6 @@ $inventory=Get-Content -LiteralPath (Get-ReplayKitFile $kit 'dependency-notices.
 $cli=@($inventory.BundledComponents|Where-Object {$_.Id -ceq 'GitHub.Copilot.CLI'})
 if($cli.Count -ne 1 -or $cli[0].Version -cne '1.0.109' -or @($cli[0].PreservedNoticeFiles).Count -ne 1 -or $cli[0].PreservedNoticeFiles[0].Path -cne $notice -or $cli[0].PreservedNoticeFiles[0].Sha256 -cne $hash) {throw 'CLI identity/notice must be recorded separately from SDK metadata.'}
 $sdkMatch=$cli[0].MatchedSdkAssembly
-$targetName=[string]$deps.runtimeTarget.name
 $sdkAssets=$deps.targets[$targetName]['GitHub.Copilot.SDK/1.0.31'].runtime
 $sdkPath=Get-ReplayKitFile $kit 'app/GitHub.Copilot.SDK.dll'
 if (-not $sdkMatch -or $sdkMatch.RuntimeTarget -cne $targetName -or $sdkMatch.Path -cne 'app/GitHub.Copilot.SDK.dll' -or -not $sdkAssets.ContainsKey($sdkMatch.CachedAsset) -or
@@ -27,12 +29,14 @@ if($inventory.ReleaseReady -ne $false -or $manifest.ReleaseReady -ne $false -or 
 
 $searchComponentCount = 0
 $searchNoticeCount = 0
-if ($manifest.RuntimeIdentifier -ceq 'win-x64') {
-    $pinFile = Get-ReplayKitFile $PSScriptRoot 'notices/copilot-cli-1.0.109/win-x64/search-notices.json'
+if ($rid -cin @('win-x64','linux-x64')) {
+    $pinFile = Get-ReplayKitFile $PSScriptRoot ("notices/copilot-cli-1.0.109/$rid/search-notices.json")
     $profile = Get-Content -LiteralPath $pinFile -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+    if ($profile.SchemaVersion -ne 1 -or $profile.RuntimeIdentifier -cne $rid -or $profile.CliVersion -cne $cli[0].Version -or
+        ($profile.Components.Id -join ',') -cne 'tgrep,ripgrep,PCRE2') { throw "Unsupported Copilot search notice profile for $rid." }
     foreach ($component in $profile.Components) {
         $published = @($inventory.BundledComponents | Where-Object Id -CEQ $component.Id)
-        $executable = 'app/runtimes/win-x64/native/' + $component.Executable
+        $executable = 'app/runtimes/' + $rid + '/native/' + $component.Executable
         $binary = Get-ReplayKitFile $kit $executable
         if ($published.Count -ne 1 -or $published[0].Version -cne $component.Version -or
             $published[0].IntroducedBy -cne 'GitHub.Copilot.CLI/1.0.109' -or
@@ -40,9 +44,9 @@ if ($manifest.RuntimeIdentifier -ceq 'win-x64') {
             $published[0].LicenseSource -cne $component.Upstream -or $published[0].IdentificationEvidence -cne $component.Evidence -or
             [IO.FileInfo]::new($binary).Length -ne $component.ExecutableBytes -or
             (Get-FileHash -LiteralPath $binary).Hash -cne $component.ExecutableSha256 -or
-            !$published[0].NoticeReview.StartsWith('Unresolved:')) { throw "Windows search component evidence differs for $($component.Id)." }
+            !$published[0].NoticeReview.StartsWith('Unresolved:')) { throw "Search component evidence differs for $($component.Id) on $rid." }
         if (@($published[0].PreservedNoticeFiles).Count -ne @($component.NoticeFiles).Count) {
-            throw "Incorrect Windows search notice count for $($component.Id)."
+            throw "Incorrect $rid search notice count for $($component.Id)."
         }
         foreach ($item in $component.NoticeFiles) {
             $relative = 'notices/' + $component.Id + '/' + $component.Version + '/' + $item.Path
@@ -52,13 +56,13 @@ if ($manifest.RuntimeIdentifier -ceq 'win-x64') {
             if ([IO.FileInfo]::new($file).Length -ne $item.Bytes -or (Get-FileHash -LiteralPath $file).Hash -cne $item.Sha256 -or
                 $bound.Count -ne 1 -or $bound[0].Bytes -ne $item.Bytes -or $bound[0].Sha256 -cne $item.Sha256 -or
                 $listed.Count -ne 1 -or $listed[0].Bytes -ne $item.Bytes -or $listed[0].Sha256 -cne $item.Sha256) {
-                throw "Windows search notice bytes or inventory differ for $relative."
+                throw "Search notice bytes or inventory differ for $relative on $rid."
             }
             $searchNoticeCount++
         }
         $searchComponentCount++
     }
-    if ($searchComponentCount -ne 3 -or $searchNoticeCount -ne 9) { throw 'Expected all nine notices for the three identified Windows search components.' }
+    if ($searchComponentCount -ne 3 -or $searchNoticeCount -ne 9) { throw "Expected all nine notices for the three identified $rid search components." }
 }
 [ordered]@{
     Passed=6 + $searchComponentCount + $searchNoticeCount; Failed=0
