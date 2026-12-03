@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 
@@ -11,6 +12,7 @@ public sealed partial class MemoryView : Grid
     private readonly ReplayController controller;
     private readonly StackPanel content = new() { Spacing = 14 };
     private readonly TextBlock count = new() { Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
+    private readonly CheckBox showReplacedControl = new() { Name = "ShowReplacedRevisions", Content = "Show replaced", IsChecked = true, FontSize = 12 };
     private readonly Button retention = new() { Name = "RuleRetention", IsVisible = false, FontSize = 12 };
     private readonly TextBlock retentionNotice = new() { FontSize = 11, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private bool showReplaced = true;
@@ -48,9 +50,8 @@ public sealed partial class MemoryView : Grid
         var filters = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto"),
             ColumnSpacing = 10, Margin = new Thickness(0,0,0,10) };
         filters.Children.Add(count);
-        var replaced = new CheckBox { Name = "ShowReplacedRevisions", Content = "Show replaced", IsChecked = true, FontSize = 12 };
-        replaced.IsCheckedChanged += (_, _) => { showReplaced = replaced.IsChecked == true; Refresh(); };
-        Grid.SetColumn(replaced, 1); filters.Children.Add(replaced);
+        showReplacedControl.IsCheckedChanged += (_, _) => { showReplaced = showReplacedControl.IsChecked == true; Refresh(); };
+        Grid.SetColumn(showReplacedControl, 1); filters.Children.Add(showReplacedControl);
         retention.Click += (_, _) =>
         {
             if (retentionTarget is { } target) RetentionRequested?.Invoke(target.Revision, target.Pinned);
@@ -77,13 +78,17 @@ public sealed partial class MemoryView : Grid
         retentionTarget = null;
         var selected = controller.LedgerSelection;
         var exactCard = selectedDecision?.Revisions.FirstOrDefault(rule => rule.Id == selected && (showReplaced || rule.State != "superseded"));
-        retention.IsVisible = owned && exactCard is not null && controller.Scene.CanRetainRule(exactCard.Id);
-        if (!retention.IsVisible || exactCard is null) return;
-        var retry = pendingRevision == exactCard.Id;
+        var visible = owned && exactCard is not null && controller.Scene.CanRetainRule(exactCard.Id);
+        var retry = exactCard is not null && pendingRevision == exactCard.Id;
+        var enabled = visible && !busy && (pendingRevision is null || retry);
+        if (!enabled && retention.IsFocused && controller.View == ReplayView.Memory)
+            showReplacedControl.Focus(NavigationMethod.Tab);
+        retention.IsVisible = visible;
+        retention.IsEnabled = enabled;
+        if (!visible || exactCard is null) return;
         var pinned = retry ? pendingPin : !controller.Scene.IsRulePinned(exactCard.Id);
         var label = pinned ? "Pin rule" : "Remove pin";
         retention.Content = retry && !busy ? "Retry · " + label : label;
-        retention.IsEnabled = !busy && (pendingRevision is null || retry);
         retentionTarget = (exactCard.Id, pinned);
         ToolTip.SetTip(retention, "Change retention for the selected revision of " + ReplayLabels.Rule(exactCard.Key) + ".");
     }
@@ -91,6 +96,10 @@ public sealed partial class MemoryView : Grid
     public void Refresh()
     {
         RefreshSearch();
+        var focusManager = TopLevel.GetTopLevel(this)?.FocusManager;
+        var focusedKey = focusManager?.GetFocusedElement() is Button { Tag: string key, Name: string name } focused &&
+            content.Children.Contains(focused) && name.StartsWith("MemoryDecision", StringComparison.Ordinal) ? key : null;
+        Button? replacement = null;
         content.Children.Clear(); this.labels.Clear(); layouts.Clear();
         var scene = controller.Scene;
         var filter = controller.HarnessFilter;
@@ -148,6 +157,7 @@ public sealed partial class MemoryView : Grid
                 BorderBrush = selectedKey == decision.Key ? Night.Text : Night.Line, BorderThickness = new Thickness(1) };
             button.Click += (_, _) => controller.Select(decision.Head?.Id ?? decision.Revisions.Last().Id, InspectorTab.Inspector);
             content.Children.Add(button);
+            if (decision.Key == focusedKey) replacement = button;
         }
         if (decisions.Count == 0) content.Children.Add(Text("No decision observations at this clock position.", 13, Night.Muted));
         var selected = decisions.FirstOrDefault(item => item.Key == selectedKey);
@@ -188,6 +198,8 @@ public sealed partial class MemoryView : Grid
             }
         }
         content.Children.Add(Text("Recipients, files and checks are recorded associations; they do not prove model use. Shared-mind file path and Git review are not reported.", 11, Night.Muted));
+        if (replacement is not null && controller.View == ReplayView.Memory && focusManager?.GetFocusedElement() is null or TopLevel)
+            replacement.Focus(NavigationMethod.Tab);
     }
 
     private Border RevisionCard(ReplayScene scene, RevisionAssociations links)

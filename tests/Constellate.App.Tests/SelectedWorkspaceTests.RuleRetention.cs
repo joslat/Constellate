@@ -74,12 +74,20 @@ public sealed partial class SelectedWorkspaceTests
             var controller = owner.Controller;
             var fence = controller.Scene.Seq;
             controller.SetView(ReplayView.Memory);
-            controller.Select("r1", InspectorTab.Inspector);
             var window = App.CreateLiveWindow(owner);
             window.Show(); Dispatcher.UIThread.RunJobs();
             try
             {
+                Button RuleRow() => window.GetLogicalDescendants().OfType<Button>().Single(item => item.Name == "MemoryDecision0");
+                Assert.True(RuleRow().Focus(NavigationMethod.Tab));
+                window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+                window.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal("r1", controller.LedgerSelection);
+                Assert.True(RuleRow().IsFocused);
+
                 var button = window.GetLogicalDescendants().OfType<Button>().Single(item => item.Name == "RuleRetention");
+                var filter = window.GetLogicalDescendants().OfType<CheckBox>().Single(item => item.Name == "ShowReplacedRevisions");
                 Assert.True(button.IsEffectivelyVisible);
                 Assert.Equal(action, button.Content);
                 Assert.True(button.Focus(NavigationMethod.Tab));
@@ -89,6 +97,10 @@ public sealed partial class SelectedWorkspaceTests
                 Dispatcher.UIThread.RunJobs();
                 Assert.Equal(pinned, controller.Scene.IsRulePinned("r1"));
                 Assert.Equal(nextAction, button.Content);
+                Assert.True(filter.IsFocused);
+                window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+                window.KeyRelease(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+                Assert.True(button.IsFocused);
                 Assert.Equal("r1", controller.Scene.Heads["rule"]);
                 Assert.Equal(words, controller.Scene.Rules["r1"].Text);
                 var added = Assert.Single(controller.Document.Records, record => record.Event.Seq > fence);
@@ -99,6 +111,7 @@ public sealed partial class SelectedWorkspaceTests
                 controller.Seek(fence); Dispatcher.UIThread.RunJobs();
                 Assert.Equal(!pinned, controller.Scene.IsRulePinned("r1"));
                 Assert.False(button.IsEffectivelyVisible);
+                Assert.True(filter.IsFocused);
                 Assert.Throws<InvalidOperationException>(() => { _ = owner.SetRuleRetentionAsync("r1", pinned, ct); });
             }
             finally { window.Close(); await window.ConnectionShutdown; }
