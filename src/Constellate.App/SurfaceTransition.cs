@@ -1,14 +1,18 @@
 using Avalonia;
 using Avalonia.Animation;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
+using Avalonia.Media.Transformation;
 using Avalonia.Threading;
 
 namespace Constellate.App;
 
-/// <summary>Fades an existing surface without leaving its departing controls interactive.</summary>
+/// <summary>Docks a surface into place and disables its departing controls immediately.</summary>
 internal sealed class SurfaceTransition(Control surface, Action<bool>? reserveSpace)
 {
     internal static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(120);
+    private static readonly TransformOperations Below = TransformOperations.Parse("translateY(6px)");
+    private static readonly TransformOperations Docked = TransformOperations.Parse("translateY(0px)");
     private bool? shown;
     private IDisposable? exit;
 
@@ -31,21 +35,19 @@ internal sealed class SurfaceTransition(Control surface, Action<bool>? reserveSp
         }
         if (visible && !surface.IsVisible)
         {
-            surface.Transitions = null;
-            surface.Opacity = 0;
+            PrepareEntrance();
             reserveSpace?.Invoke(true);
             surface.IsVisible = true;
         }
-        FadeTo(visible ? 1 : 0);
+        AnimateTo(visible);
         if (!visible) exit = DispatcherTimer.RunOnce(Settle, Duration);
     }
 
     public void AnimateOpen()
     {
         if (shown != true) return;
-        surface.Transitions = null;
-        surface.Opacity = 0;
-        FadeTo(1);
+        PrepareEntrance();
+        AnimateTo(true);
     }
 
     public void Settle()
@@ -54,14 +56,33 @@ internal sealed class SurfaceTransition(Control surface, Action<bool>? reserveSp
         var visible = shown == true;
         surface.Transitions = null;
         surface.Opacity = visible ? 1 : 0;
+        surface.RenderTransform = null;
         surface.IsVisible = visible;
         reserveSpace?.Invoke(visible);
     }
 
-    private void FadeTo(double opacity)
+    private void PrepareEntrance()
     {
-        surface.Transitions ??= new Transitions { InteractionVisuals.EaseIn(Visual.OpacityProperty, Duration) };
-        surface.Opacity = opacity;
+        surface.Transitions = null;
+        surface.Opacity = 0;
+        surface.RenderTransform = Below;
+    }
+
+    private void AnimateTo(bool visible)
+    {
+        surface.RenderTransform ??= Docked;
+        surface.Transitions ??= new Transitions
+        {
+            InteractionVisuals.EaseIn(Visual.OpacityProperty, Duration),
+            new TransformOperationsTransition
+            {
+                Property = Visual.RenderTransformProperty,
+                Duration = Duration,
+                Easing = new CubicEaseOut()
+            }
+        };
+        surface.Opacity = visible ? 1 : 0;
+        surface.RenderTransform = visible ? Docked : Below;
     }
 
     private void CancelExit()

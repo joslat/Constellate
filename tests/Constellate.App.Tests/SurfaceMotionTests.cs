@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -14,6 +15,39 @@ namespace Constellate.App.Tests;
 public sealed class SurfaceMotionTests
 {
     [AvaloniaFact]
+    public async Task OpeningAndViewChangesDockFromBelowAndLessMotionClearsTheOffset()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        var window = App.CreateWindow(controller);
+        window.Show(); Settle();
+        try
+        {
+            var story = Find<ScrollViewer>(window, "WorkspaceStory");
+            Assert.InRange(story.RenderTransform?.Value.M32 ?? 0, .01, 6);
+            await FinishMotion();
+            Assert.Equal(0, story.RenderTransform?.Value.M32 ?? 0, 4);
+
+            controller.SetView(ReplayView.Timeline); Settle();
+            var timeline = Find<TimelineView>(window, "TimelineView");
+            Assert.InRange(timeline.RenderTransform?.Value.M32 ?? 0, .01, 6);
+            Assert.False(story.IsHitTestVisible || story.IsEnabled);
+            Assert.True(story.IsAnimating(Visual.RenderTransformProperty));
+            Assert.Equal(6, story.GetBaseValue(Visual.RenderTransformProperty).GetValueOrDefault()?.Value.M32);
+
+            controller.SetView(ReplayView.Memory); Settle();
+            var memory = Find<MemoryView>(window, "LedgerMemoryView");
+            Assert.InRange(memory.RenderTransform?.Value.M32 ?? 0, .01, 6);
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true; Settle();
+            Assert.Equal(0, memory.RenderTransform?.Value.M32 ?? 0, 4);
+            Assert.Equal(1, memory.Opacity, 4);
+            Assert.False(timeline.IsVisible);
+            Assert.Equal(0, timeline.RenderTransform?.Value.M32 ?? 0, 4);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public async Task ViewAndInspectorFadesLeaveOnlyTheCurrentSurfaceInteractive()
     {
         var controller = new ReplayController(ReplayTests.Story());
@@ -27,7 +61,7 @@ public sealed class SurfaceMotionTests
             var timeline = Find<TimelineView>(window, "TimelineView");
             var inspector = Find<Border>(window, "InspectorPanel");
             var toggle = Find<CheckBox>(window, "ReducedMotion");
-            Assert.Equal(SurfaceTransition.Duration, Assert.IsType<DoubleTransition>(Assert.Single(story.Transitions!)).Duration);
+            Assert.Equal(SurfaceTransition.Duration, Assert.Single(story.Transitions!.OfType<DoubleTransition>()).Duration);
             Assert.False(inspector.IsVisible);
 
             controller.SetView(ReplayView.Timeline); Settle();
@@ -123,7 +157,7 @@ public sealed class SurfaceMotionTests
             var firstClose = Find<Button>(window, "CloseHandover");
             Assert.True(firstClose.IsFocused);
             Assert.True(sheet.IsVisible && sheet.IsHitTestVisible);
-            Assert.Equal(SurfaceTransition.Duration, Assert.IsType<DoubleTransition>(Assert.Single(sheet.Transitions!)).Duration);
+            Assert.Equal(SurfaceTransition.Duration, Assert.Single(sheet.Transitions!.OfType<DoubleTransition>()).Duration);
             Assert.True(review.Focus(NavigationMethod.Tab));
             Press(Key.Enter, PhysicalKey.Enter);
             Assert.True(firstClose.IsFocused);

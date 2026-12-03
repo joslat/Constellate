@@ -641,7 +641,7 @@ The mock-up shows one task while chat 3 waits on you. The only colours are the b
 4. **The frame is square, and content has shapes.** Controls are rectangles with a 6 px radius. Circles, squares, diamonds, hexagons, stars and capsules appear in the frame only as icons, and only for the kind each stands for. The icon set is the legend.
 5. **Text never wears a hue.** Labels and values are paper white or one of two greys, and a coloured mark beside them carries identity or state. State is never colour alone: it is a mark, a glyph and a word.
 6. **Two typefaces.** Inter for the interface, and JetBrains Mono for anything literal: Cypher, paths, ids and keys. Counts and clocks use tabular figures.
-7. **Quiet motion.** The frame moves in 120 ms with no bounce. Anything longer belongs to the motion tables of the two visual languages. With reduced motion on, the frame cuts.
+7. **Quiet motion.** The frame moves in 120 ms with no bounce. Views and panels fade in as they rise six logical pixels into place. Departing surfaces fade down and stop accepting input immediately. Anything longer belongs to the motion tables of the two visual languages. With reduced motion on, the frame cuts.
 8. **Marks keep their ground.** Agent and state colours are checked against the two darkest surfaces. On a lighter step a mark sits on a disc of the ground colour.
 
 ### Colour tokens
